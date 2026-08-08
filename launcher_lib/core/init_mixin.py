@@ -240,6 +240,54 @@ class InitMixin:
         self.allheros_info = get_heros_info(self.rulesmd_value, self.artmd_value, self.csf_value)
         log_info(f'[init_mixin.py] InitMixin._init_mix_data: Mix 数据加载完成，英雄信息共 {len(self.allheros_info) if self.allheros_info else 0} 条', force=True)
 
+    def _reload_mix_after_download(self):
+        """首次下载完成后热重载 mix 数据，避免重启启动器。
+        
+        下载前游戏文件不存在，_init_mix_data 将所有 mix 相关属性设为 None
+        并将懒加载标记 _xx_loaded 设为 True（跳过加载）。下载完成后需要：
+        1. 重置所有懒加载标记
+        2. 清空所有缓存 mix 对象引用
+        3. 重新调用 _init_mix_data 解析新下载的 mix 文件
+        4. 更新 GameDetectThread（旧的 thread 持有 None 值）
+        """
+        log_info('[init_mixin.py] InitMixin._reload_mix_after_download: 开始热重载 mix 数据', force=True)
+        # 重置所有懒加载标记和缓存（清空第一运行时设的 "已尝试加载" 标记）
+        self._mix_local_loaded = False
+        self._mix_local = None
+        self._mix_localmd_loaded = False
+        self._mix_localmd = None
+        self._mix_conquer_loaded = False
+        self._mix_conquer = None
+        self._mix_conqmd_loaded = False
+        self._mix_conqmd = None
+        self._mix_cache_loaded = False
+        self._mix_cache = None
+        self._unittem_pal = None
+        self._cameo_pal = None
+        self._voxels_vpl = None
+
+        # 清空 WAW 数据库窗口缓存（下次访问时用新数据重建）
+        self._waw_database_window = None
+
+        # 重新加载 mix 数据
+        try:
+            self._init_mix_data()
+            log_info('[init_mixin.py] InitMixin._reload_mix_after_download: mix 数据热重载成功', force=True)
+        except Exception as e:
+            log_error(f'[init_mixin.py] _reload_mix_after_download: 热重载失败 - {e}')
+            logging.critical(traceback.format_exc())
+            return
+
+        # 更新 GameDetectThread（旧线程持有 rulesmd_value=None）
+        if hasattr(self, 'game_thread') and self.game_thread is not None:
+            try:
+                self.game_thread.stop()
+            except Exception:
+                pass
+            self.game_thread = GameDetectThread(self.rulesmd_value, self.csf_value)
+            log_info('[init_mixin.py] InitMixin._reload_mix_after_download: GameDetectThread 已用新数据重建', force=True)
+        log_info('[init_mixin.py] InitMixin._reload_mix_after_download: 热重载完成', force=True)
+
     def _deferred_mix_write(self):
         """延迟执行的 mix 文件写入操作（在后台线程中调用）"""
         if self._mix_write_objects is not None:

@@ -219,6 +219,8 @@ class VersionMixin:
             # self.ui.label_76.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">启动游戏</p></body></html>"))
             log_info('[version_mixin.py] VersionMixin.first_runing_download: 首次下载成功', force=True)
             logging.info('下载成功')
+            # 热重载 mix 数据：下载前文件不存在，所有 mix 属性为 None，下载后需要重新解析
+            self._reload_mix_after_download()
             with open(self.paths.release_version_history_lst, 'w') as f:
                 f.write(self.newest_version)
             self.user_config.set('release_version_history', self.newest_version)
@@ -545,6 +547,8 @@ class VersionMixin:
         # 读取启动器本地版本信息
         try:
             self.local_launcher_verion = self.read_file(os.path.join(self.temp_path, self.paths.launcher_version_filename), single=True)
+            if self.local_launcher_verion is None:
+                raise FileNotFoundError('启动器版本文件不存在')
         except Exception as e:
             self.local_launcher_verion = '1.15'
             logging.error('读取本地启动器版本信息错误，默认以最早版本1.15为准')
