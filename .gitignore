@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 /build
 /dist
+/debug
 /Saved Games
 /image
 /Rmcache
@@ -17,6 +18,7 @@ __pycache__/
 *.map
 *.yrm
 *.shp
+*.SAV
 edge.exe
 click.exe
 nssm.exe
@@ -48,4 +50,5 @@ Cbnacw32.dll
 WAWlauncher.spec
 WAWlauncher.exe
 WAWlauncher_1.32.spec
-
+game_info.dat
+game_info.json
