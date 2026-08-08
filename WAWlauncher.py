@@ -1,0 +1,808 @@
+# -*- coding: utf-8 -*-
+import os
+import sys
+import subprocess
+import logging
+logging.basicConfig(level=logging.INFO,
+                    format='%(asctime)s %(levelname)s %(message)s',
+                    datefmt='%Y-%m-%d %H:%M:%S',  # 返回2016/05/26 03:12:56 PM
+                    filename='报错文档.txt',
+                    filemode='w' #默认为a
+                    )
+                
+import ssl
+ssl._create_default_https_context = ssl._create_unverified_context
+import traceback
+
+from ctypes import windll   
+from launcher_lib.ui.subwindows import set_context_subwindows
+from launcher_lib.ui.dialog import (
+    set_context_dialog,
+)
+from launcher_lib.core.threads import set_context_threads
+from launcher_lib.core.config import PathConfig
+from launcher_lib.core.user_config import UserConfig
+from launcher_lib.core.helpers import (
+    set_context,
+    error_msg,
+    subrun,
+    is_admin,
+)
+from launcher_lib.core.logger import (
+    set_logging_level,
+    get_logging_level,
+    log_info,
+    log_error,
+    log_warning,
+)
+
+from launcher_lib.core.bulletin_mixin import BulletinMixin
+
+# Mixin 模块导入
+from launcher_lib.ui.kanbanniang_mixin import KanbanniangMixin
+from launcher_lib.ui.country_mixin import CountryMixin
+from launcher_lib.ui.style_mixin import StyleMixin
+from launcher_lib.core.version_mixin import VersionMixin
+from launcher_lib.core.game_mixin import GameMixin
+from launcher_lib.core.music_mixin import MusicMixin
+from launcher_lib.core.init_mixin import InitMixin
+
+
+if hasattr(sys, 'frozen'):
+    os.environ['PATH'] = sys._MEIPASS + ";" + os.environ['PATH']
+
+from PyQt5 import QtCore, QtGui
+from PyQt5.QtCore import Qt, QPoint
+from PyQt5.QtWidgets import (QApplication, QMainWindow, QMessageBox, QWidget,
+                             QHBoxLayout, QVBoxLayout, QPushButton, QLabel)
+
+_translate = QtCore.QCoreApplication.translate
+
+DEBUG = False
+
+class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
+             VersionMixin, GameMixin, MusicMixin, BulletinMixin, QMainWindow):
+    def __init__(self, paths=None, parent=None, *args, **kwargs):
+        super().__init__(parent, *args, **kwargs)
+        log_info('[WAWlauncher_1.32.py] Window.__init__: 启动器主窗口初始化开始', force=True)
+
+        # ---- 加载路径配置 ----
+        self.paths = paths or PathConfig()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: 路径配置加载完成', force=True)
+
+        # ---- 初始化用户配置 ----
+        self.user_config = UserConfig(self.paths)
+        self.user_config.load()
+        
+        # ---- 设置日志详细程度 ----
+        logging_level = self.user_config.get('logging_level', 'simple')
+        set_logging_level(logging_level)
+        log_info(f'[WAWlauncher_1.32.py] Window.__init__: 日志级别设置为 {logging_level}', force=True)
+
+        # ---- 无边框窗口 + 自定义标题栏 ----
+        log_info('[WAWlauncher_1.32.py] Window.__init__: 开始设置无边框窗口')
+        self._setup_frameless_window()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: 无边框窗口设置完成')
+
+        # ---- 注入上下文：将 self 传递给各模块 ----
+        log_info('[WAWlauncher_1.32.py] Window.__init__: 开始注入上下文到各模块')
+        set_context_threads(window_obj=self)
+        set_context(window_obj=self)
+        set_context_dialog(window_obj=self)
+        set_context_subwindows(window_obj=self)
+        log_info('[WAWlauncher_1.32.py] Window.__init__: 上下文注入完成')
+
+        # ============================================================
+        # 按功能模块依次初始化（顺序不可随意调整，存在变量依赖关系）
+        # ============================================================
+
+        # 第1步：读取 mix 数据文件，解析 rulesmd/artmd/csf/map 等游戏配置
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤1] 开始读取 mix 数据文件', force=True)
+        self._init_mix_data()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤1] mix 数据读取完成', force=True)
+        # mix 初始化完成后，补充注入 cameo_pal（依赖 _init_mix_data 中初始化的 _cameo_pal）
+        set_context(cameo_pal=self.cameo_pal)
+
+        # 第2步：初始化各类文件路径、国家/地图映射表
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤2] 开始初始化路径和映射表', force=True)
+        self._init_paths_and_mappings()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤2] 路径和映射表初始化完成', force=True)
+
+        # 第3步：获取屏幕分辨率和 DPI 缩放信息
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤3] 开始获取屏幕分辨率和DPI')
+        self._init_screen_and_dpi()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤3] 屏幕分辨率和DPI获取完成')
+
+        # 第4步：读取基础配置（base_lst），初始化 tap 提示信息
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤4] 开始读取基础配置')
+        self._init_base_config()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤4] 基础配置读取完成')
+
+        # 第5步：创建 UI 组件（主界面、更新窗口、分辨率设置窗口等）
+        #   依赖：rulesmd_value, csf_value, artmd_value, map_value（来自第1步）
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5] 开始创建UI组件', force=True)
+        self._init_ui_components()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5] UI组件创建完成', force=True)
+
+        # 第5.1步：初始化留言板页面（动态添加 tab，依赖 ui 已初始化）
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5.1] 初始化留言板页面')
+        self._init_bulletin_page()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5.1] 留言板页面初始化完成')
+
+        # 第5.2步：WAW 总体数据窗口改为懒加载，首次点击时才创建
+        self._waw_global_data_window = None
+        self._singleplayer_window = None  # 单人游戏窗口懒加载
+        self._multiplayer_window = None   # 多人游戏窗口懒加载
+        self.n2n_ip = None                # 连接n2n后存储完整虚拟IP（如 10.128.22.65），由 edge 日志解析，初始为None
+        self.global_battle_data = []  # 初始为空，InitThread 运行后填充
+
+        # 初始化无边框窗口设置
+        frameless_enabled = self.user_config.get('enable_frameless_window', 1)
+        self.ui.checkBox_3.setChecked(frameless_enabled == 1)
+        # 连接无边框窗口复选框事件
+        self.ui.checkBox_3.stateChanged.connect(self._on_frameless_window_changed)
+
+        # 第5.5步：安装自定义标题栏（必须在 setupUi 之后）
+        if self.user_config.get('enable_frameless_window', 1):
+            self._install_title_bar()
+
+        # 第6步：初始化看板娘系统（形象、气泡、签到、定时器等）
+        #   依赖：allheros_info, mix95（来自第1步）, base_info（来自第4步）,
+        #         available_height/width（来自第3步）
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤6] 开始初始化看板娘系统')
+        self._init_kanbanniang()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤6] 看板娘系统初始化完成')
+
+        # 第7步：初始化联机服务器配置和控制选项
+        #   依赖：ui（来自第5步）
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤7] 开始初始化联机服务器配置')
+        self._init_server_and_controls()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤7] 联机服务器配置完成')
+
+        # 第8步：绑定 UI 事件信号与槽函数
+        #   依赖：ui, update_window, resolusion_setting_window（来自第5步）
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤8] 开始绑定UI事件')
+        self._init_event_bindings()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤8] UI事件绑定完成')
+
+        # 第9步：检测游戏版本、设置分辨率、判断是否首次运行
+        #   依赖：inifile_path（来自第2步）, ui（来自第5步）,
+        #         width/height（来自第3步）
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤9] 开始检测游戏版本和分辨率')
+        self._init_version_and_resolution()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤9] 游戏版本和分辨率检测完成')
+
+        # 第10步：加载 UI 主题样式和音效设置
+        #   依赖：ui（来自第5步）
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤10] 开始加载UI主题和音效')
+        self._init_style_and_sound()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤10] UI主题和音效加载完成')
+
+        # 第10.5步：应用窗口风格主题
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤10.5] 开始应用窗口风格主题')
+        self.apply_window_theme()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤10.5] 窗口风格主题应用完成')
+
+        # 第11步：初始化媒体播放器和首页内容（今日推荐国家等）
+        #   依赖：width/height（来自第3步）, first_run（来自第9步）,
+        #         init_today_country（CountryMixin）, style_change（StyleMixin）
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤11] 开始初始化媒体播放器和首页')
+        self._init_media_and_homepage()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤11] 媒体播放器和首页初始化完成')
+
+        # 第12步：构建单位数据字典，启动后台线程（联机检测、游戏检测等）
+        #   依赖：rulesmd_value, csf_value（来自第1步）, ui（来自第5步）
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤12] 开始构建数据字典和启动后台线程', force=True)
+        self._init_data_and_threads()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤12] 数据字典和后台线程启动完成', force=True)
+        
+        log_info('[WAWlauncher_1.32.py] Window.__init__: 启动器主窗口初始化完成！', force=True)
+
+    # ============================================================
+    # 无边框窗口 + 自定义标题栏
+    # ============================================================
+
+    def _setup_frameless_window(self):
+        """设置无边框窗口和自定义标题栏（根据配置决定是否启用）"""
+        log_info('[WAWlauncher_1.32.py] _setup_frameless_window: 开始设置无边框窗口')
+        # 检查配置，如果禁用则不设置无边框窗口
+        if hasattr(self, 'user_config') and self.user_config.get('enable_frameless_window', 1) == 0:
+            log_info('[WAWlauncher_1.32.py] _setup_frameless_window: 无边框窗口已禁用，跳过设置')
+            self._title_bar_installed = True  # 标记为已安装，跳过后续安装
+            return
+            
+        # 启用无边框窗口
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.Window)
+        self.setAttribute(Qt.WA_TranslucentBackground, False)
+
+        # 拖动相关变量
+        self._drag_pos = None
+        self._is_maximized = False
+        
+        # 窗口边缘拖拽调整大小相关变量
+        self._resize_direction = None
+        self._resize_start_pos = None
+        self._resize_start_geometry = None
+        self._border_width = 5  # 边缘检测宽度
+
+        # 创建自定义标题栏
+        self.title_bar = QWidget(self)
+        self.title_bar.setObjectName("titleBar")
+        self.title_bar.setFixedHeight(36)
+
+        # 标题栏布局
+        title_layout = QHBoxLayout(self.title_bar)
+        title_layout.setContentsMargins(10, 0, 0, 0)
+        title_layout.setSpacing(0)
+
+        # 窗口图标
+        self.title_icon = QLabel(self.title_bar)
+        self.title_icon.setFixedSize(24, 24)
+        icon_pixmap = QtGui.QPixmap("logo_trans.png")
+        if not icon_pixmap.isNull():
+            self.title_icon.setPixmap(icon_pixmap.scaled(24, 24, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        title_layout.addWidget(self.title_icon)
+
+        # 标题文字
+        self.title_label = QLabel("红色警戒：世界战火 启动器", self.title_bar)
+        self.title_label.setObjectName("titleLabel")
+        title_layout.addWidget(self.title_label)
+
+        title_layout.addStretch()
+
+        # 最小化按钮
+        self.btn_minimize = QPushButton("\ue921", self.title_bar)  # Segoe MDL2 最小化图标
+        self.btn_minimize.setObjectName("btnMinimize")
+        self.btn_minimize.setToolTip("最小化")
+        self.btn_minimize.clicked.connect(self.showMinimized)
+        title_layout.addWidget(self.btn_minimize)
+
+        # 最大化/还原按钮
+        self.btn_maximize = QPushButton("\ue922", self.title_bar)  # Segoe MDL2 最大化图标
+        self.btn_maximize.setObjectName("btnMaximize")
+        self.btn_maximize.setToolTip("最大化")
+        self.btn_maximize.clicked.connect(self._toggle_maximize)
+        title_layout.addWidget(self.btn_maximize)
+
+        # 关闭按钮
+        self.btn_close = QPushButton("\ue8bb", self.title_bar)  # Segoe MDL2 关闭图标
+        self.btn_close.setObjectName("btnClose")
+        self.btn_close.setToolTip("关闭")
+        self.btn_close.clicked.connect(self.close)
+        title_layout.addWidget(self.btn_close)
+
+        # 将标题栏插入到主窗口的最顶部
+        # 需要在 setupUi 之后调用，所以先保存引用
+        self._title_bar_installed = False
+
+    def _install_title_bar(self):
+        """在 UI 初始化完成后，将标题栏插入到主窗口布局中"""
+        log_info('[WAWlauncher_1.32.py] _install_title_bar: 开始安装自定义标题栏')
+        if self._title_bar_installed:
+            log_info('[WAWlauncher_1.32.py] _install_title_bar: 标题栏已安装，跳过')
+            return
+        # 获取 centralwidget 的布局
+        central = self.centralWidget()
+        if central is None:
+            return
+        # 创建一个新的垂直布局包裹标题栏和原有内容
+        wrapper = QWidget(self)
+        wrapper_layout = QVBoxLayout(wrapper)
+        wrapper_layout.setContentsMargins(0, 0, 0, 0)
+        wrapper_layout.setSpacing(0)
+
+        # 添加标题栏
+        wrapper_layout.addWidget(self.title_bar)
+
+        # 将原有的 centralwidget 移入 wrapper
+        wrapper_layout.addWidget(central)
+
+        self.setCentralWidget(wrapper)
+        self._title_bar_installed = True
+        log_info('[WAWlauncher_1.32.py] _install_title_bar: 自定义标题栏安装完成')
+
+    def _toggle_maximize(self):
+        """切换最大化/还原"""
+        if self.isMaximized():
+            self.showNormal()
+            self.btn_maximize.setText("\ue922")  # 最大化图标
+            self.btn_maximize.setToolTip("最大化")
+        else:
+            self.showMaximized()
+            self.btn_maximize.setText("\ue923")  # 还原图标
+            self.btn_maximize.setToolTip("还原")
+
+    def mousePressEvent(self, event):
+        """鼠标按下事件 - 用于拖动窗口和调整大小"""
+        if not hasattr(self, '_resize_direction'):
+            return super().mousePressEvent(event)
+        if event.button() == Qt.LeftButton:
+            # 检查是否在边缘区域
+            edge = self._get_edge_at_position(event.pos())
+            if edge:
+                self._resize_direction = edge
+                self._resize_start_pos = event.globalPos()
+                self._resize_start_geometry = self.geometry()
+                event.accept()
+                return
+            
+            # 只在标题栏区域允许拖动
+            if self.title_bar.geometry().contains(event.pos()):
+                self._drag_pos = event.globalPos() - self.frameGeometry().topLeft()
+                event.accept()
+
+    def mouseMoveEvent(self, event):
+        """鼠标移动事件 - 拖动窗口和调整大小"""
+        if not hasattr(self, '_resize_direction'):
+            return super().mouseMoveEvent(event)
+        if self._resize_direction is not None and event.buttons() == Qt.LeftButton:
+            self._handle_resize(event.globalPos())
+            event.accept()
+            return
+        
+        # 处理窗口拖动
+        if self._drag_pos is not None and event.buttons() == Qt.LeftButton:
+            # 如果是最大化状态，先还原再拖动
+            if self.isMaximized():
+                # 计算还原后鼠标应该在窗口的相对位置
+                ratio = event.globalPos().x() / self.width()
+                self.showNormal()
+                self.btn_maximize.setText("\ue922")
+                new_x = event.globalPos().x() - int(self.width() * ratio)
+                new_y = event.globalPos().y() - 18  # 标题栏高度的一半
+                self._drag_pos = event.globalPos() - QPoint(new_x, new_y)
+            self.move(event.globalPos() - self._drag_pos)
+            event.accept()
+            return
+        
+        # 更新光标形状（当鼠标移动到边缘时即时显示双箭头）
+        edge = self._get_edge_at_position(event.pos())
+        if edge:
+            self._set_resize_cursor(edge)
+            event.accept()
+        else:
+            self.unsetCursor()
+
+    def mouseReleaseEvent(self, event):
+        """鼠标释放事件"""
+        if not hasattr(self, '_resize_direction'):
+            return super().mouseReleaseEvent(event)
+        self._drag_pos = None
+        self._resize_direction = None
+        self._resize_start_pos = None
+        self._resize_start_geometry = None
+        self.unsetCursor()
+
+    def _get_edge_at_position(self, pos):
+        """检测鼠标位置所在的窗口边缘"""
+        rect = self.rect()
+        x, y = pos.x(), pos.y()
+        
+        # 检测四个边缘和四个角
+        if x <= self._border_width and y <= self._border_width:
+            return 'top_left'
+        elif x >= rect.width() - self._border_width and y <= self._border_width:
+            return 'top_right'
+        elif x <= self._border_width and y >= rect.height() - self._border_width:
+            return 'bottom_left'
+        elif x >= rect.width() - self._border_width and y >= rect.height() - self._border_width:
+            return 'bottom_right'
+        elif x <= self._border_width:
+            return 'left'
+        elif x >= rect.width() - self._border_width:
+            return 'right'
+        elif y <= self._border_width:
+            return 'top'
+        elif y >= rect.height() - self._border_width:
+            return 'bottom'
+        return None
+
+    def _set_resize_cursor(self, edge):
+        """根据边缘位置设置光标形状"""
+        if edge in ['left', 'right']:
+            self.setCursor(Qt.SizeHorCursor)
+        elif edge in ['top', 'bottom']:
+            self.setCursor(Qt.SizeVerCursor)
+        elif edge in ['top_left', 'bottom_right']:
+            self.setCursor(Qt.SizeFDiagCursor)
+        elif edge in ['top_right', 'bottom_left']:
+            self.setCursor(Qt.SizeBDiagCursor)
+
+    def _handle_resize(self, global_pos):
+        """处理窗口大小调整"""
+        if not self._resize_start_pos or not self._resize_start_geometry:
+            return
+        
+        delta = global_pos - self._resize_start_pos
+        geo = self._resize_start_geometry
+        
+        if self._resize_direction == 'left':
+            new_width = max(self.minimumWidth(), geo.width() - delta.x())
+            self.setGeometry(geo.x() + delta.x(), geo.y(), new_width, geo.height())
+        elif self._resize_direction == 'right':
+            new_width = max(self.minimumWidth(), geo.width() + delta.x())
+            self.setGeometry(geo.x(), geo.y(), new_width, geo.height())
+        elif self._resize_direction == 'top':
+            new_height = max(self.minimumHeight(), geo.height() - delta.y())
+            self.setGeometry(geo.x(), geo.y() + delta.y(), geo.width(), new_height)
+        elif self._resize_direction == 'bottom':
+            new_height = max(self.minimumHeight(), geo.height() + delta.y())
+            self.setGeometry(geo.x(), geo.y(), geo.width(), new_height)
+        elif self._resize_direction == 'top_left':
+            new_width = max(self.minimumWidth(), geo.width() - delta.x())
+            new_height = max(self.minimumHeight(), geo.height() - delta.y())
+            self.setGeometry(geo.x() + delta.x(), geo.y() + delta.y(), new_width, new_height)
+        elif self._resize_direction == 'top_right':
+            new_width = max(self.minimumWidth(), geo.width() + delta.x())
+            new_height = max(self.minimumHeight(), geo.height() - delta.y())
+            self.setGeometry(geo.x(), geo.y() + delta.y(), new_width, new_height)
+        elif self._resize_direction == 'bottom_left':
+            new_width = max(self.minimumWidth(), geo.width() - delta.x())
+            new_height = max(self.minimumHeight(), geo.height() + delta.y())
+            self.setGeometry(geo.x() + delta.x(), geo.y(), new_width, new_height)
+        elif self._resize_direction == 'bottom_right':
+            new_width = max(self.minimumWidth(), geo.width() + delta.x())
+            new_height = max(self.minimumHeight(), geo.height() + delta.y())
+            self.setGeometry(geo.x(), geo.y(), new_width, new_height)
+
+    def mouseDoubleClickEvent(self, event):
+        """双击标题栏切换最大化"""
+        if not hasattr(self, 'title_bar'):
+            return super().mouseDoubleClickEvent(event)
+        if event.button() == Qt.LeftButton:
+            if self.title_bar.geometry().contains(event.pos()):
+                self._toggle_maximize()
+
+    def _on_frameless_window_changed(self):
+        """无边框窗口设置改变事件"""
+        enabled = self.ui.checkBox_3.isChecked()
+        self.user_config.set('enable_frameless_window', 1 if enabled else 0)
+        # 同步 comboBox_window_style：
+        # 禁用无边框 -> 选"系统默认"(0)；启用 -> 选上次保存的主题（至少为1）
+        combo = self.ui.comboBox_window_style
+        combo.blockSignals(True)
+        if not enabled:
+            combo.setCurrentIndex(0)
+        else:
+            saved_theme = self.user_config.get('window_theme', 0)
+            if saved_theme <= 0:
+                saved_theme = 1
+            combo.setCurrentIndex(saved_theme)
+        combo.blockSignals(False)
+        self.user_config.save_if_dirty()
+        # 显示重启提示
+        QMessageBox.information(self, "提示", "无边框窗口设置已保存，重启启动器后生效。")
+
+    # ============================================================
+    # Event 方法（保留在主文件）
+    # ============================================================
+
+    # 初始窗口设计尺寸（与 demo128.py 中 MainWindow.resize 一致）
+    _BASE_WIDTH = 1366
+    _BASE_HEIGHT = 986
+
+    def resizeEvent(self, event):
+        """窗口大小变化时，等比例缩放所有内容"""
+        super().resizeEvent(event)
+
+        # --- 1. splitter 左右比例 7:3（setStretchFactor 不影响 resize，需手动 setSizes） ---
+        splitter_w = self.ui.splitter.width()
+        left_w = int(splitter_w * 7.5 / 10)
+        right_w = splitter_w - left_w
+        self.ui.splitter.setSizes([left_w, right_w])
+
+        # --- 2. 计算缩放因子 ---
+        cur_w = self.width()
+        cur_h = self.height()
+        sx = cur_w / self._BASE_WIDTH
+        sy = cur_h / self._BASE_HEIGHT
+        scale = min(sx, sy)  # 取较小值保持等比例
+
+        # --- 3. 右侧菜单栏按钮等比例缩放 ---
+        base_btn_h = 50  # 按钮初始高度
+        new_btn_h = max(20, int(base_btn_h * sy))
+        for btn in (self.ui.pushButton_4, self.ui.pushButton_3,
+                    self.ui.pushButton, self.ui.pushButton_5,
+                    self.ui.pushButton_12, self.ui.pushButton_6,
+                    self.ui.pushButton_63, self.ui.pushButton_singleplayer,
+                    self.ui.pushButton_7):
+            btn.setMinimumHeight(new_btn_h)
+            btn.setMaximumHeight(int(new_btn_h * 1.5))
+
+        # --- 4. tab_4 今日推荐：国旗 graphicsView 保持宽高比 ---
+        # 国旗图片原始比例约 4:3，根据窗口缩放
+        base_flag_w, base_flag_h = 280, 210
+        new_flag_w = max(80, int(base_flag_w * scale))
+        new_flag_h = max(60, int(base_flag_h * scale))
+        for gv in (self.ui.graphicsView, self.ui.graphicsView_2):
+            gv.setMinimumSize(new_flag_w, new_flag_h)
+            gv.setMaximumSize(int(new_flag_w * 1.3), int(new_flag_h * 1.3))
+
+        # --- 5. tab_5 多人联机：联机说明 label_8 ---
+        base_label8_h = 240
+        new_label8_h = max(80, int(base_label8_h * sy))
+        self.ui.label_8.setMinimumHeight(new_label8_h)
+
+        # --- 6. tab_6 赞助作者：二维码图片 label_18 ---
+        base_qr_size = 350
+        new_qr_size = max(100, int(base_qr_size * scale))
+        self.ui.label_18.setMinimumSize(new_qr_size, new_qr_size)
+        self.ui.label_18.setMaximumSize(int(new_qr_size * 1.4), int(new_qr_size * 1.4))
+
+        # --- 7. tab_10 检查更新：单位图片 graphicsView_16 / graphicsView_15 ---
+        base_gv16_w, base_gv16_h = 256, 192
+        new_gv16_w = max(80, int(base_gv16_w * scale))
+        new_gv16_h = max(60, int(base_gv16_h * scale))
+        self.ui.graphicsView_16.setMinimumSize(new_gv16_w, new_gv16_h)
+        self.ui.graphicsView_16.setMaximumSize(int(new_gv16_w * 1.5), int(new_gv16_h * 1.5))
+
+        base_gv15_h = 300
+        new_gv15_h = max(80, int(base_gv15_h * scale))
+        self.ui.graphicsView_15.setMinimumSize(0, new_gv15_h)
+        self.ui.graphicsView_15.setMaximumSize(16777215, int(new_gv15_h * 1.3))
+
+        # --- 8. tab_11 数据库页面：阵营图片 graphicsView_3 ---
+        base_gv3_w, base_gv3_h = 350, 270
+        new_gv3_w = max(100, int(base_gv3_w * scale))
+        new_gv3_h = max(80, int(base_gv3_h * scale))
+        self.ui.graphicsView_3.setMinimumSize(new_gv3_w, new_gv3_h)
+        self.ui.graphicsView_3.setMaximumSize(int(new_gv3_w * 1.5), int(new_gv3_h * 1.3))
+
+        # tab_11 科技图标 graphicsView_4~8
+        base_icon_w, base_icon_h = 80, 64
+        max_icon_w, max_icon_h = 160, 128
+        new_icon_min_w = max(40, int(base_icon_w * scale))
+        new_icon_min_h = max(32, int(base_icon_h * scale))
+        new_icon_max_w = max(60, int(max_icon_w * scale))
+        new_icon_max_h = max(48, int(max_icon_h * scale))
+        for gv in (self.ui.graphicsView_4, self.ui.graphicsView_5,
+                    self.ui.graphicsView_6, self.ui.graphicsView_7,
+                    self.ui.graphicsView_8):
+            gv.setMinimumSize(new_icon_min_w, new_icon_min_h)
+            gv.setMaximumSize(new_icon_max_w, new_icon_max_h)
+
+        # tab_11 视频教程 graphicsView_9
+        base_gv9_h = 300
+        new_gv9_h = max(80, int(base_gv9_h * scale))
+        self.ui.graphicsView_9.setMinimumHeight(new_gv9_h)
+
+        # --- 9. tab_7 运行设置：frame_4 设置面板 ---
+        # frame_4 保持固定最小高度 500px，不随窗口缩小而压缩
+        # scrollArea_3 会自动提供滚动条，让用户滚动查看被遮挡的内容
+        self.ui.frame_4.setMinimumHeight(500)
+        # scrollAreaWidgetContents_3 也保持足够高度，防止内容被压缩
+        self.ui.scrollAreaWidgetContents_3.setMinimumHeight(500)
+        # 播放音乐/自定义音乐/自定义首页/默认首页 4个按钮设置最小宽度，
+        # 防止窗口宽度压缩时按钮互相重叠
+        for btn in (self.ui.pushButton_52, self.ui.pushButton_11,
+                    self.ui.pushButton_51, self.ui.pushButton_53):
+            btn.setMinimumWidth(100)
+
+        # --- 10. tab_5 多人联机：label_5 鸣谢区域 ---
+        base_label5_h = 120
+        new_label5_h = max(40, int(base_label5_h * sy))
+        self.ui.label_5.setMinimumHeight(new_label5_h)
+        self.ui.label_5.setMaximumHeight(int(new_label5_h * 1.5))
+
+        # --- 11. tab_2 首页：背景 label ---
+        base_home_label_h = 220
+        new_home_label_h = max(60, int(base_home_label_h * sy))
+        self.ui.label.setMinimumHeight(new_home_label_h)
+
+        # --- 12. tab_22 单位介绍：国旗按钮等比例缩放 ---
+        base_flag_btn_h = 150
+        new_flag_btn_h = max(50, int(base_flag_btn_h * scale))
+        flag_buttons = [
+            self.ui.pushButton_10, self.ui.pushButton_14, self.ui.pushButton_15,
+            self.ui.pushButton_16, self.ui.pushButton_17, self.ui.pushButton_18,
+            self.ui.pushButton_19, self.ui.pushButton_20, self.ui.pushButton_21,
+            self.ui.pushButton_22, self.ui.pushButton_23, self.ui.pushButton_24,
+            self.ui.pushButton_25, self.ui.pushButton_26, self.ui.pushButton_27,
+            self.ui.pushButton_28, self.ui.pushButton_29, self.ui.pushButton_30,
+            self.ui.pushButton_31, self.ui.pushButton_32, self.ui.pushButton_33,
+            self.ui.pushButton_34, self.ui.pushButton_35, self.ui.pushButton_36,
+            self.ui.pushButton_37, self.ui.pushButton_38, self.ui.pushButton_39,
+            self.ui.pushButton_40, self.ui.pushButton_41, self.ui.pushButton_42,
+            self.ui.pushButton_43, self.ui.pushButton_44, self.ui.pushButton_45,
+            self.ui.pushButton_46, self.ui.pushButton_47,
+        ]
+        for btn in flag_buttons:
+            btn.setMinimumHeight(new_flag_btn_h)
+            btn.setMaximumHeight(int(new_flag_btn_h * 1.3))
+
+        # --- 13. tab_11 数据库页面：label_77 标题栏 ---
+        base_title_h = 40
+        new_title_h = max(20, int(base_title_h * scale))
+        self.ui.label_77.setMinimumHeight(new_title_h)
+        self.ui.label_77.setMaximumHeight(int(new_title_h * 1.5))
+
+        # --- 14. tab_10 检查更新：label_113 标题栏 ---
+        self.ui.label_113.setMinimumHeight(new_title_h)
+
+        # --- 15. tab_10/tab_11：label_105/label_64 描述文字最小宽度 ---
+        base_desc_w = 300
+        new_desc_w = max(100, int(base_desc_w * sx))
+        self.ui.label_105.setMinimumWidth(new_desc_w)
+        self.ui.label_64.setMinimumWidth(new_desc_w)
+
+    @property
+    def waw_global_data_window(self):
+        """懒加载：首次访问时才创建 WawGlobalDataWindow"""
+        if self._waw_global_data_window is None:
+            try:
+                from launcher_lib.ui.waw_global_data_window import WawGlobalDataWindow
+                log_info('[WAWlauncher_1.32.py] waw_global_data_window: 首次访问，开始创建 WawGlobalDataWindow', force=True)
+                self._waw_global_data_window = WawGlobalDataWindow(
+                    rulesmd_value=self.rulesmd_value,
+                    csf_value=self.csf_value,
+                    map_value=self.map_value,
+                )
+                log_info('[WAWlauncher_1.32.py] waw_global_data_window: WawGlobalDataWindow 创建完成', force=True)
+            except Exception as e:
+                log_error(f'[WAWlauncher_1.32.py] waw_global_data_window: 创建 WawGlobalDataWindow 失败 - {e}')
+                logging.critical(traceback.format_exc())
+                return None
+        return self._waw_global_data_window
+
+    def closeEvent(self, event):
+        log_info('[WAWlauncher_1.32.py] closeEvent: 启动器关闭事件触发', force=True)
+        def stop_server(server_name):
+            checkcmd = f'nssm status {server_name}'
+            result = subrun(
+                checkcmd, stdout=subprocess.PIPE, text=True, shell=True)
+            code = result.returncode
+            output = result.stdout
+            if code != 0:
+                return 0
+            if code == 0 and ('SERVICE_RUNNING' in output or 'SERVICE_PAUSED' in output):  #服务正在运行中
+                logging.info(f'检测到{server_name}服务正在运行中，正在关闭...')
+                stopcmd = f'nssm stop {server_name}'
+                subrun(stopcmd, shell=True)
+                logging.info(f'已关闭{server_name}服务')
+            return 1
+
+        ulist = []
+        for key in self.online_mapping:
+            ulist.append(key)
+
+        for key in ulist:
+            server_name = self.get_server_name(key) 
+            stop_server(server_name)
+            for i in range(1, 5):
+                temp_sn = server_name + f'_{i}'
+                label = stop_server(temp_sn)
+                if label == 0: # 说明之后的服务都没有
+                    break
+        # 保存强制窗口化设置
+        with open(self.force_windowed_path, 'w') as f:
+            if self.ui.checkBox.isChecked():
+                f.write('1')
+                self.user_config.set('force_windowed', 1)
+            else:
+                f.write('0')
+                self.user_config.set('force_windowed', 0)
+        
+        # 保存无边框窗口设置
+        if self.ui.checkBox_3.isChecked():
+            self.user_config.set('enable_frameless_window', 1)
+        else:
+            self.user_config.set('enable_frameless_window', 0)
+        
+        # 关闭时统一保存用户配置
+        log_info('[WAWlauncher_1.32.py] closeEvent: 保存用户配置', force=True)
+        self.user_config.save_if_dirty()
+        
+        if self.game_thread.isRunning():
+            self.game_thread.stop()
+
+        # 停止 ping 扫描线程
+        self._stop_ping_scan()
+
+        # 直接终止后台线程，不等待（避免关闭时卡顿）
+        for t in [self.my_thread, self.init_thread, self.detect_online_thread, self.online_thread]:
+            try:
+                if t is not None and t.isRunning():
+                    t.quit()
+                    t.terminate()
+            except Exception as e:
+                log_warning(f'[WAWlauncher_1.32.py] closeEvent: 终止线程时出错 - {e}')
+
+        # 以防万一，恢复tmp文件
+        base_name = self.paths.start_game_cn_exe
+        tmp_name = base_name + '.tmp'
+        if not os.path.exists(base_name) and os.path.exists(tmp_name):
+            os.rename(tmp_name, base_name)
+        self.update_window.close()
+        self.resolusion_setting_window.close()
+        self.kbn_label.close()
+        self.kbn_frame.close()
+        if hasattr(self, 'kbn_bubble') and self.kbn_bubble is not None:
+            self.kbn_bubble.close()
+        if self._record_system_window is not None:
+            self._record_system_window.close()
+        if self._kanbanniang_style_window is not None:
+            self._kanbanniang_style_window.close()
+        if self._style_change_window is not None:
+            self._style_change_window.close()
+        if self._waw_database_window is not None:
+            self._waw_database_window.close()
+        if self._waw_global_data_window is not None:
+            self._waw_global_data_window.close()
+        if self._singleplayer_window is not None:
+            self._singleplayer_window.close()
+        if self._multiplayer_window is not None:
+            self._multiplayer_window.close()
+        log_info('[WAWlauncher_1.32.py] closeEvent: 启动器关闭完成', force=True)
+
+    # ============================================================
+    # 核心工具方法（保留在主文件）
+    # ============================================================
+
+    def read_file(self, filename, single=False):
+        """尝试多种编码读取文本文件，返回内容或 None"""
+        # 优先 utf-8，其次 gbk（gb2312 是其子集，无需单独列出），最后 windows-1252 兜底
+        encodings = ['utf-8', 'gbk', 'windows-1252']
+        for enc in encodings:
+            try:
+                with open(filename, 'r', encoding=enc, errors='strict') as f:
+                    return f.readline() if single else f.readlines()
+            except (UnicodeDecodeError, LookupError):
+                logging.warning(f'编码 {enc} 读取 {filename} 失败，尝试下一种编码...')
+            except Exception as e:
+                logging.error(f'读取文件 {filename} 出错: {repr(e)}')
+                return None
+        logging.error(f'所有编码均无法读取文件: {filename}')
+        return None
+
+    def box(self):
+        box_text = f"遇到问题，无法连接服务器，请尝试以下操作：\n1. 请检查网络是否畅通，若网络畅通，请重启启动器多次尝试\n2. 请插上网线后再次尝试，WIFI不稳定容易导致下载失败\n3. 请关闭游戏加速器、VPN、第三方局域网平台，并重启电脑\n4. 请在下载游戏时，不要连接世界战火的多人联机服务器\n5. 部分网吧的网络环境设置特殊，无法下载\n6. 部分网络运营商(比如北京移动)不友好，无法下载\n7. 若多次下载失败，可以尝试更换网络下载(比如手机热点)\n8. 若仍然无法解决，请通过群文件中的导航页，在网盘中下载解压缩包版本"
+        QMessageBox.information(
+                        self, "网络无法连接", box_text)
+
+
+if __name__ == '__main__':
+
+    # ---- 全局异常钩子：确保任何未捕获的异常都记录到报错文档 ----
+    def _global_exception_hook(exc_type, exc_value, exc_tb):
+        """全局异常钩子，捕获所有未处理的异常并写入日志"""
+        import traceback as _tb
+        error_text = ''.join(_tb.format_exception(exc_type, exc_value, exc_tb))
+        logging.critical(f'[全局未捕获异常] {exc_type.__name__}: {exc_value}')
+        logging.critical(error_text)
+        # 同时输出到 stderr（方便调试）
+        sys.__excepthook__(exc_type, exc_value, exc_tb)
+
+    sys.excepthook = _global_exception_hook
+
+    # ---- PyQt5 未处理异常钩子（信号槽中的异常不会触发 sys.excepthook） ----
+    def _qt_message_handler(msg_type, context, msg):
+        """Qt 消息处理器，捕获 Qt 内部的警告和错误"""
+        if msg_type == QtCore.QtCriticalMsg or msg_type == QtCore.QtFatalMsg:
+            logging.critical(f'[Qt Critical] {msg} (file: {context.file}, line: {context.line})')
+        elif msg_type == QtCore.QtWarningMsg:
+            logging.warning(f'[Qt Warning] {msg}')
+
+    QtCore.qInstallMessageHandler(_qt_message_handler)
+
+    if not is_admin():
+        windll.shell32.ShellExecuteW(
+            None, "runas", sys.executable, " ".join(sys.argv), None, 1)
+        sys.exit(0)
+    logging.info("启动器正在以管理员权限运行，您无需手动申请管理员")
+    app = QApplication(sys.argv)
+    try:
+        paths = PathConfig()
+        # 在主窗口初始化前关闭 splash 画面，避免遮挡初始化过程中弹出的提示框
+        # （仅在 PyInstaller --splash 打包时生效）
+        try:
+            import pyi_splash
+            pyi_splash.close()
+        except ImportError:
+            pass  # 非打包环境下直接跳过
+        window = Window(paths=paths)
+        window.show()
+        sys.exit(app.exec_())
+    except Exception as e:
+        error_msg(e)
+        logging.error(e)
+        logging.error(traceback.format_exc())
