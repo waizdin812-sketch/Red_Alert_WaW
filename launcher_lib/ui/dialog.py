@@ -1,0 +1,429 @@
+from launcher_lib.ui import resolution_setting, kanbanniang_style
+from PyQt5.QtCore import Qt, QEvent
+from PyQt5 import QtCore, QtGui, QtWidgets
+from PyQt5.QtWidgets import QDialog
+from launcher_lib.styles.style import (
+    SCALE_FACTOR as STYLE_SCALE_FACTOR,
+)
+
+def set_context_dialog(window_obj=None, scale_factor=None):
+    """Set module-level context objects used by helper functions."""
+    global window, SCALE_FACTOR
+    if window_obj is not None:
+        window = window_obj
+    if scale_factor is not None:
+        SCALE_FACTOR = scale_factor
+
+
+class BubbleWidget(QtWidgets.QWidget):
+    """自绘气泡控件：圆角矩形 + 三角尾巴 + 淡入淡出动画，替代原来的 QLabel + OverlayWidget 组合"""
+
+    def __init__(self, parent=None, windowset=True):
+        super().__init__(parent)
+        self._windowset = windowset
+
+        if not self._windowset:
+            self.setWindowFlags(Qt.FramelessWindowHint | Qt.Tool)
+            self.setAttribute(Qt.WA_TranslucentBackground)
+
+        # ---------- 外观参数 ----------
+        self._bg_color = QtGui.QColor('#f5f6fa')
+        self._text_color = QtGui.QColor('#2f3640')
+        self._border_color = QtGui.QColor('#2f3640')
+        self._border_width = 3
+        self._radius = 15
+        self._padding = 12
+        self._tail_size = 16          # 三角尾巴的宽度
+        self._tail_on_right = False   # 尾巴朝向：False=朝左（看板娘在左边），True=朝右
+
+        # ---------- 文字 ----------
+        self._text = ''
+        self._font = QtGui.QFont('微软雅黑', int(15 * STYLE_SCALE_FACTOR))
+        self._image_path = None       # 可选的图片路径
+        self._cached_doc = None       # 缓存的 QTextDocument，避免 paintEvent 中重复创建
+        self._cached_path = None      # 缓存的气泡绘制路径，避免 paintEvent 中重复计算
+        self._cached_path_size = (0, 0)  # 缓存路径对应的控件尺寸
+        self._cached_tail_dir = None  # 缓存路径对应的尾巴方向
+
+        # ---------- 淡入淡出动画 ----------
+        self.setWindowOpacity(0.0) if not self._windowset else None
+        self._opacity = 0.0
+        self._fade_in_anim = QtCore.QPropertyAnimation(self, b"bubbleOpacity")
+        self._fade_in_anim.setDuration(300)
+        self._fade_in_anim.setStartValue(0.0)
+        self._fade_in_anim.setEndValue(1.0)
+        self._fade_in_anim.setEasingCurve(QtCore.QEasingCurve.OutCubic)
+
+        self._fade_out_anim = QtCore.QPropertyAnimation(self, b"bubbleOpacity")
+        self._fade_out_anim.setDuration(200)
+        self._fade_out_anim.setStartValue(1.0)
+        self._fade_out_anim.setEndValue(0.0)
+        self._fade_out_anim.setEasingCurve(QtCore.QEasingCurve.InCubic)
+        self._fade_out_anim.finished.connect(self._on_fade_out_done)
+
+        self._visible_flag = False  # 逻辑可见状态
+
+    # ---- Qt 自定义属性，用于 QPropertyAnimation ----
+    def _get_bubble_opacity(self):
+        return self._opacity
+
+    def _set_bubble_opacity(self, val):
+        self._opacity = val
+        if not self._windowset:
+            self.setWindowOpacity(val)
+        self.update()
+
+    bubbleOpacity = QtCore.pyqtProperty(float, _get_bubble_opacity, _set_bubble_opacity)
+
+    # ---- 公开接口 ----
+
+    def setText(self, text, image_path=None):
+        """设置气泡文字（支持富文本），可选附带图片"""
+        self._text = text
+        self._image_path = image_path
+        # 预构建 QTextDocument 缓存
+        doc = QtGui.QTextDocument()
+        doc.setDefaultFont(self._font)
+        doc.setTextWidth(300)
+        doc.setHtml(self._text)
+        self._cached_doc = doc
+        self._recalc_size()
+        self.update()
+
+    def showBubble(self, kbnx, kbny, kbn_width, kbn_height, container_width, container_height):
+        """在看板娘旁边显示气泡，自动计算位置和尾巴方向
+        
+        参数:
+            kbnx, kbny: 看板娘左上角坐标
+            kbn_width, kbn_height: 看板娘尺寸
+            container_width, container_height: 容器（窗口或屏幕）尺寸
+        """
+        self._recalc_size()
+        bw, bh = self.width(), self.height()
+
+        # 默认气泡在看板娘右侧
+        bx = kbnx + kbn_width
+        self._tail_on_right = False  # 尾巴朝左指向看板娘
+
+        # 如果右侧放不下，放到左侧
+        if bx + bw > container_width:
+            bx = kbnx - bw
+            self._tail_on_right = True  # 尾巴朝右指向看板娘
+
+        # 垂直位置：对齐看板娘上部 1/8 处
+        by = int(kbny + kbn_height / 8)
+        # 如果超出下边界
+        if by + bh > container_height:
+            by = int(container_height - bh - 10)
+
+        self.move(int(bx), int(by))
+        self._visible_flag = True
+
+        # 停止可能正在进行的动画
+        self._fade_out_anim.stop()
+        self._fade_in_anim.stop()
+
+        self.show()
+        self.raise_()
+        self._fade_in_anim.setStartValue(self._opacity)
+        self._fade_in_anim.setEndValue(1.0)
+        self._fade_in_anim.start()
+
+    def hideBubble(self):
+        """淡出隐藏气泡"""
+        if not self._visible_flag:
+            return
+        self._visible_flag = False
+        self._fade_in_anim.stop()
+        self._fade_out_anim.stop()
+        self._fade_out_anim.setStartValue(self._opacity)
+        self._fade_out_anim.setEndValue(0.0)
+        self._fade_out_anim.start()
+
+    def closeBubble(self):
+        """立即关闭气泡（无动画）"""
+        self._visible_flag = False
+        self._fade_in_anim.stop()
+        self._fade_out_anim.stop()
+        self._opacity = 0.0
+        self.hide()
+
+    def isVisibleBubble(self):
+        """返回气泡的逻辑可见状态"""
+        return self._visible_flag
+
+    # ---- 内部方法 ----
+
+    def _recalc_size(self):
+        """根据文字内容重新计算控件大小"""
+        doc = self._cached_doc
+        if doc is None:
+            doc = QtGui.QTextDocument()
+            doc.setDefaultFont(self._font)
+            doc.setTextWidth(300)
+            doc.setHtml(self._text)
+            self._cached_doc = doc
+
+        text_w = int(doc.idealWidth())
+        text_h = int(doc.size().height())
+
+        # 加上内边距和尾巴空间
+        total_w = text_w + self._padding * 2 + self._tail_size + self._border_width * 2
+        total_h = text_h + self._padding * 2 + self._border_width * 2
+
+        self.setFixedSize(int(total_w), int(total_h))
+
+    def _build_bubble_path(self, w, h):
+        """构建气泡绘制路径（圆角矩形 + 三角尾巴），结果会被缓存"""
+        tail = self._tail_size
+        bw = self._border_width
+
+        # 计算气泡矩形区域（为尾巴留出空间）
+        if self._tail_on_right:
+            rect = QtCore.QRectF(bw, bw, w - tail - bw * 2, h - bw * 2)
+        else:
+            rect = QtCore.QRectF(tail + bw, bw, w - tail - bw * 2, h - bw * 2)
+
+        path = QtGui.QPainterPath()
+        r = self._radius
+        path.addRoundedRect(rect, r, r)
+
+        # 三角尾巴
+        tail_path = QtGui.QPainterPath()
+        cy = h * 0.5
+        tail_h = min(h * 0.3, 30)
+
+        if self._tail_on_right:
+            tx = rect.right()
+            tail_path.moveTo(tx, cy - tail_h / 2)
+            tail_path.lineTo(tx + tail, cy)
+            tail_path.lineTo(tx, cy + tail_h / 2)
+        else:
+            tx = rect.left()
+            tail_path.moveTo(tx, cy - tail_h / 2)
+            tail_path.lineTo(tx - tail, cy)
+            tail_path.lineTo(tx, cy + tail_h / 2)
+
+        tail_path.closeSubpath()
+        combined = path.united(tail_path)
+
+        self._cached_path = combined
+        self._cached_path_rect = rect
+        self._cached_path_size = (w, h)
+        self._cached_tail_dir = self._tail_on_right
+        return combined, rect
+
+    def paintEvent(self, event):
+        painter = QtGui.QPainter(self)
+        painter.setRenderHint(QtGui.QPainter.Antialiasing)
+
+        if self._windowset:
+            painter.setOpacity(self._opacity)
+
+        w, h = self.width(), self.height()
+
+        # 使用缓存的路径（仅在尺寸或尾巴方向变化时重建）
+        if (self._cached_path is None
+                or self._cached_path_size != (w, h)
+                or self._cached_tail_dir != self._tail_on_right):
+            path, rect = self._build_bubble_path(w, h)
+        else:
+            path = self._cached_path
+            rect = self._cached_path_rect
+
+        # 填充背景
+        painter.setBrush(QtGui.QBrush(self._bg_color))
+        painter.setPen(QtGui.QPen(self._border_color, self._border_width))
+        painter.drawPath(path)
+
+        # ---------- 绘制文字（使用缓存的 QTextDocument）----------
+        text_rect = rect.adjusted(self._padding, self._padding, -self._padding, -self._padding)
+        doc = self._cached_doc
+        if doc is not None:
+            doc.setTextWidth(text_rect.width())
+            painter.translate(text_rect.topLeft())
+            doc.drawContents(painter)
+
+        painter.end()
+
+    def _on_fade_out_done(self):
+        """淡出动画完成后真正隐藏"""
+        if not self._visible_flag:
+            self.hide()
+
+
+class ResolutionSetting(QDialog):
+    def __init__(self):
+        super().__init__()
+        self.ui = resolution_setting.Ui_Dialog()
+        self.ui.setupUi(self)
+        self.ui.label_2.setAttribute(
+            QtCore.Qt.WA_TransparentForMouseEvents)  # 没啥用
+        # self.setWindowFlags(self.windowFlags() | Qt.WindowStaysOnTopHint)
+
+
+
+class KanbanniangStyle(QDialog):
+    """看板娘风格选择窗口 — 卡片式可折叠角色选择器"""
+
+    # 双击动画按钮信号
+    animationDoubleClicked = QtCore.pyqtSignal(str, str, str)
+
+    def __init__(self):
+        super().__init__()
+        self.ui = kanbanniang_style.Ui_Dialog()
+        self.ui.setupUi(self)
+
+        # 角色卡片引用字典: {(kbn_type, hero_name): HeroCard}
+        self.hero_cards = {}
+
+        self.ui.pushButton.clicked.connect(self.ok_function)
+        self.ui.pushButton_3.clicked.connect(self.no_function)
+
+        # 回车 = OK
+        self.ui.pushButton.setDefault(True)
+
+        # 连接双击信号
+        self.animationDoubleClicked.connect(self.on_animation_double_clicked)
+
+    def eventFilter(self, obj, event):
+        # 移除错误的鼠标点击事件处理，避免点击任何地方都触发ok_function
+        # 只处理特定的事件类型，而不是所有鼠标点击
+        return super().eventFilter(obj, event)
+
+    def get_card(self, kbn_type, hero_name):
+        """获取指定角色的卡片控件"""
+        return self.hero_cards.get((kbn_type, hero_name))
+
+    def on_animation_clicked(self, kbn_type, hero_name, animation_key):
+        """动画按钮被点击时的回调（由 kanbanniang_mixin 连接）"""
+        # 由 mixin 中的 kanbanniang_style_select 处理
+        pass
+
+    def on_animation_double_clicked(self, kbn_type, hero_name, animation_key):
+        """动画按钮双击事件：自动应用并关闭窗口"""
+        # 更新临时选中状态
+        window.kbn_temp_selected = [kbn_type, animation_key, hero_name]
+        # 直接应用更改并关闭窗口
+        self.ok_function()
+
+    # =========================
+    # OK
+    # =========================
+    def ok_function(self):
+        # ---- 重入锁：防止用户疯狂双击/快速切换时，ok_function 被并行多次调用 ----
+        # 双击事件与"单击后按确定"最终都会走到这里，所以只需在此处加一道锁即可覆盖两条路径。
+        if getattr(window, '_kbn_switching', False):
+            return
+        window._kbn_switching = True
+
+        # ---- 切换期间先停动画定时器，避免 change_kbn_image 边读边写 _pixmap_cache 踩空 ----
+        timer_was_running = False
+        try:
+            if hasattr(window, 'kbn_timer') and window.kbn_timer.isActive():
+                window.kbn_timer.stop()
+                timer_was_running = True
+        except Exception:
+            pass
+
+        try:
+            # 获取新看板娘的类型和ID
+            kbn_type = window.kbn_temp_selected[0]
+            number = window.kbn_temp_selected[1]
+            heroname = window.kbn_temp_selected[2]
+
+            # 确保新选中的看板娘动画帧已加载（懒加载保护）
+            window._ensure_kbn_loaded(kbn_type, heroname, number)
+
+            # 修改看板娘
+            window.kbn_path = window.kbn_image_paths[kbn_type][heroname][number][0]
+            window.kbn_total_frames = len(window.kbn_image_paths[kbn_type][heroname][number])
+            h, w, ch = window.kbn_path.shape
+            image = QtGui.QImage(window.kbn_path.data, w, h, ch*w, QtGui.QImage.Format_RGBA8888).copy()
+            pixmap = QtGui.QPixmap.fromImage(image)
+
+            if not pixmap.isNull():
+                width = pixmap.width()
+                height = pixmap.height()
+                window.kbn_width = window.kbn_height * width / height
+            if window.kbn_windowset:
+                window.kbny = window.size().height() - window.kbn_height
+            else:
+                window.kbny = window.available_height - window.kbn_height
+            window.kbn_label.setPixmap(pixmap)
+            window.kbn_label.setGeometry(window.kbnx, window.kbny, window.kbn_width, window.kbn_height)
+
+            # 记录变量
+            window.kbn_selected = window.kbn_temp_selected.copy()
+
+            # 重建 QPixmap 缓存（切换了看板娘动画）
+            window._build_pixmap_cache()
+            # 切换完成后把播放索引归零，避免用旧索引访问新缓存时越界
+            window.current_kbn_index = 0
+
+            # 关闭窗口
+            self.hide()
+            window.kbn_frame.hide()
+
+            # 更新本地数据（通过统一配置）
+            window.user_config.set_kbn_selected(kbn_type, number, heroname)
+            window.user_config.save()
+        finally:
+            # ---- 无论是否异常，都要恢复 timer 和释放锁 ----
+            try:
+                if timer_was_running and hasattr(window, 'kbn_timer'):
+                    window.kbn_timer.start(160)
+            except Exception:
+                pass
+            window._kbn_switching = False
+
+    # =========================
+    # Cancel
+    # =========================
+    def no_function(self):
+        window.kbn_frame.hide()
+        self.hide()
+        window.kbn_temp_selected = window.kbn_selected.copy()
+        # 恢复 UI 选中状态到实际选中的看板娘
+        self._restore_selection()
+
+    # =========================
+    # 回车 / ESC
+    # =========================
+    def keyPressEvent(self, event):
+
+        if event.key() in (Qt.Key_Return, Qt.Key_Enter):
+            self.ok_function()
+            return
+
+        if event.key() == Qt.Key_Escape:
+            self.no_function()
+            return
+
+        super().keyPressEvent(event)
+
+    # =========================
+    # 关闭事件
+    # =========================
+    def closeEvent(self, event):
+        if window.kbn_temp_selected == window.kbn_selected:
+            return
+        # 恢复 UI 选中状态
+        self._restore_selection()
+        window.kbn_temp_selected = window.kbn_selected.copy()
+
+    def _restore_selection(self):
+        """恢复 UI 到实际选中的看板娘状态"""
+        # 清除临时选中的卡片高亮
+        old_key = (window.kbn_temp_selected[0], window.kbn_temp_selected[2])
+        old_card = self.hero_cards.get(old_key)
+        if old_card:
+            old_card.clearSelection()
+            old_card.setActive(False)
+
+        # 恢复实际选中的卡片高亮
+        sel_key = (window.kbn_selected[0], window.kbn_selected[2])
+        sel_card = self.hero_cards.get(sel_key)
+        if sel_card:
+            sel_card.setAnimSelected(window.kbn_selected[1])
+            sel_card.setActive(True)

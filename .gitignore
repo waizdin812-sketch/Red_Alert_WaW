@@ -1,4 +1,10 @@
 /.temp
+/.vscode
+__pycache__/
+*.pyc
+/build
+/dist
+/Saved Games
 /image
 /Rmcache
 /Shaders
@@ -7,12 +13,18 @@
 /Taunts
 /WinIPBroadcast
 *.mix
+*.vxl
+*.map
+*.yrm
+*.shp
 edge.exe
 click.exe
 nssm.exe
 n2n.exe
+gamemd*.exe
 RegSetMD.exe
 StartGame.exe
+Syringe.exe
 报错文档.txt
 Woldata.key
 Woldata_old.key

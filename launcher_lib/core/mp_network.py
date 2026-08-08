@@ -1,0 +1,643 @@
+# -*- coding: utf-8 -*-
+"""
+多人游戏网络通信模块
+
+通信架构：
+- 房间发现：UDP 广播（端口 19850）
+- 房间内通信：TCP 点对点（端口 19851）
+- 消息格式：JSON + 长度前缀（4字节大端）
+
+协议消息类型：
+- room_info: 房间广播信息
+- join_request: 加入房间请求
+- join_response: 加入房间响应
+- player_update: 玩家配置更新
+- settings_sync: 房主设置同步
+- ready_state: 准备状态变更
+- game_start: 开始游戏（附带 spawn.ini 内容）
+- chat_message: 聊天消息
+- player_left: 玩家离开
+- kick_player: 踢出玩家
+"""
+
+import json
+import struct
+import socket
+import threading
+import time
+import logging
+
+from PyQt5.QtCore import QThread, pyqtSignal, QTimer
+
+
+# ============================================================
+# 常量定义
+# ============================================================
+
+UDP_BROADCAST_PORT = 19850  # 房间发现广播端口
+TCP_ROOM_PORT = 19851       # 房间内 TCP 通信端口
+BROADCAST_INTERVAL = 1.0    # 广播间隔（秒）
+HEARTBEAT_INTERVAL = 3.0    # 心跳间隔（秒）
+HEARTBEAT_TIMEOUT = 10.0    # 心跳超时（秒）
+MAX_MSG_SIZE = 65536        # 最大消息大小
+
+
+# ============================================================
+# 消息编解码
+# ============================================================
+
+def encode_message(msg_dict):
+    """将消息字典编码为 [4字节长度前缀] + [JSON字节]"""
+    data = json.dumps(msg_dict, ensure_ascii=False).encode('utf-8')
+    length = struct.pack('>I', len(data))
+    return length + data
+
+
+def decode_message(data):
+    """从字节数据解码消息字典"""
+    return json.loads(data.decode('utf-8'))
+
+
+def recv_message(sock, timeout=10.0):
+    """从 TCP socket 接收一条完整消息，返回字典或 None。
+
+    timeout 仅用于等待第一个字节（消息头），一旦开始读取消息体则不再超时，
+    避免频繁切换 socket 全局 timeout 导致并发读写时序混乱。
+    返回 None 有两种情况：
+      - timed_out=True：等待超时，连接本身正常（调用方可继续等待/发心跳）
+      - timed_out=False（连接断开/解析失败）：调用方应断线处理
+    为区分两种情况，返回 (None, True) 或 (None, False)，成功时返回 (dict, False)。
+    """
+    import select as _select
+    try:
+        # 用 select 等待可读，不修改 socket 全局 timeout
+        ready = _select.select([sock], [], [], timeout)
+        if not ready[0]:
+            # 超时，连接正常，只是没有新消息
+            return None, True
+        # 读取4字节长度前缀（socket 已有数据，设短超时防止卡死）
+        sock.settimeout(30.0)
+        header = b''
+        while len(header) < 4:
+            chunk = sock.recv(4 - len(header))
+            if not chunk:
+                return None, False  # 连接断开
+            header += chunk
+        msg_len = struct.unpack('>I', header)[0]
+        if msg_len > MAX_MSG_SIZE:
+            # 消息过大：必须消费掉数据体，否则后续消息全部错位
+            remaining = msg_len
+            while remaining > 0:
+                chunk = sock.recv(min(4096, remaining))
+                if not chunk:
+                    return None, False
+                remaining -= len(chunk)
+            logging.warning(f'[recv_message] 丢弃超大消息: {msg_len} bytes')
+            return None, True  # 视为超时（消息丢弃，连接正常）
+        # 读取消息体
+        body = b''
+        while len(body) < msg_len:
+            chunk = sock.recv(min(4096, msg_len - len(body)))
+            if not chunk:
+                return None, False  # 连接断开
+            body += chunk
+        return decode_message(body), False
+    except (ConnectionError, OSError) as e:
+        logging.debug(f'[recv_message] 连接错误: {e}')
+        return None, False
+    except Exception as e:
+        logging.debug(f'[recv_message] 解析错误: {e}')
+        return None, False
+
+
+def send_message(sock, msg_dict):
+    """通过 TCP socket 发送一条消息"""
+    try:
+        data = encode_message(msg_dict)
+        sock.sendall(data)
+        return True
+    except (ConnectionError, OSError) as e:
+        logging.debug(f'[send_message] 发送失败: {e}')
+        return False
+
+
+# ============================================================
+# UDP 房间广播器（房主使用）
+# ============================================================
+
+class RoomBroadcaster(QThread):
+    """房主定期 UDP 广播房间信息，供其他玩家发现"""
+
+    def __init__(self, room_info, broadcast_addr='255.255.255.255', my_ip=None, parent=None):
+        """
+        room_info: dict, 包含 room_name, host_name, map_name, mode_name,
+                   current_players, max_players, host_ip, host_port
+        broadcast_addr: 广播地址（虚拟子网的广播地址）
+        my_ip: 本实例的 n2n 虚拟 IP，用于绑定发包网卡，确保广播源IP正确。
+               同机双开时必须传入，否则两个实例的广播包源IP会混淆。
+        """
+        super().__init__(parent)
+        self.room_info = room_info
+        self.broadcast_addr = broadcast_addr
+        self.my_ip = my_ip  # 绑定发包网卡用的虚拟IP
+        self._running = False
+
+    def update_room_info(self, room_info):
+        """更新房间信息（线程安全）"""
+        self.room_info = room_info
+
+    def run(self):
+        self._running = True
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        sock.settimeout(1.0)
+        # 绑定到虚拟IP网卡，确保广播包源IP是虚拟IP而非物理IP
+        # 同机双开时两个实例各自绑定自己的虚拟IP，广播包源IP不会混淆
+        if self.my_ip:
+            try:
+                sock.bind((self.my_ip, 0))
+            except OSError as e:
+                logging.warning(f'[RoomBroadcaster] 绑定虚拟IP {self.my_ip} 失败，使用默认网卡: {e}')
+
+        while self._running:
+            try:
+                msg = {
+                    'type': 'room_info',
+                    'data': self.room_info,
+                    'timestamp': time.time(),
+                }
+                data = json.dumps(msg, ensure_ascii=False).encode('utf-8')
+                sock.sendto(data, (self.broadcast_addr, UDP_BROADCAST_PORT))
+            except Exception as e:
+                logging.debug(f'[RoomBroadcaster] 广播失败: {e}')
+            # 等待间隔
+            for _ in range(int(BROADCAST_INTERVAL * 10)):
+                if not self._running:
+                    break
+                time.sleep(0.1)
+
+        sock.close()
+
+    def stop(self):
+        self._running = False
+
+
+# ============================================================
+# UDP 房间发现监听器（客户端使用）
+# ============================================================
+
+class RoomDiscovery(QThread):
+    """监听 UDP 广播，发现可用房间"""
+
+    # 信号：发现/更新房间列表 {host_ip: room_info_dict}
+    rooms_updated = pyqtSignal(dict)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._running = False
+        self._rooms = {}  # {host_ip: {'info': dict, 'last_seen': float}}
+
+    def run(self):
+        self._running = True
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        # SO_REUSEPORT 允许多个进程绑定同一端口，实现同机多实例
+        try:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+        except (AttributeError, OSError):
+            pass
+        try:
+            sock.bind(('', UDP_BROADCAST_PORT))
+        except OSError as e:
+            logging.error(f'[RoomDiscovery] 绑定端口失败: {e}')
+            return
+        sock.settimeout(1.0)
+
+        while self._running:
+            try:
+                data, addr = sock.recvfrom(4096)
+                msg = json.loads(data.decode('utf-8'))
+                if msg.get('type') == 'room_info':
+                    room_data = msg.get('data', {})
+                    # 优先使用房主在 JSON 中声明的 host_ip（n2n 虚拟 IP），
+                    # 回退到 UDP 源地址（同机双开时 UDP 源地址可能是物理 IP，不可靠）
+                    host_ip = room_data.get('host_ip') or addr[0]
+                    room_data['host_ip'] = host_ip
+                    self._rooms[host_ip] = {
+                        'info': room_data,
+                        'last_seen': time.time(),
+                    }
+            except socket.timeout:
+                pass
+            except Exception as e:
+                logging.debug(f'[RoomDiscovery] 接收错误: {e}')
+
+            # 清理超时房间（超过 5 秒未收到广播即视为房间已关闭）
+            now = time.time()
+            expired = [k for k, v in self._rooms.items() if now - v['last_seen'] > 5.0]
+            for k in expired:
+                del self._rooms[k]
+
+            # 发射信号
+            rooms_dict = {k: v['info'] for k, v in self._rooms.items()}
+            self.rooms_updated.emit(rooms_dict)
+
+        sock.close()
+
+    def stop(self):
+        self._running = False
+
+
+# ============================================================
+# TCP 房间服务端（房主使用）
+# ============================================================
+
+class RoomServer(QThread):
+    """房主的 TCP 服务端，接受客户端连接，处理消息"""
+
+    # 信号
+    player_joined = pyqtSignal(dict)      # 新玩家加入 {'player_id', 'player_name', 'ip'}
+    player_left = pyqtSignal(str)         # 玩家离开 (player_id)
+    player_config_updated = pyqtSignal(str, dict)  # 玩家配置更新 (player_id, config)
+    player_ready_changed = pyqtSignal(str, bool)   # 玩家准备状态变更 (player_id, ready)
+    chat_received = pyqtSignal(str, str)  # 聊天消息 (player_name, message)
+
+    def __init__(self, host_ip='0.0.0.0', port=TCP_ROOM_PORT, max_players=8, parent=None):
+        super().__init__(parent)
+        self.host_ip = host_ip
+        self.port = port
+        self.max_players = max_players
+        self._running = False
+        self._clients = {}  # {player_id: {'sock': socket, 'name': str, 'ip': str, 'ready': bool}}
+        self._lock = threading.Lock()
+        self._ai_count_callback = None  # 可设置为一个返回当前AI占位数的回调函数
+
+    def run(self):
+        self._running = True
+        self._server_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self._server_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            self._server_sock.bind((self.host_ip, self.port))
+            self._server_sock.listen(8)
+            self._server_sock.settimeout(1.0)
+        except OSError as e:
+            logging.error(f'[RoomServer] 绑定失败: {e}')
+            return
+
+        logging.info(f'[RoomServer] 服务端启动，监听 {self.host_ip}:{self.port}')
+
+        while self._running:
+            try:
+                client_sock, addr = self._server_sock.accept()
+                # 为每个客户端启动一个处理线程
+                t = threading.Thread(target=self._handle_client, args=(client_sock, addr), daemon=True)
+                t.start()
+            except socket.timeout:
+                continue
+            except OSError:
+                break
+
+        # 关闭所有客户端连接
+        with self._lock:
+            for pid, info in self._clients.items():
+                try:
+                    info['sock'].close()
+                except Exception:
+                    pass
+            self._clients.clear()
+        self._server_sock.close()
+        logging.info('[RoomServer] 服务端已关闭')
+
+    def _handle_client(self, sock, addr):
+        """处理单个客户端连接"""
+        player_id = None
+        try:
+            # 等待 join_request
+            msg, timed_out = recv_message(sock, timeout=10.0)
+            if not msg or msg.get('type') != 'join_request':
+                sock.close()
+                return
+
+            player_id = msg.get('player_id', f'player_{addr[0]}')
+            player_name = msg.get('player_name', '未知玩家')
+            # 优先使用客户端主动上报的虚拟IP，回退到 TCP 连接源地址
+            # 客户端上报的虚拟IP更可靠，TCP 源地址在同机双开时可能不是虚拟IP
+            client_ip = msg.get('my_ip') or addr[0]
+
+            # 检查人数（真人客户端 + AI占位 + 房主 = 总占位）
+            with self._lock:
+                ai_count = 0
+                if self._ai_count_callback:
+                    try:
+                        ai_count = self._ai_count_callback()
+                    except Exception:
+                        pass
+                # 已占位 = 已连客户端 + AI占位 + 1(房主)
+                occupied = len(self._clients) + ai_count + 1
+                if occupied >= self.max_players:
+                    send_message(sock, {'type': 'join_response', 'success': False, 'reason': '房间已满'})
+                    sock.close()
+                    return
+                # 注册客户端
+                self._clients[player_id] = {
+                    'sock': sock,
+                    'name': player_name,
+                    'ip': client_ip,
+                    'ready': False,
+                }
+
+            # 发送加入成功响应
+            send_message(sock, {'type': 'join_response', 'success': True, 'player_id': player_id})
+            self.player_joined.emit({'player_id': player_id, 'player_name': player_name, 'ip': client_ip})
+
+            # 持续接收消息
+            while self._running:
+                msg, timed_out = recv_message(sock, timeout=HEARTBEAT_TIMEOUT)
+                if msg is None:
+                    if not timed_out:
+                        break  # 连接真正断开
+                    # 超时但连接正常，继续等待
+                    continue
+
+                msg_type = msg.get('type')
+                if msg_type == 'player_update':
+                    config = msg.get('config', {})
+                    self.player_config_updated.emit(player_id, config)
+                elif msg_type == 'ready_state':
+                    ready = msg.get('ready', False)
+                    with self._lock:
+                        if player_id in self._clients:
+                            self._clients[player_id]['ready'] = ready
+                    self.player_ready_changed.emit(player_id, ready)
+                elif msg_type == 'chat_message':
+                    text = msg.get('text', '')
+                    self.chat_received.emit(player_name, text)
+                elif msg_type == 'heartbeat':
+                    send_message(sock, {'type': 'heartbeat_ack'})
+
+        except Exception as e:
+            logging.debug(f'[RoomServer] 客户端处理异常: {e}')
+        finally:
+            # 清理
+            if player_id:
+                with self._lock:
+                    self._clients.pop(player_id, None)
+                self.player_left.emit(player_id)
+            try:
+                sock.close()
+            except Exception:
+                pass
+
+    def broadcast_to_all(self, msg_dict):
+        """向所有已连接客户端广播消息"""
+        with self._lock:
+            for pid, info in list(self._clients.items()):
+                if not send_message(info['sock'], msg_dict):
+                    # 发送失败，标记断开
+                    try:
+                        info['sock'].close()
+                    except Exception:
+                        pass
+
+    def send_to_player(self, player_id, msg_dict):
+        """向指定玩家发送消息"""
+        with self._lock:
+            info = self._clients.get(player_id)
+            if info:
+                return send_message(info['sock'], msg_dict)
+        return False
+
+    def get_connected_players(self):
+        """获取当前已连接的玩家列表"""
+        with self._lock:
+            return {pid: {'name': info['name'], 'ip': info['ip'], 'ready': info['ready']}
+                    for pid, info in self._clients.items()}
+
+    def kick_player(self, player_id):
+        """踢出指定玩家"""
+        with self._lock:
+            info = self._clients.pop(player_id, None)
+            if info:
+                send_message(info['sock'], {'type': 'kicked', 'reason': '被房主踢出'})
+                try:
+                    info['sock'].close()
+                except Exception:
+                    pass
+        self.player_left.emit(player_id)
+
+    def stop(self):
+        self._running = False
+
+
+# ============================================================
+# TCP 房间客户端（加入者使用）
+# ============================================================
+
+class RoomClient(QThread):
+    """客户端连接到房主的 TCP 服务端"""
+
+    # 信号
+    connected = pyqtSignal(str)            # 连接成功 (player_id)
+    connection_failed = pyqtSignal(str)    # 连接失败 (原因)
+    disconnected = pyqtSignal()            # 断开连接
+    settings_received = pyqtSignal(dict)   # 收到房主设置同步
+    player_list_updated = pyqtSignal(list) # 收到玩家列表更新
+    game_starting = pyqtSignal(str)        # 收到开始游戏指令 (spawn_ini_content)
+    chat_received = pyqtSignal(str, str)   # 聊天消息 (player_name, message)
+    kicked = pyqtSignal(str)               # 被踢出 (原因)
+    ready_state_updated = pyqtSignal(str, bool)  # 其他玩家准备状态变更
+
+    def __init__(self, host_ip, host_port=TCP_ROOM_PORT, player_id='', player_name='', my_ip='', parent=None):
+        super().__init__(parent)
+        self.host_ip = host_ip
+        self.host_port = host_port
+        self.player_id = player_id
+        self.player_name = player_name
+        self.my_ip = my_ip  # 本客户端的 n2n 虚拟 IP，主动上报给房主，避免依赖 TCP 源地址
+        self._running = False
+        self._sock = None
+
+    def run(self):
+        self._running = True
+        try:
+            self._sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            self._sock.settimeout(5.0)
+            self._sock.connect((self.host_ip, self.host_port))
+
+            # 发送加入请求（主动上报自己的虚拟IP，避免房主依赖 TCP 源地址）
+            join_msg = {
+                'type': 'join_request',
+                'player_id': self.player_id,
+                'player_name': self.player_name,
+                'my_ip': self.my_ip,  # 客户端主动上报虚拟IP
+            }
+            send_message(self._sock, join_msg)
+
+            # 等待响应
+            resp, _ = recv_message(self._sock, timeout=10.0)
+            if not resp or not resp.get('success'):
+                reason = resp.get('reason', '连接被拒绝') if resp else '连接超时'
+                self.connection_failed.emit(reason)
+                self._sock.close()
+                return
+
+            self.player_id = resp.get('player_id', self.player_id)
+            self.connected.emit(self.player_id)
+
+            # 持续接收消息
+            # 不再设置 socket 全局 timeout，由 recv_message 内部用 select 控制等待
+            self._sock.settimeout(None)  # 阻塞模式，由 select 控制
+            last_heartbeat = time.time()
+
+            while self._running:
+                msg, timed_out = recv_message(self._sock, timeout=HEARTBEAT_INTERVAL)
+                if msg is None:
+                    if not timed_out:
+                        # 连接真正断开（recv 返回空/OSError）
+                        break
+                    # 超时：连接正常，只是没有新消息，发送心跳保活
+                    if time.time() - last_heartbeat > HEARTBEAT_TIMEOUT:
+                        logging.warning('[RoomClient] 心跳超时，断开连接')
+                        break
+                    if not send_message(self._sock, {'type': 'heartbeat'}):
+                        break
+                    continue
+
+                last_heartbeat = time.time()
+                msg_type = msg.get('type')
+
+                if msg_type == 'settings_sync':
+                    self.settings_received.emit(msg.get('settings', {}))
+                elif msg_type == 'player_list':
+                    self.player_list_updated.emit(msg.get('players', []))
+                elif msg_type == 'game_start':
+                    spawn_content = msg.get('spawn_ini', '')
+                    self.game_starting.emit(spawn_content)
+                elif msg_type == 'chat_broadcast':
+                    self.chat_received.emit(msg.get('player_name', ''), msg.get('text', ''))
+                elif msg_type == 'kicked':
+                    self.kicked.emit(msg.get('reason', '被踢出'))
+                    break
+                elif msg_type == 'ready_broadcast':
+                    self.ready_state_updated.emit(msg.get('player_id', ''), msg.get('ready', False))
+                elif msg_type == 'heartbeat_ack':
+                    pass
+
+        except socket.timeout:
+            self.connection_failed.emit('连接超时')
+        except ConnectionRefusedError:
+            self.connection_failed.emit('连接被拒绝（房间可能已关闭）')
+        except Exception as e:
+            self.connection_failed.emit(f'连接错误: {e}')
+        finally:
+            self._running = False
+            if self._sock:
+                try:
+                    self._sock.close()
+                except Exception:
+                    pass
+            self.disconnected.emit()
+
+    def send_config_update(self, config):
+        """发送自己的配置更新给房主"""
+        if self._sock:
+            send_message(self._sock, {'type': 'player_update', 'config': config})
+
+    def send_ready_state(self, ready):
+        """发送准备状态"""
+        if self._sock:
+            send_message(self._sock, {'type': 'ready_state', 'ready': ready})
+
+    def send_chat(self, text):
+        """发送聊天消息"""
+        if self._sock:
+            send_message(self._sock, {'type': 'chat_message', 'text': text})
+
+    def stop(self):
+        self._running = False
+        if self._sock:
+            try:
+                self._sock.close()
+            except Exception:
+                pass
+
+
+# ============================================================
+# UDP 大厅玩家监听器（被动监听 PlayerAnnounceThread 的广播）
+# ============================================================
+
+class LobbyPlayerListener(QThread):
+    """监听 UDP 昵称广播（端口 19790，与 PlayerAnnounceThread 共用），
+    被动收集虚拟子网内所有在线玩家的昵称。
+
+    因为主窗口的 PlayerAnnounceThread 已经在持续广播，
+    大厅窗口只需被动监听即可发现所有人，无需再做 ping 扫描。
+    """
+    players_updated = pyqtSignal(dict)  # {ip: player_name}
+
+    ANNOUNCE_PORT = 19790       # 与 PlayerAnnounceThread 共用
+    PLAYER_TIMEOUT = 25         # 超过此秒数未收到广播则认为离线
+
+    def __init__(self, my_ip='', my_name='', parent=None):
+        super().__init__(parent)
+        self.my_ip = my_ip
+        self.my_name = my_name
+        self._running = False
+        self._players = {}  # {ip: {'name': str, 'last_seen': float}}
+        self._lock = threading.Lock()
+
+    def run(self):
+        self._running = True
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            sock.bind(('', self.ANNOUNCE_PORT))
+        except OSError as e:
+            logging.error(f'[LobbyPlayerListener] 绑定端口失败: {e}')
+            return
+        sock.settimeout(1.0)
+        logging.info(f'[LobbyPlayerListener] 开始监听端口 {self.ANNOUNCE_PORT}')
+
+        while self._running:
+            changed = False
+            try:
+                data, addr = sock.recvfrom(512)
+                msg = json.loads(data.decode('utf-8'))
+                if msg.get('waw_announce'):
+                    ip = msg.get('ip', '')
+                    name = msg.get('player_id', '')
+                    if ip and name and ip != self.my_ip:
+                        with self._lock:
+                            old = self._players.get(ip)
+                            if not old or old['name'] != name:
+                                self._players[ip] = {'name': name, 'last_seen': time.time()}
+                                changed = True
+                            else:
+                                self._players[ip]['last_seen'] = time.time()
+            except socket.timeout:
+                pass
+            except Exception as e:
+                logging.debug(f'[LobbyPlayerListener] 接收错误: {e}')
+
+            # 清理超时玩家
+            now = time.time()
+            with self._lock:
+                expired = [k for k, v in self._players.items()
+                           if now - v['last_seen'] > self.PLAYER_TIMEOUT]
+                for k in expired:
+                    del self._players[k]
+                    changed = True
+
+            if changed:
+                self._emit()
+
+        sock.close()
+        logging.info('[LobbyPlayerListener] 监听已停止')
+
+    def _emit(self):
+        with self._lock:
+            snapshot = {ip: v['name'] for ip, v in self._players.items()}
+        self.players_updated.emit(snapshot)
+
+    def stop(self):
+        self._running = False

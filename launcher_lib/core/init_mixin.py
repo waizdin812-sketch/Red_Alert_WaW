@@ -1,0 +1,1159 @@
+# -*- coding: utf-8 -*-
+"""初始化与杂项 Mixin
+
+包含 _init_mix_data、_init_paths_and_mappings、_init_base_config、
+_init_ui_components、_init_event_bindings、_init_data_and_threads 等初始化方法，
+以及 sand_email、upload_except_files、upload_sync_files 等杂项方法。
+"""
+import os
+import random
+import datetime
+import logging
+import traceback
+
+from smtplib import SMTP
+from email.mime.text import MIMEText
+from email.header import Header
+
+from PyQt5 import QtCore
+from PyQt5.QtCore import Qt, QTimer, QRect
+from PyQt5.QtWidgets import QWidget, QVBoxLayout, QLabel, QSizePolicy
+from PyQt5.QtGui import QPainter, QColor, QFont, QPen
+
+from launcher_lib.ui import demo128 as demo
+from launcher_lib.utils.basereader import MixReader
+from launcher_lib.core.helpers import (
+    error_msg,
+    error_msg2,
+    get_heros_info,
+)
+from launcher_lib.core.user_config import UserConfig
+from launcher_lib.ui.subwindows import Second
+from launcher_lib.ui.dialog import ResolutionSetting
+from launcher_lib.core.threads import (
+    InitThread,
+    OnlineDetectThread,
+    OnlineThread,
+    GameDetectThread,
+    MyThread,
+    PingScanThread,
+)
+from launcher_lib.core.logger import log_info, log_error, log_warning
+
+_translate = QtCore.QCoreApplication.translate
+
+
+class _MarqueeLabel(QWidget):
+    """跑马灯公告控件：文字从左侧出现，向右滚动至消失，然后重新从左侧出现"""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._text = ''
+        self._x = 0          # 文字当前 x 坐标（从左侧开始）
+        self._text_width = 0  # 文字像素宽度
+        self._speed = 1.5     # 每帧移动像素数
+        self._timer = QTimer(self)
+        self._timer.setInterval(16)  # ~60fps
+        self._timer.timeout.connect(self._tick)
+        self._font = QFont('SimSun', 11)
+        self._font.setBold(False)
+        self.setStyleSheet('background-color: rgba(60, 0, 0, 180);')
+
+    def set_text(self, text):
+        """设置新的滚动文字，重置位置从左侧开始"""
+        self._text = text
+        # 计算文字宽度
+        from PyQt5.QtGui import QFontMetrics
+        fm = QFontMetrics(self._font)
+        self._text_width = fm.horizontalAdvance(text)
+        # 从左侧外部开始（x = -text_width，即完全在左侧外）
+        self._x = -self._text_width - 10
+        if text and not self._timer.isActive():
+            self._timer.start()
+
+    def _tick(self):
+        """每帧推进文字位置"""
+        if not self._text:
+            return
+        self._x += self._speed
+        # 文字完全移出右侧后，重新从左侧外部开始
+        if self._x > self.width() + 10:
+            self._x = -self._text_width - 10
+        self.update()
+
+    def paintEvent(self, event):
+        if not self._text:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.TextAntialiasing)
+        painter.setFont(self._font)
+        # 文字颜色：金黄色
+        painter.setPen(QPen(QColor('#FFD400'), 1))
+        y = (self.height() + painter.fontMetrics().ascent() - painter.fontMetrics().descent()) // 2
+        painter.drawText(int(self._x), y, self._text)
+        painter.end()
+
+
+class InitMixin:
+    """初始化与杂项相关方法的 Mixin"""
+
+    def _init_mix_data(self):
+        """初始化 Mix 文件数据（规则、美术、CSF、地图等）
+        
+        优化策略：将 findini/findcsf 的解析结果缓存为 pickle 文件，
+        后续启动直接反序列化，避免每次都做纯 Python 逐行解析。
+        当 mix 文件更新时（通过文件修改时间判断），自动重新解析并更新缓存。
+        """
+        log_info('[init_mixin.py] InitMixin._init_mix_data: 开始读取 Mix 数据文件', force=True)
+        import pickle
+        mixfile = self.paths.mixfile
+        langfile = self.paths.langfile
+        mix95file = self.paths.mix95file
+        cache_dir = self.paths.temp_dir
+        cache_path = self.paths.cache_file
+
+        if os.path.exists(mixfile):
+            # 检查缓存是否有效（mix文件未被修改过）
+            cache_valid = False
+            if os.path.exists(cache_path):
+                try:
+                    cache_mtime = os.path.getmtime(cache_path)
+                    mix_mtime = os.path.getmtime(mixfile)
+                    lang_mtime = os.path.getmtime(langfile)
+                    # 缓存比所有源文件都新，说明缓存有效
+                    if cache_mtime > mix_mtime and cache_mtime > lang_mtime:
+                        cache_valid = True
+                except Exception:
+                    cache_valid = False
+
+            if cache_valid:
+                # 从缓存加载（极快）
+                try:
+                    with open(cache_path, 'rb') as f:
+                        cached = pickle.load(f)
+                    self.rulesmd_value = cached['rulesmd']
+                    self.artmd_value = cached['artmd']
+                    self.csf_value = cached['csf']
+                    self.map_value = cached['map']
+                    log_info('[init_mixin.py] InitMixin._init_mix_data: 已从缓存加载 mix 数据（快速启动）')
+                except Exception:
+                    cache_valid = False  # 缓存损坏，重新解析
+
+            if not cache_valid:
+                # 首次运行或缓存失效：从 mix 文件解析
+                log_info('[init_mixin.py] InitMixin._init_mix_data: 缓存无效，开始解析 mix 文件（首次启动较慢）')
+                mix = MixReader(open(mixfile, "rb").read())
+                self.rulesmd_value = mix.findini(self.paths.mix_rulesmd_ini)
+                self.artmd_value = mix.findini(self.paths.mix_artmd_ini)
+                mix_lang = MixReader(open(langfile, "rb").read())
+                self.csf_value = mix_lang.findcsf(self.paths.mix_ra2md_csf)
+                self.map_value = mix_lang.findini(self.paths.mix_missionsmd_pkt)
+                # 写入缓存
+                try:
+                    os.makedirs(cache_dir, exist_ok=True)
+                    with open(cache_path, 'wb') as f:
+                        pickle.dump({
+                            'rulesmd': self.rulesmd_value,
+                            'artmd': self.artmd_value,
+                            'csf': self.csf_value,
+                            'map': self.map_value,
+                        }, f, protocol=pickle.HIGHEST_PROTOCOL)
+                    logging.info('已缓存 mix 解析数据')
+                    log_info('[init_mixin.py] InitMixin._init_mix_data: mix 解析数据已写入缓存')
+                except Exception as e:
+                    logging.error(f'缓存 mix 数据失败: {e}')
+
+            # ---- mix95 / mix_cameo / mix_cameomd：带索引缓存的加载 ----
+            # 缓存策略：只缓存 hash_map（索引），MixReader 对象仍持有完整 data
+            # 这样避免每次启动都重新 parse()，同时保持按需读取文件内容的能力
+            mix95_cache_path = os.path.join(cache_dir, 'mix95_index.pkl')
+            language_mix_cache_path = os.path.join(cache_dir, 'language_mix_index.pkl')
+            mix_cameomd_cache_path = os.path.join(cache_dir, 'mix_cameomd_index.pkl')
+
+            def _load_mix_with_cache(mix_file_path, cache_pkl_path, label):
+                """加载 MixReader，优先从缓存恢复 hash_map，避免重复 parse()"""
+                data = open(mix_file_path, "rb").read()
+                mix_obj = MixReader.__new__(MixReader)
+                mix_obj.data = data
+                mix_obj.entries = []
+                mix_obj.hash_map = {}
+
+                cache_ok = False
+                if os.path.exists(cache_pkl_path):
+                    try:
+                        cache_mtime = os.path.getmtime(cache_pkl_path)
+                        file_mtime = os.path.getmtime(mix_file_path)
+                        if cache_mtime > file_mtime:
+                            with open(cache_pkl_path, 'rb') as cf:
+                                cached_index = pickle.load(cf)
+                            mix_obj.entries = cached_index['entries']
+                            mix_obj.hash_map = cached_index['hash_map']
+                            cache_ok = True
+                            log_info(f'[init_mixin.py] _init_mix_data: {label} 索引从缓存加载（快速）')
+                    except Exception:
+                        cache_ok = False
+
+                if not cache_ok:
+                    log_info(f'[init_mixin.py] _init_mix_data: {label} 缓存无效，重新 parse()')
+                    mix_obj.parse()
+                    try:
+                        os.makedirs(cache_dir, exist_ok=True)
+                        with open(cache_pkl_path, 'wb') as cf:
+                            pickle.dump({
+                                'entries': mix_obj.entries,
+                                'hash_map': mix_obj.hash_map,
+                            }, cf, protocol=pickle.HIGHEST_PROTOCOL)
+                        log_info(f'[init_mixin.py] _init_mix_data: {label} 索引已写入缓存')
+                    except Exception as e:
+                        logging.warning(f'{label} 索引缓存写入失败: {e}')
+                return mix_obj
+
+            self.mix95 = _load_mix_with_cache(mix95file, mix95_cache_path, 'mix95')
+
+            # 加载 expandmd99.mix（主规则MIX），供单人游戏窗口读取 mpmodesmd.ini 等
+            mix99_cache_path = os.path.join(cache_dir, 'mix99_index.pkl')
+            self.mix99 = _load_mix_with_cache(mixfile, mix99_cache_path, 'mix99')
+
+            # 从 language.mix 中提取 cameo.mix 子 MIX（包含原版图标如 tanyicon.shp）
+            self.mix_cameo = None
+            try:
+                langmix_path = self.paths.language_mix
+                if os.path.exists(langmix_path):
+                    language_mix = _load_mix_with_cache(langmix_path, language_mix_cache_path, 'language.mix')
+                    self.mix_cameo = language_mix.findmix(self.paths.mix_cameo)
+                    if self.mix_cameo:
+                        logging.info('已加载 language.mix -> cameo.mix')
+                    else:
+                        logging.warning('language.mix 中未找到 cameo.mix')
+            except Exception as e:
+                logging.error(f'加载 language.mix 中的 cameo.mix 失败: {e}')
+
+            # 从 langmd.mix 中提取 cameomd.mix 子 MIX（包含 MOD 新增图标）
+            # 优化：cache_valid=False 时 mix_lang 已在上方解析过，直接复用，避免重复 IO
+            #       cache_valid=True  时 mix_lang 未创建，通过带缓存的方式单独加载索引
+            self.mix_cameomd = None
+            self.mix_lang = None  # 保存 langmd.mix 的 MixReader，供地图预览提取使用
+            try:
+                if os.path.exists(langfile):
+                    if not cache_valid:
+                        # mix_lang 在 not cache_valid 分支中已创建，直接复用
+                        langmd_mix_for_cameo = mix_lang
+                    else:
+                        # cache_valid 时 mix_lang 未创建，带缓存加载（只需索引，极快）
+                        langmd_mix_for_cameo = _load_mix_with_cache(langfile, mix_cameomd_cache_path, 'langmd.mix(cameomd)')
+                    self.mix_lang = langmd_mix_for_cameo  # 保存引用供地图预览使用
+                    self.mix_cameomd = langmd_mix_for_cameo.findmix(self.paths.mix_cameomd)
+                    if self.mix_cameomd:
+                        logging.info('已加载 langmd.mix -> cameomd.mix')
+                    else:
+                        logging.warning('langmd.mix 中未找到 cameomd.mix')
+            except Exception as e:
+                logging.error(f'加载 langmd.mix 中的 cameomd.mix 失败: {e}')
+
+            # ---- ra2.mix / ra2md.mix：懒加载，首次访问时才加载 ----
+            # 这两个 mix 仅用于 WAWDatabaseWindow 的 VXL 模型渲染，
+            # 而 WAWDatabaseWindow 本身已是懒加载，无需启动时提前加载。
+            self._mix_local_loaded = False
+            self._mix_local = None
+            self._mix_localmd_loaded = False
+            self._mix_localmd = None
+            self._mix_conquer_loaded = False
+            self._mix_conquer = None
+            self._mix_conqmd_loaded = False
+            self._mix_conqmd = None
+            # ---- ra2.mix -> cache.mix：懒加载，用于提取 unittem.pal / cameo.pal 调色板 ----
+            self._mix_cache_loaded = False
+            self._mix_cache = None
+            self._unittem_pal = None
+            self._cameo_pal = None
+            self._voxels_vpl = None
+        else:
+            self.rulesmd_value = None
+            self.artmd_value = None
+            self.csf_value = None
+            self.map_value = None
+            self.mix95 = None
+            self.mix99 = None
+            self.mix_cameo = None
+            self.mix_cameomd = None
+            self.mix_lang = None
+            self._mix_local_loaded = True   # 标记为已尝试（文件不存在，直接跳过）
+            self._mix_local = None
+            self._mix_localmd_loaded = True
+            self._mix_localmd = None
+            self._mix_conquer_loaded = True
+            self._mix_conquer = None
+            self._mix_conqmd_loaded = True
+            self._mix_conqmd = None
+            self._mix_cache_loaded = True
+            self._mix_cache = None
+            self._unittem_pal = None
+            self._cameo_pal = None
+            self._voxels_vpl = None
+        self.allheros_info = get_heros_info(self.rulesmd_value, self.artmd_value, self.csf_value)
+        log_info(f'[init_mixin.py] InitMixin._init_mix_data: Mix 数据加载完成，英雄信息共 {len(self.allheros_info) if self.allheros_info else 0} 条', force=True)
+
+    def _deferred_mix_write(self):
+        """延迟执行的 mix 文件写入操作（在后台线程中调用）"""
+        if self._mix_write_objects is not None:
+            mix, mix_lang = self._mix_write_objects
+            try:
+                mix.findini_write('rulesmd.ini')
+                mix.findini_write('artmd.ini')
+                mix_lang.findini_write('ra2md.csf')
+            except Exception as e:
+                logging.error(f'延迟写入mix文件失败: {e}')
+            finally:
+                self._mix_write_objects = None  # 释放引用
+
+    def _init_paths_and_mappings(self):
+        """初始化文件路径和国家映射表"""
+        log_info('[init_mixin.py] InitMixin._init_paths_and_mappings: 开始初始化路径和映射表')
+        self.temp_path = self.paths.temp_dir
+        if not os.path.exists(self.temp_path):
+            os.mkdir(self.temp_path)
+        self.release_path = self.paths.release_dir
+        os.path.exists(self.release_path) or os.mkdir(self.release_path)
+        self.test_path = self.paths.test_dir
+        os.path.exists(self.test_path) or os.mkdir(self.test_path)
+        self.inner_path = self.paths.inner_member_lst
+        self.is_inner = False # 默认不是内测
+        self.inifile_path = self.paths.inifile
+        self.logfile_path = self.paths.logfile
+        self.country_mapping = self.paths.country_mapping
+        self.id2counttry_mapping = {}
+        self.map_mapping = {}
+        self.map_mapping_reverse = {}
+        for key in self.country_mapping:
+            self.id2counttry_mapping[self.country_mapping[key]['id']] = [key, self.country_mapping[key]['eng']]
+        self.bad_ids = []
+
+        # ---- 统一用户配置（一次性加载所有 .lst 配置） ----
+        self.user_config = UserConfig(self.paths)
+        self.user_config.load()
+        log_info('[init_mixin.py] InitMixin._init_paths_and_mappings: 统一用户配置已加载')
+        log_info('[init_mixin.py] InitMixin._init_paths_and_mappings: 路径和映射表初始化完成')
+
+    def _init_base_config(self):
+        """初始化基础配置信息（从统一配置中读取）"""
+        log_info('[init_mixin.py] InitMixin._init_base_config: 开始读取基础配置')
+        # 兼容旧代码：base_lst_path 仍然保留，用于 update_basefile
+        self.base_lst_path = self.paths.base_lst
+        # 从统一配置中获取 base_info
+        self.base_info = self.user_config.get_base_info()
+
+        # tap 提示信息
+        self.tap_tishi = self.user_config.get('tap_tishi', 1024)
+        log_info('[init_mixin.py] InitMixin._init_base_config: 基础配置读取完成')
+
+    def _init_ui_components(self):
+        """初始化UI组件和子窗口"""
+        log_info('[init_mixin.py] InitMixin._init_ui_components: 开始创建 UI 组件')
+        self.ui = demo.Ui_MainWindow()
+        self.ui.setupUi(self)
+        log_info('[init_mixin.py] InitMixin._init_ui_components: UI setupUi 完成')
+
+        # ---- 布局后处理：修复最大化时侧边栏和内容页面的缩放问题 ----
+        self._fix_layout_scaling()
+
+        self.update_window = Second(paths=self.paths)
+        self.resolusion_setting_window = ResolutionSetting()
+        # 懒加载：以下窗口在用户首次点击时才创建
+        self._record_system_window = None
+        self._waw_database_window = None
+        self._kanbanniang_style_window = None
+        self._style_change_window = None
+        log_info('[init_mixin.py] InitMixin._init_ui_components: 所有 UI 子窗口创建完成（record/waw_database/kanbanniang_style/style_change 懒加载）')
+
+    def _fix_layout_scaling(self):
+        """修复最大化时布局缩放问题
+        
+        问题1: 侧边栏(frame_2)和左边内容区(frame)在最大化后不等比例缩放
+        问题2: 左边各tab页面内容居中不放大
+        """
+        from PyQt5 import QtWidgets
+
+        ui = self.ui
+
+        # ========== 修复1: 侧边栏等比例缩放 ==========
+        # QSplitter 使用自己的 setStretchFactor(index, factor) 控制子控件比例，
+        # sizePolicy 的 horizontalStretch 对 QSplitter 子控件无效
+        # index=0 是左侧内容区(frame)，index=1 是右侧菜单栏(frame_2)
+        ui.splitter.setStretchFactor(0, 7.5)  # 左侧内容区占 7 份
+        ui.splitter.setStretchFactor(1, 2.5)  # 右侧菜单栏占 3 份
+
+        # 设置初始sizes为7:3的比例
+        splitter_w = ui.splitter.width()
+        if splitter_w > 0:
+            left_w = int(splitter_w * 7.5 / 10)
+            right_w = splitter_w - left_w
+            ui.splitter.setSizes([left_w, right_w])
+
+        # 禁止用户手动拖动 splitter 分割条（保持固定比例）
+        ui.splitter.setChildrenCollapsible(False)
+        handle = ui.splitter.handle(1)
+        if handle:
+            handle.setEnabled(False)
+
+        # ========== 修复2: 左边tab页面内容跟随放大 ==========
+        # 核心思路：将各tab页面中用于"居中"的 Expanding spacer 改为固定小尺寸，
+        # 让实际内容的 layout 能够自动填满可用空间
+
+        # --- tab_4 (今日推荐页面) ---
+        # horizontalLayout_16 中有左右 Expanding spacer 导致内容居中
+        # 将 verticalLayout_8 和 verticalLayout_9 的 stretch 设大，让内容区域占满
+        if hasattr(ui, 'horizontalLayout_16'):
+            layout = ui.horizontalLayout_16
+            # 设置内容列的 stretch 为 1，spacer 列保持 0
+            # 布局顺序: spacer(0), verticalLayout_8(1), spacer(2), verticalLayout_9(3), spacer(4)
+            for i in range(layout.count()):
+                item = layout.itemAt(i)
+                if item.layout():
+                    layout.setStretch(i, 1)
+                elif item.spacerItem():
+                    layout.setStretch(i, 0)
+                    # 将 Expanding spacer 改为固定小尺寸
+                    item.spacerItem().changeSize(10, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
+
+        # --- tab_6 (赞助作者页面) ---
+        # horizontalLayout_22 中有左右 Expanding spacer 导致内容居中
+        if hasattr(ui, 'horizontalLayout_22'):
+            layout = ui.horizontalLayout_22
+            for i in range(layout.count()):
+                item = layout.itemAt(i)
+                if item.layout():
+                    layout.setStretch(i, 1)
+                elif item.spacerItem():
+                    layout.setStretch(i, 0)
+                    item.spacerItem().changeSize(10, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
+
+        # --- tab_5 (联机设置页面) ---
+        # horizontalLayout_10 结构: spacer(Expanding) + verticalLayout_14 + spacer(Expanding)
+        # 保持左右 spacer 为 Expanding，让内容列居中；scrollArea_2 已设 setWidgetResizable(True)
+        # 不做任何修改，保持原始居中布局即可
+
+        # --- tab_7 (运行设置页面) ---
+        # scrollArea_3 中的 groupBox_2 -> horizontalLayout_31 -> verticalLayout_18
+        # frame_4 内有 Expanding spacer
+        if hasattr(ui, 'horizontalLayout_30'):
+            layout = ui.horizontalLayout_30
+            for i in range(layout.count()):
+                item = layout.itemAt(i)
+                if item.widget():
+                    layout.setStretch(i, 1)
+                elif item.spacerItem():
+                    layout.setStretch(i, 0)
+                    item.spacerItem().changeSize(10, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
+
+        # --- tab_10 (阵营介绍页面) ---
+        # scrollAreaWidgetContents 中的 horizontalLayout_33 -> verticalLayout_23
+        if hasattr(ui, 'horizontalLayout_36'):
+            layout = ui.horizontalLayout_36
+            for i in range(layout.count()):
+                item = layout.itemAt(i)
+                if item.layout():
+                    layout.setStretch(i, 1)
+                elif item.spacerItem():
+                    layout.setStretch(i, 0)
+                    item.spacerItem().changeSize(10, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
+
+        # ========== 跑马灯公告栏：插入到左侧 frame 顶部 ==========
+        self._init_marquee_bar()
+
+    def _init_marquee_bar(self):
+        """在左侧 frame 顶部插入跑马灯公告栏"""
+        ui = self.ui
+        frame = ui.frame  # 左侧主区域 QFrame
+        tab_widget = ui.tabWidget
+
+        # 将 frame 的布局从 QHBoxLayout 改为 QVBoxLayout
+        old_layout = frame.layout()
+        # 先把 tabWidget 从旧布局中移除
+        old_layout.removeWidget(tab_widget)
+
+        # 创建新的垂直布局
+        new_vbox = QVBoxLayout()
+        new_vbox.setContentsMargins(0, 0, 0, 0)
+        new_vbox.setSpacing(0)
+
+        # 创建跑马灯控件
+        self._marquee_label = _MarqueeLabel()
+        self._marquee_label.setFixedHeight(26)
+        self._marquee_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        new_vbox.addWidget(self._marquee_label)
+        new_vbox.addWidget(tab_widget, 1)
+
+        # 用一个容器 widget 承载新布局，替换 frame 的旧布局
+        # 由于 frame 已有布局，直接删除旧布局并设置新布局
+        QWidget().setLayout(old_layout)  # 将旧布局转移给临时 widget，触发析构
+        frame.setLayout(new_vbox)
+
+        # 初始化跑马灯文本列表（云端数据加载前先显示占位文字）
+        self._marquee_texts = []
+        self._marquee_idx = 0
+        # 切换文本的定时器（每 8 秒换一条）
+        self._marquee_switch_timer = QTimer(self)
+        self._marquee_switch_timer.setInterval(8000)
+        self._marquee_switch_timer.timeout.connect(self._marquee_next_text)
+        self._marquee_switch_timer.start()
+
+    def _marquee_next_text(self):
+        """切换到下一条跑马灯文本"""
+        if not self._marquee_texts:
+            return
+        self._marquee_idx = (self._marquee_idx + 1) % len(self._marquee_texts)
+        self._marquee_label.set_text(self._marquee_texts[self._marquee_idx])
+
+    def refresh_marquee_text(self, extra_info):
+        """云端 extra_info 加载后，刷新跑马灯文本列表"""
+        try:
+            texts = extra_info.get('simple_text', [])
+            if isinstance(texts, list) and texts:
+                self._marquee_texts = [str(t) for t in texts if t]
+                # 随机选一条立即显示
+                self._marquee_idx = random.randint(0, len(self._marquee_texts) - 1)
+                self._marquee_label.set_text(self._marquee_texts[self._marquee_idx])
+                logging.info(f'[init_mixin.py] 跑马灯文本已更新，共 {len(self._marquee_texts)} 条')
+        except Exception as e:
+            logging.warning(f'[init_mixin.py] 刷新跑马灯文本失败: {e}')
+
+    def _init_event_bindings(self):
+        """初始化按钮点击事件绑定"""
+        log_info('[init_mixin.py] InitMixin._init_event_bindings: 开始绑定 UI 事件')
+        self.ui.pushButton.clicked.connect(self.button1)  # 运行设置
+        self.ui.pushButton_3.clicked.connect(self.button2)  # 游戏说明
+        self.ui.pushButton_4.clicked.connect(self.button3) # 今日推荐
+        self.ui.pushButton_5.clicked.connect(self.button4)  # 多人联机
+        self.ui.pushButton_6.clicked.connect(self.button5)  # 赞助作者
+        self.ui.pushButton_63.clicked.connect(self.button_bulletin)  # 留言板
+        self.ui.pushButton_singleplayer.clicked.connect(self.start_singleplayer)  # 单人游戏按钮
+        self.ui.pushButton_7.clicked.connect(self.start_game)  # 多人游戏按钮
+        self.ui.pushButton_8.clicked.connect(self.button7)  # 
+        self.ui.pushButton_9.clicked.connect(self.button9)  # 重装网卡
+        self.ui.pushButton_10.clicked.connect(self.button10)
+        self.ui.pushButton_12.clicked.connect(self.update_game)  # 主界面检查更新
+
+        # 更新窗口的按钮connect
+        self.update_window.ui.pushButton.clicked.connect(
+            self.update_games)  # 更新窗口点击开始更新
+        self.update_window.ui.pushButton_3.clicked.connect(
+            self.first_runing_download)
+        self.update_window.ui.pushButton_4.clicked.connect(self.switch_version)
+     
+        # 分辨率窗口按钮的connect
+        self.resolusion_setting_window.ui.pushButton.clicked.connect(
+            self.modify_resolusion)
+
+        for i in range(14, 48):
+            name = f'pushButton_{i}'
+            getattr(self.ui, name).clicked.connect(getattr(self, f'button{i}'))
+        self.ui.pushButton_13.clicked.connect(self.button13)  # 全屏
+        self.ui.pushButton_2.clicked.connect(
+            self.set_windowed)  # 窗口化
+        # 注意：pushButton_14 已在上方循环中绑定，此处不再重复绑定
+        self.ui.pushButton_48.clicked.connect(self.button48)  # 国家页面的返回按钮
+        # self.ui.pushButton_49.clicked.connect(self.button49)  # 开启轮核
+        self.ui.pushButton_50.clicked.connect(self.button50)  # 返回首页
+        self.ui.pushButton_51.clicked.connect(self.button51)  # 更换首页
+        self.ui.pushButton_53.clicked.connect(self.button53)  # 使用默认首页
+        self.ui.pushButton_54.clicked.connect(self.button54)  # 今日推荐的立即体验
+        self.ui.pushButton_55.clicked.connect(self.button55)  # 画面调整选项
+        self.ui.pushButton_56.clicked.connect(self.button56)  # 单位页面的返回按钮
+        self.ui.pushButton_57.clicked.connect(self.button57)  # 画面调整选项恢复默认
+        self.ui.pushButton_58.clicked.connect(self.button58)  # 恢复出厂设置
+        self.ui.pushButton_59.clicked.connect(self.button59)  # 序列号替换
+        self.ui.pushButton_60.clicked.connect(self.button60)  # 看板娘选择
+        self.ui.pushButton_61.clicked.connect(self.button61) # 小贴士选择
+        self.ui.pushButton_62.clicked.connect(self.button62) # 看板娘显示模式切换
+        self.ui.pushButton_refresh_players.clicked.connect(self._on_refresh_players_clicked)  # 刷新在线玩家列表
+        # self.ui.textBrowser_2.setOpenExternalLinks(True)
+        self.ui.textBrowser_11.setOpenExternalLinks(True)
+        self.ui.textBrowser_13.setOpenExternalLinks(True)
+        # self.ui.textBrowser_12.setOpenExternalLinks(True)
+        self.update_over = False
+        log_info('[init_mixin.py] InitMixin._init_event_bindings: UI 事件绑定完成')
+
+    @property
+    def mix_local(self):
+        """懒加载：ra2.mix -> local.mix（含原版 VXL 模型），首次访问时才加载"""
+        if not self._mix_local_loaded:
+            self._mix_local_loaded = True
+            import pickle
+            try:
+                ra2_mix_path = self.paths.ra2_mix
+                cache_dir = self.paths.temp_dir
+                ra2_local_cache_path = os.path.join(cache_dir, 'ra2_local_index.pkl')
+                if os.path.exists(ra2_mix_path):
+                    data = open(ra2_mix_path, 'rb').read()
+                    mix_obj = MixReader.__new__(MixReader)
+                    mix_obj.data = data
+                    mix_obj.entries = []
+                    mix_obj.hash_map = {}
+                    cache_ok = False
+                    if os.path.exists(ra2_local_cache_path):
+                        try:
+                            if os.path.getmtime(ra2_local_cache_path) > os.path.getmtime(ra2_mix_path):
+                                with open(ra2_local_cache_path, 'rb') as cf:
+                                    cached = pickle.load(cf)
+                                mix_obj.entries = cached['entries']
+                                mix_obj.hash_map = cached['hash_map']
+                                cache_ok = True
+                        except Exception:
+                            cache_ok = False
+                    if not cache_ok:
+                        mix_obj.parse()
+                        try:
+                            os.makedirs(cache_dir, exist_ok=True)
+                            with open(ra2_local_cache_path, 'wb') as cf:
+                                pickle.dump({'entries': mix_obj.entries, 'hash_map': mix_obj.hash_map}, cf, protocol=pickle.HIGHEST_PROTOCOL)
+                        except Exception as e:
+                            logging.warning(f'ra2.mix 索引缓存写入失败: {e}')
+                    self._mix_local = mix_obj.findmix(self.paths.mix_local)
+                    if self._mix_local:
+                        logging.info('已懒加载 ra2.mix -> local.mix')
+                    else:
+                        logging.warning('ra2.mix 中未找到 local.mix')
+                else:
+                    logging.warning('ra2.mix 不存在，跳过加载 local.mix')
+            except Exception as e:
+                logging.error(f'懒加载 ra2.mix 中的 local.mix 失败: {e}')
+        return self._mix_local
+
+    @property
+    def mix_cache(self):
+        """懒加载：ra2.mix -> cache.mix（含 unittem.pal 等调色板），首次访问时才加载"""
+        if not self._mix_cache_loaded:
+            self._mix_cache_loaded = True
+            import pickle
+            try:
+                ra2_mix_path = self.paths.ra2_mix
+                cache_dir = self.paths.temp_dir
+                ra2_cache_index_path = os.path.join(cache_dir, 'ra2_cache_index.pkl')
+                if os.path.exists(ra2_mix_path):
+                    data = open(ra2_mix_path, 'rb').read()
+                    mix_obj = MixReader.__new__(MixReader)
+                    mix_obj.data = data
+                    mix_obj.entries = []
+                    mix_obj.hash_map = {}
+                    cache_ok = False
+                    if os.path.exists(ra2_cache_index_path):
+                        try:
+                            if os.path.getmtime(ra2_cache_index_path) > os.path.getmtime(ra2_mix_path):
+                                with open(ra2_cache_index_path, 'rb') as cf:
+                                    cached = pickle.load(cf)
+                                mix_obj.entries = cached['entries']
+                                mix_obj.hash_map = cached['hash_map']
+                                cache_ok = True
+                        except Exception:
+                            cache_ok = False
+                    if not cache_ok:
+                        mix_obj.parse()
+                        try:
+                            os.makedirs(cache_dir, exist_ok=True)
+                            with open(ra2_cache_index_path, 'wb') as cf:
+                                pickle.dump({'entries': mix_obj.entries, 'hash_map': mix_obj.hash_map}, cf, protocol=pickle.HIGHEST_PROTOCOL)
+                        except Exception as e:
+                            logging.warning(f'ra2.mix(cache) 索引缓存写入失败: {e}')
+                    self._mix_cache = mix_obj.findmix(self.paths.mix_cache)
+                    if self._mix_cache:
+                        logging.info('已懒加载 ra2.mix -> cache.mix')
+                    else:
+                        logging.warning('ra2.mix 中未找到 cache.mix')
+                else:
+                    logging.warning('ra2.mix 不存在，跳过加载 cache.mix')
+            except Exception as e:
+                logging.error(f'懒加载 ra2.mix 中的 cache.mix 失败: {e}')
+        return self._mix_cache
+
+    @property
+    def unittem_pal(self):
+        """懒加载：从 ra2.mix -> cache.mix 中读取 unittem.pal 调色板，返回长度768的扁平列表"""
+        if self._unittem_pal is None:
+            try:
+                mix_cache = self.mix_cache
+                if mix_cache is not None:
+                    key = mix_cache.filename_to_key('unittem.pal')
+                    entry = mix_cache.hash_map.get(key)
+                    if entry:
+                        pal_data = mix_cache.data[entry.offset: entry.offset + entry.size]
+                        if len(pal_data) == 768:
+                            self._unittem_pal = [(v & 63) << 2 for v in pal_data]
+                            logging.info('已从 cache.mix 加载 unittem.pal')
+                        else:
+                            logging.warning(f'unittem.pal 大小异常: {len(pal_data)} 字节，期望 768')
+                    else:
+                        logging.warning('cache.mix 中未找到 unittem.pal')
+                else:
+                    logging.warning('cache.mix 不可用，无法加载 unittem.pal')
+            except Exception as e:
+                logging.error(f'加载 unittem.pal 失败: {e}')
+        return self._unittem_pal
+
+    @property
+    def cameo_pal(self):
+        """懒加载：从 ra2.mix -> cache.mix 中读取 cameo.pal 调色板，返回长度768的扁平列表"""
+        if self._cameo_pal is None:
+            try:
+                mix_cache = self.mix_cache
+                if mix_cache is not None:
+                    key = mix_cache.filename_to_key('cameo.pal')
+                    entry = mix_cache.hash_map.get(key)
+                    if entry:
+                        pal_data = mix_cache.data[entry.offset: entry.offset + entry.size]
+                        if len(pal_data) == 768:
+                            self._cameo_pal = [(v & 63) << 2 for v in pal_data]
+                            logging.info('已从 cache.mix 加载 cameo.pal')
+                        else:
+                            logging.warning(f'cameo.pal 大小异常: {len(pal_data)} 字节，期望 768')
+                    else:
+                        logging.warning('cache.mix 中未找到 cameo.pal')
+                else:
+                    logging.warning('cache.mix 不可用，无法加载 cameo.pal')
+            except Exception as e:
+                logging.error(f'加载 cameo.pal 失败: {e}')
+        return self._cameo_pal
+
+    @property
+    def voxels_vpl(self):
+        """懒加载：从 ra2.mix -> local.mix 中读取 voxels.vpl，返回已解析的 vpl dict"""
+        if self._voxels_vpl is None:
+            try:
+                from launcher_lib.utils.basereader import load_vpl_from_bytes
+                mix_local = self.mix_local
+                if mix_local is not None:
+                    key = mix_local.filename_to_key('voxels.vpl')
+                    entry = mix_local.hash_map.get(key)
+                    if entry:
+                        vpl_bytes = mix_local.data[entry.offset: entry.offset + entry.size]
+                        self._voxels_vpl = load_vpl_from_bytes(vpl_bytes)
+                        logging.info('已从 local.mix 加载 voxels.vpl')
+                    else:
+                        logging.warning('local.mix 中未找到 voxels.vpl')
+                else:
+                    logging.warning('local.mix 不可用，无法加载 voxels.vpl')
+            except Exception as e:
+                logging.error(f'加载 voxels.vpl 失败: {e}')
+        return self._voxels_vpl
+
+    @property
+    def mix_localmd(self):
+        """懒加载：ra2md.mix -> localmd.mix（含 MOD VXL 模型），首次访问时才加载"""
+        if not self._mix_localmd_loaded:
+            self._mix_localmd_loaded = True
+            import pickle
+            try:
+                ra2md_mix_path = self.paths.ra2md_mix
+                cache_dir = self.paths.temp_dir
+                ra2md_local_cache_path = os.path.join(cache_dir, 'ra2md_localmd_index.pkl')
+                if os.path.exists(ra2md_mix_path):
+                    data = open(ra2md_mix_path, 'rb').read()
+                    mix_obj = MixReader.__new__(MixReader)
+                    mix_obj.data = data
+                    mix_obj.entries = []
+                    mix_obj.hash_map = {}
+                    cache_ok = False
+                    if os.path.exists(ra2md_local_cache_path):
+                        try:
+                            if os.path.getmtime(ra2md_local_cache_path) > os.path.getmtime(ra2md_mix_path):
+                                with open(ra2md_local_cache_path, 'rb') as cf:
+                                    cached = pickle.load(cf)
+                                mix_obj.entries = cached['entries']
+                                mix_obj.hash_map = cached['hash_map']
+                                cache_ok = True
+                        except Exception:
+                            cache_ok = False
+                    if not cache_ok:
+                        mix_obj.parse()
+                        try:
+                            os.makedirs(cache_dir, exist_ok=True)
+                            with open(ra2md_local_cache_path, 'wb') as cf:
+                                pickle.dump({'entries': mix_obj.entries, 'hash_map': mix_obj.hash_map}, cf, protocol=pickle.HIGHEST_PROTOCOL)
+                        except Exception as e:
+                            logging.warning(f'ra2md.mix 索引缓存写入失败: {e}')
+                    self._mix_localmd = mix_obj.findmix(self.paths.mix_localmd)
+                    if self._mix_localmd:
+                        logging.info('已懒加载 ra2md.mix -> localmd.mix')
+                    else:
+                        logging.warning('ra2md.mix 中未找到 localmd.mix')
+                else:
+                    logging.warning('ra2md.mix 不存在，跳过加载 localmd.mix')
+            except Exception as e:
+                logging.error(f'懒加载 ra2md.mix 中的 localmd.mix 失败: {e}')
+        return self._mix_localmd
+
+    @property
+    def mix_conquer(self):
+        """懒加载：ra2.mix -> conquer.mix（含原版 SHP 步兵/建筑图像），首次访问时才加载"""
+        if not self._mix_conquer_loaded:
+            self._mix_conquer_loaded = True
+            import pickle
+            try:
+                ra2_mix_path = self.paths.ra2_mix
+                cache_dir = self.paths.temp_dir
+                ra2_conquer_cache_path = os.path.join(cache_dir, 'ra2_conquer_index.pkl')
+                if os.path.exists(ra2_mix_path):
+                    data = open(ra2_mix_path, 'rb').read()
+                    mix_obj = MixReader.__new__(MixReader)
+                    mix_obj.data = data
+                    mix_obj.entries = []
+                    mix_obj.hash_map = {}
+                    cache_ok = False
+                    if os.path.exists(ra2_conquer_cache_path):
+                        try:
+                            if os.path.getmtime(ra2_conquer_cache_path) > os.path.getmtime(ra2_mix_path):
+                                with open(ra2_conquer_cache_path, 'rb') as cf:
+                                    cached = pickle.load(cf)
+                                mix_obj.entries = cached['entries']
+                                mix_obj.hash_map = cached['hash_map']
+                                cache_ok = True
+                        except Exception:
+                            cache_ok = False
+                    if not cache_ok:
+                        mix_obj.parse()
+                        try:
+                            os.makedirs(cache_dir, exist_ok=True)
+                            with open(ra2_conquer_cache_path, 'wb') as cf:
+                                pickle.dump({'entries': mix_obj.entries, 'hash_map': mix_obj.hash_map}, cf, protocol=pickle.HIGHEST_PROTOCOL)
+                        except Exception as e:
+                            logging.warning(f'ra2.mix 索引缓存写入失败: {e}')
+                    self._mix_conquer = mix_obj.findmix(self.paths.mix_conquer)
+                    if self._mix_conquer:
+                        logging.info('已懒加载 ra2.mix -> conquer.mix')
+                    else:
+                        logging.warning('ra2.mix 中未找到 conquer.mix')
+                else:
+                    logging.warning('ra2.mix 不存在，跳过加载 conquer.mix')
+            except Exception as e:
+                logging.error(f'懒加载 ra2.mix 中的 conquer.mix 失败: {e}')
+        return self._mix_conquer
+
+    @property
+    def mix_conqmd(self):
+        """懒加载：ra2md.mix -> conqmd.mix（含 MOD SHP 步兵/建筑图像），首次访问时才加载"""
+        if not self._mix_conqmd_loaded:
+            self._mix_conqmd_loaded = True
+            import pickle
+            try:
+                ra2md_mix_path = self.paths.ra2md_mix
+                cache_dir = self.paths.temp_dir
+                ra2md_conqmd_cache_path = os.path.join(cache_dir, 'ra2md_conqmd_index.pkl')
+                if os.path.exists(ra2md_mix_path):
+                    data = open(ra2md_mix_path, 'rb').read()
+                    mix_obj = MixReader.__new__(MixReader)
+                    mix_obj.data = data
+                    mix_obj.entries = []
+                    mix_obj.hash_map = {}
+                    cache_ok = False
+                    if os.path.exists(ra2md_conqmd_cache_path):
+                        try:
+                            if os.path.getmtime(ra2md_conqmd_cache_path) > os.path.getmtime(ra2md_mix_path):
+                                with open(ra2md_conqmd_cache_path, 'rb') as cf:
+                                    cached = pickle.load(cf)
+                                mix_obj.entries = cached['entries']
+                                mix_obj.hash_map = cached['hash_map']
+                                cache_ok = True
+                        except Exception:
+                            cache_ok = False
+                    if not cache_ok:
+                        mix_obj.parse()
+                        try:
+                            os.makedirs(cache_dir, exist_ok=True)
+                            with open(ra2md_conqmd_cache_path, 'wb') as cf:
+                                pickle.dump({'entries': mix_obj.entries, 'hash_map': mix_obj.hash_map}, cf, protocol=pickle.HIGHEST_PROTOCOL)
+                        except Exception as e:
+                            logging.warning(f'ra2md.mix 索引缓存写入失败: {e}')
+                    self._mix_conqmd = mix_obj.findmix(self.paths.mix_conqmd)
+                    if self._mix_conqmd:
+                        logging.info('已懒加载 ra2md.mix -> conqmd.mix')
+                    else:
+                        logging.warning('ra2md.mix 中未找到 conqmd.mix')
+                else:
+                    logging.warning('ra2md.mix 不存在，跳过加载 conqmd.mix')
+            except Exception as e:
+                logging.error(f'懒加载 ra2md.mix 中的 conqmd.mix 失败: {e}')
+        return self._mix_conqmd
+
+    @property
+    def kanbanniang_style_window(self):
+        """懒加载：首次访问时才创建 KanbanniangStyle"""
+        if self._kanbanniang_style_window is None:
+            from launcher_lib.ui.dialog import KanbanniangStyle
+            log_info('[init_mixin.py] InitMixin.kanbanniang_style_window: 首次访问，开始创建 KanbanniangStyle', force=True)
+            self._kanbanniang_style_window = KanbanniangStyle()
+            log_info('[init_mixin.py] InitMixin.kanbanniang_style_window: KanbanniangStyle 创建完成', force=True)
+        return self._kanbanniang_style_window
+
+    @property
+    def style_change_window(self):
+        """懒加载：首次访问时才创建 StyleChangeSystem"""
+        if self._style_change_window is None:
+            from launcher_lib.ui.style import MainWindow as StyleChangeSystem
+            log_info('[init_mixin.py] InitMixin.style_change_window: 首次访问，开始创建 StyleChangeSystem', force=True)
+            self._style_change_window = StyleChangeSystem()
+            log_info('[init_mixin.py] InitMixin.style_change_window: StyleChangeSystem 创建完成', force=True)
+        return self._style_change_window
+
+    @property
+    def record_system_window(self):
+        """懒加载：首次访问时才创建 PlayinfoSystem"""
+        if self.rulesmd_value is None:
+            # mix 未就绪时尝试热加载（首次下载完成后无需重启即可使用）
+            try:
+                self._init_mix_data()
+            except Exception:
+                pass
+        if self.rulesmd_value is None:
+            return None  # 仍未就绪，静默返回 None，由调用方决定是否提示
+        if self._record_system_window is None:
+            try:
+                from launcher_lib.ui.playerinfo_system import PlayinfoSystem
+                log_info('[init_mixin.py] InitMixin.record_system_window: 首次访问，开始创建 PlayinfoSystem', force=True)
+                self._record_system_window = PlayinfoSystem(
+                    self.rulesmd_value, self.csf_value, self.artmd_value, self.map_value,
+                    mix95=self.mix95, mix_cameo=self.mix_cameo, mix_cameomd=self.mix_cameomd,
+                    sign_in_days=getattr(self, 'sign_in_days', 0),
+                    rewards_url=self.paths.url_rewards_json,
+                    info_data=getattr(self, 'extra_info', {}),
+                    user_config=self.user_config,
+                    user_code=self.user_config.get('user_code', ''),
+                )
+                log_info('[init_mixin.py] InitMixin.record_system_window: PlayinfoSystem 创建完成', force=True)
+            except Exception as e:
+                log_error(f'[init_mixin.py] record_system_window: 创建 PlayinfoSystem 失败 - {e}')
+                logging.critical(traceback.format_exc())
+                return None
+        return self._record_system_window
+
+    @property
+    def waw_database_window(self):
+        """懒加载：首次访问时才创建 WAWDatabaseWindow"""
+        if self.rulesmd_value is None:
+            # mix 未就绪时尝试热加载（首次下载完成后无需重启即可使用）
+            try:
+                self._init_mix_data()
+            except Exception:
+                pass
+        if self.rulesmd_value is None:
+            return None  # 仍未就绪，静默返回 None，由调用方决定是否提示
+        if self._waw_database_window is None:
+            try:
+                from launcher_lib.ui.waw_database import WAWDatabaseWindow
+                log_info('[init_mixin.py] InitMixin.waw_database_window: 首次访问，开始创建 WAWDatabaseWindow', force=True)
+                self._waw_database_window = WAWDatabaseWindow(
+                    self.rulesmd_value, self.csf_value, self.artmd_value,
+                    mix95=self.mix95, mix_cameo=self.mix_cameo, mix_cameomd=self.mix_cameomd,
+                    mix_sequence_list=[m for m in [
+                        self.mix95, self.mix_cameo, self.mix_cameomd,
+                        self.mix_local, self.mix_localmd,
+                        self.mix_conquer, self.mix_conqmd
+                    ] if m is not None],
+                    unittem_pal=self.unittem_pal,
+                    voxels_vpl=self.voxels_vpl
+                )
+                log_info('[init_mixin.py] InitMixin.waw_database_window: WAWDatabaseWindow 创建完成', force=True)
+            except Exception as e:
+                log_error(f'[init_mixin.py] waw_database_window: 创建 WAWDatabaseWindow 失败 - {e}')
+                logging.critical(traceback.format_exc())
+                return None
+        return self._waw_database_window
+
+    def _init_data_and_threads(self):
+        """初始化单位数据、线程和玩家信息"""
+        log_info('[init_mixin.py] InitMixin._init_data_and_threads: 开始加载单位数据和启动后台线程', force=True)
+        # 加载所有单位的字典
+        with open(self.paths.country_details_list, 'r', encoding='utf-8') as f:
+            datas = f.readlines()
+            datas = [d.strip('\n') for d in datas]
+        self.unit_dict = {}
+        cr_c = None
+        for d in datas:
+            if d.startswith('*'):  # 国家名称
+                cr_c = d.strip('*')
+                self.unit_dict[cr_c] = {}
+            elif d.startswith('#'):  # 单位名称
+                u_c = d.strip('#')
+                self.unit_dict[cr_c][u_c] = {}
+            else:
+                key, value = d.split('@')
+                self.unit_dict[cr_c][u_c][key] = value
+
+        logging.info('同步更新服务器消息')
+        log_info('[init_mixin.py] InitMixin._init_data_and_threads: 单位数据加载完成，开始初始化后台线程')
+        self.my_thread = MyThread()  # 创建更新线程
+        self.my_thread_message = self.my_thread.signal.connect(self.box)
+
+        self.game_thread = GameDetectThread(self.rulesmd_value, self.csf_value)
+        # game_thread 在启动器初始化完成后延迟3秒自动启动（见 _start_game_detect_thread）
+        # self.detect_thread = MusicDetectThread()
+        self.online_thread = OnlineThread()
+        self.online_thread.signal.connect(error_msg)
+        self.online_thread.signal2.connect(error_msg2)
+        self.init_thread = InitThread()
+        self.detect_online_thread = OnlineDetectThread()
+        self.detect_online_thread.signal.connect(error_msg)
+        # ping 扫描线程（连接成功后由 game_mixin 启动）
+        self.ping_scan_thread = None
+        # UDP 昵称广播线程（连接成功后由 game_mixin 启动）
+        self.announce_thread = None
+        # ip -> 玩家昵称 映射缓存
+        self._players_name_map = {}
+        # self.click_thread = ClickDetectThread()
+        # self.click_thread.signal.connect(error_msg)
+        self.ui.tab_22.setDisabled(True)
+        self.ui.tabWidget_3.removeTab(1)
+
+        self.get_player_id()
+
+        # 检查个人中心昵称与 RA2MD.INI Handle 是否一致，不一致则同步
+        self._sync_display_name_to_handle()
+
+        # 所有初始化完成后，启动后台线程
+        self.my_thread.start()
+        self.init_thread.start()
+        # game_thread 延迟3秒启动，避免影响启动器打开速度
+        # 启动后持续在后台轮询游戏进程（NOT_RUNNING状态下每0.5s检测一次，开销极低）
+        from PyQt5.QtCore import QTimer
+        QTimer.singleShot(3000, self._start_game_detect_thread)
+        log_info('[init_mixin.py] InitMixin._init_data_and_threads: 后台线程已启动', force=True)
+
+    def _start_game_detect_thread(self):
+        """延迟启动游戏检测线程（由 QTimer 在启动器初始化完成后调用）"""
+        if not self.game_thread.isRunning():
+            self.game_thread.start()
+            log_info('[init_mixin.py] InitMixin._start_game_detect_thread: 游戏检测线程已启动', force=True)
+
+    def _sync_display_name_to_handle(self):
+        """启动时检查个人中心昵称与 RA2MD.INI Handle 是否一致，不一致则同步写入。
+
+        Handle 格式：每个字符的十六进制值，逗号分隔，末尾加逗号。
+        例如昵称 "CC" → Handle=43,43,
+        """
+        try:
+            display_name = self.user_config.get('display_name', '').strip()
+            if not display_name:
+                # 未注册个人中心，不做任何操作
+                return
+
+            # 读取当前 RA2MD.INI 中的 Handle
+            current_handle_name = getattr(self, 'player_id', '')
+            if current_handle_name == display_name:
+                # 已一致，无需修改
+                log_info(f'[init_mixin.py] _sync_display_name_to_handle: 昵称已一致 ({display_name})，无需同步')
+                return
+
+            # 将 display_name 编码为 Handle 格式
+            hex_parts = [format(ord(c), 'X') for c in display_name]
+            new_handle_value = ','.join(hex_parts) + ','
+
+            # 读取 RA2MD.INI 文件内容
+            lines = self.read_file(self.inifile_path)
+            if lines is None:
+                log_warning('[init_mixin.py] _sync_display_name_to_handle: 无法读取 RA2MD.INI')
+                return
+
+            # 替换 Handle 行
+            new_lines = []
+            replaced = False
+            for line in lines:
+                if line.strip().startswith('Handle='):
+                    new_lines.append(f'Handle={new_handle_value}\r\n')
+                    replaced = True
+                else:
+                    new_lines.append(line)
+
+            if not replaced:
+                log_warning('[init_mixin.py] _sync_display_name_to_handle: RA2MD.INI 中未找到 Handle 行')
+                return
+
+            # 写回文件
+            with open(self.inifile_path, 'w', encoding='utf-8') as f:
+                f.writelines(new_lines)
+
+            # 同步更新内存中的 player_id
+            self.player_id = display_name
+            log_info(f'[init_mixin.py] _sync_display_name_to_handle: 已将 Handle 同步为 {display_name}（{new_handle_value}）', force=True)
+
+        except Exception as e:
+            log_warning(f'[init_mixin.py] _sync_display_name_to_handle: 同步 Handle 失败 - {e}')
+
+    def sand_email(self):
+        current_date = datetime.date.today()
+        email_time = [current_date.year, current_date.month, current_date.day]
+        if self.is_inner and (email_time[0] > self.email_time[0] or \
+            email_time[1] > self.email_time[1] or \
+            email_time[2] - self.email_time[2] >= 1):
+            success = False
+            encodes = ['utf-8', 'gbk', 'gb2312']
+            for ec in encodes:
+                try:
+                    data = self.read_file(self.paths.inner_member_lst, single=True)
+                    data = data.strip('\n')
+                    # with open('src/inner_test_member.lst', 'r') as f:
+                    #     data = f.readline().strip('\n')
+                    message = MIMEText(data,'plain',ec)     
+                    message['Subject'] = Header(data, ec) 
+                    message['From'] = self.email_sender      
+                    message['To'] = self.email_receiver[0]  
+                    smtpObj = SMTP() 
+                    smtpObj.connect(self.mail_host,25)
+                    smtpObj.login(self.mail_user, self.mail_pass) 
+                    smtpObj.sendmail(
+                        self.email_sender, self.email_receiver, message.as_string()) 
+                    smtpObj.quit() 
+                    success = True
+                # except smtplib.SMTPException as e:
+                except Exception as e:
+                    logging.critical(repr(e))
+                    logging.debug('!!!!-----------请将此错误截图给内测群----------!!!!')
+                    success = False
+                if success:
+                    logging.debug(f'using encoding {ec} successfully!!!')
+                    break
+            if success:
+                email_str = f"{current_date.year}:{current_date.month}:{current_date.day}"
+                with open(self.email_time_path, 'w') as f:
+                    f.write(email_str)
+                self.user_config.set('email_time', email_str)
+                self.user_config.save_if_dirty()
+        else:
+            pass
+
+    def upload_except_files(self):
+        pass
+        # filename = 'except.txt'
+        # if not os.path.exists(filename):
+        #     logging.info('no except.txt')
+        #     return
+        # data = self.read_file(filename)
+        # # with open(filename, 'r') as f:
+        # # data = f.readlines()
+        # data = ''.join(data)
+        # url = 'http://chenchao19.pythonanywhere.com/upload'
+        # params = {'text': data}
+        # r = requests.post(url=url, data=params)
+        # if 'ok' in r.text:
+        #     logging.info('except.txt uploaded successfully')
+        #     if os.path.exists('except_old.txt'):
+        #         os.remove('except_old.txt')
+        #     os.rename('except.txt', 'except_old.txt')
+        # else:
+        #     logging.info('except.txt upload failed')
+    
+    def upload_sync_files(self):
+        pass
+        # for i in range(4):
+        #     filename = f'SYNC{i}.TXT'
+        #     if not os.path.exists(filename):
+        #         continue
+        #     with open(filename, 'rb') as f:
+        #         data = f.read()
+        #     url = 'http://chenchao19.pythonanywhere.com/upload_sync'
+        #     params = {'text': data}
+        #     r = requests.post(url=url, data=params)
+        #     if 'ok' in r.text:
+        #         logging.info(f'{filename} uploaded successfully')
+        #         if os.path.exists(filename + '_old'):
+        #             os.remove(filename + '_old')
+        #         os.rename(filename, filename + '_old')
+        #     else:
+        #         logging.info(f'{filename} upload failed')

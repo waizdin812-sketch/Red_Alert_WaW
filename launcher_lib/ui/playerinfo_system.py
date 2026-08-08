@@ -1,0 +1,3576 @@
+import os
+import sys
+import json
+import hashlib
+import logging
+import numpy as np
+from PyQt5.QtWidgets import (
+    QApplication, QMainWindow, QFileDialog,
+    QPushButton, QVBoxLayout, QWidget, QLabel,
+    QHBoxLayout, QComboBox, QToolButton, QProgressBar,
+    QGridLayout, QSizePolicy, QSpacerItem
+)
+from PyQt5.QtChart import QChart, QChartView, QLineSeries, QValueAxis
+from PyQt5.QtCore import Qt, pyqtSignal, pyqtSlot, QThread
+from PyQt5.QtWidgets import QMessageBox, QDialog
+import urllib.request
+from PyQt5.QtGui import QPainter, QFont, QPixmap, QFont, QIcon, QPen, QImage
+from PyQt5.QtWidgets import QToolTip, QScrollArea, QFrame, QSplitter, QTabWidget
+from PyQt5.QtCore import QPoint, QMargins
+from PyQt5.QtWidgets import QMenu, QWidgetAction, QListWidget
+from PyQt5.QtGui import QColor
+from datetime import datetime
+try:
+    from launcher_lib.core.helpers import get_shp_image, get_heros_info, get_name_from_id
+except ImportError:
+    sys.path.append("D:\wenjian\moxing\qt5\waw_setup_test20260314")
+    from launcher_lib.core.helpers import get_shp_image, get_heros_info, get_name_from_id
+
+try:
+    from launcher_lib.core.logger import log_info, log_error, log_warning
+except ImportError:
+    def log_info(msg, force=False): logging.info(msg)
+    def log_error(msg): logging.error(msg)
+    def log_warning(msg): logging.warning(msg)
+
+# ============================================================
+# 音乐包下载线程
+# ============================================================
+
+class MusicPackDownloadThread(QThread):
+    """后台下载 expandmd97.mix 的线程，支持单个URL或分片URL列表，带进度回调。
+    多个分片并发下载（绕过单连接限速），下载完成后按顺序合并。"""
+    progress_signal = pyqtSignal(int)   # 0~100
+    finished_signal = pyqtSignal(bool, str)  # (成功与否, 错误信息)
+
+    def __init__(self, urls, dest_path: str, parent=None):
+        super().__init__(parent)
+        # 兼容单个字符串和列表两种格式
+        self._urls = [urls] if isinstance(urls, str) else list(urls)
+        self._dest_path = dest_path
+
+    def run(self):
+        import threading
+        total = len(self._urls)
+        tmp_dir = os.path.dirname(self._dest_path) or '.'
+        tmp_parts = [os.path.join(tmp_dir, f'_music_part_{idx}.tmp') for idx in range(total)]
+
+        # 每个分片的下载进度（0~100），用于汇总总进度
+        part_progress = [0] * total
+        lock = threading.Lock()
+        errors = [None] * total
+
+        def _download_part(idx, url, part_path):
+            try:
+                def _reporthook(block_num, block_size, total_size):
+                    if total_size > 0:
+                        pct = min(100, int(block_num * block_size * 100 / total_size))
+                    else:
+                        pct = 0
+                    with lock:
+                        part_progress[idx] = pct
+                        overall = int(sum(part_progress) / total)
+                        self.progress_signal.emit(min(99, overall))
+                urllib.request.urlretrieve(url, part_path, reporthook=_reporthook)
+            except Exception as e:
+                errors[idx] = str(e)
+
+        try:
+            # 并发下载所有分片
+            threads = []
+            for idx, (url, part_path) in enumerate(zip(self._urls, tmp_parts)):
+                t = threading.Thread(target=_download_part, args=(idx, url, part_path), daemon=True)
+                threads.append(t)
+                t.start()
+            for t in threads:
+                t.join()
+
+            # 检查是否有分片下载失败
+            failed = [e for e in errors if e is not None]
+            if failed:
+                raise Exception(f'分片下载失败：{failed[0]}')
+
+            # 所有分片下载完成，按顺序合并到目标文件
+            final_tmp = self._dest_path + '.merging'
+            with open(final_tmp, 'wb') as out_f:
+                for part_path in tmp_parts:
+                    with open(part_path, 'rb') as in_f:
+                        out_f.write(in_f.read())
+
+            # 原子替换目标文件
+            if os.path.exists(self._dest_path):
+                os.remove(self._dest_path)
+            os.rename(final_tmp, self._dest_path)
+
+            # 清理分片临时文件
+            for part_path in tmp_parts:
+                try:
+                    os.remove(part_path)
+                except Exception:
+                    pass
+
+            self.progress_signal.emit(100)
+            self.finished_signal.emit(True, '')
+        except Exception as e:
+            # 清理所有临时文件
+            for p in tmp_parts:
+                try:
+                    if os.path.exists(p):
+                        os.remove(p)
+                except Exception:
+                    pass
+            merging = self._dest_path + '.merging'
+            if os.path.exists(merging):
+                try:
+                    os.remove(merging)
+                except Exception:
+                    pass
+            self.finished_signal.emit(False, str(e))
+
+
+def xor_encrypt(data: bytes, key: bytes) -> bytes:
+    return bytes([b ^ key[i % len(key)] for i, b in enumerate(data)])
+
+
+def xor_decrypt(data: bytes, key: bytes) -> bytes:
+    return xor_encrypt(data, key)
+
+
+def _extract_music_urls(entry) -> list:
+    """从 info.json 的音乐包条目中提取 URL 列表。
+    兼容三种格式：
+      - 旧格式字符串: "https://..."
+      - 新格式字典含 url 字段（字符串或列表）: {"url": [...], "unlock": ...}
+      - 直接列表: ["https://...", ...]
+    """
+    if isinstance(entry, str):
+        return [entry] if entry else []
+    if isinstance(entry, list):
+        return entry
+    if isinstance(entry, dict):
+        url_val = entry.get('url', '')
+        if isinstance(url_val, list):
+            return url_val
+        if isinstance(url_val, str) and url_val:
+            return [url_val]
+    return []
+
+def _extract_music_unlock(entry) -> list:
+    """从 info.json 的音乐包条目中提取解锁条件列表。
+    条件格式统一为: [{"type": "sign_days", "value": 3}, ...]
+    兼容：
+      - 无 unlock 字段 -> 返回 []（即无条件，直接可下载）
+      - unlock 为单个对象: {"type": "...", "value": ...} -> 包装成列表
+      - unlock 为列表: 直接返回
+    """
+    if not isinstance(entry, dict):
+        return []
+    unlock_val = entry.get('unlock')
+    if unlock_val is None:
+        return []
+    if isinstance(unlock_val, dict):
+        return [unlock_val]
+    if isinstance(unlock_val, list):
+        return [c for c in unlock_val if isinstance(c, dict)]
+    return []
+
+
+
+class NoWheelComboBox(QComboBox):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        # 弹出列表是顶层窗口，必须在控件自身的 stylesheet 里设置才能生效
+        self.setStyleSheet(
+            "QComboBox QAbstractItemView {"
+            "  background: rgba(20,8,8,0.97);"
+            "  color: #dde0f0;"
+            "  selection-background-color: rgba(200,40,40,0.70);"
+            "  selection-color: #ffffff;"
+            "  border: 1px solid rgba(255,100,100,0.25);"
+            "  border-radius: 8px;"
+            "  padding: 4px;"
+            "  outline: none;"
+            "}"
+            "QComboBox QAbstractItemView::item {"
+            "  height: 32px;"
+            "  border-radius: 5px;"
+            "  padding-left: 10px;"
+            "  color: #dde0f0;"
+            "}"
+            "QComboBox QAbstractItemView::item:hover {"
+            "  background: rgba(180,30,30,0.45);"
+            "  color: #ffffff;"
+            "}"
+            "QComboBox QAbstractItemView::item:selected {"
+            "  background: rgba(200,40,40,0.70);"
+            "  color: #ffffff;"
+            "}"
+        )
+
+    def wheelEvent(self, event):
+        event.ignore()  # 或者直接 return
+
+def clear_layout(layout):
+    while layout.count():
+        item = layout.takeAt(0)
+
+        if item.widget():
+            item.widget().deleteLater()
+        elif item.layout():
+            clear_layout(item.layout())
+
+def create_loss_item(name, dead, total, pixmap=None):
+    row = QHBoxLayout()
+    row.setSpacing(10)
+    row.setContentsMargins(6, 3, 6, 3)
+
+    # 左边图标（优先使用图标，没有则用文字）
+    if pixmap is not None:
+        icon_label = QLabel()
+        icon_label.setPixmap(pixmap)
+        icon_label.setFixedSize(pixmap.width(), pixmap.height())
+        icon_label.setToolTip(name)
+        row.addWidget(icon_label)
+    else:
+        name_label = QLabel(name)
+        name_label.setMinimumWidth(100)
+        name_label.setMaximumWidth(130)
+        name_label.setFont(QFont("Microsoft YaHei", 10))
+        name_label.setStyleSheet("color: #c8c8d8;")
+        row.addWidget(name_label)
+
+    # 中间进度条 —— 渐变红色，带圆角和发光感
+    bar = QProgressBar()
+    bar.setMaximum(total if total > 0 else 1)
+    bar.setValue(dead)
+    bar.setFixedHeight(16)
+    bar.setTextVisible(False)
+    bar.setStyleSheet("""
+        QProgressBar {
+            border: none;
+            border-radius: 8px;
+            background-color: rgba(255,255,255,0.07);
+        }
+        QProgressBar::chunk {
+            border-radius: 8px;
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                stop:0 #c0392b, stop:0.5 #e74c3c, stop:1 #ff6b6b);
+        }
+    """)
+
+    # 右侧文字
+    pct = int(dead / total * 100) if total > 0 else 0
+    label = QLabel(f"{dead}/{total}  <span style='color:#e74c3c;font-size:10pt'>{pct}%</span>")
+    label.setTextFormat(Qt.RichText)
+    label.setFont(QFont("Microsoft YaHei", 10))
+    label.setStyleSheet("color: #d0d0e0;")
+    label.setMinimumWidth(90)
+    row.addWidget(bar, 1)
+    row.addWidget(label)
+
+    return row
+
+def create_kill_item(name, kill_value, total_kill_value, pixmap=None):
+    """创建击杀率条目：展示某类单位击杀价值占总击杀价值的比重"""
+    row = QHBoxLayout()
+    row.setSpacing(10)
+    row.setContentsMargins(6, 3, 6, 3)
+
+    # 左边图标（优先使用图标，没有则用文字）
+    if pixmap is not None:
+        icon_label = QLabel()
+        icon_label.setPixmap(pixmap)
+        icon_label.setFixedSize(pixmap.width(), pixmap.height())
+        icon_label.setToolTip(name)
+        row.addWidget(icon_label)
+    else:
+        name_label = QLabel(name)
+        name_label.setMinimumWidth(100)
+        name_label.setMaximumWidth(130)
+        name_label.setFont(QFont("Microsoft YaHei", 10))
+        name_label.setStyleSheet("color: #c8c8d8;")
+        row.addWidget(name_label)
+
+    # 中间进度条 —— 渐变蓝色，带圆角和发光感
+    bar = QProgressBar()
+    bar.setMaximum(total_kill_value if total_kill_value > 0 else 1)
+    bar.setValue(kill_value)
+    bar.setFixedHeight(16)
+    bar.setTextVisible(False)
+    bar.setStyleSheet("""
+        QProgressBar {
+            border: none;
+            border-radius: 8px;
+            background-color: rgba(255,255,255,0.07);
+        }
+        QProgressBar::chunk {
+            border-radius: 8px;
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                stop:0 #1a6fa8, stop:0.5 #3498db, stop:1 #5dade2);
+        }
+    """)
+
+    # 右侧文字：击杀价值 / 百分比
+    percent = (kill_value / total_kill_value * 100) if total_kill_value > 0 else 0
+    label = QLabel(f"{kill_value}  <span style='color:#3498db;font-size:10pt'>{percent:.1f}%</span>")
+    label.setTextFormat(Qt.RichText)
+    label.setFont(QFont("Microsoft YaHei", 10))
+    label.setStyleSheet("color: #d0d0e0;")
+    label.setMinimumWidth(90)
+    row.addWidget(bar, 1)
+    row.addWidget(label)
+
+    return row
+
+
+class CollapsibleBox(QWidget):
+    def __init__(self, title="阵亡率"):
+        super().__init__()
+
+        # ── 折叠按钮：科技感卡片头部 ──
+        self.toggle_button = QToolButton()
+        self.toggle_button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.toggle_button.setArrowType(Qt.RightArrow)   # 默认折叠 → 右箭头
+        self.toggle_button.setText(f"  {title}")
+        self.toggle_button.setCheckable(True)
+        self.toggle_button.setChecked(False)
+        self.toggle_button.setFont(QFont("Microsoft YaHei", 12, QFont.Bold))
+        self.toggle_button.setSizePolicy(
+            QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.toggle_button.setFixedHeight(42)
+        self.toggle_button.setStyleSheet("""
+            QToolButton {
+                border: none;
+                border-radius: 8px;
+                color: #e8e8f0;
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 rgba(80,20,20,0.85), stop:1 rgba(50,10,10,0.85));
+                padding: 0 12px;
+                text-align: left;
+            }
+            QToolButton:hover {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 rgba(160,30,30,0.9), stop:1 rgba(100,15,15,0.9));
+                color: #FFD700;
+            }
+            QToolButton:checked {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                    stop:0 rgba(180,40,40,0.95), stop:1 rgba(120,20,20,0.95));
+                color: #FFD700;
+                border-bottom: 2px solid rgba(255,200,0,0.5);
+                border-bottom-left-radius: 0px;
+                border-bottom-right-radius: 0px;
+            }
+        """)
+        self.toggle_button.clicked.connect(self.on_toggle)
+
+        # ── 内容区域：带左侧彩色竖线的卡片 ──
+        self.content_area = QWidget()
+        self.content_area.setVisible(False)
+        self.content_area.setStyleSheet("""
+            QWidget {
+                background: rgba(30, 10, 10, 0.6);
+                border: 1px solid rgba(255,200,0,0.12);
+                border-top: none;
+                border-bottom-left-radius: 8px;
+                border-bottom-right-radius: 8px;
+            }
+        """)
+
+        self.content_layout = QVBoxLayout()
+        self.content_layout.setContentsMargins(14, 10, 14, 10)
+        self.content_layout.setSpacing(8)
+        self.content_area.setLayout(self.content_layout)
+
+        # 总布局
+        layout = QVBoxLayout()
+        layout.addWidget(self.toggle_button)
+        layout.addWidget(self.content_area)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        self.setLayout(layout)
+
+    def on_toggle(self):
+        checked = self.toggle_button.isChecked()
+        # 展开 → 下箭头；折叠 → 右箭头
+        self.toggle_button.setArrowType(Qt.DownArrow if checked else Qt.RightArrow)
+        self.content_area.setVisible(checked)
+
+# ============================================================
+# 损失率/击杀率专用容器（无折叠，带标题+滚动区域）
+# ============================================================
+
+class _CombatBox(QWidget):
+    """损失率/击杀率专用容器：固定显示标题，内容区域带滚动条，无折叠功能"""
+    def __init__(self, title=""):
+        super().__init__()
+        self.setObjectName("combatPanel")
+
+        # 标题
+        title_label = QLabel(title)
+        title_label.setFont(QFont("Microsoft YaHei", 11, QFont.Bold))
+        title_label.setStyleSheet("color: #FFD700; background: transparent;")
+        title_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        title_label.setFixedHeight(32)
+
+        # 内容区域（放在滚动区域内）
+        self._content_widget = QWidget()
+        self._content_widget.setStyleSheet("background: transparent;")
+        self.content_layout = QVBoxLayout()
+        self.content_layout.setContentsMargins(4, 4, 4, 4)
+        self.content_layout.setSpacing(6)
+        # 注意：不在此处 addStretch，由 update_*_box 方法控制
+        self._content_widget.setLayout(self.content_layout)
+
+        # 滚动区域
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        scroll.setWidget(self._content_widget)
+        scroll.setStyleSheet("background: transparent;")
+
+        layout = QVBoxLayout()
+        layout.setContentsMargins(10, 8, 10, 8)
+        layout.setSpacing(4)
+        layout.addWidget(title_label)
+        layout.addWidget(scroll, 1)
+        self.setLayout(layout)
+
+
+# ============================================================
+# 看板娘奖励：从 kbn_data_0411.json 解析解锁条件
+# ============================================================
+
+# 解锁条件类型 -> 中文描述模板
+_CONDITION_DESC = {
+    'sign_days':    lambda v: f"累计签到 {v} 天",
+    'battle_wins':  lambda v: f"累计胜场 {v} 局",
+    'battle_games': lambda v: f"累计对局 {v} 场",
+    'battle_score': lambda v: f"任意一局评分超 {v}",
+}
+
+def _parse_kbn_rewards(kbn_data: dict, rule: dict = None, csf: dict = None) -> list:
+    """从 kbn_data_0411.json 解析看板娘奖励列表
+    参数:
+        kbn_data: 看板娘数据字典
+        rule: 从 rulesmd.ini 解析出来的字典，用于获取英雄名字
+        csf: 从 ra2md.csf 解析出来的字典，用于获取英雄名字
+    
+    返回: [{'hero_id', 'skin_id', 'hero_name', 'locked', 'conditions_text', 'unlock_conditions'}, ...]
+    """
+    rewards = []
+    heros = kbn_data.get('heros', {})
+    for hero_id, skins in heros.items():
+        # 使用 get_name_from_id 获取真实英雄名字
+        if rule and csf:
+            hero_name = get_name_from_id(hero_id, rule, csf)
+        else:
+            hero_name = hero_id
+        for skin_id, skin_info in skins.items():
+            locked = skin_info.get('locked', False)
+            conditions = skin_info.get('unlock_conditions', [])
+            if not locked:
+                # 默认解锁的皮肤不显示为奖励
+                continue
+            # 生成条件文字
+            cond_texts = []
+            for cond in conditions:
+                ctype = cond.get('type', '')
+                cval  = cond.get('value', 0)
+                cdesc = cond.get('desc', '')
+                if cdesc:
+                    cond_texts.append(cdesc)
+                elif ctype in _CONDITION_DESC:
+                    cond_texts.append(_CONDITION_DESC[ctype](cval))
+                else:
+                    cond_texts.append(f"{ctype}={cval}")
+            rewards.append({
+                'hero_id':          hero_id,
+                'skin_id':          skin_id,
+                'hero_name':        hero_name,
+                'locked':           locked,
+                'conditions_text':  '、'.join(cond_texts) if cond_texts else '无条件',
+                'unlock_conditions': conditions,
+            })
+    return rewards
+
+
+# ============================================================
+# 头像裁剪对话框
+# ============================================================
+
+class _AvatarCropDialog(QDialog):
+    """头像裁剪对话框：支持拖拽移动裁剪框、滚轮缩放图片"""
+
+    def __init__(self, image_path, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle('裁剪头像')
+        self.setModal(True)
+        self.setFixedSize(480, 560)
+        self.setStyleSheet("""
+            QDialog {
+                background: #1a1a2e;
+                color: #e0e0e0;
+            }
+            QLabel {
+                color: #e0e0e0;
+                font: 9pt 'Microsoft YaHei';
+            }
+            QPushButton {
+                background: #e94560;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                padding: 6px 20px;
+                font: 9pt 'Microsoft YaHei';
+            }
+            QPushButton:hover { background: #c73652; }
+            QPushButton#btnCancel {
+                background: #2a2a4a;
+                color: #aaa;
+            }
+            QPushButton#btnCancel:hover { background: #3a3a5a; }
+        """)
+
+        # 加载原图
+        self._orig_pixmap = QPixmap(image_path)
+        if self._orig_pixmap.isNull():
+            self._orig_pixmap = QPixmap(200, 200)
+            self._orig_pixmap.fill(QColor('#16213e'))
+
+        # 画布尺寸
+        self._canvas_w = 460
+        self._canvas_h = 460
+
+        # 图片缩放比例（相对于原图）
+        self._scale = 1.0
+        self._fit_to_canvas()  # 初始化时让图片适应画布
+
+        # 图片左上角在画布中的位置
+        self._img_x = (self._canvas_w - int(self._orig_pixmap.width() * self._scale)) // 2
+        self._img_y = (self._canvas_h - int(self._orig_pixmap.height() * self._scale)) // 2
+
+        # 裁剪框：固定在画布中央，大小为画布短边的 70%
+        crop_size = int(min(self._canvas_w, self._canvas_h) * 0.7)
+        self._crop_size = crop_size
+        self._crop_x = (self._canvas_w - crop_size) // 2
+        self._crop_y = (self._canvas_h - crop_size) // 2
+
+        # 拖拽状态
+        self._drag_start = None
+        self._drag_img_start = None
+
+        # 结果
+        self.result_pixmap = None
+
+        self._build_ui()
+
+    def _fit_to_canvas(self):
+        """初始缩放：让图片短边填满裁剪框（70% 画布）"""
+        crop_size = int(min(self._canvas_w, self._canvas_h) * 0.7)
+        w, h = self._orig_pixmap.width(), self._orig_pixmap.height()
+        if w == 0 or h == 0:
+            return
+        # 让图片的短边 >= crop_size
+        scale_w = crop_size / w
+        scale_h = crop_size / h
+        self._scale = max(scale_w, scale_h)
+        # 限制最大缩放
+        self._scale = min(self._scale, 10.0)
+
+    def _build_ui(self):
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setSpacing(8)
+
+        # 提示文字
+        hint = QLabel('滚轮缩放图片，拖拽移动图片，圆形区域即为头像')
+        hint.setAlignment(Qt.AlignCenter)
+        hint.setStyleSheet('color: #aaa; font: 8pt "Microsoft YaHei";')
+        layout.addWidget(hint)
+
+        # 画布
+        self._canvas = QLabel()
+        self._canvas.setFixedSize(self._canvas_w, self._canvas_h)
+        self._canvas.setStyleSheet('background: #0d0d1a; border: 1px solid #333;')
+        self._canvas.setMouseTracking(True)
+        self._canvas.installEventFilter(self)
+        layout.addWidget(self._canvas, 0, Qt.AlignCenter)
+
+        # 按钮行
+        btn_row = QHBoxLayout()
+        btn_row.setSpacing(12)
+        self._btn_ok = QPushButton('确认裁剪')
+        self._btn_cancel = QPushButton('取消')
+        self._btn_cancel.setObjectName('btnCancel')
+        self._btn_ok.clicked.connect(self._on_confirm)
+        self._btn_cancel.clicked.connect(self.reject)
+        btn_row.addStretch()
+        btn_row.addWidget(self._btn_ok)
+        btn_row.addWidget(self._btn_cancel)
+        btn_row.addStretch()
+        layout.addLayout(btn_row)
+
+        self._render_canvas()
+
+    def _render_canvas(self):
+        """重绘画布：图片 + 半透明遮罩 + 圆形裁剪框"""
+        canvas = QPixmap(self._canvas_w, self._canvas_h)
+        canvas.fill(QColor('#0d0d1a'))
+        p = QPainter(canvas)
+        p.setRenderHint(QPainter.Antialiasing)
+
+        # 绘制缩放后的图片
+        scaled_w = int(self._orig_pixmap.width() * self._scale)
+        scaled_h = int(self._orig_pixmap.height() * self._scale)
+        scaled_img = self._orig_pixmap.scaled(
+            scaled_w, scaled_h, Qt.KeepAspectRatio, Qt.SmoothTransformation
+        )
+        p.drawPixmap(self._img_x, self._img_y, scaled_img)
+
+        # 半透明遮罩（裁剪框外变暗）
+        from PyQt5.QtGui import QPainterPath
+        mask_path = QPainterPath()
+        mask_path.addRect(0, 0, self._canvas_w, self._canvas_h)
+        circle_path = QPainterPath()
+        circle_path.addEllipse(
+            self._crop_x, self._crop_y, self._crop_size, self._crop_size
+        )
+        mask_path = mask_path.subtracted(circle_path)
+        p.fillPath(mask_path, QColor(0, 0, 0, 140))
+
+        # 裁剪框圆形边框
+        pen = QPen(QColor('#e94560'), 2)
+        p.setPen(pen)
+        p.drawEllipse(self._crop_x, self._crop_y, self._crop_size, self._crop_size)
+
+        p.end()
+        self._canvas.setPixmap(canvas)
+
+    def eventFilter(self, obj, event):
+        """拦截画布的鼠标和滚轮事件"""
+        from PyQt5.QtCore import QEvent
+        if obj is self._canvas:
+            if event.type() == QEvent.Wheel:
+                delta = event.angleDelta().y()
+                factor = 1.1 if delta > 0 else 0.9
+                new_scale = self._scale * factor
+                new_scale = max(0.05, min(new_scale, 20.0))
+                # 以画布中心为缩放锚点
+                cx, cy = self._canvas_w // 2, self._canvas_h // 2
+                self._img_x = int(cx - (cx - self._img_x) * (new_scale / self._scale))
+                self._img_y = int(cy - (cy - self._img_y) * (new_scale / self._scale))
+                self._scale = new_scale
+                self._render_canvas()
+                return True
+            elif event.type() == QEvent.MouseButtonPress:
+                if event.button() == Qt.LeftButton:
+                    self._drag_start = event.pos()
+                    self._drag_img_start = (self._img_x, self._img_y)
+                return True
+            elif event.type() == QEvent.MouseMove:
+                if self._drag_start is not None:
+                    dx = event.pos().x() - self._drag_start.x()
+                    dy = event.pos().y() - self._drag_start.y()
+                    self._img_x = self._drag_img_start[0] + dx
+                    self._img_y = self._drag_img_start[1] + dy
+                    self._render_canvas()
+                return True
+            elif event.type() == QEvent.MouseButtonRelease:
+                self._drag_start = None
+                self._drag_img_start = None
+                return True
+        return super().eventFilter(obj, event)
+
+    def _on_confirm(self):
+        """确认裁剪：从当前视图中截取圆形区域，缩放到 32×32，JPEG 压缩"""
+        # 计算裁剪框在原图坐标系中的位置
+        src_x = (self._crop_x - self._img_x) / self._scale
+        src_y = (self._crop_y - self._img_y) / self._scale
+        src_size = self._crop_size / self._scale
+
+        # 从原图裁剪
+        src_rect_x = max(0, int(src_x))
+        src_rect_y = max(0, int(src_y))
+        src_rect_size = int(src_size)
+        cropped = self._orig_pixmap.copy(src_rect_x, src_rect_y, src_rect_size, src_rect_size)
+        if cropped.isNull() or cropped.width() == 0 or cropped.height() == 0:
+            # 回退：直接用画布截图
+            cropped = self._orig_pixmap.scaled(
+                self._crop_size, self._crop_size,
+                Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation
+            )
+
+        # 缩放到 32×32
+        final = cropped.scaled(32, 32, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+
+        # 做圆形蒙版（透明背景）
+        from PyQt5.QtGui import QPainterPath
+        rounded = QPixmap(32, 32)
+        rounded.fill(Qt.transparent)
+        p = QPainter(rounded)
+        p.setRenderHint(QPainter.Antialiasing)
+        path = QPainterPath()
+        path.addEllipse(0, 0, 32, 32)
+        p.setClipPath(path)
+        p.drawPixmap(0, 0, final)
+        p.end()
+
+        self.result_pixmap = rounded
+        self.accept()
+
+
+class _AvatarLabel(QLabel):
+    """可右键点击的用户头像控件，悬停时有缩放动画"""
+    change_avatar_requested = pyqtSignal()       # 请求换头像
+    show_user_code_requested = pyqtSignal()      # 请求打开用户码界面
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedSize(64, 64)
+        self.setCursor(Qt.ArrowCursor)  # 默认箭头，右键才有效
+        self.setAlignment(Qt.AlignCenter)
+        self.setStyleSheet("""
+            _AvatarLabel {
+                border: 2px solid #e94560;
+                border-radius: 32px;
+                background: #16213e;
+            }
+        """)
+        self._base_size = 64
+        self._hovered = False
+
+    def enterEvent(self, event):
+        """鼠标进入：放大 + 边框高亮"""
+        self._hovered = True
+        self.setFixedSize(70, 70)
+        self.setStyleSheet("""
+            _AvatarLabel {
+                border: 2px solid #FFD700;
+                border-radius: 35px;
+                background: #16213e;
+            }
+        """)
+        self.setCursor(Qt.PointingHandCursor)
+        super().enterEvent(event)
+
+    def leaveEvent(self, event):
+        """鼠标离开：恢复原始大小"""
+        self._hovered = False
+        self.setFixedSize(64, 64)
+        self.setStyleSheet("""
+            _AvatarLabel {
+                border: 2px solid #e94560;
+                border-radius: 32px;
+                background: #16213e;
+            }
+        """)
+        self.setCursor(Qt.ArrowCursor)
+        super().leaveEvent(event)
+
+    def mousePressEvent(self, event):
+        """只响应右键"""
+        if event.button() == Qt.RightButton:
+            menu = QMenu(self)
+            menu.setStyleSheet("""
+                QMenu {
+                    background: #1a1a2e;
+                    border: 1px solid #e94560;
+                    border-radius: 6px;
+                    padding: 4px;
+                }
+                QMenu::item {
+                    color: #e0e0e0;
+                    font: 10pt 'Microsoft YaHei';
+                    padding: 8px 20px;
+                    border-radius: 4px;
+                }
+                QMenu::item:selected {
+                    background: #e94560;
+                    color: white;
+                }
+            """)
+            act_avatar = menu.addAction('🖼️  更换头像')
+            act_code   = menu.addAction('🔑  用户码设置')
+            action = menu.exec_(self.mapToGlobal(event.pos()))
+            if action == act_avatar:
+                self.change_avatar_requested.emit()
+            elif action == act_code:
+                self.show_user_code_requested.emit()
+        else:
+            super().mousePressEvent(event)
+
+
+class PlayinfoSystem(QMainWindow):
+    """个人中心：签到/等级/奖励 + 战绩数据可视化"""
+    signin_signal = pyqtSignal()  # 签到信号，通知主窗口执行签到逻辑
+    show_user_code_dialog_signal = pyqtSignal()  # 请求主窗口弹出用户码界面
+
+    def __init__(self, rulesmd_value, csf_value, artmd_value, map_value,
+                 mix95=None, mix_cameo=None, mix_cameomd=None,
+                 sign_in_days=0, rewards_url=None, game_data_provider=None,
+                 info_data=None, user_config=None, user_code=None):  
+        super().__init__()
+        
+        self.rulesmd_value = rulesmd_value
+        self.csf_value = csf_value
+        self.artmd_value = artmd_value
+        self.map_value = map_value
+        self.mix95 = mix95
+        self.mix_cameo = mix_cameo
+        self.mix_cameomd = mix_cameomd
+        self._icon_cache = {}  # 缓存已加载的单位图标 {unitname: QPixmap}
+        self._icon_size = 48  # 图标显示尺寸（像素）增大到48px
+        self.fps = 60
+        self.base_types = ["infantry", "vehicle", "aircraft", "building"]
+        self.combo_text_set = {
+            "全部总数": "all", 
+            "步兵总数": "infantry", 
+            "车辆总数": "vehicle", 
+            "飞机总数": "aircraft", 
+            "建筑总数": "building", 
+            "金钱数": "money",
+            "全部价值": "all_value",
+            "步兵价值": "infantry_value",
+            "车辆价值": "vehicle_value",
+            "飞机价值": "aircraft_value",
+            "建筑价值": "building_value",
+            "全部资产": "all_asset",
+        }
+        self.combotext_set_remap = {value: key for key, value in self.combo_text_set.items()}
+
+        # 签到/等级/奖励相关
+        self._sign_in_days = sign_in_days
+        self._rewards_url = rewards_url
+        self._rewards_data = []  # 从线上加载的奖励列表
+        self._game_data_provider = game_data_provider  # 用于获取战绩条件判断
+        self._has_beaten_hard_general = False  # 是否击败过困难上将
+        # 音乐包相关
+        self._info_data = info_data or {}   # info.json 解析后的字典
+        self._user_config = user_config     # UserConfig 实例，用于持久化当前音乐包
+        self._music_pack_buttons = {}       # {pack_name: QPushButton}，用于跨卡片刷新
+        self._music_dl_thread = None        # 当前下载线程（同时只允许一个）
+        self._user_code = user_code or ''       # 用户码，用于拉取云端简略战绩
+
+        self.setWindowTitle("个人中心")
+        icon = QIcon()
+        icon.addPixmap(QPixmap("./logo_trans.png"), QIcon.Normal, QIcon.Off)
+        self.setWindowIcon(icon)
+        self.resize(1680, 1080)
+
+        self.all_data = []  # 存所有对局
+        self.data_list = [] # 存筛选后的所有对局
+        self.data_list_2 = [] # 存筛选后的所有对局_2
+        self.current_data_list = [] # 存当前选中的所有对局
+        self.filtered_data = None
+        # ===== 图表 =====
+        self.chart = QChart()
+        self.chart.setTitle("单位总数随时间变化")
+        self.chart.legend().setVisible(True)
+        self.chart.setAnimationOptions(QChart.SeriesAnimations)
+        self.chart.setAnimationDuration(600)
+
+        # 深色背景
+        self.chart.setBackgroundBrush(QColor("#1a1a2e"))
+        self.chart.setBackgroundRoundness(12)
+        self.chart.setPlotAreaBackgroundVisible(True)
+        self.chart.setPlotAreaBackgroundBrush(QColor("#16213e"))
+
+        # 标题样式
+        self.chart.setTitleBrush(QColor("#FFD700"))
+        self.chart.setTitleFont(QFont("Microsoft YaHei", 13, QFont.Bold))
+
+        # 图例样式
+        legend = self.chart.legend()
+        legend.setVisible(True)
+        legend.setAlignment(Qt.AlignBottom)
+        legend.setLabelColor(QColor("#e0e0e0"))
+        legend.setFont(QFont("Microsoft YaHei", 10))
+        legend.setBackgroundVisible(True)
+        legend.setBrush(QColor("#0f3460"))
+        legend.setPen(QPen(QColor("#e94560"), 1))
+
+        self.chart_view = QChartView(self.chart)
+        self.chart_view.setRenderHints(
+            QPainter.Antialiasing | QPainter.SmoothPixmapTransform | QPainter.TextAntialiasing
+        )
+        self.chart_view.setMinimumHeight(440)
+        self.chart_view.setStyleSheet("background: transparent; border-radius: 12px;")
+
+        # 坐标轴样式
+        axis_pen = QPen(QColor("#e94560"))
+        axis_pen.setWidth(2)
+        grid_pen = QPen(QColor("#2a2a4a"))
+        grid_pen.setWidth(1)
+        font = QFont("Microsoft YaHei", 9)
+
+        self.axis_x = QValueAxis()
+        self.axis_x.setTitleText("时间（分钟）按游戏内5速换算现实时间")
+        self.axis_x.setLabelsColor(QColor("#a0a0c0"))
+        self.axis_x.setGridLineColor(QColor("#2a2a4a"))
+        self.axis_x.setGridLinePen(grid_pen)
+        self.axis_x.setLinePen(axis_pen)
+        self.axis_x.setTitleFont(QFont("Microsoft YaHei", 10, QFont.Bold))
+        self.axis_x.setTitleBrush(QColor("#e94560"))
+        self.axis_x.setLabelsFont(font)
+        self.axis_x.setMinorGridLineVisible(True)
+        self.axis_x.setMinorGridLinePen(QPen(QColor("#1e1e3a"), 1))
+
+        self.axis_y = QValueAxis()
+        self.axis_y.setTitleText("数值")
+        self.axis_y.setLabelsColor(QColor("#a0a0c0"))
+        self.axis_y.setGridLineColor(QColor("#2a2a4a"))
+        self.axis_y.setGridLinePen(grid_pen)
+        self.axis_y.setLinePen(axis_pen)
+        self.axis_y.setTitleFont(QFont("Microsoft YaHei", 10, QFont.Bold))
+        self.axis_y.setTitleBrush(QColor("#e94560"))
+        self.axis_y.setLabelsFont(font)
+        self.axis_y.setMinorGridLineVisible(True)
+        self.axis_y.setMinorGridLinePen(QPen(QColor("#1e1e3a"), 1))
+
+        self.chart.addAxis(self.axis_x, Qt.AlignBottom)
+        self.chart.addAxis(self.axis_y, Qt.AlignLeft)
+        
+        # ===== 控件 =====
+        self.btn = QPushButton("加载战绩")
+        self.btn.setFixedHeight(44)
+        self.btn.setObjectName("signinBtn")
+        self.btn.clicked.connect(self.load_dat)
+
+        self.combo = NoWheelComboBox()
+        self.combo.setFixedHeight(36)
+        self.combo.setSizeAdjustPolicy(
+            NoWheelComboBox.AdjustToContents
+        )
+        self.combo.currentIndexChanged.connect(self.on_select_game)
+        self.metric_combo = NoWheelComboBox()
+        self.metric_combo.setFixedHeight(36)
+        self.metric_combo.addItems([key for key in self.combo_text_set.keys()])
+        self.metric_combo.currentIndexChanged.connect(self.update_chart)
+
+        # 损失率/击杀率：不再使用折叠框，改为普通容器
+        self.loss_box = _CombatBox("📉 损失率")
+        self.kill_box = _CombatBox("⚔️ 击杀率")
+        self._combat_expanded = False  # 是否展开更多
+        self._loss_count = 0           # 损失率数据总行数
+        self._kill_count = 0           # 击杀率数据总行数
+        self._expand_btn = None        # 展开按钮（布局构建后才赋值）
+
+        self.parse_country_map()
+        self.try_auto_load()
+        self.parse_text()
+
+        # ============================================================
+        # 布局重制：左右双栏 Splitter 设计
+        # 左栏：签到/奖励 + 总体统计 + 阵亡率/击杀率
+        # 右栏：顶部工具栏 + 筛选区 + 图表
+        # ============================================================
+
+        # ============================================================
+        # 左栏内容构建
+        # ============================================================
+        left_panel_layout = QVBoxLayout()
+        left_panel_layout.setContentsMargins(12, 12, 8, 12)
+        left_panel_layout.setSpacing(12)
+
+        # ── 签到 / 奖励面板 ──
+        profile_widget = QWidget()
+        profile_widget.setObjectName("profilePanel")
+        profile_layout = QVBoxLayout()
+        profile_layout.setContentsMargins(18, 14, 18, 14)
+        profile_layout.setSpacing(12)
+
+        # 签到行
+        level_row = QHBoxLayout()
+        level_row.setSpacing(12)
+
+        # ── 用户头像（最左边，右键菜单）+ 昵称 ──
+        avatar_col = QVBoxLayout()
+        avatar_col.setSpacing(4)
+        avatar_col.setAlignment(Qt.AlignHCenter)
+        self._avatar_label = _AvatarLabel()
+        self._avatar_label.change_avatar_requested.connect(self._on_change_avatar)
+        self._avatar_label.show_user_code_requested.connect(self.show_user_code_dialog_signal)
+        self._load_avatar()  # 加载头像图片
+        avatar_col.addWidget(self._avatar_label, 0, Qt.AlignHCenter)
+
+        # 昵称 label（头像正下方）
+        _init_display_name = ''
+        if self._user_config:
+            _init_display_name = self._user_config.get('display_name', '')
+        self._display_name_label = QLabel(_init_display_name or '未设置昵称')
+        self._display_name_label.setAlignment(Qt.AlignHCenter)
+        self._display_name_label.setStyleSheet(
+            "color: #aaddff; font: 9pt 'Microsoft YaHei'; "
+            "background: transparent;"
+        )
+        avatar_col.addWidget(self._display_name_label, 0, Qt.AlignHCenter)
+
+        level_row.addLayout(avatar_col)
+
+        self._days_label = QLabel(f"累计签到 {self._sign_in_days} 天")
+        self._days_label.setFont(QFont("Microsoft YaHei", 14))
+        self._days_label.setStyleSheet("color: #FFD700;")
+        level_row.addWidget(self._days_label)
+        level_row.addStretch()
+        self._signin_btn = QPushButton("打卡签到")
+        self._signin_btn.setFixedSize(180, 42)
+        self._signin_btn.setObjectName("signinBtn")
+        self._signin_btn.clicked.connect(self._on_signin_clicked)
+        level_row.addWidget(self._signin_btn)
+        # 刷新按钮（刷新战绩+奖励，放在签到旁边）
+        self._refresh_btn = QPushButton(" 刷新数据")
+        self._refresh_btn.setFixedSize(110, 42)
+        self._refresh_btn.setToolTip("重新从本地和云端加载最新战绩及奖励状态")
+        self._refresh_btn.setStyleSheet(
+            "QPushButton { background: rgba(40,80,140,0.7); color: #aaddff; "
+            "border: 1px solid rgba(100,160,255,0.4); border-radius: 8px; "
+            "font: bold 11pt 'Microsoft YaHei'; }"
+            "QPushButton:hover { background: rgba(60,120,200,0.85); border-color: rgba(140,200,255,0.7); color: #ffffff; }"
+            "QPushButton:pressed { background: rgba(30,60,120,0.9); }"
+            "QPushButton:disabled { background: rgba(40,40,40,0.5); color: #555555; border-color: rgba(80,80,80,0.3); }"
+        )
+        self._refresh_btn.clicked.connect(self._on_refresh_clicked)
+        level_row.addWidget(self._refresh_btn)
+        profile_layout.addLayout(level_row)
+
+        # 奖励成就（可折叠）
+        self._rewards_collapsible = CollapsibleBox("🏆 奖励成就")
+        self._rewards_collapsible.toggle_button.setStyleSheet(
+            "QToolButton { border: none; color: #FFD700; }"
+        )
+        self._kbn_rewards_layout   = QVBoxLayout()
+        self._unit_rewards_layout  = QVBoxLayout()
+        self._music_rewards_layout = QVBoxLayout()
+        self._kbn_rewards_layout.setSpacing(4)
+        self._unit_rewards_layout.setSpacing(4)
+        self._music_rewards_layout.setSpacing(4)
+
+        # ── 子折叠框：看板娘成就奖励 ──
+        _kbn_sub = CollapsibleBox("🎭 一、看板娘成就奖励")
+        _kbn_sub.toggle_button.setStyleSheet(
+            "QToolButton { border: none; font-size: 10pt; color: #FFA500; "
+            "background: rgba(60,20,10,0.7); border-radius: 6px; }"
+            "QToolButton:checked { color: #FFD700; background: rgba(100,30,10,0.85); }"
+        )
+        _kbn_sub.content_layout.addWidget(
+            QLabel("解锁指定条件后，可在看板娘选择界面使用对应皮肤。"))
+        _kbn_sub.content_layout.addLayout(self._kbn_rewards_layout)
+        for lbl in _kbn_sub.content_area.findChildren(QLabel):
+            if lbl.font().pointSize() < 12:
+                lbl.setStyleSheet("color: #c0c0c0; font: 10pt 'Microsoft YaHei';")
+
+        # ── 子折叠框：单位成就奖励 ──
+        _unit_sub = CollapsibleBox("🦏 二、单位成就奖励")
+        _unit_sub.toggle_button.setStyleSheet(
+            "QToolButton { border: none; font-size: 10pt; color: #FFA500; "
+            "background: rgba(60,20,10,0.7); border-radius: 6px; }"
+            "QToolButton:checked { color: #FFD700; background: rgba(100,30,10,0.85); }"
+        )
+        _unit_sub.content_layout.addWidget(
+            QLabel("解锁后可在游戏中使用特殊单位皮肤（功能预留，敬请期待）。"))
+        _unit_sub.content_layout.addLayout(self._unit_rewards_layout)
+        for lbl in _unit_sub.content_area.findChildren(QLabel):
+            if lbl.font().pointSize() < 12:
+                lbl.setStyleSheet("color: #c0c0c0; font: 10pt 'Microsoft YaHei';")
+
+        # ── 子折叠框：音乐包成就奖励 ──
+        _music_sub = CollapsibleBox("🎵 三、音乐包成就奖励")
+        _music_sub.toggle_button.setStyleSheet(
+            "QToolButton { border: none; font-size: 10pt; color: #FFA500; "
+            "background: rgba(60,20,10,0.7); border-radius: 6px; }"
+            "QToolButton:checked { color: #FFD700; background: rgba(100,30,10,0.85); }"
+        )
+        _music_sub.content_layout.addWidget(
+            QLabel("解锁后可在设置页面切换对应音乐包。"))
+        _music_sub.content_layout.addLayout(self._music_rewards_layout)
+        for lbl in _music_sub.content_area.findChildren(QLabel):
+            if lbl.font().pointSize() < 12:
+                lbl.setStyleSheet("color: #c0c0c0; font: 10pt 'Microsoft YaHei';")
+
+        # ── 子折叠框：其他奖励（占位）──
+        _other_sub = CollapsibleBox("🎁 四、其他奖励")
+        _other_sub.toggle_button.setStyleSheet(
+            "QToolButton { border: none; font-size: 10pt; color: #FFA500; "
+            "background: rgba(60,20,10,0.7); border-radius: 6px; }"
+            "QToolButton:checked { color: #FFD700; background: rgba(100,30,10,0.85); }"
+        )
+        _other_placeholder = QLabel("🚧 更多奖励内容即将开放，敬请期待…")
+        _other_placeholder.setStyleSheet("color: #888888; font: 10pt 'Microsoft YaHei'; padding: 8px 4px;")
+        _other_placeholder.setAlignment(Qt.AlignCenter)
+        _other_sub.content_layout.addWidget(_other_placeholder)
+
+        self._rewards_collapsible.content_layout.addWidget(_kbn_sub)
+        self._rewards_collapsible.content_layout.addWidget(_unit_sub)
+        self._rewards_collapsible.content_layout.addWidget(_music_sub)
+        self._rewards_collapsible.content_layout.addWidget(_other_sub)
+
+        # 默认展开外层奖励成就
+        self._rewards_collapsible.toggle_button.click()
+
+        profile_layout.addWidget(self._rewards_collapsible)
+        profile_widget.setLayout(profile_layout)
+        left_panel_layout.addWidget(profile_widget)
+
+        # ── 总体统计面板 ──
+        stats_widget = QWidget()
+        stats_widget.setObjectName("statsPanel")
+        stats_layout = QVBoxLayout()
+        stats_layout.setContentsMargins(18, 14, 18, 14)
+        stats_layout.setSpacing(10)
+
+        stats_title_row = QHBoxLayout()
+        self.subtitle1 = QLabel("📊 总体数据")
+        self.subtitle1.setFont(QFont("Microsoft YaHei", 14, QFont.Bold))
+        self.subtitle1.setStyleSheet("color: #FFD700;")
+        stats_title_row.addWidget(self.subtitle1)
+        stats_title_row.addStretch()
+        stats_layout.addLayout(stats_title_row)
+
+        # 筛选条件（竖排，紧凑）
+        info_panel = self.create_info_panel()
+        stats_layout.addLayout(info_panel)
+        stats_widget.setLayout(stats_layout)
+        left_panel_layout.addWidget(stats_widget)
+
+        left_panel_layout.addStretch()
+
+        # 左栏滚动容器
+        left_scroll_content = QWidget()
+        left_scroll_content.setLayout(left_panel_layout)
+        left_scroll = QScrollArea()
+        left_scroll.setWidgetResizable(True)
+        left_scroll.setFrameShape(QFrame.NoFrame)
+        left_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        left_scroll.setWidget(left_scroll_content)
+        left_scroll.setObjectName("leftScroll")
+        left_scroll.setFixedWidth(600)  # 固定左栏宽度，防止内容撑宽
+        left_scroll_content.setMaximumWidth(600)
+
+        # ============================================================
+        # 右栏内容构建
+        # ============================================================
+        right_panel_layout = QVBoxLayout()
+        right_panel_layout.setContentsMargins(8, 12, 12, 12)
+        right_panel_layout.setSpacing(10)
+
+        # ── 顶部工具栏：标题 + 加载按钮 ──
+        top_bar = QWidget()
+        top_bar.setObjectName("topBar")
+        top_bar_layout = QHBoxLayout()
+        top_bar_layout.setContentsMargins(20, 12, 20, 12)
+        self.title = QLabel("📊 个人战绩数据")
+        self.title.setFont(QFont("Microsoft YaHei", 17, QFont.Bold))
+        self.title.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)
+        top_bar_layout.addWidget(self.title)
+        top_bar_layout.addStretch()
+        # 加载按钮 + 提示文字（垂直排列）
+        btn_hint_layout = QVBoxLayout()
+        btn_hint_layout.setSpacing(2)
+        btn_hint_layout.addWidget(self.btn)
+        _hint_label = QLabel("💡 战绩文件：游戏根目录game_info.dat，卸载前请自行备份")
+        _hint_label.setStyleSheet("color: #a0a0c0; font: 9pt 'Microsoft YaHei';")
+        _hint_label.setAlignment(Qt.AlignRight)
+        btn_hint_layout.addWidget(_hint_label)
+        top_bar_layout.addLayout(btn_hint_layout)
+        top_bar.setLayout(top_bar_layout)
+        right_panel_layout.addWidget(top_bar)
+
+        # ── 图表区域 ──
+        chart_container = QWidget()
+        chart_container.setObjectName("chartContainer")
+        chart_layout = QVBoxLayout()
+        chart_layout.setContentsMargins(14, 12, 14, 12)
+        chart_layout.setSpacing(10)
+
+        # 第一行：标题 + 对局选择
+        ctrl_row1 = QHBoxLayout()
+        self.title2 = QLabel("📈 对局详情")
+        self.title2.setFont(QFont("Microsoft YaHei", 14, QFont.Bold))
+        self.title2.setStyleSheet("color: #FFD700;")
+        ctrl_row1.addWidget(self.title2)
+        ctrl_row1.addSpacing(20)
+
+        game_label = QLabel("选择对局：")
+        game_label.setFont(QFont("Microsoft YaHei", 11))
+        ctrl_row1.addWidget(game_label)
+        self.combo.setFixedHeight(34)
+        ctrl_row1.addWidget(self.combo, 1)
+        chart_layout.addLayout(ctrl_row1)
+
+        # 第二行：指标选择
+        ctrl_row2 = QHBoxLayout()
+        metric_label = QLabel("数据指标：")
+        metric_label.setFont(QFont("Microsoft YaHei", 11))
+        ctrl_row2.addWidget(metric_label)
+        ctrl_row2.addWidget(self.metric_combo, 1)
+        ctrl_row2.addStretch()
+        chart_layout.addLayout(ctrl_row2)
+
+        # ── 损失率 / 击杀率 + 展开按钮 + 图表，用垂直 Splitter 保证总高度不变 ──
+        combat_row = QHBoxLayout()
+        combat_row.setSpacing(14)
+        combat_row.addWidget(self.loss_box, 1)
+        combat_row.addWidget(self.kill_box, 1)
+
+        # 展开/收起按钮（居中，倒三角）
+        self._expand_btn = QPushButton("▼ 展开更多")
+        self._expand_btn.setFixedHeight(26)
+        self._expand_btn.setStyleSheet("""
+            QPushButton {
+                background: rgba(255,255,255,0.06);
+                border: 1px solid rgba(255,255,255,0.15);
+                border-radius: 6px;
+                color: #aaa;
+                font: 10pt 'Microsoft YaHei';
+                padding: 0 16px;
+            }
+            QPushButton:hover {
+                background: rgba(200,50,50,0.35);
+                color: #FFD700;
+                border-color: rgba(255,200,0,0.4);
+            }
+        """)
+        self._expand_btn.clicked.connect(self._toggle_combat_expand)
+        expand_row = QHBoxLayout()
+        expand_row.addStretch()
+        expand_row.addWidget(self._expand_btn)
+        expand_row.addStretch()
+
+        # 将 combat_row + expand_row 打包成一个 widget
+        combat_widget = QWidget()
+        combat_widget.setObjectName("combatContainer")
+        combat_vbox = QVBoxLayout()
+        combat_vbox.setContentsMargins(0, 0, 0, 0)
+        combat_vbox.setSpacing(4)
+        combat_vbox.addLayout(combat_row)
+        combat_vbox.addLayout(expand_row)
+        combat_widget.setLayout(combat_vbox)
+
+        # 图表 widget
+        self.chart_view.setObjectName("chartView")
+
+        # 垂直 Splitter：上方 combat，下方 chart，拖动时总高度不变
+        self._combat_chart_splitter = QSplitter(Qt.Vertical)
+        self._combat_chart_splitter.setHandleWidth(4)
+        self._combat_chart_splitter.addWidget(combat_widget)
+        self._combat_chart_splitter.addWidget(self.chart_view)
+        self._combat_chart_splitter.setStretchFactor(0, 0)
+        self._combat_chart_splitter.setStretchFactor(1, 1)
+        # 初始比例先给一个合理默认值，窗口显示后由 _update_combat_splitter_size 动态调整
+        self._combat_chart_splitter.setSizes([200, 500])
+        chart_layout.addWidget(self._combat_chart_splitter, 1)
+
+        chart_container.setLayout(chart_layout)
+        right_panel_layout.addWidget(chart_container, 1)
+
+        right_panel = QWidget()
+        right_panel.setLayout(right_panel_layout)
+
+        # ============================================================
+        # 主 Splitter：左右分栏
+        # ============================================================
+        main_splitter = QSplitter(Qt.Horizontal)
+        main_splitter.setObjectName("mainSplitter")
+        main_splitter.addWidget(left_scroll)
+        main_splitter.addWidget(right_panel)
+        main_splitter.setStretchFactor(0, 0)
+        main_splitter.setStretchFactor(1, 1)
+        main_splitter.setSizes([430, 1250])
+        main_splitter.setHandleWidth(4)
+
+        self.setCentralWidget(main_splitter)
+
+        # 填充奖励数据
+        self._fill_rewards_from_kbn_data()
+        self._fill_placeholder_rewards()
+
+        self.apply_style()
+        self.update_stats()
+        # 延迟调整 combat/chart Splitter 比例（等窗口渲染完成后再计算实际高度）
+        from PyQt5.QtCore import QTimer
+        QTimer.singleShot(0, self._update_combat_splitter_size)
+
+        self._merge_cloud_slim_records()  # 合并云端简略战绩
+
+    def setup_bottom_layout(self, bottom_layout):
+        """兼容保留，实际布局已移至左栏 combatPanel"""
+        pass
+
+    def get_duiju_name(self, data):
+        name = data['start_game_time']
+        name += '_' + self.country_map[data['country']]
+        return name
+        
+    def change_bottom_combo(self):
+        """左栏筛选条件变化时，同步刷新对局选择下拉框"""
+        # 复用左栏的筛选条件（country_combo / map_combo / diff_combo / map_diff_combo / money_combo）
+        combos = [self.country_combo, self.map_combo, self.diff_combo, self.map_diff_combo, self.money_combo]
+        remaps = [self.country_remap, self.map_remap, self.diff_remap, self.map_diff_remap, self.money_remap]
+        selected = []
+        for combo in combos:
+            text = combo.currentText()
+            parse_text = remaps[combos.index(combo)][text]
+            selected.append(parse_text)
+        
+        self.data_list = []
+        for data in self.all_data:
+            country_flag, map_flag, diff_flag, map_diff_flag, money_flag = 0, 0, 0, 0, 0 
+            if selected[0] == 'all':
+                country_flag = 1
+            elif selected[0] in ['gdi', 'nod', 'thirdside'] and data['country'] in self.side_map[selected[0]]:
+                country_flag = 1
+            elif selected[0] == data['country']:
+                country_flag = 1
+            
+            if selected[1] == 'all':
+                map_flag = 1
+            elif selected[1] == data['map_index']:
+                map_flag = 1
+    
+            if selected[2] == 'all':
+                diff_flag = 1
+            elif selected[2] == data['enemy_country_mode']:
+                diff_flag = 1
+            
+            if selected[3] == 'all':
+                map_diff_flag = 1
+            elif selected[3] == data['game_mode']:
+                map_diff_flag = 1
+            
+            if selected[4] == 'all':
+                money_flag = 1
+            elif selected[4] == '5000020' and data['start_money'] == '50000' and data['start_unitcount'] == '20':
+                money_flag = 1
+            elif selected[4] == '3000000' and data['start_money'] == '30000' and data['start_unitcount'] == '0':
+                money_flag = 1
+            elif selected[4] == '3000010' and data['start_money'] == '30000' and data['start_unitcount'] == '10':
+                money_flag = 1
+
+            if country_flag == 1 and map_flag == 1 and diff_flag == 1 and map_diff_flag == 1 and money_flag == 1:
+                self.data_list.append(data)
+
+        # ===== 填充下拉框（倒序，最新对局在前）=====
+        self.data_list = list(reversed(self.data_list))
+        self.combo.blockSignals(True)
+        self.combo.clear()
+        for i in range(len(self.data_list)):
+            self.combo.addItem(self.get_duiju_name(self.data_list[i]))
+        self.combo.setCurrentIndex(0)
+        self.combo.blockSignals(False)
+        self.current_data_list = self.data_list[:1]
+        # 切换筛选条件时重置展开状态
+        self._combat_expanded = False
+        if self._expand_btn is not None:
+            self._expand_btn.setText("▼ 展开更多")
+        self.update_loss_box()
+        self.update_kill_box()
+        self.update_chart()
+    
+    def change_bottom_combo_compare(self):
+        """已废弃，保留兼容性"""
+        pass
+
+    def parse_country_map(self):
+        countries = self.rulesmd_value['countries']
+        self.country_map = {'all': '全部阵营', 'gdi': '全部盟军', 'nod': '全部苏军', 'thirdside': '全部尤里'}
+        for cname in countries:
+            if cname in ['35', '36']:
+                continue
+            ini_info = self.rulesmd_value[countries[cname]]
+            UIName = ini_info['uiname']
+            UIName = UIName.split(':')[-1]
+            csfname = f'name:{UIName}'
+            csf_info = self.csf_value[csfname]
+            self.country_map[countries[cname]] = csf_info['text']
+        self.country_remap = {value: key for key, value in self.country_map.items()}
+
+    def parse_text(self):
+        # 读取阵营国家集合
+        self.side_map = {}
+        sides = self.rulesmd_value['sides']
+        for key in sides:
+            if key in self.country_map:
+                self.side_map[key] = sides[key].split(',')
+
+        self.map_map = {"all": "全部地图"}
+        maps = self.map_value['multimaps']
+        for key in maps:
+            desc = self.map_value[maps[key]]['description'].lower()
+            csf_info = self.csf_value[desc]
+            self.map_map[str(int(key) - 1)] = csf_info['text']
+        self.map_remap = {value: key for key, value in self.map_map.items()}
+
+        self.diff_map = {
+            "all": "全部AI难度",
+            "6": "士官：初出茅庐",
+            "5": "中等：久经沙场",
+            "4": "困难：冷酷凶残"
+        }
+        self.diff_remap = {value: key for key, value in self.diff_map.items()}
+
+        self.map_diff_map = {
+            "all": "全部地图难度",
+            "3": "作战：简单",
+            "4": "作战：中等",
+            "5": "作战：困难"
+        }
+        self.map_diff_remap = {value: key for key, value in self.map_diff_map.items()}
+
+        self.money_map = {
+            "all": "全部资金全部队",
+            "5000020": "5万20",
+            "3000010": "3万10",
+            "3000000": "3万0"
+        }
+        self.money_remap = {value: key for key, value in self.money_map.items()}
+
+    def create_info_panel(self):
+        """左栏总体数据面板：筛选条件竖排 + 统计数据 2×3 网格"""
+        panel = QVBoxLayout()
+        panel.setSpacing(10)
+
+        # ===== 筛选条件标题 =====
+        filter_title = QLabel("🔍 筛选条件")
+        filter_title.setFont(QFont("Microsoft YaHei", 11, QFont.Bold))
+        filter_title.setStyleSheet("color: #a0c8ff; margin-bottom: 2px;")
+        panel.addWidget(filter_title)
+
+        # ===== 筛选条件（竖排，紧凑） =====
+        self.country_combo = NoWheelComboBox()
+        self.country_combo.addItems(self.country_map.values())
+        self.map_combo = NoWheelComboBox()
+        self.map_combo.addItems(self.map_map.values())
+        self.diff_combo = NoWheelComboBox()
+        self.diff_combo.addItems(self.diff_map.values())
+        self.map_diff_combo = NoWheelComboBox()
+        self.map_diff_combo.addItems(self.map_diff_map.values())
+        self.money_combo = NoWheelComboBox()
+        self.money_combo.addItems(self.money_map.values())
+
+        for w in [self.country_combo, self.map_combo, self.diff_combo,
+                  self.map_diff_combo, self.money_combo]:
+            w.setFixedHeight(34)
+            panel.addWidget(w)
+
+        panel.addSpacing(8)
+
+        # ===== 统计数据：2列 × 3行 网格 =====
+        self.stat_games   = QLabel("场次\n0")
+        self.stat_winrate = QLabel("胜率\n0%")
+        self.stat_value   = QLabel("评分\n0")
+        self.stat_loss    = QLabel("损失价值\n0")
+        self.stat_kd      = QLabel("战损比\n0")
+        self.stat_time    = QLabel("时长\n0min")
+
+        stats_grid = QGridLayout()
+        stats_grid.setSpacing(6)
+        stat_items = [self.stat_games, self.stat_winrate,
+                      self.stat_value, self.stat_loss,
+                      self.stat_kd,    self.stat_time]
+        # 每个卡片的强调色（顶部高亮线颜色）
+        _card_accent = [
+            "rgba(255,200,0,0.70)",    # 场次 - 金
+            "rgba(80,200,120,0.70)",   # 胜率 - 绿
+            "rgba(90,160,255,0.70)",   # 评分 - 蓝
+            "rgba(233,69,96,0.70)",    # 损失 - 红
+            "rgba(180,100,255,0.70)",  # 战损比 - 紫
+            "rgba(0,210,210,0.70)",    # 时长 - 青
+        ]
+        for i, s in enumerate(stat_items):
+            s.setAlignment(Qt.AlignCenter)
+            s.setMinimumHeight(82)
+            s.setFont(QFont("Microsoft YaHei", 12, QFont.Bold))
+            accent = _card_accent[i % len(_card_accent)]
+            s.setStyleSheet(f"""
+                QLabel {{
+                    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                        stop:0 rgba(80,20,20,0.80), stop:1 rgba(40,8,8,0.80));
+                    border: 1px solid rgba(255,255,255,0.10);
+                    border-top: 2px solid {accent};
+                    border-radius: 10px;
+                    padding: 10px 4px;
+                    color: #f0f8ff;
+                    font: bold 12pt "Microsoft YaHei";
+                }}
+            """)
+            stats_grid.addWidget(s, i // 2, i % 2)
+
+        panel.addLayout(stats_grid)
+
+        for cb in [self.country_combo, self.map_combo, self.diff_combo,
+                   self.map_diff_combo, self.money_combo]:
+            cb.currentIndexChanged.connect(self.update_stats)
+            cb.currentIndexChanged.connect(self.change_bottom_combo)
+        return panel
+
+
+    def filter_data(self):
+        country = self.country_combo.currentText()
+        map_ = self.map_combo.currentText()
+        diff = self.diff_combo.currentText()
+        map_diff = self.map_diff_combo.currentText()
+        money = self.money_combo.currentText()
+
+        result = []
+
+        for case in self.all_data:
+            # ===== 国家 =====
+            if '全部' not in country:
+                if self.country_map.get(case.get("country"), "") != country:
+                    continue
+            else:
+                label = self.country_remap[country]
+                if label != 'all':
+                    casecountry = case.get("country")
+                    if casecountry not in self.side_map[label]:
+                        continue
+            # ===== 地图 =====
+            if map_ != "全部地图":
+                if self.map_map.get(case.get("map_index"), "") != map_:
+                    continue
+
+            # ===== 难度 =====
+            if diff != "全部AI难度":
+                if self.diff_map.get(case.get("enemy_country_mode"), "") != diff:
+                    continue
+
+            # ===== 地图难度 =====
+            if map_diff != "全部地图难度":
+                if self.map_diff_map.get(case.get("game_mode"), "") != map_diff:
+                    continue
+
+            # ===== 金钱 =====
+            if money != "全部资金全部队":
+                cmoney = case.get("start_money", "")
+                cucount = case.get("start_unitcount", "")
+                if money == "5万20" and cmoney == '50000' and cucount == '20':
+                    pass
+                elif money == "3万10" and cmoney == '30000' and cucount == '10':
+                    pass
+                elif money == "3万0" and cmoney == '30000' and cucount == '0':
+                    pass
+                else:
+                    continue
+
+            result.append(case)
+
+        return result
+
+    def update_stats(self):
+        data = self.filter_data()
+
+        total_games = len(data)
+
+        if total_games == 0:
+            self.stat_games.setText("场次\n0")
+            self.stat_winrate.setText("胜率\n0%")
+            self.stat_value.setText("评分\n0")
+            self.stat_loss.setText("损失价值\n0")
+            self.stat_kd.setText("战损比\n0")
+            self.stat_time.setText("平均时间\n0")
+            return
+
+        # ===== 场次 =====
+        self.stat_games.setText(f"场次\n{total_games}")
+
+        # ===== 胜率（先假设有字段）=====
+        wins = sum(1 for d in data if d.get("victory_label", False))
+        winrate = wins / total_games * 100
+        self.stat_winrate.setText(f"胜率\n{winrate:.1f}%")
+        
+        # ===== 评分 =====
+        total_values = []
+        total_kd = 0
+        for d in data:
+            if d.get('_is_slim'):
+                # 简略战绩：直接用 _slim_score
+                total_values.append(d.get('_slim_score', 0))
+            else:
+                for key in d.get('gameover_player_info', {}):
+                    score = d['gameover_player_info'][key].get("score", 0)
+                    total_values.append(score)
+                    break
+                else:
+                    total_values.append(0)
+            
+        total_value = sum(total_values) / total_games if total_games > 0 else 0
+        self.stat_value.setText(f"评分\n{total_value:.2f}")
+        
+        # ===== 战损比 =====
+        relative_list = ['infantry', 'vehicle', 'aircraft', 'building']
+        total_losses = []
+        for d in data:
+            if d.get('_is_slim'):
+                # 简略战绩：直接用 _slim_total_loss（单位数，无法精确计算价值，用数量代替）
+                total_losses.append(d.get('_slim_total_loss', 0))
+            else:
+                total_loss = 0
+                for rl in relative_list:
+                    if rl not in d:
+                        continue
+                    for each_unit in d[rl]:
+                        unit_data = d[rl][each_unit]
+                        unit_cost = int(unit_data.get('cost', 0))
+                        # 新格式：从 all_keys 推算损失
+                        all_keys = unit_data.get('all_keys', {})
+                        dead_count = sum(1 for t in all_keys.values() if t.get('is_dead', False))
+                        total_loss += dead_count * unit_cost
+                total_losses.append(total_loss)
+        
+        kd = sum(total_values) / sum(total_losses) if sum(total_losses) > 0 else 1e-5
+        # kd = sum(total_kills) / total_games if total_games > 0 else 0
+        self.stat_kd.setText(f"战损比\n{kd:.2f}")
+
+        loss = sum(total_losses) / total_games
+        self.stat_loss.setText(f"损失价值\n{loss:.2f}")
+
+        total_times = []
+        for d in data:
+            if d.get('_is_slim'):
+                # 简略战绩：直接用 _slim_duration（秒）
+                dur = d.get('_slim_duration', 0)
+                if dur > 0:
+                    total_times.append(dur)
+            else:
+                st = datetime.strptime(d["start_game_time"], "%Y-%m-%d %H:%M:%S")
+                if 'end_game_time' not in d:
+                    continue
+                et = datetime.strptime(d["end_game_time"], "%Y-%m-%d %H:%M:%S")
+                total_times.append((et - st).total_seconds())
+        avg_time = (sum(total_times) / len(total_times) / 60) if total_times else 0
+        self.stat_time.setText(f"平均时间\n{avg_time:.1f}min")
+
+    def try_auto_load(self):
+        default_path = "game_info.dat"
+
+        success = self.load_dat_from_path(default_path)
+
+        if success:
+            print("已自动加载 game_info.dat")
+        else:
+            print("未找到 game_info.dat，跳过自动加载")
+            # 本地无DAT文件，尝试从云端战绩重建
+            if self._user_code:
+                self._rebuild_dat_from_cloud(default_path)
+
+    def _rebuild_dat_from_cloud(self, dat_path: str):
+        """当本地 DAT 不存在时，从云端简略战绩重建本地 DAT 文件。
+
+        重建后立即加载，保证个人中心战绩显示与云端一致。
+        后续 _merge_cloud_slim_records 调用时，因本地已有这些记录（时间去重），不会重复添加。
+        """
+        try:
+            from launcher_lib.core.supabase_client import download_battle_records_slim
+            slim_records = download_battle_records_slim(self._user_code)
+        except Exception as e:
+            log_error(f'[playerinfo_system.py] _rebuild_dat_from_cloud: 拉取云端战绩失败 - {e}')
+            return
+
+        if not slim_records:
+            log_info('[playerinfo_system.py] _rebuild_dat_from_cloud: 云端无战绩，无需重建', force=True)
+            return
+
+        # 将简略战绩转换为 all_data 兼容格式（与 _merge_cloud_slim_records 保持一致）
+        rebuilt_data = []
+        for rec in slim_records:
+            t = rec.get('t', '')
+            if not t:
+                continue
+            slim_entry = {
+                'start_game_time': t,
+                'country': rec.get('c', ''),
+                'map_index': rec.get('m', 0),
+                'victory_label': rec.get('v', False),
+                'enemy_country_mode': rec.get('ecm', ''),
+                'game_mode': rec.get('gm', ''),
+                'start_money': '',
+                'start_unitconut': '',
+                'map_diff': '',
+                'is_lan': rec.get('il', False),
+                '_is_slim': True,
+                '_slim_score': rec.get('s', 0),
+                '_slim_duration': rec.get('d', 0),
+                '_slim_total_loss': rec.get('tl', 0),
+                '_slim_total_kill': rec.get('tk', 0),
+                'gameover_player_info': {
+                    '__slim__': {'score': rec.get('s', 0)}
+                },
+            }
+            rebuilt_data.append(slim_entry)
+
+        if not rebuilt_data:
+            return
+
+        # 写入本地 DAT 文件（与 load_dat_from_path 使用相同的加密格式）
+        try:
+            key = b"wawisverygood"
+            secret = "wawisverygoodcc"
+            raw = json.dumps(rebuilt_data, sort_keys=True).encode()
+            sig = hashlib.sha256(raw + secret.encode()).hexdigest()
+            package = {"data": rebuilt_data, "sig": sig}
+            plain = json.dumps(package, ensure_ascii=False).encode("utf-8")
+            encrypted = xor_encrypt(plain, key)
+            with open(dat_path, "wb") as f:
+                f.write(encrypted)
+            log_info(f'[playerinfo_system.py] _rebuild_dat_from_cloud: 已从云端重建 DAT，共 {len(rebuilt_data)} 条', force=True)
+        except Exception as e:
+            log_error(f'[playerinfo_system.py] _rebuild_dat_from_cloud: 写入 DAT 失败 - {e}')
+            return
+
+        # 重新加载刚写入的 DAT
+        self.load_dat_from_path(dat_path)
+
+    def sort_by_start_game_time(self, data):
+        return sorted(
+            data,
+            key=lambda x: datetime.strptime(
+                x["start_game_time"],
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            reverse=False  # 时间晚的在前，时间早的在后
+        )
+
+    def _merge_cloud_slim_records(self):
+        """从云端拉取简略战绩，与本地 all_data 合并（以开始时间去重）。
+
+        简略战绩格式（字段含义）：
+            t   - 开始时间 (start_game_time)
+            c   - 玩家国家 (country)
+            m   - 地图索引 (map_index)
+            v   - 胜负 (victory_label, bool)
+            s   - 评分 (score, int)
+            d   - 时长秒数 (duration_seconds, int)
+            tl  - 总损失单位数 (total_loss, int)
+            tk  - 总击杀单位数 (total_kill, int)
+            st  - 游戏开始帧数 (start_time, int)
+            gm  - 地图难度 (game_mode)
+            ecm - AI难度 (enemy_country_mode)
+            il  - 是否联机 (is_lan, bool)
+        
+        简略记录会被标记 _is_slim=True，供 update_stats / update_loss_box 等函数跳过详细计算。
+        """
+        if not self._user_code:
+            return
+        try:
+            from launcher_lib.core.supabase_client import download_battle_records_slim
+            slim_records = download_battle_records_slim(self._user_code)
+        except Exception as e:
+            log_error(f'[playerinfo_system.py] _merge_cloud_slim_records: 拉取云端战绩失败 - {e}')
+            return
+
+        if not slim_records:
+            return
+
+        # 建立本地已有记录的时间集合（用于去重）
+        local_times = set()
+        for d in self.all_data:
+            t = d.get('start_game_time', '')
+            if t:
+                local_times.add(t)
+
+        added = 0
+        for rec in slim_records:
+            t = rec.get('t', '')
+            if not t or t in local_times:
+                continue  # 本地已有，跳过
+            # 将简略格式转换为 all_data 兼容格式
+            slim_entry = {
+                'start_game_time': t,
+                'country': rec.get('c', ''),
+                'map_index': rec.get('m', 0),
+                'victory_label': rec.get('v', False),
+                'enemy_country_mode': rec.get('ecm', ''),  # AI难度
+                'game_mode': rec.get('gm', ''),             # 地图难度
+                'start_money': '',
+                'start_unitconut': '',
+                'map_diff': '',
+                'is_lan': rec.get('il', False),             # 是否联机
+                # 简略战绩专用字段
+                '_is_slim': True,
+                '_slim_score': rec.get('s', 0),
+                '_slim_duration': rec.get('d', 0),
+                '_slim_total_loss': rec.get('tl', 0),
+                '_slim_total_kill': rec.get('tk', 0),
+                # 兼容 update_stats 中对 gameover_player_info 的访问
+                'gameover_player_info': {
+                    '__slim__': {'score': rec.get('s', 0)}
+                },
+            }
+            self.all_data.append(slim_entry)
+            local_times.add(t)
+            added += 1
+
+        if added > 0:
+            self.all_data = self.sort_by_start_game_time(self.all_data)
+            log_info(f'[playerinfo_system.py] _merge_cloud_slim_records: 合并了 {added} 条云端简略战绩', force=True)
+            # 重新填充下拉框（倒序，最新对局在前）
+            self.combo.blockSignals(True)
+            self.combo.clear()
+            for d in reversed(self.all_data):
+                self.combo.addItem(self.get_duiju_name(d))
+            self.combo.blockSignals(False)
+            self.data_list = list(reversed(self.all_data))
+            self.data_list_2 = list(reversed(self.all_data))
+            self.current_data_list = self.data_list[:1]
+            self.update_stats()
+
+    def update_chart(self):
+        metric = self.metric_combo.currentText()
+        self.draw_chart(self.combo_text_set[metric])
+
+    # ===== UI样式 =====
+    def apply_style(self):
+        self.setStyleSheet("""
+    /* ============================================================
+       全局背景：深邃宇宙黑 + 微红渐变，科技感底色
+    ============================================================ */
+    QMainWindow {
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 #0d0d1a, stop:0.4 #1a0a0a, stop:1 #0d0d1a);
+    }
+
+    QLabel {
+        color: #e8e8f0;
+        font: 11pt "Microsoft YaHei";
+        background: transparent;
+    }
+
+    /* ============================================================
+       按钮：玻璃拟态 + 渐变边框 + 悬停光晕
+    ============================================================ */
+    QPushButton {
+        font: 12pt "Microsoft YaHei";
+        color: #e8e8f0;
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 rgba(255,255,255,0.10), stop:1 rgba(255,255,255,0.04));
+        border: 1px solid rgba(255,255,255,0.18);
+        border-radius: 8px;
+        padding: 7px 18px;
+    }
+    QPushButton:hover {
+        color: #FFFFFF;
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 rgba(220,50,50,0.75), stop:1 rgba(160,20,20,0.75));
+        border: 1px solid rgba(255,100,100,0.55);
+    }
+    QPushButton:pressed {
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 rgba(180,20,20,0.9), stop:1 rgba(120,10,10,0.9));
+        border: 1px solid rgba(255,80,80,0.7);
+        padding-top: 9px;
+        padding-bottom: 5px;
+    }
+    QPushButton:disabled {
+        color: #555566;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* ===== 签到按钮：金色光晕 ===== */
+    QPushButton#signinBtn {
+        font: bold 13pt "Microsoft YaHei";
+        color: #FFD700;
+        background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+            stop:0 rgba(180,80,0,0.80), stop:0.5 rgba(140,40,0,0.80),
+            stop:1 rgba(100,20,0,0.80));
+        border: 1px solid rgba(255,200,0,0.50);
+        border-radius: 10px;
+        padding: 8px 20px;
+    }
+    QPushButton#signinBtn:hover {
+        background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+            stop:0 rgba(230,100,0,0.90), stop:1 rgba(180,50,0,0.90));
+        border: 1px solid rgba(255,220,0,0.80);
+        color: #FFFACD;
+    }
+    QPushButton#signinBtn:pressed {
+        background: rgba(120,30,0,0.95);
+        padding-top: 10px;
+        padding-bottom: 6px;
+    }
+
+    /* ============================================================
+       下拉框：深色玻璃 + 细边框
+    ============================================================ */
+    QComboBox {
+        border: 1px solid rgba(255,255,255,0.18);
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 rgba(40,20,20,0.90), stop:1 rgba(25,10,10,0.90));
+        font: 11pt "Microsoft YaHei";
+        color: #dde0f0;
+        border-radius: 8px;
+        padding: 5px 12px;
+        min-width: 6em;
+        min-height: 34px;
+    }
+    QComboBox:hover {
+        border: 1px solid rgba(255,150,150,0.45);
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 rgba(60,25,25,0.95), stop:1 rgba(40,15,15,0.95));
+    }
+    QComboBox:focus {
+        border: 1px solid rgba(255,200,0,0.50);
+    }
+    QComboBox::drop-down {
+        subcontrol-origin: padding;
+        subcontrol-position: top right;
+        width: 36px;
+        border-left: 1px solid rgba(255,255,255,0.10);
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+    }
+    QComboBox::down-arrow {
+        image: url("./image/down.png");
+        width: 18px;
+        height: 18px;
+    }
+    QComboBox QAbstractItemView {
+        border: 1px solid rgba(255,100,100,0.25);
+        background: rgba(20,8,8,0.97);
+        border-radius: 8px;
+        padding: 4px;
+        outline: none;
+        selection-background-color: rgba(180,30,30,0.70);
+        selection-color: #FFFFFF;
+    }
+    QComboBox QAbstractItemView::item {
+        height: 32px;
+        border-radius: 5px;
+        padding-left: 10px;
+        color: #dde0f0;
+        font: 10pt "Microsoft YaHei";
+    }
+    QComboBox QAbstractItemView::item:hover {
+        background: rgba(180,30,30,0.45);
+        color: #FFFFFF;
+    }
+    QComboBox QAbstractItemView::item:selected {
+        background: rgba(200,40,40,0.70);
+        color: #FFFFFF;
+    }
+
+    /* ============================================================
+       个人中心面板：深红玻璃卡片
+    ============================================================ */
+    #profilePanel {
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 rgba(70,10,10,0.90), stop:1 rgba(40,5,5,0.90));
+        border: 1px solid rgba(255,200,0,0.22);
+        border-radius: 14px;
+        margin: 6px;
+    }
+
+    /* ============================================================
+       等级进度条：金色流光
+    ============================================================ */
+    QProgressBar#levelProgress {
+        border: 1px solid rgba(255,200,0,0.35);
+        border-radius: 11px;
+        background: rgba(255,255,255,0.05);
+        text-align: center;
+        color: #FFD700;
+        font: bold 11pt "Microsoft YaHei";
+        min-height: 22px;
+    }
+    QProgressBar#levelProgress::chunk {
+        border-radius: 10px;
+        background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+            stop:0 #7B5800, stop:0.3 #B8860B,
+            stop:0.6 #FFD700, stop:1 #DAA520);
+    }
+
+    /* ============================================================
+       奖励卡片
+    ============================================================ */
+    QFrame#rewardCard {
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(255,255,255,0.09);
+        border-radius: 10px;
+        padding: 8px;
+    }
+    QFrame#rewardCard:hover {
+        background: rgba(255,255,255,0.07);
+        border: 1px solid rgba(255,200,0,0.25);
+    }
+    QFrame#rewardCardUnlocked {
+        background: rgba(0,180,80,0.10);
+        border: 1px solid rgba(0,220,100,0.35);
+        border-radius: 10px;
+        padding: 8px;
+    }
+
+    /* ============================================================
+       顶部工具栏
+    ============================================================ */
+    #topBar {
+        background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+            stop:0 rgba(100,10,10,0.80), stop:0.5 rgba(70,5,5,0.80),
+            stop:1 rgba(50,0,0,0.80));
+        border-radius: 12px;
+        border: 1px solid rgba(255,200,0,0.20);
+    }
+    #topBar QLabel {
+        color: #FFD700;
+        font: bold 17pt "Microsoft YaHei";
+        background: transparent;
+    }
+
+    /* ============================================================
+       统计面板：带顶部高亮线的卡片
+    ============================================================ */
+    #statsPanel {
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 rgba(80,15,15,0.85), stop:1 rgba(45,5,5,0.85));
+        border: 1px solid rgba(255,200,0,0.18);
+        border-top: 2px solid rgba(255,200,0,0.45);
+        border-radius: 12px;
+    }
+
+    /* ============================================================
+       损失率/击杀率面板
+    ============================================================ */
+    #combatPanel {
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 rgba(60,12,12,0.88), stop:1 rgba(35,5,5,0.88));
+        border: 1px solid rgba(255,255,255,0.10);
+        border-top: 2px solid rgba(233,69,96,0.50);
+        border-radius: 12px;
+    }
+
+    /* ============================================================
+       图表容器
+    ============================================================ */
+    #chartContainer {
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 rgba(18,8,8,0.92), stop:1 rgba(10,4,4,0.92));
+        border-radius: 14px;
+        border: 1px solid rgba(233,69,96,0.20);
+        border-top: 2px solid rgba(233,69,96,0.40);
+    }
+    #chartContainer QLabel {
+        color: #e8e8f0;
+        font: 11pt "Microsoft YaHei";
+        background: transparent;
+    }
+    #chartView {
+        border-radius: 12px;
+        background: transparent;
+    }
+
+    /* ============================================================
+       Splitter 分隔条：细金线
+    ============================================================ */
+    QSplitter#mainSplitter::handle {
+        background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+            stop:0 transparent, stop:0.3 rgba(255,200,0,0.20),
+            stop:0.7 rgba(255,200,0,0.20), stop:1 transparent);
+        width: 3px;
+        border-radius: 2px;
+    }
+    QSplitter#mainSplitter::handle:hover {
+        background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+            stop:0 transparent, stop:0.3 rgba(255,200,0,0.55),
+            stop:0.7 rgba(255,200,0,0.55), stop:1 transparent);
+    }
+
+    /* ============================================================
+       左栏滚动区
+    ============================================================ */
+    #leftScroll {
+        background: transparent;
+        border: none;
+    }
+    #leftScroll > QWidget {
+        background: transparent;
+    }
+
+    /* ============================================================
+       滚动条：细腻磨砂风格
+    ============================================================ */
+    QScrollBar:vertical {
+        background: rgba(255,255,255,0.03);
+        width: 6px;
+        border-radius: 3px;
+        margin: 0;
+    }
+    QScrollBar::handle:vertical {
+        background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+            stop:0 rgba(200,50,50,0.45), stop:1 rgba(255,100,100,0.45));
+        border-radius: 3px;
+        min-height: 30px;
+    }
+    QScrollBar::handle:vertical:hover {
+        background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+            stop:0 rgba(220,80,80,0.70), stop:1 rgba(255,130,130,0.70));
+    }
+    QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+        height: 0px;
+    }
+    QScrollBar:horizontal {
+        background: rgba(255,255,255,0.03);
+        height: 6px;
+        border-radius: 3px;
+    }
+    QScrollBar::handle:horizontal {
+        background: rgba(200,50,50,0.45);
+        border-radius: 3px;
+        min-width: 30px;
+    }
+    QScrollBar::handle:horizontal:hover {
+        background: rgba(220,80,80,0.70);
+    }
+    QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+        width: 0px;
+    }
+""")
+        
+        self.chart.setBackgroundBrush(QColor("#1a1a2e"))
+        self.chart.setPlotAreaBackgroundBrush(QColor("#16213e"))
+
+
+    def _toggle_combat_expand(self):
+        """切换损失率/击杀率的展开/收起状态"""
+        self._combat_expanded = not self._combat_expanded
+        if self._combat_expanded:
+            self._expand_btn.setText("▲ 收起")
+        else:
+            self._expand_btn.setText("▼ 展开更多")
+        self.update_loss_box()
+        self.update_kill_box()
+        self._update_combat_splitter_size()
+
+    def _update_combat_splitter_size(self):
+        """根据当前展开状态和数据行数，动态调整 combat/chart 的 Splitter 比例"""
+        if not hasattr(self, '_combat_chart_splitter'):
+            return
+        # 每行高度（图标48px + spacing6px + 上下边距约6px）
+        ROW_H = 56
+        TITLE_H = 32   # 标题高度
+        MARGIN_H = 20  # 内边距
+        BTN_H = 30     # 展开按钮高度
+
+        count = 10 if self._combat_expanded else 3
+        # 取 loss 和 kill 两侧实际行数的最大值
+        actual = max(self._loss_count, self._kill_count)
+        show = min(actual, count)
+
+        if show == 0:
+            # 无数据：combat 区域最小化（只留标题+按钮）
+            combat_h = TITLE_H + MARGIN_H + BTN_H
+        else:
+            combat_h = TITLE_H + MARGIN_H + show * ROW_H + BTN_H
+
+        total = self._combat_chart_splitter.height()
+        if total <= 0:
+            return
+        chart_h = max(80, total - combat_h)
+        self._combat_chart_splitter.setSizes([combat_h, chart_h])
+
+    def update_loss_box(self):
+        clear_layout(self.loss_box.content_layout)
+        if not self.current_data_list:
+            return
+        data = self.current_data_list[0]
+        if data is None:
+            return
+
+        # 简略战绩：无详细单位数据，显示提示信息
+        if data.get('_is_slim'):
+            lbl = QLabel(
+                f"📊 云端简略战绩\n"
+                f"评分：{data.get('_slim_score', 0)}  "
+                f"时长：{data.get('_slim_duration', 0)//60}min  "
+                f"损失：{data.get('_slim_total_loss', 0)} 单位"
+            )
+            lbl.setStyleSheet("color: #aaaaaa; font: 10pt 'Microsoft YaHei'; padding: 8px;")
+            lbl.setWordWrap(True)
+            self.loss_box.content_layout.addWidget(lbl)
+            self.loss_box.content_layout.addStretch()
+            self._loss_count = 0
+            if self._expand_btn is not None:
+                self._expand_btn.setVisible(False)
+            return
+        
+        loss_data = []
+        for category in self.base_types:
+            if category not in data:
+                continue
+            for unitname in data[category]:
+                unit = data[category][unitname]
+                time_num_list = unit.get('num', [])
+                if not time_num_list:
+                    all_keys = unit.get('all_keys', {})
+                    total_num = len(all_keys)
+                    loss_num = sum(1 for t in all_keys.values() if t.get('is_dead', False))
+                else:
+                    closs = 0
+                    for i in range(1, len(time_num_list)):
+                        prev = time_num_list[i-1][1]
+                        curr = time_num_list[i][1]
+                        if curr < prev:
+                            closs += (prev - curr)
+                    total_num = time_num_list[-1][1] + closs
+                    loss_num = closs
+                if loss_num == 0 or total_num == 0:
+                    continue
+                loss_data.append((unitname, unit.get('name', unitname), loss_num, total_num))
+
+        # 按损失数量降序排列
+        loss_data.sort(key=lambda x: x[2], reverse=True)
+
+        self._loss_count = len(loss_data)  # 记录总行数，供 Splitter 计算使用
+        count = 10 if self._combat_expanded else 3
+        show_items = loss_data[:count]
+
+        for uid, display_name, dead, total in show_items:
+            pixmap = self._get_unit_icon_pixmap(uid)
+            row = create_loss_item(display_name, dead, total, pixmap=pixmap)
+            self.loss_box.content_layout.addLayout(row)
+        self.loss_box.content_layout.addStretch()
+
+        # 展开按钮可见性：loss 或 kill 任意一侧超过3条才显示
+        # 注意：此时 _kill_count 可能还是上一次的值，kill_box 刷新后会再次校正
+        if self._expand_btn is not None:
+            if len(loss_data) > 3 or self._kill_count > 3:
+                self._expand_btn.setVisible(True)
+            else:
+                self._expand_btn.setVisible(False)
+
+
+    def update_kill_box(self):
+        """更新击杀率展示：每种单位类型的击杀价值占总击杀价值的比重"""
+        clear_layout(self.kill_box.content_layout)
+        if not self.current_data_list:
+            return
+        data = self.current_data_list[0]
+        if data is None:
+            return
+
+        # 简略战绩：无详细单位数据，显示提示信息
+        if data.get('_is_slim'):
+            lbl = QLabel(
+                f"📊 云端简略战绩\n"
+                f"击杀：{data.get('_slim_total_kill', 0)} 单位"
+            )
+            lbl.setStyleSheet("color: #aaaaaa; font: 10pt 'Microsoft YaHei'; padding: 8px;")
+            lbl.setWordWrap(True)
+            self.kill_box.content_layout.addWidget(lbl)
+            self.kill_box.content_layout.addStretch()
+            self._kill_count = 0
+            if self._expand_btn is not None:
+                self._expand_btn.setVisible(False)
+            return
+        
+        # 收集每种单位的击杀价值
+        # kill_data: [(单位名称, 该类型总击杀价值), ...]
+        kill_data = []
+        total_kill_value = 0
+        
+        for category in self.base_types:
+            if category not in data:
+                continue
+            for unitname in data[category]:
+                unit = data[category][unitname]
+                unit_kill_value = 0
+                
+                all_keys = unit.get('all_keys', {})
+                if all_keys:
+                    # 新格式：从 all_keys 中的 kill_trend 获取击杀价值
+                    for addr_key, trends in all_keys.items():
+                        k_trend = trends.get('kill_trend', [])
+                        if k_trend:
+                            # 取最后一个时间点的击杀价值（即该实例的最终击杀价值）
+                            unit_kill_value += k_trend[-1][1]
+                else:
+                    # 旧格式：从 kill_value 字段获取
+                    kv_list = unit.get('kill_value', [])
+                    if kv_list:
+                        unit_kill_value = kv_list[-1][1] if isinstance(kv_list[-1], (list, tuple)) else 0
+                
+                if unit_kill_value > 0:
+                    kill_data.append((unitname, unit.get('name', unitname), unit_kill_value))
+                    total_kill_value += unit_kill_value
+        
+        if total_kill_value == 0:
+            # 无击杀数据：重置计数并调整 Splitter，避免残留旧高度
+            self._kill_count = 0
+            if self._expand_btn is not None:
+                self._expand_btn.setVisible(False)
+            self._update_combat_splitter_size()
+            return
+        
+        # 按击杀价值降序排列
+        kill_data.sort(key=lambda x: x[2], reverse=True)
+
+        self._kill_count = len(kill_data)  # 记录总行数，供 Splitter 计算使用
+        count = 10 if self._combat_expanded else 3
+        show_items = kill_data[:count]
+
+        for uid, display_name, kv in show_items:
+            pixmap = self._get_unit_icon_pixmap(uid)
+            row = create_kill_item(display_name, kv, total_kill_value, pixmap=pixmap)
+            self.kill_box.content_layout.addLayout(row)
+        self.kill_box.content_layout.addStretch()
+
+        # 展开按钮可见性：loss 或 kill 任意一侧超过3条才显示
+        if self._expand_btn is not None:
+            if max(self._loss_count, len(kill_data)) > 3:
+                self._expand_btn.setVisible(True)
+            else:
+                self._expand_btn.setVisible(False)
+
+        # kill_box 更新完毕后统一调整 Splitter（两个 box 都已刷新）
+        self._update_combat_splitter_size()
+
+    def _get_unit_icon_pixmap(self, unitname):
+        """根据单位ID获取对应的 cameo 图标 QPixmap
+        
+        查找流程：
+          1. 先查缓存
+          2. 从 rulesmd 获取 image 字段（如果有），否则用 unitname 本身
+          3. 从 artmd 获取 cameo 字段
+          4. 用 get_shp_image 从 mix95/mix_cameo 中读取 shp 图标
+          5. 将 numpy 数组转为 QPixmap 并缓存
+        
+        参数:
+            unitname: 单位ID（如 'e1', 'mtnk'）
+        返回:
+            QPixmap 或 None（找不到图标时）
+        """
+        if unitname in self._icon_cache:
+            return self._icon_cache[unitname]
+        
+        pixmap = None
+        try:
+            if self.rulesmd_value is None or self.artmd_value is None:
+                return None
+            
+            # 获取 art 节名：优先使用 rulesmd 中的 image 字段
+            unit_info = self.rulesmd_value.get(unitname, {})
+            art_key = unit_info.get('image', unitname)
+            
+            # 从 artmd 获取 cameo 名称
+            art_info = self.artmd_value.get(art_key, {})
+            cameo_name = art_info.get('cameo', None)
+            if not cameo_name:
+                # 尝试直接用 unitname 查找 artmd
+                art_info = self.artmd_value.get(unitname, {})
+                cameo_name = art_info.get('cameo', None)
+            if not cameo_name:
+                self._icon_cache[unitname] = None
+                return None
+            
+            # 用 get_shp_image 从 mix 中读取图标
+            img_array = get_shp_image(self.mix95, cameo_name, self.mix_cameo, self.mix_cameomd)
+            if img_array is None:
+                self._icon_cache[unitname] = None
+                return None
+            
+            # numpy RGB 数组 -> QPixmap
+            h, w = img_array.shape[:2]
+            if img_array.ndim == 3 and img_array.shape[2] == 3:
+                bytes_per_line = 3 * w
+                qimg = QImage(img_array.data, w, h, bytes_per_line, QImage.Format_RGB888)
+            else:
+                self._icon_cache[unitname] = None
+                return None
+            
+            pixmap = QPixmap.fromImage(qimg)
+            # 缩放到统一尺寸
+            pixmap = pixmap.scaled(self._icon_size, self._icon_size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        except Exception as e:
+            logging.warning(f'获取单位 {unitname} 图标失败: {e}')
+            pixmap = None
+        
+        self._icon_cache[unitname] = pixmap
+        return pixmap
+
+    # ===== 加载DAT =====
+    def load_dat_from_path(self, path):
+        log_info(f'[playerinfo_system.py] PlayerInfoSystem.load_dat_from_path: 加载战绩文件 path={path}', force=True)
+        if not path:
+            return
+        key = b"wawisverygood"
+        secret = "wawisverygoodcc"
+        try:
+            with open(path, "rb") as f:
+                encrypted = f.read()
+        except:
+            log_error(f'[playerinfo_system.py] PlayerInfoSystem.load_dat_from_path: 文件读取失败 path={path}')
+            return False
+
+        try:
+            decoded = xor_decrypt(encrypted, key)
+            package = json.loads(decoded)
+
+            # 校验签名
+            raw = json.dumps(package["data"], sort_keys=True).encode()
+            check_sig = hashlib.sha256(raw + secret.encode()).hexdigest()
+
+            if check_sig != package["sig"]:
+                raise Exception("数据被篡改！")
+
+            self.all_data = package["data"]
+
+            # ===== 填充下拉框（倒序，最新对局在前）=====
+            self.combo.clear()
+            self.combo.blockSignals(True)
+            for i in range(len(self.all_data) - 1, -1, -1):
+                self.combo.addItem(self.get_duiju_name(self.all_data[i]))
+            self.combo.blockSignals(False)
+
+            self.preprocess_data()
+
+            self.data_list = list(reversed(self.all_data))
+            self.data_list_2 = list(reversed(self.all_data))
+            self.current_data_list = self.data_list[:1]
+            self.update_loss_box()
+            self.update_kill_box()
+            # 默认显示第一个
+            log_info(f'[playerinfo_system.py] PlayerInfoSystem.load_dat_from_path: 加载成功，共 {len(self.all_data)} 条战绩', force=True)
+            self.update_chart()
+            return True
+        except Exception as e:
+            log_error(f'[playerinfo_system.py] PlayerInfoSystem.load_dat_from_path: 加载失败 - {e}')
+            print("加载失败:", e)
+            return False
+
+    def load_dat(self):
+        log_info('[playerinfo_system.py] PlayerInfoSystem.load_dat: 用户选择战绩文件')
+        path, _ = QFileDialog.getOpenFileName(
+            self, "选择 DAT 文件", "", "DAT Files (*.dat)"
+        )
+        if not path:
+            log_warning('[playerinfo_system.py] PlayerInfoSystem.load_dat: 用户取消选择文件')
+            return
+
+        self.load_dat_from_path(path)
+
+    # ===== 选择对局 绑定下拉框选择 =====
+    def on_select_game(self):
+        index1 = self.combo.currentIndex()
+        self.current_data_list = [None]
+        if 0 <= index1 < len(self.data_list):
+            self.current_data_list[0] = self.data_list[index1]
+        # 切换对局时重置展开状态，避免旧展开状态残留导致空白
+        self._combat_expanded = False
+        if self._expand_btn is not None:
+            self._expand_btn.setText("▼ 展开更多")
+        self.update_loss_box()
+        self.update_kill_box()
+        self.update_chart()
+    
+    
+    def _is_new_format(self, data):
+        """检测数据是否为新格式（包含 all_keys 和 money_trend）"""
+        if 'money_trend' in data:
+            return True
+        for category in self.base_types:
+            if category in data and isinstance(data[category], dict):
+                for unit_id, unit_data in data[category].items():
+                    if isinstance(unit_data, dict) and 'all_keys' in unit_data:
+                        return True
+        return False
+
+    def _convert_new_to_compatible(self, data):
+        """将新格式数据转换为兼容旧格式的结构
+        
+        新格式:
+            money_trend: [[t, money], ...]
+            vehicle: { 'mtnk': { 'name': '灰熊坦克', 'all_keys': { '0x1234': { 'health_trend': [...], 'kill_trend': [...], 'is_dead': bool } } } }
+        
+        转换后（兼容旧格式）:
+            money: [[t, money], ...]
+            vehicle: { 'mtnk': { 'name': '灰熊坦克', 'num': [[t, count], ...], 'all_keys': {...} } }
+        
+        num 的推算逻辑：
+            在每个时间点，统计该单位ID下有多少个存活的实例（地址）。
+            一个实例在其 health_trend 的第一个时间点"出生"，
+            在 is_dead=True 时，以其 health_trend 最后一个时间点作为"死亡"时间。
+        """
+        # 1. money_trend → money
+        if 'money_trend' in data:
+            data['money'] = data['money_trend']
+        
+        # 2. 对每种单位类型，从 all_keys 推算 num
+        for category in self.base_types:
+            if category not in data or not isinstance(data[category], dict):
+                continue
+            
+            for unit_id, unit_data in data[category].items():
+                if 'all_keys' not in unit_data:
+                    continue
+                
+                all_keys = unit_data['all_keys']
+                
+                # 收集每个实例的"出生"和"死亡"事件
+                # events: [(time, +1/-1), ...]
+                events = []
+                for addr_key, trends in all_keys.items():
+                    h_trend = trends.get('health_trend', [])
+                    if not h_trend:
+                        continue
+                    
+                    birth_time = h_trend[0][0]
+                    events.append((birth_time, 1))  # 出生 +1
+                    
+                    if trends.get('is_dead', False):
+                        death_time = h_trend[-1][0]
+                        events.append((death_time, -1))  # 死亡 -1
+                
+                if not events:
+                    unit_data['num'] = []
+                    continue
+                
+                # 按时间排序（同一时间先+1后-1，保证出生在死亡前计算）
+                events.sort(key=lambda x: (x[0], -x[1]))
+                
+                # 收集所有时间点并计算数量
+                time_points = sorted(set(t for t, _ in events))
+                current_count = 0
+                num_list = []
+                
+                for t in time_points:
+                    for et, delta in events:
+                        if et == t:
+                            current_count += delta
+                    # 确保数量不为负
+                    current_count = max(0, current_count)
+                    # 只记录变化点
+                    if not num_list or num_list[-1][1] != current_count:
+                        num_list.append([t, current_count])
+                
+                unit_data['num'] = num_list
+        
+        return data
+
+    def preprocess_data(self):
+        log_info(f'[playerinfo_system.py] PlayerInfoSystem.preprocess_data: 开始预处理 {len(self.all_data)} 条战绩数据')
+        self.new_all_data = []
+        for data in self.all_data:
+            # 检测并转换新格式
+            if self._is_new_format(data):
+                data = self._convert_new_to_compatible(data)
+            else:
+                data = self.check_unit_data(data)
+            self.new_all_data.append(data)
+        self.all_data = self.new_all_data
+        log_info(f'[playerinfo_system.py] PlayerInfoSystem.preprocess_data: 预处理完成，有效数据 {len(self.all_data)} 条')
+
+        record_keys = ['cost', 'techlevel']
+        for i in range(len(self.all_data)):
+            for key in self.all_data[i].keys():
+                if not isinstance(self.all_data[i][key], dict):
+                    continue
+                if key in ('gameover_player_info', 'money', 'money_trend'):
+                    continue
+                for sub_key in self.all_data[i][key].keys():
+                    try:
+                        iniinfo = self.rulesmd_value[sub_key]
+                        for rk in record_keys:
+                            if rk in iniinfo:
+                                self.all_data[i][key][sub_key][rk] = iniinfo[rk]
+                    except (KeyError, TypeError):
+                        # 新格式中的单位ID可能在rulesmd中找不到，跳过
+                        pass
+
+    # ===== 过滤无效单位 =====
+    def is_useless_unit(self, num_list, level):
+        if not num_list:
+            return True
+
+        if level in ['secrettech', 'stolen', 'herobar', 'resc', 'mixtech']:
+            return True
+            if num_list[0][1] > 0:
+                return True
+            elif len(num_list) == 1:
+                return True
+            elif len(num_list) >= 2:
+                nums = num_list[1][1] - num_list[0][1]
+                if nums > 2:
+                    return True
+        if num_list[0][1] != 0:
+            return False
+
+        return all(v == 0 for _, v in num_list)
+
+    def check_money_data(self, arr):
+        """
+        输入: arr = [(t1, w1), (t2, w2), ...]
+        输出: 按时间 t 去重，只保留最后出现的元素
+        """
+        seen = {}
+        for t, w in arr:
+            seen[t] = w  # 如果 t 重复，会覆盖之前的值
+
+        # 按原数组中时间顺序输出最后保留的元素
+        result = [(t, seen[t]) for t in sorted(seen.keys(), key=lambda x: next(i for i, v in enumerate(arr) if v[0] == x))]
+        return result
+    
+    def check_unit_data(self, data):
+        def is_kaijubudui(clist, index):
+            if index == 0:
+                return False
+            if clist[index - 1][0] == 0 and clist[index - 1][1] == 0: # 说明是时间为0，且刚开始，极大可能是开局部队
+                # 检查接下来4个值是否相等
+                if clist[index][1] == clist[index + 1][1] and clist[index + 1][1] == clist[index + 2][1] and clist[index + 2][1] == clist[index + 3][1]:
+                    return True
+            return False
+        
+        for category in data:
+            if category not in self.base_types:
+                continue
+            to_delete = []
+            for key in data[category]:
+                unit = data[category][key]
+                num_list = unit.get("num", [])
+                level = unit.get("level", "")
+                if self.is_useless_unit(num_list, level):
+                    to_delete.append(key)
+                start_index = 0
+                for i in range(len(num_list)):
+                    if num_list[i][0] == 0:
+                        data[category][key]["num"][i][1] = 0 # 异常处理
+                    if num_list[i][0] == 0 and num_list[i][1] == 0:
+                        start_index = i
+                    elif num_list[i][0] > 0 and i >= 1 and num_list[i][1] - num_list[i - 1][1] > 5:
+                        if is_kaijubudui(num_list, i):
+                            continue
+                        else:
+                            data[category][key]["num"][i][1] = data[category][key]["num"][i - 1][1] # 杜绝异常值
+                data[category][key]["num"] = num_list[start_index:] # 总共有start_index+1个[0,0]，但是我们只去掉start_index个，剩下一个需要填值（下一行）
+                data[category][key]["num"][0][1] = data[category][key]["num"][1][1] 
+            
+            for key in to_delete:
+                del data[category][key]
+        return data        
+        
+    def get_series_data(self, data, types, calculate_value=False):
+        """
+        统一返回 [(t, v)]
+        """
+        if types == 'all_asset':
+            money_data = self.get_series_data(data, 'money', False)
+            unit_value_data = self.get_series_data(data, 'all', True)  # all_value  
+
+            if not money_data and not unit_value_data:
+                return []
+
+            # 收集所有时间点
+            time_points = set()
+            for t, _ in money_data:
+                time_points.add(t)
+            for t, _ in unit_value_data:
+                time_points.add(t)
+
+            start_time = data.get("start_time", 0)
+            end_time = data.get("end_time", 100)
+            time_points.add(start_time)
+            time_points.add(end_time)
+
+            time_points = sorted(time_points)
+
+            # 双指针 / 状态保持
+            result = []
+            money_idx = 0
+            unit_idx = 0
+
+            current_money = 0
+            current_unit_value = 0  
+
+            for t in time_points:
+
+                # 更新 money
+                while money_idx < len(money_data) and money_data[money_idx][0] <= t:
+                    current_money = money_data[money_idx][1]
+                    money_idx += 1
+
+                # 更新 unit_value
+                while unit_idx < len(unit_value_data) and unit_value_data[unit_idx][0] <= t:
+                    current_unit_value = unit_value_data[unit_idx][1]
+                    unit_idx += 1
+
+                total = current_money + current_unit_value
+                result.append((t, total))
+
+            return result
+
+        # ✅ 1. money 直接返回（兼容新旧格式）
+        if types == 'money':
+            money_data = data.get("money", data.get("money_trend", []))
+            if not money_data:
+                return []
+            return self.check_money_data(money_data)
+
+        if types == 'all':
+            categories = self.base_types
+        else:
+            categories = [types]
+
+        units = []
+        for category in categories:
+            for unit in data.get(category, {}).values():
+                num_list = unit.get("num", [])
+                if not num_list:
+                    continue
+
+                if calculate_value:
+                    cost = int(unit.get('cost', 0))
+                    num_list = [(t, v * cost) for t, v in num_list]
+
+                units.append(num_list)
+
+        if not units:
+            return []
+
+        # 收集时间点
+        time_points = set()
+        start_time = data.get("start_time", 0)
+        end_time = data.get("end_time", 100)
+
+        for num_list in units:
+            for t, _ in num_list:
+                time_points.add(t)
+
+        time_points.add(start_time)
+        time_points.add(end_time)
+        time_points = sorted(time_points)
+
+        # 计算总量
+        current_values = [0] * len(units)
+        result = []
+
+        for t in time_points:
+            total = 0
+            for i, num_list in enumerate(units):
+                for time_i, value_i in num_list:
+                    if time_i == t:
+                        current_values[i] = value_i
+                total += current_values[i]
+
+            result.append((t, total))
+
+        return result
+
+    def draw_chart(self, types='money'):
+        log_info(f'[playerinfo_system.py] PlayerInfoSystem.draw_chart: 绘制图表 types={types}')
+        def find_nearest(data, x):
+            return min(data, key=lambda p: abs(p[0] - x))
+
+        def on_hover(point, state):
+            if not state:
+                QToolTip.hideText()
+                return
+
+            series = self.sender()
+            if not hasattr(series, "_data"):
+                return
+
+            real_point = find_nearest(series._data, point.x())
+
+            pos = self.chart_view.mapToGlobal(
+                self.chart_view.mapFromScene(
+                    self.chart.mapToPosition(point)
+                )
+            )
+
+            QToolTip.showText(
+                pos,
+                f"时间: {real_point[0]:.2f} min\n{label}: {real_point[1]:.0f}"
+            )
+
+        label = self.combotext_set_remap.get(types, "金钱")
+        self.chart.setTitle(f"📊  {label}  随时间变化")
+        self.chart.removeAllSeries()
+
+        # 精心设计的配色方案（适合深色背景）
+        SERIES_COLORS = [
+            QColor("#e94560"),   # 玫红
+            QColor("#0f9b8e"),   # 青绿
+            QColor("#f5a623"),   # 橙黄
+            QColor("#7b68ee"),   # 紫蓝
+            QColor("#00d2ff"),   # 天蓝
+            QColor("#a8ff78"),   # 嫩绿
+        ]
+
+        max_value = float('-inf')
+        min_value = float('inf')
+
+        calculate_value = False
+        if '_value' in types:
+            types = types.replace('_value', '')
+            calculate_value = True
+
+        global_start = float('inf')
+        global_end = 0
+
+        if not self.current_data_list:
+            self.chart.removeAllSeries()
+
+            # 清空坐标轴范围
+            self.axis_x.setRange(0, 1)
+            self.axis_y.setRange(0, 1)
+
+            # 可选：改标题提示
+            self.chart.setTitle("暂无数据")
+
+            return
+
+        for idx, data in enumerate(self.current_data_list):
+            if data is None:
+                continue
+            series_data = self.get_series_data(data, types, calculate_value)
+            if not series_data:
+                continue
+
+            series = QLineSeries()
+            # 友好的系列名称：显示对局时间
+            game_name = data.get('start_game_time', f'对局 {idx+1}')
+            series.setName(f"{label}  ·  {game_name}")
+
+            color = SERIES_COLORS[idx % len(SERIES_COLORS)]
+            pen = QPen(color)
+            pen.setWidth(3)
+            pen.setCapStyle(Qt.RoundCap)
+            pen.setJoinStyle(Qt.RoundJoin)
+            series.setPen(pen)
+
+            # ✅ 保存"真实数据"（关键修复点）
+            processed_data = []
+
+            for t, v in series_data:
+                if v is None:
+                    continue
+
+                t_min = t / self.fps / 60
+                series.append(t_min, v)
+
+                processed_data.append((t_min, v))
+
+                max_value = max(max_value, v)
+                min_value = min(min_value, v)
+
+            # 绑定数据到 series（每条线独立）
+            series._data = processed_data
+
+            series.hovered.connect(on_hover)
+
+            self.chart.addSeries(series)
+
+            series.attachAxis(self.axis_x)
+            series.attachAxis(self.axis_y)
+
+            global_start = min(global_start, data.get("start_time", 0))
+            global_end = max(global_end, data.get("end_time", 100))
+        if not self.chart.series():
+            return
+
+        self.axis_x.setRange(global_start / self.fps / 60, global_end / self.fps / 60)
+
+
+        if min_value == float('inf'):
+            min_value = 0
+        if max_value == float('-inf'):
+            max_value = 1
+
+        self.axis_y.setRange(min_value * 0.95, max_value * 1.05 if max_value else 1)
+
+    # ============================================================
+    # 签到 / 奖励相关方法
+    # ============================================================
+
+    def update_sign_in_days(self, days):
+        """外部调用：更新签到天数并刷新UI"""
+        log_info(f'[playerinfo_system.py] PlayerInfoSystem.update_sign_in_days: 更新签到天数 days={days}', force=True)
+        self._sign_in_days = days
+        self._days_label.setText(f"累计签到 {days} 天")
+        # 刷新奖励状态
+        self._refresh_rewards_ui()
+        # 检查战绩条件
+        self._check_game_conditions()
+
+    def set_signed_today(self):
+        """外部调用：将签到按钮设为"今日已签到"并禁用（当日不可再签）"""
+        if hasattr(self, '_signin_btn'):
+            self._signin_btn.setText("今日已签到 ✓")
+            self._signin_btn.setEnabled(False)
+            self._signin_btn.setStyleSheet(
+                "QPushButton { background: rgba(80,80,80,0.6); color: #888888; "
+                "border: 1px solid rgba(120,120,120,0.4); border-radius: 8px; "
+                "font: bold 11pt 'Microsoft YaHei'; }"
+            )
+
+    def reload_for_user_code(self, new_user_code: str):
+        """切换账号时调用：清空旧账号的云端简略战绩，用新 user_code 重新拉取。
+
+        本地实际对局记录（非 _is_slim）保留，因为这些属于本台机器上的真实战绩。
+        """
+        log_info(f'[playerinfo_system.py] PlayerInfoSystem.reload_for_user_code: 切换用户码 {self._user_code} -> {new_user_code}', force=True)
+        self._user_code = new_user_code or ''
+        # 剔除所有旧账号的云端简略战绩（保留本地真实对局）
+        try:
+            before = len(self.all_data)
+            self.all_data = [d for d in self.all_data if not d.get('_is_slim')]
+            after = len(self.all_data)
+            log_info(f'[playerinfo_system.py] PlayerInfoSystem.reload_for_user_code: 清理旧云端战绩 {before - after} 条', force=True)
+        except Exception as e:
+            log_error(f'[playerinfo_system.py] PlayerInfoSystem.reload_for_user_code: 清理旧战绩失败 - {e}')
+        # 重新填充下拉框（倒序，最新对局在前）
+        try:
+            self.combo.blockSignals(True)
+            self.combo.clear()
+            for d in reversed(self.all_data):
+                self.combo.addItem(self.get_duiju_name(d))
+            self.combo.blockSignals(False)
+            self.data_list = list(reversed(self.all_data))
+            self.data_list_2 = list(reversed(self.all_data))
+            self.current_data_list = self.data_list[:1] if self.data_list else []
+        except Exception as e:
+            log_error(f'[playerinfo_system.py] PlayerInfoSystem.reload_for_user_code: 重填下拉框失败 - {e}')
+        # 拉取新账号的云端简略战绩并合并
+        try:
+            self._merge_cloud_slim_records()
+        except Exception as e:
+            log_error(f'[playerinfo_system.py] PlayerInfoSystem.reload_for_user_code: 合并新账号云端战绩失败 - {e}')
+        # 刷新统计面板
+        try:
+            self.update_stats()
+        except Exception as e:
+            log_error(f'[playerinfo_system.py] PlayerInfoSystem.reload_for_user_code: 刷新统计失败 - {e}')
+
+    # ============================================================
+    # 头像相关方法
+    # ============================================================
+
+    def update_display_name(self, name: str):
+        """更新个人中心头像下方的昵称显示（切换用户码时硬同步调用）"""
+        if hasattr(self, '_display_name_label'):
+            self._display_name_label.setText(name if name else '未设置昵称')
+
+    def _load_avatar(self):
+        """加载头像图片到 _avatar_label（圆形裁剪）
+
+        优先级：
+        1. user_config 中的 avatar_jpeg（Base64 JPEG，云端同步的 32×32 头像）
+        2. user_config 中的 avatar_path（本地文件路径，旧版兼容）
+        3. 默认 logo_trans.png
+        """
+        size = self._avatar_label.width()  # 当前控件尺寸（64 或 70）
+        pixmap = None
+
+        # 优先从 Base64 JPEG 加载（云端同步头像）
+        if self._user_config:
+            avatar_b64 = self._user_config.get('avatar_jpeg', '')
+            if avatar_b64:
+                try:
+                    import base64
+                    jpeg_bytes = base64.b64decode(avatar_b64)
+                    img = QImage()
+                    img.loadFromData(jpeg_bytes, 'JPEG')
+                    if not img.isNull():
+                        pixmap = QPixmap.fromImage(img)
+                except Exception as e:
+                    log_warning(f'[playerinfo_system.py] _load_avatar: Base64头像解码失败 - {e}')
+
+        # 回退到本地路径
+        if pixmap is None or pixmap.isNull():
+            avatar_path = ''
+            if self._user_config:
+                avatar_path = self._user_config.get('avatar_path', '')
+            if not avatar_path or not os.path.exists(avatar_path):
+                avatar_path = 'logo_trans.png'
+            pixmap = QPixmap(avatar_path)
+
+        if pixmap is None or pixmap.isNull():
+            pixmap = QPixmap(size, size)
+            pixmap.fill(QColor('#16213e'))
+
+        # 缩放到正方形后居中裁剪
+        pixmap = pixmap.scaled(size, size, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+        if pixmap.width() != size or pixmap.height() != size:
+            x = (pixmap.width() - size) // 2
+            y = (pixmap.height() - size) // 2
+            pixmap = pixmap.copy(x, y, size, size)
+
+        # 圆形蒙版
+        from PyQt5.QtGui import QPainterPath
+        rounded = QPixmap(size, size)
+        rounded.fill(Qt.transparent)
+        p = QPainter(rounded)
+        p.setRenderHint(QPainter.Antialiasing)
+        path = QPainterPath()
+        path.addEllipse(0, 0, size, size)
+        p.setClipPath(path)
+        p.drawPixmap(0, 0, pixmap)
+        p.end()
+
+        self._avatar_label.setPixmap(rounded)
+
+    def _on_change_avatar(self):
+        """更换头像：打开文件选择器 → 裁剪对话框 → JPEG压缩 → 保存本地 + 上传云端"""
+        path, _ = QFileDialog.getOpenFileName(
+            self, '选择头像图片', '',
+            '图片文件 (*.png *.jpg *.jpeg *.bmp *.gif *.webp)'
+        )
+        if not path:
+            return
+
+        # 打开裁剪对话框
+        dlg = _AvatarCropDialog(path, self)
+        if dlg.exec_() != QDialog.Accepted or dlg.result_pixmap is None:
+            return
+
+        cropped_pixmap = dlg.result_pixmap  # 32×32 圆形 QPixmap
+
+        # 将 32×32 QPixmap 转为 JPEG bytes（白色背景填充透明区域）
+        import base64
+        from PyQt5.QtCore import QBuffer, QIODevice
+        bg = QPixmap(32, 32)
+        bg.fill(QColor('#16213e'))  # 深色背景填充透明
+        p = QPainter(bg)
+        p.drawPixmap(0, 0, cropped_pixmap)
+        p.end()
+        buf = QBuffer()
+        buf.open(QIODevice.WriteOnly)
+        bg.save(buf, 'JPEG', 85)  # quality=85，平衡质量与体积
+        jpeg_bytes = bytes(buf.data())
+        buf.close()
+        avatar_b64 = base64.b64encode(jpeg_bytes).decode('ascii')
+        log_info(f'[playerinfo_system.py] _on_change_avatar: JPEG大小={len(jpeg_bytes)}字节, Base64={len(avatar_b64)}字节')
+
+        # 保存到本地 user_config
+        if self._user_config:
+            self._user_config.set('avatar_jpeg', avatar_b64)
+            # 同步写入该用户码的本地缓存
+            _uc = self._user_code or self._user_config.get('user_code', '')
+            if _uc:
+                self._user_config.update_user_profile_cache(_uc, avatar_jpeg=avatar_b64)
+            self._user_config.save_if_dirty()
+
+        # 刷新显示
+        self._load_avatar()
+
+        # 异步上传到云端（不阻塞UI）
+        user_code = self._user_code or (self._user_config.get('user_code', '') if self._user_config else '')
+        if user_code:
+            self._upload_avatar_async(user_code, avatar_b64)
+        else:
+            log_warning('[playerinfo_system.py] _on_change_avatar: 未登录用户码，跳过云端上传')
+
+        log_info(f'[playerinfo_system.py] _on_change_avatar: 头像已更换并保存')
+
+    def _upload_avatar_async(self, user_code: str, avatar_b64: str):
+        """在后台线程中上传头像到云端，不阻塞UI"""
+        import threading
+        def _do_upload():
+            try:
+                from launcher_lib.core.supabase_client import upload_user_avatar
+                ok = upload_user_avatar(user_code, avatar_b64)
+                if ok:
+                    log_info(f'[playerinfo_system.py] _upload_avatar_async: 头像上传成功')
+                else:
+                    log_warning(f'[playerinfo_system.py] _upload_avatar_async: 头像上传失败')
+            except Exception as e:
+                log_error(f'[playerinfo_system.py] _upload_avatar_async: 上传异常 - {e}')
+        t = threading.Thread(target=_do_upload, daemon=True)
+        t.start()
+
+    def _on_signin_clicked(self):
+        """签到按钮点击：发射信号给主窗口处理"""
+        self.signin_signal.emit()
+
+    # ============================================================
+    # 奖励填充方法
+    # ============================================================
+
+    def _make_reward_card(self, icon: str, name: str, reward_content: str,
+                          condition: str, unlocked: bool) -> QFrame:
+        """创建一个奖励卡片 QFrame
+        icon: emoji 图标
+        name: 奖励名称
+        reward_content: 奖励内容描述
+        condition: 达成条件
+        unlocked: 是否已解锁
+        """
+        card = QFrame()
+        card.setObjectName("rewardCardUnlocked" if unlocked else "rewardCard")
+        card.setFrameShape(QFrame.NoFrame)
+
+        card_layout = QHBoxLayout()
+        card_layout.setContentsMargins(12, 6, 12, 6)
+        card_layout.setSpacing(10)
+
+        # 图标
+        icon_lbl = QLabel(icon)
+        icon_lbl.setFont(QFont("Segoe UI Emoji", 18))
+        icon_lbl.setFixedWidth(36)
+        icon_lbl.setAlignment(Qt.AlignCenter)
+        card_layout.addWidget(icon_lbl)
+
+        # 奖励内容 + 达成条件
+        text_layout = QVBoxLayout()
+        text_layout.setSpacing(1)
+        name_lbl = QLabel(name)
+        name_lbl.setFont(QFont("Microsoft YaHei", 10, QFont.Bold))
+        name_lbl.setStyleSheet("color: #ffffff;" if unlocked else "color: #a0a0a0;")
+        cond_lbl = QLabel(f"{condition}")
+        cond_lbl.setFont(QFont("Microsoft YaHei", 9))
+        cond_lbl.setStyleSheet("color: #c0c0c0;" if unlocked else "color: #666666;")
+        text_layout.addWidget(name_lbl)
+        text_layout.addWidget(cond_lbl)
+        card_layout.addLayout(text_layout, 1)
+
+        # 状态
+        status_lbl = QLabel("✅ 已解锁" if unlocked else "🔒 未达成")
+        status_lbl.setFont(QFont("Microsoft YaHei", 9, QFont.Bold))
+        status_lbl.setStyleSheet("color: #00E676;" if unlocked else "color: #666666;")
+        status_lbl.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        card_layout.addWidget(status_lbl)
+
+        card.setLayout(card_layout)
+        return card
+
+    def _fill_rewards_from_kbn_data(self):
+        """从 kbn_data_0411.json 填充看板娘奖励区域"""
+        # 尝试加载 kbn_data_0411.json
+        kbn_data = {}
+        kbn_paths = [
+            'image/kbn/kbn_data_0411.json',
+            './image/kbn/kbn_data_0411.json',
+        ]
+        for p in kbn_paths:
+            try:
+                with open(p, 'r', encoding='utf-8') as f:
+                    kbn_data = json.load(f)
+                break
+            except Exception:
+                pass
+
+        # 如果本地没有，尝试从已下载的缓存（kbn_mixin 可能已经下载到内存）
+        if not kbn_data and hasattr(self, '_kbn_config_data') and self._kbn_config_data:
+            kbn_data = self._kbn_config_data
+
+        rewards = _parse_kbn_rewards(kbn_data, self.rulesmd_value, self.csf_value)
+        clear_layout(self._kbn_rewards_layout)
+
+        if not rewards:
+            lbl = QLabel("暂无看板娘奖励数据")
+            lbl.setStyleSheet("color: #888888; font: 10pt 'Microsoft YaHei';")
+            self._kbn_rewards_layout.addWidget(lbl)
+            return
+
+        for r in rewards:
+            # 判断是否已解锁（根据签到天数 / 战绩条件）
+            unlocked = self._is_kbn_reward_unlocked(r)
+            hero_name = r['hero_name']
+            name = f"{hero_name} 动画"
+            reward_content = f"解锁 {hero_name} 看板娘动画"
+            card = self._make_reward_card(
+                icon='🎭',
+                name=name,
+                reward_content=reward_content,
+                condition=r['conditions_text'],
+                unlocked=unlocked,
+            )
+            self._kbn_rewards_layout.addWidget(card)
+
+    def _fill_placeholder_rewards(self):
+        """填充单位成就占位数据，并填充音乐包成就"""
+        clear_layout(self._unit_rewards_layout)
+
+        # 单位成就（预留）
+        unit_rewards = [
+            ('🦏', '黄金犀牛', '解锁黄金犀牛特殊皮肤', '签到 99999 天（功能预留）'),
+        ]
+        for icon, name, content, cond in unit_rewards:
+            card = self._make_reward_card(
+                icon=icon, name=name, reward_content=content,
+                condition=cond, unlocked=False
+            )
+            self._unit_rewards_layout.addWidget(card)
+
+        # 音乐包成就（从 info_data 读取）
+        self._fill_music_rewards()
+
+    def _fill_music_rewards(self):
+        """从 info_data['97mix'] 填充音乐包成就区域"""
+        clear_layout(self._music_rewards_layout)
+        self._music_pack_buttons.clear()
+
+        music_packs = self._info_data.get('97mix', {})
+        if not music_packs:
+            lbl = QLabel("暂无音乐包奖励数据")
+            lbl.setStyleSheet("color: #888888; font: 10pt 'Microsoft YaHei';")
+            self._music_rewards_layout.addWidget(lbl)
+            return
+
+        # 统一说明文字，只显示一次
+        hint_lbl = QLabel("💡 下载后将替换本地音乐包（expandmd97.mix）")
+        hint_lbl.setFont(QFont("Microsoft YaHei", 9))
+        hint_lbl.setStyleSheet("color: #a0a0c0; padding: 2px 4px;")
+        self._music_rewards_layout.addWidget(hint_lbl)
+
+        # 当前已下载的音乐包名称（存在 user_config 中）
+        current_pack = self._get_current_music_pack()
+
+        for pack_name, pack_entry in music_packs.items():
+            pack_urls = _extract_music_urls(pack_entry)
+            unlock_conds = _extract_music_unlock(pack_entry)
+            # 复用看板娘奖励的解锁判断逻辑：包装成含 'unlock_conditions' 的字典
+            unlocked = self._is_kbn_reward_unlocked({'unlock_conditions': unlock_conds})
+            card = self._make_music_reward_card(
+                pack_name, pack_urls, current_pack, unlock_conds, unlocked
+            )
+            self._music_rewards_layout.addWidget(card)
+
+    def _get_current_music_pack(self) -> str:
+        """从 user_config 读取当前使用的音乐包名称，无记录则默认为 'default'（玩家本地初始就是默认音乐包）"""
+        if self._user_config is not None:
+            return self._user_config.get('current_music_pack', 'default')
+        # 兜底：读取本地标记文件
+        marker = './src/current_music_pack.txt'
+        try:
+            with open(marker, 'r', encoding='utf-8') as f:
+                val = f.read().strip()
+                return val if val else 'default'
+        except Exception:
+            return 'default'
+
+    def _set_current_music_pack(self, pack_name: str):
+        """将当前音乐包名称写入 user_config（或本地标记文件）"""
+        if self._user_config is not None:
+            self._user_config.set('current_music_pack', pack_name)
+            self._user_config.save_if_dirty()
+        else:
+            marker = './src/current_music_pack.txt'
+            try:
+                os.makedirs('./src', exist_ok=True)
+                with open(marker, 'w', encoding='utf-8') as f:
+                    f.write(pack_name)
+            except Exception as e:
+                log_error(f'[playerinfo_system.py] _set_current_music_pack: 写入失败 {e}')
+
+    def _make_music_reward_card(self, pack_name: str, pack_urls, current_pack: str,
+                                unlock_conds: list = None, unlocked: bool = True) -> QFrame:
+        """创建音乐包奖励卡片（含下载按钮/进度条）
+        unlock_conds: 解锁条件列表，格式 [{'type': 'sign_days', 'value': 3}, ...]
+        unlocked: 是否满足解锁条件
+        """
+        unlock_conds = unlock_conds or []
+        card = QFrame()
+        card.setObjectName("rewardCardUnlocked" if unlocked else "rewardCardLocked")
+        card.setFrameShape(QFrame.NoFrame)
+
+        card_layout = QHBoxLayout()
+        card_layout.setContentsMargins(12, 6, 12, 6)
+        card_layout.setSpacing(10)
+
+        # 图标（未解锁时显示锁图标）
+        icon_lbl = QLabel("🎵" if unlocked else "🔒")
+        icon_lbl.setFont(QFont("Segoe UI Emoji", 18))
+        icon_lbl.setFixedWidth(36)
+        icon_lbl.setAlignment(Qt.AlignCenter)
+        if not unlocked:
+            icon_lbl.setStyleSheet("color: #888888;")
+        card_layout.addWidget(icon_lbl)
+
+        # 文字区
+        text_layout = QVBoxLayout()
+        text_layout.setSpacing(1)
+        name_lbl = QLabel(pack_name)
+        name_lbl.setFont(QFont("Microsoft YaHei", 10, QFont.Bold))
+        name_lbl.setStyleSheet("color: #ffffff;" if unlocked else "color: #aaaaaa;")
+        text_layout.addWidget(name_lbl)
+        # 未解锁：显示解锁条件文案
+        if not unlocked and unlock_conds:
+            cond_texts = []
+            for cond in unlock_conds:
+                ctype = cond.get('type', '')
+                cval  = cond.get('value', 0)
+                cdesc = cond.get('desc', '')
+                if cdesc:
+                    cond_texts.append(cdesc)
+                elif ctype in _CONDITION_DESC:
+                    cond_texts.append(_CONDITION_DESC[ctype](cval))
+                else:
+                    cond_texts.append(f"{ctype}={cval}")
+            cond_lbl = QLabel("解锁条件：" + "，".join(cond_texts))
+            cond_lbl.setFont(QFont("Microsoft YaHei", 8))
+            cond_lbl.setStyleSheet("color: #ffb74d;")
+            text_layout.addWidget(cond_lbl)
+        card_layout.addLayout(text_layout, 1)
+
+        # 右侧：进度条（隐藏）+ 下载按钮
+        right_layout = QVBoxLayout()
+        right_layout.setSpacing(3)
+        right_layout.setAlignment(Qt.AlignVCenter)
+
+        progress_bar = QProgressBar()
+        progress_bar.setFixedSize(120, 14)
+        progress_bar.setRange(0, 100)
+        progress_bar.setValue(0)
+        progress_bar.setTextVisible(False)
+        progress_bar.setVisible(False)
+        progress_bar.setStyleSheet("""
+            QProgressBar {
+                border: none; border-radius: 7px;
+                background-color: rgba(255,255,255,0.1);
+            }
+            QProgressBar::chunk {
+                border-radius: 7px;
+                background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
+                    stop:0 #1565C0, stop:1 #42A5F5);
+            }
+        """)
+        right_layout.addWidget(progress_bar)
+
+        is_current = (pack_name == current_pack)
+        is_default = (pack_name == 'default')
+        if is_current:
+            btn_text = "✅ 使用中"
+        elif is_default:
+            # 默认包：玩家本地初始就有，未下载其他包时显示"✅ 使用中"
+            btn_text = "✅ 使用中"
+        elif not unlocked:
+            btn_text = "🔒 未解锁"
+        else:
+            btn_text = "下载"
+        dl_btn = QPushButton(btn_text)
+        dl_btn.setFixedSize(100, 40)
+        dl_btn.setFont(QFont("Microsoft YaHei", 9))
+        if is_current or (is_default and current_pack == 'default'):
+            dl_btn.setStyleSheet(
+                "QPushButton { background: #1b5e20; color: #69f0ae; border-radius: 6px; }"
+            )
+        elif not unlocked:
+            # 未解锁：灰色禁用样式
+            dl_btn.setEnabled(False)
+            dl_btn.setStyleSheet(
+                "QPushButton { background: #555555; color: #999999; border-radius: 6px; }"
+                "QPushButton:disabled { background: #555555; color: #999999; }"
+            )
+        else:
+            dl_btn.setStyleSheet(
+                "QPushButton { background: #1565C0; color: #ffffff; border-radius: 6px; }"
+                "QPushButton:hover { background: #1976D2; }"
+                "QPushButton:disabled { background: #555; color: #999; }"
+            )
+        right_layout.addWidget(dl_btn)
+        card_layout.addLayout(right_layout)
+        card.setLayout(card_layout)
+
+        # 保存按钮引用，供下载完成后统一刷新
+        self._music_pack_buttons[pack_name] = (dl_btn, progress_bar)
+
+        # 绑定点击事件
+        dl_btn.clicked.connect(
+            lambda checked, pn=pack_name, pu=pack_urls, btn=dl_btn, pb=progress_bar:
+                self._on_music_download_clicked(pn, pu, btn, pb)
+        )
+        return card
+
+    def _on_music_download_clicked(self, pack_name: str, pack_url: str,
+                                   btn: QPushButton, progress_bar: QProgressBar):
+        """用户点击下载音乐包按钮"""
+        # 如果已经是使用中，不重复下载
+        if btn.text() == "✅ 使用中":
+            return
+
+        # 未解锁的包拒绝下载（双保险，按钮本身已禁用）
+        if btn.text() == "🔒 未解锁":
+            QMessageBox.information(self, "提示", f"【{pack_name}】音乐包尚未解锁，请先完成解锁条件。")
+            return
+
+        # 如果有下载正在进行，拒绝
+        if self._music_dl_thread is not None and self._music_dl_thread.isRunning():
+            QMessageBox.information(self, "提示", "当前有音乐包正在下载，请稍候...")
+            return
+
+        # 提示覆盖（使用自定义对话框，避免系统QMessageBox字体颜色被全局样式污染）
+        confirm_dlg = QDialog(self)
+        confirm_dlg.setWindowTitle("下载确认")
+        confirm_dlg.setFixedWidth(420)
+        confirm_dlg.setStyleSheet(
+            "QDialog { background: #1a0a0a; border: 1px solid rgba(200,50,50,0.5); border-radius: 8px; }"
+            "QLabel { color: #e8d5d5; font-size: 13px; }"
+            "QPushButton { color: #ffffff; font-size: 12px; border-radius: 5px; padding: 6px 20px; }"
+            "QPushButton#btn_ok { background: #c0392b; } QPushButton#btn_ok:hover { background: #e74c3c; }"
+            "QPushButton#btn_cancel { background: #444; } QPushButton#btn_cancel:hover { background: #555; }"
+        )
+        dlg_layout = QVBoxLayout(confirm_dlg)
+        dlg_layout.setContentsMargins(20, 18, 20, 14)
+        dlg_layout.setSpacing(14)
+        msg_label = QLabel(f"下载【{pack_name}】音乐包后将覆盖原有音乐包\n（expandmd97.mix），是否继续？")
+        msg_label.setWordWrap(True)
+        dlg_layout.addWidget(msg_label)
+        btn_row = QHBoxLayout()
+        btn_row.addStretch()
+        btn_ok = QPushButton("确定")
+        btn_ok.setObjectName("btn_ok")
+        btn_cancel = QPushButton("取消")
+        btn_cancel.setObjectName("btn_cancel")
+        btn_ok.clicked.connect(confirm_dlg.accept)
+        btn_cancel.clicked.connect(confirm_dlg.reject)
+        btn_row.addWidget(btn_ok)
+        btn_row.addWidget(btn_cancel)
+        dlg_layout.addLayout(btn_row)
+        if confirm_dlg.exec_() != QDialog.Accepted:
+            return
+
+        # 检查游戏是否在运行
+        try:
+            from launcher_lib.core.helpers import proc_exist_ra2
+            if proc_exist_ra2():
+                QMessageBox.warning(
+                    self, "游戏运行中",
+                    "检测到游戏正在运行，请先退出游戏再下载音乐包。"
+                )
+                return
+        except Exception:
+            pass
+
+        # 确定目标路径（与 gamemd.exe 同目录）
+        dest_path = 'expandmd97.mix'
+
+        # 禁用所有音乐包按钮（防止下载中途触发其他下载）
+        for _pn, (_btn, _pb) in self._music_pack_buttons.items():
+            _btn.setEnabled(False)
+        btn.setText("下载中...")
+        progress_bar.setValue(0)
+        progress_bar.setVisible(True)
+
+        # 启动下载线程
+        self._music_dl_thread = MusicPackDownloadThread(pack_url, dest_path, parent=self)
+        self._music_dl_thread.progress_signal.connect(progress_bar.setValue)
+        self._music_dl_thread.finished_signal.connect(
+            lambda ok, err, pn=pack_name, btn_ref=btn, pb_ref=progress_bar:
+                self._on_music_download_finished(ok, err, pn, btn_ref, pb_ref)
+        )
+        self._music_dl_thread.start()
+        log_info(f'[playerinfo_system.py] _on_music_download_clicked: 开始下载音乐包 {pack_name}，共 {len(pack_url) if isinstance(pack_url, list) else 1} 个分片', force=True)
+
+    def _on_music_download_finished(self, ok: bool, err: str, pack_name: str,
+                                    btn: QPushButton, progress_bar: QProgressBar):
+        """下载完成回调"""
+        progress_bar.setVisible(False)
+        if ok:
+            log_info(f'[playerinfo_system.py] _on_music_download_finished: 音乐包 {pack_name} 下载成功', force=True)
+            # 持久化当前音乐包
+            self._set_current_music_pack(pack_name)
+            # 刷新所有音乐包按钮状态
+            self._refresh_music_pack_buttons(pack_name)
+            QMessageBox.information(self, "下载完成", f"【{pack_name}】音乐包已下载并替换成功！")
+        else:
+            log_error(f'[playerinfo_system.py] _on_music_download_finished: 音乐包 {pack_name} 下载失败: {err}')
+            # 下载失败：恢复所有按钮到正常可点击状态
+            self._refresh_music_pack_buttons(self._get_current_music_pack())
+            QMessageBox.warning(self, "下载失败", f"音乐包下载失败，请检查网络后重试。\n错误：{err}")
+
+    def _refresh_music_pack_buttons(self, current_pack: str):
+        """下载完成后，刷新所有音乐包按钮的状态。
+        直接重建整个音乐包奖励区域，这样解锁条件会重新判断，
+        避免未解锁的包被错误地刷新为可下载状态。
+        """
+        self._fill_music_rewards()
+    def _is_kbn_reward_unlocked(self, reward) -> bool:
+        """判断看板娘奖励是否已解锁（兼容本地完整战绩和云端简略战绩）"""
+        for cond in reward.get('unlock_conditions', []):
+            ctype = cond.get('type', '')
+            cval  = cond.get('value', 0)
+            if ctype == 'sign_days':
+                if self._sign_in_days < cval:
+                    return False
+            elif ctype == 'battle_wins':
+                wins = sum(1 for d in self.all_data if d.get('victory_label') == 1 or d.get('victory_label') is True)
+                if wins < cval:
+                    return False
+            elif ctype == 'battle_games':
+                if len(self.all_data) < cval:
+                    return False
+            elif ctype == 'battle_score':
+                max_score = 0
+                for d in self.all_data:
+                    if d.get('_is_slim'):
+                        # 简略战绩：直接用 _slim_score
+                        max_score = max(max_score, d.get('_slim_score', 0))
+                    else:
+                        for key in d.get('gameover_player_info', {}):
+                            sc = d['gameover_player_info'][key].get('score', 0)
+                            max_score = max(max_score, sc)
+                            break
+                if max_score < cval:
+                    return False
+        return True
+
+    def _check_game_conditions(self):
+        """检查战绩数据中的条件（如是否击败过困难上将）"""
+        self._has_beaten_hard_general = False
+        if self.all_data:
+            for d in self.all_data:
+                # 检查是否在困难难度下获胜
+                if (d.get('enemy_country_mode') == '4' and
+                        d.get('victory_label', False)):
+                    self._has_beaten_hard_general = True
+                    log_info('[playerinfo_system.py] PlayerInfoSystem._check_game_conditions: 检测到玩家曾击败困难上将', force=True)
+                    break
+
+    @pyqtSlot()
+    def _refresh_rewards_ui(self):
+        """刷新奖励列表UI（签到天数更新后调用）"""
+        self._fill_rewards_from_kbn_data()
+        self._fill_placeholder_rewards()
+
+    def update_info_data(self, info_data: dict):
+        """外部调用：更新 info_data 并刷新音乐包奖励区域"""
+        self._info_data = info_data or {}
+        self._fill_music_rewards()
+
+    def _on_refresh_clicked(self):
+        """刷新按钮点击：重新从本地DAT和云端加载最新战绩，并刷新统计面板"""
+        log_info('[playerinfo_system.py] PlayerInfoSystem._on_refresh_clicked: 开始刷新战绩数据', force=True)
+        # 禁用按钮防止重复点击
+        if hasattr(self, '_refresh_btn'):
+            self._refresh_btn.setEnabled(False)
+            self._refresh_btn.setText("⏳")
+        try:
+            # 重新加载本地DAT
+            self.try_auto_load()
+            # 重新合并云端简略战绩
+            self._merge_cloud_slim_records()
+            # 刷新统计面板
+            self.update_stats()
+            # 刷新奖励状态（解锁条件可能已满足）
+            self._refresh_rewards_ui()
+            self._check_game_conditions()
+            log_info('[playerinfo_system.py] PlayerInfoSystem._on_refresh_clicked: 战绩数据刷新完成', force=True)
+        except Exception as e:
+            log_error(f'[playerinfo_system.py] PlayerInfoSystem._on_refresh_clicked: 刷新失败 - {e}')
+        finally:
+            # 恢复按钮
+            if hasattr(self, '_refresh_btn'):
+                self._refresh_btn.setEnabled(True)
+                self._refresh_btn.setText(" 刷新数据")
+
+
+if __name__ == "__main__":
+    
+    sys.path.append("D:\wenjian\moxing\qt5\waw_setup_test20260314")
+    from launcher_lib.utils.basereader import (
+        MixReader
+    )
+    mix = MixReader(open("expandmd99.mix","rb").read())
+    rulesmd_value = mix.findini('rulesmd.ini')
+    artmd_value = mix.findini('artmd.ini')
+    mix95 = MixReader(open("expandmd95.mix","rb").read()) if os.path.exists("expandmd95.mix") else None
+    mix = MixReader(open("langmd.mix","rb").read())
+    csf_value = mix.findcsf('ra2md.csf')
+    map_value = mix.findini('missionsmd.pkt')
+    app = QApplication(sys.argv)
+    
+    window = PlayinfoSystem(rulesmd_value, csf_value, artmd_value, map_value, mix95=mix95)
+    window.show()
+
+    sys.exit(app.exec_())

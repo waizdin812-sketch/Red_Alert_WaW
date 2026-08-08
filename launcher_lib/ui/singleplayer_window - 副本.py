@@ -1,0 +1,2757 @@
+# -*- coding: utf-8 -*-
+"""
+单人游戏（遭遇战）配置窗口
+- 左侧：地图选择列表
+- 右上：玩家和AI配置（国家、位置、颜色、小队、AI难度、模式）
+- 右下：地图预览图
+- 右下角：开始游戏按钮
+"""
+import os
+import logging
+import base64
+import json
+
+from PyQt5 import QtCore, QtGui
+from PyQt5.QtCore import Qt, pyqtSignal, QSize
+from PyQt5.QtWidgets import (
+    QDialog, QVBoxLayout, QHBoxLayout, QSplitter, QListWidget,
+    QLabel, QComboBox, QPushButton, QGroupBox, QGridLayout,
+    QWidget, QScrollArea, QFrame, QSpacerItem, QSizePolicy,
+    QListWidgetItem, QMessageBox, QCheckBox, QSlider,
+    QStyledItemDelegate, QStyle, QApplication,
+    QToolTip, QMenu, QAction
+)
+from PyQt5.QtGui import QPixmap, QImage, QFont, QColor, QPainter, QIcon, QPen, QBrush
+import subprocess
+
+from launcher_lib.utils.map_preview import get_map_preview_with_positions, decode_format5, draw_waypoints_on_full_map
+
+_translate = QtCore.QCoreApplication.translate
+
+MAIN_BG = "#2b0b0b"
+
+COMBO_HEIGHT = 48
+
+# 从公共样式模块导入遭遇战样式和数据
+from launcher_lib.styles.style import (
+    SKIRMISH_COLOR_MAPPING as color_mapping,
+    SKIRMISH_COLOR_LIST as color_list,
+    SKIRMISH_COLOR_LIST_TO_TEXT as color_list_to_text,
+    SKIRMISH_COMBO_STYLE_TEMPLATE as RA_COMBO_STYLE_TEMPLATE,
+    SKIRMISH_COMBO_STYLE as RA_COMBO_STYLE,
+    SKIRMISH_CHECKBOX_STYLE as CHECKBOX_STYLE,
+    SKIRMISH_SLIDER_STYLE as SLIDER_STYLE,
+    SKIRMISH_TRACK_VALUE_STYLE as TRACK_VALUE_STYLE,
+    SKIRMISH_SLIDER_BOX_STYLE as SLIDER_BOX_STYLE,
+)
+
+
+class ZoomableImageWidget(QWidget):
+    """支持鼠标滚轮缩放（以鼠标位置为中心）和拖拽平移的图片显示控件"""
+
+    def __init__(self, pixmap, parent=None):
+        super().__init__(parent)
+        self._pixmap = pixmap
+        self._scale = 1.0
+        self._min_scale = 0.1
+        self._max_scale = 10.0
+        self._offset = QtCore.QPointF(0, 0)  # 图片左上角相对于控件中心的偏移
+        self._dragging = False
+        self._drag_start = QtCore.QPointF()
+        self._drag_offset_start = QtCore.QPointF()
+        self.setMouseTracking(True)
+        self.setFocusPolicy(Qt.StrongFocus)
+        # 初始缩放：让图片适应控件大小
+        self._fit_scale = 1.0
+
+    def set_pixmap(self, pixmap):
+        self._pixmap = pixmap
+        self._fit_to_view()
+        self.update()
+
+    def _fit_to_view(self):
+        """计算适应视图的缩放比例"""
+        if not self._pixmap or self._pixmap.isNull():
+            return
+        w_ratio = self.width() / self._pixmap.width() if self._pixmap.width() > 0 else 1.0
+        h_ratio = self.height() / self._pixmap.height() if self._pixmap.height() > 0 else 1.0
+        self._fit_scale = min(w_ratio, h_ratio) * 0.95
+        self._scale = self._fit_scale
+        self._offset = QtCore.QPointF(0, 0)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        # 首次显示或窗口大小变化时重新适应
+        if self._scale == self._fit_scale or self._fit_scale == 1.0:
+            self._fit_to_view()
+            self.update()
+
+    def paintEvent(self, event):
+        if not self._pixmap or self._pixmap.isNull():
+            return
+        painter = QtGui.QPainter(self)
+        painter.setRenderHint(QtGui.QPainter.SmoothPixmapTransform)
+        painter.fillRect(self.rect(), QColor(26, 26, 46))  # 深色背景
+
+        # 计算绘制位置：控件中心 + 偏移
+        img_w = self._pixmap.width() * self._scale
+        img_h = self._pixmap.height() * self._scale
+        center = QtCore.QPointF(self.width() / 2, self.height() / 2)
+        top_left = center + self._offset - QtCore.QPointF(img_w / 2, img_h / 2)
+
+        target_rect = QtCore.QRectF(top_left.x(), top_left.y(), img_w, img_h)
+        source_rect = QtCore.QRectF(0, 0, self._pixmap.width(), self._pixmap.height())
+        painter.drawPixmap(target_rect, self._pixmap, source_rect)
+        painter.end()
+
+    def wheelEvent(self, event):
+        """鼠标滚轮缩放，以鼠标位置为中心"""
+        if not self._pixmap or self._pixmap.isNull():
+            return
+
+        # 鼠标在控件中的位置
+        mouse_pos = QtCore.QPointF(event.pos())
+        center = QtCore.QPointF(self.width() / 2, self.height() / 2)
+
+        # 鼠标相对于图片中心的位置（考虑当前偏移）
+        mouse_rel_center = mouse_pos - center - self._offset
+
+        # 计算缩放因子
+        delta = event.angleDelta().y()
+        if delta > 0:
+            factor = 1.15
+        else:
+            factor = 1.0 / 1.15
+
+        new_scale = self._scale * factor
+        new_scale = max(self._min_scale, min(self._max_scale, new_scale))
+        actual_factor = new_scale / self._scale
+        self._scale = new_scale
+
+        # 调整偏移使鼠标位置下的图片内容不变
+        self._offset = mouse_pos - center - mouse_rel_center * actual_factor
+
+        self.update()
+        event.accept()
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            self._dragging = True
+            self._drag_start = QtCore.QPointF(event.pos())
+            self._drag_offset_start = QtCore.QPointF(self._offset)
+            self.setCursor(Qt.ClosedHandCursor)
+            event.accept()
+        elif event.button() == Qt.MiddleButton:
+            # 中键点击：重置缩放
+            self._fit_to_view()
+            self.update()
+            event.accept()
+        elif event.button() == Qt.RightButton:
+            self._show_context_menu(event.globalPos())
+            event.accept()
+
+    def _show_context_menu(self, global_pos):
+        """右键弹出菜单：复制图片 / 保存图片"""
+        from PyQt5.QtWidgets import QMenu, QFileDialog
+        menu = QMenu(self)
+        menu.setStyleSheet("""
+            QMenu {
+                background-color: #2b0b0b;
+                color: #FFD400;
+                border: 1px solid #800000;
+                font-size: 11pt;
+            }
+            QMenu::item:selected {
+                background-color: #5a0f0f;
+            }
+        """)
+        act_copy = menu.addAction("复制图片")
+        act_save = menu.addAction("保存地图图片")
+        action = menu.exec_(global_pos)
+        if action == act_copy:
+            self._copy_image()
+        elif action == act_save:
+            self._save_image()
+
+    def _copy_image(self):
+        """将当前图片复制到剪贴板"""
+        if not self._pixmap or self._pixmap.isNull():
+            return
+        from PyQt5.QtWidgets import QApplication
+        QApplication.clipboard().setPixmap(self._pixmap)
+
+    def _save_image(self):
+        """弹出文件对话框，将图片保存到本地"""
+        from PyQt5.QtWidgets import QFileDialog
+        if not self._pixmap or self._pixmap.isNull():
+            return
+        path, _ = QFileDialog.getSaveFileName(
+            self, "保存地图图片", "map_preview.png",
+            "PNG 图片 (*.png);;JPEG 图片 (*.jpg *.jpeg);;所有文件 (*)"
+        )
+        if path:
+            self._pixmap.save(path)
+
+    def mouseMoveEvent(self, event):
+        if self._dragging:
+            delta = QtCore.QPointF(event.pos()) - self._drag_start
+            self._offset = self._drag_offset_start + delta
+            self.update()
+            event.accept()
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.LeftButton and self._dragging:
+            self._dragging = False
+            self.setCursor(Qt.OpenHandCursor)
+            event.accept()
+
+    def mouseDoubleClickEvent(self, event):
+        """双击重置缩放"""
+        self._fit_to_view()
+        self.update()
+        event.accept()
+
+
+class ReadOnlyCombo(QComboBox):
+    """A ComboBox that displays a single value and does not open a popup."""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.setEditable(False)
+        self.setFocusPolicy(Qt.NoFocus)
+
+    def showPopup(self):
+        # override to prevent dropdown
+        return
+
+
+class SoundComboBox(QComboBox):
+    """下拉框：弹出列表时播放音效1，选中选项时再播放音效1（共两次）。
+    通过 set_sound_func(fn) 注入音效回调。
+    """
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._sound_func = None
+
+    def set_sound_func(self, fn):
+        self._sound_func = fn
+
+    def showPopup(self):
+        if self._sound_func:
+            try:
+                self._sound_func(1)
+            except Exception:
+                pass
+        super().showPopup()
+
+
+class CountryDelegate(QStyledItemDelegate):
+    """Delegate that paints a flag thumbnail (scaled) and country name, with full-row
+    hover/selection highlighting handled by the view.
+    """
+    def __init__(self, parent=None, icon_size=QSize(48, 30)):
+        super().__init__(parent)
+        self.icon_size = icon_size
+
+    def paint(self, painter, option, index):
+        painter.save()
+        rect = option.rect
+        # background: use highlight for selected/hover states
+        try:
+            if option.state & QStyle.State_Selected:
+                painter.fillRect(rect, option.palette.highlight())
+            elif option.state & QStyle.State_MouseOver:
+                # slightly lighter hover using highlight color
+                hover_color = option.palette.highlight().color().lighter(120)
+                painter.fillRect(rect, hover_color)
+            else:
+                painter.fillRect(rect, option.palette.base())
+        except Exception:
+            painter.fillRect(rect, option.palette.base())
+
+        # icon (flag)
+        margin = 6
+        icon_w = self.icon_size.width()
+        icon_h = self.icon_size.height()
+        icon_x = rect.left() + margin
+        icon_y = rect.top() + (rect.height() - icon_h) // 2
+        icon_rect = QtCore.QRect(icon_x, icon_y, icon_w, icon_h)
+
+        pm = None
+        # prefer custom UserRole+1 storing image path
+        img_path = index.data(Qt.UserRole + 1)
+        if img_path:
+            try:
+                pm = QPixmap(img_path)
+                if not pm.isNull():
+                    pm = pm.scaled(self.icon_size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            except Exception:
+                pm = None
+        if pm is None:
+            # fallback to DecorationRole icon
+            deco = index.data(Qt.DecorationRole)
+            try:
+                if isinstance(deco, QIcon):
+                    pm = deco.pixmap(self.icon_size)
+            except Exception:
+                pm = None
+
+        if pm is not None and not pm.isNull():
+            painter.drawPixmap(icon_rect, pm)
+
+        # text
+        text = index.data(Qt.DisplayRole) or ''
+        text_x = icon_rect.right() + 8
+        text_rect = QtCore.QRect(text_x, rect.top(), rect.width() - (text_x - rect.left()) - margin, rect.height())
+        # choose text color depending on selection
+        if option.state & QStyle.State_Selected:
+            pen_color = option.palette.highlightedText().color()
+        else:
+            pen_color = option.palette.text().color()
+        painter.setPen(pen_color)
+        painter.drawText(text_rect, Qt.AlignVCenter | Qt.AlignLeft, text)
+
+        painter.restore()
+
+    def sizeHint(self, option, index):
+        fm = option.fontMetrics
+        height = max(self.icon_size.height() + 6, fm.height() + 8)
+        return QSize(150, height)
+
+
+class ClickableSlider(QSlider):
+    """QSlider variant that sets value based on click/drag position on the groove.
+
+    This avoids platform/style-dependent behavior where clicking the groove
+    performs page-step jumps or cannot reach exact ends due to margins.
+    """
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            try:
+                from PyQt5.QtWidgets import QStyleOptionSlider, QStyle
+                opt = QStyleOptionSlider()
+                opt.initFrom(self)
+                opt.orientation = self.orientation()
+                opt.subControls = QStyle.SC_SliderGroove | QStyle.SC_SliderHandle
+                groove = self.style().subControlRect(QStyle.CC_Slider, opt, QStyle.SC_SliderGroove, self)
+                handle = self.style().subControlRect(QStyle.CC_Slider, opt, QStyle.SC_SliderHandle, self)
+                pos = event.pos().x()
+                gx = groove.x(); gw = groove.width()
+                hw = handle.width()
+                effective = max(1, gw - hw)
+                relative = pos - gx - hw / 2
+                ratio = min(max(0.0, float(relative) / effective), 1.0)
+            except Exception:
+                # fallback to simple width-based mapping
+                x = event.pos().x()
+                w = max(1, self.width())
+                ratio = min(max(0.0, x / w), 1.0)
+            minv = self.minimum(); maxv = self.maximum()
+            val = int(round(minv + ratio * (maxv - minv)))
+            self.setValue(val)
+            event.accept()
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if event.buttons() & Qt.LeftButton:
+            try:
+                from PyQt5.QtWidgets import QStyleOptionSlider, QStyle
+                opt = QStyleOptionSlider()
+                opt.initFrom(self)
+                opt.orientation = self.orientation()
+                opt.subControls = QStyle.SC_SliderGroove | QStyle.SC_SliderHandle
+                groove = self.style().subControlRect(QStyle.CC_Slider, opt, QStyle.SC_SliderGroove, self)
+                handle = self.style().subControlRect(QStyle.CC_Slider, opt, QStyle.SC_SliderHandle, self)
+                pos = event.pos().x()
+                gx = groove.x(); gw = groove.width()
+                hw = handle.width()
+                effective = max(1, gw - hw)
+                relative = pos - gx - hw / 2
+                ratio = min(max(0.0, float(relative) / effective), 1.0)
+            except Exception:
+                x = event.pos().x()
+                w = max(1, self.width())
+                ratio = min(max(0.0, x / w), 1.0)
+            minv = self.minimum(); maxv = self.maximum()
+            val = int(round(minv + ratio * (maxv - minv)))
+            self.setValue(val)
+            event.accept()
+        super().mouseMoveEvent(event)
+
+class SinglePlayerWindow(QDialog):
+    """单人遭遇战配置窗口"""
+
+    # 信号：用户点击"开始游戏"时发射，携带配置字典
+    game_start_requested = pyqtSignal(dict)
+
+    # AI难度选项
+    AI_DIFFICULTY = {
+        '初出茅庐': '6',
+        '久经沙场': '5',
+        '冷酷凶残': '4',
+    }
+
+    # 颜色选项
+    COLORS = [
+        '随机', '黄色', '红色', '蓝色', '绿色',
+        '橙色', '紫色', '青色', '粉色',
+    ]
+
+    # 对应 color_mapping 索引的颜色十六进制代码（用于在下拉中显示色块）
+    
+
+    # 小队选项
+    TEAMS = ['无', 'A', 'B', 'C', 'D']
+
+    # 最大AI数量
+    MAX_AI_COUNT = 7
+
+    def __init__(self, parent=None, map_value=None, csf_value=None, country_mapping=None, mix_lang=None, mix99=None):
+        super().__init__(parent)
+        self.map_value = map_value or {}
+        self.csf_value = csf_value or {}
+        self.country_mapping = country_mapping or {}
+        self.color_mapping = color_mapping or {}
+        self.color_list = color_list or []
+        self.color_list_to_text = color_list_to_text or {}
+        self.mix_lang = mix_lang  # langmd.mix 的 MixReader 实例（保留兼容）
+        self.mix99 = mix99  # expandmd99.mix 的 MixReader 实例，用于读取 mpmodesmd.ini
+        self._mix_maps = None  # expandmd96.mix 的 MixReader 实例，按需加载，用于读取地图文件提取预览图
+        self._preview_cache = {}  # 缓存已提取的预览图 {section_name: QPixmap}
+
+        # 从 mix99 (expandmd99.mix) 中读取 mpmodesmd.ini，获取游戏模式配置
+        self.modeini_info = {}
+        self.battle_modes = {}  # {GameMode数值(str): {'gui_key', 'stt_key', 'ini_file', 'map_mode', 'is_default', 'display_name'}}
+        if self.mix99:
+            try:
+                raw_modeini = self.mix99.findini('mpmodesmd.ini')
+                if raw_modeini and 'battle' in raw_modeini:
+                    self.modeini_info = raw_modeini
+                    for mode_id, value_str in raw_modeini['battle'].items():
+                        parts = [p.strip() for p in value_str.split(',')]
+                        if len(parts) >= 4:
+                            gui_key = parts[0]  # 如 'gui:battlee'
+                            stt_key = parts[1]  # 如 'stt:modebattle'
+                            ini_file = parts[2]  # 如 'mpbattleemd.ini'
+                            map_mode = parts[3]  # 如 'standard'
+                            is_default = parts[4].strip().lower() == 'true' if len(parts) > 4 else False
+                            # 从 csf 中查找中文显示名
+                            display_name = gui_key  # 默认显示原始key
+                            csf_key = gui_key.lower()
+                            if csf_key in self.csf_value:
+                                display_name = self.csf_value[csf_key].get('text', gui_key)
+                            self.battle_modes[mode_id] = {
+                                'gui_key': gui_key,
+                                'stt_key': stt_key,
+                                'ini_file': ini_file,
+                                'map_mode': map_mode,
+                                'is_default': is_default,
+                                'display_name': display_name,
+                            }
+            except Exception as e:
+                logging.error(f'[SinglePlayerWindow] 读取 mpmodesmd.ini 失败: {e}')
+
+        self.setWindowTitle("单人游戏 - 遭遇战配置")
+        # 根据屏幕可用区域自适应窗口大小
+        _screen = QApplication.primaryScreen()
+        _avail = _screen.availableGeometry()
+        _w = max(1200, int(_avail.width() * 0.92))
+        _h = max(900, int(_avail.height() * 0.92))
+        self.setMinimumSize(1200, 900)
+        self.resize(_w, _h)
+        # 居中显示
+        self.move(_avail.x() + (_avail.width() - _w) // 2,
+                  _avail.y() + (_avail.height() - _h) // 2)
+
+        # 音效播放器池（每个音效4个播放器轮换，避免mp3解码延迟导致音效丢失）
+        # 音效1=下拉框/按钮, 2=地图列表, 3=单选框, 4=slider
+        _SOUND_FILES = [
+            os.path.join('src', 'music', 'sound', 'style_14.mp3'),  # 音效1：最短，响应快
+            os.path.join('src', 'music', 'sound', 'style_3.mp3'),   # 音效2：地图列表
+            os.path.join('src', 'music', 'sound', 'style_4.mp3'),   # 音效3：单选框
+            os.path.join('src', 'music', 'sound', 'style_14.mp3'),   # 音效4：slider
+        ]
+        _POOL_SIZE = 4  # 每个音效的播放器数量
+        self._sound_pools = []   # list of list: [[p0,p1,p2,p3], [p0,p1,p2,p3], ...]
+        self._sound_pool_idx = [0, 0, 0, 0]  # 每个音效当前轮到哪个播放器
+        try:
+            from PyQt5 import QtMultimedia
+            from PyQt5.QtCore import QUrl
+            for sf in _SOUND_FILES:
+                pool = []
+                abs_path = os.path.abspath(sf)
+                for _ in range(_POOL_SIZE):
+                    p = QtMultimedia.QMediaPlayer()
+                    p.setVolume(60)
+                    if os.path.exists(abs_path):
+                        p.setMedia(QtMultimedia.QMediaContent(QUrl.fromLocalFile(abs_path)))
+                    pool.append(p)
+                self._sound_pools.append(pool)
+        except Exception as _e:
+            logging.warning(f'[SinglePlayerWindow] 音效初始化失败: {_e}')
+        self._sound_players = []  # 兼容旧代码（不再使用）
+
+        # 构建地图列表数据
+        self.map_list = self._build_map_list()
+
+        # 构建国家列表
+        self.country_list = self._build_country_list()
+
+        # 初始化UI
+        self._init_ui()
+
+        # 默认选中第一张地图，但延迟到事件循环以确保布局完成后再触发选中
+        if self.map_list_widget.count() > 0:
+            QtCore.QTimer.singleShot(0, lambda: self.map_list_widget.setCurrentRow(0))
+
+    def _play_sound(self, idx=1):
+        """播放指定编号的点击音效（1=下拉框/按钮, 2=地图列表, 3=单选框, 4=slider）
+        策略：立即停止该音效的所有播放器，然后用第一个播放器播放，
+        确保用户快速点击时不会堆积延迟，始终播放最新一次操作的音效。
+        """
+        try:
+            if not self._sound_pools:
+                return
+            i = max(0, min(idx - 1, len(self._sound_pools) - 1))
+            pool = self._sound_pools[i]
+            # 停止所有播放器（清除任何未完成的播放），然后用第一个立即播放
+            for p in pool:
+                p.stop()
+            pool[0].play()
+        except Exception:
+            pass
+
+    def _build_map_list(self):
+        result = []
+        try:
+            maps = self.map_value.get('multimaps', {})
+            for key in sorted(maps.keys(), key=lambda x: int(x)):
+                section_name = maps[key]
+                section = self.map_value.get(section_name, {})
+                desc = section.get('description', '').lower()
+                if desc and desc in self.csf_value:
+                    map_name = self.csf_value[desc].get('text', f'地图{key}')
+                else:
+                    map_name = f'地图{key}'
+                # 读取 gamemode 与 maxplayers（尽量容错）
+                gamemode = section.get('gamemode', '').strip() or '默认'
+                # 支持多个模式由逗号分隔（例如: 'standard, phone, pvpgame'）
+                gamemodes = [g.strip() for g in gamemode.split(',') if g.strip()]
+                if not gamemodes:
+                    gamemodes = ['默认']
+                try:
+                    maxplayers = int(section.get('maxplayers', 8))
+                except Exception:
+                    maxplayers = 8
+                result.append({
+                    'name': map_name,
+                    'section': section_name,
+                    'gamemode': gamemode,
+                    'gamemodes': gamemodes,  # 直接保留原始模式名，不再展开难度后缀
+                    'maxplayers': maxplayers,
+                })
+        except Exception as e:
+            logging.error(f'[SinglePlayerWindow] 构建地图列表失败: {e}')
+        return result
+
+    def _build_country_list(self):
+        """构建国家名称列表"""
+        return ['随机'] + list(self.country_mapping.keys())
+
+    def _load_mode_name_mapping(self):
+        """Load mode_name_mapping from available info.json locations.
+
+        Order:
+        - If parent().extra_info exists and has 'mode_name_mapping', use it.
+        - If parent().paths.temp_dir + parent().paths.info_json_filename exists, load it.
+        - Try local './info.json'.
+        - Otherwise return empty dict.
+        """
+        mapping = {}
+        p = self.parent()
+        try:
+            if p is not None and hasattr(p, 'extra_info') and isinstance(p.extra_info, dict):
+                mm = p.extra_info.get('mode_name_mapping')
+                if isinstance(mm, dict):
+                    return mm
+        except Exception:
+            pass
+
+        # try parent's paths.temp_dir/info_json_filename
+        try:
+            if p is not None and hasattr(p, 'paths'):
+                # info_path = os.path.join(p.paths.temp_dir, p.paths.info_json_filename)
+                info_path = os.path.join(p.paths.temp_dir, 'info2.json')
+                if os.path.exists(info_path):
+                    with open(info_path, 'r', encoding='utf-8') as f:
+                        data = json.load(f)
+                        mm = data.get('mode_name_mapping')
+                        if isinstance(mm, dict):
+                            return mm
+        except Exception:
+            pass
+
+        # try local info.json
+        try:
+            local = './' + getattr(p.paths, 'info_json_filename', 'info2.json') if p is not None and hasattr(p, 'paths') else './info2.json'
+            if os.path.exists(local):
+                with open(local, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+                    mm = data.get('mode_name_mapping')
+                    if isinstance(mm, dict):
+                        return mm
+        except Exception:
+            pass
+
+        return mapping
+
+    def _init_ui(self):
+        """初始化界面布局"""
+        main_layout = QHBoxLayout(self)
+        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setSpacing(10)
+
+        # 整体背景与字体基准
+        self.setStyleSheet(f"background-color: {MAIN_BG};")
+
+        # ========== 左侧：地图选择列表 ==========
+        left_widget = QWidget()
+        left_widget.setStyleSheet(f"background-color: {MAIN_BG};")
+        left_layout = QVBoxLayout(left_widget)
+        left_layout.setContentsMargins(0, 0, 0, 0)
+
+        map_label = QLabel("选择地图")
+        map_label.setFont(QFont("SimSun", 13, QFont.Bold))
+        map_label.setStyleSheet("color: #FFD400; margin-bottom: 5px;")
+        # 模式筛选下拉（位于地图列表上方）
+        self.mode_filter_combo = SoundComboBox()
+        self.mode_filter_combo.set_sound_func(self._play_sound)
+        self.mode_filter_combo.setStyleSheet(RA_COMBO_STYLE)
+        # 从 battle_modes（mpmodesmd.ini 解析结果）构建模式筛选项
+        # userData 存储 GameMode 数值（str），用于生成 spawn.ini 时直接写入
+        self.mode_filter_combo.addItem('全部', None)
+        if self.battle_modes:
+            # 按 GameMode 数值排序
+            for mode_id in sorted(self.battle_modes.keys(), key=lambda x: int(x)):
+                mode_info = self.battle_modes[mode_id]
+                display_name = mode_info['display_name']
+                # userData 存储 mode_id（GameMode数值）和 map_mode（地图模式，用于过滤）
+                self.mode_filter_combo.addItem(display_name, mode_id)
+        else:
+            # 兜底：如果 battle_modes 为空，从 map_list 中收集模式
+            modes_set = set()
+            for entry in self.map_list:
+                for g in entry.get('gamemodes', [entry.get('gamemode', '默认')]):
+                    modes_set.add(g)
+            for m in sorted(modes_set):
+                self.mode_filter_combo.addItem(m, m)
+        # 先加入模式筛选，再加入地图标签与列表
+        left_layout.addWidget(map_label)
+        # 游戏模式：label + combo 并列一行
+        mode_row = QWidget()
+        mode_row_layout = QHBoxLayout(mode_row)
+        mode_row_layout.setContentsMargins(0, 0, 0, 0)
+        mode_row_layout.setSpacing(6)
+        mode_label = QLabel("游戏模式")
+        mode_label.setStyleSheet("color: #FFD400;")
+        mode_row_layout.addWidget(mode_label)
+        mode_row_layout.addWidget(self.mode_filter_combo, stretch=1)
+        left_layout.addWidget(mode_row)
+
+        self.map_list_widget = QListWidget()
+        self.map_list_widget.setStyleSheet("""
+            QListWidget {
+                background-color: #2b0b0b;
+                color: #FFD400;
+                border: 1px solid #440000;
+                border-radius: 4px;
+                font-size: 12pt;
+            }
+            QListWidget::item {
+                padding: 6px 10px;
+            }
+            QListWidget::item:selected {
+                background-color: #5a0f0f;
+                color: #ffffff;
+            }
+            QListWidget::item:hover {
+                background-color: #441010;
+            }
+        """)
+        # 人数筛选下拉（位于模式筛选下方、地图列表上方）：label + combo 并列一行
+        self.player_filter_combo = SoundComboBox()
+        self.player_filter_combo.set_sound_func(self._play_sound)
+        self.player_filter_combo.setStyleSheet(RA_COMBO_STYLE)
+        for n in range(2, 9):
+            self.player_filter_combo.addItem(f'{n}人图', n)
+        player_row = QWidget()
+        player_row_layout = QHBoxLayout(player_row)
+        player_row_layout.setContentsMargins(0, 0, 0, 0)
+        player_row_layout.setSpacing(6)
+        player_filter_label = QLabel("地图人数")
+        player_filter_label.setStyleSheet("color: #FFD400;")
+        player_row_layout.addWidget(player_filter_label)
+        player_row_layout.addWidget(self.player_filter_combo, stretch=1)
+        left_layout.addWidget(player_row)
+
+        # 使用内部方法填充地图列表（支持按模式过滤）
+        # fill initial map list (no filter)
+        self._populate_map_list_widget()
+        self.map_list_widget.currentRowChanged.connect(lambda _: self._play_sound(2))
+        self.map_list_widget.currentRowChanged.connect(self._on_map_selected)
+        left_layout.addWidget(self.map_list_widget)
+
+        # 现在 map_list_widget 已存在，连接筛选信号
+        # 筛选下拉框：showPopup已有音效1，activated补充选中时音效1
+        self.mode_filter_combo.activated.connect(lambda _: self._play_sound(1))
+        self.player_filter_combo.activated.connect(lambda _: self._play_sound(1))
+        self.mode_filter_combo.currentIndexChanged.connect(self._on_mode_filter_changed)
+        self.player_filter_combo.currentIndexChanged.connect(self._on_player_filter_changed)
+
+        # ========== 右侧：配置 + 预览 ==========
+        right_widget = QWidget()
+        right_widget.setStyleSheet(f"background-color: {MAIN_BG};")
+        right_layout = QVBoxLayout(right_widget)
+        right_layout.setContentsMargins(0, 0, 0, 0)
+        right_layout.setSpacing(10)
+
+        # ------ 右上：玩家和AI配置 ------
+        config_group = QGroupBox("玩家与AI配置")
+        config_group.setFont(QFont("SimSun", 12, QFont.Bold))
+        config_group.setStyleSheet("""
+            QGroupBox {
+                border: 1px solid #550000;
+                border-radius: 6px;
+                margin-top: 10px;
+                padding-top: 15px;
+                background-color: %s;
+            }
+            QGroupBox::title {
+                subcontrol-origin: margin;
+                left: 10px;
+                padding: 0 5px;
+                color: #FFD400;
+            }
+        """ % MAIN_BG)
+        config_layout = QVBoxLayout(config_group)
+        config_layout.setSpacing(8)
+
+        # 参与者（玩家 + AI）表头与列表（合并）
+        # ai_header_layout = QHBoxLayout()
+        # ai_header_layout.addStretch()
+        # lbl_ai_diff = QLabel("统一难度:")
+        # lbl_ai_diff.setStyleSheet("color: #FFD400;")
+        # ai_header_layout.addWidget(lbl_ai_diff)
+        # self.ai_difficulty_combo = QComboBox()
+        # self.ai_difficulty_combo.addItems(list(self.AI_DIFFICULTY.keys()))
+        # self.ai_difficulty_combo.setCurrentIndex(1)  # 默认久经沙场
+        # self.ai_difficulty_combo.currentIndexChanged.connect(self._on_global_difficulty_changed)
+        # self.ai_difficulty_combo.setStyleSheet(RA_COMBO_STYLE)
+        # ai_header_layout.addWidget(self.ai_difficulty_combo)
+
+        # 先放参与者表格（玩家选择区）
+
+        # 使用固定高度的容器，始终显示 8 行（1 玩家 + MAX_AI_COUNT AI），不使用滚动条
+        self.participant_container = QWidget()
+        self.participant_grid = QGridLayout(self.participant_container)
+        self.participant_grid.setSpacing(2)
+        # 增加列间距以防列太挤
+        try:
+            self.participant_grid.setHorizontalSpacing(12)
+        except Exception:
+            pass
+
+        # 表头：合并玩家与难度为一列，列为：玩家, 国家, 颜色, 小队, 位置
+        headers = ['玩家', '国家', '颜色', '小队', '位置']
+        for col, h in enumerate(headers):
+            lbl = QLabel(h)
+            lbl.setFont(QFont("SimSun", 10, QFont.Bold))
+            lbl.setStyleSheet("color: #FFD400;")
+            self.participant_grid.addWidget(lbl, 0, col)
+        # 玩家左侧：只读标签，显示玩家名（不可选择）
+        def _resolve_player_name():
+            p = self.parent()
+            try:
+                if p is not None and hasattr(p, 'get_player_id'):
+                    try:
+                        p.get_player_id()
+                    except Exception:
+                        pass
+                if p is not None and hasattr(p, 'player_id') and p.player_id:
+                    return p.player_id
+            except Exception:
+                pass
+            paths = []
+            if p is not None and hasattr(p, 'inifile_path'):
+                paths.append(getattr(p, 'inifile_path'))
+            paths += ['./RA2MD.INI', 'RA2MD.INI']
+            for path in paths:
+                try:
+                    if path and os.path.exists(path):
+                        with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+                            for line in f:
+                                if 'Handle' in line:
+                                    name = line.split('=')[1].replace(',\n', '')
+                                    parts = name.split(',')
+                                    final_name = ''
+                                    for k in parts:
+                                        try:
+                                            decimal_value = int(k, 16)
+                                            final_name += chr(decimal_value)
+                                        except Exception:
+                                            pass
+                                    if final_name:
+                                        return final_name
+                except Exception:
+                    continue
+            import random
+            return '玩家' + str(int(100000 * random.random()))
+
+        player_name = _resolve_player_name()
+        # 使用只读 combo 保留框体外观，同时禁止下拉和隐藏箭头
+        self.player_name_combo = ReadOnlyCombo()
+        self.player_name_combo.addItem(player_name)
+        combo_style = RA_COMBO_STYLE + "QComboBox::down-arrow{image: none; width:0; height:0;} QComboBox::drop-down{width:0; border:none;}"
+        self.player_name_combo.setStyleSheet(combo_style)
+        self.participant_grid.addWidget(self.player_name_combo, 1, 0)
+
+        # 玩家国家列（索引 1）
+        self.player_country_combo = SoundComboBox()
+        self.player_country_combo.set_sound_func(self._play_sound)
+        self._populate_country_combo(self.player_country_combo)
+        self.player_country_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.player_country_combo.activated.connect(lambda _: self._play_sound(1))
+        if len(self.country_list) > 1:
+            self.player_country_combo.setCurrentIndex(1)
+        self.participant_grid.addWidget(self.player_country_combo, 1, 1)
+
+        # 玩家颜色列（索引 2）
+        self.player_color_combo = SoundComboBox()
+        self.player_color_combo.set_sound_func(self._play_sound)
+        # 使用 color_list 中的颜色作为图标显示（仅显示色块，隐藏文字；第一个项保留 '随机' 可见）
+        try:
+            self.player_color_combo.setIconSize(QSize(60, 36))
+        except Exception:
+            pass
+
+        try:
+            # first item: show '随机' text and store it in UserRole
+            self.player_color_combo.addItem('随机')
+            self.player_color_combo.setItemData(self.player_color_combo.count() - 1, '随机', Qt.UserRole)
+            for hexc in self.color_list:
+                icon = self._color_icon_for_name(hexc)
+                try:
+                    # add icon-only entry, store hex in UserRole
+                    self.player_color_combo.addItem(icon, '')
+                    self.player_color_combo.setItemData(self.player_color_combo.count() - 1, hexc, Qt.UserRole)
+                except Exception:
+                    # fallback to invisible text but still store data
+                    self.player_color_combo.addItem('')
+                    self.player_color_combo.setItemData(self.player_color_combo.count() - 1, hexc, Qt.UserRole)
+        except Exception:
+            # fallback to textual COLORS but still store logical data
+            for name in self.COLORS:
+                try:
+                    icon = self._color_icon_for_name(name)
+                    self.player_color_combo.addItem(icon, '')
+                    self.player_color_combo.setItemData(self.player_color_combo.count() - 1, name, Qt.UserRole)
+                except Exception:
+                    self.player_color_combo.addItem('')
+                    self.player_color_combo.setItemData(self.player_color_combo.count() - 1, name, Qt.UserRole)
+        self.player_color_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.participant_grid.addWidget(self.player_color_combo, 1, 2)
+        try:
+            self.player_color_combo.activated.connect(lambda _: self._play_sound(1))
+            self.player_color_combo.currentIndexChanged.connect(lambda _: self._recompute_uniques())
+        except Exception:
+            pass
+
+        # 玩家小队列（索引 3）
+        self.player_team_combo = SoundComboBox()
+        self.player_team_combo.set_sound_func(self._play_sound)
+        self.player_team_combo.addItems(self.TEAMS)
+        self.player_team_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.participant_grid.addWidget(self.player_team_combo, 1, 3)
+        try:
+            self.player_team_combo.activated.connect(lambda _: self._play_sound(1))
+        except Exception:
+            pass
+
+        # 玩家位置列（索引 4）
+        self.player_position_combo = SoundComboBox()
+        self.player_position_combo.set_sound_func(self._play_sound)
+        self.player_position_combo.addItems(['随机'] + [str(i) for i in range(1, 9)])
+        self.player_position_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.participant_grid.addWidget(self.player_position_combo, 1, 4)
+        # 当玩家位置改变时，刷新其它行的可选项以避免重复
+        try:
+            self.player_position_combo.activated.connect(lambda _: self._play_sound(1))
+            self.player_position_combo.currentIndexChanged.connect(lambda _: self._recompute_uniques())
+        except Exception:
+            pass
+
+        # AI行（不包含序号列），始终创建 MAX_AI_COUNT 行用于显示
+        self.ai_rows = []
+        for i in range(self.MAX_AI_COUNT):
+            row_widgets = self._create_ai_row(i)
+            self.ai_rows.append(row_widgets)
+
+        # 固定高度以显示头部 + 玩家 + MAX_AI_COUNT 行（不出现滚动条）
+        row_height = COMBO_HEIGHT
+        total_rows = 1 + 1 + self.MAX_AI_COUNT  # header + player + ai rows
+        self.participant_container.setFixedHeight(total_rows * row_height)
+
+        # 设置每列的伸缩比例（通过调整这些数字可以改变各列的宽度占比）
+        # 默认示例：左侧玩家列较窄，国家列稍宽，其余列为默认
+        try:
+            # 列索引: 0=玩家,1=国家,2=颜色,3=小队,4=位置
+            # QGridLayout.setColumnStretch 接受整数权重，浮点会被转换为 int 导致相等或为 0。
+            # 把比例放大为整数权重来保持近似比例（例如原始 [1.0,1.4,0.7,0.7,0.7]）
+            stretches = [10, 14, 4, 7, 7]
+            for i, s in enumerate(stretches):
+                self.participant_grid.setColumnStretch(i, s)
+        except Exception:
+            pass
+        # 将参与者区与右侧选项分为左右两部分
+        options_widget = QWidget()
+        options_layout = QVBoxLayout(options_widget)
+        # 与左侧 combo 视觉对齐，减小上边距使整体高度降低
+        options_layout.setContentsMargins(6, 50, 6, 4)
+        options_layout.setSpacing(12)
+
+        # 选项：采用复选框（多选），默认按要求设置
+        # 字体样式与左侧combo保持一致（Microsoft YaHei, 11pt, 黄色）
+        self.option_checkboxes = {}
+        opts = [
+            ("快速游戏", True),
+            ("基地重新部署", True),
+            ("升级工具箱", False),
+            ("超级武器", False),
+            ("于盟友基地建设", True),
+            ("自动维修建筑", True),
+            ("多位工程师", True),
+        ]
+        for name, default in opts:
+            cb = QCheckBox(name)
+            cb.setChecked(default)
+            cb.setStyleSheet(CHECKBOX_STYLE)
+            cb.setFont(QFont("SimSun", 13))
+            cb.stateChanged.connect(lambda _: self._play_sound(3))
+            options_layout.addWidget(cb)
+            self.option_checkboxes[name] = cb
+        options_layout.addStretch()
+
+        # 把左右两部分放入一个水平容器
+        horiz = QWidget()
+        hlayout = QHBoxLayout(horiz)
+        hlayout.setContentsMargins(0, 0, 0, 0)
+        hlayout.setSpacing(8)
+        hlayout.addWidget(self.participant_container, stretch=3)
+        hlayout.addWidget(options_widget, stretch=1)
+
+        config_layout.addWidget(horiz)
+
+        # 在配置区下方（但在统一难度上方）添加三个滑动条：游戏速度、资金、部队数（放在同一行）
+        sliders_row = QWidget()
+        row_layout = QHBoxLayout(sliders_row)
+        row_layout.setContentsMargins(0, 0, 300, 0)
+        row_layout.setSpacing(12)
+
+        def _make_slider_item(label_text, min_v, max_v, init_v, value_formatter=None):
+            # 左侧 label（与 combo 字体一致，独立于框外）
+            lbl = QLabel(label_text)
+            lbl.setStyleSheet('color: #FFD400;')
+            lbl.setFont(QFont('SimSun', 11))
+
+            # slider 放在左侧白框中（右边界去掉，与 value label 共享边线）
+            slider_box = QWidget()
+            slider_box.setStyleSheet(SLIDER_BOX_STYLE)
+            slider_box_layout = QHBoxLayout(slider_box)
+            slider_box_layout.setContentsMargins(6, 0, 6, 0)
+            slider_box_layout.setSpacing(0)
+
+            slider = ClickableSlider(Qt.Horizontal)
+            slider.setStyleSheet(SLIDER_STYLE)
+            slider.setRange(min_v, max_v)
+            slider.setSingleStep(1)
+            slider.setTracking(True)
+            slider.setValue(init_v)
+            slider_box_layout.addWidget(slider)
+
+            # value label 放在右侧白框中（左边界去掉，与 slider 框共享边线）
+            val_lbl = QLabel()
+            val_lbl.setStyleSheet(TRACK_VALUE_STYLE)
+            val_lbl.setFont(QFont('SimSun', 11))
+            # 固定宽度使数值显示区域大小一致
+            val_lbl.setFixedWidth(60)
+            # 初始文本
+            if value_formatter:
+                val_lbl.setText(value_formatter(init_v))
+            else:
+                val_lbl.setText(str(init_v))
+
+            # connect
+            def _on_change(v, vf=value_formatter, vl=val_lbl):
+                if vf:
+                    vl.setText(vf(v))
+                else:
+                    vl.setText(str(v))
+
+            slider.valueChanged.connect(_on_change)
+            slider.sliderReleased.connect(lambda: self._play_sound(4))
+
+            # 组装：label + slider框 + value框（slider框和value框紧挨，无间距）
+            item = QWidget()
+            item_layout = QHBoxLayout(item)
+            item_layout.setContentsMargins(0, 0, 0, 0)
+            item_layout.setSpacing(0)
+            item_layout.addWidget(lbl)
+            # label 和 slider_box 之间留一点间距
+            item_layout.addSpacing(8)
+            item_layout.addWidget(slider_box, stretch=1)
+            item_layout.addWidget(val_lbl)
+            return item, slider, val_lbl
+
+        speed_item, self.speed_slider, self.speed_value_label = _make_slider_item('游戏速度:', 1, 6, 5)
+        funds_item, self.funds_slider, self.funds_value_label = _make_slider_item('资金:', 0, 8, 8, lambda v: str(10000 + v * 5000))
+        troops_item, self.troops_slider, self.troops_value_label = _make_slider_item('部队数:', 0, 20, 20)
+
+        row_layout.addWidget(speed_item, stretch=2)
+        row_layout.addWidget(funds_item, stretch=2)
+        row_layout.addWidget(troops_item, stretch=2)
+
+        config_layout.addWidget(sliders_row)
+
+        # 将统一难度下拉放在玩家选择区下方
+        # config_layout.addLayout(ai_header_layout)
+
+        # let the config group size be driven by its contents (no vertical stretch)
+        right_layout.addWidget(config_group)
+
+        # ------ 右下：地图预览 ------
+        preview_group = QGroupBox("地图预览")
+        preview_group.setFont(QFont("SimSun", 12, QFont.Bold))
+        preview_group.setStyleSheet("""
+            QGroupBox {
+                border: 1px solid #550000;
+                border-radius: 6px;
+                margin-top: 10px;
+                padding-top: 15px;
+                background-color: %s;
+            }
+            QGroupBox::title {
+                subcontrol-origin: margin;
+                left: 10px;
+                padding: 0 5px;
+                color: #FFD400;
+            }
+        """ % MAIN_BG)
+        preview_layout = QVBoxLayout(preview_group)
+        preview_layout.setContentsMargins(5, 5, 5, 5)
+
+        # 用 QWidget 容器叠加 hint label 在地图左上角（不占额外行高）
+        preview_container = QWidget()
+        preview_container.setStyleSheet("background: transparent;")
+        preview_container_layout = QVBoxLayout(preview_container)
+        preview_container_layout.setContentsMargins(0, 0, 0, 0)
+
+        self.map_preview_label = QLabel(preview_container)
+        self.map_preview_label.setAlignment(Qt.AlignCenter)
+        self.map_preview_label.setMinimumSize(200, 150)
+        self.map_preview_label.setStyleSheet(f"background-color: {MAIN_BG}; border-radius: 4px;")
+        self.map_preview_label.setCursor(Qt.ArrowCursor)
+        self.map_preview_label.mousePressEvent = self._on_preview_mouse_press
+        preview_container_layout.addWidget(self.map_preview_label)
+
+        # 常驻左上角提示（叠加在地图上，不占行高）
+        self._preview_hint_label = QLabel("右键点击查看细节图", self.map_preview_label)
+        self._preview_hint_label.setStyleSheet(
+            "color: #aaaaaa; font-size: 8pt; background: transparent; padding: 2px 4px;")
+        self._preview_hint_label.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self._preview_hint_label.adjustSize()
+        self._preview_hint_label.move(4, 4)
+        self._preview_hint_label.raise_()
+
+        preview_layout.addWidget(preview_container)
+
+        # give the preview the remaining vertical space
+        right_layout.addWidget(preview_group, stretch=1)
+
+        # ------ 右下角：开始游戏按钮 ------
+        btn_layout = QHBoxLayout()
+        btn_layout.addStretch()
+
+        self.start_btn = QPushButton("开始游戏")
+        self.start_btn.setMinimumSize(150, 45)
+        self.start_btn.setFont(QFont("SimSun", 13, QFont.Bold))
+        self.start_btn.setStyleSheet("""
+            QPushButton {
+                background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,
+                    fx:0.5, fy:0.5, stop:0 rgba(255, 0, 0, 255),
+                    stop:0.5 rgba(150, 0, 0, 255), stop:1 rgba(80, 0, 0, 255));
+                color: rgb(255, 255, 0);
+                border-radius: 6px;
+                border: 2px solid #800000;
+            }
+            QPushButton:hover {
+                background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,
+                    fx:0.5, fy:0.5, stop:0 rgba(235, 0, 0, 255),
+                    stop:0.5 rgba(130, 0, 0, 255), stop:1 rgba(60, 0, 0, 255));
+            }
+            QPushButton:pressed {
+                background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,
+                    fx:0.5, fy:0.5, stop:0 rgba(255, 50, 50, 255),
+                    stop:0.5 rgba(170, 0, 0, 255), stop:1 rgba(100, 0, 0, 255));
+            }
+        """)
+        self.start_btn.clicked.connect(lambda: self._play_sound(1))
+        self.start_btn.clicked.connect(self._on_start_game)
+        btn_layout.addWidget(self.start_btn)
+
+        right_layout.addLayout(btn_layout)
+
+        # ========== 组装左右布局 ==========
+        splitter = QSplitter(Qt.Horizontal)
+        splitter.addWidget(left_widget)
+        splitter.addWidget(right_widget)
+        # 将左侧地图栏适当调宽：使其更宽以便显示更多内容
+        splitter.setStretchFactor(0, 3)
+        splitter.setStretchFactor(1, 7)
+        # 额外确保左侧有合理的最小宽度（在固定窗口宽度下更稳定）
+        left_widget.setMinimumWidth(350)
+
+        main_layout.addWidget(splitter)
+
+    def _create_ai_row(self, index):
+        """创建一行AI配置控件"""
+        # AI 行从网格的第 2 行开始（第 0 行为表头，第 1 行为玩家）
+        row = index + 2
+
+        # 左侧合并列（玩家/难度），默认 '无'，并提供难度选项
+        slot_combo = SoundComboBox()
+        slot_combo.set_sound_func(self._play_sound)
+        slot_combo.addItems(['无', '士官：初出茅庐', '中校：久经沙场', '冷酷：困难上将'])
+        slot_combo.setCurrentIndex(0)
+        slot_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.participant_grid.addWidget(slot_combo, row, 0)
+
+        # 国家
+        country_combo = SoundComboBox()
+        country_combo.set_sound_func(self._play_sound)
+        self._populate_country_combo(country_combo)
+        country_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.participant_grid.addWidget(country_combo, row, 1)
+
+        # 颜色
+        color_combo = SoundComboBox()
+        color_combo.set_sound_func(self._play_sound)
+        try:
+            color_combo.setIconSize(QSize(60, 36))
+        except Exception:
+            pass
+        try:
+            color_combo.addItem('随机')
+            color_combo.setItemData(color_combo.count() - 1, '随机', Qt.UserRole)
+            for hexc in self.color_list:
+                icon = self._color_icon_for_name(hexc)
+                try:
+                    color_combo.addItem(icon, '')
+                    color_combo.setItemData(color_combo.count() - 1, hexc, Qt.UserRole)
+                except Exception:
+                    color_combo.addItem('')
+                    color_combo.setItemData(color_combo.count() - 1, hexc, Qt.UserRole)
+            # 默认每个AI不同颜色（跳过随机项）
+            color_idx = 1 + ((index + 1) % len(self.color_list))
+        except Exception:
+            for name in self.COLORS:
+                try:
+                    icon = self._color_icon_for_name(name)
+                    color_combo.addItem(icon, '')
+                    color_combo.setItemData(color_combo.count() - 1, name, Qt.UserRole)
+                except Exception:
+                    color_combo.addItem('')
+                    color_combo.setItemData(color_combo.count() - 1, name, Qt.UserRole)
+            color_idx = (index + 1) % len(self.COLORS)
+        color_combo.setCurrentIndex(color_idx)
+        color_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.participant_grid.addWidget(color_combo, row, 2)
+        try:
+            color_combo.activated.connect(lambda _idx: self._play_sound(1))
+            color_combo.currentIndexChanged.connect(lambda _idx: self._recompute_uniques())
+        except Exception:
+            pass
+
+        # 小队
+        team_combo = SoundComboBox()
+        team_combo.set_sound_func(self._play_sound)
+        team_combo.addItems(self.TEAMS)
+        team_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.participant_grid.addWidget(team_combo, row, 3)
+
+        # 位置
+        pos_combo = SoundComboBox()
+        pos_combo.set_sound_func(self._play_sound)
+        pos_combo.addItems(['随机'] + [str(i) for i in range(1, 9)])
+        pos_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.participant_grid.addWidget(pos_combo, row, 4)
+        # 当该行位置变化时，刷新其他行的位置可选项
+        try:
+            pos_combo.activated.connect(lambda _idx, p=pos_combo: self._play_sound(1))
+            pos_combo.currentIndexChanged.connect(lambda _idx, p=pos_combo: self._recompute_uniques())
+        except Exception:
+            pass
+
+        widgets = {
+            'slot': slot_combo,
+            'country': country_combo,
+            'color': color_combo,
+            'team': team_combo,
+            'position': pos_combo,
+        }
+
+        # 当 slot 为 '无' 时禁用本行其他选择控件
+        def _on_slot_changed(idx, w=widgets):
+            try:
+                text = w['slot'].currentText()
+                disabled = (text == '无')
+                for key in ('country', 'color', 'team', 'position'):
+                    try:
+                        w[key].setEnabled(not disabled)
+                        if disabled:
+                            # 重置为第一项（通常为 '随机' 或默认）
+                            w[key].setCurrentIndex(0)
+                    except Exception:
+                        pass
+            except Exception:
+                pass
+            # 任何启用/禁用动作后都需要重新计算唯一性（位置/颜色）
+            try:
+                self._recompute_uniques()
+            except Exception:
+                pass
+
+        slot_combo.currentIndexChanged.connect(_on_slot_changed)
+        slot_combo.activated.connect(lambda _: self._play_sound(1))
+        try:
+            country_combo.activated.connect(lambda _: self._play_sound(1))
+            team_combo.activated.connect(lambda _: self._play_sound(1))
+        except Exception:
+            pass
+        # 初始化状态（slot 初始为 '无'）
+        try:
+            _on_slot_changed(0)
+        except Exception:
+            pass
+
+        return widgets
+
+    def _populate_map_list_widget(self, mode_filter=None, player_filter=None):
+        """Fill the map list widget according to optional mode_filter, player_filter and update filtered_maps.
+        
+        mode_filter: GameMode 数值(str)，如 '3'，来自 mode_filter_combo 的 userData；
+                     或 None 表示全部。
+        """
+        # blockSignals 避免 clear()/addItem() 触发 currentRowChanged → 意外音效2
+        self.map_list_widget.blockSignals(True)
+        self.map_list_widget.clear()
+        self.filtered_maps = []
+
+        # 将 GameMode 数值转换为对应的 map_mode（地图模式），用于匹配地图的 gamemodes 字段
+        map_mode_filter = None
+        if mode_filter and self.battle_modes:
+            mode_info = self.battle_modes.get(mode_filter)
+            if mode_info:
+                map_mode_filter = mode_info['map_mode']  # 如 'standard', 'freeforall' 等
+        elif mode_filter and not self.battle_modes:
+            # 兜底：直接使用 mode_filter 作为 map_mode
+            map_mode_filter = mode_filter
+
+        for entry in self.map_list:
+            gamemodes = [g for g in entry.get('gamemodes', [])]
+            # 按 map_mode 过滤：地图的 gamemodes 列表中需要包含该 map_mode（或其带难度后缀的变体）
+            if map_mode_filter:
+                # 检查地图的 gamemodes 是否包含该 map_mode 或以该 map_mode 开头的变体
+                matched = any(g == map_mode_filter or g.startswith(map_mode_filter + '_') for g in gamemodes)
+                if not matched:
+                    continue
+            # player_filter: 按最大人数筛选
+            if player_filter is not None:
+                if entry.get('maxplayers', 8) != player_filter:
+                    continue
+            item = QListWidgetItem(entry.get('name', entry.get('section')))
+            item.setData(Qt.UserRole, entry.get('section'))
+            self.map_list_widget.addItem(item)
+            self.filtered_maps.append(entry)
+        self.map_list_widget.blockSignals(False)
+
+    def _on_mode_filter_changed(self, index):
+        """Mode filter changed: repopulate map list."""
+        # retrieve the raw mode key stored in userData; None means '全部'
+        mode_key = self.mode_filter_combo.currentData()
+        player_key = self.player_filter_combo.currentData() if hasattr(self, 'player_filter_combo') else None
+        self._populate_map_list_widget(mode_key, player_key)
+        # 选中第一项（blockSignals 避免触发 currentRowChanged → 意外音效2）
+        if self.map_list_widget.count() > 0:
+            self.map_list_widget.blockSignals(True)
+            self.map_list_widget.setCurrentRow(0)
+            self.map_list_widget.blockSignals(False)
+            # 手动触发地图选中逻辑（信号被阻断，需手动调用）
+            self._on_map_selected(0)
+
+    def _on_player_filter_changed(self, index):
+        """Player count filter changed: repopulate map list."""
+        player_key = self.player_filter_combo.currentData()
+        mode_key = self.mode_filter_combo.currentData() if hasattr(self, 'mode_filter_combo') else None
+        self._populate_map_list_widget(mode_key, player_key)
+        # 选中第一项（blockSignals 避免触发 currentRowChanged → 意外音效2）
+        if self.map_list_widget.count() > 0:
+            self.map_list_widget.blockSignals(True)
+            self.map_list_widget.setCurrentRow(0)
+            self.map_list_widget.blockSignals(False)
+            # 手动触发地图选中逻辑（信号被阻断，需手动调用）
+            self._on_map_selected(0)
+
+    def _set_ai_count(self, ai_count):
+        """Enable/disable AI rows according to ai_count (number of active AIs).
+        Always keep rows visible; disabled rows are cleared and disabled.
+        """
+        ai_count = max(0, min(ai_count, self.MAX_AI_COUNT))
+        # 玩家行始终可用（第0行对应玩家 widgets are separate）
+        for i, row in enumerate(self.ai_rows):
+            active = i < ai_count
+            for widget in row.values():
+                widget.setEnabled(active)
+                # 如果不激活，则重置为第一个选项（通常为 '随机' 等）
+                if not active:
+                    try:
+                        widget.setCurrentIndex(0)
+                    except Exception:
+                        pass
+            # 如果该行被激活，但 slot 为 '无'，其余控件仍应保持禁用
+            if active:
+                try:
+                    slot_text = row['slot'].currentText()
+                    if slot_text == '无':
+                        for key in ('country', 'color', 'team', 'position'):
+                            try:
+                                row[key].setEnabled(False)
+                            except Exception:
+                                pass
+                    else:
+                        for key in ('country', 'color', 'team', 'position'):
+                            try:
+                                row[key].setEnabled(True)
+                            except Exception:
+                                pass
+                except Exception:
+                    pass
+
+    def _on_ai_count_changed(self, index):
+        """AI数量改变时，显示/隐藏对应行"""
+        count = index + 1
+        for i, row in enumerate(self.ai_rows):
+            visible = i < count
+            for widget in row.values():
+                widget.setVisible(visible)
+
+    def _update_position_options(self, maxplayers):
+        """Update the position (位置) combo boxes to range from '随机' to 1..maxplayers.
+
+        Adjust both player_position_combo and all AI rows' position combos.
+        """
+        try:
+            maxp = max(1, int(maxplayers))
+        except Exception:
+            maxp = 8
+
+        items = ['随机'] + [str(i) for i in range(1, maxp + 1)]
+        # player position
+        try:
+            cur = self.player_position_combo.currentText()
+            self.player_position_combo.clear()
+            self.player_position_combo.addItems(items)
+            # try to restore previous selection if still valid
+            if cur in items:
+                self.player_position_combo.setCurrentText(cur)
+        except Exception:
+            pass
+
+        # AI rows
+        for row in self.ai_rows:
+            try:
+                pos = row.get('position')
+                if pos is None:
+                    continue
+                cur = pos.currentText()
+                pos.clear()
+                pos.addItems(items)
+                if cur in items:
+                    pos.setCurrentText(cur)
+            except Exception:
+                pass
+        # 记录当前 maxplayers 并重新计算可用位置以避免重复
+        self._current_maxplayers = maxp
+        try:
+            self._recompute_position_availability()
+        except Exception:
+            pass
+
+    def _recompute_position_availability(self):
+        """Ensure numeric positions are unique among enabled rows and player.
+
+        '随机' is always allowed; numeric choices selected in one enabled row
+        are removed from other enabled combos.
+        """
+        maxp = getattr(self, '_current_maxplayers', 8)
+        items_all = ['随机'] + [str(i) for i in range(1, maxp + 1)]
+
+        # build counts of selected numeric positions among enabled controls
+        counts = {}
+        try:
+            if hasattr(self, 'player_position_combo') and self.player_position_combo.isEnabled():
+                t = self.player_position_combo.currentText()
+                if t and t != '随机':
+                    counts[t] = counts.get(t, 0) + 1
+        except Exception:
+            pass
+
+        for row in self.ai_rows:
+            try:
+                pos = row.get('position')
+                if pos is None:
+                    continue
+                if not pos.isEnabled():
+                    continue
+                t = pos.currentText()
+                if t and t != '随机':
+                    counts[t] = counts.get(t, 0) + 1
+            except Exception:
+                pass
+
+        # helper to decide reserved set for a combo: reserved includes any value
+        # selected by others (i.e., count > 0 and not the unique owner)
+        def _reserved_for(cur):
+            res = set()
+            for val, cnt in counts.items():
+                if cur == val and cnt == 1:
+                    # uniquely held by this combo -> not reserved
+                    continue
+                res.add(val)
+            return res
+
+        # Update player combo
+        try:
+            if hasattr(self, 'player_position_combo'):
+                combo = self.player_position_combo
+                cur = combo.currentText()
+                reserved = _reserved_for(cur)
+                allowed_nums = [s for s in items_all if s == '随机' or s not in reserved]
+                combo.blockSignals(True)
+                combo.clear()
+                combo.addItems(allowed_nums)
+                if cur in allowed_nums:
+                    combo.setCurrentText(cur)
+                else:
+                    combo.setCurrentIndex(0)
+                combo.blockSignals(False)
+        except Exception:
+            pass
+
+        # Update AI rows
+        for row in self.ai_rows:
+            try:
+                combo = row.get('position')
+                if combo is None:
+                    continue
+                cur = combo.currentText()
+                if not combo.isEnabled():
+                    combo.blockSignals(True)
+                    combo.clear()
+                    combo.addItems(items_all)
+                    if cur in items_all:
+                        combo.setCurrentText(cur)
+                    else:
+                        combo.setCurrentIndex(0)
+                    combo.blockSignals(False)
+                    continue
+                reserved = _reserved_for(cur)
+                allowed_nums = ['随机'] + [str(i) for i in range(1, maxp + 1) if str(i) not in reserved]
+                combo.blockSignals(True)
+                combo.clear()
+                combo.addItems(allowed_nums)
+                if cur in allowed_nums:
+                    combo.setCurrentText(cur)
+                else:
+                    combo.setCurrentIndex(0)
+                combo.blockSignals(False)
+            except Exception:
+                pass
+
+    def _on_global_difficulty_changed(self, index):
+        """统一难度改变时，同步所有AI的难度（设置左侧合并列）"""
+        # 将全局下拉的内部键映射到显示文本
+        mapping = {
+            '初出茅庐': '士官：初出茅庐',
+            '久经沙场': '中校：久经沙场',
+            '冷酷凶残': '冷酷：困难上将',
+        }
+        key = self.ai_difficulty_combo.currentText()
+        target_text = mapping.get(key, '中校：久经沙场')
+        for row in self.ai_rows:
+            try:
+                idx = row['slot'].findText(target_text)
+                if idx >= 0:
+                    row['slot'].setCurrentIndex(idx)
+            except Exception:
+                pass
+
+    def _on_map_selected(self, row):
+        """地图选中时，更新预览图"""
+        if row < 0 or row >= len(self.map_list):
+            return
+        # 使用 filtered_maps（目前显示的列表）来定位实际的地图条目
+        if not hasattr(self, 'filtered_maps') or row < 0 or row >= len(self.filtered_maps):
+            return
+        entry = self.filtered_maps[row]
+        map_name, section_name = entry.get('name'), entry.get('section')
+        preview_pixmap = self._get_map_preview(section_name)
+        if preview_pixmap:
+            target_size = self.map_preview_label.size()
+            # 如果 label 尚未布局，size 可能为 (0,0)，使用 minimumSize 作为回退
+            if target_size.width() < 32 or target_size.height() < 32:
+                target_size = self.map_preview_label.minimumSize()
+            scaled = preview_pixmap.scaled(
+                target_size,
+                Qt.KeepAspectRatio,
+                Qt.SmoothTransformation
+            )
+            self.map_preview_label.setPixmap(scaled)
+        else:
+            self.map_preview_label.setText(f"暂无预览\n{map_name}")
+            self.map_preview_label.setStyleSheet(
+                "background-color: #1a1a2e; border-radius: 4px; color: #888; font-size: 14pt;")
+        # 根据地图的 maxplayers 更新 AI 行数（AI 数 = maxplayers - 1）
+        try:
+            maxplayers = int(entry.get('maxplayers', 8))
+        except Exception:
+            maxplayers = 8
+        ai_count = max(0, maxplayers - 1)
+        self._set_ai_count(ai_count)
+        # 更新位置下拉以匹配地图的最大玩家数
+        try:
+            self._update_position_options(maxplayers)
+        except Exception:
+            pass
+
+    def _get_mix_maps(self):
+        """
+        按需加载 expandmd96.mix（地图文件所在的 MIX 包）。
+        首次调用时加载并缓存，后续直接返回缓存的 MixReader 实例。
+        """
+        if self._mix_maps is not None:
+            return self._mix_maps
+
+        try:
+            from launcher_lib.utils.basereader import MixReader
+            mix_path = 'expandmd96.mix'
+            if os.path.exists(mix_path):
+                self._mix_maps = MixReader(open(mix_path, 'rb').read())
+                logging.info('[SinglePlayerWindow] 成功加载 expandmd96.mix 用于地图预览')
+            else:
+                logging.warning(f'[SinglePlayerWindow] expandmd96.mix 不存在: {os.path.abspath(mix_path)}')
+                self._mix_maps = False  # 标记为加载失败，避免重复尝试
+        except Exception as e:
+            logging.error(f'[SinglePlayerWindow] 加载 expandmd96.mix 失败: {e}')
+            self._mix_maps = False
+
+        return self._mix_maps
+
+    def _get_map_preview(self, section_name):
+        """
+        从 expandmd96.mix 中读取地图文件，提取预览图并绘制位置标记。
+        使用公共模块 launcher_lib.utils.map_preview 实现。
+        返回 QPixmap，失败时返回 None。
+        """
+        # 检查缓存
+        if section_name in self._preview_cache:
+            return self._preview_cache[section_name]
+
+        # 按需加载 expandmd96.mix
+        mix_maps = self._get_mix_maps()
+        if not mix_maps:
+            return None
+
+        # 使用公共模块获取带位置标记的预览图
+        pixmap = get_map_preview_with_positions(mix_maps, section_name)
+        if pixmap:
+            self._preview_cache[section_name] = pixmap
+        return pixmap
+
+    def _color_icon_for_name(self, name):
+            """Return a QIcon showing a small rectangular color swatch for the given color name.
+
+            - If name == '随机' return an empty icon.
+            - If name maps via color_mapping to an index in color_list, use that hex color.
+            - Otherwise, try to match by known name in color_mapping keys.
+            """
+            try:
+                if name == '随机':
+                    return QIcon()
+                # if name is a hex code in color_list, use it directly
+                idx = None
+                if name in self.color_list:
+                    hexc = name
+                elif name in self.color_mapping:
+                    idx = self.color_mapping.get(name)
+                    hexc = self.color_list[idx % len(self.color_list)] if idx is not None else self.color_list[0]
+                else:
+                    # fallback: try to find name in COLORS and then map via color_mapping
+                    try:
+                        tidx = self.COLORS.index(name)
+                        # try find a mapping for that textual name
+                        hexc = None
+                        for k, v in self.color_mapping.items():
+                            if k == name:
+                                hexc = self.color_list[v % len(self.color_list)]
+                                break
+                        if hexc is None:
+                            hexc = self.color_list[0]
+                    except Exception:
+                        return QIcon()
+                # create larger pixmap with safe painter handling
+                w, h = 60, 33
+                pm = QPixmap(w, h)
+                pm.fill(Qt.transparent)
+                painter = None
+                drawn = False
+                try:
+                    painter = QPainter(pm)
+                    painter.setRenderHint(QPainter.Antialiasing, True)
+                    pen = QPen(QColor('#333333'))
+                    pen.setWidth(2)
+                    # painter.setPen(pen)
+                    # painter.setBrush(QBrush(QColor('#333333')))
+                    # painter.drawRoundedRect(0, 0, w - 1, h - 1, 3, 3)
+                    inner_rect = (2, 2, w - 4, h - 4)
+                    painter.setPen(Qt.NoPen)
+                    painter.setBrush(QBrush(QColor(hexc)))
+                    painter.drawRoundedRect(inner_rect[0], inner_rect[1], inner_rect[2], inner_rect[3], 0, 0)
+                    drawn = True
+                except Exception:
+                    drawn = False
+                finally:
+                    try:
+                        if painter is not None and painter.isActive():
+                            painter.end()
+                    except Exception:
+                        pass
+                # fallback: if rounded/antialiased drawing failed or produced null pixmap, use simple filled pixmap
+                if not drawn or pm.isNull():
+                    try:
+                        pm2 = QPixmap(w, h)
+                        pm2.fill(QColor(hexc))
+                        # draw thin border if possible
+                        try:
+                            p2 = QPainter(pm2)
+                            pen2 = QPen(QColor('#333333'))
+                            pen2.setWidth(1)
+                            p2.setPen(pen2)
+                            p2.drawRect(0, 0, w - 1, h - 1)
+                            p2.end()
+                        except Exception:
+                            try:
+                                if p2 is not None and p2.isActive():
+                                    p2.end()
+                            except Exception:
+                                pass
+                        return QIcon(pm2)
+                    except Exception:
+                        return QIcon()
+                return QIcon(pm)
+            except Exception:
+                return QIcon()
+
+    def _populate_country_combo(self, combo, icon_size=QSize(48, 30)):
+        """Populate a QComboBox with country names and render flag thumbnails in the dropdown
+
+        - The dropdown list items are rendered as small widgets containing a flag QLabel
+          which uses `border-image` in its stylesheet to scale the large flag images.
+        - The closed combo display gets a small `QIcon` generated from the flag for visual
+          alignment when possible.
+        """
+        try:
+            combo.clear()
+            # 设置combo关闭状态下的图标显示尺寸，使国旗能按指定大小显示
+            combo.setIconSize(icon_size)
+            # add textual items so display text remains available
+            for name in self.country_list:
+                combo.addItem(name)
+
+            view = combo.view()
+            model = combo.model()
+            # Set a delegate on the popup view that will draw flag pixmaps + text and respect
+            # hover/selection states. Store the image path in UserRole+1 for fast access in paint().
+            delegate = CountryDelegate(view, icon_size=icon_size)
+            try:
+                view.setItemDelegate(delegate)
+            except Exception:
+                pass
+
+            for i, name in enumerate(self.country_list):
+                try:
+                    img_path = os.path.join('image', 'flag', f"{name}_large.png")
+                    if os.path.exists(img_path):
+                        # store image path in a role the delegate can read
+                        model.setData(model.index(i, 0), img_path, Qt.UserRole + 1)
+                        # also set a small icon for the closed display (scaled pixmap)
+                        try:
+                            pm = QPixmap(img_path)
+                            if not pm.isNull():
+                                pm = pm.scaled(icon_size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+                                combo.setItemIcon(i, QIcon(pm))
+                        except Exception:
+                            pass
+                except Exception:
+                    continue
+        except Exception:
+            # fallback to simple textual list
+            try:
+                combo.clear()
+                combo.addItems(self.country_list)
+            except Exception:
+                pass
+
+    
+    def _render_full_map(self, section_name):
+        """
+        渲染完整的详细地图。
+        优先尝试调用外部 CNCMaps.Renderer.exe 渲染器生成高质量渲染图；
+        如果渲染器不可用，则基于 IsoMapPack5 地形数据生成简化的地形色块渲染图。
+        返回 QPixmap，失败时返回 None。
+        """
+        import tempfile
+        import subprocess
+
+        # 按需加载 expandmd96.mix
+        mix_maps = self._get_mix_maps()
+        if not mix_maps:
+            return None
+
+        # 从 mix 中提取地图文件到临时文件
+        map_data = None
+        map_ext = '.yrm'
+        for ext in ('.yrm', '.map'):
+            filename = section_name + ext
+            try:
+                key = mix_maps.filename_to_key(filename)
+                if key in mix_maps.hash_map:
+                    entry = mix_maps.hash_map[key]
+                    map_data = mix_maps.read(entry)
+                    map_ext = ext
+                    break
+            except Exception:
+                continue
+
+        if not map_data:
+            return None
+
+        # 尝试使用外部渲染器
+        renderer_paths = [
+            os.path.join("D:\GAME\\redalert_tools\地图\FinalAlert2SP_1.4.0.1\工具教程\地图全息截图器", 'CNCMaps.Renderer.exe'),
+            'CNCMaps.Renderer.exe',
+            os.path.join('Tools', 'CNCMaps.Renderer.exe'),
+        ]
+        renderer_exe = None
+        for rp in renderer_paths:
+            if os.path.exists(rp):
+                renderer_exe = rp
+                break
+
+        if renderer_exe:
+            # 使用外部渲染器生成高质量渲染图
+            try:
+                tmp_dir = tempfile.mkdtemp(prefix='waw_map_')
+                tmp_map = os.path.join(tmp_dir, section_name + map_ext)
+                tmp_out = os.path.join(tmp_dir, section_name + '.png')
+
+                with open(tmp_map, 'wb') as f:
+                    f.write(map_data)
+
+                # 调用渲染器：输出 PNG，使用 YR 引擎，mix 目录为当前目录
+                cmd = [
+                    renderer_exe,
+                    '-i', tmp_map,
+                    '-o', section_name,
+                    '-d', tmp_dir,
+                    '-p',  # 输出 PNG
+                    '-Y',  # 强制 YR 引擎
+                    '-m', os.path.abspath('.'),  # mix 文件目录
+                    '-n',  # 忽略光照
+                ]
+                result = subprocess.run(cmd, capture_output=True, timeout=60)
+
+                if os.path.exists(tmp_out):
+                    pixmap = QPixmap(tmp_out)
+                    # 清理临时文件
+                    try:
+                        os.remove(tmp_map)
+                        os.remove(tmp_out)
+                        os.rmdir(tmp_dir)
+                    except Exception:
+                        pass
+                    return pixmap
+            except Exception as e:
+                logging.warning(f'[SinglePlayerWindow] 外部渲染器调用失败: {e}')
+            finally:
+                # 清理临时目录
+                try:
+                    import shutil
+                    shutil.rmtree(tmp_dir, ignore_errors=True)
+                except Exception:
+                    pass
+        else:
+            # 后备方案：基于 IsoMapPack5 生成简化地形色块渲染图
+            return self._render_terrain_map(map_data)
+    
+    def _recompute_uniques(self):
+        """Recompute both position and color availability to keep numeric positions and colors unique.
+
+        This wraps position availability logic and applies similar uniqueness rules for colors.
+        """
+        # positions
+        try:
+            self._recompute_position_availability()
+        except Exception:
+            pass
+
+        # colors: ensure selected colors on enabled rows/player are not available to others
+        try:
+            # include '随机' plus hex color codes
+            all_colors = ['随机'] + list(self.color_list)
+        except Exception:
+            all_colors = list(self.COLORS)
+
+        # build counts of selected colors among enabled controls (use UserRole logical data)
+        counts = {}
+        try:
+            if hasattr(self, 'player_color_combo') and self.player_color_combo.isEnabled():
+                t = self.player_color_combo.currentData(Qt.UserRole)
+                if t is None:
+                    t = self.player_color_combo.currentText()
+                if t and t != '随机':
+                    counts[t] = counts.get(t, 0) + 1
+        except Exception:
+            pass
+
+        for row in self.ai_rows:
+            try:
+                c = row.get('color')
+                if c is None:
+                    continue
+                if not c.isEnabled():
+                    continue
+                t = c.currentData(Qt.UserRole)
+                if t is None:
+                    t = c.currentText()
+                if t and t != '随机':
+                    counts[t] = counts.get(t, 0) + 1
+            except Exception:
+                pass
+
+        def _reserved_for_color(cur):
+            res = set()
+            for val, cnt in counts.items():
+                # if this combo uniquely owns val (cnt == 1 and val == cur), do not reserve it
+                if cur == val and cnt == 1:
+                    continue
+                res.add(val)
+            return res
+
+        # update player color combo
+        try:
+            combo = self.player_color_combo
+            cur = combo.currentData(Qt.UserRole)
+            if cur is None:
+                cur = combo.currentText()
+            reserved = _reserved_for_color(cur)
+            allowed = [col for col in all_colors if col not in reserved]
+            combo.blockSignals(True)
+            combo.clear()
+            for name in allowed:
+                try:
+                    if name == '随机':
+                        combo.addItem('随机')
+                        combo.setItemData(combo.count() - 1, '随机', Qt.UserRole)
+                    else:
+                        icon = self._color_icon_for_name(name)
+                        combo.addItem(icon, '')
+                        combo.setItemData(combo.count() - 1, name, Qt.UserRole)
+                except Exception:
+                    combo.addItem('')
+                    combo.setItemData(combo.count() - 1, name, Qt.UserRole)
+            # restore selection by UserRole
+            restored = False
+            for i in range(combo.count()):
+                if combo.itemData(i, Qt.UserRole) == cur:
+                    combo.setCurrentIndex(i)
+                    restored = True
+                    break
+            if not restored:
+                combo.setCurrentIndex(0)
+            combo.blockSignals(False)
+        except Exception:
+            pass
+
+        # update AI color combos
+        for row in self.ai_rows:
+            try:
+                combo = row.get('color')
+                if combo is None:
+                    continue
+                # prefer logical data stored in UserRole; fallback to visible text
+                cur = combo.currentData(Qt.UserRole)
+                if cur is None:
+                    cur = combo.currentText()
+                if not combo.isEnabled():
+                    combo.blockSignals(True)
+                    combo.clear()
+                    for name in all_colors:
+                        try:
+                            if name == '随机':
+                                combo.addItem('随机')
+                                combo.setItemData(combo.count() - 1, '随机', Qt.UserRole)
+                            else:
+                                icon = self._color_icon_for_name(name)
+                                combo.addItem(icon, '')
+                                combo.setItemData(combo.count() - 1, name, Qt.UserRole)
+                        except Exception:
+                            combo.addItem('')
+                            combo.setItemData(combo.count() - 1, name, Qt.UserRole)
+                    # try restore by UserRole value
+                    restored = False
+                    for i in range(combo.count()):
+                        if combo.itemData(i, Qt.UserRole) == cur:
+                            combo.setCurrentIndex(i)
+                            restored = True
+                            break
+                    if not restored:
+                        combo.setCurrentIndex(0)
+                    combo.blockSignals(False)
+                    continue
+                reserved = _reserved_for_color(cur)
+                allowed = [col for col in all_colors if col not in reserved]
+                combo.blockSignals(True)
+                combo.clear()
+                for name in allowed:
+                    try:
+                        if name == '随机':
+                            combo.addItem('随机')
+                            combo.setItemData(combo.count() - 1, '随机', Qt.UserRole)
+                        else:
+                            icon = self._color_icon_for_name(name)
+                            combo.addItem(icon, '')
+                            combo.setItemData(combo.count() - 1, name, Qt.UserRole)
+                    except Exception:
+                        combo.addItem('')
+                        combo.setItemData(combo.count() - 1, name, Qt.UserRole)
+                # restore selection by UserRole data
+                restored = False
+                for i in range(combo.count()):
+                    if combo.itemData(i, Qt.UserRole) == cur:
+                        combo.setCurrentIndex(i)
+                        restored = True
+                        break
+                if not restored:
+                    combo.setCurrentIndex(0)
+                combo.blockSignals(False)
+            except Exception:
+                pass
+
+        
+
+    def _render_terrain_map(self, map_data):
+        """
+        基于 IsoMapPack5 地形数据生成简化的地形色块渲染图。
+        解析地形 tile 数据，根据 tile 类型用不同颜色表示：
+        - 水面 = 蓝色
+        - 陆地 = 绿色/棕色
+        - 矿石 = 黄色/橙色
+        - 悬崖 = 深灰色
+        返回 QPixmap。
+        """
+        try:
+            text = map_data.decode('utf-8', errors='ignore')
+
+            # 解析 [Map] section 获取地图尺寸
+            map_width = 0
+            map_height = 0
+            iso_map_pack_lines = []
+            overlay_pack_lines = []
+            current_section = None
+
+            for line in text.splitlines():
+                stripped = line.strip()
+                if not stripped or stripped.startswith(';'):
+                    continue
+                if stripped.startswith('[') and stripped.endswith(']'):
+                    current_section = stripped[1:-1].strip()
+                    continue
+                if current_section == 'Map' and '=' in stripped:
+                    k, v = stripped.split('=', 1)
+                    k = k.strip().lower()
+                    if k == 'size':
+                        parts = v.strip().split(',')
+                        if len(parts) >= 4:
+                            map_width = int(parts[2])
+                            map_height = int(parts[3])
+                elif current_section == 'IsoMapPack5' and '=' in stripped:
+                    k, v = stripped.split('=', 1)
+                    iso_map_pack_lines.append(v.strip())
+                elif current_section == 'OverlayPack' and '=' in stripped:
+                    k, v = stripped.split('=', 1)
+                    overlay_pack_lines.append(v.strip())
+
+            if map_width <= 0 or map_height <= 0:
+                return None
+
+            # 解码 IsoMapPack5（Format5 压缩）
+            if not iso_map_pack_lines:
+                return None
+
+            iso_b64 = ''.join(iso_map_pack_lines)
+            iso_compressed = base64.b64decode(iso_b64)
+
+            # IsoMapPack5 每个 tile 条目为 11 字节：
+            # uint16 x, uint16 y, int32 tileIndex, byte subTile, byte level, byte iceGrowth
+            total_cells = (map_width * 2) * (map_height + map_width)
+            expected_size = total_cells * 11
+            iso_data = decode_format5(iso_compressed, expected_size)
+
+            if not iso_data or len(iso_data) < 11:
+                return None
+
+            # 解析 tile 条目
+            num_entries = len(iso_data) // 11
+
+            # 创建渲染图（使用等距投影的简化版本）
+            # 渲染尺寸：宽度 = (map_width + map_height) * 2, 高度 = (map_width + map_height)
+            render_w = (map_width + map_height) * 2
+            render_h = map_width + map_height
+            img = QImage(render_w, render_h, QImage.Format_RGB32)
+            img.fill(QColor(20, 20, 40))  # 深色背景
+
+            # 水面 tile 的常见索引范围（RA2/YR 通用）
+            # TileSet 0 = clear land, TileSet 大于某值通常是水
+            # 简化判断：tile index 为 0 或很小的是陆地，特定范围是水
+            # 实际上需要根据 theater 的 tile set 来判断，这里用启发式方法
+
+            for i in range(num_entries):
+                offset = i * 11
+                if offset + 11 > len(iso_data):
+                    break
+
+                rx = int.from_bytes(iso_data[offset:offset+2], 'little')
+                ry = int.from_bytes(iso_data[offset+2:offset+4], 'little')
+                tile_idx = int.from_bytes(iso_data[offset+4:offset+8], 'little', signed=True)
+                sub_tile = iso_data[offset+8]
+                level = iso_data[offset+9]
+
+                # 跳过无效坐标
+                if rx >= map_width * 2 or ry >= map_height + map_width:
+                    continue
+                if rx == 0 and ry == 0 and tile_idx == 0 and i > 0:
+                    continue  # 可能是填充数据
+
+                # 等距坐标转屏幕坐标（简化）
+                screen_x = rx + (map_height - 1)
+                screen_y = ry
+
+                if screen_x < 0 or screen_x >= render_w or screen_y < 0 or screen_y >= render_h:
+                    continue
+
+                # 根据 tile_idx 和 level 确定颜色
+                color = self._get_tile_color(tile_idx, level, sub_tile)
+                img.setPixel(screen_x, screen_y, color)
+
+            # 缩放到合理的显示尺寸
+            pixmap = QPixmap.fromImage(img)
+            return pixmap
+
+        except Exception as e:
+            logging.error(f'[SinglePlayerWindow] 地形渲染失败: {e}')
+            return None
+
+    @staticmethod
+    def _get_tile_color(tile_idx, level, sub_tile):
+        """
+        根据 tile 索引和高度确定渲染颜色。
+        使用 RA2/YR 常见的 tile set 范围进行启发式判断。
+        """
+        # tile_idx 为 -1 或 0xFFFF 表示空/默认
+        if tile_idx < 0 or tile_idx == 0xFFFF or tile_idx == 0xFFFFFFFF:
+            tile_idx = 0
+
+        # RA2/YR Temperate theater 的常见 tile set 范围（启发式）：
+        # 0: Clear land (基础陆地)
+        # 1-4: 各种陆地变体
+        # 大约 tile_idx 在某些范围是水面
+        # 实际的 tile set 编号需要从 theater 的 .ini 文件读取
+        # 这里使用简化的启发式判断
+
+        # 高度影响亮度
+        brightness = min(255, 100 + level * 20)
+
+        # 水面判断：RA2 temperate theater 中，水面 tile 通常在特定范围
+        # 常见水面 tile set: 大约 tile_idx 在 [某些特定值]
+        # 简化方案：根据 tile_idx 的范围来判断
+        if tile_idx == 0:
+            # 默认陆地 - 绿色/棕色
+            r = min(255, 60 + level * 15)
+            g = min(255, 100 + level * 10)
+            b = min(255, 40 + level * 5)
+            return QtGui.qRgb(r, g, b)
+
+        # 水面 tile（RA2 temperate 中常见的水面 tile set 编号）
+        # 通常 tile set 编号较大的是水面（如 >200 的某些范围）
+        tile_set = tile_idx >> 8  # 粗略的 tile set 估算
+        tile_in_set = tile_idx & 0xFF
+
+        if tile_set == 0:
+            # 低编号 tile：陆地变体
+            if tile_in_set < 20:
+                # 基础陆地
+                r = min(255, 70 + level * 12)
+                g = min(255, 110 + level * 8)
+                b = min(255, 50 + level * 5)
+            elif tile_in_set < 50:
+                # 沙地/泥地
+                r = min(255, 140 + level * 10)
+                g = min(255, 120 + level * 8)
+                b = min(255, 60 + level * 5)
+            elif tile_in_set < 100:
+                # 岩石/悬崖
+                r = min(255, 90 + level * 15)
+                g = min(255, 85 + level * 15)
+                b = min(255, 80 + level * 15)
+            else:
+                # 其他
+                r = min(255, 80 + level * 10)
+                g = min(255, 100 + level * 10)
+                b = min(255, 60 + level * 10)
+            return QtGui.qRgb(r, g, b)
+        elif tile_set >= 1 and tile_set <= 3:
+            # 中等编号：可能是道路、铺装等
+            r = min(255, 100 + level * 12)
+            g = min(255, 95 + level * 12)
+            b = min(255, 85 + level * 12)
+            return QtGui.qRgb(r, g, b)
+        else:
+            # 高编号 tile set：可能是水面或特殊地形
+            # 水面用蓝色
+            r = min(255, 20 + level * 5)
+            g = min(255, 50 + level * 8)
+            b = min(255, 140 + level * 10)
+            return QtGui.qRgb(r, g, b)
+
+    def _on_preview_mouse_press(self, event):
+        """预览图鼠标按下：左键无反应，右键弹出菜单"""
+        if event.button() == Qt.RightButton:
+            self._show_preview_context_menu(event.globalPos())
+
+    def _show_preview_context_menu(self, global_pos):
+        """弹出右键菜单，提供查看细节图选项"""
+        if not hasattr(self, 'filtered_maps'):
+            return
+        current_row = self.map_list_widget.currentRow()
+        if current_row < 0 or current_row >= len(self.filtered_maps):
+            return
+        menu = QMenu(self)
+        menu.setStyleSheet("""
+            QMenu {
+                background-color: #1a1a2e;
+                color: #FFD400;
+                border: 1px solid #555555;
+                font-size: 11pt;
+            }
+            QMenu::item:selected {
+                background-color: #2a2a4e;
+            }
+        """)
+        action = QAction("查看细节图", self)
+        action.triggered.connect(self._open_full_map_dialog)
+        menu.addAction(action)
+        menu.exec_(global_pos)
+
+    def _open_full_map_dialog(self):
+        """打开细节大图弹窗（原 _on_preview_clicked 逻辑）"""
+        if not hasattr(self, 'filtered_maps'):
+            return
+        current_row = self.map_list_widget.currentRow()
+        if current_row < 0 or current_row >= len(self.filtered_maps):
+            return
+        entry = self.filtered_maps[current_row]
+        section_name = entry.get('section')
+        map_name = entry.get('name', section_name)
+
+        # 尝试获取完整渲染图
+        pixmap = self._render_full_map(section_name)
+        if not pixmap:
+            # 后备：使用缩略图
+            pixmap = self._get_map_preview(section_name)
+        if not pixmap:
+            return
+
+        # 在细节大图上叠加路径点标记
+        mix_maps = self._get_mix_maps()
+        if mix_maps:
+            pixmap = draw_waypoints_on_full_map(pixmap, mix_maps, section_name)
+
+        # 创建可最大化的预览窗口
+        preview_dialog = QDialog(self)
+        preview_dialog.setWindowTitle(f"地图预览 - {map_name}")
+        preview_dialog.setMinimumSize(800, 600)
+        preview_dialog.resize(min(pixmap.width() + 40, 1400), min(pixmap.height() + 100, 1000))
+        # 允许最大化和最小化按钮
+        preview_dialog.setWindowFlags(
+            Qt.Window | Qt.WindowMinMaxButtonsHint | Qt.WindowCloseButtonHint
+        )
+        preview_dialog.setStyleSheet(f"background-color: {MAIN_BG};")
+
+        layout = QVBoxLayout(preview_dialog)
+        layout.setContentsMargins(10, 10, 10, 10)
+
+        # 标题 + 操作提示
+        title_label = QLabel(f"{map_name}")
+        title_label.setStyleSheet("color: #FFD400; font-size: 14pt; font-weight: bold;")
+        title_label.setAlignment(Qt.AlignCenter)
+        layout.addWidget(title_label)
+
+        hint_label = QLabel("滚轮缩放 | 左键拖拽平移 | 双击/中键重置 | 右键菜单可复制/保存")
+        hint_label.setStyleSheet("color: #888888; font-size: 9pt;")
+        hint_label.setAlignment(Qt.AlignCenter)
+        layout.addWidget(hint_label)
+
+        # 使用可缩放的图片控件
+        zoom_widget = ZoomableImageWidget(pixmap)
+        zoom_widget.setCursor(Qt.OpenHandCursor)
+        layout.addWidget(zoom_widget, stretch=1)
+
+        # 底部按钮栏
+        btn_layout = QHBoxLayout()
+        btn_layout.addStretch()
+
+        # 适应窗口按钮
+        fit_btn = QPushButton("适应窗口")
+        fit_btn.setFixedSize(100, 35)
+        fit_btn.setStyleSheet("""
+            QPushButton {
+                background-color: #1a1a2e;
+                color: #FFD400;
+                border: 1px solid #555555;
+                border-radius: 4px;
+                font-size: 11pt;
+            }
+            QPushButton:hover {
+                background-color: #2a2a4e;
+            }
+        """)
+        fit_btn.clicked.connect(lambda: (zoom_widget._fit_to_view(), zoom_widget.update()))
+        btn_layout.addWidget(fit_btn)
+
+        # 1:1 原始大小按钮
+        actual_btn = QPushButton("1:1")
+        actual_btn.setFixedSize(60, 35)
+        actual_btn.setStyleSheet("""
+            QPushButton {
+                background-color: #1a1a2e;
+                color: #FFD400;
+                border: 1px solid #555555;
+                border-radius: 4px;
+                font-size: 11pt;
+            }
+            QPushButton:hover {
+                background-color: #2a2a4e;
+            }
+        """)
+        def _set_actual_size():
+            zoom_widget._scale = 1.0
+            zoom_widget._offset = QtCore.QPointF(0, 0)
+            zoom_widget.update()
+        actual_btn.clicked.connect(_set_actual_size)
+        btn_layout.addWidget(actual_btn)
+
+        _btn_style = """
+            QPushButton {
+                background-color: #1a1a2e;
+                color: #FFD400;
+                border: 1px solid #555555;
+                border-radius: 4px;
+                font-size: 11pt;
+            }
+            QPushButton:hover { background-color: #2a2a4e; }
+        """
+
+        # 复制图片按钮
+        copy_btn = QPushButton("复制图片")
+        copy_btn.setFixedSize(100, 35)
+        copy_btn.setStyleSheet(_btn_style)
+        copy_btn.clicked.connect(zoom_widget._copy_image)
+        btn_layout.addWidget(copy_btn)
+
+        # 保存图片按钮
+        save_btn = QPushButton("保存图片")
+        save_btn.setFixedSize(100, 35)
+        save_btn.setStyleSheet(_btn_style)
+        save_btn.clicked.connect(zoom_widget._save_image)
+        btn_layout.addWidget(save_btn)
+
+        # 关闭按钮
+        close_btn = QPushButton("关闭")
+        close_btn.setFixedSize(100, 35)
+        close_btn.setStyleSheet("""
+            QPushButton {
+                background-color: #5a0f0f;
+                color: #FFD400;
+                border: 1px solid #800000;
+                border-radius: 4px;
+                font-size: 11pt;
+            }
+            QPushButton:hover {
+                background-color: #7a1f1f;
+            }
+        """)
+        close_btn.clicked.connect(preview_dialog.close)
+        btn_layout.addWidget(close_btn)
+        layout.addLayout(btn_layout)
+
+        preview_dialog.exec_()
+
+    def _on_start_game(self):
+        """点击开始游戏按钮"""
+        # 检查是否选择了地图
+        print("开始游戏配置：")
+        current_row = self.map_list_widget.currentRow()
+        if current_row < 0:
+            QMessageBox.warning(self, "提示", "请先选择一张地图！")
+            return
+
+        # 收集配置
+        config = self._collect_config()
+
+        # 生成spawn.ini并启动游戏（仅在生成成功时继续）
+        ok = self._generate_spawn_ini(config)
+        if not ok:
+            return
+
+        # 发射信号
+        self.game_start_requested.emit(config)
+
+        import os
+
+        print("cwd =", os.getcwd())
+
+        subprocess.Popen(
+    'Syringe.exe "gamemd.exe" -SPAWN',
+    shell=True
+)
+
+    def _collect_config(self):
+        """收集当前所有配置，返回字典"""
+        current_row = self.map_list_widget.currentRow()
+        # map comes from filtered_maps
+        entry = self.filtered_maps[current_row]
+        map_name, section_name = entry.get('name'), entry.get('section')
+
+        # 统计当前可见的 AI 行数
+        ai_configs = []
+        # 文本到难度代码映射（与 AI_DIFFICULTY 对应）
+        text_to_code = {
+            '士官：初出茅庐': '6',
+            '中校：久经沙场': '5',
+            '冷酷：困难上将': '4',
+        }
+        for row in self.ai_rows:
+            # include only enabled (active) AI rows; inactive rows are disabled and cleared
+            if not row['country'].isEnabled():
+                continue
+            slot_text = row['slot'].currentText()
+            # 如果 slot_text 对应难度文本，则转换为代码，否则使用默认 '5'
+            difficulty_code = text_to_code.get(slot_text, '5')
+            ai_configs.append({
+                'country': row['country'].currentText(),
+                'difficulty': difficulty_code,
+                'color': row['color'].currentData(Qt.UserRole) if row['color'].currentData(Qt.UserRole) is not None else row['color'].currentText(),
+                'team': row['team'].currentText(),
+                'position': row['position'].currentText(),
+            })
+
+        # 玩家信息：读取只读玩家名控件
+        player_slot_text = self.player_name_combo.currentText()
+        player_info = {
+            'name': player_slot_text,
+            'country': self.player_country_combo.currentText(),
+            'color': self.player_color_combo.currentData(Qt.UserRole) if self.player_color_combo.currentData(Qt.UserRole) is not None else self.player_color_combo.currentText(),
+            'team': self.player_team_combo.currentText(),
+            'position': self.player_position_combo.currentText(),
+        }
+        # 玩家列为只读标签，默认不包含 difficulty，若需要可在此处设置
+
+        config = {
+            'map_section': section_name,
+            'map_name': map_name,
+            'player': player_info,
+            'ai_count': len(ai_configs),
+            'ai_configs': ai_configs,
+        }
+        return config
+
+    def _generate_spawn_ini(self, config):
+        """
+        根据配置生成spawn.ini文件。
+        TODO: 后续实现完整的spawn.ini生成逻辑。
+        当前为占位函数。
+        """
+        import os
+        import random
+        # config: { 'map_section','map_name','player', 'ai_count', 'ai_configs' }
+        try:
+            root = os.getcwd()
+            out_path = os.path.join(root, 'spawn.ini')
+
+            player = config.get('player', {})
+            ai_list = config.get('ai_configs', [])
+            ai_count = len(ai_list)
+
+            if ai_count == 0:
+                QMessageBox.warning(self, '错误', 'AI数量为0')
+                return False
+            # helper mappings
+            def country_id(name):
+                try:
+                    if name == '随机':
+                        return random.randint(0, 30)
+                    return int(self.country_mapping.get(name, {}).get('id', 0))
+                except Exception:
+                    return 0
+
+            def pos_value(v):
+                try:
+                    if not v or v == '随机':
+                        return 0
+                    return int(v)
+                except Exception:
+                    return 0
+
+            # Settings header values (mostly defaults from example)
+            lines = []
+            lines.append('[Settings]')
+            # random-ish Name
+            name_hex = player['name'] # ''.join([random.choice('0123456789abcdef') for _ in range(12)])
+            lines.append(f'Name={name_hex}')
+            mapid = config['map_section']
+            lines.append(f'Scenario={mapid}.map')
+            # UIGameMode 根据当前选择的模式动态设置
+            current_mode_id_for_ui = self.mode_filter_combo.currentData()
+            ui_game_mode = 'Battle'  # 默认
+            if current_mode_id_for_ui and current_mode_id_for_ui in self.battle_modes:
+                ui_game_mode = self.battle_modes[current_mode_id_for_ui].get('display_name', 'Battle')
+            lines.append(f'UIGameMode={ui_game_mode}')
+            lines.append(f'UIMapName={config.get("map_name", "")}')
+            lines.append(f'MapID={config.get("map_section", "")}')
+            # PlayerCount = number of human players (assume 1 if player present)
+            lines.append(f'PlayerCount={1 if player else 0}')
+            player_country_name = player.get("country", "随机")
+            player_country_id = country_id(player_country_name)
+            if player_country_name == '随机':
+                player_country_name = self.country_list[player_country_id + 1]
+            lines.append(f'Side={player_country_id} ; {player_country_name}')
+            lines.append('IsSpectator=False')
+            lines.append('Color=0')
+            lines.append('CustomLoadScreen=Resources/l600s01.pcx')
+            lines.append(f'AIPlayers={ai_count}')
+            lines.append(f'Seed={random.randint(0, 2**31-1)}')
+            # 从 UI 控件读取用户选择的参数值
+            # --- 复选框 ---
+            cb = self.option_checkboxes
+            short_game = 'True' if cb.get('快速游戏') and cb['快速游戏'].isChecked() else 'False'
+            mcv_redeploy = 'True' if cb.get('基地重新部署') and cb['基地重新部署'].isChecked() else 'False'
+            multi_engineer = 'True' if cb.get('多位工程师') and cb['多位工程师'].isChecked() else 'False'
+            superweapons = 'True' if cb.get('超级武器') and cb['超级武器'].isChecked() else 'False'
+            build_off_ally = 'True' if cb.get('于盟友基地建设') and cb['于盟友基地建设'].isChecked() else 'False'
+            crates = 'True' if cb.get('升级工具箱') and cb['升级工具箱'].isChecked() else 'False'
+            # TODO: "自动维修建筑" 对应的 spawn.ini 参数待确认，暂不写入
+            # auto_repair = 'True' if cb.get('自动维修建筑') and cb['自动维修建筑'].isChecked() else 'False'
+
+            # --- Slider ---
+            game_speed = self.speed_slider.value()  # 范围 1-6
+            credits_val = 10000 + self.funds_slider.value() * 5000  # 范围 10000-50000
+            unit_count = self.troops_slider.value()  # 范围 0-20
+
+            # --- 地图模式 → GameMode ---
+            # mode_filter_combo 的 currentData 现在直接存储 GameMode 数值（来自 mpmodesmd.ini 的 key）
+            current_mode_id = self.mode_filter_combo.currentData()
+            # 如果选择了"全部"（None），默认使用 GameMode=3（标准遭遇战简单）
+            game_mode_val = int(current_mode_id) if current_mode_id else 3
+
+            # 获取当前模式对应的 ini 文件名，写入 spawn.ini
+            mode_ini_file = ''
+            if current_mode_id and current_mode_id in self.battle_modes:
+                mode_ini_file = self.battle_modes[current_mode_id].get('ini_file', '')
+
+            defaults = [
+                f'ShortGame={short_game}',
+                f'MCVRedeploy={mcv_redeploy}',
+                f'MultiEngineer={multi_engineer}',
+                'AlliesAllowed=True',
+                'BridgeDestroy=True',
+                f'BuildOffAlly={build_off_ally}',
+                'Ra2Mode=False',
+                'DisableGameSpeed=True',
+                f'Crates={crates}',
+                'AutoSaveInterval=0',
+                f'Credits={credits_val}',
+                f'UnitCount={unit_count}',
+                f'GameSpeed={6-game_speed}',
+                'Bases=Yes',
+                'FogOfWar=No',
+                'SidebarHack=Yes',
+                'ReconnectTimeout=1400',
+                'Protocol=0',
+                'FrameSendRate=2',
+                f'Superweapons={superweapons}',
+                'AINamesByDifficulty=Yes',
+                'Observer.ShowAIOnSidebar=Yes',
+                'SpecialHouseIsAlly=No',
+                'DefeatedBecomesObserver=Yes',
+                f'GameMode={game_mode_val}',
+            ]
+            # 如果有对应的模式 ini 文件，加入 MPModeIni 参数
+            if mode_ini_file:
+                defaults.append(f'MPModeIni={mode_ini_file}')
+            lines.extend(defaults)
+            lines.append('')
+
+            # HouseHandicaps
+            lines.append('[HouseHandicaps];游戏难度，0困难，1中等，2简单')
+            for idx, ai in enumerate(ai_list, start=2):
+                # use provided difficulty code if present, else default 5
+                try:
+                    val = int(ai.get('difficulty', 5))
+                except Exception:
+                    val = 5
+                lines.append(f'Multi{idx}={val - 4}')
+            lines.append('')
+
+            # HouseCountries
+            lines.append('[HouseCountries]; 国家类型，分别是...')
+            # player is Multi1
+            for idx, ai in enumerate(ai_list, start=2):
+                ai_country_name = ai.get("country", "随机")
+                if ai_country_name == '随机':
+                    ai_country_name = self.country_list[country_id(ai_country_name) + 1]
+                lines.append(f'Multi{idx}={country_id(ai_country_name)} ; {ai_country_name}')
+            lines.append('')
+
+            # HouseColors
+            lines.append('[HouseColors]; 国家颜色')
+            # 颜色分配策略：先处理明确颜色，再为"随机"的分配未使用的颜色，避免重复
+            all_color_indices = set(color_mapping.values())  # 所有可用颜色索引
+            used_color_indices = set()  # 已使用的颜色索引
+
+            # 收集所有参与者的颜色选择（Multi1=玩家, Multi2+=AI）
+            participants_color_raw = {}  # {multi_idx: raw_color_value}
+            participants_color_raw[1] = player.get("color", "随机")
+            for idx, ai in enumerate(ai_list, start=2):
+                participants_color_raw[idx] = ai.get("color", "随机")
+
+            # 解析明确颜色的参与者（非随机）
+            participants_color_resolved = {}  # {multi_idx: (color_name, color_index)}
+            for multi_idx, raw_color in participants_color_raw.items():
+                if raw_color and raw_color != '随机':
+                    # 明确指定了颜色
+                    if raw_color in self.color_list:
+                        # 十六进制颜色码
+                        color_text = self.color_list_to_text.get(raw_color, None)
+                        if color_text:
+                            cidx = self.color_mapping.get(color_text, 0)
+                            participants_color_resolved[multi_idx] = (color_text, cidx)
+                            used_color_indices.add(cidx)
+                        else:
+                            # 找不到对应文本，当作随机处理
+                            pass
+                    elif raw_color in self.color_mapping:
+                        # 颜色名称
+                        cidx = self.color_mapping[raw_color]
+                        participants_color_resolved[multi_idx] = (raw_color, cidx)
+                        used_color_indices.add(cidx)
+
+            # 为"随机"的参与者分配未使用的颜色
+            available_indices = list(all_color_indices - used_color_indices)
+            random.shuffle(available_indices)
+            for multi_idx, raw_color in participants_color_raw.items():
+                if multi_idx not in participants_color_resolved:
+                    # 需要随机分配
+                    if available_indices:
+                        cidx = available_indices.pop()
+                    else:
+                        # 所有颜色都用完了，从全部颜色中随机选（极端情况）
+                        cidx = random.choice(list(all_color_indices))
+                    # 反查颜色名称
+                    cname = '未知'
+                    for k, v in color_mapping.items():
+                        if v == cidx:
+                            cname = k
+                            break
+                    participants_color_resolved[multi_idx] = (cname, cidx)
+                    used_color_indices.add(cidx)
+
+            # 按 Multi 索引顺序写入
+            for multi_idx in sorted(participants_color_resolved.keys()):
+                cname, cidx = participants_color_resolved[multi_idx]
+                lines.append(f'Multi{multi_idx}={cidx} ; {cname}')
+            lines.append('')
+
+            # Alliances: 根据玩家与AI的队伍选择进行分配
+            # 规则：
+            # 1) 如果玩家选择了与部分AI相同的小队（player.team == ai.team），
+            #    则这些AI与玩家为一队，其余AI为另一队。
+            # 2) 如果玩家未与任何AI同队，则所有AI为一队，玩家为另一队。
+            # 3) 如果玩家与所有AI同队，则提示用户并中止（无法开始）。
+            total = 1 + ai_count
+            ai_indices = list(range(2, total + 1))
+
+            player_team = player.get('team', '')
+
+            def _is_random(team_val):
+                return not team_val or team_val in ('随机', '无')
+
+            # normalize AI team values and find explicit (non-random) teams
+            ai_team_vals = {}
+            for i, ai in enumerate(ai_list, start=2):
+                try:
+                    ai_team = ai.get('team', '')
+                except Exception:
+                    ai_team = ''
+                ai_team_vals[i] = ai_team
+
+            # 找出与玩家同队的AI索引（当玩家选择了明确小队）
+            player_allies = []
+            if not _is_random(player_team):
+                for i, t in ai_team_vals.items():
+                    if t == player_team:
+                        player_allies.append(i)
+
+            # 情况3：玩家与所有AI为同一小队 -> 阻止开始
+            if ai_count > 0 and len(player_allies) == ai_count:
+                try:
+                    QMessageBox.warning(self, '错误', '玩家与所有AI都在同一小队，无法开始游戏。请调整小队设置。')
+                except Exception:
+                    print('玩家与所有AI都在同一小队，无法开始游戏。')
+                return False
+
+            # 构建小队列表（每个小队为一组 house 索引）
+            teams = []
+            if not _is_random(player_team):
+                # 玩家选择了明确小队
+                if player_allies and len(player_allies) == ai_count:
+                    # handled earlier as error
+                    pass
+                elif player_allies:
+                    teams.append([1] + player_allies)
+                    others = [i for i in ai_indices if i not in player_allies]
+                    if others:
+                        teams.append(others)
+                else:
+                    # 玩家明确选择但没有AI与之同队 -> player alone, all AI together
+                    teams.append([1])
+                    if ai_indices:
+                        teams.append(ai_indices)
+            else:
+                # 玩家随机：根据 AI 中是否存在明确小队决定
+                explicit_ai = [i for i, t in ai_team_vals.items() if not _is_random(t)]
+                if not explicit_ai:
+                    # 所有 AI 也随机 -> player alone, all AI together
+                    teams.append([1])
+                    if ai_indices:
+                        teams.append(ai_indices)
+                else:
+                    # 存在至少一个明确小队：以出现最多的明确小队标签作为主队 C
+                    from collections import Counter
+                    labels = [ai_team_vals[i] for i in explicit_ai]
+                    most_common = Counter(labels).most_common(1)[0][0]
+                    teamC = [i for i, t in ai_team_vals.items() if _is_random(t) or t == most_common]
+                    # player 单独为一队，其他（包含随机和匹配 most_common 的 AI）为另一队
+                    teams.append([1])
+                    if teamC:
+                        teams.append(teamC)
+
+            # 建立 house -> 同队成员 列表（不包含自身）
+            house_to_allies = {}
+            for team in teams:
+                for h in team:
+                    house_to_allies[h] = [x - 1 for x in team if x != h]
+
+            # 写入每个 AI（Multi2..MultiN）的 Alliances 节（仅当有盟友时写入）
+            eng = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
+            for idx in range(2, total + 1):
+                allies = house_to_allies.get(idx, [])
+                if not allies:
+                    continue
+                lines.append(f'[Multi{idx}_Alliances]')
+                for i in range(len(allies)):
+                    lines.append(f'HouseAlly{eng[i]}={allies[i]}')
+                lines.append('')
+
+            # SpawnLocations: 先写用户指定的位置，其余随机分配
+            lines.append('[SpawnLocations] ; 国家在地图中的位置')
+            total_slots = 1 + ai_count
+            # 可用位置池: 1..total_slots
+            available = list(range(1, total_slots + 1))
+            assigned = {}
+
+            # 玩家位置优先写入（若有效）
+            ppos = pos_value(player.get('position', '随机'))
+            if ppos and 1 <= ppos <= total_slots:
+                assigned[1] = ppos
+                if ppos in available:
+                    available.remove(ppos)
+            else:
+                assigned[1] = None
+
+            # AI 指定位置优先写入（若有效且未被占用）
+            for idx, ai in enumerate(ai_list, start=2):
+                aval = pos_value(ai.get('position', '随机'))
+                if aval and 1 <= aval <= total_slots and aval not in assigned.values():
+                    assigned[idx] = aval
+                    if aval in available:
+                        available.remove(aval)
+                else:
+                    assigned[idx] = None
+
+            # 随机分配剩余位置
+            random.shuffle(available)
+            for house in range(1, total_slots + 1):
+                if assigned.get(house) is None:
+                    assigned[house] = available.pop(0) if available else 0
+
+            # 写入最终位置
+            for house in range(1, total_slots + 1):
+                lines.append(f'Multi{house}={assigned.get(house, 0) - 1}')
+            lines.append('')
+
+            # write file
+            with open(out_path, 'w', encoding='utf-8') as f:
+                f.write('\n'.join(lines))
+
+            try:
+                pass
+                # QMessageBox.information(self, '已生成', f'已生成 {out_path}')
+            except Exception:
+                print(f'生成 spawn.ini: {out_path}')
+            return True
+        except Exception as e:
+            logging.error(f'[SinglePlayerWindow] 生成 spawn.ini 失败: {e}')
+            try:
+                QMessageBox.warning(self, '错误', f'生成 spawn.ini 失败: {e}')
+            except Exception:
+                print(f'生成 spawn.ini 失败: {e}')
+            return False

@@ -1,0 +1,588 @@
+# -*- coding: utf-8 -*-
+"""版本控制与更新 Mixin
+
+包含版本检查、更新下载、版本切换、首次运行下载等功能。
+"""
+import os
+import re
+import sys
+import logging
+import subprocess
+import traceback
+
+from shutil import rmtree
+
+from PyQt5 import QtCore
+from PyQt5.QtWidgets import QMessageBox
+
+from launcher_lib.core.helpers import (
+    error_msg,
+    get_url,
+    copyfile_force,
+    removefile_force,
+    is_contain_chinese_space,
+    proc_exist_ra2,
+    subrun,
+)
+from launcher_lib.core.logger import log_info, log_error, log_warning
+
+_translate = QtCore.QCoreApplication.translate
+
+
+class VersionMixin:
+    """版本控制与更新相关方法的 Mixin"""
+
+    def control_version(self):
+        log_info('[version_mixin.py] VersionMixin.control_version: 开始检查版本状态')
+        def validate_version_is_newest(v, cv):  # 判断本地是否是最新版
+            if '_test' in cv:
+                cv = cv.replace('_test', '')
+                cv = cv.split('.')
+            if '_test' in v:
+                v = v.replace('_test', '')
+                v = v.split('.')
+            for i in range(len(cv)):
+                try:
+                    if int(cv[i]) < int(v[i]):  # 云端版本号大于本地版本号，说明本地不是最新版
+                        return False
+                except Exception as e:
+                    logging.error('validate_version_is_newest int error')
+                    return True
+            return True
+        
+        if not self.is_inner:  # and '_test' in self.test_version: # 非内测，处理要方便很多
+            self.newest_version = self.release_version
+            # 检查本地是否是最新版，然后显示右上角对应的文字变化
+            is_new = validate_version_is_newest(
+                self.newest_version, self.current_version)
+
+            if is_new:  # 如果本地是最新版，则不需要改变任何东西
+                log_info(f'[version_mixin.py] VersionMixin.control_version: 当前版本 {self.current_version} 已是最新')
+                self.ui.label_78.setText(_translate(
+                    "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
+                self.update_window.modify_update_game(
+                    0, self.newest_version, self.current_version)  # 0表示不提示版本落后，没有更新按钮
+            else:
+                log_info(f'[version_mixin.py] VersionMixin.control_version: 发现新版本 {self.newest_version}，当前 {self.current_version}', force=True)
+                self.update_window.modify_update_game(
+                    1, self.newest_version, self.current_version)  # 1表示需要更新
+        else:
+            if self.release_version_history is None:
+                logging.info('内测玩家尚未首次安装')
+                self.newest_version = self.release_version
+                self.ui.label_78.setText(_translate(
+                    "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
+                self.update_window.modify_update_game(
+                    0, self.newest_version, self.current_version, self.test_version_history)  # 0表示不提示版本落后，没有更新按钮
+            elif self.release_version_history == self.release_version: # 说明玩家正式版本最新，只需要检查测试版了
+                if self.test_version_history is None or self.test_version_history != self.test_version: # 玩家未更新过内测版或者内测版本更低，说明需要更新
+                    self.newest_version = self.test_version
+                    self.update_window.modify_update_game(
+                        1, self.newest_version, self.current_version, self.test_version_history) 
+                else:
+                    logging.info('内测玩家内测版本为最新版')
+                    self.newest_version = self.test_version
+                    self.ui.label_78.setText(_translate(
+                        "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
+                    self.update_window.modify_update_game(
+                        0, self.newest_version, self.current_version, self.test_version_history)  # 0表示不提示版本落后，没有更新按钮
+            else: # 说明玩家的正式版也没更新好
+                self.newest_version = self.release_version # 当前需要先将正式版更新好
+                # 这种情况下，内测玩家的current_version无论是正式还是内测都要比release_version低。【属于正式版刚发布的情形】
+                self.update_window.modify_update_game(
+                    1, self.newest_version, self.current_version, self.test_version_history, self.release_version_history)  # 1表示需要更新
+
+    def _switch_version(self, cv, rv, tv):
+        def remove_files(version):
+            base_path = os.path.join(self.temp_path, version)
+            file_list = os.listdir(base_path)
+            for filename in file_list:
+                if '_' in filename or 'zip' in filename or 'version' in filename or 'manifest' in filename:
+                    continue
+                delete_path = f'./{filename}'
+                if os.path.exists(delete_path):
+                    removefile_force(delete_path)
+
+        def get_files(version):
+            base_path = os.path.join(self.temp_path, version)
+            file_list = os.listdir(base_path)
+            output = []
+            for filename in file_list:
+                if version == 'release':
+                    if '.txt' in filename or '.zip' in filename or '.json' in filename:
+                        continue
+                    lens = len(filename.split('_'))
+                    if lens > 2:
+                        continue
+                    if '_' in filename:
+                        filename = filename.split('_')[0]
+                else:
+                    if '.txt' in filename or '.zip' in filename or '.json' in filename or '_' in filename:
+                        continue
+                output.append(filename)
+            output = list(set(output))
+            return output
+
+        log_info(f'[version_mixin.py] VersionMixin._switch_version: 开始切换版本 cv={cv} rv={rv} tv={tv}', force=True)
+        logging.info('开始切换版本')
+
+        test_files = get_files('test')
+        release_files = get_files('release')
+
+        if cv == rv:  # 如果当前版本是正式版
+            # 正式 → 内测：只操作内测版涉及的文件（test_files），不涉及的文件留在根目录不动
+            file_replaced = test_files
+            file_tobe_saved_path = os.path.join(self.temp_path, 'release') + '/'
+            file_tobe_used_path = os.path.join(self.temp_path, 'test') + '/'
+            file_tobe_used = tv
+            label = 'test'
+        else:  # 反之
+            # 内测 → 正式：同样只操作内测版涉及的文件（test_files），恢复这些文件的正式版版本
+            file_replaced = test_files
+            file_tobe_saved_path = os.path.join(self.temp_path, 'test') + '/'
+            file_tobe_used_path = os.path.join(self.temp_path, 'release') + '/'
+            file_tobe_used = rv
+            label = 'release'
+
+        for fi in file_replaced:
+            target_path = os.path.join(file_tobe_saved_path, fi)
+            # 根目录有该文件、且缓存中尚未备份，则补充到缓存
+            if os.path.exists(fi) and not os.path.exists(target_path):
+                copyfile_force(fi, target_path)
+
+        # 只删除 file_replaced 中涉及的文件，不涉及的文件留在根目录不动
+        for fi in file_replaced:
+            delete_path = f'./{fi}'
+            if os.path.exists(delete_path):
+                removefile_force(delete_path)
+
+        self.current_version = file_tobe_used
+
+        for n in file_replaced:
+            src_path = file_tobe_used_path + n
+            src_path_versioned = file_tobe_used_path + n + '_' + self.current_version
+            if os.path.exists(src_path):
+                copyfile_force(src_path, n)
+            elif os.path.exists(src_path_versioned):
+                copyfile_force(src_path_versioned, n)
+            else:
+                log_warning(f'[version_mixin.py] VersionMixin._switch_version: 切换时找不到文件 {n}，跳过')
+
+        self.ui.label_78.setText(_translate(
+            "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
+
+        if label == 'test':
+            self.update_window.ui.label_9.setText(_translate(
+                "MainWindow", f"您现在为内测服版本{self.current_version}"))
+            # QMessageBox.information(self, "切换成功", f"已从内测版本切换为正式版本")
+        else:
+            self.update_window.ui.label_9.setText(_translate(
+                "MainWindow", f"您现在为正式服版本{self.current_version}"))
+            # QMessageBox.information(self, "切换成功", f"已从正式版本切换为内测版本")
+        self.control_version()
+        with open(self.paths.version_filename, 'w') as f:
+            f.write(self.current_version)
+
+        log_info('[version_mixin.py] VersionMixin._switch_version: 版本切换成功', force=True)
+        logging.info('切换版本成功')
+
+    def switch_version(self):
+        log_info('[version_mixin.py] VersionMixin.switch_version: 用户触发版本切换', force=True)
+        '''
+            self.current_version: 玩家当前启动器的版本
+            self.newest_version: 玩家理论上能达到的最新版本【正式玩家就是最新正式版，内测玩家就是内测版】= self.release_version or self.test_version
+            self.release_version: 最新正式版
+            self.test_version: 最新内测版
+            self.test_version_history: 玩家本地下载好的最新内测版【版本号<=最新内测版】
+        '''
+        exe_running = proc_exist_ra2()
+        if exe_running is True:
+            QMessageBox.warning(self, "版本切换警告", "游戏正在运行，请关闭游戏后再切换版本", QMessageBox.Ok)
+            self.update_window.activateWindow()
+            return
+         
+        # self.update_window.ui.pushButton_4.setDisabled(True)
+        is_ok = self._switch_version(
+            self.current_version, self.release_version_history, self.test_version_history)
+        # self.update_window.ui.pushButton_4.setDisabled(False)
+
+    def first_runing_download(self):
+        log_info('[version_mixin.py] VersionMixin.first_runing_download: 开始首次运行必要组件下载', force=True)
+        logging.info('开始第一次运行的必要组件下载')
+        is_download = self.update_window.first_runing_download(self.newest_version)
+        if is_download:
+            with open(self.paths.first_run_cc, 'w') as f:
+                f.write('0')
+                self.first_run = '0'
+            self.ui.pushButton_7.setText(_translate("MainWindow", "多人游戏"))
+            self.ui.pushButton_singleplayer.show()  # 下载完成后显示单人游戏按钮
+            # self.ui.label_76.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">启动游戏</p></body></html>"))
+            log_info('[version_mixin.py] VersionMixin.first_runing_download: 首次下载成功', force=True)
+            logging.info('下载成功')
+            with open(self.paths.release_version_history_lst, 'w') as f:
+                f.write(self.newest_version)
+            self.user_config.set('release_version_history', self.newest_version)
+            self.user_config.save_if_dirty()
+            logging.info('写入release history version成功')
+            self.release_version_history = self.newest_version
+        else:
+            log_error('[version_mixin.py] VersionMixin.first_runing_download: 首次下载失败')
+            logging.error('下载失败')
+
+    def update_games(self):
+        log_info('[version_mixin.py] VersionMixin.update_games: 开始更新游戏', force=True)
+        # self.update_window.ui.label_5.show()
+        logging.info('开始更新游戏')
+        tv = self.test_version_history
+        if tv is None: # 正式版本玩家
+            tv = self.current_version # tv是本地最高版本, self.newest_version是线上最高版本
+        else:
+            if '_test' in self.newest_version and '_test' not in self.current_version or \
+                '_test' not in self.newest_version and '_test' in self.current_version: # 如果内测人员在更新时处于正式版/内测版，需要切换到内测版/正式版进行更新
+                self.switch_version()
+        is_update = self.update_window.update_games(self.newest_version, tv)
+        if is_update:
+            self.ui.label_78.setText(_translate(
+                "MainWindow", f"<html><head/><body><p align=\"center\">{self.newest_version}</p></body></html>"))
+            self.current_version = self.newest_version
+            log_info('[version_mixin.py] VersionMixin.update_games: 游戏更新成功', force=True)
+            logging.info('更新成功')
+            # 记录本次更新下载的历史版本
+            if '_test' in self.newest_version:
+                with open(self.paths.test_version_history_lst, 'w') as f:
+                    f.write(self.newest_version)
+                logging.info('写入test history version成功')
+                self.test_version_history = self.newest_version
+                self.user_config.set('test_version_history', self.newest_version)
+            else:
+                with open(self.paths.release_version_history_lst, 'w') as f:
+                    f.write(self.newest_version)
+                logging.info('写入release history version成功')
+                self.release_version_history = self.newest_version
+                self.user_config.set('release_version_history', self.newest_version)
+            self.user_config.save_if_dirty()
+        else:
+            log_error('[version_mixin.py] VersionMixin.update_games: 游戏更新失败')
+            logging.error('更新失败')
+
+    def test_is_newest(self):
+        def validate_version_is_newest(v, cv):  # 判断本地是否是最新版
+            if '_test' in cv:
+                cv = cv.replace('_test', '')
+                cv = cv.split('.')
+            if '_test' in v:
+                v = v.replace('_test', '')
+                v = v.split('.')
+            for i in range(len(cv)):
+                try:
+                    if int(cv[i]) < int(v[i]):  # 云端版本号大于本地版本号，说明本地不是最新版
+                        return False
+                except Exception as e:
+                    logging.error('validate_version_is_newest int error')
+                    return True
+            return True
+
+        urls = [self.paths.url_test_version,
+                self.paths.url_release_version,]
+
+        # 下载内测版本更新信息
+        if not os.path.exists(os.path.join(self.paths.test_dir, self.paths.version_filename)):
+            try:
+                get_url(urls[0], self.test_path)
+                # 读取版本信息
+                data = self.read_file(os.path.join(self.paths.test_dir, self.paths.version_filename), single=True)
+                # with open('.temp/test/version.txt', 'r') as f:
+                #     data = f.readline()
+                version = data.strip('\n')
+                self.connect_network = True
+            except Exception as e:
+                logging.critical(repr(e))
+                logging.error('获取test_version失败....')
+                version = self.current_version
+                self.connect_network = False
+        else:
+            data = self.read_file(os.path.join(self.paths.test_dir, self.paths.version_filename), single=True)
+            version = data.strip('\n')
+        self.test_version = version
+        logging.info('获取内测版本信息')
+
+        # 下载正式版本更新信息
+        if not os.path.exists(os.path.join(self.paths.release_dir, self.paths.version_filename)):
+            try:
+                get_url(urls[1], self.release_path)
+                # 读取版本信息
+                data = self.read_file(os.path.join(self.paths.release_dir, self.paths.version_filename), single=True)
+                version = data.strip('\n')
+                self.connect_network = True
+            except Exception as e:
+                logging.critical(repr(e))
+                logging.error('获取release_version失败....')
+                version = self.current_version
+                self.connect_network = False
+        else:
+            data = self.read_file(os.path.join(self.paths.release_dir, self.paths.version_filename), single=True)
+            version = data.strip('\n')
+        self.release_version = version
+        logging.info('获取正式版本信息')
+
+        self.update_window.is_inner = self.is_inner
+        self.control_version()
+
+        # 检查是否是第一次打开启动器且缺少mix文件（完完全全的新手）
+        if self.first_run == '0':
+            self.update_window.modify_first_run(
+                False)  # 如果不是第一次运行，则不显示下载按钮和输入密码按钮
+        else:
+            self.update_window.modify_first_run(True)  # 如果是第一次运行，则需要某些选项不显示
+
+        # 检查版本切换
+        self.update_window.modify_switch_version(self.current_version)
+
+        # 检查启动器更新
+        self.update_window.check_launcher_version(self.local_launcher_verion)
+
+    def update_game(self):
+        log_info('[version_mixin.py] VersionMixin.update_game: 打开更新窗口', force=True)
+        try:
+            self.sound_play()
+            log_info('[version_mixin.py] VersionMixin.update_game: 检查游戏路径')
+            logging.info('检查游戏路径')
+            if is_contain_chinese_space(self.realpath):
+                # QMessageBox.warning(self, "警告", "如果在不学习,你会被淘汰", QMessageBox.Cancel)
+                QMessageBox.critical(self, "运行错误", f"请将世界战火放置在不含中文的路径下")
+                return
+            if not self.update_over:
+                QMessageBox.information(self, "温馨提示", f"正在加载更新信息，此过程需要3~5秒，点击OK以继续")
+            log_info('[version_mixin.py] VersionMixin.update_game: 检查服务器版本更新情况')
+            logging.info('检查服务器版本更新情况')
+            self.test_is_newest()
+            self.update_window.show()
+            if self.first_run:
+                self.update_window.ui.tabWidget.setCurrentIndex(0)
+            else:
+                self.update_window.ui.tabWidget.setCurrentIndex(1)
+        except Exception as e:
+            QMessageBox.critical(None, "启动器崩溃错误", f"请把当前弹窗截图发送给二老板或管理员\n{traceback.format_exc()}")
+            logging.error(e)
+            logging.error(traceback.format_exc())
+
+    def get_newest_mix(self, name, path):
+        def is_newest_version(v, cv):  # 判断本地是否是最新版
+            if '_test' in cv:
+                cv = cv.replace('_test', '')
+                cv = cv.split('.')
+            if '_test' in v:
+                v = v.replace('_test', '')
+                v = v.split('.')
+            for i in range(len(cv)):
+                try:
+                    if int(cv[i]) > int(v[i]):
+                        return True
+                except Exception as e:
+                    logging.error('is_newest_version int error')
+                    logging.error(e)
+                    return False
+            return False
+        prename = name.split('.')[0]
+        files = os.listdir(path)
+        versions = []
+        num = 0
+        for f in files:
+            if prename in f:
+                num += 1
+                version = f.split('_')[-1]
+                versions.append(version)
+        versions = list(set(versions))
+        if not versions:
+            return
+        newv = versions[0]
+        for i in range(1, len(versions)):
+            if is_newest_version(newv, versions[i]):
+                newv = versions[i]
+        if num == 1:
+            newfilename = f'{prename}.mix_{newv}'
+            try:
+                copyfile_force(os.path.join(self.release_path, newfilename), os.path.join(self.release_path, f'{prename}.mix'))
+            except Exception as e:
+                logging.error('is_newest_version copyfile error')
+                logging.error(e)
+                pass
+        else:
+            pass
+
+    def init_game_file(self):
+        def version_to_list(version):
+            """把版本号字符串转成数字列表"""
+            return [int(x) for x in version.split('.')]
+        
+        def is_version_smaller(v1, v2):
+            """比较 v1 是否小于 v2"""
+            v1_list = version_to_list(v1)
+            v2_list = version_to_list(v2)
+            for a, b in zip(v1_list, v2_list):
+                if a < b:
+                    return True
+                elif a > b:
+                    return False
+            return len(v1_list) < len(v2_list)
+
+        filenames = self.paths.update_filenames
+        for f in filenames:
+            path = os.path.join(self.release_path, f)
+            if os.path.exists(path):
+                continue
+            self.get_newest_mix(f, self.release_path)
+
+        delete_filenames = list(self.paths.legacy_delete_filenames)
+        for name in self.paths.legacy_delete_temp_filenames:
+            delete_filenames.append(os.path.join(self.temp_path, name))
+        for i in range(15, 19):
+            delete_filenames.append(os.path.join(self.temp_path, f'1.{i}.zip'))
+        for name in delete_filenames:
+            if os.path.exists(name):
+                try:
+                    os.remove(name)
+                except Exception as e:
+                    logging.error(f'init_game_file delete {name} failed')
+                    logging.error(e)
+                    continue
+        for i in range(15, 19):
+            delete_dir = os.path.join(self.temp_path, f'1.{i}')
+            if os.path.exists(delete_dir):
+                try:
+                    rmtree(delete_dir)
+                except Exception as e:
+                    logging.error(f'init_game_file rmtree {delete_dir} failed')
+                    logging.error(e)
+                    continue
+        
+        version_pattern = re.compile(r'\d+\.\d+\.\d+\.\d+$')
+        for filename in os.listdir(self.release_path):
+            filepath = os.path.join(self.release_path, filename)
+            if not os.path.isfile(filepath):
+                continue
+            if '_' not in filename:
+                continue
+            base, possible_version = filename.rsplit('_', 1)
+            if version_pattern.fullmatch(possible_version):
+                if '_test' in self.current_version:
+                    continue
+                if is_version_smaller(possible_version, self.current_version):
+                    try:
+                        os.remove(filepath)
+                    except Exception as e:
+                        logging.error(f'init_game_file delete {filepath} failed')
+                        logging.error(e)
+                        continue
+                    
+        server_name = 'CLICK_WAW'
+        removecmd2 = f'sc delete {server_name}'
+        checkcmd = f'nssm status {server_name}'
+        stopcmd = f'nssm stop {server_name}'
+        result = subrun(
+                checkcmd, stdout=subprocess.PIPE, text=True, shell=True)
+        if result is None:
+            return
+        try:
+            code = result.returncode
+            output = result.stdout
+            if code != 0:
+                return 0
+            if code == 0 and ('SERVICE_RUNNING' in output or 'SERVICE_PAUSED' in output):
+                logging.info(f'检测到老式连点器服务正在运行中，正在终止...')
+                subrun(stopcmd, shell=True)
+                subrun(removecmd2, shell=True)
+                logging.info(f'已删除老式连点器服务')
+        except Exception as e:
+            logging.error('init_game_file nssm server detect error')
+            logging.error(e)
+
+    def _init_version_and_resolution(self):
+        """初始化版本信息、分辨率设置、全屏/窗口化"""
+        log_info('[version_mixin.py] VersionMixin._init_version_and_resolution: 开始初始化版本和分辨率', force=True)
+        # 当前目录的绝对路径
+        path = sys.argv[0]
+        path = path.replace('\\', '/')
+        path_split = path.split('/')
+        self.realpath = '/'.join(path_split[:-1])
+
+        # 检测是否是第一次运行
+        data = self.read_file(self.paths.first_run_cc, single=True)
+        self.first_run = data[0]
+        if self.first_run == '1':
+            self.ui.pushButton_7.setText(_translate(
+                "MainWindow", "安装游戏"))
+            self.ui.pushButton_singleplayer.hide()  # 首次运行未安装游戏，隐藏单人游戏按钮
+            log_info('[version_mixin.py] VersionMixin._init_version_and_resolution: 检测到首次运行', force=True)
+            logging.info('检测到是首次运行')
+        else:
+            self.ui.pushButton_singleplayer.show()  # 非首次运行，显示单人游戏按钮
+            log_info('[version_mixin.py] VersionMixin._init_version_and_resolution: 非首次运行')
+            logging.info('检测到不是首次运行')
+
+        # 读取本地版本信息
+        logging.info('读取本地版本信息')
+        if self.first_run == '1':
+            url = self.paths.url_release_version
+            try:
+                get_url(url, self.release_path)
+                copyfile_force(os.path.join(self.paths.release_dir, self.paths.version_filename), self.paths.version_filename)
+                current_version = self.read_file(self.paths.version_filename, single=True)
+                logging.info(f'下载最新正式版本信息')
+            except Exception as e:
+                current_version = self.read_file(self.paths.version_filename, single=True)
+                self.connect_network = False
+                logging.critical(repr(e))
+                logging.error('读取本地版本信息：无法连接服务器，网络不佳...')
+        else:
+            current_version = self.read_file(self.paths.version_filename, single=True)
+        current_version = current_version.strip('\n')
+        self.current_version = current_version
+        log_info(f'[version_mixin.py] VersionMixin._init_version_and_resolution: 当前版本 = {self.current_version}')
+        self.ui.label_78.setText(_translate(
+            "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
+
+        # 读取启动器本地版本信息
+        try:
+            self.local_launcher_verion = self.read_file(os.path.join(self.temp_path, self.paths.launcher_version_filename), single=True)
+        except Exception as e:
+            self.local_launcher_verion = '1.15'
+            logging.error('读取本地启动器版本信息错误，默认以最早版本1.15为准')
+            logging.error(e)
+
+        # 导入自定义分辨率
+        logging.info('初始化分辨率')
+        self.fixed_resolusion = list(self.paths.fixed_resolutions)
+        data = self.read_file(self.inifile_path)
+        rw, rh, rwi, rhi, data = self.get_screen_wh(data)
+        self.screen_x = rw
+        self.screen_y = rh
+        reso = f'{rw}x{rh}'
+        if reso not in self.fixed_resolusion:
+            self.fixed_resolusion.append(reso)
+            self.ui.comboBox.addItem(reso)
+        reso_index = self.fixed_resolusion.index(reso)
+        self.ui.comboBox.setCurrentIndex(reso_index)
+        self.ui.comboBox.currentIndexChanged.connect(
+            self.resolusion_indexChange)
+        
+        # 初始化设置全屏 or窗口化（从统一配置读取）
+        self.screen_path = self.paths.screen_lst  # 保留兼容引用
+        self.screen_set = 1 if self.user_config.get('screen_set', False) else 0        
+        if not self.screen_set:
+            data = self.read_file(self.inifile_path)
+            if self.desktop_width > 1080 and self.desktop_height > 1080:
+                logging.info('检测到分辨率大于1080，自动设置全屏')  
+                self.button13(True)
+                data[rwi] = f'ScreenWidth={rw}\n'
+                data[rhi] = f'ScreenHeight={rh}\n'
+                self.modify_resolusion(reso=f'{rw}x{rh}', from_selector=False)
+            else:
+                logging.info('检测到分辨率不大于1080，自动设置窗口化')
+                self.set_windowed(True)
+                data[rwi] = f'ScreenWidth={self.desktop_width}\n'
+                data[rhi] = f'ScreenHeight={self.desktop_height}\n'
+                self.modify_resolusion(reso=f'{self.desktop_width}x{self.desktop_height}', from_selector=False)
+            with open(self.inifile_path, 'w') as f:
+                for d in data:
+                    f.write(d)

@@ -1,0 +1,510 @@
+# -*- coding: utf-8 -*-
+"""
+游戏原生协议大厅发现模块
+
+基于 lan_lobby_full.py 的协议逆向成果，将游戏原生 UDP 5000 端口的
+CommHeader + GlobalPacketType 协议封装为 PyQt5 QThread，供启动器多人联机使用。
+
+协议说明：
+- 通信层：CommHeader(20字节) + GlobalPacketType(455字节) = 475字节UDP包
+- 端口：UDP 5000（游戏原生大厅端口）
+- Command 枚举：
+    2  = NET_ANSWER_GAME    - 房间信息回应
+    3  = NET_QUERY_GAME     - 查询房间
+    4  = NET_ANSWER_PLAYER  - 回应玩家查询
+    5  = NET_CHAT           - 聊天消息
+    6  = NET_MESSAGE        - 系统消息
+    7  = NET_SIGN_OFF       - 下线通知
+    8  = NET_SIGN_OFF_EX    - 扩展下线通知
+    10 = NET_PLAYER_HERE    - 我在线广播（大厅心跳）
+    11 = NET_GAME_OPTIONS   - 游戏选项/房间详细信息
+    12 = NET_QUERY_PLAYER   - 查询玩家
+"""
+
+import socket
+import struct
+import time
+import threading
+import logging
+
+from PyQt5.QtCore import QThread, pyqtSignal
+
+
+# ============================================================
+# 协议常量（与 lan_lobby_full.py 完全一致）
+# ============================================================
+
+COMM_HEADER_SIZE = 20
+GLOBAL_PACKET_MAX_SIZE = 455
+MAX_PACKET_SIZE = COMM_HEADER_SIZE + GLOBAL_PACKET_MAX_SIZE  # 475
+
+CMD_ANSWER_GAME = 2
+CMD_QUERY_GAME = 3
+CMD_ANSWER_PLAYER = 4
+CMD_CHAT = 5
+CMD_MESSAGE = 6
+CMD_SIGN_OFF = 7
+CMD_SIGN_OFF_EX = 8
+CMD_PLAYER_HERE = 10
+CMD_GAME_OPTIONS = 11
+CMD_QUERY_PLAYER = 12
+
+CMD_NAMES = {
+    2: "ANSWER_GAME", 3: "QUERY_GAME", 4: "ANSWER_PLAYER",
+    5: "CHAT", 6: "MESSAGE", 7: "SIGN_OFF", 8: "SIGN_OFF_EX",
+    10: "PLAYER_HERE", 11: "GAME_OPTIONS", 12: "QUERY_PLAYER",
+}
+
+COMM_MAGIC = 0xAAAA
+DEFAULT_PORT = 5000
+
+
+# ============================================================
+# 数据包构建/解析（与 lan_lobby_full.py 完全一致）
+# ============================================================
+
+class CommHeader:
+    """通信头部（20字节）"""
+    def __init__(self):
+        self.magic = COMM_MAGIC
+        self.code = 1
+        self.packet_id = 0
+        self._raw_extra = b'\x00' * 13
+
+    @classmethod
+    def from_bytes(cls, data):
+        if len(data) < COMM_HEADER_SIZE:
+            return None
+        hdr = cls()
+        hdr.magic = struct.unpack_from('<H', data, 0)[0]
+        hdr.code = data[2]
+        hdr.packet_id = struct.unpack_from('<I', data, 3)[0]
+        hdr._raw_extra = data[7:20]
+        return hdr
+
+    def to_bytes(self):
+        buf = bytearray(COMM_HEADER_SIZE)
+        struct.pack_into('<H', buf, 0, self.magic)
+        buf[2] = self.code
+        struct.pack_into('<I', buf, 3, self.packet_id)
+        buf[7:20] = self._raw_extra
+        return bytes(buf)
+
+
+class GlobalPacket:
+    """全局数据包"""
+    def __init__(self, command=0, name=""):
+        self.command = command
+        self.name = name
+        name_len = len(name.encode('ascii', errors='replace'))
+        self.extra_data = b'\x00' * (GLOBAL_PACKET_MAX_SIZE - 4 - name_len - 1)
+
+    @classmethod
+    def from_bytes(cls, data):
+        if len(data) < 4:
+            return None
+        pkt = cls()
+        pkt.command = struct.unpack_from('<I', data, 0)[0]
+        name_data = data[4:]
+        null_pos = name_data.find(b'\x00')
+        if null_pos >= 0:
+            pkt.name = name_data[:null_pos].decode('ascii', errors='replace')
+        else:
+            pkt.name = name_data.decode('ascii', errors='replace')
+        pkt.extra_data = data[4:]
+        return pkt
+
+    def to_bytes(self):
+        buf = bytearray(GLOBAL_PACKET_MAX_SIZE)
+        struct.pack_into('<I', buf, 0, self.command)
+        name_bytes = self.name.encode('ascii', errors='replace')
+        buf[4:4 + len(name_bytes)] = name_bytes
+        return bytes(buf)
+
+
+def build_packet(command, name, packet_id=0):
+    """构建完整的网络包"""
+    hdr = CommHeader()
+    hdr.packet_id = packet_id
+    pkt = GlobalPacket(command, name)
+    return hdr.to_bytes() + pkt.to_bytes()
+
+
+def parse_packet(data):
+    """解析收到的网络包"""
+    if len(data) < COMM_HEADER_SIZE + 4:
+        return None, None
+    hdr = CommHeader.from_bytes(data[:COMM_HEADER_SIZE])
+    pkt = GlobalPacket.from_bytes(data[COMM_HEADER_SIZE:])
+    return hdr, pkt
+
+
+# ============================================================
+# 大厅发现线程
+# ============================================================
+
+class GameLobbyDiscovery(QThread):
+    """
+    游戏原生协议大厅发现线程
+
+    功能：
+    1. 绑定 UDP 5000 端口，被动接收 PLAYER_HERE 广播（大厅玩家）
+    2. 主动发送 QUERY_GAME 广播，收集 ANSWER_GAME 回应（房间列表）
+    3. 主动发送 QUERY_PLAYER 广播，发现房间内玩家
+
+    信号：
+    - lobby_players_updated(dict): 大厅在线玩家 {ip: {'name': str, 'last_seen': float}}
+    - game_rooms_updated(dict): 游戏房间 {room_key: {'host_ip', 'host_name', 'players', ...}}
+    - debug_packet(str, str, str): 调试用，(src_ip, command_name, name)
+    """
+
+    lobby_players_updated = pyqtSignal(dict)  # {ip: {'name': str, 'last_seen': float}}
+    game_rooms_updated = pyqtSignal(dict)      # {room_key: room_info_dict}
+    debug_packet = pyqtSignal(str, str, str)   # (src_ip, cmd_name, name)
+
+    def __init__(self, port=DEFAULT_PORT, my_name="WAW_Launcher",
+                 bind_addr='0.0.0.0', parent=None):
+        super().__init__(parent)
+        self.port = port
+        self.my_name = my_name
+        self.bind_addr = bind_addr
+        self._running = False
+        self._sock = None
+        self._packet_id_counter = 1
+        self._local_ips = set()
+        self.debug = False
+
+        # 大厅玩家 {ip: {'name': str, 'last_seen': float}}
+        self._lobby_players = {}
+        # 房间列表 {room_key: room_info}
+        self._game_rooms = {}
+        # 锁
+        self._lock = threading.Lock()
+
+        # ---- 房主模式：是否需要回应 QUERY_GAME ----
+        self._is_hosting = False
+        self._host_room_info = {}  # 当 is_hosting=True 时，这是要回应的房间信息
+
+    # ============================================================
+    # 房主模式控制
+    # ============================================================
+
+    def set_hosting(self, hosting, room_info=None):
+        """
+        设置是否处于房主模式。
+        当 hosting=True 时，收到 QUERY_GAME 会自动回应 ANSWER_GAME。
+        room_info: {'room_name', 'host_name', 'map_name', 'current_players', 'max_players'}
+        """
+        with self._lock:
+            self._is_hosting = hosting
+            if room_info:
+                self._host_room_info = room_info
+            else:
+                self._host_room_info = {}
+        logging.info(f'[GameLobbyDiscovery] 房主模式: {hosting}')
+
+    # ============================================================
+    # 线程主循环
+    # ============================================================
+
+    def run(self):
+        self._running = True
+
+        # 获取本机 IP
+        self._local_ips = self._get_local_ips()
+
+        # 创建 UDP socket
+        self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+
+        # SO_REUSEPORT (Linux 3.9+) 允许多个 socket 绑定同一端口
+        # 内核将广播包分发给所有绑定 socket，实现同机多实例
+        try:
+            self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+            logging.info('[GameLobbyDiscovery] SO_REUSEPORT 已启用（支持同机多实例）')
+        except (AttributeError, OSError):
+            logging.debug('[GameLobbyDiscovery] SO_REUSEPORT 不可用（可能不是 Linux 3.9+）')
+
+        try:
+            self._sock.bind((self.bind_addr, self.port))
+        except OSError as e:
+            logging.error(f'[GameLobbyDiscovery] 绑定端口 {self.port} 失败: {e}')
+            logging.error(f'[GameLobbyDiscovery] 可能游戏已在运行，端口被占用。')
+            return
+
+        self._sock.settimeout(1.0)
+        logging.info(f'[GameLobbyDiscovery] 已绑定 UDP {self.port}，开始监听...')
+
+        # 启动心跳发送线程
+        heartbeat_thread = threading.Thread(target=self._heartbeat_loop, daemon=True)
+        heartbeat_thread.start()
+
+        # 启动清理线程
+        cleanup_thread = threading.Thread(target=self._cleanup_loop, daemon=True)
+        cleanup_thread.start()
+
+        # 主接收循环
+        while self._running:
+            try:
+                data, addr = self._sock.recvfrom(65535)
+            except socket.timeout:
+                continue
+            except OSError:
+                if self._running:
+                    continue
+                break
+
+            src_ip, src_port = addr
+
+            # 跳过自己发的包
+            if src_ip in self._local_ips:
+                continue
+
+            # =====================================================
+            # 第一步：capture_lan_packets 方式 —— 直接从偏移24提取名字
+            # =====================================================
+            # gamemd.exe 的广播包结构：
+            #   offset 0-19:  CommHeader (20字节)
+            #   offset 20-23: Command DWORD (4字节, LE)
+            #   offset 24+:   玩家名字 (null结尾的可打印字符串)
+            # capture_lan_packets 证明：偏移24处直接就是玩家名字，
+            # 不依赖任何 Command 字段解析，极其可靠。
+            simple_name = ""
+            if len(data) >= 25:
+                i = 24
+                while i < len(data) and 32 <= data[i] < 127:
+                    i += 1
+                if i - 24 >= 1:  # 至少1个可打印字符
+                    simple_name = data[24:i].decode('ascii', errors='replace')
+
+            # =====================================================
+            # 第二步：协议解析（用于 Command 分类、房间管理等高级功能）
+            # =====================================================
+            hdr, pkt = parse_packet(data)
+            command = CMD_PLAYER_HERE  # 默认当作在线广播
+            name = simple_name
+            if pkt is not None:
+                command = pkt.command
+                # 协议解析出的名字优先（trim后比较，取更完整的）
+                pkt_name = pkt.name.strip() if pkt.name else ""
+                if pkt_name and len(pkt_name) > len(simple_name.strip()):
+                    name = pkt_name
+
+            if self.debug:
+                cmd_name = CMD_NAMES.get(command, f"UNKNOWN({command})")
+                self.debug_packet.emit(src_ip, cmd_name, name)
+
+            # =====================================================
+            # 第三步：只要有名字就是在线玩家（不限制 Command==10）
+            # =====================================================
+            if name:
+                self._update_state(src_ip, name, command)
+
+            # 协议交互：回应查询（保留原有逻辑，用于房间等功能）
+            if command == CMD_QUERY_PLAYER:
+                self._send_answer_player(src_ip)
+            elif command == CMD_QUERY_GAME:
+                if self._is_hosting:
+                    self._send_answer_game(src_ip)
+
+        # 清理
+        if self._sock:
+            self._sock.close()
+            self._sock = None
+        logging.info('[GameLobbyDiscovery] 线程已停止')
+
+    # ============================================================
+    # 状态更新
+    # ============================================================
+
+    def _update_state(self, ip, name, command):
+        """
+        根据收到的包更新大厅状态。
+
+        核心原则（capture_lan_packets 方式）：
+        - 只要在 UDP 5000 上收到有名字的包，该 IP 就视作在线玩家
+        - 不依赖 Command==10 过滤（gamemd 的实际 Command 可能不准）
+        - Command 仅用于房间/下线等高级分类
+        """
+        with self._lock:
+            now = time.time()
+
+            # 任何有名字的包 → 大厅在线玩家
+            self._lobby_players[ip] = {
+                'name': name,
+                'last_seen': now,
+            }
+
+            # Command 分类（房间、下线等）
+            if command == CMD_ANSWER_GAME:
+                # 房间信息
+                room_key = f"{ip}:{name}"
+                self._game_rooms[room_key] = {
+                    'host_ip': ip,
+                    'host_name': name,
+                    'last_seen': now,
+                    'players': [name],
+                }
+
+            elif command == CMD_GAME_OPTIONS:
+                # 游戏选项包
+                for room_key, room in self._game_rooms.items():
+                    if room['host_ip'] == ip:
+                        room['last_seen'] = now
+                        break
+
+            elif command == CMD_SIGN_OFF or command == CMD_SIGN_OFF_EX:
+                # 玩家下线
+                self._lobby_players.pop(ip, None)
+                for room_key in list(self._game_rooms.keys()):
+                    if self._game_rooms[room_key]['host_ip'] == ip:
+                        del self._game_rooms[room_key]
+
+        # 发射更新信号
+        self._emit()
+
+    # ============================================================
+    # 定时任务
+    # ============================================================
+
+    def _heartbeat_loop(self):
+        """心跳/查询循环"""
+        while self._running:
+            self._send_player_here()
+            time.sleep(0.5)
+            self._send_query_game()
+            time.sleep(0.5)
+            self._send_query_player()
+            time.sleep(2.0)
+
+    def _cleanup_loop(self):
+        """清理超时条目"""
+        while self._running:
+            with self._lock:
+                now = time.time()
+                timeout = 15.0
+
+                stale_ips = [ip for ip, info in self._lobby_players.items()
+                             if now - info['last_seen'] > timeout]
+                for ip in stale_ips:
+                    del self._lobby_players[ip]
+
+                stale_rooms = [key for key, room in self._game_rooms.items()
+                               if now - room['last_seen'] > timeout]
+                for key in stale_rooms:
+                    del self._game_rooms[key]
+
+            self._emit()
+            time.sleep(5.0)
+
+    # ============================================================
+    # 发送数据包
+    # ============================================================
+
+    def _next_packet_id(self):
+        pid = self._packet_id_counter
+        self._packet_id_counter += 1
+        return pid
+
+    def _send_broadcast(self, data):
+        """发送广播包"""
+        if not self._sock:
+            return
+        try:
+            self._sock.sendto(data, ('255.255.255.255', self.port))
+        except Exception as e:
+            if self.debug:
+                logging.debug(f'[GameLobbyDiscovery] 广播失败: {e}')
+
+    def _send_to(self, data, addr):
+        """发送单播包"""
+        if not self._sock:
+            return
+        try:
+            self._sock.sendto(data, (addr, self.port))
+        except Exception as e:
+            if self.debug:
+                logging.debug(f'[GameLobbyDiscovery] 单播失败: {e}')
+
+    def _send_player_here(self):
+        """发送 '我在线' 广播 (Command=10)"""
+        pkt_data = build_packet(CMD_PLAYER_HERE, self.my_name, self._next_packet_id())
+        self._send_broadcast(pkt_data)
+
+    def _send_query_game(self):
+        """发送查询房间广播 (Command=3)"""
+        pkt_data = build_packet(CMD_QUERY_GAME, self.my_name, self._next_packet_id())
+        self._send_broadcast(pkt_data)
+
+    def _send_query_player(self):
+        """发送查询玩家广播 (Command=12)"""
+        pkt_data = build_packet(CMD_QUERY_PLAYER, self.my_name, self._next_packet_id())
+        self._send_broadcast(pkt_data)
+
+    def _send_answer_player(self, target_ip):
+        """回应玩家查询 (Command=4) - 单播"""
+        pkt_data = build_packet(CMD_ANSWER_PLAYER, self.my_name, self._next_packet_id())
+        self._send_to(pkt_data, target_ip)
+
+    def _send_answer_game(self, target_ip):
+        """回应房间查询 (Command=2) - 单播"""
+        with self._lock:
+            room_info = self._host_room_info
+        host_name = room_info.get('host_name', self.my_name)
+        pkt_data = build_packet(CMD_ANSWER_GAME, host_name, self._next_packet_id())
+        self._send_to(pkt_data, target_ip)
+
+    def _send_sign_off(self):
+        """发送下线通知"""
+        pkt_data = build_packet(CMD_SIGN_OFF, self.my_name, self._next_packet_id())
+        self._send_broadcast(pkt_data)
+
+    # ============================================================
+    # 信号发射
+    # ============================================================
+
+    def _emit(self):
+        """发射状态更新信号"""
+        with self._lock:
+            lobby_snapshot = dict(self._lobby_players)
+            rooms_snapshot = dict(self._game_rooms)
+        self.lobby_players_updated.emit(lobby_snapshot)
+        self.game_rooms_updated.emit(rooms_snapshot)
+
+    # ============================================================
+    # 辅助方法
+    # ============================================================
+
+    def _get_local_ips(self):
+        """获取本机所有 IP 地址"""
+        ips = set()
+        try:
+            hostname = socket.gethostname()
+            for info in socket.getaddrinfo(hostname, None, socket.AF_INET):
+                ips.add(info[4][0])
+        except Exception:
+            pass
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.connect(("8.8.8.8", 80))
+            ips.add(s.getsockname()[0])
+            s.close()
+        except Exception:
+            pass
+        ips.add("127.0.0.1")
+        return ips
+
+    def set_my_name(self, name):
+        """更新自己的名字"""
+        self.my_name = name
+
+    def stop(self):
+        """停止线程"""
+        self._running = False
+        # 发送下线通知
+        if self._sock:
+            try:
+                self._send_sign_off()
+            except Exception:
+                pass

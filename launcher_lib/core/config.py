@@ -1,0 +1,275 @@
+# -*- coding: utf-8 -*-
+"""路径配置文件
+
+将项目中所有本地文件路径集中管理，避免各文件中硬编码路径。
+使用方式：在主文件中创建 PathConfig 实例，传递给各 Mixin / 子模块。
+"""
+import os
+
+
+class PathConfig:
+    """集中管理所有本地文件路径的配置类"""
+
+    def __init__(self):
+        # ============================================================
+        # MIX 数据文件（游戏核心数据包）
+        # ============================================================
+        self.mixfile = 'expandmd99.mix'          # 主规则/美术数据
+        self.langfile = 'langmd.mix'             # 语言数据（CSF/地图等）
+        self.mix95file = 'expandmd95.mix'        # 图标/SHP 数据
+        self.language_mix = 'language.mix'        # 原版 language.mix（含 cameo.mix）
+        self.ra2_mix = 'ra2.mix'                  # 原版 ra2.mix（含 local.mix，存有原版 VXL）
+        self.ra2md_mix = 'ra2md.mix'              # MOD ra2md.mix（含 localmd.mix，存有 MOD VXL）
+
+        # ============================================================
+        # MIX 内部文件名（解析 mix 时使用的键名）
+        # ============================================================
+        self.mix_rulesmd_ini = 'rulesmd.ini'
+        self.mix_artmd_ini = 'artmd.ini'
+        self.mix_ra2md_csf = 'ra2md.csf'
+        self.mix_missionsmd_pkt = 'missionsmd.pkt'
+        self.mix_cameo = 'cameo.mix'
+        self.mix_cameomd = 'cameomd.mix'          # langmd.mix 中的 cameomd.mix（含 MOD 新增图标）
+        self.mix_local = 'local.mix'              # ra2.mix 中的 local.mix（含原版 VXL 等）
+        self.mix_localmd = 'localmd.mix'          # ra2md.mix 中的 localmd.mix（含 MOD VXL 等）
+        self.mix_cache = 'cache.mix'              # ra2.mix 中的 cache.mix（含 unittem.pal 等调色板）
+        self.mix_conquer = 'conquer.mix'          # ra2.mix 中的 conquer.mix（含原版 SHP 等）
+        self.mix_conqmd = 'conqmd.mix'            # ra2md.mix 中的 conqmd.mix（含 MOD SHP 等）
+
+        # ============================================================
+        # 更新相关的 MIX 文件名列表
+        # ============================================================
+        self.update_filenames = [
+            'expandmd94.mix', 'expandmd95.mix', 'expandmd96.mix',
+            'expandmd98.mix', 'expandmd99.mix', 'gamemd.exe', 'langmd.mix'
+        ]
+        # 恢复出厂设置时需要删除的 MIX 编号
+        self.factory_reset_mix_ids = ['06', '25', '94', '95', '96', '98', '99']
+
+        # ============================================================
+        # 游戏核心文件（当前目录）
+        # ============================================================
+        self.inifile = '.\\RA2MD.INI'             # 游戏配置文件
+        self.logfile = '.\\DEBUG.txt'             # 游戏调试日志
+        self.gamemd_exe = 'gamemd.exe'            # 游戏主程序
+        self.yuri_exe = 'YURI.exe'                # 尤里主程序
+        self.ra2md_ini = 'RA2MD.INI'              # 游戏配置 INI 文件名
+
+        # ============================================================
+        # 临时目录及临时文件（.temp/）
+        # ============================================================
+        self.temp_dir = '.temp'                   # 临时文件根目录
+        self.cache_file = os.path.join(self.temp_dir, 'mix_cache.pkl')              # MIX 解析缓存
+        self.adapters_txt = os.path.join(self.temp_dir, 'adapters.txt')             # 网卡适配器缓存
+        self.launcher_version_new = os.path.join(self.temp_dir, 'launcher_version_new.txt')  # 启动器最新版本（正式）
+        self.launcher_version_beta = os.path.join(self.temp_dir, 'launcher_version_beta.txt')  # 启动器最新版本（内测）
+        self.test_list_filename = 'test_list.txt'               # 内测名单文件名（下载到 temp_dir）
+        self.bad_id_filename = 'bad_id.txt'                     # 黑名单文件名（下载到 temp_dir）
+        self.info_json_filename = 'info.json'                   # 额外信息 JSON 文件名（下载到 temp_dir）
+        self.info2_json_filename = 'info2.json'                 # 公告信息 JSON 文件名（下载到 temp_dir）
+
+        # ============================================================
+        # src 配置文件（./src/ 用户个人设置/状态）
+        # ============================================================
+        self.src_dir = './src'                                  # src 配置根目录
+        self.user_config_json = './src/user_config.json'            # 统一用户配置（JSON）
+        self.inner_member_lst = './src/inner_test_member.lst'   # 内测成员列表
+        self.base_lst = './src/base.lst'                        # 基础配置（签到等）
+        self.tap_lst = './src/tap.lst'                          # tap 提示信息
+        self.first_run_cc = './src/first_run.cc'                # 首次运行标记
+        self.ui_lst = './src/ui.lst'                            # UI 主题状态
+        self.music_lst = './src/music.lst'                      # 音乐播放状态
+        self.screen_lst = './src/screen.lst'                    # 全屏/窗口化标记
+        self.dpi_lst = './src/dpi.lst'                          # DPI 缩放提示标记
+        self.force_window_lst = './src/force_window.lst'        # 强制窗口化设置
+        self.multicpu_lst = './src/multicpu.lst'                # 多核/轮核设置
+        self.page_lst = './src/page.lst'                        # 首页自定义路径
+        self.seed_lst = './src/seed.lst'                        # 随机种子
+        self.kbn_lst = './src/kbn.lst'                          # 看板娘选择状态
+        self.qun_lst = './src/OURKDJLSDKDQWE.lst'              # 群号验证文件
+        self.font_ui_txt = './src/font_ui.txt'                  # 字体 UI 调整
+        self.min_ui_txt = './src/min_ui.txt'                    # 最小 UI 调整
+        self.max_ui_txt = './src/max_ui.txt'                    # 最大 UI 调整
+        self.email_time_lst = './src/last_time.lst'             # 邮件发送时间记录
+
+        # ============================================================
+        # src 版本历史文件（./src/）
+        # ============================================================
+        self.test_version_history_lst = './src/test_version_history.lst'
+        self.release_version_history_lst = './src/release_version_history.lst'
+
+        # ============================================================
+        # src/country 国家资源文件（./src/country/）
+        # ============================================================
+        self.kbn_text = './src/country/kanbanniang.txt'                         # 看板娘文字内容
+        self.country_details_list = './src/country/country_details.list'        # 国家详情
+        self.country_introduction_list = './src/country/country_introduction.list'  # 国家介绍
+        self.country_declaration_json = './src/country/country_declaration.json'
+        self.country_declaration_xlsx = './src/country/country_declaration.xlsx'
+
+        # ============================================================
+        # src/music 音效资源（./src/music/）
+        # ============================================================
+        self.sound_dir = './src/music/sound/'                   # 音效目录
+
+        # ============================================================
+        # image 图片资源（./image/）
+        # ============================================================
+        self.kbn_json = './image/kbn/kbn_data_0411.json'        # 看板娘 JSON 配置（本地缓存）
+        self.kbn_json_url = 'https://gitee.com/ccworld/waw_assets/releases/download/v1.33-kbn-json/kbn_data_0411.json'  # 看板娘 JSON 远程地址
+        self.kbn_base_dir = './image/kbn/'                      # 看板娘图片根目录
+        self.country_image_dir = './image/country/'             # 国家图片目录
+        self.default_page_gif = './image/round2.gif'            # 默认首页 GIF
+        self.logo_icon = '../logo_trans.png'                    # 窗口图标路径
+
+        # ============================================================
+        # 远程 URL 配置
+        # ============================================================
+        # 基础 URL 前缀
+        self.url_base_main = 'https://gitee.com/ccworld/world-war/releases/download/'
+        self.url_base_official = 'https://gitee.com/ccworld/world-war-official/releases/download/'
+        self.url_base_patch = 'https://gitee.com/ccworld/qidongqddcdc/releases/download/'
+        self.url_base_tap = 'https://gitee.com/ccworld/tap_download/releases/download/'
+
+        # 版本检测
+        self.url_test_version = self.url_base_main + 'test/version.txt'
+        self.url_release_version = self.url_base_official + 'release/version.txt'
+
+        # 更新文件列表
+        self.url_release_update_list = self.url_base_official + 'release/update_list.txt'
+        self.url_release_download_base = self.url_base_official + 'release/'
+        self.url_test_download_base = self.url_base_main  # 后接 '{label}/'
+
+        # NPSE2.0.mix 修复下载地址
+        self.url_npse2_release = self.url_base_official + 'release/NPSE2.0.mix'
+        self.url_npse2_test = self.url_base_main + 'test/NPSE2.0.mix'
+
+        # 启动器相关
+        self.url_launcher_version = self.url_base_main + 'launcher/launcher_version_new.txt'
+        self.url_launcher_version_beta = self.url_base_main + 'launcher/launcher_version_beta.txt'
+        self.url_bad_id = self.url_base_main + 'launcher/bad_id.txt'
+        self.url_info_json = self.url_base_main + 'launcher/info.json'
+        self.url_info2_json = self.url_base_main + 'launcher/info2.json'
+        self.url_run_game = self.url_base_main + 'launcher/run_game.exe'
+        self.url_test_list = self.url_base_main + 'test/test_list.txt'
+
+        # 奖励配置
+        self.url_rewards_json = self.url_base_main + 'launcher/rewards.json'
+
+        # 工具下载
+        self.url_tap_windows = self.url_base_tap + 'release/tap-windows.exe'
+
+        # ============================================================
+        # 启动器 / 游戏 EXE 相关名称
+        # ============================================================
+        self.start_game_exe = 'StartGame.exe'           # 统一启动器名称
+        self.start_game_cn_exe = '启动游戏.exe'          # 中文名启动器
+        self.download_password = 'RA2WAW'                # 首次下载密码
+        self.update_list_filename = 'update_list.txt'    # 更新文件列表名
+        self.version_filename = 'version.txt'            # 版本信息文件名
+        self.launcher_version_filename = 'launcher_version.txt'  # 启动器本地版本文件名
+        # 启动器旧名称列表（用于重命名）
+        self.possible_old_exe_names = ['启动游戏.exe', 'StartGame.exe']
+        # 启动器更新时需要清理的旧文件名列表（不含 temp_dir 前缀的部分）
+        self.legacy_delete_filenames = [
+            'StartGame.exe.tmp',
+            '启动游戏.exe.tmp',
+            '世界战火启动器更新程序.exe',
+            '启动游戏debug_old.exe',
+        ]
+        # 启动器更新时需要清理的旧文件名列表（位于 temp_dir 下）
+        self.legacy_delete_temp_filenames = [
+            '启动游戏debug_old.exe',
+            '启动游戏_old.exe',
+            'WAW_launcher_updater.exe',
+            'run_game.exe',
+            'run_game_debug.exe',
+        ]
+
+        # ============================================================
+        # DatReader 加密密钥
+        # ============================================================
+        self.dat_reader_key = b'wawisverygood'
+        self.dat_reader_secret = 'wawisverygoodcc'
+        self.game_info_dat = 'game_info.dat'           # 游戏数据 DAT 文件名
+        self.game_info_json = 'game_info.json'         # 游戏数据 JSON 文件名
+
+        # ============================================================
+        # 邮件配置
+        # ============================================================
+        self.mail_host = 'smtp.163.com'
+        self.mail_user = 'wawtest'
+        self.mail_pass = 'QTY56axKddB2baW5'
+        self.email_sender = 'wawtest@163.com'
+        self.email_receiver = ['wawtest@163.com']
+
+        # ============================================================
+        # 分辨率预设列表
+        # ============================================================
+        self.fixed_resolutions = [
+            '1600x900', '1920x1080', '1680x1050', '1366x768',
+            '1280x1024', '1280x800', '1280x768', '1024x768',
+            '800x600', '自定义分辨率',
+        ]
+
+        # ============================================================
+        # 国家映射表（id / 英文代号）
+        # ============================================================
+        self.country_mapping = {
+            '美利坚合众国': {'id': 0, 'eng': 'Americans'},
+            '西太平洋公约': {'id': 1, 'eng': 'Alliance'},
+            '法兰西共和国': {'id': 2, 'eng': 'French'},
+            '德意志联邦': {'id': 3, 'eng': 'Germans'},
+            '联合王国': {'id': 4, 'eng': 'British'},
+            '苏维埃北非': {'id': 5, 'eng': 'Africans'},
+            '阿拉伯联盟': {'id': 6, 'eng': 'Arabs'},
+            '拉丁革命联盟': {'id': 7, 'eng': 'Confederation'},
+            '苏维埃俄罗斯': {'id': 8, 'eng': 'Russians'},
+            '尤里心灵军团': {'id': 9, 'eng': 'YuriCountry'},
+            '尤里菁英守卫': {'id': 10, 'eng': 'YuriGuard'},
+            '尤里登月部队': {'id': 11, 'eng': 'YuriMoon'},
+            '澳大拉西亚': {'id': 12, 'eng': 'Australasia'},
+            '民主阿非利加': {'id': 13, 'eng': 'Demoafrica'},
+            '加拿大': {'id': 14, 'eng': 'Canadians'},
+            '多瑙河联邦': {'id': 15, 'eng': 'Danube'},
+            '北欧联合政府': {'id': 16, 'eng': 'Nordiceurope'},
+            '巴西共和国': {'id': 17, 'eng': 'Brasil'},
+            '印度共和国': {'id': 18, 'eng': 'India'},
+            '地中海共同体': {'id': 19, 'eng': 'Mediterranean'},
+            '东欧自由阵线': {'id': 20, 'eng': 'Freeeuro'},
+            '东欧革命阵线': {'id': 21, 'eng': 'Revoeuro'},
+            '苏维埃巴尔干': {'id': 22, 'eng': 'Balkan'},
+            '苏维埃乌克兰': {'id': 23, 'eng': 'Ukraine'},
+            '苏维埃阿拉什': {'id': 24, 'eng': 'Arash'},
+            '苏维埃高加索': {'id': 25, 'eng': 'Caucasus'},
+            '人民合作组织': {'id': 26, 'eng': 'Asians'},
+            '伊比利亚公社': {'id': 27, 'eng': 'Iberia'},
+            '拉普拉塔同盟': {'id': 28, 'eng': 'Laplata'},
+            '暹罗王国': {'id': 29, 'eng': 'Siam'},
+            '奥斯曼土耳其': {'id': 30, 'eng': 'Osman'},
+            '共产国际': {'id': 31, 'eng': 'Communist'},
+        }
+
+    # ============================================================
+    # 便捷方法
+    # ============================================================
+
+    @property
+    def release_dir(self):
+        """正式版下载目录"""
+        return os.path.join(self.temp_dir, 'release')
+
+    @property
+    def test_dir(self):
+        """测试版下载目录"""
+        return os.path.join(self.temp_dir, 'test')
+
+    def sound_file(self, ui_state):
+        """获取指定 UI 状态的音效文件路径，不存在则返回通用音效"""
+        specific = os.path.join(self.sound_dir, f'style_{ui_state}.mp3')
+        common = os.path.join(self.sound_dir, 'style_common.mp3')
+        return specific if os.path.exists(specific) else common
+
+    def kbn_hero_dir(self, kbn_type):
+        """获取指定类型看板娘的图片目录"""
+        return os.path.join(self.kbn_base_dir, kbn_type)

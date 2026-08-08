@@ -1,0 +1,292 @@
+# -*- coding: utf-8 -*-
+"""音乐系统 Mixin
+
+包含音乐播放、暂停、切换等功能。
+"""
+import os
+import logging
+
+from PyQt5 import QtCore, QtWidgets, QtMultimedia
+from PyQt5.QtCore import QUrl
+from PyQt5.QtWidgets import QMessageBox
+
+from launcher_lib.core.helpers import error_msg
+from launcher_lib.core.logger import log_info, log_error, log_warning
+
+_translate = QtCore.QCoreApplication.translate
+
+
+class MusicMixin:
+    """音乐系统相关方法的 Mixin"""
+
+    def music_pause(self):
+        log_info('[music_mixin.py] MusicMixin.music_pause: 音乐播放/暂停切换')
+        try:
+            text = self.ui.pushButton_52.text()
+            # text = self.ui.label_88.text()
+            if text == '播放音乐':
+                new_text = '关闭音乐'
+                self.player.play()
+                self.music_state = 1
+                log_info('[music_mixin.py] MusicMixin.music_pause: 音乐开始播放', force=True)
+                logging.info('音乐开始播放')
+            else:
+                new_text = '播放音乐'
+                self.player.pause()
+                self.music_state = 0
+                log_info('[music_mixin.py] MusicMixin.music_pause: 音乐已暂停', force=True)
+                logging.info('音乐已暂停')
+            with open(self.music_state_path, 'w') as f:
+                f.write(str(self.music_state))
+            self.user_config.set('music_state', self.music_state)
+            self.user_config.save_if_dirty()
+            self.ui.pushButton_52.setText(_translate("MainWindow", new_text))
+        except Exception as e:
+            log_error('[music_mixin.py] MusicMixin.music_pause: 音乐播放/暂停出错')
+            logging.error('music_pause error')
+            logging.critical(repr(e))
+            error_msg(e)
+
+    def switch_muisc(self):
+        log_info('[music_mixin.py] MusicMixin.switch_muisc: 切换自定义音乐')
+        try:
+            filePath, _ = QtWidgets.QFileDialog.getOpenFileName(
+                self, "选取音乐文件（.mp3 .wav）", "./", "*.*")
+            log_info(f'[music_mixin.py] MusicMixin.switch_muisc: 自定义音乐路径 = {filePath}')
+            logging.info('自定义音乐路径：', filePath)
+            if not filePath:
+                log_warning('[music_mixin.py] MusicMixin.switch_muisc: 用户未选择文件，取消切换')
+                logging.error('获取音乐文件失败')
+                return
+            if '.mp3' not in filePath and '.wav' not in filePath and '.mkv' not in filePath:
+                from PyQt5.QtWidgets import QMessageBox
+                QMessageBox.critical(self, "格式错误", f"请选择音乐格式文件，.mp3, .wav, .mkv")
+                return
+            file = QUrl.fromLocalFile(filePath)  # 音频文件路径
+            content = QtMultimedia.QMediaContent(file)
+            self.playerlist.addMedia(content)
+            # self.playerlist.setPlaybackMode(QtMultimedia.QMediaPlaylist.CurrentItemInLoop)
+            self.playerlist.setPlaybackMode(QtMultimedia.QMediaPlaylist.Loop)
+            logging.info('当前播放：', self.playerlist.currentMedia())
+            # index = self.playerlist.currentIndex()
+            index = self.player.playlist().mediaCount()
+            self.playerlist.setCurrentIndex(index - 1)
+            self.music_state = 1
+            with open(self.music_state_path, 'w') as f:
+                f.write(str(self.music_state))
+            self.user_config.set('music_state', self.music_state)
+            self.user_config.save_if_dirty()
+            self.player.play()
+            log_info('[music_mixin.py] MusicMixin.switch_muisc: 自定义音乐开始播放', force=True)
+            logging.info('开始播放自定义音乐，该音乐暂时无法保存')
+        except Exception as e:
+            log_error('[music_mixin.py] MusicMixin.switch_muisc: 切换音乐出错')
+            logging.error('switch_muisc error')
+            logging.critical(repr(e))
+            error_msg(e)
+
+    def _init_media_and_homepage(self):
+        """初始化首页媒体、音乐播放、今日推荐、版本历史等"""
+        log_info('[music_mixin.py] MusicMixin._init_media_and_homepage: 开始初始化首页媒体和音乐', force=True)
+        from PyQt5.QtGui import QMovie
+        from PyQt5.QtMultimediaWidgets import QVideoWidget
+
+        # 检查初始化的主页面（从统一配置读取）
+        self.page_path_file = self.paths.page_lst  # 保留兼容引用
+        page_path_val = self.user_config.get('page_path', '')
+        if page_path_val:
+            self.page_path = page_path_val
+        else:
+            self.page_path = None
+        log_info(f'[music_mixin.py] MusicMixin._init_media_and_homepage: 主页面路径 = {self.page_path}')
+        logging.info('初始化主界面')
+
+        # 初始化音乐播放状态（从统一配置读取）
+        self.music_state_path = self.paths.music_lst  # 保留兼容引用
+        self.music_state = self.user_config.get('music_state', 1)
+        if self.music_state == 0:
+            self.ui.pushButton_52.setText(_translate("MainWindow", "播放音乐"))
+
+        # 初始化今日推荐
+        self.init_today_country()
+
+        # 检查历史下载的旧测试版本信息（从统一配置读取）
+        test_vh = self.user_config.get('test_version_history', '')
+        self.test_version_history = test_vh if test_vh else None
+
+        # 检查历史下载的旧正式版本信息（从统一配置读取）
+        release_vh = self.user_config.get('release_version_history', '')
+        if release_vh:
+            self.release_version_history = release_vh
+        elif self.first_run == '0':
+            # 兼容旧逻辑：从 release 目录读取
+            try:
+                data = self.read_file(os.path.join(self.paths.release_dir, 'version.txt'), single=True)
+                self.release_version_history = data.strip('\n')
+                self.user_config.set('release_version_history', self.release_version_history)
+                self.user_config.save_if_dirty()
+            except Exception:
+                self.release_version_history = None
+        else:
+            self.release_version_history = None
+
+        self.wgt_video = QVideoWidget(self.ui.tab_2)
+        self.wgt_video.setGeometry(QtCore.QRect(0, -20, self.desktop_width - 400, self.desktop_height))
+        self.wgt_video.setObjectName("wgt_video")
+        self.wgt_video.close()
+        
+        self.ui.label.setScaledContents(True)
+        if self.page_path is not None:
+            if 'mp4' not in self.page_path:
+                self.mp4player = None
+                self.movie = QMovie(self.page_path)
+                self.movie.setScaledSize(QtCore.QSize(self.desktop_width - 1000, self.desktop_height))
+                self.ui.label.setMovie(self.movie)
+                self.movie.start()
+            else:
+                self.mp4player = QtMultimedia.QMediaPlayer()
+                self.mp4playerlist = QtMultimedia.QMediaPlaylist()
+                self.mp4player.setVideoOutput(self.wgt_video)
+                content = QtMultimedia.QMediaContent(
+                    QUrl.fromLocalFile(self.page_path))
+                self.mp4playerlist.addMedia(content)
+                self.mp4playerlist.setPlaybackMode(
+                    QtMultimedia.QMediaPlaylist.CurrentItemInLoop)
+                index = self.mp4playerlist.currentIndex()
+                self.mp4playerlist.setCurrentIndex(index + 1)
+                self.mp4player.setPlaylist(self.mp4playerlist)
+                self.mp4player.play()
+                self.wgt_video.show()
+        else:
+            self.mp4player = None
+            self.movie = QMovie(self.paths.default_page_gif)
+            self.ui.label.setMovie(self.movie)
+            self.movie.start()
+
+        log_info('[music_mixin.py] MusicMixin._init_media_and_homepage: 首页媒体初始化完成，开始应用样式')
+        self.style_change()
+
+    # ============================================================
+    # 设置页面音乐包选择器
+    # ============================================================
+
+    def _init_music_pack_selector(self):
+        """在设置页面（tab_7 / frame_4 / verticalLayout_17）动态插入音乐包选择行"""
+        from PyQt5.QtGui import QFont
+        from PyQt5.QtCore import Qt
+
+        # 找到 verticalLayout_17（frame_4 的主布局）
+        vl = self.ui.frame_4.layout()
+        if vl is None:
+            log_warning('[music_mixin.py] _init_music_pack_selector: 找不到 frame_4 的布局，跳过')
+            return
+
+        # ── 标题行 ──
+        self._music_pack_title_lbl = QLabel()
+        self._music_pack_title_lbl.setText(
+            "<html><head/><body><p>1.5.音乐包选择</p></body></html>"
+        )
+        self._music_pack_title_lbl.setStyleSheet("color: rgb(255, 255, 255);\nfont: 16pt \"微软雅黑\";")
+
+        # ── 控件行 ──
+        self._music_pack_row = QHBoxLayout()
+        self._music_pack_row.setSpacing(10)
+
+        # 下拉框
+        self._music_pack_combo = QComboBox()
+        self._music_pack_combo.setMinimumHeight(36)
+        self._music_pack_combo.setMinimumWidth(160)
+        self._music_pack_combo.setStyleSheet(
+            "QComboBox { font: 13pt '微软雅黑'; color: #ffffff; background-color: #3a1a1a;"
+            " border: 1px solid #888; border-radius: 6px; padding: 4px 8px; }"
+            "QComboBox::drop-down { border: none; }"
+            "QComboBox QAbstractItemView { background: #3a1a1a; color: #ffffff; selection-background-color: #CC0000; selection-color: #ffffff; }"
+            "QComboBox QAbstractItemView::item { color: #ffffff; background: #3a1a1a; padding: 4px 8px; }"
+            "QComboBox QAbstractItemView::item:hover { background: #5a2020; color: #ffffff; }"
+            "QComboBox QAbstractItemView::item:selected { background: #CC0000; color: #ffffff; }"
+        )
+        self._music_pack_combo.setToolTip("选择要下载的音乐包（下载后将覆盖本地 expandmd97.mix）")
+
+        # 下载按钮
+        self._music_pack_dl_btn = QPushButton("⬇ 下载")
+        self._music_pack_dl_btn.setMinimumHeight(36)
+        self._music_pack_dl_btn.setMinimumWidth(100)
+        self._music_pack_dl_btn.setStyleSheet(
+            "QPushButton { font: 13pt '微软雅黑'; color: #2f3640; background-color: #f5f6fa;"
+            " border-radius: 15px; border: 2px solid #2f3640; padding: 5px; }"
+            "QPushButton:hover { color: #ffffff; background-color: #CC0000; }"
+            "QPushButton:pressed { color: #ffffff; background-color: #273c75; }"
+            "QPushButton:disabled { color: #ffffff; background-color: #dcdde1; border-color: #dcdde1; }"
+        )
+
+        # 进度条（平时隐藏）
+        self._music_pack_progress = QProgressBar()
+        self._music_pack_progress.setFixedHeight(16)
+        self._music_pack_progress.setMinimumWidth(120)
+        self._music_pack_progress.setRange(0, 100)
+        self._music_pack_progress.setValue(0)
+        self._music_pack_progress.setTextVisible(False)
+        self._music_pack_progress.setVisible(False)
+        self._music_pack_progress.setStyleSheet(
+            "QProgressBar { border: none; border-radius: 8px; background: rgba(255,255,255,0.1); }"
+            "QProgressBar::chunk { border-radius: 8px;"
+            " background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 #1565C0, stop:1 #42A5F5); }"
+        )
+
+        # 当前使用标签
+        self._music_pack_current_lbl = QLabel()
+        self._music_pack_current_lbl.setStyleSheet("color: #69f0ae; font: 11pt '微软雅黑';")
+        self._music_pack_current_lbl.setVisible(False)
+
+        self._music_pack_row.addWidget(self._music_pack_combo)
+        self._music_pack_row.addWidget(self._music_pack_dl_btn)
+        self._music_pack_row.addWidget(self._music_pack_progress)
+        self._music_pack_row.addWidget(self._music_pack_current_lbl)
+        spacer = QtWidgets.QSpacerItem(20, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
+        self._music_pack_row.addItem(spacer)
+
+        # 找到 horizontalLayout_26（播放/自定义音乐行）在 verticalLayout_17 中的位置，插在其后
+        # horizontalLayout_26 包含 pushButton_52 和 pushButton_11
+        insert_idx = -1
+        for i in range(vl.count()):
+            item = vl.itemAt(i)
+            if item and item.layout():
+                sub = item.layout()
+                # 检查该行是否包含 pushButton_52
+                for j in range(sub.count()):
+                    w = sub.itemAt(j)
+                    if w and w.widget() and w.widget() is self.ui.pushButton_52:
+                        insert_idx = i + 1
+                        break
+            if insert_idx != -1:
+                break
+
+        if insert_idx == -1:
+            # 找不到精确位置，追加到末尾
+            vl.addWidget(self._music_pack_title_lbl)
+            vl.addLayout(self._music_pack_row)
+        else:
+            vl.insertWidget(insert_idx, self._music_pack_title_lbl)
+            vl.insertLayout(insert_idx + 1, self._music_pack_row)
+
+        # 绑定下载按钮
+        self._music_pack_dl_btn.clicked.connect(self._on_settings_music_pack_download)
+        self._settings_music_dl_thread = None
+
+        # 用当前已有的 extra_info 填充（如果已加载）
+        self._refresh_music_pack_combo(getattr(self, 'extra_info', {}))
+        log_info('[music_mixin.py] _init_music_pack_selector: 音乐包选择器初始化完成')
+
+    def refresh_music_pack_selector(self, info_data: dict):
+        """外部调用（threads.py 加载 extra_info 后调用）：刷新个人中心奖励页面。
+        注意：此方法可能在后台线程中被调用，必须切换到主线程操作 UI。
+        """
+        # 无论窗口是否已创建，都把最新 extra_info 存到 self.extra_info，
+        # 这样懒加载时能拿到最新数据
+        self.extra_info = info_data
+
+        if self._record_system_window is not None:
+            # 跨线程安全：通过 QTimer.singleShot 在主线程执行 UI 更新
+            from PyQt5.QtCore import QTimer
+            win = self._record_system_window
+            QTimer.singleShot(0, lambda: win.update_info_data(info_data))
