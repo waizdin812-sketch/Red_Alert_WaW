@@ -89,7 +89,7 @@ class GameMixin:
                 return
             # 检查是否第一次运行（未安装游戏）
             if self.first_run == '1':
-                QMessageBox.warning(self, "提示", "请先安装游戏后再使用多人游戏功能。")
+                self.update_game()
                 return
             # 检查是否已注册个人中心（有 user_code 且有 display_name）
             user_code = self.user_config.get('user_code', '')
@@ -159,7 +159,7 @@ class GameMixin:
                 return
             # 检查是否第一次运行（未安装游戏）
             if self.first_run == '1':
-                QMessageBox.warning(self, "提示", "请先安装游戏后再使用单人游戏功能。")
+                self.update_game()
                 return
             # 懒加载单人游戏窗口
             if not hasattr(self, '_singleplayer_window') or self._singleplayer_window is None:

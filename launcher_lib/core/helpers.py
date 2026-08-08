@@ -900,6 +900,8 @@ def get_unit_name_mapping(rulesmd_value, csf_value):
     返回:
         dict: {单位ID(小写): 中文名称}，例如 {'mtnk': '灰熊坦克', 'e1': '盟军大兵'}
     """
+    if rulesmd_value is None or csf_value is None:
+        return {}
     name_mapping = {}
     type_keys = ['infantrytypes', 'vehicletypes', 'aircrafttypes', 'buildingtypes']
     
