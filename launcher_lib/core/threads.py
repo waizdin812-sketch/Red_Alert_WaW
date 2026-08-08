@@ -1367,9 +1367,6 @@ class MyThread(QThread):
             with open(os.path.join(window.paths.temp_dir, window.paths.info2_json_filename), 'r', encoding='utf-8') as f:
                 info2_data = json.load(f)
             window.extra_info2 = info2_data
-            # 刷新跑马灯公告文字
-            if hasattr(window, 'refresh_marquee_text'):
-                window.refresh_marquee_text(info2_data)
         except Exception as e:
             window.extra_info2 = {}
             logging.warning(f'获取公告信息失败: {repr(e)}')

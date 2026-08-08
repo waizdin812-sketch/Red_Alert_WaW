@@ -6,7 +6,6 @@ _init_ui_components、_init_event_bindings、_init_data_and_threads 等初始化
 以及 sand_email、upload_except_files、upload_sync_files 等杂项方法。
 """
 import os
-import random
 import datetime
 import logging
 import traceback
@@ -16,9 +15,7 @@ from email.mime.text import MIMEText
 from email.header import Header
 
 from PyQt5 import QtCore
-from PyQt5.QtCore import Qt, QTimer, QRect
-from PyQt5.QtWidgets import QWidget, QVBoxLayout, QLabel, QSizePolicy
-from PyQt5.QtGui import QPainter, QColor, QFont, QPen
+from PyQt5.QtCore import Qt
 
 from launcher_lib.ui import demo128 as demo
 from launcher_lib.utils.basereader import MixReader
@@ -42,56 +39,6 @@ from launcher_lib.core.logger import log_info, log_error, log_warning
 
 _translate = QtCore.QCoreApplication.translate
 
-
-class _MarqueeLabel(QWidget):
-    """跑马灯公告控件：文字从左侧出现，向右滚动至消失，然后重新从左侧出现"""
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self._text = ''
-        self._x = 0          # 文字当前 x 坐标（从左侧开始）
-        self._text_width = 0  # 文字像素宽度
-        self._speed = 1.5     # 每帧移动像素数
-        self._timer = QTimer(self)
-        self._timer.setInterval(16)  # ~60fps
-        self._timer.timeout.connect(self._tick)
-        self._font = QFont('SimSun', 11)
-        self._font.setBold(False)
-        self.setStyleSheet('background-color: rgba(60, 0, 0, 180);')
-
-    def set_text(self, text):
-        """设置新的滚动文字，重置位置从左侧开始"""
-        self._text = text
-        # 计算文字宽度
-        from PyQt5.QtGui import QFontMetrics
-        fm = QFontMetrics(self._font)
-        self._text_width = fm.horizontalAdvance(text)
-        # 从左侧外部开始（x = -text_width，即完全在左侧外）
-        self._x = -self._text_width - 10
-        if text and not self._timer.isActive():
-            self._timer.start()
-
-    def _tick(self):
-        """每帧推进文字位置"""
-        if not self._text:
-            return
-        self._x += self._speed
-        # 文字完全移出右侧后，重新从左侧外部开始
-        if self._x > self.width() + 10:
-            self._x = -self._text_width - 10
-        self.update()
-
-    def paintEvent(self, event):
-        if not self._text:
-            return
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.TextAntialiasing)
-        painter.setFont(self._font)
-        # 文字颜色：金黄色
-        painter.setPen(QPen(QColor('#FFD400'), 1))
-        y = (self.height() + painter.fontMetrics().ascent() - painter.fontMetrics().descent()) // 2
-        painter.drawText(int(self._x), y, self._text)
-        painter.end()
 
 
 class InitMixin:
@@ -456,66 +403,6 @@ class InitMixin:
                 elif item.spacerItem():
                     layout.setStretch(i, 0)
                     item.spacerItem().changeSize(10, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
-
-        # ========== 跑马灯公告栏：插入到左侧 frame 顶部 ==========
-        self._init_marquee_bar()
-
-    def _init_marquee_bar(self):
-        """在左侧 frame 顶部插入跑马灯公告栏"""
-        ui = self.ui
-        frame = ui.frame  # 左侧主区域 QFrame
-        tab_widget = ui.tabWidget
-
-        # 将 frame 的布局从 QHBoxLayout 改为 QVBoxLayout
-        old_layout = frame.layout()
-        # 先把 tabWidget 从旧布局中移除
-        old_layout.removeWidget(tab_widget)
-
-        # 创建新的垂直布局
-        new_vbox = QVBoxLayout()
-        new_vbox.setContentsMargins(0, 0, 0, 0)
-        new_vbox.setSpacing(0)
-
-        # 创建跑马灯控件
-        self._marquee_label = _MarqueeLabel()
-        self._marquee_label.setFixedHeight(26)
-        self._marquee_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        new_vbox.addWidget(self._marquee_label)
-        new_vbox.addWidget(tab_widget, 1)
-
-        # 用一个容器 widget 承载新布局，替换 frame 的旧布局
-        # 由于 frame 已有布局，直接删除旧布局并设置新布局
-        QWidget().setLayout(old_layout)  # 将旧布局转移给临时 widget，触发析构
-        frame.setLayout(new_vbox)
-
-        # 初始化跑马灯文本列表（云端数据加载前先显示占位文字）
-        self._marquee_texts = []
-        self._marquee_idx = 0
-        # 切换文本的定时器（每 8 秒换一条）
-        self._marquee_switch_timer = QTimer(self)
-        self._marquee_switch_timer.setInterval(8000)
-        self._marquee_switch_timer.timeout.connect(self._marquee_next_text)
-        self._marquee_switch_timer.start()
-
-    def _marquee_next_text(self):
-        """切换到下一条跑马灯文本"""
-        if not self._marquee_texts:
-            return
-        self._marquee_idx = (self._marquee_idx + 1) % len(self._marquee_texts)
-        self._marquee_label.set_text(self._marquee_texts[self._marquee_idx])
-
-    def refresh_marquee_text(self, extra_info):
-        """云端 extra_info 加载后，刷新跑马灯文本列表"""
-        try:
-            texts = extra_info.get('simple_text', [])
-            if isinstance(texts, list) and texts:
-                self._marquee_texts = [str(t) for t in texts if t]
-                # 随机选一条立即显示
-                self._marquee_idx = random.randint(0, len(self._marquee_texts) - 1)
-                self._marquee_label.set_text(self._marquee_texts[self._marquee_idx])
-                logging.info(f'[init_mixin.py] 跑马灯文本已更新，共 {len(self._marquee_texts)} 条')
-        except Exception as e:
-            logging.warning(f'[init_mixin.py] 刷新跑马灯文本失败: {e}')
 
     def _init_event_bindings(self):
         """初始化按钮点击事件绑定"""
