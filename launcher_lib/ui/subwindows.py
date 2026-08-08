@@ -671,8 +671,8 @@ class Second(QDialog):
         log_info('[subwindows.py] Second.first_runing_download: 开始首次下载', force=True)
         # 第一次下载的肯定是正式服
         self.temp_chunk = 0
-        input_content = self.ui.lineEdit_3.text()
-        if input_content != self.paths.download_password:
+        input_content = self.ui.lineEdit_3.text().replace(' ', '')
+        if input_content != self.paths.download_password.replace(' ', ''):
             QMessageBox.critical(self, "密码错误", f"请在启动器右边菜单栏中找到“游戏说明”按钮，仔细阅读“安装说明”以获取密码，密码输入不正确无法下载")
             return False
         else:
