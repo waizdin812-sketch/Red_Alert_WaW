@@ -207,7 +207,7 @@ def get_ui_state_3_styles():
     fontcolor = 'rgb(250, 92, 103)'
     buttons = {}
     for btn in ['pushButton_3', 'pushButton_4', 'pushButton', 'pushButton_5',
-                'pushButton_12', 'pushButton_6', 'pushButton_7', 'pushButton_63',
+                'pushButton_12', 'pushButton_6', 'pushButton_63',
                 'pushButton_singleplayer']:
         buttons[btn] = _border_image_button_style_no_down(btn, style_num, fontcolor)
     buttons['frame_5'] = f"#frame_5 {{border-image: url(image/logo_style4.png);}}"
@@ -230,7 +230,7 @@ def get_ui_state_4_styles():
     fontcolor = 'rgb(250, 255,203)'
     buttons = {}
     for btn in ['pushButton_3', 'pushButton_4', 'pushButton', 'pushButton_5',
-                'pushButton_12', 'pushButton_6', 'pushButton_7', 'pushButton_63',
+                'pushButton_12', 'pushButton_6', 'pushButton_63',
                 'pushButton_singleplayer']:
         # ui_state 4 的 pressed 也是用原图（无 _down.png）
         buttons[btn] = _border_image_button_style_no_down(btn, style_num, fontcolor)
@@ -256,7 +256,7 @@ _STATE_5_BG_HOVER = "qconicalgradient(cx:0, cy:0, angle:135, stop:0 rgba(179, 14
 def get_ui_state_5_styles():
     buttons = {}
     for btn in ['pushButton_3', 'pushButton_4', 'pushButton', 'pushButton_5',
-                'pushButton_12', 'pushButton_6', 'pushButton_7', 'pushButton_63',
+                'pushButton_12', 'pushButton_6', 'pushButton_63',
                 'pushButton_singleplayer']:
         buttons[btn] = _gradient_button_style(
             btn, _STATE_5_BG_NORMAL, _STATE_5_BG_HOVER, _STATE_5_BG_HOVER,
@@ -282,7 +282,7 @@ _STATE_6_BG_HOVER = "qradialgradient(spread:repeat, cx:0.5, cy:0.505227, radius:
 def get_ui_state_6_styles():
     buttons = {}
     for btn in ['pushButton_3', 'pushButton_4', 'pushButton', 'pushButton_5',
-                'pushButton_12', 'pushButton_6', 'pushButton_7', 'pushButton_63',
+                'pushButton_12', 'pushButton_6', 'pushButton_63',
                 'pushButton_singleplayer']:
         buttons[btn] = _gradient_button_style(
             btn, _STATE_6_BG_NORMAL, _STATE_6_BG_HOVER, _STATE_6_BG_HOVER,
@@ -308,7 +308,7 @@ _STATE_7_BG_HOVER = "qlineargradient(spread:pad, x1:0.136364, y1:0.222, x2:1, y2
 def get_ui_state_7_styles():
     buttons = {}
     for btn in ['pushButton_3', 'pushButton_4', 'pushButton', 'pushButton_5',
-                'pushButton_12', 'pushButton_6', 'pushButton_7', 'pushButton_63',
+                'pushButton_12', 'pushButton_6', 'pushButton_63',
                 'pushButton_singleplayer']:
         buttons[btn] = _gradient_button_style(
             btn, _STATE_7_BG_NORMAL, _STATE_7_BG_HOVER, _STATE_7_BG_HOVER,
@@ -335,7 +335,7 @@ def get_ui_state_8_styles():
     buttons = {}
     extra = "border-width: 5px;\n    border-color: rgb(255,255,255);\n    border-style: ridge;\n    border-radius: 5px 10px;"
     for btn in ['pushButton_3', 'pushButton_4', 'pushButton', 'pushButton_5',
-                'pushButton_12', 'pushButton_6', 'pushButton_7', 'pushButton_63',
+                'pushButton_12', 'pushButton_6', 'pushButton_63',
                 'pushButton_singleplayer']:
         buttons[btn] = _gradient_button_style(
             btn, _STATE_8_BG_NORMAL, _STATE_8_BG_HOVER, _STATE_8_BG_HOVER,
@@ -362,7 +362,7 @@ def get_ui_state_9_styles():
     buttons = {}
     extra = "border: 3px solid rgb(65,144,165);\n    border-style: ridge;"
     for btn in ['pushButton_3', 'pushButton_4', 'pushButton', 'pushButton_5',
-                'pushButton_12', 'pushButton_6', 'pushButton_7', 'pushButton_63',
+                'pushButton_12', 'pushButton_6', 'pushButton_63',
                 'pushButton_singleplayer']:
         buttons[btn] = _gradient_button_style(
             btn, _STATE_9_BG_NORMAL, _STATE_9_BG_HOVER, _STATE_9_BG_HOVER,
@@ -389,7 +389,7 @@ def get_ui_state_10_styles():
     buttons = {}
     extra = "border-radius: 10px;\n    border: 10px solid rgb(64,196,103);\n    border-style: double;"
     for btn in ['pushButton_3', 'pushButton', 'pushButton_4', 'pushButton_5',
-                'pushButton_12', 'pushButton_6', 'pushButton_7', 'pushButton_63',
+                'pushButton_12', 'pushButton_6', 'pushButton_63',
                 'pushButton_singleplayer']:
         buttons[btn] = _gradient_button_style(
             btn, _STATE_10_BG_NORMAL, _STATE_10_BG_HOVER, _STATE_10_BG_HOVER,
@@ -416,7 +416,7 @@ def get_ui_state_11_styles():
     buttons = {}
     extra = "border-top-right-radius: 10px;\n    border-bottom-right-radius: 15px;\n    border: 1px solid #F4CFBC;\n    border-style: solid solid double dashed;"
     for btn in ['pushButton_3', 'pushButton', 'pushButton_4', 'pushButton_5',
-                'pushButton_12', 'pushButton_6', 'pushButton_7', 'pushButton_63',
+                'pushButton_12', 'pushButton_6', 'pushButton_63',
                 'pushButton_singleplayer']:
         buttons[btn] = _gradient_button_style(
             btn, _STATE_11_BG_NORMAL, _STATE_11_BG_HOVER, _STATE_11_BG_HOVER,
@@ -442,7 +442,7 @@ _STATE_12_BG_HOVER = "qlineargradient(spread:pad, x1:0.250701, y1:0.677, x2:1, y
 def get_ui_state_12_styles():
     buttons = {}
     for btn in ['pushButton_3', 'pushButton', 'pushButton_4', 'pushButton_5',
-                'pushButton_12', 'pushButton_6', 'pushButton_7', 'pushButton_63',
+                'pushButton_12', 'pushButton_6', 'pushButton_63',
                 'pushButton_singleplayer']:
         buttons[btn] = _gradient_button_style(
             btn, _STATE_12_BG_NORMAL, _STATE_12_BG_HOVER, _STATE_12_BG_HOVER,
@@ -464,7 +464,7 @@ def get_ui_state_12_styles():
 # ============================================================
 def _get_border_image_state_styles(style_num, image_path, color, color2, color3,
                                    fontcolor, btn50_color, btn50_hover=None, btn50_pressed=None,
-                                   image_ext=None, btn7_style_num=None,
+                                   image_ext=None,
                                    frame_5_image_path=None):
     """通用的 border-image 带 _down.png 风格生成器
     
@@ -476,9 +476,6 @@ def _get_border_image_state_styles(style_num, image_path, color, color2, color3,
                 'pushButton_12', 'pushButton_6', 'pushButton_63',
                 'pushButton_singleplayer']:
         buttons[btn] = _border_image_button_style_with_down(btn, style_num, fontcolor)
-    # pushButton_7 可能使用不同的 style_num（如 ui_state 14 的 button_style14_2）
-    btn7_sn = btn7_style_num if btn7_style_num else style_num
-    buttons['pushButton_7'] = _border_image_button_style_with_down('pushButton_7', btn7_sn, fontcolor)
     _frame_5_path = frame_5_image_path if frame_5_image_path else image_path
     buttons['frame_5'] = f"#frame_5 {{border-image: url({_frame_5_path});}}"
     buttons['pushButton_50'] = _pushButton_50_style(btn50_color, btn50_hover, btn50_pressed)
@@ -505,8 +502,7 @@ def get_ui_state_14_styles():
         style_num=14, image_path='image/logo_style14.jpg',
         color='#B6A89B', color2='#735948', color3='#735948',
         fontcolor='rgb(111, 111,111)',
-        btn50_color='#A1ACD6', btn50_hover='rgb(222, 222, 222)', btn50_pressed='rgb(255, 255, 255)',
-        btn7_style_num='14_2')
+        btn50_color='#A1ACD6', btn50_hover='rgb(222, 222, 222)', btn50_pressed='rgb(255, 255, 255)')
 
 
 def get_ui_state_15_styles():

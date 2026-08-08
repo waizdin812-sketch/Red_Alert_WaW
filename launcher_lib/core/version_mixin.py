@@ -214,7 +214,7 @@ class VersionMixin:
             with open(self.paths.first_run_cc, 'w') as f:
                 f.write('0')
                 self.first_run = '0'
-            self.ui.pushButton_7.setText(_translate("MainWindow", "多人游戏"))
+            self.ui.pushButton_7.setText(_translate("MainWindow", "多人联机大厅"))
             self.ui.pushButton_singleplayer.show()  # 下载完成后显示单人游戏按钮
             # self.ui.label_76.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">启动游戏</p></body></html>"))
             log_info('[version_mixin.py] VersionMixin.first_runing_download: 首次下载成功', force=True)

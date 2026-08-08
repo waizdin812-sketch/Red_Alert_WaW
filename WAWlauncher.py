@@ -504,8 +504,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         for btn in (self.ui.pushButton_4, self.ui.pushButton_3,
                     self.ui.pushButton, self.ui.pushButton_5,
                     self.ui.pushButton_12, self.ui.pushButton_6,
-                    self.ui.pushButton_63, self.ui.pushButton_singleplayer,
-                    self.ui.pushButton_7):
+                    self.ui.pushButton_63, self.ui.pushButton_singleplayer):
             btn.setMinimumHeight(new_btn_h)
             btn.setMaximumHeight(int(new_btn_h * 1.5))
 

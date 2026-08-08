@@ -1089,6 +1089,42 @@ class Ui_MainWindow(object):
         self.listWidget_online_players.setObjectName("listWidget_online_players")
         self.verticalLayout_online_players.addWidget(self.listWidget_online_players)
         self.horizontalLayout_online_players.addLayout(self.verticalLayout_online_players)
+        self.pushButton_7 = QtWidgets.QPushButton(self.scrollAreaWidgetContents_2)
+        self.pushButton_7.setMinimumSize(QtCore.QSize(180, 40))
+        self.pushButton_7.setMaximumSize(QtCore.QSize(260, 60))
+        self.pushButton_7.setCursor(QtGui.QCursor(QtCore.Qt.PointingHandCursor))
+        self.pushButton_7.setStyleSheet("#pushButton_7{\n"
+"    font: 13pt \"微软雅黑\";\n"
+"    color: #2f3640;\n"
+"    background-color: #f5f6fa;\n"
+"    border-color: #2f3640;\n"
+"    border-radius: 15px;\n"
+"    border-style: solid;\n"
+"    border-width: 2px;\n"
+"    padding: 5px;\n"
+"}\n"
+"\n"
+"/**鼠标停留在按钮上的样式**/\n"
+"#pushButton_7::hover{    \n"
+"    color: #FFFFFF;\n"
+"    background-color: #CC0000;\n"
+"    border-color: #2f3640;\n"
+"}\n"
+"\n"
+"/**鼠标按压下去的样式**/\n"
+"#pushButton_7::pressed,QPushButton::checked{\n"
+"    color: #FFFFFF;\n"
+"    background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 #273c75, stop:1 #487eb0);\n"
+"}\n"
+"\n"
+"/**按钮失能情况下样式**/\n"
+"#pushButton_7::disabled{\n"
+"    color: #FFFFFF;\n"
+"    background-color: #dcdde1;\n"
+"    border-color: #dcdde1;\n"
+"}")
+        self.pushButton_7.setObjectName("pushButton_7")
+        self.horizontalLayout_online_players.addWidget(self.pushButton_7, 0, QtCore.Qt.AlignBottom)
         spacerItem_online_right = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
         self.horizontalLayout_online_players.addItem(spacerItem_online_right)
         self.verticalLayout_14.addLayout(self.horizontalLayout_online_players)
@@ -2620,35 +2656,6 @@ class Ui_MainWindow(object):
 "}")
         self.pushButton_singleplayer.setObjectName("pushButton_singleplayer")
         self.verticalLayout.addWidget(self.pushButton_singleplayer)
-        spacerItem102b = QtWidgets.QSpacerItem(20, 10, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Fixed)
-        self.verticalLayout.addItem(spacerItem102b)
-        self.pushButton_7 = QtWidgets.QPushButton(self.frame_3)
-        self.pushButton_7.setMinimumSize(QtCore.QSize(0, 50))
-        self.pushButton_7.setStyleSheet("#pushButton_7{\n"
-"    background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5, stop:0 rgba(255, 0, 0, 255), stop:0.19397 rgba(222, 0, 0, 255), stop:0.202312 rgba(200, 0, 0, 255), stop:0.495514 rgba(150, 0, 0, 255), stop:0.504819 rgba(140, 0, 0, 255), stop:0.79 rgba(100, 0, 0, 255), stop:1 rgba(0, 0, 0, 255));\n"
-"    font: 18pt;\n"
-"    color: rgb(255, 255, 0);\n"
-"}\n"
-"\n"
-"/**鼠标停留在按钮上的样式**/\n"
-"#pushButton_7::hover{    \n"
-"    background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5, stop:0 rgba(235, 0, 0, 255), stop:0.19397 rgba(200, 0, 0, 255), stop:0.202312 rgba(180, 0, 0, 255), stop:0.495514 rgba(130, 0, 0, 255), stop:0.504819 rgba(120, 0, 0, 255), stop:0.79 rgba(80, 0, 0, 255), stop:1 rgba(0, 0, 0, 255));\n"
-"}\n"
-"\n"
-"/**鼠标按压下去的样式**/\n"
-"#pushButton_7::pressed,QPushButton::checked{\n"
-"    background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5, stop:0 rgba(255, 0, 0, 255), stop:0.19397 rgba(240, 0, 0, 255), stop:0.202312 rgba(220, 0, 0, 255), stop:0.495514 rgba(170, 0, 0, 255), stop:0.504819 rgba(160, 0, 0, 255), stop:0.79 rgba(120, 0, 0, 255), stop:1 rgba(20, 0, 0, 255));\n"
-"}\n"
-"\n"
-"/**按钮失能情况下样式**/\n"
-"#pushButton_7::disabled{\n"
-"    background-color: #dcdde1;\n"
-"    border-color: #dcdde1;\n"
-"}")
-        self.pushButton_7.setObjectName("pushButton_7")
-        self.verticalLayout.addWidget(self.pushButton_7)
-        spacerItem103 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
-        self.verticalLayout.addItem(spacerItem103)
         self.verticalLayout_2.addLayout(self.verticalLayout)
         self.label_78 = QtWidgets.QLabel(self.frame_3)
         self.label_78.setStyleSheet("font:13pt \"Times New Roman\";")
@@ -2901,7 +2908,7 @@ class Ui_MainWindow(object):
         self.pushButton_6.setText(_translate("MainWindow", "赞助作者"))
         self.pushButton_63.setText(_translate("MainWindow", "留言板"))
         self.pushButton_singleplayer.setText(_translate("MainWindow", "单人游戏"))
-        self.pushButton_7.setText(_translate("MainWindow", "多人游戏"))
+        self.pushButton_7.setText(_translate("MainWindow", "多人联机大厅"))
         self.label_78.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">1.6.5.0</p></body></html>"))
 
 
