@@ -19,6 +19,7 @@ __pycache__/
 *.yrm
 *.shp
 *.SAV
+*.SYNC
 edge.exe
 click.exe
 nssm.exe
@@ -27,8 +28,9 @@ gamemd*.exe
 RegSetMD.exe
 StartGame.exe
 Syringe.exe
-syringe.log
-spawn.ini
+syringe*.log
+spawn*.ini
+except*.txt
 报错文档.txt
 version.txt
 Woldata.key
