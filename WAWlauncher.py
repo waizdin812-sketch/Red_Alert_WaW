@@ -103,13 +103,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 按功能模块依次初始化（顺序不可随意调整，存在变量依赖关系）
         # ============================================================
 
-        # 第1步：读取 mix 数据文件，解析 rulesmd/artmd/csf/map 等游戏配置
-        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤1] 开始读取 mix 数据文件', force=True)
-        self._init_mix_data()
-        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤1] mix 数据读取完成', force=True)
-        self._timings['1_mix_data'] = time.time() - self._tick; self._tick = time.time()
-        # mix 初始化完成后，补充注入 cameo_pal（依赖 _init_mix_data 中初始化的 _cameo_pal）
-        set_context(cameo_pal=self.cameo_pal)
+        # 第1步：首屏不读取 MIX。MIX 数据在窗口显示后后台预加载，
+        # 用户点击单人游戏/看板娘等功能时由 _ensure_mix_data_ready() 兜底。
+        self._init_mix_placeholders()
+        self._timings['1_mix_data'] = 0
 
         # 第2步：初始化各类文件路径、国家/地图映射表
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤2] 开始初始化路径和映射表', force=True)
@@ -160,13 +157,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             self._install_title_bar()
         self._timings['5.5_title_bar'] = time.time() - self._tick; self._tick = time.time()
 
-        # 第6步：初始化看板娘系统（形象、气泡、签到、定时器等）
-        #   依赖：allheros_info, mix95（来自第1步）, base_info（来自第4步）,
-        #         available_height/width（来自第3步）
-        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤6] 开始初始化看板娘系统')
-        self._init_kanbanniang()
-        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤6] 看板娘系统初始化完成')
-        self._timings['6_kanbanniang'] = time.time() - self._tick; self._tick = time.time()
+        # 第6步：看板娘依赖 MIX，随 MIX 完成后再初始化，不阻塞首屏。
+        self._kanbanniang_initialized = False
+        self._timings['6_kanbanniang'] = 0
 
         # 第7步：初始化联机服务器配置和控制选项
         #   依赖：ui（来自第5步）
@@ -220,6 +213,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         
         self._timings['total_init'] = time.time() - _launch_start_time
         log_info('[WAWlauncher_1.32.py] Window.__init__: 启动器主窗口初始化完成！', force=True)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if not getattr(self, '_post_show_started', False):
+            self._post_show_started = True
+            self._start_deferred_mix_loading()
 
     # ============================================================
     # 启动耗时统计

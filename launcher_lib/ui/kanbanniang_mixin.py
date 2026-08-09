@@ -39,11 +39,15 @@ class KanbanniangMixin:
     def focusInEvent(self, event):
         log_info('[kanbanniang_mixin.py] KanbanniangMixin.focusInEvent: 窗口获得焦点，提升气泡层级')
         super().focusInEvent(event)
-        self.kbn_bubble.raise_()
+        if getattr(self, '_kanbanniang_initialized', False):
+            self.kbn_bubble.raise_()
 
     def resizeEvent(self, event):
         log_info('[kanbanniang_mixin.py] KanbanniangMixin.resizeEvent: 窗口大小改变，重新定位看板娘')
         super().resizeEvent(event)
+        # MIX 加载完成前看板娘控件尚未创建，窗口首次显示/调整大小时直接跳过定位。
+        if not getattr(self, '_kanbanniang_initialized', False):
+            return
         if self.kbn_windowset:
             self.kbnx = 0 # 初始设置位置在左下角
             self.kbny = self.size().height() - self.kbn_height
@@ -1998,6 +2002,12 @@ class KanbanniangMixin:
 
     def button60(self):
         try:
+            if not getattr(self, '_kanbanniang_initialized', False):
+                if not self._ensure_mix_data_ready():
+                    self._show_kbn_tip('游戏数据正在加载，请稍后再试~')
+                    return
+                self._init_kanbanniang()
+                self._kanbanniang_initialized = True
             text = self.ui.pushButton_60.text()
             if text == '开启看板娘':
                 new_text = '关闭看板娘'
@@ -2023,6 +2033,12 @@ class KanbanniangMixin:
     
     def button61(self):
         try:
+            if not getattr(self, '_kanbanniang_initialized', False):
+                if not self._ensure_mix_data_ready():
+                    self._show_kbn_tip('游戏数据正在加载，请稍后再试~')
+                    return
+                self._init_kanbanniang()
+                self._kanbanniang_initialized = True
             text = self.ui.pushButton_61.text()
             if text == '打开小贴士':
                 new_text = '关闭小贴士'
@@ -2052,6 +2068,12 @@ class KanbanniangMixin:
         """
         try:
             from PyQt5.QtWidgets import QMessageBox
+            if not getattr(self, '_kanbanniang_initialized', False):
+                if not self._ensure_mix_data_ready():
+                    self._show_kbn_tip('游戏数据正在加载，请稍后再试~')
+                    return
+                self._init_kanbanniang()
+                self._kanbanniang_initialized = True
 
             # 切换模式值
             old_mode = self.kbn_windowset

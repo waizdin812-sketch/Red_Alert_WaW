@@ -81,6 +81,9 @@ class GameMixin:
         """打开多人游戏（联机遭遇战）配置窗口"""
         log_info('[game_mixin.py] GameMixin.start_game: 打开多人游戏窗口', force=True)
         try:
+            if not self._ensure_mix_data_ready():
+                QMessageBox.information(self, '提示', '游戏数据尚未准备完成，请稍后再试。')
+                return
             self.sound_play()
             # 检查中文路径
             if is_contain_chinese_space(self.realpath):
@@ -151,6 +154,9 @@ class GameMixin:
         """打开单人游戏（遭遇战）配置窗口"""
         log_info('[game_mixin.py] GameMixin.start_singleplayer: 打开单人游戏窗口', force=True)
         try:
+            if not self._ensure_mix_data_ready():
+                QMessageBox.information(self, '提示', '游戏数据尚未准备完成，请稍后再试。')
+                return
             self.sound_play()
             # 检查中文路径
             if is_contain_chinese_space(self.realpath):

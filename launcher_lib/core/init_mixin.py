@@ -13,6 +13,7 @@ import os
 import datetime
 import logging
 import traceback
+import threading
 
 from smtplib import SMTP
 from email.mime.text import MIMEText
@@ -25,6 +26,7 @@ from launcher_lib.core.helpers import (
     error_msg,
     error_msg2,
     get_heros_info,
+    set_context,
 )
 from launcher_lib.core.user_config import UserConfig
 from launcher_lib.core.logger import log_info, log_error, log_warning
@@ -34,6 +36,71 @@ _translate = QtCore.QCoreApplication.translate
 
 
 class InitMixin:
+    def _init_mix_placeholders(self):
+        """建立首屏所需的 MIX 占位属性；此方法不访问任何 MIX 文件。"""
+        self.rulesmd_value = None
+        self.artmd_value = None
+        self.csf_value = None
+        self.map_value = None
+        self.allheros_info = {}
+        self.mix95 = None
+        self.mix99 = None
+        self.mix_cameo = None
+        self.mix_cameomd = None
+        self.mix_lang = None
+        self._mix_ready = False
+        self._mix_loading = False
+        self._mix_load_error = None
+
+    def _start_deferred_mix_loading(self):
+        """窗口显示后后台加载 MIX，完成后的 UI 初始化回到 Qt 主线程。"""
+        if self._mix_ready or self._mix_loading:
+            return
+        self._mix_loading = True
+
+        def worker():
+            try:
+                self._init_mix_data()
+            except Exception as exc:
+                self._mix_load_error = exc
+                log_error(f'[init_mixin.py] 后台加载 mix 失败 - {exc}')
+            finally:
+                self._mix_ready = self.rulesmd_value is not None
+                self._mix_loading = False
+                QtCore.QMetaObject.invokeMethod(
+                    self, '_finish_deferred_mix_loading', QtCore.Qt.QueuedConnection)
+
+        threading.Thread(target=worker, name='MixDataLoader', daemon=True).start()
+
+    @QtCore.pyqtSlot()
+    def _finish_deferred_mix_loading(self):
+        """在主线程处理后台 MIX 加载结果。"""
+        if self._mix_ready:
+            set_context(cameo_pal=self.cameo_pal)
+            if not getattr(self, '_kanbanniang_initialized', False):
+                self._init_kanbanniang()
+                self._kanbanniang_initialized = True
+        else:
+            log_warning('[init_mixin.py] MIX 未就绪，看板娘初始化将等待首次有效点击或重新下载')
+
+    def _ensure_mix_data_ready(self):
+        """功能窗口使用 MIX 前同步确保数据可用。"""
+        if self._mix_ready:
+            return True
+        if self._mix_loading:
+            log_info('[init_mixin.py] 用户提前点击，等待后台 MIX 加载完成')
+            while self._mix_loading:
+                QtCore.QCoreApplication.processEvents()
+        if not self._mix_ready:
+            try:
+                self._init_mix_data()
+                self._mix_ready = self.rulesmd_value is not None
+                if self._mix_ready:
+                    set_context(cameo_pal=self.cameo_pal)
+            except Exception as exc:
+                log_error(f'[init_mixin.py] 按需加载 mix 失败 - {exc}')
+        return self._mix_ready
+
     """初始化与杂项相关方法的 Mixin"""
 
     def _init_mix_data(self):
