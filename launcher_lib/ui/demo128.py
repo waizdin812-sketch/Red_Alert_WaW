@@ -1496,14 +1496,20 @@ class Ui_MainWindow(object):
             + self._setup_timings['5c6b_settings_finalize']
         )
         self.horizontalLayout_34.addWidget(self.tabWidget)
+        mark_step('5c7a_attach_tab_widget')
         self.frame_2 = QtWidgets.QFrame(self.splitter)
+        mark_step('5c7b1a_create_frame2')
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
+        mark_step('5c7b1b_frame2_size_policy')
         sizePolicy.setHeightForWidth(self.frame_2.sizePolicy().hasHeightForWidth())
+        mark_step('5c7b1c_frame2_height_for_width')
         self.frame_2.setSizePolicy(sizePolicy)
+        mark_step('5c7b1d_frame2_set_policy')
         self.frame_2.setMinimumSize(QtCore.QSize(200, 0))
         self.frame_2.setMaximumSize(QtCore.QSize(16777215, 16777215))
+        mark_step('5c7b1e_frame2_size_limits')
         self.frame_2.setStyleSheet("#frame_2{\n"
 "    background-color: rgb(13,13,13);\n"
 "    border: 5px solid rgb(67,67,67);\n"
@@ -1511,20 +1517,24 @@ class Ui_MainWindow(object):
         self.frame_2.setFrameShape(QtWidgets.QFrame.StyledPanel)
         self.frame_2.setFrameShadow(QtWidgets.QFrame.Raised)
         self.frame_2.setObjectName("frame_2")
+        mark_step('5c7b2_frame2_style')
         self.horizontalLayout_2 = QtWidgets.QHBoxLayout(self.frame_2)
         self.horizontalLayout_2.setObjectName("horizontalLayout_2")
         self.verticalLayout_6 = QtWidgets.QVBoxLayout()
         self.verticalLayout_6.setObjectName("verticalLayout_6")
+        mark_step('5c7b3_frame2_layouts')
         self.frame_5 = QtWidgets.QFrame(self.frame_2)
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         self.frame_5.setSizePolicy(sizePolicy)
         self.frame_5.setMinimumSize(QtCore.QSize(0, 0))
+        mark_step('5c7b4_frame5_properties')
         self.frame_5.setStyleSheet("#frame_5 {border-image: url(image/show.png);}")
         self.frame_5.setFrameShape(QtWidgets.QFrame.StyledPanel)
         self.frame_5.setFrameShadow(QtWidgets.QFrame.Raised)
         self.frame_5.setObjectName("frame_5")
+        mark_step('5c7b5_frame5_style')
         self.verticalLayout_5 = QtWidgets.QVBoxLayout(self.frame_5)
         self.verticalLayout_5.setObjectName("verticalLayout_5")
         self.verticalLayout_4 = QtWidgets.QVBoxLayout()
@@ -1566,6 +1576,8 @@ class Ui_MainWindow(object):
         self.verticalLayout_4.addItem(spacerItem94)
         self.verticalLayout_5.addLayout(self.verticalLayout_4)
         self.verticalLayout_6.addWidget(self.frame_5, 2)
+        mark_step('5c7b6_frame5_layout')
+        mark_step('5c7b_sidebar_header')
         self.frame_3 = QtWidgets.QFrame(self.frame_2)
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         sizePolicy.setHorizontalStretch(0)
@@ -1591,6 +1603,7 @@ class Ui_MainWindow(object):
         self.verticalLayout.setObjectName("verticalLayout")
         spacerItem95 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
         self.verticalLayout.addItem(spacerItem95)
+        mark_step('5c7c_navigation_container')
         self.pushButton_4 = QtWidgets.QPushButton(self.frame_3)
         self.pushButton_4.setMinimumSize(QtCore.QSize(0, 50))
         self.pushButton_4.setStyleSheet("#pushButton_4{\n"
@@ -1616,6 +1629,7 @@ class Ui_MainWindow(object):
 "}")
         self.pushButton_4.setObjectName("pushButton_4")
         self.verticalLayout.addWidget(self.pushButton_4)
+        mark_step('5c7d1_today_button')
         spacerItem96 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
         self.verticalLayout.addItem(spacerItem96)
         self.pushButton_3 = QtWidgets.QPushButton(self.frame_3)
@@ -1645,6 +1659,7 @@ class Ui_MainWindow(object):
 "}")
         self.pushButton_3.setObjectName("pushButton_3")
         self.verticalLayout.addWidget(self.pushButton_3)
+        mark_step('5c7d2_help_button')
         spacerItem97 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
         self.verticalLayout.addItem(spacerItem97)
         self.pushButton = QtWidgets.QPushButton(self.frame_3)
@@ -1672,6 +1687,7 @@ class Ui_MainWindow(object):
 "}")
         self.pushButton.setObjectName("pushButton")
         self.verticalLayout.addWidget(self.pushButton)
+        mark_step('5c7d3_multiplayer_button')
         spacerItem98 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
         self.verticalLayout.addItem(spacerItem98)
         self.pushButton_5 = QtWidgets.QPushButton(self.frame_3)
@@ -1699,6 +1715,7 @@ class Ui_MainWindow(object):
 "}")
         self.pushButton_5.setObjectName("pushButton_5")
         self.verticalLayout.addWidget(self.pushButton_5)
+        mark_step('5c7d4_sponsor_button')
         spacerItem99 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
         self.verticalLayout.addItem(spacerItem99)
         self.pushButton_12 = QtWidgets.QPushButton(self.frame_3)
@@ -1727,6 +1744,7 @@ class Ui_MainWindow(object):
 "}")
         self.pushButton_12.setObjectName("pushButton_12")
         self.verticalLayout.addWidget(self.pushButton_12)
+        mark_step('5c7d5_settings_button')
         spacerItem100 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
         self.verticalLayout.addItem(spacerItem100)
         self.pushButton_6 = QtWidgets.QPushButton(self.frame_3)
@@ -1754,6 +1772,7 @@ class Ui_MainWindow(object):
 "}")
         self.pushButton_6.setObjectName("pushButton_6")
         self.verticalLayout.addWidget(self.pushButton_6)
+        mark_step('5c7d6_exit_button')
         spacerItem101 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
         self.verticalLayout.addItem(spacerItem101)
         self.pushButton_63 = QtWidgets.QPushButton(self.frame_3)
@@ -1781,6 +1800,7 @@ class Ui_MainWindow(object):
 "}")
         self.pushButton_63.setObjectName("pushButton_63")
         self.verticalLayout.addWidget(self.pushButton_63)
+        mark_step('5c7d7_extra_button')
         spacerItem101b = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
         self.verticalLayout.addItem(spacerItem101b)
         spacerItem102 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
@@ -1816,13 +1836,41 @@ class Ui_MainWindow(object):
         self.label_78.setObjectName("label_78")
         self.verticalLayout_2.addWidget(self.label_78)
         self.verticalLayout_3.addLayout(self.verticalLayout_2)
+        mark_step('5c7e_singleplayer_and_footer')
         self.verticalLayout_6.addWidget(self.frame_3, 8)
         self.horizontalLayout_2.addLayout(self.verticalLayout_6)
         self.horizontalLayout_5.addWidget(self.splitter)
         self.splitter.setStretchFactor(0, 7)
         self.splitter.setStretchFactor(1, 3)
+        mark_step('5c7f_attach_sidebar_layout')
         MainWindow.setCentralWidget(self.centralwidget)
-        mark_step('5c7_navigation_and_finalize')
+        mark_step('5c7g_set_central_widget')
+        self._setup_timings['5c7_navigation_and_finalize'] = sum(
+            self._setup_timings[key] for key in (
+                '5c7a_attach_tab_widget',
+                '5c7b1a_create_frame2',
+                '5c7b1b_frame2_size_policy',
+                '5c7b1c_frame2_height_for_width',
+                '5c7b1d_frame2_set_policy',
+                '5c7b1e_frame2_size_limits',
+                '5c7b2_frame2_style',
+                '5c7b3_frame2_layouts',
+                '5c7b4_frame5_properties',
+                '5c7b5_frame5_style',
+                '5c7b6_frame5_layout',
+                '5c7c_navigation_container',
+                '5c7d1_today_button',
+                '5c7d2_help_button',
+                '5c7d3_multiplayer_button',
+                '5c7d4_sponsor_button',
+                '5c7d5_settings_button',
+                '5c7d6_exit_button',
+                '5c7d7_extra_button',
+                '5c7e_singleplayer_and_footer',
+                '5c7f_attach_sidebar_layout',
+                '5c7g_set_central_widget',
+            )
+        )
 
         self.retranslateUi(MainWindow)
         mark_step('5c8_retranslate')
