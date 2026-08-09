@@ -14,6 +14,7 @@ import datetime
 import logging
 import traceback
 import threading
+import time
 
 from smtplib import SMTP
 from email.mime.text import MIMEText
@@ -406,19 +407,44 @@ class InitMixin:
 
     def _init_ui_components(self):
         """初始化UI组件和子窗口"""
+        timings = getattr(self, '_timings', None)
+        started_at = time.perf_counter()
+
+        def record(key, step_started_at):
+            elapsed = time.perf_counter() - step_started_at
+            if timings is not None:
+                timings[key] = elapsed
+            return elapsed
+
         log_info('[init_mixin.py] InitMixin._init_ui_components: 开始创建 UI 组件')
+        step_started_at = time.perf_counter()
         from launcher_lib.ui import demo128 as demo
+        record('5a_demo128_import', step_started_at)
         # ResolutionSetting 只在用户选择“自定义分辨率”时需要，首屏不创建。
+        step_started_at = time.perf_counter()
         self.ui = demo.Ui_MainWindow()
+        record('5b_ui_instance', step_started_at)
+        step_started_at = time.perf_counter()
         self.ui.setupUi(self)
+        record('5c_setup_ui', step_started_at)
+        if timings is not None:
+            timings.update(getattr(self.ui, '_setup_timings', {}))
+
+        step_started_at = time.perf_counter()
         self._game_help_loaded = False
         self._game_help_loading = False
         self._game_help_tab_index = self.ui.tabWidget.indexOf(self.ui.tab_3)
+        self._multiplayer_page_attached = False
+        self._settings_page_attached = False
+        record('5d_lazy_page_state', step_started_at)
         log_info('[init_mixin.py] InitMixin._init_ui_components: UI setupUi 完成')
 
         # ---- 布局后处理：修复最大化时侧边栏和内容页面的缩放问题 ----
+        step_started_at = time.perf_counter()
         self._fix_layout_scaling()
+        record('5e_layout_scaling', step_started_at)
 
+        step_started_at = time.perf_counter()
         self.update_window = None
         self._update_window_state = []
         self._pending_test_list = None
@@ -436,7 +462,20 @@ class InitMixin:
         self._waw_database_window = None
         self._kanbanniang_style_window = None
         self._style_change_window = None
+        record('5f_child_window_state', step_started_at)
+        total_elapsed = record('5_internal_total', started_at)
         log_info('[init_mixin.py] InitMixin._init_ui_components: 所有 UI 子窗口创建完成（record/waw_database/kanbanniang_style/style_change 懒加载）')
+        measured = timings or {}
+        log_info(
+            '[init_mixin.py] InitMixin._init_ui_components: 内部计时 '
+            f'总计={total_elapsed:.4f}s, import={measured.get("5a_demo128_import", 0):.4f}s, '
+            f'实例化={measured.get("5b_ui_instance", 0):.4f}s, '
+            f'setupUi={measured.get("5c_setup_ui", 0):.4f}s, '
+            f'懒加载状态={measured.get("5d_lazy_page_state", 0):.4f}s, '
+            f'布局修复={measured.get("5e_layout_scaling", 0):.4f}s, '
+            f'子窗口状态={measured.get("5f_child_window_state", 0):.4f}s',
+            force=True,
+        )
 
     def _ensure_update_window(self):
         """创建并缓存更新窗口；窗口构造本身不执行网络请求。"""

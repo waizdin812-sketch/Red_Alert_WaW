@@ -92,7 +92,24 @@ class GameMixin:
     def button1(self):
         # 运行设置
         self.sound_play()
+        self._ensure_settings_page_attached()
         self.ui.tabWidget.setCurrentIndex(5)
+
+    def _ensure_settings_page_attached(self):
+        """首次打开运行设置页时挂载滚动内容，避免阻塞启动首屏。"""
+        if getattr(self, '_settings_page_attached', False):
+            return
+
+        started_at = time.perf_counter()
+        self.ui.scrollArea_3.setWidget(self.ui.scrollAreaWidgetContents_3)
+        elapsed = time.perf_counter() - started_at
+        self._settings_page_attached = True
+        if hasattr(self, '_timings'):
+            self._timings['lazy_settings_attach'] = elapsed
+        log_info(
+            f'[game_mixin.py] 运行设置滚动内容首次挂载完成，耗时 {elapsed:.4f}s',
+            force=True,
+        )
 
     def _ensure_game_help_loaded(self, source='click'):
         """Idempotently replace the fixed placeholder with the full help page."""
@@ -155,7 +172,24 @@ class GameMixin:
     def button4(self):
         # 多人联机
         self.sound_play()
+        self._ensure_multiplayer_page_attached()
         self.ui.tabWidget.setCurrentIndex(3)
+
+    def _ensure_multiplayer_page_attached(self):
+        """首次打开多人联机页时挂载滚动内容，避免阻塞启动首屏。"""
+        if getattr(self, '_multiplayer_page_attached', False):
+            return
+
+        started_at = time.perf_counter()
+        self.ui.scrollArea_2.setWidget(self.ui.scrollAreaWidgetContents_2)
+        elapsed = time.perf_counter() - started_at
+        self._multiplayer_page_attached = True
+        if hasattr(self, '_timings'):
+            self._timings['lazy_multiplayer_attach'] = elapsed
+        log_info(
+            f'[game_mixin.py] 多人联机滚动内容首次挂载完成，耗时 {elapsed:.4f}s',
+            force=True,
+        )
 
     def button5(self):
         # 赞助作者

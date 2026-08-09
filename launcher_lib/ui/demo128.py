@@ -7,10 +7,20 @@
 # WARNING! All changes made in this file will be lost!
 
 from PyQt5 import QtCore, QtGui, QtWidgets
+import time
 
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
+        self._setup_timings = {}
+        setup_step_started = time.perf_counter()
+
+        def mark_step(key):
+            nonlocal setup_step_started
+            now = time.perf_counter()
+            self._setup_timings[key] = now - setup_step_started
+            setup_step_started = now
+
         MainWindow.setObjectName("MainWindow")
         MainWindow.resize(1366, 986)
         MainWindow.setMinimumSize(QtCore.QSize(0, 0))
@@ -81,6 +91,7 @@ class Ui_MainWindow(object):
         self.verticalLayout_7.addWidget(self.label)
         self.horizontalLayout_3.addLayout(self.verticalLayout_7)
         self.tabWidget.addTab(self.tab_2, "")
+        mark_step('5c1_shell_and_home')
         # Game Help keeps this fixed-index placeholder until lazy initialization.
         self.tab_3 = QtWidgets.QWidget()
         self.tab_3.setStyleSheet("background-color: rgb(85, 0, 0);")
@@ -96,6 +107,7 @@ class Ui_MainWindow(object):
         self.game_help_placeholder_label.setObjectName("game_help_placeholder_label")
         self.horizontalLayout_15.addWidget(self.game_help_placeholder_label)
         self.tabWidget.addTab(self.tab_3, "")
+        mark_step('5c2_help_placeholder')
         self.tab_4 = QtWidgets.QWidget()
         self.tab_4.setStyleSheet("background-color: rgb(85, 0,0);")
         self.tab_4.setObjectName("tab_4")
@@ -212,6 +224,15 @@ class Ui_MainWindow(object):
         self.verticalLayout_10.addLayout(self.verticalLayout_11)
         self.verticalLayout_12.addLayout(self.verticalLayout_10)
         self.tabWidget.addTab(self.tab_4, "")
+        mark_step('5c3_today_page')
+        multiplayer_step_started = time.perf_counter()
+
+        def mark_multiplayer_step(key):
+            nonlocal multiplayer_step_started
+            now = time.perf_counter()
+            self._setup_timings[key] = now - multiplayer_step_started
+            multiplayer_step_started = now
+
         self.tab_5 = QtWidgets.QWidget()
         self.tab_5.setStyleSheet("background-color: rgb(85, 0, 0);")
         self.tab_5.setObjectName("tab_5")
@@ -386,6 +407,7 @@ class Ui_MainWindow(object):
         self.verticalLayout_13.addWidget(self.label_9)
         self.horizontalLayout_7.addLayout(self.verticalLayout_13)
         self.verticalLayout_14.addLayout(self.horizontalLayout_7)
+        mark_multiplayer_step('5c4a_server_selector')
         self.horizontalLayout_32 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_32.setObjectName("horizontalLayout_32")
         self.horizontalLayout_35 = QtWidgets.QHBoxLayout()
@@ -467,6 +489,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout_35.addWidget(self.label_16)
         self.horizontalLayout_32.addLayout(self.horizontalLayout_35)
         self.verticalLayout_14.addLayout(self.horizontalLayout_32)
+        mark_multiplayer_step('5c4b_server_actions')
         # ---- 在线玩家列表区域 ----
         self.horizontalLayout_online_players = QtWidgets.QHBoxLayout()
         self.horizontalLayout_online_players.setObjectName("horizontalLayout_online_players")
@@ -568,6 +591,7 @@ class Ui_MainWindow(object):
         self.verticalLayout_online_players.addSpacing(6)
         self.horizontalLayout_online_players.addLayout(self.verticalLayout_online_players, 1)
         self.verticalLayout_14.addLayout(self.horizontalLayout_online_players)
+        mark_multiplayer_step('5c4c_player_list')
         # ---- 在线玩家列表区域 END ----
         self.horizontalLayout_8 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_8.setContentsMargins(-1, 0, 0, 0)
@@ -580,6 +604,7 @@ class Ui_MainWindow(object):
         self.label_8.setObjectName("label_8")
         self.horizontalLayout_8.addWidget(self.label_8, 1)
         self.verticalLayout_14.addLayout(self.horizontalLayout_8)
+        mark_multiplayer_step('5c4d_help_text')
         self.horizontalLayout_9 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_9.setContentsMargins(-1, 0, -1, 0)
         self.horizontalLayout_9.setSpacing(6)
@@ -604,13 +629,27 @@ class Ui_MainWindow(object):
         self.label_5.setObjectName("label_5")
         self.horizontalLayout_9.addWidget(self.label_5, 1)
         self.verticalLayout_14.addLayout(self.horizontalLayout_9)
+        mark_multiplayer_step('5c4e_qr_section')
         self.horizontalLayout_10.addLayout(self.verticalLayout_14, 1)
         spacerItem52 = QtWidgets.QSpacerItem(24, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
         self.horizontalLayout_10.addItem(spacerItem52)
         self.horizontalLayout_17.addLayout(self.horizontalLayout_10, 1)
-        self.scrollArea_2.setWidget(self.scrollAreaWidgetContents_2)
+        # Mounting this populated widget triggers an expensive synchronous
+        # style/layout pass.  Keep it alive through the Ui_MainWindow
+        # attribute and mount it when the multiplayer page is first opened.
+        mark_multiplayer_step('5c4f1_set_scroll_widget')
         self.horizontalLayout_4.addWidget(self.scrollArea_2)
+        mark_multiplayer_step('5c4f2_add_scroll_area')
         self.tabWidget.addTab(self.tab_5, "")
+        mark_multiplayer_step('5c4f3_add_tab')
+        self._setup_timings['5c4f_scroll_finalize'] = sum(
+            self._setup_timings[key] for key in (
+                '5c4f1_set_scroll_widget',
+                '5c4f2_add_scroll_area',
+                '5c4f3_add_tab',
+            )
+        )
+        mark_step('5c4_multiplayer_page')
         self.tab_6 = QtWidgets.QWidget()
         self.tab_6.setStyleSheet("background-color: rgb(85, 0, 0);")
         self.tab_6.setObjectName("tab_6")
@@ -653,6 +692,7 @@ class Ui_MainWindow(object):
         spacerItem_tab6_right = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
         self.horizontalLayout_22.addItem(spacerItem_tab6_right)
         self.tabWidget.addTab(self.tab_6, "")
+        mark_step('5c5_sponsor_page')
         self.tab_7 = QtWidgets.QWidget()
         self.tab_7.setStyleSheet("background-color: rgb(85, 0, 0);")
         self.tab_7.setObjectName("tab_7")
@@ -1434,9 +1474,27 @@ class Ui_MainWindow(object):
         self.verticalLayout_18.addItem(spacerItem92)
         self.horizontalLayout_31.addLayout(self.verticalLayout_18)
         self.horizontalLayout_21.addWidget(self.groupBox_2)
-        self.scrollArea_3.setWidget(self.scrollAreaWidgetContents_3)
+        mark_step('5c6a_settings_controls')
+        # Defer the expensive style/layout pass until the settings page is
+        # first opened.  The content and controls remain available to startup
+        # configuration, styling, and signal binding.
+        mark_step('5c6b1_set_scroll_widget')
         self.verticalLayout_30.addWidget(self.scrollArea_3)
+        mark_step('5c6b2_add_scroll_area')
         self.tabWidget.addTab(self.tab_7, "")
+        mark_step('5c6b3_add_tab')
+        self._setup_timings['5c6b_settings_finalize'] = sum(
+            self._setup_timings[key] for key in (
+                '5c6b1_set_scroll_widget',
+                '5c6b2_add_scroll_area',
+                '5c6b3_add_tab',
+            )
+        )
+        mark_step('5c6_settings_page')
+        self._setup_timings['5c6_settings_page'] = (
+            self._setup_timings['5c6a_settings_controls']
+            + self._setup_timings['5c6b_settings_finalize']
+        )
         self.horizontalLayout_34.addWidget(self.tabWidget)
         self.frame_2 = QtWidgets.QFrame(self.splitter)
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
@@ -1764,10 +1822,12 @@ class Ui_MainWindow(object):
         self.splitter.setStretchFactor(0, 7)
         self.splitter.setStretchFactor(1, 3)
         MainWindow.setCentralWidget(self.centralwidget)
+        mark_step('5c7_navigation_and_finalize')
 
         self.retranslateUi(MainWindow)
+        mark_step('5c8_retranslate')
         self.tabWidget.setCurrentIndex(0)
-        QtCore.QMetaObject.connectSlotsByName(MainWindow)
+        mark_step('5c9_set_initial_index')
 
     def retranslateUi(self, MainWindow):
         _translate = QtCore.QCoreApplication.translate

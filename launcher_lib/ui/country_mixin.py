@@ -157,6 +157,7 @@ class CountryMixin:
         for pos in self.current_showing_index:
             self.t1viewlist[pos[0]][pos[1]].close()
         # self.ui.groupBox_3.show()
+        self._ensure_settings_page_attached()
         self.ui.tabWidget.setCurrentIndex(5)
         # self.ui.scrollArea_4.verticalScrollBar().setValue(0)
 

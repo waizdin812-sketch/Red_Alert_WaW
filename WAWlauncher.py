@@ -130,9 +130,11 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 第5步：创建 UI 组件（主界面、更新窗口、分辨率设置窗口等）
         #   依赖：rulesmd_value, csf_value, artmd_value, map_value（来自第1步）
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5] 开始创建UI组件', force=True)
+        ui_started_at = time.perf_counter()
         self._init_ui_components()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5] UI组件创建完成', force=True)
-        self._timings['5_ui_components'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['5_ui_components'] = time.perf_counter() - ui_started_at
+        self._tick = time.time()
 
         # 第5.1步：仅添加留言板固定索引占位页，控件在点击或显示后预加载。
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5.1] 初始化留言板占位页')
@@ -263,6 +265,35 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             ('3_screen_and_dpi', '3. 屏幕分辨率和DPI'),
             ('4_base_config', '4. 基础配置读取'),
             ('5_ui_components', '5. UI 组件创建'),
+            ('5a_demo128_import', '   5a. demo128 导入'),
+            ('5b_ui_instance', '   5b. Ui_MainWindow 实例化'),
+            ('5c_setup_ui', '   5c. setupUi'),
+            ('5c1_shell_and_home', '      5c1. 框架和首页'),
+            ('5c2_help_placeholder', '      5c2. 帮助占位页'),
+            ('5c3_today_page', '      5c3. 今日推荐页'),
+            ('5c4_multiplayer_page', '      5c4. 多人联机页'),
+            ('5c4a_server_selector', '         5c4a. 服务器选择控件'),
+            ('5c4b_server_actions', '         5c4b. 服务器操作控件'),
+            ('5c4c_player_list', '         5c4c. 在线玩家列表'),
+            ('5c4d_help_text', '         5c4d. 联机说明控件'),
+            ('5c4e_qr_section', '         5c4e. 二维码区域'),
+            ('5c4f_scroll_finalize', '         5c4f. 滚动区布局收尾'),
+            ('5c4f1_set_scroll_widget', '            5c4f1. 挂载滚动内容'),
+            ('5c4f2_add_scroll_area', '            5c4f2. 加入页面布局'),
+            ('5c4f3_add_tab', '            5c4f3. 加入主标签页'),
+            ('5c5_sponsor_page', '      5c5. 赞助页面'),
+            ('5c6_settings_page', '      5c6. 运行设置页'),
+            ('5c6a_settings_controls', '         5c6a. 运行设置控件'),
+            ('5c6b_settings_finalize', '         5c6b. 滚动区布局收尾'),
+            ('5c6b1_set_scroll_widget', '            5c6b1. 挂载滚动内容'),
+            ('5c6b2_add_scroll_area', '            5c6b2. 加入页面布局'),
+            ('5c6b3_add_tab', '            5c6b3. 加入主标签页'),
+            ('5c7_navigation_and_finalize', '      5c7. 右侧导航和收尾'),
+            ('5c8_retranslate', '      5c8. 文本和富文本设置'),
+            ('5c9_set_initial_index', '      5c9. 设置初始页面'),
+            ('5d_lazy_page_state', '   5d. 懒加载页面状态'),
+            ('5e_layout_scaling', '   5e. 布局缩放修复'),
+            ('5f_child_window_state', '   5f. 子窗口状态初始化'),
             ('5.1_bulletin', '5.1 留言板页面'),
             ('5.5_title_bar', '5.5 自定义标题栏'),
             ('6_kanbanniang', '6. 看板娘系统'),
@@ -274,10 +305,33 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             ('11_media_and_homepage', '11. 媒体播放器和首页'),
             ('12_data_and_threads', '12. 数据字典和后台线程'),
         ]
+        detail_keys = {
+            '5a_demo128_import', '5b_ui_instance', '5c_setup_ui',
+            '5d_lazy_page_state', '5e_layout_scaling', '5f_child_window_state',
+            '5c1_shell_and_home', '5c2_help_placeholder', '5c3_today_page',
+            '5c4_multiplayer_page', '5c5_sponsor_page', '5c6_settings_page',
+            '5c4a_server_selector', '5c4b_server_actions',
+            '5c4c_player_list', '5c4d_help_text', '5c4e_qr_section',
+            '5c4f_scroll_finalize',
+            '5c4f1_set_scroll_widget', '5c4f2_add_scroll_area',
+            '5c4f3_add_tab',
+            '5c6a_settings_controls', '5c6b_settings_finalize',
+            '5c6b1_set_scroll_widget', '5c6b2_add_scroll_area',
+            '5c6b3_add_tab',
+            '5c7_navigation_and_finalize', '5c8_retranslate',
+            '5c9_set_initial_index',
+        }
         for key, name in order:
             elapsed = self._timings.get(key, 0)
-            total += elapsed
-            lines.append(f'  {name:<35} {elapsed:>8.2f}s')
+            if key not in detail_keys:
+                total += elapsed
+            precision = 4 if key in detail_keys else 2
+            lines.append(f'  {name:<35} {elapsed:>8.{precision}f}s')
+        ui_outer = self._timings.get('5_ui_components', 0)
+        ui_internal = self._timings.get('5_internal_total', 0)
+        lines.append(
+            f'  {"   5x. 步骤5内外计时差":<35} '
+            f'{max(0.0, ui_outer - ui_internal):>8.4f}s')
         lines.append('-' * 60)
         lines.append(f'  {"各模块合计":<35} {total:>8.2f}s')
         init_total = self._timings.get('total_init', 0)
