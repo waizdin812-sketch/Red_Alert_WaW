@@ -528,43 +528,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.ui.label_18.setMinimumSize(new_qr_size, new_qr_size)
         self.ui.label_18.setMaximumSize(int(new_qr_size * 1.4), int(new_qr_size * 1.4))
 
-        # --- 7. tab_10 检查更新：单位图片 graphicsView_16 / graphicsView_15 ---
-        base_gv16_w, base_gv16_h = 256, 192
-        new_gv16_w = max(80, int(base_gv16_w * scale))
-        new_gv16_h = max(60, int(base_gv16_h * scale))
-        self.ui.graphicsView_16.setMinimumSize(new_gv16_w, new_gv16_h)
-        self.ui.graphicsView_16.setMaximumSize(int(new_gv16_w * 1.5), int(new_gv16_h * 1.5))
-
-        base_gv15_h = 300
-        new_gv15_h = max(80, int(base_gv15_h * scale))
-        self.ui.graphicsView_15.setMinimumSize(0, new_gv15_h)
-        self.ui.graphicsView_15.setMaximumSize(16777215, int(new_gv15_h * 1.3))
-
-        # --- 8. tab_11 数据库页面：阵营图片 graphicsView_3 ---
-        base_gv3_w, base_gv3_h = 350, 270
-        new_gv3_w = max(100, int(base_gv3_w * scale))
-        new_gv3_h = max(80, int(base_gv3_h * scale))
-        self.ui.graphicsView_3.setMinimumSize(new_gv3_w, new_gv3_h)
-        self.ui.graphicsView_3.setMaximumSize(int(new_gv3_w * 1.5), int(new_gv3_h * 1.3))
-
-        # tab_11 科技图标 graphicsView_4~8
-        base_icon_w, base_icon_h = 80, 64
-        max_icon_w, max_icon_h = 160, 128
-        new_icon_min_w = max(40, int(base_icon_w * scale))
-        new_icon_min_h = max(32, int(base_icon_h * scale))
-        new_icon_max_w = max(60, int(max_icon_w * scale))
-        new_icon_max_h = max(48, int(max_icon_h * scale))
-        for gv in (self.ui.graphicsView_4, self.ui.graphicsView_5,
-                    self.ui.graphicsView_6, self.ui.graphicsView_7,
-                    self.ui.graphicsView_8):
-            gv.setMinimumSize(new_icon_min_w, new_icon_min_h)
-            gv.setMaximumSize(new_icon_max_w, new_icon_max_h)
-
-        # tab_11 视频教程 graphicsView_9
-        base_gv9_h = 300
-        new_gv9_h = max(80, int(base_gv9_h * scale))
-        self.ui.graphicsView_9.setMinimumHeight(new_gv9_h)
-
         # --- 9. tab_7 运行设置：frame_4 设置面板 ---
         # frame_4 保持固定最小高度 500px，不随窗口缩小而压缩
         # scrollArea_3 会自动提供滚动条，让用户滚动查看被遮挡的内容
@@ -587,42 +550,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         base_home_label_h = 220
         new_home_label_h = max(60, int(base_home_label_h * sy))
         self.ui.label.setMinimumHeight(new_home_label_h)
-
-        # --- 12. tab_22 单位介绍：国旗按钮等比例缩放 ---
-        base_flag_btn_h = 150
-        new_flag_btn_h = max(50, int(base_flag_btn_h * scale))
-        flag_buttons = [
-            self.ui.pushButton_10, self.ui.pushButton_14, self.ui.pushButton_15,
-            self.ui.pushButton_16, self.ui.pushButton_17, self.ui.pushButton_18,
-            self.ui.pushButton_19, self.ui.pushButton_20, self.ui.pushButton_21,
-            self.ui.pushButton_22, self.ui.pushButton_23, self.ui.pushButton_24,
-            self.ui.pushButton_25, self.ui.pushButton_26, self.ui.pushButton_27,
-            self.ui.pushButton_28, self.ui.pushButton_29, self.ui.pushButton_30,
-            self.ui.pushButton_31, self.ui.pushButton_32, self.ui.pushButton_33,
-            self.ui.pushButton_34, self.ui.pushButton_35, self.ui.pushButton_36,
-            self.ui.pushButton_37, self.ui.pushButton_38, self.ui.pushButton_39,
-            self.ui.pushButton_40, self.ui.pushButton_41, self.ui.pushButton_42,
-            self.ui.pushButton_43, self.ui.pushButton_44, self.ui.pushButton_45,
-            self.ui.pushButton_46, self.ui.pushButton_47,
-        ]
-        for btn in flag_buttons:
-            btn.setMinimumHeight(new_flag_btn_h)
-            btn.setMaximumHeight(int(new_flag_btn_h * 1.3))
-
-        # --- 13. tab_11 数据库页面：label_77 标题栏 ---
-        base_title_h = 40
-        new_title_h = max(20, int(base_title_h * scale))
-        self.ui.label_77.setMinimumHeight(new_title_h)
-        self.ui.label_77.setMaximumHeight(int(new_title_h * 1.5))
-
-        # --- 14. tab_10 检查更新：label_113 标题栏 ---
-        self.ui.label_113.setMinimumHeight(new_title_h)
-
-        # --- 15. tab_10/tab_11：label_105/label_64 描述文字最小宽度 ---
-        base_desc_w = 300
-        new_desc_w = max(100, int(base_desc_w * sx))
-        self.ui.label_105.setMinimumWidth(new_desc_w)
-        self.ui.label_64.setMinimumWidth(new_desc_w)
 
     @property
     def waw_global_data_window(self):

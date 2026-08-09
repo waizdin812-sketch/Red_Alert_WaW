@@ -147,13 +147,6 @@ class StyleMixin:
             self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
             self.ui.tab_21.setStyleSheet("background-color: rgba(0,0,0,0);")
             self.ui.textBrowser_11.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.tab_22.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.scrollArea.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.scrollArea_4.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.scrollArea_6.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.scrollAreaWidgetContents.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.scrollAreaWidgetContents_4.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.scrollAreaWidgetContents_6.setStyleSheet("background-color: rgba(0,0,0,0);")
             self.ui.tab_23.setStyleSheet("background-color: rgba(0,0,0,0);")
             self.ui.textBrowser_13.setStyleSheet("background-color: rgba(0,0,0,0);")
             # 联机界面
@@ -164,8 +157,6 @@ class StyleMixin:
             self.ui.tab_6.setStyleSheet("background-color: rgba(0,0,0,0);")
             # 运行设置界面
             self.ui.tab_7.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.tab_10.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.tab_11.setStyleSheet("background-color: rgba(0,0,0,0);")
             self.ui.scrollArea_3.setStyleSheet("background-color: rgba(0,0,0,0);")
             self.ui.scrollAreaWidgetContents_3.setStyleSheet("background-color: rgba(0,0,0,0);")
             self.ui.groupBox_2.setStyleSheet("background-color: rgba(0,0,0,0);")
@@ -308,26 +299,21 @@ class StyleMixin:
 "alternate-background-color: rgb(255, 255, 0);")
             # self.ui.textBrowser_12.setStyleSheet(f"background-color: {color};\n"
 # "alternate-background-color: rgb(255, 255, 0);")
-            self.ui.scrollArea.setStyleSheet(f"background-color: {color};")
-            self.ui.scrollArea_4.setStyleSheet(f"background-color: {color};")
-            self.ui.scrollArea_6.setStyleSheet(f"background-color: {color};")
+            # TODO: scrollArea/scrollArea_4/scrollArea_6 已随 tab_22 移除，暂时注释
+            # self.ui.scrollArea.setStyleSheet(f"background-color: {color};")
+            # self.ui.scrollArea_4.setStyleSheet(f"background-color: {color};")
+            # self.ui.scrollArea_6.setStyleSheet(f"background-color: {color};")
             self.ui.textBrowser_13.setStyleSheet(f"background-color: {color};")
             self.ui.tab_4.setStyleSheet(f"background-color: {color};")
             self.ui.tab_5.setStyleSheet(f"background-color: {color};")
             self.ui.scrollArea_2.setStyleSheet(f"background-color: {color};")
             self.ui.tab_6.setStyleSheet(f"background-color: {color};")
             self.ui.tab_7.setStyleSheet(f"background-color: {color};")
-            self.ui.tab_10.setStyleSheet(f"background-color: {color};")
-            self.ui.tab_11.setStyleSheet(f"background-color: {color};")
             self.ui.tab_21.setStyleSheet(f"background-color: {color};")
-            self.ui.tab_22.setStyleSheet(f"background-color: {color};")
             self.ui.tab_23.setStyleSheet(f"background-color: {color};")
             # self.ui.tab_24.setStyleSheet(f"background-color: {color};")
             # self.ui.groupBox.setStyleSheet(f"background-color: {color};")
             # self.ui.groupBox_3.setStyleSheet(f"background-color: {color};")
-            self.ui.scrollAreaWidgetContents.setStyleSheet(f"background-color: {color};")
-            self.ui.scrollAreaWidgetContents_4.setStyleSheet(f"background-color: {color};")
-            self.ui.scrollAreaWidgetContents_6.setStyleSheet(f"background-color: {color};")
             self.ui.scrollAreaWidgetContents_3.setStyleSheet(f"background-color: {color};")
             self.ui.scrollAreaWidgetContents_2.setStyleSheet(f"background-color: {color};")
             self.ui.frame.setStyleSheet("#frame{\n"
@@ -495,21 +481,25 @@ f"    background-color: {color};\n"
         label = data[-12:-10]
         self.ui.label_16.setText(_translate("MainWindow", f"当前序列号：{label}"))
 
-        # 国家介绍界面视频按钮设置
+        # TODO: 国家介绍界面相关按钮已随 tab_22 移除，暂时注释
+        # self.current_showing_index = []
+        # self.ui.graphicsView_9.mousePressEvent = self.mp4_link
+        # self.mp4_linkviewlist = [self.ui.graphicsView_9]
+        # self.mp4_labelviewlist = [self.ui.label_97]
+        # # 国家介绍界面单位按钮设置
+        # self.t1viewlist = []
+        # for i in range(4, 9):
+        #     name = f'graphicsView_{i}'
+        #     getattr(self.ui, name).mousePressEvent = self.unit_show
+        #     self.t1viewlist.append([getattr(self.ui, name)])
         self.current_showing_index = []
-        self.ui.graphicsView_9.mousePressEvent = self.mp4_link
-        self.mp4_linkviewlist = [self.ui.graphicsView_9]
-        self.mp4_labelviewlist = [self.ui.label_97]
-        # 国家介绍界面单位按钮设置
+        self.mp4_linkviewlist = []
+        self.mp4_labelviewlist = []
         self.t1viewlist = []
-        for i in range(4, 9):
-            name = f'graphicsView_{i}'
-            getattr(self.ui, name).mousePressEvent = self.unit_show
-            self.t1viewlist.append([getattr(self.ui, name)])
         self.ui.pushButton_52.clicked.connect(self.music_pause)
         self.ui.pushButton_11.clicked.connect(self.switch_muisc)
 
-        self.ui.graphicsView_4.moveEvent = self.cc_link
+        # self.ui.graphicsView_4.moveEvent = self.cc_link
         log_info('[style_mixin.py] StyleMixin._init_style_and_sound: 样式和音效初始化完成')
 
     # ============================================================

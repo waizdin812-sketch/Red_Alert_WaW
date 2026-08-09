@@ -55,7 +55,7 @@ class GameMixin:
     def button1(self):
         # 运行设置
         self.sound_play()
-        self.ui.tabWidget.setCurrentIndex(7)
+        self.ui.tabWidget.setCurrentIndex(5)
 
     def button2(self):
         # 游戏说明

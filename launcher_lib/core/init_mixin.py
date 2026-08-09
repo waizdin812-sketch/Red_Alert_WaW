@@ -440,18 +440,6 @@ class InitMixin:
                     layout.setStretch(i, 0)
                     item.spacerItem().changeSize(10, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
 
-        # --- tab_10 (阵营介绍页面) ---
-        # scrollAreaWidgetContents 中的 horizontalLayout_33 -> verticalLayout_23
-        if hasattr(ui, 'horizontalLayout_36'):
-            layout = ui.horizontalLayout_36
-            for i in range(layout.count()):
-                item = layout.itemAt(i)
-                if item.layout():
-                    layout.setStretch(i, 1)
-                elif item.spacerItem():
-                    layout.setStretch(i, 0)
-                    item.spacerItem().changeSize(10, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
-
     def _init_event_bindings(self):
         """初始化按钮点击事件绑定"""
         log_info('[init_mixin.py] InitMixin._init_event_bindings: 开始绑定 UI 事件')
@@ -465,7 +453,6 @@ class InitMixin:
         self.ui.pushButton_7.clicked.connect(self.start_game)  # 多人游戏按钮
         self.ui.pushButton_8.clicked.connect(self.button7)  # 
         self.ui.pushButton_9.clicked.connect(self.button9)  # 重装网卡
-        self.ui.pushButton_10.clicked.connect(self.button10)
         self.ui.pushButton_12.clicked.connect(self.update_game)  # 主界面检查更新
 
         # 更新窗口的按钮connect
@@ -479,21 +466,15 @@ class InitMixin:
         self.resolusion_setting_window.ui.pushButton.clicked.connect(
             self.modify_resolusion)
 
-        for i in range(14, 48):
-            name = f'pushButton_{i}'
-            getattr(self.ui, name).clicked.connect(getattr(self, f'button{i}'))
         self.ui.pushButton_13.clicked.connect(self.button13)  # 全屏
         self.ui.pushButton_2.clicked.connect(
             self.set_windowed)  # 窗口化
-        # 注意：pushButton_14 已在上方循环中绑定，此处不再重复绑定
-        self.ui.pushButton_48.clicked.connect(self.button48)  # 国家页面的返回按钮
         # self.ui.pushButton_49.clicked.connect(self.button49)  # 开启轮核
         self.ui.pushButton_50.clicked.connect(self.button50)  # 返回首页
         self.ui.pushButton_51.clicked.connect(self.button51)  # 更换首页
         self.ui.pushButton_53.clicked.connect(self.button53)  # 使用默认首页
         self.ui.pushButton_54.clicked.connect(self.button54)  # 今日推荐的立即体验
         self.ui.pushButton_55.clicked.connect(self.button55)  # 画面调整选项
-        self.ui.pushButton_56.clicked.connect(self.button56)  # 单位页面的返回按钮
         self.ui.pushButton_57.clicked.connect(self.button57)  # 画面调整选项恢复默认
         self.ui.pushButton_58.clicked.connect(self.button58)  # 恢复出厂设置
         self.ui.pushButton_59.clicked.connect(self.button59)  # 序列号替换
@@ -934,8 +915,6 @@ class InitMixin:
         self._players_name_map = {}
         # self.click_thread = ClickDetectThread()
         # self.click_thread.signal.connect(error_msg)
-        self.ui.tab_22.setDisabled(True)
-        self.ui.tabWidget_3.removeTab(1)
 
         self.get_player_id()
 
