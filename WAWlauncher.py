@@ -219,6 +219,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         super().showEvent(event)
         if not getattr(self, '_post_show_started', False):
             self._post_show_started = True
+            # 先把首帧交给事件循环绘制，再预加载今日推荐。用户若在此之前
+            # 点击“今日推荐”，button3 会通过同一幂等方法立即完成加载。
+            QtCore.QTimer.singleShot(
+                0,
+                lambda: self._ensure_today_recommendation_loaded(source='preload'),
+            )
             self._start_deferred_mix_loading()
             # 让 MIX/单人窗口预加载先完成，更新窗口随后再创建，避免两个重型
             # UI 构造任务在同一首帧事件循环中互相重入。

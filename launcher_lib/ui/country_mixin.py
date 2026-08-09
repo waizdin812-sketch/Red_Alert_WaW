@@ -8,6 +8,7 @@ import json
 import random
 import datetime
 import logging
+import time
 
 from PyQt5 import QtCore, QtWidgets, QtGui, QtMultimedia
 from PyQt5.QtCore import QUrl
@@ -20,6 +21,41 @@ SCALE_FACTOR = 1
 
 class CountryMixin:
     """阵营/国家信息系统相关方法的 Mixin"""
+
+    def _ensure_today_recommendation_loaded(self, source='user'):
+        """按需初始化今日推荐；点击入口和首屏后的预加载共用此方法。"""
+        if getattr(self, '_today_recommendation_loaded', False):
+            return True
+        if getattr(self, '_today_recommendation_loading', False):
+            return False
+
+        self._today_recommendation_loading = True
+        started_at = time.perf_counter()
+        log_info(
+            f'[country_mixin.py] CountryMixin._ensure_today_recommendation_loaded: '
+            f'开始加载，source={source}',
+            force=True,
+        )
+        try:
+            self.init_today_country()
+            self._today_recommendation_loaded = True
+            elapsed = time.perf_counter() - started_at
+            if hasattr(self, '_timings'):
+                self._timings['post_show_today_recommendation'] = elapsed
+            log_info(
+                f'[country_mixin.py] 今日推荐加载完成，source={source}，耗时={elapsed:.3f}s',
+                force=True,
+            )
+            return True
+        except Exception as exc:
+            # 不设置 loaded，允许用户下次点击时重试。
+            log_error(
+                f'[country_mixin.py] 今日推荐加载失败，source={source} - {exc}'
+            )
+            logging.exception('今日推荐加载失败')
+            return False
+        finally:
+            self._today_recommendation_loading = False
 
     def disable_side_main_page(self):
         self.ui.tabWidget.setCurrentIndex(6) # 进入阵营页面

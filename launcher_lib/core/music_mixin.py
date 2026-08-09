@@ -86,7 +86,7 @@ class MusicMixin:
             error_msg(e)
 
     def _init_media_and_homepage(self):
-        """初始化首页媒体、音乐播放、今日推荐、版本历史等"""
+        """初始化首页媒体；今日推荐在主窗口显示后按需加载。"""
         log_info('[music_mixin.py] MusicMixin._init_media_and_homepage: 开始初始化首页媒体和音乐', force=True)
         from PyQt5.QtGui import QMovie
         from PyQt5.QtMultimediaWidgets import QVideoWidget
@@ -107,8 +107,11 @@ class MusicMixin:
         if self.music_state == 0:
             self.ui.pushButton_52.setText(_translate("MainWindow", "播放音乐"))
 
-        # 初始化今日推荐
-        self.init_today_country()
+        # 今日推荐的数据、图片和音乐不属于首屏内容。此处只初始化状态，
+        # showEvent 会自动预加载；若用户更早点击，则点击入口立即加载。
+        self._today_recommendation_loaded = False
+        self._today_recommendation_loading = False
+        log_info('[music_mixin.py] 今日推荐已设置为懒加载，等待首屏后预加载')
 
         # 检查历史下载的旧测试版本信息（从统一配置读取）
         test_vh = self.user_config.get('test_version_history', '')

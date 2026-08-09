@@ -65,6 +65,7 @@ class GameMixin:
     def button3(self):
         # 今日推荐
         self.sound_play()
+        self._ensure_today_recommendation_loaded(source='click')
         self.ui.tabWidget.setCurrentIndex(2)
 
     def button4(self):
