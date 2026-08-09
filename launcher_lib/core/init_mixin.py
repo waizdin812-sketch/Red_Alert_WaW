@@ -417,6 +417,11 @@ class InitMixin:
 
         self.update_window = Second(paths=self.paths)
         self.resolusion_setting_window = None
+        log_info(
+            '[init_mixin.py] InitMixin._init_ui_components: '
+            'resolusion_setting_window = None（分辨率窗口启用懒加载）',
+            force=True,
+        )
         # 懒加载：以下窗口在用户首次点击时才创建
         self._record_system_window = None
         self._waw_database_window = None
@@ -427,10 +432,32 @@ class InitMixin:
     def _ensure_resolution_setting_window(self):
         """首次使用自定义分辨率时创建设置对话框。"""
         if self.resolusion_setting_window is None:
-            from launcher_lib.ui.dialog import ResolutionSetting
-            self.resolusion_setting_window = ResolutionSetting()
-            self.resolusion_setting_window.ui.pushButton.clicked.connect(
-                self.modify_resolusion)
+            log_info(
+                '[init_mixin.py] InitMixin._ensure_resolution_setting_window: '
+                '检测到用户使用自定义分辨率，开始加载 resolusion_setting_window',
+                force=True,
+            )
+            try:
+                from launcher_lib.ui.dialog import ResolutionSetting
+                self.resolusion_setting_window = ResolutionSetting()
+                self.resolusion_setting_window.ui.pushButton.clicked.connect(
+                    self.modify_resolusion)
+                log_info(
+                    '[init_mixin.py] InitMixin._ensure_resolution_setting_window: '
+                    'resolusion_setting_window 加载完成',
+                    force=True,
+                )
+            except Exception as exc:
+                log_error(
+                    '[init_mixin.py] InitMixin._ensure_resolution_setting_window: '
+                    f'加载 resolusion_setting_window 失败 - {exc}'
+                )
+                raise
+        else:
+            log_info(
+                '[init_mixin.py] InitMixin._ensure_resolution_setting_window: '
+                '复用已加载的 resolusion_setting_window'
+            )
         return self.resolusion_setting_window
 
     def _fix_layout_scaling(self):

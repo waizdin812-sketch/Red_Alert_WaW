@@ -880,6 +880,11 @@ class GameMixin:
         index = self.ui.comboBox.currentIndex()
         text = self.ui.comboBox.itemText(index)
         if text == '自定义分辨率':
+            log_info(
+                '[game_mixin.py] GameMixin.resolusion_indexChange: '
+                '用户点击自定义分辨率，准备加载 resolusion_setting_window',
+                force=True,
+            )
             self._ensure_resolution_setting_window().show()
         else:
             rw, rh = text.split('x')
