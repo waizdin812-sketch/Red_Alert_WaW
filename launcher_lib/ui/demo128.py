@@ -788,16 +788,17 @@ class Ui_MainWindow(object):
         self.horizontalLayout_17.setObjectName("horizontalLayout_17")
         self.horizontalLayout_10 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_10.setObjectName("horizontalLayout_10")
-        spacerItem45 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
+        spacerItem45 = QtWidgets.QSpacerItem(24, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
         self.horizontalLayout_10.addItem(spacerItem45)
         self.verticalLayout_14 = QtWidgets.QVBoxLayout()
         self.verticalLayout_14.setObjectName("verticalLayout_14")
         self.label_7 = QtWidgets.QLabel(self.scrollAreaWidgetContents_2)
         self.label_7.setStyleSheet("color: rgb(255, 255, 255);\n"
 "font: 20pt \"微软雅黑\";")
+        self.label_7.setWordWrap(True)
         self.label_7.setObjectName("label_7")
         self.verticalLayout_14.addWidget(self.label_7)
-        spacerItem46 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
+        spacerItem46 = QtWidgets.QSpacerItem(20, 12, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Fixed)
         self.verticalLayout_14.addItem(spacerItem46)
         self.horizontalLayout_7 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_7.setContentsMargins(-1, 5, -1, 0)
@@ -808,7 +809,7 @@ class Ui_MainWindow(object):
         self.label_6.setStyleSheet("color: rgb(255, 255, 255);\n"
 "font: 20pt \"微软雅黑\";")
         self.label_6.setObjectName("label_6")
-        self.horizontalLayout_6.addWidget(self.label_6)
+        self.horizontalLayout_6.addWidget(self.label_6, 0)
         self.comboBox_2 = QtWidgets.QComboBox(self.scrollAreaWidgetContents_2)
         self.comboBox_2.setMinimumSize(QtCore.QSize(200, 0))
         self.comboBox_2.setMaximumSize(QtCore.QSize(16777215, 16777215))
@@ -883,7 +884,7 @@ class Ui_MainWindow(object):
         self.comboBox_2.addItem("")
         self.comboBox_2.addItem("")
         self.comboBox_2.addItem("")
-        self.horizontalLayout_6.addWidget(self.comboBox_2)
+        self.horizontalLayout_6.addWidget(self.comboBox_2, 1)
         self.pushButton_8 = QtWidgets.QPushButton(self.scrollAreaWidgetContents_2)
         self.pushButton_8.setMinimumSize(QtCore.QSize(120, 0))
         self.pushButton_8.setStyleSheet("#pushButton_8{\n"
@@ -917,8 +918,8 @@ class Ui_MainWindow(object):
 "    border-color: #dcdde1;\n"
 "}")
         self.pushButton_8.setObjectName("pushButton_8")
-        self.horizontalLayout_6.addWidget(self.pushButton_8)
-        self.horizontalLayout_7.addLayout(self.horizontalLayout_6)
+        self.horizontalLayout_6.addWidget(self.pushButton_8, 0)
+        self.horizontalLayout_7.addLayout(self.horizontalLayout_6, 1)
         self.verticalLayout_13 = QtWidgets.QVBoxLayout()
         self.verticalLayout_13.setObjectName("verticalLayout_13")
         self.label_10 = QtWidgets.QLabel(self.scrollAreaWidgetContents_2)
@@ -944,8 +945,6 @@ class Ui_MainWindow(object):
         self.horizontalLayout_32.setObjectName("horizontalLayout_32")
         self.horizontalLayout_35 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_35.setObjectName("horizontalLayout_35")
-        spacerItem47 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
-        self.horizontalLayout_35.addItem(spacerItem47)
         self.pushButton_9 = QtWidgets.QPushButton(self.scrollAreaWidgetContents_2)
         self.pushButton_9.setStyleSheet("#pushButton_9{\n"
 "    font: 10pt \"微软雅黑\";\n"
@@ -979,8 +978,6 @@ class Ui_MainWindow(object):
 "}")
         self.pushButton_9.setObjectName("pushButton_9")
         self.horizontalLayout_35.addWidget(self.pushButton_9)
-        spacerItem48 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
-        self.horizontalLayout_35.addItem(spacerItem48)
         self.pushButton_59 = QtWidgets.QPushButton(self.scrollAreaWidgetContents_2)
         self.pushButton_59.setStyleSheet("#pushButton_59{\n"
 "    font: 10pt \"微软雅黑\";\n"
@@ -1023,8 +1020,6 @@ class Ui_MainWindow(object):
 "font: 10pt \"微软雅黑\";")
         self.label_16.setObjectName("label_16")
         self.horizontalLayout_35.addWidget(self.label_16)
-        spacerItem50 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
-        self.horizontalLayout_35.addItem(spacerItem50)
         self.horizontalLayout_32.addLayout(self.horizontalLayout_35)
         self.verticalLayout_14.addLayout(self.horizontalLayout_32)
         # ---- 在线玩家列表区域 ----
@@ -1069,8 +1064,8 @@ class Ui_MainWindow(object):
         self.verticalLayout_online_players.addLayout(self.horizontalLayout_online_title)
         # 玩家列表
         self.listWidget_online_players = QtWidgets.QListWidget(self.scrollAreaWidgetContents_2)
-        self.listWidget_online_players.setMinimumSize(QtCore.QSize(300, 120))
-        self.listWidget_online_players.setMaximumSize(QtCore.QSize(16777215, 200))
+        self.listWidget_online_players.setMinimumSize(QtCore.QSize(0, 120))
+        self.listWidget_online_players.setMaximumSize(QtCore.QSize(16777215, 280))
         self.listWidget_online_players.setStyleSheet(
             "QListWidget {"
             "    background-color: rgba(0, 0, 0, 160);"
@@ -1088,7 +1083,7 @@ class Ui_MainWindow(object):
         )
         self.listWidget_online_players.setObjectName("listWidget_online_players")
         self.verticalLayout_online_players.addWidget(self.listWidget_online_players)
-        self.horizontalLayout_online_players.addLayout(self.verticalLayout_online_players)
+        # 将"多人联机大厅"按钮放在玩家列表下方居中
         self.pushButton_7 = QtWidgets.QPushButton(self.scrollAreaWidgetContents_2)
         self.pushButton_7.setMinimumSize(QtCore.QSize(180, 40))
         self.pushButton_7.setMaximumSize(QtCore.QSize(260, 60))
@@ -1124,9 +1119,9 @@ class Ui_MainWindow(object):
 "    border-color: #dcdde1;\n"
 "}")
         self.pushButton_7.setObjectName("pushButton_7")
-        self.horizontalLayout_online_players.addWidget(self.pushButton_7, 0, QtCore.Qt.AlignBottom)
-        spacerItem_online_right = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
-        self.horizontalLayout_online_players.addItem(spacerItem_online_right)
+        self.verticalLayout_online_players.addWidget(self.pushButton_7, 0, QtCore.Qt.AlignHCenter)
+        self.verticalLayout_online_players.addSpacing(6)
+        self.horizontalLayout_online_players.addLayout(self.verticalLayout_online_players, 1)
         self.verticalLayout_14.addLayout(self.horizontalLayout_online_players)
         # ---- 在线玩家列表区域 END ----
         self.horizontalLayout_8 = QtWidgets.QHBoxLayout()
@@ -1138,9 +1133,7 @@ class Ui_MainWindow(object):
         self.label_8.setScaledContents(False)
         self.label_8.setWordWrap(True)
         self.label_8.setObjectName("label_8")
-        self.horizontalLayout_8.addWidget(self.label_8)
-        spacerItem51 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
-        self.horizontalLayout_8.addItem(spacerItem51)
+        self.horizontalLayout_8.addWidget(self.label_8, 1)
         self.verticalLayout_14.addLayout(self.horizontalLayout_8)
         self.horizontalLayout_9 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_9.setContentsMargins(-1, 0, -1, 0)
@@ -1154,7 +1147,7 @@ class Ui_MainWindow(object):
         self.label_22.setText("")
         self.label_22.setObjectName("label_22")
         self.horizontalLayout_26.addWidget(self.label_22)
-        self.horizontalLayout_9.addLayout(self.horizontalLayout_26)
+        self.horizontalLayout_9.addLayout(self.horizontalLayout_26, 0)
         self.label_5 = QtWidgets.QLabel(self.scrollAreaWidgetContents_2)
         self.label_5.setMinimumSize(QtCore.QSize(0, 0))
         self.label_5.setMaximumSize(QtCore.QSize(16777215, 16777215))
@@ -1162,12 +1155,12 @@ class Ui_MainWindow(object):
 "color: white;")
         self.label_5.setWordWrap(True)
         self.label_5.setObjectName("label_5")
-        self.horizontalLayout_9.addWidget(self.label_5)
+        self.horizontalLayout_9.addWidget(self.label_5, 1)
         self.verticalLayout_14.addLayout(self.horizontalLayout_9)
-        self.horizontalLayout_10.addLayout(self.verticalLayout_14)
-        spacerItem52 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
+        self.horizontalLayout_10.addLayout(self.verticalLayout_14, 1)
+        spacerItem52 = QtWidgets.QSpacerItem(24, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
         self.horizontalLayout_10.addItem(spacerItem52)
-        self.horizontalLayout_17.addLayout(self.horizontalLayout_10)
+        self.horizontalLayout_17.addLayout(self.horizontalLayout_10, 1)
         self.scrollArea_2.setWidget(self.scrollAreaWidgetContents_2)
         self.horizontalLayout_4.addWidget(self.scrollArea_2)
         self.tabWidget.addTab(self.tab_5, "")

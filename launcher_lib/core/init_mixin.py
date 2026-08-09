@@ -423,9 +423,9 @@ class InitMixin:
                     item.spacerItem().changeSize(10, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
 
         # --- tab_5 (联机设置页面) ---
-        # horizontalLayout_10 结构: spacer(Expanding) + verticalLayout_14 + spacer(Expanding)
-        # 保持左右 spacer 为 Expanding，让内容列居中；scrollArea_2 已设 setWidgetResizable(True)
-        # 不做任何修改，保持原始居中布局即可
+        # horizontalLayout_10 结构: spacer(Fixed) + verticalLayout_14(stretch=1) + spacer(Fixed)
+        # 左右 spacer 改为 Fixed 小尺寸，verticalLayout_14 自动横向撑满；scrollArea_2 已设 setWidgetResizable(True)
+        # 控件（comboBox_2, listWidget, label_8 等）也添加了拉伸因子以适配窗口最大化
 
         # --- tab_7 (运行设置页面) ---
         # scrollArea_3 中的 groupBox_2 -> horizontalLayout_31 -> verticalLayout_18
