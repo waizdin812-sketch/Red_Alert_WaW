@@ -134,10 +134,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5] UI组件创建完成', force=True)
         self._timings['5_ui_components'] = time.time() - self._tick; self._tick = time.time()
 
-        # 第5.1步：初始化留言板页面（动态添加 tab，依赖 ui 已初始化）
-        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5.1] 初始化留言板页面')
-        self._init_bulletin_page()
-        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5.1] 留言板页面初始化完成')
+        # 第5.1步：仅添加留言板固定索引占位页，控件在点击或显示后预加载。
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5.1] 初始化留言板占位页')
+        self._init_bulletin_placeholder()
+        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5.1] 留言板占位页初始化完成')
         self._timings['5.1_bulletin'] = time.time() - self._tick; self._tick = time.time()
 
         # 第5.2步：WAW 总体数据窗口改为懒加载，首次点击时才创建
@@ -224,6 +224,11 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             QtCore.QTimer.singleShot(
                 0,
                 lambda: self._ensure_today_recommendation_loaded(source='preload'),
+            )
+            # 留言板使用自己的状态与定时器，不依赖今日推荐或 MIX 是否完成。
+            QtCore.QTimer.singleShot(
+                80,
+                lambda: self._ensure_bulletin_loaded(source='preload'),
             )
             self._start_deferred_mix_loading()
             # 让 MIX/单人窗口预加载先完成，更新窗口随后再创建，避免两个重型

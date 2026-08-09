@@ -209,7 +209,47 @@ class BulletinMixin:
         self._build_bulletin_tab()
         log_info('[bulletin_mixin.py] BulletinMixin._init_bulletin_page: 留言板页面初始化完成')
 
-    def _build_bulletin_tab(self):
+    def _init_bulletin_placeholder(self):
+        """只创建固定索引的轻量占位页，实际留言板控件由 ensure 方法创建。"""
+        self._bulletin_loaded = False
+        self._bulletin_loading = False
+        self._bulletin_messages = []
+        self._bulletin_load_thread = None
+        self._bulletin_send_thread = None
+        self._bulletin_delete_threads = []
+        self.tab_bulletin = QWidget()
+        self.tab_bulletin.setObjectName('tab_bulletin_placeholder')
+        layout = QVBoxLayout(self.tab_bulletin)
+        placeholder = QLabel('留言板将在打开时加载')
+        placeholder.setAlignment(Qt.AlignCenter)
+        placeholder.setStyleSheet('color: #dddddd; font: 12pt "微软雅黑";')
+        layout.addWidget(placeholder)
+        self.ui.tabWidget.addTab(self.tab_bulletin, '留言板')
+        self._bulletin_tab_index = self.ui.tabWidget.count() - 1
+
+    def _ensure_bulletin_loaded(self, source='click'):
+        """幂等创建留言板；失败时恢复状态，允许后续点击重试。"""
+        if self._bulletin_loaded or self._bulletin_loading:
+            return self._bulletin_loaded
+        self._bulletin_loading = True
+        try:
+            index = self._bulletin_tab_index
+            old_page = self.ui.tabWidget.widget(index)
+            self._build_bulletin_tab(add_to_tab=False)
+            self.ui.tabWidget.removeTab(index)
+            self.ui.tabWidget.insertTab(index, self.tab_bulletin, '留言板')
+            self._bulletin_tab_index = index
+            old_page.deleteLater()
+            self._bulletin_loaded = True
+            log_info(f'[bulletin_mixin.py] 留言板懒加载完成 source={source}')
+            return True
+        except Exception as exc:
+            log_error(f'[bulletin_mixin.py] 留言板懒加载失败 source={source}: {exc}')
+            return False
+        finally:
+            self._bulletin_loading = False
+
+    def _build_bulletin_tab(self, add_to_tab=True):
         """动态构建留言板 tab 并添加到 tabWidget"""
         # 创建 tab 容器
         self.tab_bulletin = QWidget()
@@ -310,9 +350,10 @@ class BulletinMixin:
         main_layout.addWidget(input_frame)
 
         # 添加到 tabWidget（索引为当前 tab 数量，即追加到末尾）
-        self.ui.tabWidget.addTab(self.tab_bulletin, '留言板')
-        self._bulletin_tab_index = self.ui.tabWidget.count() - 1
-        log_info(f'[bulletin_mixin.py] 留言板 tab 已添加，索引={self._bulletin_tab_index}')
+        if add_to_tab:
+            self.ui.tabWidget.addTab(self.tab_bulletin, '留言板')
+            self._bulletin_tab_index = self.ui.tabWidget.count() - 1
+            log_info(f'[bulletin_mixin.py] 留言板 tab 已添加，索引={self._bulletin_tab_index}')
 
         # 根据当前登录状态初始化输入区的可用性与提示文案
         try:
@@ -358,6 +399,8 @@ class BulletinMixin:
     def button_bulletin(self):
         """点击"留言板"按钮，切换到留言板 tab 并自动加载"""
         self.sound_play()
+        if not self._ensure_bulletin_loaded(source='click'):
+            return
         self.ui.tabWidget.setCurrentIndex(self._bulletin_tab_index)
         # 根据登录状态（是否有 user_code）更新输入区域可用性
         self._bulletin_update_login_state()
