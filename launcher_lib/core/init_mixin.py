@@ -406,7 +406,6 @@ class InitMixin:
         """初始化UI组件和子窗口"""
         log_info('[init_mixin.py] InitMixin._init_ui_components: 开始创建 UI 组件')
         from launcher_lib.ui import demo128 as demo
-        from launcher_lib.ui.subwindows import Second
         # ResolutionSetting 只在用户选择“自定义分辨率”时需要，首屏不创建。
         self.ui = demo.Ui_MainWindow()
         self.ui.setupUi(self)
@@ -415,11 +414,14 @@ class InitMixin:
         # ---- 布局后处理：修复最大化时侧边栏和内容页面的缩放问题 ----
         self._fix_layout_scaling()
 
-        self.update_window = Second(paths=self.paths)
+        self.update_window = None
+        self._update_window_state = []
+        self._pending_test_list = None
+        self._pending_inner_authenticated = False
         self.resolusion_setting_window = None
         log_info(
             '[init_mixin.py] InitMixin._init_ui_components: '
-            'resolusion_setting_window = None（分辨率窗口启用懒加载）',
+            'update_window = None，resolusion_setting_window = None（窗口启用懒加载）',
             force=True,
         )
         # 懒加载：以下窗口在用户首次点击时才创建
@@ -428,6 +430,40 @@ class InitMixin:
         self._kanbanniang_style_window = None
         self._style_change_window = None
         log_info('[init_mixin.py] InitMixin._init_ui_components: 所有 UI 子窗口创建完成（record/waw_database/kanbanniang_style/style_change 懒加载）')
+
+    def _ensure_update_window(self):
+        """首次点击检查更新时创建更新窗口。"""
+        if self.update_window is None:
+            log_info('[init_mixin.py] InitMixin._ensure_update_window: 开始加载更新窗口', force=True)
+            from launcher_lib.ui.subwindows import Second
+            self.update_window = Second(paths=self.paths)
+            self.update_window.ui.pushButton.clicked.connect(self.update_games)
+            self.update_window.ui.pushButton_3.clicked.connect(self.first_runing_download)
+            self.update_window.ui.pushButton_4.clicked.connect(self.switch_version)
+            self.update_window.is_inner = self.is_inner
+            self._apply_update_window_style()
+            if self._pending_test_list is not None:
+                self.is_inner = self.update_window.update_inner_people_list(
+                    self._pending_test_list)
+                self.update_window.is_inner = self.is_inner
+                self._pending_test_list = None
+            if self._pending_inner_authenticated:
+                self.update_window.ui.label_4.setText(
+                    '您已成功认证')
+                self._pending_inner_authenticated = False
+            # 首次显示前应用当前主题；主题函数在窗口尚未创建时会直接返回。
+            for method_name, args in self._update_window_state:
+                getattr(self.update_window, method_name)(*args)
+            log_info('[init_mixin.py] InitMixin._ensure_update_window: 更新窗口加载完成', force=True)
+        else:
+            log_info('[init_mixin.py] InitMixin._ensure_update_window: 复用更新窗口', force=True)
+        return self.update_window
+
+    def _cache_update_window_call(self, method_name, *args):
+        if self.update_window is None:
+            self._update_window_state.append((method_name, args))
+        else:
+            getattr(self.update_window, method_name)(*args)
 
     def _ensure_resolution_setting_window(self):
         """首次使用自定义分辨率时创建设置对话框。"""
@@ -555,13 +591,6 @@ class InitMixin:
         self.ui.pushButton_9.clicked.connect(self.button9)  # 重装网卡
         self.ui.pushButton_12.clicked.connect(self.update_game)  # 主界面检查更新
 
-        # 更新窗口的按钮connect
-        self.update_window.ui.pushButton.clicked.connect(
-            self.update_games)  # 更新窗口点击开始更新
-        self.update_window.ui.pushButton_3.clicked.connect(
-            self.first_runing_download)
-        self.update_window.ui.pushButton_4.clicked.connect(self.switch_version)
-     
         self.ui.pushButton_13.clicked.connect(self.button13)  # 全屏
         self.ui.pushButton_2.clicked.connect(
             self.set_windowed)  # 窗口化

@@ -60,11 +60,11 @@ class VersionMixin:
                 log_info(f'[version_mixin.py] VersionMixin.control_version: 当前版本 {self.current_version} 已是最新')
                 self.ui.label_78.setText(_translate(
                     "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
-                self.update_window.modify_update_game(
+                self._cache_update_window_call('modify_update_game',
                     0, self.newest_version, self.current_version)  # 0表示不提示版本落后，没有更新按钮
             else:
                 log_info(f'[version_mixin.py] VersionMixin.control_version: 发现新版本 {self.newest_version}，当前 {self.current_version}', force=True)
-                self.update_window.modify_update_game(
+                self._cache_update_window_call('modify_update_game',
                     1, self.newest_version, self.current_version)  # 1表示需要更新
         else:
             if self.release_version_history is None:
@@ -72,24 +72,24 @@ class VersionMixin:
                 self.newest_version = self.release_version
                 self.ui.label_78.setText(_translate(
                     "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
-                self.update_window.modify_update_game(
+                self._cache_update_window_call('modify_update_game',
                     0, self.newest_version, self.current_version, self.test_version_history)  # 0表示不提示版本落后，没有更新按钮
             elif self.release_version_history == self.release_version: # 说明玩家正式版本最新，只需要检查测试版了
                 if self.test_version_history is None or self.test_version_history != self.test_version: # 玩家未更新过内测版或者内测版本更低，说明需要更新
                     self.newest_version = self.test_version
-                    self.update_window.modify_update_game(
+                    self._cache_update_window_call('modify_update_game',
                         1, self.newest_version, self.current_version, self.test_version_history) 
                 else:
                     logging.info('内测玩家内测版本为最新版')
                     self.newest_version = self.test_version
                     self.ui.label_78.setText(_translate(
                         "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
-                    self.update_window.modify_update_game(
+                    self._cache_update_window_call('modify_update_game',
                         0, self.newest_version, self.current_version, self.test_version_history)  # 0表示不提示版本落后，没有更新按钮
             else: # 说明玩家的正式版也没更新好
                 self.newest_version = self.release_version # 当前需要先将正式版更新好
                 # 这种情况下，内测玩家的current_version无论是正式还是内测都要比release_version低。【属于正式版刚发布的情形】
-                self.update_window.modify_update_game(
+                self._cache_update_window_call('modify_update_game',
                     1, self.newest_version, self.current_version, self.test_version_history, self.release_version_history)  # 1表示需要更新
 
     def _switch_version(self, cv, rv, tv):
@@ -172,11 +172,11 @@ class VersionMixin:
             "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
 
         if label == 'test':
-            self.update_window.ui.label_9.setText(_translate(
+            self._ensure_update_window().ui.label_9.setText(_translate(
                 "MainWindow", f"您现在为内测服版本{self.current_version}"))
             # QMessageBox.information(self, "切换成功", f"已从内测版本切换为正式版本")
         else:
-            self.update_window.ui.label_9.setText(_translate(
+            self._ensure_update_window().ui.label_9.setText(_translate(
                 "MainWindow", f"您现在为正式服版本{self.current_version}"))
             # QMessageBox.information(self, "切换成功", f"已从正式版本切换为内测版本")
         self.control_version()
@@ -198,7 +198,8 @@ class VersionMixin:
         exe_running = proc_exist_ra2()
         if exe_running is True:
             QMessageBox.warning(self, "版本切换警告", "游戏正在运行，请关闭游戏后再切换版本", QMessageBox.Ok)
-            self.update_window.activateWindow()
+            if self.update_window is not None:
+                self.update_window.activateWindow()
             return
          
         # self.update_window.ui.pushButton_4.setDisabled(True)
@@ -209,7 +210,8 @@ class VersionMixin:
     def first_runing_download(self):
         log_info('[version_mixin.py] VersionMixin.first_runing_download: 开始首次运行必要组件下载', force=True)
         logging.info('开始第一次运行的必要组件下载')
-        is_download = self.update_window.first_runing_download(self.newest_version)
+        update_window = self._ensure_update_window()
+        is_download = update_window.first_runing_download(self.newest_version)
         if is_download:
             with open(self.paths.first_run_cc, 'w') as f:
                 f.write('0')
@@ -233,6 +235,7 @@ class VersionMixin:
 
     def update_games(self):
         log_info('[version_mixin.py] VersionMixin.update_games: 开始更新游戏', force=True)
+        update_window = self._ensure_update_window()
         # self.update_window.ui.label_5.show()
         logging.info('开始更新游戏')
         tv = self.test_version_history
@@ -242,7 +245,7 @@ class VersionMixin:
             if '_test' in self.newest_version and '_test' not in self.current_version or \
                 '_test' not in self.newest_version and '_test' in self.current_version: # 如果内测人员在更新时处于正式版/内测版，需要切换到内测版/正式版进行更新
                 self.switch_version()
-        is_update = self.update_window.update_games(self.newest_version, tv)
+        is_update = update_window.update_games(self.newest_version, tv)
         if is_update:
             self.ui.label_78.setText(_translate(
                 "MainWindow", f"<html><head/><body><p align=\"center\">{self.newest_version}</p></body></html>"))
@@ -327,25 +330,27 @@ class VersionMixin:
         self.release_version = version
         logging.info('获取正式版本信息')
 
-        self.update_window.is_inner = self.is_inner
+        if self.update_window is not None:
+            self.update_window.is_inner = self.is_inner
         self.control_version()
 
         # 检查是否是第一次打开启动器且缺少mix文件（完完全全的新手）
         if self.first_run == '0':
-            self.update_window.modify_first_run(
+            self._cache_update_window_call('modify_first_run',
                 False)  # 如果不是第一次运行，则不显示下载按钮和输入密码按钮
         else:
-            self.update_window.modify_first_run(True)  # 如果是第一次运行，则需要某些选项不显示
+            self._cache_update_window_call('modify_first_run', True)  # 如果是第一次运行，则需要某些选项不显示
 
         # 检查版本切换
-        self.update_window.modify_switch_version(self.current_version)
+        self._cache_update_window_call('modify_switch_version', self.current_version)
 
         # 检查启动器更新
-        self.update_window.check_launcher_version(self.local_launcher_verion)
+        self._cache_update_window_call('check_launcher_version', self.local_launcher_verion)
 
     def update_game(self):
         log_info('[version_mixin.py] VersionMixin.update_game: 打开更新窗口', force=True)
         try:
+            update_window = self._ensure_update_window()
             self.sound_play()
             log_info('[version_mixin.py] VersionMixin.update_game: 检查游戏路径')
             logging.info('检查游戏路径')
@@ -358,11 +363,11 @@ class VersionMixin:
             log_info('[version_mixin.py] VersionMixin.update_game: 检查服务器版本更新情况')
             logging.info('检查服务器版本更新情况')
             self.test_is_newest()
-            self.update_window.show()
+            update_window.show()
             if self.first_run:
-                self.update_window.ui.tabWidget.setCurrentIndex(0)
+                update_window.ui.tabWidget.setCurrentIndex(0)
             else:
-                self.update_window.ui.tabWidget.setCurrentIndex(1)
+                update_window.ui.tabWidget.setCurrentIndex(1)
         except Exception as e:
             QMessageBox.critical(None, "启动器崩溃错误", f"请把当前弹窗截图发送给二老板或管理员\n{traceback.format_exc()}")
             logging.error(e)

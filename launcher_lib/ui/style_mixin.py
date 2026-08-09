@@ -48,6 +48,29 @@ SCALE_FACTOR = 1
 
 
 class StyleMixin:
+    def _apply_update_window_style(self):
+        """Apply the update window's fixed default (ui_state=0) style.
+
+        The update window is intentionally independent from the main window
+        theme.  In particular, do not use ``self.ui_state`` here: that would
+        make the window inherit styles such as the France theme.
+        """
+        if self.update_window is None:
+            return
+        # Keep the size from update_game.py (1322x437).  The previous value
+        # 963x645 was inherited from the themed update-window implementation
+        # and unnecessarily forced a tall, narrow window.
+        self.update_window.resize(1322, 437)
+        # ui_state=0 uses the designer's plain/default background and text
+        # colors.  Do not set a global white label stylesheet here: the
+        # generated UI already contains the correct per-control colors.
+        self.update_window.ui.centralwidget.setStyleSheet('')
+        self.update_window.ui.tabWidget.setStyleSheet(
+            style_change_update_window_tabWidget_plain_style)
+        # Do not apply the main-window ui_state=0 button stylesheet here.
+        # update_game.py contains the update window's own default button
+        # styles (font: 12pt 微软雅黑), which are applied by setupUi().
+
     """UI主题/样式切换相关方法的 Mixin"""
 
     def style_change_ui_show(self):
@@ -162,23 +185,7 @@ class StyleMixin:
             self.ui.groupBox_2.setStyleSheet("background-color: rgba(0,0,0,0);")
             self.ui.frame_4.setStyleSheet("background-color: rgba(0,0,0,0);")
 
-            # 更新页面
-            self.update_window.resize(963, 645)
-            self.update_window.ui.centralwidget.setStyleSheet("#centralwidget{ border-image: url(" + image_path_large + ");}")
-            self.update_window.ui.tabWidget.setStyleSheet(style_change_single_update_window_tabWidget_style)
-            self.update_window.ui.label_6.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_4.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_6.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_9.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_8.setStyleSheet(f"font: {10*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(199, 199, 199);")
-            self.update_window.ui.label_11.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255, 255, 255);")
-            self.update_window.ui.label_14.setStyleSheet(f"font: {10*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255, 255, 255);")
-            self.update_window.ui.pushButton.setStyleSheet(style_change_single_update_window_button_style('pushButton', button_path, fontcolor))
-            self.update_window.ui.pushButton_2.setStyleSheet(style_change_single_update_window_button_style('pushButton_2', button_path, fontcolor))
-            self.update_window.ui.pushButton_3.setStyleSheet(style_change_single_update_window_button_style('pushButton_3', button_path, fontcolor))
-            self.update_window.ui.pushButton_4.setStyleSheet(style_change_single_update_window_button_style('pushButton_4', button_path, fontcolor))
-            self.update_window.ui.pushButton_5.setStyleSheet(style_change_single_update_window_button_style('pushButton_5', button_path, fontcolor))
+            # 更新窗口固定使用默认样式，不随主界面 ui_state 改变。
 
     def style_change(self):
         log_info(f'[style_mixin.py] StyleMixin.style_change: 应用 UI 风格 ui_state={self.ui_state}')
@@ -324,23 +331,7 @@ f"    background-color: {color};\n"
             self.ui.tabWidget_3.setStyleSheet(style_change_tabWidget_3_with_color_style(color, color2))
             self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
             
-            #更新页面
-            self.update_window.resize(963, 345)
-            self.update_window.ui.centralwidget.setStyleSheet("#centralwidget{}")
-            self.update_window.ui.tabWidget.setStyleSheet(style_change_update_window_tabWidget_plain_style)
-            self.update_window.ui.label_6.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(0, 0, 0);")
-            self.update_window.ui.label.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(0, 0, 0);")
-            self.update_window.ui.label_4.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(0, 0, 0);")
-            self.update_window.ui.label_6.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(0, 0, 0);")
-            self.update_window.ui.label_9.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(0, 0, 0);")
-            self.update_window.ui.label_8.setStyleSheet(f"font: {10*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(94, 94, 94);")
-            self.update_window.ui.label_11.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(0, 0, 0);")
-            self.update_window.ui.label_14.setStyleSheet(f"font: {10*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(0, 0, 0);")
-            self.update_window.ui.pushButton.setStyleSheet(f"font: {12*SCALE_FACTOR}pt \"微软雅黑\";")
-            self.update_window.ui.pushButton_2.setStyleSheet(f"font: {12*SCALE_FACTOR}pt \"微软雅黑\";")
-            self.update_window.ui.pushButton_3.setStyleSheet(f"font: {12*SCALE_FACTOR}pt \"微软雅黑\";")
-            self.update_window.ui.pushButton_4.setStyleSheet(f"font: {12*SCALE_FACTOR}pt \"微软雅黑\";")
-            self.update_window.ui.pushButton_5.setStyleSheet(f"font: {12*SCALE_FACTOR}pt \"微软雅黑\";")
+            # 更新窗口采用懒加载，创建后由 _ensure_update_window 应用样式。
         elif self.ui_state == 15:
             self.ui.label.close()
             self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
@@ -350,25 +341,7 @@ f"    background-color: {color};\n"
             self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
             apply_transparent_bg_to_common_widgets(self.ui)
 
-            # 更新页面
-            self.update_window.resize(963, 645)
-            self.update_window.ui.centralwidget.setStyleSheet("#centralwidget{ border-image: url(image/logo_style15_large.jpg);}")
-            self.update_window.ui.tabWidget.setStyleSheet(style_change_single_update_window_tabWidget_style)
-            self.update_window.ui.label_6.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_4.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_6.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_9.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_8.setStyleSheet(f"font: {10*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(199, 199, 199);")
-            self.update_window.ui.label_11.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255, 255, 255);")
-            self.update_window.ui.label_14.setStyleSheet(f"font: {10*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255, 255, 255);")
-            # 更新窗口按钮样式（使用配置驱动）
-            _uw_btns = get_update_window_styles(15, fontcolor)
-            self.update_window.ui.pushButton.setStyleSheet(_uw_btns['pushButton'])
-            self.update_window.ui.pushButton_2.setStyleSheet(_uw_btns['pushButton_2'])
-            self.update_window.ui.pushButton_3.setStyleSheet(_uw_btns['pushButton_3'])
-            self.update_window.ui.pushButton_4.setStyleSheet(_uw_btns['pushButton_4'])
-            self.update_window.ui.pushButton_5.setStyleSheet(_uw_btns['pushButton_5'])
+            # 更新窗口采用懒加载，创建后由 _ensure_update_window 应用样式。
         elif self.ui_state == 16:
             self.ui.label.close()
             self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
@@ -378,25 +351,6 @@ f"    background-color: {color};\n"
             self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
             apply_transparent_bg_to_common_widgets(self.ui)
 
-            # 更新页面
-            self.update_window.resize(963, 645)
-            self.update_window.ui.centralwidget.setStyleSheet("#centralwidget{ border-image: url(image/logo_style16_large.jpg);}")
-            self.update_window.ui.tabWidget.setStyleSheet(style_change_single_update_window_tabWidget_style)
-            self.update_window.ui.label_6.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_4.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_6.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_9.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_8.setStyleSheet(f"font: {10*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(199, 199, 199);")
-            self.update_window.ui.label_11.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255, 255, 255);")
-            self.update_window.ui.label_14.setStyleSheet(f"font: {10*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255, 255, 255);")
-            # 更新窗口按钮样式（使用配置驱动）
-            _uw_btns = get_update_window_styles(16, fontcolor)
-            self.update_window.ui.pushButton.setStyleSheet(_uw_btns['pushButton'])
-            self.update_window.ui.pushButton_2.setStyleSheet(_uw_btns['pushButton_2'])
-            self.update_window.ui.pushButton_3.setStyleSheet(_uw_btns['pushButton_3'])
-            self.update_window.ui.pushButton_4.setStyleSheet(_uw_btns['pushButton_4'])
-            self.update_window.ui.pushButton_5.setStyleSheet(_uw_btns['pushButton_5'])
         elif self.ui_state == 17:
             self.ui.label.close()
             self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
@@ -406,25 +360,6 @@ f"    background-color: {color};\n"
             self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
             apply_transparent_bg_to_common_widgets(self.ui)
 
-            # 更新页面
-            self.update_window.resize(963, 645)
-            self.update_window.ui.centralwidget.setStyleSheet("#centralwidget{ border-image: url(image/logo_style17_large.png);}")
-            self.update_window.ui.tabWidget.setStyleSheet(style_change_single_update_window_tabWidget_style)
-            self.update_window.ui.label_6.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_4.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_6.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_9.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255,255,255);")
-            self.update_window.ui.label_8.setStyleSheet(f"font: {10*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(199, 199, 199);")
-            self.update_window.ui.label_11.setStyleSheet(f"font: {16*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255, 255, 255);")
-            self.update_window.ui.label_14.setStyleSheet(f"font: {10*SCALE_FACTOR}pt \"微软雅黑\"; color: rgb(255, 255, 255);")
-            # 更新窗口按钮样式（使用配置驱动）
-            _uw_btns = get_update_window_styles(17, fontcolor)
-            self.update_window.ui.pushButton.setStyleSheet(_uw_btns['pushButton'])
-            self.update_window.ui.pushButton_2.setStyleSheet(_uw_btns['pushButton_2'])
-            self.update_window.ui.pushButton_3.setStyleSheet(_uw_btns['pushButton_3'])
-            self.update_window.ui.pushButton_4.setStyleSheet(_uw_btns['pushButton_4'])
-            self.update_window.ui.pushButton_5.setStyleSheet(_uw_btns['pushButton_5'])
 
         # ---- 同步留言板 tab 背景色 ----
         # 注意：tab_bulletin 是动态 addTab 进去的 QWidget，直接 setStyleSheet 的

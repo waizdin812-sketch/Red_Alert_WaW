@@ -80,13 +80,13 @@ class InitThread(QThread):
         if not window.test_list:
             if os.path.exists(window.inner_path):
                 window.is_inner = True
-                window.update_window.ui.label_4.setText(_translate(
-                    "MainWindow", f"<html><head/><body><p>您已成功认证</p></body></html>"))
+                window._pending_inner_authenticated = True
             else:
                 window.is_inner = False
             logging.error('获取内测成员名单')
         else:
-            window.is_inner = window.update_window.update_inner_people_list(window.test_list)
+            # 更新窗口是懒加载的，线程只缓存名单，不能直接操作 Qt 窗口。
+            window._pending_test_list = window.test_list
             logging.info('检测内测成员信息' + str(window.is_inner))
 
         try:

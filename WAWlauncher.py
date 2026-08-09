@@ -16,6 +16,7 @@ logging.basicConfig(level=logging.INFO,
                     )
 
 import traceback
+import threading
 from ctypes import windll   
 from launcher_lib.ui.dialog import (
     set_context_dialog,
@@ -763,12 +764,20 @@ if __name__ == '__main__':
         """全局异常钩子，捕获所有未处理的异常并写入日志"""
         import traceback as _tb
         error_text = ''.join(_tb.format_exception(exc_type, exc_value, exc_tb))
+        sys.stderr.write(error_text)
+        sys.stderr.flush()
         logging.critical(f'[全局未捕获异常] {exc_type.__name__}: {exc_value}')
         logging.critical(error_text)
         # 同时输出到 stderr（方便调试）
         sys.__excepthook__(exc_type, exc_value, exc_tb)
 
     sys.excepthook = _global_exception_hook
+
+    def _thread_exception_hook(args):
+        """将后台线程中的未捕获异常也输出到终端和日志。"""
+        _global_exception_hook(args.exc_type, args.exc_value, args.exc_traceback)
+
+    threading.excepthook = _thread_exception_hook
 
     # ---- PyQt5 未处理异常钩子（信号槽中的异常不会触发 sys.excepthook） ----
     def _qt_message_handler(msg_type, context, msg):
@@ -801,6 +810,9 @@ if __name__ == '__main__':
         window.print_timing_stats()
         sys.exit(app.exec_())
     except Exception as e:
+        error_text = traceback.format_exc()
+        sys.stderr.write(error_text)
+        sys.stderr.flush()
         error_msg(e)
         logging.error(e)
-        logging.error(traceback.format_exc())
+        logging.error(error_text)
