@@ -80,6 +80,8 @@ class InitMixin:
             if not getattr(self, '_kanbanniang_initialized', False):
                 self._init_kanbanniang()
                 self._kanbanniang_initialized = True
+            # MIX 完成后再排队创建单人窗口，避免其构造过程影响主窗口首屏显示。
+            QtCore.QTimer.singleShot(0, self._preload_singleplayer_window)
         else:
             log_warning('[init_mixin.py] MIX 未就绪，看板娘初始化将等待首次有效点击或重新下载')
 

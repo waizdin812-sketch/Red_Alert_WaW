@@ -25,6 +25,7 @@ from PyQt5.QtGui import QPixmap, QImage, QFont, QColor, QPainter, QIcon, QPen, Q
 import subprocess
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, decode_format5, draw_waypoints_on_full_map
+from launcher_lib.core.logger import log_info
 
 _translate = QtCore.QCoreApplication.translate
 
@@ -383,6 +384,10 @@ class SinglePlayerWindow(QDialog):
     # 信号：用户点击"开始游戏"时发射，携带配置字典
     game_start_requested = pyqtSignal(dict)
 
+    def _debug_log(self, message):
+        """使用项目统一日志处理器记录窗口构造、显示和首图刷新时序。"""
+        log_info(f'[SinglePlayerTrace] {message}', force=True)
+
     # AI难度选项
     AI_DIFFICULTY = {
         '初出茅庐': '6',
@@ -405,8 +410,12 @@ class SinglePlayerWindow(QDialog):
     # 最大AI数量
     MAX_AI_COUNT = 7
 
-    def __init__(self, parent=None, map_value=None, csf_value=None, country_mapping=None, mix_lang=None, mix99=None):
+    def __init__(self, parent=None, map_value=None, csf_value=None, country_mapping=None, mix_lang=None, mix99=None,
+                 preloading=False):
         super().__init__(parent)
+        self._debug_log(f'开始构造 SinglePlayerWindow，preloading={preloading}')
+        self._preloading = preloading
+        self._sound_enabled = not preloading
         self.map_value = map_value or {}
         self.csf_value = csf_value or {}
         self.country_mapping = country_mapping or {}
@@ -498,16 +507,65 @@ class SinglePlayerWindow(QDialog):
 
         # 初始化UI
         self._init_ui()
+        self._debug_log(f'_init_ui 完成，map_count={self.map_list_widget.count()}，size={self.size().width()}x{self.size().height()}')
 
         # 默认选中第一张地图，但延迟到事件循环以确保布局完成后再触发选中
         if self.map_list_widget.count() > 0:
-            QtCore.QTimer.singleShot(0, lambda: self.map_list_widget.setCurrentRow(0))
+            QtCore.QTimer.singleShot(0, self._select_initial_map)
+
+    def _select_initial_map(self):
+        """在布局完成后选择首张地图，避免初始化信号触发用户音效。"""
+        if not self.map_list_widget.count():
+            self._debug_log('首图选择跳过：地图列表为空')
+            return
+        self._debug_log('开始选择首张地图')
+        self.map_list_widget.blockSignals(True)
+        self.map_list_widget.setCurrentRow(0)
+        self.map_list_widget.blockSignals(False)
+        self._on_map_selected(0)
+        self._refresh_initial_preview()
+        self._debug_log('首张地图选择完成')
+
+    def _refresh_initial_preview(self):
+        """首张地图预览必须在实际控件尺寸可用后再缩放。"""
+        if not hasattr(self, 'map_preview_label'):
+            self._debug_log('首图刷新跳过：预览控件不存在')
+            return
+        self._debug_log(f'开始刷新首图，preview_label_size={self.map_preview_label.size().width()}x{self.map_preview_label.size().height()}')
+        if self.layout() is not None:
+            self.layout().activate()
+        self.updateGeometry()
+        QApplication.processEvents()
+        self.map_preview_label.updateGeometry()
+        if hasattr(self, 'filtered_maps') and self.filtered_maps:
+            self._on_map_selected(self.map_list_widget.currentRow())
+        self._debug_log(f'首图刷新完成，preview_label_size={self.map_preview_label.size().width()}x{self.map_preview_label.size().height()}')
+
+    def showEvent(self, event):
+        self._debug_log(f'showEvent 进入，size={self.size().width()}x{self.size().height()}，geometry={self.geometry().getRect()}')
+        super().showEvent(event)
+        self._preloading = False
+        self._sound_enabled = True
+        self._center_on_screen()
+        self._debug_log(f'showEvent 完成，geometry={self.geometry().getRect()}，visible={self.isVisible()}')
+
+    def _center_on_screen(self):
+        """显示前按当前窗口尺寸居中，避免预加载实例沿用异常的左上角位置。"""
+        screen = self.screen() or QApplication.primaryScreen()
+        if screen is None:
+            return
+        available = screen.availableGeometry()
+        frame = self.frameGeometry()
+        frame.moveCenter(available.center())
+        self.move(frame.topLeft())
 
     def _play_sound(self, idx=1):
         """播放指定编号的点击音效（1=下拉框/按钮, 2=地图列表, 3=单选框, 4=slider）
         策略：立即停止该音效的所有播放器，然后用第一个播放器播放，
         确保用户快速点击时不会堆积延迟，始终播放最新一次操作的音效。
         """
+        if not self._sound_enabled:
+            return
         try:
             if not self._sound_pools:
                 return

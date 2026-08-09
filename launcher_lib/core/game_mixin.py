@@ -48,6 +48,43 @@ SCALE_FACTOR = 1
 class GameMixin:
     """游戏设置与运行相关方法的 Mixin"""
 
+    def _singleplayer_debug_log(self, message):
+        """使用项目统一日志处理器记录单人窗口首次打开链路。"""
+        log_info(f'[SinglePlayerTrace] {message}', force=True)
+
+    def _create_singleplayer_window(self, preloading=False):
+        """创建并缓存单人游戏窗口，供预加载和点击入口共用。"""
+        if self._singleplayer_window is not None:
+            self._singleplayer_debug_log('复用已缓存窗口')
+            return self._singleplayer_window
+
+        from launcher_lib.ui.singleplayer_window import SinglePlayerWindow
+        self._singleplayer_debug_log(f'开始创建窗口，preloading={preloading}')
+        self._singleplayer_window = SinglePlayerWindow(
+            parent=self,
+            map_value=self.map_value,
+            csf_value=self.csf_value,
+            country_mapping=self.country_mapping,
+            mix_lang=self.mix_lang,
+            mix99=self.mix99,
+            preloading=preloading,
+        )
+        self._singleplayer_window.game_start_requested.connect(self._on_singleplayer_start)
+        self._singleplayer_debug_log('窗口构造完成并连接信号')
+        return self._singleplayer_window
+
+    def _preload_singleplayer_window(self):
+        """MIX 准备完成后，在主窗口已经显示时预创建单人游戏窗口。"""
+        if self._singleplayer_window is not None or not self._mix_ready:
+            return
+        try:
+            self._singleplayer_debug_log('开始预加载窗口')
+            self._create_singleplayer_window(preloading=True)
+            self._singleplayer_debug_log('预加载窗口完成')
+            log_info('[game_mixin.py] 单人游戏窗口预加载完成')
+        except Exception as exc:
+            logging.warning(f'[game_mixin.py] 单人游戏窗口预加载失败，将由首次点击重试: {exc}')
+
     def sound_play(self):
         self.sound_player.stop()
         self.sound_player.play()
@@ -149,12 +186,14 @@ class GameMixin:
             log_error('[game_mixin.py] GameMixin.start_game: 打开多人游戏窗口错误')
             logging.critical(repr(e))
             error_msg(e)
-
     def start_singleplayer(self):
         """打开单人游戏（遭遇战）配置窗口"""
+        self._singleplayer_debug_log('用户点击单人游戏按钮：进入 start_singleplayer')
         log_info('[game_mixin.py] GameMixin.start_singleplayer: 打开单人游戏窗口', force=True)
         try:
+            self._singleplayer_debug_log('开始检查 MIX 数据')
             if not self._ensure_mix_data_ready():
+                self._singleplayer_debug_log('MIX 数据未就绪，返回')
                 QMessageBox.information(self, '提示', '游戏数据尚未准备完成，请稍后再试。')
                 return
             self.sound_play()
@@ -165,24 +204,26 @@ class GameMixin:
                 return
             # 检查是否第一次运行（未安装游戏）
             if self.first_run == '1':
+                self._singleplayer_debug_log('检测到首次运行，转入 update_game')
                 self.update_game()
                 return
-            # 懒加载单人游戏窗口
-            if not hasattr(self, '_singleplayer_window') or self._singleplayer_window is None:
-                from launcher_lib.ui.singleplayer_window import SinglePlayerWindow
-                self._singleplayer_window = SinglePlayerWindow(
-                    parent=self,
-                    map_value=self.map_value,
-                    csf_value=self.csf_value,
-                    country_mapping=self.country_mapping,
-                    mix_lang=self.mix_lang,
-                    mix99=self.mix99,
-                )
-                self._singleplayer_window.game_start_requested.connect(self._on_singleplayer_start)
+            # 首次点击时创建；如果主窗口显示后已预加载，则直接复用。
+            self._create_singleplayer_window()
+            self._singleplayer_debug_log(
+                f'窗口已取得：visible={self._singleplayer_window.isVisible()}, '
+                f'size={self._singleplayer_window.size().width()}x{self._singleplayer_window.size().height()}')
+            self._singleplayer_window.ensurePolished()
+            # 预加载窗口不可见时直接显示；不要在点击回调中再次主动处理事件，
+            # 避免首帧绘制被地图/控件刷新插入，造成白屏。
+            self._singleplayer_debug_log('调用 show')
             self._singleplayer_window.show()
+            self._singleplayer_debug_log(
+                f'show 返回：visible={self._singleplayer_window.isVisible()}, '
+                f'geometry={self._singleplayer_window.geometry().getRect()}')
             self._singleplayer_window.raise_()
             self._singleplayer_window.activateWindow()
         except Exception as e:
+            self._singleplayer_debug_log(f'打开窗口异常：{repr(e)}')
             log_error('[game_mixin.py] GameMixin.start_singleplayer: 打开单人游戏窗口错误')
             logging.critical(repr(e))
             error_msg(e)
