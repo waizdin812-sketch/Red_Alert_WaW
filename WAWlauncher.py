@@ -230,6 +230,11 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 80,
                 lambda: self._ensure_bulletin_loaded(source='preload'),
             )
+            # Game Help has independent state and can race safely with button2.
+            QtCore.QTimer.singleShot(
+                160,
+                lambda: self._ensure_game_help_loaded(source='preload'),
+            )
             self._start_deferred_mix_loading()
             # 让 MIX/单人窗口预加载先完成，更新窗口随后再创建，避免两个重型
             # UI 构造任务在同一首帧事件循环中互相重入。

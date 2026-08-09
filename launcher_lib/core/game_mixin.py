@@ -94,10 +94,57 @@ class GameMixin:
         self.sound_play()
         self.ui.tabWidget.setCurrentIndex(5)
 
+    def _ensure_game_help_loaded(self, source='click'):
+        """Idempotently replace the fixed placeholder with the full help page."""
+        if getattr(self, '_game_help_loaded', False):
+            log_info(
+                f'[game_mixin.py] Game Help ensure skip: already loaded source={source}',
+                force=True,
+            )
+            return True
+        if getattr(self, '_game_help_loading', False):
+            log_info(
+                f'[game_mixin.py] Game Help ensure skip: loading source={source}',
+                force=True,
+            )
+            return False
+
+        self._game_help_loading = True
+        old_page = self.ui.tabWidget.widget(self._game_help_tab_index)
+        new_page = None
+        log_info(f'[game_mixin.py] Game Help lazy load start source={source}', force=True)
+        try:
+            from launcher_lib.ui.game_help_page import build_game_help_page
+            new_page = build_game_help_page(self.ui, self)
+            self.ui.textBrowser_11.setOpenExternalLinks(True)
+            self.ui.textBrowser_13.setOpenExternalLinks(True)
+
+            self._game_help_loaded = True
+            self._apply_game_help_style()
+            index = self._game_help_tab_index
+            self.ui.tabWidget.removeTab(index)
+            self.ui.tabWidget.insertTab(index, new_page, '')
+            old_page.deleteLater()
+            log_info(f'[game_mixin.py] Game Help lazy load success source={source}', force=True)
+            return True
+        except Exception as exc:
+            self._game_help_loaded = False
+            self.ui.tab_3 = old_page
+            if new_page is not None and self.ui.tabWidget.indexOf(new_page) < 0:
+                new_page.deleteLater()
+            log_error(
+                f'[game_mixin.py] Game Help lazy load failed source={source}: {exc}\n'
+                f'{traceback.format_exc()}'
+            )
+            return False
+        finally:
+            self._game_help_loading = False
+
     def button2(self):
         # 游戏说明
         self.sound_play()
-        self.ui.tabWidget.setCurrentIndex(1)
+        if self._ensure_game_help_loaded(source='click'):
+            self.ui.tabWidget.setCurrentIndex(self._game_help_tab_index)
 
     def button3(self):
         # 今日推荐

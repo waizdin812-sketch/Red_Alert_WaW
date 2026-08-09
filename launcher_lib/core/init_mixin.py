@@ -411,6 +411,9 @@ class InitMixin:
         # ResolutionSetting 只在用户选择“自定义分辨率”时需要，首屏不创建。
         self.ui = demo.Ui_MainWindow()
         self.ui.setupUi(self)
+        self._game_help_loaded = False
+        self._game_help_loading = False
+        self._game_help_tab_index = self.ui.tabWidget.indexOf(self.ui.tab_3)
         log_info('[init_mixin.py] InitMixin._init_ui_components: UI setupUi 完成')
 
         # ---- 布局后处理：修复最大化时侧边栏和内容页面的缩放问题 ----
@@ -631,8 +634,8 @@ class InitMixin:
         self.ui.pushButton_62.clicked.connect(self.button62) # 看板娘显示模式切换
         self.ui.pushButton_refresh_players.clicked.connect(self._on_refresh_players_clicked)  # 刷新在线玩家列表
         # self.ui.textBrowser_2.setOpenExternalLinks(True)
-        self.ui.textBrowser_11.setOpenExternalLinks(True)
-        self.ui.textBrowser_13.setOpenExternalLinks(True)
+        # Game Help controls are created lazily; their link policy is applied by
+        # GameMixin._ensure_game_help_loaded after successful construction.
         # self.ui.textBrowser_12.setOpenExternalLinks(True)
         self.update_over = False
         log_info('[init_mixin.py] InitMixin._init_event_bindings: UI 事件绑定完成')

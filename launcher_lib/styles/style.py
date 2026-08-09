@@ -1013,10 +1013,10 @@ def apply_transparent_bg_to_common_widgets(ui):
     ui.tab_2.setStyleSheet(transparent)
     ui.tab_4.setStyleSheet(transparent)
     ui.tab_3.setStyleSheet(transparent)
-    ui.tab_21.setStyleSheet(transparent)
-    ui.textBrowser_11.setStyleSheet(transparent)
-    ui.tab_23.setStyleSheet(transparent)
-    ui.textBrowser_13.setStyleSheet(transparent)
+    for name in ('tab_21', 'textBrowser_11', 'tab_23', 'textBrowser_13'):
+        widget = getattr(ui, name, None)
+        if widget is not None:
+            widget.setStyleSheet(transparent)
     ui.tab_5.setStyleSheet(transparent)
     ui.scrollArea_2.setStyleSheet(transparent)
     ui.scrollAreaWidgetContents_2.setStyleSheet(transparent)

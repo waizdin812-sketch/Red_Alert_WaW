@@ -48,6 +48,34 @@ SCALE_FACTOR = 1
 
 
 class StyleMixin:
+    def _apply_game_help_style(self):
+        """Apply the active theme to controls created by the lazy page factory."""
+        if not getattr(self, '_game_help_loaded', False):
+            return
+        if self.ui_state < 15:
+            if self.ui_state == 0:
+                color, color2 = 'rgb(85, 0, 0)', 'rgb(255, 0, 0)'
+            elif self.ui_state == 1:
+                color, color2 = 'rgb(73,73, 170)', 'rgb(0, 0, 255)'
+            elif self.ui_state == 2:
+                color, color2 = 'rgb(209, 165, 133)', 'rgb(255, 225, 193)'
+            else:
+                styles = UI_STATE_STYLE_GETTERS[self.ui_state]()
+                color, color2 = styles['color'], styles['color2']
+            self.ui.tab_3.setStyleSheet(f"background-color: {color};")
+            self.ui.tab_21.setStyleSheet(f"background-color: {color};")
+            self.ui.tab_23.setStyleSheet(f"background-color: {color};")
+            self.ui.textBrowser_11.setStyleSheet(
+                f"background-color: {color};\nalternate-background-color: rgb(255, 255, 0);")
+            self.ui.textBrowser_13.setStyleSheet(f"background-color: {color};")
+            self.ui.tabWidget_3.setStyleSheet(
+                style_change_tabWidget_3_with_color_style(color, color2))
+        else:
+            self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
+            transparent = "background-color: rgba(0,0,0,0);"
+            for name in ('tab_3', 'tab_21', 'textBrowser_11', 'tab_23', 'textBrowser_13'):
+                getattr(self.ui, name).setStyleSheet(transparent)
+
     def _apply_update_window_style(self):
         """Apply the update window's fixed default (ui_state=0) style.
 
@@ -167,11 +195,12 @@ class StyleMixin:
             self.ui.tab_4.setStyleSheet("background-color: rgba(0,0,0,0);")
             # 说明界面
             self.ui.tab_3.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
-            self.ui.tab_21.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.textBrowser_11.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.tab_23.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.textBrowser_13.setStyleSheet("background-color: rgba(0,0,0,0);")
+            if getattr(self, '_game_help_loaded', False):
+                self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
+                self.ui.tab_21.setStyleSheet("background-color: rgba(0,0,0,0);")
+                self.ui.textBrowser_11.setStyleSheet("background-color: rgba(0,0,0,0);")
+                self.ui.tab_23.setStyleSheet("background-color: rgba(0,0,0,0);")
+                self.ui.textBrowser_13.setStyleSheet("background-color: rgba(0,0,0,0);")
             # 联机界面
             self.ui.tab_5.setStyleSheet("background-color: rgba(0,0,0,0);")
             self.ui.scrollArea_2.setStyleSheet("background-color: rgba(0,0,0,0);")
@@ -302,7 +331,8 @@ class StyleMixin:
             # self.ui.tab.setStyleSheet(f"background-color: {color};")
             self.ui.tab_2.setStyleSheet(f"background-color: {color};")
             self.ui.tab_3.setStyleSheet(f"background-color: {color};")
-            self.ui.textBrowser_11.setStyleSheet(f"background-color: {color};\n"
+            if getattr(self, '_game_help_loaded', False):
+                self.ui.textBrowser_11.setStyleSheet(f"background-color: {color};\n"
 "alternate-background-color: rgb(255, 255, 0);")
             # self.ui.textBrowser_12.setStyleSheet(f"background-color: {color};\n"
 # "alternate-background-color: rgb(255, 255, 0);")
@@ -310,14 +340,16 @@ class StyleMixin:
             # self.ui.scrollArea.setStyleSheet(f"background-color: {color};")
             # self.ui.scrollArea_4.setStyleSheet(f"background-color: {color};")
             # self.ui.scrollArea_6.setStyleSheet(f"background-color: {color};")
-            self.ui.textBrowser_13.setStyleSheet(f"background-color: {color};")
+            if getattr(self, '_game_help_loaded', False):
+                self.ui.textBrowser_13.setStyleSheet(f"background-color: {color};")
             self.ui.tab_4.setStyleSheet(f"background-color: {color};")
             self.ui.tab_5.setStyleSheet(f"background-color: {color};")
             self.ui.scrollArea_2.setStyleSheet(f"background-color: {color};")
             self.ui.tab_6.setStyleSheet(f"background-color: {color};")
             self.ui.tab_7.setStyleSheet(f"background-color: {color};")
-            self.ui.tab_21.setStyleSheet(f"background-color: {color};")
-            self.ui.tab_23.setStyleSheet(f"background-color: {color};")
+            if getattr(self, '_game_help_loaded', False):
+                self.ui.tab_21.setStyleSheet(f"background-color: {color};")
+                self.ui.tab_23.setStyleSheet(f"background-color: {color};")
             # self.ui.tab_24.setStyleSheet(f"background-color: {color};")
             # self.ui.groupBox.setStyleSheet(f"background-color: {color};")
             # self.ui.groupBox_3.setStyleSheet(f"background-color: {color};")
@@ -328,7 +360,8 @@ f"    background-color: {color};\n"
 "}")
             self.ui.frame_4.setStyleSheet(f"background-color: {color};")
             self.ui.tabWidget.setStyleSheet(style_change_tabWidget_with_color_style(color))
-            self.ui.tabWidget_3.setStyleSheet(style_change_tabWidget_3_with_color_style(color, color2))
+            if getattr(self, '_game_help_loaded', False):
+                self.ui.tabWidget_3.setStyleSheet(style_change_tabWidget_3_with_color_style(color, color2))
             self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
             
             # 更新窗口采用懒加载，创建后由 _ensure_update_window 应用样式。
@@ -338,7 +371,8 @@ f"    background-color: {color};\n"
             self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
             self.ui.tabWidget.setStyleSheet(style_change_single_tabWidget_style)
             self.ui.frame.setStyleSheet("#frame{ border-image: url(image/logo_style15_large.jpg);}")
-            self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
+            if getattr(self, '_game_help_loaded', False):
+                self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
             apply_transparent_bg_to_common_widgets(self.ui)
 
             # 更新窗口采用懒加载，创建后由 _ensure_update_window 应用样式。
@@ -348,7 +382,8 @@ f"    background-color: {color};\n"
             self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
             self.ui.frame.setStyleSheet("#frame{ border-image: url(image/logo_style16_large.jpg);}")
             self.ui.tabWidget.setStyleSheet(style_change_single_tabWidget_style)
-            self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
+            if getattr(self, '_game_help_loaded', False):
+                self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
             apply_transparent_bg_to_common_widgets(self.ui)
 
         elif self.ui_state == 17:
@@ -357,7 +392,8 @@ f"    background-color: {color};\n"
             self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
             self.ui.frame.setStyleSheet("#frame{ border-image: url(image/logo_style17_large.png);}")
             self.ui.tabWidget.setStyleSheet(style_change_single_tabWidget_style)
-            self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
+            if getattr(self, '_game_help_loaded', False):
+                self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
             apply_transparent_bg_to_common_widgets(self.ui)
 
 
