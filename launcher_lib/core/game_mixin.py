@@ -880,7 +880,7 @@ class GameMixin:
         index = self.ui.comboBox.currentIndex()
         text = self.ui.comboBox.itemText(index)
         if text == '自定义分辨率':
-            self.resolusion_setting_window.show()
+            self._ensure_resolution_setting_window().show()
         else:
             rw, rh = text.split('x')
             data = self.read_file(self.inifile_path)

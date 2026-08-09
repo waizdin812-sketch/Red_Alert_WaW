@@ -407,7 +407,7 @@ class InitMixin:
         log_info('[init_mixin.py] InitMixin._init_ui_components: 开始创建 UI 组件')
         from launcher_lib.ui import demo128 as demo
         from launcher_lib.ui.subwindows import Second
-        from launcher_lib.ui.dialog import ResolutionSetting
+        # ResolutionSetting 只在用户选择“自定义分辨率”时需要，首屏不创建。
         self.ui = demo.Ui_MainWindow()
         self.ui.setupUi(self)
         log_info('[init_mixin.py] InitMixin._init_ui_components: UI setupUi 完成')
@@ -416,13 +416,22 @@ class InitMixin:
         self._fix_layout_scaling()
 
         self.update_window = Second(paths=self.paths)
-        self.resolusion_setting_window = ResolutionSetting()
+        self.resolusion_setting_window = None
         # 懒加载：以下窗口在用户首次点击时才创建
         self._record_system_window = None
         self._waw_database_window = None
         self._kanbanniang_style_window = None
         self._style_change_window = None
         log_info('[init_mixin.py] InitMixin._init_ui_components: 所有 UI 子窗口创建完成（record/waw_database/kanbanniang_style/style_change 懒加载）')
+
+    def _ensure_resolution_setting_window(self):
+        """首次使用自定义分辨率时创建设置对话框。"""
+        if self.resolusion_setting_window is None:
+            from launcher_lib.ui.dialog import ResolutionSetting
+            self.resolusion_setting_window = ResolutionSetting()
+            self.resolusion_setting_window.ui.pushButton.clicked.connect(
+                self.modify_resolusion)
+        return self.resolusion_setting_window
 
     def _fix_layout_scaling(self):
         """修复最大化时布局缩放问题
@@ -526,10 +535,6 @@ class InitMixin:
             self.first_runing_download)
         self.update_window.ui.pushButton_4.clicked.connect(self.switch_version)
      
-        # 分辨率窗口按钮的connect
-        self.resolusion_setting_window.ui.pushButton.clicked.connect(
-            self.modify_resolusion)
-
         self.ui.pushButton_13.clicked.connect(self.button13)  # 全屏
         self.ui.pushButton_2.clicked.connect(
             self.set_windowed)  # 窗口化

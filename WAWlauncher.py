@@ -705,10 +705,13 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         tmp_name = base_name + '.tmp'
         if not os.path.exists(base_name) and os.path.exists(tmp_name):
             os.rename(tmp_name, base_name)
-        self.update_window.close()
-        self.resolusion_setting_window.close()
-        self.kbn_label.close()
-        self.kbn_frame.close()
+        if self.update_window is not None:
+            self.update_window.close()
+        if self.resolusion_setting_window is not None:
+            self.resolusion_setting_window.close()
+        if getattr(self, '_kanbanniang_initialized', False):
+            self.kbn_label.close()
+            self.kbn_frame.close()
         if hasattr(self, 'kbn_bubble') and self.kbn_bubble is not None:
             self.kbn_bubble.close()
         if self._record_system_window is not None:
