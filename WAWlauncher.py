@@ -1,4 +1,8 @@
 # -*- coding: utf-8 -*-
+import time
+# === 启动耗时统计：记录程序入口时间 ===
+_launch_start_time = time.time()
+
 import os
 import sys
 import subprocess
@@ -64,6 +68,11 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
              VersionMixin, GameMixin, MusicMixin, BulletinMixin, QMainWindow):
     def __init__(self, paths=None, parent=None, *args, **kwargs):
         super().__init__(parent, *args, **kwargs)
+        # === 模块耗时统计 ===
+        self._timings = {}
+        self._timings['0_imports'] = time.time() - _launch_start_time
+        self._tick = time.time()  # 记录 init 开始时间
+        # ====================
         log_info('[WAWlauncher_1.32.py] Window.__init__: 启动器主窗口初始化开始', force=True)
 
         # ---- 加载路径配置 ----
@@ -83,6 +92,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] Window.__init__: 开始设置无边框窗口')
         self._setup_frameless_window()
         log_info('[WAWlauncher_1.32.py] Window.__init__: 无边框窗口设置完成')
+        self._timings['0a_config_and_frameless'] = time.time() - self._tick; self._tick = time.time()
 
         # ---- 注入上下文：将 self 传递给各模块 ----
         log_info('[WAWlauncher_1.32.py] Window.__init__: 开始注入上下文到各模块')
@@ -91,6 +101,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         set_context_dialog(window_obj=self)
         set_context_subwindows(window_obj=self)
         log_info('[WAWlauncher_1.32.py] Window.__init__: 上下文注入完成')
+        self._timings['0b_context_injection'] = time.time() - self._tick; self._tick = time.time()
 
         # ============================================================
         # 按功能模块依次初始化（顺序不可随意调整，存在变量依赖关系）
@@ -100,6 +111,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤1] 开始读取 mix 数据文件', force=True)
         self._init_mix_data()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤1] mix 数据读取完成', force=True)
+        self._timings['1_mix_data'] = time.time() - self._tick; self._tick = time.time()
         # mix 初始化完成后，补充注入 cameo_pal（依赖 _init_mix_data 中初始化的 _cameo_pal）
         set_context(cameo_pal=self.cameo_pal)
 
@@ -107,27 +119,32 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤2] 开始初始化路径和映射表', force=True)
         self._init_paths_and_mappings()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤2] 路径和映射表初始化完成', force=True)
+        self._timings['2_paths_and_mappings'] = time.time() - self._tick; self._tick = time.time()
 
         # 第3步：获取屏幕分辨率和 DPI 缩放信息
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤3] 开始获取屏幕分辨率和DPI')
         self._init_screen_and_dpi()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤3] 屏幕分辨率和DPI获取完成')
+        self._timings['3_screen_and_dpi'] = time.time() - self._tick; self._tick = time.time()
 
         # 第4步：读取基础配置（base_lst），初始化 tap 提示信息
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤4] 开始读取基础配置')
         self._init_base_config()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤4] 基础配置读取完成')
+        self._timings['4_base_config'] = time.time() - self._tick; self._tick = time.time()
 
         # 第5步：创建 UI 组件（主界面、更新窗口、分辨率设置窗口等）
         #   依赖：rulesmd_value, csf_value, artmd_value, map_value（来自第1步）
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5] 开始创建UI组件', force=True)
         self._init_ui_components()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5] UI组件创建完成', force=True)
+        self._timings['5_ui_components'] = time.time() - self._tick; self._tick = time.time()
 
         # 第5.1步：初始化留言板页面（动态添加 tab，依赖 ui 已初始化）
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5.1] 初始化留言板页面')
         self._init_bulletin_page()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5.1] 留言板页面初始化完成')
+        self._timings['5.1_bulletin'] = time.time() - self._tick; self._tick = time.time()
 
         # 第5.2步：WAW 总体数据窗口改为懒加载，首次点击时才创建
         self._waw_global_data_window = None
@@ -145,6 +162,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 第5.5步：安装自定义标题栏（必须在 setupUi 之后）
         if self.user_config.get('enable_frameless_window', 1):
             self._install_title_bar()
+        self._timings['5.5_title_bar'] = time.time() - self._tick; self._tick = time.time()
 
         # 第6步：初始化看板娘系统（形象、气泡、签到、定时器等）
         #   依赖：allheros_info, mix95（来自第1步）, base_info（来自第4步）,
@@ -152,18 +170,21 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤6] 开始初始化看板娘系统')
         self._init_kanbanniang()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤6] 看板娘系统初始化完成')
+        self._timings['6_kanbanniang'] = time.time() - self._tick; self._tick = time.time()
 
         # 第7步：初始化联机服务器配置和控制选项
         #   依赖：ui（来自第5步）
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤7] 开始初始化联机服务器配置')
         self._init_server_and_controls()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤7] 联机服务器配置完成')
+        self._timings['7_server_controls'] = time.time() - self._tick; self._tick = time.time()
 
         # 第8步：绑定 UI 事件信号与槽函数
         #   依赖：ui, update_window, resolusion_setting_window（来自第5步）
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤8] 开始绑定UI事件')
         self._init_event_bindings()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤8] UI事件绑定完成')
+        self._timings['8_event_bindings'] = time.time() - self._tick; self._tick = time.time()
 
         # 第9步：检测游戏版本、设置分辨率、判断是否首次运行
         #   依赖：inifile_path（来自第2步）, ui（来自第5步）,
@@ -171,17 +192,20 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤9] 开始检测游戏版本和分辨率')
         self._init_version_and_resolution()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤9] 游戏版本和分辨率检测完成')
+        self._timings['9_version_resolution'] = time.time() - self._tick; self._tick = time.time()
 
         # 第10步：加载 UI 主题样式和音效设置
         #   依赖：ui（来自第5步）
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤10] 开始加载UI主题和音效')
         self._init_style_and_sound()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤10] UI主题和音效加载完成')
+        self._timings['10_style_and_sound'] = time.time() - self._tick; self._tick = time.time()
 
         # 第10.5步：应用窗口风格主题
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤10.5] 开始应用窗口风格主题')
         self.apply_window_theme()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤10.5] 窗口风格主题应用完成')
+        self._timings['10.5_window_theme'] = time.time() - self._tick; self._tick = time.time()
 
         # 第11步：初始化媒体播放器和首页内容（今日推荐国家等）
         #   依赖：width/height（来自第3步）, first_run（来自第9步）,
@@ -189,18 +213,66 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤11] 开始初始化媒体播放器和首页')
         self._init_media_and_homepage()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤11] 媒体播放器和首页初始化完成')
+        self._timings['11_media_and_homepage'] = time.time() - self._tick; self._tick = time.time()
 
         # 第12步：构建单位数据字典，启动后台线程（联机检测、游戏检测等）
         #   依赖：rulesmd_value, csf_value（来自第1步）, ui（来自第5步）
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤12] 开始构建数据字典和启动后台线程', force=True)
         self._init_data_and_threads()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤12] 数据字典和后台线程启动完成', force=True)
+        self._timings['12_data_and_threads'] = time.time() - self._tick; self._tick = time.time()
         
+        self._timings['total_init'] = time.time() - _launch_start_time
         log_info('[WAWlauncher_1.32.py] Window.__init__: 启动器主窗口初始化完成！', force=True)
 
     # ============================================================
-    # 无边框窗口 + 自定义标题栏
+    # 启动耗时统计
     # ============================================================
+
+    def print_timing_stats(self):
+        """打印启动耗时统计到日志和控制台"""
+        import time as _time
+        lines = []
+        lines.append('=' * 60)
+        lines.append('  启动耗时统计 (从双击到界面显示)')
+        lines.append('=' * 60)
+        lines.append(f'  {"模块":<35} {"耗时":>10}')
+        lines.append('-' * 60)
+        total = 0.0
+        order = [
+            ('0_imports', '0. 导入模块'),
+            ('0a_config_and_frameless', '0a. 配置加载+无边框窗口'),
+            ('0b_context_injection', '0b. 上下文注入'),
+            ('1_mix_data', '1. mix 数据文件读取'),
+            ('2_paths_and_mappings', '2. 路径和映射表初始化'),
+            ('3_screen_and_dpi', '3. 屏幕分辨率和DPI'),
+            ('4_base_config', '4. 基础配置读取'),
+            ('5_ui_components', '5. UI 组件创建'),
+            ('5.1_bulletin', '5.1 留言板页面'),
+            ('5.5_title_bar', '5.5 自定义标题栏'),
+            ('6_kanbanniang', '6. 看板娘系统'),
+            ('7_server_controls', '7. 联机服务器配置'),
+            ('8_event_bindings', '8. UI 事件绑定'),
+            ('9_version_resolution', '9. 版本和分辨率检测'),
+            ('10_style_and_sound', '10. UI主题和音效'),
+            ('10.5_window_theme', '10.5 窗口风格主题'),
+            ('11_media_and_homepage', '11. 媒体播放器和首页'),
+            ('12_data_and_threads', '12. 数据字典和后台线程'),
+        ]
+        for key, name in order:
+            elapsed = self._timings.get(key, 0)
+            total += elapsed
+            lines.append(f'  {name:<35} {elapsed:>8.2f}s')
+        lines.append('-' * 60)
+        lines.append(f'  {"各模块合计":<35} {total:>8.2f}s')
+        init_total = self._timings.get('total_init', 0)
+        lines.append(f'  {"总初始化耗时 (imports+init)":<35} {init_total:>8.2f}s')
+        show_total = self._timings.get('total_to_show', 0)
+        lines.append(f'  {"从双击到show()完成":<35} {show_total:>8.2f}s')
+        lines.append('=' * 60)
+        for line in lines:
+            print(line)
+        log_info('\n' + '\n'.join(lines), force=True)
 
     def _setup_frameless_window(self):
         """设置无边框窗口和自定义标题栏（根据配置决定是否启用）"""
@@ -727,6 +799,8 @@ if __name__ == '__main__':
             pass  # 非打包环境下直接跳过
         window = Window(paths=paths)
         window.show()
+        window._timings['total_to_show'] = time.time() - _launch_start_time
+        window.print_timing_stats()
         sys.exit(app.exec_())
     except Exception as e:
         error_msg(e)
