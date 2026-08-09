@@ -498,6 +498,7 @@ class SinglePlayerWindow(QDialog):
         except Exception as _e:
             logging.warning(f'[SinglePlayerWindow] 音效初始化失败: {_e}')
         self._sound_players = []  # 兼容旧代码（不再使用）
+        self._current_preview_pixmap = None
 
         # 构建地图列表数据
         self.map_list = self._build_map_list()
@@ -535,7 +536,6 @@ class SinglePlayerWindow(QDialog):
         if self.layout() is not None:
             self.layout().activate()
         self.updateGeometry()
-        QApplication.processEvents()
         self.map_preview_label.updateGeometry()
         if hasattr(self, 'filtered_maps') and self.filtered_maps:
             self._on_map_selected(self.map_list_widget.currentRow())
@@ -547,7 +547,30 @@ class SinglePlayerWindow(QDialog):
         self._preloading = False
         self._sound_enabled = True
         self._center_on_screen()
+        QtCore.QTimer.singleShot(0, self._refresh_initial_preview)
         self._debug_log(f'showEvent 完成，geometry={self.geometry().getRect()}，visible={self.isVisible()}')
+
+    def resizeEvent(self, event):
+        """窗口尺寸变化时重新按预览控件尺寸缩放地图图片。"""
+        super().resizeEvent(event)
+        self._rescale_current_preview()
+
+    def _rescale_current_preview(self):
+        """使用未缩放的原图刷新右下角地图预览，避免预加载尺寸被永久保留。"""
+        pixmap = self._current_preview_pixmap
+        if pixmap is None or pixmap.isNull() or not hasattr(self, 'map_preview_label'):
+            return
+        target_size = self.map_preview_label.size()
+        if target_size.width() < 32 or target_size.height() < 32:
+            target_size = self.map_preview_label.parentWidget().size()
+        if target_size.width() < 32 or target_size.height() < 32:
+            return
+        self._debug_log(
+            f'刷新预览实际尺寸：label={self.map_preview_label.size().width()}x'
+            f'{self.map_preview_label.size().height()}，target={target_size.width()}x{target_size.height()}，'
+            f'pixmap={pixmap.width()}x{pixmap.height()}')
+        self.map_preview_label.setPixmap(pixmap.scaled(
+            target_size, Qt.KeepAspectRatio, Qt.SmoothTransformation))
 
     def _center_on_screen(self):
         """显示前按当前窗口尺寸居中，避免预加载实例沿用异常的左上角位置。"""
@@ -1083,7 +1106,8 @@ class SinglePlayerWindow(QDialog):
         # config_layout.addLayout(ai_header_layout)
 
         # let the config group size be driven by its contents (no vertical stretch)
-        right_layout.addWidget(config_group)
+        config_group.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        right_layout.addWidget(config_group, 0)
 
         # ------ 右下：地图预览 ------
         preview_group = QGroupBox("地图预览")
@@ -1114,7 +1138,8 @@ class SinglePlayerWindow(QDialog):
 
         self.map_preview_label = QLabel(preview_container)
         self.map_preview_label.setAlignment(Qt.AlignCenter)
-        self.map_preview_label.setMinimumSize(200, 150)
+        self.map_preview_label.setMinimumSize(0, 0)
+        self.map_preview_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.map_preview_label.setStyleSheet(f"background-color: {MAIN_BG}; border-radius: 4px;")
         self.map_preview_label.setCursor(Qt.ArrowCursor)
         self.map_preview_label.mousePressEvent = self._on_preview_mouse_press
@@ -1129,10 +1154,12 @@ class SinglePlayerWindow(QDialog):
         self._preview_hint_label.move(4, 4)
         self._preview_hint_label.raise_()
 
-        preview_layout.addWidget(preview_container)
+        preview_layout.addWidget(preview_container, 1)
 
         # give the preview the remaining vertical space
         right_layout.addWidget(preview_group, stretch=1)
+        preview_group.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        preview_container.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
         # ------ 右下角：开始游戏按钮 ------
         btn_layout = QHBoxLayout()
@@ -1165,7 +1192,10 @@ class SinglePlayerWindow(QDialog):
         self.start_btn.clicked.connect(self._on_start_game)
         btn_layout.addWidget(self.start_btn)
 
-        right_layout.addLayout(btn_layout)
+        right_layout.addLayout(btn_layout, 0)
+        right_layout.setStretch(0, 0)
+        right_layout.setStretch(1, 1)
+        right_layout.setStretch(2, 0)
 
         # ========== 组装左右布局 ==========
         splitter = QSplitter(Qt.Horizontal)
@@ -1573,16 +1603,8 @@ class SinglePlayerWindow(QDialog):
         map_name, section_name = entry.get('name'), entry.get('section')
         preview_pixmap = self._get_map_preview(section_name)
         if preview_pixmap:
-            target_size = self.map_preview_label.size()
-            # 如果 label 尚未布局，size 可能为 (0,0)，使用 minimumSize 作为回退
-            if target_size.width() < 32 or target_size.height() < 32:
-                target_size = self.map_preview_label.minimumSize()
-            scaled = preview_pixmap.scaled(
-                target_size,
-                Qt.KeepAspectRatio,
-                Qt.SmoothTransformation
-            )
-            self.map_preview_label.setPixmap(scaled)
+            self._current_preview_pixmap = preview_pixmap
+            self._rescale_current_preview()
         else:
             self.map_preview_label.setText(f"暂无预览\n{map_name}")
             self.map_preview_label.setStyleSheet(

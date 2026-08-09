@@ -220,6 +220,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if not getattr(self, '_post_show_started', False):
             self._post_show_started = True
             self._start_deferred_mix_loading()
+            # 让 MIX/单人窗口预加载先完成，更新窗口随后再创建，避免两个重型
+            # UI 构造任务在同一首帧事件循环中互相重入。
+            QtCore.QTimer.singleShot(100, self._preload_update_window)
 
     # ============================================================
     # 启动耗时统计

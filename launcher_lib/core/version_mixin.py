@@ -359,19 +359,49 @@ class VersionMixin:
                 QMessageBox.critical(self, "运行错误", f"请将世界战火放置在不含中文的路径下")
                 return
             if not self.update_over:
-                QMessageBox.information(self, "温馨提示", f"正在加载更新信息，此过程需要3~5秒，点击OK以继续")
-            log_info('[version_mixin.py] VersionMixin.update_game: 检查服务器版本更新情况')
-            logging.info('检查服务器版本更新情况')
-            self.test_is_newest()
-            update_window.show()
-            if self.first_run:
-                update_window.ui.tabWidget.setCurrentIndex(0)
-            else:
-                update_window.ui.tabWidget.setCurrentIndex(1)
+                self._pending_update_window_open = True
+                update_window.ui.label.setText(_translate(
+                    "MainWindow", "正在获取云端更新信息，请稍候..."))
+                update_window.show()
+                return
+            self._show_update_window()
         except Exception as e:
             QMessageBox.critical(None, "启动器崩溃错误", f"请把当前弹窗截图发送给二老板或管理员\n{traceback.format_exc()}")
             logging.error(e)
             logging.error(traceback.format_exc())
+
+    def _show_update_window(self):
+        """显示已完成云端数据准备的更新窗口。"""
+        update_window = self._ensure_update_window()
+        # MyThread 已经负责下载版本文件；这里仅读取本地缓存，绝不在 UI
+        # 回调中再次调用网络请求，避免更新窗口显示后仍被同步网络操作阻塞。
+        self._load_cached_version_info()
+        update_window.show()
+        if self.first_run:
+            update_window.ui.tabWidget.setCurrentIndex(0)
+        else:
+            update_window.ui.tabWidget.setCurrentIndex(1)
+
+    def _load_cached_version_info(self):
+        """从 MyThread 下载的本地文件更新版本状态，不发起网络请求。"""
+        def read_version(path, fallback):
+            try:
+                return self.read_file(path, single=True).strip('\n')
+            except Exception:
+                return fallback
+
+        self.test_version = read_version(
+            os.path.join(self.paths.test_dir, self.paths.version_filename),
+            self.current_version)
+        self.release_version = read_version(
+            os.path.join(self.paths.release_dir, self.paths.version_filename),
+            self.current_version)
+        if self.update_window is not None:
+            self.update_window.is_inner = self.is_inner
+        self.control_version()
+        self._cache_update_window_call('modify_first_run', self.first_run != '0')
+        self._cache_update_window_call('modify_switch_version', self.current_version)
+        self._cache_update_window_call('check_launcher_version', self.local_launcher_verion)
 
     def get_newest_mix(self, name, path):
         def is_newest_version(v, cv):  # 判断本地是否是最新版

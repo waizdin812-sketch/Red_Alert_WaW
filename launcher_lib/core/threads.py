@@ -1212,6 +1212,7 @@ class PingScanThread(QThread):
 
 class MyThread(QThread):
     signal = pyqtSignal()
+    finished_signal = pyqtSignal()
 
     def __init__(self):
         super().__init__()
@@ -1378,3 +1379,4 @@ class MyThread(QThread):
             window.update_over = True
         except:
             pass
+        self.finished_signal.emit()

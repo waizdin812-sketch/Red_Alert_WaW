@@ -420,6 +420,8 @@ class InitMixin:
         self._update_window_state = []
         self._pending_test_list = None
         self._pending_inner_authenticated = False
+        self._update_window_preload_scheduled = False
+        self._pending_update_window_open = False
         self.resolusion_setting_window = None
         log_info(
             '[init_mixin.py] InitMixin._init_ui_components: '
@@ -434,7 +436,7 @@ class InitMixin:
         log_info('[init_mixin.py] InitMixin._init_ui_components: 所有 UI 子窗口创建完成（record/waw_database/kanbanniang_style/style_change 懒加载）')
 
     def _ensure_update_window(self):
-        """首次点击检查更新时创建更新窗口。"""
+        """创建并缓存更新窗口；窗口构造本身不执行网络请求。"""
         if self.update_window is None:
             log_info('[init_mixin.py] InitMixin._ensure_update_window: 开始加载更新窗口', force=True)
             from launcher_lib.ui.subwindows import Second
@@ -460,6 +462,25 @@ class InitMixin:
         else:
             log_info('[init_mixin.py] InitMixin._ensure_update_window: 复用更新窗口', force=True)
         return self.update_window
+
+    def _preload_update_window(self):
+        """主窗口首帧之后预创建更新窗口，避免首次点击承担构造开销。"""
+        if self.update_window is not None or self._update_window_preload_scheduled:
+            return
+        self._update_window_preload_scheduled = True
+        try:
+            self._ensure_update_window()
+            log_info('[init_mixin.py] 更新游戏窗口预加载完成')
+        except Exception as exc:
+            log_warning(f'[init_mixin.py] 更新游戏窗口预加载失败，将在首次点击时重试: {exc}')
+
+    def _on_update_data_thread_finished(self):
+        """云端版本数据线程完成后的主线程收尾。"""
+        self.update_over = True
+        log_info('[init_mixin.py] 云端更新数据线程已完成')
+        if self._pending_update_window_open:
+            self._pending_update_window_open = False
+            self._show_update_window()
 
     def _cache_update_window_call(self, method_name, *args):
         if self.update_window is None:
@@ -1033,6 +1054,7 @@ class InitMixin:
         log_info('[init_mixin.py] InitMixin._init_data_and_threads: 单位数据加载完成，开始初始化后台线程')
         self.my_thread = MyThread()  # 创建更新线程
         self.my_thread_message = self.my_thread.signal.connect(self.box)
+        self.my_thread.finished_signal.connect(self._on_update_data_thread_finished)
 
         self.game_thread = GameDetectThread(self.rulesmd_value, self.csf_value)
         # game_thread 在启动器初始化完成后延迟3秒自动启动（见 _start_game_detect_thread）
