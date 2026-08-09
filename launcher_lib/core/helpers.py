@@ -1,32 +1,13 @@
 import os
-import re
-import cv2
-import stat
-import logging
-import hashlib
-import traceback
-import random
-import subprocess
 import time
-import zipfile
-import json
-import numpy as np
-from shutil import copyfile
-from urllib.request import urlopen, urlretrieve
-from PIL import Image
-import psutil
-from PyQt5.QtWidgets import QMessageBox
-from PyQt5.QtCore import Qt
-from ctypes import windll
-
-from launcher_lib.utils.basereader import load_pal
-
+import logging
 try:
     from launcher_lib.core.logger import log_info, log_error, log_warning
 except ImportError:
     def log_info(msg, force=False): logging.info(msg)
     def log_error(msg): logging.error(msg)
     def log_warning(msg): logging.warning(msg)
+
 
 MANIFEST_FILENAME = 'manifest.json'
 
@@ -49,6 +30,7 @@ def set_context(window_obj=None, scale_factor=None, cameo_pal=None):
 
 def file_sha256(filepath):
     """计算文件的 SHA256 哈希值，返回十六进制字符串"""
+    import hashlib
     h = hashlib.sha256()
     try:
         with open(filepath, 'rb') as f:
@@ -90,6 +72,7 @@ def save_manifest(temp_path, all_names, version):
     
     manifest_path = os.path.join(temp_path, MANIFEST_FILENAME)
     try:
+        import json
         with open(manifest_path, 'w', encoding='utf-8') as f:
             json.dump({'version': version, 'files': manifest}, f, ensure_ascii=False, indent=2)
         log_info(f'[helpers.py] save_manifest: 已生成文件清单 {manifest_path}，共 {len(manifest)} 个文件', force=True)
@@ -108,6 +91,7 @@ def load_manifest(temp_path):
     if not os.path.exists(manifest_path):
         return {}
     try:
+        import json
         with open(manifest_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
         return data.get('files', {})
@@ -129,6 +113,7 @@ class DatReader():
         return self.xor_encrypt(data, key)
 
     def load_dat(self, path: str):
+        import hashlib, json
         if not path:
             return
         with open(path, "rb") as f:
@@ -144,6 +129,7 @@ class DatReader():
         return all_data
 
     def save_dat(self, data: list, path: str):
+        import hashlib, json
         raw = json.dumps(data, sort_keys=True).encode()
         # 签名（防篡改）
         signature = hashlib.sha256(raw + self.secret.encode()).hexdigest()
@@ -166,6 +152,7 @@ class DatReader():
         return
 
     def write_json(self, data: dict, input_path: str):
+        import json
         if os.path.exists(input_path):
             with open(input_path, "r", encoding="utf-8") as f:
                 init_data = json.load(f)
@@ -178,8 +165,12 @@ class DatReader():
         return
     
 
-def _show_copyable_msgbox(title, text, icon=QMessageBox.Critical):
+def _show_copyable_msgbox(title, text, icon=None):
     """显示一个文字可复制的 QMessageBox"""
+    from PyQt5.QtWidgets import QMessageBox
+    from PyQt5.QtCore import Qt
+    if icon is None:
+        icon = QMessageBox.Critical
     msg = QMessageBox(icon, title, text)
     msg.setTextInteractionFlags(Qt.TextSelectableByMouse)
     msg.exec_()
@@ -190,6 +181,7 @@ def error_msg(errors):
         _show_copyable_msgbox("启动器崩溃错误", f"{errors}\n遇到问题，无法启动。一般由权限不足或文件缺失导致，请尝试以下方法解决：\n1. 通过'管理员运行'打开\n2. 在杀毒中将游戏安装路径添加信任\n3. 删除并重装游戏，在安装之前，先在杀毒中将安装路径添加信任\n4. 若仍然无法解决，请通过群文件中的导航页，阅读相关说明再尝试")
         logging.error(errors)
     else:
+        import traceback
         _show_copyable_msgbox("启动器崩溃错误", f"{traceback.format_exc()}\n遇到问题，无法启动。一般由权限不足或文件缺失导致，请尝试以下方法解决：\n1. 通过'管理员运行'打开\n2. 在杀毒中将游戏安装路径添加信任\n3. 删除并重装游戏，在安装之前，先在杀毒中将安装路径添加信任\n4. 若仍然无法解决，请通过群文件中的导航页，阅读相关说明再尝试")
         logging.error(errors)
         logging.error(traceback.format_exc())
@@ -199,6 +191,7 @@ def error_msg2(strings):
     _show_copyable_msgbox("连接失败", "虚拟网卡被占用或未安装\n1. 请关闭游戏加速器、VPN、第三方局域网平台，并重启电脑\n2. 可能先前链接的WAW服务器未能成功退出，请尝试重启电脑\n3. 若上述尝试不生效，请尝试'重装虚拟网卡'按钮\n4. 若仍然无法解决，请通过群文件中的导航页，阅读相关说明再尝试")
 
 def copyfile_force(src, dst):
+    import stat
     # 如果源文件不存在
     if not os.path.exists(src):
         logging.error(f"copyfile_force {src} path not found ...")
@@ -219,6 +212,7 @@ def copyfile_force(src, dst):
 
 def removefile_force(src):
     # 如果源文件不存在
+    import stat
     if not os.path.exists(src):
         logging.error(f"removefile_force {src} path not found ...")
         return
@@ -246,6 +240,7 @@ def copyfile_force_after_save(src, dst):
 
 
 def get_url2(url, basepath):
+    from urllib.request import urlopen
     f = urlopen(url)
     out_name = url.split('/')[-1]
     out_path = os.path.join(basepath, out_name)
@@ -255,6 +250,7 @@ def get_url2(url, basepath):
 
 
 def get_url(url, basepath):
+    from urllib.request import urlretrieve
     def report(count, blockSize, totalSize):
         percent = int(count*blockSize*100/totalSize)
     out_name = url.split('/')[-1]
@@ -263,6 +259,7 @@ def get_url(url, basepath):
 
 
 def check_log_file(lines):
+    import re
     player_id = None
     player_name = None
     side = None
@@ -281,7 +278,7 @@ def check_log_file(lines):
     ai_score = None
     start_time = None
     end_time = None
-
+    
     results = []
     for index, line in enumerate(lines):
         line = line.strip('\n')
@@ -423,6 +420,7 @@ def check_log_file(lines):
 
 # 检查防火墙是否关闭
 def check_firewall_status():
+    import subprocess
     command = "netsh advfirewall show allprofiles"
     result = subrun(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, shell=True)
     # result = subrun(command, stdout=subprocess.PIPE,
@@ -441,6 +439,7 @@ def check_firewall_status():
 
 # 检查IP配置
 def show_ip_config():
+    import subprocess
     command = "ipconfig"
     result = subrun(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, shell=True)
     # result = subrun(command, stdout=subprocess.PIPE,
@@ -454,6 +453,7 @@ def show_ip_config():
 
 # 非阻塞运行exe命令
 def run_exe_async(command):
+    import subprocess
     process = subprocess.Popen(command)
     return process
 
@@ -468,6 +468,7 @@ def subrun(command, stdout=None, stderr=None, text=None, shell=False):
     CREATE_NO_WINDOW = 0x08000000
     for ec in encodes:
         try:
+            import subprocess
             result = subprocess.run(command, stdout=stdout,
                             stderr=stderr, text=text, shell=shell, encoding=ec,
                             creationflags=CREATE_NO_WINDOW)
@@ -481,6 +482,7 @@ def subrun(command, stdout=None, stderr=None, text=None, shell=False):
 
 # 终止某个exe命令
 def terminate_exe(exe_name):
+    import psutil
     for process in psutil.process_iter():
         try:
             if process.name() == exe_name:
@@ -493,6 +495,7 @@ def terminate_exe(exe_name):
 
 # 检查某个exe是否存在
 def proc_exist(process_name):
+    import psutil
     try:
         pl = psutil.pids()
         for pid in pl:
@@ -508,6 +511,7 @@ def proc_exist(process_name):
 
 
 def proc_exist_list(process_name):
+    import psutil
     pids = []
     try:
         pl = psutil.pids()
@@ -532,6 +536,7 @@ def proc_exist_ra2():
 
 # 获取带IPV4地址的网络适配器【正在连接中的】
 def get_adapter_names_and_ipv4():
+    import re, subprocess
     command = "ipconfig /all"  # 针对连接中的
     # command = 'netsh interface ip show addresses'
     result = subrun(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, shell=True)
@@ -557,6 +562,7 @@ def get_adapter_names_and_ipv4():
 
 
 def get_adapter_names_and_ipv4_origin():
+    import re, subprocess
     command = 'netsh interface ip show addresses'
     result = subrun(command, stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, text=True, shell=True)
@@ -584,6 +590,7 @@ def get_adapter_names_and_ipv4_origin():
 
 # 释放IP
 def release_ip(adapter_name):
+    import subprocess
     release_command = f"ipconfig /release {adapter_name}"
     res = subrun(release_command, stdout=subprocess.PIPE,
                          stderr=subprocess.PIPE, text=True, shell=True)
@@ -604,6 +611,7 @@ def terminate_edge_process_gracefully(server_name):
 # 初始化相关适配器[虚拟网卡]的ip[清空]
 def init_adapters_ip(virture_ip_mapping):
     def stop_server(server_name):
+        import subprocess
         checkcmd = f'nssm status {server_name}'
         result = subrun(
             checkcmd, stdout=subprocess.PIPE, text=True, shell=True)
@@ -693,6 +701,7 @@ def get_n2n_interface(ip):
     elif len(keys) >= 2:
         logging.warning('检测到多张虚拟网卡被占用，存在IP占用问题')
     else:
+        import subprocess
         for key in adapter_names:
             if key in keys:  # edge所使用的虚拟网卡跃点数需要比其他人底
                 continue
@@ -724,6 +733,7 @@ def get_n2n_interface(ip):
 
 # 启动连点器服务（废弃）
 def run_click_server():
+    import subprocess
     server_name = 'CLICK_WAW'
     AppDirectory = window.realpath
     Application_path = os.path.join(AppDirectory, 'click.exe')
@@ -762,6 +772,7 @@ def run_click_server():
 
 # 建立edge服务
 def establish_server(server_name, server_ip, level=0):
+    import random, subprocess
     log_info(f'[helpers.py] establish_server: 建立联机服务 server_name={server_name} server_ip={server_ip} level={level}', force=True)
     if level == 4:
         log_error('[helpers.py] establish_server: 已达最大重试次数(4)，联机失败')
@@ -880,6 +891,7 @@ def mergeFile(basepath, name, version=None):
 
 def is_admin():
     try:
+        from ctypes import windll
         return windll.shell32.IsUserAnAdmin()
     except Exception as e:
         logging.critical(repr(e))
@@ -1199,6 +1211,8 @@ def get_shp_image(mix, icon_name, mix_lang=None, mix_cameomd=None):
         mix_lang: 备选 MixReader 实例 (language.mix 中的 cameo.mix)，可选
         mix_cameomd: 备选 MixReader 实例 (langmd.mix 中的 cameomd.mix)，可选
     """
+    from PIL import Image
+    import numpy as np
     shp = mix.findshp(icon_name + '.shp') if mix else None
     if shp is None and mix_lang is not None:
         shp = mix_lang.findshp(icon_name + '.shp')
@@ -1239,6 +1253,7 @@ def get_shp_sequence_image(unit_id, mix_list, artmd_value, rulesmd_value, pal_da
     返回:
         numpy.ndarray: RGBA 格式的拼接图像，失败返回 None
     """
+    import numpy as np
     if not mix_list or not unit_id:
         return None
 
@@ -1425,6 +1440,7 @@ def get_vxl_sequence_image(unit_id, mix_list, artmd_value, rulesmd_value,
     返回:
         numpy.ndarray: RGBA 格式的拼接图像，失败返回 None
     """
+    import numpy as np
     from launcher_lib.utils.basereader import MixReader
 
     if not mix_list or not unit_id:
@@ -1586,6 +1602,7 @@ def get_rgba_frame(path):
     rgb_path, mask_path = os.path.join(path, 'rgb.mp4'), os.path.join(path, 'mask.mp4')
     if not os.path.exists(rgb_path) or not os.path.exists(mask_path):
         return None
+    import cv2, numpy as np
     rgb_cap = cv2.VideoCapture(rgb_path)
     mask_cap = cv2.VideoCapture(mask_path)
     rgbas = []

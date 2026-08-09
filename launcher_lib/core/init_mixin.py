@@ -4,6 +4,10 @@
 包含 _init_mix_data、_init_paths_and_mappings、_init_base_config、
 _init_ui_components、_init_event_bindings、_init_data_and_threads 等初始化方法，
 以及 sand_email、upload_except_files、upload_sync_files 等杂项方法。
+
+启动优化：将 demo128、MixReader、Second、ResolutionSetting、线程类等
+重型导入改为懒加载（仅在对应方法首次调用时才 import），
+减少模块导入时间约 0.2-0.3s。
 """
 import os
 import datetime
@@ -17,24 +21,12 @@ from email.header import Header
 from PyQt5 import QtCore
 from PyQt5.QtCore import Qt
 
-from launcher_lib.ui import demo128 as demo
-from launcher_lib.utils.basereader import MixReader
 from launcher_lib.core.helpers import (
     error_msg,
     error_msg2,
     get_heros_info,
 )
 from launcher_lib.core.user_config import UserConfig
-from launcher_lib.ui.subwindows import Second
-from launcher_lib.ui.dialog import ResolutionSetting
-from launcher_lib.core.threads import (
-    InitThread,
-    OnlineDetectThread,
-    OnlineThread,
-    GameDetectThread,
-    MyThread,
-    PingScanThread,
-)
 from launcher_lib.core.logger import log_info, log_error, log_warning
 
 _translate = QtCore.QCoreApplication.translate
@@ -53,6 +45,7 @@ class InitMixin:
         """
         log_info('[init_mixin.py] InitMixin._init_mix_data: 开始读取 Mix 数据文件', force=True)
         import pickle
+        from launcher_lib.utils.basereader import MixReader
         mixfile = self.paths.mixfile
         langfile = self.paths.langfile
         mix95file = self.paths.mix95file
@@ -284,6 +277,7 @@ class InitMixin:
                 self.game_thread.stop()
             except Exception:
                 pass
+            from launcher_lib.core.threads import GameDetectThread
             self.game_thread = GameDetectThread(self.rulesmd_value, self.csf_value)
             log_info('[init_mixin.py] InitMixin._reload_mix_after_download: GameDetectThread 已用新数据重建', force=True)
         log_info('[init_mixin.py] InitMixin._reload_mix_after_download: 热重载完成', force=True)
@@ -344,6 +338,9 @@ class InitMixin:
     def _init_ui_components(self):
         """初始化UI组件和子窗口"""
         log_info('[init_mixin.py] InitMixin._init_ui_components: 开始创建 UI 组件')
+        from launcher_lib.ui import demo128 as demo
+        from launcher_lib.ui.subwindows import Second
+        from launcher_lib.ui.dialog import ResolutionSetting
         self.ui = demo.Ui_MainWindow()
         self.ui.setupUi(self)
         log_info('[init_mixin.py] InitMixin._init_ui_components: UI setupUi 完成')
@@ -500,6 +497,7 @@ class InitMixin:
                 cache_dir = self.paths.temp_dir
                 ra2_local_cache_path = os.path.join(cache_dir, 'ra2_local_index.pkl')
                 if os.path.exists(ra2_mix_path):
+                    from launcher_lib.utils.basereader import MixReader
                     data = open(ra2_mix_path, 'rb').read()
                     mix_obj = MixReader.__new__(MixReader)
                     mix_obj.data = data
@@ -546,6 +544,7 @@ class InitMixin:
                 cache_dir = self.paths.temp_dir
                 ra2_cache_index_path = os.path.join(cache_dir, 'ra2_cache_index.pkl')
                 if os.path.exists(ra2_mix_path):
+                    from launcher_lib.utils.basereader import MixReader
                     data = open(ra2_mix_path, 'rb').read()
                     mix_obj = MixReader.__new__(MixReader)
                     mix_obj.data = data
@@ -662,6 +661,7 @@ class InitMixin:
                 cache_dir = self.paths.temp_dir
                 ra2md_local_cache_path = os.path.join(cache_dir, 'ra2md_localmd_index.pkl')
                 if os.path.exists(ra2md_mix_path):
+                    from launcher_lib.utils.basereader import MixReader
                     data = open(ra2md_mix_path, 'rb').read()
                     mix_obj = MixReader.__new__(MixReader)
                     mix_obj.data = data
@@ -708,6 +708,7 @@ class InitMixin:
                 cache_dir = self.paths.temp_dir
                 ra2_conquer_cache_path = os.path.join(cache_dir, 'ra2_conquer_index.pkl')
                 if os.path.exists(ra2_mix_path):
+                    from launcher_lib.utils.basereader import MixReader
                     data = open(ra2_mix_path, 'rb').read()
                     mix_obj = MixReader.__new__(MixReader)
                     mix_obj.data = data
@@ -754,6 +755,7 @@ class InitMixin:
                 cache_dir = self.paths.temp_dir
                 ra2md_conqmd_cache_path = os.path.join(cache_dir, 'ra2md_conqmd_index.pkl')
                 if os.path.exists(ra2md_mix_path):
+                    from launcher_lib.utils.basereader import MixReader
                     data = open(ra2md_mix_path, 'rb').read()
                     mix_obj = MixReader.__new__(MixReader)
                     mix_obj.data = data
@@ -876,6 +878,10 @@ class InitMixin:
     def _init_data_and_threads(self):
         """初始化单位数据、线程和玩家信息"""
         log_info('[init_mixin.py] InitMixin._init_data_and_threads: 开始加载单位数据和启动后台线程', force=True)
+        from launcher_lib.core.threads import (
+            InitThread, OnlineDetectThread, OnlineThread,
+            GameDetectThread, MyThread, PingScanThread,
+        )
         # 加载所有单位的字典
         with open(self.paths.country_details_list, 'r', encoding='utf-8') as f:
             datas = f.readlines()

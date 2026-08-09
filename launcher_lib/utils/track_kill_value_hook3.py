@@ -47,8 +47,7 @@ import ctypes
 import ctypes.wintypes as wintypes
 import struct
 import time
-import math
-import sys
+
 
 # ============================================================
 # 配置区（独立运行时使用）
@@ -175,6 +174,7 @@ def read_dword(handle, address):
 
 
 def read_float(handle, address):
+    import math
     data = read_mem(handle, address, 4)
     if data and len(data) == 4:
         val = struct.unpack('<f', data)[0]
@@ -1213,6 +1213,7 @@ class KillValueMonitor:
             - total_kill_value: 该单位累计击杀价值
             - kill_count: 该单位累计击杀次数
         """
+        import math
         if not self.installed:
             return []
 

@@ -6,9 +6,6 @@
 """
 import json
 import logging
-import urllib.request
-import urllib.error
-import platform
 
 # ============================================================
 # Supabase 项目配置
@@ -32,6 +29,7 @@ def _make_request(method, endpoint, data=None, params=None):
     Returns:
         dict/list: 解析后的 JSON 响应，失败返回 None
     """
+    import urllib.request, urllib.error
     url = f"{SUPABASE_URL}{endpoint}"
     if params:
         url = f"{url}?{params}"
@@ -117,6 +115,7 @@ def delete_bulletin_message(msg_id):
     Returns:
         bool: 是否删除成功
     """
+    import urllib.request, urllib.error
     # 使用独立请求，DELETE 成功时 HTTP 204 无响应体
     url = f"{SUPABASE_URL}/rest/v1/bulletin_messages?id=eq.{msg_id}"
     headers = {
@@ -209,6 +208,7 @@ def upload_user_progress(user_code: str, sign_in_days: int,
     Returns:
         bool: 是否成功
     """
+    import urllib.request, urllib.error
     data = {
         "user_code": user_code,
         "sign_in_days": sign_in_days,
@@ -290,7 +290,7 @@ def check_and_sign_in_cloud(user_code: str) -> str:
              'signed'         - 签到成功，云端已更新
              'network_error'  - 网络失败，无法判断（本地逻辑兜底）
     """
-    import datetime
+    import datetime, urllib.request, urllib.error
     today_str = datetime.date.today().isoformat()  # 'YYYY-MM-DD'
     try:
         progress = download_user_progress(user_code)
@@ -462,6 +462,7 @@ def upload_user_avatar(user_code: str, avatar_b64: str) -> bool:
     Returns:
         bool: 是否成功
     """
+    import urllib.request, urllib.error
     # 从 user_code 中提取 qq_number（格式：QQ号_XXXXX，取下划线前的部分）
     qq_number = user_code.rsplit('_', 1)[0] if '_' in user_code else user_code
 
@@ -515,6 +516,7 @@ def upload_user_display_name(user_code: str, display_name: str) -> bool:
     Returns:
         bool: 是否成功
     """
+    import urllib.request, urllib.error
     qq_number = user_code.rsplit('_', 1)[0] if '_' in user_code else user_code
     url = f"{SUPABASE_URL}/rest/v1/user_profiles"
     headers = {
@@ -593,6 +595,7 @@ def delete_user_all_data(user_code: str) -> bool:
     Returns:
         bool: 三张表全部删除成功返回 True，任意一张失败返回 False
     """
+    import urllib.request, urllib.error
     success = True
 
     # 删除 user_profiles

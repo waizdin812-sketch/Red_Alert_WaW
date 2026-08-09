@@ -1,5 +1,4 @@
-from launcher_lib.ui import resolution_setting, kanbanniang_style
-from PyQt5.QtCore import Qt, QEvent
+from PyQt5.QtCore import Qt
 from PyQt5 import QtCore, QtGui, QtWidgets
 from PyQt5.QtWidgets import QDialog
 from launcher_lib.styles.style import (
@@ -254,6 +253,7 @@ class BubbleWidget(QtWidgets.QWidget):
 
 class ResolutionSetting(QDialog):
     def __init__(self):
+        from launcher_lib.ui import resolution_setting
         super().__init__()
         self.ui = resolution_setting.Ui_Dialog()
         self.ui.setupUi(self)
@@ -270,6 +270,7 @@ class KanbanniangStyle(QDialog):
     animationDoubleClicked = QtCore.pyqtSignal(str, str, str)
 
     def __init__(self):
+        from launcher_lib.ui import kanbanniang_style
         super().__init__()
         self.ui = kanbanniang_style.Ui_Dialog()
         self.ui.setupUi(self)

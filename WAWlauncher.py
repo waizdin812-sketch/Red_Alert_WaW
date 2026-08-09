@@ -7,23 +7,21 @@ import os
 import sys
 import subprocess
 import logging
+import time
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s %(levelname)s %(message)s',
                     datefmt='%Y-%m-%d %H:%M:%S',  # 返回2016/05/26 03:12:56 PM
                     filename='报错文档.txt',
                     filemode='w' #默认为a
                     )
-                
-import ssl
-ssl._create_default_https_context = ssl._create_unverified_context
-import traceback
 
+import traceback
 from ctypes import windll   
-from launcher_lib.ui.subwindows import set_context_subwindows
 from launcher_lib.ui.dialog import (
     set_context_dialog,
 )
 from launcher_lib.core.threads import set_context_threads
+
 from launcher_lib.core.config import PathConfig
 from launcher_lib.core.user_config import UserConfig
 from launcher_lib.core.helpers import (
@@ -34,14 +32,11 @@ from launcher_lib.core.helpers import (
 )
 from launcher_lib.core.logger import (
     set_logging_level,
-    get_logging_level,
     log_info,
     log_error,
     log_warning,
 )
-
 from launcher_lib.core.bulletin_mixin import BulletinMixin
-
 # Mixin 模块导入
 from launcher_lib.ui.kanbanniang_mixin import KanbanniangMixin
 from launcher_lib.ui.country_mixin import CountryMixin
@@ -99,6 +94,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         set_context_threads(window_obj=self)
         set_context(window_obj=self)
         set_context_dialog(window_obj=self)
+        from launcher_lib.ui.subwindows import set_context_subwindows
         set_context_subwindows(window_obj=self)
         log_info('[WAWlauncher_1.32.py] Window.__init__: 上下文注入完成')
         self._timings['0b_context_injection'] = time.time() - self._tick; self._tick = time.time()

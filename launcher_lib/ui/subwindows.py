@@ -7,12 +7,10 @@ import asyncio
 import logging
 import ssl
 ssl._create_default_https_context = ssl._create_unverified_context
-from launcher_lib.ui import update_game
 from launcher_lib.core.helpers import copyfile_force, mergeFile, get_url, copyfile_force_after_save, save_manifest
 
 from shutil import rmtree, move
 from urllib.request import urlretrieve      
-from aiohttp import ClientSession  
 from PyQt5.QtWidgets import QApplication, QDialog, QMessageBox
 from launcher_lib.styles.style import _translate
 from launcher_lib.core.logger import log_info, log_error, log_warning
@@ -28,6 +26,7 @@ def set_context_subwindows(window_obj=None, scale_factor=None):
 class Second(QDialog):
     def __init__(self, paths=None):
         super().__init__()
+        from launcher_lib.ui import update_game
         self.ui = update_game.Ui_MainWindow()
         self.ui.setupUi(self)
         # 加载路径配置
@@ -409,6 +408,7 @@ class Second(QDialog):
         self._cancel_requested = False
 
         async def _run_downloads():
+            from aiohttp import ClientSession
             async with ClientSession() as session:
                 semaphore = asyncio.Semaphore(5)
                 tasks = [

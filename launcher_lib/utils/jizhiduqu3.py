@@ -1,17 +1,11 @@
 import os
-import ctypes
-import psutil
-import win32api
 import time
+import ctypes
 import struct
-from pymem import Pymem
-import sys
-# sys.path.append(r"D:\wenjian\moxing\qt5\waw_setup_test20260314\launcher_lib\utils")
+
 from launcher_lib.utils.track_kill_value_hook3 import (
     KillValueMonitor, get_process_id, read_mem, read_float,
 get_rank_name, VETERANCY_OFFSET, PROCESS_ALL_ACCESS, DeathHook,
-    write_mem, alloc_mem, free_mem, set_mem_protection,
-    PAGE_EXECUTE_READWRITE,
 )
 
 '''
@@ -29,7 +23,7 @@ AI实时得分：[[0xA8022C]+4]+54e8
 '''
 
 class GameMemoryReader:
-
+    # import psutil
     def __init__(self, process_name="gamemd.exe"):
         self.process_name = process_name
         self.address_list = {
@@ -40,7 +34,7 @@ class GameMemoryReader:
         self._attach_process()
 
     # 不可用的进程状态集合：zombie（僵尸）和 stopped（挂起/崩溃）均视为不可用
-    _DEAD_STATUSES = {psutil.STATUS_ZOMBIE, psutil.STATUS_STOPPED}
+    # _DEAD_STATUSES = {psutil.STATUS_ZOMBIE, psutil.STATUS_STOPPED}
 
     @staticmethod
     def _kill_zombie_process(process_name):
@@ -50,6 +44,7 @@ class GameMemoryReader:
         避免因 AccessDenied 导致 exe_path 为空而误 kill 正常运行的进程。
         kill 后会等待进程真正消失（最多 3 秒），防止 _attach_process 立刻又连上尚未退出的进程。
         """
+        import psutil
         killed_procs = []
         dead_statuses = {psutil.STATUS_ZOMBIE, psutil.STATUS_STOPPED}
         try:
@@ -115,6 +110,7 @@ class GameMemoryReader:
         不依赖进程名让 pymem 自己查找，避免 pymem 连上同名的 stopped/zombie 进程。
         即使存在无法被 kill 的受保护僵尸进程，也能精准连上真正运行中的游戏进程。
         """
+        import psutil
         # self._kill_zombie_process(self.process_name)
         dead_statuses = {psutil.STATUS_ZOMBIE, psutil.STATUS_STOPPED}
         target_pid = None
@@ -134,6 +130,7 @@ class GameMemoryReader:
             self.pm = None
             return
         try:
+            from pymem import Pymem
             self.pm = Pymem.__new__(Pymem)
             self.pm.open_process_from_id(target_pid)
             print(f"[GameMemoryReader] 已连接到游戏进程 PID={self.pm.process_id}")
@@ -152,6 +149,7 @@ class GameMemoryReader:
         if self.pm is None:
             return False
         try:
+            import psutil
             pid = self.pm.process_id
             proc = psutil.Process(pid)
             # 1. 进程名必须匹配（防止 PID 复用给了其他进程）

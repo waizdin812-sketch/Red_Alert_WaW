@@ -6,9 +6,6 @@
 - detailed: 记录所有函数调用和详细信息
 """
 import logging
-import functools
-import inspect
-
 
 # 全局日志级别控制
 _LOGGING_LEVEL = 'simple'  # 'simple' 或 'detailed'
@@ -41,10 +38,12 @@ def log_function_call(func):
         def my_function(arg1, arg2):
             pass
     """
+    import functools
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
         if _LOGGING_LEVEL == 'detailed':
             # 获取文件名和函数名
+            import inspect
             module = inspect.getmodule(func)
             file_name = module.__file__ if module else 'unknown'
             func_name = func.__name__
@@ -66,6 +65,7 @@ def log_method_call(method):
             def my_method(self, arg1):
                 pass
     """
+    import functools
     @functools.wraps(method)
     def wrapper(self, *args, **kwargs):
         if _LOGGING_LEVEL == 'detailed':
