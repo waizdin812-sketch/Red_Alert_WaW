@@ -1834,20 +1834,29 @@ class SinglePlayerWindow(QDialog):
         if not map_data:
             return None
 
-        # 尝试使用外部渲染器
-        renderer_paths = [
-            os.path.join("D:\GAME\\redalert_tools\地图\FinalAlert2SP_1.4.0.1\工具教程\地图全息截图器", 'CNCMaps.Renderer.exe'),
-            'CNCMaps.Renderer.exe',
-            os.path.join('Tools', 'CNCMaps.Renderer.exe'),
-        ]
-        renderer_exe = None
-        for rp in renderer_paths:
-            if os.path.exists(rp):
-                renderer_exe = rp
-                break
+        # 尝试使用外部渲染器：优先从 .temp 目录查找，不存在则从云端下载
+        renderer_exe = os.path.join('.temp', 'CNCMaps.Renderer.exe')
 
-        if renderer_exe:
+        if not os.path.exists(renderer_exe):
+            # 从云端下载渲染器到 .temp 目录
+            logging.info('[SinglePlayerWindow] CNCMaps.Renderer.exe 不存在，尝试从云端下载...')
+            try:
+                os.makedirs('.temp', exist_ok=True)
+                from urllib.request import urlretrieve
+                renderer_url = 'https://gitee.com/ccworld/world-war/releases/download/tools/CNCMaps.Renderer.exe'
+                urlretrieve(renderer_url, renderer_exe)
+                if not os.path.exists(renderer_exe):
+                    logging.warning('[SinglePlayerWindow] CNCMaps.Renderer.exe 下载失败，回退到地形渲染')
+                    renderer_exe = None
+                else:
+                    logging.info('[SinglePlayerWindow] CNCMaps.Renderer.exe 下载成功')
+            except Exception as e:
+                logging.warning(f'[SinglePlayerWindow] CNCMaps.Renderer.exe 下载失败: {e}')
+                renderer_exe = None
+
+        if renderer_exe and os.path.exists(renderer_exe):
             # 使用外部渲染器生成高质量渲染图
+            tmp_dir = None
             try:
                 tmp_dir = tempfile.mkdtemp(prefix='waw_map_')
                 tmp_map = os.path.join(tmp_dir, section_name + map_ext)
@@ -1883,14 +1892,15 @@ class SinglePlayerWindow(QDialog):
                 logging.warning(f'[SinglePlayerWindow] 外部渲染器调用失败: {e}')
             finally:
                 # 清理临时目录
-                try:
-                    import shutil
-                    shutil.rmtree(tmp_dir, ignore_errors=True)
-                except Exception:
-                    pass
-        else:
-            # 后备方案：基于 IsoMapPack5 生成简化地形色块渲染图
-            return self._render_terrain_map(map_data)
+                if tmp_dir is not None:
+                    try:
+                        import shutil
+                        shutil.rmtree(tmp_dir, ignore_errors=True)
+                    except Exception:
+                        pass
+
+        # 后备方案：基于 IsoMapPack5 生成简化地形色块渲染图
+        return self._render_terrain_map(map_data)
     
     def _recompute_uniques(self):
         """Recompute both position and color availability to keep numeric positions and colors unique.
