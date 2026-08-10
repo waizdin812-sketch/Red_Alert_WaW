@@ -39,6 +39,11 @@ class Ui_MainWindow(object):
         self.splitter.setOpaqueResize(True)
         self.splitter.setObjectName("splitter")
         self.frame = QtWidgets.QFrame(self.splitter)
+        # Register both splitter panes before building the expensive tab pages.
+        # Adding the second pane after the left pane is fully populated forces
+        # QSplitter to synchronously recalculate the whole left widget tree.
+        self.frame_2 = QtWidgets.QFrame(self.splitter)
+        mark_step('5c0_create_splitter_panes')
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
@@ -1497,7 +1502,6 @@ class Ui_MainWindow(object):
         )
         self.horizontalLayout_34.addWidget(self.tabWidget)
         mark_step('5c7a_attach_tab_widget')
-        self.frame_2 = QtWidgets.QFrame(self.splitter)
         mark_step('5c7b1a_create_frame2')
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         sizePolicy.setHorizontalStretch(0)
