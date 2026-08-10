@@ -334,11 +334,16 @@ class SoundComboBox(QComboBox):
     def set_sound_func(self, fn):
         self._sound_func = fn
 
+    def _play_popup_sound(self):
+        if self._sound_func:
+            self._sound_func(1)
+
     def showPopup(self):
         super().showPopup()
         if self._sound_func:
-            from PyQt5.QtCore import QTimer
-            QTimer.singleShot(0, lambda fn=self._sound_func: fn(1))
+            # Windows 下带自定义委托/大图标的 popup 需要几个事件周期才能稳定。
+            # 音频回调可能处理 Qt 事件，因此不要在 popup 激活期间同步调用它。
+            QtCore.QTimer.singleShot(50, self._play_popup_sound)
 
 
 class CountryDelegate(QStyledItemDelegate):
