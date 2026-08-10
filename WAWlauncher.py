@@ -158,6 +158,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 第5.5步：安装自定义标题栏（必须在 setupUi 之后）
         if self.user_config.get('enable_frameless_window', 1):
             self._install_title_bar()
+        self._apply_fixed_screen_size()
         self._timings['5.5_title_bar'] = time.time() - self._tick; self._tick = time.time()
 
         # 第6步：看板娘依赖 MIX，随 MIX 完成后再初始化，不阻塞首屏。
@@ -241,6 +242,32 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             # 让 MIX/单人窗口预加载先完成，更新窗口随后再创建，避免两个重型
             # UI 构造任务在同一首帧事件循环中互相重入。
             QtCore.QTimer.singleShot(100, self._preload_update_window)
+
+    def _apply_fixed_screen_size(self):
+        """按设计宽高比固定窗口，使其面积约占可用区域的二分之一。"""
+        screen = QApplication.primaryScreen()
+        if screen is None:
+            return
+        available = screen.availableGeometry()
+        aspect_ratio = self._BASE_WIDTH / self._BASE_HEIGHT
+        target_area = available.width() * available.height() / 2
+        width = max(1, int((target_area * aspect_ratio) ** 0.5))
+        height = max(1, int(width / aspect_ratio))
+
+        # 极端纵横比屏幕上优先保证窗口完全位于可用区域内。
+        if width > available.width() or height > available.height():
+            fit_scale = min(available.width() / width, available.height() / height)
+            width = max(1, int(width * fit_scale))
+            height = max(1, int(height * fit_scale))
+        self.setFixedSize(width, height)
+        self.move(
+            available.x() + (available.width() - width) // 2,
+            available.y() + (available.height() - height) // 2,
+        )
+        log_info(
+            '[WAWlauncher_1.32.py] 主窗口已按1366:986固定，面积约为可用区域的1/2：'
+            f'{width}x{height}，可用区域={available.width()}x{available.height()}'
+        )
 
     # ============================================================
     # 启动耗时统计
@@ -392,19 +419,16 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             return
             
         # 启用无边框窗口
-        self.setWindowFlags(Qt.FramelessWindowHint | Qt.Window)
+        self.setWindowFlags(
+            Qt.FramelessWindowHint | Qt.Window | Qt.CustomizeWindowHint |
+            Qt.WindowMinimizeButtonHint | Qt.WindowCloseButtonHint
+        )
         self.setAttribute(Qt.WA_TranslucentBackground, False)
 
         # 拖动相关变量
         self._drag_pos = None
         self._is_maximized = False
         
-        # 窗口边缘拖拽调整大小相关变量
-        self._resize_direction = None
-        self._resize_start_pos = None
-        self._resize_start_geometry = None
-        self._border_width = 5  # 边缘检测宽度
-
         # 创建自定义标题栏
         self.title_bar = QWidget(self)
         self.title_bar.setObjectName("titleBar")
@@ -436,13 +460,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.btn_minimize.setToolTip("最小化")
         self.btn_minimize.clicked.connect(self.showMinimized)
         title_layout.addWidget(self.btn_minimize)
-
-        # 最大化/还原按钮
-        self.btn_maximize = QPushButton("\ue922", self.title_bar)  # Segoe MDL2 最大化图标
-        self.btn_maximize.setObjectName("btnMaximize")
-        self.btn_maximize.setToolTip("最大化")
-        self.btn_maximize.clicked.connect(self._toggle_maximize)
-        title_layout.addWidget(self.btn_maximize)
 
         # 关闭按钮
         self.btn_close = QPushButton("\ue8bb", self.title_bar)  # Segoe MDL2 关闭图标
@@ -481,157 +498,33 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._title_bar_installed = True
         log_info('[WAWlauncher_1.32.py] _install_title_bar: 自定义标题栏安装完成')
 
-    def _toggle_maximize(self):
-        """切换最大化/还原"""
-        if self.isMaximized():
-            self.showNormal()
-            self.btn_maximize.setText("\ue922")  # 最大化图标
-            self.btn_maximize.setToolTip("最大化")
-        else:
-            self.showMaximized()
-            self.btn_maximize.setText("\ue923")  # 还原图标
-            self.btn_maximize.setToolTip("还原")
-
     def mousePressEvent(self, event):
-        """鼠标按下事件 - 用于拖动窗口和调整大小"""
-        if not hasattr(self, '_resize_direction'):
+        """鼠标按下事件：只允许从自定义标题栏拖动窗口位置。"""
+        if not hasattr(self, 'title_bar'):
             return super().mousePressEvent(event)
         if event.button() == Qt.LeftButton:
-            # 检查是否在边缘区域
-            edge = self._get_edge_at_position(event.pos())
-            if edge:
-                self._resize_direction = edge
-                self._resize_start_pos = event.globalPos()
-                self._resize_start_geometry = self.geometry()
-                event.accept()
-                return
-            
             # 只在标题栏区域允许拖动
             if self.title_bar.geometry().contains(event.pos()):
                 self._drag_pos = event.globalPos() - self.frameGeometry().topLeft()
                 event.accept()
 
     def mouseMoveEvent(self, event):
-        """鼠标移动事件 - 拖动窗口和调整大小"""
-        if not hasattr(self, '_resize_direction'):
+        """鼠标移动事件：拖动窗口位置，不改变窗口大小。"""
+        if not hasattr(self, 'title_bar'):
             return super().mouseMoveEvent(event)
-        if self._resize_direction is not None and event.buttons() == Qt.LeftButton:
-            self._handle_resize(event.globalPos())
-            event.accept()
-            return
-        
         # 处理窗口拖动
         if self._drag_pos is not None and event.buttons() == Qt.LeftButton:
-            # 如果是最大化状态，先还原再拖动
-            if self.isMaximized():
-                # 计算还原后鼠标应该在窗口的相对位置
-                ratio = event.globalPos().x() / self.width()
-                self.showNormal()
-                self.btn_maximize.setText("\ue922")
-                new_x = event.globalPos().x() - int(self.width() * ratio)
-                new_y = event.globalPos().y() - 18  # 标题栏高度的一半
-                self._drag_pos = event.globalPos() - QPoint(new_x, new_y)
             self.move(event.globalPos() - self._drag_pos)
             event.accept()
             return
-        
-        # 更新光标形状（当鼠标移动到边缘时即时显示双箭头）
-        edge = self._get_edge_at_position(event.pos())
-        if edge:
-            self._set_resize_cursor(edge)
-            event.accept()
-        else:
-            self.unsetCursor()
+        super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event):
         """鼠标释放事件"""
-        if not hasattr(self, '_resize_direction'):
+        if not hasattr(self, 'title_bar'):
             return super().mouseReleaseEvent(event)
         self._drag_pos = None
-        self._resize_direction = None
-        self._resize_start_pos = None
-        self._resize_start_geometry = None
-        self.unsetCursor()
-
-    def _get_edge_at_position(self, pos):
-        """检测鼠标位置所在的窗口边缘"""
-        rect = self.rect()
-        x, y = pos.x(), pos.y()
-        
-        # 检测四个边缘和四个角
-        if x <= self._border_width and y <= self._border_width:
-            return 'top_left'
-        elif x >= rect.width() - self._border_width and y <= self._border_width:
-            return 'top_right'
-        elif x <= self._border_width and y >= rect.height() - self._border_width:
-            return 'bottom_left'
-        elif x >= rect.width() - self._border_width and y >= rect.height() - self._border_width:
-            return 'bottom_right'
-        elif x <= self._border_width:
-            return 'left'
-        elif x >= rect.width() - self._border_width:
-            return 'right'
-        elif y <= self._border_width:
-            return 'top'
-        elif y >= rect.height() - self._border_width:
-            return 'bottom'
-        return None
-
-    def _set_resize_cursor(self, edge):
-        """根据边缘位置设置光标形状"""
-        if edge in ['left', 'right']:
-            self.setCursor(Qt.SizeHorCursor)
-        elif edge in ['top', 'bottom']:
-            self.setCursor(Qt.SizeVerCursor)
-        elif edge in ['top_left', 'bottom_right']:
-            self.setCursor(Qt.SizeFDiagCursor)
-        elif edge in ['top_right', 'bottom_left']:
-            self.setCursor(Qt.SizeBDiagCursor)
-
-    def _handle_resize(self, global_pos):
-        """处理窗口大小调整"""
-        if not self._resize_start_pos or not self._resize_start_geometry:
-            return
-        
-        delta = global_pos - self._resize_start_pos
-        geo = self._resize_start_geometry
-        
-        if self._resize_direction == 'left':
-            new_width = max(self.minimumWidth(), geo.width() - delta.x())
-            self.setGeometry(geo.x() + delta.x(), geo.y(), new_width, geo.height())
-        elif self._resize_direction == 'right':
-            new_width = max(self.minimumWidth(), geo.width() + delta.x())
-            self.setGeometry(geo.x(), geo.y(), new_width, geo.height())
-        elif self._resize_direction == 'top':
-            new_height = max(self.minimumHeight(), geo.height() - delta.y())
-            self.setGeometry(geo.x(), geo.y() + delta.y(), geo.width(), new_height)
-        elif self._resize_direction == 'bottom':
-            new_height = max(self.minimumHeight(), geo.height() + delta.y())
-            self.setGeometry(geo.x(), geo.y(), geo.width(), new_height)
-        elif self._resize_direction == 'top_left':
-            new_width = max(self.minimumWidth(), geo.width() - delta.x())
-            new_height = max(self.minimumHeight(), geo.height() - delta.y())
-            self.setGeometry(geo.x() + delta.x(), geo.y() + delta.y(), new_width, new_height)
-        elif self._resize_direction == 'top_right':
-            new_width = max(self.minimumWidth(), geo.width() + delta.x())
-            new_height = max(self.minimumHeight(), geo.height() - delta.y())
-            self.setGeometry(geo.x(), geo.y() + delta.y(), new_width, new_height)
-        elif self._resize_direction == 'bottom_left':
-            new_width = max(self.minimumWidth(), geo.width() - delta.x())
-            new_height = max(self.minimumHeight(), geo.height() + delta.y())
-            self.setGeometry(geo.x() + delta.x(), geo.y(), new_width, new_height)
-        elif self._resize_direction == 'bottom_right':
-            new_width = max(self.minimumWidth(), geo.width() + delta.x())
-            new_height = max(self.minimumHeight(), geo.height() + delta.y())
-            self.setGeometry(geo.x(), geo.y(), new_width, new_height)
-
-    def mouseDoubleClickEvent(self, event):
-        """双击标题栏切换最大化"""
-        if not hasattr(self, 'title_bar'):
-            return super().mouseDoubleClickEvent(event)
-        if event.button() == Qt.LeftButton:
-            if self.title_bar.geometry().contains(event.pos()):
-                self._toggle_maximize()
+        event.accept()
 
     def _on_frameless_window_changed(self):
         """无边框窗口设置改变事件"""
@@ -659,7 +552,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
     # 初始窗口设计尺寸（与 demo128.py 中 MainWindow.resize 一致）
     _BASE_WIDTH = 1366
-    _BASE_HEIGHT = 986
+    _BASE_HEIGHT = 864
 
     def resizeEvent(self, event):
         """窗口大小变化时，等比例缩放所有内容"""
