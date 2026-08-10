@@ -237,12 +237,10 @@ class SoundComboBox(QComboBox):
         self._sound_func = fn
 
     def showPopup(self):
-        if self._sound_func:
-            try:
-                self._sound_func(1)
-            except Exception:
-                pass
         super().showPopup()
+        if self._sound_func:
+            from PyQt5.QtCore import QTimer
+            QTimer.singleShot(0, lambda fn=self._sound_func: fn(1))
 
 
 class CountryDelegate(QStyledItemDelegate):
