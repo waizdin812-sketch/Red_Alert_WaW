@@ -761,6 +761,7 @@ class SinglePlayerWindow(QDialog):
         self.player_filter_combo = SoundComboBox()
         self.player_filter_combo.set_sound_func(self._play_sound)
         self.player_filter_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.player_filter_combo.addItem('全部人数', None)
         for n in range(2, 9):
             self.player_filter_combo.addItem(f'{n}人图', n)
         player_row = QWidget()
