@@ -10,9 +10,12 @@ import os
 import logging
 import base64
 import json
+import tempfile
+import zipfile
+from urllib.request import urlretrieve
 
 from PyQt5 import QtCore, QtGui
-from PyQt5.QtCore import Qt, pyqtSignal, QSize
+from PyQt5.QtCore import Qt, pyqtSignal, QSize, QThread
 from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QSplitter, QListWidget,
     QLabel, QComboBox, QPushButton, QGroupBox, QGridLayout,
@@ -32,6 +35,101 @@ _translate = QtCore.QCoreApplication.translate
 MAIN_BG = "#2b0b0b"
 
 COMBO_HEIGHT = 48
+
+
+class FullMapRenderThread(QThread):
+    """后台下载/解压渲染器并生成地图细节图，避免阻塞 Qt 主线程。"""
+
+    status_changed = pyqtSignal(str)
+    render_finished = pyqtSignal(object)  # PNG bytes，失败时为 None
+    render_failed = pyqtSignal(str)
+
+    RENDERER_URL = (
+        'https://gitee.com/ccworld/maprander/releases/download/cc/CNCMaps.Renderer.zip'
+    )
+
+    def __init__(self, map_data, map_ext, section_name, parent=None):
+        super().__init__(parent)
+        self.map_data = map_data
+        self.map_ext = map_ext
+        self.section_name = section_name
+
+    @staticmethod
+    def _find_renderer(renderer_dir):
+        direct = os.path.join(renderer_dir, 'CNCMaps.Renderer.exe')
+        if os.path.isfile(direct):
+            return direct
+        for root, _, files in os.walk(renderer_dir):
+            if 'CNCMaps.Renderer.exe' in files:
+                return os.path.join(root, 'CNCMaps.Renderer.exe')
+        return None
+
+    def _get_renderer(self):
+        renderer_dir = os.path.abspath(os.path.join('.temp', 'renderer'))
+        os.makedirs(renderer_dir, exist_ok=True)
+        renderer_exe = self._find_renderer(renderer_dir)
+        if renderer_exe:
+            return renderer_exe
+
+        archive_path = os.path.join(renderer_dir, 'CNCMaps.Renderer.zip.part')
+        self.status_changed.emit('正在下载地图渲染器，请稍候…')
+        try:
+            urlretrieve(self.RENDERER_URL, archive_path)
+            if not zipfile.is_zipfile(archive_path):
+                raise zipfile.BadZipFile('下载的文件不是有效的 ZIP 压缩包')
+
+            self.status_changed.emit('正在解压地图渲染器，请稍候…')
+            with zipfile.ZipFile(archive_path, 'r') as archive:
+                for member in archive.infolist():
+                    target = os.path.abspath(os.path.join(renderer_dir, member.filename))
+                    if os.path.commonpath([renderer_dir, target]) != renderer_dir:
+                        raise zipfile.BadZipFile(f'压缩包包含不安全路径: {member.filename}')
+                archive.extractall(renderer_dir)
+        finally:
+            try:
+                if os.path.exists(archive_path):
+                    os.remove(archive_path)
+            except OSError:
+                pass
+
+        renderer_exe = self._find_renderer(renderer_dir)
+        if not renderer_exe:
+            raise FileNotFoundError('压缩包中未找到 CNCMaps.Renderer.exe')
+        return renderer_exe
+
+    def run(self):
+        tmp_dir = None
+        try:
+            renderer_exe = self._get_renderer()
+            self.status_changed.emit('正在渲染地图细节，请稍候…')
+            tmp_dir = tempfile.mkdtemp(prefix='waw_map_')
+            tmp_map = os.path.join(tmp_dir, self.section_name + self.map_ext)
+            tmp_out = os.path.join(tmp_dir, self.section_name + '.png')
+            with open(tmp_map, 'wb') as stream:
+                stream.write(self.map_data)
+
+            cmd = [
+                renderer_exe, '-i', tmp_map, '-o', self.section_name,
+                '-d', tmp_dir, '-p', '-Y', '-m', os.path.abspath('.'), '-n',
+            ]
+            result = subprocess.run(
+                cmd, capture_output=True, timeout=60,
+                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
+            )
+            if result.returncode != 0:
+                stderr = result.stderr.decode(errors='ignore').strip()
+                raise RuntimeError(stderr or f'渲染器退出码: {result.returncode}')
+            if not os.path.isfile(tmp_out):
+                raise FileNotFoundError('渲染器未生成 PNG 文件')
+            with open(tmp_out, 'rb') as stream:
+                self.render_finished.emit(stream.read())
+        except Exception as exc:
+            logging.warning(f'[SinglePlayerWindow] 后台地图渲染失败: {exc}')
+            self.render_failed.emit(str(exc))
+        finally:
+            if tmp_dir:
+                import shutil
+                shutil.rmtree(tmp_dir, ignore_errors=True)
 
 # 从公共样式模块导入遭遇战样式和数据
 from launcher_lib.styles.style import (
@@ -385,6 +483,54 @@ class SinglePlayerWindow(QDialog):
     def _debug_log(self, message):
         """使用项目统一日志处理器记录窗口构造、显示和首图刷新时序。"""
         log_info(f'[SinglePlayerTrace] {message}', force=True)
+
+    def _show_message_box(self, icon, title, text):
+        """使用遭遇战窗口统一样式显示消息框。"""
+        message_box = QMessageBox(self)
+        message_box.setIcon(icon)
+        message_box.setWindowTitle(title)
+        message_box.setText(text)
+        message_box.setStandardButtons(QMessageBox.Ok)
+        message_box.setStyleSheet("""
+            QMessageBox { background-color: #2b0b0b; }
+            QMessageBox QLabel {
+                color: #FFD400;
+                font-family: "Microsoft YaHei";
+                font-size: 13pt;
+                min-width: 320px;
+            }
+            QMessageBox QPushButton {
+                color: #2b0b0b;
+                background-color: #FFFFFF;
+                border: 1px solid #800000;
+                border-radius: 4px;
+                font-family: "Microsoft YaHei";
+                font-size: 11pt;
+                min-width: 90px;
+                min-height: 32px;
+            }
+            QMessageBox QPushButton:hover { background-color: #FFF4CC; }
+            QMessageBox QPushButton:pressed { background-color: #E6E6E6; }
+        """)
+        # 单独设置实际的 OK 按钮，避免主窗口/全局 QSS 覆盖 QMessageBox 的子控件规则。
+        ok_button = message_box.button(QMessageBox.Ok)
+        if ok_button is not None:
+            ok_button.setAutoFillBackground(True)
+            ok_button.setStyleSheet("""
+                QPushButton {
+                    color: #2b0b0b;
+                    background-color: #FFFFFF;
+                    border: 1px solid #800000;
+                    border-radius: 4px;
+                    font-family: "Microsoft YaHei";
+                    font-size: 11pt;
+                    min-width: 90px;
+                    min-height: 32px;
+                }
+                QPushButton:hover { background-color: #FFF4CC; }
+                QPushButton:pressed { background-color: #E6E6E6; }
+            """)
+        return message_box.exec_()
 
     # AI难度选项
     AI_DIFFICULTY = {
@@ -1425,7 +1571,7 @@ class SinglePlayerWindow(QDialog):
                 cur = pos.currentText()
                 self._populate_position_combo(pos, cur, maxp=maxp)
             except Exception:
-            pass
+                pass
         self._current_maxplayers = maxp
         try:
             self._recompute_position_availability()
@@ -1740,25 +1886,64 @@ class SinglePlayerWindow(QDialog):
         if not map_data:
             return None
 
-        # 尝试使用外部渲染器：优先从 .temp 目录查找，不存在则从云端下载
-        renderer_exe = os.path.join('.temp', 'CNCMaps.Renderer.exe')
+        # 尝试使用外部渲染器：优先从 .temp 目录查找，不存在则下载 ZIP 并解压
+        renderer_dir = os.path.abspath('.temp/renderer')
+        os.makedirs(renderer_dir, exist_ok=True)
+        renderer_exe = os.path.join(renderer_dir, 'CNCMaps.Renderer.exe')
 
-        if not os.path.exists(renderer_exe):
-            # 从云端下载渲染器到 .temp 目录
-            logging.info('[SinglePlayerWindow] CNCMaps.Renderer.exe 不存在，尝试从云端下载...')
-            try:
-                os.makedirs('.temp', exist_ok=True)
-                from urllib.request import urlretrieve
-                renderer_url = 'https://gitee.com/ccworld/world-war/releases/download/tools/CNCMaps.Renderer.exe'
-                urlretrieve(renderer_url, renderer_exe)
-                if not os.path.exists(renderer_exe):
-                    logging.warning('[SinglePlayerWindow] CNCMaps.Renderer.exe 下载失败，回退到地形渲染')
-                    renderer_exe = None
-                else:
-                    logging.info('[SinglePlayerWindow] CNCMaps.Renderer.exe 下载成功')
-            except Exception as e:
-                logging.warning(f'[SinglePlayerWindow] CNCMaps.Renderer.exe 下载失败: {e}')
+        if not os.path.isfile(renderer_exe):
+            # 兼容压缩包将渲染器放在子目录中的情况，以及之前已经解压的目录结构
+            for root, _, files in os.walk(renderer_dir):
+                if 'CNCMaps.Renderer.exe' in files:
+                    renderer_exe = os.path.join(root, 'CNCMaps.Renderer.exe')
+                    break
+            else:
                 renderer_exe = None
+
+        if renderer_exe is None:
+            logging.info('[SinglePlayerWindow] CNCMaps.Renderer.exe 不存在，尝试下载并解压渲染器...')
+            archive_path = os.path.join(renderer_dir, 'CNCMaps.Renderer.zip.part')
+            try:
+                import zipfile
+                from urllib.request import urlretrieve
+
+                os.makedirs(renderer_dir, exist_ok=True)
+                renderer_url = (
+                    'https://gitee.com/ccworld/maprander/releases/download/cc/CNCMaps.Renderer.zip'
+                )
+                urlretrieve(renderer_url, archive_path)
+
+                if not zipfile.is_zipfile(archive_path):
+                    raise zipfile.BadZipFile('下载的文件不是有效的 ZIP 压缩包')
+
+                renderer_exe = None
+                with zipfile.ZipFile(archive_path, 'r') as archive:
+                    for member in archive.infolist():
+                        # 防止恶意压缩包通过 ../ 或绝对路径写出 .temp 目录。
+                        target_path = os.path.abspath(
+                            os.path.join(renderer_dir, member.filename))
+                        if os.path.commonpath([renderer_dir, target_path]) != renderer_dir:
+                            raise zipfile.BadZipFile(
+                                f'压缩包包含不安全路径: {member.filename}')
+                    archive.extractall(renderer_dir)
+
+                for root, _, files in os.walk(renderer_dir):
+                    if 'CNCMaps.Renderer.exe' in files:
+                        renderer_exe = os.path.join(root, 'CNCMaps.Renderer.exe')
+                        break
+
+                if renderer_exe is None:
+                    raise FileNotFoundError('压缩包中未找到 CNCMaps.Renderer.exe')
+                logging.info(f'[SinglePlayerWindow] CNCMaps.Renderer.exe 下载并解压成功: {renderer_exe}')
+            except Exception as e:
+                logging.warning(f'[SinglePlayerWindow] CNCMaps.Renderer.zip 下载或解压失败: {e}')
+                renderer_exe = None
+            finally:
+                try:
+                    if os.path.exists(archive_path):
+                        os.remove(archive_path)
+                except OSError as e:
+                    logging.warning(f'[SinglePlayerWindow] 清理渲染器压缩包失败: {e}')
 
         if renderer_exe and os.path.exists(renderer_exe):
             # 使用外部渲染器生成高质量渲染图
@@ -2162,9 +2347,15 @@ class SinglePlayerWindow(QDialog):
         menu.exec_(global_pos)
 
     def _open_full_map_dialog(self):
-        """打开细节大图弹窗（原 _on_preview_clicked 逻辑）"""
+        """在后台准备细节图；下载、解压及外部渲染均不阻塞界面。"""
         if not hasattr(self, 'filtered_maps'):
             return
+        if getattr(self, '_full_map_thread', None) is not None:
+            if self._full_map_thread.isRunning():
+                if getattr(self, '_full_map_loading_dialog', None):
+                    self._full_map_loading_dialog.raise_()
+                    self._full_map_loading_dialog.activateWindow()
+                return
         current_row = self.map_list_widget.currentRow()
         if current_row < 0 or current_row >= len(self.filtered_maps):
             return
@@ -2172,13 +2363,95 @@ class SinglePlayerWindow(QDialog):
         section_name = entry.get('section')
         map_name = entry.get('name', section_name)
 
-        # 尝试获取完整渲染图
-        pixmap = self._render_full_map(section_name)
-        if not pixmap:
-            # 后备：使用缩略图
-            pixmap = self._get_map_preview(section_name)
-        if not pixmap:
+        mix_maps = self._get_mix_maps()
+        if not mix_maps:
             return
+
+        map_data = None
+        map_ext = '.yrm'
+        for ext in ('.yrm', '.map'):
+            try:
+                key = mix_maps.filename_to_key(section_name + ext)
+                if key in mix_maps.hash_map:
+                    map_data = mix_maps.read(mix_maps.hash_map[key])
+                    map_ext = ext
+                    break
+            except Exception:
+                continue
+        if not map_data:
+            self._show_message_box(QMessageBox.Warning, '地图预览', '无法从地图包中读取该地图。')
+            return
+
+        loading = QDialog(self)
+        loading.setWindowTitle('提示框')
+        loading.setWindowModality(Qt.NonModal)
+        loading.setModal(False)
+        loading.setFixedSize(420, 130)
+        loading.setWindowFlags(Qt.Dialog | Qt.CustomizeWindowHint | Qt.WindowTitleHint)
+        loading.setStyleSheet(f'background-color: {MAIN_BG};')
+        loading_layout = QVBoxLayout(loading)
+        loading_label = QLabel('正在准备地图渲染器，请稍候…')
+        loading_label.setAlignment(Qt.AlignCenter)
+        loading_label.setWordWrap(True)
+        loading_label.setStyleSheet('color: #FFD400; font-size: 12pt;')
+        loading_layout.addWidget(loading_label)
+
+        worker = FullMapRenderThread(map_data, map_ext, section_name, self)
+        self._full_map_thread = worker
+        self._full_map_loading_dialog = loading
+        worker.status_changed.connect(loading_label.setText)
+        worker.render_finished.connect(
+            lambda image_data, name=map_name, section=section_name:
+            self._on_full_map_rendered(image_data, name, section))
+        worker.render_failed.connect(
+            lambda error, name=map_name, section=section_name:
+            self._on_full_map_render_failed(error, name, section))
+        worker.finished.connect(self._cleanup_full_map_worker)
+        loading.show()
+        worker.start()
+
+    def _cleanup_full_map_worker(self):
+        """释放后台线程和加载提示窗口。"""
+        loading = getattr(self, '_full_map_loading_dialog', None)
+        if loading is not None:
+            loading.close()
+            loading.deleteLater()
+        worker = getattr(self, '_full_map_thread', None)
+        if worker is not None:
+            worker.deleteLater()
+        self._full_map_loading_dialog = None
+        self._full_map_thread = None
+
+    def _on_full_map_rendered(self, image_data, map_name, section_name):
+        """后台渲染成功：在 GUI 线程创建 QPixmap 并显示。"""
+        self._close_full_map_loading_dialog()
+        pixmap = QPixmap()
+        if not image_data or not pixmap.loadFromData(image_data, 'PNG'):
+            self._on_full_map_render_failed('无法读取渲染器生成的 PNG', map_name, section_name)
+            return
+        self._show_full_map_dialog(pixmap, map_name, section_name)
+
+    def _on_full_map_render_failed(self, error, map_name, section_name):
+        """后台渲染失败时提示用户，并使用已有缩略图作为后备。"""
+        self._close_full_map_loading_dialog()
+        pixmap = self._get_map_preview(section_name)
+        if pixmap:
+            self._show_message_box(
+                QMessageBox.Information, '地图细节图',
+                f'高清地图渲染失败，将显示地图预览图。\n\n原因：{error}')
+            self._show_full_map_dialog(pixmap, map_name, section_name)
+        else:
+            self._show_message_box(
+                QMessageBox.Warning, '地图细节图', f'地图细节图生成失败：\n{error}')
+
+    def _close_full_map_loading_dialog(self):
+        """结果到达时立即关闭加载提示，不等待细节图弹窗退出。"""
+        loading = getattr(self, '_full_map_loading_dialog', None)
+        if loading is not None:
+            loading.close()
+
+    def _show_full_map_dialog(self, pixmap, map_name, section_name):
+        """显示已经准备完成的地图细节图。"""
 
         # 在细节大图上叠加路径点标记
         mix_maps = self._get_mix_maps()
@@ -2311,7 +2584,7 @@ class SinglePlayerWindow(QDialog):
         print("开始游戏配置：")
         current_row = self.map_list_widget.currentRow()
         if current_row < 0:
-            QMessageBox.warning(self, "提示", "请先选择一张地图！")
+            self._show_message_box(QMessageBox.Warning, "提示", "请先选择一张地图！")
             return
 
         # 收集配置
@@ -2402,7 +2675,7 @@ class SinglePlayerWindow(QDialog):
             ai_count = len(ai_list)
 
             if ai_count == 0:
-                QMessageBox.warning(self, '错误', 'AI数量为0')
+                self._show_message_box(QMessageBox.Warning, '提示框', 'AI数量不能为0')
                 return False
             # helper mappings
             def country_id(name):
@@ -2623,7 +2896,9 @@ class SinglePlayerWindow(QDialog):
             # 情况3：玩家与所有AI为同一小队 -> 阻止开始
             if ai_count > 0 and len(player_allies) == ai_count:
                 try:
-                    QMessageBox.warning(self, '错误', '玩家与所有AI都在同一小队，无法开始游戏。请调整小队设置。')
+                    self._show_message_box(
+                        QMessageBox.Warning, '提示框',
+                        '玩家与所有AI都在同一小队，无法开始游戏。请调整小队设置。')
                 except Exception:
                     print('玩家与所有AI都在同一小队，无法开始游戏。')
                 return False
@@ -2731,7 +3006,8 @@ class SinglePlayerWindow(QDialog):
         except Exception as e:
             logging.error(f'[SinglePlayerWindow] 生成 spawn.ini 失败: {e}')
             try:
-                QMessageBox.warning(self, '错误', f'生成 spawn.ini 失败: {e}')
+                self._show_message_box(
+                    QMessageBox.Warning, '提示框', f'生成 spawn.ini 失败: {e}')
             except Exception:
                 print(f'生成 spawn.ini 失败: {e}')
             return False
