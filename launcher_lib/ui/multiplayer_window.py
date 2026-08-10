@@ -402,6 +402,9 @@ def _set_combo_readonly(combo, readonly: bool):
 class MultiPlayerWindow(QDialog):
     """多人游戏窗口 - 包含大厅和房间两层"""
 
+    # 信号：用户开始游戏时发射，父窗口据此启动 GameDetectThread（一次性模式）
+    game_start_requested = pyqtSignal(dict)
+
     # 子线程 ping 完成后通过信号回主线程更新 UI
     _ping_result_signal = pyqtSignal(str, int)  # (player_id, ms)
 
@@ -1831,6 +1834,11 @@ class MultiPlayerWindow(QDialog):
             out_path = os.path.join(os.getcwd(), 'spawn.ini')
             with open(out_path, 'w', encoding='utf-8') as f:
                 f.write(spawn_ini_content)
+
+            # 发射信号：通知父窗口启动一次性战绩监控线程
+            config = {k: v for k, v in (self._room_settings or {}).items()}
+            self.game_start_requested.emit(config)
+
             # 启动游戏
             subprocess.Popen('Syringe.exe "gamemd.exe" -SPAWN', shell=True)
             # 延迟2秒等进程真正启动后开始监控（客户端也监控，游戏结束后显示提示）

@@ -261,6 +261,8 @@ class GameMixin:
                     display_name=display_name,
                     n2n_ip=n2n_ip,
                 )
+                # 连接游戏开始信号 → 启动一次性战绩监控线程
+                self._multiplayer_window.game_start_requested.connect(self._on_multiplayer_start)
             self._multiplayer_window.show()
             self._multiplayer_window.raise_()
             self._multiplayer_window.activateWindow()
@@ -311,10 +313,67 @@ class GameMixin:
             error_msg(e)
 
     def _on_singleplayer_start(self, config):
-        """单人游戏窗口发射开始游戏信号后的处理"""
+        """单人游戏窗口发射开始游戏信号后的处理
+        
+        以一次性模式启动 GameDetectThread：
+        - 线程会在后台轮询检测游戏进程
+        - 检测到游戏进入对局后开始记录战绩
+        - 游戏进程退出后线程自动停止
+        - 若 120 秒内未检测到游戏进程，线程也会自动退出（超时保护）
+        """
         log_info(f'[game_mixin.py] GameMixin._on_singleplayer_start: 收到开始游戏请求, 地图={config.get("map_name")}', force=True)
-        # TODO: 后续实现：根据config生成spawn.ini，然后启动gamemd.exe -SPAWN
-        pass
+
+        # 检查 MIX 数据是否就绪（热重载后 rulesmd_value 可能已更新）
+        if self.rulesmd_value is None:
+            log_warning('[game_mixin.py] _on_singleplayer_start: rulesmd_value 为空，跳过游戏检测')
+            return
+
+        # 停止旧的检测线程（安全措施，正常情况旧线程已退出）
+        if hasattr(self, 'game_thread') and self.game_thread is not None:
+            try:
+                self.game_thread.running = False
+            except Exception:
+                pass
+
+        # 创建新的检测线程，启用一次性模式（完成一轮游戏后自动退出）
+        from launcher_lib.core.threads import GameDetectThread
+        self.game_thread = GameDetectThread(self.rulesmd_value, self.csf_value)
+        self.game_thread.enable_one_shot()
+        self.game_thread.start()
+        log_info('[game_mixin.py] _on_singleplayer_start: 一次性游戏检测线程已启动', force=True)
+
+    def _on_multiplayer_start(self, config):
+        """多人游戏窗口发射开始游戏信号后的处理
+        
+        与单人模式相同，以一次性模式启动 GameDetectThread：
+        - 线程会在后台轮询检测游戏进程
+        - 检测到游戏进入对局后开始记录战绩
+        - 游戏进程退出后线程自动停止
+        - 若 120 秒内未检测到游戏进程，线程也会自动退出（超时保护）
+        
+        注意：多人窗口自己有简易的进程监控（QTimer 轮询），用于 UI 层面的状态恢复。
+        GameDetectThread 负责深度内存战绩记录，两者并行不冲突。
+        """
+        log_info(f'[game_mixin.py] _on_multiplayer_start: 收到多人游戏开始请求', force=True)
+
+        # 检查 MIX 数据是否就绪
+        if self.rulesmd_value is None:
+            log_warning('[game_mixin.py] _on_multiplayer_start: rulesmd_value 为空，跳过游戏检测')
+            return
+
+        # 停止旧的检测线程（安全措施，正常情况旧线程已退出）
+        if hasattr(self, 'game_thread') and self.game_thread is not None:
+            try:
+                self.game_thread.running = False
+            except Exception:
+                pass
+
+        # 创建新的检测线程，启用一次性模式
+        from launcher_lib.core.threads import GameDetectThread
+        self.game_thread = GameDetectThread(self.rulesmd_value, self.csf_value)
+        self.game_thread.enable_one_shot()
+        self.game_thread.start()
+        log_info('[game_mixin.py] _on_multiplayer_start: 一次性游戏检测线程已启动', force=True)
 
     def break_connection(self):
         self.ui.label_2.setStyleSheet(label_status_style_red)

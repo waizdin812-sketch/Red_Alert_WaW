@@ -1124,10 +1124,9 @@ class InitMixin:
         # 所有初始化完成后，启动后台线程
         self.my_thread.start()
         self.init_thread.start()
-        # game_thread 延迟3秒启动，避免影响启动器打开速度
-        # 启动后持续在后台轮询游戏进程（NOT_RUNNING状态下每0.5s检测一次，开销极低）
-        from PyQt5.QtCore import QTimer
-        QTimer.singleShot(3000, self._start_game_detect_thread)
+        # game_thread 不再自动启动，改为在玩家点击"开始游戏"时按需以一次性模式启动
+        # 游戏结束后线程自动退出，避免长期后台轮询浪费 CPU。
+        # 旧代码：QTimer.singleShot(3000, self._start_game_detect_thread)
         log_info('[init_mixin.py] InitMixin._init_data_and_threads: 后台线程已启动', force=True)
 
     def _start_game_detect_thread(self):

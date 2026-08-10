@@ -469,11 +469,28 @@ class GameDetectThread(QThread):
         # 汇总数据结构
         self.game_summary = None
         self.check_per_time = 0.5
+        # 一次性模式（one-shot）：启用后线程完成一轮游戏检测即自动退出
+        self._one_shot = False           # 是否启用一次性模式
+        self._has_completed_game = False  # 是否已进入过游戏（用于判断"已完成一轮"）
+        self._not_running_ticks = 0      # NOT_RUNNING 状态下的连续计时（用于超时保护）
 
     def stop(self):
         self.running = False
         self._cleanup_kill_monitor()
         self.wait()
+
+    def enable_one_shot(self):
+        """启用一次性模式：线程在完成一轮游戏检测后自动退出。
+        
+        调用此方法后，线程会在以下两种情况下自动停止：
+        1. 检测到游戏进程启动 → 进入对局 → 游戏进程退出 → 自动停止
+        2. 120 秒内未检测到游戏进程 → 超时自动停止
+        """
+        self._one_shot = True
+        self._has_completed_game = False
+        self._not_running_ticks = 0
+        self.running = True
+        log_info('[threads.py] GameDetectThread.enable_one_shot: 一次性模式已启用', force=True)
 
     def _init_kill_monitor(self):
         """初始化击杀价値监控器（安装Hook）"""
@@ -723,6 +740,17 @@ class GameDetectThread(QThread):
                 # 1️⃣ 检测游戏是否启动
                 # -------------------------
                 if state == "NOT_RUNNING":
+                    # 一次性模式：检查是否应该退出的条件
+                    if self._one_shot:
+                        self._not_running_ticks += 1
+                        if self._has_completed_game:
+                            log_info('[threads.py] GameDetectThread: 一次性模式 — 游戏已结束，线程自动退出', force=True)
+                            self.running = False
+                            break
+                        if self._not_running_ticks > 240:  # 120 秒超时（240 次 × 0.5s）
+                            log_info('[threads.py] GameDetectThread: 一次性模式超时（120 秒未检测到游戏），线程自动退出', force=True)
+                            self.running = False
+                            break
                     import psutil as _psutil
                     _dead_statuses = {_psutil.STATUS_ZOMBIE, _psutil.STATUS_STOPPED}
                     _target_names = {window.paths.gamemd_exe, window.paths.yuri_exe}
@@ -820,6 +848,7 @@ class GameDetectThread(QThread):
                         self._update_summary(snapshot)
                         
                         state = "IN_GAME"
+                        self._has_completed_game = True  # 标记已进入过游戏，供 one-shot 模式使用
                     time.sleep(self.check_per_time)
                     continue
 

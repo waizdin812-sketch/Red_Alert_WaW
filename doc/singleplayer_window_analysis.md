@@ -431,3 +431,5 @@ total_cells = (map_width * 2) * (map_height + map_width)
 | 日期 | 问题编号 | 状态 | 说明 |
 |------|---------|------|------|
 | 2026-08-10 | #1 #2 #20 | ✅ 已修复 | 硬编码路径改为 `.temp` 目录 + Gitee 云端下载；修复 `finally` 中 `NameError`；清理双重清理逻辑 |
+| 2026-08-10 | #3 | ✅ 已修复 | `_on_singleplayer_start` 不再空实现，改为以一次性模式启动 `GameDetectThread`；线程在游戏进程退出后自动停止，不再永久后台轮询 |
+| 2026-08-10 | - | ✅ 已修复 | 多人游戏同样接入一次性战绩监控：`MultiPlayerWindow` 新增 `game_start_requested` 信号 → `_on_multiplayer_start` 启动 `GameDetectThread`（one-shot）；与多人窗口自有的简易进程监控并行不冲突 |
