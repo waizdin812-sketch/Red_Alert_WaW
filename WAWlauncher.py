@@ -909,13 +909,6 @@ if __name__ == '__main__':
     app = QApplication(sys.argv)
     try:
         paths = PathConfig()
-        # 在主窗口初始化前关闭 splash 画面，避免遮挡初始化过程中弹出的提示框
-        # （仅在 PyInstaller --splash 打包时生效）
-        try:
-            import pyi_splash
-            pyi_splash.close()
-        except ImportError:
-            pass  # 非打包环境下直接跳过
         window = Window(paths=paths)
         window.show()
         window._timings['total_to_show'] = time.time() - _launch_start_time
