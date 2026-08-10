@@ -424,6 +424,7 @@ class SinglePlayerWindow(QDialog):
         self.mix99 = mix99  # expandmd99.mix 的 MixReader 实例，用于读取 mpmodesmd.ini
         self._mix_maps = None  # expandmd96.mix 的 MixReader 实例，按需加载，用于读取地图文件提取预览图
         self._preview_cache = {}  # 缓存已提取的预览图 {section_name: QPixmap}
+        self._recomputing = False  # _recompute_uniques 防重入标志，阻断信号风暴
 
         # 从 mix99 (expandmd99.mix) 中读取 mpmodesmd.ini，获取游戏模式配置
         self.modeini_info = {}
@@ -906,36 +907,14 @@ class SinglePlayerWindow(QDialog):
         # 玩家颜色列（索引 2）
         self.player_color_combo = SoundComboBox()
         self.player_color_combo.set_sound_func(self._play_sound)
-        # 使用 color_list 中的颜色作为图标显示（仅显示色块，隐藏文字；第一个项保留 '随机' 可见）
         try:
             self.player_color_combo.setIconSize(QSize(60, 36))
         except Exception:
             pass
-
-        try:
-            # first item: show '随机' text and store it in UserRole
-            self.player_color_combo.addItem('随机')
-            self.player_color_combo.setItemData(self.player_color_combo.count() - 1, '随机', Qt.UserRole)
-            for hexc in self.color_list:
-                icon = self._color_icon_for_name(hexc)
-                try:
-                    # add icon-only entry, store hex in UserRole
-                    self.player_color_combo.addItem(icon, '')
-                    self.player_color_combo.setItemData(self.player_color_combo.count() - 1, hexc, Qt.UserRole)
-                except Exception:
-                    # fallback to invisible text but still store data
-                    self.player_color_combo.addItem('')
-                    self.player_color_combo.setItemData(self.player_color_combo.count() - 1, hexc, Qt.UserRole)
-        except Exception:
-            # fallback to textual COLORS but still store logical data
-            for name in self.COLORS:
-                try:
-                    icon = self._color_icon_for_name(name)
-                    self.player_color_combo.addItem(icon, '')
-                    self.player_color_combo.setItemData(self.player_color_combo.count() - 1, name, Qt.UserRole)
-                except Exception:
-                    self.player_color_combo.addItem('')
-                    self.player_color_combo.setItemData(self.player_color_combo.count() - 1, name, Qt.UserRole)
+        self._populate_color_combo(self.player_color_combo)
+        # 默认选中第二个（第一个是"随机"）
+        if len(self.color_list) > 0:
+            self.player_color_combo.setCurrentIndex(1)
         self.player_color_combo.setStyleSheet(RA_COMBO_STYLE)
         self.participant_grid.addWidget(self.player_color_combo, 1, 2)
         try:
@@ -958,7 +937,7 @@ class SinglePlayerWindow(QDialog):
         # 玩家位置列（索引 4）
         self.player_position_combo = SoundComboBox()
         self.player_position_combo.set_sound_func(self._play_sound)
-        self.player_position_combo.addItems(['随机'] + [str(i) for i in range(1, 9)])
+        self._populate_position_combo(self.player_position_combo, maxp=8)
         self.player_position_combo.setStyleSheet(RA_COMBO_STYLE)
         self.participant_grid.addWidget(self.player_position_combo, 1, 4)
         # 当玩家位置改变时，刷新其它行的可选项以避免重复
@@ -1234,28 +1213,11 @@ class SinglePlayerWindow(QDialog):
             color_combo.setIconSize(QSize(60, 36))
         except Exception:
             pass
+        self._populate_color_combo(color_combo)
+        # 默认每个AI不同颜色（跳过随机项）
         try:
-            color_combo.addItem('随机')
-            color_combo.setItemData(color_combo.count() - 1, '随机', Qt.UserRole)
-            for hexc in self.color_list:
-                icon = self._color_icon_for_name(hexc)
-                try:
-                    color_combo.addItem(icon, '')
-                    color_combo.setItemData(color_combo.count() - 1, hexc, Qt.UserRole)
-                except Exception:
-                    color_combo.addItem('')
-                    color_combo.setItemData(color_combo.count() - 1, hexc, Qt.UserRole)
-            # 默认每个AI不同颜色（跳过随机项）
             color_idx = 1 + ((index + 1) % len(self.color_list))
         except Exception:
-            for name in self.COLORS:
-                try:
-                    icon = self._color_icon_for_name(name)
-                    color_combo.addItem(icon, '')
-                    color_combo.setItemData(color_combo.count() - 1, name, Qt.UserRole)
-                except Exception:
-                    color_combo.addItem('')
-                    color_combo.setItemData(color_combo.count() - 1, name, Qt.UserRole)
             color_idx = (index + 1) % len(self.COLORS)
         color_combo.setCurrentIndex(color_idx)
         color_combo.setStyleSheet(RA_COMBO_STYLE)
@@ -1276,7 +1238,7 @@ class SinglePlayerWindow(QDialog):
         # 位置
         pos_combo = SoundComboBox()
         pos_combo.set_sound_func(self._play_sound)
-        pos_combo.addItems(['随机'] + [str(i) for i in range(1, 9)])
+        self._populate_position_combo(pos_combo, maxp=8)
         pos_combo.setStyleSheet(RA_COMBO_STYLE)
         self.participant_grid.addWidget(pos_combo, row, 4)
         # 当该行位置变化时，刷新其他行的位置可选项
@@ -1440,41 +1402,29 @@ class SinglePlayerWindow(QDialog):
                 widget.setVisible(visible)
 
     def _update_position_options(self, maxplayers):
-        """Update the position (位置) combo boxes to range from '随机' to 1..maxplayers.
-
-        Adjust both player_position_combo and all AI rows' position combos.
-        """
+        """更新位置下拉框范围到 1..maxplayers，并重新计算位置互斥。"""
         try:
             maxp = max(1, int(maxplayers))
         except Exception:
             maxp = 8
 
-        items = ['随机'] + [str(i) for i in range(1, maxp + 1)]
-        # player position
+        # 玩家位置
         try:
             cur = self.player_position_combo.currentText()
-            self.player_position_combo.clear()
-            self.player_position_combo.addItems(items)
-            # try to restore previous selection if still valid
-            if cur in items:
-                self.player_position_combo.setCurrentText(cur)
+            self._populate_position_combo(self.player_position_combo, cur, maxp=maxp)
         except Exception:
             pass
 
-        # AI rows
+        # AI 行位置
         for row in self.ai_rows:
             try:
                 pos = row.get('position')
                 if pos is None:
                     continue
                 cur = pos.currentText()
-                pos.clear()
-                pos.addItems(items)
-                if cur in items:
-                    pos.setCurrentText(cur)
+                self._populate_position_combo(pos, cur, maxp=maxp)
             except Exception:
-                pass
-        # 记录当前 maxplayers 并重新计算可用位置以避免重复
+            pass
         self._current_maxplayers = maxp
         try:
             self._recompute_position_availability()
@@ -1482,15 +1432,10 @@ class SinglePlayerWindow(QDialog):
             pass
 
     def _recompute_position_availability(self):
-        """Ensure numeric positions are unique among enabled rows and player.
-
-        '随机' is always allowed; numeric choices selected in one enabled row
-        are removed from other enabled combos.
-        """
+        """确保启用行之间的数字位置不重复（使用 helper 消除重复代码）。"""
         maxp = getattr(self, '_current_maxplayers', 8)
-        items_all = ['随机'] + [str(i) for i in range(1, maxp + 1)]
 
-        # build counts of selected numeric positions among enabled controls
+        # 统计各位置被选中的次数
         counts = {}
         try:
             if hasattr(self, 'player_position_combo') and self.player_position_combo.isEnabled():
@@ -1499,13 +1444,10 @@ class SinglePlayerWindow(QDialog):
                     counts[t] = counts.get(t, 0) + 1
         except Exception:
             pass
-
         for row in self.ai_rows:
             try:
                 pos = row.get('position')
-                if pos is None:
-                    continue
-                if not pos.isEnabled():
+                if pos is None or not pos.isEnabled():
                     continue
                 t = pos.currentText()
                 if t and t != '随机':
@@ -1513,62 +1455,27 @@ class SinglePlayerWindow(QDialog):
             except Exception:
                 pass
 
-        # helper to decide reserved set for a combo: reserved includes any value
-        # selected by others (i.e., count > 0 and not the unique owner)
         def _reserved_for(cur):
-            res = set()
-            for val, cnt in counts.items():
-                if cur == val and cnt == 1:
-                    # uniquely held by this combo -> not reserved
-                    continue
-                res.add(val)
-            return res
+            return {val for val, cnt in counts.items() if not (cur == val and cnt == 1)}
 
-        # Update player combo
+        # 玩家位置
         try:
             if hasattr(self, 'player_position_combo'):
                 combo = self.player_position_combo
                 cur = combo.currentText()
-                reserved = _reserved_for(cur)
-                allowed_nums = [s for s in items_all if s == '随机' or s not in reserved]
-                combo.blockSignals(True)
-                combo.clear()
-                combo.addItems(allowed_nums)
-                if cur in allowed_nums:
-                    combo.setCurrentText(cur)
-                else:
-                    combo.setCurrentIndex(0)
-                combo.blockSignals(False)
+                self._populate_position_combo(combo, cur, _reserved_for(cur), maxp)
         except Exception:
             pass
 
-        # Update AI rows
+        # AI 位置
         for row in self.ai_rows:
             try:
                 combo = row.get('position')
                 if combo is None:
                     continue
                 cur = combo.currentText()
-                if not combo.isEnabled():
-                    combo.blockSignals(True)
-                    combo.clear()
-                    combo.addItems(items_all)
-                    if cur in items_all:
-                        combo.setCurrentText(cur)
-                    else:
-                        combo.setCurrentIndex(0)
-                    combo.blockSignals(False)
-                    continue
-                reserved = _reserved_for(cur)
-                allowed_nums = ['随机'] + [str(i) for i in range(1, maxp + 1) if str(i) not in reserved]
-                combo.blockSignals(True)
-                combo.clear()
-                combo.addItems(allowed_nums)
-                if cur in allowed_nums:
-                    combo.setCurrentText(cur)
-                else:
-                    combo.setCurrentIndex(0)
-                combo.blockSignals(False)
+                excluded = _reserved_for(cur) if combo.isEnabled() else set()
+                self._populate_position_combo(combo, cur, excluded, maxp)
             except Exception:
                 pass
 
@@ -1899,160 +1806,144 @@ class SinglePlayerWindow(QDialog):
 
         # 后备方案：基于 IsoMapPack5 生成简化地形色块渲染图
         return self._render_terrain_map(map_data)
-    
-    def _recompute_uniques(self):
-        """Recompute both position and color availability to keep numeric positions and colors unique.
 
-        This wraps position availability logic and applies similar uniqueness rules for colors.
+    # ================================================================
+    # 颜色/位置 combo 填充 helper（消除 _recompute_uniques 中的重复代码）
+    # ================================================================
+
+    def _populate_color_combo(self, combo, current_value=None, excluded=None):
+        """一次性填充颜色下拉框，取代之前散落在各处的 clear()+addItem() 重复代码。
+
+        Args:
+            combo: 要填充的 QComboBox
+            current_value: 之前的选择值（通过 UserRole 匹配恢复）；None 则保持第一项
+            excluded: 要从选项中排除的颜色值集合（如 {'#FF0000'}）
         """
-        # positions
+        excluded = excluded or set()
         try:
-            self._recompute_position_availability()
-        except Exception:
-            pass
-
-        # colors: ensure selected colors on enabled rows/player are not available to others
-        try:
-            # include '随机' plus hex color codes
-            all_colors = ['随机'] + list(self.color_list)
-        except Exception:
-            all_colors = list(self.COLORS)
-
-        # build counts of selected colors among enabled controls (use UserRole logical data)
-        counts = {}
-        try:
-            if hasattr(self, 'player_color_combo') and self.player_color_combo.isEnabled():
-                t = self.player_color_combo.currentData(Qt.UserRole)
-                if t is None:
-                    t = self.player_color_combo.currentText()
-                if t and t != '随机':
-                    counts[t] = counts.get(t, 0) + 1
-        except Exception:
-            pass
-
-        for row in self.ai_rows:
-            try:
-                c = row.get('color')
-                if c is None:
-                    continue
-                if not c.isEnabled():
-                    continue
-                t = c.currentData(Qt.UserRole)
-                if t is None:
-                    t = c.currentText()
-                if t and t != '随机':
-                    counts[t] = counts.get(t, 0) + 1
-            except Exception:
-                pass
-
-        def _reserved_for_color(cur):
-            res = set()
-            for val, cnt in counts.items():
-                # if this combo uniquely owns val (cnt == 1 and val == cur), do not reserve it
-                if cur == val and cnt == 1:
-                    continue
-                res.add(val)
-            return res
-
-        # update player color combo
-        try:
-            combo = self.player_color_combo
-            cur = combo.currentData(Qt.UserRole)
-            if cur is None:
-                cur = combo.currentText()
-            reserved = _reserved_for_color(cur)
-            allowed = [col for col in all_colors if col not in reserved]
             combo.blockSignals(True)
             combo.clear()
-            for name in allowed:
+            combo.addItem('随机')
+            combo.setItemData(combo.count() - 1, '随机', Qt.UserRole)
+            for hexc in self.color_list:
+                if hexc in excluded and hexc != current_value:
+                    continue
+                icon = self._color_icon_for_name(hexc)
                 try:
-                    if name == '随机':
-                        combo.addItem('随机')
-                        combo.setItemData(combo.count() - 1, '随机', Qt.UserRole)
-                    else:
-                        icon = self._color_icon_for_name(name)
-                        combo.addItem(icon, '')
-                        combo.setItemData(combo.count() - 1, name, Qt.UserRole)
+                    combo.addItem(icon, '')
+                    combo.setItemData(combo.count() - 1, hexc, Qt.UserRole)
                 except Exception:
                     combo.addItem('')
-                    combo.setItemData(combo.count() - 1, name, Qt.UserRole)
-            # restore selection by UserRole
-            restored = False
-            for i in range(combo.count()):
-                if combo.itemData(i, Qt.UserRole) == cur:
-                    combo.setCurrentIndex(i)
-                    restored = True
-                    break
-            if not restored:
-                combo.setCurrentIndex(0)
-            combo.blockSignals(False)
-        except Exception:
-            pass
-
-        # update AI color combos
-        for row in self.ai_rows:
-            try:
-                combo = row.get('color')
-                if combo is None:
-                    continue
-                # prefer logical data stored in UserRole; fallback to visible text
-                cur = combo.currentData(Qt.UserRole)
-                if cur is None:
-                    cur = combo.currentText()
-                if not combo.isEnabled():
-                    combo.blockSignals(True)
-                    combo.clear()
-                    for name in all_colors:
-                        try:
-                            if name == '随机':
-                                combo.addItem('随机')
-                                combo.setItemData(combo.count() - 1, '随机', Qt.UserRole)
-                            else:
-                                icon = self._color_icon_for_name(name)
-                                combo.addItem(icon, '')
-                                combo.setItemData(combo.count() - 1, name, Qt.UserRole)
-                        except Exception:
-                            combo.addItem('')
-                            combo.setItemData(combo.count() - 1, name, Qt.UserRole)
-                    # try restore by UserRole value
-                    restored = False
-                    for i in range(combo.count()):
-                        if combo.itemData(i, Qt.UserRole) == cur:
-                            combo.setCurrentIndex(i)
-                            restored = True
-                            break
-                    if not restored:
-                        combo.setCurrentIndex(0)
-                    combo.blockSignals(False)
-                    continue
-                reserved = _reserved_for_color(cur)
-                allowed = [col for col in all_colors if col not in reserved]
-                combo.blockSignals(True)
-                combo.clear()
-                for name in allowed:
-                    try:
-                        if name == '随机':
-                            combo.addItem('随机')
-                            combo.setItemData(combo.count() - 1, '随机', Qt.UserRole)
-                        else:
-                            icon = self._color_icon_for_name(name)
-                            combo.addItem(icon, '')
-                            combo.setItemData(combo.count() - 1, name, Qt.UserRole)
-                    except Exception:
-                        combo.addItem('')
-                        combo.setItemData(combo.count() - 1, name, Qt.UserRole)
-                # restore selection by UserRole data
+                    combo.setItemData(combo.count() - 1, hexc, Qt.UserRole)
+            # 恢复之前的选择
+            if current_value is not None:
                 restored = False
                 for i in range(combo.count()):
-                    if combo.itemData(i, Qt.UserRole) == cur:
+                    if combo.itemData(i, Qt.UserRole) == current_value:
                         combo.setCurrentIndex(i)
                         restored = True
                         break
                 if not restored:
                     combo.setCurrentIndex(0)
-                combo.blockSignals(False)
+        finally:
+            combo.blockSignals(False)
+
+    def _populate_position_combo(self, combo, current_value=None, excluded=None, maxp=None):
+        """一次性填充位置下拉框。
+
+        Args:
+            combo: 要填充的 QComboBox
+            current_value: 之前的选择文本（如 '3'）
+            excluded: 要从选项中排除的位置字符串集合（如 {'1','5'}）
+            maxp: 最大位置号，默认从 _current_maxplayers 读取
+        """
+        if maxp is None:
+            maxp = getattr(self, '_current_maxplayers', 8)
+        items = ['随机'] + [str(i) for i in range(1, maxp + 1)]
+        excluded = excluded or set()
+        try:
+            combo.blockSignals(True)
+            combo.clear()
+            for s in items:
+                if s in excluded and s != current_value:
+                    continue
+                combo.addItem(s)
+            if current_value is not None:
+                if current_value in items and current_value not in excluded:
+                    combo.setCurrentText(current_value)
+                else:
+                    combo.setCurrentIndex(0)
+        finally:
+            combo.blockSignals(False)
+
+    def _recompute_uniques(self):
+        """位置和颜色唯一性计算（防重入，使用 helper 消除重复 clear/addItem 代码）。"""
+        if self._recomputing:
+            return
+        self._recomputing = True
+        try:
+            self._recompute_position_availability()
+
+            # ———— 颜色唯一性 ————
+            all_colors = ['随机'] + list(self.color_list)
+
+            # 统计各颜色被选中的次数（仅启用行）
+            counts = {}
+            try:
+                if hasattr(self, 'player_color_combo') and self.player_color_combo.isEnabled():
+                    t = self.player_color_combo.currentData(Qt.UserRole)
+                    if t is None:
+                        t = self.player_color_combo.currentText()
+                    if t and t != '随机':
+                        counts[t] = counts.get(t, 0) + 1
             except Exception:
                 pass
+            for row in self.ai_rows:
+                try:
+                    c = row.get('color')
+                    if c is None or not c.isEnabled():
+                        continue
+                    t = c.currentData(Qt.UserRole)
+                    if t is None:
+                        t = c.currentText()
+                    if t and t != '随机':
+                        counts[t] = counts.get(t, 0) + 1
+                except Exception:
+                    pass
+
+            def _reserved_for(cur):
+                res = set()
+                for val, cnt in counts.items():
+                    if cur == val and cnt == 1:
+                        continue
+                    res.add(val)
+                return res
+
+            # 玩家颜色
+            try:
+                combo = self.player_color_combo
+                cur = combo.currentData(Qt.UserRole)
+                if cur is None:
+                    cur = combo.currentText()
+                self._populate_color_combo(combo, cur, _reserved_for(cur))
+            except Exception:
+                pass
+
+            # AI 颜色
+            for row in self.ai_rows:
+                try:
+                    combo = row.get('color')
+                    if combo is None:
+                        continue
+                    cur = combo.currentData(Qt.UserRole)
+                    if cur is None:
+                        cur = combo.currentText()
+                    excluded = _reserved_for(cur) if combo.isEnabled() else set()
+                    self._populate_color_combo(combo, cur, excluded)
+                except Exception:
+                    pass
+        finally:
+            self._recomputing = False
 
         
 
