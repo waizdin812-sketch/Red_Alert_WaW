@@ -35,20 +35,25 @@ class VersionMixin:
     def control_version(self):
         log_info('[version_mixin.py] VersionMixin.control_version: 开始检查版本状态')
         def validate_version_is_newest(v, cv):  # 判断本地是否是最新版
-            if '_test' in cv:
-                cv = cv.replace('_test', '')
-                cv = cv.split('.')
-            if '_test' in v:
-                v = v.replace('_test', '')
-                v = v.split('.')
-            for i in range(len(cv)):
-                try:
-                    if int(cv[i]) < int(v[i]):  # 云端版本号大于本地版本号，说明本地不是最新版
-                        return False
-                except Exception as e:
-                    logging.error('validate_version_is_newest int error')
-                    return True
-            return True
+            def parse_version(version):
+                normalized = version.strip().replace('_test', '')
+                parts = normalized.split('.')
+                if not parts or any(not part.isdigit() for part in parts):
+                    raise ValueError(f'无效版本号: {version}')
+                return tuple(int(part) for part in parts)
+
+            try:
+                latest = parse_version(v)
+                current = parse_version(cv)
+            except (AttributeError, ValueError) as e:
+                logging.error(f'validate_version_is_newest parse error: {e}')
+                return True
+
+            # 补齐缺失版本段，避免 1.9 与 1.9.0 被误判为不同版本。
+            length = max(len(latest), len(current))
+            latest += (0,) * (length - len(latest))
+            current += (0,) * (length - len(current))
+            return current >= latest
         
         if not self.is_inner:  # and '_test' in self.test_version: # 非内测，处理要方便很多
             self.newest_version = self.release_version

@@ -192,6 +192,7 @@ def error_msg2(strings):
 
 def copyfile_force(src, dst):
     import stat
+    from shutil import copyfile
     # 如果源文件不存在
     if not os.path.exists(src):
         logging.error(f"copyfile_force {src} path not found ...")
