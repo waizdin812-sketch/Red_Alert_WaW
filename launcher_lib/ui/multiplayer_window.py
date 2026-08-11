@@ -492,9 +492,9 @@ class MultiPlayerWindow(QDialog):
         # 根据屏幕可用区域自适应窗口大小
         _screen = QApplication.primaryScreen()
         _avail = _screen.availableGeometry()
-        _w = max(1200, int(_avail.width() * 0.92))
-        _h = max(900, int(_avail.height() * 0.92))
-        self.setMinimumSize(1200, 900)
+        _w = max(1080, int(_avail.width() * 0.82))
+        _h = max(800, int(_avail.height() * 0.82))
+        self.setMinimumSize(1080, 800)
         self.resize(_w, _h)
         # 居中显示
         self.move(_avail.x() + (_avail.width() - _w) // 2,
