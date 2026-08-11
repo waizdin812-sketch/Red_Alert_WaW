@@ -2747,7 +2747,8 @@ class SinglePlayerWindow(QDialog):
                 player_country_name = self.country_list[player_country_id + 1]
             lines.append(f'Side={player_country_id} ; {player_country_name}')
             lines.append('IsSpectator=False')
-            lines.append('Color=0')
+            _color_line_pos = len(lines)
+            lines.append('Color=0')  # 占位，稍后根据 HouseColors 分配回写
             lines.append('CustomLoadScreen=Resources/l600s01.pcx')
             lines.append(f'AIPlayers={ai_count}')
             lines.append(f'Seed={random.randint(0, 2**31-1)}')
@@ -2891,6 +2892,13 @@ class SinglePlayerWindow(QDialog):
                 cname, cidx = participants_color_resolved[multi_idx]
                 lines.append(f'Multi{multi_idx}={cidx} ; {cname}')
             lines.append('')
+
+            # 根据 HouseColors 解析结果回写玩家的真实颜色到 Settings 段
+            if 1 in participants_color_resolved:
+                try:
+                    lines[_color_line_pos] = f'Color={participants_color_resolved[1][1]}'
+                except Exception:
+                    pass
 
             # Alliances: 根据玩家与AI的队伍选择进行分配
             # 规则：
