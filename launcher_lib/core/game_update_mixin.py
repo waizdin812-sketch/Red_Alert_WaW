@@ -1180,7 +1180,6 @@ class GameUpdateMixin:
     def _game_update_closing_cleanup(self):
         """在主窗口关闭时检查是否有下载任务进行中"""
         if getattr(self, '_game_update_downloading', False):
-            self._game_update_cancel_requested = True
             reply = QMessageBox.question(
                 self, '温馨提示',
                 '您正有下载任务进行中，确定要关闭窗口吗?\n选择"是"将取消当前下载（已下载部分会保留，下次可断点续传）',
