@@ -1187,41 +1187,55 @@ class GameMixin:
         return key
 
     def _init_screen_and_dpi(self):
-        """初始化屏幕分辨率、DPI缩放等"""
-        log_info('[game_mixin.py] GameMixin._init_screen_and_dpi: 开始获取屏幕信息')
+        """读取用户主屏幕的分辨率和系统缩放信息。"""
+        log_info('[game_mixin.py] GameMixin._init_screen_and_dpi: 开始获取屏幕信息', force=True)
         self.desktop = QApplication.primaryScreen()
+        if self.desktop is None:
+            raise RuntimeError('无法获取用户主屏幕信息')
+
         self.base_width = 1280
         self.base_height = 800
-        self.screenRect = self.desktop.geometry() 
+        self.screenRect = self.desktop.geometry()
         self.available_screenRect = self.desktop.availableGeometry()
         self.desktop_height = self.screenRect.height()
         self.desktop_width = self.screenRect.width()
         self.available_height = self.available_screenRect.height()
         self.available_width = self.available_screenRect.width()
 
-        dpi = self.desktop.logicalDotsPerInch()
-        SCALE_FACTOR = 96 / dpi
-        is_not_win10 = False
+        self.logical_dpi = self.desktop.logicalDotsPerInch()
+        self.device_pixel_ratio = self.desktop.devicePixelRatio()
         try:
-            ScaleFactor = windll.shcore.GetScaleFactorForDevice(0)
-        except Exception as e:
-            logging.error('获取屏幕缩放率失败，正在尝试切换命令')
-            is_not_win10 = True
-        if is_not_win10:
+            self.screen_scale_percent = int(
+                windll.shcore.GetScaleFactorForDevice(0)
+            )
+        except Exception:
+            log_warning('Windows API 获取屏幕缩放率失败，正在尝试 GDI')
             try:
                 HORZRES = 8
                 LOGPIXELSX = 118
                 hdc = windll.user32.GetDC(0)
-                ScaleFactor = 100 * windll.gdi32.GetDeviceCaps(hdc, HORZRES) /windll.gdi32.GetDeviceCaps(hdc, LOGPIXELSX)
-                windll.user32.ReleaseDC(0, hdc)
-            except Exception as e:
-                ScaleFactor = 100
-                logging.error('获取屏幕缩放率失败，按100%处理')
+                try:
+                    logical_dpi = windll.gdi32.GetDeviceCaps(hdc, LOGPIXELSX)
+                    self.screen_scale_percent = round(100 * logical_dpi / 96)
+                finally:
+                    windll.user32.ReleaseDC(0, hdc)
+            except Exception:
+                self.screen_scale_percent = round(self.logical_dpi / 96 * 100)
+                log_warning('GDI 获取屏幕缩放率失败，已使用 Qt 逻辑 DPI 推算')
 
-        log_info(f'[game_mixin.py] GameMixin._init_screen_and_dpi: 屏幕分辨率 {self.desktop_width}x{self.desktop_height}, 可用区域 {self.available_width}x{self.available_height}')
+        log_info(
+            '[用户屏幕信息] '
+            f'主屏幕={self.desktop.name() or "未知"}, '
+            f'分辨率={self.desktop_width}x{self.desktop_height}, '
+            f'可用区域={self.available_width}x{self.available_height}, '
+            f'系统缩放率={self.screen_scale_percent}%, '
+            f'逻辑DPI={self.logical_dpi:.2f}, '
+            f'设备像素比={self.device_pixel_ratio:.2f}',
+            force=True,
+        )
         self.dpi_path = self.paths.dpi_lst  # 保留兼容引用
         data = self.user_config.get('dpi_hint', 1024)
-        if data == 1024 and not ScaleFactor == 100:
+        if data == 1024 and self.screen_scale_percent != 100:
             result = QMessageBox.warning(self, "分辨率缩放提示", "您的分辨率缩放非100%，可通过'设置->屏幕->缩放与布局'修改。过高的缩放率可能导致游戏内按钮错位消失等问题。\n（永不提醒请点击忽略ignore）", QMessageBox.Ok, QMessageBox.Ignore)
             self.user_config.set('dpi_hint', result)
             self.user_config.save_if_dirty()
