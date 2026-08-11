@@ -45,15 +45,16 @@ class FullMapRenderThread(QThread):
     render_finished = pyqtSignal(object)  # PNG bytes，失败时为 None
     render_failed = pyqtSignal(str)
 
-    RENDERER_URL = (
+    RENDERER_URL_DEFAULT = (
         'https://gitee.com/ccworld/maprander/releases/download/cc/CNCMaps.Renderer.zip'
     )
 
-    def __init__(self, map_data, map_ext, section_name, parent=None):
+    def __init__(self, map_data, map_ext, section_name, parent=None, renderer_url=None):
         super().__init__(parent)
         self.map_data = map_data
         self.map_ext = map_ext
         self.section_name = section_name
+        self.renderer_url = renderer_url or self.RENDERER_URL_DEFAULT
 
     @staticmethod
     def _find_renderer(renderer_dir):
@@ -75,7 +76,7 @@ class FullMapRenderThread(QThread):
         archive_path = os.path.join(renderer_dir, 'CNCMaps.Renderer.zip.part')
         self.status_changed.emit('正在下载地图渲染器，请稍候…')
         try:
-            urlretrieve(self.RENDERER_URL, archive_path)
+            urlretrieve(self.renderer_url, archive_path)
             if not zipfile.is_zipfile(archive_path):
                 raise zipfile.BadZipFile('下载的文件不是有效的 ZIP 压缩包')
 
@@ -946,6 +947,22 @@ class SinglePlayerWindow(QDialog):
             pass
 
         return mapping
+
+    def _get_maprender_url(self):
+        """从 parent 已加载的 extra_info2 中读取 maprender_url。
+
+        extra_info2 由主窗口启动时从 info2.json 加载并缓存到内存，
+        无需重复读取文件。
+        """
+        default_url = (
+            'https://gitee.com/ccworld/maprander/releases/download/cc/CNCMaps.Renderer.zip'
+        )
+        p = self.parent()
+        if p is not None and hasattr(p, 'extra_info2') and isinstance(p.extra_info2, dict):
+            url = p.extra_info2.get('maprender_url')
+            if url:
+                return url
+        return default_url
 
     def _init_ui(self):
         """初始化界面布局"""
@@ -2033,9 +2050,7 @@ class SinglePlayerWindow(QDialog):
                 from urllib.request import urlretrieve
 
                 os.makedirs(renderer_dir, exist_ok=True)
-                renderer_url = (
-                    'https://gitee.com/ccworld/maprander/releases/download/cc/CNCMaps.Renderer.zip'
-                )
+                renderer_url = self._get_maprender_url()
                 urlretrieve(renderer_url, archive_path)
 
                 if not zipfile.is_zipfile(archive_path):
@@ -2521,7 +2536,8 @@ class SinglePlayerWindow(QDialog):
         loading_label.setStyleSheet('color: #FFD400; font-size: 12pt;')
         loading_layout.addWidget(loading_label)
 
-        worker = FullMapRenderThread(map_data, map_ext, section_name, self)
+        worker = FullMapRenderThread(map_data, map_ext, section_name, self,
+                                     renderer_url=self._get_maprender_url())
         self._full_map_thread = worker
         self._full_map_loading_dialog = loading
         worker.status_changed.connect(loading_label.setText)
