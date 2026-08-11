@@ -658,7 +658,7 @@ class InitMixin:
         self.ui.pushButton_4.clicked.connect(self.button3) # 今日推荐
         self.ui.pushButton_5.clicked.connect(self.button4)  # 多人联机
         self.ui.pushButton_6.clicked.connect(self.button5)  # 赞助作者
-        self.ui.pushButton_63.clicked.connect(self.button_bulletin)  # 留言板
+
         self.ui.pushButton_singleplayer.clicked.connect(self.start_singleplayer)  # 单人游戏按钮
         self.ui.pushButton_7.clicked.connect(self.start_game)  # 多人游戏按钮
         self.ui.pushButton_8.clicked.connect(self.button7)  # 

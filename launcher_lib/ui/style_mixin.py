@@ -173,7 +173,6 @@ class StyleMixin:
             self.ui.pushButton_12.setStyleSheet(style_change_single_button_style(button_name='pushButton_12', button_path=button_path, fontcolor=fontcolor))
             self.ui.pushButton_6.setStyleSheet(style_change_single_button_style(button_name='pushButton_6', button_path=button_path, fontcolor=fontcolor))
             self.ui.pushButton_singleplayer.setStyleSheet(style_change_single_button_style(button_name='pushButton_singleplayer', button_path=button_path, fontcolor=fontcolor))
-            self.ui.pushButton_63.setStyleSheet(style_change_single_button_style(button_name='pushButton_63', button_path=button_path, fontcolor=fontcolor))
             self.ui.frame_5.setStyleSheet("#frame_5 {border-image: url(" + image_path + ");}")
             self.ui.pushButton_50.setStyleSheet(style_change_single_button_50_style)
 
@@ -257,7 +256,6 @@ class StyleMixin:
             self.ui.pushButton_12.setStyleSheet(style_change_ui_state_0_button_style('pushButton_12'))
             self.ui.pushButton_6.setStyleSheet(style_change_ui_state_0_button_style('pushButton_6'))
             self.ui.pushButton_singleplayer.setStyleSheet(style_change_ui_state_0_button_style('pushButton_singleplayer'))
-            self.ui.pushButton_63.setStyleSheet(style_change_ui_state_0_button_style('pushButton_63'))
             self.ui.frame_5.setStyleSheet("#frame_5 {border-image: url(image/show.png);}")
             self.ui.pushButton_50.setStyleSheet(style_change_ui_state_0_button_50_style)
         elif self.ui_state == 1:
@@ -272,7 +270,6 @@ class StyleMixin:
             self.ui.pushButton_12.setStyleSheet(style_change_ui_state_1_button_style('pushButton_12'))
             self.ui.pushButton_6.setStyleSheet(style_change_ui_state_1_button_style('pushButton_6'))
             self.ui.pushButton_singleplayer.setStyleSheet(style_change_ui_state_1_button_style('pushButton_singleplayer'))
-            self.ui.pushButton_63.setStyleSheet(style_change_ui_state_1_button_style('pushButton_63'))
             self.ui.frame_5.setStyleSheet("#frame_5 {border-image: url(image/logo_style2.jpg);}")
             self.ui.pushButton_50.setStyleSheet(style_change_ui_state_1_button_50_style)
         elif self.ui_state == 2:
@@ -287,7 +284,6 @@ class StyleMixin:
             self.ui.pushButton_12.setStyleSheet(style_change_ui_state_2_button_style('pushButton_12'))
             self.ui.pushButton_6.setStyleSheet(style_change_ui_state_2_button_style('pushButton_6'))    
             self.ui.pushButton_singleplayer.setStyleSheet(style_change_ui_state_2_button_style('pushButton_singleplayer'))
-            self.ui.pushButton_63.setStyleSheet(style_change_ui_state_2_button_style('pushButton_63'))
             self.ui.frame_5.setStyleSheet("#frame_5 {border-image: url(image/logo_style3.jpg);}")
             self.ui.pushButton_50.setStyleSheet(style_change_ui_state_2_button_50_style)
         # ============ ui_state 3~17: 使用配置驱动的样式 ============
@@ -307,7 +303,6 @@ class StyleMixin:
             self.ui.pushButton_12.setStyleSheet(buttons['pushButton_12'])
             self.ui.pushButton_6.setStyleSheet(buttons['pushButton_6'])
             self.ui.pushButton_singleplayer.setStyleSheet(buttons.get('pushButton_singleplayer', buttons['pushButton_6']))
-            self.ui.pushButton_63.setStyleSheet(buttons.get('pushButton_63', buttons['pushButton_6']))
             # 设置logo和版本按钮样式
             self.ui.frame_5.setStyleSheet(buttons['frame_5'])
             if buttons['pushButton_50'] is not None:
@@ -415,10 +410,50 @@ f"    background-color: {color};\n"
             self.tab_bulletin.setPalette(palette)
             self.tab_bulletin.setAutoFillBackground(True)
 
+        # ---- 同步指挥官中心按钮样式（跟随 pushButton_singleplayer 主题）----
+        self._sync_commander_button_styles()
+
         self.sound_name = self.paths.sound_file(self.ui_state)
         con = QtMultimedia.QMediaContent(QUrl.fromLocalFile(self.sound_name))
         self.sound_player.setMedia(con)
         self.sound_player.setVolume(50.0)
+
+    def _sync_commander_button_styles(self):
+        """将 pushButton_singleplayer 的当前主题样式同步到所有指挥官中心按钮。
+        通过替换 CSS 选择器名称实现：获取 sp 按钮的当前 stylesheet，
+        将 #pushButton_singleplayer 替换为对应指挥官按钮的对象名。"""
+        import re
+
+        sp_style = self.ui.pushButton_singleplayer.styleSheet()
+        if not sp_style:
+            return
+
+        # 指挥官中心主按钮（入口按钮）
+        if hasattr(self, '_commander_btn') and self._commander_btn is not None:
+            self._commander_btn.setStyleSheet(sp_style.replace(
+                'pushButton_singleplayer', 'pushButton_commander'))
+
+        # 指挥官子按钮（个人中心、WAW数据库、总体数据、留言板）
+        if hasattr(self, '_commander_sub_btns'):
+            for btn_id, btn in self._commander_sub_btns.items():
+                if btn is not None:
+                    btn.setStyleSheet(sp_style.replace(
+                        'pushButton_singleplayer', f'pushButton_commander_{btn_id}'))
+
+        # 返回按钮：基于 sp 样式但改为红色调渐变
+        if hasattr(self, '_commander_return_btn') and self._commander_return_btn is not None:
+            return_style = sp_style.replace(
+                'pushButton_singleplayer', 'commander_return')
+            # 将径向渐变整体替换为红色调
+            return_style = re.sub(
+                r'qradialgradient\([^)]+\)',
+                ('qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,'
+                 ' fx:0.5, fy:0.5,'
+                 ' stop:0 rgba(180, 0, 0, 255),'
+                 ' stop:0.5 rgba(100, 0, 0, 255),'
+                 ' stop:1 rgba(0, 0, 0, 255))'),
+                return_style)
+            self._commander_return_btn.setStyleSheet(return_style)
 
     def _init_style_and_sound(self):
         """初始化UI主题样式和音效"""

@@ -6,6 +6,7 @@ _launch_start_time = time.time()
 import os
 import sys
 import subprocess
+import datetime
 import logging
 import time
 logging.basicConfig(level=logging.INFO,
@@ -165,6 +166,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # ---- 创建 QStackedWidget 用于主菜单与嵌入式子页面的切换 ----
         # Page 0: 原有主菜单内容（tabWidget + 侧边栏）
         # Page 1: 单人游戏嵌入容器（click 单人按钮时切换至此）
+        # Page 2: 个人中心嵌入容器
+        # Page 3: WAW数据库嵌入容器
+        # Page 4: WAW总体数据嵌入容器
         self._main_stack = QStackedWidget()
         self._main_menu_page = self.centralWidget()          # 保存引用
         self._main_stack.addWidget(self._main_menu_page)     # index 0
@@ -173,9 +177,74 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._singleplayer_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._singleplayer_embed_layout.setSpacing(0)
         self._main_stack.addWidget(self._singleplayer_embed_page)  # index 1
+        # 个人中心嵌入页
+        self._personal_center_embed_page = QWidget()
+        self._personal_center_embed_layout = QVBoxLayout(self._personal_center_embed_page)
+        self._personal_center_embed_layout.setContentsMargins(0, 0, 0, 0)
+        self._personal_center_embed_layout.setSpacing(0)
+        self._main_stack.addWidget(self._personal_center_embed_page)  # index 2
+        # WAW数据库嵌入页
+        self._waw_db_embed_page = QWidget()
+        self._waw_db_embed_layout = QVBoxLayout(self._waw_db_embed_page)
+        self._waw_db_embed_layout.setContentsMargins(0, 0, 0, 0)
+        self._waw_db_embed_layout.setSpacing(0)
+        self._main_stack.addWidget(self._waw_db_embed_page)  # index 3
+        # WAW总体数据嵌入页
+        self._waw_global_embed_page = QWidget()
+        self._waw_global_embed_layout = QVBoxLayout(self._waw_global_embed_page)
+        self._waw_global_embed_layout.setContentsMargins(0, 0, 0, 0)
+        self._waw_global_embed_layout.setSpacing(0)
+        self._main_stack.addWidget(self._waw_global_embed_page)  # index 4
         self.setCentralWidget(self._main_stack)
         self._main_stack.setCurrentIndex(0)  # 默认显示主菜单
         self._embedded_singleplayer = False   # 当前是否处于嵌入式单人模式
+        self._commander_mode = False          # 当前是否处于指挥官中心模式
+
+        # ---- 动态添加"指挥官中心"按钮到侧边栏（在单人游戏按钮之后）----
+        # 留言板已迁移至指挥官中心子页面，主侧边栏按钮隐藏
+        self.ui.pushButton_63.hide()
+        self._commander_btn = QPushButton('指挥官中心')
+        self._commander_btn.setMinimumSize(0, 50)
+        self._commander_btn.setObjectName('pushButton_commander')
+        # 复用单人游戏按钮的绿色样式
+        self._commander_btn.setStyleSheet(self.ui.pushButton_singleplayer.styleSheet().replace(
+            'pushButton_singleplayer', 'pushButton_commander'))
+        self._commander_btn.clicked.connect(self._enter_commander_center)
+        # 插入到 frame_3 的 verticalLayout（单人按钮下方）
+        self.ui.verticalLayout.addWidget(self._commander_btn)
+
+        # ---- 指挥官中心子按钮（初始隐藏，进入指挥官模式时显示）----
+        commander_btns = [
+            ('personal', '个人中心', self._embed_personal_center),
+            ('database', 'WAW数据库', self._embed_waw_database),
+            ('global', '总体数据', self._embed_waw_global_data),
+            ('bulletin', '留言板', self._show_bulletin_in_commander),
+        ]
+        self._commander_sub_btns = {}
+        self._commander_return_btn = None  # 返回主菜单按钮
+        for btn_id, text, slot in commander_btns:
+            btn = QPushButton(text)
+            btn.setMinimumSize(0, 50)
+            btn.setStyleSheet(self.ui.pushButton_singleplayer.styleSheet().replace(
+                'pushButton_singleplayer', f'pushButton_commander_{btn_id}'))
+            btn.clicked.connect(slot)
+            btn.hide()
+            self.ui.verticalLayout.addWidget(btn)
+            self._commander_sub_btns[btn_id] = btn
+        # 返回主菜单按钮
+        self._commander_return_btn = QPushButton('← 返回主页')
+        self._commander_return_btn.setMinimumSize(0, 50)
+        self._commander_return_btn.setStyleSheet(
+            '#commander_return { background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5,'
+            ' radius:0.5, fx:0.5, fy:0.5, stop:0 rgba(180, 0, 0, 255), stop:0.5 rgba(100, 0, 0, 255),'
+            ' stop:1 rgba(0, 0, 0, 255)); font: 18pt; color: rgb(255, 255, 0); }'
+            '#commander_return::hover { background-color: qradialgradient(spread:pad, cx:0.5,'
+            ' cy:0.5, radius:0.5, fx:0.5, fy:0.5, stop:0 rgba(160, 0, 0, 255), stop:0.5'
+            ' rgba(80, 0, 0, 255), stop:1 rgba(0, 0, 0, 255)); }')
+        self._commander_return_btn.setObjectName('commander_return')
+        self._commander_return_btn.clicked.connect(self._exit_commander_center)
+        self._commander_return_btn.hide()
+        self.ui.verticalLayout.addWidget(self._commander_return_btn)
 
         self._timings['5.5_title_bar'] = time.time() - self._tick; self._tick = time.time()
 
@@ -613,9 +682,20 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         for btn in (self.ui.pushButton_4, self.ui.pushButton_3,
                     self.ui.pushButton, self.ui.pushButton_5,
                     self.ui.pushButton_12, self.ui.pushButton_6,
-                    self.ui.pushButton_63, self.ui.pushButton_singleplayer):
+                    self.ui.pushButton_singleplayer):
             btn.setMinimumHeight(new_btn_h)
             btn.setMaximumHeight(int(new_btn_h * 1.5))
+        # 指挥官中心按钮（如果已创建）
+        if hasattr(self, '_commander_btn') and self._commander_btn:
+            self._commander_btn.setMinimumHeight(new_btn_h)
+            self._commander_btn.setMaximumHeight(int(new_btn_h * 1.5))
+        if hasattr(self, '_commander_sub_btns'):
+            for btn in self._commander_sub_btns.values():
+                btn.setMinimumHeight(new_btn_h)
+                btn.setMaximumHeight(int(new_btn_h * 1.5))
+        if hasattr(self, '_commander_return_btn') and self._commander_return_btn:
+            self._commander_return_btn.setMinimumHeight(new_btn_h)
+            self._commander_return_btn.setMaximumHeight(int(new_btn_h * 1.5))
 
         # --- 4. tab_4 今日推荐：国旗 graphicsView 保持宽高比 ---
         # 国旗图片原始比例约 4:3，根据窗口缩放
@@ -659,6 +739,250 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         base_home_label_h = 220
         new_home_label_h = max(60, int(base_home_label_h * sy))
         self.ui.label.setMinimumHeight(new_home_label_h)
+
+    # ============================================================
+    # 指挥官中心模式
+    # ============================================================
+
+    _MAIN_BTN_NAMES = [
+        'pushButton_4', 'pushButton_3', 'pushButton', 'pushButton_5',
+        'pushButton_12', 'pushButton_6', 'pushButton_singleplayer',
+        'pushButton_commander',
+    ]
+
+    def _enter_commander_center(self):
+        """进入指挥官中心模式：左边显示默认页面，右边切换为4个子按钮"""
+        self.sound_play()
+        self._commander_mode = True
+
+        # 隐藏主菜单侧边栏按钮（含指挥官中心按钮自身）
+        for name in self._MAIN_BTN_NAMES:
+            btn = getattr(self.ui, name, None)
+            if btn:
+                btn.hide()
+
+        # 显示指挥官子按钮
+        for btn in self._commander_sub_btns.values():
+            btn.show()
+        self._commander_return_btn.show()
+
+        # 左边切换到默认图页面（tab_2 首页）
+        self._main_stack.setCurrentIndex(0)
+        self.ui.tabWidget.setCurrentIndex(0)  # 首页
+
+        # 重新刷一下侧边栏按钮高度（resize style）
+        ratio = self.devicePixelRatio()
+        sy = (self.height() * ratio) / self._BASE_HEIGHT
+        new_btn_h = max(20, int(50 * sy))
+        for btn in self._commander_sub_btns.values():
+            btn.setMinimumHeight(new_btn_h)
+            btn.setMaximumHeight(int(new_btn_h * 1.5))
+        if self._commander_return_btn:
+            self._commander_return_btn.setMinimumHeight(new_btn_h)
+            self._commander_return_btn.setMaximumHeight(int(new_btn_h * 1.5))
+
+    def _exit_commander_center(self):
+        """退出指挥官中心模式，恢复主菜单侧边栏"""
+        self.sound_play()
+        self._commander_mode = False
+
+        # 显示主菜单侧边栏按钮
+        for name in self._MAIN_BTN_NAMES:
+            btn = getattr(self.ui, name, None)
+            if btn:
+                btn.show()
+
+        # 隐藏指挥官子按钮
+        for btn in self._commander_sub_btns.values():
+            btn.hide()
+        self._commander_return_btn.hide()
+
+        # 回到主菜单
+        self._main_stack.setCurrentIndex(0)
+        self.ui.tabWidget.setCurrentIndex(0)
+        # 刷新主按钮高度
+        ratio = self.devicePixelRatio()
+        sy = (self.height() * ratio) / self._BASE_HEIGHT
+        new_btn_h = max(20, int(50 * sy))
+        for name in self._MAIN_BTN_NAMES:
+            btn = getattr(self.ui, name, None)
+            if btn:
+                btn.setMinimumHeight(new_btn_h)
+                btn.setMaximumHeight(int(new_btn_h * 1.5))
+
+    def _create_embed_page(self, widget, embed_layout, embed_page, title_text):
+        """通用方法：将一个独立窗口嵌入 QStackedWidget 页面。
+        对 QMainWindow 会自动提取其 centralWidget 嵌入。"""
+        from PyQt5.QtWidgets import QMainWindow
+
+        # 清除旧内容
+        self._clear_layout(embed_layout)
+
+        container = QWidget()
+        container_layout = QVBoxLayout(container)
+        container_layout.setContentsMargins(0, 0, 0, 0)
+        container_layout.setSpacing(0)
+
+        # 顶部返回栏
+        top_bar = QWidget()
+        top_bar.setFixedHeight(36)
+        top_bar.setStyleSheet(
+            'background-color: #1a0000; border-bottom: 1px solid #800000;')
+        top_layout = QHBoxLayout(top_bar)
+        top_layout.setContentsMargins(10, 0, 10, 0)
+        top_layout.setSpacing(6)
+
+        back_btn = QPushButton('← 返回指挥官中心')
+        back_btn.setStyleSheet(
+            'QPushButton { color: #FFD400; background: transparent;'
+            ' border: 1px solid #800000; border-radius: 3px;'
+            ' font: 10pt "Microsoft YaHei"; padding: 2px 12px; }'
+            'QPushButton:hover { background: #330000; }')
+        back_btn.clicked.connect(lambda: self._main_stack.setCurrentIndex(0))
+        top_layout.addWidget(back_btn)
+
+        title_label = QLabel(title_text)
+        title_label.setStyleSheet(
+            'color: #FFD400; font: 11pt "Microsoft YaHei"; background: transparent;')
+        top_layout.addWidget(title_label)
+        top_layout.addStretch()
+        container_layout.addWidget(top_bar)
+
+        # 嵌入内容：QMainWindow 提取 centralWidget，其他直接嵌入
+        if isinstance(widget, QMainWindow):
+            content = widget.centralWidget()
+            if content is None:
+                content = widget
+            widget.setWindowFlags(Qt.Widget)
+            content.setParent(container)
+            container_layout.addWidget(content, 1)
+        else:
+            widget.setWindowFlags(Qt.Widget)
+            widget.setParent(container)
+            container_layout.addWidget(widget, 1)
+
+        embed_layout.addWidget(container)
+
+    def _embed_personal_center(self):
+        """嵌入个人中心"""
+        self.sound_play()
+        try:
+            self._open_personal_center_embedded()
+        except Exception as e:
+            log_error(f'[WAWlauncher.py] _embed_personal_center: {e}')
+            logging.critical(traceback.format_exc())
+
+    def _open_personal_center_embedded(self):
+        """嵌入版本的个人中心打开逻辑（复制自 kanbanniang_mixin 并改为嵌入）"""
+        try:
+            self.kbn_frame.hide()
+            if self.record_system_window is None:
+                from launcher_lib.ui.kanbanniang_mixin import KanbanniangMixin
+                self._show_kbn_tip('请先完成首次安装，个人中心功能即可使用~')
+                return
+            self._ensure_user_code()
+            if not self.user_config.get('user_code', ''):
+                return
+            # 同步数据...
+            if not self._record_system_signal_connected:
+                self._sync_progress_from_cloud_on_open()
+                win = self.record_system_window
+                if win is None:
+                    return
+                try:
+                    win.signin_signal.disconnect(self.kanbanniang_signin)
+                except (TypeError, RuntimeError):
+                    pass
+                try:
+                    win.show_user_code_dialog_signal.disconnect(self._show_user_code_dialog)
+                except (TypeError, RuntimeError):
+                    pass
+                win.signin_signal.connect(self.kanbanniang_signin)
+                win.show_user_code_dialog_signal.connect(self._show_user_code_dialog)
+                win.update_sign_in_days(self.sign_in_days)
+                try:
+                    _lists = self.have_signed.split(' ')
+                    _t = datetime.date.today()
+                    if (int(_lists[0]) == _t.year and int(_lists[1]) == _t.month
+                            and int(_lists[2]) == _t.day and int(_lists[3]) == 1):
+                        win.set_signed_today()
+                except Exception:
+                    pass
+                _dn = self.user_config.get('display_name', '')
+                if _dn and hasattr(win, 'update_display_name'):
+                    win.update_display_name(_dn)
+                _uc = self.user_config.get('user_code', '')
+                if _uc and hasattr(win, 'reload_for_user_code'):
+                    win.reload_for_user_code(_uc)
+                self._record_system_signal_connected = True
+            win = self.record_system_window
+            if win is not None:
+                extra = getattr(self, 'extra_info', {})
+                if extra and not win._info_data.get('97mix'):
+                    win.update_info_data(extra)
+                win.update_sign_in_days(self.sign_in_days)
+                try:
+                    _lists = self.have_signed.split(' ')
+                    _t = datetime.date.today()
+                    if (int(_lists[0]) == _t.year and int(_lists[1]) == _t.month
+                            and int(_lists[2]) == _t.day and int(_lists[3]) == 1):
+                        win.set_signed_today()
+                    else:
+                        if hasattr(win, '_signin_btn'):
+                            win._signin_btn.setText("打卡签到")
+                            win._signin_btn.setEnabled(True)
+                            win._signin_btn.setStyleSheet("")
+                except Exception:
+                    pass
+                # 嵌入
+                self._create_embed_page(win, self._personal_center_embed_layout,
+                                        self._personal_center_embed_page, '个人中心')
+                self._main_stack.setCurrentIndex(2)
+        except Exception as e:
+            log_error(f'[WAWlauncher.py] _open_personal_center_embedded: {e}')
+            logging.critical(traceback.format_exc())
+
+    def _embed_waw_database(self):
+        """嵌入WAW数据库"""
+        self.sound_play()
+        try:
+            self.kbn_frame.hide()
+            win = self.waw_database_window
+            if win is None:
+                self._show_kbn_tip('请先完成首次安装，数据库功能即可使用~')
+                return
+            self._create_embed_page(win, self._waw_db_embed_layout,
+                                    self._waw_db_embed_page, 'WAW数据库')
+            self._main_stack.setCurrentIndex(3)
+        except Exception as e:
+            log_error(f'[WAWlauncher.py] _embed_waw_database: {e}')
+
+    def _embed_waw_global_data(self):
+        """嵌入WAW总体数据"""
+        self.sound_play()
+        try:
+            self.kbn_frame.hide()
+            win = self.waw_global_data_window
+            if win is None:
+                return
+            data = getattr(self, 'global_battle_data', [])
+            win.load_data(data)
+            self._create_embed_page(win, self._waw_global_embed_layout,
+                                    self._waw_global_embed_page, 'WAW总体数据')
+            self._main_stack.setCurrentIndex(4)
+        except Exception as e:
+            log_error(f'[WAWlauncher.py] _embed_waw_global_data: {e}')
+
+    def _show_bulletin_in_commander(self):
+        """在指挥官模式下，左边显示留言板，右边保持指挥官按钮"""
+        self.sound_play()
+        if not self._ensure_bulletin_loaded(source='click'):
+            return
+        self._main_stack.setCurrentIndex(0)  # 回到主菜单页面
+        self.ui.tabWidget.setCurrentIndex(self._bulletin_tab_index)
+        self._bulletin_update_login_state()
+        if not self._bulletin_messages:
+            self._bulletin_load()
 
     @property
     def waw_global_data_window(self):
