@@ -177,13 +177,13 @@ class VersionMixin:
             "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
 
         if label == 'test':
-            self._ensure_update_window().ui.label_9.setText(_translate(
-                "MainWindow", f"您现在为内测服版本{self.current_version}"))
-            # QMessageBox.information(self, "切换成功", f"已从内测版本切换为正式版本")
+            if hasattr(self, 'update_game_ui') and self.update_game_ui is not None:
+                self.update_game_ui.label_9.setText(_translate(
+                    "MainWindow", f"您现在为内测服版本{self.current_version}"))
         else:
-            self._ensure_update_window().ui.label_9.setText(_translate(
-                "MainWindow", f"您现在为正式服版本{self.current_version}"))
-            # QMessageBox.information(self, "切换成功", f"已从正式版本切换为内测版本")
+            if hasattr(self, 'update_game_ui') and self.update_game_ui is not None:
+                self.update_game_ui.label_9.setText(_translate(
+                    "MainWindow", f"您现在为正式服版本{self.current_version}"))
         self.control_version()
         with open(self.paths.version_filename, 'w') as f:
             f.write(self.current_version)
@@ -203,20 +203,20 @@ class VersionMixin:
         exe_running = proc_exist_ra2()
         if exe_running is True:
             QMessageBox.warning(self, "版本切换警告", "游戏正在运行，请关闭游戏后再切换版本", QMessageBox.Ok)
-            if self.update_window is not None:
-                self.update_window.activateWindow()
             return
          
-        # self.update_window.ui.pushButton_4.setDisabled(True)
-        is_ok = self._switch_version(
+        self._switch_version(
             self.current_version, self.release_version_history, self.test_version_history)
-        # self.update_window.ui.pushButton_4.setDisabled(False)
 
     def first_runing_download(self):
-        log_info('[version_mixin.py] VersionMixin.first_runing_download: 开始首次运行必要组件下载', force=True)
-        logging.info('开始第一次运行的必要组件下载')
-        update_window = self._ensure_update_window()
-        is_download = update_window.first_runing_download(self.newest_version)
+        """首次运行下载（委托给 GameUpdateMixin 实现）。
+        由于 GameUpdateMixin 在 MRO 中位于 VersionMixin 之前，此方法实际上不会被调用。
+        保留仅为向后兼容。
+        """
+        # 此方法已被 GameUpdateMixin.first_runing_download 覆盖
+        # 如果意外到达此处，直接返回
+        log_warning('[version_mixin.py] 检测到意外的 first_runing_download 调用，已跳过')
+        return
         if is_download:
             with open(self.paths.first_run_cc, 'w') as f:
                 f.write('0')
@@ -335,8 +335,6 @@ class VersionMixin:
         self.release_version = version
         logging.info('获取正式版本信息')
 
-        if self.update_window is not None:
-            self.update_window.is_inner = self.is_inner
         self.control_version()
 
         # 检查是否是第一次打开启动器且缺少mix文件（完完全全的新手）
@@ -353,21 +351,20 @@ class VersionMixin:
         self._cache_update_window_call('check_launcher_version', self.local_launcher_verion)
 
     def update_game(self):
-        log_info('[version_mixin.py] VersionMixin.update_game: 打开更新窗口', force=True)
+        """打开游戏更新页面（切换到内嵌 tab 而非弹出独立窗口）"""
+        log_info('[version_mixin.py] VersionMixin.update_game: 打开更新页面', force=True)
         try:
-            update_window = self._ensure_update_window()
             self.sound_play()
             log_info('[version_mixin.py] VersionMixin.update_game: 检查游戏路径')
             logging.info('检查游戏路径')
             if is_contain_chinese_space(self.realpath):
-                # QMessageBox.warning(self, "警告", "如果在不学习,你会被淘汰", QMessageBox.Cancel)
                 QMessageBox.critical(self, "运行错误", f"请将世界战火放置在不含中文的路径下")
                 return
             if not self.update_over:
                 self._pending_update_window_open = True
-                update_window.ui.label.setText(_translate(
-                    "MainWindow", "正在获取云端更新信息，请稍候..."))
-                update_window.show()
+                # 先切换到 tab，显示"正在获取"提示
+                if hasattr(self, '_game_update_tab_index'):
+                    self.ui.tabWidget.setCurrentIndex(self._game_update_tab_index)
                 return
             self._show_update_window()
         except Exception as e:
@@ -376,16 +373,18 @@ class VersionMixin:
             logging.error(traceback.format_exc())
 
     def _show_update_window(self):
-        """显示已完成云端数据准备的更新窗口。"""
-        update_window = self._ensure_update_window()
-        # MyThread 已经负责下载版本文件；这里仅读取本地缓存，绝不在 UI
-        # 回调中再次调用网络请求，避免更新窗口显示后仍被同步网络操作阻塞。
+        """切换到游戏更新 tab 并显示状态。"""
+        # 重放之前缓存的方法调用（如 modify_update_game 等）
+        self._apply_pending_game_update_calls()
+        # 读取缓存的版本信息并更新 UI 状态
         self._load_cached_version_info()
-        update_window.show()
-        if self.first_run:
-            update_window.ui.tabWidget.setCurrentIndex(0)
+        # 切换到游戏更新 tab
+        if hasattr(self, '_game_update_tab_index'):
+            self.ui.tabWidget.setCurrentIndex(self._game_update_tab_index)
+        if hasattr(self, 'first_run') and self.first_run == '1':
+            self.update_game_ui.tabWidget.setCurrentIndex(0)  # 首次下载
         else:
-            update_window.ui.tabWidget.setCurrentIndex(1)
+            self.update_game_ui.tabWidget.setCurrentIndex(1)  # 更新游戏
 
     def _load_cached_version_info(self):
         """从 MyThread 下载的本地文件更新版本状态，不发起网络请求。"""
@@ -401,8 +400,6 @@ class VersionMixin:
         self.release_version = read_version(
             os.path.join(self.paths.release_dir, self.paths.version_filename),
             self.current_version)
-        if self.update_window is not None:
-            self.update_window.is_inner = self.is_inner
         self.control_version()
         self._cache_update_window_call('modify_first_run', self.first_run != '0')
         self._cache_update_window_call('modify_switch_version', self.current_version)

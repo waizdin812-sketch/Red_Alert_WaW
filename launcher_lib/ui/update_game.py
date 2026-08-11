@@ -393,3 +393,359 @@ class Ui_MainWindow(object):
         self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_5), _translate("MainWindow", "更新启动器"))
 
 
+
+# ============================================================
+# 可嵌入主窗口 tab 的版本（用于内置 tab 页，非独立窗口）
+# ============================================================
+
+class EmbeddedUpdateGameUI:
+    """可嵌入主窗口 tab 的游戏更新 UI 对象。
+    包含与原 Ui_MainWindow 相同的所有属性（tabWidget, tab, tab_3 等），
+    但不包含窗口级别的组件（centralwidget, 窗口图标等）。
+    """
+
+    def __init__(self, parent_widget):
+        # --- 直接构建 tabWidget ---
+        self.tabWidget = QtWidgets.QTabWidget(parent_widget)
+        self.tabWidget.setObjectName("tabWidget_update")
+
+        # 应用样式（与原 update_game.ui 一致）
+        self.tabWidget.setStyleSheet(
+            "#tabWidget_update::pane{ border: none; }"
+            "QTabBar::tab{ min-width: 130px; min-height: 24px; }"
+            "QTabBar::tab:selected{ font-size: 18px; }"
+        )
+
+        # ========================================
+        # tab_3 - 首次下载
+        # ========================================
+        self.tab_3 = QtWidgets.QWidget()
+        self.tab_3.setObjectName("tab_3")
+        _l = QtWidgets.QVBoxLayout(self.tab_3)
+        _l.setContentsMargins(9, 9, 9, 9)
+        _vl6 = QtWidgets.QVBoxLayout()
+        _hl12 = QtWidgets.QHBoxLayout()
+        _hl12.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.label_6 = QtWidgets.QLabel(self.tab_3)
+        self.label_6.setStyleSheet('font: 16pt "Microsoft YaHei";')
+        self.label_6.setWordWrap(True)
+        self.label_6.setObjectName("label_6")
+        _hl12.addWidget(self.label_6)
+        _hl12.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _vl6.addLayout(_hl12)
+        _hl13 = QtWidgets.QHBoxLayout()
+        _hl13.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.label_7 = QtWidgets.QLabel(self.tab_3)
+        self.label_7.setStyleSheet('font: 12pt "Microsoft YaHei"; color: rgb(255, 0, 0);')
+        self.label_7.setObjectName("label_7")
+        _hl13.addWidget(self.label_7)
+        self.lineEdit_3 = QtWidgets.QLineEdit(self.tab_3)
+        self.lineEdit_3.setMinimumSize(QtCore.QSize(0, 30))
+        self.lineEdit_3.setObjectName("lineEdit_3")
+        _hl13.addWidget(self.lineEdit_3)
+        _hl13.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _vl6.addLayout(_hl13)
+        _vl6.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _vl6.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _hl14 = QtWidgets.QHBoxLayout()
+        _vl5 = QtWidgets.QVBoxLayout()
+        self.label_8 = QtWidgets.QLabel(self.tab_3)
+        self.label_8.setStyleSheet('font: 10pt "Microsoft YaHei"; color: rgb(94, 94, 94);')
+        self.label_8.setWordWrap(True)
+        self.label_8.setObjectName("label_8")
+        _vl5.addWidget(self.label_8)
+        self.progressBar_2 = QtWidgets.QProgressBar(self.tab_3)
+        self.progressBar_2.setMinimumSize(QtCore.QSize(300, 25))
+        self.progressBar_2.setProperty("value", 24)
+        self.progressBar_2.setObjectName("progressBar_2")
+        _vl5.addWidget(self.progressBar_2)
+        _vl5.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _hl14.addLayout(_vl5)
+        _hl14.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.pushButton_3 = QtWidgets.QPushButton(self.tab_3)
+        self.pushButton_3.setMinimumSize(QtCore.QSize(120, 40))
+        self.pushButton_3.setStyleSheet('font: 12pt "Microsoft YaHei";')
+        self.pushButton_3.setObjectName("pushButton_3")
+        _hl14.addWidget(self.pushButton_3)
+        _vl6.addLayout(_hl14)
+        _l.addLayout(_vl6)
+        self.tabWidget.addTab(self.tab_3, "首次下载")
+
+        # ========================================
+        # tab - 更新游戏
+        # ========================================
+        self.tab = QtWidgets.QWidget()
+        self.tab.setObjectName("tab")
+        _l2 = QtWidgets.QVBoxLayout(self.tab)
+        _l2.setContentsMargins(9, 9, 9, 9)
+        _vl4 = QtWidgets.QVBoxLayout()
+        _hl8 = QtWidgets.QHBoxLayout()
+        _hl8.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.label = QtWidgets.QLabel(self.tab)
+        self.label.setStyleSheet('font: 16pt "Microsoft YaHei";')
+        self.label.setWordWrap(True)
+        self.label.setObjectName("label")
+        _hl8.addWidget(self.label)
+        _hl8.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _vl4.addLayout(_hl8)
+        _hl9 = QtWidgets.QHBoxLayout()
+        _hl9.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.label_2 = QtWidgets.QLabel(self.tab)
+        self.label_2.setStyleSheet('font: 12pt "Microsoft YaHei"; color: rgb(255, 0, 0);')
+        self.label_2.setObjectName("label_2")
+        _hl9.addWidget(self.label_2)
+        self.lineEdit_2 = QtWidgets.QLineEdit(self.tab)
+        self.lineEdit_2.setMinimumSize(QtCore.QSize(0, 30))
+        self.lineEdit_2.setObjectName("lineEdit_2")
+        _hl9.addWidget(self.lineEdit_2)
+        _hl9.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _vl4.addLayout(_hl9)
+        _vl4.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _vl4.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _hl10 = QtWidgets.QHBoxLayout()
+        _vl3 = QtWidgets.QVBoxLayout()
+        self.label_5 = QtWidgets.QLabel(self.tab)
+        self.label_5.setStyleSheet('font: 10pt "Microsoft YaHei"; color: rgb(94, 94, 94);')
+        self.label_5.setWordWrap(True)
+        self.label_5.setObjectName("label_5")
+        _vl3.addWidget(self.label_5)
+        self.progressBar = QtWidgets.QProgressBar(self.tab)
+        self.progressBar.setMinimumSize(QtCore.QSize(300, 25))
+        self.progressBar.setProperty("value", 24)
+        self.progressBar.setObjectName("progressBar")
+        _vl3.addWidget(self.progressBar)
+        self.label_10 = QtWidgets.QLabel(self.tab)
+        self.label_10.setStyleSheet('font: 9pt "Microsoft YaHei"; color: rgb(255,0,0);')
+        self.label_10.setWordWrap(True)
+        self.label_10.setObjectName("label_10")
+        _vl3.addWidget(self.label_10)
+        _hl10.addLayout(_vl3)
+        _hl10.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.pushButton = QtWidgets.QPushButton(self.tab)
+        self.pushButton.setMinimumSize(QtCore.QSize(120, 40))
+        self.pushButton.setStyleSheet('font: 12pt "Microsoft YaHei";')
+        self.pushButton.setObjectName("pushButton")
+        _hl10.addWidget(self.pushButton)
+        _vl4.addLayout(_hl10)
+        _l2.addLayout(_vl4)
+        self.tabWidget.addTab(self.tab, "更新游戏")
+
+        # ========================================
+        # tab_2 - 内测认证
+        # ========================================
+        self.tab_2 = QtWidgets.QWidget()
+        self.tab_2.setObjectName("tab_2")
+        _l3 = QtWidgets.QVBoxLayout(self.tab_2)
+        _l3.setContentsMargins(9, 9, 9, 9)
+        _vl2 = QtWidgets.QVBoxLayout()
+        _hl4 = QtWidgets.QHBoxLayout()
+        _hl4.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.label_4 = QtWidgets.QLabel(self.tab_2)
+        self.label_4.setStyleSheet('font: 16pt "Microsoft YaHei";')
+        self.label_4.setObjectName("label_4")
+        _hl4.addWidget(self.label_4)
+        _hl4.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _vl2.addLayout(_hl4)
+        _vl2.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _hl5 = QtWidgets.QHBoxLayout()
+        _hl5.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.label_3 = QtWidgets.QLabel(self.tab_2)
+        self.label_3.setStyleSheet('font: 12pt "Microsoft YaHei"; color: rgb(255, 0, 0);')
+        self.label_3.setObjectName("label_3")
+        _hl5.addWidget(self.label_3)
+        self.lineEdit = QtWidgets.QLineEdit(self.tab_2)
+        self.lineEdit.setMinimumSize(QtCore.QSize(0, 30))
+        self.lineEdit.setObjectName("lineEdit")
+        _hl5.addWidget(self.lineEdit)
+        _hl5.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _vl2.addLayout(_hl5)
+        _hl6 = QtWidgets.QHBoxLayout()
+        self.label_14 = QtWidgets.QLabel(self.tab_2)
+        self.label_14.setStyleSheet('font: 10pt "Microsoft YaHei"; color: rgb(0, 0, 0);')
+        self.label_14.setWordWrap(True)
+        self.label_14.setObjectName("label_14")
+        _hl6.addWidget(self.label_14)
+        _hl6.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.pushButton_2 = QtWidgets.QPushButton(self.tab_2)
+        self.pushButton_2.setMinimumSize(QtCore.QSize(120, 40))
+        self.pushButton_2.setStyleSheet('font: 12pt "Microsoft YaHei";')
+        self.pushButton_2.setObjectName("pushButton_2")
+        _hl6.addWidget(self.pushButton_2)
+        _vl2.addLayout(_hl6)
+        _l3.addLayout(_vl2)
+        self.tabWidget.addTab(self.tab_2, "内测认证")
+
+        # ========================================
+        # tab_4 - 版本切换
+        # ========================================
+        self.tab_4 = QtWidgets.QWidget()
+        self.tab_4.setObjectName("tab_4")
+        _l4 = QtWidgets.QVBoxLayout(self.tab_4)
+        _l4.setContentsMargins(9, 9, 9, 9)
+        _vl = QtWidgets.QVBoxLayout()
+        _hl = QtWidgets.QHBoxLayout()
+        _hl.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.label_9 = QtWidgets.QLabel(self.tab_4)
+        self.label_9.setStyleSheet('font: 16pt "Microsoft YaHei";')
+        self.label_9.setObjectName("label_9")
+        _hl.addWidget(self.label_9)
+        _hl.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _vl.addLayout(_hl)
+        _hl2 = QtWidgets.QHBoxLayout()
+        _hl2.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.pushButton_4 = QtWidgets.QPushButton(self.tab_4)
+        self.pushButton_4.setMinimumSize(QtCore.QSize(120, 40))
+        self.pushButton_4.setStyleSheet('font: 12pt "Microsoft YaHei";')
+        self.pushButton_4.setObjectName("pushButton_4")
+        _hl2.addWidget(self.pushButton_4)
+        self.pushButton_np2_fix = QtWidgets.QPushButton(self.tab_4)
+        self.pushButton_np2_fix.setMinimumSize(QtCore.QSize(160, 40))
+        self.pushButton_np2_fix.setStyleSheet('font: 12pt "Microsoft YaHei";')
+        self.pushButton_np2_fix.setObjectName("pushButton_np2_fix")
+        _hl2.addWidget(self.pushButton_np2_fix)
+        _hl2.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _vl.addLayout(_hl2)
+        _hl_np2_hint = QtWidgets.QHBoxLayout()
+        _hl_np2_hint.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.label_np2_hint = QtWidgets.QLabel(self.tab_4)
+        self.label_np2_hint.setStyleSheet('font: 10pt "Microsoft YaHei"; color: rgb(150, 150, 150);')
+        self.label_np2_hint.setObjectName("label_np2_hint")
+        _hl_np2_hint.addWidget(self.label_np2_hint)
+        _hl_np2_hint.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _vl.addLayout(_hl_np2_hint)
+        _l4.addLayout(_vl)
+        self.tabWidget.addTab(self.tab_4, "版本切换")
+
+        # ========================================
+        # tab_5 - 更新启动器
+        # ========================================
+        self.tab_5 = QtWidgets.QWidget()
+        self.tab_5.setObjectName("tab_5")
+        _l5 = QtWidgets.QVBoxLayout(self.tab_5)
+        _l5.setContentsMargins(9, 9, 9, 9)
+        _vl11 = QtWidgets.QVBoxLayout()
+        _hl7 = QtWidgets.QHBoxLayout()
+        _hl7.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.label_11 = QtWidgets.QLabel(self.tab_5)
+        self.label_11.setStyleSheet('font: 16pt "Microsoft YaHei";')
+        self.label_11.setObjectName("label_11")
+        _hl7.addWidget(self.label_11)
+        _hl7.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _vl11.addLayout(_hl7)
+        _hl19 = QtWidgets.QHBoxLayout()
+        _vl12 = QtWidgets.QVBoxLayout()
+        _vl12.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.label_12 = QtWidgets.QLabel(self.tab_5)
+        self.label_12.setStyleSheet('font: 10pt "Microsoft YaHei"; color: rgb(94, 94, 94);')
+        self.label_12.setWordWrap(True)
+        self.label_12.setObjectName("label_12")
+        _vl12.addWidget(self.label_12)
+        self.progressBar_3 = QtWidgets.QProgressBar(self.tab_5)
+        self.progressBar_3.setMinimumSize(QtCore.QSize(300, 25))
+        self.progressBar_3.setProperty("value", 24)
+        self.progressBar_3.setObjectName("progressBar_3")
+        _vl12.addWidget(self.progressBar_3)
+        self.label_13 = QtWidgets.QLabel(self.tab_5)
+        self.label_13.setStyleSheet('font: 9pt "Microsoft YaHei"; color: rgb(94, 94, 94);')
+        self.label_13.setWordWrap(True)
+        self.label_13.setObjectName("label_13")
+        _vl12.addWidget(self.label_13)
+        _vl12.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        _hl19.addLayout(_vl12)
+        _hl19.addItem(
+            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
+        self.pushButton_5 = QtWidgets.QPushButton(self.tab_5)
+        self.pushButton_5.setMinimumSize(QtCore.QSize(120, 40))
+        self.pushButton_5.setStyleSheet('font: 12pt "Microsoft YaHei";')
+        self.pushButton_5.setObjectName("pushButton_5")
+        _hl19.addWidget(self.pushButton_5)
+        _vl11.addLayout(_hl19)
+        _l5.addLayout(_vl11)
+        self.tabWidget.addTab(self.tab_5, "更新启动器")
+
+        # 设置 Tab 文本
+        _translate = QtCore.QCoreApplication.translate
+        self.label_6.setText(_translate("MainWindow",
+            '<html><head/><body><p align="center">请阅读【启动器右侧】菜单"游戏说明"中的"安装说明"部分，获得首次安装密码</p>'
+            '<p align="center"><span style=" font-size:14pt; font-weight:600; color:#ff0000;">请自己找密码，不要在群里问密码！作者没时间当客服，有问题请读说明！ </span></p></body></html>'))
+        self.label_7.setText(_translate("MainWindow", '<html><head/><body><p>请输入密码：</p></body></html>'))
+        self.label_8.setText(_translate(
+            "MainWindow",
+            '<html><head/><body><p>下载时如长时间卡条或者下载失败，请<font color=red>重启启动器</font>重新下载，如果多次重新下载依然失败，请更换网络（比如手机热点）尝试。</p></body></html>'))
+        self.pushButton_3.setText(_translate("MainWindow", "点击下载"))
+        self.label.setText(_translate("MainWindow",
+            '<html><head/><body><p>您的版本落后于最新版本1.6.5.1，请及时更新。（当前版本1.6.5.0）</p></body></html>'))
+        self.label_2.setText(_translate("MainWindow", '<html><head/><body><p>请输入您所在的世界战火群号：</p></body></html>'))
+        self.label_5.setText(_translate("MainWindow",
+            '<html><head/><body><p>下载时如长时间卡条或者下载失败，请<span style=" color:#ff0000;">重启启动器</span>重新下载，如果多次重新下载依然失败，请更换网络（比如手机热点）尝试。</p></body></html>'))
+        self.label_10.setText(_translate("MainWindow",
+            '<html><head/><body><p><span style=" font-weight:600;">注意：更新游戏会导致旧版存档无法使用，并且可能需要重新设置画面选项</span></p></body></html>'))
+        self.pushButton.setText(_translate("MainWindow", "点击更新"))
+        self.label_4.setText(_translate("MainWindow", '<html><head/><body><p>您还不是内测成员或未认证内测成员</p></body></html>'))
+        self.label_3.setText(_translate("MainWindow", '<html><head/><body><p>请输入您的内测认证码：</p></body></html>'))
+        self.label_14.setText(_translate("MainWindow",
+            '内测码仅供内测玩家使用。若有意参与内测请先加入联机群，内测申请条件：\n'
+            '1，cpu配置高、网络通畅稳定；\n'
+            '2，已加入联机群3个月以上且联机活跃；\n'
+            '3，与群友相处融洽、语气平和不抬杠；\n'
+            '4，加入内测后能够按要求完成测试和制作协助任务；\n'
+            '5，若具备MOD制作相关技能，可以放宽条件。(请注意，技能是指模型、地图、复杂图片制作等，设计剧情、单位等不算具备技能，制作组不需要设计)'))
+        self.pushButton_2.setText(_translate("MainWindow", "认证"))
+        self.label_9.setText(_translate("MainWindow", '<html><head/><body><p>您现在为正式服版本1.7.0.3</p></body></html>'))
+        self.pushButton_4.setText(_translate("MainWindow", "版本切换"))
+        self.pushButton_np2_fix.setText(_translate("MainWindow", "恢复NP2版本"))
+        self.label_np2_hint.setText(_translate("MainWindow", "当NP2版本不对时可尝试点此按钮修复"))
+        self.label_11.setText(_translate("MainWindow", "您的启动器版本为1.18"))
+        self.label_12.setText(_translate("MainWindow",
+            '<html><head/><body><p>下载时如长时间卡条或者下载失败，请<span style=" color:#ff0000;">重启启动器</span>重新下载，如果多次重新下载依然失败，请更换网络（比如手机热点）尝试。</p></body></html>'))
+        self.label_13.setText(_translate("MainWindow", "正在下载"))
+        self.pushButton_5.setText(_translate("MainWindow", "点击更新"))
+
+
+def create_embeddable_widget(parent=None):
+    """创建一个可嵌入主窗口 tab 的游戏更新 widget。
+
+    Returns:
+        (widget, ui): 外部容器 widget 和 EmbeddedUpdateGameUI 对象。
+        widget 可直接通过 tabWidget.addTab 加入主窗口。
+    """
+    container = QtWidgets.QWidget(parent)
+    container.setObjectName("game_update_container")
+    layout = QtWidgets.QVBoxLayout(container)
+    layout.setContentsMargins(0, 0, 0, 0)
+    layout.setSpacing(0)
+
+    ui = EmbeddedUpdateGameUI(container)
+    layout.addWidget(ui.tabWidget)
+    return container, ui

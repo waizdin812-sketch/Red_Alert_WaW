@@ -44,6 +44,7 @@ from launcher_lib.ui.country_mixin import CountryMixin
 from launcher_lib.ui.style_mixin import StyleMixin
 from launcher_lib.core.version_mixin import VersionMixin
 from launcher_lib.core.game_mixin import GameMixin
+from launcher_lib.core.game_update_mixin import GameUpdateMixin
 from launcher_lib.core.music_mixin import MusicMixin
 from launcher_lib.core.init_mixin import InitMixin
 
@@ -61,7 +62,7 @@ _translate = QtCore.QCoreApplication.translate
 DEBUG = False
 
 class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
-             VersionMixin, GameMixin, MusicMixin, BulletinMixin, QMainWindow):
+             GameUpdateMixin, VersionMixin, GameMixin, MusicMixin, BulletinMixin, QMainWindow):
     def __init__(self, paths=None, parent=None, *args, **kwargs):
         super().__init__(parent, *args, **kwargs)
         # === 模块耗时统计 ===
@@ -241,7 +242,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             self._start_deferred_mix_loading()
             # 让 MIX/单人窗口预加载先完成，更新窗口随后再创建，避免两个重型
             # UI 构造任务在同一首帧事件循环中互相重入。
-            QtCore.QTimer.singleShot(100, self._preload_update_window)
+            QtCore.QTimer.singleShot(100, self._preload_game_update)
 
     def _apply_fixed_screen_size(self):
         """按设计宽高比固定窗口，使其面积约占可用区域的二分之一。
@@ -729,6 +730,11 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         tmp_name = base_name + '.tmp'
         if not os.path.exists(base_name) and os.path.exists(tmp_name):
             os.rename(tmp_name, base_name)
+        # 关闭时检查是否有下载任务进行中
+        if not self._game_update_closing_cleanup():
+            event.ignore()
+            return
+
         if self.update_window is not None:
             self.update_window.close()
         if self.resolusion_setting_window is not None:

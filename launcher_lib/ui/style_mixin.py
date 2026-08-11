@@ -83,21 +83,13 @@ class StyleMixin:
         theme.  In particular, do not use ``self.ui_state`` here: that would
         make the window inherit styles such as the France theme.
         """
-        if self.update_window is None:
+        # 内嵌版本：UI 已在 init_mixin 中以默认样式创建，无需额外处理。
+        # 如果是独立窗口模式（兼容旧版），则应用原有样式。
+        if not hasattr(self, 'update_game_ui') or self.update_game_ui is None:
             return
-        # Keep the size from update_game.py (1322x437).  The previous value
-        # 963x645 was inherited from the themed update-window implementation
-        # and unnecessarily forced a tall, narrow window.
-        self.update_window.resize(1322, 437)
-        # ui_state=0 uses the designer's plain/default background and text
-        # colors.  Do not set a global white label stylesheet here: the
-        # generated UI already contains the correct per-control colors.
-        self.update_window.ui.centralwidget.setStyleSheet('')
-        self.update_window.ui.tabWidget.setStyleSheet(
+        # 内嵌 tab 已使用默认 style，这里仅确保 tabWidget 样式正确
+        self.update_game_ui.tabWidget.setStyleSheet(
             style_change_update_window_tabWidget_plain_style)
-        # Do not apply the main-window ui_state=0 button stylesheet here.
-        # update_game.py contains the update window's own default button
-        # styles (font: 12pt 微软雅黑), which are applied by setupUi().
 
     """UI主题/样式切换相关方法的 Mixin"""
 

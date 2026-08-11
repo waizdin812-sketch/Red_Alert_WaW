@@ -445,13 +445,30 @@ class InitMixin:
         record('5e_layout_scaling', step_started_at)
 
         step_started_at = time.perf_counter()
-        self.update_window = None
+        self.update_window = None  # 保留兼容（独立窗口方式已弃用，嵌入主窗口tab）
         self._update_window_state = []
         self._pending_test_list = None
         self._pending_inner_authenticated = False
         self._update_window_preload_scheduled = False
         self._pending_update_window_open = False
         self.resolusion_setting_window = None
+        step_started_at = record('5f_child_window_state', step_started_at)
+
+        # ---- 创建嵌入主窗口的游戏更新 tab（替代原独立弹窗）----
+        from launcher_lib.ui.update_game import create_embeddable_widget
+        game_update_container, self.update_game_ui = create_embeddable_widget()
+        self.update_game_ui.tabWidget.setStyleSheet(
+            self.update_game_ui.tabWidget.styleSheet() +  # 保留原有按钮样式
+            "\n#tabWidget_update::pane{ background-color: rgb(85, 0, 0); }"  # 统一背景色
+        )
+        self._game_update_tab_index = self.ui.tabWidget.count()
+        self.ui.tabWidget.addTab(game_update_container, "游戏更新")
+        # 初始化 Mixin 中的状态变量和信号绑定
+        self._init_game_update_tab(game_update_container)
+        self._apply_game_update_initial_style()
+        self.update_game_ui.tabWidget.setCurrentIndex(0)
+        log_info('[init_mixin.py] 游戏更新 tab 已创建并嵌入主窗口', force=True)
+
         log_info(
             '[init_mixin.py] InitMixin._init_ui_components: '
             'update_window = None，resolusion_setting_window = None（窗口启用懒加载）',
@@ -478,57 +495,49 @@ class InitMixin:
         )
 
     def _ensure_update_window(self):
-        """创建并缓存更新窗口；窗口构造本身不执行网络请求。"""
-        if self.update_window is None:
-            log_info('[init_mixin.py] InitMixin._ensure_update_window: 开始加载更新窗口', force=True)
-            from launcher_lib.ui.subwindows import Second
-            self.update_window = Second(paths=self.paths)
-            self.update_window.ui.pushButton.clicked.connect(self.update_games)
-            self.update_window.ui.pushButton_3.clicked.connect(self.first_runing_download)
-            self.update_window.ui.pushButton_4.clicked.connect(self.switch_version)
-            self.update_window.is_inner = self.is_inner
-            self._apply_update_window_style()
-            if self._pending_test_list is not None:
-                self.is_inner = self.update_window.update_inner_people_list(
-                    self._pending_test_list)
-                self.update_window.is_inner = self.is_inner
-                self._pending_test_list = None
-            if self._pending_inner_authenticated:
-                self.update_window.ui.label_4.setText(
-                    '您已成功认证')
-                self._pending_inner_authenticated = False
-            # 首次显示前应用当前主题；主题函数在窗口尚未创建时会直接返回。
-            for method_name, args in self._update_window_state:
-                getattr(self.update_window, method_name)(*args)
-            log_info('[init_mixin.py] InitMixin._ensure_update_window: 更新窗口加载完成', force=True)
-        else:
-            log_info('[init_mixin.py] InitMixin._ensure_update_window: 复用更新窗口', force=True)
-        return self.update_window
+        """兼容旧接口：返回 None（不再使用独立窗口方式）。
+        实际更新 UI 已嵌入主窗口 tab 中，通过 GameUpdateMixin 的方法操作。
+        """
+        return None
 
     def _preload_update_window(self):
-        """主窗口首帧之后预创建更新窗口，避免首次点击承担构造开销。"""
-        if self.update_window is not None or self._update_window_preload_scheduled:
+        """主窗口首帧之后预创建游戏更新 UI，避免首次点击承担构造开销。"""
+        if hasattr(self, 'update_game_ui') and self.update_game_ui is not None:
+            return
+        if self._update_window_preload_scheduled:
             return
         self._update_window_preload_scheduled = True
         try:
-            self._ensure_update_window()
-            log_info('[init_mixin.py] 更新游戏窗口预加载完成')
+            # 预加载已经通过 _preload_game_update 完成（调用 game_update_mixin）
+            self._preload_game_update()
         except Exception as exc:
-            log_warning(f'[init_mixin.py] 更新游戏窗口预加载失败，将在首次点击时重试: {exc}')
+            log_warning(f'[init_mixin.py] 更新游戏窗口预加载失败: {exc}')
 
     def _on_update_data_thread_finished(self):
         """云端版本数据线程完成后的主线程收尾。"""
         self.update_over = True
         log_info('[init_mixin.py] 云端更新数据线程已完成')
+        # 重放缓存的 UI 状态调用到已创建的 game_update UI
+        self._apply_pending_game_update_calls()
         if self._pending_update_window_open:
             self._pending_update_window_open = False
             self._show_update_window()
 
     def _cache_update_window_call(self, method_name, *args):
-        if self.update_window is None:
-            self._update_window_state.append((method_name, args))
-        else:
-            getattr(self.update_window, method_name)(*args)
+        """缓存对游戏更新 UI 的方法调用（委托给 GameUpdateMixin 的实现）"""
+        # 直接使用 GameUpdateMixin 的缓存/调用逻辑，避免递归
+        if not hasattr(self, 'update_game_ui') or self.update_game_ui is None:
+            if not hasattr(self, '_game_update_state'):
+                self._game_update_state = []
+            self._game_update_state.append((method_name, args))
+            return
+        getattr(self, method_name)(*args)
+
+    def _apply_game_update_initial_style(self):
+        """应用游戏更新 tab 的初始默认样式"""
+        ui = self.update_game_ui
+        # 设置 container 背景色与主窗口一致
+        ui.tabWidget.parent().setStyleSheet('background-color: rgb(85, 0, 0);')
 
     def _ensure_resolution_setting_window(self):
         """首次使用自定义分辨率时创建设置对话框。"""
