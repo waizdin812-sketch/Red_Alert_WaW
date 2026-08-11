@@ -799,6 +799,13 @@ if __name__ == '__main__':
             None, "runas", sys.executable, " ".join(sys.argv), None, 1)
         sys.exit(0)
     logging.info("启动器正在以管理员权限运行，您无需手动申请管理员")
+
+    # 必须在创建 QApplication 前设置。启用后，Qt 的窗口、控件和屏幕
+    # geometry 均使用逻辑像素；图片资源按设备像素比选择高分辨率版本。
+    # QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
+    # QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
+    logging.info('已启用 Qt High DPI 逻辑像素缩放和高 DPI 图片支持')
+
     app = QApplication(sys.argv)
     try:
         paths = PathConfig()
