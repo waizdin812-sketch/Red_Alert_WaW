@@ -186,36 +186,20 @@ class OnlineDetectThread(QThread):
                     try:
                         display_name = window.user_config.get('display_name', '').strip()
                         if display_name:
-                            # 读取 RA2MD.INI 中的 Handle
-                            import re as _re_nick
-                            _ini_lines = None
+                            # 读取 RA2MD.INI 中的 Handle（仅文件存在时才检查）
                             try:
-                                with open(window.inifile_path, 'r', encoding='utf-8', errors='ignore') as _f:
-                                    _ini_lines = _f.readlines()
-                            except Exception:
-                                pass
-                            if _ini_lines:
-                                _handle_val = None
-                                for _line in _ini_lines:
-                                    if _line.strip().startswith('Handle='):
-                                        _handle_val = _line.strip().split('=', 1)[1].rstrip(',').strip()
-                                        break
-                                if _handle_val:
-                                    # 解码 Handle：十六进制逗号分隔 → 字符串
-                                    try:
-                                        _parts = [p.strip() for p in _handle_val.split(',') if p.strip()]
-                                        _decoded = ''.join(chr(int(p, 16)) for p in _parts)
-                                        if _decoded != display_name:
-                                            log_warning(
-                                                f'[threads.py] OnlineDetectThread: 检测到昵称不一致！'
-                                                f'RA2MD.INI={_decoded}, 个人中心={display_name}，强制断开连接'
-                                            )
-                                            window.break_connection()
-                                            # 不 break，继续循环以保持断网检测有效
-                                    except Exception as _e_nick:
-                                        log_warning(f'[threads.py] OnlineDetectThread: 解码 Handle 失败 - {_e_nick}')
-                    except Exception as _e_check:
-                        log_warning(f'[threads.py] OnlineDetectThread: 昵称检查异常 - {_e_check}')
+                                if os.path.exists(window.inifile_path):
+                                    from launcher_lib.core.helpers import resolve_player_name_from_ini
+                                    _decoded = resolve_player_name_from_ini(window.inifile_path)
+                                    if _decoded != display_name:
+                                        log_warning(
+                                            f'[threads.py] OnlineDetectThread: 检测到昵称不一致！'
+                                            f'RA2MD.INI={_decoded}, 个人中心={display_name}，强制断开连接'
+                                        )
+                                        window.break_connection()
+                                        # 不 break，继续循环以保持断网检测有效
+                            except Exception as _e_nick:
+                                log_warning(f'[threads.py] OnlineDetectThread: 昵称检查异常 - {_e_nick}')
                 if running_false_time >= 5:
                     logging.info('未检测到游戏，断开连接...')
                     window.break_connection()

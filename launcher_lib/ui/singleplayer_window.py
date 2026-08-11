@@ -1017,6 +1017,8 @@ class SinglePlayerWindow(QDialog):
             lbl.setStyleSheet("color: #FFD400;")
             self.participant_grid.addWidget(lbl, 0, col)
         # 玩家左侧：只读标签，显示玩家名（不可选择）
+        from launcher_lib.core.helpers import resolve_player_name_from_ini
+
         def _resolve_player_name():
             p = self.parent()
             try:
@@ -1029,31 +1031,10 @@ class SinglePlayerWindow(QDialog):
                     return p.player_id
             except Exception:
                 pass
-            paths = []
+            inifile = None
             if p is not None and hasattr(p, 'inifile_path'):
-                paths.append(getattr(p, 'inifile_path'))
-            paths += ['./RA2MD.INI', 'RA2MD.INI']
-            for path in paths:
-                try:
-                    if path and os.path.exists(path):
-                        with open(path, 'r', encoding='utf-8', errors='ignore') as f:
-                            for line in f:
-                                if 'Handle' in line:
-                                    name = line.split('=')[1].replace(',\n', '')
-                                    parts = name.split(',')
-                                    final_name = ''
-                                    for k in parts:
-                                        try:
-                                            decimal_value = int(k, 16)
-                                            final_name += chr(decimal_value)
-                                        except Exception:
-                                            pass
-                                    if final_name:
-                                        return final_name
-                except Exception:
-                    continue
-            import random
-            return '玩家' + str(int(100000 * random.random()))
+                inifile = getattr(p, 'inifile_path')
+            return resolve_player_name_from_ini(inifile)
 
         player_name = _resolve_player_name()
         # 使用只读 combo 保留框体外观，同时禁止下拉和隐藏箭头

@@ -1305,19 +1305,9 @@ class GameMixin:
 
     def get_player_id(self):
         import random
-        data = self.read_file(self.inifile_path)
-        for d in data:
-            if 'Handle' in d:
-                name = d.split('=')[1]
-                name = name.replace(',\n', '')
-                break
-        lists = name.split(',')
-        final_name = ""
-        for k in lists:
-            decimal_value = int(k, 16)
-            char = chr(decimal_value)
-            final_name += char
-        self.player_id = final_name
+        from launcher_lib.core.helpers import resolve_player_name_from_ini
+        self.player_id = resolve_player_name_from_ini(self.inifile_path)
+        # 如果解析结果为空（不太可能），生成兜底 ID
         if self.player_id == '':
             random_number = str(int(10000000 * random.random())) + str(int(9999 * random.random()))
             self.player_id = random_number + '_undefined_id'
