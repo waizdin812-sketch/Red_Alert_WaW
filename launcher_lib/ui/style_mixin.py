@@ -94,14 +94,16 @@ class StyleMixin:
     """UI主题/样式切换相关方法的 Mixin"""
 
     def style_change_ui_show(self):
-        log_info('[style_mixin.py] StyleMixin.style_change_ui_show: 打开风格选择窗口')
+        """打开风格选择页面 —— 嵌入主窗口内显示"""
+        log_info('[style_mixin.py] StyleMixin.style_change_ui_show: 嵌入风格选择页面')
+
         def change_select_style():
             label = self.style_change_window.last_select
             if label is None:
                 return
             self.ui_state = label.property('ui_state')
             self.style_change()
-            self.style_change_window.close()
+            self._main_stack.setCurrentIndex(0)
 
         # 先断开旧信号，防止重复连接导致异常行为
         try:
@@ -121,14 +123,24 @@ class StyleMixin:
                 label.setStyleSheet(style_change_ui_show_style.format(image_path=image_path))
             self.style_change_window.last_select = label
 
-        # 连接信号
+        # 连接信号：确定→应用风格并返回主菜单；取消→直接返回主菜单
         self.style_change_window.confirm_button.clicked.connect(change_select_style)
-        self.style_change_window.cancel_button.clicked.connect(self.style_change_window.close)
+        self.style_change_window.cancel_button.clicked.connect(lambda: self._main_stack.setCurrentIndex(0))
 
-        # 设置双击回调：双击图片直接应用风格并关闭窗口
+        # 设置双击回调：双击图片直接应用风格并返回主菜单
         self.style_change_window._double_click_callback = change_select_style
 
-        self.style_change_window.show()
+        # 嵌入主窗口
+        self._create_embed_page(
+            self.style_change_window,
+            self._style_select_embed_layout,
+            self._style_select_embed_page,
+            '风格选择',
+            back_text='← 返回主菜单',
+        )
+        self._main_stack.setCurrentIndex(5)
+        # 触发一次 resize 以适配嵌入后的容器尺寸
+        self.style_change_window.resizeEvent(None)
         
     def style_change_single(self, color='#002A57', color3='#002A57', fontcolor='rgb(255, 255, 255)'):
         log_info(f'[style_mixin.py] StyleMixin.style_change_single: 应用单一风格 ui_state={self.ui_state}')

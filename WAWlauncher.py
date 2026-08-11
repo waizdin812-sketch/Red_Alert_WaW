@@ -195,6 +195,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._waw_global_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._waw_global_embed_layout.setSpacing(0)
         self._main_stack.addWidget(self._waw_global_embed_page)  # index 4
+        # 风格选择嵌入页
+        self._style_select_embed_page = QWidget()
+        self._style_select_embed_layout = QVBoxLayout(self._style_select_embed_page)
+        self._style_select_embed_layout.setContentsMargins(0, 0, 0, 0)
+        self._style_select_embed_layout.setSpacing(0)
+        self._main_stack.addWidget(self._style_select_embed_page)  # index 5
         self.setCentralWidget(self._main_stack)
         self._main_stack.setCurrentIndex(0)  # 默认显示主菜单
         self._embedded_singleplayer = False   # 当前是否处于嵌入式单人模式
@@ -810,7 +816,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 btn.setMinimumHeight(new_btn_h)
                 btn.setMaximumHeight(int(new_btn_h * 1.5))
 
-    def _create_embed_page(self, widget, embed_layout, embed_page, title_text):
+    def _create_embed_page(self, widget, embed_layout, embed_page, title_text, back_text='← 返回指挥官中心'):
         """通用方法：将一个独立窗口嵌入 QStackedWidget 页面。
         对 QMainWindow 会自动提取其 centralWidget 嵌入。"""
         from PyQt5.QtWidgets import QMainWindow
@@ -832,7 +838,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         top_layout.setContentsMargins(10, 0, 10, 0)
         top_layout.setSpacing(6)
 
-        back_btn = QPushButton('← 返回指挥官中心')
+        back_btn = QPushButton(back_text)
         back_btn.setStyleSheet(
             'QPushButton { color: #FFD400; background: transparent;'
             ' border: 1px solid #800000; border-radius: 3px;'
