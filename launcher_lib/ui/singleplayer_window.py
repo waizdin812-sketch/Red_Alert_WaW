@@ -12,6 +12,7 @@ import base64
 import json
 import tempfile
 import zipfile
+from collections import OrderedDict
 from urllib.request import urlretrieve
 
 from PyQt5 import QtCore, QtGui
@@ -574,7 +575,8 @@ class SinglePlayerWindow(QDialog):
         self.mix_lang = mix_lang  # langmd.mix 的 MixReader 实例（保留兼容）
         self.mix99 = mix99  # expandmd99.mix 的 MixReader 实例，用于读取 mpmodesmd.ini
         self._mix_maps = None  # expandmd96.mix 的 MixReader 实例，按需加载，用于读取地图文件提取预览图
-        self._preview_cache = {}  # 缓存已提取的预览图 {section_name: QPixmap}
+        self._preview_cache = OrderedDict()  # LRU 缓存（maxlen=30），避免无限增长
+        self._preview_cache_maxlen = 30
         self._recomputing = False  # _recompute_uniques 防重入标志，阻断信号风暴
 
         # 从 mix99 (expandmd99.mix) 中读取 mpmodesmd.ini，获取游戏模式配置
@@ -1720,6 +1722,9 @@ class SinglePlayerWindow(QDialog):
         # 使用公共模块获取带位置标记的预览图
         pixmap = get_map_preview_with_positions(mix_maps, section_name)
         if pixmap:
+            # LRU 淘汰：超过上限时移除最早插入的项
+            while len(self._preview_cache) >= self._preview_cache_maxlen:
+                self._preview_cache.popitem(last=False)
             self._preview_cache[section_name] = pixmap
         return pixmap
 
