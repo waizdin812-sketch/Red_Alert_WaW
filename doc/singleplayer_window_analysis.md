@@ -438,3 +438,4 @@ total_cells = (map_width * 2) * (map_height + map_width)
 | 2026-08-11 | #5 | ✅ 已修复 | Alliance 小队分配 bug：将"随机"小队标签先解析为具体值再按标签分组，每个唯一标签 = 一个独立联盟，不再将不同小队的 AI 误归入同一阵营。多人窗口不需要修复——其 `player_teams` 仅用于 UI 展示，`spawn.ini` 走 `[OtherN]` 直连模式不生成 Alliance 段 |
 | 2026-08-11 | #6 | ✅ 已修复 | 预览缓存内存泄漏：`_preview_cache` 从 `dict` 改为 `OrderedDict`，插入时检查长度超过 30 则 `popitem(last=False)` 淘汰最早项，避免无限增长 |
 | 2026-08-11 | #7 | ✅ 已修复 | CountryDelegate 泄漏：`_populate_country_combo` 中在设置新 delegate 前对旧 delegate 做 `isinstance(old, CountryDelegate)` 检查并 `deleteLater()`，避免每次 `_recompute_uniques` 重建时累计泄漏 |
+| 2026-08-11 | #9 | ✅ 已修复 | 音效池 QMediaPlayer 未释放：新增 `closeEvent`，遍历 `_sound_pools` 逐一 `stop()` + `deleteLater()` 后清空池子，避免反复开关窗口累积音频资源 |

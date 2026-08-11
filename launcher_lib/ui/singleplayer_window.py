@@ -707,6 +707,21 @@ class SinglePlayerWindow(QDialog):
         super().resizeEvent(event)
         self._rescale_current_preview()
 
+    def closeEvent(self, event):
+        """关闭窗口时释放音效池中的 QMediaPlayer，避免资源累积。"""
+        try:
+            for pool in self._sound_pools:
+                for p in pool:
+                    try:
+                        p.stop()
+                        p.deleteLater()
+                    except Exception:
+                        pass
+            self._sound_pools.clear()
+        except Exception:
+            pass
+        super().closeEvent(event)
+
     def _rescale_current_preview(self):
         """使用未缩放的原图刷新右下角地图预览，避免预加载尺寸被永久保留。"""
         pixmap = self._current_preview_pixmap
