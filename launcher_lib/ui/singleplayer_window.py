@@ -1593,14 +1593,6 @@ class SinglePlayerWindow(QDialog):
                 except Exception:
                     pass
 
-    def _on_ai_count_changed(self, index):
-        """AI数量改变时，显示/隐藏对应行"""
-        count = index + 1
-        for i, row in enumerate(self.ai_rows):
-            visible = i < count
-            for widget in row.values():
-                widget.setVisible(visible)
-
     def _update_position_options(self, maxplayers):
         """更新位置下拉框范围到 1..maxplayers，并重新计算位置互斥。"""
         try:
