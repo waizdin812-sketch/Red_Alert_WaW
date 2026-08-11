@@ -1129,24 +1129,23 @@ class SinglePlayerWindow(QDialog):
             lbl.setStyleSheet("color: #FFD400;")
             self.participant_grid.addWidget(lbl, 0, col)
         # 玩家左侧：只读标签，显示玩家名（不可选择）
-        from launcher_lib.core.helpers import resolve_player_name_from_ini
 
         def _resolve_player_name():
             p = self.parent()
             try:
-                if p is not None and hasattr(p, 'get_player_id'):
-                    try:
-                        p.get_player_id()
-                    except Exception:
-                        pass
                 if p is not None and hasattr(p, 'player_id') and p.player_id:
                     return p.player_id
             except Exception:
                 pass
-            inifile = None
-            if p is not None and hasattr(p, 'inifile_path'):
-                inifile = getattr(p, 'inifile_path')
-            return resolve_player_name_from_ini(inifile)
+            # 从个人中心获取；未注册则使用默认名 World at War
+            try:
+                if p is not None and hasattr(p, 'user_config'):
+                    display_name = p.user_config.get('display_name', '')
+                    if display_name and display_name.strip():
+                        return display_name.strip()
+            except Exception:
+                pass
+            return 'World at War'
 
         player_name = _resolve_player_name()
         # 使用只读 combo 保留框体外观，同时禁止下拉和隐藏箭头

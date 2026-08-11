@@ -1118,9 +1118,6 @@ class InitMixin:
 
         self.get_player_id()
 
-        # 检查个人中心昵称与 RA2MD.INI Handle 是否一致，不一致则同步
-        self._sync_display_name_to_handle()
-
         # 所有初始化完成后，启动后台线程
         self.my_thread.start()
         self.init_thread.start()
@@ -1134,60 +1131,6 @@ class InitMixin:
         if not self.game_thread.isRunning():
             self.game_thread.start()
             log_info('[init_mixin.py] InitMixin._start_game_detect_thread: 游戏检测线程已启动', force=True)
-
-    def _sync_display_name_to_handle(self):
-        """启动时检查个人中心昵称与 RA2MD.INI Handle 是否一致，不一致则同步写入。
-
-        Handle 格式：每个字符的十六进制值，逗号分隔，末尾加逗号。
-        例如昵称 "CC" → Handle=43,43,
-        """
-        try:
-            display_name = self.user_config.get('display_name', '').strip()
-            if not display_name:
-                # 未注册个人中心，不做任何操作
-                return
-
-            # 读取当前 RA2MD.INI 中的 Handle
-            current_handle_name = getattr(self, 'player_id', '')
-            if current_handle_name == display_name:
-                # 已一致，无需修改
-                log_info(f'[init_mixin.py] _sync_display_name_to_handle: 昵称已一致 ({display_name})，无需同步')
-                return
-
-            # 将 display_name 编码为 Handle 格式
-            hex_parts = [format(ord(c), 'X') for c in display_name]
-            new_handle_value = ','.join(hex_parts) + ','
-
-            # 读取 RA2MD.INI 文件内容
-            lines = self.read_file(self.inifile_path)
-            if lines is None:
-                log_warning('[init_mixin.py] _sync_display_name_to_handle: 无法读取 RA2MD.INI')
-                return
-
-            # 替换 Handle 行
-            new_lines = []
-            replaced = False
-            for line in lines:
-                if line.strip().startswith('Handle='):
-                    new_lines.append(f'Handle={new_handle_value}\r\n')
-                    replaced = True
-                else:
-                    new_lines.append(line)
-
-            if not replaced:
-                log_warning('[init_mixin.py] _sync_display_name_to_handle: RA2MD.INI 中未找到 Handle 行')
-                return
-
-            # 写回文件
-            with open(self.inifile_path, 'w', encoding='utf-8') as f:
-                f.writelines(new_lines)
-
-            # 同步更新内存中的 player_id
-            self.player_id = display_name
-            log_info(f'[init_mixin.py] _sync_display_name_to_handle: 已将 Handle 同步为 {display_name}（{new_handle_value}）', force=True)
-
-        except Exception as e:
-            log_warning(f'[init_mixin.py] _sync_display_name_to_handle: 同步 Handle 失败 - {e}')
 
     def sand_email(self):
         current_date = datetime.date.today()

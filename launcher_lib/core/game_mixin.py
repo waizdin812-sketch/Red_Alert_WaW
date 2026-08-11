@@ -1304,13 +1304,16 @@ class GameMixin:
             self.find_maximum_size_widgets(child)
 
     def get_player_id(self):
-        import random
-        from launcher_lib.core.helpers import resolve_player_name_from_ini
-        self.player_id = resolve_player_name_from_ini(self.inifile_path)
-        # 如果解析结果为空（不太可能），生成兜底 ID
-        if self.player_id == '':
-            random_number = str(int(10000000 * random.random())) + str(int(9999 * random.random()))
-            self.player_id = random_number + '_undefined_id'
+        # 玩家名直接从个人中心获取；未注册则使用默认名 World at War
+        # 由于现在 spawn 直启游戏不再经过游戏菜单，玩家无法自行修改名字，
+        # 因此不再需要从 RA2MD.INI 的 Handle 字段解码
+        display_name = ''
+        try:
+            if hasattr(self, 'user_config'):
+                display_name = self.user_config.get('display_name', '')
+        except Exception:
+            pass
+        self.player_id = display_name.strip() if display_name and display_name.strip() else 'World at War'
 
     def get_screen_wh(self, text):
         from launcher_lib.core.helpers import copyfile_force

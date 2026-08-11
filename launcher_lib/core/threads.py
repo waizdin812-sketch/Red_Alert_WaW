@@ -182,24 +182,6 @@ class OnlineDetectThread(QThread):
                         running_false_time += 1
                     else:
                         running_false_time = 0
-                    # 检查游戏内昵称（RA2MD.INI Handle）是否与个人中心昵称一致
-                    try:
-                        display_name = window.user_config.get('display_name', '').strip()
-                        if display_name:
-                            # 读取 RA2MD.INI 中的 Handle（仅文件存在时才检查）
-                            try:
-                                if os.path.exists(window.inifile_path):
-                                    from launcher_lib.core.helpers import resolve_player_name_from_ini
-                                    _decoded = resolve_player_name_from_ini(window.inifile_path)
-                                    if _decoded != display_name:
-                                        log_warning(
-                                            f'[threads.py] OnlineDetectThread: 检测到昵称不一致！'
-                                            f'RA2MD.INI={_decoded}, 个人中心={display_name}，强制断开连接'
-                                        )
-                                        window.break_connection()
-                                        # 不 break，继续循环以保持断网检测有效
-                            except Exception as _e_nick:
-                                log_warning(f'[threads.py] OnlineDetectThread: 昵称检查异常 - {_e_nick}')
                 if running_false_time >= 5:
                     logging.info('未检测到游戏，断开连接...')
                     window.break_connection()

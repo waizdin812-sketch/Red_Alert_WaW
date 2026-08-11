@@ -442,7 +442,8 @@ total_cells = (map_width * 2) * (map_height + map_width)
 | 2026-08-11 | #10 | ✅ 已修复 | 玩家颜色硬编码 Color=0：Settings 段写入时记录占位行索引，在 HouseColors 解析完成后用 `participants_color_resolved[1][1]`（玩家配色索引）回写替换 |
 | 2026-08-11 | #16 | ✅ 已修复 | closeEvent 未断开信号连接：关闭 `_singleplayer_window` 和 `_multiplayer_window` 前先 `disconnect()` 各自的 `game_start_requested` 信号，用 `try/except TypeError` 兜底 |
 | 2026-08-11 | #17 | ✅ 已修复 | 切换筛选跳回第一张地图：`_on_mode_filter_changed` 和 `_on_player_filter_changed` 在 repopulate 前保存当前地图 section，筛选后在列表中查找并恢复选中；找不到则回退第一项 |
-| 2026-08-11 | #18 | ✅ 已修复 | 玩家名解析逻辑 3 处重复：抽取 `resolve_player_name_from_ini(inifile_path)` 到 `helpers.py` 作为公共函数；`singleplayer_window._resolve_player_name` 闭包、`game_mixin.get_player_id`、`threads.OnlineDetectThread` 三处统一调用 |
+| 2026-08-11 | #18 | ✅ 已修复 | 玩家名解析逻辑 3 处重复 → 最终统一为从 `user_config.display_name` 获取（参见下方 RA2MD.INI 解耦） |
 | 2026-08-11 | #19 | ✅ 已修复 | `_generate_spawn_ini` 索引越界风险 + 隐藏国家：`_build_country_list` 构建 `_country_id_to_name` 反向映射，id 最大国家（如 ID 31）从下拉框排除仅可通过随机获取；`country_id` 随机范围改用 `self._max_country_id`；名称解析统一走 `country_name_for_id()` 反向查找替代 `country_list[x+1]` 硬索引；AI 行消除 `country_id` 重复调用 |
 | 2026-08-11 | #21 | ✅ 已修复 | `_on_ai_count_changed` 死代码删除：该方法定义后从未被连接或调用（实际 AI 行控制由 `_set_ai_count` 完成），已移除 |
 | 2026-08-11 | #23 | ✅ 已修复 | 窗口复用未重置 UI：新增 `_has_been_shown` 标志位 + `show()` 重写，重新打开时自动调用 `_reset_ui_to_defaults()` 将筛选器、玩家配置、滑动条、复选框、AI 行全部恢复为初始默认值；首次 show（含预加载）不触发重置 |
+| 2026-08-11 | - | ✅ 已修复 | **RA2MD.INI 解耦**：spawn 直启游戏后不再经过游戏菜单，玩家无法自行修改名字。`get_player_id()` 改为从 `user_config.display_name` 获取，未注册默认 `'World at War'`；删除 `_sync_display_name_to_handle()`（57行）、threads 中暱称一致性检查（20行）、`resolve_player_name_from_ini()`（42行），4 个文件共移除 ~120 行死代码 |
