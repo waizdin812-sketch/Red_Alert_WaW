@@ -2892,14 +2892,37 @@ class SinglePlayerWindow(QDialog):
                 ai_team_vals[i] = ai_team
 
             # 找出与玩家同队的AI索引（当玩家选择了明确小队）
-            player_allies = []
-            if not _is_random(player_team):
-                for i, t in ai_team_vals.items():
-                    if t == player_team:
-                        player_allies.append(i)
+            # 构建小队列表（每个小队为一组 house 索引）
+            # 先将"随机"小队解析为具体标签，避免将不同小队的 AI 误归为同一阵营
+            resolved_teams = {}  # {house_idx: team_label}
 
-            # 情况3：玩家与所有AI为同一小队 -> 阻止开始
-            if ai_count > 0 and len(player_allies) == ai_count:
+            # 收集所有已使用的明确小队标签，用于"随机"分配
+            explicit_labels = set()
+            if not _is_random(player_team):
+                explicit_labels.add(player_team)
+            for i, t in ai_team_vals.items():
+                if not _is_random(t):
+                    explicit_labels.add(t)
+
+            # 为"随机"的参与者分配小队标签
+            available_labels = list(explicit_labels) if explicit_labels else ['A', 'B']
+            actual_player_team = player_team if not _is_random(player_team) else random.choice(available_labels)
+            for i in ai_indices:
+                t = ai_team_vals[i]
+                if _is_random(t):
+                    resolved_teams[i] = random.choice(available_labels)
+                else:
+                    resolved_teams[i] = t
+
+            # 按解析后的小队标签分组，每个标签 = 一个独立联盟
+            from collections import defaultdict
+            team_groups = defaultdict(list)
+            team_groups[actual_player_team].append(1)  # 玩家
+            for i, label in resolved_teams.items():
+                team_groups[label].append(i)
+
+            # 检查：所有 AI 与玩家同队 -> 阻止开始
+            if ai_count > 0 and len(team_groups.get(actual_player_team, [])) - 1 == ai_count:
                 try:
                     self._show_message_box(
                         QMessageBox.Warning, '提示框',
@@ -2908,41 +2931,8 @@ class SinglePlayerWindow(QDialog):
                     print('玩家与所有AI都在同一小队，无法开始游戏。')
                 return False
 
-            # 构建小队列表（每个小队为一组 house 索引）
-            teams = []
-            if not _is_random(player_team):
-                # 玩家选择了明确小队
-                if player_allies and len(player_allies) == ai_count:
-                    # handled earlier as error
-                    pass
-                elif player_allies:
-                    teams.append([1] + player_allies)
-                    others = [i for i in ai_indices if i not in player_allies]
-                    if others:
-                        teams.append(others)
-                else:
-                    # 玩家明确选择但没有AI与之同队 -> player alone, all AI together
-                    teams.append([1])
-                    if ai_indices:
-                        teams.append(ai_indices)
-            else:
-                # 玩家随机：根据 AI 中是否存在明确小队决定
-                explicit_ai = [i for i, t in ai_team_vals.items() if not _is_random(t)]
-                if not explicit_ai:
-                    # 所有 AI 也随机 -> player alone, all AI together
-                    teams.append([1])
-                    if ai_indices:
-                        teams.append(ai_indices)
-                else:
-                    # 存在至少一个明确小队：以出现最多的明确小队标签作为主队 C
-                    from collections import Counter
-                    labels = [ai_team_vals[i] for i in explicit_ai]
-                    most_common = Counter(labels).most_common(1)[0][0]
-                    teamC = [i for i, t in ai_team_vals.items() if _is_random(t) or t == most_common]
-                    # player 单独为一队，其他（包含随机和匹配 most_common 的 AI）为另一队
-                    teams.append([1])
-                    if teamC:
-                        teams.append(teamC)
+            # 转换为 teams 列表格式（每个子列表 = 一个独立联盟）
+            teams = [group for group in team_groups.values() if group]
 
             # 建立 house -> 同队成员 列表（不包含自身）
             house_to_allies = {}

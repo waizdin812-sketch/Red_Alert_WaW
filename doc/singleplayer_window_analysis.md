@@ -435,3 +435,4 @@ total_cells = (map_width * 2) * (map_height + map_width)
 | 2026-08-10 | - | ✅ 已修复 | 多人游戏同样接入一次性战绩监控：`MultiPlayerWindow` 新增 `game_start_requested` 信号 → `_on_multiplayer_start` 启动 `GameDetectThread`（one-shot）；与多人窗口自有的简易进程监控并行不冲突 |
 | 2026-08-10 | #24 | ✅ 已修复 | 国家下拉框闪烁：`SoundComboBox.showPopup()` 先播放音效再 `super().showPopup()`，音效播放时 Qt 处理事件 → `_recompute_uniques()` 的 `clear()` 调用关闭 popup → popup 再被打开，造成闪烁。修复为 `super().showPopup()` 先打开 popup，用 `QTimer.singleShot(0, ...)` 延迟音效 |
 | 2026-08-10 | #4 | ✅ 已修复 | 重构参与者表格：新增 `_populate_color_combo` / `_populate_position_combo` 两个 helper 方法消除 ~200 行重复代码；`_recompute_uniques` 加 `_recomputing` 防重入守卫阻断信号风暴；`_recompute_position_availability` / `_update_position_options` 统一使用 helper；文件从 2848 行减至 2737 行 |
+| 2026-08-11 | #5 | ✅ 已修复 | Alliance 小队分配 bug：将"随机"小队标签先解析为具体值再按标签分组，每个唯一标签 = 一个独立联盟，不再将不同小队的 AI 误归入同一阵营。多人窗口不需要修复——其 `player_teams` 仅用于 UI 展示，`spawn.ini` 走 `[OtherN]` 直连模式不生成 Alliance 段 |
