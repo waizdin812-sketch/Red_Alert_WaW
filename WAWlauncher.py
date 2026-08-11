@@ -201,9 +201,16 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._style_select_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._style_select_embed_layout.setSpacing(0)
         self._main_stack.addWidget(self._style_select_embed_page)  # index 5
+        # 多人联机大厅嵌入页
+        self._multiplayer_embed_page = QWidget()
+        self._multiplayer_embed_layout = QVBoxLayout(self._multiplayer_embed_page)
+        self._multiplayer_embed_layout.setContentsMargins(0, 0, 0, 0)
+        self._multiplayer_embed_layout.setSpacing(0)
+        self._main_stack.addWidget(self._multiplayer_embed_page)  # index 6
         self.setCentralWidget(self._main_stack)
         self._main_stack.setCurrentIndex(0)  # 默认显示主菜单
         self._embedded_singleplayer = False   # 当前是否处于嵌入式单人模式
+        self._embedded_multiplayer = False    # 当前是否处于嵌入式多人模式
         self._commander_mode = False          # 当前是否处于指挥官中心模式
 
         # ---- 动态添加"指挥官中心"按钮到侧边栏（在单人游戏按钮之后）----

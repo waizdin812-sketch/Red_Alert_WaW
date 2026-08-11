@@ -197,8 +197,8 @@ class GameMixin:
         self.ui.tabWidget.setCurrentIndex(4)
 
     def start_game(self):
-        """打开多人游戏（联机遭遇战）配置窗口"""
-        log_info('[game_mixin.py] GameMixin.start_game: 打开多人游戏窗口', force=True)
+        """打开多人游戏（联机遭遇战）—— 嵌入主窗口内显示"""
+        log_info('[game_mixin.py] GameMixin.start_game: 嵌入多人联机大厅', force=True)
         try:
             if not self._ensure_mix_data_ready():
                 QMessageBox.information(self, '提示', '游戏数据尚未准备完成，请稍后再试。')
@@ -263,13 +263,82 @@ class GameMixin:
                 )
                 # 连接游戏开始信号 → 启动一次性战绩监控线程
                 self._multiplayer_window.game_start_requested.connect(self._on_multiplayer_start)
-            self._multiplayer_window.show()
-            self._multiplayer_window.raise_()
-            self._multiplayer_window.activateWindow()
+                # 嵌入主窗口
+                self._embed_multiplayer_lobby()
+            else:
+                # 窗口已存在且嵌入过，直接切到嵌入页
+                if self._embedded_multiplayer and self._multiplayer_window.isVisible():
+                    self._main_stack.setCurrentIndex(6)
+                    return
+                # 窗口被 n2n 掉线自动关闭过，需重新嵌入
+                self._embed_multiplayer_lobby()
         except Exception as e:
-            log_error('[game_mixin.py] GameMixin.start_game: 打开多人游戏窗口错误')
+            log_error('[game_mixin.py] GameMixin.start_game: 嵌入多人联机窗口错误')
             logging.critical(repr(e))
             error_msg(e)
+
+    def _embed_multiplayer_lobby(self):
+        """将已创建的多人联机窗口嵌入主窗口 stacked widget 页面 6"""
+        mp = self._multiplayer_window
+        if mp is None:
+            return
+
+        def _on_mp_return():
+            """多人嵌入页面返回到主菜单"""
+            self._main_stack.setCurrentIndex(0)
+
+        # 移除 QDialog 窗口标志，转为普通 widget
+        mp.setWindowFlags(QtCore.Qt.Widget)
+        mp.setParent(self._multiplayer_embed_page)
+
+        embed_container = QWidget()
+        embed_layout = QVBoxLayout(embed_container)
+        embed_layout.setContentsMargins(0, 0, 0, 0)
+        embed_layout.setSpacing(0)
+
+        # 顶部返回栏
+        top_bar = QWidget()
+        top_bar.setFixedHeight(36)
+        top_bar.setStyleSheet(
+            'background-color: #1a0000; border-bottom: 1px solid #800000;')
+        top_layout = QHBoxLayout(top_bar)
+        top_layout.setContentsMargins(10, 0, 10, 0)
+        top_layout.setSpacing(6)
+
+        back_btn = QtWidgets.QPushButton('← 返回主菜单')
+        back_btn.setStyleSheet(
+            'QPushButton { color: #FFD400; background: transparent;'
+            ' border: 1px solid #800000; border-radius: 3px;'
+            ' font: 10pt "Microsoft YaHei"; padding: 2px 12px; }'
+            'QPushButton:hover { background: #330000; }')
+        back_btn.clicked.connect(_on_mp_return)
+        top_layout.addWidget(back_btn)
+
+        title_label = QtWidgets.QLabel('多人联机大厅')
+        title_label.setStyleSheet(
+            'color: #FFD400; font: 11pt "Microsoft YaHei"; background: transparent;')
+        top_layout.addWidget(title_label)
+        top_layout.addStretch()
+        embed_layout.addWidget(top_bar)
+
+        # 多人联机主体
+        embed_layout.addWidget(mp, 1)
+
+        # 嵌入后若窗口因 n2n 断开等原因调用 close()，自动切回主菜单
+        # 继承自 QDialog.close() → 会隐藏自己并 emit rejected
+        mp.rejected.connect(_on_mp_return)
+
+        # 清空旧布局，放入新容器
+        self._clear_layout(self._multiplayer_embed_layout)
+        self._multiplayer_embed_layout.addWidget(embed_container)
+
+        # 切换到嵌入页面
+        self._main_stack.setCurrentIndex(6)
+        self._embedded_multiplayer = True
+
+        # 确保窗口显示
+        mp.show()
+        mp.ensurePolished()
     def start_singleplayer(self):
         """打开单人游戏（遭遇战）配置 —— 嵌入主窗口内，而非弹出独立对话框"""
         self._singleplayer_debug_log('用户点击单人游戏按钮：进入 start_singleplayer（嵌入模式）')
