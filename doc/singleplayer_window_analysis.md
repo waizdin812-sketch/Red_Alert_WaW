@@ -441,3 +441,4 @@ total_cells = (map_width * 2) * (map_height + map_width)
 | 2026-08-11 | #9 | ✅ 已修复 | 音效池 QMediaPlayer 未释放：新增 `closeEvent`，遍历 `_sound_pools` 逐一 `stop()` + `deleteLater()` 后清空池子，避免反复开关窗口累积音频资源 |
 | 2026-08-11 | #10 | ✅ 已修复 | 玩家颜色硬编码 Color=0：Settings 段写入时记录占位行索引，在 HouseColors 解析完成后用 `participants_color_resolved[1][1]`（玩家配色索引）回写替换 |
 | 2026-08-11 | #16 | ✅ 已修复 | closeEvent 未断开信号连接：关闭 `_singleplayer_window` 和 `_multiplayer_window` 前先 `disconnect()` 各自的 `game_start_requested` 信号，用 `try/except TypeError` 兜底 |
+| 2026-08-11 | #17 | ✅ 已修复 | 切换筛选跳回第一张地图：`_on_mode_filter_changed` 和 `_on_player_filter_changed` 在 repopulate 前保存当前地图 section，筛选后在列表中查找并恢复选中；找不到则回退第一项 |

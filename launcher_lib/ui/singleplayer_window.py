@@ -1502,30 +1502,58 @@ class SinglePlayerWindow(QDialog):
 
     def _on_mode_filter_changed(self, index):
         """Mode filter changed: repopulate map list."""
+        # 保存当前选中地图的 section 名，用于筛选后恢复选择
+        current_section = None
+        current_item = self.map_list_widget.currentItem()
+        if current_item is not None:
+            current_section = current_item.data(Qt.UserRole)
+
         # retrieve the raw mode key stored in userData; None means '全部'
         mode_key = self.mode_filter_combo.currentData()
         player_key = self.player_filter_combo.currentData() if hasattr(self, 'player_filter_combo') else None
         self._populate_map_list_widget(mode_key, player_key)
-        # 选中第一项（blockSignals 避免触发 currentRowChanged → 意外音效2）
+
+        # 在筛选后的列表中查找之前选中的地图，找不到则回退到第一项
+        target_row = 0
+        if current_section is not None and self.map_list_widget.count() > 0:
+            for r in range(self.map_list_widget.count()):
+                item = self.map_list_widget.item(r)
+                if item is not None and item.data(Qt.UserRole) == current_section:
+                    target_row = r
+                    break
+
         if self.map_list_widget.count() > 0:
             self.map_list_widget.blockSignals(True)
-            self.map_list_widget.setCurrentRow(0)
+            self.map_list_widget.setCurrentRow(target_row)
             self.map_list_widget.blockSignals(False)
-            # 手动触发地图选中逻辑（信号被阻断，需手动调用）
-            self._on_map_selected(0)
+            self._on_map_selected(target_row)
 
     def _on_player_filter_changed(self, index):
         """Player count filter changed: repopulate map list."""
+        # 保存当前选中地图的 section 名，用于筛选后恢复选择
+        current_section = None
+        current_item = self.map_list_widget.currentItem()
+        if current_item is not None:
+            current_section = current_item.data(Qt.UserRole)
+
         player_key = self.player_filter_combo.currentData()
         mode_key = self.mode_filter_combo.currentData() if hasattr(self, 'mode_filter_combo') else None
         self._populate_map_list_widget(mode_key, player_key)
-        # 选中第一项（blockSignals 避免触发 currentRowChanged → 意外音效2）
+
+        # 在筛选后的列表中查找之前选中的地图，找不到则回退到第一项
+        target_row = 0
+        if current_section is not None and self.map_list_widget.count() > 0:
+            for r in range(self.map_list_widget.count()):
+                item = self.map_list_widget.item(r)
+                if item is not None and item.data(Qt.UserRole) == current_section:
+                    target_row = r
+                    break
+
         if self.map_list_widget.count() > 0:
             self.map_list_widget.blockSignals(True)
-            self.map_list_widget.setCurrentRow(0)
+            self.map_list_widget.setCurrentRow(target_row)
             self.map_list_widget.blockSignals(False)
-            # 手动触发地图选中逻辑（信号被阻断，需手动调用）
-            self._on_map_selected(0)
+            self._on_map_selected(target_row)
 
     def _set_ai_count(self, ai_count):
         """Enable/disable AI rows according to ai_count (number of active AIs).
