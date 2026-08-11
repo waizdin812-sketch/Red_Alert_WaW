@@ -581,11 +581,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         right_w = splitter_w - left_w
         self.ui.splitter.setSizes([left_w, right_w])
 
-        # --- 2. 计算缩放因子 ---
-        cur_w = self.width()
-        cur_h = self.height()
-        sx = cur_w / self._BASE_WIDTH
-        sy = cur_h / self._BASE_HEIGHT
+        # --- 2. 计算缩放因子（使用物理像素，兼容 HighDPI 缩放） ---
+        ratio = self.devicePixelRatio()
+        phys_w = self.width() * ratio
+        phys_h = self.height() * ratio
+        sx = phys_w / self._BASE_WIDTH
+        sy = phys_h / self._BASE_HEIGHT
         scale = min(sx, sy)  # 取较小值保持等比例
 
         # --- 3. 右侧菜单栏按钮等比例缩放 ---
