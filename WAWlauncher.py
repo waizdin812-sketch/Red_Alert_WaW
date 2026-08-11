@@ -731,8 +731,16 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if self._waw_global_data_window is not None:
             self._waw_global_data_window.close()
         if self._singleplayer_window is not None:
+            try:
+                self._singleplayer_window.game_start_requested.disconnect()
+            except TypeError:
+                pass
             self._singleplayer_window.close()
         if self._multiplayer_window is not None:
+            try:
+                self._multiplayer_window.game_start_requested.disconnect()
+            except TypeError:
+                pass
             self._multiplayer_window.close()
         log_info('[WAWlauncher_1.32.py] closeEvent: 启动器关闭完成', force=True)
 
