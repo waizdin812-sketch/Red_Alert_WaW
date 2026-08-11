@@ -244,21 +244,36 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             QtCore.QTimer.singleShot(100, self._preload_update_window)
 
     def _apply_fixed_screen_size(self):
-        """按设计宽高比固定窗口，使其面积约占可用区域的二分之一。"""
+        """按设计宽高比固定窗口，使其面积约占可用区域的二分之一。
+
+        在物理像素空间计算窗口尺寸（消除 DPI 缩放差异），
+        再用 setFixedSize 设置逻辑像素尺寸（AA_EnableHighDpiScaling 模式下由 Qt 自动渲染）。
+        """
         screen = QApplication.primaryScreen()
         if screen is None:
             return
         available = screen.availableGeometry()
+        ratio = screen.devicePixelRatio()
+
+        # ---- 在物理像素空间计算，确保跨分辨率和 DPI 下窗口物理大小一致 ----
+        phys_avail_w = available.width() * ratio
+        phys_avail_h = available.height() * ratio
+
         aspect_ratio = self._BASE_WIDTH / self._BASE_HEIGHT
-        target_area = available.width() * available.height() / 2
-        width = max(1, int((target_area * aspect_ratio) ** 0.5))
-        height = max(1, int(width / aspect_ratio))
+        target_area = phys_avail_w * phys_avail_h / 2
+        phys_width = max(1, int((target_area * aspect_ratio) ** 0.5))
+        phys_height = max(1, int(phys_width / aspect_ratio))
 
         # 极端纵横比屏幕上优先保证窗口完全位于可用区域内。
-        if width > available.width() or height > available.height():
-            fit_scale = min(available.width() / width, available.height() / height)
-            width = max(1, int(width * fit_scale))
-            height = max(1, int(height * fit_scale))
+        if phys_width > phys_avail_w or phys_height > phys_avail_h:
+            fit_scale = min(phys_avail_w / phys_width, phys_avail_h / phys_height)
+            phys_width = max(1, int(phys_width * fit_scale))
+            phys_height = max(1, int(phys_height * fit_scale))
+
+        # ---- 转回逻辑像素，供 Qt setFixedSize 使用 ----
+        width = max(1, int(phys_width / ratio))
+        height = max(1, int(phys_height / ratio))
+
         self.setFixedSize(width, height)
         self.move(
             available.x() + (available.width() - width) // 2,
@@ -266,7 +281,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         )
         log_info(
             '[WAWlauncher_1.32.py] 主窗口已按1366:986固定，面积约为可用区域的1/2：'
-            f'{width}x{height}，可用区域={available.width()}x{available.height()}'
+            f'逻辑={width}x{height}，物理≈{int(phys_width)}x{int(phys_height)}，'
+            f'可用区域逻辑={available.width()}x{available.height()}，'
+            f'devicePixelRatio={ratio:.2f}'
         )
 
     # ============================================================
@@ -810,8 +827,8 @@ if __name__ == '__main__':
 
     # 必须在创建 QApplication 前设置。启用后，Qt 的窗口、控件和屏幕
     # geometry 均使用逻辑像素；图片资源按设备像素比选择高分辨率版本。
-    # QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
-    # QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
+    QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
+    QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
     logging.info('已启用 Qt High DPI 逻辑像素缩放和高 DPI 图片支持')
 
     app = QApplication(sys.argv)
