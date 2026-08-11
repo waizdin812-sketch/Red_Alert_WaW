@@ -802,8 +802,30 @@ class SinglePlayerWindow(QDialog):
         return result
 
     def _build_country_list(self):
-        """构建国家名称列表"""
-        return ['随机'] + list(self.country_mapping.keys())
+        """构建国家名称列表（不含"隐藏"国家），同时构建 id→name 反向映射。
+
+        country_mapping 中 id 最大的国家被视为"隐藏"国家，
+        不出现在下拉框中，只能通过"随机"碰运气获取。
+        """
+        # 构建 id → name 反向映射（包含所有国家，包括隐藏的）
+        self._country_id_to_name = {}
+        for name, info in self.country_mapping.items():
+            try:
+                cid = int(info.get('id', 0))
+                self._country_id_to_name[cid] = name
+            except Exception:
+                pass
+
+        # 找出 id 最大的国家（隐藏国家）
+        if self._country_id_to_name:
+            self._max_country_id = max(self._country_id_to_name.keys())
+        else:
+            self._max_country_id = 0
+
+        # 下拉框列表：排除隐藏国家
+        hidden_name = self._country_id_to_name.get(self._max_country_id, None)
+        visible_countries = [n for n in self.country_mapping.keys() if n != hidden_name]
+        return ['随机'] + visible_countries
 
     def _load_mode_name_mapping(self):
         """Load mode_name_mapping from available info.json locations.
@@ -2719,10 +2741,21 @@ class SinglePlayerWindow(QDialog):
             def country_id(name):
                 try:
                     if name == '随机':
-                        return random.randint(0, 30)
+                        return random.randint(0, self._max_country_id)
                     return int(self.country_mapping.get(name, {}).get('id', 0))
                 except Exception:
                     return 0
+
+            def country_name_for_id(cid):
+                """根据国家 ID 获取名称，优先从 country_mapping 反向查找。"""
+                # 先从反向映射查（覆盖隐藏国家）
+                if hasattr(self, '_country_id_to_name') and cid in self._country_id_to_name:
+                    return self._country_id_to_name[cid]
+                # 兜底：从 country_list 索引取值（排除"随机"项）
+                idx = cid + 1
+                if hasattr(self, 'country_list') and 0 <= idx < len(self.country_list):
+                    return self.country_list[idx]
+                return '未知'
 
             def pos_value(v):
                 try:
@@ -2753,7 +2786,7 @@ class SinglePlayerWindow(QDialog):
             player_country_name = player.get("country", "随机")
             player_country_id = country_id(player_country_name)
             if player_country_name == '随机':
-                player_country_name = self.country_list[player_country_id + 1]
+                player_country_name = country_name_for_id(player_country_id)
             lines.append(f'Side={player_country_id} ; {player_country_name}')
             lines.append('IsSpectator=False')
             _color_line_pos = len(lines)
@@ -2838,9 +2871,10 @@ class SinglePlayerWindow(QDialog):
             # player is Multi1
             for idx, ai in enumerate(ai_list, start=2):
                 ai_country_name = ai.get("country", "随机")
+                ai_country_id = country_id(ai_country_name)
                 if ai_country_name == '随机':
-                    ai_country_name = self.country_list[country_id(ai_country_name) + 1]
-                lines.append(f'Multi{idx}={country_id(ai_country_name)} ; {ai_country_name}')
+                    ai_country_name = country_name_for_id(ai_country_id)
+                lines.append(f'Multi{idx}={ai_country_id} ; {ai_country_name}')
             lines.append('')
 
             # HouseColors
