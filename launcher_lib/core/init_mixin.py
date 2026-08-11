@@ -459,7 +459,7 @@ class InitMixin:
         game_update_container, self.update_game_ui = create_embeddable_widget()
         self.update_game_ui.tabWidget.setStyleSheet(
             self.update_game_ui.tabWidget.styleSheet() +  # 保留原有按钮样式
-            "\n#tabWidget_update::pane{ background-color: rgb(85, 0, 0); }"  # 统一背景色
+            "\n#tabWidget_update::pane{ background-color: rgba(0,0,0,0); }"  # 透明背景
         )
         self._game_update_tab_index = self.ui.tabWidget.count()
         self.ui.tabWidget.addTab(game_update_container, "游戏更新")
@@ -537,7 +537,7 @@ class InitMixin:
         """应用游戏更新 tab 的初始默认样式"""
         ui = self.update_game_ui
         # 设置 container 背景色与主窗口一致
-        ui.tabWidget.parent().setStyleSheet('background-color: rgb(85, 0, 0);')
+        ui.tabWidget.parent().setStyleSheet('background-color: rgba(0,0,0,0);')
 
     def _ensure_resolution_setting_window(self):
         """首次使用自定义分辨率时创建设置对话框。"""
