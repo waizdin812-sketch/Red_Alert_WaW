@@ -937,7 +937,7 @@ class KanbanniangMixin:
         def _check_create_inputs():
             qq_ok = qq_input.text().strip().isdigit() and len(qq_input.text().strip()) >= 5
             nick = nickname_input.text().strip()
-            nick_ok = bool(_re.match(r'^[A-Za-z0-9]{2,16}$', nick))
+            nick_ok = bool(_re.match(r'^[A-Za-z0-9_]{2,16}$', nick))
             code_ok = bool(_re.match(r'^\d{6}$', verify_code_input.text().strip()))
             btn_create.setEnabled(qq_ok and nick_ok and code_ok)
             # 获取验证码按钮：QQ号合法且当前没在倒计时中才启用
@@ -1074,9 +1074,18 @@ class KanbanniangMixin:
             result_label.setText('⏳ 正在校验 QQ 号并发送验证码，请稍候...')
             _start_countdown(60)
 
-            # 生成 6 位验证码并记录
+            # 检查是否已有有效验证码（避免用户重复获取后输错旧码）
             import random as _random
             import time as _time
+            existing_record = _verify_records.get(qq)
+            if existing_record:
+                _existing_code, _existing_expire = existing_record
+                if _time.time() < _existing_expire:
+                    result_label.setStyleSheet('color: #ffcc66;')
+                    result_label.setText(
+                        f'⚠️ 当前已有一个有效验证码未过期，重新获取将覆盖旧码。\n'
+                        f'请确认之前发送的验证码是否已失效再重新获取。'
+                    )
             code = f'{_random.randint(0, 999999):06d}'
             expire_at = _time.time() + 600  # 10 分钟
             _verify_records[qq] = (code, expire_at)
@@ -1203,6 +1212,9 @@ class KanbanniangMixin:
                 result_label.setText(f'⏳ 正在检查并注册用户码，请稍候...')
             btn_create.setEnabled(False)
 
+            # 在主线程中提前读取昵称，避免子线程直接访问 Qt widget
+            _nick = nickname_input.text().strip()
+
             def _do_register():
                 from launcher_lib.core.supabase_client import (
                     register_user_code, _make_request
@@ -1217,7 +1229,6 @@ class KanbanniangMixin:
                     existing_code = existing_records[0].get('user_code', '')
                     _signals.register_exists.emit(existing_code, qq)
                     return
-                _nick = nickname_input.text().strip()
                 ok = register_user_code(new_code, qq, display_name=_nick)
                 _signals.register_done.emit(ok, new_code)
 
@@ -1350,7 +1361,9 @@ class KanbanniangMixin:
                 recover_result_label.setText('❌ 用户码不存在，请检查是否输入正确。')
                 return
             # 拉取进度，以云端为准直接覆盖本地缓存
+            progress_synced = False
             if progress:
+                progress_synced = True
                 cloud_days = progress.get('sign_in_days', 0)
                 self.sign_in_days = cloud_days
                 self.user_config.set('sign_in_days', cloud_days)
@@ -1462,8 +1475,15 @@ class KanbanniangMixin:
                 'color: #66ff99; font: bold 10pt "Microsoft YaHei"; '
                 'background: #0d0d1a; border-radius: 4px; padding: 6px 10px;'
             )
-            recover_result_label.setText('✅ 登录成功！进度已同步，可关闭此窗口。')
-            recover_result_label.setStyleSheet('color: #66ff99;')
+            if progress_synced:
+                recover_result_label.setText('✅ 登录成功！进度已同步，可关闭此窗口。')
+                recover_result_label.setStyleSheet('color: #66ff99;')
+            else:
+                recover_result_label.setText(
+                    '⚠️ 登录成功但云端进度同步失败（可能网络不佳）。\n'
+                    '已使用本地缓存数据，联网后云端进度会自动同步。'
+                )
+                recover_result_label.setStyleSheet('color: #ffcc66;')
             # 登录成功：关闭用户码界面，打开个人中心
             dialog.accept()
             self._open_personal_center()
@@ -1576,7 +1596,10 @@ class KanbanniangMixin:
                 else:
                     find_result_label.setText(
                         f'⚠️ 查询成功，但邮件发送失败（可能网络不佳）。\n'
-                        f'请稍后重试，或联系管理员。'
+                        f'建议：\n'
+                        f'  1. 稍后重新点击【发送用户码到 QQ 邮箱】重试\n'
+                        f'  2. 检查您的 QQ 邮箱是否开启了反垃圾邮件功能\n'
+                        f'  3. 如果多次失败，可联系管理员人工找回'
                     )
             else:
                 find_result_label.setText(
@@ -1710,12 +1733,20 @@ class KanbanniangMixin:
                 'color: #aaaaaa; font: bold 10pt "Microsoft YaHei"; '
                 'background: #0d0d1a; border-radius: 4px; padding: 6px 10px;'
             )
-            logout_result_label.setText(
-                '✅ 注销成功！本地数据已全部清除。\n'
-                '您现在可以重新注册或登录其他用户码。'
-            )
-            logout_result_label.setStyleSheet('color: #66ff99;')
-            log_info(f'[kanbanniang_mixin.py] on_logout: 注销完成 {code} cloud_ok={cloud_ok}')
+            if cloud_ok:
+                logout_result_label.setText(
+                    '✅ 注销成功！云端数据已删除，本地数据已全部清除。\n'
+                    '您现在可以重新注册或登录其他用户码。'
+                )
+            else:
+                logout_result_label.setText(
+                    '⚠️ 本地数据已清除，但云端删除失败（可能网络不佳）。\n'
+                    '云端数据可能仍然保留，建议稍后在联网状态下重新登录后再注销。\n'
+                    '您现在可以重新注册或登录其他用户码。'
+                )
+                logout_result_label.setStyleSheet('color: #ffcc66;')
+                log_info(f'[kanbanniang_mixin.py] on_logout: 注销完成 {code} cloud_ok={cloud_ok}')
+                return
 
         btn_logout.clicked.connect(on_logout)
 
