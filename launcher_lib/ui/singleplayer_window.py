@@ -1830,6 +1830,10 @@ class SinglePlayerWindow(QDialog):
 
             view = combo.view()
             model = combo.model()
+            # 清理旧的 CountryDelegate 避免累积泄漏（QAbstractItemView.setItemDelegate 不会自动删除旧 delegate）
+            old_delegate = view.itemDelegate()
+            if isinstance(old_delegate, CountryDelegate):
+                old_delegate.deleteLater()
             # Set a delegate on the popup view that will draw flag pixmaps + text and respect
             # hover/selection states. Store the image path in UserRole+1 for fast access in paint().
             delegate = CountryDelegate(view, icon_size=icon_size)

@@ -437,3 +437,4 @@ total_cells = (map_width * 2) * (map_height + map_width)
 | 2026-08-10 | #4 | ✅ 已修复 | 重构参与者表格：新增 `_populate_color_combo` / `_populate_position_combo` 两个 helper 方法消除 ~200 行重复代码；`_recompute_uniques` 加 `_recomputing` 防重入守卫阻断信号风暴；`_recompute_position_availability` / `_update_position_options` 统一使用 helper；文件从 2848 行减至 2737 行 |
 | 2026-08-11 | #5 | ✅ 已修复 | Alliance 小队分配 bug：将"随机"小队标签先解析为具体值再按标签分组，每个唯一标签 = 一个独立联盟，不再将不同小队的 AI 误归入同一阵营。多人窗口不需要修复——其 `player_teams` 仅用于 UI 展示，`spawn.ini` 走 `[OtherN]` 直连模式不生成 Alliance 段 |
 | 2026-08-11 | #6 | ✅ 已修复 | 预览缓存内存泄漏：`_preview_cache` 从 `dict` 改为 `OrderedDict`，插入时检查长度超过 30 则 `popitem(last=False)` 淘汰最早项，避免无限增长 |
+| 2026-08-11 | #7 | ✅ 已修复 | CountryDelegate 泄漏：`_populate_country_combo` 中在设置新 delegate 前对旧 delegate 做 `isinstance(old, CountryDelegate)` 检查并 `deleteLater()`，避免每次 `_recompute_uniques` 重建时累计泄漏 |
