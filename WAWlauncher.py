@@ -55,7 +55,8 @@ if hasattr(sys, 'frozen'):
 from PyQt5 import QtCore, QtGui
 from PyQt5.QtCore import Qt, QPoint
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QMessageBox, QWidget,
-                             QHBoxLayout, QVBoxLayout, QPushButton, QLabel)
+                             QHBoxLayout, QVBoxLayout, QPushButton, QLabel,
+                             QStackedWidget)
 
 _translate = QtCore.QCoreApplication.translate
 
@@ -160,6 +161,22 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if self.user_config.get('enable_frameless_window', 1):
             self._install_title_bar()
         self._apply_fixed_screen_size()
+
+        # ---- 创建 QStackedWidget 用于主菜单与嵌入式子页面的切换 ----
+        # Page 0: 原有主菜单内容（tabWidget + 侧边栏）
+        # Page 1: 单人游戏嵌入容器（click 单人按钮时切换至此）
+        self._main_stack = QStackedWidget()
+        self._main_menu_page = self.centralWidget()          # 保存引用
+        self._main_stack.addWidget(self._main_menu_page)     # index 0
+        self._singleplayer_embed_page = QWidget()
+        self._singleplayer_embed_layout = QVBoxLayout(self._singleplayer_embed_page)
+        self._singleplayer_embed_layout.setContentsMargins(0, 0, 0, 0)
+        self._singleplayer_embed_layout.setSpacing(0)
+        self._main_stack.addWidget(self._singleplayer_embed_page)  # index 1
+        self.setCentralWidget(self._main_stack)
+        self._main_stack.setCurrentIndex(0)  # 默认显示主菜单
+        self._embedded_singleplayer = False   # 当前是否处于嵌入式单人模式
+
         self._timings['5.5_title_bar'] = time.time() - self._tick; self._tick = time.time()
 
         # 第6步：看板娘依赖 MIX，随 MIX 完成后再初始化，不阻塞首屏。
