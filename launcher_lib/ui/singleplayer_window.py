@@ -565,6 +565,7 @@ class SinglePlayerWindow(QDialog):
         super().__init__(parent)
         self._debug_log(f'开始构造 SinglePlayerWindow，preloading={preloading}')
         self._preloading = preloading
+        self._has_been_shown = False  # 用于区分首次 show 和重新打开，重新打开时需重置 UI
         self._sound_enabled = not preloading
         self.map_value = map_value or {}
         self.csf_value = csf_value or {}
@@ -693,13 +694,85 @@ class SinglePlayerWindow(QDialog):
             self._on_map_selected(self.map_list_widget.currentRow())
         self._debug_log(f'首图刷新完成，preview_label_size={self.map_preview_label.size().width()}x{self.map_preview_label.size().height()}')
 
+    def show(self):
+        """重写 show()：若是重新打开窗口（非首次），先重置 UI 到默认状态，避免上次配置残留。"""
+        if self._has_been_shown:
+            self._reset_ui_to_defaults()
+        super().show()
+
+    def _reset_ui_to_defaults(self):
+        """将 UI 所有控件重置为初始默认值。
+
+        调用时机：用户关闭单人窗口后再次打开时自动触发。
+        窗口构造时的 _init_ui 已经设置好初始值，此方法将运行时被用户修改过的
+        控件（筛选器、玩家配置、滑动条、复选框、AI 行等）恢复原状。
+        """
+        # 1. 筛选器归零 → 重建地图列表
+        self.mode_filter_combo.blockSignals(True)
+        self.player_filter_combo.blockSignals(True)
+        self.mode_filter_combo.setCurrentIndex(0)
+        self.player_filter_combo.setCurrentIndex(0)
+        self.mode_filter_combo.blockSignals(False)
+        self.player_filter_combo.blockSignals(False)
+        self._populate_map_list_widget(None, None)
+
+        # 2. 玩家配置
+        if len(self.country_list) > 1:
+            self.player_country_combo.setCurrentIndex(1)
+        if len(self.color_list) > 0:
+            self.player_color_combo.setCurrentIndex(1)
+        self.player_team_combo.setCurrentIndex(0)
+        self.player_position_combo.setCurrentIndex(0)
+
+        # 3. 滑动条
+        self.speed_slider.setValue(5)
+        self.funds_slider.setValue(8)
+        self.troops_slider.setValue(20)
+
+        # 4. 复选框
+        _check_defaults = {
+            '快速游戏': True, '基地重新部署': True,
+            '升级工具箱': False, '超级武器': False,
+            '于盟友基地建设': True, '自动维修建筑': True,
+            '多位工程师': True,
+        }
+        for name, cb in self.option_checkboxes.items():
+            try:
+                cb.setChecked(_check_defaults.get(name, False))
+            except Exception:
+                pass
+
+        # 5. 所有 AI 行归零（_set_ai_count 只重置 inactive 行，这里覆盖 active 行）
+        for row in self.ai_rows:
+            for widget in row.values():
+                try:
+                    widget.blockSignals(True)
+                    widget.setCurrentIndex(0)
+                    widget.blockSignals(False)
+                except Exception:
+                    pass
+
+        # 6. 选中首张地图（触发 _on_map_selected → _set_ai_count 修正行启用状态）
+        if self.map_list_widget.count() > 0:
+            self.map_list_widget.blockSignals(True)
+            self.map_list_widget.setCurrentRow(0)
+            self.map_list_widget.blockSignals(False)
+            self._on_map_selected(0)
+            self._refresh_initial_preview()
+
+        self._debug_log('UI 已重置到默认状态')
+
     def showEvent(self, event):
         self._debug_log(f'showEvent 进入，size={self.size().width()}x{self.size().height()}，geometry={self.geometry().getRect()}')
         super().showEvent(event)
+        was_first_show = not self._has_been_shown
+        self._has_been_shown = True
         self._preloading = False
         self._sound_enabled = True
         self._center_on_screen()
-        QtCore.QTimer.singleShot(0, self._refresh_initial_preview)
+        if was_first_show:
+            # 首次 show 触发初始预览；重新打开时 _reset_ui_to_defaults 已处理预览
+            QtCore.QTimer.singleShot(0, self._refresh_initial_preview)
         self._debug_log(f'showEvent 完成，geometry={self.geometry().getRect()}，visible={self.isVisible()}')
 
     def resizeEvent(self, event):

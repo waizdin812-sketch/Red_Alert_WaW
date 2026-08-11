@@ -445,3 +445,4 @@ total_cells = (map_width * 2) * (map_height + map_width)
 | 2026-08-11 | #18 | ✅ 已修复 | 玩家名解析逻辑 3 处重复：抽取 `resolve_player_name_from_ini(inifile_path)` 到 `helpers.py` 作为公共函数；`singleplayer_window._resolve_player_name` 闭包、`game_mixin.get_player_id`、`threads.OnlineDetectThread` 三处统一调用 |
 | 2026-08-11 | #19 | ✅ 已修复 | `_generate_spawn_ini` 索引越界风险 + 隐藏国家：`_build_country_list` 构建 `_country_id_to_name` 反向映射，id 最大国家（如 ID 31）从下拉框排除仅可通过随机获取；`country_id` 随机范围改用 `self._max_country_id`；名称解析统一走 `country_name_for_id()` 反向查找替代 `country_list[x+1]` 硬索引；AI 行消除 `country_id` 重复调用 |
 | 2026-08-11 | #21 | ✅ 已修复 | `_on_ai_count_changed` 死代码删除：该方法定义后从未被连接或调用（实际 AI 行控制由 `_set_ai_count` 完成），已移除 |
+| 2026-08-11 | #23 | ✅ 已修复 | 窗口复用未重置 UI：新增 `_has_been_shown` 标志位 + `show()` 重写，重新打开时自动调用 `_reset_ui_to_defaults()` 将筛选器、玩家配置、滑动条、复选框、AI 行全部恢复为初始默认值；首次 show（含预加载）不触发重置 |
