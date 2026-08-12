@@ -262,6 +262,23 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 它会在 style_change() 和 _enter_commander_center() 中被调用
         self._sync_commander_button_styles()
 
+        # 捕获指挥官子按钮之间的 spacer，用于进入/退出指挥官模式时锁定/恢复间距。
+        # 子按钮插入后，layout 结构为: ... sub_btn, main_btn(hidden), spacer, next_sub_btn ...
+        # 每对相邻子按钮间的 spacer 位于前一个 sub_btn 索引 +2 处。
+        self._commander_sub_spacers = []
+        layout = self.ui.verticalLayout
+        _sub_order = ['pushButton_commander_personal',
+                       'pushButton_commander_database',
+                       'pushButton_commander_global']
+        for sub_name in _sub_order:
+            for i in range(layout.count()):
+                w = layout.itemAt(i).widget()
+                if w and w.objectName() == sub_name:
+                    spacer_item = layout.itemAt(i + 2)  # 跳过紧跟的 main_btn
+                    if spacer_item and spacer_item.spacerItem():
+                        self._commander_sub_spacers.append(spacer_item.spacerItem())
+                    break
+
         self._timings['5.5_title_bar'] = time.time() - self._tick; self._tick = time.time()
 
         # 第6步：看板娘依赖 MIX，随 MIX 完成后再初始化，不阻塞首屏。
@@ -767,6 +784,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
     def _enter_commander_center(self):
         """进入指挥官中心模式：左边显示默认页面，右边切换为4个子按钮"""
+        from PyQt5.QtWidgets import QSizePolicy
         self.sound_play()
         self._commander_mode = True
 
@@ -790,6 +808,11 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._main_stack.setCurrentIndex(0)
         self.ui.tabWidget.setCurrentIndex(0)  # 首页
 
+        # 锁定指挥官子按钮之间的 spacer 为 Fixed 20px，确保间距与主界面一致
+        if hasattr(self, '_commander_sub_spacers'):
+            for sp in self._commander_sub_spacers:
+                sp.changeSize(20, 20, QSizePolicy.Fixed, QSizePolicy.Fixed)
+
         # 重新刷一下侧边栏按钮高度（resize style）
         ratio = self.devicePixelRatio()
         sy = (self.height() * ratio) / self._BASE_HEIGHT
@@ -803,6 +826,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
     def _exit_commander_center(self):
         """退出指挥官中心模式，恢复主菜单侧边栏"""
+        from PyQt5.QtWidgets import QSizePolicy
         self.sound_play()
         self._commander_mode = False
 
@@ -818,6 +842,11 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         for btn in self._commander_sub_btns.values():
             btn.hide()
         self._commander_return_btn.hide()
+
+        # 恢复指挥官子按钮之间的 spacer 为 Expanding，让主界面按钮正常分布
+        if hasattr(self, '_commander_sub_spacers'):
+            for sp in self._commander_sub_spacers:
+                sp.changeSize(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
 
         # 回到主菜单
         self._main_stack.setCurrentIndex(0)
