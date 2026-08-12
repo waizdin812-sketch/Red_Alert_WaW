@@ -822,23 +822,77 @@ class KanbanniangMixin:
         dialog.setMinimumWidth(420)
         dialog.setMinimumHeight(520)
         dialog.setStyleSheet("""
-            QDialog { background: #1a1a2e; }
-            QLabel { color: #e0e0e0; font: 10pt "Microsoft YaHei"; }
-            QLabel#title { color: #ff6b6b; font: 13pt "Microsoft YaHei"; font-weight: bold; }
-            QLabel#hint { color: #aaaaaa; font: 9pt "Microsoft YaHei"; }
+            QDialog {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 #0d0d1a, stop:0.4 #1a0a0a, stop:1 #0d0d1a);
+            }
+            QLabel {
+                color: #e8e8f0;
+                font: 11pt "Microsoft YaHei";
+                background: transparent;
+            }
+            QLabel#title {
+                color: #ff6b6b;
+                font: bold 14pt "Microsoft YaHei";
+            }
+            QLabel#hint {
+                color: #888888;
+                font: 9pt "Microsoft YaHei";
+            }
             QLineEdit {
-                background: #16213e; color: #e0e0e0; border: 1px solid #444;
-                border-radius: 4px; padding: 6px; font: 10pt "Microsoft YaHei";
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(50,15,15,0.92), stop:1 rgba(30,8,8,0.92));
+                color: #f0e8e0;
+                border: 1px solid rgba(180,50,50,0.45);
+                border-radius: 8px;
+                padding: 8px 12px;
+                font: 11pt "Microsoft YaHei";
+                selection-background-color: rgba(180,30,30,0.70);
+            }
+            QLineEdit:focus {
+                border: 1px solid rgba(255,100,100,0.70);
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(60,18,18,0.96), stop:1 rgba(35,10,10,0.96));
             }
             QPushButton {
-                background: #e94560; color: white; border: none;
-                border-radius: 4px; padding: 8px 20px; font: 10pt "Microsoft YaHei";
+                font: 12pt "Microsoft YaHei";
+                color: #e8e8f0;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(255,255,255,0.10), stop:1 rgba(255,255,255,0.04));
+                border: 1px solid rgba(255,255,255,0.18);
+                border-radius: 8px;
+                padding: 8px 20px;
             }
-            QPushButton:hover { background: #c73652; }
+            QPushButton:hover {
+                color: #FFFFFF;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(220,50,50,0.75), stop:1 rgba(160,20,20,0.75));
+                border: 1px solid rgba(255,100,100,0.55);
+            }
+            QPushButton:pressed {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(180,20,20,0.9), stop:1 rgba(120,10,10,0.9));
+                border: 1px solid rgba(255,80,80,0.7);
+                padding-top: 10px;
+                padding-bottom: 6px;
+            }
+            QPushButton:disabled {
+                color: #555566;
+                background: rgba(255,255,255,0.03);
+                border: 1px solid rgba(255,255,255,0.06);
+            }
             QPushButton#secondary {
-                background: #2a2a4a; color: #aaaaaa; border: 1px solid #444;
+                color: #a0a0b0;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(255,255,255,0.06), stop:1 rgba(255,255,255,0.02));
+                border: 1px solid rgba(255,255,255,0.12);
             }
-            QPushButton#secondary:hover { background: #3a3a5a; color: #e0e0e0; }
+            QPushButton#secondary:hover {
+                color: #e8e8f0;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(255,255,255,0.12), stop:1 rgba(255,255,255,0.05));
+                border: 1px solid rgba(255,255,255,0.25);
+            }
         """)
 
         main_layout = QVBoxLayout(dialog)
@@ -861,16 +915,44 @@ class KanbanniangMixin:
         login_status_label = QLabel(_status_text)
         login_status_label.setStyleSheet(
             f'color: {_status_color}; font: bold 10pt "Microsoft YaHei"; '
-            f'background: #0d0d1a; border-radius: 4px; padding: 6px 10px;'
+            f'background: qlineargradient(x1:0, y1:0, x2:0, y2:1,'
+            f'stop:0 rgba(20,5,5,0.60), stop:1 rgba(10,2,2,0.60));'
+            f'border: 1px solid rgba(255,100,100,0.12); border-radius: 6px; padding: 6px 10px;'
         )
         login_status_label.setWordWrap(True)
         main_layout.addWidget(login_status_label)
 
         tabs = QTabWidget(dialog)
         tabs.setStyleSheet("""
-            QTabWidget::pane { border: 1px solid #444; background: #16213e; }
-            QTabBar::tab { background: #2a2a4a; color: #aaa; padding: 6px 16px; }
-            QTabBar::tab:selected { background: #e94560; color: white; }
+            QTabWidget::pane {
+                border: 1px solid rgba(255,100,100,0.18);
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(20,5,5,0.50), stop:1 rgba(10,2,2,0.50));
+                border-radius: 6px;
+            }
+            QTabBar::tab {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(255,255,255,0.06), stop:1 rgba(255,255,255,0.02));
+                color: #888;
+                padding: 6px 16px;
+                border: 1px solid rgba(255,255,255,0.08);
+                border-bottom: none;
+                border-top-left-radius: 6px;
+                border-top-right-radius: 6px;
+                margin-right: 2px;
+            }
+            QTabBar::tab:selected {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(220,50,50,0.60), stop:1 rgba(140,20,20,0.60));
+                color: white;
+                border: 1px solid rgba(255,100,100,0.40);
+                border-bottom: none;
+            }
+            QTabBar::tab:hover:!selected {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(255,255,255,0.10), stop:1 rgba(255,255,255,0.04));
+                color: #ccc;
+            }
         """)
 
         # ---- Tab1：创建新用户码 ----
@@ -1275,7 +1357,9 @@ class KanbanniangMixin:
                 login_status_label.setText(f'✅ 当前已登录，账号：{_qq_disp}')
                 login_status_label.setStyleSheet(
                     'color: #66ff99; font: bold 10pt "Microsoft YaHei"; '
-                    'background: #0d0d1a; border-radius: 4px; padding: 6px 10px;'
+                    'background: qlineargradient(x1:0, y1:0, x2:0, y2:1,'
+                    'stop:0 rgba(20,5,5,0.60), stop:1 rgba(10,2,2,0.60));'
+                    'border: 1px solid rgba(255,100,100,0.12); border-radius: 6px; padding: 6px 10px;'
                 )
                 log_info(f'[kanbanniang_mixin.py] _show_user_code_dialog: 用户码创建成功 {new_code}')
                 # 切换账号：重置云端同步标志，确保打开个人中心时重新从云端拉取新账号的数据
@@ -1473,7 +1557,9 @@ class KanbanniangMixin:
             login_status_label.setText(f'✅ 当前已登录，账号：{_qq_disp}')
             login_status_label.setStyleSheet(
                 'color: #66ff99; font: bold 10pt "Microsoft YaHei"; '
-                'background: #0d0d1a; border-radius: 4px; padding: 6px 10px;'
+                'background: qlineargradient(x1:0, y1:0, x2:0, y2:1,'
+                'stop:0 rgba(20,5,5,0.60), stop:1 rgba(10,2,2,0.60));'
+                'border: 1px solid rgba(255,100,100,0.12); border-radius: 6px; padding: 6px 10px;'
             )
             if progress_synced:
                 recover_result_label.setText('✅ 登录成功！进度已同步，可关闭此窗口。')
@@ -1643,10 +1729,22 @@ class KanbanniangMixin:
 
         btn_logout = QPushButton('⚠️ 确认注销用户码')
         btn_logout.setStyleSheet(
-            'QPushButton { background: #8b0000; color: white; border: none; '
-            'border-radius: 4px; padding: 8px 20px; font: bold 10pt "Microsoft YaHei"; }'
-            'QPushButton:hover { background: #a00000; }'
-            'QPushButton:disabled { background: #444; color: #888; }'
+            'QPushButton {'
+            ' background: qlineargradient(x1:0, y1:0, x2:0, y2:1,'
+            '   stop:0 rgba(180,30,30,0.70), stop:1 rgba(100,10,10,0.70));'
+            ' color: #ffcccc; border: 1px solid rgba(255,80,80,0.35);'
+            ' border-radius: 8px; padding: 8px 20px;'
+            ' font: bold 11pt "Microsoft YaHei"; }'
+            'QPushButton:hover {'
+            ' background: qlineargradient(x1:0, y1:0, x2:0, y2:1,'
+            '   stop:0 rgba(220,40,40,0.85), stop:1 rgba(140,15,15,0.85));'
+            ' border: 1px solid rgba(255,100,100,0.60); color: #ffffff; }'
+            'QPushButton:pressed {'
+            ' background: rgba(100,10,10,0.95); border: 1px solid rgba(255,60,60,0.70);'
+            ' padding-top: 10px; padding-bottom: 6px; }'
+            'QPushButton:disabled {'
+            ' background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);'
+            ' color: #555566; }'
         )
         btn_logout.setEnabled(bool(_cur_code_for_logout))
         layout_logout.addWidget(btn_logout)
@@ -1731,7 +1829,9 @@ class KanbanniangMixin:
             login_status_label.setText('⚪ 当前未登录')
             login_status_label.setStyleSheet(
                 'color: #aaaaaa; font: bold 10pt "Microsoft YaHei"; '
-                'background: #0d0d1a; border-radius: 4px; padding: 6px 10px;'
+                'background: qlineargradient(x1:0, y1:0, x2:0, y2:1,'
+                'stop:0 rgba(20,5,5,0.60), stop:1 rgba(10,2,2,0.60));'
+                'border: 1px solid rgba(255,100,100,0.12); border-radius: 6px; padding: 6px 10px;'
             )
             if cloud_ok:
                 logout_result_label.setText(
