@@ -532,10 +532,10 @@ f"    background-color: {color};\n"
             _sub_map = [
                 (self.ui.pushButton_4,  'personal'),     # 战绩系统 ← 今日推荐
                 (self.ui.pushButton_3,  'achievement'),  # 成就奖励 ← 游戏说明
-                (self.ui.pushButton_3,  'database'),     # WAW数据库 ← 游戏说明
-                (self.ui.pushButton_3,  'wiki'),         # WAW WIKI  ← 游戏说明
-                (self.ui.pushButton,    'global'),       # 总体数据  ← 运行设置
-                (self.ui.pushButton_5,  'bulletin'),     # 留言板    ← 多人联机
+                (self.ui.pushButton,    'database'),     # WAW数据库 ← 运行设置
+                (self.ui.pushButton_5,  'wiki'),         # WAW WIKI  ← 多人联机
+                (self.ui.pushButton_12, 'global'),       # 总体数据  ← 检查更新
+                (self.ui.pushButton_6,  'bulletin'),     # 留言板    ← 第六个主按钮
             ]
             for main_btn, btn_id in _sub_map:
                 sub_btn = self._commander_sub_btns.get(btn_id)

@@ -243,8 +243,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.ui.verticalLayout.insertItem(idx_update + 1, _sp())
         self.ui.verticalLayout.insertWidget(idx_update + 2, self._commander_btn)
 
-        # 六个功能按钮逐一占用主界面的前六个按钮槽位。
-        # 模式切换只改变按钮显隐，原布局 spacer 完全不动。
+        # 六个功能按钮分别复用主界面的前六个按钮槽位。
         _sub_map = [
             ('pushButton_4',  'personal',    '战绩系统',  self._embed_personal_center),
             ('pushButton_3',  'achievement', '成就奖励',  self._embed_achievement_rewards),
@@ -805,7 +804,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if hasattr(self, '_commander_btn') and self._commander_btn:
             self._commander_btn.hide()
 
-        # 显示指挥官子按钮
+        # 显示指挥官子按钮；它们已经位于对应的布局槽位。
         for btn in self._commander_sub_btns.values():
             btn.show()
         self._commander_return_btn.show()
