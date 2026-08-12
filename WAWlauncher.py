@@ -859,6 +859,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             widget.setCentralWidget(saved_content)
 
         container = QWidget()
+        container.setStyleSheet(
+            'background-color: #0d0d1a;'  # 与原窗口深色主题匹配，防止白底露出
+        )
         container_layout = QVBoxLayout(container)
         container_layout.setContentsMargins(0, 0, 0, 0)
         container_layout.setSpacing(0)
@@ -895,10 +898,26 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 content = widget
             widget.setWindowFlags(Qt.Widget)
             content.setParent(container)
+            # setWindowFlags 可能触发 Qt 内部重建，导致样式表丢失；
+            # 重新应用原 QMainWindow 的样式表，并将 QMainWindow 选择器
+            # 替换为对 centralWidget 生效的通用选择器，确保背景色不丢失。
+            main_style = widget.styleSheet()
+            if main_style:
+                widget.setStyleSheet('')
+                widget.setStyleSheet(main_style)
+                # 把 QMainWindow { ... } 改为对 content 也生效
+                content.setStyleSheet(
+                    main_style.replace('QMainWindow', 'QWidget#embedContent'))
+                content.setObjectName('embedContent')
             container_layout.addWidget(content, 1)
         else:
             widget.setWindowFlags(Qt.Widget)
             widget.setParent(container)
+            # setWindowFlags 可能触发 Qt 内部重建，强制重新应用样式表
+            current_style = widget.styleSheet()
+            if current_style:
+                widget.setStyleSheet('')
+                widget.setStyleSheet(current_style)
             container_layout.addWidget(widget, 1)
 
         embed_layout.addWidget(container)

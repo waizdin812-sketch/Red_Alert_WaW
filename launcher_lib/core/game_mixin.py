@@ -290,8 +290,14 @@ class GameMixin:
         # 移除 QDialog 窗口标志，转为普通 widget
         mp.setWindowFlags(QtCore.Qt.Widget)
         mp.setParent(self._multiplayer_embed_page)
+        # setWindowFlags 可能触发 Qt 内部重建，强制重新应用样式表
+        mp_style = mp.styleSheet()
+        if mp_style:
+            mp.setStyleSheet('')
+            mp.setStyleSheet(mp_style)
 
         embed_container = QWidget()
+        embed_container.setStyleSheet('background-color: #0d0d1a;')
         embed_layout = QVBoxLayout(embed_container)
         embed_layout.setContentsMargins(0, 0, 0, 0)
         embed_layout.setSpacing(0)
@@ -388,9 +394,15 @@ class GameMixin:
         # 1. 移除 QDialog 窗口标志，转为普通 widget
         sp.setWindowFlags(QtCore.Qt.Widget)
         sp.setParent(self._singleplayer_embed_page)
+        # setWindowFlags 可能触发 Qt 内部重建，强制重新应用样式表
+        sp_style = sp.styleSheet()
+        if sp_style:
+            sp.setStyleSheet('')
+            sp.setStyleSheet(sp_style)
 
         # 2. 创建嵌入容器：背景由 SinglePlayerWindow 根层统一绘制
         embed_container = QWidget()
+        embed_container.setStyleSheet('background-color: #0d0d1a;')
         embed_layout = QVBoxLayout(embed_container)
         embed_layout.setContentsMargins(0, 0, 0, 0)
         embed_layout.setSpacing(0)
