@@ -219,15 +219,15 @@ class GameMixin:
             if not user_code or not display_name:
                 from PyQt5.QtWidgets import QMessageBox as _QMB
                 _QMB.information(
-                    self, "请先注册个人中心",
-                    "进入多人游戏大厅前，请先在「个人中心」完成注册并设置昵称。\n\n"
-                    "即将为您打开个人中心，注册完成后请重新点击多人游戏。"
+                    self, "请先注册战绩系统",
+                    "进入多人游戏大厅前，请先在「战绩系统」完成注册并设置昵称。\n\n"
+                    "即将为您打开战绩系统，注册完成后请重新点击多人游戏。"
                 )
-                # 自动弹出个人中心
+                # 自动弹出战绩系统
                 try:
                     self._open_personal_center()
                 except Exception as _e:
-                    log_warning(f'[game_mixin.py] start_game: 打开个人中心失败 - {_e}')
+                    log_warning(f'[game_mixin.py] start_game: 打开战绩系统失败 - {_e}')
                 return
             display_name = self.user_config.get('display_name', '')
             # 检查虚拟IP：优先使用已连接的n2n虚拟IP，否则扫描所有可能的虚拟IP让用户选择
@@ -268,7 +268,7 @@ class GameMixin:
             else:
                 # 窗口已存在且嵌入过，直接切到嵌入页
                 if self._embedded_multiplayer and self._multiplayer_window.isVisible():
-                    self._main_stack.setCurrentIndex(6)
+                    self._main_stack.setCurrentIndex(7)
                     return
                 # 窗口被 n2n 掉线自动关闭过，需重新嵌入
                 self._embed_multiplayer_lobby()
@@ -334,7 +334,7 @@ class GameMixin:
         self._multiplayer_embed_layout.addWidget(embed_container)
 
         # 切换到嵌入页面
-        self._main_stack.setCurrentIndex(6)
+        self._main_stack.setCurrentIndex(7)
         self._embedded_multiplayer = True
 
         # 确保窗口显示

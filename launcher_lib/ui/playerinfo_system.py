@@ -808,7 +808,7 @@ class _AvatarLabel(QLabel):
 
 
 class PlayinfoSystem(QMainWindow):
-    """个人中心：签到/等级/奖励 + 战绩数据可视化"""
+    """战绩系统：签到/等级/奖励 + 战绩数据可视化"""
     signin_signal = pyqtSignal()  # 签到信号，通知主窗口执行签到逻辑
     show_user_code_dialog_signal = pyqtSignal()  # 请求主窗口弹出用户码界面
 
@@ -858,7 +858,7 @@ class PlayinfoSystem(QMainWindow):
         self._music_dl_thread = None        # 当前下载线程（同时只允许一个）
         self._user_code = user_code or ''       # 用户码，用于拉取云端简略战绩
 
-        self.setWindowTitle("个人中心")
+        self.setWindowTitle("战绩系统")
         icon = QIcon()
         icon.addPixmap(QPixmap("./logo_trans.png"), QIcon.Normal, QIcon.Off)
         self.setWindowIcon(icon)
@@ -1112,10 +1112,9 @@ class PlayinfoSystem(QMainWindow):
         self._rewards_collapsible.content_layout.addWidget(_music_sub)
         self._rewards_collapsible.content_layout.addWidget(_other_sub)
 
-        # 默认展开外层奖励成就
+        # 默认展开外层奖励成就（已迁移至独立"成就奖励"页面）
         self._rewards_collapsible.toggle_button.click()
 
-        profile_layout.addWidget(self._rewards_collapsible)
         profile_widget.setLayout(profile_layout)
         left_panel_layout.addWidget(profile_widget)
 
@@ -1664,7 +1663,7 @@ class PlayinfoSystem(QMainWindow):
     def _rebuild_dat_from_cloud(self, dat_path: str):
         """当本地 DAT 不存在时，从云端简略战绩重建本地 DAT 文件。
 
-        重建后立即加载，保证个人中心战绩显示与云端一致。
+    重建后立即加载，保证战绩系统战绩显示与云端一致。
         后续 _merge_cloud_slim_records 调用时，因本地已有这些记录（时间去重），不会重复添加。
         """
         try:
@@ -3529,6 +3528,151 @@ class PlayinfoSystem(QMainWindow):
                 self._on_music_download_clicked(pn, pu, btn, pb)
         )
         return card
+
+    def get_achievement_widget(self):
+        """创建一个独立的成就奖励全屏页面Widget（从原个人中心左栏扩展）。
+        
+        返回一个 QWidget，包含：
+        - 顶部标题
+        - 三列卡片式网格：看板娘奖励 / 单位奖励 / 音乐包奖励
+        - 底部"其他奖励"区域
+        
+        卡片设计与原小尺寸不同：使用更大的图标、更清晰的布局，
+        适合全页显示。
+        """
+        page = QWidget()
+        page.setStyleSheet('background: transparent;')
+        main_layout = QVBoxLayout(page)
+        main_layout.setContentsMargins(24, 16, 24, 16)
+        main_layout.setSpacing(16)
+
+        # ── 页面标题 ──
+        title = QLabel('🏆 成就奖励')
+        title.setFont(QFont('Microsoft YaHei', 20, QFont.Bold))
+        title.setStyleSheet('color: #FFD700; background: transparent; padding: 4px 0;')
+        main_layout.addWidget(title)
+
+        subtitle = QLabel('完成指定条件即可解锁对应奖励，看板娘皮肤 / 单位皮肤 / 音乐包等你来拿！')
+        subtitle.setFont(QFont('Microsoft YaHei', 11))
+        subtitle.setStyleSheet('color: #a0a0c0; background: transparent;')
+        subtitle.setWordWrap(True)
+        main_layout.addWidget(subtitle)
+
+        # ── 可滚动区域 ──
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setStyleSheet('QScrollArea { background: transparent; border: none; }')
+
+        scroll_content = QWidget()
+        scroll_content.setStyleSheet('background: transparent;')
+        scroll_layout = QVBoxLayout(scroll_content)
+        scroll_layout.setContentsMargins(0, 0, 0, 0)
+        scroll_layout.setSpacing(18)
+
+        # ── 一、看板娘成就奖励 ──
+        kbn_section = self._build_achievement_section(
+            '🎭 一、看板娘成就奖励',
+            '解锁指定条件后，可在看板娘选择界面使用对应皮肤。',
+            self._kbn_rewards_layout,
+        )
+        scroll_layout.addWidget(kbn_section)
+
+        # ── 二、单位成就奖励 ──
+        unit_section = self._build_achievement_section(
+            '🦏 二、单位成就奖励',
+            '解锁后可在游戏中使用特殊单位皮肤（功能预留，敬请期待）。',
+            self._unit_rewards_layout,
+        )
+        scroll_layout.addWidget(unit_section)
+
+        # ── 三、音乐包成就奖励 ──
+        music_section = self._build_achievement_section(
+            '🎵 三、音乐包成就奖励',
+            '解锁后可在设置页面切换对应音乐包。',
+            self._music_rewards_layout,
+        )
+        scroll_layout.addWidget(music_section)
+
+        # ── 四、其他奖励 ──
+        other_section = QFrame()
+        other_section.setFrameShape(QFrame.NoFrame)
+        other_section.setStyleSheet(
+            'QFrame { background: rgba(30,10,10,0.50); border: 1px solid rgba(255,100,100,0.15);'
+            ' border-radius: 12px; }'
+        )
+        other_sec_layout = QVBoxLayout(other_section)
+        other_sec_layout.addWidget(QLabel('🎁 四、其他奖励'))
+        for lbl in other_section.findChildren(QLabel):
+            lbl.setFont(QFont('Microsoft YaHei', 13, QFont.Bold))
+            lbl.setStyleSheet('color: #FFA500; background: transparent; padding: 4px 0;')
+        other_placeholder = QLabel('🚧 更多奖励内容即将开放，敬请期待…')
+        other_placeholder.setFont(QFont('Microsoft YaHei', 11))
+        other_placeholder.setStyleSheet('color: #888; background: transparent; padding: 20px 4px;')
+        other_placeholder.setAlignment(Qt.AlignCenter)
+        other_sec_layout.addWidget(other_placeholder)
+        scroll_layout.addWidget(other_section)
+
+        scroll_layout.addStretch()
+        scroll.setWidget(scroll_content)
+        main_layout.addWidget(scroll, 1)
+
+        return page
+
+    def _build_achievement_section(self, title_text, description, rewards_layout):
+        """构建一个成就分类区块：标题 + 说明 + 奖励卡片网格"""
+        section = QFrame()
+        section.setFrameShape(QFrame.NoFrame)
+        section.setStyleSheet(
+            'QFrame { background: rgba(20,5,5,0.45); border: 1px solid rgba(255,100,100,0.12);'
+            ' border-radius: 12px; }'
+        )
+        sec_layout = QVBoxLayout(section)
+        sec_layout.setContentsMargins(16, 12, 16, 12)
+        sec_layout.setSpacing(10)
+
+        # 标题
+        sec_title = QLabel(title_text)
+        sec_title.setFont(QFont('Microsoft YaHei', 13, QFont.Bold))
+        sec_title.setStyleSheet('color: #FFA500; background: transparent;')
+        sec_layout.addWidget(sec_title)
+
+        # 说明
+        if description:
+            desc_lbl = QLabel(description)
+            desc_lbl.setFont(QFont('Microsoft YaHei', 10))
+            desc_lbl.setStyleSheet('color: #888; background: transparent;')
+            desc_lbl.setWordWrap(True)
+            sec_layout.addWidget(desc_lbl)
+
+        # 奖励卡片：使用 QGridLayout，每行3列
+        cards_grid = QGridLayout()
+        cards_grid.setSpacing(12)
+
+        # 从原 rewards_layout 中提取卡片widget
+        card_widgets = []
+        for i in range(rewards_layout.count()):
+            item = rewards_layout.itemAt(i)
+            if item and item.widget():
+                card_widgets.append(item.widget())
+
+        # 重新设置卡片尺寸为适配全屏的大卡片
+        cards_per_row = 3
+        for idx, card in enumerate(card_widgets):
+            card.setMinimumHeight(80)
+            card.setStyleSheet(card.styleSheet() + (
+                'QFrame { border: 1px solid rgba(255,100,100,0.18);'
+                ' border-radius: 10px; padding: 12px;'
+                ' background: rgba(30,10,10,0.55); }'
+                'QFrame#rewardCardUnlocked { border-color: rgba(0,230,118,0.40);'
+                ' background: rgba(10,30,10,0.45); }'
+            ))
+            row = idx // cards_per_row
+            col = idx % cards_per_row
+            cards_grid.addWidget(card, row, col)
+
+        sec_layout.addLayout(cards_grid)
+        return section
 
     def _on_music_download_clicked(self, pack_name: str, pack_url: str,
                                    btn: QPushButton, progress_bar: QProgressBar):

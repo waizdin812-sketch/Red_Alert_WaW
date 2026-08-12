@@ -183,30 +183,36 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._personal_center_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._personal_center_embed_layout.setSpacing(0)
         self._main_stack.addWidget(self._personal_center_embed_page)  # index 2
+        # 成就奖励嵌入页
+        self._achievement_embed_page = QWidget()
+        self._achievement_embed_layout = QVBoxLayout(self._achievement_embed_page)
+        self._achievement_embed_layout.setContentsMargins(0, 0, 0, 0)
+        self._achievement_embed_layout.setSpacing(0)
+        self._main_stack.addWidget(self._achievement_embed_page)  # index 3
         # WAW数据库嵌入页
         self._waw_db_embed_page = QWidget()
         self._waw_db_embed_layout = QVBoxLayout(self._waw_db_embed_page)
         self._waw_db_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._waw_db_embed_layout.setSpacing(0)
-        self._main_stack.addWidget(self._waw_db_embed_page)  # index 3
+        self._main_stack.addWidget(self._waw_db_embed_page)  # index 4
         # WAW总体数据嵌入页
         self._waw_global_embed_page = QWidget()
         self._waw_global_embed_layout = QVBoxLayout(self._waw_global_embed_page)
         self._waw_global_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._waw_global_embed_layout.setSpacing(0)
-        self._main_stack.addWidget(self._waw_global_embed_page)  # index 4
+        self._main_stack.addWidget(self._waw_global_embed_page)  # index 5
         # 风格选择嵌入页
         self._style_select_embed_page = QWidget()
         self._style_select_embed_layout = QVBoxLayout(self._style_select_embed_page)
         self._style_select_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._style_select_embed_layout.setSpacing(0)
-        self._main_stack.addWidget(self._style_select_embed_page)  # index 5
+        self._main_stack.addWidget(self._style_select_embed_page)  # index 6
         # 多人联机大厅嵌入页
         self._multiplayer_embed_page = QWidget()
         self._multiplayer_embed_layout = QVBoxLayout(self._multiplayer_embed_page)
         self._multiplayer_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._multiplayer_embed_layout.setSpacing(0)
-        self._main_stack.addWidget(self._multiplayer_embed_page)  # index 6
+        self._main_stack.addWidget(self._multiplayer_embed_page)  # index 7
         self.setCentralWidget(self._main_stack)
         self._main_stack.setCurrentIndex(0)  # 默认显示主菜单
         self._embedded_singleplayer = False   # 当前是否处于嵌入式单人模式
@@ -233,13 +239,35 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
         # 2) 指挥官子按钮：每个插入到对应主按钮后面，对齐主界面按钮位置
         _sub_map = [
-            ('pushButton_4',  'personal',  '个人中心',    self._embed_personal_center),     # ↔ 今日推荐
-            ('pushButton_3',  'database',  'WAW数据库',  self._embed_waw_database),       # ↔ 游戏说明
-            ('pushButton',    'global',    '总体数据',    self._embed_waw_global_data),    # ↔ 运行设置
-            ('pushButton_5',  'bulletin',  '留言板',      self._show_bulletin_in_commander), # ↔ 多人联机
+            ('pushButton_4',  'personal',     '战绩系统',  self._embed_personal_center),      # ↔ 今日推荐
+            ('pushButton_3',  'achievement',  '成就奖励',  self._embed_achievement_rewards),  # ↔ 游戏说明（新增，插入在战绩系统后面）
         ]
         self._commander_sub_btns = {}
+        # 先插入前两个按钮（战绩系统、成就奖励）
         for main_name, btn_id, text, slot in _sub_map:
+            btn = QPushButton(text)
+            btn.setMinimumSize(0, 50)
+            btn.setObjectName(f'pushButton_commander_{btn_id}')
+            btn.clicked.connect(slot)
+            btn.hide()
+            main_idx = self.ui.verticalLayout.indexOf(getattr(self.ui, main_name))
+            self.ui.verticalLayout.insertWidget(main_idx + 1, btn)
+            self._commander_sub_btns[btn_id] = btn
+
+        # 成就奖励插入到战绩系统和WAW数据库之间：找到战绩系统按钮，把成就奖励移过去
+        _ach_btn = self._commander_sub_btns['achievement']
+        _personal_idx = self.ui.verticalLayout.indexOf(
+            self._commander_sub_btns['personal'])
+        self.ui.verticalLayout.removeWidget(_ach_btn)
+        self.ui.verticalLayout.insertWidget(_personal_idx + 1, _ach_btn)  # 紧接着战绩系统
+
+        # 后续三个按钮：插入到各自主按钮后面
+        _sub_map2 = [
+            ('pushButton_3',  'database',     'WAW数据库',  self._embed_waw_database),        # ↔ 游戏说明
+            ('pushButton',    'global',       '总体数据',    self._embed_waw_global_data),     # ↔ 运行设置
+            ('pushButton_5',  'bulletin',     '留言板',      self._show_bulletin_in_commander), # ↔ 多人联机
+        ]
+        for main_name, btn_id, text, slot in _sub_map2:
             btn = QPushButton(text)
             btn.setMinimumSize(0, 50)
             btn.setObjectName(f'pushButton_commander_{btn_id}')
@@ -268,6 +296,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._commander_sub_spacers = []
         layout = self.ui.verticalLayout
         _sub_order = ['pushButton_commander_personal',
+                       'pushButton_commander_achievement',
                        'pushButton_commander_database',
                        'pushButton_commander_global']
         for sub_name in _sub_order:
@@ -1019,10 +1048,46 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                     pass
                 # 嵌入
                 self._create_embed_page(win, self._personal_center_embed_layout,
-                                        self._personal_center_embed_page, '个人中心')
+                                        self._personal_center_embed_page, '战绩系统')
                 self._main_stack.setCurrentIndex(2)
         except Exception as e:
             log_error(f'[WAWlauncher.py] _open_personal_center_embedded: {e}')
+            logging.critical(traceback.format_exc())
+
+    def _embed_achievement_rewards(self):
+        """嵌入成就奖励页面（从个人中心左栏扩展为独立全屏页面）"""
+        self.sound_play()
+        try:
+            self.kbn_frame.hide()
+            win = self.record_system_window
+            if win is None:
+                self._show_kbn_tip('请先完成首次安装，成就奖励功能即可使用~')
+                return
+            self._ensure_user_code()
+            if not self.user_config.get('user_code', ''):
+                return
+            # 确保战绩系统数据已同步
+            if not self._record_system_signal_connected:
+                self._sync_progress_from_cloud_on_open()
+                if win is not None:
+                    try:
+                        win.signin_signal.disconnect(self.kanbanniang_signin)
+                    except (TypeError, RuntimeError):
+                        pass
+                    try:
+                        win.show_user_code_dialog_signal.disconnect(self._show_user_code_dialog)
+                    except (TypeError, RuntimeError):
+                        pass
+                    win.signin_signal.connect(self.kanbanniang_signin)
+                    win.show_user_code_dialog_signal.connect(self._show_user_code_dialog)
+                    self._record_system_signal_connected = True
+            # 获取重新设计的成就奖励widget并嵌入
+            achieve_widget = win.get_achievement_widget()
+            self._create_embed_page(achieve_widget, self._achievement_embed_layout,
+                                    self._achievement_embed_page, '成就奖励')
+            self._main_stack.setCurrentIndex(3)
+        except Exception as e:
+            log_error(f'[WAWlauncher.py] _embed_achievement_rewards: {e}')
             logging.critical(traceback.format_exc())
 
     def _embed_waw_database(self):
@@ -1036,7 +1101,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 return
             self._create_embed_page(win, self._waw_db_embed_layout,
                                     self._waw_db_embed_page, 'WAW数据库')
-            self._main_stack.setCurrentIndex(3)
+            self._main_stack.setCurrentIndex(4)
         except Exception as e:
             log_error(f'[WAWlauncher.py] _embed_waw_database: {e}')
 
@@ -1052,7 +1117,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             win.load_data(data)
             self._create_embed_page(win, self._waw_global_embed_layout,
                                     self._waw_global_embed_page, 'WAW总体数据')
-            self._main_stack.setCurrentIndex(4)
+            self._main_stack.setCurrentIndex(5)
         except Exception as e:
             log_error(f'[WAWlauncher.py] _embed_waw_global_data: {e}')
 

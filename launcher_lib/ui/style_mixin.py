@@ -197,7 +197,7 @@ class StyleMixin:
             '风格选择',
             back_text='← 返回主菜单',
         )
-        self._main_stack.setCurrentIndex(5)
+        self._main_stack.setCurrentIndex(6)
         # 触发一次 resize 以适配嵌入后的容器尺寸
         self.style_change_window.resizeEvent(None)
         
@@ -530,10 +530,11 @@ f"    background-color: {color};\n"
         # 2. 指挥官子按钮：分别跟随对应主按钮
         if hasattr(self, '_commander_sub_btns'):
             _sub_map = [
-                (self.ui.pushButton_4,  'personal'),   # 个人中心  ← 今日推荐
-                (self.ui.pushButton_3,  'database'),   # WAW数据库 ← 游戏说明
-                (self.ui.pushButton,    'global'),     # 总体数据   ← 运行设置
-                (self.ui.pushButton_5,  'bulletin'),   # 留言板     ← 多人联机
+                (self.ui.pushButton_4,  'personal'),     # 战绩系统 ← 今日推荐
+                (self.ui.pushButton_3,  'achievement'),  # 成就奖励 ← 游戏说明
+                (self.ui.pushButton_3,  'database'),     # WAW数据库 ← 游戏说明
+                (self.ui.pushButton,    'global'),       # 总体数据  ← 运行设置
+                (self.ui.pushButton_5,  'bulletin'),     # 留言板    ← 多人联机
             ]
             for main_btn, btn_id in _sub_map:
                 sub_btn = self._commander_sub_btns.get(btn_id)
