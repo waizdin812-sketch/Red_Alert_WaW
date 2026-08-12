@@ -273,7 +273,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._commander_sub_btns['bulletin'] = bulletin_btn
 
         # 3) 返回主页按钮：对齐单人游戏按钮
-        self._commander_return_btn = QPushButton('← 返回主页')
+        self._commander_return_btn = QPushButton('返回主页')
         self._commander_return_btn.setMinimumSize(0, 50)
         self._commander_return_btn.setObjectName('commander_return')
         self._commander_return_btn.clicked.connect(self._exit_commander_center)

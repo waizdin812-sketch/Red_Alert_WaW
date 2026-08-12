@@ -545,24 +545,13 @@ f"    background-color: {color};\n"
                 if cloned:
                     sub_btn.setStyleSheet(cloned)
 
-        # 3. 返回按钮：跟随单人游戏按钮但改为红色调渐变
+        # 3. 返回按钮：恢复原有逻辑，直接复用单人游戏按钮样式，不再改写渐变
         if hasattr(self, '_commander_return_btn') and self._commander_return_btn is not None:
             sp = self.ui.pushButton_singleplayer
-            sp_src = (sp.styleSheet() if sp is not None else '') or ''
-            if sp_src:
+            if sp is not None:
                 ret_name = self._commander_return_btn.objectName()
                 ret_style = _clone_style(sp, ret_name)
                 if ret_style:
-                    # 将径向渐变替换为红色调
-                    import re
-                    ret_style = re.sub(
-                        r'qradialgradient\([^)]+\)',
-                        ('qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,'
-                         ' fx:0.5, fy:0.5,'
-                         ' stop:0 rgba(180, 0, 0, 255),'
-                         ' stop:0.5 rgba(100, 0, 0, 255),'
-                         ' stop:1 rgba(0, 0, 0, 255))'),
-                        ret_style)
                     self._commander_return_btn.setStyleSheet(ret_style)
 
     def _init_style_and_sound(self):
