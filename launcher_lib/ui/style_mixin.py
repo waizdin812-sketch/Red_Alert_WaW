@@ -492,41 +492,54 @@ f"    background-color: {color};\n"
         self.sound_player.setVolume(50.0)
 
     def _sync_commander_button_styles(self):
-        """将 pushButton_singleplayer 的当前主题样式同步到所有指挥官中心按钮。
-        通过替换 CSS 选择器名称实现：获取 sp 按钮的当前 stylesheet，
-        将 #pushButton_singleplayer 替换为对应指挥官按钮的对象名。"""
+        """将各主按钮的当前主题样式同步到对应的指挥官中心按钮。
+        每个子按钮跟随其对应主按钮的风格，而非统一使用单人游戏绿色样式。"""
         import re
 
-        sp_style = self.ui.pushButton_singleplayer.styleSheet()
-        if not sp_style:
-            return
-
-        # 指挥官中心主按钮（入口按钮）
+        # 指挥官中心入口按钮（绿色，跟随单人游戏按钮）
         if hasattr(self, '_commander_btn') and self._commander_btn is not None:
-            self._commander_btn.setStyleSheet(sp_style.replace(
-                'pushButton_singleplayer', 'pushButton_commander'))
+            sp_style = self.ui.pushButton_singleplayer.styleSheet()
+            if sp_style:
+                self._commander_btn.setStyleSheet(sp_style.replace(
+                    'pushButton_singleplayer', 'pushButton_commander'))
 
-        # 指挥官子按钮（个人中心、WAW数据库、总体数据、留言板）
+        # 指挥官子按钮：分别跟随对应主按钮风格（红色系）
+        _sub_style_map = [
+            ('pushButton_4', 'personal'),   # 个人中心  ← 今日推荐
+            ('pushButton_3', 'database'),   # WAW数据库 ← 游戏说明
+            ('pushButton',  'global'),     # 总体数据   ← 运行设置
+            ('pushButton_5', 'bulletin'),   # 留言板     ← 多人联机
+        ]
         if hasattr(self, '_commander_sub_btns'):
-            for btn_id, btn in self._commander_sub_btns.items():
-                if btn is not None:
-                    btn.setStyleSheet(sp_style.replace(
-                        'pushButton_singleplayer', f'pushButton_commander_{btn_id}'))
+            for main_sel, btn_id in _sub_style_map:
+                btn = self._commander_sub_btns.get(btn_id)
+                if btn is None:
+                    continue
+                main_btn = getattr(self.ui, main_sel, None)
+                if main_btn is None:
+                    continue
+                main_style = main_btn.styleSheet()
+                if not main_style:
+                    continue
+                # 用 # + 原名 精确替换，避免 pushButton 误伤 QPushButton
+                btn.setStyleSheet(main_style.replace(
+                    '#' + main_sel, '#pushButton_commander_' + btn_id))
 
-        # 返回按钮：基于 sp 样式但改为红色调渐变
+        # 返回按钮：基于单人游戏样式但改为红色调渐变
         if hasattr(self, '_commander_return_btn') and self._commander_return_btn is not None:
-            return_style = sp_style.replace(
-                'pushButton_singleplayer', 'commander_return')
-            # 将径向渐变整体替换为红色调
-            return_style = re.sub(
-                r'qradialgradient\([^)]+\)',
-                ('qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,'
-                 ' fx:0.5, fy:0.5,'
-                 ' stop:0 rgba(180, 0, 0, 255),'
-                 ' stop:0.5 rgba(100, 0, 0, 255),'
-                 ' stop:1 rgba(0, 0, 0, 255))'),
-                return_style)
-            self._commander_return_btn.setStyleSheet(return_style)
+            sp_style = self.ui.pushButton_singleplayer.styleSheet()
+            if sp_style:
+                return_style = sp_style.replace(
+                    'pushButton_singleplayer', 'commander_return')
+                return_style = re.sub(
+                    r'qradialgradient\([^)]+\)',
+                    ('qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,'
+                     ' fx:0.5, fy:0.5,'
+                     ' stop:0 rgba(180, 0, 0, 255),'
+                     ' stop:0.5 rgba(100, 0, 0, 255),'
+                     ' stop:1 rgba(0, 0, 0, 255))'),
+                    return_style)
+                self._commander_return_btn.setStyleSheet(return_style)
 
     def _init_style_and_sound(self):
         """初始化UI主题样式和音效"""

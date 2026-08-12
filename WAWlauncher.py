@@ -213,7 +213,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._embedded_multiplayer = False    # 当前是否处于嵌入式多人模式
         self._commander_mode = False          # 当前是否处于指挥官中心模式
 
-        # ---- 动态添加"指挥官中心"按钮到侧边栏（在单人游戏按钮之后）----
+        # ---- 动态添加"指挥官中心"按钮到侧边栏（检查更新之后、赞助作者之前）----
         # 留言板已迁移至指挥官中心子页面，主侧边栏按钮隐藏
         self.ui.pushButton_63.hide()
         self._commander_btn = QPushButton('指挥官中心')
@@ -223,28 +223,45 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._commander_btn.setStyleSheet(self.ui.pushButton_singleplayer.styleSheet().replace(
             'pushButton_singleplayer', 'pushButton_commander'))
         self._commander_btn.clicked.connect(self._enter_commander_center)
-        # 插入到 frame_3 的 verticalLayout（单人按钮下方）
-        self.ui.verticalLayout.addWidget(self._commander_btn)
+        # 主菜单按钮间的实际间距由 InitMixin 统一调整为固定 20 px。
+        # 所有新增 spacer 最终都会被改为 Fixed/Minimum (20,20)，因此
+        # 检查更新和指挥官中心之间插入与原有按钮相同的 Expanding spacer。
+        from PyQt5.QtWidgets import QSpacerItem, QSizePolicy
+        _sp = lambda: QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
 
-        # ---- 指挥官中心子按钮（初始隐藏，进入指挥官模式时显示）----
-        commander_btns = [
-            ('personal', '个人中心', self._embed_personal_center),
-            ('database', 'WAW数据库', self._embed_waw_database),
-            ('global', '总体数据', self._embed_waw_global_data),
-            ('bulletin', '留言板', self._show_bulletin_in_commander),
+        # 1) 指挥官中心入口按钮：插入到检查更新和赞助作者之间
+        idx_update = self.ui.verticalLayout.indexOf(self.ui.pushButton_12)
+        self.ui.verticalLayout.insertItem(idx_update + 1, _sp())
+        self.ui.verticalLayout.insertWidget(idx_update + 2, self._commander_btn)
+
+        # 2) 指挥官子按钮：每个插入到对应主按钮后面，对齐主界面按钮位置
+        _sub_map = [
+            ('pushButton_4',  'personal',  '个人中心',    self._embed_personal_center),     # ↔ 今日推荐
+            ('pushButton_3',  'database',  'WAW数据库',  self._embed_waw_database),       # ↔ 游戏说明
+            ('pushButton',    'global',    '总体数据',    self._embed_waw_global_data),    # ↔ 运行设置
+            ('pushButton_5',  'bulletin',  '留言板',      self._show_bulletin_in_commander), # ↔ 多人联机
         ]
         self._commander_sub_btns = {}
-        self._commander_return_btn = None  # 返回主菜单按钮
-        for btn_id, text, slot in commander_btns:
+        for main_name, btn_id, text, slot in _sub_map:
             btn = QPushButton(text)
             btn.setMinimumSize(0, 50)
-            btn.setStyleSheet(self.ui.pushButton_singleplayer.styleSheet().replace(
-                'pushButton_singleplayer', f'pushButton_commander_{btn_id}'))
+            main_btn = getattr(self.ui, main_name)
+            main_style = main_btn.styleSheet()
+            if main_style:
+                # 跟随对应主按钮风格（红色系），而非单人游戏绿色
+                # 用 # + 原名 精确替换，避免 pushButton 误伤 QPushButton
+                btn.setStyleSheet(main_style.replace(
+                    '#' + main_name, '#pushButton_commander_' + btn_id))
+            else:
+                btn.setStyleSheet(self.ui.pushButton_singleplayer.styleSheet().replace(
+                    'pushButton_singleplayer', f'pushButton_commander_{btn_id}'))
             btn.clicked.connect(slot)
             btn.hide()
-            self.ui.verticalLayout.addWidget(btn)
+            main_idx = self.ui.verticalLayout.indexOf(main_btn)
+            self.ui.verticalLayout.insertWidget(main_idx + 1, btn)
             self._commander_sub_btns[btn_id] = btn
-        # 返回主菜单按钮
+
+        # 3) 返回主页：对齐单人游戏按钮
         self._commander_return_btn = QPushButton('← 返回主页')
         self._commander_return_btn.setMinimumSize(0, 50)
         self._commander_return_btn.setStyleSheet(
@@ -257,7 +274,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._commander_return_btn.setObjectName('commander_return')
         self._commander_return_btn.clicked.connect(self._exit_commander_center)
         self._commander_return_btn.hide()
-        self.ui.verticalLayout.addWidget(self._commander_return_btn)
+        idx_sp = self.ui.verticalLayout.indexOf(self.ui.pushButton_singleplayer)
+        self.ui.verticalLayout.insertWidget(idx_sp + 1, self._commander_return_btn)
 
         self._timings['5.5_title_bar'] = time.time() - self._tick; self._tick = time.time()
 
@@ -760,7 +778,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     _MAIN_BTN_NAMES = [
         'pushButton_4', 'pushButton_3', 'pushButton', 'pushButton_5',
         'pushButton_12', 'pushButton_6', 'pushButton_singleplayer',
-        'pushButton_commander',
     ]
 
     def _enter_commander_center(self):
@@ -768,11 +785,13 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.sound_play()
         self._commander_mode = True
 
-        # 隐藏主菜单侧边栏按钮（含指挥官中心按钮自身）
+        # 隐藏主菜单侧边栏按钮（含指挥官中心入口按钮自身）
         for name in self._MAIN_BTN_NAMES:
             btn = getattr(self.ui, name, None)
             if btn:
                 btn.hide()
+        if hasattr(self, '_commander_btn') and self._commander_btn:
+            self._commander_btn.hide()
 
         # 显示指挥官子按钮
         for btn in self._commander_sub_btns.values():
@@ -804,6 +823,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             btn = getattr(self.ui, name, None)
             if btn:
                 btn.show()
+        if hasattr(self, '_commander_btn') and self._commander_btn:
+            self._commander_btn.show()
 
         # 隐藏指挥官子按钮
         for btn in self._commander_sub_btns.values():
