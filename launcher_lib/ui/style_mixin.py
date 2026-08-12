@@ -197,7 +197,7 @@ class StyleMixin:
             '风格选择',
             back_text='← 返回主菜单',
         )
-        self._main_stack.setCurrentIndex(6)
+        self._main_stack.setCurrentIndex(7)
         # 触发一次 resize 以适配嵌入后的容器尺寸
         self.style_change_window.resizeEvent(None)
         
@@ -533,6 +533,7 @@ f"    background-color: {color};\n"
                 (self.ui.pushButton_4,  'personal'),     # 战绩系统 ← 今日推荐
                 (self.ui.pushButton_3,  'achievement'),  # 成就奖励 ← 游戏说明
                 (self.ui.pushButton_3,  'database'),     # WAW数据库 ← 游戏说明
+                (self.ui.pushButton_3,  'wiki'),         # WAW WIKI  ← 游戏说明
                 (self.ui.pushButton,    'global'),       # 总体数据  ← 运行设置
                 (self.ui.pushButton_5,  'bulletin'),     # 留言板    ← 多人联机
             ]

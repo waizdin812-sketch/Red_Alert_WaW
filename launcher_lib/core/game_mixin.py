@@ -268,7 +268,7 @@ class GameMixin:
             else:
                 # 窗口已存在且嵌入过，直接切到嵌入页
                 if self._embedded_multiplayer and self._multiplayer_window.isVisible():
-                    self._main_stack.setCurrentIndex(7)
+                    self._main_stack.setCurrentIndex(8)
                     return
                 # 窗口被 n2n 掉线自动关闭过，需重新嵌入
                 self._embed_multiplayer_lobby()
@@ -334,7 +334,7 @@ class GameMixin:
         self._multiplayer_embed_layout.addWidget(embed_container)
 
         # 切换到嵌入页面
-        self._main_stack.setCurrentIndex(7)
+        self._main_stack.setCurrentIndex(8)
         self._embedded_multiplayer = True
 
         # 确保窗口显示

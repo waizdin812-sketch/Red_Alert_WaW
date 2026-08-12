@@ -195,24 +195,30 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._waw_db_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._waw_db_embed_layout.setSpacing(0)
         self._main_stack.addWidget(self._waw_db_embed_page)  # index 4
+        # WAW WIKI嵌入页（内嵌网页）
+        self._waw_wiki_embed_page = QWidget()
+        self._waw_wiki_embed_layout = QVBoxLayout(self._waw_wiki_embed_page)
+        self._waw_wiki_embed_layout.setContentsMargins(0, 0, 0, 0)
+        self._waw_wiki_embed_layout.setSpacing(0)
+        self._main_stack.addWidget(self._waw_wiki_embed_page)  # index 5
         # WAW总体数据嵌入页
         self._waw_global_embed_page = QWidget()
         self._waw_global_embed_layout = QVBoxLayout(self._waw_global_embed_page)
         self._waw_global_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._waw_global_embed_layout.setSpacing(0)
-        self._main_stack.addWidget(self._waw_global_embed_page)  # index 5
+        self._main_stack.addWidget(self._waw_global_embed_page)  # index 6
         # 风格选择嵌入页
         self._style_select_embed_page = QWidget()
         self._style_select_embed_layout = QVBoxLayout(self._style_select_embed_page)
         self._style_select_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._style_select_embed_layout.setSpacing(0)
-        self._main_stack.addWidget(self._style_select_embed_page)  # index 6
+        self._main_stack.addWidget(self._style_select_embed_page)  # index 7
         # 多人联机大厅嵌入页
         self._multiplayer_embed_page = QWidget()
         self._multiplayer_embed_layout = QVBoxLayout(self._multiplayer_embed_page)
         self._multiplayer_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._multiplayer_embed_layout.setSpacing(0)
-        self._main_stack.addWidget(self._multiplayer_embed_page)  # index 7
+        self._main_stack.addWidget(self._multiplayer_embed_page)  # index 8
         self.setCentralWidget(self._main_stack)
         self._main_stack.setCurrentIndex(0)  # 默认显示主菜单
         self._embedded_singleplayer = False   # 当前是否处于嵌入式单人模式
@@ -261,9 +267,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.ui.verticalLayout.removeWidget(_ach_btn)
         self.ui.verticalLayout.insertWidget(_personal_idx + 1, _ach_btn)  # 紧接着战绩系统
 
-        # 后续三个按钮：插入到各自主按钮后面
+        # 后续四个按钮：插入到各自主按钮后面
         _sub_map2 = [
             ('pushButton_3',  'database',     'WAW数据库',  self._embed_waw_database),        # ↔ 游戏说明
+            ('pushButton_3',  'wiki',         'WAW WIKI',   self._embed_waw_wiki),            # ↔ WAW WIKI（新增）
             ('pushButton',    'global',       '总体数据',    self._embed_waw_global_data),     # ↔ 运行设置
             ('pushButton_5',  'bulletin',     '留言板',      self._show_bulletin_in_commander), # ↔ 多人联机
         ]
@@ -298,6 +305,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         _sub_order = ['pushButton_commander_personal',
                        'pushButton_commander_achievement',
                        'pushButton_commander_database',
+                       'pushButton_commander_wiki',
                        'pushButton_commander_global']
         for sub_name in _sub_order:
             for i in range(layout.count()):
@@ -1105,6 +1113,36 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         except Exception as e:
             log_error(f'[WAWlauncher.py] _embed_waw_database: {e}')
 
+    def _embed_waw_wiki(self):
+        """嵌入WAW WIKI页面（内嵌网页浏览器）"""
+        self.sound_play()
+        try:
+            from PyQt5.QtWebEngineWidgets import QWebEngineView
+
+            self.kbn_frame.hide()
+
+            wiki_url = 'https://ra2waw.fandom.com/zh/wiki/%E4%B8%96%E7%95%8C%E6%88%98%E7%81%ABWiki_Wiki'
+
+            # 创建 WebEngineView 作为一个独立的 QWidget 传递给 _create_embed_page
+            wiki_widget = QWidget()
+            wiki_layout = QVBoxLayout(wiki_widget)
+            wiki_layout.setContentsMargins(0, 0, 0, 0)
+            wiki_layout.setSpacing(0)
+
+            self._wiki_webview = QWebEngineView()
+            self._wiki_webview.setUrl(wiki_url)
+            wiki_layout.addWidget(self._wiki_webview)
+
+            self._create_embed_page(wiki_widget, self._waw_wiki_embed_layout,
+                                    self._waw_wiki_embed_page, 'WAW WIKI')
+            self._main_stack.setCurrentIndex(5)
+        except ImportError:
+            log_error('[WAWlauncher.py] _embed_waw_wiki: PyQt5.QtWebEngineWidgets 不可用')
+            QMessageBox.warning(self, '缺少组件', 'WAW WIKI 需要 QtWebEngine 组件支持，请安装 PyQtWebEngine。')
+        except Exception as e:
+            log_error(f'[WAWlauncher.py] _embed_waw_wiki: {e}')
+            logging.critical(traceback.format_exc())
+
     def _embed_waw_global_data(self):
         """嵌入WAW总体数据"""
         self.sound_play()
@@ -1117,7 +1155,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             win.load_data(data)
             self._create_embed_page(win, self._waw_global_embed_layout,
                                     self._waw_global_embed_page, 'WAW总体数据')
-            self._main_stack.setCurrentIndex(5)
+            self._main_stack.setCurrentIndex(6)
         except Exception as e:
             log_error(f'[WAWlauncher.py] _embed_waw_global_data: {e}')
 
