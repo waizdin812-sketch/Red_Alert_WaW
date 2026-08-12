@@ -487,6 +487,23 @@ class SinglePlayerWindow(QDialog):
     # 信号：用户点击"开始游戏"时发射，携带配置字典
     game_start_requested = pyqtSignal(dict)
 
+    def paintEvent(self, event):
+        """只在窗口根层绘制一张共享背景图，不影响任何子控件样式。"""
+        painter = QPainter(self)
+        if not hasattr(self, '_options_bg_pixmap'):
+            project_root = os.path.abspath(
+                os.path.join(os.path.dirname(__file__), '..', '..')
+            )
+            image_path = os.path.join(project_root, 'image', 'optionsbg.png')
+            self._options_bg_pixmap = QPixmap(image_path)
+
+        if not self._options_bg_pixmap.isNull():
+            painter.setRenderHint(QPainter.SmoothPixmapTransform)
+            painter.drawPixmap(self.rect(), self._options_bg_pixmap)
+        else:
+            painter.fillRect(self.rect(), QColor(MAIN_BG))
+        painter.end()
+
     def _debug_log(self, message):
         """使用项目统一日志处理器记录窗口构造、显示和首图刷新时序。"""
         log_info(f'[SinglePlayerTrace] {message}', force=True)
@@ -970,12 +987,12 @@ class SinglePlayerWindow(QDialog):
         main_layout.setContentsMargins(10, 10, 10, 10)
         main_layout.setSpacing(10)
 
-        # 整体背景与字体基准
-        self.setStyleSheet(f"background-color: {MAIN_BG};")
+        # 背景由 SinglePlayerWindow.paintEvent 统一绘制一张图片。
+        # 不在父控件设置背景 QSS，避免样式级联到所有子控件。
 
         # ========== 左侧：地图选择列表 ==========
         left_widget = QWidget()
-        left_widget.setStyleSheet(f"background-color: {MAIN_BG};")
+        left_widget.setAttribute(Qt.WA_TranslucentBackground)
         left_layout = QVBoxLayout(left_widget)
         left_layout.setContentsMargins(0, 0, 0, 0)
 
@@ -1020,7 +1037,8 @@ class SinglePlayerWindow(QDialog):
         self.map_list_widget = QListWidget()
         self.map_list_widget.setStyleSheet("""
             QListWidget {
-                background-color: #2b0b0b;
+                /* 半透明控件底色：透出根窗口唯一绘制的背景图 */
+                background-color: rgba(43, 11, 11, 150);
                 color: #FFD400;
                 border: 1px solid #440000;
                 border-radius: 4px;
@@ -1070,7 +1088,7 @@ class SinglePlayerWindow(QDialog):
 
         # ========== 右侧：配置 + 预览 ==========
         right_widget = QWidget()
-        right_widget.setStyleSheet(f"background-color: {MAIN_BG};")
+        right_widget.setAttribute(Qt.WA_TranslucentBackground)
         right_layout = QVBoxLayout(right_widget)
         right_layout.setContentsMargins(0, 0, 0, 0)
         right_layout.setSpacing(10)
@@ -1084,7 +1102,7 @@ class SinglePlayerWindow(QDialog):
                 border-radius: 6px;
                 margin-top: 10px;
                 padding-top: 15px;
-                background-color: %s;
+                background-color: transparent;
             }
             QGroupBox::title {
                 subcontrol-origin: margin;
@@ -1092,7 +1110,7 @@ class SinglePlayerWindow(QDialog):
                 padding: 0 5px;
                 color: #FFD400;
             }
-        """ % MAIN_BG)
+        """)
         config_layout = QVBoxLayout(config_group)
         config_layout.setSpacing(8)
 
@@ -1356,7 +1374,7 @@ class SinglePlayerWindow(QDialog):
                 border-radius: 6px;
                 margin-top: 10px;
                 padding-top: 15px;
-                background-color: %s;
+                background-color: transparent;
             }
             QGroupBox::title {
                 subcontrol-origin: margin;
@@ -1364,7 +1382,7 @@ class SinglePlayerWindow(QDialog):
                 padding: 0 5px;
                 color: #FFD400;
             }
-        """ % MAIN_BG)
+        """)
         preview_layout = QVBoxLayout(preview_group)
         preview_layout.setContentsMargins(5, 5, 5, 5)
 
@@ -1378,7 +1396,9 @@ class SinglePlayerWindow(QDialog):
         self.map_preview_label.setAlignment(Qt.AlignCenter)
         self.map_preview_label.setMinimumSize(0, 0)
         self.map_preview_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        self.map_preview_label.setStyleSheet(f"background-color: {MAIN_BG}; border-radius: 4px;")
+        # 预览控件不再使用不透明红色，空预览时也能透出根背景图。
+        self.map_preview_label.setStyleSheet(
+            "background-color: rgba(26, 26, 46, 0); border-radius: 4px;")
         self.map_preview_label.setCursor(Qt.ArrowCursor)
         self.map_preview_label.mousePressEvent = self._on_preview_mouse_press
         preview_container_layout.addWidget(self.map_preview_label)
@@ -1794,7 +1814,8 @@ class SinglePlayerWindow(QDialog):
         else:
             self.map_preview_label.setText(f"暂无预览\n{map_name}")
             self.map_preview_label.setStyleSheet(
-                "background-color: #1a1a2e; border-radius: 4px; color: #888; font-size: 14pt;")
+                "background-color: rgba(26, 26, 46, 0); border-radius: 4px; "
+                "color: #888; font-size: 14pt;")
         # 根据地图的 maxplayers 更新 AI 行数（AI 数 = maxplayers - 1）
         try:
             maxplayers = int(entry.get('maxplayers', 8))

@@ -17,7 +17,7 @@ from functools import partial
 
 from PyQt5 import QtCore, QtWidgets, QtMultimedia
 from PyQt5.QtCore import QUrl
-from PyQt5.QtWidgets import QApplication, QMessageBox, QWidget
+from PyQt5.QtWidgets import QApplication, QMessageBox, QWidget, QVBoxLayout, QHBoxLayout
 
 from launcher_lib.core.helpers import (
     error_msg,
@@ -389,7 +389,7 @@ class GameMixin:
         sp.setWindowFlags(QtCore.Qt.Widget)
         sp.setParent(self._singleplayer_embed_page)
 
-        # 2. 创建嵌入容器：顶部工具栏（标题 + 返回按钮）+ 单人 UI
+        # 2. 创建嵌入容器：背景由 SinglePlayerWindow 根层统一绘制
         embed_container = QWidget()
         embed_layout = QVBoxLayout(embed_container)
         embed_layout.setContentsMargins(0, 0, 0, 0)
