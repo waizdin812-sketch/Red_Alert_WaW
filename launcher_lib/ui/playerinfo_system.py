@@ -726,6 +726,7 @@ class _AvatarLabel(QLabel):
     """可右键点击的用户头像控件，悬停时有缩放动画"""
     change_avatar_requested = pyqtSignal()       # 请求换头像
     show_user_code_requested = pyqtSignal()      # 请求打开用户码界面
+    change_nickname_requested = pyqtSignal()     # 请求修改昵称
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -793,10 +794,13 @@ class _AvatarLabel(QLabel):
                 }
             """)
             act_avatar = menu.addAction('🖼️  更换头像')
+            act_nick   = menu.addAction('✏️  修改昵称')
             act_code   = menu.addAction('🔑  用户码设置')
             action = menu.exec_(self.mapToGlobal(event.pos()))
             if action == act_avatar:
                 self.change_avatar_requested.emit()
+            elif action == act_nick:
+                self.change_nickname_requested.emit()
             elif action == act_code:
                 self.show_user_code_requested.emit()
         else:
@@ -993,6 +997,7 @@ class PlayinfoSystem(QMainWindow):
         self._avatar_label = _AvatarLabel()
         self._avatar_label.change_avatar_requested.connect(self._on_change_avatar)
         self._avatar_label.show_user_code_requested.connect(self.show_user_code_dialog_signal)
+        self._avatar_label.change_nickname_requested.connect(self._on_change_nickname)
         self._load_avatar()  # 加载头像图片
         avatar_col.addWidget(self._avatar_label, 0, Qt.AlignHCenter)
 
@@ -3061,6 +3066,159 @@ class PlayinfoSystem(QMainWindow):
             log_warning('[playerinfo_system.py] _on_change_avatar: 未登录用户码，跳过云端上传')
 
         log_info(f'[playerinfo_system.py] _on_change_avatar: 头像已更换并保存')
+
+    def _on_change_nickname(self):
+        """修改昵称：弹出对话框 → 输入新昵称 → 校验 → 保存本地 + 上传云端"""
+        import re, threading
+
+        current = ''
+        if self._user_config:
+            current = self._user_config.get('display_name', '')
+        user_code = self._user_code or (self._user_config.get('user_code', '') if self._user_config else '')
+
+        # 未登录提示
+        if not user_code:
+            QMessageBox.warning(
+                self, '未登录', '请先注册或登录用户码，才能修改昵称。\n\n'
+                '右键头像 → 用户码设置'
+            )
+            return
+
+        # 构建对话框
+        from PyQt5.QtWidgets import QInputDialog
+        from PyQt5.QtWidgets import QDialog, QVBoxLayout, QLabel, QLineEdit, QPushButton, QHBoxLayout, QMessageBox
+
+        dlg = QDialog(self)
+        dlg.setWindowTitle('修改昵称')
+        dlg.setMinimumWidth(380)
+        dlg.setStyleSheet("""
+            QDialog {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 #0d0d1a, stop:0.4 #1a0a0a, stop:1 #0d0d1a);
+            }
+            QLabel { color: #e8e8f0; font: 11pt "Microsoft YaHei"; background: transparent; }
+            QLabel#hint { color: #888; font: 9pt "Microsoft YaHei"; }
+            QLineEdit {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(50,15,15,0.92), stop:1 rgba(30,8,8,0.92));
+                color: #f0e8e0;
+                border: 1px solid rgba(180,50,50,0.45);
+                border-radius: 8px;
+                padding: 8px 12px;
+                font: 11pt "Microsoft YaHei";
+                selection-background-color: rgba(180,30,30,0.70);
+            }
+            QLineEdit:focus {
+                border: 1px solid rgba(255,100,100,0.70);
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(60,18,18,0.96), stop:1 rgba(35,10,10,0.96));
+            }
+            QPushButton {
+                font: 12pt "Microsoft YaHei";
+                color: #e8e8f0;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(255,255,255,0.10), stop:1 rgba(255,255,255,0.04));
+                border: 1px solid rgba(255,255,255,0.18);
+                border-radius: 8px;
+                padding: 8px 20px;
+            }
+            QPushButton:hover {
+                color: #FFFFFF;
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(220,50,50,0.75), stop:1 rgba(160,20,20,0.75));
+                border: 1px solid rgba(255,100,100,0.55);
+            }
+            QPushButton:pressed {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(180,20,20,0.9), stop:1 rgba(120,10,10,0.9));
+                border: 1px solid rgba(255,80,80,0.7);
+                padding-top: 10px;
+                padding-bottom: 6px;
+            }
+        """)
+
+        layout = QVBoxLayout(dlg)
+        layout.setSpacing(12)
+        layout.setContentsMargins(20, 20, 20, 16)
+
+        layout.addWidget(QLabel(f'当前昵称：{current or "（未设置）"}'))
+
+        layout.addWidget(QLabel('新昵称：'))
+        nick_input = QLineEdit()
+        nick_input.setPlaceholderText('输入新昵称（英文+数字+下划线，2~16位）')
+        nick_input.setText(current)
+        nick_input.selectAll()
+        nick_input.setMaxLength(16)
+        layout.addWidget(nick_input)
+
+        hint = QLabel('⚠ 昵称只能包含英文字母、数字和下划线（2~16位），修改后即时生效')
+        hint.setObjectName('hint')
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+
+        result_label = QLabel('')
+        result_label.setWordWrap(True)
+        layout.addWidget(result_label)
+
+        btn_row = QHBoxLayout()
+        btn_row.setSpacing(12)
+        btn_cancel = QPushButton('取消')
+        btn_confirm = QPushButton('确认修改')
+        btn_row.addWidget(btn_cancel)
+        btn_row.addWidget(btn_confirm)
+        layout.addLayout(btn_row)
+
+        btn_cancel.clicked.connect(dlg.reject)
+
+        def on_confirm():
+            new_nick = nick_input.text().strip()
+            if not re.match(r'^[A-Za-z0-9_]{2,16}$', new_nick):
+                result_label.setStyleSheet('color: #ff8888; font: 10pt "Microsoft YaHei";')
+                result_label.setText('❌ 昵称格式不正确，只能包含英文字母、数字和下划线（2~16位）')
+                return
+            if new_nick == current:
+                result_label.setStyleSheet('color: #ffcc66; font: 10pt "Microsoft YaHei";')
+                result_label.setText('⚠ 新昵称与当前昵称相同，无需修改')
+                return
+
+            btn_confirm.setEnabled(False)
+            btn_cancel.setEnabled(False)
+            result_label.setStyleSheet('color: #aaaaaa; font: 10pt "Microsoft YaHei";')
+            result_label.setText('⏳ 正在保存昵称，请稍候...')
+
+            # 1. 保存到本地
+            if self._user_config:
+                self._user_config.set('display_name', new_nick)
+                if user_code:
+                    self._user_config.update_user_profile_cache(
+                        user_code, display_name=new_nick)
+                self._user_config.save_if_dirty()
+
+            # 2. 刷新UI显示
+            self.update_display_name(new_nick)
+
+            # 3. 异步上传到云端
+            def _do_upload():
+                try:
+                    from launcher_lib.core.supabase_client import upload_user_display_name
+                    ok = upload_user_display_name(user_code, new_nick)
+                    if ok:
+                        log_info(f'[playerinfo_system.py] _on_change_nickname: 昵称上传成功 {new_nick}')
+                    else:
+                        log_warning(f'[playerinfo_system.py] _on_change_nickname: 昵称上传失败')
+                except Exception as e:
+                    log_error(f'[playerinfo_system.py] _on_change_nickname: 上传异常 - {e}')
+            t = threading.Thread(target=_do_upload, daemon=True)
+            t.start()
+
+            dlg.accept()
+
+        btn_confirm.clicked.connect(on_confirm)
+        nick_input.returnPressed.connect(on_confirm)
+
+        nick_input.setFocus()
+        dlg.exec_()
+        log_info(f'[playerinfo_system.py] _on_change_nickname: 昵称修改对话框已关闭')
 
     def _upload_avatar_async(self, user_code: str, avatar_b64: str):
         """在后台线程中上传头像到云端，不阻塞UI"""
