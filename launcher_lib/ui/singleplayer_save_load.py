@@ -5,7 +5,7 @@
 用于单人游戏窗口的存档读取功能：
 - 中央：可滚动存档列表（存档名 + 玩家阵营）
 - 右下角：返回按钮 / 载入游戏按钮
-- 支持扫描 ./Save Games/ 目录下的 .SAV 文件，解析 OLE 复合文档格式
+- 支持扫描 ./Saved Games/ 目录下的 .SAV 文件，解析 OLE 复合文档格式
 """
 import os
 import logging
@@ -150,13 +150,13 @@ class SaveLoadPage(QWidget):
         self._load_game_btn.setEnabled(row >= 0)
 
     def populate_save_list(self):
-        """扫描 ./Save Games/ 目录下的所有 .SAV 文件，解析并填入列表"""
+        """扫描 ./Saved Games/ 目录下的所有 .SAV 文件，解析并填入列表"""
         self._save_list_widget.clear()
         self._save_data = []
 
-        save_dir = os.path.join(os.getcwd(), 'Save Games')
+        save_dir = os.path.join(os.getcwd(), 'Saved Games')
         if not os.path.isdir(save_dir):
-            item = QListWidgetItem("未找到存档目录 (Save Games)")
+            item = QListWidgetItem("未找到存档目录 (Saved Games)")
             item.setFlags(Qt.NoItemFlags)
             self._save_list_widget.addItem(item)
             return

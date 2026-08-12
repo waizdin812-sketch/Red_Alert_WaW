@@ -23,7 +23,7 @@ from PyQt5.QtWidgets import (
     QWidget, QScrollArea, QFrame, QSpacerItem, QSizePolicy,
     QListWidgetItem, QMessageBox, QCheckBox, QSlider,
     QStyledItemDelegate, QStyle, QApplication,
-    QToolTip, QMenu, QAction, QRadioButton
+    QToolTip, QMenu, QAction, QRadioButton, QStackedWidget
 )
 from PyQt5.QtGui import QPixmap, QImage, QFont, QColor, QPainter, QIcon, QPen, QBrush
 import subprocess
@@ -1130,6 +1130,21 @@ class SinglePlayerWindow(QDialog):
         player_row_layout.addWidget(self.player_filter_combo, stretch=1)
         left_layout.addWidget(player_row)
 
+        random_map_row = QWidget()
+        random_map_layout = QHBoxLayout(random_map_row)
+        random_map_layout.setContentsMargins(0, 0, 0, 0)
+        random_map_layout.setSpacing(6)
+        self._map_random_cb = QCheckBox("开启地图随机")
+        self._map_random_cb.setFont(QFont("SimSun", 11, QFont.Bold))
+        self._map_random_cb.setStyleSheet(
+            "QCheckBox { color: #FFD400; }"
+            "QCheckBox::indicator { width: 16px; height: 16px; }"
+        )
+        self._map_random_cb.stateChanged.connect(self._on_map_random_toggled)
+        random_map_layout.addWidget(self._map_random_cb)
+        random_map_layout.addStretch()
+        left_layout.addWidget(random_map_row)
+
         # 使用内部方法填充地图列表（支持按模式过滤）
         # fill initial map list (no filter)
         self._populate_map_list_widget()
@@ -1150,6 +1165,28 @@ class SinglePlayerWindow(QDialog):
         right_layout = QVBoxLayout(right_widget)
         right_layout.setContentsMargins(0, 0, 0, 0)
         right_layout.setSpacing(10)
+
+        self._settings_btn = QPushButton("⚙ 设置")
+        self._settings_btn.setFont(QFont("SimSun", 11))
+        self._settings_btn.setFixedHeight(34)
+        self._settings_btn.setStyleSheet("""
+            QPushButton {
+                background: rgba(80,20,20,0.85);
+                color: #FFD400;
+                border: 1px solid #800000;
+                border-radius: 6px;
+                padding: 4px 16px;
+            }
+            QPushButton:hover {
+                background: rgba(120,30,30,0.90);
+                border: 1px solid #aa0000;
+            }
+            QPushButton:pressed {
+                background: rgba(60,15,15,0.95);
+            }
+        """)
+        self._settings_btn.clicked.connect(lambda: self._play_sound(1))
+        self._settings_btn.clicked.connect(self._open_random_settings)
 
         # ------ 右上：玩家和AI配置 ------
         config_group = QGroupBox("玩家与AI配置")
@@ -1487,6 +1524,7 @@ class SinglePlayerWindow(QDialog):
 
         # ------ 右下角：开始游戏按钮 ------
         btn_layout = QHBoxLayout()
+        btn_layout.addWidget(self._settings_btn)
         btn_layout.addStretch()
 
         self._load_save_btn = QPushButton("载入储存游戏")
@@ -1558,46 +1596,6 @@ class SinglePlayerWindow(QDialog):
         # 额外确保左侧有合理的最小宽度（在固定窗口宽度下更稳定）
         left_widget.setMinimumWidth(350)
 
-        # ── 顶栏：开启地图随机（左） + 设置按钮（右）──
-        top_bar = QWidget()
-        top_bar_layout = QHBoxLayout(top_bar)
-        top_bar_layout.setContentsMargins(4, 2, 4, 2)
-        top_bar_layout.setSpacing(12)
-
-        self._map_random_cb = QCheckBox("开启地图随机")
-        self._map_random_cb.setFont(QFont("SimSun", 11, QFont.Bold))
-        self._map_random_cb.setStyleSheet(
-            "QCheckBox { color: #FFD400; }"
-            "QCheckBox::indicator { width: 16px; height: 16px; }"
-        )
-        self._map_random_cb.stateChanged.connect(self._on_map_random_toggled)
-        top_bar_layout.addWidget(self._map_random_cb)
-        top_bar_layout.addStretch()
-
-        self._settings_btn = QPushButton("⚙ 随机设置")
-        self._settings_btn.setFont(QFont("SimSun", 11))
-        self._settings_btn.setFixedHeight(34)
-        self._settings_btn.setStyleSheet("""
-            QPushButton {
-                background: rgba(80,20,20,0.85);
-                color: #FFD400;
-                border: 1px solid #800000;
-                border-radius: 6px;
-                padding: 4px 16px;
-            }
-            QPushButton:hover {
-                background: rgba(120,30,30,0.90);
-                border: 1px solid #aa0000;
-            }
-            QPushButton:pressed {
-                background: rgba(60,15,15,0.95);
-            }
-        """)
-        self._settings_btn.clicked.connect(lambda: self._play_sound(1))
-        self._settings_btn.clicked.connect(self._open_random_settings)
-        top_bar_layout.addWidget(self._settings_btn)
-
-        main_layout.addWidget(top_bar)
         main_layout.addWidget(splitter)
 
         # 将 page0 加入 QStackedWidget
@@ -1620,8 +1618,6 @@ class SinglePlayerWindow(QDialog):
         self._root_stack.addWidget(self._save_load_page)  # index 2
         self._root_stack.setCurrentIndex(0)
 
-        # 随机地图 CB 顶栏已通过 main_layout 嵌入在 splitter 上方，此处无需额外处理
-
     def _show_save_load_page(self):
         """点击"载入储存游戏"按钮：切换到存档读取页面并刷新列表"""
         self._root_stack.setCurrentIndex(2)
@@ -1637,10 +1633,9 @@ class SinglePlayerWindow(QDialog):
         self._root_stack.setCurrentIndex(0)
 
     def _on_map_random_toggled(self, state):
-        """开启/关闭地图随机：隐藏/显示地图列表，切换预览文字"""
+        """开启/关闭地图随机：禁用/启用地图列表，切换预览文字。"""
         self._map_random_enabled = (state == Qt.Checked)
         if self._map_random_enabled:
-            self.map_list_widget.hide()
             self.map_list_widget.setEnabled(False)
             if hasattr(self, 'map_preview_label'):
                 self.map_preview_label.hide()
@@ -1650,7 +1645,6 @@ class SinglePlayerWindow(QDialog):
                 self._random_map_label.setGeometry(self.map_preview_label.geometry())
                 self._random_map_label.show()
         else:
-            self.map_list_widget.show()
             self.map_list_widget.setEnabled(True)
             if hasattr(self, '_random_map_label') and self._random_map_label:
                 self._random_map_label.hide()

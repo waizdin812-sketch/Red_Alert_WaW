@@ -91,7 +91,7 @@ class SinglePlayerSettings(QWidget):
         vbox.addLayout(self._build_button_row())
 
     def _build_map_random_section(self):
-        group = self._build_option_group(
+        group = self.build_option_group(
             "🗺️ 地图随机设置",
             "选择地图随机的范围，开启地图随机后程序将自动从符合条件的池中抽取一张地图。")
         self._map_radios = {}
@@ -123,7 +123,7 @@ class SinglePlayerSettings(QWidget):
         return group
 
     def _build_country_random_section(self):
-        group = self._build_option_group(
+        group = self.build_option_group(
             "🏳️ 国家随机设置",
             "选择玩家国家的随机范围。自定义模式下可以自己挑选加入随机池的国家。")
         self._country_radios = {}
