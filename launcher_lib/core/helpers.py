@@ -139,12 +139,22 @@ class DatReader():
         }
         package_bytes = json.dumps(package).encode()
         package_bytes = self.xor_encrypt(package_bytes, self.key)
-        with open(path, "wb") as f:
+        # 原子写入：先写临时文件，再重命名，防止断电/崩溃损坏原文件
+        tmp_path = path + '.tmp'
+        with open(tmp_path, "wb") as f:
             f.write(package_bytes)
+        os.replace(tmp_path, path)  # 原子操作（Linux）/ 近似原子（Windows）
     
     def write_dat(self, data: dict, input_path: str):
         if os.path.exists(input_path):
             init_data = self.load_dat(input_path)
+            # 去重：如果相同 start_game_time 的记录已存在，跳过写入
+            new_start_time = data.get('start_game_time', '')
+            if new_start_time:
+                for existing in init_data:
+                    if existing.get('start_game_time', '') == new_start_time:
+                        logging.warning(f'[helpers.py] write_dat: 重复战绩已跳过 start_game_time={new_start_time}')
+                        return
             init_data.append(data)
             self.save_dat(init_data, input_path)  
         else:
@@ -156,6 +166,13 @@ class DatReader():
         if os.path.exists(input_path):
             with open(input_path, "r", encoding="utf-8") as f:
                 init_data = json.load(f)
+            # 去重：如果相同 start_game_time 的记录已存在，跳过写入
+            new_start_time = data.get('start_game_time', '')
+            if new_start_time:
+                for existing in init_data:
+                    if existing.get('start_game_time', '') == new_start_time:
+                        logging.warning(f'[helpers.py] write_json: 重复战绩已跳过 start_game_time={new_start_time}')
+                        return
             init_data.append(data)
             with open(input_path, "w", encoding="utf-8") as f:
                 json.dump(init_data, f, ensure_ascii=False, indent=4)

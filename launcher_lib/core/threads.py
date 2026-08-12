@@ -695,8 +695,10 @@ class GameDetectThread(QThread):
 
         ingame_base_iniinfo = None
         pid = None
-        in_game_confirm_count = 0  # 连续确认计数器
-        IN_GAME_CONFIRM_THRESHOLD = 3  # 需要连续确认的次数（3次 × 1s间隔 = 3秒）
+        in_game_confirm_count = 0  # 连续确认计数器（进入IN_GAME）
+        IN_GAME_CONFIRM_THRESHOLD = 3  # 需要连续确认的次数（3次 × 0.5s = 1.5秒）
+        pid_check_fail_count = 0  # _check_pid 连续失败计数器（退出IN_GAME/RUNNING）
+        PID_CHECK_FAIL_THRESHOLD = 4  # 连续失败阈值（4次 × 0.5s = 2秒，防瞬态误判）
         post_game_cooldown = 0  # 结算后冷却计数器，防止立即重复触发进入游戏
         POST_GAME_COOLDOWN_THRESHOLD = 5  # 结算后冷却5秒，避免重复记录
         last_str = ""
@@ -745,7 +747,30 @@ class GameDetectThread(QThread):
                     # 结算后冷却期：防止结算界面残留状态导致重复记录
                     if post_game_cooldown > 0:
                         post_game_cooldown -= 1
-                        time.sleep(self.check_per_time)
+                        # 冷却期内也检测进程退出，加速线程回收
+                        # 使用连续失败计数器，防止 _check_pid 瞬态误判
+                        if not self.gamemory_reader._check_pid():
+                            pid_check_fail_count += 1
+                        else:
+                            pid_check_fail_count = 0
+                        if pid_check_fail_count >= PID_CHECK_FAIL_THRESHOLD:
+                            log_info('[threads.py] GameDetectThread.run: 游戏已退出（RUNNING冷却期内检测到）', force=True)
+                            logging.info("[状态机] RUNNING → NOT_RUNNING（冷却期内游戏进程连续N次检测失败）")
+                            pid_check_fail_count = 0
+                            state = "NOT_RUNNING"
+                        else:
+                            time.sleep(self.check_per_time)
+                        continue
+                    # 检查游戏进程是否仍存活（防止进程退出后线程卡在RUNNING状态）
+                    if not self.gamemory_reader._check_pid():
+                        pid_check_fail_count += 1
+                    else:
+                        pid_check_fail_count = 0
+                    if pid_check_fail_count >= PID_CHECK_FAIL_THRESHOLD:
+                        log_info('[threads.py] GameDetectThread.run: 游戏已退出（RUNNING状态下检测到）', force=True)
+                        logging.info("[状态机] RUNNING → NOT_RUNNING（游戏进程连续N次检测失败）")
+                        pid_check_fail_count = 0
+                        state = "NOT_RUNNING"
                         continue
                     if self.gamemory_reader.pm is None:
                         self.gamemory_reader._attach_process()
@@ -822,13 +847,17 @@ class GameDetectThread(QThread):
                 # 3️⃣ 游戏中状态
                 # -------------------------
                 if state == "IN_GAME":
-                    # 检测是否退出游戏
-                    # if not proc_exist(window.paths.gamemd_exe):
+                    # 检测是否退出游戏（连续失败计数防瞬态误判）
                     if not self.gamemory_reader._check_pid():
-                        log_info('[threads.py] GameDetectThread.run: 游戏已退出', force=True)
+                        pid_check_fail_count += 1
+                    else:
+                        pid_check_fail_count = 0
+                    if pid_check_fail_count >= PID_CHECK_FAIL_THRESHOLD:
+                        log_info('[threads.py] GameDetectThread.run: 游戏已退出（IN_GAME连续N次检测失败）', force=True)
                         logging.info("[Pymem] 游戏已退出")
+                        pid_check_fail_count = 0
                         self._cleanup_kill_monitor()
-                        logging.info("[状态机] IN_GAME → NOT_RUNNING（游戏进程已退出）")
+                        logging.info("[状态机] IN_GAME → NOT_RUNNING（游戏进程连续检测失败）")
                         state = "NOT_RUNNING"
                         continue
                     really_in_game, val1, val2 = self.gamemory_reader.is_really_in_game()
@@ -842,6 +871,7 @@ class GameDetectThread(QThread):
                         last_str = print_str
                     # 可选：检测是否返回菜单
                     if (1 <= val1 <= 8) and val2 == 0: # 游戏中（单机val1=1，联机val1=2~8）
+                        pid_check_fail_count = 0  # 游戏正常进行，重置失败计数
                         snapshot = self.gamemory_reader.get_current_game_info_v2(
                             name_mapping=self.name_mapping,
                             kill_monitor=self.kill_monitor
@@ -867,6 +897,7 @@ class GameDetectThread(QThread):
                             self.game_summary = None
                             ingame_base_iniinfo = None
                             in_game_confirm_count = 0
+                            pid_check_fail_count = 0
                             post_game_cooldown = POST_GAME_COOLDOWN_THRESHOLD
                             logging.info(f"[状态机] IN_GAME → RUNNING（game_mode={_gm!r} 不在3/4/5，跳过记录）")
                             state = "RUNNING"
@@ -971,6 +1002,7 @@ class GameDetectThread(QThread):
                         self.game_summary = None
                         ingame_base_iniinfo = None
                         in_game_confirm_count = 0  # 重置确认计数器
+                        pid_check_fail_count = 0
                         post_game_cooldown = POST_GAME_COOLDOWN_THRESHOLD  # 启动冷却期
                         logging.info("[Pymem] 已返回菜单")
                         logging.info("[状态机] IN_GAME → RUNNING（正常结算完成，返回菜单）")
@@ -981,6 +1013,7 @@ class GameDetectThread(QThread):
                         self.game_summary = None
                         ingame_base_iniinfo = None
                         in_game_confirm_count = 0
+                        pid_check_fail_count = 0
                         post_game_cooldown = POST_GAME_COOLDOWN_THRESHOLD
                         state = "RUNNING"
                     elif val1 == 0 and val2 == 187: # 联机大厅界面（表示联机玩家直接点了退出）
@@ -989,6 +1022,7 @@ class GameDetectThread(QThread):
                         self.game_summary = None
                         ingame_base_iniinfo = None
                         in_game_confirm_count = 0
+                        pid_check_fail_count = 0
                         post_game_cooldown = POST_GAME_COOLDOWN_THRESHOLD
                         state = "RUNNING"
                     elif (1 <= val1 <= 8) and val2 == 115: # 其他菜单界面

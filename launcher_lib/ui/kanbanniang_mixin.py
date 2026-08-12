@@ -276,6 +276,7 @@ class KanbanniangMixin:
         """从本地 game_info.dat 同步战绩统计到 user_config
 
         使用本地 dat 文件而非服务器数据，避免同名玩家或改名导致统计错误。
+        按 start_game_time 去重，防止重复记录虚高统计。
         """
         try:
             dat_path = getattr(self.paths, 'game_info_dat', 'game_info.dat')
@@ -286,10 +287,18 @@ class KanbanniangMixin:
                 return
         except Exception:
             return
-        total_games = len(data)
-        total_wins = sum(1 for d in data if d.get('victory_label', False))
-        max_score = 0
+        # 按 start_game_time 去重（dat 文件可能因历史原因存在重复记录）
+        seen = set()
+        deduped = []
         for d in data:
+            st = d.get('start_game_time', '')
+            if st and st not in seen:
+                seen.add(st)
+                deduped.append(d)
+        total_games = len(deduped)
+        total_wins = sum(1 for d in deduped if d.get('victory_label', False))
+        max_score = 0
+        for d in deduped:
             for key in d.get('gameover_player_info') or {}:
                 score = d['gameover_player_info'][key].get('score', 0)
                 if score > max_score:

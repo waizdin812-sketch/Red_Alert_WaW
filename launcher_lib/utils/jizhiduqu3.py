@@ -144,7 +144,10 @@ class GameMemoryReader:
         比 psutil.pid_exists 更严格：
         - 验证进程名是否仍为 self.process_name（防止 PID 复用）
         - 验证进程状态不是僵尸（防止僵尸进程误判为存活）
-        - 验证可执行文件路径真实存在
+
+        重要：仅当进程确实已消失（NoSuchProcess）或 PID 复用（进程名改变）
+        时才销毁 self.pm。临时性信号（STATUS_STOPPED、exe() 瞬时失败、psutil 异常）
+        只返回 False，保留 self.pm 供下次重试，避免因 psutil 瞬态错误误判游戏退出。
         """
         if self.pm is None:
             return False
@@ -152,32 +155,36 @@ class GameMemoryReader:
             import psutil
             pid = self.pm.process_id
             proc = psutil.Process(pid)
-            # 1. 进程名必须匹配（防止 PID 复用给了其他进程）
+            # 1. 进程名必须匹配（防止 PID 复用给了其他进程）— 这是真正的致命错误
             if proc.name() != self.process_name:
                 print(f"[GameMemoryReader] PID={pid} 进程名已变为 {proc.name()}，判定为 PID 复用，断开连接")
                 self.pm = None
                 return False
-            # 2. 进程状态不能是僵尸或挂起（stopped 在 Windows 上通常意味着进程已崩溃）
-            if proc.status() in {psutil.STATUS_ZOMBIE, psutil.STATUS_STOPPED}:
-                print(f"[GameMemoryReader] PID={pid} 状态为 {proc.status()}，判定为不可用，断开连接")
+            # 2. 检查进程状态：zombie → 确实不可用，stopped → 可能是暂态暂不断开
+            if proc.status() == psutil.STATUS_ZOMBIE:
+                print(f"[GameMemoryReader] PID={pid} 状态为僵尸进程，断开连接")
                 self.pm = None
                 return False
-            # 3. 可执行文件路径必须真实存在
+            if proc.status() == psutil.STATUS_STOPPED:
+                # STOPPED 在 Win 上可能是瞬时状态（加载画面、反调试等），
+                # 不销毁 self.pm，交由调用方通过连续失败计数来确认
+                return False
+            # 3. 可执行文件路径检测：失败时不断开连接，仅返回 False
             try:
                 exe_path = proc.exe()
-                if not exe_path or not os.path.exists(exe_path):
-                    print(f"[GameMemoryReader] PID={pid} 可执行文件不存在，断开连接")
-                    self.pm = None
+                if not exe_path:
+                    return False
+                if not os.path.exists(exe_path):
                     return False
             except (psutil.AccessDenied, psutil.NoSuchProcess):
-                # AccessDenied 说明进程真实存在但无权限读路径，保守认为存活
-                pass
+                pass  # AccessDenied 保守认为存活
             return True
         except psutil.NoSuchProcess:
+            # 进程确实已消失 → 这是唯一要销毁 self.pm 的异常路径
             self.pm = None
             return False
         except Exception:
-            self.pm = None
+            # psutil 瞬时异常（权限变动等）→ 不销毁 self.pm，交由调用方重试
             return False
     
     def _check_process(self):

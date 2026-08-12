@@ -1678,11 +1678,16 @@ class PlayinfoSystem(QMainWindow):
             return
 
         # 将简略战绩转换为 all_data 兼容格式（与 _merge_cloud_slim_records 保持一致）
+        # 按 start_game_time 去重（云端可能存在重复记录），保留最后一条
         rebuilt_data = []
+        seen_times = set()
         for rec in slim_records:
             t = rec.get('t', '')
             if not t:
                 continue
+            if t in seen_times:
+                continue  # 云端重复记录，跳过
+            seen_times.add(t)
             slim_entry = {
                 'start_game_time': t,
                 'country': rec.get('c', ''),
@@ -2418,6 +2423,18 @@ class PlayinfoSystem(QMainWindow):
                 raise Exception("数据被篡改！")
 
             self.all_data = package["data"]
+
+            # 按 start_game_time 去重（清理历史遗留的重复记录），保留最后一条
+            seen_times = set()
+            deduped_all = []
+            for d in self.all_data:
+                st = d.get('start_game_time', '')
+                if st and st not in seen_times:
+                    seen_times.add(st)
+                    deduped_all.append(d)
+            if len(deduped_all) < len(self.all_data):
+                log_info(f'[playerinfo_system.py] load_dat_from_path: 去重清理了 {len(self.all_data) - len(deduped_all)} 条重复记录', force=True)
+            self.all_data = deduped_all
 
             # ===== 填充下拉框（倒序，最新对局在前）=====
             self.combo.clear()
