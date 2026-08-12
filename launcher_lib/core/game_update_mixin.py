@@ -38,14 +38,11 @@ class GameUpdateMixin:
     # ------------------------------------------------------------------
 
     def _init_game_update_tab(self, parent_widget):
-        """在指定父控件中创建游戏更新 UI，并完成信号绑定。
+        """在已有游戏更新 UI（由 init_mixin 创建）基础上完成信号绑定和状态初始化。
         调用方需要在主窗口 tabWidget 中插入此 widget 作为新 tab。
         """
-        from launcher_lib.ui.update_game import create_embeddable_widget
-
-        self._game_update_widget, self.update_game_ui = create_embeddable_widget(
-            parent_widget
-        )
+        # 注意：update_game_ui 已在 init_mixin._init_ui_components 中通过
+        # create_embeddable_widget() 创建，此处不再重复创建，直接使用即可。
 
         # ---- 初始化下载状态变量 ----
         self._game_update_inner_people_list = []

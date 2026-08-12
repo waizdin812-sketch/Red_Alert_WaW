@@ -536,8 +536,34 @@ class InitMixin:
     def _apply_game_update_initial_style(self):
         """应用游戏更新 tab 的初始默认样式"""
         ui = self.update_game_ui
-        # 设置 container 背景色与主窗口一致
-        ui.tabWidget.parent().setStyleSheet('background-color: rgba(0,0,0,0);')
+        # 设置 container 背景色与"游戏说明" tab_3 一致
+        ui.tabWidget.parent().setStyleSheet('background-color: rgb(85, 0, 0);')
+        # 覆盖主窗口级联下来的 QTabBar::tab 隐藏样式（height:0; color:transparent）
+        # 使更新页面的子 tab 按钮（首次下载/更新游戏/内测认证/版本切换/更新启动器）可见
+        # 样式与"游戏说明"页面 tab（安装说明/详细介绍）完全一致
+        # pane 添加灰白色边框线和内边距，top-padding 拉开 tab 按钮与内容的距离
+        ui.tabWidget.setStyleSheet(
+            ui.tabWidget.styleSheet() +
+            "\n#tabWidget_update::pane{"
+            " border: 1px solid rgb(180, 180, 180);"
+            " padding: 16px 6px 6px 6px;"
+            " color: white;"
+            "}"
+            "\nQTabBar::tab{"
+            " font: 12pt \"微软雅黑\";"
+            " min-width: 163px;"
+            " min-height: 35px;"
+            " height: auto;"
+            " border: 2px solid rgb(133, 143, 149);"
+            " background-color: rgba(33, 17, 19, 0);"
+            " color: white;"
+            "}"
+            "\nQTabBar::tab:selected{"
+            " font: 14pt \"微软雅黑\";"
+            " background-color: rgba(133, 17, 19, 0);"
+            " border-bottom: 2px solid rgb(133, 143, 149);"
+            " }"
+        )
 
     def _ensure_resolution_setting_window(self):
         """首次使用自定义分辨率时创建设置对话框。"""

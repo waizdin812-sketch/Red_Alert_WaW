@@ -828,8 +828,26 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         对 QMainWindow 会自动提取其 centralWidget 嵌入。"""
         from PyQt5.QtWidgets import QMainWindow
 
+        # 在清除布局前，先把上次嵌入的内容抢救出来，防止被 Qt 一同销毁
+        saved_content = None
+        for i in range(embed_layout.count()):
+            item = embed_layout.itemAt(i)
+            if item and item.widget():
+                old_container = item.widget()
+                old_cl = old_container.layout()
+                if old_cl and old_cl.count() >= 2:
+                    # 第一项是 top_bar，第二项是嵌入内容
+                    content_item = old_cl.itemAt(1)
+                    if content_item and content_item.widget():
+                        saved_content = content_item.widget()
+                        saved_content.setParent(None)  # 解除父子关系，防止跟旧容器一起销毁
+
         # 清除旧内容
         self._clear_layout(embed_layout)
+
+        # 如果抢救出了内容且 widget 是 QMainWindow，恢复其 centralWidget
+        if saved_content is not None and isinstance(widget, QMainWindow):
+            widget.setCentralWidget(saved_content)
 
         container = QWidget()
         container_layout = QVBoxLayout(container)

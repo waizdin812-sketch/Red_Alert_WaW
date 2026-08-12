@@ -70,11 +70,13 @@ class StyleMixin:
             self.ui.textBrowser_13.setStyleSheet(f"background-color: {color};")
             self.ui.tabWidget_3.setStyleSheet(
                 style_change_tabWidget_3_with_color_style(color, color2))
+            self._sync_game_update_tab_style(color, color2, is_single=False)
         else:
             self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
             transparent = "background-color: rgba(0,0,0,0);"
             for name in ('tab_3', 'tab_21', 'textBrowser_11', 'tab_23', 'textBrowser_13'):
                 getattr(self.ui, name).setStyleSheet(transparent)
+            self._sync_game_update_tab_style(transparent, "", is_single=True)
 
     def _apply_update_window_style(self):
         """Apply the update window's fixed default (ui_state=0) style.
@@ -90,6 +92,63 @@ class StyleMixin:
         # 内嵌 tab 已使用默认 style，这里仅确保 tabWidget 样式正确
         self.update_game_ui.tabWidget.setStyleSheet(
             style_change_update_window_tabWidget_plain_style)
+
+    def _sync_game_update_tab_style(self, color, color2, is_single=False):
+        """同步更新页面 tab 的容器背景和 tabWidget 样式，与游戏说明页面保持一致。"""
+        if not hasattr(self, 'update_game_ui') or self.update_game_ui is None:
+            return
+        ui = self.update_game_ui
+        container = ui.tabWidget.parent()
+        container.setStyleSheet(f"background-color: {color};")
+
+        if is_single:
+            # ui_state >= 15: 透明背景风格
+            tab_style = (
+                "#tabWidget_update::pane{\n"
+                "    border: 1px solid rgb(180, 180, 180);\n"
+                "    padding: 16px 6px 6px 6px;\n"
+                "    color: white;\n"
+                "}\n"
+                "QTabBar::tab{\n"
+                "    font: 12pt \"微软雅黑\";\n"
+                "    min-width: 163px;\n"
+                "    min-height: 35px;\n"
+                "    height: auto;\n"
+                "    border: 2px solid rgb(133, 143, 149);\n"
+                "    background-color: rgba(33, 17, 19, 0);\n"
+                "    color: white;\n"
+                "}\n"
+                "QTabBar::tab:selected{\n"
+                "    font: 14pt \"微软雅黑\";\n"
+                "    background-color: rgba(133, 17, 19, 0);\n"
+                "    border-bottom: 2px solid rgb(133, 143, 149);\n"
+                "}"
+            )
+        else:
+            # ui_state < 15: 带颜色背景风格
+            tab_style = (
+                "#tabWidget_update::pane{\n"
+                "    border: 1px solid rgb(180, 180, 180);\n"
+                "    padding: 16px 6px 6px 6px;\n"
+                "    color: white;\n"
+                f"    background-color: {color};\n"
+                "}\n"
+                "QTabBar::tab{\n"
+                "    font: 12pt \"微软雅黑\";\n"
+                "    min-width: 163px;\n"
+                "    min-height: 35px;\n"
+                "    height: auto;\n"
+                "    border: 2px solid rgb(133, 143, 149);\n"
+                "    background-color: rgb(33, 17, 19);\n"
+                "    color: white;\n"
+                "}\n"
+                "QTabBar::tab:selected{\n"
+                "    font: 14pt \"微软雅黑\";\n"
+                f"    background-color: {color2};\n"
+                "    border-bottom: 2px solid rgb(133, 143, 149);\n"
+                "}"
+            )
+        ui.tabWidget.setStyleSheet(tab_style)
 
     """UI主题/样式切换相关方法的 Mixin"""
 
@@ -363,7 +422,7 @@ f"    background-color: {color};\n"
                 self.ui.tabWidget_3.setStyleSheet(style_change_tabWidget_3_with_color_style(color, color2))
             self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
             
-            # 更新窗口采用懒加载，创建后由 _ensure_update_window 应用样式。
+            self._sync_game_update_tab_style(color, color2, is_single=False)
         elif self.ui_state == 15:
             self.ui.label.close()
             self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
@@ -374,7 +433,7 @@ f"    background-color: {color};\n"
                 self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
             apply_transparent_bg_to_common_widgets(self.ui)
 
-            # 更新窗口采用懒加载，创建后由 _ensure_update_window 应用样式。
+            self._sync_game_update_tab_style("rgba(0,0,0,0)", "", is_single=True)
         elif self.ui_state == 16:
             self.ui.label.close()
             self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
@@ -385,6 +444,7 @@ f"    background-color: {color};\n"
                 self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
             apply_transparent_bg_to_common_widgets(self.ui)
 
+            self._sync_game_update_tab_style("rgba(0,0,0,0)", "", is_single=True)
         elif self.ui_state == 17:
             self.ui.label.close()
             self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
@@ -394,6 +454,7 @@ f"    background-color: {color};\n"
             if getattr(self, '_game_help_loaded', False):
                 self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
             apply_transparent_bg_to_common_widgets(self.ui)
+            self._sync_game_update_tab_style("rgba(0,0,0,0)", "", is_single=True)
 
 
         # ---- 同步留言板 tab 背景色 ----

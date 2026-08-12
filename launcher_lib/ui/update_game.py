@@ -428,8 +428,8 @@ class EmbeddedUpdateGameUI:
         _hl12.addItem(
             QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         self.label_6 = QtWidgets.QLabel(self.tab_3)
-        self.label_6.setStyleSheet('font: 16pt "Microsoft YaHei";')
-        self.label_6.setWordWrap(True)
+        self.label_6.setStyleSheet('font: 16pt "Microsoft YaHei"; color: white;')
+        self.label_6.setWordWrap(True)  # 安装说明文字较长，保留自动换行
         self.label_6.setObjectName("label_6")
         _hl12.addWidget(self.label_6)
         _hl12.addItem(
@@ -457,7 +457,7 @@ class EmbeddedUpdateGameUI:
         _vl5 = QtWidgets.QVBoxLayout()
         self.label_8 = QtWidgets.QLabel(self.tab_3)
         self.label_8.setStyleSheet('font: 10pt "Microsoft YaHei"; color: rgb(94, 94, 94);')
-        self.label_8.setWordWrap(True)
+        self.label_8.setWordWrap(False)
         self.label_8.setObjectName("label_8")
         _vl5.addWidget(self.label_8)
         self.progressBar_2 = QtWidgets.QProgressBar(self.tab_3)
@@ -476,7 +476,9 @@ class EmbeddedUpdateGameUI:
         self.pushButton_3.setObjectName("pushButton_3")
         _hl14.addWidget(self.pushButton_3)
         _vl6.addLayout(_hl14)
+        _l.addStretch(1)
         _l.addLayout(_vl6)
+        _l.addStretch(1)
         self.tabWidget.addTab(self.tab_3, "首次下载")
 
         # ========================================
@@ -491,8 +493,8 @@ class EmbeddedUpdateGameUI:
         _hl8.addItem(
             QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         self.label = QtWidgets.QLabel(self.tab)
-        self.label.setStyleSheet('font: 16pt "Microsoft YaHei";')
-        self.label.setWordWrap(True)
+        self.label.setStyleSheet('font: 16pt "Microsoft YaHei"; color: white;')
+        self.label.setWordWrap(False)
         self.label.setObjectName("label")
         _hl8.addWidget(self.label)
         _hl8.addItem(
@@ -520,7 +522,7 @@ class EmbeddedUpdateGameUI:
         _vl3 = QtWidgets.QVBoxLayout()
         self.label_5 = QtWidgets.QLabel(self.tab)
         self.label_5.setStyleSheet('font: 10pt "Microsoft YaHei"; color: rgb(94, 94, 94);')
-        self.label_5.setWordWrap(True)
+        self.label_5.setWordWrap(False)
         self.label_5.setObjectName("label_5")
         _vl3.addWidget(self.label_5)
         self.progressBar = QtWidgets.QProgressBar(self.tab)
@@ -530,7 +532,7 @@ class EmbeddedUpdateGameUI:
         _vl3.addWidget(self.progressBar)
         self.label_10 = QtWidgets.QLabel(self.tab)
         self.label_10.setStyleSheet('font: 9pt "Microsoft YaHei"; color: rgb(255,0,0);')
-        self.label_10.setWordWrap(True)
+        self.label_10.setWordWrap(False)
         self.label_10.setObjectName("label_10")
         _vl3.addWidget(self.label_10)
         _hl10.addLayout(_vl3)
@@ -542,7 +544,9 @@ class EmbeddedUpdateGameUI:
         self.pushButton.setObjectName("pushButton")
         _hl10.addWidget(self.pushButton)
         _vl4.addLayout(_hl10)
+        _l2.addStretch(1)
         _l2.addLayout(_vl4)
+        _l2.addStretch(1)
         self.tabWidget.addTab(self.tab, "更新游戏")
 
         # ========================================
@@ -557,7 +561,7 @@ class EmbeddedUpdateGameUI:
         _hl4.addItem(
             QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         self.label_4 = QtWidgets.QLabel(self.tab_2)
-        self.label_4.setStyleSheet('font: 16pt "Microsoft YaHei";')
+        self.label_4.setStyleSheet('font: 16pt "Microsoft YaHei"; color: white;')
         self.label_4.setObjectName("label_4")
         _hl4.addWidget(self.label_4)
         _hl4.addItem(
@@ -581,8 +585,8 @@ class EmbeddedUpdateGameUI:
         _vl2.addLayout(_hl5)
         _hl6 = QtWidgets.QHBoxLayout()
         self.label_14 = QtWidgets.QLabel(self.tab_2)
-        self.label_14.setStyleSheet('font: 10pt "Microsoft YaHei"; color: rgb(0, 0, 0);')
-        self.label_14.setWordWrap(True)
+        self.label_14.setStyleSheet('font: 10pt "Microsoft YaHei"; color: white;')
+        self.label_14.setWordWrap(True)  # 内测条件说明文字较长，保留自动换行
         self.label_14.setObjectName("label_14")
         _hl6.addWidget(self.label_14)
         _hl6.addItem(
@@ -593,7 +597,9 @@ class EmbeddedUpdateGameUI:
         self.pushButton_2.setObjectName("pushButton_2")
         _hl6.addWidget(self.pushButton_2)
         _vl2.addLayout(_hl6)
+        _l3.addStretch(1)
         _l3.addLayout(_vl2)
+        _l3.addStretch(1)
         self.tabWidget.addTab(self.tab_2, "内测认证")
 
         # ========================================
@@ -608,7 +614,7 @@ class EmbeddedUpdateGameUI:
         _hl.addItem(
             QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         self.label_9 = QtWidgets.QLabel(self.tab_4)
-        self.label_9.setStyleSheet('font: 16pt "Microsoft YaHei";')
+        self.label_9.setStyleSheet('font: 16pt "Microsoft YaHei"; color: white;')
         self.label_9.setObjectName("label_9")
         _hl.addWidget(self.label_9)
         _hl.addItem(
@@ -640,7 +646,9 @@ class EmbeddedUpdateGameUI:
         _hl_np2_hint.addItem(
             QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         _vl.addLayout(_hl_np2_hint)
+        _l4.addStretch(1)
         _l4.addLayout(_vl)
+        _l4.addStretch(1)
         self.tabWidget.addTab(self.tab_4, "版本切换")
 
         # ========================================
@@ -655,7 +663,7 @@ class EmbeddedUpdateGameUI:
         _hl7.addItem(
             QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         self.label_11 = QtWidgets.QLabel(self.tab_5)
-        self.label_11.setStyleSheet('font: 16pt "Microsoft YaHei";')
+        self.label_11.setStyleSheet('font: 16pt "Microsoft YaHei"; color: white;')
         self.label_11.setObjectName("label_11")
         _hl7.addWidget(self.label_11)
         _hl7.addItem(
@@ -667,7 +675,7 @@ class EmbeddedUpdateGameUI:
             QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         self.label_12 = QtWidgets.QLabel(self.tab_5)
         self.label_12.setStyleSheet('font: 10pt "Microsoft YaHei"; color: rgb(94, 94, 94);')
-        self.label_12.setWordWrap(True)
+        self.label_12.setWordWrap(False)
         self.label_12.setObjectName("label_12")
         _vl12.addWidget(self.label_12)
         self.progressBar_3 = QtWidgets.QProgressBar(self.tab_5)
@@ -679,6 +687,7 @@ class EmbeddedUpdateGameUI:
         self.label_13.setStyleSheet('font: 9pt "Microsoft YaHei"; color: rgb(94, 94, 94);')
         self.label_13.setWordWrap(True)
         self.label_13.setObjectName("label_13")
+        self.label_13.hide()
         _vl12.addWidget(self.label_13)
         _vl12.addItem(
             QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
@@ -691,7 +700,9 @@ class EmbeddedUpdateGameUI:
         self.pushButton_5.setObjectName("pushButton_5")
         _hl19.addWidget(self.pushButton_5)
         _vl11.addLayout(_hl19)
+        _l5.addStretch(1)
         _l5.addLayout(_vl11)
+        _l5.addStretch(1)
         self.tabWidget.addTab(self.tab_5, "更新启动器")
 
         # 设置 Tab 文本
@@ -743,8 +754,6 @@ def create_embeddable_widget(parent=None):
     container = QtWidgets.QWidget(parent)
     container.setObjectName("game_update_container")
     layout = QtWidgets.QVBoxLayout(container)
-    layout.setContentsMargins(0, 0, 0, 0)
-    layout.setSpacing(0)
 
     ui = EmbeddedUpdateGameUI(container)
     layout.addWidget(ui.tabWidget)
