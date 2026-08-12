@@ -54,11 +54,11 @@ if hasattr(sys, 'frozen'):
     os.environ['PATH'] = sys._MEIPASS + ";" + os.environ['PATH']
 
 from PyQt5 import QtCore, QtGui
-from PyQt5.QtCore import Qt, QPoint
+from PyQt5.QtCore import QUrl, Qt, QPoint
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QMessageBox, QWidget,
                              QHBoxLayout, QVBoxLayout, QPushButton, QLabel,
                              QStackedWidget)
-
+from PyQt5.QtWebEngineWidgets import QWebEngineView
 _translate = QtCore.QCoreApplication.translate
 
 DEBUG = False
@@ -243,13 +243,16 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.ui.verticalLayout.insertItem(idx_update + 1, _sp())
         self.ui.verticalLayout.insertWidget(idx_update + 2, self._commander_btn)
 
-        # 2) 指挥官子按钮：每个插入到对应主按钮后面，对齐主界面按钮位置
+        # 六个功能按钮逐一占用主界面的前六个按钮槽位。
+        # 模式切换只改变按钮显隐，原布局 spacer 完全不动。
         _sub_map = [
-            ('pushButton_4',  'personal',     '战绩系统',  self._embed_personal_center),      # ↔ 今日推荐
-            ('pushButton_3',  'achievement',  '成就奖励',  self._embed_achievement_rewards),  # ↔ 游戏说明（新增，插入在战绩系统后面）
+            ('pushButton_4',  'personal',    '战绩系统',  self._embed_personal_center),
+            ('pushButton_3',  'achievement', '成就奖励',  self._embed_achievement_rewards),
+            ('pushButton',    'database',    'WAW数据库', self._embed_waw_database),
+            ('pushButton_5',  'wiki',        'WAW WIKI', self._embed_waw_wiki),
+            ('pushButton_12', 'global',      '总体数据',  self._embed_waw_global_data),
         ]
         self._commander_sub_btns = {}
-        # 先插入前两个按钮（战绩系统、成就奖励）
         for main_name, btn_id, text, slot in _sub_map:
             btn = QPushButton(text)
             btn.setMinimumSize(0, 50)
@@ -260,29 +263,15 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             self.ui.verticalLayout.insertWidget(main_idx + 1, btn)
             self._commander_sub_btns[btn_id] = btn
 
-        # 成就奖励插入到战绩系统和WAW数据库之间：找到战绩系统按钮，把成就奖励移过去
-        _ach_btn = self._commander_sub_btns['achievement']
-        _personal_idx = self.ui.verticalLayout.indexOf(
-            self._commander_sub_btns['personal'])
-        self.ui.verticalLayout.removeWidget(_ach_btn)
-        self.ui.verticalLayout.insertWidget(_personal_idx + 1, _ach_btn)  # 紧接着战绩系统
-
-        # 后续四个按钮：插入到各自主按钮后面
-        _sub_map2 = [
-            ('pushButton_3',  'database',     'WAW数据库',  self._embed_waw_database),        # ↔ 游戏说明
-            ('pushButton_3',  'wiki',         'WAW WIKI',   self._embed_waw_wiki),            # ↔ WAW WIKI（新增）
-            ('pushButton',    'global',       '总体数据',    self._embed_waw_global_data),     # ↔ 运行设置
-            ('pushButton_5',  'bulletin',     '留言板',      self._show_bulletin_in_commander), # ↔ 多人联机
-        ]
-        for main_name, btn_id, text, slot in _sub_map2:
-            btn = QPushButton(text)
-            btn.setMinimumSize(0, 50)
-            btn.setObjectName(f'pushButton_commander_{btn_id}')
-            btn.clicked.connect(slot)
-            btn.hide()
-            main_idx = self.ui.verticalLayout.indexOf(getattr(self.ui, main_name))
-            self.ui.verticalLayout.insertWidget(main_idx + 1, btn)
-            self._commander_sub_btns[btn_id] = btn
+        # 第六个功能按钮占用主界面“指挥官中心”入口的槽位。
+        bulletin_btn = QPushButton('留言板')
+        bulletin_btn.setMinimumSize(0, 50)
+        bulletin_btn.setObjectName('pushButton_commander_bulletin')
+        bulletin_btn.clicked.connect(self._show_bulletin_in_commander)
+        bulletin_btn.hide()
+        commander_idx = self.ui.verticalLayout.indexOf(self._commander_btn)
+        self.ui.verticalLayout.insertWidget(commander_idx + 1, bulletin_btn)
+        self._commander_sub_btns['bulletin'] = bulletin_btn
 
         # 3) 返回主页按钮：对齐单人游戏按钮
         self._commander_return_btn = QPushButton('← 返回主页')
@@ -296,25 +285,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 所有指挥官按钮的样式统一由 _sync_commander_button_styles() 管理，
         # 它会在 style_change() 和 _enter_commander_center() 中被调用
         self._sync_commander_button_styles()
-
-        # 捕获指挥官子按钮之间的 spacer，用于进入/退出指挥官模式时锁定/恢复间距。
-        # 子按钮插入后，layout 结构为: ... sub_btn, main_btn(hidden), spacer, next_sub_btn ...
-        # 每对相邻子按钮间的 spacer 位于前一个 sub_btn 索引 +2 处。
-        self._commander_sub_spacers = []
-        layout = self.ui.verticalLayout
-        _sub_order = ['pushButton_commander_personal',
-                       'pushButton_commander_achievement',
-                       'pushButton_commander_database',
-                       'pushButton_commander_wiki',
-                       'pushButton_commander_global']
-        for sub_name in _sub_order:
-            for i in range(layout.count()):
-                w = layout.itemAt(i).widget()
-                if w and w.objectName() == sub_name:
-                    spacer_item = layout.itemAt(i + 2)  # 跳过紧跟的 main_btn
-                    if spacer_item and spacer_item.spacerItem():
-                        self._commander_sub_spacers.append(spacer_item.spacerItem())
-                    break
 
         self._timings['5.5_title_bar'] = time.time() - self._tick; self._tick = time.time()
 
@@ -820,8 +790,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     ]
 
     def _enter_commander_center(self):
-        """进入指挥官中心模式：左边显示默认页面，右边切换为4个子按钮"""
-        from PyQt5.QtWidgets import QSizePolicy
+        """进入指挥官中心模式，功能按钮替换主界面对应槽位。"""
         self.sound_play()
         self._commander_mode = True
 
@@ -845,11 +814,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._main_stack.setCurrentIndex(0)
         self.ui.tabWidget.setCurrentIndex(0)  # 首页
 
-        # 锁定指挥官子按钮之间的 spacer 为 Fixed 20px，确保间距与主界面一致
-        if hasattr(self, '_commander_sub_spacers'):
-            for sp in self._commander_sub_spacers:
-                sp.changeSize(20, 20, QSizePolicy.Fixed, QSizePolicy.Fixed)
-
         # 重新刷一下侧边栏按钮高度（resize style）
         ratio = self.devicePixelRatio()
         sy = (self.height() * ratio) / self._BASE_HEIGHT
@@ -863,7 +827,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
     def _exit_commander_center(self):
         """退出指挥官中心模式，恢复主菜单侧边栏"""
-        from PyQt5.QtWidgets import QSizePolicy
         self.sound_play()
         self._commander_mode = False
 
@@ -879,11 +842,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         for btn in self._commander_sub_btns.values():
             btn.hide()
         self._commander_return_btn.hide()
-
-        # 恢复指挥官子按钮之间的 spacer 为 Expanding，让主界面按钮正常分布
-        if hasattr(self, '_commander_sub_spacers'):
-            for sp in self._commander_sub_spacers:
-                sp.changeSize(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
 
         # 回到主菜单
         self._main_stack.setCurrentIndex(0)
@@ -1117,8 +1075,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         """嵌入WAW WIKI页面（内嵌网页浏览器）"""
         self.sound_play()
         try:
-            from PyQt5.QtWebEngineWidgets import QWebEngineView
-
+            # from PyQt5.QtWebEngineWidgets import QWebEngineView
+            from PyQt5.QtCore import QUrl
             self.kbn_frame.hide()
 
             wiki_url = 'https://ra2waw.fandom.com/zh/wiki/%E4%B8%96%E7%95%8C%E6%88%98%E7%81%ABWiki_Wiki'
@@ -1130,7 +1088,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             wiki_layout.setSpacing(0)
 
             self._wiki_webview = QWebEngineView()
-            self._wiki_webview.setUrl(wiki_url)
+            self._wiki_webview.setUrl(QUrl(wiki_url))
             wiki_layout.addWidget(self._wiki_webview)
 
             self._create_embed_page(wiki_widget, self._waw_wiki_embed_layout,
