@@ -500,10 +500,27 @@ class UserConfig:
         }
 
     def update_battle_stats(self, max_score=None, total_wins=None, total_games=None):
-        """更新战绩统计数据（直接覆盖，云端为权威数据源）"""
+        """更新战绩统计数据（直接覆盖，云端为权威数据源）
+
+        同时同步到 user_profiles_cache，确保 get_battle_stats() 和
+        retry_pending_uploads() 两条上传路径使用同一数据源。
+        标记 pending_upload=True，保证断开网络时数据能被补传。
+        """
         if max_score is not None:
             self.set('max_battle_score', max_score)
         if total_wins is not None:
             self.set('total_battle_wins', total_wins)
         if total_games is not None:
             self.set('total_battle_games', total_games)
+        # 同步更新 user_profiles_cache（补传路径使用此缓存）
+        _uc = self._data.get('user_code', '')
+        if _uc:
+            _updates = {}
+            if max_score is not None:
+                _updates['max_battle_score'] = max_score
+            if total_wins is not None:
+                _updates['total_battle_wins'] = total_wins
+            if total_games is not None:
+                _updates['total_battle_games'] = total_games
+            if _updates:
+                self.update_user_profile_cache(_uc, **_updates)

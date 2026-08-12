@@ -16,9 +16,12 @@ SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 # API 请求超时时间（秒），避免网络不好时卡住线程
 REQUEST_TIMEOUT = 10
 
+# 重试配置：最多重试次数，指数退避（1s → 2s → 4s）
+_REQUEST_MAX_RETRIES = 2
+_REQUEST_RETRY_BACKOFF = 1.0
 
 def _make_request(method, endpoint, data=None, params=None):
-    """发送 HTTP 请求到 Supabase REST API（PostgREST）
+    """发送 HTTP 请求到 Supabase REST API（PostgREST），支持自动重试
 
     Args:
         method: HTTP 方法 ('GET', 'POST' 等)
@@ -29,7 +32,7 @@ def _make_request(method, endpoint, data=None, params=None):
     Returns:
         dict/list: 解析后的 JSON 响应，失败返回 None
     """
-    import urllib.request, urllib.error
+    import urllib.request, urllib.error, time as _time
     url = f"{SUPABASE_URL}{endpoint}"
     if params:
         url = f"{url}?{params}"
@@ -43,26 +46,34 @@ def _make_request(method, endpoint, data=None, params=None):
     body = None
     if data is not None:
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-        # 插入数据时，要求返回插入的记录
         headers["Prefer"] = "return=representation"
 
-    req = urllib.request.Request(url, data=body, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as resp:
-            resp_data = resp.read().decode("utf-8")
-            if resp_data:
-                return json.loads(resp_data)
-            return None
-    except urllib.error.HTTPError as e:
-        error_body = e.read().decode("utf-8", errors="replace")
-        logging.error(f"Supabase HTTP 错误 {e.code}: {error_body}")
-        return None
-    except urllib.error.URLError as e:
-        logging.error(f"Supabase 网络错误: {e.reason}")
-        return None
-    except Exception as e:
-        logging.error(f"Supabase 请求异常: {repr(e)}")
-        return None
+    last_error = None
+    for attempt in range(_REQUEST_MAX_RETRIES + 1):
+        if attempt > 0:
+            wait = _REQUEST_RETRY_BACKOFF * (2 ** (attempt - 1))
+            _time.sleep(wait)
+        req = urllib.request.Request(url, data=body, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as resp:
+                resp_data = resp.read().decode("utf-8")
+                if resp_data:
+                    return json.loads(resp_data)
+                return None
+        except urllib.error.HTTPError as e:
+            error_body = e.read().decode("utf-8", errors="replace")
+            # 4xx 客户端错误不重试（如 409 冲突、422 校验失败）
+            if 400 <= e.code < 500:
+                logging.error(f"Supabase HTTP 客户端错误 {e.code}: {error_body}")
+                return None
+            last_error = f"HTTP {e.code}: {error_body}"
+        except urllib.error.URLError as e:
+            last_error = f"网络错误: {e.reason}"
+        except Exception as e:
+            last_error = f"异常: {repr(e)}"
+
+    logging.error(f"Supabase 请求失败（{_REQUEST_MAX_RETRIES + 1}次尝试）: {last_error}")
+    return None
     
 
 
@@ -417,6 +428,90 @@ def download_battle_records_slim(user_code: str, limit: int = 500) -> list:
         except Exception:
             pass
     return records
+
+# 简略战绩上传失败时的本地缓存文件
+PENDING_SLIM_FILENAME = 'pending_slim_records.json'
+
+def upload_battle_record_slim_safe(user_code: str, record: dict) -> bool:
+    """安全上传一条简略战绩：失败时缓存到本地 pending_slim_records.json
+
+    比 upload_battle_record_slim 多一层保护：网络故障时不会丢失战绩，
+    下次启动器启动时由 retry_pending_slim_records 补传到云端。
+
+    Args:
+        user_code: 用户码
+        record: 简略战绩字典
+
+    Returns:
+        bool: 上传成功返回 True，失败（已缓存）返回 False
+    """
+    ok = upload_battle_record_slim(user_code, record)
+    if ok:
+        return True
+    # 上传失败，缓存到本地
+    try:
+        import threading, os as _os
+        _lock = getattr(upload_battle_record_slim_safe, '_lock', None)
+        if _lock is None:
+            _lock = threading.Lock()
+            upload_battle_record_slim_safe._lock = _lock
+        with _lock:
+            pending_path = PENDING_SLIM_FILENAME
+            pending = []
+            if _os.path.exists(pending_path):
+                try:
+                    with open(pending_path, 'r', encoding='utf-8') as f:
+                        pending = json.load(f)
+                except Exception:
+                    pending = []
+            pending.append({'user_code': user_code, 'record': record})
+            with open(pending_path, 'w', encoding='utf-8') as f:
+                json.dump(pending, f, ensure_ascii=False)
+            logging.info(f"[supabase_client] 简略战绩已缓存到本地（共{len(pending)}条待补传）")
+        return False
+    except Exception as e:
+        logging.error(f"[supabase_client] 简略战绩缓存失败: {e}")
+        return False
+
+def retry_pending_slim_records() -> int:
+    """重试上传所有本地缓存的简略战绩（启动时调用）
+
+    Returns:
+        int: 成功上传的条数
+    """
+    import os as _os
+    pending_path = PENDING_SLIM_FILENAME
+    if not _os.path.exists(pending_path):
+        return 0
+    try:
+        with open(pending_path, 'r', encoding='utf-8') as f:
+            pending = json.load(f)
+    except Exception:
+        return 0
+    if not pending:
+        return 0
+
+    remaining = []
+    success_count = 0
+    for item in pending:
+        if upload_battle_record_slim(item['user_code'], item['record']):
+            success_count += 1
+        else:
+            remaining.append(item)
+            # 一条失败说明网络不通，后面的也不试了
+            idx = pending.index(item)
+            remaining.extend(pending[idx + 1:])
+            break
+
+    try:
+        with open(pending_path, 'w', encoding='utf-8') as f:
+            json.dump(remaining, f, ensure_ascii=False)
+    except Exception:
+        pass
+
+    if success_count > 0:
+        logging.info(f"[supabase_client] 补传简略战绩成功 {success_count} 条，剩余 {len(remaining)} 条")
+    return success_count
 
 
 def download_all_battle_records_slim(limit: int = 2000) -> list:

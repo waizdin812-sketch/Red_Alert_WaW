@@ -152,6 +152,11 @@ class InitThread(QThread):
                 n = retry_pending_uploads(window.user_config)
                 if n > 0:
                     log_info(f'[threads.py] InitThread.run: 已补传 {n} 个用户码的本地进度数据', force=True)
+                # 补传缓存的简略战绩
+                from launcher_lib.core.supabase_client import retry_pending_slim_records
+                m = retry_pending_slim_records()
+                if m > 0:
+                    log_info(f'[threads.py] InitThread.run: 已补传 {m} 条缓存的简略战绩', force=True)
             except Exception as e:
                 log_error(f'[threads.py] InitThread.run: 补传本地进度数据失败 - {e}')
 
@@ -939,23 +944,34 @@ class GameDetectThread(QThread):
                             user_code = window.user_config.get('user_code', '')
                             if user_code:
                                 from launcher_lib.core.supabase_client import (
-                                    upload_user_progress, upload_battle_record_slim
+                                    upload_user_progress, upload_battle_record_slim_safe
                                 )
+                                import datetime as _dt
+                                today_str = _dt.date.today().isoformat()
                                 stats = window.user_config.get_battle_stats()
-                                sign_days = getattr(window, 'sign_in_days', window.user_config.get('sign_in_days', 0))
+                                # 统一从 user_config 读取签到天数，确保与云端同步时一致
+                                sign_days = window.user_config.get('sign_in_days', 0)
                                 # 异步上传，不阻塞游戏检测线程
                                 # 注意：必须在启动线程前快照 game_summary，
                                 # 因为主线程会在线程启动后立刻将其置 None
                                 _game_summary_snapshot = dict(self.game_summary) if self.game_summary else {}
                                 import threading as _threading
                                 def _upload(s=_game_summary_snapshot):
-                                    upload_user_progress(
+                                    ok = upload_user_progress(
                                         user_code=user_code,
                                         sign_in_days=sign_days,
                                         total_games=stats['total_games'],
                                         total_wins=stats['total_wins'],
                                         max_score=stats['max_score'],
+                                        last_sign_date=today_str,
                                     )
+                                    if ok:
+                                        # 上传成功，清除 pending_upload 标记，避免下次启动重复补传
+                                        try:
+                                            window.user_config.clear_pending_upload(user_code)
+                                            window.user_config.save_if_dirty()
+                                        except Exception:
+                                            pass
                                     # 上传本局简略战绩（s 已在线程启动前快照，不受 game_summary=None 影响）
                                     duration = 0
                                     try:
@@ -992,7 +1008,7 @@ class GameDetectThread(QThread):
                                         'il':  bool(s.get('is_lan', False)),
                                         'pi':  s.get('gameover_player_info', {}),
                                     }
-                                    upload_battle_record_slim(user_code, slim_record)
+                                    upload_battle_record_slim_safe(user_code, slim_record)
                                 _threading.Thread(target=_upload, daemon=True).start()
                         except Exception as e:
                             logging.error(f'[threads.py] 云端进度上传失败（不影响正常使用）: {e}')
