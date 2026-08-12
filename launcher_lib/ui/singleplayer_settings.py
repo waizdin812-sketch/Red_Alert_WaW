@@ -1,0 +1,285 @@
+# -*- coding: utf-8 -*-
+"""
+单人设置页面（QWidget）
+
+包含地图随机策略、国家随机策略等全部 UI 与状态管理。
+通过 close_requested 信号通知父窗口关闭本页面。
+"""
+from PyQt5 import QtCore
+from PyQt5.QtCore import Qt, pyqtSignal
+from PyQt5.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
+    QLabel, QRadioButton, QCheckBox, QPushButton,
+    QScrollArea, QFrame, QSpacerItem, QSizePolicy
+)
+from PyQt5.QtGui import QFont
+
+
+class SinglePlayerSettings(QWidget):
+    """抽离的随机设置页面 — 自己管状态，通知父窗口关闭。"""
+
+    close_requested = pyqtSignal()
+
+    def __init__(self, country_mapping, country_side_map,
+                 country_id_to_name, max_country_id, parent=None):
+        super().__init__(parent)
+        self.setAttribute(Qt.WA_TranslucentBackground)
+
+        self.country_mapping = country_mapping
+        self._country_side_map = country_side_map
+        self._country_id_to_name = country_id_to_name
+        self._max_country_id = max_country_id
+
+        # ── 状态（供父窗口轮询） ──
+        self.map_random_mode = 'all'
+        self.country_random_mode = 'all'
+        self.country_random_custom_pool = []
+
+        self._init_ui()
+
+    # ---------- public ----------
+    def reset(self):
+        """将随机设置恢复到默认值。"""
+        self.map_random_mode = 'all'
+        self.country_random_mode = 'all'
+        self.country_random_custom_pool.clear()
+        if hasattr(self, '_map_radios'):
+            self._map_radios['all'].setChecked(True)
+        if hasattr(self, '_country_radios'):
+            self._country_radios['all'].setChecked(True)
+        if hasattr(self, '_custom_country_cbs'):
+            for cb in self._custom_country_cbs.values():
+                cb.setChecked(False)
+        if hasattr(self, '_custom_country_grid'):
+            self._custom_country_grid.setVisible(False)
+
+    # ---------- UI ----------
+    def _init_ui(self):
+        vbox = QVBoxLayout(self)
+        vbox.setContentsMargins(40, 30, 40, 30)
+        vbox.setSpacing(20)
+
+        # 标题
+        title = QLabel("🎲 随机设置")
+        title.setFont(QFont("SimSun", 22, QFont.Bold))
+        title.setStyleSheet("color: #FFD400; background: transparent;")
+        title.setAlignment(Qt.AlignCenter)
+        vbox.addWidget(title)
+
+        # 可滚动内容
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setStyleSheet("QScrollArea { background: transparent; border: none; }")
+        scroll_content = QWidget()
+        scroll_content.setStyleSheet("background: transparent;")
+        scroll_layout = QVBoxLayout(scroll_content)
+        scroll_layout.setContentsMargins(0, 0, 0, 0)
+        scroll_layout.setSpacing(18)
+
+        # 区域1：地图随机
+        scroll_layout.addWidget(self._build_map_random_section())
+
+        # 区域2：国家随机
+        scroll_layout.addWidget(self._build_country_random_section())
+
+        scroll_layout.addStretch()
+        scroll.setWidget(scroll_content)
+        vbox.addWidget(scroll, 1)
+
+        # 底部按钮
+        vbox.addLayout(self._build_button_row())
+
+    def _build_map_random_section(self):
+        group = self._build_option_group(
+            "🗺️ 地图随机设置",
+            "选择地图随机的范围，开启地图随机后程序将自动从符合条件的池中抽取一张地图。")
+        self._map_radios = {}
+        map_opts = [
+            ('all', '随机全部（默认）'),
+            ('2',   '随机2人图'),
+            ('3',   '随机3人图'),
+            ('4',   '随机4人图'),
+            ('5',   '随机5人图'),
+            ('6',   '随机6人图'),
+            ('7',   '随机7人图'),
+            ('8',   '随机8人图'),
+        ]
+        grid = QGridLayout()
+        grid.setSpacing(10)
+        for i, (mode, label) in enumerate(map_opts):
+            rb = QRadioButton(label)
+            rb.setFont(QFont("SimSun", 12))
+            rb.setStyleSheet(
+                "QRadioButton { color: #e0e0e0; spacing: 8px; }"
+                "QRadioButton::indicator { width: 16px; height: 16px; }"
+                "QRadioButton:checked { color: #FFD400; font-weight: bold; }")
+            if mode == self.map_random_mode:
+                rb.setChecked(True)
+            rb.toggled.connect(lambda checked, m=mode: setattr(self, 'map_random_mode', m) if checked else None)
+            self._map_radios[mode] = rb
+            grid.addWidget(rb, i // 2, i % 2)
+        group.layout().addLayout(grid)
+        return group
+
+    def _build_country_random_section(self):
+        group = self._build_option_group(
+            "🏳️ 国家随机设置",
+            "选择玩家国家的随机范围。自定义模式下可以自己挑选加入随机池的国家。")
+        self._country_radios = {}
+        country_opts = [
+            ('all',         '随机全部（默认）'),
+            ('allies',      '随机盟军'),
+            ('soviet',      '随机苏军'),
+            ('yuri',        '随机尤里'),
+            ('allies_yuri', '随机盟军和尤里'),
+            ('soviet_yuri', '随机苏军和尤里'),
+            ('custom',      '自定义随机池'),
+        ]
+        grid = QGridLayout()
+        grid.setSpacing(10)
+        for i, (mode, label) in enumerate(country_opts):
+            rb = QRadioButton(label)
+            rb.setFont(QFont("SimSun", 12))
+            rb.setStyleSheet(
+                "QRadioButton { color: #e0e0e0; spacing: 8px; }"
+                "QRadioButton::indicator { width: 16px; height: 16px; }"
+                "QRadioButton:checked { color: #FFD400; font-weight: bold; }")
+            if mode == self.country_random_mode:
+                rb.setChecked(True)
+            rb.toggled.connect(
+                lambda checked, m=mode: (
+                    setattr(self, 'country_random_mode', m),
+                    self._custom_country_grid.setVisible(m == 'custom')
+                    if hasattr(self, '_custom_country_grid') else None
+                ) if checked else None)
+            self._country_radios[mode] = rb
+            grid.addWidget(rb, i // 2, i % 2)
+        group.layout().addLayout(grid)
+
+        # 自定义国家池
+        group.layout().addWidget(self._build_custom_country_grid())
+        return group
+
+    def _build_custom_country_grid(self):
+        self._custom_country_grid = QWidget()
+        layout = QVBoxLayout(self._custom_country_grid)
+        layout.setContentsMargins(0, 8, 0, 0)
+        layout.setSpacing(10)
+
+        side_labels = {
+            'allies': '🔵 盟军',
+            'soviet': '🔴 苏军',
+            'yuri':   '🟣 尤里',
+        }
+        hidden_name = self._country_id_to_name.get(self._max_country_id, None)
+        self._custom_country_cbs = {}
+
+        for side_key, side_label in side_labels.items():
+            side_countries = [n for n in self._country_side_map.get(side_key, [])
+                            if n != hidden_name]
+            if not side_countries:
+                continue
+
+            side_frame = QFrame()
+            side_frame.setStyleSheet(
+                "QFrame { background: rgba(30,10,10,0.40);"
+                " border: 1px solid rgba(255,100,100,0.12); border-radius: 8px; padding: 6px; }")
+            side_fl = QVBoxLayout(side_frame)
+            side_fl.setSpacing(4)
+
+            side_title = QLabel(side_label)
+            side_title.setFont(QFont("SimSun", 11, QFont.Bold))
+            side_title.setStyleSheet("color: #FFD400; background: transparent;")
+            side_fl.addWidget(side_title)
+
+            cb_grid = QGridLayout()
+            cb_grid.setSpacing(4)
+            for j, cname in enumerate(
+                sorted(side_countries,
+                       key=lambda n: self.country_mapping.get(n, {}).get('id', 99))):
+                cb = QCheckBox(cname)
+                cb.setFont(QFont("SimSun", 10))
+                cb.setStyleSheet(
+                    "QCheckBox { color: #c0c0c0; }"
+                    "QCheckBox:checked { color: #FFD400; }")
+                cb.setChecked(cname in self.country_random_custom_pool)
+                cb.stateChanged.connect(
+                    lambda state, cn=cname: (
+                        self.country_random_custom_pool.append(cn)
+                        if state == Qt.Checked and cn not in self.country_random_custom_pool
+                        else self.country_random_custom_pool.remove(cn)
+                        if state != Qt.Checked and cn in self.country_random_custom_pool
+                        else None
+                    ))
+                self._custom_country_cbs[cname] = cb
+                cb_grid.addWidget(cb, j // 4, j % 4)
+            side_fl.addLayout(cb_grid)
+            layout.addWidget(side_frame)
+
+        self._custom_country_grid.setVisible(self.country_random_mode == 'custom')
+        return self._custom_country_grid
+
+    def _build_button_row(self):
+        btn_row = QHBoxLayout()
+        btn_row.setSpacing(20)
+        btn_row.addStretch()
+
+        cancel_btn = QPushButton("取消")
+        cancel_btn.setFont(QFont("SimSun", 13, QFont.Bold))
+        cancel_btn.setFixedSize(140, 45)
+        cancel_btn.setStyleSheet("""
+            QPushButton {
+                background: rgba(60,60,60,0.80); color: #ccc;
+                border: 1px solid #666; border-radius: 8px;
+            }
+            QPushButton:hover { background: rgba(80,80,80,0.90); color: #fff; }
+        """)
+        cancel_btn.clicked.connect(self.close_requested.emit)
+        btn_row.addWidget(cancel_btn)
+
+        confirm_btn = QPushButton("确定")
+        confirm_btn.setFont(QFont("SimSun", 13, QFont.Bold))
+        confirm_btn.setFixedSize(140, 45)
+        confirm_btn.setStyleSheet("""
+            QPushButton {
+                background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,
+                    fx:0.5, fy:0.5, stop:0 rgba(255, 0, 0, 255),
+                    stop:0.5 rgba(150, 0, 0, 255), stop:1 rgba(80, 0, 0, 255));
+                color: rgb(255, 255, 0); border-radius: 8px;
+                border: 2px solid #800000;
+            }
+            QPushButton:hover {
+                background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,
+                    fx:0.5, fy:0.5, stop:0 rgba(235, 0, 0, 255),
+                    stop:0.5 rgba(130, 0, 0, 255), stop:1 rgba(60, 0, 0, 255));
+            }
+        """)
+        confirm_btn.clicked.connect(self.close_requested.emit)
+        btn_row.addWidget(confirm_btn)
+        btn_row.addStretch()
+        return btn_row
+
+    # ---------- static helpers ----------
+    @staticmethod
+    def build_option_group(title_text, desc_text):
+        """构建一个带标题和描述的选项组 QFrame"""
+        group = QFrame()
+        group.setStyleSheet(
+            "QFrame { background: rgba(20,5,5,0.50);"
+            " border: 1px solid rgba(255,100,100,0.15); border-radius: 12px; }")
+        layout = QVBoxLayout(group)
+        layout.setContentsMargins(16, 12, 16, 12)
+        layout.setSpacing(8)
+
+        title_lbl = QLabel(title_text)
+        title_lbl.setFont(QFont("SimSun", 14, QFont.Bold))
+        title_lbl.setStyleSheet("color: #FFA500; background: transparent;")
+        layout.addWidget(title_lbl)
+
+        desc_lbl = QLabel(desc_text)
+        desc_lbl.setFont(QFont("SimSun", 11))
+        desc_lbl.setStyleSheet("color: #888; background: transparent;")
+        desc_lbl.setWordWrap(True)
+        layout.addWidget(desc_lbl)
+        return group

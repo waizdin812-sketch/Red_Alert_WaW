@@ -23,13 +23,14 @@ from PyQt5.QtWidgets import (
     QWidget, QScrollArea, QFrame, QSpacerItem, QSizePolicy,
     QListWidgetItem, QMessageBox, QCheckBox, QSlider,
     QStyledItemDelegate, QStyle, QApplication,
-    QToolTip, QMenu, QAction
+    QToolTip, QMenu, QAction, QRadioButton
 )
 from PyQt5.QtGui import QPixmap, QImage, QFont, QColor, QPainter, QIcon, QPen, QBrush
 import subprocess
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, decode_format5, draw_waypoints_on_full_map
 from launcher_lib.core.logger import log_info
+from launcher_lib.ui.singleplayer_settings import SinglePlayerSettings
 
 _translate = QtCore.QCoreApplication.translate
 
@@ -677,6 +678,29 @@ class SinglePlayerWindow(QDialog):
         # 构建国家列表
         self.country_list = self._build_country_list()
 
+        # ── 随机设置 ──
+        # 地图随机
+        self._map_random_enabled = False        # 开启地图随机
+        # 国家随机
+        self._country_random_enabled = True     # 默认开启
+        # 阵营分组（基于 ID 范围划分：0-4,12-20 盟军；5-8,21-28 苏军；9-11 尤里）
+        self._country_side_map = {}
+        for cname, cinfo in self.country_mapping.items():
+            try:
+                cid = int(cinfo.get('id', -1))
+            except Exception:
+                cid = -1
+            if cid <= 4 or (12 <= cid <= 20):
+                side = 'allies'
+            elif cid <= 8 or (21 <= cid <= 28):
+                side = 'soviet'
+            elif 9 <= cid <= 11:
+                side = 'yuri'
+            else:
+                side = 'other'
+            if cname not in self._country_side_map:
+                self._country_side_map.setdefault(side, []).append(cname)
+
         # 初始化UI
         self._init_ui()
         self._debug_log(f'_init_ui 完成，map_count={self.map_list_widget.count()}，size={self.size().width()}x{self.size().height()}')
@@ -733,6 +757,26 @@ class SinglePlayerWindow(QDialog):
         self.mode_filter_combo.blockSignals(False)
         self.player_filter_combo.blockSignals(False)
         self._populate_map_list_widget(None, None)
+
+        # 1.5 关闭地图随机
+        if hasattr(self, '_map_random_cb'):
+            self._map_random_cb.blockSignals(True)
+            self._map_random_cb.setChecked(False)
+            self._map_random_cb.blockSignals(False)
+        self._map_random_enabled = False
+        if hasattr(self, 'map_list_widget'):
+            self.map_list_widget.show()
+            self.map_list_widget.setEnabled(True)
+        if hasattr(self, '_random_map_label') and self._random_map_label:
+            self._random_map_label.hide()
+        if hasattr(self, 'map_preview_label'):
+            self.map_preview_label.show()
+        if hasattr(self, '_preview_hint_label'):
+            self._preview_hint_label.show()
+
+        # 1.6 重置随机设置状态
+        if hasattr(self, '_random_settings'):
+            self._random_settings.reset()
 
         # 2. 玩家配置
         if len(self.country_list) > 1:
@@ -797,6 +841,11 @@ class SinglePlayerWindow(QDialog):
         """窗口尺寸变化时重新按预览控件尺寸缩放地图图片。"""
         super().resizeEvent(event)
         self._rescale_current_preview()
+        # 同步随机地图标签大小
+        if (hasattr(self, '_random_map_label') and self._random_map_label
+                and not self._random_map_label.isHidden()
+                and hasattr(self, 'map_preview_label')):
+            self._random_map_label.setGeometry(self.map_preview_label.geometry())
 
     def closeEvent(self, event):
         """关闭窗口时释放音效池中的 QMediaPlayer，避免资源累积。"""
@@ -983,7 +1032,16 @@ class SinglePlayerWindow(QDialog):
 
     def _init_ui(self):
         """初始化界面布局"""
-        main_layout = QHBoxLayout(self)
+        # ── QStackedWidget 根容器：page0=正常单人界面, page1=随机设置 ──
+        self._root_stack = QStackedWidget(self)
+        root_layout = QVBoxLayout(self)
+        root_layout.setContentsMargins(0, 0, 0, 0)
+        root_layout.setSpacing(0)
+        root_layout.addWidget(self._root_stack)
+
+        # ====== Page 0: 正常单人游戏配置界面 ======
+        page0 = QWidget()
+        main_layout = QHBoxLayout(page0)
         main_layout.setContentsMargins(10, 10, 10, 10)
         main_layout.setSpacing(10)
 
@@ -1412,6 +1470,14 @@ class SinglePlayerWindow(QDialog):
         self._preview_hint_label.move(4, 4)
         self._preview_hint_label.raise_()
 
+        # 随机地图大字提示（默认隐藏，开启地图随机后显示）
+        self._random_map_label = QLabel("随机地图", preview_container)
+        self._random_map_label.setAlignment(Qt.AlignCenter)
+        self._random_map_label.setFont(QFont("SimSun", 36, QFont.Bold))
+        self._random_map_label.setStyleSheet(
+            "color: #FFD400; background: transparent; font-size: 36pt;")
+        self._random_map_label.hide()
+
         preview_layout.addWidget(preview_container, 1)
 
         # give the preview the remaining vertical space
@@ -1422,6 +1488,33 @@ class SinglePlayerWindow(QDialog):
         # ------ 右下角：开始游戏按钮 ------
         btn_layout = QHBoxLayout()
         btn_layout.addStretch()
+
+        self._load_save_btn = QPushButton("载入储存游戏")
+        self._load_save_btn.setMinimumSize(150, 45)
+        self._load_save_btn.setFont(QFont("SimSun", 13, QFont.Bold))
+        self._load_save_btn.setStyleSheet("""
+            QPushButton {
+                background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,
+                    fx:0.5, fy:0.5, stop:0 rgba(180, 140, 0, 255),
+                    stop:0.5 rgba(120, 80, 0, 255), stop:1 rgba(60, 30, 0, 255));
+                color: rgb(255, 255, 0);
+                border-radius: 6px;
+                border: 2px solid #806000;
+            }
+            QPushButton:hover {
+                background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,
+                    fx:0.5, fy:0.5, stop:0 rgba(210, 160, 0, 255),
+                    stop:0.5 rgba(140, 100, 0, 255), stop:1 rgba(80, 50, 0, 255));
+            }
+            QPushButton:pressed {
+                background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,
+                    fx:0.5, fy:0.5, stop:0 rgba(230, 180, 50, 255),
+                    stop:0.5 rgba(160, 120, 0, 255), stop:1 rgba(100, 60, 0, 255));
+            }
+        """)
+        self._load_save_btn.clicked.connect(lambda: self._play_sound(1))
+        self._load_save_btn.clicked.connect(self._show_save_load_page)
+        btn_layout.addWidget(self._load_save_btn)
 
         self.start_btn = QPushButton("开始游戏")
         self.start_btn.setMinimumSize(150, 45)
@@ -1465,7 +1558,110 @@ class SinglePlayerWindow(QDialog):
         # 额外确保左侧有合理的最小宽度（在固定窗口宽度下更稳定）
         left_widget.setMinimumWidth(350)
 
+        # ── 顶栏：开启地图随机（左） + 设置按钮（右）──
+        top_bar = QWidget()
+        top_bar_layout = QHBoxLayout(top_bar)
+        top_bar_layout.setContentsMargins(4, 2, 4, 2)
+        top_bar_layout.setSpacing(12)
+
+        self._map_random_cb = QCheckBox("开启地图随机")
+        self._map_random_cb.setFont(QFont("SimSun", 11, QFont.Bold))
+        self._map_random_cb.setStyleSheet(
+            "QCheckBox { color: #FFD400; }"
+            "QCheckBox::indicator { width: 16px; height: 16px; }"
+        )
+        self._map_random_cb.stateChanged.connect(self._on_map_random_toggled)
+        top_bar_layout.addWidget(self._map_random_cb)
+        top_bar_layout.addStretch()
+
+        self._settings_btn = QPushButton("⚙ 随机设置")
+        self._settings_btn.setFont(QFont("SimSun", 11))
+        self._settings_btn.setFixedHeight(34)
+        self._settings_btn.setStyleSheet("""
+            QPushButton {
+                background: rgba(80,20,20,0.85);
+                color: #FFD400;
+                border: 1px solid #800000;
+                border-radius: 6px;
+                padding: 4px 16px;
+            }
+            QPushButton:hover {
+                background: rgba(120,30,30,0.90);
+                border: 1px solid #aa0000;
+            }
+            QPushButton:pressed {
+                background: rgba(60,15,15,0.95);
+            }
+        """)
+        self._settings_btn.clicked.connect(lambda: self._play_sound(1))
+        self._settings_btn.clicked.connect(self._open_random_settings)
+        top_bar_layout.addWidget(self._settings_btn)
+
+        main_layout.addWidget(top_bar)
         main_layout.addWidget(splitter)
+
+        # 将 page0 加入 QStackedWidget
+        self._root_stack.addWidget(page0)  # index 0
+
+        # ====== Page 1: 随机设置页面 ======
+        self._random_settings = SinglePlayerSettings(
+            self.country_mapping, self._country_side_map,
+            self._country_id_to_name, self._max_country_id,
+            parent=self,
+        )
+        self._random_settings.close_requested.connect(self._on_settings_close)
+        self._root_stack.addWidget(self._random_settings)  # index 1
+
+        # ====== Page 2: 存档读取页面 ======
+        from launcher_lib.ui.singleplayer_save_load import SaveLoadPage
+        self._save_load_page = SaveLoadPage()
+        self._save_load_page.back_requested.connect(self._on_save_load_back)
+        self._save_load_page.game_start_requested.connect(self.game_start_requested.emit)
+        self._root_stack.addWidget(self._save_load_page)  # index 2
+        self._root_stack.setCurrentIndex(0)
+
+        # 随机地图 CB 顶栏已通过 main_layout 嵌入在 splitter 上方，此处无需额外处理
+
+    def _show_save_load_page(self):
+        """点击"载入储存游戏"按钮：切换到存档读取页面并刷新列表"""
+        self._root_stack.setCurrentIndex(2)
+        self._save_load_page.populate_save_list()
+
+    def _on_save_load_back(self):
+        """从存档读取页面返回主界面"""
+        self._root_stack.setCurrentIndex(0)
+
+    def _on_settings_close(self):
+        """随机设置页面点击确定/取消后回到主界面。"""
+        self._play_sound(1)
+        self._root_stack.setCurrentIndex(0)
+
+    def _on_map_random_toggled(self, state):
+        """开启/关闭地图随机：隐藏/显示地图列表，切换预览文字"""
+        self._map_random_enabled = (state == Qt.Checked)
+        if self._map_random_enabled:
+            self.map_list_widget.hide()
+            self.map_list_widget.setEnabled(False)
+            if hasattr(self, 'map_preview_label'):
+                self.map_preview_label.hide()
+            if hasattr(self, '_preview_hint_label'):
+                self._preview_hint_label.hide()
+            if hasattr(self, '_random_map_label') and self._random_map_label:
+                self._random_map_label.setGeometry(self.map_preview_label.geometry())
+                self._random_map_label.show()
+        else:
+            self.map_list_widget.show()
+            self.map_list_widget.setEnabled(True)
+            if hasattr(self, '_random_map_label') and self._random_map_label:
+                self._random_map_label.hide()
+            if hasattr(self, 'map_preview_label'):
+                self.map_preview_label.show()
+            if hasattr(self, '_preview_hint_label'):
+                self._preview_hint_label.show()
+
+    def _open_random_settings(self):
+        """打开随机设置页面"""
+        self._root_stack.setCurrentIndex(1)
 
     def _create_ai_row(self, index):
         """创建一行AI配置控件"""
@@ -2741,12 +2937,16 @@ class SinglePlayerWindow(QDialog):
 
     def _on_start_game(self):
         """点击开始游戏按钮"""
-        # 检查是否选择了地图
-        print("开始游戏配置：")
+        import random
+
         current_row = self.map_list_widget.currentRow()
-        if current_row < 0:
+        if not self._map_random_enabled and current_row < 0:
             self._show_message_box(QMessageBox.Warning, "提示", "请先选择一张地图！")
             return
+
+        # 地图随机模式下自动选图
+        if self._map_random_enabled:
+            self._pick_random_map()
 
         # 收集配置
         config = self._collect_config()
@@ -2760,13 +2960,69 @@ class SinglePlayerWindow(QDialog):
         self.game_start_requested.emit(config)
 
         import os
-
         print("cwd =", os.getcwd())
-
         subprocess.Popen(
-    'Syringe.exe "gamemd.exe" -SPAWN',
-    shell=True
-)
+            'Syringe.exe "gamemd.exe" -SPAWN',
+            shell=True
+        )
+
+    def _pick_random_map(self):
+        """根据当前随机设置，从地图列表中抽一张地图并模拟选中"""
+        import random
+
+        # 按 maxplayers 筛选
+        if self._random_settings.map_random_mode == 'all':
+            candidates = self.filtered_maps
+        else:
+            target_players = int(self._random_settings.map_random_mode)
+            candidates = [m for m in self.filtered_maps if m.get('maxplayers', 8) == target_players]
+
+        if not candidates:
+            candidates = self.filtered_maps  # 兜底：使用全部
+
+        picked = random.choice(candidates)
+
+        # 更新 filtered_maps 使后面代码不变
+        idx = self.filtered_maps.index(picked) if picked in self.filtered_maps else 0
+        self.map_list_widget.blockSignals(True)
+        self.map_list_widget.setCurrentRow(idx)
+        self.map_list_widget.blockSignals(False)
+        self._on_map_selected(idx)
+
+    def _get_random_country(self):
+        """根据当前随机设置，返回一个随机国家名"""
+        import random
+
+        mode = self._random_settings.country_random_mode
+        hidden_name = self._country_id_to_name.get(self._max_country_id, None)
+        visible = [n for n in self.country_mapping.keys() if n != hidden_name]
+
+        if mode == 'custom':
+            pool = [n for n in self._random_settings.country_random_custom_pool if n in visible]
+            if not pool:
+                pool = visible  # 兜底
+        elif mode == 'all':
+            pool = visible
+        elif mode == 'allies':
+            pool = [n for n in self._country_side_map.get('allies', []) if n in visible]
+        elif mode == 'soviet':
+            pool = [n for n in self._country_side_map.get('soviet', []) if n in visible]
+        elif mode == 'yuri':
+            pool = [n for n in self._country_side_map.get('yuri', []) if n in visible]
+        elif mode == 'allies_yuri':
+            allies = [n for n in self._country_side_map.get('allies', []) if n in visible]
+            yuri = [n for n in self._country_side_map.get('yuri', []) if n in visible]
+            pool = allies + yuri
+        elif mode == 'soviet_yuri':
+            soviet = [n for n in self._country_side_map.get('soviet', []) if n in visible]
+            yuri = [n for n in self._country_side_map.get('yuri', []) if n in visible]
+            pool = soviet + yuri
+        else:
+            pool = visible
+
+        if not pool:
+            pool = visible
+        return random.choice(pool)
 
     def _collect_config(self):
         """收集当前所有配置，返回字典"""
@@ -2842,7 +3098,8 @@ class SinglePlayerWindow(QDialog):
             def country_id(name):
                 try:
                     if name == '随机':
-                        return random.randint(0, self._max_country_id)
+                        random_name = self._get_random_country()
+                        return int(self.country_mapping.get(random_name, {}).get('id', 0))
                     return int(self.country_mapping.get(name, {}).get('id', 0))
                 except Exception:
                     return 0

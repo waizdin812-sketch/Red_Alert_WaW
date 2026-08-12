@@ -1,0 +1,394 @@
+# -*- coding: utf-8 -*-
+"""
+存档读取页面组件
+
+用于单人游戏窗口的存档读取功能：
+- 中央：可滚动存档列表（存档名 + 玩家阵营）
+- 右下角：返回按钮 / 载入游戏按钮
+- 支持扫描 ./Save Games/ 目录下的 .SAV 文件，解析 OLE 复合文档格式
+"""
+import os
+import logging
+import struct
+import shutil
+
+from PyQt5 import QtCore
+from PyQt5.QtCore import Qt, pyqtSignal
+from PyQt5.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QListWidget, QListWidgetItem,
+    QLabel, QPushButton, QMessageBox,
+)
+from PyQt5.QtGui import QFont, QColor
+
+_translate = QtCore.QCoreApplication.translate
+
+
+class SaveLoadPage(QWidget):
+    """存档读取页面：中央滚动列表 + 右下角载入/返回按钮
+
+    信号：
+        game_start_requested(dict): 用户点击"载入游戏"时发射，携带存档信息
+        back_requested(): 用户点击"← 返回"时发射
+    """
+
+    game_start_requested = pyqtSignal(dict)
+    back_requested = pyqtSignal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._save_data = []
+        self._init_ui()
+
+    def _init_ui(self):
+        """初始化界面布局"""
+        page_layout = QVBoxLayout(self)
+        page_layout.setContentsMargins(20, 20, 20, 20)
+        page_layout.setSpacing(10)
+
+        # 标题
+        title_label = QLabel("载入储存游戏")
+        title_label.setFont(QFont("SimSun", 20, QFont.Bold))
+        title_label.setStyleSheet("color: #FFD400;")
+        title_label.setAlignment(Qt.AlignCenter)
+        page_layout.addWidget(title_label)
+
+        # 提示
+        hint_label = QLabel("请选择一个存档后，点击右下角\"载入游戏\"按钮")
+        hint_label.setFont(QFont("SimSun", 11))
+        hint_label.setStyleSheet("color: #aaaaaa;")
+        hint_label.setAlignment(Qt.AlignCenter)
+        page_layout.addWidget(hint_label)
+
+        # 存档列表（带滚动条）
+        self._save_list_widget = QListWidget()
+        self._save_list_widget.setStyleSheet("""
+            QListWidget {
+                background-color: rgba(43, 11, 11, 200);
+                color: #FFD400;
+                border: 1px solid #550000;
+                border-radius: 6px;
+                font-size: 13pt;
+            }
+            QListWidget::item {
+                padding: 10px 16px;
+                border-bottom: 1px solid #330000;
+            }
+            QListWidget::item:selected {
+                background-color: #5a0f0f;
+                color: #ffffff;
+            }
+            QListWidget::item:hover {
+                background-color: #441010;
+            }
+        """)
+        self._save_list_widget.setMinimumHeight(300)
+        self._save_list_widget.currentRowChanged.connect(self._on_selection_changed)
+        page_layout.addWidget(self._save_list_widget, stretch=1)
+
+        # 底部按钮栏
+        btn_layout = QHBoxLayout()
+        btn_layout.addStretch()
+
+        # 返回按钮
+        back_btn = QPushButton("← 返回")
+        back_btn.setMinimumSize(120, 45)
+        back_btn.setFont(QFont("SimSun", 13, QFont.Bold))
+        back_btn.setStyleSheet("""
+            QPushButton {
+                background-color: rgba(60, 60, 60, 200);
+                color: #FFD400;
+                border-radius: 6px;
+                border: 2px solid #555555;
+            }
+            QPushButton:hover {
+                background-color: rgba(80, 80, 80, 220);
+            }
+            QPushButton:pressed {
+                background-color: rgba(40, 40, 40, 200);
+            }
+        """)
+        back_btn.clicked.connect(self.back_requested.emit)
+        btn_layout.addWidget(back_btn)
+
+        # 载入游戏按钮
+        self._load_game_btn = QPushButton("载入游戏")
+        self._load_game_btn.setMinimumSize(150, 45)
+        self._load_game_btn.setFont(QFont("SimSun", 13, QFont.Bold))
+        self._load_game_btn.setStyleSheet("""
+            QPushButton {
+                background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,
+                    fx:0.5, fy:0.5, stop:0 rgba(255, 0, 0, 255),
+                    stop:0.5 rgba(150, 0, 0, 255), stop:1 rgba(80, 0, 0, 255));
+                color: rgb(255, 255, 0);
+                border-radius: 6px;
+                border: 2px solid #800000;
+            }
+            QPushButton:hover {
+                background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,
+                    fx:0.5, fy:0.5, stop:0 rgba(235, 0, 0, 255),
+                    stop:0.5 rgba(130, 0, 0, 255), stop:1 rgba(60, 0, 0, 255));
+            }
+            QPushButton:pressed {
+                background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,
+                    fx:0.5, fy:0.5, stop:0 rgba(255, 50, 50, 255),
+                    stop:0.5 rgba(170, 0, 0, 255), stop:1 rgba(100, 0, 0, 255));
+            }
+            QPushButton:disabled {
+                background-color: rgba(80, 80, 80, 180);
+                color: #888888;
+                border: 2px solid #555555;
+            }
+        """)
+        self._load_game_btn.clicked.connect(self._on_load_selected_save)
+        self._load_game_btn.setEnabled(False)
+        btn_layout.addWidget(self._load_game_btn)
+
+        page_layout.addLayout(btn_layout, 0)
+
+    def _on_selection_changed(self, row):
+        """存档列表选中项变化时启用/禁用载入按钮"""
+        self._load_game_btn.setEnabled(row >= 0)
+
+    def populate_save_list(self):
+        """扫描 ./Save Games/ 目录下的所有 .SAV 文件，解析并填入列表"""
+        self._save_list_widget.clear()
+        self._save_data = []
+
+        save_dir = os.path.join(os.getcwd(), 'Save Games')
+        if not os.path.isdir(save_dir):
+            item = QListWidgetItem("未找到存档目录 (Save Games)")
+            item.setFlags(Qt.NoItemFlags)
+            self._save_list_widget.addItem(item)
+            return
+
+        sav_files = sorted(
+            [f for f in os.listdir(save_dir) if f.upper().endswith('.SAV')],
+            reverse=True,
+        )
+
+        if not sav_files:
+            item = QListWidgetItem("未找到任何存档文件")
+            item.setFlags(Qt.NoItemFlags)
+            self._save_list_widget.addItem(item)
+            return
+
+        for filename in sav_files:
+            filepath = os.path.join(save_dir, filename)
+            sav_info = self.parse_sav_file(filepath)
+            if sav_info:
+                sav_info['filename'] = filename
+                sav_info['filepath'] = filepath
+                display_text = f"{sav_info['scenario_desc']}  —  {sav_info['player_house']}"
+                item = QListWidgetItem(display_text)
+                item.setFont(QFont("SimSun", 12))
+                item.setData(Qt.UserRole, len(self._save_data))
+                self._save_list_widget.addItem(item)
+                self._save_data.append(sav_info)
+            else:
+                item = QListWidgetItem(f"{filename}  (无法解析)")
+                item.setFont(QFont("SimSun", 12))
+                item.setForeground(QColor("#888888"))
+                item.setData(Qt.UserRole, len(self._save_data))
+                self._save_list_widget.addItem(item)
+                self._save_data.append({
+                    'filename': filename,
+                    'filepath': filepath,
+                    'scenario_desc': '(无法解析)',
+                    'player_house': '(无法解析)',
+                    'parse_failed': True,
+                })
+
+    @staticmethod
+    def parse_sav_file(filepath):
+        """
+        解析 .SAV 文件（OLE 复合文档格式），提取 Scenario Description（存档名）
+        和 Player House（玩家阵营）。
+
+        返回 dict: {'scenario_desc': str, 'player_house': str} 或 None
+        """
+        try:
+            with open(filepath, 'rb') as f:
+                data = f.read()
+
+            SECTOR_SIZE = 512
+            MINI_SECTOR_SIZE = 64
+            MINI_CUTOFF = 4096
+
+            if data[:8] != b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1':
+                return None
+
+            header = data[:512]
+
+            # 构建 FAT
+            difat_entries = []
+            for i in range(109):
+                entry = struct.unpack_from('<I', header, 0x4C + i * 4)[0]
+                if entry != 0xFFFFFFFF:
+                    difat_entries.append(entry)
+
+            FAT = []
+            for fat_id in difat_entries:
+                offset = (fat_id + 1) * SECTOR_SIZE
+                sd = data[offset:offset + SECTOR_SIZE]
+                for j in range(0, SECTOR_SIZE, 4):
+                    FAT.append(struct.unpack_from('<I', sd, j)[0])
+
+            if not FAT:
+                return None
+
+            def _rd_sec(sid):
+                off = (sid + 1) * SECTOR_SIZE
+                return data[off:off + SECTOR_SIZE] if off + SECTOR_SIZE <= len(data) else b'\x00' * SECTOR_SIZE
+
+            # 读取目录
+            dir_start = struct.unpack_from('<I', header, 0x30)[0]
+            dir_raw = []
+            ds = dir_start
+            while ds < len(FAT) and ds not in (0xFFFFFFFE, 0xFFFFFFFF):
+                sd = _rd_sec(ds)
+                for j in range(0, SECTOR_SIZE, 128):
+                    ed = sd[j:j + 128]
+                    if len(ed) < 128:
+                        break
+                    dir_raw.append(ed)
+                ds = FAT[ds]
+
+            dir_info = {}
+            for entry in dir_raw:
+                nl = struct.unpack_from('<H', entry, 64)[0]
+                if nl == 0:
+                    continue
+                name = entry[0:nl * 2].decode('utf-16-le', errors='replace').rstrip('\x00')
+                start = struct.unpack_from('<I', entry, 116)[0]
+                size = struct.unpack_from('<I', entry, 120)[0]
+                dir_info[name] = (start, size)
+
+            # Mini FAT
+            mf_start = struct.unpack_from('<I', header, 0x3C)[0]
+            mf_count = struct.unpack_from('<I', header, 0x40)[0]
+            MINI_FAT = []
+            ms = mf_start
+            for _ in range(max(mf_count, 1)):
+                if ms >= len(FAT) or ms in (0xFFFFFFFE, 0xFFFFFFFF):
+                    break
+                md = _rd_sec(ms)
+                for j in range(0, SECTOR_SIZE, 4):
+                    MINI_FAT.append(struct.unpack_from('<I', md, j)[0])
+                ms = FAT[ms]
+
+            # Mini Stream (root 扇区链)
+            root_start = struct.unpack_from('<I', dir_raw[0], 116)[0] if dir_raw else 3
+            mini_stream = bytearray()
+            rsec = root_start
+            while rsec < len(FAT) and rsec not in (0xFFFFFFFE, 0xFFFFFFFF):
+                mini_stream.extend(_rd_sec(rsec))
+                rsec = FAT[rsec]
+
+            # 流读取
+            def _read_stream(start, size):
+                if size == 0:
+                    return b''
+                result = bytearray()
+                if size < MINI_CUTOFF and MINI_FAT:
+                    sec = start
+                    while sec < len(MINI_FAT) and sec not in (0xFFFFFFFE, 0xFFFFFFFF) and len(result) < size:
+                        off = sec * MINI_SECTOR_SIZE
+                        remain = size - len(result)
+                        take = min(MINI_SECTOR_SIZE, remain)
+                        if off + take <= len(mini_stream):
+                            result.extend(mini_stream[off:off + take])
+                        sec = MINI_FAT[sec]
+                else:
+                    sec = start
+                    while sec < len(FAT) and sec not in (0xFFFFFFFE, 0xFFFFFFFF) and len(result) < size:
+                        sd = _rd_sec(sec)
+                        remain = size - len(result)
+                        result.extend(sd[:remain])
+                        sec = FAT[sec]
+                return bytes(result[:size])
+
+            # 提取字段
+            scenario_desc = ''
+            player_house = ''
+
+            for key in ['Scenario Description', 'Player House']:
+                if key in dir_info:
+                    s, sz = dir_info[key]
+                    content = _read_stream(s, sz)
+                    try:
+                        val = content.decode('utf-16-le').rstrip('\x00')
+                    except Exception:
+                        val = ''
+                    if key == 'Scenario Description':
+                        scenario_desc = val
+                    else:
+                        player_house = val
+
+            if not scenario_desc and not player_house:
+                return None
+
+            return {
+                'scenario_desc': scenario_desc or '(未知存档)',
+                'player_house': player_house or '(未知阵营)',
+            }
+        except Exception as e:
+            logging.warning(f'[SaveLoadPage] 解析存档 {filepath} 失败: {e}')
+            return None
+
+    def _on_load_selected_save(self):
+        """点击"载入游戏"按钮：加载选中的存档并启动游戏"""
+        current_row = self._save_list_widget.currentRow()
+        if current_row < 0:
+            return
+
+        sav_info = self._save_data[current_row]
+        if sav_info.get('parse_failed'):
+            QMessageBox.warning(self, '提示', '该存档无法解析，无法载入。')
+            return
+
+        sav_path = sav_info['filepath']
+        sav_filename = sav_info['filename']
+
+        # 拷贝存档文件到游戏根目录
+        dest_path = os.path.join(os.getcwd(), sav_filename)
+        try:
+            shutil.copy2(sav_path, dest_path)
+        except Exception as e:
+            QMessageBox.warning(self, '提示', f'复制存档文件失败: {e}')
+            return
+
+        # 生成 spawn.ini（加载存档模式）
+        out_path = os.path.join(os.getcwd(), 'spawn.ini')
+        try:
+            lines = []
+            lines.append('[Settings]')
+            lines.append('Name=Load Saved Game')
+            lines.append(f'Scenario={sav_filename}')
+            lines.append(f'LoadSaveGame={sav_filename}')
+            lines.append('UIGameMode=Battle')
+            lines.append(f'UIMapName={sav_info["scenario_desc"]}')
+            lines.append('PlayerCount=0')
+            lines.append('Side=0')
+            lines.append('Color=0')
+            lines.append('AIPlayers=0')
+            lines.append('Seed=0')
+            lines.append('IsSpectator=False')
+            lines.append('CustomLoadScreen=Resources/l600s01.pcx')
+            lines.append('')
+
+            with open(out_path, 'w', encoding='utf-8') as f:
+                f.write('\n'.join(lines))
+        except Exception as e:
+            logging.error(f'[SaveLoadPage] 生成 spawn.ini 失败: {e}')
+            QMessageBox.warning(self, '提示', f'生成 spawn.ini 失败: {e}')
+            return
+
+        # 发射信号，由父窗口负责启动游戏
+        self.game_start_requested.emit({'load_save': sav_filename})
+
+        # 启动游戏
+        import subprocess
+        subprocess.Popen(
+            'Syringe.exe "gamemd.exe" -SPAWN',
+            shell=True
+        )
