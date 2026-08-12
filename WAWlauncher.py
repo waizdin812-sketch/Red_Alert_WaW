@@ -912,11 +912,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             'QPushButton:hover { background: #330000; }')
         back_btn.clicked.connect(lambda: self._main_stack.setCurrentIndex(0))
         top_layout.addWidget(back_btn)
-
-        title_label = QLabel(title_text)
-        title_label.setStyleSheet(
-            'color: #FFD400; font: 11pt "Microsoft YaHei"; background: transparent;')
-        top_layout.addWidget(title_label)
         top_layout.addStretch()
         container_layout.addWidget(top_bar)
 

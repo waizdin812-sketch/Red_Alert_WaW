@@ -319,11 +319,6 @@ class GameMixin:
             'QPushButton:hover { background: #330000; }')
         back_btn.clicked.connect(_on_mp_return)
         top_layout.addWidget(back_btn)
-
-        title_label = QtWidgets.QLabel('多人联机大厅')
-        title_label.setStyleSheet(
-            'color: #FFD400; font: 11pt "Microsoft YaHei"; background: transparent;')
-        top_layout.addWidget(title_label)
         top_layout.addStretch()
         embed_layout.addWidget(top_bar)
 
@@ -426,12 +421,6 @@ class GameMixin:
         )
         back_btn.clicked.connect(self._exit_embedded_singleplayer)
         top_layout.addWidget(back_btn)
-
-        title_label = QtWidgets.QLabel('单人游戏 - 遭遇战配置')
-        title_label.setStyleSheet(
-            'color: #FFD400; font: 11pt "Microsoft YaHei"; background: transparent;'
-        )
-        top_layout.addWidget(title_label)
         top_layout.addStretch()
         embed_layout.addWidget(top_bar)
 
