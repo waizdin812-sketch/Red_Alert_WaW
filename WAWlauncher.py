@@ -219,9 +219,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._commander_btn = QPushButton('指挥官中心')
         self._commander_btn.setMinimumSize(0, 50)
         self._commander_btn.setObjectName('pushButton_commander')
-        # 复用单人游戏按钮的绿色样式
-        self._commander_btn.setStyleSheet(self.ui.pushButton_singleplayer.styleSheet().replace(
-            'pushButton_singleplayer', 'pushButton_commander'))
         self._commander_btn.clicked.connect(self._enter_commander_center)
         # 主菜单按钮间的实际间距由 InitMixin 统一调整为固定 20 px。
         # 所有新增 spacer 最终都会被改为 Fixed/Minimum (20,20)，因此
@@ -245,37 +242,25 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         for main_name, btn_id, text, slot in _sub_map:
             btn = QPushButton(text)
             btn.setMinimumSize(0, 50)
-            main_btn = getattr(self.ui, main_name)
-            main_style = main_btn.styleSheet()
-            if main_style:
-                # 跟随对应主按钮风格（红色系），而非单人游戏绿色
-                # 用 # + 原名 精确替换，避免 pushButton 误伤 QPushButton
-                btn.setStyleSheet(main_style.replace(
-                    '#' + main_name, '#pushButton_commander_' + btn_id))
-            else:
-                btn.setStyleSheet(self.ui.pushButton_singleplayer.styleSheet().replace(
-                    'pushButton_singleplayer', f'pushButton_commander_{btn_id}'))
+            btn.setObjectName(f'pushButton_commander_{btn_id}')
             btn.clicked.connect(slot)
             btn.hide()
-            main_idx = self.ui.verticalLayout.indexOf(main_btn)
+            main_idx = self.ui.verticalLayout.indexOf(getattr(self.ui, main_name))
             self.ui.verticalLayout.insertWidget(main_idx + 1, btn)
             self._commander_sub_btns[btn_id] = btn
 
-        # 3) 返回主页：对齐单人游戏按钮
+        # 3) 返回主页按钮：对齐单人游戏按钮
         self._commander_return_btn = QPushButton('← 返回主页')
         self._commander_return_btn.setMinimumSize(0, 50)
-        self._commander_return_btn.setStyleSheet(
-            '#commander_return { background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5,'
-            ' radius:0.5, fx:0.5, fy:0.5, stop:0 rgba(180, 0, 0, 255), stop:0.5 rgba(100, 0, 0, 255),'
-            ' stop:1 rgba(0, 0, 0, 255)); font: 18pt; color: rgb(255, 255, 0); }'
-            '#commander_return::hover { background-color: qradialgradient(spread:pad, cx:0.5,'
-            ' cy:0.5, radius:0.5, fx:0.5, fy:0.5, stop:0 rgba(160, 0, 0, 255), stop:0.5'
-            ' rgba(80, 0, 0, 255), stop:1 rgba(0, 0, 0, 255)); }')
         self._commander_return_btn.setObjectName('commander_return')
         self._commander_return_btn.clicked.connect(self._exit_commander_center)
         self._commander_return_btn.hide()
         idx_sp = self.ui.verticalLayout.indexOf(self.ui.pushButton_singleplayer)
         self.ui.verticalLayout.insertWidget(idx_sp + 1, self._commander_return_btn)
+
+        # 所有指挥官按钮的样式统一由 _sync_commander_button_styles() 管理，
+        # 它会在 style_change() 和 _enter_commander_center() 中被调用
+        self._sync_commander_button_styles()
 
         self._timings['5.5_title_bar'] = time.time() - self._tick; self._tick = time.time()
 
@@ -784,6 +769,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         """进入指挥官中心模式：左边显示默认页面，右边切换为4个子按钮"""
         self.sound_play()
         self._commander_mode = True
+
+        # 确保指挥官按钮样式与主按钮当前主题一致
+        self._sync_commander_button_styles()
 
         # 隐藏主菜单侧边栏按钮（含指挥官中心入口按钮自身）
         for name in self._MAIN_BTN_NAMES:
