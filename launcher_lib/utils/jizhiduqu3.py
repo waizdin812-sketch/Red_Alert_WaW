@@ -186,17 +186,39 @@ class GameMemoryReader:
         except Exception:
             # psutil 瞬时异常（权限变动等）→ 不销毁 self.pm，交由调用方重试
             return False
-    
-    def _check_process(self):
-        # 检测当前地址是否安全
+        # 进程身份验证通过，追加轻量 pymem 句柄健康检查
         try:
-            # 读取一个安全地址测试（比如base）
             _ = self.pm.base_address
-        except Exception as e:
-            self.pm = None
+            return True
+        except Exception:
+            return False
+    
+    # _check_pymem 的周期深度检查间隔（秒），防止 PID 复用在轻量检查中漏检
+    _LAST_DEEP_CHECK = 0
+
+    def _check_pymem(self):
+        """轻量 pymem 句柄健康检查，绝不销毁 self.pm。
+
+        每 ~5 秒委派给 _check_pid() 做一次深度身份验证（防止 PID 复用），
+        其余时间只读 base_address 做快速健康检查。
+
+        与 _check_pid 的分工：
+        - _check_pid:  进程存活 + 身份验证（权威裁决，高开销psutil，仅供状态机）
+        - _check_pymem: pymem 句柄健康检查（轻量快速，供所有高频内存读取方法）
+        """
         if self.pm is None:
             return False
-        return True
+        # 周期深度检查：每 ~5 秒委派到 _check_pid 做一次权威验证
+        now = time.time()
+        if now - self._LAST_DEEP_CHECK > 5.0:
+            self._LAST_DEEP_CHECK = now
+            return self._check_pid()
+        # 轻量 pymem 句柄检查（从不销毁 self.pm）
+        try:
+            _ = self.pm.base_address
+            return True
+        except Exception:
+            return False
 
     @staticmethod
     def parse_weapons_from_rules(rulesmd_value, artmd_value=None):
@@ -442,7 +464,31 @@ class GameMemoryReader:
 
 
     def get_player_AI_address(self):
-        if not self._check_process():
+
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        if not self._check_pymem():
             return None
         base_address = self.pm.base_address + self.address_list["object"]
         offsets = []
@@ -475,7 +521,7 @@ class GameMemoryReader:
         return all_players_address
 
     def get_current_player_name(self):
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         base_address = self.pm.base_address + 0x68B380
         player_name = self.pm.read_string(base_address)
@@ -515,7 +561,7 @@ class GameMemoryReader:
 
 
     def get_money(self):
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         base_address = self.pm.base_address + 0x683D4C
         offsets = [0x30C]
@@ -525,7 +571,7 @@ class GameMemoryReader:
 
 
     def get_startgame_status(self):
-        if not self._check_process():
+        if not self._check_pymem():
             return None, None
         bs1 = self.pm.base_address + 0x68B274 # 该地址表示当前玩家个数，单机时为1，联机时为2~8
         bs2 = self.pm.base_address + 0x772F48
@@ -541,7 +587,7 @@ class GameMemoryReader:
         返回:
             bool: True 表示联机游戏，False 表示单机游戏
         """
-        if not self._check_process():
+        if not self._check_pymem():
             return False
         if val1 is None or val2 is None:
             val1, val2 = self.get_startgame_status()
@@ -558,7 +604,7 @@ class GameMemoryReader:
         返回:
             bool: True 表示确实在游戏对局中，False 表示不在
         """
-        if not self._check_process():
+        if not self._check_pymem():
             return False, None, None
         
         # 检查1：基本状态必须是 (1, 0) 单机 或 (2~8, 0) 联机（val1 为人类玩家数）
@@ -589,12 +635,12 @@ class GameMemoryReader:
         return True, val1, val2
 
     def get_menu_status(self):
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         base_address = self.pm.base_address + 0x772F48
 
     def get_vehicle_count(self):
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         base_address = self.pm.base_address + 0x4B4118 # 场上所有坦克的数目
         val = self.get_value_by_pointer_chain(base_address, []) 
@@ -604,7 +650,7 @@ class GameMemoryReader:
         return val, val2
 
     def get_infantry_count(self):
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         base_address = self.pm.base_address + 0x683DF8 # 场上所有步兵的数目
         val = self.get_value_by_pointer_chain(base_address, []) 
@@ -614,7 +660,7 @@ class GameMemoryReader:
         return val, val2
 
     def get_building_count(self):
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         base_address = self.pm.base_address + 0x68EB50 # 场上所有建筑的数目
         # base_address = self.pm.base_address + 0x70F5C8 # 场上所有建筑的数目（备选）
@@ -625,7 +671,7 @@ class GameMemoryReader:
         return val, val2
 
     def get_aircraft_count(self):
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         base_address = self.pm.base_address + 0x68E3A0 # 场上所有飞机的数目
         val = self.get_value_by_pointer_chain(base_address, []) 
@@ -660,7 +706,7 @@ class GameMemoryReader:
             - side_address: 所属玩家地址
             - type: "vehicle"
         """
-        if not self._check_process():
+        if not self._check_pymem():
             return []
         base_address = self.pm.base_address + 0x4B410C # 存储当前场上所有坦克的地址
         
@@ -758,7 +804,7 @@ class GameMemoryReader:
             - side_address: 所属玩家地址
             - type: "infantry"
         """
-        if not self._check_process():
+        if not self._check_pymem():
             return []
         base_address = self.pm.base_address + 0x683DEC # 存储当前场上所有步兵的地址
         
@@ -861,7 +907,7 @@ class GameMemoryReader:
             - side_address: 所属玩家地址
             - type: "building"
         """
-        if not self._check_process():
+        if not self._check_pymem():
             return []
         base_address = self.pm.base_address + 0x68EB44 # 存储当前场上所有建筑的地址
         
@@ -952,7 +998,7 @@ class GameMemoryReader:
             - side_address: 所属玩家地址
             - type: "infantry"
         """
-        if not self._check_process():
+        if not self._check_pymem():
             return []
         base_address = self.pm.base_address + 0x68E394 # 存储当前场上所有飞机的地址
         
@@ -1015,7 +1061,7 @@ class GameMemoryReader:
         return result
 
     def _debug_list_all_units(self):
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         base_address = self.pm.base_address + 0x70F5DC
         
@@ -1031,7 +1077,7 @@ class GameMemoryReader:
         return val  
     
     def get_unit_number(self, name, offset, index, edi_address):
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         pm = self.pm
         if isinstance(offset, str):
@@ -1054,7 +1100,7 @@ class GameMemoryReader:
 
 
     def get_current_game_info(self, rulesmd_value, start_time=None):
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         pm = self.pm
 
@@ -1137,7 +1183,7 @@ class GameMemoryReader:
 
 
     def get_player_name(self, player_address):
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         
         # 首先尝试使用read_string方法
@@ -1194,7 +1240,7 @@ class GameMemoryReader:
         return name
 
     def get_gameover_player_info(self, player_AI_num=8):
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         pm = self.pm
         base_address = pm.base_address + 0x68D1FC
@@ -1223,7 +1269,7 @@ class GameMemoryReader:
         return player_list
     
     def set_score_no_random(self):
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         addr = self.pm.base_address + 0x1C9A2A # 分数随机化指令地址
         # 原始指令长度 = 6字节
@@ -1233,14 +1279,14 @@ class GameMemoryReader:
         return 1
     
     def get_victory_label(self):
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         addr = self.pm.base_address + 0x68D228 # 胜利失败的标签
         return self.pm.read_int(addr)
 
     def get_game_time(self):
         """获取当前游戏内时间（帧数）"""
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         time_address = self.pm.base_address + 0x68ED84
         return self.pm.read_int(time_address)
@@ -1267,7 +1313,7 @@ class GameMemoryReader:
                 'current_building': 同理
             }
         """       
-        if not self._check_process():
+        if not self._check_pymem():
             return None
         pm = self.pm
 
