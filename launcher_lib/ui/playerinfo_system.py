@@ -1761,15 +1761,27 @@ class PlayinfoSystem(QMainWindow):
         
         简略记录会被标记 _is_slim=True，供 update_stats / update_loss_box 等函数跳过详细计算。
         """
+        slim_records = self._download_cloud_slim_records()
+        if slim_records:
+            self._apply_cloud_slim_records(slim_records)
+
+    def _download_cloud_slim_records(self):
+        """仅从云端下载简略战绩（无 UI 操作，可安全在后台线程调用）。
+
+        Returns:
+            list: 简略战绩字典列表，失败或无数据返回空列表
+        """
         if not self._user_code:
-            return
+            return []
         try:
             from launcher_lib.core.supabase_client import download_battle_records_slim
-            slim_records = download_battle_records_slim(self._user_code)
+            return download_battle_records_slim(self._user_code)
         except Exception as e:
-            log_error(f'[playerinfo_system.py] _merge_cloud_slim_records: 拉取云端战绩失败 - {e}')
-            return
+            log_error(f'[playerinfo_system.py] _download_cloud_slim_records: 拉取云端战绩失败 - {e}')
+            return []
 
+    def _apply_cloud_slim_records(self, slim_records):
+        """将已下载的云端简略战绩合并到 all_data 并刷新 UI（必须在主线程调用）。"""
         if not slim_records:
             return
 
@@ -1814,7 +1826,7 @@ class PlayinfoSystem(QMainWindow):
 
         if added > 0:
             self.all_data = self.sort_by_start_game_time(self.all_data)
-            log_info(f'[playerinfo_system.py] _merge_cloud_slim_records: 合并了 {added} 条云端简略战绩', force=True)
+            log_info(f'[playerinfo_system.py] _apply_cloud_slim_records: 合并了 {added} 条云端简略战绩', force=True)
             # 重新填充下拉框（倒序，最新对局在前）
             self.combo.blockSignals(True)
             self.combo.clear()
@@ -1825,6 +1837,43 @@ class PlayinfoSystem(QMainWindow):
             self.data_list_2 = list(reversed(self.all_data))
             self.current_data_list = self.data_list[:1]
             self.update_stats()
+
+    def reload_cloud_records_async(self, on_done=None):
+        """后台下载云端简略战绩，下载完成后回到主线程合并并刷新 UI。
+
+        用于打开个人中心时避免 UI 线程被网络请求阻塞。
+        跨线程回调采用 QObject + pyqtSignal 模式（QTimer.singleShot 在子线程不可靠）。
+
+        Args:
+            on_done: 合并完成后在主线程执行的回调（可选）
+        """
+        from PyQt5.QtCore import QObject, pyqtSignal as _pyqtSignal
+        import threading as _thr
+
+        outer = self  # PlayerInfoSystem 实例
+
+        class _CloudRecordsWorker(QObject):
+            done = _pyqtSignal(list)
+
+            def run(self):
+                records = outer._download_cloud_slim_records()
+                self.done.emit(records)
+
+        def _apply(records):
+            if records:
+                try:
+                    outer._apply_cloud_slim_records(records)
+                except Exception as e:
+                    log_error(f'[playerinfo_system.py] reload_cloud_records_async: 应用云端战绩失败 - {e}')
+            if on_done:
+                try:
+                    on_done()
+                except Exception as e:
+                    log_error(f'[playerinfo_system.py] reload_cloud_records_async: on_done 回调失败 - {e}')
+
+        worker = _CloudRecordsWorker()
+        worker.done.connect(_apply)
+        _thr.Thread(target=worker.run, daemon=True).start()
 
     def update_chart(self):
         metric = self.metric_combo.currentText()
@@ -2924,10 +2973,16 @@ class PlayinfoSystem(QMainWindow):
                 "font: bold 11pt 'Microsoft YaHei'; }"
             )
 
-    def reload_for_user_code(self, new_user_code: str):
+    def reload_for_user_code(self, new_user_code: str, sync_cloud: bool = True):
         """切换账号时调用：清空旧账号的云端简略战绩，用新 user_code 重新拉取。
 
         本地实际对局记录（非 _is_slim）保留，因为这些属于本台机器上的真实战绩。
+
+        Args:
+            new_user_code: 新用户码
+            sync_cloud: 是否同步拉取云端简略战绩。
+                        False 时仅用本地数据快速渲染（打开界面时先用，
+                        云端战绩稍后通过 reload_cloud_records_async 异步合并）。
         """
         log_info(f'[playerinfo_system.py] PlayerInfoSystem.reload_for_user_code: 切换用户码 {self._user_code} -> {new_user_code}', force=True)
         self._user_code = new_user_code or ''
@@ -2952,10 +3007,11 @@ class PlayinfoSystem(QMainWindow):
         except Exception as e:
             log_error(f'[playerinfo_system.py] PlayerInfoSystem.reload_for_user_code: 重填下拉框失败 - {e}')
         # 拉取新账号的云端简略战绩并合并
-        try:
-            self._merge_cloud_slim_records()
-        except Exception as e:
-            log_error(f'[playerinfo_system.py] PlayerInfoSystem.reload_for_user_code: 合并新账号云端战绩失败 - {e}')
+        if sync_cloud:
+            try:
+                self._merge_cloud_slim_records()
+            except Exception as e:
+                log_error(f'[playerinfo_system.py] PlayerInfoSystem.reload_for_user_code: 合并新账号云端战绩失败 - {e}')
         # 刷新统计面板
         try:
             self.update_stats()

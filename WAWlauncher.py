@@ -950,7 +950,11 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             logging.critical(traceback.format_exc())
 
     def _open_personal_center_embedded(self):
-        """嵌入版本的个人中心打开逻辑（复制自 kanbanniang_mixin 并改为嵌入）"""
+        """嵌入版本的个人中心打开逻辑（复制自 kanbanniang_mixin 并改为嵌入）
+
+        优化：先用本地数据立即渲染并嵌入显示，云端进度/战绩后台异步同步，
+        避免网络慢时界面卡顿、点击无反应。
+        """
         try:
             self.kbn_frame.hide()
             if self.record_system_window is None:
@@ -960,12 +964,13 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             self._ensure_user_code()
             if not self.user_config.get('user_code', ''):
                 return
-            # 同步数据...
+
+            win = self.record_system_window
+            if win is None:
+                return
+
+            # 首次打开或切换账号后：连接信号（不再阻塞式同步云端）
             if not self._record_system_signal_connected:
-                self._sync_progress_from_cloud_on_open()
-                win = self.record_system_window
-                if win is None:
-                    return
                 try:
                     win.signin_signal.disconnect(self.kanbanniang_signin)
                 except (TypeError, RuntimeError):
@@ -976,45 +981,28 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                     pass
                 win.signin_signal.connect(self.kanbanniang_signin)
                 win.show_user_code_dialog_signal.connect(self._show_user_code_dialog)
-                win.update_sign_in_days(self.sign_in_days)
-                try:
-                    _lists = self.have_signed.split(' ')
-                    _t = datetime.date.today()
-                    if (int(_lists[0]) == _t.year and int(_lists[1]) == _t.month
-                            and int(_lists[2]) == _t.day and int(_lists[3]) == 1):
-                        win.set_signed_today()
-                except Exception:
-                    pass
-                _dn = self.user_config.get('display_name', '')
-                if _dn and hasattr(win, 'update_display_name'):
-                    win.update_display_name(_dn)
+                # 先用本地数据快速渲染战绩列表（云端战绩稍后异步合并）
                 _uc = self.user_config.get('user_code', '')
                 if _uc and hasattr(win, 'reload_for_user_code'):
-                    win.reload_for_user_code(_uc)
+                    win.reload_for_user_code(_uc, sync_cloud=False)
                 self._record_system_signal_connected = True
-            win = self.record_system_window
-            if win is not None:
-                extra = getattr(self, 'extra_info', {})
-                if extra and not win._info_data.get('97mix'):
-                    win.update_info_data(extra)
-                win.update_sign_in_days(self.sign_in_days)
-                try:
-                    _lists = self.have_signed.split(' ')
-                    _t = datetime.date.today()
-                    if (int(_lists[0]) == _t.year and int(_lists[1]) == _t.month
-                            and int(_lists[2]) == _t.day and int(_lists[3]) == 1):
-                        win.set_signed_today()
-                    else:
-                        if hasattr(win, '_signin_btn'):
-                            win._signin_btn.setText("打卡签到")
-                            win._signin_btn.setEnabled(True)
-                            win._signin_btn.setStyleSheet("")
-                except Exception:
-                    pass
-                # 嵌入
-                self._create_embed_page(win, self._personal_center_embed_layout,
-                                        self._personal_center_embed_page, '战绩系统')
-                self._main_stack.setCurrentIndex(2)
+
+            extra = getattr(self, 'extra_info', {})
+            if extra and not win._info_data.get('97mix'):
+                win.update_info_data(extra)
+            win.update_sign_in_days(self.sign_in_days)
+            _dn = self.user_config.get('display_name', '')
+            if _dn and hasattr(win, 'update_display_name'):
+                win.update_display_name(_dn)
+            self._sync_signin_button_state(win)
+
+            # 嵌入并立即显示（本地数据），让用户马上看到反馈
+            self._create_embed_page(win, self._personal_center_embed_layout,
+                                    self._personal_center_embed_page, '战绩系统')
+            self._main_stack.setCurrentIndex(2)
+
+            # 后台异步同步云端进度 + 云端战绩，完成后自动刷新 UI
+            self._async_sync_personal_center(win)
         except Exception as e:
             log_error(f'[WAWlauncher.py] _open_personal_center_embedded: {e}')
             logging.critical(traceback.format_exc())

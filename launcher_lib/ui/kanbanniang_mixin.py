@@ -594,7 +594,11 @@ class KanbanniangMixin:
             logging.critical(traceback.format_exc())
 
     def _open_personal_center(self):
-        """打开个人中心（签到+战绩合并页面）"""
+        """打开个人中心（签到+战绩合并页面）
+
+        优化：先用本地数据立即渲染并显示界面，云端进度/战绩放到后台异步同步，
+        避免网络慢时界面卡顿、点击无反应。
+        """
         try:
             self.kbn_frame.hide()
             # mix 未就绪（首次下载前）时，用气泡提示引导用户完成首次下载，不弹模态对话框
@@ -606,12 +610,13 @@ class KanbanniangMixin:
             # 若用户关闭了用户码界面但未登录，则不打开个人中心
             if not self.user_config.get('user_code', ''):
                 return
-            # 首次打开或切换账号后：从云端拉取进度，然后（重新）连接信号
+
+            win = self.record_system_window
+            if win is None:
+                return
+
+            # 首次打开或切换账号后：连接信号（不再阻塞式同步云端）
             if not self._record_system_signal_connected:
-                self._sync_progress_from_cloud_on_open()
-                win = self.record_system_window
-                if win is None:
-                    return
                 # 切换账号后可能会重复进入此分支：先断开旧连接，避免信号重复触发
                 try:
                     win.signin_signal.disconnect(self.kanbanniang_signin)
@@ -623,54 +628,79 @@ class KanbanniangMixin:
                     pass
                 win.signin_signal.connect(self.kanbanniang_signin)
                 win.show_user_code_dialog_signal.connect(self._show_user_code_dialog)
-                # 推送签到天数到UI
-                win.update_sign_in_days(self.sign_in_days)
-                # 检查今日是否已签到，同步按钮状态
-                try:
-                    _lists = self.have_signed.split(' ')
-                    _t = datetime.date.today()
-                    if (int(_lists[0]) == _t.year and int(_lists[1]) == _t.month
-                            and int(_lists[2]) == _t.day and int(_lists[3]) == 1):
-                        win.set_signed_today()
-                except Exception:
-                    pass
-                # 推送昵称到UI
-                _dn = self.user_config.get('display_name', '')
-                if _dn and hasattr(win, 'update_display_name'):
-                    win.update_display_name(_dn)
-                # 推送战绩数据到UI（重新加载当前用户码的云端战绩）
+                # 先用本地数据快速渲染战绩列表（云端战绩稍后异步合并，避免阻塞）
                 _uc = self.user_config.get('user_code', '')
                 if _uc and hasattr(win, 'reload_for_user_code'):
-                    win.reload_for_user_code(_uc)
+                    win.reload_for_user_code(_uc, sync_cloud=False)
                 self._record_system_signal_connected = True
-            win = self.record_system_window
-            if win is not None:
-                # 每次打开时，若 extra_info 已就绪但窗口内音乐包数据为空，则主动刷新。
-                # 解决"启动后立刻打开个人中心导致 extra_info 尚未加载，关闭后再打开仍不显示"的问题。
-                extra = getattr(self, 'extra_info', {})
-                if extra and not win._info_data.get('97mix'):
-                    win.update_info_data(extra)
-                # 每次打开时都同步最新签到天数到UI（防止签到后关闭再打开天数不对）
-                win.update_sign_in_days(self.sign_in_days)
-                # 每次打开时同步签到按钮状态（防止关闭后重开按钮状态不对）
-                try:
-                    _lists = self.have_signed.split(' ')
-                    _t = datetime.date.today()
-                    if (int(_lists[0]) == _t.year and int(_lists[1]) == _t.month
-                            and int(_lists[2]) == _t.day and int(_lists[3]) == 1):
-                        win.set_signed_today()
-                    else:
-                        # 新的一天，恢复按钮可点击
-                        if hasattr(win, '_signin_btn'):
-                            win._signin_btn.setText("打卡签到")
-                            win._signin_btn.setEnabled(True)
-                            win._signin_btn.setStyleSheet("")
-                except Exception:
-                    pass
-                win.show()
+
+            # 每次打开时，若 extra_info 已就绪但窗口内音乐包数据为空，则主动刷新。
+            extra = getattr(self, 'extra_info', {})
+            if extra and not win._info_data.get('97mix'):
+                win.update_info_data(extra)
+            # 推送签到天数到UI（用本地当前值，云端同步完成后会再次刷新）
+            win.update_sign_in_days(self.sign_in_days)
+            # 推送昵称到UI
+            _dn = self.user_config.get('display_name', '')
+            if _dn and hasattr(win, 'update_display_name'):
+                win.update_display_name(_dn)
+            # 同步签到按钮状态
+            self._sync_signin_button_state(win)
+
+            # 立即显示界面（本地数据），让用户马上看到反馈
+            win.show()
+
+            # 后台异步同步云端进度 + 云端战绩，完成后自动刷新 UI
+            self._async_sync_personal_center(win)
         except Exception as e:
             log_error(f'[kanbanniang_mixin.py] _open_personal_center: 打开个人中心异常 - {e}')
             logging.critical(traceback.format_exc())
+
+    def _sync_signin_button_state(self, win):
+        """根据本地签到状态同步个人中心签到按钮显示。"""
+        try:
+            _lists = self.have_signed.split(' ')
+            _t = datetime.date.today()
+            if (int(_lists[0]) == _t.year and int(_lists[1]) == _t.month
+                    and int(_lists[2]) == _t.day and int(_lists[3]) == 1):
+                win.set_signed_today()
+            else:
+                if hasattr(win, '_signin_btn'):
+                    win._signin_btn.setText("打卡签到")
+                    win._signin_btn.setEnabled(True)
+                    win._signin_btn.setStyleSheet("")
+        except Exception:
+            pass
+
+    def _async_sync_personal_center(self, win):
+        """后台同步云端进度与云端战绩，完成后刷新个人中心 UI（不阻塞界面）。"""
+        _uc = self.user_config.get('user_code', '')
+
+        def _refresh_signin_ui():
+            # 云端进度同步完成后，用最新值刷新签到天数与按钮状态
+            try:
+                if win is not None:
+                    win.update_sign_in_days(self.sign_in_days)
+                    self._sync_signin_button_state(win)
+            except Exception as e:
+                log_warning(f'[kanbanniang_mixin.py] _async_sync_personal_center: 刷新签到UI失败 - {e}')
+
+        # 异步同步进度，完成后刷新签到 UI
+        self._sync_progress_from_cloud_async(on_done=_refresh_signin_ui)
+
+        # 异步拉取云端战绩（在 playerinfo_system 内跨线程回到主线程合并）
+        if _uc and hasattr(win, 'reload_cloud_records_async'):
+            try:
+                win.reload_cloud_records_async()
+            except Exception as e:
+                log_warning(f'[kanbanniang_mixin.py] _async_sync_personal_center: 异步拉取云端战绩失败 - {e}')
+
+        # 异步同步头像（原有逻辑）
+        if _uc:
+            try:
+                self._sync_avatar_from_cloud_async(_uc)
+            except Exception as e:
+                log_warning(f'[kanbanniang_mixin.py] _async_sync_personal_center: 异步同步头像失败 - {e}')
 
     def _sync_progress_from_cloud_on_open(self):
         """首次打开个人中心时，从云端同步进度到内存（阻塞式，在UI线程执行，但有超时保护）。
@@ -721,6 +751,86 @@ class KanbanniangMixin:
 
         # 异步拉取云端头像（不阻塞UI）
         self._sync_avatar_from_cloud_async(user_code)
+
+    def _sync_progress_from_cloud_async(self, on_done=None):
+        """异步从云端同步进度到内存，完成后回到主线程执行 on_done 回调。
+
+        用于打开个人中心时避免 UI 线程被网络请求阻塞：
+        - 打开时先用本地数据渲染界面
+        - 后台拉取云端进度（get_or_init_user_progress）
+        - 完成后通过信号回到主线程应用结果并刷新 UI
+
+        跨线程回调采用 QObject + pyqtSignal 模式（QTimer.singleShot 在子线程不可靠）。
+
+        Args:
+            on_done: 同步完成后在主线程执行的回调（可选）
+        """
+        from PyQt5.QtCore import QObject, pyqtSignal as _pyqtSignal
+        import threading as _thr
+
+        user_code = self.user_config.get('user_code', '')
+        outer = self
+
+        if not user_code:
+            if on_done:
+                from PyQt5.QtCore import QTimer
+                QTimer.singleShot(0, on_done)
+            return
+
+        class _SyncWorker(QObject):
+            done = _pyqtSignal(object)  # progress dict 或 None
+
+            def run(self):
+                progress = None
+                try:
+                    from launcher_lib.core.supabase_client import get_or_init_user_progress
+                    progress = get_or_init_user_progress(user_code)
+                except Exception as e:
+                    log_error(f'[kanbanniang_mixin.py] _sync_progress_from_cloud_async: 拉取云端进度异常 - {e}')
+                    progress = None
+                self.done.emit(progress)
+
+        def _apply(progress):
+            if progress is None:
+                log_warning('[kanbanniang_mixin.py] _sync_progress_from_cloud_async: 网络失败，使用本地值')
+            else:
+                try:
+                    cloud_days = progress.get('sign_in_days', 0)
+                    cloud_games = progress.get('total_games', 0)
+                    cloud_wins = progress.get('total_wins', 0)
+                    cloud_score = progress.get('max_score', 0)
+                    cloud_last_sign = progress.get('last_sign_date') or ''
+                    outer.sign_in_days = cloud_days
+                    outer.user_config.set('sign_in_days', cloud_days)
+                    outer.user_config.set('total_battle_games', cloud_games)
+                    outer.user_config.set('total_battle_wins', cloud_wins)
+                    outer.user_config.set('max_battle_score', cloud_score)
+                    if cloud_last_sign:
+                        try:
+                            import datetime as _dt
+                            _parts = cloud_last_sign.split('-')  # 'YYYY-MM-DD'
+                            _cy, _cm, _cd = int(_parts[0]), int(_parts[1]), int(_parts[2])
+                            _today = _dt.date.today()
+                            _signed_flag = 1 if (_cy == _today.year and _cm == _today.month and _cd == _today.day) else 0
+                            outer.have_signed = f'{_cy} {_cm} {_cd} {_signed_flag}'
+                            _hs_key = f'have_signed_{user_code}' if user_code else 'have_signed'
+                            outer.user_config.set(_hs_key, outer.have_signed)
+                        except Exception as _he:
+                            log_warning(f'[kanbanniang_mixin.py] _sync_progress_from_cloud_async: 同步 have_signed 失败 - {_he}')
+                    outer.user_config.save_if_dirty()
+                    log_info(f'[kanbanniang_mixin.py] _sync_progress_from_cloud_async: 云端进度同步完成 '
+                             f'sign_days={cloud_days} games={cloud_games} wins={cloud_wins} score={cloud_score} last_sign={cloud_last_sign}')
+                except Exception as e:
+                    log_error(f'[kanbanniang_mixin.py] _sync_progress_from_cloud_async: 应用云端进度失败 - {e}')
+            if on_done:
+                try:
+                    on_done()
+                except Exception as e:
+                    log_error(f'[kanbanniang_mixin.py] _sync_progress_from_cloud_async: on_done 回调失败 - {e}')
+
+        worker = _SyncWorker()
+        worker.done.connect(_apply)
+        _thr.Thread(target=worker.run, daemon=True).start()
 
     def _sync_avatar_from_cloud_async(self, user_code: str, force: bool = False):
         """异步从云端拉取头像，并刷新个人中心显示
