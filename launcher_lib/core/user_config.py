@@ -93,6 +93,9 @@ _DEFAULTS = {
     #                      'sign_in_days': int, 'max_battle_score': int,
     #                      'total_battle_wins': int, 'total_battle_games': int } }
     'user_profiles_cache': {},
+
+    # ---- NP2 跳过菜单补丁状态 ----
+    'np2_jump': False,                    # gamemd.exe 是否已打过跳过菜单补丁（后台自动检测更新）
 }
 
 

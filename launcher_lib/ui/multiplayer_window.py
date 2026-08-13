@@ -1833,6 +1833,10 @@ class MultiPlayerWindow(QDialog):
             with open(out_path, 'w', encoding='utf-8') as f:
                 f.write(spawn_ini_content)
 
+            # 检查 gamemd.exe 是否已打跳过菜单补丁（未打则引导用户打补丁）
+            if not self._ensure_gamemd_jump_patched():
+                return
+
             # 发射信号：通知父窗口启动一次性战绩监控线程
             config = {k: v for k, v in (self._room_settings or {}).items()}
             self.game_start_requested.emit(config)
@@ -1843,6 +1847,28 @@ class MultiPlayerWindow(QDialog):
             QTimer.singleShot(2000, self._start_game_process_monitor)
         except Exception as e:
             _msg_critical(self, "错误", f"启动游戏失败: {e}")
+
+    def _ensure_gamemd_jump_patched(self):
+        """检查 gamemd.exe 是否已打跳过菜单补丁，未打则引导用户打补丁。
+
+        返回:
+            bool: True 表示可以继续启动游戏；False 表示用户取消/补丁失败
+        """
+        try:
+            from launcher_lib.core import helpers
+            from launcher_lib.core.gamemd_patch import ensure_jump_patched
+
+            window = helpers.window
+            if window is None:
+                return True  # 拿不到主窗口引用时保守放行，避免阻塞启动
+
+            user_config = window.user_config
+            game_root = getattr(window, 'realpath', None) or os.getcwd()
+            exe_path = os.path.join(game_root, window.paths.gamemd_exe)
+            return ensure_jump_patched(exe_path, user_config, parent_widget=self)
+        except Exception as e:
+            logging.error(f'[MultiPlayerWindow] 检查跳过菜单补丁失败: {e}')
+            return True  # 检查异常时保守放行
 
     def _on_kicked(self, reason):
         """被踢出"""

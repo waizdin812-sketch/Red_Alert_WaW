@@ -2950,6 +2950,10 @@ class SinglePlayerWindow(QDialog):
         if not ok:
             return
 
+        # 检查 gamemd.exe 是否已打跳过菜单补丁（未打则引导用户打补丁）
+        if not self._ensure_gamemd_jump_patched():
+            return
+
         # 发射信号
         self.game_start_requested.emit(config)
 
@@ -2959,6 +2963,28 @@ class SinglePlayerWindow(QDialog):
             'Syringe.exe "gamemd.exe" -SPAWN',
             shell=True
         )
+
+    def _ensure_gamemd_jump_patched(self):
+        """检查 gamemd.exe 是否已打跳过菜单补丁，未打则引导用户打补丁。
+
+        返回:
+            bool: True 表示可以继续启动游戏；False 表示用户取消/补丁失败
+        """
+        try:
+            from launcher_lib.core import helpers
+            from launcher_lib.core.gamemd_patch import ensure_jump_patched
+
+            window = helpers.window
+            if window is None:
+                return True  # 拿不到主窗口引用时保守放行，避免阻塞启动
+
+            user_config = window.user_config
+            game_root = getattr(window, 'realpath', None) or os.getcwd()
+            exe_path = os.path.join(game_root, window.paths.gamemd_exe)
+            return ensure_jump_patched(exe_path, user_config, parent_widget=self)
+        except Exception as e:
+            logging.error(f'[SinglePlayerWindow] 检查跳过菜单补丁失败: {e}')
+            return True  # 检查异常时保守放行
 
     def _pick_random_map(self):
         """根据当前随机设置，从地图列表中抽一张地图并模拟选中"""
