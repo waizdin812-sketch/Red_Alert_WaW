@@ -3357,15 +3357,28 @@ class SinglePlayerWindow(QDialog):
                 if not _is_random(t):
                     explicit_labels.add(t)
 
-            # 为"随机"的参与者分配小队标签
-            available_labels = list(explicit_labels) if explicit_labels else ['A', 'B']
-            actual_player_team = player_team if not _is_random(player_team) else random.choice(available_labels)
-            for i in ai_indices:
-                t = ai_team_vals[i]
-                if _is_random(t):
-                    resolved_teams[i] = random.choice(available_labels)
-                else:
-                    resolved_teams[i] = t
+            # 玩家和所有 AI 都选择“无”时，固定玩家为 A、所有 AI 为 B。
+            # 这样默认配置必然形成清晰的玩家阵营与 AI 阵营，不会随机同队。
+            all_teams_none = (
+                player_team == '无'
+                and all(ai_team_vals[i] == '无' for i in ai_indices)
+            )
+            if all_teams_none:
+                actual_player_team = 'A'
+                resolved_teams.update({i: 'B' for i in ai_indices})
+            else:
+                # 为“随机”或“无”的参与者分配小队标签
+                available_labels = list(explicit_labels) if explicit_labels else ['A', 'B']
+                actual_player_team = (
+                    player_team if not _is_random(player_team)
+                    else random.choice(available_labels)
+                )
+                for i in ai_indices:
+                    t = ai_team_vals[i]
+                    if _is_random(t):
+                        resolved_teams[i] = random.choice(available_labels)
+                    else:
+                        resolved_teams[i] = t
 
             # 按解析后的小队标签分组，每个标签 = 一个独立联盟
             from collections import defaultdict
