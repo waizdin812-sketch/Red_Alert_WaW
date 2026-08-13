@@ -14,6 +14,66 @@
 import os
 
 
+# 与单人游戏窗口消息框一致的视觉样式。
+_MESSAGE_BOX_STYLE = """
+    QMessageBox { background-color: #2b0b0b; }
+    QMessageBox QLabel {
+        color: #FFD400;
+        font-family: "Microsoft YaHei";
+        font-size: 13pt;
+        min-width: 520px;
+    }
+    QMessageBox QPushButton {
+        color: #2b0b0b;
+        background-color: #FFFFFF;
+        border: 1px solid #800000;
+        border-radius: 4px;
+        font-family: "Microsoft YaHei";
+        font-size: 11pt;
+        min-width: 90px;
+        min-height: 32px;
+    }
+    QMessageBox QPushButton:hover { background-color: #FFF4CC; }
+    QMessageBox QPushButton:pressed { background-color: #E6E6E6; }
+"""
+
+_MESSAGE_BOX_BUTTON_STYLE = """
+    QPushButton {
+        color: #2b0b0b;
+        background-color: #FFFFFF;
+        border: 1px solid #800000;
+        border-radius: 4px;
+        font-family: "Microsoft YaHei";
+        font-size: 11pt;
+        min-width: 90px;
+        min-height: 32px;
+    }
+    QPushButton:hover { background-color: #FFF4CC; }
+    QPushButton:pressed { background-color: #E6E6E6; }
+"""
+
+
+def _style_message_box(message_box):
+    """应用单人游戏弹窗样式，并防止全局 QSS 覆盖按钮样式。"""
+    message_box.setStyleSheet(_MESSAGE_BOX_STYLE)
+    for button in message_box.buttons():
+        button.setAutoFillBackground(True)
+        button.setStyleSheet(_MESSAGE_BOX_BUTTON_STYLE)
+
+
+def _show_message_box(parent_widget, icon, title, text):
+    """显示使用单人游戏统一样式的通知消息框。"""
+    from PyQt5.QtWidgets import QMessageBox
+
+    box = QMessageBox(parent_widget)
+    box.setIcon(icon)
+    box.setWindowTitle(title)
+    box.setText(text)
+    box.setStandardButtons(QMessageBox.Ok)
+    _style_message_box(box)
+    return box.exec_()
+
+
 # 跳过菜单补丁（仅修改1 + 修改4）
 # 格式：(文件偏移, 原版字节, jump 版字节)
 _SKIP_PATCHES = [
@@ -161,21 +221,24 @@ def ensure_jump_patched(exe_path, user_config, parent_widget=None):
     box.setWindowTitle('需要补丁')
     box.setText(
         '检测到当前游戏引擎尚未打过「跳过菜单」补丁，\n'
-        '不补丁将无法正常进入游戏。\n\n'
+        '不打补丁将无法正常进入游戏。\n\n'
         '是否立即为 gamemd.exe 打上补丁？'
     )
     box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
     box.button(QMessageBox.Yes).setText('同意补丁')
     box.button(QMessageBox.No).setText('取消')
+    _style_message_box(box)
     if box.exec_() != QMessageBox.Yes:
         return False
 
     result = apply_skip_patch(exe_path)
     if not result['success']:
-        QMessageBox.critical(parent_widget, '补丁失败', result['message'])
+        _show_message_box(
+            parent_widget, QMessageBox.Critical, '补丁失败', result['message'])
         return False
 
     user_config.set('np2_jump', True)
     user_config.save_if_dirty()
-    QMessageBox.information(parent_widget, '补丁完成', result['message'])
+    _show_message_box(
+        parent_widget, QMessageBox.Information, '补丁完成', result['message'])
     return True

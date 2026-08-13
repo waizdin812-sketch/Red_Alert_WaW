@@ -478,6 +478,18 @@ class GameDetectThread(QThread):
         self.running = True
         log_info('[threads.py] GameDetectThread.enable_one_shot: 一次性模式已启用', force=True)
 
+    def _finish_one_shot(self, reason):
+        """结束一次性检测，避免结算后的窗口过渡态被识别为新一局。"""
+        if not self._one_shot:
+            return False
+        self._cleanup_kill_monitor()
+        self.running = False
+        log_info(
+            f'[threads.py] GameDetectThread: 一次性模式 — {reason}，线程自动退出',
+            force=True,
+        )
+        return True
+
     def _init_kill_monitor(self):
         """初始化击杀价値监控器（安装Hook）"""
         log_info('[threads.py] GameDetectThread._init_kill_monitor: 开始初始化击杀价値监控器')
@@ -920,6 +932,8 @@ class GameDetectThread(QThread):
                             pid_check_fail_count = 0
                             post_game_cooldown = POST_GAME_COOLDOWN_THRESHOLD
                             logging.info(f"[状态机] IN_GAME → RUNNING（game_mode={_gm!r} 不在3/4/5，跳过记录）")
+                            if self._finish_one_shot('本局结束且无需记录'):
+                                break
                             state = "RUNNING"
                             continue
 
@@ -1037,6 +1051,8 @@ class GameDetectThread(QThread):
                         post_game_cooldown = POST_GAME_COOLDOWN_THRESHOLD  # 启动冷却期
                         logging.info("[Pymem] 已返回菜单")
                         logging.info("[状态机] IN_GAME → RUNNING（正常结算完成，返回菜单）")
+                        if self._finish_one_shot('游戏结算完成'):
+                            break
                         state = "RUNNING"
                     elif val1 == 0 and val2 == 258: # 菜单界面（表示玩家直接点了退出）
                         logging.info(f'[threads.py] 玩家退出，本局不做记录')
@@ -1046,6 +1062,8 @@ class GameDetectThread(QThread):
                         in_game_confirm_count = 0
                         pid_check_fail_count = 0
                         post_game_cooldown = POST_GAME_COOLDOWN_THRESHOLD
+                        if self._finish_one_shot('玩家主动退出'):
+                            break
                         state = "RUNNING"
                     elif val1 == 0 and val2 == 187: # 联机大厅界面（表示联机玩家直接点了退出）
                         logging.info(f'[threads.py] 玩家退出，本局不做记录')
@@ -1055,6 +1073,8 @@ class GameDetectThread(QThread):
                         in_game_confirm_count = 0
                         pid_check_fail_count = 0
                         post_game_cooldown = POST_GAME_COOLDOWN_THRESHOLD
+                        if self._finish_one_shot('玩家退出联机大厅'):
+                            break
                         state = "RUNNING"
                     elif (1 <= val1 <= 8) and val2 == 115: # 其他菜单界面
                         logging.info("[Pymem] 处于玩家检查当前游戏中有哪些国家的界面")
