@@ -7,6 +7,7 @@ namespace
 {
 	constexpr DWORD YR_EXE_TIMESTAMP_1001 = 0x3BDF544E;
 	constexpr DWORD PLAYER_POINTER_ADDRESS = 0x00A83D4C;
+	constexpr DWORD CURRENT_FRAME_ADDRESS = 0x00A8ED84;
 	constexpr DWORD MONEY_OFFSET = 0x30C;
 	constexpr int MONEY_VALUE = 10;
 
@@ -58,41 +59,41 @@ namespace
 	}
 }
 
-// This is the post-game-initialisation call used by the matching Ares source.
+// LogicClass::Update 是所有战场模式共用的逻辑帧入口。
+// 每次帧计数回到 0 时只处理一次；非零帧开始的读档不会修改存档资金。
 // Returning zero tells Syringe to execute its trampoline and then continue.
-SYRINGE_HOOK(SmallAres_SetMoney)
+SYRINGE_HOOK(SmallAres_SetInitialMoney)
 {
 	UNREFERENCED_PARAMETER(pRegisters);
 
-	// 开局验证弹窗：确认 hook 注入并触发成功
-	MessageBoxW(NULL, L"CC你好", L"CC Ares", MB_OK | MB_SETFOREGROUND);
+	static bool armed = true;
+	const int currentFrame = *reinterpret_cast<const int*>(CURRENT_FRAME_ADDRESS);
+	if(currentFrame != 0) {
+		armed = true;
+		return 0;
+	}
 
 	const DWORD player = *reinterpret_cast<const DWORD*>(PLAYER_POINTER_ADDRESS);
-
-	// 验证日志：写到游戏当前运行目录，方便确认 hook 是否触发、时机是否对
-	std::FILE* const log = std::fopen("small_ares_hook.log", "a");
-	if(log) {
-		std::fprintf(log, "[SmallAres] hook fired, player=0x%08X\n",
-			static_cast<unsigned int>(player));
+	if(!armed || !player) {
+		return 0;
 	}
 
-	if(player) {
-		int* const money = reinterpret_cast<int*>(player + MONEY_OFFSET);
-		if(IsWritable(money, sizeof(*money))) {
-			const int oldMoney = *money;
-			*money = MONEY_VALUE;
-			if(log) {
-				std::fprintf(log, "[SmallAres] money @0x%p: old=%d -> new=%d\n",
-					static_cast<void*>(money), oldMoney, MONEY_VALUE);
-			}
-		} else if(log) {
-			std::fprintf(log, "[SmallAres] money address not writable\n");
-		}
-	} else if(log) {
-		std::fprintf(log, "[SmallAres] player pointer is NULL, skip\n");
+	int* const money = reinterpret_cast<int*>(player + MONEY_OFFSET);
+	if(!IsWritable(money, sizeof(*money))) {
+		return 0;
 	}
 
+	armed = false;
+	const int oldMoney = *money;
+	*money = MONEY_VALUE;
+
+	std::FILE* log = nullptr;
+	fopen_s(&log, "small_ares_hook.log", "a");
 	if(log) {
+		std::fprintf(log,
+			"[SmallAres] SetInitialMoney frame=%d player=0x%08X money=%d -> %d\n",
+			currentFrame, static_cast<unsigned int>(player), oldMoney, *money);
+		std::fflush(log);
 		std::fclose(log);
 	}
 
@@ -116,9 +117,11 @@ SYRINGE_HOOK(SmallAres_TechnoUpdate)
 	return 0;  // 返回 0 让 Syringe 执行原函数
 }
 
-DECLARE_HOOK(0x6F9E50, SmallAres_TechnoUpdate, 5);
+// DECLARE_HOOK(0x6F9E50, SmallAres_TechnoUpdate, 5);
 
-DECLARE_HOOK(0x52CAE9, SmallAres_SetMoney, 5);
+// Original YR 1.001 bytes at 0x55AFB3:
+// 8B 15 40 CD AB 00 (mov edx, dword ptr [0xABCD40]).
+DECLARE_HOOK(0x55AFB3, SmallAres_SetInitialMoney, 6);
 
 SYRINGE_HANDSHAKE(pInfo)
 {

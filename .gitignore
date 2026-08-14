@@ -23,6 +23,7 @@ Ares/small_Ares/build.log
 *.yrm
 *.shp
 *.SAV
+*.log
 *.SYNC
 edge.exe
 click.exe
