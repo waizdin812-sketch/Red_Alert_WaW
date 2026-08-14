@@ -796,7 +796,7 @@ class SinglePlayerWindow(QDialog):
             '快速游戏': True, '基地重新部署': True,
             '升级工具箱': False, '超级武器': False,
             '于盟友基地建设': True, '自动维修建筑': True,
-            '多位工程师': True,
+            '多位工程师': True, '观察者': False,
         }
         for name, cb in self.option_checkboxes.items():
             try:
@@ -1361,6 +1361,7 @@ class SinglePlayerWindow(QDialog):
             ("于盟友基地建设", True),
             ("自动维修建筑", True),
             ("多位工程师", True),
+            ("观察者", False),
         ]
         for name, default in opts:
             cb = QCheckBox(name)
@@ -3082,6 +3083,7 @@ class SinglePlayerWindow(QDialog):
             'color': self.player_color_combo.currentData(Qt.UserRole) if self.player_color_combo.currentData(Qt.UserRole) is not None else self.player_color_combo.currentText(),
             'team': self.player_team_combo.currentText(),
             'position': self.player_position_combo.currentText(),
+            'is_spectator': self.option_checkboxes['观察者'].isChecked(),
         }
         # 玩家列为只读标签，默认不包含 difficulty，若需要可在此处设置
 
@@ -3166,7 +3168,8 @@ class SinglePlayerWindow(QDialog):
             if player_country_name == '随机':
                 player_country_name = country_name_for_id(player_country_id)
             lines.append(f'Side={player_country_id} ; {player_country_name}')
-            lines.append('IsSpectator=False')
+            is_spectator = 'True' if player.get('is_spectator', False) else 'False'
+            lines.append(f'IsSpectator={is_spectator}')
             _color_line_pos = len(lines)
             lines.append('Color=0')  # 占位，稍后根据 HouseColors 分配回写
             lines.append('CustomLoadScreen=Resources/l600s01.pcx')
