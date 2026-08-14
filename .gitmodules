@@ -18,3 +18,6 @@
 	path = Ares/YRpp
 	url = https://gitee.com/ccworld/YRpp.git
 	branch = mergeUI
+[submodule "Phobos/Phobos"]
+	path = Phobos/Phobos
+	url = https://gitee.com/ccworld/Phobos.git
