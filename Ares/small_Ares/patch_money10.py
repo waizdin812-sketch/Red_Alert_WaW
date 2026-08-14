@@ -7,15 +7,16 @@ import struct
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SOURCE = os.path.join(ROOT, "gamemd.exe")
-OUTPUT = os.path.join(ROOT, "gamemd_money10.exe")
+OUTPUT = os.path.join(ROOT, "gamemd_initmoney.exe")
 
 EXPECTED_TIMESTAMP = 0x3BDF544E
-HOOK_VA = 0x0068AD04
-HOOK_RETURN_VA = 0x0068AD0A
+HOOK_VA = 0x0055AFB3
+HOOK_RETURN_VA = 0x0055AFB9
 PLAYER_POINTER_VA = 0x00A83D4C
-EXPECTED_HOOK = bytes.fromhex("8B 15 4C 3D A8 00")
-SECTION_NAME = b".mny10\0\0"
-SECTION_CHARACTERISTICS = 0x60000020  # code, execute, read
+CURRENT_FRAME_VA = 0x00A8ED84
+EXPECTED_HOOK = bytes.fromhex("8B 15 40 CD AB 00")
+SECTION_NAME = b".imny\0\0\0"
+SECTION_CHARACTERISTICS = 0xE0000020  # code, execute, read, write
 
 
 def align(value, alignment):
@@ -89,7 +90,7 @@ def main():
     for index in range(section_count):
         header = section_table + index * 40
         if bytes(data[header:header + 8]) == SECTION_NAME:
-            raise ValueError("gamemd.exe already contains the money10 section")
+            raise ValueError("gamemd.exe already contains the initmoney section")
 
     hook_rva = HOOK_VA - image_base
     hook_offset = rva_to_offset(data, section_table, section_count, hook_rva)
@@ -116,18 +117,63 @@ def main():
     new_raw = align(last_raw_end, file_alignment)
     new_va = image_base + new_rva
 
-    # Preserve all state changed by the patch, set money, replay the original
-    # instruction, then continue immediately after the six-byte hook site.
+    # Preserve all state changed by the patch. The byte after the code is an
+    # in-image "armed" flag: nonzero frames re-arm it, and frame zero consumes
+    # it only after HouseClass::Player is valid. This applies once per new game
+    # while leaving saves that resume at a nonzero frame unchanged.
     stub = bytearray()
+    fixups = []
+    labels = {}
+
+    def label(name):
+        labels[name] = len(stub)
+
+    def short_jump(opcode, target):
+        stub.append(opcode)
+        fixups.append((len(stub), target))
+        stub.append(0)
+
     stub += b"\x9C\x50"                              # pushfd; push eax
+    stub += b"\xA1" + struct.pack("<I", CURRENT_FRAME_VA)
+    stub += b"\x85\xC0"                              # test eax,eax
+    short_jump(0x74, "frame_zero")                     # jz frame_zero
+    stub += b"\xC6\x05"                              # mov byte ptr [armed],1
+    armed_address_fixup_1 = len(stub)
+    stub += b"\0\0\0\0\x01"
+    short_jump(0xEB, "restore")                        # jmp restore
+
+    label("frame_zero")
+    stub += b"\x80\x3D"                              # cmp byte ptr [armed],0
+    armed_address_fixup_2 = len(stub)
+    stub += b"\0\0\0\0\x00"
+    short_jump(0x74, "restore")                        # je restore
     stub += b"\xA1" + struct.pack("<I", PLAYER_POINTER_VA)
-    stub += b"\x85\xC0\x74\x0A"                  # test eax,eax; jz restore
+    stub += b"\x85\xC0"                              # test eax,eax
+    short_jump(0x74, "restore")                        # jz restore
     stub += b"\xC7\x80\x0C\x03\x00\x00"      # mov [eax+30C],10
     stub += struct.pack("<I", 10)
+    stub += b"\xC6\x05"                              # mov byte ptr [armed],0
+    armed_address_fixup_3 = len(stub)
+    stub += b"\0\0\0\0\x00"
+
+    label("restore")
     stub += b"\x58\x9D"                              # pop eax; popfd
     stub += EXPECTED_HOOK                               # replay mov edx,[...]
     jump_back_from = new_va + len(stub) + 5
     stub += b"\xE9" + struct.pack("<i", HOOK_RETURN_VA - jump_back_from)
+
+    armed_offset = len(stub)
+    armed_va = new_va + armed_offset
+    stub.append(1)
+
+    for displacement_offset, target in fixups:
+        displacement = labels[target] - (displacement_offset + 1)
+        if not -128 <= displacement <= 127:
+            raise ValueError("short jump to %s is out of range" % target)
+        struct.pack_into("<b", stub, displacement_offset, displacement)
+    for fixup in (armed_address_fixup_1, armed_address_fixup_2,
+                  armed_address_fixup_3):
+        struct.pack_into("<I", stub, fixup, armed_va)
 
     raw_size = align(len(stub), file_alignment)
     virtual_size = len(stub)
@@ -157,6 +203,7 @@ def main():
     print("source sha256:", hashlib.sha256(original).hexdigest())
     print("output sha256:", hashlib.sha256(data).hexdigest())
     print("hook: 0x%08X -> 0x%08X" % (HOOK_VA, new_va))
+    print("armed flag: 0x%08X" % armed_va)
     print("stub size: %d bytes; section raw size: %d bytes" %
           (virtual_size, raw_size))
     print("created:", OUTPUT)
