@@ -1,7 +1,11 @@
 /.temp
 /.vscode
 __pycache__/
+Ares/small_Ares/bin/
+Ares/small_Ares/obj/
+Ares/small_Ares/build.log
 *.pyc
+*.tmp
 /build
 /dist
 /debug
