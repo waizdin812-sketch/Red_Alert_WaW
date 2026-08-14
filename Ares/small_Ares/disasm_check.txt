@@ -1,0 +1,41 @@
+
+> _SmallAres_SetMoney:
+    10001000: push        ebp
+    10001001: mov         ebp,esp
+    10001003: sub         esp,1Ch
+    10001006: push        esi
+    10001007: mov         esi,dword ptr ds:[683D4Ch]
+    1000100D: test        esi,esi
+    1000100F: je          1000107E
+    10001011: push        1Ch
+    10001013: lea         eax,[ebp-1Ch]
+    10001016: mov         dword ptr [ebp-4],0
+    1000101D: xorps       xmm0,xmm0
+    10001020: add         esi,30Ch
+    10001026: push        eax
+    10001027: push        esi
+    10001028: movups      xmmword ptr [ebp-1Ch],xmm0
+    1000102C: movq        mmword ptr [ebp-0Ch],xmm0
+>   10001031: call        dword ptr [__imp__VirtualQuery@12]
+    10001037: test        eax,eax
+    10001039: je          1000107E
+    1000103B: cmp         dword ptr [ebp-0Ch],1000h
+    10001042: jne         1000107E
+    10001044: movzx       eax,byte ptr [ebp-8]
+    10001048: cmp         eax,4
+    1000104B: je          1000105E
+    1000104D: cmp         eax,8
+    10001050: je          1000105E
+    10001052: cmp         eax,40h
+    10001055: je          1000105E
+    10001057: cmp         eax,80h
+    1000105C: jne         1000107E
+    1000105E: test        dword ptr [ebp-8],101h
+    10001065: jne         1000107E
+    10001067: mov         eax,dword ptr [ebp-10h]
+    1000106A: add         eax,dword ptr [ebp-1Ch]
+    1000106D: cmp         esi,eax
+    1000106F: ja          1000107E
+    10001071: sub         eax,esi
+
+

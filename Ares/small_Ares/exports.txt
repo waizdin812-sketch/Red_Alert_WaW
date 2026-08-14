@@ -1,0 +1,30 @@
+Microsoft (R) COFF/PE Dumper Version 14.42.34435.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\bin\Release\small_Ares.dll
+
+File Type: DLL
+
+  Section contains the following exports for small_Ares.dll
+
+    00000000 characteristics
+    FFFFFFFF time date stamp
+        0.00 version
+           1 ordinal base
+           2 number of functions
+           2 number of names
+
+    ordinal hint RVA      name
+
+          1    0 00001000 SmallAres_SetMoney = _SmallAres_SetMoney
+          2    1 00001090 SyringeHandshake = _SyringeHandshake
+
+  Summary
+
+        2000 .data
+        6000 .rdata
+        1000 .reloc
+        1000 .rsrc
+        1000 .syhks00
+        C000 .text

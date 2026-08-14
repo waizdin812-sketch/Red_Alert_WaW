@@ -1,0 +1,8 @@
+
+
+Algorithm : SHA256
+Hash      : 7D5475CE08E167403AAC63FB4BC52D0A436A9D2EE14323CE66F4AE99FF6E5F7D
+Path      : D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\bin\Release\small_Ares.dll
+
+
+

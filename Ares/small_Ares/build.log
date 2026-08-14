@@ -1,0 +1,26 @@
+small_Ares build started 2026/08/14 ����  9:29:34.38
+适用于 .NET Framework MSBuild 版本 17.12.12+1cce77968
+生成启动时间为 2026/8/14 9:29:34。
+
+项目“D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\small_Ares.sln”在节点 1 上(Build 个目标)。
+ValidateSolutionConfiguration:
+  正在生成解决方案配置“Release|Win32”。
+项目“D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\small_Ares.sln”(1)正在节点 1 上生成“D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\small_Ares.vcxproj”(2) (默认目标)。
+PrepareForBuild:
+  已启用结构化输出。编译器诊断的格式设置将反映错误层次结构。有关详细信息，请参阅 https://aka.ms/cpp/structured-output。
+InitializeBuildStatus:
+  正在创建“D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\obj\Release\small_Ares.tlog\unsuccessfulbuild”，因为已指定“AlwaysCreate”。
+  正在对“D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\obj\Release\small_Ares.tlog\unsuccessfulbuild”执行 Touch 任务。
+ClCompile:
+  D:\Programs\VisualStudio\VS2022\VC\Tools\MSVC\14.42.34433\bin\HostX86\x86\CL.exe /c /ID:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\ /Zi /nologo /W3 /WX- /diagnostics:column /sdl- /O2 /Oi /Oy- /D NDEBUG /D WIN32 /D _WINDOWS /D _USRDLL /D NOMINMAX /D WIN32_LEAN_AND_MEAN /D _WINDLL /D _MBCS /Gm- /MT /GS- /Gy /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline /GR- /std:c++14 /permissive /Fo"D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\obj\Release\\" /Fd"D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\obj\Release\vc143.pdb" /external:W3 /Gz /TP /wd4068 /wd4091 /wd4100 /wd4244 /wd4267 /wd4302 /wd4311 /wd4312 /wd4351 /wd4456 /wd4458 /analyze- /FC /errorReport:queue small_Ares.cpp
+  small_Ares.cpp
+Link:
+  D:\Programs\VisualStudio\VS2022\VC\Tools\MSVC\14.42.34433\bin\HostX86\x86\link.exe /ERRORREPORT:QUEUE /OUT:"D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\bin\Release\small_Ares.dll" /NOLOGO kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib ole32.lib oleaut32.lib uuid.lib odbc32.lib odbccp32.lib /MANIFEST /MANIFESTUAC:"level='asInvoker' uiAccess='false'" /manifest:embed /DEBUG /PDB:"D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\bin\Release\small_Ares.pdb" /SUBSYSTEM:WINDOWS /OPT:REF /OPT:ICF /TLBID:1 /DYNAMICBASE:NO /NXCOMPAT:NO /IMPLIB:"D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\bin\Release\small_Ares.lib" /MACHINE:X86 /SAFESEH /DLL D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\obj\Release\small_Ares.obj
+    正在创建库 D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\bin\Release\small_Ares.lib 和对象 D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\bin\Release\small_Ares.exp
+  small_Ares.vcxproj -> D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\bin\Release\small_Ares.dll
+FinalizeBuildStatus:
+  正在删除文件“D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\obj\Release\small_Ares.tlog\unsuccessfulbuild”。
+  正在对“D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\obj\Release\small_Ares.tlog\small_Ares.lastbuildstate”执行 Touch 任务。
+已完成生成项目“D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\small_Ares.vcxproj”(默认目标)的操作。
+已完成生成项目“D:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\small_Ares.sln”(Build 个目标)的操作。
+small_Ares build finished with exit code 0.
