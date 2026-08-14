@@ -1,0 +1,20 @@
+[submodule "Ares/Ares"]
+	path = Ares/Ares
+	url = https://gitee.com/ccworld/Ares.git
+	branch = mergeUI
+[submodule "Ares/Ares-docs"]
+	path = Ares/Ares-docs
+	url = https://gitee.com/ccworld/Ares-docs.git
+	branch = mergeUI
+[submodule "Ares/Ares-release"]
+	path = Ares/Ares-release
+	url = https://gitee.com/ccworld/Ares-release.git
+	branch = mergeUI
+[submodule "Ares/Syringe"]
+	path = Ares/Syringe
+	url = https://gitee.com/ccworld/Syringe.git
+	branch = mergeUI
+[submodule "Ares/YRpp"]
+	path = Ares/YRpp
+	url = https://gitee.com/ccworld/YRpp.git
+	branch = mergeUI
