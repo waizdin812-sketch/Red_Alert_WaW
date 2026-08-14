@@ -10,6 +10,19 @@ namespace
 	constexpr DWORD MONEY_OFFSET = 0x30C;
 	constexpr int MONEY_VALUE = 10;
 
+	// —— 功能 9：强制显形 ——
+	// TechnoClass::CloakState（隐身状态，枚举/4 字节）。
+	// 偏移依据：单位对象中 Owner(玩家指针) 位于 +0x21C（已在 jizhiduqu3.py 中验证），
+	// CloakState 紧随 Owner 之后，故为 +0x220。清零即可强制取消隐身。
+	constexpr DWORD CLOAK_STATE_OFFSET = 0x220;
+
+	// —— 功能 10：修改速度 ——
+	// FootClass::SpeedMultiplier（速度倍率，double）。
+	// 偏移依据：YRpp FootClass.h 中 unused_574(+0x574)、SpeedPercentage(+0x578)、
+	// SpeedMultiplier(+0x580) 的命名即为其对象内偏移。
+	constexpr DWORD SPEED_MULTIPLIER_OFFSET = 0x580;
+	constexpr double SPEED_MULTIPLIER_VALUE = 2.0;  // 2 倍速，验证用
+
 	bool IsWritable(const void* address, size_t size)
 	{
 		MEMORY_BASIC_INFORMATION info = {};
@@ -85,6 +98,25 @@ SYRINGE_HOOK(SmallAres_SetMoney)
 
 	return 0;
 }
+
+// 每帧单位更新：实现功能 9（强制显形）和功能 10（修改速度）。
+// hook 点是 TechnoClass::Update 入口，ECX = 当前单位 this 指针。
+SYRINGE_HOOK(SmallAres_TechnoUpdate)
+{
+	// ECX = TechnoClass* this（当前正在更新的单位指针）
+	const DWORD unit = pRegisters->ECX;
+	if(unit) {
+		// 功能 9：强制显形 —— 清零隐身状态
+		*reinterpret_cast<DWORD*>(unit + CLOAK_STATE_OFFSET) = 0;
+
+		// 功能 10：修改速度 —— 设置速度倍率为固定值
+		*reinterpret_cast<double*>(unit + SPEED_MULTIPLIER_OFFSET) = SPEED_MULTIPLIER_VALUE;
+	}
+
+	return 0;  // 返回 0 让 Syringe 执行原函数
+}
+
+DECLARE_HOOK(0x6F9E50, SmallAres_TechnoUpdate, 5);
 
 DECLARE_HOOK(0x52CAE9, SmallAres_SetMoney, 5);
 
