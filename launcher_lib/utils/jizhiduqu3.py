@@ -2,7 +2,6 @@ import os
 import time
 import ctypes
 import struct
-
 from launcher_lib.utils.track_kill_value_hook3 import (
     KillValueMonitor, get_process_id, read_mem, read_float,
 get_rank_name, VETERANCY_OFFSET, PROCESS_ALL_ACCESS, DeathHook,
@@ -1856,8 +1855,6 @@ def main():
     else:
         print("无效选项")
     
-    
-
 
 if __name__ == "__main__":
     main()

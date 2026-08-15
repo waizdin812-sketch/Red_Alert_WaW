@@ -1,5 +1,11 @@
 #include "Syringe.h"
 
+#include <objidl.h>
+
+#include <InfantryClass.h>
+#include <InfantryTypeClass.h>
+#include <TechnoClass.h>
+
 #include <cstdio>
 #include <cstring>
 #include <windows.h>
@@ -19,6 +25,8 @@ namespace
 	constexpr size_t TECHNO_TYPE_NAME_CAPACITY = 0x31;
 	constexpr DWORD FACTORY_COMPLETED_PRODUCTION_ADDRESS = 0x004CA1A0;
 	constexpr DWORD UNIT_FROM_FACTORY_CONTINUE_ADDRESS = 0x004FB650;
+	constexpr DWORD INFANTRY_TYPE_ARRAY_ADDRESS = 0x00A8E348;
+	constexpr int BFRT_PASSENGER_COUNT = 4;
 
 	bool IsReadable(const void* address, size_t size)
 	{
@@ -67,6 +75,28 @@ namespace
 	bool IsNullTerminated(const char* text, size_t capacity)
 	{
 		return std::memchr(text, '\0', capacity) != nullptr;
+	}
+
+	InfantryTypeClass* FindInfantryType(const char* id)
+	{
+		auto* const types = reinterpret_cast<DynamicVectorClass<InfantryTypeClass*>*>(
+			INFANTRY_TYPE_ARRAY_ADDRESS);
+		if(!IsReadable(types, sizeof(*types)) || types->Count <= 0 || types->Count > types->Capacity
+			|| !types->Items
+			|| !IsReadable(types->Items, static_cast<size_t>(types->Count) * sizeof(types->Items[0]))) {
+			return nullptr;
+		}
+
+		for(int index = 0; index < types->Count; ++index) {
+			auto* const type = types->Items[index];
+			if(type && IsReadable(type, sizeof(DWORD) + TECHNO_TYPE_ID_CAPACITY)
+				&& IsNullTerminated(type->ID, TECHNO_TYPE_ID_CAPACITY)
+				&& _stricmp(type->ID, id) == 0) {
+				return type;
+			}
+		}
+
+		return nullptr;
 	}
 
 	const void* GetTechnoType(DWORD techno)
@@ -147,6 +177,70 @@ namespace
 		using CompletedProduction = bool (__thiscall*)(void*);
 		return reinterpret_cast<CompletedProduction>(FACTORY_COMPLETED_PRODUCTION_ADDRESS)(
 			reinterpret_cast<void*>(factory));
+	}
+
+	void LoadBattleFortress(DWORD techno, DWORD frame)
+	{
+		if(!techno || !IsReadable(reinterpret_cast<const void*>(techno), sizeof(DWORD))) {
+			return;
+		}
+
+		auto* const pTransport = reinterpret_cast<TechnoClass*>(techno);
+		auto* const pTransportType = pTransport->GetTechnoType();
+		const void* const pType = GetTechnoType(techno);
+		if(!pTransportType || !pType || !IsReadable(pType, TECHNO_TYPE_ID_OFFSET + TECHNO_TYPE_ID_CAPACITY)) {
+			return;
+		}
+
+		const char* const id = reinterpret_cast<const char*>(pType) + TECHNO_TYPE_ID_OFFSET;
+		if(!IsNullTerminated(id, TECHNO_TYPE_ID_CAPACITY) || _stricmp(id, "BFRT") != 0) {
+			return;
+		}
+
+		auto* const pInfantryType = FindInfantryType("E1");
+		int loaded = 0;
+		const char* result = "loaded";
+		if(!pInfantryType) {
+			result = "missing-E1";
+		} else {
+			const TechnoTypeClass* const pPassengerType = pInfantryType;
+			const int passengerSize = static_cast<int>(pPassengerType->Size);
+			for(; loaded < BFRT_PASSENGER_COUNT; ++loaded) {
+				if(passengerSize > pTransportType->SizeLimit
+					|| pTransport->Passengers.NumPassengers >= pTransportType->Passengers) {
+					result = "capacity-exceeded";
+					break;
+				}
+
+				auto* const pPassenger = static_cast<InfantryClass*>(pInfantryType->CreateObject(pTransport->Owner));
+				if(!pPassenger) {
+					result = "create-failed";
+					break;
+				}
+
+				pPassenger->SetLocation(pTransport->Location);
+				pPassenger->Remove();
+				pTransport->AddPassenger(pPassenger);
+				pPassenger->Transporter = pTransport;
+				if(pTransportType->OpenTopped) {
+					pTransport->EnteredOpenTopped(pPassenger);
+				}
+			}
+		}
+
+		std::FILE* log = nullptr;
+		fopen_s(&log, "small_ares_hook.log", "a");
+		if(log) {
+			std::fprintf(log,
+				"[SmallAres] BFRTPassengers frame=%u techno=0x%08X loaded=%d/%d slots=%d/%d passengerSize=%d sizeLimit=%.2f result=%s\n",
+				static_cast<unsigned int>(frame), static_cast<unsigned int>(techno),
+				loaded, BFRT_PASSENGER_COUNT, pTransport->Passengers.NumPassengers,
+				pTransportType->Passengers,
+				pInfantryType ? static_cast<int>(static_cast<const TechnoTypeClass*>(pInfantryType)->Size) : -1,
+				pTransportType->SizeLimit, result);
+			std::fflush(log);
+			std::fclose(log);
+		}
 	}
 }
 
@@ -231,6 +325,9 @@ SYRINGE_HOOK(SmallAres_UnitProduced)
 
 	LogProducedUnitProbe(frame, techno, factory, player, ownerValue, type, result);
 	CompleteFactoryProduction(factory);
+	if(ownerValue == player) {
+		LoadBattleFortress(techno, frame);
+	}
 	return UNIT_FROM_FACTORY_CONTINUE_ADDRESS;
 }
 
