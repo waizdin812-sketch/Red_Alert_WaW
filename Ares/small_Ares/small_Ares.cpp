@@ -77,7 +77,7 @@ namespace
 		return std::memchr(text, '\0', capacity) != nullptr;
 	}
 
-	InfantryTypeClass* FindInfantryType(const char* id)
+	InfantryTypeClass* FindInfantryType_simple_fortress_e1(const char* id)
 	{
 		auto* const types = reinterpret_cast<DynamicVectorClass<InfantryTypeClass*>*>(
 			INFANTRY_TYPE_ARRAY_ADDRESS);
@@ -179,7 +179,7 @@ namespace
 			reinterpret_cast<void*>(factory));
 	}
 
-	void LoadBattleFortress(DWORD techno, DWORD frame)
+	void LoadPassengers_simple_fortress_e1(DWORD techno, DWORD frame)
 	{
 		if(!techno || !IsReadable(reinterpret_cast<const void*>(techno), sizeof(DWORD))) {
 			return;
@@ -197,7 +197,7 @@ namespace
 			return;
 		}
 
-		auto* const pInfantryType = FindInfantryType("E1");
+		auto* const pInfantryType = FindInfantryType_simple_fortress_e1("E1");
 		int loaded = 0;
 		const char* result = "loaded";
 		if(!pInfantryType) {
@@ -326,7 +326,7 @@ SYRINGE_HOOK(SmallAres_UnitProduced)
 	LogProducedUnitProbe(frame, techno, factory, player, ownerValue, type, result);
 	CompleteFactoryProduction(factory);
 	if(ownerValue == player) {
-		LoadBattleFortress(techno, frame);
+		LoadPassengers_simple_fortress_e1(techno, frame);
 	}
 	return UNIT_FROM_FACTORY_CONTINUE_ADDRESS;
 }

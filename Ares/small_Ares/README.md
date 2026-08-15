@@ -40,6 +40,9 @@
 - 当本地玩家生产出的单位 `ID` 为 `BFRT` 时，完成原始生产后立即创建 4 个
   `E1` 并直接写入 BFRT 的乘客链；步兵先 `Remove()`，所以 BFRT 第一次进入
   游戏逻辑时已经是满载，不会出现 4 个步兵先出现在地图上再自行进入的阶段
+- 该单用途实现的核心函数命名为 `LoadPassengers_simple_fortress_e1`，其专用类型
+  查找辅助函数为 `FindInfantryType_simple_fortress_e1`；`simple_fortress_e1`
+  后缀明确表示它只针对要塞 `BFRT`，且只装载 `E1`，不是通用运输载具框架
 - BFRT 装载结果写入 `BFRTPassengers`，包含成功数量和失败原因；容量不足、
   找不到 `E1` 或创建失败都会停止继续装载
 

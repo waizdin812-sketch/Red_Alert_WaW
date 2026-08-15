@@ -92,6 +92,11 @@ EBX                  对应 FactoryClass*
 
 `Ares\small_Ares\small_Ares.cpp` 中的原型验证了以下过程可行：
 
+该 DLL 原型中的单用途核心函数最终命名为
+`LoadPassengers_simple_fortress_e1`，专用步兵类型查找函数命名为
+`FindInfantryType_simple_fortress_e1`。统一使用 `simple_fortress_e1` 后缀是为了明确
+它只服务于要塞 `BFRT` 和乘员 `E1`，不能将其误认为可配置的通用运输载具装载框架。
+
 1. 生产完成后从 `ESI` 取得 `TechnoClass*`。
 2. 通过对象虚函数得到 `TechnoTypeClass*`。
 3. 比较类型 ID 是否为 `BFRT`。
