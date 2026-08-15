@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <windows.h>
 
 namespace
 {
@@ -9,20 +10,38 @@ namespace
 	constexpr DWORD PLAYER_POINTER_ADDRESS = 0x00A83D4C;
 	constexpr DWORD CURRENT_FRAME_ADDRESS = 0x00A8ED84;
 	constexpr DWORD MONEY_OFFSET = 0x30C;
-	constexpr int MONEY_VALUE = 10;
+	constexpr int MONEY_VALUE = 888888;
+	constexpr size_t TECHNO_OWNER_OFFSET = 0x21C;
+	constexpr size_t TECHNO_TYPE_OFFSETS[] = { 0x6C4, 0x6C8 };
+	constexpr size_t TECHNO_TYPE_ID_OFFSET = 0x24;
+	constexpr size_t TECHNO_TYPE_ID_CAPACITY = 0x18;
+	constexpr size_t TECHNO_TYPE_NAME_OFFSET = 0x64;
+	constexpr size_t TECHNO_TYPE_NAME_CAPACITY = 0x31;
+	constexpr DWORD FACTORY_COMPLETED_PRODUCTION_ADDRESS = 0x004CA1A0;
+	constexpr DWORD UNIT_FROM_FACTORY_CONTINUE_ADDRESS = 0x004FB650;
 
-	// —— 功能 9：强制显形 ——
-	// TechnoClass::CloakState（隐身状态，枚举/4 字节）。
-	// 偏移依据：单位对象中 Owner(玩家指针) 位于 +0x21C（已在 jizhiduqu3.py 中验证），
-	// CloakState 紧随 Owner 之后，故为 +0x220。清零即可强制取消隐身。
-	constexpr DWORD CLOAK_STATE_OFFSET = 0x220;
+	bool IsReadable(const void* address, size_t size)
+	{
+		MEMORY_BASIC_INFORMATION info = {};
+		if(!VirtualQuery(address, &info, sizeof(info)) || info.State != MEM_COMMIT) {
+			return false;
+		}
 
-	// —— 功能 10：修改速度 ——
-	// FootClass::SpeedMultiplier（速度倍率，double）。
-	// 偏移依据：YRpp FootClass.h 中 unused_574(+0x574)、SpeedPercentage(+0x578)、
-	// SpeedMultiplier(+0x580) 的命名即为其对象内偏移。
-	constexpr DWORD SPEED_MULTIPLIER_OFFSET = 0x580;
-	constexpr double SPEED_MULTIPLIER_VALUE = 2.0;  // 2 倍速，验证用
+		const DWORD protection = info.Protect & 0xFF;
+		const bool readable = protection == PAGE_READONLY
+			|| protection == PAGE_READWRITE
+			|| protection == PAGE_WRITECOPY
+			|| protection == PAGE_EXECUTE_READ
+			|| protection == PAGE_EXECUTE_READWRITE
+			|| protection == PAGE_EXECUTE_WRITECOPY;
+		if(!readable || (info.Protect & (PAGE_GUARD | PAGE_NOACCESS))) {
+			return false;
+		}
+
+		const BYTE* const begin = static_cast<const BYTE*>(address);
+		const BYTE* const end = static_cast<const BYTE*>(info.BaseAddress) + info.RegionSize;
+		return begin <= end && size <= static_cast<size_t>(end - begin);
+	}
 
 	bool IsWritable(const void* address, size_t size)
 	{
@@ -41,8 +60,31 @@ namespace
 		}
 
 		const BYTE* const begin = static_cast<const BYTE*>(address);
-		const BYTE* const regionEnd = static_cast<const BYTE*>(info.BaseAddress) + info.RegionSize;
-		return begin <= regionEnd && size <= static_cast<size_t>(regionEnd - begin);
+		const BYTE* const end = static_cast<const BYTE*>(info.BaseAddress) + info.RegionSize;
+		return begin <= end && size <= static_cast<size_t>(end - begin);
+	}
+
+	bool IsNullTerminated(const char* text, size_t capacity)
+	{
+		return std::memchr(text, '\0', capacity) != nullptr;
+	}
+
+	const void* GetTechnoType(DWORD techno)
+	{
+		for(const size_t offset : TECHNO_TYPE_OFFSETS) {
+			const DWORD* const type = reinterpret_cast<const DWORD*>(techno + offset);
+			if(!IsReadable(type, sizeof(*type)) || !*type) {
+				continue;
+			}
+
+			const char* const id = reinterpret_cast<const char*>(*type) + TECHNO_TYPE_ID_OFFSET;
+			if(IsReadable(id, TECHNO_TYPE_ID_CAPACITY)
+				&& IsNullTerminated(id, TECHNO_TYPE_ID_CAPACITY)) {
+				return reinterpret_cast<const void*>(*type);
+			}
+		}
+
+		return nullptr;
 	}
 
 	void SetMessage(SyringeHandshakeInfo* pInfo, const char* message)
@@ -57,11 +99,57 @@ namespace
 		std::memcpy(pInfo->Message, message, copyLength);
 		pInfo->Message[copyLength] = '\0';
 	}
+
+	void LogProducedUnit(DWORD frame, DWORD techno, const char* id, const char* name)
+	{
+		std::FILE* log = nullptr;
+		fopen_s(&log, "small_ares_hook.log", "a");
+		if(log) {
+			std::fprintf(log,
+				"[SmallAres] UnitProduced frame=%u id=%s name=%s techno=0x%08X\n",
+				static_cast<unsigned int>(frame), id, name,
+				static_cast<unsigned int>(techno));
+			std::fflush(log);
+			std::fclose(log);
+		}
+	}
+
+	void LogProducedUnitProbe(DWORD frame, DWORD techno, DWORD factory, DWORD player,
+		DWORD owner, const void* type, const char* result)
+	{
+		std::FILE* log = nullptr;
+		fopen_s(&log, "small_ares_hook.log", "a");
+		if(log) {
+			std::fprintf(log,
+				"[SmallAres] UnitProducedProbe frame=%u techno=0x%08X factory=0x%08X "
+				"player=0x%08X owner=0x%08X type=0x%08X result=%s\n",
+				static_cast<unsigned int>(frame), static_cast<unsigned int>(techno),
+				static_cast<unsigned int>(factory), static_cast<unsigned int>(player),
+				static_cast<unsigned int>(owner),
+				static_cast<unsigned int>(reinterpret_cast<DWORD>(type)), result);
+			std::fflush(log);
+			std::fclose(log);
+		}
+	}
+
+	DWORD CurrentFrame()
+	{
+		return IsReadable(reinterpret_cast<const void*>(CURRENT_FRAME_ADDRESS), sizeof(DWORD))
+			? *reinterpret_cast<const DWORD*>(CURRENT_FRAME_ADDRESS) : 0;
+	}
+
+	bool CompleteFactoryProduction(DWORD factory)
+	{
+		if(!factory || !IsReadable(reinterpret_cast<const void*>(factory), sizeof(DWORD))) {
+			return false;
+		}
+
+		using CompletedProduction = bool (__thiscall*)(void*);
+		return reinterpret_cast<CompletedProduction>(FACTORY_COMPLETED_PRODUCTION_ADDRESS)(
+			reinterpret_cast<void*>(factory));
+	}
 }
 
-// LogicClass::Update 是所有战场模式共用的逻辑帧入口。
-// 每次帧计数回到 0 时只处理一次；非零帧开始的读档不会修改存档资金。
-// Returning zero tells Syringe to execute its trampoline and then continue.
 SYRINGE_HOOK(SmallAres_SetInitialMoney)
 {
 	UNREFERENCED_PARAMETER(pRegisters);
@@ -100,27 +188,53 @@ SYRINGE_HOOK(SmallAres_SetInitialMoney)
 	return 0;
 }
 
-// 每帧单位更新：实现功能 9（强制显形）和功能 10（修改速度）。
-// hook 点是 TechnoClass::Update 入口，ECX = 当前单位 this 指针。
-SYRINGE_HOOK(SmallAres_TechnoUpdate)
+SYRINGE_HOOK(SmallAres_UnitProduced)
 {
-	// ECX = TechnoClass* this（当前正在更新的单位指针）
-	const DWORD unit = pRegisters->ECX;
-	if(unit) {
-		// 功能 9：强制显形 —— 清零隐身状态
-		*reinterpret_cast<DWORD*>(unit + CLOAK_STATE_OFFSET) = 0;
+	const DWORD techno = pRegisters->ESI;
+	const DWORD factory = pRegisters->EBX;
+	const DWORD frame = CurrentFrame();
+	const DWORD player = IsReadable(reinterpret_cast<const void*>(PLAYER_POINTER_ADDRESS), sizeof(DWORD))
+		? *reinterpret_cast<const DWORD*>(PLAYER_POINTER_ADDRESS) : 0;
+	DWORD ownerValue = 0;
+	const void* type = nullptr;
+	const char* result = "invalid-techno";
 
-		// 功能 10：修改速度 —— 设置速度倍率为固定值
-		*reinterpret_cast<double*>(unit + SPEED_MULTIPLIER_OFFSET) = SPEED_MULTIPLIER_VALUE;
+	if(techno && IsReadable(reinterpret_cast<const void*>(techno), sizeof(DWORD))) {
+		const DWORD* const owner = reinterpret_cast<const DWORD*>(techno + TECHNO_OWNER_OFFSET);
+		if(!IsReadable(owner, sizeof(*owner))) {
+			result = "unreadable-owner";
+		} else {
+			ownerValue = *owner;
+			if(!player) {
+				result = "missing-player";
+			} else if(ownerValue != player) {
+				result = "not-local-player";
+			} else {
+				type = GetTechnoType(techno);
+				result = "unrecognized-type";
+			if(type && IsReadable(type, TECHNO_TYPE_NAME_OFFSET + TECHNO_TYPE_NAME_CAPACITY)) {
+				const char* const id = reinterpret_cast<const char*>(type) + TECHNO_TYPE_ID_OFFSET;
+				const char* const name = reinterpret_cast<const char*>(type) + TECHNO_TYPE_NAME_OFFSET;
+				if(IsNullTerminated(id, TECHNO_TYPE_ID_CAPACITY)
+					&& IsNullTerminated(name, TECHNO_TYPE_NAME_CAPACITY)) {
+					LogProducedUnit(frame, techno, id, name);
+					result = "logged";
+				} else {
+					result = "unterminated-type-text";
+				}
+			} else if(type) {
+				result = "unreadable-type";
+			}
+			}
+		}
 	}
 
-	return 0;  // 返回 0 让 Syringe 执行原函数
+	LogProducedUnitProbe(frame, techno, factory, player, ownerValue, type, result);
+	CompleteFactoryProduction(factory);
+	return UNIT_FROM_FACTORY_CONTINUE_ADDRESS;
 }
 
-// DECLARE_HOOK(0x6F9E50, SmallAres_TechnoUpdate, 5);
-
-// Original YR 1.001 bytes at 0x55AFB3:
-// 8B 15 40 CD AB 00 (mov edx, dword ptr [0xABCD40]).
+DECLARE_HOOK(0x4FB64B, SmallAres_UnitProduced, 5);
 DECLARE_HOOK(0x55AFB3, SmallAres_SetInitialMoney, 6);
 
 SYRINGE_HANDSHAKE(pInfo)
@@ -129,14 +243,11 @@ SYRINGE_HANDSHAKE(pInfo)
 		return E_POINTER;
 	}
 
-	// Keep the plug-in loadable for the modified 1.001 executable reported by
-	// the current syringe.log, while still rejecting unrelated game versions.
 	if(pInfo->exeTimestamp != YR_EXE_TIMESTAMP_1001) {
 		SetMessage(pInfo, "CC Ares requires Yuri's Revenge 1.001 (gamemd.exe).");
 		return S_FALSE;
 	}
 
 	SetMessage(pInfo, "Found Yuri's Revenge 1.001 (modified/expanded). Applying CC Ares.");
-
 	return S_OK;
 }

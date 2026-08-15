@@ -4,7 +4,7 @@
 
 - 目标地址：`0x55AFB3`（`LogicClass::Update`，战场逻辑帧入口）
 - 覆盖长度：`6` 字节
-- 在 `Unsorted::CurrentFrame == 0` 且玩家指针有效时，将玩家资金设为 `10`
+- 在 `Unsorted::CurrentFrame == 0` 且玩家指针有效时，将玩家资金设为 `888888`
 - 同一局只执行一次；帧计数离开 `0` 后重新武装，下一局回到 `0` 时再次执行
 - 非零帧开始的读档不会修改存档资金
 - 日志字段：帧号、`HouseClass::Player` 和修改前后资金
@@ -23,6 +23,30 @@
 `0x3BDF544E`，该地址原始 6 字节为 `8B 15 40 CD AB 00`，是一条完整的
 `mov edx, dword ptr [0xABCD40]` 指令。Ares 源码也在同地址以 6 字节长度定义
 `LogicClass_Update` Hook。
+
+单位日志改用低频的生产完成事件：
+
+- `0x4FB64B` `HouseClass_UnitFromFactory`，刚完成生产的 `TechnoClass` 在 `ESI`
+  且对应的 `FactoryClass` 在 `EBX`
+- 该位置原指令是 `call 0x4CA1A0`；Hook 显式调用
+  `FactoryClass::CompletedProduction()` 并返回 `0x4FB650`，保留原游戏流程
+- 仅记录 `Owner == HouseClass::Player` 的单位，AI 和其他玩家的单位不会写入
+- `TechnoClass::Owner` 使用 YRpp 1.001 布局偏移 `0x21C`
+- 每个单位生产完成时写入一次 `UnitProduced`，包含帧号、INI `ID`、内部
+  `Name` 和对象地址
+- 每次入口命中还写入 `UnitProducedProbe`，记录寄存器对象、玩家、Owner、
+  Type 和过滤结果，用于区分 Hook 未命中与对象识别失败
+- 该入口覆盖正常生产完成的步兵、载具和飞机；建筑放置不经过此入口
+
+日志示例：
+
+```text
+[SmallAres] UnitProduced frame=1824 id=FORTRESS name=Battle Fortress techno=0x12345678
+```
+
+此前位于 `TechnoClass_AI`、`FootClass_AI`、`UnitClass_AI`、
+`InfantryClass_Put/Remove` 和 `BuildingClass_AI` 的逐帧调试探针已经移除，
+避免随战场对象数量增加而持续降低游戏速度。
 
 此前使用的 `0x531413` 只属于特定加载画面绘制路径，并非所有战局启动
 流程都会经过，因此不能作为通用的游戏开始 Hook。
