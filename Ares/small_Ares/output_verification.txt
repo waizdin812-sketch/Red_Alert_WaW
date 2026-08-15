@@ -1,0 +1,6 @@
+size=5566464
+sha256=ff17599a74ad3630af6e62e04c9ca00b22793083fd68bb8fce596168632d1c3c
+hook=e900ea7400
+money=888888
+passenger_call=0x4733a0
+stub_size=640

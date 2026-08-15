@@ -1,0 +1,8 @@
+sha256=531441b9b2fdaa2deea9911506be0c2efa40f77423a509d6aae976775ebf0c3b
+hook_target=0x00C4A050
+money=888888
+stage=0x00C4A298
+stub_matches=True
+passengers_add_call=True
+stack_balanced=True
+py_compile=OK

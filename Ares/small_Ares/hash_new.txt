@@ -1,0 +1,3 @@
+SHA256 的 gamemd_initmoney_initialpayload.exe 哈希:
+531441b9b2fdaa2deea9911506be0c2efa40f77423a509d6aae976775ebf0c3b
+CertUtil: -hashfile 命令成功完成。

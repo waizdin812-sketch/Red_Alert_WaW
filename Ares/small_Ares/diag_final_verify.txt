@@ -1,0 +1,4 @@
+py_compile=OK 
+SHA256 的 gamemd_initmoney_initialpayload_diag.exe 哈希:
+156bed79103ef36e4065cf316305715be5e1c519fb6ff1216711fd6246822c5a
+CertUtil: -hashfile 命令成功完成。

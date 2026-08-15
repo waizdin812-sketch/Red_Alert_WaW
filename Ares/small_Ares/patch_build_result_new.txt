@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "d:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\patch_initialpayload.py", line 342, in <module>
+    main()
+  File "d:\wenjian\moxing\qt5\Red_Alert_WaW\Ares\small_Ares\patch_initialpayload.py", line 328, in main
+    with open(OUTPUT, "wb") as output_file:
+PermissionError: [Errno 13] Permission denied: 'd:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\gamemd_initmoney_initialpayload.exe'

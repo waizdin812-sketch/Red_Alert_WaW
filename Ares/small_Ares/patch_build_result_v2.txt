@@ -1,0 +1,8 @@
+source sha256: b54db97f7ecf7b7c6b07f2064b9fd938e95ccf83c12f90be725c94b8dab9a2b1
+output sha256: 531441b9b2fdaa2deea9911506be0c2efa40f77423a509d6aae976775ebf0c3b
+BFRT Put hook: 0x004D718C -> 0x00C4A050
+debug stage address: 0x00C4A298
+initial money: 888888
+stub size: 588 bytes; .imny virtual size: 0x29C
+created: d:\wenjian\moxing\qt5\Red_Alert_WaW\gamemd_initmoney_initialpayload_v2.exe
+OK

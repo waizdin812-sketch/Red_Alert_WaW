@@ -1,0 +1,7 @@
+source sha256: b54db97f7ecf7b7c6b07f2064b9fd938e95ccf83c12f90be725c94b8dab9a2b1
+output sha256: b66479e38c867e3f6860c823348f8f78b2eb091a4037466a9006579373468de8
+BFRT Put hook: 0x004D718C -> 0x00C4A050
+debug block address: 0x00C4A333
+initial money: 888888
+stub size: 763 bytes; .imny virtual size: 0x34B
+created: D:\wenjian\moxing\qt5\Red_Alert_WaW\gamemd.exe

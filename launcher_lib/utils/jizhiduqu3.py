@@ -742,9 +742,9 @@ class GameMemoryReader:
             unit_current_health_value = self.pm.read_int(value + 0x6C)
             # 读取当前状态（1：攻击，2：移动，5：待机）
             unit_current_status_value = self.pm.read_int(value + 0xAC)
-            # 如果是载员射击单位，114表示当前的载员数，118表示最后一个载员步兵的地址，左上角表示（0，0）
-            unit_inner_infantry_number = self.pm.read_int(value + 0x208)
-            unit_last_inner_infantry = self.pm.read_int(value + 0x20C)
+            # TechnoClass::Passengers：+0x114 为数量，+0x118 为链首。
+            unit_inner_infantry_number = self.pm.read_int(value + 0x114)
+            unit_last_inner_infantry = self.pm.read_int(value + 0x118)
             # 读取当前单位的坐标位置
             unit_x = self.pm.read_int(value + 0x9C)
             unit_y = self.pm.read_int(value + 0xA0)
