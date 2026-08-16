@@ -13,6 +13,9 @@
 #include <cstring>
 #include <windows.h>
 
+// Match YRpp/StaticInits.cpp without linking the complete Ares static-init unit.
+CCINIClass*& CCINIClass::INI_Rules = *reinterpret_cast<CCINIClass**>(0x00887048);
+
 namespace
 {
 	constexpr DWORD YR_EXE_TIMESTAMP_1001 = 0x3BDF544E;
@@ -28,7 +31,7 @@ namespace
 	constexpr size_t TECHNO_TYPE_NAME_CAPACITY = 0x31;
 	constexpr DWORD UNIT_FROM_FACTORY_CONTINUATION_ADDRESS = 0x004FB650;
 	constexpr DWORD INFANTRY_TYPE_ARRAY_ADDRESS = 0x00A8E348;
-	constexpr DWORD RULES_INI_POINTER_ADDRESS = 0x00887048;
+	constexpr DWORD INI_GET_SECTION_ADDRESS = 0x00526810;
 	constexpr DWORD INI_READ_STRING_ADDRESS = 0x00528A10;
 	constexpr DWORD INI_READ_INTEGER_ADDRESS = 0x005276D0;
 	constexpr DWORD CCINI_VTABLE_ADDRESS = 0x007E1AF4;
@@ -112,6 +115,60 @@ namespace
 		std::fclose(log);
 	}
 
+	INIClass::INISection* GetIniSection(CCINIClass* ini, const char* section)
+	{
+		using Function = INIClass::INISection* (__thiscall*)(CCINIClass*, const char*);
+		return reinterpret_cast<Function>(INI_GET_SECTION_ADDRESS)(ini, section);
+	}
+
+	void LogBfrtIniSection()
+	{
+		constexpr int entryLimit = 256;
+		constexpr size_t textLimit = 1024;
+		CCINIClass* const ini = CCINIClass::INI_Rules;
+		if(!ini || !IsReadable(ini, sizeof(*ini))) {
+			LogAutoLoad("RulesIniSection section=BFRT unavailable ini=0x%08X",
+				reinterpret_cast<DWORD>(ini));
+			return;
+		}
+
+		INIClass::INISection* const section = GetIniSection(ini, "BFRT");
+		if(!section || !IsReadable(section, sizeof(*section))) {
+			LogAutoLoad("RulesIniSection section=BFRT not-found sectionPtr=0x%08X",
+				reinterpret_cast<DWORD>(section));
+			return;
+		}
+
+		LogAutoLoad("RulesIniSection begin section=BFRT ini=0x%08X", reinterpret_cast<DWORD>(ini));
+		LogAutoLoad("RulesIniSection text=[BFRT]");
+		int count = 0;
+		GenericNode* entryNode = section->Entries.First.Next;
+		const GenericNode* const entryEnd = &section->Entries.Last;
+		while(entryNode && entryNode != entryEnd && count < entryLimit) {
+			if(!IsReadable(entryNode, sizeof(INIClass::INIEntry))) {
+				LogAutoLoad("RulesIniSection stopped unreadable-entry-node=0x%08X",
+					reinterpret_cast<DWORD>(entryNode));
+				return;
+			}
+
+			INIClass::INIEntry* const entry = reinterpret_cast<INIClass::INIEntry*>(entryNode);
+			if(!entry->Key || !entry->Value
+				|| !IsReadable(entry->Key, 1) || !IsReadable(entry->Value, 1)
+				|| !IsNullTerminated(entry->Key, textLimit)
+				|| !IsNullTerminated(entry->Value, textLimit)) {
+				LogAutoLoad("RulesIniSection stopped invalid-entry-text node=0x%08X",
+					reinterpret_cast<DWORD>(entryNode));
+				return;
+			}
+
+			LogAutoLoad("RulesIniSection text=%s=%s", entry->Key, entry->Value);
+			++count;
+			entryNode = entryNode->Next;
+		}
+		LogAutoLoad("RulesIniSection end section=BFRT entries=%d truncated=%d",
+			count, entryNode && entryNode != entryEnd ? 1 : 0);
+	}
+
 	int ReadIniString(CCINIClass* ini, const char* section, const char* key,
 		const char* defaultValue, char* buffer, size_t bufferSize)
 	{
@@ -125,6 +182,28 @@ namespace
 	{
 		using Function = int (__thiscall*)(CCINIClass*, const char*, const char*, int);
 		return reinterpret_cast<Function>(INI_READ_INTEGER_ADDRESS)(ini, section, key, defaultValue);
+	}
+
+	char* TrimIniToken(char* text)
+	{
+		while(*text == ' ' || *text == '\t') {
+			++text;
+		}
+
+		char* end = text + std::strlen(text);
+		while(end > text && (end[-1] == ' ' || end[-1] == '\t')) {
+			--end;
+		}
+		*end = '\0';
+		return text;
+	}
+
+	bool ParseIniBool(const char* value)
+	{
+		return _stricmp(value, "yes") == 0
+			|| _stricmp(value, "true") == 0
+			|| _stricmp(value, "on") == 0
+			|| std::strcmp(value, "1") == 0;
 	}
 
 	InfantryTypeClass* FindInfantryType_simple_fortress_e1(const char* id)
@@ -199,6 +278,45 @@ namespace
 		return FindInfantryType_simple_fortress_e1(id);
 	}
 
+	bool LoadPassenger_ini(TechnoClass* transport, const TechnoTypeClass* transportType,
+		HouseClass* owner, const char* passengerId, int index)
+	{
+		LogAutoLoad("FindInfantryType begin index=%d id=%s", index, passengerId);
+		InfantryTypeClass* const passengerType = FindInfantryType_ini(passengerId);
+		LogAutoLoad("FindInfantryType end index=%d type=0x%08X",
+			index, reinterpret_cast<DWORD>(passengerType));
+		if(!passengerType) {
+			LogAutoLoad("passenger skipped index=%d id=%s reason=type-missing", index, passengerId);
+			return false;
+		}
+
+		LogAutoLoad("CreateObject begin index=%d type=0x%08X owner=0x%08X",
+			index, reinterpret_cast<DWORD>(passengerType), reinterpret_cast<DWORD>(owner));
+		FootClass* const passenger = reinterpret_cast<FootClass*>(passengerType->CreateObject(owner));
+		LogAutoLoad("CreateObject end index=%d passenger=0x%08X", index, reinterpret_cast<DWORD>(passenger));
+		if(!passenger) {
+			return false;
+		}
+
+		LogAutoLoad("SetLocation begin index=%d", index);
+		passenger->SetLocation(transport->Location);
+		LogAutoLoad("SetLocation end index=%d", index);
+		LogAutoLoad("Remove begin index=%d", index);
+		passenger->Remove();
+		LogAutoLoad("Remove end index=%d", index);
+		LogAutoLoad("AddPassenger begin index=%d", index);
+		transport->AddPassenger(passenger);
+		LogAutoLoad("AddPassenger end index=%d", index);
+		passenger->Transporter = transport;
+		LogAutoLoad("Transporter assigned index=%d", index);
+		if(transportType->OpenTopped) {
+			LogAutoLoad("EnteredOpenTopped begin index=%d", index);
+			transport->EnteredOpenTopped(passenger);
+			LogAutoLoad("EnteredOpenTopped end index=%d", index);
+		}
+		return true;
+	}
+
 	void LoadPassengers_ini(DWORD techno, const TechnoTypeClass* pTransportType, DWORD frame)
 	{
 		LogAutoLoad("begin frame=%u techno=0x%08X transportType=0x%08X",
@@ -211,7 +329,7 @@ namespace
 		}
 		LogAutoLoad("transport validated id=%s", transportType->ID);
 		HouseClass* const owner = *reinterpret_cast<HouseClass**>(techno + TECHNO_OWNER_OFFSET);
-		CCINIClass* const rulesIni = *reinterpret_cast<CCINIClass**>(RULES_INI_POINTER_ADDRESS);
+		CCINIClass* const rulesIni = CCINIClass::INI_Rules;
 		const DWORD rulesVtable = rulesIni && IsReadable(rulesIni, sizeof(DWORD))
 			? *reinterpret_cast<const DWORD*>(rulesIni) : 0;
 		LogAutoLoad("objects owner=0x%08X rulesIni=0x%08X rulesVtable=0x%08X",
@@ -221,6 +339,42 @@ namespace
 			LogAutoLoad("abort invalid owner or rules INI");
 			return;
 		}
+
+		char autoLoadValue[0x20] = {};
+		LogAutoLoad("ini ReadString begin section=%s key=AutoLoad ini=0x%08X",
+			transportType->ID, reinterpret_cast<DWORD>(rulesIni));
+		const int autoLoadRead = ReadIniString(rulesIni, transportType->ID,
+			"AutoLoad", "", autoLoadValue, sizeof(autoLoadValue));
+		const bool autoLoad = autoLoadRead && ParseIniBool(TrimIniToken(autoLoadValue));
+		LogAutoLoad("ini ReadString end section=%s key=AutoLoad result=%d value=%s enabled=%d",
+			transportType->ID, autoLoadRead, autoLoadValue, autoLoad ? 1 : 0);
+		if(autoLoad) {
+			char passengers[0x200] = {};
+			LogAutoLoad("ini ReadString begin section=%s key=AutoLoadInf ini=0x%08X",
+				transportType->ID, reinterpret_cast<DWORD>(rulesIni));
+			const int passengersRead = ReadIniString(rulesIni, transportType->ID,
+				"AutoLoadInf", "", passengers, sizeof(passengers));
+			LogAutoLoad("ini ReadString end section=%s key=AutoLoadInf result=%d value=%s",
+				transportType->ID, passengersRead, passengers);
+			if(!passengersRead || !passengers[0]) {
+				LogAutoLoad("end AutoLoad enabled but AutoLoadInf is empty");
+				return;
+			}
+
+			TechnoClass* const transport = reinterpret_cast<TechnoClass*>(techno);
+			int loaded = 0;
+			char* context = nullptr;
+			for(char* token = strtok_s(passengers, ",", &context);
+				token && loaded < 32; token = strtok_s(nullptr, ",", &context)) {
+				char* const passengerId = TrimIniToken(token);
+				if(passengerId[0] && LoadPassenger_ini(transport, transportType, owner, passengerId, loaded)) {
+					++loaded;
+				}
+			}
+			LogAutoLoad("end type-section loaded=%d", loaded);
+			return;
+		}
+		LogAutoLoad("type-section disabled; checking legacy AutoLoadN entries");
 		LoadPassengers_ini_config(rulesIni);
 		LogAutoLoad("config available entries=%d", g_iniAutoLoadEntryCount);
 		TechnoClass* const transport = reinterpret_cast<TechnoClass*>(techno);
@@ -231,36 +385,10 @@ namespace
 			if(_stricmp(transportType->ID, g_iniAutoLoadEntries[entry].transporter) != 0) {
 				continue;
 			}
-			LogAutoLoad("FindInfantryType begin id=%s", g_iniAutoLoadEntries[entry].passenger);
-			InfantryTypeClass* const passengerType = FindInfantryType_ini(g_iniAutoLoadEntries[entry].passenger);
-			LogAutoLoad("FindInfantryType end type=0x%08X", reinterpret_cast<DWORD>(passengerType));
-			if(!passengerType) {
-				LogAutoLoad("abort passenger type missing");
-				return;
-			}
 			for(int index = 0; index < g_iniAutoLoadEntries[entry].count; ++index) {
-				LogAutoLoad("CreateObject begin index=%d type=0x%08X owner=0x%08X",
-					index, reinterpret_cast<DWORD>(passengerType), reinterpret_cast<DWORD>(owner));
-				FootClass* const passenger = reinterpret_cast<FootClass*>(passengerType->CreateObject(owner));
-				LogAutoLoad("CreateObject end index=%d passenger=0x%08X", index, reinterpret_cast<DWORD>(passenger));
-				if(!passenger) {
+				if(!LoadPassenger_ini(transport, transportType, owner,
+					g_iniAutoLoadEntries[entry].passenger, index)) {
 					break;
-				}
-				LogAutoLoad("SetLocation begin index=%d", index);
-				passenger->SetLocation(transport->Location);
-				LogAutoLoad("SetLocation end index=%d", index);
-				LogAutoLoad("Remove begin index=%d", index);
-				passenger->Remove();
-				LogAutoLoad("Remove end index=%d", index);
-				LogAutoLoad("AddPassenger begin index=%d", index);
-				transport->AddPassenger(passenger);
-				LogAutoLoad("AddPassenger end index=%d", index);
-				passenger->Transporter = transport;
-				LogAutoLoad("Transporter assigned index=%d", index);
-				if(transportType->OpenTopped) {
-					LogAutoLoad("EnteredOpenTopped begin index=%d", index);
-					transport->EnteredOpenTopped(passenger);
-					LogAutoLoad("EnteredOpenTopped end index=%d", index);
 				}
 			}
 			std::FILE* log = nullptr;
@@ -442,6 +570,7 @@ SYRINGE_HOOK(SmallAres_SetInitialMoney)
 		std::fflush(log);
 		std::fclose(log);
 	}
+	LogBfrtIniSection();
 
 	return 0;
 }

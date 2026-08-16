@@ -8,6 +8,9 @@
 - 同一局只执行一次；帧计数离开 `0` 后重新武装，下一局回到 `0` 时再次执行
 - 非零帧开始的读档不会修改存档资金
 - 日志字段：帧号、`HouseClass::Player` 和修改前后资金
+- 资金写入成功后，同一次 Hook 会从活动的 `CCINIClass::INI_Rules` 中查找 `[BFRT]`，
+  将该段的全部解析字段按 `Key=Value` 写入日志；不存在时会明确记录 `not-found`
+- 为防止损坏的链表无限输出，单次最多记录 `256` 个字段，并在结束日志中记录是否截断
 - 日志文件：游戏当前运行目录下的 `small_ares_hook.log`
 - Hook 使用 Syringe 的 `DWORD __cdecl Hook(REGISTERS*)` 调用约定，并返回 `0` 继续执行原始代码
 - 写入资金前通过 `VirtualQuery` 验证目标内存页已提交且可写
@@ -46,8 +49,18 @@
 - BFRT 装载结果写入 `BFRTPassengers`，包含成功数量和失败原因；容量不足、
   找不到 `E1` 或创建失败都会停止继续装载
 
-当前 DLL 原型已将生产入口切换到 `LoadPassengers_ini`。它从 Rules INI 中顺序读取
-`[AutoLoad0]` 至 `[AutoLoad31]`，遇到第一个没有 `Transporter=` 的段时停止：
+当前 DLL 原型已将生产入口切换到 `LoadPassengers_ini`。首选配置直接写在运输载具
+类型段中；例如 BFRT 自动装载 4 个 E1：
+
+```ini
+[BFRT]
+AutoLoad=yes
+AutoLoadInf=E1,E1,E1,E1
+```
+
+`AutoLoadInf` 是逗号分隔的步兵类型 ID 列表，支持混合乘员，最多处理 32 项。
+`AutoLoad` 以字符串读取，启用值支持 `yes`、`true`、`on` 和 `1`（不区分大小写）。
+DLL 也保留旧的 `[AutoLoad0]` 至 `[AutoLoad31]` 格式作为后备兼容：
 
 ```ini
 [AutoLoad0]
@@ -56,8 +69,9 @@ Passenger=E1
 Count=4
 ```
 
-`Transporter` 和 `Passenger` 均使用 Rules 中的类型 ID（不区分大小写），`Count`
-有效范围在原型中限制为 1 到 32。配置在首次本地玩家单位生产完成时读取并缓存；
+`Transporter`、`Passenger` 和 `AutoLoadInf` 均使用 Rules 中的类型 ID（不区分大小写），
+`Count` 有效范围在原型中限制为 1 到 32。类型段配置在该单位生产完成时直接读取，
+不会因更早生产的其他单位把空配置缓存下来；旧 `[AutoLoadN]` 配置仍只读取并缓存一次。
 乘员仍沿用已验证的 `CreateObject -> SetLocation -> Remove -> AddPassenger ->
 Transporter -> EnteredOpenTopped` 生命周期。此 DLL 原型用于验证高层语义，不替代
 后续对独立 EXE Rules-load Hook、寄存器和栈布局的静态验证。
@@ -70,10 +84,11 @@ Transporter -> EnteredOpenTopped` 生命周期。此 DLL 原型用于验证高�
 
 项目使用 `/Gz`（默认 `__stdcall`）编译，而旧版 YRpp 的 `INIClass` 内联跳板依赖默认
 成员函数调用约定为 `__thiscall`。直接调用这些跳板会在跳入游戏函数前恢复调用者保存的
-`ECX`，导致 `INIClass::ReadString` 收到错误的 `this`。因此自动装载配置现在通过显式
+`ECX`，导致 `INIClass::ReadString` 收到错误的 `this`。因此自动装载配置通过显式
 `__thiscall` 函数指针调用 `INIClass::ReadString`（`0x528A10`）和
-`INIClass::ReadInteger`（`0x5276D0`），并在读取前校验 Rules INI 对象的虚表为
-`CCINIClass` 虚表 `0x7E1AF4`。
+`INIClass::ReadInteger`（`0x5276D0`），并直接复用 YRpp/Ares 使用的
+`CCINIClass::INI_Rules`（别名地址 `0x887048`），读取游戏已经加载并合并完成的 Rules
+INI。读取前仍校验 Rules INI 对象的虚表为 `CCINIClass` 虚表 `0x7E1AF4`。
 
 日志示例：
 

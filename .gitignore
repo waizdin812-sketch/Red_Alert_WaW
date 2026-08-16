@@ -24,6 +24,7 @@ Ares/small_Ares/build.log
 *.shp
 *.SAV
 *.log
+*.bak
 *.SYNC
 rulesmd*.ini
 edge.exe
