@@ -1,38 +1,29 @@
 from __future__ import print_function
 
-import hashlib
-import os
 import struct
 
-
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SOURCE = os.path.join(ROOT, "gamemd_initmoney.exe")
-OUTPUT = os.environ.get(
-    "BFRT_AUTOLOAD_OUTPUT", os.path.join(ROOT, "gamemd_initmoney_bfrt.exe"))
-
-EXPECTED_TIMESTAMP = 0x3BDF544E
-EXPECTED_SOURCE_SHA256 = "b54db97f7ecf7b7c6b07f2064b9fd938e95ccf83c12f90be725c94b8dab9a2b1"
-SECTION_NAME = b".imny\0\0\0"
-HOOK_VA = 0x004FB64B
 HOOK_RETURN_VA = 0x004FB650
 COMPLETED_PRODUCTION_VA = 0x004CA1A0
-EXPECTED_HOOK = bytes.fromhex("E8 50 EB FC FF")
+RULES_INI_POINTER_VA = 0x00887048
+CCINI_VTABLE_VA = 0x007E1AF4
+INI_READ_STRING_VA = 0x00528A10
 INFANTRY_TYPE_ARRAY_VA = 0x00A8E348
 PASSENGERS_ADD_VA = 0x004733A0
 ENTERED_OPEN_TOPPED_VA = 0x00710470
 
-# Verified YR 1.001 object layout / virtual slots.
 TYPE_ID_OFFSET = 0x24
 OWNER_OFFSET = 0x21C
 LOCATION_OFFSET = 0x9C
 PASSENGERS_OFFSET = 0x114
-FIRST_PASSENGER_OFFSET = 0x118
 TRANSPORTER_OFFSET = 0x11C
 OPEN_TOPPED_OFFSET = 0x5E4
 CREATE_OBJECT_SLOT = 0x8C
 SET_LOCATION_SLOT = 0x1B4
 REMOVE_SLOT = 0xD4
-TARGET_PASSENGERS = 4
+AUTOLOAD_BUFFER_SIZE = 0x20
+PASSENGER_BUFFER_SIZE = 0x200
+LOCAL_SIZE = 0x240
+MAX_LOADED = 32
 
 
 def u16(data, offset):
@@ -77,6 +68,7 @@ class X86(object):
         self.code = bytearray()
         self.labels = {}
         self.rel32 = []
+        self.abs32 = []
 
     def emit(self, value):
         self.code.extend(value)
@@ -89,6 +81,10 @@ class X86(object):
     def branch(self, opcode, label):
         self.emit(opcode)
         self.rel32.append((len(self.code), label))
+        self.emit(b"\0\0\0\0")
+
+    def address(self, label):
+        self.abs32.append((len(self.code), label))
         self.emit(b"\0\0\0\0")
 
     def call(self, va):
@@ -105,178 +101,245 @@ class X86(object):
                 raise ValueError("undefined label: " + name)
             struct.pack_into("<i", self.code, offset,
                              self.labels[name] - (offset + 4))
-        return bytes(self.code)
+        for offset, name in self.abs32:
+            if name not in self.labels:
+                raise ValueError("undefined label: " + name)
+            struct.pack_into("<I", self.code, offset,
+                             self.base_va + self.labels[name])
+        return bytes(self.code), dict(self.labels)
 
 
-def build_stub(stub_va):
+def build_stub(stub_va, with_metadata=False):
     x = X86(stub_va)
-
-    # Replay the overwritten thiscall first. EBX is FactoryClass* here.
-    x.emit(b"\x8B\xCB")                         # mov ecx,ebx
+    x.emit(b"\x8B\xCB")
     x.call(COMPLETED_PRODUCTION_VA)
+    x.emit(b"\x9C\x60\x81\xEC" + struct.pack("<I", LOCAL_SIZE))
 
-    # The stock call is allowed to return EAX/flags. Preserve the complete
-    # post-call state while the optional payload operation runs.
-    x.emit(b"\x9C\x60\x83\xEC\x18")         # pushfd; pushad; six locals
-    x.emit(b"\x85\xF6")                         # test esi,esi
+    # +00 transport, +04 type, +08 owner, +0C ini, +10 next token,
+    # +14 loaded, +18 passenger type, +1C passenger, +20 bool, +40 list.
+    x.emit(b"\x85\xF6")
     x.branch(b"\x0F\x84", "done")
-    x.emit(b"\x89\x74\x24\x0C")               # transport = entry ESI
-
-    # UnitFromFactory gives a TechnoClass*. Use its virtual GetTechnoType slot
-    # rather than assuming a concrete UnitClass layout.
-    x.emit(b"\x8B\x06\x8B\xCE")
+    x.emit(b"\x89\x34\x24\x8B\x06\x8B\xCE")
     x.emit(b"\xFF\x90\x84\x00\x00\x00")
     x.emit(b"\x85\xC0")
     x.branch(b"\x0F\x84", "done")
-    x.emit(b"\x89\x44\x24\x14")               # transport type
-    x.emit(b"\x81\x78" + bytes((TYPE_ID_OFFSET,)) + b"BFRT")
-    x.branch(b"\x0F\x85", "done")
-    x.emit(b"\x80\x78" + bytes((TYPE_ID_OFFSET + 4, 0)))
-    x.branch(b"\x0F\x85", "done")
-
-    # Production hook can run for every house. Create with the producing
-    # transport's owner so every peer performs the same deterministic action.
-    x.emit(b"\x8B\x74\x24\x0C")
-    x.emit(b"\x8B\x86" + struct.pack("<I", OWNER_OFFSET))
+    x.emit(b"\x89\x44\x24\x04")
+    x.emit(b"\x8B\x34\x24\x8B\x86" + struct.pack("<I", OWNER_OFFSET))
     x.emit(b"\x85\xC0")
     x.branch(b"\x0F\x84", "done")
-    x.emit(b"\x89\x44\x24\x10")               # owner
-
-    # DynamicVectorClass layout: vtable +0, Items +4, Count +0x10.
-    x.emit(b"\x8B\x1D" + struct.pack("<I", INFANTRY_TYPE_ARRAY_VA + 4))
-    x.emit(b"\x8B\x0D" + struct.pack("<I", INFANTRY_TYPE_ARRAY_VA + 0x10))
-    x.emit(b"\x85\xDB")
+    x.emit(b"\x89\x44\x24\x08")
+    x.emit(b"\xA1" + struct.pack("<I", RULES_INI_POINTER_VA))
+    x.emit(b"\x85\xC0")
     x.branch(b"\x0F\x84", "done")
-    x.emit(b"\x85\xC9")
-    x.branch(b"\x0F\x8E", "done")
-    x.emit(b"\x31\xD2")                         # index = 0
-    x.label("find_e1")
-    x.emit(b"\x8B\x04\x93\x85\xC0")
-    x.branch(b"\x0F\x84", "next_type")
-    x.emit(b"\x66\x81\x78" + bytes((TYPE_ID_OFFSET,)) + b"E1")
-    x.branch(b"\x0F\x85", "next_type")
-    x.emit(b"\x80\x78" + bytes((TYPE_ID_OFFSET + 2, 0)))
-    x.branch(b"\x0F\x84", "e1_found")
-    x.label("next_type")
-    x.emit(b"\x42\x39\xCA")
-    x.branch(b"\x0F\x8C", "find_e1")
+    x.emit(b"\x81\x38" + struct.pack("<I", CCINI_VTABLE_VA))
+    x.branch(b"\x0F\x85", "done")
+    x.emit(b"\x89\x44\x24\x0C")
+
+    # Read [type] AutoLoad.
+    x.emit(b"\x8D\x7C\x24\x20\x31\xC0\xB9" +
+           struct.pack("<I", AUTOLOAD_BUFFER_SIZE // 4) + b"\xF3\xAB")
+    x.emit(b"\x68" + struct.pack("<I", AUTOLOAD_BUFFER_SIZE))
+    x.emit(b"\x8D\x44\x24\x24\x50\x68")
+    x.address("empty_string")
+    x.emit(b"\x68")
+    x.address("key_autoload")
+    # Four arguments are already pushed here. Saved type at local +4 is now
+    # [esp+14h], and saved CCINIClass* at local +0Ch is [esp+20h].
+    x.emit(b"\x8B\x44\x24\x14\x83\xC0" + bytes((TYPE_ID_OFFSET,)) + b"\x50")
+    x.emit(b"\x8B\x4C\x24\x20")
+    x.call(INI_READ_STRING_VA)
+    x.emit(b"\x85\xC0")
+    x.branch(b"\x0F\x84", "done")
+
+    # Trim both ends and parse yes/true/on/1 case-insensitively.
+    x.emit(b"\x8D\x74\x24\x20")
+    x.label("bool_trim_left")
+    x.emit(b"\x8A\x06\x3C\x20")
+    x.branch(b"\x0F\x84", "bool_left_next")
+    x.emit(b"\x3C\x09")
+    x.branch(b"\x0F\x85", "bool_compare")
+    x.label("bool_left_next")
+    x.emit(b"\x46")
+    x.branch(b"\xE9", "bool_trim_left")
+    x.label("bool_compare")
+    x.emit(b"\x89\xF7")
+    x.label("bool_find_end")
+    x.emit(b"\x80\x3F\x00")
+    x.branch(b"\x0F\x84", "bool_trim_right")
+    x.emit(b"\x47")
+    x.branch(b"\xE9", "bool_find_end")
+    x.label("bool_trim_right")
+    x.emit(b"\x39\xF7")
+    x.branch(b"\x0F\x86", "bool_ready")
+    x.emit(b"\x8A\x47\xFF\x3C\x20")
+    x.branch(b"\x0F\x84", "bool_right_cut")
+    x.emit(b"\x3C\x09")
+    x.branch(b"\x0F\x85", "bool_ready")
+    x.label("bool_right_cut")
+    x.emit(b"\x4F\xC6\x07\x00")
+    x.branch(b"\xE9", "bool_trim_right")
+    x.label("bool_ready")
+    for label in ("str_yes", "str_true", "str_on", "str_one"):
+        x.emit(b"\x56\x68")
+        x.address(label)
+        x.branch(b"\xE8", "ascii_ieq")
+        x.emit(b"\x83\xC4\x08\x84\xC0")
+        x.branch(b"\x0F\x85", "enabled")
     x.branch(b"\xE9", "done")
 
-    x.label("e1_found")
-    x.emit(b"\x89\x44\x24\x08")               # E1 type
-    x.label("create_loop")
-    x.emit(b"\x8B\x74\x24\x0C")
-    x.emit(b"\x83\xBE" + struct.pack("<I", PASSENGERS_OFFSET) +
-           bytes((TARGET_PASSENGERS,)))
-    x.branch(b"\x0F\x8D", "done")
-
-    # InfantryTypeClass::CreateObject(owner), slot 0x8C.
-    x.emit(b"\x8B\x6C\x24\x08\x8B\x45\x00\x8B\xCD")
-    x.emit(b"\xFF\x74\x24\x10")
-    x.emit(b"\xFF\x90" + struct.pack("<I", CREATE_OBJECT_SLOT))
+    # Read [type] AutoLoadInf.
+    x.label("enabled")
+    x.emit(b"\x8D\x7C\x24\x40\x31\xC0\xB9" +
+           struct.pack("<I", PASSENGER_BUFFER_SIZE // 4) + b"\xF3\xAB")
+    x.emit(b"\x68" + struct.pack("<I", PASSENGER_BUFFER_SIZE))
+    x.emit(b"\x8D\x84\x24\x44\x00\x00\x00\x50\x68")
+    x.address("empty_string")
+    x.emit(b"\x68")
+    x.address("key_autoloadinf")
+    x.emit(b"\x8B\x44\x24\x14\x83\xC0" + bytes((TYPE_ID_OFFSET,)) + b"\x50")
+    x.emit(b"\x8B\x4C\x24\x20")
+    x.call(INI_READ_STRING_VA)
     x.emit(b"\x85\xC0")
     x.branch(b"\x0F\x84", "done")
-    x.emit(b"\x89\x04\x24")                    # passenger
+    x.emit(b"\x80\x7C\x24\x40\x00")
+    x.branch(b"\x0F\x84", "done")
+    x.emit(b"\xC7\x44\x24\x14\x00\x00\x00\x00")
+    x.emit(b"\x8D\x44\x24\x40\x89\x44\x24\x10")
 
-    # Match Ares' native initial-payload operation: location, Remove, optional
-    # open-topped notification, Transporter, then PassengersClass::AddPassenger.
-    x.emit(b"\x8B\x10\x8B\xC8")
-    x.emit(b"\x8B\x74\x24\x0C\x8D\x86" +
-           struct.pack("<I", LOCATION_OFFSET) + b"\x50")
+    # Split comma-separated tokens in-place and trim spaces/tabs.
+    x.label("token_loop")
+    x.emit(b"\x83\x7C\x24\x14" + bytes((MAX_LOADED,)))
+    x.branch(b"\x0F\x8D", "done")
+    x.emit(b"\x8B\x74\x24\x10")
+    x.label("token_trim_left")
+    x.emit(b"\x8A\x06\x3C\x20")
+    x.branch(b"\x0F\x84", "token_left_next")
+    x.emit(b"\x3C\x09")
+    x.branch(b"\x0F\x85", "token_start")
+    x.label("token_left_next")
+    x.emit(b"\x46")
+    x.branch(b"\xE9", "token_trim_left")
+    x.label("token_start")
+    x.emit(b"\x89\xF7\x89\xF3")
+    x.label("token_scan")
+    x.emit(b"\x8A\x03\x84\xC0")
+    x.branch(b"\x0F\x84", "token_last")
+    x.emit(b"\x3C\x2C")
+    x.branch(b"\x0F\x84", "token_comma")
+    x.emit(b"\x43")
+    x.branch(b"\xE9", "token_scan")
+    x.label("token_comma")
+    x.emit(b"\xC6\x03\x00\x8D\x43\x01\x89\x44\x24\x10")
+    x.branch(b"\xE9", "token_trim_right")
+    x.label("token_last")
+    x.emit(b"\xC7\x44\x24\x10\x00\x00\x00\x00")
+    x.label("token_trim_right")
+    x.emit(b"\x39\xFB")
+    x.branch(b"\x0F\x86", "token_ready")
+    x.emit(b"\x8A\x43\xFF\x3C\x20")
+    x.branch(b"\x0F\x84", "token_right_cut")
+    x.emit(b"\x3C\x09")
+    x.branch(b"\x0F\x85", "token_ready")
+    x.label("token_right_cut")
+    x.emit(b"\x4B\xC6\x03\x00")
+    x.branch(b"\xE9", "token_trim_right")
+    x.label("token_ready")
+    x.emit(b"\x80\x3F\x00")
+    x.branch(b"\x0F\x84", "token_advance")
+
+    # Find matching InfantryTypeClass ID.
+    x.emit(b"\x8B\x1D" + struct.pack("<I", INFANTRY_TYPE_ARRAY_VA + 4))
+    x.emit(b"\x8B\x2D" + struct.pack("<I", INFANTRY_TYPE_ARRAY_VA + 0x10))
+    x.emit(b"\x85\xDB")
+    x.branch(b"\x0F\x84", "token_advance")
+    x.emit(b"\x85\xED")
+    x.branch(b"\x0F\x8E", "token_advance")
+    x.emit(b"\x31\xD2")
+    x.label("find_type")
+    x.emit(b"\x8B\x04\x93\x85\xC0")
+    x.branch(b"\x0F\x84", "next_type")
+    x.emit(b"\x89\x44\x24\x18\x52")
+    x.emit(b"\x8D\x48" + bytes((TYPE_ID_OFFSET,)) + b"\x57\x51")
+    x.branch(b"\xE8", "ascii_ieq")
+    x.emit(b"\x83\xC4\x08\x5A\x84\xC0")
+    x.branch(b"\x0F\x85", "type_found")
+    x.label("next_type")
+    x.emit(b"\x42\x39\xEA")
+    x.branch(b"\x0F\x8C", "find_type")
+    x.branch(b"\xE9", "token_advance")
+
+    x.label("type_found")
+    x.emit(b"\x8B\x44\x24\x18\x8B\x34\x24")
+    x.emit(b"\x83\x7C\x24\x14" + bytes((MAX_LOADED,)))
+    x.branch(b"\x0F\x8D", "done")
+
+    # Create, remove from map, and attach using proven native APIs.
+    x.emit(b"\x8B\x6C\x24\x18\x8B\x45\x00\x8B\xCD")
+    x.emit(b"\xFF\x74\x24\x08\xFF\x90" + struct.pack("<I", CREATE_OBJECT_SLOT))
+    x.emit(b"\x85\xC0")
+    x.branch(b"\x0F\x84", "done")
+    x.emit(b"\x89\x44\x24\x1C\x8B\x10\x8B\xC8")
+    x.emit(b"\x8B\x34\x24\x8D\x8E" + struct.pack("<I", LOCATION_OFFSET) + b"\x51")
     x.emit(b"\xFF\x92" + struct.pack("<I", SET_LOCATION_SLOT))
-    x.emit(b"\x8B\x04\x24\x8B\x10\x8B\xC8")
+    x.emit(b"\x8B\x44\x24\x1C\x8B\x10\x8B\xC8")
     x.emit(b"\xFF\x92" + struct.pack("<I", REMOVE_SLOT))
-
-    x.emit(b"\x8B\x7C\x24\x14")
-    x.emit(b"\x80\xBF" + struct.pack("<I", OPEN_TOPPED_OFFSET) + b"\x00")
+    # Keep the proven standalone payload order exactly: check the transport
+    # object's OpenTopped byte, notify, assign Transporter, then AddPassenger.
+    x.emit(b"\x8B\x7C\x24\x04\x80\xBF" +
+           struct.pack("<I", OPEN_TOPPED_OFFSET) + b"\x00")
     x.branch(b"\x0F\x84", "not_open_topped")
-    x.emit(b"\x8B\x74\x24\x0C\xFF\x34\x24\x8B\xCE")
+    x.emit(b"\x8B\x34\x24\xFF\x74\x24\x1C\x8B\xCE")
     x.call(ENTERED_OPEN_TOPPED_VA)
     x.label("not_open_topped")
-
-    x.emit(b"\x8B\x74\x24\x0C\x8B\x04\x24")
+    x.emit(b"\x8B\x34\x24\x8B\x44\x24\x1C")
     x.emit(b"\x89\xB0" + struct.pack("<I", TRANSPORTER_OFFSET))
     x.emit(b"\x50\x8D\x8E" + struct.pack("<I", PASSENGERS_OFFSET))
     x.call(PASSENGERS_ADD_VA)
-    x.branch(b"\xE9", "create_loop")
+    x.emit(b"\xFF\x44\x24\x14")
+    x.label("token_advance")
+    x.emit(b"\x83\x7C\x24\x10\x00")
+    x.branch(b"\x0F\x85", "token_loop")
+    x.branch(b"\xE9", "done")
+
+    # Exact ASCII case-insensitive compare.
+    x.label("ascii_ieq")
+    x.emit(b"\x56\x8B\x44\x24\x08\x8B\x54\x24\x0C")
+    x.label("ieq_loop")
+    x.emit(b"\x8A\x08\x8A\x32\x80\xF9\x41")
+    x.branch(b"\x0F\x82", "ieq_a_done")
+    x.emit(b"\x80\xF9\x5A")
+    x.branch(b"\x0F\x87", "ieq_a_done")
+    x.emit(b"\x80\xC9\x20")
+    x.label("ieq_a_done")
+    x.emit(b"\x80\xFE\x41")
+    x.branch(b"\x0F\x82", "ieq_b_done")
+    x.emit(b"\x80\xFE\x5A")
+    x.branch(b"\x0F\x87", "ieq_b_done")
+    x.emit(b"\x80\xCE\x20")
+    x.label("ieq_b_done")
+    x.emit(b"\x38\xF1")
+    x.branch(b"\x0F\x85", "ieq_false")
+    x.emit(b"\x84\xC9")
+    x.branch(b"\x0F\x84", "ieq_true")
+    x.emit(b"\x40\x42")
+    x.branch(b"\xE9", "ieq_loop")
+    x.label("ieq_false")
+    x.emit(b"\x31\xC0\x5E\xC3")
+    x.label("ieq_true")
+    x.emit(b"\xB0\x01\x5E\xC3")
 
     x.label("done")
-    x.emit(b"\x83\xC4\x18\x61\x9D")
+    x.emit(b"\x81\xC4" + struct.pack("<I", LOCAL_SIZE) + b"\x61\x9D")
     x.jump(HOOK_RETURN_VA)
-    return x.finish()
-
-
-def main():
-    with open(SOURCE, "rb") as source_file:
-        original = source_file.read()
-    source_hash = hashlib.sha256(original).hexdigest()
-    if source_hash != EXPECTED_SOURCE_SHA256:
-        raise ValueError("unexpected gamemd_initmoney.exe SHA-256: " + source_hash)
-    data = bytearray(original)
-
-    pe_offset = u32(data, 0x3C)
-    if data[pe_offset:pe_offset + 4] != b"PE\0\0":
-        raise ValueError("invalid PE signature")
-    file_header = pe_offset + 4
-    section_count = u16(data, file_header + 2)
-    if u32(data, file_header + 4) != EXPECTED_TIMESTAMP:
-        raise ValueError("unexpected PE timestamp")
-    optional_size = u16(data, file_header + 16)
-    optional = file_header + 20
-    if u16(data, optional) != 0x10B:
-        raise ValueError("input is not PE32")
-    image_base = u32(data, optional + 28)
-    section_table = optional + optional_size
-
-    imny_header = None
-    for index in range(section_count):
-        header = section_table + index * 40
-        if bytes(data[header:header + 8]) == SECTION_NAME:
-            imny_header = header
-            break
-    if imny_header is None:
-        raise ValueError("gamemd_initmoney.exe has no .imny section")
-    if u32(data, imny_header + 36) & 0xE0000000 != 0xE0000000:
-        raise ValueError(".imny is not executable/readable/writable")
-
-    virtual_size = u32(data, imny_header + 8)
-    section_rva = u32(data, imny_header + 12)
-    raw_size = u32(data, imny_header + 16)
-    raw_offset = u32(data, imny_header + 20)
-    append_offset = align(virtual_size, 16)
-    stub_va = image_base + section_rva + append_offset
-    stub = build_stub(stub_va)
-    if append_offset + len(stub) > raw_size:
-        raise ValueError("BFRT code cave does not fit in .imny")
-    cave = data[raw_offset + append_offset:raw_offset + append_offset + len(stub)]
-    if any(cave):
-        raise ValueError("selected .imny code cave is not empty")
-
-    hook_offset = rva_to_offset(data, section_table, section_count,
-                                HOOK_VA - image_base)
-    actual_hook = bytes(data[hook_offset:hook_offset + len(EXPECTED_HOOK)])
-    if actual_hook != EXPECTED_HOOK:
-        raise ValueError("unexpected hook bytes: " + actual_hook.hex(" "))
-
-    data[raw_offset + append_offset:raw_offset + append_offset + len(stub)] = stub
-    struct.pack_into("<I", data, imny_header + 8, append_offset + len(stub))
-    data[hook_offset:hook_offset + 5] = (b"\xE9" + struct.pack(
-        "<i", stub_va - (HOOK_VA + 5)))
-
-    checksum_offset = optional + 64
-    struct.pack_into("<I", data, checksum_offset, 0)
-    struct.pack_into("<I", data, checksum_offset,
-                     pe_checksum(bytes(data), checksum_offset))
-    with open(OUTPUT, "wb") as output_file:
-        output_file.write(data)
-
-    print("source sha256:", source_hash)
-    print("output sha256:", hashlib.sha256(data).hexdigest())
-    print("BFRT hook: 0x%08X -> 0x%08X" % (HOOK_VA, stub_va))
-    print("stub size: %d; .imny virtual size: 0x%X" %
-          (len(stub), append_offset + len(stub)))
-    print("created:", OUTPUT)
-
-
-if __name__ == "__main__":
-    main()
+    x.label("key_autoload")
+    x.emit(b"AutoLoad\0")
+    x.label("key_autoloadinf")
+    x.emit(b"AutoLoadInf\0")
+    x.label("empty_string")
+    x.emit(b"\0")
+    for label, value in (("str_yes", b"yes\0"), ("str_true", b"true\0"),
+                         ("str_on", b"on\0"), ("str_one", b"1\0")):
+        x.label(label)
+        x.emit(value)
+    stub, labels = x.finish()
+    return (stub, labels) if with_metadata else stub
