@@ -28,8 +28,8 @@
 
 - `0x4FB64B` `HouseClass_UnitFromFactory`，刚完成生产的 `TechnoClass` 在 `ESI`
   且对应的 `FactoryClass` 在 `EBX`
-- 该位置原指令是 `call 0x4CA1A0`；Hook 显式调用
-  `FactoryClass::CompletedProduction()` 并返回 `0x4FB650`，保留原游戏流程
+- 该位置原指令是 `call 0x4CA1A0`；Hook 完成日志和自动装载逻辑后，在回调内调用一次
+  `FactoryClass::CompletedProduction()`，然后直接返回下一条指令 `0x4FB650`
 - 仅记录 `Owner == HouseClass::Player` 的单位，AI 和其他玩家的单位不会写入
 - `TechnoClass::Owner` 使用 YRpp 1.001 布局偏移 `0x21C`
 - 每个单位生产完成时写入一次 `UnitProduced`，包含帧号、INI `ID`、内部
@@ -45,6 +45,35 @@
   后缀明确表示它只针对要塞 `BFRT`，且只装载 `E1`，不是通用运输载具框架
 - BFRT 装载结果写入 `BFRTPassengers`，包含成功数量和失败原因；容量不足、
   找不到 `E1` 或创建失败都会停止继续装载
+
+当前 DLL 原型已将生产入口切换到 `LoadPassengers_ini`。它从 Rules INI 中顺序读取
+`[AutoLoad0]` 至 `[AutoLoad31]`，遇到第一个没有 `Transporter=` 的段时停止：
+
+```ini
+[AutoLoad0]
+Transporter=BFRT
+Passenger=E1
+Count=4
+```
+
+`Transporter` 和 `Passenger` 均使用 Rules 中的类型 ID（不区分大小写），`Count`
+有效范围在原型中限制为 1 到 32。配置在首次本地玩家单位生产完成时读取并缓存；
+乘员仍沿用已验证的 `CreateObject -> SetLocation -> Remove -> AddPassenger ->
+Transporter -> EnteredOpenTopped` 生命周期。此 DLL 原型用于验证高层语义，不替代
+后续对独立 EXE Rules-load Hook、寄存器和栈布局的静态验证。
+
+生产 Hook 必须让被覆盖的原始 CALL 恰好执行一次。不能从 Hook 返回 `0x4FB64B`：该地址
+仍由 Syringe Hook 占用，返回那里会在同一帧再次进入回调，直到栈耗尽并以
+`0xC0000409` 退出。当前版本采用 Phobos 在同一地址使用的模式：回调末尾调用一次
+`FactoryClass::CompletedProduction()`，使其 `bool` 结果留在 `EAX`，然后返回
+`0x4FB650`，即原始五字节 CALL 后的下一条指令。
+
+项目使用 `/Gz`（默认 `__stdcall`）编译，而旧版 YRpp 的 `INIClass` 内联跳板依赖默认
+成员函数调用约定为 `__thiscall`。直接调用这些跳板会在跳入游戏函数前恢复调用者保存的
+`ECX`，导致 `INIClass::ReadString` 收到错误的 `this`。因此自动装载配置现在通过显式
+`__thiscall` 函数指针调用 `INIClass::ReadString`（`0x528A10`）和
+`INIClass::ReadInteger`（`0x5276D0`），并在读取前校验 Rules INI 对象的虚表为
+`CCINIClass` 虚表 `0x7E1AF4`。
 
 日志示例：
 

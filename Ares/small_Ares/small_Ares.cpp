@@ -4,9 +4,12 @@
 
 #include <InfantryClass.h>
 #include <InfantryTypeClass.h>
+#include <FactoryClass.h>
 #include <TechnoClass.h>
+#include <CCINIClass.h>
 
 #include <cstdio>
+#include <cstdarg>
 #include <cstring>
 #include <windows.h>
 
@@ -23,10 +26,24 @@ namespace
 	constexpr size_t TECHNO_TYPE_ID_CAPACITY = 0x18;
 	constexpr size_t TECHNO_TYPE_NAME_OFFSET = 0x64;
 	constexpr size_t TECHNO_TYPE_NAME_CAPACITY = 0x31;
-	constexpr DWORD FACTORY_COMPLETED_PRODUCTION_ADDRESS = 0x004CA1A0;
-	constexpr DWORD UNIT_FROM_FACTORY_CONTINUE_ADDRESS = 0x004FB650;
+	constexpr DWORD UNIT_FROM_FACTORY_CONTINUATION_ADDRESS = 0x004FB650;
 	constexpr DWORD INFANTRY_TYPE_ARRAY_ADDRESS = 0x00A8E348;
+	constexpr DWORD RULES_INI_POINTER_ADDRESS = 0x00887048;
+	constexpr DWORD INI_READ_STRING_ADDRESS = 0x00528A10;
+	constexpr DWORD INI_READ_INTEGER_ADDRESS = 0x005276D0;
+	constexpr DWORD CCINI_VTABLE_ADDRESS = 0x007E1AF4;
 	constexpr int BFRT_PASSENGER_COUNT = 4;
+
+	struct IniAutoLoadEntry
+	{
+		char transporter[0x20];
+		char passenger[0x20];
+		int count;
+	};
+
+	IniAutoLoadEntry g_iniAutoLoadEntries[32] = {};
+	int g_iniAutoLoadEntryCount = 0;
+	bool g_iniAutoLoadLoaded = false;
 
 	bool IsReadable(const void* address, size_t size)
 	{
@@ -77,6 +94,39 @@ namespace
 		return std::memchr(text, '\0', capacity) != nullptr;
 	}
 
+	void LogAutoLoad(const char* format, ...)
+	{
+		std::FILE* log = nullptr;
+		fopen_s(&log, "small_ares_hook.log", "a");
+		if(!log) {
+			return;
+		}
+
+		std::fputs("[SmallAres] AutoLoad ", log);
+		va_list arguments;
+		va_start(arguments, format);
+		std::vfprintf(log, format, arguments);
+		va_end(arguments);
+		std::fputc('\n', log);
+		std::fflush(log);
+		std::fclose(log);
+	}
+
+	int ReadIniString(CCINIClass* ini, const char* section, const char* key,
+		const char* defaultValue, char* buffer, size_t bufferSize)
+	{
+		using Function = int (__thiscall*)(CCINIClass*, const char*, const char*,
+			const char*, char*, size_t);
+		return reinterpret_cast<Function>(INI_READ_STRING_ADDRESS)(
+			ini, section, key, defaultValue, buffer, bufferSize);
+	}
+
+	int ReadIniInteger(CCINIClass* ini, const char* section, const char* key, int defaultValue)
+	{
+		using Function = int (__thiscall*)(CCINIClass*, const char*, const char*, int);
+		return reinterpret_cast<Function>(INI_READ_INTEGER_ADDRESS)(ini, section, key, defaultValue);
+	}
+
 	InfantryTypeClass* FindInfantryType_simple_fortress_e1(const char* id)
 	{
 		auto* const types = reinterpret_cast<DynamicVectorClass<InfantryTypeClass*>*>(
@@ -97,6 +147,131 @@ namespace
 		}
 
 		return nullptr;
+	}
+
+	void LoadPassengers_ini_config(CCINIClass* ini)
+	{
+		if(g_iniAutoLoadLoaded || !ini) {
+			LogAutoLoad("config skip loaded=%d ini=0x%08X entries=%d",
+				g_iniAutoLoadLoaded ? 1 : 0, reinterpret_cast<DWORD>(ini), g_iniAutoLoadEntryCount);
+			return;
+		}
+		LogAutoLoad("config begin ini=0x%08X", reinterpret_cast<DWORD>(ini));
+		g_iniAutoLoadLoaded = true;
+		g_iniAutoLoadEntryCount = 0;
+		for(int index = 0; index < 32; ++index) {
+			char section[32] = {};
+			char key[32] = {};
+			char value[0x80] = {};
+			sprintf_s(section, "AutoLoad%d", index);
+			LogAutoLoad("ini ReadString begin section=%s key=Transporter ini=0x%08X",
+				section, reinterpret_cast<DWORD>(ini));
+			const int transporterRead = ReadIniString(ini, section, "Transporter", "", value, sizeof(value));
+			LogAutoLoad("ini ReadString end section=%s key=Transporter result=%d value=%s",
+				section, transporterRead, value);
+			if(!transporterRead || !value[0]) {
+				break;
+			}
+			strncpy_s(g_iniAutoLoadEntries[g_iniAutoLoadEntryCount].transporter, value, _TRUNCATE);
+			LogAutoLoad("ini ReadString begin section=%s key=Passenger ini=0x%08X",
+				section, reinterpret_cast<DWORD>(ini));
+			const int passengerRead = ReadIniString(ini, section, "Passenger", "", value, sizeof(value));
+			LogAutoLoad("ini ReadString end section=%s key=Passenger result=%d value=%s",
+				section, passengerRead, value);
+			if(!passengerRead || !value[0]) {
+				continue;
+			}
+			strncpy_s(g_iniAutoLoadEntries[g_iniAutoLoadEntryCount].passenger, value, _TRUNCATE);
+			LogAutoLoad("ini ReadInteger begin section=%s key=Count ini=0x%08X",
+				section, reinterpret_cast<DWORD>(ini));
+			const int count = ReadIniInteger(ini, section, "Count", 0);
+			LogAutoLoad("ini ReadInteger end section=%s key=Count result=%d", section, count);
+			if(count > 0) {
+				g_iniAutoLoadEntries[g_iniAutoLoadEntryCount].count = count > 32 ? 32 : count;
+				++g_iniAutoLoadEntryCount;
+			}
+		}
+		LogAutoLoad("config end entries=%d", g_iniAutoLoadEntryCount);
+	}
+
+	InfantryTypeClass* FindInfantryType_ini(const char* id)
+	{
+		return FindInfantryType_simple_fortress_e1(id);
+	}
+
+	void LoadPassengers_ini(DWORD techno, const TechnoTypeClass* pTransportType, DWORD frame)
+	{
+		LogAutoLoad("begin frame=%u techno=0x%08X transportType=0x%08X",
+			static_cast<unsigned int>(frame), static_cast<unsigned int>(techno),
+			reinterpret_cast<DWORD>(pTransportType));
+		const TechnoTypeClass* const transportType = pTransportType;
+		if(!transportType || !IsReadable(transportType, TECHNO_TYPE_NAME_OFFSET + TECHNO_TYPE_NAME_CAPACITY)) {
+			LogAutoLoad("abort invalid transportType=0x%08X", reinterpret_cast<DWORD>(transportType));
+			return;
+		}
+		LogAutoLoad("transport validated id=%s", transportType->ID);
+		HouseClass* const owner = *reinterpret_cast<HouseClass**>(techno + TECHNO_OWNER_OFFSET);
+		CCINIClass* const rulesIni = *reinterpret_cast<CCINIClass**>(RULES_INI_POINTER_ADDRESS);
+		const DWORD rulesVtable = rulesIni && IsReadable(rulesIni, sizeof(DWORD))
+			? *reinterpret_cast<const DWORD*>(rulesIni) : 0;
+		LogAutoLoad("objects owner=0x%08X rulesIni=0x%08X rulesVtable=0x%08X",
+			reinterpret_cast<DWORD>(owner), reinterpret_cast<DWORD>(rulesIni), rulesVtable);
+		if(!owner || !rulesIni || !IsReadable(rulesIni, sizeof(DWORD))
+			|| *reinterpret_cast<const DWORD*>(rulesIni) != CCINI_VTABLE_ADDRESS) {
+			LogAutoLoad("abort invalid owner or rules INI");
+			return;
+		}
+		LoadPassengers_ini_config(rulesIni);
+		LogAutoLoad("config available entries=%d", g_iniAutoLoadEntryCount);
+		TechnoClass* const transport = reinterpret_cast<TechnoClass*>(techno);
+		for(int entry = 0; entry < g_iniAutoLoadEntryCount; ++entry) {
+			LogAutoLoad("entry inspect index=%d transporter=%s passenger=%s count=%d",
+				entry, g_iniAutoLoadEntries[entry].transporter,
+				g_iniAutoLoadEntries[entry].passenger, g_iniAutoLoadEntries[entry].count);
+			if(_stricmp(transportType->ID, g_iniAutoLoadEntries[entry].transporter) != 0) {
+				continue;
+			}
+			LogAutoLoad("FindInfantryType begin id=%s", g_iniAutoLoadEntries[entry].passenger);
+			InfantryTypeClass* const passengerType = FindInfantryType_ini(g_iniAutoLoadEntries[entry].passenger);
+			LogAutoLoad("FindInfantryType end type=0x%08X", reinterpret_cast<DWORD>(passengerType));
+			if(!passengerType) {
+				LogAutoLoad("abort passenger type missing");
+				return;
+			}
+			for(int index = 0; index < g_iniAutoLoadEntries[entry].count; ++index) {
+				LogAutoLoad("CreateObject begin index=%d type=0x%08X owner=0x%08X",
+					index, reinterpret_cast<DWORD>(passengerType), reinterpret_cast<DWORD>(owner));
+				FootClass* const passenger = reinterpret_cast<FootClass*>(passengerType->CreateObject(owner));
+				LogAutoLoad("CreateObject end index=%d passenger=0x%08X", index, reinterpret_cast<DWORD>(passenger));
+				if(!passenger) {
+					break;
+				}
+				LogAutoLoad("SetLocation begin index=%d", index);
+				passenger->SetLocation(transport->Location);
+				LogAutoLoad("SetLocation end index=%d", index);
+				LogAutoLoad("Remove begin index=%d", index);
+				passenger->Remove();
+				LogAutoLoad("Remove end index=%d", index);
+				LogAutoLoad("AddPassenger begin index=%d", index);
+				transport->AddPassenger(passenger);
+				LogAutoLoad("AddPassenger end index=%d", index);
+				passenger->Transporter = transport;
+				LogAutoLoad("Transporter assigned index=%d", index);
+				if(transportType->OpenTopped) {
+					LogAutoLoad("EnteredOpenTopped begin index=%d", index);
+					transport->EnteredOpenTopped(passenger);
+					LogAutoLoad("EnteredOpenTopped end index=%d", index);
+				}
+			}
+			std::FILE* log = nullptr;
+			fopen_s(&log, "small_ares_hook.log", "a");
+			if(log) {
+				std::fprintf(log, "[SmallAres] LoadPassengers_ini frame=%lu transporter=%s passenger=%s count=%d\n", static_cast<unsigned long>(frame), g_iniAutoLoadEntries[entry].transporter, g_iniAutoLoadEntries[entry].passenger, g_iniAutoLoadEntries[entry].count);
+				std::fclose(log);
+			}
+			return;
+		}
+		LogAutoLoad("end no matching entry");
 	}
 
 	const void* GetTechnoType(DWORD techno)
@@ -168,17 +343,6 @@ namespace
 			? *reinterpret_cast<const DWORD*>(CURRENT_FRAME_ADDRESS) : 0;
 	}
 
-	bool CompleteFactoryProduction(DWORD factory)
-	{
-		if(!factory || !IsReadable(reinterpret_cast<const void*>(factory), sizeof(DWORD))) {
-			return false;
-		}
-
-		using CompletedProduction = bool (__thiscall*)(void*);
-		return reinterpret_cast<CompletedProduction>(FACTORY_COMPLETED_PRODUCTION_ADDRESS)(
-			reinterpret_cast<void*>(factory));
-	}
-
 	void LoadPassengers_simple_fortress_e1(DWORD techno, DWORD frame)
 	{
 		if(!techno || !IsReadable(reinterpret_cast<const void*>(techno), sizeof(DWORD))) {
@@ -187,8 +351,8 @@ namespace
 
 		auto* const pTransport = reinterpret_cast<TechnoClass*>(techno);
 		auto* const pTransportType = pTransport->GetTechnoType();
-		const void* const pType = GetTechnoType(techno);
-		if(!pTransportType || !pType || !IsReadable(pType, TECHNO_TYPE_ID_OFFSET + TECHNO_TYPE_ID_CAPACITY)) {
+		const void* const pType = pTransportType;
+		if(!pTransportType || !IsReadable(pType, TECHNO_TYPE_ID_OFFSET + TECHNO_TYPE_ID_CAPACITY)) {
 			return;
 		}
 
@@ -324,11 +488,15 @@ SYRINGE_HOOK(SmallAres_UnitProduced)
 	}
 
 	LogProducedUnitProbe(frame, techno, factory, player, ownerValue, type, result);
-	CompleteFactoryProduction(factory);
 	if(ownerValue == player) {
-		LoadPassengers_simple_fortress_e1(techno, frame);
+		LoadPassengers_ini(techno, reinterpret_cast<const TechnoTypeClass*>(type), frame);
 	}
-	return UNIT_FROM_FACTORY_CONTINUE_ADDRESS;
+
+	// The hook replaces `call FactoryClass::CompletedProduction`. Execute that
+	// call exactly once here and continue after the five overwritten bytes.
+	// Keeping this call last also leaves its bool result in EAX for original code.
+	reinterpret_cast<FactoryClass*>(factory)->CompletedProduction();
+	return UNIT_FROM_FACTORY_CONTINUATION_ADDRESS;
 }
 
 DECLARE_HOOK(0x4FB64B, SmallAres_UnitProduced, 5);
