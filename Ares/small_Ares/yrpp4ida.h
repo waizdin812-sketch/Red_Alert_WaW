@@ -1,0 +1,13855 @@
+// XXX Using ctrl+f searching the addresses of the vtbls
+// If I note it `Adjacent to SomeVTable`, it's probably in the front of this `SomeVTable`
+
+#define __int8 char
+#define __int16 short
+#define __int32 int
+#define __int64 long long
+typedef int HRESULT;
+
+struct LimitedRegister;
+struct ExtendedRegister;
+struct StackRegister;
+struct Registers;
+struct _GUID;
+struct IUnknown;
+struct IUnknown_vtbl;
+struct IPersist;
+struct IPersist_vtbl;
+struct ISequentialStream;
+struct ISequentialStream_vtbl;
+struct Large_Int_unnamed_type_s;
+struct Large_Int_unnamed_type_u;
+struct U_Large_Int_unnamed_type_s;
+struct U_Large_Int_unnamed_type_u;
+struct Tag_FILETIME;
+struct TagSTATSTG;
+struct Tag_WIN32_FIND_DATAA;
+struct IStream;
+struct IStream_vtbl;
+struct IPersistStream;
+struct IPersistStream_vtbl;
+struct IRTTITypeInfo;
+struct IRTTITypeInfo_vtbl; // XXX Adjacent to AbsVTable
+struct INoticeSink;
+struct INoticeSink_vtbl; // XXX Adjacent to AbsVTable
+struct INoticeSource;
+struct INoticeSource_vtbl; // XXX Adjacent to AbsVTable
+struct CRCEngine;
+struct Vector2D_short;
+struct Vector2D_int;
+struct Vector3D_int;
+struct Vector3D_float;
+struct Vector3D_double;
+struct Vector4D_float;
+struct GenericNode;
+struct GenericNode_vtbl; // 0x7E1B0C
+struct Node_TL_INIClass_INISection_PTR_TR_;
+struct Node_TL_INIClass_INISection_PTR_TR__vtbl; // 0x7EB74C
+struct INIClass_INISection;
+struct INIClass_INISection_vtbl; // 0x7EB73C
+struct IndexClass_TL_int_A_INIClass_INISection_PTR_TR_NodeElement;
+struct IndexClass_TL_int_A_INIClass_INISection_PTR_TR_;
+struct GenericList;
+struct GenericList_vtbl; // 0x7E1B04
+struct List_TL_INIClass_INISection_PTR_TR_;
+struct List_TL_INIClass_INISection_PTR_TR__vtbl; // 0x7E1AFC
+struct List_TL_INIClass_INIEntry_PTR_TR_;
+struct List_TL_INIClass_INIEntry_PTR_TR__vtbl; // 0x7EB744
+struct Node_TL_INIClass_INIEntry_PTR_TR_;
+struct Node_TL_INIClass_INIEntry_PTR_TR__vtbl;
+struct INIClass_INIEntry;
+struct INIClass_INIEntry_vtbl; // 0x7EB734
+struct IndexClass_TL_int_A_INIClass_INIEntry_PTR_TR_NodeElement;
+struct IndexClass_TL_int_A_INIClass_INIEntry_PTR_TR_;
+struct INIClass_INIComment;
+struct INIClass;
+struct INIClass_vtbl; // 0x7EA5F4
+struct CCINIClass;
+struct CCINIClass_vtbl; // 0x7E1AF4
+struct FrameTimer;
+struct TimerStruct_FrameTimer;
+struct SystemTimer;
+struct TimerStruct_SystemTimer;
+struct StartingTechnoStruct;
+struct BaseNodeClass;
+struct BaseClass;
+struct BaseClass_vtbl; // 0x7E3880
+struct IAIHouse;
+struct IAIHouse_vtbl;
+struct WaypointClass;
+struct StorageClass;
+struct UnitTrackerClass;
+struct ZoneInfoStruct;
+struct CounterClass;
+struct CounterClass_vtbl; // 0x7E5C54
+struct AngerStruct;
+struct ScoutStruct;
+struct Color16Struct;
+struct DropshipStruct;
+struct TagCONNECTDATA;
+struct IEnumConnections;
+struct IEnumConnections_vtbl;
+struct ISwizzle;
+struct ISwizzle_vtbl;
+struct IApplication;
+struct IApplication_vtbl;
+struct IHouse;
+struct IHouse_vtbl;
+struct IPublicHouse;
+struct IPublicHouse_vtbl;
+struct IEnumConnectionPoints;
+struct IEnumConnectionPoints_vtbl;
+struct IConnectionPointContainer;
+struct IConnectionPointContainer_vtbl;
+struct IConnectionPoint;
+struct IConnectionPoint_vtbl;
+struct FixedString_TL_25_A_char_TR_;
+struct IndexBitfield_TL_HouseClass_PTR_TR_;
+struct ColorStruct;
+struct VocClassHeader;
+struct VolumeStruct;
+struct VocClass;
+struct AudioIDXEntry;
+struct AudioIDXData;
+struct AudioController;
+struct MemoryBuffer;
+struct LineTrailNode;
+struct LineTrail;
+struct SHPStruct;
+struct SHPFrame;
+struct SHPFile;
+struct RectangleStruct;
+struct RGBClass;
+struct TintStruct;
+struct Matrix3D;
+struct VoxelSectionHeader;
+struct VoxelSectionTailer;
+struct VoxLib;
+struct MotLib;
+struct VoxelStruct;
+struct VoxelCacheStruct;
+struct MainVoxelIndexKey;
+struct IndexClass_TL_MainVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement;
+struct IndexClass_TL_MainVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_;
+struct TurretWeaponVoxelIndexKey;
+struct IndexClass_TL_TurretWeaponVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement;
+struct IndexClass_TL_TurretWeaponVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_;
+struct ShadowVoxelIndexKey;
+struct IndexClass_TL_ShadowVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement;
+struct IndexClass_TL_ShadowVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_;
+struct TurretBarrelVoxelIndexKey;
+struct IndexClass_TL_TurretBarrelVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement;
+struct IndexClass_TL_TurretBarrelVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_;
+struct StageClass;
+struct Quaternion;
+struct BounceClass;
+struct RandomStruct;
+struct ScriptActionNode;
+struct TaskForceEntryStruct;
+struct ControlNode;
+struct SpawnControl;
+struct SlaveManagerClass_SlaveControl;
+struct AITriggerConditionComparator;
+struct PriorityQueueClassNode;
+struct PriorityQueueClass_TL_PriorityQueueClassNode_A_std_less_TL_PriorityQueueClassNode_TR_TR_;
+struct TiberiumLogic;
+struct BulletData;
+struct BytePalette;
+struct ColorScheme;
+struct FlashData;
+struct PassengersClass;
+struct VeterancyStruct;
+struct TransitionTimer;
+struct DirStruct;
+struct FacingClass;
+struct TurretControl;
+struct RecoilData;
+struct WeaponStruct;
+struct AbilitiesStruct;
+struct IGameMap;
+struct IGameMap_vtbl;
+struct BuildType;
+struct StripClass;
+struct TabDataClass;
+struct SubzoneConnectionStruct;
+struct SubzoneTrackingStruct;
+struct LTRBStruct;
+struct Crate;
+struct ZoneConnectionClass;
+struct CellLevelPassabilityStruct;
+struct LevelAndPassabilityStruct2;
+struct RateTimer;
+struct BuildingAnimFrameStruct;
+struct BuildingAnimStruct;
+struct ReservedVoxelIndexKey;
+struct ILocomotion;
+struct ILocomotion_vtbl; // XXX Adjacent to LocoVTable
+struct LocomotionID;
+struct IFlyControl;
+struct IFlyControl_vtbl;
+struct SubSequenceStruct;
+struct SequenceStruct;
+struct PlanningMemberClass;
+struct PlanningBranchClass;
+struct PlanningNodeClass;
+struct PlanningTokenClass;
+struct RadBeam;
+struct EBolt;
+struct LaserDrawClass;
+struct HWND__;
+struct MPTeam;
+struct MPTeam_vtbl; // 0x7EEEDC
+struct Wstring_base_TL_wchar_t_A_WCharTrait_TR_;
+struct Wstring_base_TL_char_A_CharTrait_TR_;
+struct AISlotsStruct;
+struct GameModeOptionsClass;
+struct SessionOptionsClass;
+struct IPXAddressClass;
+struct MultiMission;
+struct In_addr_unnamed_type_un_u_b;
+struct In_addr_unnamed_type_un_u_w;
+struct In_addr;
+struct sockaddr_in;
+struct NodeNameType;
+struct IonBlastClass;
+struct RadarEventClass;
+struct Theater;
+struct VoxClass;
+struct RocketStruct;
+struct DifficultyStruct;
+struct Randomizer;
+struct Variable;
+struct LightingStruct;
+struct RulesClass;
+struct ScenarioClass;
+struct SwizzlePointerClass;
+struct SwizzleManagerClass;
+struct SwizzleManagerClass_vtbl; // 0x7F4108
+struct ABuffer;
+struct ZBuffer;
+struct SUR_D_D_PIXEL_FORMAT_unnamed_tag_u_type_MultiSampleCaps;
+struct SUR_D_D_PIXEL_FORMAT;
+struct SUR_D_D_SCAPS2;
+struct SUR_D_D_COLOR_KEY;
+struct SUR_D_D_SURFACE_DESC2;
+struct IPiggyback;
+struct IPiggyback_vtbl; // XXX Adjacent to LocoVTable
+struct FixedString_32_A_char;
+struct FixedString_128_A_wchar_t;
+struct FixedString_64_A_wchar_t;
+struct FileEntryClass;
+struct LoadOptionsClass;
+struct LoadOptionsClass_vtbl; // 0x7ED2E4
+struct VeinholeLogic;
+struct TargetClass;
+struct TacticalSelectableStruct;
+struct EventClass_EMPTY;
+struct EventClass_POWERON;
+struct EventClass_POWEROFF;
+struct EventClass_ALLY;
+struct EventClass_MEGAMISSION;
+struct EventClass_MEGAMISSION_F;
+struct EventClass_IDLE;
+struct EventClass_SCATTER;
+struct EventClass_DESTRUCT;
+struct EventClass_DEPLOY;
+struct EventClass_DETONATE;
+struct EventClass_PLACE;
+struct EventClass_OPTIONS;
+struct EventClass_GAMESPEED;
+struct EventClass_PRODUCE;
+struct EventClass_SUSPEND;
+struct EventClass_ABANDON;
+struct EventClass_PRIMARY;
+struct EventClass_SPECIAL_PLACE;
+struct EventClass_EXIT;
+struct EventClass_ANIMATION;
+struct EventClass_REPAIR;
+struct EventClass_SELL;
+struct EventClass_SELLCELL;
+struct EventClass_SPECIAL;
+struct EventClass_FRAMESYNC;
+struct EventClass_MESSAGE;
+struct EventClass_RESPONSE_TIME;
+struct EventClass_FRAMEINFO;
+struct EventClass_SAVEGAME;
+struct EventClass_ARCHIVE;
+struct EventClass_ADDPLAYER;
+struct EventClass_TIMING;
+struct EventClass_PROCESS_TIME;
+struct EventClass_PAGEUSER;
+struct EventClass_REMOVEPLAYER;
+struct EventClass_LATENCYFUDGE;
+struct EventClass_MEGAFRAMEINFO;
+struct EventClass_PACKETTIMING;
+struct EventClass_ABOUTTOEXIT;
+struct EventClass_FALLBACKHOST;
+struct EventClass_ADDRESSCHANGE;
+struct EventClass_PLANCONNECT;
+struct EventClass_PLANCOMMIT;
+struct EventClass_PLANNODEDELETE;
+struct EventClass_ALLCHEER;
+struct EventClass_ABANDON_ALL;
+struct EventClass;
+struct EventList_OutList;
+struct EventList_DoList;
+struct EventList_MegaMissionList;
+struct AircraftTrackerClass;
+struct ToolTip;
+struct IndexClass_TL_int_A_ToolTip_PTR_TR_NodeElement;
+struct IndexClass_TL_int_A_ToolTip_PTR_TR_;
+struct ToolTipManagerData;
+struct ToolTipManager;
+struct ToolTipManager_vtbl; // 0x7F57AC
+struct CCToolTip;
+struct CCToolTip_vtbl; // 0x7F74C4
+struct AudioStream;
+struct ThemeClass;
+struct ThemeControl;
+struct KamikazeControl;
+struct Kamikaze;
+struct SpotLightClass;
+struct DirtyAreaStruct;
+struct BombListClass;
+struct WWMouseClass;
+struct WWMouseClass_vtbl; // 0x7F7B2C
+struct IndexClass_TL_int_A_int_TR_NodeElement;
+struct IndexClass_TL_int_A_int_TR_;
+struct InputManagerClass; // 0x87F770
+struct AlphaLightingRemapClass;
+struct GameOptionsClass;
+struct BasePlanningCell;
+struct BasePlanningCellContainer;
+struct SHPReference;
+struct MessageListClass;
+struct BitFont;
+struct BitFont_vtbl;
+struct BitFont_InternalData;
+struct AStarClass_PathNode;
+struct AStarClass_PathNodeBuffer;
+struct AStarClass_PathQueueNode;
+struct AStarClass_PathQueueBuffer;
+struct AStarClass_PathQueueArray;
+struct PriorityQueueClass_PathQueueNode;
+struct AStarClass_HierarchicalNode;
+struct AStarClass_HierarchicalBuffer;
+struct AStarClass_HierarchicalArray;
+struct PriorityQueueClass_HierarchicalNode;
+struct AStarClass_PassabilityData;
+struct AStarClass;
+struct AStarClass_PathFinderData;
+struct FoggedObjectDraw;
+struct SessionClass_TL_unnamed_type_MPStats_TR_;
+struct SessionClass;
+struct PCX;
+struct DamageGroup;
+struct FoundationStruct;
+struct FoundationCellsStruct;
+struct ChangeLinkHouseStruct;
+struct GroundType;
+struct TurnTrackType;
+struct TrackType;
+struct RawTrackType;
+struct VoxelBoundaryData;
+struct VoxelBoundary;
+struct VoxelSection;
+struct MouseThreadClass;
+struct FoggedObjectRenderVector;
+struct FoggedObjectRenderStruct;
+struct ZoneConnectionTable;
+struct ZoneConnectionTables;
+struct ZoneConnectionTableManager;
+struct SubzoneConnectionTable;
+struct HierarchyConnectionTables;
+struct HierarchyConnectionTableManager;
+
+// TODO STRUCT
+
+struct VectorBase;
+struct VectorBase_vtbl;
+struct VectorBase_ELE;
+struct VectorBase_ELE_vtbl;
+struct VectorBase_PTR;
+struct VectorBase_PTR_vtbl;
+struct VectorAddon;
+struct DynamicAddon;
+struct TypeListAddon;
+struct VectorBase_int;
+struct VectorBase_int_vtbl;
+struct VectorClass_int;
+struct VectorClass_int_vtbl; // 0x7E4DB8
+struct DynamicVectorClass_int;
+struct DynamicVectorClass_int_vtbl; // 0x7E4E78
+struct TypeList_int;
+struct TypeList_int_vtbl; // 0x7E4DD8
+struct VectorBase_char_PTR;
+struct VectorBase_char_PTR_vtbl;
+struct VectorClass_char_PTR;
+struct VectorClass_char_PTR_vtbl; // 0x7E5C24 / 0x7EE0D4
+struct DynamicVectorClass_char_PTR;
+struct DynamicVectorClass_char_PTR_vtbl; // 0x7E5C04 / 0x7EE0B4
+struct VectorBase_unsigned_char_PTR;
+struct VectorBase_unsigned_char_PTR_vtbl;
+struct VectorClass_unsigned_char_PTR;
+struct VectorClass_unsigned_char_PTR_vtbl; // 0x7F7B0C
+struct DynamicVectorClass_unsigned_char_PTR;
+struct DynamicVectorClass_unsigned_char_PTR_vtbl; // 0x7F7AEC
+struct VectorBase_unsigned_char;
+struct VectorBase_unsigned_char_vtbl;
+struct VectorClass_unsigned_char;
+struct VectorClass_unsigned_char_vtbl; // 0x7F65F4
+struct VectorBase_unsigned_int;
+struct VectorBase_unsigned_int_vtbl;
+struct VectorClass_unsigned_int;
+struct VectorClass_unsigned_int_vtbl; // 0x7E37EC
+struct DynamicVectorClass_unsigned_int;
+struct DynamicVectorClass_unsigned_int_vtbl; // 0x7E37CC
+struct VectorBase_unsigned_short;
+struct VectorBase_unsigned_short_vtbl;
+struct VectorClass_unsigned_short;
+struct VectorClass_unsigned_short_vtbl; // 0x7E3824
+struct DynamicVectorClass_unsigned_short;
+struct DynamicVectorClass_unsigned_short_vtbl; // 0x7E3844
+struct VectorBase_bool;
+struct VectorBase_bool_vtbl;
+struct VectorClass_bool;
+struct VectorClass_bool_vtbl; // 0x7EAA5C
+struct DynamicVectorClass_bool;
+struct DynamicVectorClass_bool_vtbl; // 0x7EAA7C
+struct VectorBase_double;
+struct VectorBase_double_vtbl;
+struct VectorClass_double;
+struct VectorClass_double_vtbl; // 0x7EDA4C
+struct DynamicVectorClass_double;
+struct DynamicVectorClass_double_vtbl; // 0x7EDA6C
+struct VectorBase_unsigned_long;
+struct VectorBase_unsigned_long_vtbl;
+struct VectorClass_unsigned_long;
+struct VectorClass_unsigned_long_vtbl; // 0x7F3748
+struct DynamicVectorClass_unsigned_long; // 0xB0BC88
+struct DynamicVectorClass_unsigned_long_vtbl; // 0x7F3728
+struct VectorBase_unsigned_short_PTR;
+struct VectorBase_unsigned_short_PTR_vtbl;
+struct VectorClass_unsigned_short_PTR;
+struct VectorClass_unsigned_short_PTR_vtbl; // 0x7ECD0C / 0x7ED1FC
+struct DynamicVectorClass_unsigned_short_PTR;
+struct DynamicVectorClass_unsigned_short_PTR_vtbl; // 0x7ECCEC / 0x7ED1DC
+struct VectorBase_HWND___PTR;
+struct VectorBase_HWND___PTR_vtbl;
+struct VectorClass_HWND___PTR;
+struct VectorClass_HWND___PTR_vtbl; // 0x7EECAC
+struct DynamicVectorClass_HWND___PTR;
+struct DynamicVectorClass_HWND___PTR_vtbl; // 0x7EEC8C
+struct VectorBase_DirtyAreaStruct_PTR;
+struct VectorBase_DirtyAreaStruct_PTR_vtbl;
+struct VectorClass_DirtyAreaStruct_PTR;
+struct VectorClass_DirtyAreaStruct_PTR_vtbl; // 0x7F42BC
+struct DynamicVectorClass_DirtyAreaStruct_PTR; // 0xB0CE78
+struct DynamicVectorClass_DirtyAreaStruct_PTR_vtbl; // 0x7F429C
+struct VectorBase_CCINIClass_PTR;
+struct VectorBase_CCINIClass_PTR_vtbl;
+struct VectorClass_CCINIClass_PTR;
+struct VectorClass_CCINIClass_PTR_vtbl; // 0x7EB80C
+struct DynamicVectorClass_CCINIClass_PTR;
+struct DynamicVectorClass_CCINIClass_PTR_vtbl; // 0x7EB82C
+struct VectorBase_PassabilityType;
+struct VectorBase_PassabilityType_vtbl;
+struct VectorClass_PassabilityType;
+struct VectorClass_PassabilityType_vtbl; // 0x7ED560
+struct DynamicVectorClass_PassabilityType;
+struct DynamicVectorClass_PassabilityType_vtbl; // 0x7ED580
+struct VectorBase_IConnectionPoint_PTR;
+struct VectorBase_IConnectionPoint_PTR_vtbl;
+struct VectorClass_IConnectionPoint_PTR;
+struct VectorClass_IConnectionPoint_PTR_vtbl; // 0x7E5D08
+struct DynamicVectorClass_IConnectionPoint_PTR;
+struct DynamicVectorClass_IConnectionPoint_PTR_vtbl; // 0x7E5D48
+struct VectorBase_MPTeam_PTR;
+struct VectorBase_MPTeam_PTR_vtbl;
+struct VectorClass_MPTeam_PTR;
+struct VectorClass_MPTeam_PTR_vtbl; // 0x7EEE54
+struct DynamicVectorClass_MPTeam_PTR;
+struct DynamicVectorClass_MPTeam_PTR_vtbl; // 0x7EEE34
+struct VectorBase_MultiMission_PTR;
+struct VectorBase_MultiMission_PTR_vtbl;
+struct VectorClass_MultiMission_PTR;
+struct VectorClass_MultiMission_PTR_vtbl; // 0x7EEF50 / 0x7F1214
+struct DynamicVectorClass_MultiMission_PTR;
+struct DynamicVectorClass_MultiMission_PTR_vtbl; // 0x7EEF70 / 0x7F11F4
+struct VectorBase_NodeNameType_PTR;
+struct VectorBase_NodeNameType_PTR_vtbl;
+struct VectorClass_NodeNameType_PTR;
+struct VectorClass_NodeNameType_PTR_vtbl; // 0x7EE390
+struct DynamicVectorClass_NodeNameType_PTR; // 0xA8DA74
+struct DynamicVectorClass_NodeNameType_PTR_vtbl; // 0x7EE370
+struct VectorBase_SmudgeTypeClass_PTR;
+struct VectorBase_SmudgeTypeClass_PTR_vtbl;
+struct VectorClass_SmudgeTypeClass_PTR;
+struct VectorClass_SmudgeTypeClass_PTR_vtbl; // 0x7F0D7C / 0x7EA1C4
+struct DynamicVectorClass_SmudgeTypeClass_PTR; // 0xA8EC18
+struct DynamicVectorClass_SmudgeTypeClass_PTR_vtbl; // 0x7F0DEC / 0x7EA1A4
+struct TypeList_SmudgeTypeClass_PTR;
+struct TypeList_SmudgeTypeClass_PTR_vtbl; // 0x7F0D1C
+struct VectorBase_CommandClass_PTR;
+struct VectorBase_CommandClass_PTR_vtbl;
+struct VectorClass_CommandClass_PTR;
+struct VectorClass_CommandClass_PTR_vtbl; // 0x7E184C
+struct DynamicVectorClass_CommandClass_PTR; // 0x87F658
+struct DynamicVectorClass_CommandClass_PTR_vtbl; // 0x7E182C
+struct VectorBase_AngerStruct;
+struct VectorBase_AngerStruct_vtbl;
+struct VectorClass_AngerStruct;
+struct VectorClass_AngerStruct_vtbl; // 0x7EA984
+struct DynamicVectorClass_AngerStruct;
+struct DynamicVectorClass_AngerStruct_vtbl; // 0x7EA924
+struct VectorBase_ScoutStruct;
+struct VectorBase_ScoutStruct_vtbl;
+struct VectorClass_ScoutStruct;
+struct VectorClass_ScoutStruct_vtbl; // 0x7EA9A4
+struct DynamicVectorClass_ScoutStruct;
+struct DynamicVectorClass_ScoutStruct_vtbl; // 0x7EA904
+struct VectorBase_ColorScheme_PTR;
+struct VectorBase_ColorScheme_PTR_vtbl;
+struct VectorClass_ColorScheme_PTR;
+struct VectorClass_ColorScheme_PTR_vtbl; // 0x7EF7B0
+struct DynamicVectorClass_ColorScheme_PTR; // 0xB054D0
+struct DynamicVectorClass_ColorScheme_PTR_vtbl; // 0x7EF790
+struct VectorBase_Color16Struct_PTR;
+struct VectorBase_Color16Struct_PTR_vtbl;
+struct VectorClass_Color16Struct_PTR;
+struct VectorClass_Color16Struct_PTR_vtbl;
+struct DynamicVectorClass_Color16Struct_PTR;
+struct DynamicVectorClass_Color16Struct_PTR_vtbl;
+struct VectorBase_RGBClass_PTR;
+struct VectorBase_RGBClass_PTR_vtbl;
+struct VectorClass_RGBClass_PTR;
+struct VectorClass_RGBClass_PTR_vtbl; // 0x7E4E38
+struct DynamicVectorClass_RGBClass_PTR;
+struct DynamicVectorClass_RGBClass_PTR_vtbl; // 0x7F022C
+struct TypeList_RGBClass_PTR;
+struct TypeList_RGBClass_PTR_vtbl; // 0x7E4E58
+struct VectorBase_SubzoneConnectionStruct;
+struct VectorBase_SubzoneConnectionStruct_vtbl;
+struct VectorClass_SubzoneConnectionStruct;
+struct VectorClass_SubzoneConnectionStruct_vtbl; // 0x7E177C
+struct DynamicVectorClass_SubzoneConnectionStruct;
+struct DynamicVectorClass_SubzoneConnectionStruct_vtbl; // 0x7ED5A0
+struct VectorBase_SubzoneTrackingStruct;
+struct VectorBase_SubzoneTrackingStruct_vtbl;
+struct VectorClass_SubzoneTrackingStruct;
+struct VectorClass_SubzoneTrackingStruct_vtbl; // 0x7ED500
+struct DynamicVectorClass_SubzoneTrackingStruct;
+struct DynamicVectorClass_SubzoneTrackingStruct_vtbl; // 0x7ED4A0
+struct VectorBase_ZoneConnectionClass;
+struct VectorBase_ZoneConnectionClass_vtbl;
+struct VectorClass_ZoneConnectionClass;
+struct VectorClass_ZoneConnectionClass_vtbl; // 0x7ED4E0
+struct DynamicVectorClass_ZoneConnectionClass;
+struct DynamicVectorClass_ZoneConnectionClass_vtbl; // 0x7ED4C0
+struct VectorBase_FileEntryClass_PTR;
+struct VectorBase_FileEntryClass_PTR_vtbl;
+struct VectorClass_FileEntryClass_PTR;
+struct VectorClass_FileEntryClass_PTR_vtbl; // 0x7ED32C
+struct DynamicVectorClass_FileEntryClass_PTR;
+struct DynamicVectorClass_FileEntryClass_PTR_vtbl; // 0x7ED30C
+struct VectorBase_ToolTip_PTR;
+struct VectorBase_ToolTip_PTR_vtbl;
+struct VectorClass_ToolTip_PTR;
+struct VectorClass_ToolTip_PTR_vtbl; // 0x7F57E8
+struct DynamicVectorClass_ToolTip_PTR;
+struct DynamicVectorClass_ToolTip_PTR_vtbl; // 0x7F57C8
+struct VectorBase_SwizzlePointerClass;
+struct VectorBase_SwizzlePointerClass_vtbl;
+struct VectorClass_SwizzlePointerClass;
+struct VectorClass_SwizzlePointerClass_vtbl; // 0x7F4154
+struct DynamicVectorClass_SwizzlePointerClass;
+struct DynamicVectorClass_SwizzlePointerClass_vtbl; // 0x7F4134
+struct VectorBase_PlanningMemberClass_PTR;
+struct VectorBase_PlanningMemberClass_PTR_vtbl;
+struct VectorClass_PlanningMemberClass_PTR;
+struct VectorClass_PlanningMemberClass_PTR_vtbl; // 0x7EFF04
+struct DynamicVectorClass_PlanningMemberClass_PTR;
+struct DynamicVectorClass_PlanningMemberClass_PTR_vtbl; // 0x7EFEE4
+struct VectorBase_PlanningBranchClass_PTR;
+struct VectorBase_PlanningBranchClass_PTR_vtbl;
+struct VectorClass_PlanningBranchClass_PTR;
+struct VectorClass_PlanningBranchClass_PTR_vtbl; // 0x7EFF24
+struct DynamicVectorClass_PlanningBranchClass_PTR;
+struct DynamicVectorClass_PlanningBranchClass_PTR_vtbl; // 0x7EFEC4
+struct VectorBase_PlanningNodeClass_PTR;
+struct VectorBase_PlanningNodeClass_PTR_vtbl;
+struct VectorClass_PlanningNodeClass_PTR;
+struct VectorClass_PlanningNodeClass_PTR_vtbl; // 0x7EFE64
+struct DynamicVectorClass_PlanningNodeClass_PTR; // 0xAC4B30 / 0xAC4C18 / 0xAC4C98
+struct DynamicVectorClass_PlanningNodeClass_PTR_vtbl; // 0x7EFE44
+struct VectorBase_PlanningTokenClass_PTR;
+struct VectorBase_PlanningTokenClass_PTR_vtbl;
+struct VectorClass_PlanningTokenClass_PTR;
+struct VectorClass_PlanningTokenClass_PTR_vtbl; // 0x7EFEA4
+struct DynamicVectorClass_PlanningTokenClass_PTR; // 0xAC4C78
+struct DynamicVectorClass_PlanningTokenClass_PTR_vtbl; // 0x7EFE84
+struct VectorBase_WaypointClass;
+struct VectorBase_WaypointClass_vtbl;
+struct VectorClass_WaypointClass;
+struct VectorClass_WaypointClass_vtbl; // 0x7F6EF4
+struct DynamicVectorClass_WaypointClass;
+struct DynamicVectorClass_WaypointClass_vtbl; // 0x7F6ED4
+struct VectorBase_WaypointPathClass_PTR;
+struct VectorBase_WaypointPathClass_PTR_vtbl;
+struct VectorClass_WaypointPathClass_PTR;
+struct VectorClass_WaypointPathClass_PTR_vtbl; // 0x7F6E24
+struct DynamicVectorClass_WaypointPathClass_PTR; // 0xB72608
+struct DynamicVectorClass_WaypointPathClass_PTR_vtbl; // 0x7F6E04
+struct VectorBase_BaseNodeClass;
+struct VectorBase_BaseNodeClass_vtbl;
+struct VectorClass_BaseNodeClass;
+struct VectorClass_BaseNodeClass_vtbl; // 0x7E38F0
+struct DynamicVectorClass_BaseNodeClass;
+struct DynamicVectorClass_BaseNodeClass_vtbl; // 0x7E38B0
+struct VectorBase_TagClass_PTR;
+struct VectorBase_TagClass_PTR_vtbl;
+struct VectorClass_TagClass_PTR;
+struct VectorClass_TagClass_PTR_vtbl; // 0x7EA5C4
+struct DynamicVectorClass_TagClass_PTR; // 0x8B40C8 / 0x8B41A8 / 0xB0E720
+struct DynamicVectorClass_TagClass_PTR_vtbl; // 0x7EA5A4
+struct VectorBase_TagTypeClass_PTR;
+struct VectorBase_TagTypeClass_PTR_vtbl;
+struct VectorClass_TagTypeClass_PTR;
+struct VectorClass_TagTypeClass_PTR_vtbl; // 0x7F4578
+struct DynamicVectorClass_TagTypeClass_PTR; // 0xB0E780
+struct DynamicVectorClass_TagTypeClass_PTR_vtbl; // 0x7F4558
+struct VectorBase_ThemeClass_PTR;
+struct VectorBase_ThemeClass_PTR_vtbl;
+struct VectorClass_ThemeClass_PTR;
+struct VectorClass_ThemeClass_PTR_vtbl;
+struct DynamicVectorClass_ThemeClass_PTR;
+struct DynamicVectorClass_ThemeClass_PTR_vtbl;
+struct VectorBase_StartingTechnoStruct_PTR;
+struct VectorBase_StartingTechnoStruct_PTR_vtbl;
+struct VectorClass_StartingTechnoStruct_PTR;
+struct VectorClass_StartingTechnoStruct_PTR_vtbl; // 0x7EA964
+struct DynamicVectorClass_StartingTechnoStruct_PTR;
+struct DynamicVectorClass_StartingTechnoStruct_PTR_vtbl; // 0x7EA944
+struct VectorBase_CellStruct;
+struct VectorBase_CellStruct_vtbl;
+struct VectorClass_CellStruct;
+struct VectorClass_CellStruct_vtbl; // 0x7E38D0
+struct DynamicVectorClass_CellStruct;
+struct DynamicVectorClass_CellStruct_vtbl; // 0x7E3890
+struct VectorBase_CoordStruct;
+struct VectorBase_CoordStruct_vtbl;
+struct VectorClass_CoordStruct;
+struct VectorClass_CoordStruct_vtbl;
+struct VectorBase_Point2D;
+struct VectorBase_Point2D_vtbl;
+struct VectorClass_Point2D;
+struct VectorClass_Point2D_vtbl; // 0x7EEB74
+struct DynamicVectorClass_Point2D;
+struct DynamicVectorClass_Point2D_vtbl; // 0x7EEB54
+struct VectorBase_AbstractClass_PTR;
+struct VectorBase_AbstractClass_PTR_vtbl;
+struct VectorClass_AbstractClass_PTR;
+struct VectorClass_AbstractClass_PTR_vtbl; // 0x7E920C
+struct DynamicVectorClass_AbstractClass_PTR; // 0xB0F720 / 0x8A0390
+struct DynamicVectorClass_AbstractClass_PTR_vtbl; // 0x7E91EC
+struct VectorBase_AbstractTypeClass_PTR;
+struct VectorBase_AbstractTypeClass_PTR_vtbl;
+struct VectorClass_AbstractTypeClass_PTR;
+struct VectorClass_AbstractTypeClass_PTR_vtbl; // 0x7EA544
+struct DynamicVectorClass_AbstractTypeClass_PTR; // 0xA8E968
+struct DynamicVectorClass_AbstractTypeClass_PTR_vtbl; // 0x7EA524
+struct VectorBase_CellClass_PTR;
+struct VectorBase_CellClass_PTR_vtbl;
+struct VectorClass_CellClass_PTR;
+struct VectorClass_CellClass_PTR_vtbl; // 0x7ED480
+struct DynamicVectorClass_CellClass_PTR;
+struct DynamicVectorClass_CellClass_PTR_vtbl; // 0x7ED9BC
+struct VectorBase_ObjectClass_PTR;
+struct VectorBase_ObjectClass_PTR_vtbl;
+struct VectorClass_ObjectClass_PTR;
+struct VectorClass_ObjectClass_PTR_vtbl; // 0x7E192C
+struct DynamicVectorClass_ObjectClass_PTR; // 0x87F778 (LogicClass) / 0x8A0360 / 0xA8E360 / 0xA8ECB8 / 0xB0F698 / 0xAC1418
+struct DynamicVectorClass_ObjectClass_PTR_vtbl; // 0x7E4F64
+struct VectorBase_ObjectTypeClass_PTR;
+struct VectorBase_ObjectTypeClass_PTR_vtbl;
+struct VectorClass_ObjectTypeClass_PTR;
+struct VectorClass_ObjectTypeClass_PTR_vtbl; // 0x7EF28C
+struct DynamicVectorClass_ObjectTypeClass_PTR;
+struct DynamicVectorClass_ObjectTypeClass_PTR_vtbl; // 0x7EF26C
+struct VectorBase_TechnoClass_PTR;
+struct VectorBase_TechnoClass_PTR_vtbl;
+struct VectorClass_TechnoClass_PTR;
+struct VectorClass_TechnoClass_PTR_vtbl; // 0x7E180C
+struct DynamicVectorClass_TechnoClass_PTR; // 0xA8EC78 / 0xAC4C40
+struct DynamicVectorClass_TechnoClass_PTR_vtbl; // 0x7E17AC
+struct VectorBase_TechnoTypeClass_PTR;
+struct VectorBase_TechnoTypeClass_PTR_vtbl;
+struct VectorClass_TechnoTypeClass_PTR;
+struct VectorClass_TechnoTypeClass_PTR_vtbl; // 0x7E4DF8 / 0x7E8954
+struct DynamicVectorClass_TechnoTypeClass_PTR; // 0xA8EB00
+struct DynamicVectorClass_TechnoTypeClass_PTR_vtbl; // 0x7E858C / 0x7E8934
+struct TypeList_TechnoTypeClass_PTR;
+struct TypeList_TechnoTypeClass_PTR_vtbl; // 0x7E4E18
+struct VectorBase_FootClass_PTR;
+struct VectorBase_FootClass_PTR_vtbl;
+struct VectorClass_FootClass_PTR;
+struct VectorClass_FootClass_PTR_vtbl; // 0x7E8C48
+struct DynamicVectorClass_FootClass_PTR; // 0x8B3DC0
+struct DynamicVectorClass_FootClass_PTR_vtbl; // 0x7E8C28
+struct VectorBase_InfantryClass_PTR;
+struct VectorBase_InfantryClass_PTR_vtbl;
+struct VectorClass_InfantryClass_PTR;
+struct VectorClass_InfantryClass_PTR_vtbl; // 0x7E43E8
+struct DynamicVectorClass_InfantryClass_PTR; // 0xA83DE8
+struct DynamicVectorClass_InfantryClass_PTR_vtbl; // 0x7E43C8
+struct VectorBase_InfantryTypeClass_PTR;
+struct VectorBase_InfantryTypeClass_PTR_vtbl;
+struct VectorClass_InfantryTypeClass_PTR;
+struct VectorClass_InfantryTypeClass_PTR_vtbl; // 0x7EAC28 / 0x7EA344
+struct DynamicVectorClass_InfantryTypeClass_PTR; // 0xA8E348
+struct DynamicVectorClass_InfantryTypeClass_PTR_vtbl; // 0x7EAC88 / 0x7EA324
+struct TypeList_InfantryTypeClass_PTR;
+struct TypeList_InfantryTypeClass_PTR_vtbl; // 0x7EAC08
+struct VectorBase_UnitClass_PTR;
+struct VectorBase_UnitClass_PTR_vtbl;
+struct VectorClass_UnitClass_PTR;
+struct VectorClass_UnitClass_PTR_vtbl; // 0x7E9EC4
+struct DynamicVectorClass_UnitClass_PTR; // 0x8B4108
+struct DynamicVectorClass_UnitClass_PTR_vtbl; // 0x7E9EA4
+struct VectorBase_UnitTypeClass_PTR;
+struct VectorBase_UnitTypeClass_PTR_vtbl;
+struct VectorClass_UnitTypeClass_PTR;
+struct VectorClass_UnitTypeClass_PTR_vtbl; // 0x7EAC48 / 0x7EA2C4
+struct DynamicVectorClass_UnitTypeClass_PTR; // 0xA83CE0
+struct DynamicVectorClass_UnitTypeClass_PTR_vtbl; // 0x7EACA8 / 0x7EA2A4
+struct TypeList_UnitTypeClass_PTR;
+struct TypeList_UnitTypeClass_PTR_vtbl; // 0x7EABE8
+struct VectorBase_AircraftClass_PTR;
+struct VectorBase_AircraftClass_PTR_vtbl;
+struct VectorClass_AircraftClass_PTR;
+struct VectorClass_AircraftClass_PTR_vtbl; // 0x7E9E84
+struct DynamicVectorClass_AircraftClass_PTR; // 0xA8E390
+struct DynamicVectorClass_AircraftClass_PTR_vtbl; // 0x7E9E64
+struct VectorBase_AircraftTypeClass_PTR;
+struct VectorBase_AircraftTypeClass_PTR_vtbl;
+struct VectorClass_AircraftTypeClass_PTR;
+struct VectorClass_AircraftTypeClass_PTR_vtbl; // 0x7EAC68 / 0x7EA284
+struct DynamicVectorClass_AircraftTypeClass_PTR; // 0xA8B218
+struct DynamicVectorClass_AircraftTypeClass_PTR_vtbl; // 0x7EACC8 / 0x7EA264
+struct TypeList_AircraftTypeClass_PTR;
+struct TypeList_AircraftTypeClass_PTR_vtbl; // 0x7EABC8
+struct VectorBase_BuildingClass_PTR;
+struct VectorBase_BuildingClass_PTR_vtbl;
+struct VectorClass_BuildingClass_PTR;
+struct VectorClass_BuildingClass_PTR_vtbl; // 0x7E9E44
+struct DynamicVectorClass_BuildingClass_PTR; // 0x8B41E0 / 0xA8EB40
+struct DynamicVectorClass_BuildingClass_PTR_vtbl; // 0x7E9E24
+struct VectorBase_BuildingTypeClass_PTR;
+struct VectorBase_BuildingTypeClass_PTR_vtbl;
+struct VectorClass_BuildingTypeClass_PTR;
+struct VectorClass_BuildingTypeClass_PTR_vtbl; // 0x7EA244 / 0x7EAA08
+struct DynamicVectorClass_BuildingTypeClass_PTR; // 0xA83C68
+struct DynamicVectorClass_BuildingTypeClass_PTR_vtbl; // 0x7EA224 / 0x7EAA28
+struct TypeList_BuildingTypeClass_PTR;
+struct TypeList_BuildingTypeClass_PTR_vtbl; // 0x7ED90C
+struct VectorBase_SuperClass_PTR;
+struct VectorBase_SuperClass_PTR_vtbl;
+struct VectorClass_SuperClass_PTR;
+struct VectorClass_SuperClass_PTR_vtbl; // 0x7EA504
+struct DynamicVectorClass_SuperClass_PTR; // 0xA83CB8 / 0xA83D50
+struct DynamicVectorClass_SuperClass_PTR_vtbl; // 0x7EA4E4
+struct VectorBase_SuperWeaponTypeClass_PTR;
+struct VectorBase_SuperWeaponTypeClass_PTR_vtbl;
+struct VectorClass_SuperWeaponTypeClass_PTR;
+struct VectorClass_SuperWeaponTypeClass_PTR_vtbl; // 0x7EA4C4
+struct DynamicVectorClass_SuperWeaponTypeClass_PTR; // 0xA8E330
+struct DynamicVectorClass_SuperWeaponTypeClass_PTR_vtbl; // 0x7EA4A4
+struct VectorBase_WeaponTypeClass_PTR;
+struct VectorBase_WeaponTypeClass_PTR_vtbl;
+struct VectorClass_WeaponTypeClass_PTR;
+struct VectorClass_WeaponTypeClass_PTR_vtbl; // 0x7E1EF4
+struct DynamicVectorClass_WeaponTypeClass_PTR; // 0x887568
+struct DynamicVectorClass_WeaponTypeClass_PTR_vtbl; // 0x7E1ED4
+struct VectorBase_WarheadTypeClass_PTR;
+struct VectorBase_WarheadTypeClass_PTR_vtbl;
+struct VectorClass_WarheadTypeClass_PTR;
+struct VectorClass_WarheadTypeClass_PTR_vtbl; // 0x7E1EA4
+struct DynamicVectorClass_WarheadTypeClass_PTR; // 0x8874C0
+struct DynamicVectorClass_WarheadTypeClass_PTR_vtbl; // 0x7E1E84
+struct VectorBase_BulletClass_PTR;
+struct VectorBase_BulletClass_PTR_vtbl;
+struct VectorClass_BulletClass_PTR;
+struct VectorClass_BulletClass_PTR_vtbl; // 0x7E4698
+struct DynamicVectorClass_BulletClass_PTR; // 0x89DE18 / 0xA8ED40
+struct DynamicVectorClass_BulletClass_PTR_vtbl; // 0x7E4678
+struct VectorBase_BulletTypeClass_PTR;
+struct VectorBase_BulletTypeClass_PTR_vtbl;
+struct VectorClass_BulletTypeClass_PTR;
+struct VectorClass_BulletTypeClass_PTR_vtbl; // 0x7EA384
+struct DynamicVectorClass_BulletTypeClass_PTR; // 0xA83C80
+struct DynamicVectorClass_BulletTypeClass_PTR_vtbl; // 0x7EA364
+struct VectorBase_FactoryClass_PTR;
+struct VectorBase_FactoryClass_PTR_vtbl;
+struct VectorClass_FactoryClass_PTR;
+struct VectorClass_FactoryClass_PTR_vtbl; // 0x7E9FC4
+struct DynamicVectorClass_FactoryClass_PTR; // 0xA83E30
+struct DynamicVectorClass_FactoryClass_PTR_vtbl; // 0x7E9FA4
+struct VectorBase_BuildingLightClass_PTR;
+struct VectorBase_BuildingLightClass_PTR_vtbl;
+struct VectorClass_BuildingLightClass_PTR;
+struct VectorClass_BuildingLightClass_PTR_vtbl; // 0x7E9C44
+struct DynamicVectorClass_BuildingLightClass_PTR; // 0x8B4190
+struct DynamicVectorClass_BuildingLightClass_PTR_vtbl; // 0x7E9C24
+struct VectorBase_ControlNode_PTR;
+struct VectorBase_ControlNode_PTR_vtbl;
+struct VectorClass_ControlNode_PTR;
+struct VectorClass_ControlNode_PTR_vtbl; // 0x7E4BC4
+struct DynamicVectorClass_ControlNode_PTR;
+struct DynamicVectorClass_ControlNode_PTR_vtbl; // 0x7E4BA4
+struct VectorBase_SpawnControl_PTR;
+struct VectorBase_SpawnControl_PTR_vtbl;
+struct VectorClass_SpawnControl_PTR;
+struct VectorClass_SpawnControl_PTR_vtbl; // 0x7F36D4
+struct DynamicVectorClass_SpawnControl_PTR;
+struct DynamicVectorClass_SpawnControl_PTR_vtbl; // 0x7F36B4
+struct VectorBase_SlaveControl_PTR;
+struct VectorBase_SlaveControl_PTR_vtbl;
+struct VectorClass_SlaveControl_PTR;
+struct VectorClass_SlaveControl_PTR_vtbl; // 0x7F324C
+struct DynamicVectorClass_SlaveControl_PTR;
+struct DynamicVectorClass_SlaveControl_PTR_vtbl; // 0x7F322C
+struct VectorBase_ParticleClass_PTR;
+struct VectorBase_ParticleClass_PTR_vtbl;
+struct VectorClass_ParticleClass_PTR;
+struct VectorClass_ParticleClass_PTR_vtbl; // 0x7E9D84
+struct DynamicVectorClass_ParticleClass_PTR; // 0xA83DC8
+struct DynamicVectorClass_ParticleClass_PTR_vtbl; // 0x7E9D64
+struct VectorBase_ParticleTypeClass_PTR;
+struct VectorBase_ParticleTypeClass_PTR_vtbl;
+struct VectorClass_ParticleTypeClass_PTR;
+struct VectorClass_ParticleTypeClass_PTR_vtbl; // 0x7EA444
+struct DynamicVectorClass_ParticleTypeClass_PTR; // 0xA83D98
+struct DynamicVectorClass_ParticleTypeClass_PTR_vtbl; // 0x7EA424
+struct VectorBase_ParticleSystemClass_PTR;
+struct VectorBase_ParticleSystemClass_PTR_vtbl;
+struct VectorClass_ParticleSystemClass_PTR;
+struct VectorClass_ParticleSystemClass_PTR_vtbl; // 0x7E9C84
+struct DynamicVectorClass_ParticleSystemClass_PTR; // 0xA80208
+struct DynamicVectorClass_ParticleSystemClass_PTR_vtbl; // 0x7E9C64
+struct VectorBase_ParticleSystemTypeClass_PTR;
+struct VectorBase_ParticleSystemTypeClass_PTR_vtbl;
+struct VectorClass_ParticleSystemTypeClass_PTR;
+struct VectorClass_ParticleSystemTypeClass_PTR_vtbl; // 0x7E4424 / 0x7EA484
+struct DynamicVectorClass_ParticleSystemTypeClass_PTR; // 0xA83D68
+struct DynamicVectorClass_ParticleSystemTypeClass_PTR_vtbl; // 0x7E4444 / 0x7EA464
+struct TypeList_ParticleSystemTypeClass_PTR;
+struct TypeList_ParticleSystemTypeClass_PTR_vtbl; // 0x7F4F9C
+struct VectorBase_TiberiumClass_PTR;
+struct VectorBase_TiberiumClass_PTR_vtbl;
+struct VectorClass_TiberiumClass_PTR;
+struct VectorClass_TiberiumClass_PTR_vtbl; // 0x7F56DC
+struct DynamicVectorClass_TiberiumClass_PTR; // 0xB0F4E8
+struct DynamicVectorClass_TiberiumClass_PTR_vtbl; // 0x7F56BC
+struct VectorBase_TerrainClass_PTR;
+struct VectorBase_TerrainClass_PTR_vtbl;
+struct VectorClass_TerrainClass_PTR;
+struct VectorClass_TerrainClass_PTR_vtbl; // 0x7E9E04
+struct DynamicVectorClass_TerrainClass_PTR; // 0xA8E988
+struct DynamicVectorClass_TerrainClass_PTR_vtbl; // 0x7E9DE4
+struct VectorBase_TerrainTypeClass_PTR;
+struct VectorBase_TerrainTypeClass_PTR_vtbl;
+struct VectorClass_TerrainTypeClass_PTR;
+struct VectorClass_TerrainTypeClass_PTR_vtbl; // 0x7F0D9C / 0x7EA204
+struct DynamicVectorClass_TerrainTypeClass_PTR; // 0xA8E318
+struct DynamicVectorClass_TerrainTypeClass_PTR_vtbl; // 0x7F0E0C / 0x7EA1E4
+struct TypeList_TerrainTypeClass_PTR;
+struct TypeList_TerrainTypeClass_PTR_vtbl; // 0x7F0CFC
+struct VectorBase_OverlayClass_PTR;
+struct VectorBase_OverlayClass_PTR_vtbl;
+struct VectorClass_OverlayClass_PTR;
+struct VectorClass_OverlayClass_PTR_vtbl; // 0x7E9D44
+struct DynamicVectorClass_OverlayClass_PTR; // 0xA8EC50
+struct DynamicVectorClass_OverlayClass_PTR_vtbl; // 0x7E9D24
+struct VectorBase_OverlayTypeClass_PTR;
+struct VectorBase_OverlayTypeClass_PTR_vtbl;
+struct VectorClass_OverlayTypeClass_PTR;
+struct VectorClass_OverlayTypeClass_PTR_vtbl; // 0x7EA184
+struct DynamicVectorClass_OverlayTypeClass_PTR; // 0xA83D80
+struct DynamicVectorClass_OverlayTypeClass_PTR_vtbl; // 0x7EA164
+struct VectorBase_IsometricTileClass_PTR;
+struct VectorBase_IsometricTileClass_PTR_vtbl;
+struct VectorClass_IsometricTileClass_PTR;
+struct VectorClass_IsometricTileClass_PTR_vtbl; // 0x7E18DC
+struct DynamicVectorClass_IsometricTileClass_PTR; // 0x87F750
+struct DynamicVectorClass_IsometricTileClass_PTR_vtbl; // 0x7E18BC
+struct VectorBase_IsometricTileTypeClass_PTR;
+struct VectorBase_IsometricTileTypeClass_PTR_vtbl;
+struct VectorClass_IsometricTileTypeClass_PTR;
+struct VectorClass_IsometricTileTypeClass_PTR_vtbl; // 0x7EA404
+struct DynamicVectorClass_IsometricTileTypeClass_PTR; // 0xA8ED28
+struct DynamicVectorClass_IsometricTileTypeClass_PTR_vtbl; // 0x7EA3E4
+struct VectorBase_VeinholeMonsterClass_PTR;
+struct VectorBase_VeinholeMonsterClass_PTR_vtbl;
+struct VectorClass_VeinholeMonsterClass_PTR;
+struct VectorClass_VeinholeMonsterClass_PTR_vtbl; // 0x7F665C
+struct DynamicVectorClass_VeinholeMonsterClass_PTR; // 0xB1D290
+struct DynamicVectorClass_VeinholeMonsterClass_PTR_vtbl; // 0x7F663C
+struct VectorBase_BombClass_PTR;
+struct VectorBase_BombClass_PTR_vtbl;
+struct VectorClass_BombClass_PTR;
+struct VectorClass_BombClass_PTR_vtbl; // 0x7E17EC
+struct DynamicVectorClass_BombClass_PTR; // 0x89C668
+struct DynamicVectorClass_BombClass_PTR_vtbl; // 0x7E17CC
+struct VectorBase_NeuronClass_PTR;
+struct VectorBase_NeuronClass_PTR_vtbl;
+struct VectorClass_NeuronClass_PTR;
+struct VectorClass_NeuronClass_PTR_vtbl; // 0x7E3E54
+struct VectorBase_CaptureManagerClass_PTR;
+struct VectorBase_CaptureManagerClass_PTR_vtbl;
+struct VectorClass_CaptureManagerClass_PTR;
+struct VectorClass_CaptureManagerClass_PTR_vtbl; // 0x7E4AF4
+struct DynamicVectorClass_CaptureManagerClass_PTR; // 0x89E0F0
+struct DynamicVectorClass_CaptureManagerClass_PTR_vtbl; // 0x7E4AD4
+struct VectorBase_SlaveManagerClass_PTR;
+struct VectorBase_SlaveManagerClass_PTR_vtbl;
+struct VectorClass_SlaveManagerClass_PTR;
+struct VectorClass_SlaveManagerClass_PTR_vtbl; // 0x7F317C
+struct DynamicVectorClass_SlaveManagerClass_PTR; // 0xB0B5F0
+struct DynamicVectorClass_SlaveManagerClass_PTR_vtbl; // 0x7F315C
+struct VectorBase_SpawnManagerClass_PTR;
+struct VectorBase_SpawnManagerClass_PTR_vtbl;
+struct VectorClass_SpawnManagerClass_PTR;
+struct VectorClass_SpawnManagerClass_PTR_vtbl; // 0x7F3604
+struct DynamicVectorClass_SpawnManagerClass_PTR; // 0xB0B880
+struct DynamicVectorClass_SpawnManagerClass_PTR_vtbl; // 0x7F35E4
+struct VectorBase_AirstrikeClass_PTR;
+struct VectorBase_AirstrikeClass_PTR_vtbl;
+struct VectorClass_AirstrikeClass_PTR;
+struct VectorClass_AirstrikeClass_PTR_vtbl; // 0x7E295C
+struct DynamicVectorClass_AirstrikeClass_PTR; // 0x889FB8
+struct DynamicVectorClass_AirstrikeClass_PTR_vtbl; // 0x7E293C
+struct VectorBase_DiskLaserClass_PTR;
+struct VectorBase_DiskLaserClass_PTR_vtbl;
+struct VectorClass_DiskLaserClass_PTR;
+struct VectorClass_DiskLaserClass_PTR_vtbl; // 0x7E5EFC
+struct DynamicVectorClass_DiskLaserClass_PTR; // 0x8A0208
+struct DynamicVectorClass_DiskLaserClass_PTR_vtbl; // 0x7E5EDC
+struct VectorBase_EBolt_PTR;
+struct VectorBase_EBolt_PTR_vtbl;
+struct VectorClass_EBolt_PTR;
+struct VectorClass_EBolt_PTR_vtbl; // 0x7E86AC
+struct DynamicVectorClass_EBolt_PTR; // 0x8A0E88
+struct DynamicVectorClass_EBolt_PTR_vtbl; // 0x7E868C
+struct VectorBase_TemporalClass_PTR;
+struct VectorBase_TemporalClass_PTR_vtbl;
+struct VectorClass_TemporalClass_PTR;
+struct VectorClass_TemporalClass_PTR_vtbl; // 0x7F5134
+struct DynamicVectorClass_TemporalClass_PTR; // 0xB0EC60
+struct DynamicVectorClass_TemporalClass_PTR_vtbl; // 0x7F5114
+struct VectorBase_WaveClass_PTR;
+struct VectorBase_WaveClass_PTR_vtbl;
+struct VectorClass_WaveClass_PTR;
+struct VectorClass_WaveClass_PTR_vtbl; // 0x7E9D04
+struct DynamicVectorClass_WaveClass_PTR; // 0xA8EC38
+struct DynamicVectorClass_WaveClass_PTR_vtbl; // 0x7E9CE4
+struct VectorBase_LaserDrawClass_PTR;
+struct VectorBase_LaserDrawClass_PTR_vtbl;
+struct VectorClass_LaserDrawClass_PTR;
+struct VectorClass_LaserDrawClass_PTR_vtbl; // 0x7ECEFC
+struct DynamicVectorClass_LaserDrawClass_PTR; // 0xABC878
+struct DynamicVectorClass_LaserDrawClass_PTR_vtbl; // 0x7ECEDC
+struct VectorBase_LineTrail_PTR;
+struct VectorBase_LineTrail_PTR_vtbl;
+struct VectorClass_LineTrail_PTR;
+struct VectorClass_LineTrail_PTR_vtbl; // 0x7ED0EC
+struct DynamicVectorClass_LineTrail_PTR; // 0xABCB78
+struct DynamicVectorClass_LineTrail_PTR_vtbl; // 0x7ED0CC
+struct VectorBase_RadBeam_PTR;
+struct VectorBase_RadBeam_PTR_vtbl;
+struct VectorClass_RadBeam_PTR;
+struct VectorClass_RadBeam_PTR_vtbl; // 0x7F04A4
+struct DynamicVectorClass_RadBeam_PTR; // 0xB04A60
+struct DynamicVectorClass_RadBeam_PTR_vtbl; // 0x7F0484
+struct VectorBase_RadSiteClass_PTR;
+struct VectorBase_RadSiteClass_PTR_vtbl;
+struct VectorClass_RadSiteClass_PTR;
+struct VectorClass_RadSiteClass_PTR_vtbl; // 0x7F07C4
+struct DynamicVectorClass_RadSiteClass_PTR; // 0xB04BD0
+struct DynamicVectorClass_RadSiteClass_PTR_vtbl; // 0x7F07A4
+struct VectorBase_LightSourceClass_PTR;
+struct VectorBase_LightSourceClass_PTR_vtbl;
+struct VectorClass_LightSourceClass_PTR;
+struct VectorClass_LightSourceClass_PTR_vtbl; // 0x7ECF9C
+struct DynamicVectorClass_LightSourceClass_PTR; // 0xABCA10
+struct DynamicVectorClass_LightSourceClass_PTR_vtbl; // 0x7ECF7C
+struct VectorBase_ParasiteClass_PTR;
+struct VectorBase_ParasiteClass_PTR_vtbl;
+struct VectorClass_ParasiteClass_PTR;
+struct VectorClass_ParasiteClass_PTR_vtbl; // 0x7EF844
+struct DynamicVectorClass_ParasiteClass_PTR; // 0xAC4910
+struct DynamicVectorClass_ParasiteClass_PTR_vtbl; // 0x7EF824
+struct VectorBase_Kamikaze_PTR;
+struct VectorBase_Kamikaze_PTR_vtbl;
+struct VectorClass_Kamikaze_PTR;
+struct VectorClass_Kamikaze_PTR_vtbl;
+struct DynamicVectorClass_Kamikaze_PTR; // 0xABC604
+struct DynamicVectorClass_Kamikaze_PTR_vtbl;
+struct VectorBase_KamikazeControl_PTR;
+struct VectorBase_KamikazeControl_PTR_vtbl;
+struct VectorClass_KamikazeControl_PTR;
+struct VectorClass_KamikazeControl_PTR_vtbl; // 0x7ECE9C
+struct DynamicVectorClass_KamikazeControl_PTR;
+struct DynamicVectorClass_KamikazeControl_PTR_vtbl; // 0x7ECE7C
+struct VectorBase_ConvertClass_PTR;
+struct VectorBase_ConvertClass_PTR_vtbl;
+struct VectorClass_ConvertClass_PTR;
+struct VectorClass_ConvertClass_PTR_vtbl; // 0x7E5338
+struct DynamicVectorClass_ConvertClass_PTR; // 0x89ECF8
+struct DynamicVectorClass_ConvertClass_PTR_vtbl; // 0x7E5318
+struct VectorBase_LightConvertClass_PTR;
+struct VectorBase_LightConvertClass_PTR_vtbl;
+struct VectorClass_LightConvertClass_PTR;
+struct VectorClass_LightConvertClass_PTR_vtbl; // 0x7E188C
+struct DynamicVectorClass_LightConvertClass_PTR; // 0x87F698
+struct DynamicVectorClass_LightConvertClass_PTR_vtbl; // 0x7E186C
+struct VectorBase_EMPulseClass_PTR;
+struct VectorBase_EMPulseClass_PTR_vtbl;
+struct VectorClass_EMPulseClass_PTR;
+struct VectorClass_EMPulseClass_PTR_vtbl; // 0x7E875C
+struct DynamicVectorClass_EMPulseClass_PTR; // 0x8A3870
+struct DynamicVectorClass_EMPulseClass_PTR_vtbl; // 0x7E873C
+struct VectorBase_AnimClass_PTR;
+struct VectorBase_AnimClass_PTR_vtbl;
+struct VectorClass_AnimClass_PTR;
+struct VectorClass_AnimClass_PTR_vtbl; // 0x7E9F44 / 0x7EBFEC
+struct DynamicVectorClass_AnimClass_PTR; // 0xA8E9A8 / 0xA9F9D0 / 0xA9FA18 / 0xA9FA60
+struct DynamicVectorClass_AnimClass_PTR_vtbl; // 0x7E9F24 / 0x7EBFCC
+struct VectorBase_AnimTypeClass_PTR;
+struct VectorBase_AnimTypeClass_PTR_vtbl;
+struct VectorClass_AnimTypeClass_PTR;
+struct VectorClass_AnimTypeClass_PTR_vtbl; // 0x7EA304 / 0x7EB6F4
+struct DynamicVectorClass_AnimTypeClass_PTR; // 0x8B4150
+struct DynamicVectorClass_AnimTypeClass_PTR_vtbl; // 0x7EA2E4 / 0x7EB714
+struct TypeList_AnimTypeClass_PTR;
+struct TypeList_AnimTypeClass_PTR_vtbl;
+struct VectorBase_VoxelAnimClass_PTR;
+struct VectorBase_VoxelAnimClass_PTR_vtbl;
+struct VectorClass_VoxelAnimClass_PTR;
+struct VectorClass_VoxelAnimClass_PTR_vtbl; // 0x7E1E4C
+struct DynamicVectorClass_VoxelAnimClass_PTR; // 0x887388
+struct DynamicVectorClass_VoxelAnimClass_PTR_vtbl; // 0x7E1E2C
+struct VectorBase_VoxelAnimTypeClass_PTR;
+struct VectorBase_VoxelAnimTypeClass_PTR_vtbl;
+struct VectorClass_VoxelAnimTypeClass_PTR;
+struct VectorClass_VoxelAnimTypeClass_PTR_vtbl; // 0x7F0D5C / 0x7EA3C4
+struct DynamicVectorClass_VoxelAnimTypeClass_PTR; // 0xA8EB28
+struct DynamicVectorClass_VoxelAnimTypeClass_PTR_vtbl; // 0x7F0DCC / 0x7EA3A4
+struct TypeList_VoxelAnimTypeClass_PTR;
+struct TypeList_VoxelAnimTypeClass_PTR_vtbl; // 0x7F0D3C
+struct VectorBase_AlphaShapeClass_PTR;
+struct VectorBase_AlphaShapeClass_PTR_vtbl;
+struct VectorClass_AlphaShapeClass_PTR;
+struct VectorClass_AlphaShapeClass_PTR_vtbl; // 0x7E3258
+struct DynamicVectorClass_AlphaShapeClass_PTR; // 0x88A0F0
+struct DynamicVectorClass_AlphaShapeClass_PTR_vtbl; // 0x7E3238
+struct VectorBase_IonBlastClass_PTR;
+struct VectorBase_IonBlastClass_PTR_vtbl;
+struct VectorClass_IonBlastClass_PTR;
+struct VectorClass_IonBlastClass_PTR_vtbl; // 0x7EC07C
+struct DynamicVectorClass_IonBlastClass_PTR; // 0xAA0118
+struct DynamicVectorClass_IonBlastClass_PTR_vtbl; // 0x7EC05C
+struct VectorBase_SpotLightClass_PTR;
+struct VectorBase_SpotLightClass_PTR_vtbl;
+struct VectorClass_SpotLightClass_PTR;
+struct VectorClass_SpotLightClass_PTR_vtbl; // 0x7EF6DC
+struct DynamicVectorClass_SpotLightClass_PTR; // 0xAC1678
+struct DynamicVectorClass_SpotLightClass_PTR_vtbl; // 0x7EF6BC
+struct VectorBase_VocClass_PTR;
+struct VectorBase_VocClass_PTR_vtbl;
+struct VectorClass_VocClass_PTR;
+struct VectorClass_VocClass_PTR_vtbl; // 0x7F68CC
+struct DynamicVectorClass_VocClass_PTR; // 0xB1D378
+struct DynamicVectorClass_VocClass_PTR_vtbl; // 0x7F68AC
+struct VectorBase_VoxClass_PTR;
+struct VectorBase_VoxClass_PTR_vtbl;
+struct VectorClass_VoxClass_PTR;
+struct VectorClass_VoxClass_PTR_vtbl; // 0x7F6924
+struct DynamicVectorClass_VoxClass_PTR; // 0xB1D4A0
+struct DynamicVectorClass_VoxClass_PTR_vtbl; // 0x7F6904
+struct VectorBase_TriggerClass_PTR;
+struct VectorBase_TriggerClass_PTR_vtbl;
+struct VectorClass_TriggerClass_PTR;
+struct VectorClass_TriggerClass_PTR_vtbl; // 0x7E9C04
+struct DynamicVectorClass_TriggerClass_PTR; // 0xA8EAE8
+struct DynamicVectorClass_TriggerClass_PTR_vtbl; // 0x7E9BE4
+struct VectorBase_TriggerTypeClass_PTR;
+struct VectorBase_TriggerTypeClass_PTR_vtbl;
+struct VectorClass_TriggerTypeClass_PTR;
+struct VectorClass_TriggerTypeClass_PTR_vtbl; // 0x7E9BC4
+struct DynamicVectorClass_TriggerTypeClass_PTR; // 0x8B4178
+struct DynamicVectorClass_TriggerTypeClass_PTR_vtbl; // 0x7E9BA4
+struct VectorBase_AITriggerTypeClass_PTR;
+struct VectorBase_AITriggerTypeClass_PTR_vtbl;
+struct VectorClass_AITriggerTypeClass_PTR;
+struct VectorClass_AITriggerTypeClass_PTR_vtbl; // 0x7E9B84
+struct DynamicVectorClass_AITriggerTypeClass_PTR; // 0xA8B200
+struct DynamicVectorClass_AITriggerTypeClass_PTR_vtbl; // 0x7E9B64
+struct VectorBase_TeamClass_PTR;
+struct VectorBase_TeamClass_PTR_vtbl;
+struct VectorClass_TeamClass_PTR;
+struct VectorClass_TeamClass_PTR_vtbl; // 0x7E9F84
+struct DynamicVectorClass_TeamClass_PTR; // 0x8B40E8
+struct DynamicVectorClass_TeamClass_PTR_vtbl; // 0x7E9F64
+struct VectorBase_TeamTypeClass_PTR;
+struct VectorBase_TeamTypeClass_PTR_vtbl;
+struct VectorClass_TeamTypeClass_PTR;
+struct VectorClass_TeamTypeClass_PTR_vtbl; // 0x7EA104 / 0x7EA9E4
+struct DynamicVectorClass_TeamTypeClass_PTR; // 0xA8ECA0
+struct DynamicVectorClass_TeamTypeClass_PTR_vtbl; // 0x7EA0E4 / 0x7EAAE8
+struct TypeList_TeamTypeClass_PTR;
+struct TypeList_TeamTypeClass_PTR_vtbl; // 0x7EA9C4
+struct VectorBase_TaskForceClass_PTR;
+struct VectorBase_TaskForceClass_PTR_vtbl;
+struct VectorClass_TaskForceClass_PTR;
+struct VectorClass_TaskForceClass_PTR_vtbl; // 0x7EA0C4
+struct DynamicVectorClass_TaskForceClass_PTR; // 0xA8E8D0
+struct DynamicVectorClass_TaskForceClass_PTR_vtbl; // 0x7EA0A4
+struct VectorBase_ScriptClass_PTR;
+struct VectorBase_ScriptClass_PTR_vtbl;
+struct VectorClass_ScriptClass_PTR;
+struct VectorClass_ScriptClass_PTR_vtbl; // 0x7E1B44
+struct DynamicVectorClass_ScriptClass_PTR; // 0x8872B0
+struct DynamicVectorClass_ScriptClass_PTR_vtbl; // 0x7E1B24
+struct VectorBase_ScriptTypeClass_PTR;
+struct VectorBase_ScriptTypeClass_PTR_vtbl;
+struct VectorClass_ScriptTypeClass_PTR;
+struct VectorClass_ScriptTypeClass_PTR_vtbl; // 0x7EA144
+struct DynamicVectorClass_ScriptTypeClass_PTR; // 0x8B41C8
+struct DynamicVectorClass_ScriptTypeClass_PTR_vtbl; // 0x7EA124
+struct VectorBase_HouseClass_PTR;
+struct VectorBase_HouseClass_PTR_vtbl;
+struct VectorClass_HouseClass_PTR;
+struct VectorClass_HouseClass_PTR_vtbl; // 0x7E9F04
+struct DynamicVectorClass_HouseClass_PTR; // 0xA80228
+struct DynamicVectorClass_HouseClass_PTR_vtbl; // 0x7E9EE4
+struct VectorBase_HouseTypeClass_PTR;
+struct VectorBase_HouseTypeClass_PTR_vtbl;
+struct VectorClass_HouseTypeClass_PTR;
+struct VectorClass_HouseTypeClass_PTR_vtbl; // 0x7EA084
+struct DynamicVectorClass_HouseTypeClass_PTR; // 0xA83C98
+struct DynamicVectorClass_HouseTypeClass_PTR_vtbl; // 0x7EA064
+struct VectorBase_SideClass_PTR;
+struct VectorBase_SideClass_PTR_vtbl;
+struct VectorClass_SideClass_PTR;
+struct VectorClass_SideClass_PTR_vtbl; // 0x7EA044
+struct DynamicVectorClass_SideClass_PTR; // 0x8B4120
+struct DynamicVectorClass_SideClass_PTR_vtbl; // 0x7EA024
+struct VectorBase_EventClass_PTR;
+struct VectorBase_EventClass_PTR_vtbl;
+struct VectorClass_EventClass_PTR;
+struct VectorClass_EventClass_PTR_vtbl; // 0x7EFE24
+struct DynamicVectorClass_EventClass_PTR; // 0xAC4B48 / 0xB0F1A0
+struct DynamicVectorClass_EventClass_PTR_vtbl; // 0x7EFE04
+struct VectorBase_TEventClass_PTR;
+struct VectorBase_TEventClass_PTR_vtbl;
+struct VectorClass_TEventClass_PTR;
+struct VectorClass_TEventClass_PTR_vtbl; // 0x7F552C
+struct DynamicVectorClass_TEventClass_PTR; // 0xB0F1A0
+struct DynamicVectorClass_TEventClass_PTR_vtbl; // 0x7F550C
+struct VectorBase_TActionClass_PTR;
+struct VectorBase_TActionClass_PTR_vtbl;
+struct VectorClass_TActionClass_PTR;
+struct VectorClass_TActionClass_PTR_vtbl; // 0x7F43F0
+struct DynamicVectorClass_TActionClass_PTR; // 0xB0E658
+struct DynamicVectorClass_TActionClass_PTR_vtbl; // 0x7F43D0
+struct VectorBase_SmudgeClass_PTR;
+struct VectorBase_SmudgeClass_PTR_vtbl;
+struct VectorClass_SmudgeClass_PTR;
+struct VectorClass_SmudgeClass_PTR_vtbl; // 0x7E9DC4
+struct DynamicVectorClass_SmudgeClass_PTR; // 0xA8B1E0
+struct DynamicVectorClass_SmudgeClass_PTR_vtbl; // 0x7E9DA4
+struct VectorBase_RadarEventClass_PTR;
+struct VectorBase_RadarEventClass_PTR_vtbl;
+struct VectorClass_RadarEventClass_PTR;
+struct VectorClass_RadarEventClass_PTR_vtbl; // 0x7F0ACC
+struct DynamicVectorClass_RadarEventClass_PTR; // 0xB04DA8
+struct DynamicVectorClass_RadarEventClass_PTR_vtbl; // 0x7F0AAC
+struct VectorBase_ThemeControl_PTR;
+struct VectorBase_ThemeControl_PTR_vtbl;
+struct VectorClass_ThemeControl_PTR;
+struct VectorClass_ThemeControl_PTR_vtbl; // 0x7EA584
+struct DynamicVectorClass_ThemeControl_PTR;
+struct DynamicVectorClass_ThemeControl_PTR_vtbl; // 0x7F568C
+struct VectorBase_CampaignClass_PTR;
+struct VectorBase_CampaignClass_PTR_vtbl;
+struct VectorClass_CampaignClass_PTR;
+struct VectorClass_CampaignClass_PTR_vtbl; // 0x7EA004
+struct DynamicVectorClass_CampaignClass_PTR;
+struct DynamicVectorClass_CampaignClass_PTR_vtbl; // 0x7E9FE4
+struct VectorBase_MPGameModeClass_PTR;
+struct VectorBase_MPGameModeClass_PTR_vtbl;
+struct VectorClass_MPGameModeClass_PTR;
+struct VectorClass_MPGameModeClass_PTR_vtbl; // 0x7EED40
+struct DynamicVectorClass_MPGameModeClass_PTR; // 0xABFDA0
+struct DynamicVectorClass_MPGameModeClass_PTR_vtbl; // 0x7EED20
+struct VectorBase_AlphaLightingRemapClass_PTR;
+struct VectorBase_AlphaLightingRemapClass_PTR_vtbl;
+struct VectorClass_AlphaLightingRemapClass_PTR;
+struct VectorClass_AlphaLightingRemapClass_PTR_vtbl;
+struct DynamicVectorClass_AlphaLightingRemapClass_PTR; // 0x0x88A080
+struct DynamicVectorClass_AlphaLightingRemapClass_PTR_vtbl;
+struct VectorBase_FoggedObjectClass_PTR;
+struct VectorBase_FoggedObjectClass_PTR_vtbl;
+struct VectorClass_FoggedObjectClass_PTR;
+struct VectorClass_FoggedObjectClass_PTR_vtbl; // 0x7E4514
+struct DynamicVectorClass_FoggedObjectClass_PTR;
+struct DynamicVectorClass_FoggedObjectClass_PTR_vtbl; // 0x7E44F4
+struct VectorBase_FoggedObjectDraw;
+struct VectorBase_FoggedObjectDraw_vtbl;
+struct VectorClass_FoggedObjectDraw;
+struct VectorClass_FoggedObjectDraw_vtbl; // 0x7E8BC0
+struct DynamicVectorClass_FoggedObjectDraw;
+struct DynamicVectorClass_FoggedObjectDraw_vtbl; // 0x7E8BA0
+struct VectorBase_DamageGroup_PTR;
+struct VectorBase_DamageGroup_PTR_vtbl;
+struct VectorClass_DamageGroup_PTR;
+struct VectorClass_DamageGroup_PTR_vtbl; // 0x7E5144
+struct DynamicVectorClass_DamageGroup_PTR;
+struct DynamicVectorClass_DamageGroup_PTR_vtbl; // 0x7E5170
+struct VectorBase_ChangeLinkHouseStruct_PTR;
+struct VectorBase_ChangeLinkHouseStruct_PTR_vtbl;
+struct VectorClass_ChangeLinkHouseStruct_PTR;
+struct VectorClass_ChangeLinkHouseStruct_PTR_vtbl; // 0x7E4468
+struct DynamicVectorClass_ChangeLinkHouseStruct_PTR;
+struct DynamicVectorClass_ChangeLinkHouseStruct_PTR_vtbl; // 0x7E4488
+struct VectorBase_TubeClass_PTR;
+struct VectorBase_TubeClass_PTR_vtbl;
+struct VectorClass_TubeClass_PTR;
+struct VectorClass_TubeClass_PTR_vtbl;
+struct DynamicVectorClass_TubeClass_PTR; // 0x8B4138
+struct DynamicVectorClass_TubeClass_PTR_vtbl;
+struct VectorBase_ZoneConnectionTable;
+struct VectorBase_ZoneConnectionTable_vtbl;
+struct VectorClass_ZoneConnectionTable;
+struct VectorClass_ZoneConnectionTable_vtbl;
+struct DynamicVectorClass_ZoneConnectionTable;
+struct DynamicVectorClass_ZoneConnectionTable_vtbl;
+struct VectorBase_SubzoneConnectionTable;
+struct VectorBase_SubzoneConnectionTable_vtbl;
+struct VectorClass_SubzoneConnectionTable;
+struct VectorClass_SubzoneConnectionTable_vtbl;
+struct DynamicVectorClass_SubzoneConnectionTable;
+struct DynamicVectorClass_SubzoneConnectionTable_vtbl;
+
+// TODO VECTOR
+
+class AbstractClass; // Abstract Tree Base
+struct AbstractClass_vtbl; // 0x7E1F50
+class AbstractTypeClass; // : AbstractClass
+struct AbstractTypeClass_vtbl; // 0x7E2000
+class TagClass; // : AbstractClass
+struct TagClass_vtbl; // 0x7F44E0
+class TagTypeClass; // : AbstractTypeClass : AbstractClass
+struct TagTypeClass_vtbl; // 0x7F45C4
+class TriggerClass; // : AbstractClass
+struct TriggerClass_vtbl; // 0x7F5858
+class TriggerTypeClass; // : AbstractTypeClass : AbstractClass
+struct TriggerTypeClass_vtbl; // 0x7F5904
+class CampaignClass; // : AbstractTypeClass : AbstractClass
+struct CampaignClass_vtbl; // 0x7E4A28
+class WaypointPathClass; // : AbstractClass
+struct WaypointPathClass_vtbl; // 0x7F6E70
+class HouseClass; // : AbstractClass
+struct HouseClass_vtbl; // 0x7EA8A0
+class HouseTypeClass; // : AbstractTypeClass : AbstractClass
+struct HouseTypeClass_vtbl; // 0x7EAB58
+class FileClass; // File Tree Base
+struct FileClass_vtbl; // 0x7F08BC
+class RawFileClass; // : FileClass
+struct RawFileClass_vtbl; // 0x7F0904
+class BufferIOFileClass; // : RawFileClass : FileClass
+struct BufferIOFileClass_vtbl; // 0x7E3A2C
+class CDFileClass; // : BufferIOFileClass : RawFileClass : FileClass
+struct CDFileClass_vtbl; // 0x7E1668
+class CCFileClass; // : CDFileClass : BufferIOFileClass : RawFileClass : FileClass
+struct CCFileClass_vtbl; // 0x7E16B0
+class BombClass; // : AbstractClass
+struct BombClass_vtbl; // 0x7E3D10
+class ConvertClass; // Convert Tree Base
+struct ConvertClass_vtbl; // 0x7E5358
+class LightConvertClass; // : ConvertClass
+struct LightConvertClass_vtbl; // 0x7ED0A4
+class ObjectClass; // : AbstractClass
+struct ObjectClass_vtbl; // 0x7EF060
+class ObjectTypeClass; // : AbstractTypeClass : AbstractClass
+struct ObjectTypeClass_vtbl; // 0x7EF2D8
+class AnimClass; // : ObjectClass : AbstractClass
+struct AnimClass_vtbl; // 0x7E3354
+class AnimTypeClass; // : ObjectTypeClass : AbstractTypeClass : AbstractClass
+struct AnimTypeClass_vtbl; // 0x7E3608
+class SmudgeClass; // : ObjectClass : AbstractClass
+struct SmudgeClass_vtbl; // 0x7F32FC
+class SmudgeTypeClass; // : ObjectTypeClass : AbstractTypeClass : AbstractClass
+struct SmudgeTypeClass_vtbl; // 0x7F3528
+class SuperClass; // : AbstractClass
+struct SuperClass_vtbl; // 0x7F3FE8
+class SuperWeaponTypeClass; // : AbstractTypeClass : AbstractClass
+struct SuperWeaponTypeClass_vtbl; // 0x7F4090
+class ScriptClass; // : AbstractClass
+struct ScriptClass_vtbl; // 0x7F0F78
+class ScriptTypeClass; // : AbstractTypeClass : AbstractClass
+struct ScriptTypeClass_vtbl; // 0x7F1008
+class TeamClass; // : AbstractClass
+struct TeamClass_vtbl; // 0x7F4730
+class TeamTypeClass; // : AbstractTypeClass : AbstractClass
+struct TeamTypeClass_vtbl; // 0x7F47D0
+class TActionClass; // : AbstractClass
+struct TActionClass_vtbl; // 0x7F443C
+class TaskForceClass; // : AbstractTypeClass : AbstractClass
+struct TaskForceClass_vtbl; // 0x7F4680
+class TEventClass; // : AbstractClass
+struct TEventClass_vtbl; // 0x7F5578
+class WaypointPathClass; // : AbstractClass
+struct WaypointPathClass_vtbl; // 0x7F6E70
+class AirstrikeClass; // : AbstractClass
+struct AirstrikeClass_vtbl; // 0x7E29A8
+class CaptureManagerClass; // : AbstractClass
+struct CaptureManagerClass_vtbl; // 0x7E4B40
+class SpawnManagerClass; // : AbstractClass
+struct SpawnManagerClass_vtbl; // 0x7F3650
+class SlaveManagerClass; // : AbstractClass
+struct SlaveManagerClass_vtbl; // 0x7F31C8
+class ParasiteClass; // : AbstractClass
+struct ParasiteClass_vtbl; // 0x7EF890
+class FactoryClass; // : AbstractClass
+struct FactoryClass_vtbl; // 0x7E88D0
+class LightSourceClass; // : AbstractClass
+struct LightSourceClass_vtbl; // 0x7ED028
+class RadSiteClass; // : AbstractClass
+struct RadSiteClass_vtbl; // 0x7F0810
+class AlphaShapeClass; // : AbstractClass
+struct AlphaShapeClass_vtbl; // 0x7E32A4
+class EMPulseClass; // : AbstractClass
+struct EMPulseClass_vtbl; // 0x7E87A8
+class TemporalClass; // : AbstractClass
+struct TemporalClass_vtbl; // 0x7F5180
+class NeuronClass; // : AbstractClass
+struct NeuronClass_vtbl; // 0x7E3DF0
+class DiskLaserClass; // : AbstractClass
+struct DiskLaserClass_vtbl; // 0x7E5FB8
+class SideClass; // : AbstractTypeClass : AbstractClass
+struct SideClass_vtbl; // 0x7F2EC0
+class AITriggerTypeClass; // : AbstractTypeClass : AbstractClass
+struct AITriggerTypeClass_vtbl; // 0x7E2A50
+class TiberiumClass; // : AbstractTypeClass : AbstractClass
+struct TiberiumClass_vtbl; // 0x7F5728
+class VoxelAnimClass; // : ObjectClass : AbstractClass
+struct VoxelAnimClass_vtbl; // 0x7F6318
+class VoxelAnimTypeClass; // : ObjectTypeClass : AbstractTypeClass : AbstractClass
+struct VoxelAnimTypeClass_vtbl; // 0x7F6548
+class WarheadTypeClass; // : AbstractTypeClass : AbstractClass
+struct WarheadTypeClass_vtbl; // 0x7F6B30
+class WeaponTypeClass; // : AbstractTypeClass : AbstractClass
+struct WeaponTypeClass_vtbl; // 0x7F73B8
+class ParticleClass; // : ObjectClass : AbstractClass
+struct ParticleClass_vtbl; // 0x7EF954
+class ParticleTypeClass; // : ObjectTypeClass : AbstractTypeClass : AbstractClass
+struct ParticleTypeClass_vtbl; // 0x7F0188
+class ParticleSystemClass; // : ObjectClass : AbstractClass
+struct ParticleSystemClass_vtbl; // 0x7EFB9C
+class ParticleSystemTypeClass; // : ObjectTypeClass : AbstractTypeClass : AbstractClass
+struct ParticleSystemTypeClass_vtbl; // 0x7F00A8
+class BulletClass; // : ObjectClass : AbstractClass
+struct BulletClass_vtbl; // 0x7E46E4
+class BulletTypeClass; // : ObjectTypeClass : AbstractTypeClass : AbstractClass
+struct BulletTypeClass_vtbl; // 0x7E4948
+class OverlayClass; // : ObjectClass : AbstractClass
+struct OverlayClass_vtbl; // 0x7EF3D4
+class OverlayTypeClass; // : ObjectTypeClass : AbstractTypeClass : AbstractClass
+struct OverlayTypeClass_vtbl; // 0x7EF600
+class CellClass; // : AbstractClass
+struct CellClass_vtbl; // 0x7E4EEC
+class WaveClass; // : ObjectClass : AbstractClass
+struct WaveClass_vtbl; // 0x7F6BF4
+class MissionClass; // : ObjectClass : AbstractClass
+struct MissionClass_vtbl; // 0x7EDCC0
+class RadioClass; // : MissionClass : ObjectClass : AbstractClass
+struct RadioClass_vtbl; // 0x7F0508
+class TechnoClass; // : RadioClass : MissionClass : ObjectClass : AbstractClass
+struct TechnoClass_vtbl; // 0x7F4960
+class TechnoTypeClass; // : ObjectTypeClass : AbstractTypeClass : AbstractClass
+struct TechnoTypeClass_vtbl; // 0x7F4ED8
+class LinkClass; // Link Tree Base
+struct LinkClass_vtbl; // 0x7E9344
+class GadgetClass; // : LinkClass
+struct GadgetClass_vtbl; // 0x7E92BC
+class GScreenClass; // GScreen Tree Base
+struct GScreenClass_vtbl; // 0x7EA6FC
+class MapClass; // : GScreenClass
+struct MapClass_vtbl; // 0x7ED404
+class DisplayClass; // : MapClass : GScreenClass
+struct DisplayClass_vtbl; // 0x7E6114
+class RadarClass; // : DisplayClass : MapClass : GScreenClass
+struct RadarClass_vtbl; // 0x7F0344
+class PowerClass; // : RadarClass : DisplayClass : MapClass : GScreenClass
+struct PowerClass_vtbl; // 0x7EFF54
+class SidebarClass; // : PowerClass : RadarClass : DisplayClass : MapClass : GScreenClass
+struct SidebarClass_vtbl; // 0x7F3058
+class TabClass; // : SidebarClass : PowerClass : RadarClass : DisplayClass : MapClass : GScreenClass
+struct TabClass_vtbl; // 0x7EDFB4
+class ScrollClass; // : TabClass : SidebarClass : PowerClass : RadarClass : DisplayClass : MapClass : GScreenClass
+struct ScrollClass_vtbl; // 0x7F1094
+class MouseClass; // 0x87F7E8 (4CurrentPlayer)  : ScrollClass : TabClass : SidebarClass : PowerClass : RadarClass : DisplayClass : MapClass : GScreenClass
+struct MouseClass_vtbl; // 0x7E1964
+class TacticalClass; // : AbstractClass
+struct TacticalClass_vtbl; // 0x7F4348
+class BuildingLightClass; // : ObjectClass : AbstractClass
+struct BuildingLightClass_vtbl; // 0x7E3AD0
+class BuildingClass; // : TechnoClass : RadioClass : MissionClass : ObjectClass : AbstractClass
+struct BuildingClass_vtbl; // 0x7E3EBC
+class BuildingTypeClass; // : TechnoTypeClass : ObjectTypeClass : AbstractTypeClass : AbstractClass
+struct BuildingTypeClass_vtbl; // 0x7E4570
+class FootClass; // : TechnoClass : RadioClass : MissionClass : ObjectClass : AbstractClass
+struct FootClass_vtbl; // 0x7E8C94
+class InfantryClass; // : FootClass : TechnoClass : RadioClass : MissionClass : ObjectClass : AbstractClass
+struct InfantryClass_vtbl; // 0x7EB058
+class InfantryTypeClass; // : TechnoTypeClass : ObjectTypeClass : AbstractTypeClass : AbstractClass
+struct InfantryTypeClass_vtbl; // 0x7EB610
+class UnitClass; // : FootClass : TechnoClass : RadioClass : MissionClass : ObjectClass : AbstractClass
+struct UnitClass_vtbl; // 0x7F5C70
+class UnitTypeClass; // : TechnoTypeClass : ObjectTypeClass : AbstractTypeClass : AbstractClass
+struct UnitTypeClass_vtbl; // 0x7F6218
+class AircraftClass; // : FootClass : TechnoClass : RadioClass : MissionClass : ObjectClass : AbstractClass
+struct AircraftClass_vtbl; // 0x7E22A4
+class AircraftTypeClass; // : TechnoTypeClass : ObjectTypeClass : AbstractTypeClass : AbstractClass
+struct AircraftTypeClass_vtbl; // 0x7E2868
+class TerrainClass; // : ObjectClass : AbstractClass
+struct TerrainClass_vtbl; // 0x7F522C
+class TerrainTypeClass; // : ObjectTypeClass : AbstractTypeClass : AbstractClass
+struct TerrainTypeClass_vtbl; // 0x7F5458
+class Surface; // Surface Tree Base
+struct Surface_vtbl; // 0x7E2198
+class XSurface; // : Surface
+struct XSurface_vtbl; // 0x7E2104
+class DSurface; // : XSurface : Surface
+struct DSurface_vtbl; // 0x7E85D4
+class BSurface; // : XSurface : Surface
+struct BSurface_vtbl; // 0x7E2070
+class LocomotionClass; // Locomotion Tree Base
+struct LocomotionClass_vtbl; // 0x7EAEC0
+class JumpjetLocomotionClass; // : LocomotionClass
+struct JumpjetLocomotionClass_vtbl; // 0x7ECE34
+class FlyLocomotionClass; // : LocomotionClass
+struct FlyLocomotionClass_vtbl; // 0x7E8AC0
+class TeleportLocomotionClass; // : LocomotionClass
+struct TeleportLocomotionClass_vtbl; // 0x7F50CC
+class ShipLocomotionClass; // : LocomotionClass
+struct ShipLocomotionClass_vtbl; // 0x7F2E58
+class DriveLocomotionClass; // : LocomotionClass
+struct DriveLocomotionClass_vtbl; // 0x7E7F7C
+class TunnelLocomotionClass; // : LocomotionClass
+struct TunnelLocomotionClass_vtbl; // 0x7F5AF0
+class DropPodLocomotionClass; // : LocomotionClass
+struct DropPodLocomotionClass_vtbl; // 0x7E8344
+class RocketLocomotionClass; // : LocomotionClass
+struct RocketLocomotionClass_vtbl; // 0x7F0BE8
+class HoverLocomotionClass; // : LocomotionClass
+struct HoverLocomotionClass_vtbl; // 0x7EADC8
+class MechLocomotionClass; // : LocomotionClass
+struct MechLocomotionClass_vtbl; // 0x7EDC38
+class WalkLocomotionClass; // : LocomotionClass
+struct WalkLocomotionClass_vtbl; // 0x7F6AC4
+class TextLabelClass; // : GadgetClass : LinkClass
+struct TextLabelClass_vtbl; // 0x7F5B44
+class LayerClass; // Layer Tree Base ( : DynamicVectorClass_ObjectClass_PTR)
+struct LayerClass_vtbl; // 0x7E6060
+class LogicClass; // : LayerClass
+struct LogicClass_vtbl; // 0x7E18FC
+class VeinholeMonsterClass; // : ObjectClass : AbstractClass
+struct VeinholeMonsterClass_vtbl; // 0x7F66A8
+class IsometricTileClass; // : ObjectClass : AbstractClass
+struct IsometricTileClass_vtbl; // 0x7EC258
+class IsometricTileTypeClass; // : ObjectTypeClass : AbstractTypeClass : AbstractClass
+struct IsometricTileTypeClass_vtbl; // 0x7ECC48
+class ControlClass; // : GadgetClass : LinkClass
+struct ControlClass_vtbl; // 0x7E528C
+class ToggleClass; // : ControlClass : GadgetClass : LinkClass
+struct ToggleClass_vtbl; // 0x7E8118
+class ShapeButtonClass; // : ToggleClass : ControlClass : GadgetClass : LinkClass
+struct ShapeButtonClass_vtbl; // 0x7E8088
+class EditClass; // : ControlClass : GadgetClass : LinkClass
+struct EditClass_vtbl; // 0x7E81A4
+class GaugeClass; // : ControlClass : GadgetClass : LinkClass
+struct GaugeClass_vtbl; // 0x7E9384
+class SliderClass; // : GaugeClass : ControlClass : GadgetClass : LinkClass
+struct SliderClass_vtbl; // 0x7ED21C
+class ListClass; // : ControlClass : GadgetClass : LinkClass
+struct ListClass_vtbl; // 0x7ED10C
+class DropListClass; // : EditClass : ControlClass : GadgetClass : LinkClass
+struct DropListClass_vtbl; // 0x7E7FCC
+class TriColorGaugeClass; // : GaugeClass : ControlClass : GadgetClass : LinkClass
+struct TriColorGaugeClass_vtbl; // 0x7E9430
+class CheckListClass; // : ListClass : ControlClass : GadgetClass : LinkClass
+struct CheckListClass_vtbl; // 0x7E4F84
+class ColorListClass; // : ListClass : ControlClass : GadgetClass : LinkClass
+struct ColorListClass_vtbl; // 0x7E5054
+class CommandClass; // FIXME Command Tree Base (Subs exist)
+struct CommandClass_vtbl; // 0x7EBE3C
+class MPGameModeClass; // FIXME MPGameMode Tree Base (Subs exist)
+struct MPGameModeClass_vtbl; // 0x7EED60
+class GGadgetClass; // : GadgetClass : LinkClass
+struct GGadgetClass_vtbl; // 0x7F02BC
+class SelectClass; // : ControlClass : GadgetClass : LinkClass
+struct SelectClass_vtbl; // 0x7F2FCC
+class FoggedObjectClass; // : AbstractClass
+struct FoggedObjectClass_vtbl; // 0x7E8B38
+class StaticButtonClass; // : GadgetClass : LinkClass
+struct StaticButtonClass_vtbl; // 0x7F3EA0
+class TubeClass; // : AbstractClass
+struct TubeClass_vtbl; // 0x7F59B0
+
+// TODO CLASS
+
+union Union_LimitedRegister;
+union Union_ExtendedRegister;
+union Union_StackRegister;
+union Union_Large_Int;
+union Union_U_Large_Int;
+union Union_In_addr_unnamed_type_un;
+union Union_DDD_D_SURFACE_DESC2_lPitch;
+union Union_DDD_D_SURFACE_DESC2_dw;
+union Union_DDD_D_SURFACE_DESC2_D_D_COLOR_KEY;
+union Union_DDD_D_SURFACE_DESC2_D_D_PIXEL_FORMAT;
+union Union_D_D_PIXEL_FORMAT_dw1;
+union Union_D_D_PIXEL_FORMAT_dw2;
+union Union_D_D_PIXEL_FORMAT_dw3;
+union Union_D_D_PIXEL_FORMAT_dw4;
+union Union_D_D_PIXEL_FORMAT_dw5;
+union Union_HouseClass_StartingLocation;
+union Union_EventClass_Event;
+union Union_Matrix3D_Vector4D;
+union Union_VoxelIndexKey;
+union Union_VeinholeMonsterClass_GrowthLogic;
+union Union_PlanningTokenClass_unknown_20_88;
+union Union_MPGameModeClass_CSFTitle;
+union Union_MPGameModeClass_CSFTooltip;
+union Union_MPGameModeClass_INIFilename;
+union Union_MPGameModeClass_MapFilter;
+
+// TODO UNION
+
+enum AbstractType : __int32
+{
+  AbstractType_None = 0x0,
+  AbstractType_Unit = 0x1,
+  AbstractType_Aircraft = 0x2,
+  AbstractType_AircraftType = 0x3,
+  AbstractType_Anim = 0x4,
+  AbstractType_AnimType = 0x5,
+  AbstractType_Building = 0x6,
+  AbstractType_BuildingType = 0x7,
+  AbstractType_Bullet = 0x8,
+  AbstractType_BulletType = 0x9,
+  AbstractType_Campaign = 0xA,
+  AbstractType_Cell = 0xB,
+  AbstractType_Factory = 0xC,
+  AbstractType_House = 0xD,
+  AbstractType_HouseType = 0xE,
+  AbstractType_Infantry = 0xF,
+  AbstractType_InfantryType = 0x10,
+  AbstractType_Isotile = 0x11,
+  AbstractType_IsotileType = 0x12,
+  AbstractType_BuildingLight = 0x13,
+  AbstractType_Overlay = 0x14,
+  AbstractType_OverlayType = 0x15,
+  AbstractType_Particle = 0x16,
+  AbstractType_ParticleType = 0x17,
+  AbstractType_ParticleSystem = 0x18,
+  AbstractType_ParticleSystemType = 0x19,
+  AbstractType_Script = 0x1A,
+  AbstractType_ScriptType = 0x1B,
+  AbstractType_Side = 0x1C,
+  AbstractType_Smudge = 0x1D,
+  AbstractType_SmudgeType = 0x1E,
+  AbstractType_Special = 0x1F,
+  AbstractType_SuperWeaponType = 0x20,
+  AbstractType_TaskForce = 0x21,
+  AbstractType_Team = 0x22,
+  AbstractType_TeamType = 0x23,
+  AbstractType_Terrain = 0x24,
+  AbstractType_TerrainType = 0x25,
+  AbstractType_Trigger = 0x26,
+  AbstractType_TriggerType = 0x27,
+  AbstractType_UnitType = 0x28,
+  AbstractType_VoxelAnim = 0x29,
+  AbstractType_VoxelAnimType = 0x2A,
+  AbstractType_Wave = 0x2B,
+  AbstractType_Tag = 0x2C,
+  AbstractType_TagType = 0x2D,
+  AbstractType_Tiberium = 0x2E,
+  AbstractType_Action = 0x2F,
+  AbstractType_Event = 0x30,
+  AbstractType_WeaponType = 0x31,
+  AbstractType_WarheadType = 0x32,
+  AbstractType_Waypoint = 0x33,
+  AbstractType_Abstract = 0x34,
+  AbstractType_Tube = 0x35,
+  AbstractType_LightSource = 0x36,
+  AbstractType_EMPulse = 0x37,
+  AbstractType_TacticalMap = 0x38,
+  AbstractType_Super = 0x39,
+  AbstractType_AITrigger = 0x3A,
+  AbstractType_AITriggerType = 0x3B,
+  AbstractType_Neuron = 0x3C,
+  AbstractType_FoggedObject = 0x3D,
+  AbstractType_AlphaShape = 0x3E,
+  AbstractType_VeinholeMonster = 0x3F,
+  AbstractType_NavyType = 0x40,
+  AbstractType_SpawnManager = 0x41,
+  AbstractType_CaptureManager = 0x42,
+  AbstractType_Parasite = 0x43,
+  AbstractType_Bomb = 0x44,
+  AbstractType_RadSite = 0x45,
+  AbstractType_Temporal = 0x46,
+  AbstractType_Airstrike = 0x47,
+  AbstractType_SlaveManager = 0x48,
+  AbstractType_DiskLaser = 0x49,
+};
+
+enum __bitmask AbstractFlags : unsigned int
+{
+  AbstractFlags_Techno = 0x1,
+  AbstractFlags_Object = 0x2,
+  AbstractFlags_Foot = 0x4
+};
+
+enum TheaterType : int
+{
+  TheaterType_None = -1,
+  TheaterType_Temperate = 0,
+  TheaterType_Snow = 1,
+  TheaterType_Urban = 2,
+  TheaterType_Desert = 3,
+  TheaterType_NewUrban = 4,
+  TheaterType_Lunar = 5,
+};
+
+enum Category : int
+{
+  Category_Invalid = -1,
+  Category_Soldier = 0,
+  Category_Civilian = 1,
+  Category_VIP = 2,
+  Category_Recon = 3,
+  Category_AFV = 4,
+  Category_IFV = 5,
+  Category_LRFS = 6,
+  Category_Support = 7,
+  Category_Transport = 8,
+  Category_AirPower = 9,
+  Category_AirLift = 10
+};
+
+enum TriggerPersistence : __int32
+{
+  TriggerPersistence_Volatile = 0x0,
+  TriggerPersistence_SemiPersistant = 0x1,
+  TriggerPersistence_Persistent = 0x2,
+};
+
+enum AIDifficulty : unsigned int
+{
+  AIDifficulty_Hard = 0,
+  AIDifficulty_Normal = 1,
+  AIDifficulty_Easy = 2
+};
+
+enum Edge : int
+{
+  Edge_None = -1,
+  Edge_North = 0,
+  Edge_East = 1,
+  Edge_South = 2,
+  Edge_West = 3,
+  Edge_Air = 4
+};
+
+enum AIMode : __int32
+{
+  AIMode_General = 0x0,
+  AIMode_LowOnCash = 0x1,
+  AIMode_BuildBase = 0x3,
+  AIMode_SellAll = 0x4,
+};
+
+enum TargetType : unsigned int
+{
+  TargetType_None = 0,
+  TargetType_Anything = 1,
+  TargetType_Buildings = 2,
+  TargetType_Harvesters = 3,
+  TargetType_Infantry = 4,
+  TargetType_Vehicles = 5,
+  TargetType_Factories = 6,
+  TargetType_Defenses = 7,
+  TargetType_Threats = 8,
+  TargetType_Power = 9,
+  TargetType_Occupiable = 10,
+  TargetType_TechBuildings = 11
+};
+
+enum Layer : int
+{
+  Layer_None = -1,
+  Layer_Underground = 0,
+  Layer_Surface = 1,
+  Layer_Ground = 2,
+  Layer_Air = 3,
+  Layer_Top = 4
+};
+
+enum SoundPriority : int
+{
+  SoundPriority_Lowest = 0,
+  SoundPriority_Low = 1,
+  SoundPriority_Normal = 2,
+  SoundPriority_High = 3,
+  SoundPriority_Critical = 4
+};
+
+enum __bitmask SoundType : unsigned int
+{
+  SoundType_Violent = 0x1,
+  SoundType_Movement = 0x2,
+  SoundType_Quiet = 0x4,
+  SoundType_Loud = 0x8,
+  SoundType_Global = 0x10,
+  SoundType_Screen = 0x20,
+  SoundType_Local = 0x40,
+  SoundType_Player = 0x80,
+  SoundType_NoiseShy = 0x100,
+  SoundType_GunShy = 0x200,
+  SoundType_Unshroud = 0x400,
+  SoundType_Shroud = 0x800,
+  SoundType_Ambient = 0x1000
+};
+
+enum __bitmask SoundControl : unsigned int
+{
+  SoundControl_Loop = 0x1,
+  SoundControl_Random = 0x2,
+  SoundControl_All = 0x4,
+  SoundControl_Predelay = 0x8,
+  SoundControl_Interrupt = 0x10,
+  SoundControl_Attack = 0x20,
+  SoundControl_Decay = 0x40,
+  SoundControl_Ambient = 0x80
+};
+
+enum FileAccessMode : unsigned int
+{
+  FileAccessMode_None = 0,
+  FileAccessMode_Read = 1,
+  FileAccessMode_Write = 2,
+  FileAccessMode_ReadWrite = FileAccessMode_Read | FileAccessMode_Write
+};
+
+enum FileSeekMode : unsigned int
+{
+  FileSeekMode_Set = 0,
+  FileSeekMode_Current = 1,
+  FileSeekMode_End = 2
+};
+
+enum VisualType : __int32
+{
+  VisualType_Normal = 0x0,
+  VisualType_Indistinct = 0x1,
+  VisualType_Darken = 0x2,
+  VisualType_Shadowy = 0x3,
+  VisualType_Ripple = 0x4,
+  VisualType_Hidden = 0x5,
+};
+
+enum Action : unsigned int
+{
+  Action_None = 0,
+  Action_Move = 1,
+  Action_NoMove = 2,
+  Action_Enter = 3,
+  Action_Self_Deploy = 4,
+  Action_Attack = 5,
+  Action_Harvest = 6,
+  Action_Select = 7,
+  Action_ToggleSelect = 8,
+  Action_Capture = 9,
+  Action_Eaten = 10,
+  Action_Repair = 11,
+  Action_Sell = 12,
+  Action_SellUnit = 13,
+  Action_NoSell = 14,
+  Action_NoRepair = 15,
+  Action_Sabotage = 16,
+  Action_Tote = 17,
+  Action_DontUse2 = 18,
+  Action_DontUse3 = 19,
+  Action_Nuke = 20,
+  Action_DontUse4 = 21,
+  Action_DontUse5 = 22,
+  Action_DontUse6 = 23,
+  Action_DontUse7 = 24,
+  Action_DontUse8 = 25,
+  Action_GuardArea = 26,
+  Action_Heal = 27,
+  Action_Damage = 28,
+  Action_GRepair = 29,
+  Action_NoDeploy = 30,
+  Action_NoEnter = 31,
+  Action_NoGRepair = 32,
+  Action_TogglePower = 33,
+  Action_NoTogglePower = 34,
+  Action_EnterTunnel = 35,
+  Action_NoEnterTunnel = 36,
+  Action_IronCurtain = 37,
+  Action_LightningStorm = 38,
+  Action_ChronoSphere = 39,
+  Action_ChronoWarp = 40,
+  Action_ParaDrop = 41,
+  Action_PlaceWaypoint = 42,
+  Action_TibSunBug = 43,
+  Action_EnterWaypointMode = 44,
+  Action_FollowWaypoint = 45,
+  Action_SelectWaypoint = 46,
+  Action_LoopWaypointPath = 47,
+  Action_DragWaypoint = 48,
+  Action_AttackWaypoint = 49,
+  Action_EnterWaypoint = 50,
+  Action_PatrolWaypoint = 51,
+  Action_AreaAttack = 52,
+  Action_IvanBomb = 53,
+  Action_NoIvanBomb = 54,
+  Action_Detonate = 55,
+  Action_DetonateAll = 56,
+  Action_DisarmBomb = 57,
+  Action_SelectNode = 58,
+  Action_AttackSupport = 59,
+  Action_PlaceBeacon = 60,
+  Action_SelectBeacon = 61,
+  Action_AttackMoveNav = 62,
+  Action_AttackMoveTar = 63,
+  Action_Demolish = 64,
+  Action_AmerParaDrop = 65,
+  Action_PsychicDominator = 66,
+  Action_SpyPlane = 67,
+  Action_GeneticConverter = 68,
+  Action_ForceShield = 69,
+  Action_NoForceShield = 70,
+  Action_Airstrike = 71,
+  Action_PsychicReveal = 72
+};
+
+enum DirType : __int8
+{
+  DirType_North = 0x0,
+  DirType_NorthEast = 0x20,
+  DirType_East = 0x40,
+  DirType_SouthEast = 0x60,
+  DirType_South = 0x80,
+  DirType_SouthWest = 0xA0,
+  DirType_West = 0xC0,
+  DirType_NorthWest = 0xE0,
+  DirType_Max = 0xFF,
+};
+
+enum KickOutResult : __int32
+{
+  KickOutResult_Failed = 0x0,
+  KickOutResult_Busy = 0x1,
+  KickOutResult_Succeeded = 0x2,
+};
+
+enum MarkType : __int32
+{
+  MarkType_Up = 0x0,
+  MarkType_Down = 0x1,
+  MarkType_Change = 0x2,
+  MarkType_ChangeRedraw = 0x3,
+  MarkType_OverlapDown = 0x4,
+  MarkType_OverlapUp = 0x5,
+};
+
+enum DamageState : __int32
+{
+  DamageState_Unaffected = 0x0,
+  DamageState_Unchanged = 0x1,
+  DamageState_NowYellow = 0x2,
+  DamageState_NowRed = 0x3,
+  DamageState_NowDead = 0x4,
+  DamageState_PostMortem = 0x5,
+};
+
+enum Mission : int
+{
+  Mission_None = -1,
+  Mission_Sleep = 0,
+  Mission_Attack = 1,
+  Mission_Move = 2,
+  Mission_QMove = 3,
+  Mission_Retreat = 4,
+  Mission_Guard = 5,
+  Mission_Sticky = 6,
+  Mission_Enter = 7,
+  Mission_Capture = 8,
+  Mission_Eaten = 9,
+  Mission_Harvest = 10,
+  Mission_Area_Guard = 11,
+  Mission_Return = 12,
+  Mission_Stop = 13,
+  Mission_Ambush = 14,
+  Mission_Hunt = 15,
+  Mission_Unload = 16,
+  Mission_Sabotage = 17,
+  Mission_Construction = 18,
+  Mission_Selling = 19,
+  Mission_Repair = 20,
+  Mission_Rescue = 21,
+  Mission_Missile = 22,
+  Mission_Harmless = 23,
+  Mission_Open = 24,
+  Mission_Patrol = 25,
+  Mission_ParadropApproach = 26,
+  Mission_ParadropOverfly = 27,
+  Mission_Wait = 28,
+  Mission_AttackMove = 29,
+  Mission_SpyplaneApproach = 30,
+  Mission_SpyplaneOverfly = 31
+};
+
+enum PCPType : __int8
+{
+  PCPType_Rotation = 0x0,
+  PCPType_During = 0x1,
+  PCPType_End = 0x2,
+};
+
+enum RadioCommand : __int32
+{
+  RadioCommand_AnswerInvalid = 0x0,
+  RadioCommand_AnswerPositive = 0x1,
+  RadioCommand_RequestLink = 0x2,
+  RadioCommand_NotifyUnlink = 0x3,
+  RadioCommand_unknown_4 = 0x4,
+  RadioCommand_unknown_5 = 0x5,
+  RadioCommand_unknown_6 = 0x6,
+  RadioCommand_NotifyBeginLoad = 0x7,
+  RadioCommand_NotifyUnloaded = 0x8,
+  RadioCommand_RequestUnload = 0x9,
+  RadioCommand_AnswerNegative = 0xA,
+  RadioCommand_RequestBeginProduction = 0xB,
+  RadioCommand_RequestEndProduction = 0xC,
+  RadioCommand_RequestRedraw = 0xD,
+  RadioCommand_RequestLoading = 0xE,
+  RadioCommand_AnswerLoading = 0xE,
+  RadioCommand_QueryCanEnter = 0xF,
+  RadioCommand_QueryCanUnload = 0x10,
+  RadioCommand_QueryWantEnter = 0x11,
+  RadioCommand_RequestMoveTo = 0x12,
+  RadioCommand_QueryMoving = 0x13,
+  RadioCommand_AnswerAwaiting = 0x14,
+  RadioCommand_RequestCompleteEnter = 0x15,
+  RadioCommand_RequestDockRefinery = 0x16,
+  RadioCommand_AnswerLeave = 0x17,
+  RadioCommand_NotifyLeave = 0x17,
+  RadioCommand_RequestTether = 0x18,
+  RadioCommand_RequestUntether = 0x19,
+  RadioCommand_RequestAlternativeTether = 0x1A,
+  RadioCommand_RequestAlternativeUntether = 0x1B,
+  RadioCommand_RequestRepair = 0x1C,
+  RadioCommand_QueryReadiness = 0x1D,
+  RadioCommand_RequestAttack = 0x1E,
+  RadioCommand_RequestReload = 0x1F,
+  RadioCommand_AnswerBlocked = 0x20,
+  RadioCommand_QueryDone = 0x21,
+  RadioCommand_AnswerDone = 0x21,
+  RadioCommand_QueryNeedRepair = 0x22,
+  RadioCommand_QueryOnBuilding = 0x23,
+  RadioCommand_QueryCanTote = 0x24,
+};
+
+enum FacingType : char
+{
+  FacingType_North = 0,
+  FacingType_NorthEast = 1,
+  FacingType_East = 2,
+  FacingType_SouthEast = 3,
+  FacingType_South = 4,
+  FacingType_SouthWest = 5,
+  FacingType_West = 6,
+  FacingType_NorthWest = 7,
+  FacingType_Count = 8,
+  FacingType_None = -1,
+};
+
+enum Move : __int32
+{
+  Move_OK = 0x0,
+  Move_Cloak = 0x1,
+  Move_MovingBlock = 0x2,
+  Move_ClosedGate = 0x3,
+  Move_FriendlyDestroyable = 0x4,
+  Move_Destroyable = 0x5,
+  Move_Temp = 0x6,
+  Move_No = 0x7,
+};
+
+enum Armor : unsigned int
+{
+  Armor_None = 0,
+  Armor_Flak = 1,
+  Armor_Plate = 2,
+  Armor_Light = 3,
+  Armor_Medium = 4,
+  Armor_Heavy = 5,
+  Armor_Wood = 6,
+  Armor_Steel = 7,
+  Armor_Concrete = 8,
+  Armor_Special_1 = 9,
+  Armor_Special_2 = 10
+};
+
+enum __bitmask BlitterFlags : unsigned int
+{
+  BlitterFlags_Darken = 0x1,
+  BlitterFlags_TransLucent25 = 0x2,
+  BlitterFlags_TransLucent50 = 0x4,
+  BlitterFlags_Warp = 0x8,
+  BlitterFlags_ZRemap = 0x10,
+  BlitterFlags_Plain = 0x20,
+  BlitterFlags_bf_040 = 0x40,
+  BlitterFlags_bf_080 = 0x80,
+  BlitterFlags_MultiPass = 0x100,
+  BlitterFlags_Centered = 0x200,
+  BlitterFlags_bf_400 = 0x400,
+  BlitterFlags_Alpha = 0x800,
+  BlitterFlags_bf_1000 = 0x1000,
+  BlitterFlags_Flat = 0x2000,
+  BlitterFlags_ZReadWrite = 0x4000,
+  BlitterFlags_bf_8000 = 0x8000,
+  BlitterFlags_Zero = 0x10000,
+  BlitterFlags_Nonzero = 0x20000
+};
+
+enum SuperWeaponType : int
+{
+  SuperWeaponType_Invalid = -1,
+  SuperWeaponType_Nuke = 0,
+  SuperWeaponType_IronCurtain = 1,
+  SuperWeaponType_LightningStorm = 2,
+  SuperWeaponType_ChronoSphere = 3,
+  SuperWeaponType_ChronoWarp = 4,
+  SuperWeaponType_ParaDrop = 5,
+  SuperWeaponType_AmerParaDrop = 6,
+  SuperWeaponType_PsychicDominator = 7,
+  SuperWeaponType_SpyPlane = 8,
+  SuperWeaponType_GeneticMutator = 9,
+  SuperWeaponType_ForceShield = 10,
+  SuperWeaponType_PsychicReveal = 11
+};
+
+enum TriggerEvent : unsigned int
+{
+  TriggerEvent_None = 0x0,
+  TriggerEvent_EnteredBy = 0x1,
+  TriggerEvent_SpiedBy = 0x2,
+  TriggerEvent_ThievedBy = 0x3,
+  TriggerEvent_DiscoveredByPlayer = 0x4,
+  TriggerEvent_HouseDiscovered = 0x5,
+  TriggerEvent_AttackedByAnybody = 0x6,
+  TriggerEvent_DestroyedByAnybody = 0x7,
+  TriggerEvent_AnyEvent = 0x8,
+  TriggerEvent_DestroyedUnitsAll = 0x9,
+  TriggerEvent_DestroyedBuildingsAll = 0xA,
+  TriggerEvent_DestroyedAll = 0xB,
+  TriggerEvent_CreditsExceed = 0xC,
+  TriggerEvent_ElapsedTime = 0xD,
+  TriggerEvent_MissionTimerExpired = 0xE,
+  TriggerEvent_DestroyedBuildingsNum = 0xF,
+  TriggerEvent_DestroyedUnitsNum = 0x10,
+  TriggerEvent_NoFactoriesLeft = 0x11,
+  TriggerEvent_CiviliansEvacuated = 0x12,
+  TriggerEvent_BuildBuildingType = 0x13,
+  TriggerEvent_BuildUnitType = 0x14,
+  TriggerEvent_BuildInfantryType = 0x15,
+  TriggerEvent_BuildAircraftType = 0x16,
+  TriggerEvent_TeamLeavesMap = 0x17,
+  TriggerEvent_ZoneEntryBy = 0x18,
+  TriggerEvent_CrossesHorizontalLine = 0x19,
+  TriggerEvent_CrossesVerticalLine = 0x1A,
+  TriggerEvent_GlobalSet = 0x1B,
+  TriggerEvent_GlobalCleared = 0x1C,
+  TriggerEvent_DestroyedFakesAll = 0x1D,
+  TriggerEvent_LowPower = 0x1E,
+  TriggerEvent_AllBridgesDestroyed = 0x1F,
+  TriggerEvent_BuildingExists = 0x20,
+  TriggerEvent_SelectedByPlayer = 0x21,
+  TriggerEvent_ComesNearWaypoint = 0x22,
+  TriggerEvent_EnemyInSpotlight = 0x23,
+  TriggerEvent_LocalSet = 0x24,
+  TriggerEvent_LocalCleared = 0x25,
+  TriggerEvent_FirstDamaged_combatonly = 0x26,
+  TriggerEvent_HalfHealth_combatonly = 0x27,
+  TriggerEvent_QuarterHealth_combatonly = 0x28,
+  TriggerEvent_FirstDamaged_anysource = 0x29,
+  TriggerEvent_HalfHealth_anysource = 0x2A,
+  TriggerEvent_QuarterHealth_anysource = 0x2B,
+  TriggerEvent_AttackedByHouse = 0x2C,
+  TriggerEvent_AmbientLightBelow = 0x2D,
+  TriggerEvent_AmbientLightAbove = 0x2E,
+  TriggerEvent_ElapsedScenarioTime = 0x2F,
+  TriggerEvent_DestroyedByAnything = 0x30,
+  TriggerEvent_PickupCrate = 0x31,
+  TriggerEvent_PickupCrate_any = 0x32,
+  TriggerEvent_RandomDelay = 0x33,
+  TriggerEvent_CreditsBelow = 0x34,
+  TriggerEvent_SpyAsHouse = 0x35,
+  TriggerEvent_SpyAsInfantry = 0x36,
+  TriggerEvent_DestroyedUnitsNaval = 0x37,
+  TriggerEvent_DestroyedUnitsLand = 0x38,
+  TriggerEvent_BuildingDoesNotExist = 0x39,
+  TriggerEvent_PowerFull = 0x3A,
+  TriggerEvent_EnteredOrOverflownBy = 0x3B,
+  TriggerEvent_TechTypeExists = 0x3C,
+  TriggerEvent_TechTypeDoesntExist = 0x3D
+};
+
+enum TriggerAction : unsigned int
+{
+  TriggerAction_None = 0x0,
+  TriggerAction_Win = 0x1,
+  TriggerAction_Lose = 0x2,
+  TriggerAction_ProductionBegins = 0x3,
+  TriggerAction_CreateTeam = 0x4,
+  TriggerAction_DestroyTeam = 0x5,
+  TriggerAction_AllToHunt = 0x6,
+  TriggerAction_Reinforcement = 0x7,
+  TriggerAction_DropZoneFlare = 0x8,
+  TriggerAction_FireSale = 0x9,
+  TriggerAction_PlayMovie = 0xA,
+  TriggerAction_TextTrigger = 0xB,
+  TriggerAction_DestroyTrigger = 0xC,
+  TriggerAction_AutocreateBegins = 0xD,
+  TriggerAction_ChangeHouse = 0xE,
+  TriggerAction_AllowWin = 0xF,
+  TriggerAction_RevealAllMap = 0x10,
+  TriggerAction_RevealAroundWaypoint = 0x11,
+  TriggerAction_RevealWaypointZone = 0x12,
+  TriggerAction_PlaySoundEffect = 0x13,
+  TriggerAction_PlayMusicTheme = 0x14,
+  TriggerAction_PlaySpeech = 0x15,
+  TriggerAction_ForceTrigger = 0x16,
+  TriggerAction_TimerStart = 0x17,
+  TriggerAction_TimerStop = 0x18,
+  TriggerAction_TimerExtend = 0x19,
+  TriggerAction_TimerShorten = 0x1A,
+  TriggerAction_TimerSet = 0x1B,
+  TriggerAction_GlobalSet = 0x1C,
+  TriggerAction_GlobalClear = 0x1D,
+  TriggerAction_AutoBaseBuilding = 0x1E,
+  TriggerAction_GrowShroud = 0x1F,
+  TriggerAction_DestroyAttachedObject = 0x20,
+  TriggerAction_AddOneTimeSuperWeapon = 0x21,
+  TriggerAction_AddRepeatingSuperWeapon = 0x22,
+  TriggerAction_PreferredTarget = 0x23,
+  TriggerAction_AllChangeHouse = 0x24,
+  TriggerAction_MakeAlly = 0x25,
+  TriggerAction_MakeEnemy = 0x26,
+  TriggerAction_ChangeZoomLevel = 0x27,
+  TriggerAction_ResizePlayerView = 0x28,
+  TriggerAction_PlayAnimAt = 0x29,
+  TriggerAction_DoExplosionAt = 0x2A,
+  TriggerAction_CreateVoxelAnim = 0x2B,
+  TriggerAction_IonStormStart = 0x2C,
+  TriggerAction_IonStormStop = 0x2D,
+  TriggerAction_LockInput = 0x2E,
+  TriggerAction_UnlockInput = 0x2F,
+  TriggerAction_MoveCameraToWaypoint = 0x30,
+  TriggerAction_ZoomIn = 0x31,
+  TriggerAction_ZoomOut = 0x32,
+  TriggerAction_ReshroudMap = 0x33,
+  TriggerAction_ChangeLightBehavior = 0x34,
+  TriggerAction_EnableTrigger = 0x35,
+  TriggerAction_DisableTrigger = 0x36,
+  TriggerAction_CreateRadarEvent = 0x37,
+  TriggerAction_LocalSet = 0x38,
+  TriggerAction_LocalClear = 0x39,
+  TriggerAction_MeteorShower = 0x3A,
+  TriggerAction_ReduceTiberium = 0x3B,
+  TriggerAction_SellBuilding = 0x3C,
+  TriggerAction_TurnOffBuilding = 0x3D,
+  TriggerAction_TurnOnBuilding = 0x3E,
+  TriggerAction_Apply100Damage = 0x3F,
+  TriggerAction_SmallLightFlash = 0x40,
+  TriggerAction_MediumLightFlash = 0x41,
+  TriggerAction_LargeLightFlash = 0x42,
+  TriggerAction_AnnounceWin = 0x43,
+  TriggerAction_AnnounceLose = 0x44,
+  TriggerAction_ForceEnd = 0x45,
+  TriggerAction_DestroyTag = 0x46,
+  TriggerAction_SetAmbientStep = 0x47,
+  TriggerAction_SetAmbientRate = 0x48,
+  TriggerAction_SetAmbientLight = 0x49,
+  TriggerAction_AITriggersBegin = 0x4A,
+  TriggerAction_AITriggersStop = 0x4B,
+  TriggerAction_RatioOfAITriggerTeams = 0x4C,
+  TriggerAction_RatioOfTeamAircraft = 0x4D,
+  TriggerAction_RatioOfTeamInfantry = 0x4E,
+  TriggerAction_RatioOfTeamUnits = 0x4F,
+  TriggerAction_ReinforcementAt = 0x50,
+  TriggerAction_WakeupSelf = 0x51,
+  TriggerAction_WakeupAllSleepers = 0x52,
+  TriggerAction_WakeupAllHarmless = 0x53,
+  TriggerAction_WakeupGroup = 0x54,
+  TriggerAction_VeinGrowth = 0x55,
+  TriggerAction_TiberiumGrowth = 0x56,
+  TriggerAction_IceGrowth = 0x57,
+  TriggerAction_ParticleAnim = 0x58,
+  TriggerAction_RemoveParticleAnim = 0x59,
+  TriggerAction_LightningStrike = 0x5A,
+  TriggerAction_GoBerzerk = 0x5B,
+  TriggerAction_ActivateFirestorm = 0x5C,
+  TriggerAction_DeactivateFirestorm = 0x5D,
+  TriggerAction_IonCannonStrike = 0x5E,
+  TriggerAction_NukeStrike = 0x5F,
+  TriggerAction_ChemMissileStrike = 0x60,
+  TriggerAction_ToggleTrainCargo = 0x61,
+  TriggerAction_PlaySoundEffectRandom = 0x62,
+  TriggerAction_PlaySoundEffectAtWaypoint = 0x63,
+  TriggerAction_PlayIngameMovie = 0x64,
+  TriggerAction_ReshroudMapAtWaypoint = 0x65,
+  TriggerAction_LightningStormStrike = 0x66,
+  TriggerAction_TimerText = 0x67,
+  TriggerAction_FlashTeam = 0x68,
+  TriggerAction_TalkBubble = 0x69,
+  TriggerAction_SetObjectTechLevel = 0x6A,
+  TriggerAction_ReinforcementByChrono = 0x6B,
+  TriggerAction_CreateCrate = 0x6C,
+  TriggerAction_IronCurtain = 0x6D,
+  TriggerAction_PauseGame = 0x6E,
+  TriggerAction_EvictOccupiers = 0x6F,
+  TriggerAction_CenterCameraAtWaypoint = 0x70,
+  TriggerAction_MakeHouseCheer = 0x71,
+  TriggerAction_SetTabTo = 0x72,
+  TriggerAction_FlashCameo = 0x73,
+  TriggerAction_StopSounds = 0x74,
+  TriggerAction_PlayIngameMovieAndPause = 0x75,
+  TriggerAction_ClearAllSmudges = 0x76,
+  TriggerAction_DestroyAll = 0x77,
+  TriggerAction_DestroyAllBuildings = 0x78,
+  TriggerAction_DestroyAllLandUnits = 0x79,
+  TriggerAction_DestroyAllNavalUnits = 0x7A,
+  TriggerAction_MindControlBase = 0x7B,
+  TriggerAction_RestoreMindControlledBase = 0x7C,
+  TriggerAction_CreateBuilding = 0x7D,
+  TriggerAction_RestoreStartingUnits = 0x7E,
+  TriggerAction_StartChronoScreenEffect = 0x7F,
+  TriggerAction_TeleportAll = 0x80,
+  TriggerAction_SetSuperWeaponCharge = 0x81,
+  TriggerAction_RestoreStartingBuildings = 0x82,
+  TriggerAction_FlashBuildingsOfType = 0x83,
+  TriggerAction_SuperWeaponSetRechargeTime = 0x84,
+  TriggerAction_SuperWeaponResetRechargeTime = 0x85,
+  TriggerAction_SuperWeaponReset = 0x86,
+  TriggerAction_SetPreferredTargetCell = 0x87,
+  TriggerAction_ClearPreferredTargetCell = 0x88,
+  TriggerAction_SetBaseCenterCell = 0x89,
+  TriggerAction_ClearBaseCenterCell = 0x8A,
+  TriggerAction_BlackoutRadar = 0x8B,
+  TriggerAction_SetDefensiveTargetCell = 0x8C,
+  TriggerAction_ClearDefensiveTargetCell = 0x8D,
+  TriggerAction_RetintRed = 0x8E,
+  TriggerAction_RetintGreen = 0x8F,
+  TriggerAction_RetintBlue = 0x90,
+  TriggerAction_JumpCameraHome = 0x91
+};
+
+enum ParasiteState : __int32
+{
+  ParasiteState_Start = 0x0,
+  ParasiteState_Grab = 0x1,
+  ParasiteState_PushLeft = 0x2,
+  ParasiteState_PushRight = 0x3,
+  ParasiteState_Damage = 0x4,
+};
+
+enum SpawnManagerStatus : unsigned int
+{
+  SpawnManagerStatus_Idle = 0,
+  SpawnManagerStatus_Launching = 1,
+  SpawnManagerStatus_CoolDown = 2
+};
+
+enum SpawnNodeStatus : unsigned int
+{
+  SpawnNodeStatus_Idle = 0,
+  SpawnNodeStatus_TakeOff = 1,
+  SpawnNodeStatus_Preparing = 2,
+  SpawnNodeStatus_Attacking = 3,
+  SpawnNodeStatus_Returning = 4,
+  SpawnNodeStatus_Reloading = 6,
+  SpawnNodeStatus_Dead = 7
+};
+
+enum SlaveManagerStatus : unsigned int
+{
+  SlaveManagerStatus_Ready = 0,
+  SlaveManagerStatus_Scanning = 1,
+  SlaveManagerStatus_Travelling = 2,
+  SlaveManagerStatus_Deploying = 3,
+  SlaveManagerStatus_Working = 4,
+  SlaveManagerStatus_ScanningAgain = 5,
+  SlaveManagerStatus_PackingUp = 6
+};
+
+enum SlaveControlStatus : unsigned int
+{
+  SlaveControlStatus_Unknown = 0,
+  SlaveControlStatus_ScanningForTiberium = 1,
+  SlaveControlStatus_MovingToTiberium = 2,
+  SlaveControlStatus_Harvesting = 3,
+  SlaveControlStatus_BringingItBack = 4,
+  SlaveControlStatus_Respawning = 5,
+  SlaveControlStatus_Dead = 6
+};
+
+enum AITriggerCondition : __int32
+{
+  AITriggerCondition_Pool = 0xFFFFFFFF,
+  AITriggerCondition_AIOwns = 0x0,
+  AITriggerCondition_EnemyOwns = 0x1,
+  AITriggerCondition_EnemyYellowPowe = 0x2,
+  AITriggerCondition_EnemyRedPower = 0x3,
+  AITriggerCondition_EnemyCashExceeds = 0x4,
+  AITriggerCondition_IronCharged = 0x5,
+  AITriggerCondition_ChronoCharged = 0x6,
+  AITriggerCondition_NeutralOwns = 0x7,
+};
+
+enum AITriggerHouseType : int
+{
+  AITriggerHouseType_None = 0,
+  AITriggerHouseType_Single = 1,
+  AITriggerHouseType_Any = 2
+};
+
+enum InfDeath : unsigned int
+{
+  InfDeath_None = 0,
+  InfDeath_Die1 = 1,
+  InfDeath_Die2 = 2,
+  InfDeath_Explode = 3,
+  InfDeath_Flames = 4,
+  InfDeath_Electro = 5,
+  InfDeath_HeadPop = 6,
+  InfDeath_Nuked = 7,
+  InfDeath_Virus = 8,
+  InfDeath_Mutate = 9,
+  InfDeath_Brute = 10
+};
+
+enum BehavesLike : __int32
+{
+  BehavesLike_Smoke = 0x0,
+  BehavesLike_Gas = 0x1,
+  BehavesLike_Fire = 0x2,
+  BehavesLike_Spark = 0x3,
+  BehavesLike_Railgun = 0x4,
+};
+
+enum LandType : int
+{
+  LandType_Clear = 0,
+  LandType_Road = 1,
+  LandType_Water = 2,
+  LandType_Rock = 3,
+  LandType_Wall = 4,
+  LandType_Tiberium = 5,
+  LandType_Beach = 6,
+  LandType_Rough = 7,
+  LandType_Ice = 8,
+  LandType_Railroad = 9,
+  LandType_Tunnel = 10,
+  LandType_Weeds = 11
+};
+
+enum PassabilityType : unsigned int
+{
+  PassabilityType_Passable = 0,
+  PassabilityType_Crushable = 1,
+  PassabilityType_Destroyable = 2,
+  PassabilityType_Beach = 3,
+  PassabilityType_Water = 4,
+  PassabilityType_HasFreeSpots = 5,
+  PassabilityType_Impassable = 6,
+  PassabilityType_OutsideMap = 7
+};
+
+enum __bitmask CellFlags : unsigned int
+{
+  CellFlags_CenterRevealed = 0x1,
+  CellFlags_EdgeRevealed = 0x2,
+  CellFlags_IsWaypoint = 0x4,
+  CellFlags_Explored = 0x8,
+  CellFlags_FlagPresent = 0x10,
+  CellFlags_FlagToShroud = 0x20,
+  CellFlags_IsPlot = 0x40,
+  CellFlags_BridgeOwner = 0x80,
+  CellFlags_BridgeHead = 0x100,
+  CellFlags_Unknown_200 = 0x200,
+  CellFlags_BridgeBody = 0x400,
+  CellFlags_BridgeDir = 0x800,
+  CellFlags_PixelFX = 0x1000,
+  CellFlags_Unknown_2000 = 0x2000,
+  CellFlags_Unknown_4000 = 0x4000,
+  CellFlags_Veinhole = 0x8000,
+  CellFlags_DrawDarkenIfInAir = 0x10000,
+  CellFlags_AnimAttached = 0x20000,
+  CellFlags_Tube = 0x40000,
+  CellFlags_EMPPresent = 0x80000,
+  CellFlags_HorizontalLineEventTag = 0x100000,
+  CellFlags_VerticalLineEventTag = 0x200000,
+  CellFlags_Fogged = 0x400000,
+};
+
+enum __bitmask AltCellFlags : unsigned int
+{
+  AltCellFlags_Unknown_1 = 0x1,
+  AltCellFlags_ContainsBuilding = 0x2,
+  AltCellFlags_Unknown_4 = 0x4,
+  AltCellFlags_Mapped = 0x8,
+  AltCellFlags_Visible = 0x10,
+  AltCellFlags_ToShroud = 0x20,
+  AltCellFlags_Unknown_40 = 0x40,
+  AltCellFlags_Unknown_80 = 0x80,
+  AltCellFlags_Unknown_100 = 0x100,
+};
+
+enum Rank : __int32
+{
+  Rank_Invalid = 0xFFFFFFFF,
+  Rank_Elite = 0x0,
+  Rank_Veteran = 0x1,
+  Rank_Rookie = 0x2,
+};
+
+enum CloakState : __int32
+{
+  CloakState_Uncloaked = 0x0,
+  CloakState_Cloaking = 0x1,
+  CloakState_Cloaked = 0x2,
+  CloakState_Uncloaking = 0x3,
+};
+
+enum RecoilData_RecoilState : __int32
+{
+  RecoilData_RecoilState_Inactive = 0x0,
+  RecoilData_RecoilState_Compressing = 0x1,
+  RecoilData_RecoilState_Holding = 0x2,
+  RecoilData_RecoilState_Recovering = 0x3,
+};
+
+enum WaveType : __int32
+{
+  WaveType_Sonic = 0x0,
+  WaveType_BigLaser = 0x1,
+  WaveType_Laser = 0x2,
+  WaveType_Magnetron = 0x3,
+};
+
+enum ZGradient : int
+{
+  ZGradient_None = -1,
+  ZGradient_Ground = 0,
+  ZGradient_Deg45 = 1,
+  ZGradient_Deg90 = 2,
+  ZGradient_Deg135 = 3
+};
+
+enum FireError : int
+{
+  FireError_NONE = -1,
+  FireError_OK = 0,
+  FireError_AMMO = 1,
+  FireError_FACING = 2,
+  FireError_REARM = 3,
+  FireError_ROTATING = 4,
+  FireError_ILLEGAL = 5,
+  FireError_CANT = 6,
+  FireError_MOVING = 7,
+  FireError_RANGE = 8,
+  FireError_CLOAKED = 9,
+  FireError_BUSY = 10,
+  FireError_MUST_DEPLOY = 11
+};
+
+enum PipScale : unsigned int
+{
+  PipScale_None = 0,
+  PipScale_Ammo = 1,
+  PipScale_Tiberium = 2,
+  PipScale_Passengers = 3,
+  PipScale_Power = 4,
+  PipScale_MindControl = 5
+};
+
+enum MovementZone : int
+{
+  MovementZone_None = -1,
+  MovementZone_Normal = 0,
+  MovementZone_Crusher = 1,
+  MovementZone_Destroyer = 2,
+  MovementZone_AmphibiousDestroyer = 3,
+  MovementZone_AmphibiousCrusher = 4,
+  MovementZone_Amphibious = 5,
+  MovementZone_Subterrannean = 6,
+  MovementZone_Infantry = 7,
+  MovementZone_InfantryDestroyer = 8,
+  MovementZone_Fly = 9,
+  MovementZone_Water = 10,
+  MovementZone_WaterBeach = 11,
+  MovementZone_CrusherAll = 12
+};
+
+enum NavalTargetingType : __int32
+{
+  NavalTargetingType_Underwater_Never = 0x0,
+  NavalTargetingType_Underwater_Secondary = 0x1,
+  NavalTargetingType_Underwater_Only = 0x2,
+  NavalTargetingType_Organic_Secondary = 0x3,
+  NavalTargetingType_SEAL_Special = 0x4,
+  NavalTargetingType_Naval_All = 0x5,
+  NavalTargetingType_Naval_None = 0x6,
+  NavalTargetingType_Naval_Primary = 0x7,
+};
+
+enum LandTargetingType : __int32
+{
+  LandTargetingType_Land_OK = 0x0,
+  LandTargetingType_Land_Not_OK = 0x1,
+  LandTargetingType_Land_Secondary = 0x2,
+};
+
+enum SpeedType : int
+{
+  SpeedType_None = -1,
+  SpeedType_Foot = 0,
+  SpeedType_Track = 1,
+  SpeedType_Wheel = 2,
+  SpeedType_Hover = 3,
+  SpeedType_Winged = 4,
+  SpeedType_Float = 5,
+  SpeedType_Amphibious = 6,
+  SpeedType_FloatBeach = 7
+};
+
+enum MouseCursorType : unsigned int
+{
+  MouseCursorType_Default = 0x0,
+  MouseCursorType_Move_N = 0x1,
+  MouseCursorType_Move_NE = 0x2,
+  MouseCursorType_Move_E = 0x3,
+  MouseCursorType_Move_SE = 0x4,
+  MouseCursorType_Move_S = 0x5,
+  MouseCursorType_Move_SW = 0x6,
+  MouseCursorType_Move_W = 0x7,
+  MouseCursorType_Move_NW = 0x8,
+  MouseCursorType_NoMove_N = 0x9,
+  MouseCursorType_NoMove_NE = 0xA,
+  MouseCursorType_NoMove_E = 0xB,
+  MouseCursorType_NoMove_SE = 0xC,
+  MouseCursorType_NoMove_S = 0xD,
+  MouseCursorType_NoMove_SW = 0xE,
+  MouseCursorType_NoMove_W = 0xF,
+  MouseCursorType_NoMove_NW = 0x10,
+  MouseCursorType_Select = 0x11,
+  MouseCursorType_Move = 0x12,
+  MouseCursorType_NoMove = 0x13,
+  MouseCursorType_Attack = 0x14,
+  MouseCursorType_AttackOutOfRange = 0x15,
+  MouseCursorType_Protect = 0x16,
+  MouseCursorType_DesolatorDeploy = 0x17,
+  MouseCursorType_Cursor_18 = 0x18,
+  MouseCursorType_Enter = 0x19,
+  MouseCursorType_NoEnter = 0x1A,
+  MouseCursorType_Deploy = 0x1B,
+  MouseCursorType_NoDeploy = 0x1C,
+  MouseCursorType_Cursor_1D = 0x1D,
+  MouseCursorType_Sell = 0x1E,
+  MouseCursorType_SellUnit = 0x1F,
+  MouseCursorType_NoSell = 0x20,
+  MouseCursorType_Repair = 0x21,
+  MouseCursorType_EngineerRepair = 0x22,
+  MouseCursorType_NoRepair = 0x23,
+  MouseCursorType_Waypoint = 0x24,
+  MouseCursorType_Disguise = 0x25,
+  MouseCursorType_IvanBomb = 0x26,
+  MouseCursorType_MindControl = 0x27,
+  MouseCursorType_RemoveSquid = 0x28,
+  MouseCursorType_Crush = 0x29,
+  MouseCursorType_SpyTech = 0x2A,
+  MouseCursorType_SpyPower = 0x2B,
+  MouseCursorType_Cursor_2C = 0x2C,
+  MouseCursorType_GIDeploy = 0x2D,
+  MouseCursorType_Cursor_2E = 0x2E,
+  MouseCursorType_ParaDrop = 0x2F,
+  MouseCursorType_Cursor_30 = 0x30,
+  MouseCursorType_CloseWaypoint = 0x31,
+  MouseCursorType_LightningStorm = 0x32,
+  MouseCursorType_Detonate = 0x33,
+  MouseCursorType_Demolish = 0x34,
+  MouseCursorType_Nuke = 0x35,
+  MouseCursorType_Cursor_36 = 0x36,
+  MouseCursorType_Power = 0x37,
+  MouseCursorType_Cursor_38 = 0x38,
+  MouseCursorType_IronCurtain = 0x39,
+  MouseCursorType_Chronosphere = 0x3A,
+  MouseCursorType_Disarm = 0x3B,
+  MouseCursorType_Disallowed = 0x3C,
+  MouseCursorType_Scroll = 0x3D,
+  MouseCursorType_Scroll_ESW = 0x3E,
+  MouseCursorType_Scroll_SW = 0x3F,
+  MouseCursorType_Scroll_NSW = 0x40,
+  MouseCursorType_Scroll_NW = 0x41,
+  MouseCursorType_Scroll_NEW = 0x42,
+  MouseCursorType_Scroll_NE = 0x43,
+  MouseCursorType_Scroll_NES = 0x44,
+  MouseCursorType_Scroll_ES = 0x45,
+  MouseCursorType_Protect2 = 0x46,
+  MouseCursorType_AttackOutOfRange2 = 0x47,
+  MouseCursorType_Cursor_48 = 0x48,
+  MouseCursorType_InfantryAbsorb = 0x49,
+  MouseCursorType_NoMindControl = 0x4A,
+  MouseCursorType_Cursor_4B = 0x4B,
+  MouseCursorType_Cursor_4C = 0x4C,
+  MouseCursorType_Cursor_4D = 0x4D,
+  MouseCursorType_Beacon = 0x4E,
+  MouseCursorType_ForceShield = 0x4F,
+  MouseCursorType_NoForceShield = 0x50,
+  MouseCursorType_GeneticMutator = 0x51,
+  MouseCursorType_AirStrike = 0x52,
+  MouseCursorType_PsychicDominator = 0x53,
+  MouseCursorType_PsychicReveal = 0x54,
+  MouseCursorType_SpyPlane = 0x55
+};
+
+enum KeyNumType : int
+{
+  KN_NONE = 0x0,
+  KN_LMOUSE = 0x1,
+  KN_RMOUSE = 0x2,
+  VK_CANCEL = 0x3,
+  KN_MMOUSE = 0x4,
+  VK_NONE_05 = 0x5,
+  VK_NONE_06 = 0x6,
+  VK_NONE_07 = 0x7,
+  VK_BACK = 0x8,
+  VK_TAB = 0x9,
+  VK_NONE_0A = 0xA,
+  VK_NONE_0B = 0xB,
+  VK_CLEAR = 0xC,
+  VK_RETURN = 0xD,
+  VK_NONE_0E = 0xE,
+  VK_NONE_0F = 0xF,
+  VK_SHIFT = 0x10,
+  VK_CONTROL = 0x11,
+  VK_MENU = 0x12,
+  VK_ALT = 0x12,
+  VK_PAUSE = 0x13,
+  VK_CAPITAL = 0x14,
+  VK_NONE_15 = 0x15,
+  VK_NONE_16 = 0x16,
+  VK_NONE_17 = 0x17,
+  VK_NONE_18 = 0x18,
+  VK_NONE_19 = 0x19,
+  VK_NONE_1A = 0x1A,
+  VK_ESCAPE = 0x1B,
+  VK_NONE_1C = 0x1C,
+  VK_NONE_1D = 0x1D,
+  VK_NONE_1E = 0x1E,
+  VK_NONE_1F = 0x1F,
+  VK_SPACE = 0x20,
+  VK_PRIOR = 0x21,
+  VK_UPRIGHT = 0x21,
+  VK_NEXT = 0x22,
+  VK_DOWNRIGHT = 0x22,
+  VK_END = 0x23,
+  VK_DOWNLEFT = 0x23,
+  VK_HOME = 0x24,
+  VK_UPLEFT = 0x24,
+  VK_LEFT = 0x25,
+  VK_UP = 0x26,
+  VK_RIGHT = 0x27,
+  VK_DOWN = 0x28,
+  VK_SELECT = 0x29,
+  VK_PRINT = 0x2A,
+  VK_EXECUTE = 0x2B,
+  VK_SNAPSHOT = 0x2C,
+  VK_INSERT = 0x2D,
+  VK_DELETE = 0x2E,
+  VK_HELP = 0x2F,
+  KN_0 = 0x30,
+  KN_1 = 0x31,
+  KN_2 = 0x32,
+  KN_3 = 0x33,
+  KN_4 = 0x34,
+  KN_5 = 0x35,
+  KN_6 = 0x36,
+  KN_7 = 0x37,
+  KN_8 = 0x38,
+  KN_9 = 0x39,
+  VK_NONE_3B = 0x3B,
+  VK_NONE_3C = 0x3C,
+  VK_NONE_3D = 0x3D,
+  VK_NONE_3E = 0x3E,
+  VK_NONE_3F = 0x3F,
+  VK_NONE_40 = 0x40,
+  KN_A = 0x41,
+  KN_B = 0x42,
+  KN_C = 0x43,
+  KN_D = 0x44,
+  KN_E = 0x45,
+  KN_F = 0x46,
+  KN_G = 0x47,
+  KN_H = 0x48,
+  KN_I = 0x49,
+  KN_J = 0x4A,
+  KN_K = 0x4B,
+  KN_L = 0x4C,
+  KN_M = 0x4D,
+  KN_N = 0x4E,
+  KN_O = 0x4F,
+  KN_P = 0x50,
+  KN_Q = 0x51,
+  KN_R = 0x52,
+  KN_S = 0x53,
+  KN_T = 0x54,
+  KN_U = 0x55,
+  KN_V = 0x56,
+  KN_W = 0x57,
+  KN_X = 0x58,
+  KN_Y = 0x59,
+  KN_Z = 0x5A,
+  VK_NONE_5B = 0x5B,
+  VK_NONE_5C = 0x5C,
+  VK_NONE_5D = 0x5D,
+  VK_NONE_5E = 0x5E,
+  VK_NONE_5F = 0x5F,
+  VK_NUMPAD0 = 0x60,
+  VK_NUMPAD1 = 0x61,
+  VK_NUMPAD2 = 0x62,
+  VK_NUMPAD3 = 0x63,
+  VK_NUMPAD4 = 0x64,
+  VK_NUMPAD5 = 0x65,
+  VK_NUMPAD6 = 0x66,
+  VK_NUMPAD7 = 0x67,
+  VK_NUMPAD8 = 0x68,
+  VK_NUMPAD9 = 0x69,
+  VK_MULTIPLY = 0x6A,
+  VK_ADD = 0x6B,
+  VK_SEPARATOR = 0x6C,
+  KN_KEYPAD_MINUS = 0x6D,
+  VK_DECIMAL = 0x6E,
+  KN_KEYPAD_SLASH = 0x6F,
+  KN_F1 = 0x70,
+  KN_F2 = 0x71,
+  KN_F3 = 0x72,
+  KN_F4 = 0x73,
+  KN_F5 = 0x74,
+  KN_F6 = 0x75,
+  KN_F7 = 0x76,
+  KN_F8 = 0x77,
+  KN_F9 = 0x78,
+  KN_F10 = 0x79,
+  KN_F11 = 0x7A,
+  KN_F12 = 0x7B,
+  VK_F13 = 0x7C,
+  VK_F14 = 0x7D,
+  VK_F15 = 0x7E,
+  VK_F16 = 0x7F,
+  VK_F17 = 0x80,
+  VK_F18 = 0x81,
+  VK_F19 = 0x82,
+  VK_F20 = 0x83,
+  VK_F21 = 0x84,
+  VK_F22 = 0x85,
+  VK_F23 = 0x86,
+  VK_F24 = 0x87,
+  VK_NONE_88 = 0x88,
+  VK_NONE_89 = 0x89,
+  VK_NONE_8A = 0x8A,
+  VK_NONE_8B = 0x8B,
+  VK_NONE_8C = 0x8C,
+  VK_NONE_8D = 0x8D,
+  VK_NONE_8E = 0x8E,
+  VK_NONE_8F = 0x8F,
+  VK_NUMLOCK = 0x90,
+  VK_SCROLL = 0x91,
+  VK_NONE_92 = 0x92,
+  VK_NONE_93 = 0x93,
+  VK_NONE_94 = 0x94,
+  VK_NONE_95 = 0x95,
+  VK_NONE_96 = 0x96,
+  VK_NONE_97 = 0x97,
+  VK_NONE_98 = 0x98,
+  VK_NONE_99 = 0x99,
+  VK_NONE_9A = 0x9A,
+  VK_NONE_9B = 0x9B,
+  VK_NONE_9C = 0x9C,
+  VK_NONE_9D = 0x9D,
+  VK_NONE_9E = 0x9E,
+  VK_NONE_9F = 0x9F,
+  VK_NONE_A0 = 0xA0,
+  VK_NONE_A1 = 0xA1,
+  VK_NONE_A2 = 0xA2,
+  VK_NONE_A3 = 0xA3,
+  VK_NONE_A4 = 0xA4,
+  VK_NONE_A5 = 0xA5,
+  VK_NONE_A6 = 0xA6,
+  VK_NONE_A7 = 0xA7,
+  VK_NONE_A8 = 0xA8,
+  VK_NONE_A9 = 0xA9,
+  VK_NONE_AA = 0xAA,
+  VK_NONE_AB = 0xAB,
+  VK_NONE_AC = 0xAC,
+  VK_NONE_AD = 0xAD,
+  VK_NONE_AE = 0xAE,
+  VK_NONE_AF = 0xAF,
+  VK_NONE_B0 = 0xB0,
+  VK_NONE_B1 = 0xB1,
+  VK_NONE_B2 = 0xB2,
+  VK_NONE_B3 = 0xB3,
+  VK_NONE_B4 = 0xB4,
+  VK_NONE_B5 = 0xB5,
+  VK_NONE_B6 = 0xB6,
+  VK_NONE_B7 = 0xB7,
+  VK_NONE_B8 = 0xB8,
+  VK_NONE_B9 = 0xB9,
+  VK_NONE_BA = 0xBA,
+  VK_NONE_BB = 0xBB,
+  VK_NONE_BC = 0xBC,
+  VK_NONE_BD = 0xBD,
+  VK_NONE_BE = 0xBE,
+  VK_NONE_BF = 0xBF,
+  VK_NONE_C0 = 0xC0,
+  VK_NONE_C1 = 0xC1,
+  VK_NONE_C2 = 0xC2,
+  VK_NONE_C3 = 0xC3,
+  VK_NONE_C4 = 0xC4,
+  VK_NONE_C5 = 0xC5,
+  VK_NONE_C6 = 0xC6,
+  VK_NONE_C7 = 0xC7,
+  VK_NONE_C8 = 0xC8,
+  VK_NONE_C9 = 0xC9,
+  VK_NONE_CA = 0xCA,
+  VK_NONE_CB = 0xCB,
+  VK_NONE_CC = 0xCC,
+  VK_NONE_CD = 0xCD,
+  VK_NONE_CE = 0xCE,
+  VK_NONE_CF = 0xCF,
+  VK_NONE_D0 = 0xD0,
+  VK_NONE_D1 = 0xD1,
+  VK_NONE_D2 = 0xD2,
+  VK_NONE_D3 = 0xD3,
+  VK_NONE_D4 = 0xD4,
+  VK_NONE_D5 = 0xD5,
+  VK_NONE_D6 = 0xD6,
+  VK_NONE_D7 = 0xD7,
+  VK_NONE_D8 = 0xD8,
+  VK_NONE_D9 = 0xD9,
+  VK_NONE_DA = 0xDA,
+  VK_NONE_DB = 0xDB,
+  VK_NONE_DC = 0xDC,
+  VK_NONE_DD = 0xDD,
+  VK_NONE_DE = 0xDE,
+  VK_NONE_DF = 0xDF,
+  VK_NONE_E0 = 0xE0,
+  VK_NONE_E1 = 0xE1,
+  VK_NONE_E2 = 0xE2,
+  VK_NONE_E3 = 0xE3,
+  VK_NONE_E4 = 0xE4,
+  VK_NONE_E5 = 0xE5,
+  VK_NONE_E6 = 0xE6,
+  VK_NONE_E7 = 0xE7,
+  VK_NONE_E8 = 0xE8,
+  VK_NONE_E9 = 0xE9,
+  VK_NONE_EA = 0xEA,
+  VK_NONE_EB = 0xEB,
+  VK_NONE_EC = 0xEC,
+  VK_NONE_ED = 0xED,
+  VK_NONE_EE = 0xEE,
+  VK_NONE_EF = 0xEF,
+  VK_NONE_F0 = 0xF0,
+  VK_NONE_F1 = 0xF1,
+  VK_NONE_F2 = 0xF2,
+  VK_NONE_F3 = 0xF3,
+  VK_NONE_F4 = 0xF4,
+  VK_NONE_F5 = 0xF5,
+  VK_NONE_F6 = 0xF6,
+  VK_NONE_F7 = 0xF7,
+  VK_NONE_F8 = 0xF8,
+  VK_NONE_F9 = 0xF9,
+  VK_NONE_FA = 0xFA,
+  VK_NONE_FB = 0xFB,
+  VK_NONE_FC = 0xFC,
+  VK_NONE_FD = 0xFD,
+  VK_NONE_FE = 0xFE,
+  VK_NONE_FF = 0xFF,
+  WWKEY_SHIFT_BIT = 0x100,
+  WWKEY_CTRL_BIT = 0x200,
+  WWKEY_ALT_BIT = 0x400,
+  WWKEY_RLS_BIT = 0x800,
+  WWKEY_VK_BIT = 0x1000,
+  WWKEY_DBL_BIT = 0x2000,
+  WWKEY_BTN_BIT = 0x8000,
+};
+
+enum __bitmask GadgetFlag : __int32
+{
+  GadgetFlag_LeftPress = 0x1,
+  GadgetFlag_LeftHeld = 0x2,
+  GadgetFlag_LeftRelease = 0x4,
+  GadgetFlag_LeftUp = 0x8,
+  GadgetFlag_RightPress = 0x10,
+  GadgetFlag_RightHeld = 0x20,
+  GadgetFlag_RightRelease = 0x40,
+  GadgetFlag_RightUp = 0x80,
+  GadgetFlag_Keyboard = 0x100,
+};
+
+enum KeyModifier : int
+{
+  KeyModifier_None = 0,
+  KeyModifier_Shift = 1,
+  KeyModifier_Ctrl = 2,
+  KeyModifier_Alt = 4,
+  KeyModifier_VK = 8
+};
+
+enum SpotlightBehaviour : unsigned int
+{
+  SpotlightBehaviour_None = 0,
+  SpotlightBehaviour_Sweep = 1,
+  SpotlightBehaviour_Circle = 2,
+  SpotlightBehaviour_Follow = 3
+};
+
+enum PrismChargeState : __int32
+{
+  PrismChargeState_Idle = 0x0,
+  PrismChargeState_Master = 0x1,
+  PrismChargeState_Slave = 0x2,
+};
+
+enum EventType : unsigned char
+{
+  EventType_Empty = 0x0,
+  EventType_PowerOn = 0x1,
+  EventType_PowerOff = 0x2,
+  EventType_Ally = 0x3,
+  EventType_MegaMission = 0x4,
+  EventType_MegaMissionF = 0x5,
+  EventType_Idle = 0x6,
+  EventType_Scatter = 0x7,
+  EventType_Destruct = 0x8,
+  EventType_Deploy = 0x9,
+  EventType_Detonate = 0xA,
+  EventType_Place = 0xB,
+  EventType_Options = 0xC,
+  EventType_GameSpeed = 0xD,
+  EventType_Produce = 0xE,
+  EventType_Suspend = 0xF,
+  EventType_Abandon = 0x10,
+  EventType_Primary = 0x11,
+  EventType_SpecialPlace = 0x12,
+  EventType_Exit = 0x13,
+  EventType_Animation = 0x14,
+  EventType_Repair = 0x15,
+  EventType_Sell = 0x16,
+  EventType_SellCell = 0x17,
+  EventType_Special = 0x18,
+  EventType_FrameSync = 0x19,
+  EventType_Message = 0x1A,
+  EventType_ResponseTime = 0x1B,
+  EventType_FrameInfo = 0x1C,
+  EventType_SaveGame = 0x1D,
+  EventType_Archive = 0x1E,
+  EventType_AddPlayer = 0x1F,
+  EventType_Timing = 0x20,
+  EventType_ProcessTime = 0x21,
+  EventType_PageUser = 0x22,
+  EventType_RemovePlayer = 0x23,
+  EventType_LatencyFudge = 0x24,
+  EventType_MegaFrameInfo = 0x25,
+  EventType_PacketTiming = 0x26,
+  EventType_AboutToExit = 0x27,
+  EventType_FallbackHost = 0x28,
+  EventType_AddressChange = 0x29,
+  EventType_PlanConnect = 0x2A,
+  EventType_PlanCommit = 0x2B,
+  EventType_PlanNodeDelete = 0x2C,
+  EventType_AllCheer = 0x2D,
+  EventType_AbandonAll = 0x2E,
+  EventType_LAST_EVENT = 47,
+};
+
+enum __bitmask ThreatType : unsigned int
+{
+  ThreatType_Range = 0x1,
+  ThreatType_Area = 0x2,
+  ThreatType_Air = 0x4,
+  ThreatType_Infantry = 0x8,
+  ThreatType_Vehicles = 0x10,
+  ThreatType_Buildings = 0x20,
+  ThreatType_Economy = 0x40,
+  ThreatType_Ships = 0x80,
+  ThreatType_Neutral = 0x100,
+  ThreatType_Capture = 0x200,
+  ThreatType_Fakes = 0x400,
+  ThreatType_Power = 0x800,
+  ThreatType_Factories = 0x1000,
+  ThreatType_BaseDefense = 0x2000,
+  ThreatType_Friendlies = 0x4000,
+  ThreatType_Occupiable = 0x8000,
+  ThreatType_TechCapture = 0x10000
+};
+
+enum BuildCat : __int32
+{
+  BuildCat_DontCare = 0x0,
+  BuildCat_Tech = 0x1,
+  BuildCat_Resoure = 0x2,
+  BuildCat_Power = 0x3,
+  BuildCat_Infrastructure = 0x4,
+  BuildCat_Combat = 0x5,
+};
+
+enum Foundation : __int32
+{
+  Foundation_1x1 = 0x0,
+  Foundation_2x1 = 0x1,
+  Foundation_1x2 = 0x2,
+  Foundation_2x2 = 0x3,
+  Foundation_2x3 = 0x4,
+  Foundation_3x2 = 0x5,
+  Foundation_3x3 = 0x6,
+  Foundation_3x5 = 0x7,
+  Foundation_4x2 = 0x8,
+  Foundation_3x3Refinery = 0x9,
+  Foundation_1x3 = 0xA,
+  Foundation_3x1 = 0xB,
+  Foundation_4x3 = 0xC,
+  Foundation_1x4 = 0xD,
+  Foundation_1x5 = 0xE,
+  Foundation_2x6 = 0xF,
+  Foundation_2x5 = 0x10,
+  Foundation_5x3 = 0x11,
+  Foundation_4x4 = 0x12,
+  Foundation_3x4 = 0x13,
+  Foundation_6x4 = 0x14,
+  Foundation_0x0 = 0x15,
+};
+
+enum Sequence : int
+{
+  Sequence_Ready = 0,
+  Sequence_Guard = 1,
+  Sequence_Prone = 2,
+  Sequence_Walk = 3,
+  Sequence_FireUp = 4,
+  Sequence_Down = 5,
+  Sequence_Crawl = 6,
+  Sequence_Up = 7,
+  Sequence_FireProne = 8,
+  Sequence_Idle1 = 9,
+  Sequence_Idle2 = 10,
+  Sequence_Die1 = 11,
+  Sequence_Die2 = 12,
+  Sequence_Die3 = 13,
+  Sequence_Die4 = 14,
+  Sequence_Die5 = 15,
+  Sequence_Tread = 16,
+  Sequence_Swim = 17,
+  Sequence_WetIdle1 = 18,
+  Sequence_WetIdle2 = 19,
+  Sequence_WetDie1 = 20,
+  Sequence_WetDie2 = 21,
+  Sequence_WetAttack = 22,
+  Sequence_Hover = 23,
+  Sequence_Fly = 24,
+  Sequence_Tumble = 25,
+  Sequence_FireFly = 26,
+  Sequence_Deploy = 27,
+  Sequence_Deployed = 28,
+  Sequence_DeployedFire = 29,
+  Sequence_DeployedIdle = 30,
+  Sequence_Undeploy = 31,
+  Sequence_Cheer = 32,
+  Sequence_Paradrop = 33,
+  Sequence_AirDeathStart = 34,
+  Sequence_AirDeathFalling = 35,
+  Sequence_AirDeathFinish = 36,
+  Sequence_Panic = 37,
+  Sequence_Shovel = 38,
+  Sequence_Carry = 39,
+  Sequence_SecondaryFire = 40,
+  Sequence_SecondaryProne = 41,
+  Sequence_Nothing = -1
+};
+
+enum PipIndex : unsigned int
+{
+  PipIndex_Empty = 0,
+  PipIndex_Green = 1,
+  PipIndex_Yellow = 2,
+  PipIndex_White = 3,
+  PipIndex_Red = 4,
+  PipIndex_Blue = 5,
+  PipIndex_PersonEmpty = 6,
+  PipIndex_PersonGreen = 7,
+  PipIndex_PersonYellow = 8,
+  PipIndex_PersonWhite = 9,
+  PipIndex_PersonRed = 10,
+  PipIndex_PersonBlue = 11,
+  PipIndex_PersonPurple = 12
+};
+
+enum SequenceFacing : __int32
+{
+  SequenceFacing_N = 0x0,
+  SequenceFacing_NE = 0x1,
+  SequenceFacing_E = 0x2,
+  SequenceFacing_SE = 0x3,
+  SequenceFacing_S = 0x4,
+  SequenceFacing_SW = 0x5,
+  SequenceFacing_W = 0x6,
+  SequenceFacing_NW = 0x7,
+};
+
+enum RadBeamType : unsigned int
+{
+  RadBeamType_Temporal = 0,
+  RadBeamType_RadBeam = 1,
+  RadBeamType_Eruption = 2
+};
+
+enum GameMode : unsigned int
+{
+  GameMode_Campaign = 0x0,
+  GameMode_LAN = 0x3,
+  GameMode_Internet = 0x4,
+  GameMode_Skirmish = 0x5,
+};
+
+enum RadarEventType : int
+{
+  RadarEventType_Combat = 0,
+  RadarEventType_Noncombat = 1,
+  RadarEventType_DropZone = 2,
+  RadarEventType_BaseAttacked = 3,
+  RadarEventType_HarvesterAttacked = 4,
+  RadarEventType_EnemySensed = 5,
+  RadarEventType_UnitProduced = 6,
+  RadarEventType_UnitLost = 7,
+  RadarEventType_UnitRepaired = 8,
+  RadarEventType_BuildingInfiltrated = 9,
+  RadarEventType_BuildingCaptured = 10,
+  RadarEventType_BeaconPlaced = 11,
+  RadarEventType_SuperweaponDetected = 12,
+  RadarEventType_SuperweaponActivated = 13,
+  RadarEventType_BridgeRepaired = 14,
+  RadarEventType_GarrisonAbandoned = 15,
+  RadarEventType_AllyBaseAttacked = 16
+};
+
+enum VoxType : __int32
+{
+  VoxType_Standard = 0x0,
+  VoxType_Queue = 0x1,
+  VoxType_Interrupt = 0x2,
+  VoxType_QueuedInterrupt = 0x3,
+};
+
+enum VoxPriority : int
+{
+  VoxPriority_Low = 0,
+  VoxPriority_Normal = 1,
+  VoxPriority_Important = 2,
+  VoxPriority_Critical = 3
+};
+
+enum Powerup : unsigned int
+{
+  Powerup_Money = 0,
+  Powerup_Unit = 1,
+  Powerup_HealBase = 2,
+  Powerup_Cloak = 3,
+  Powerup_Explosion = 4,
+  Powerup_Napalm = 5,
+  Powerup_Squad = 6,
+  Powerup_Darkness = 7,
+  Powerup_Reveal = 8,
+  Powerup_Armor = 9,
+  Powerup_Speed = 10,
+  Powerup_Firepower = 11,
+  Powerup_ICBM = 12,
+  Powerup_Invulnerability = 13,
+  Powerup_Veteran = 14,
+  Powerup_IonStorm = 15,
+  Powerup_Gas = 16,
+  Powerup_Tiberium = 17,
+  Powerup_Pod = 18
+};
+
+enum JumpjetLocomotionClass_State
+{
+  JumpjetLocomotionClass_State_Grounded = 0,
+  JumpjetLocomotionClass_State_Ascending = 1,
+  JumpjetLocomotionClass_State_Hovering = 2,
+  JumpjetLocomotionClass_State_Cruising = 3,
+  JumpjetLocomotionClass_State_Descending = 4,
+  JumpjetLocomotionClass_State_Crashing = 5,
+  JumpjetLocomotionClass_State_Unknown = 6,
+};
+
+enum TunnelLocomotionClass_State
+{
+  TunnelLocomotionClass_State_Idle = 0,
+  TunnelLocomotionClass_State_PreDigIn = 1,
+  TunnelLocomotionClass_State_DiggingIn = 2,
+  TunnelLocomotionClass_State_DugIn = 3,
+  TunnelLocomotionClass_State_Digging = 4,
+  TunnelLocomotionClass_State_PreDigOut = 5,
+  TunnelLocomotionClass_State_DiggingOut = 6,
+  TunnelLocomotionClass_State_DugOut = 7
+};
+
+enum ChargeDrainState : int
+{
+  ChargeDrainState_None = -1,
+  ChargeDrainState_Charging = 0,
+  ChargeDrainState_Ready = 1,
+  ChargeDrainState_Draining = 2
+};
+
+enum LoadOptionsMode : unsigned int
+{
+  LoadOptionsMode_None = 0,
+  LoadOptionsMode_Load = 1,
+  LoadOptionsMode_Save = 2,
+  LoadOptionsMode_Delete = 3
+};
+
+enum AbstractTypeE : unsigned __int8
+{
+  AbstractTypeE_None = 0x0,
+  AbstractTypeE_Unit = 0x1,
+  AbstractTypeE_Aircraft = 0x2,
+  AbstractTypeE_AircraftType = 0x3,
+  AbstractTypeE_Anim = 0x4,
+  AbstractTypeE_AnimType = 0x5,
+  AbstractTypeE_Building = 0x6,
+  AbstractTypeE_BuildingType = 0x7,
+  AbstractTypeE_Bullet = 0x8,
+  AbstractTypeE_BulletType = 0x9,
+  AbstractTypeE_Campaign = 0xA,
+  AbstractTypeE_Cell = 0xB,
+  AbstractTypeE_Factory = 0xC,
+  AbstractTypeE_House = 0xD,
+  AbstractTypeE_HouseType = 0xE,
+  AbstractTypeE_Infantry = 0xF,
+  AbstractTypeE_InfantryType = 0x10,
+  AbstractTypeE_Isotile = 0x11,
+  AbstractTypeE_IsotileType = 0x12,
+  AbstractTypeE_BuildingLight = 0x13,
+  AbstractTypeE_Overlay = 0x14,
+  AbstractTypeE_OverlayType = 0x15,
+  AbstractTypeE_Particle = 0x16,
+  AbstractTypeE_ParticleType = 0x17,
+  AbstractTypeE_ParticleSystem = 0x18,
+  AbstractTypeE_ParticleSystemType = 0x19,
+  AbstractTypeE_Script = 0x1A,
+  AbstractTypeE_ScriptType = 0x1B,
+  AbstractTypeE_Side = 0x1C,
+  AbstractTypeE_Smudge = 0x1D,
+  AbstractTypeE_SmudgeType = 0x1E,
+  AbstractTypeE_Special = 0x1F,
+  AbstractTypeE_SuperWeaponType = 0x20,
+  AbstractTypeE_TaskForce = 0x21,
+  AbstractTypeE_Team = 0x22,
+  AbstractTypeE_TeamType = 0x23,
+  AbstractTypeE_Terrain = 0x24,
+  AbstractTypeE_TerrainType = 0x25,
+  AbstractTypeE_Trigger = 0x26,
+  AbstractTypeE_TriggerType = 0x27,
+  AbstractTypeE_UnitType = 0x28,
+  AbstractTypeE_VoxelAnim = 0x29,
+  AbstractTypeE_VoxelAnimType = 0x2A,
+  AbstractTypeE_Wave = 0x2B,
+  AbstractTypeE_Tag = 0x2C,
+  AbstractTypeE_TagType = 0x2D,
+  AbstractTypeE_Tiberium = 0x2E,
+  AbstractTypeE_Action = 0x2F,
+  AbstractTypeE_Event = 0x30,
+  AbstractTypeE_WeaponType = 0x31,
+  AbstractTypeE_WarheadType = 0x32,
+  AbstractTypeE_Waypoint = 0x33,
+  AbstractTypeE_Abstract = 0x34,
+  AbstractTypeE_Tube = 0x35,
+  AbstractTypeE_LightSource = 0x36,
+  AbstractTypeE_EMPulse = 0x37,
+  AbstractTypeE_TacticalMap = 0x38,
+  AbstractTypeE_Super = 0x39,
+  AbstractTypeE_AITrigger = 0x3A,
+  AbstractTypeE_AITriggerType = 0x3B,
+  AbstractTypeE_Neuron = 0x3C,
+  AbstractTypeE_FoggedObject = 0x3D,
+  AbstractTypeE_AlphaShape = 0x3E,
+  AbstractTypeE_VeinholeMonster = 0x3F,
+  AbstractTypeE_NavyType = 0x40,
+  AbstractTypeE_SpawnManager = 0x41,
+  AbstractTypeE_CaptureManager = 0x42,
+  AbstractTypeE_Parasite = 0x43,
+  AbstractTypeE_Bomb = 0x44,
+  AbstractTypeE_RadSite = 0x45,
+  AbstractTypeE_Temporal = 0x46,
+  AbstractTypeE_Airstrike = 0x47,
+  AbstractTypeE_SlaveManager = 0x48,
+  AbstractTypeE_DiskLaser = 0x49,
+};
+
+enum MissionE : unsigned __int8
+{
+  MissionE_None = -1,
+  MissionE_Sleep = 0,
+  MissionE_Attack = 1,
+  MissionE_Move = 2,
+  MissionE_QMove = 3,
+  MissionE_Retreat = 4,
+  MissionE_Guard = 5,
+  MissionE_Sticky = 6,
+  MissionE_Enter = 7,
+  MissionE_Capture = 8,
+  MissionE_Eaten = 9,
+  MissionE_Harvest = 10,
+  MissionE_Area_Guard = 11,
+  MissionE_Return = 12,
+  MissionE_Stop = 13,
+  MissionE_Ambush = 14,
+  MissionE_Hunt = 15,
+  MissionE_Unload = 16,
+  MissionE_Sabotage = 17,
+  MissionE_Construction = 18,
+  MissionE_Selling = 19,
+  MissionE_Repair = 20,
+  MissionE_Rescue = 21,
+  MissionE_Missile = 22,
+  MissionE_Harmless = 23,
+  MissionE_Open = 24,
+  MissionE_Patrol = 25,
+  MissionE_ParadropApproach = 26,
+  MissionE_ParadropOverfly = 27,
+  MissionE_Wait = 28,
+  MissionE_AttackMove = 29,
+  MissionE_SpyplaneApproach = 30,
+  MissionE_SpyplaneOverfly = 31
+};
+
+enum TextPrintType : __int32
+{
+  TextPrintType_LASTPOINT = 0x0,
+  TextPrintType_LASTSHADOW = 0x0,
+  TextPrintType_Point6 = 0x1,
+  TextPrintType_Point8 = 0x2,
+  TextPrintType_Point3 = 0x3,
+  TextPrintType_Led = 0x4,
+  TextPrintType_Vcr = 0x5,
+  TextPrintType_Point6Grad = 0x6,
+  TextPrintType_Map = 0x7,
+  TextPrintType_Metal12 = 0x8,
+  TextPrintType_Efnt = 0x9,
+  TextPrintType_Type = 0xA,
+  TextPrintType_Score = 0xB,
+  TextPrintType_Fonts = 0xF,
+  TextPrintType_NoShadow = 0x10,
+  TextPrintType_DropShadow = 0x20,
+  TextPrintType_FullShadow = 0x40,
+  TextPrintType_LightShadow = 0x80,
+  TextPrintType_Center = 0x100,
+  TextPrintType_Right = 0x200,
+  TextPrintType_Background = 0x400,
+  TextPrintType_MediumColor = 0x1000,
+  TextPrintType_BrightColor = 0x2000,
+  TextPrintType_UseGradPal = 0x4000,
+  TextPrintType_UnknownColor = 0x8000,
+  TextPrintType_GradAll = 0xF000,
+};
+
+enum __bitmask EditFlag : int
+{
+	EditFlag_Alpha = 0x1,
+	EditFlag_Digit = 0x2,
+	EditFlag_Other = 0x4,
+	EditFlag_ToUpper = 0x8
+};
+
+enum __bitmask SpotlightFlags : unsigned int
+{
+  SpotlightFlags_NoColor = 0x1,
+  SpotlightFlags_NoRed = 0x2,
+  SpotlightFlags_NoGreen = 0x4,
+  SpotlightFlags_NoBlue = 0x8
+};
+
+enum __bitmask ScenarioFlags : unsigned int
+{
+  ScenarioFlags_bit00 = 0x1,
+  ScenarioFlags_bit01 = 0x2,
+  ScenarioFlags_bit02 = 0x4,
+  ScenarioFlags_bit03 = 0x8,
+  ScenarioFlags_CTFMode = 0x10,
+  ScenarioFlags_Inert = 0x20,
+  ScenarioFlags_TiberiumGrows = 0x40,
+  ScenarioFlags_TiberiumSpreads = 0x80,
+  ScenarioFlags_MCVDeploy = 0x100,
+  ScenarioFlags_InitialVeteran = 0x200,
+  ScenarioFlags_FixedAlliance = 0x400,
+  ScenarioFlags_HarvesterImmune = 0x800,
+  ScenarioFlags_FogOfWar = 0x1000,
+  ScenarioFlags_bit13 = 0x2000,
+  ScenarioFlags_TiberiumExplosive = 0x4000,
+  ScenarioFlags_DestroyableBridges = 0x8000,
+  ScenarioFlags_Meteorites = 0x10000,
+  ScenarioFlags_IonStorms = 0x20000,
+  ScenarioFlags_Visceroids = 0x40000,
+  ScenarioFlags_bit19 = 0x80000,
+  ScenarioFlags_bit20 = 0x100000,
+  ScenarioFlags_bit21 = 0x200000,
+  ScenarioFlags_bit22 = 0x400000,
+  ScenarioFlags_bit23 = 0x800000,
+  ScenarioFlags_bit24 = 0x1000000,
+  ScenarioFlags_bit25 = 0x2000000,
+  ScenarioFlags_bit26 = 0x4000000,
+  ScenarioFlags_bit27 = 0x8000000,
+  ScenarioFlags_bit28 = 0x10000000,
+  ScenarioFlags_bit29 = 0x20000000,
+  ScenarioFlags_bit30 = 0x40000000,
+  ScenarioFlags_bit31 = 0x80000000,
+};
+
+enum __bitmask Occupations : unsigned int
+{
+  Occupations_SubCenter = 0x1,
+  Occupations_SubTop = 0x2,
+  Occupations_SubRight = 0x4,
+  Occupations_SubLeft = 0x8,
+  Occupations_SubDown = 0x10,
+  Occupations_Units = 0x20,
+  Occupations_Aircrafts = 0x40,
+  Occupations_Buildings = 0x80,
+};
+
+enum AITriggerConditionComparatorType : unsigned int
+{
+	Less = 0,
+	LessOrEqual = 1,
+	Equal = 2,
+	GreaterOrEqual = 3,
+	Greater = 4,
+	NotEqual = 5
+};
+
+// TODO ENUM
+
+struct __declspec(align(4)) VectorBase
+{
+  VectorBase_vtbl *__vftable;
+};
+
+struct VectorBase_vtbl
+{
+  void (__thiscall *~VectorBase)(VectorBase *this);
+  bool (__thiscall *OperatorEqual)(VectorBase *this, VectorBase *);
+};
+
+struct VectorBase_ELE : VectorBase {};
+
+struct VectorBase_ELE_vtbl : VectorBase_vtbl
+{
+  bool (__thiscall *SetCapacity)(VectorBase_ELE *this, int, void *);
+  void (__thiscall *Clear)(VectorBase_ELE *this);
+  int (__thiscall *FindItemIndex)(VectorBase_ELE *this, void *);
+  int (__thiscall *GetItemIndex)(VectorBase_ELE *this, void *);
+  void *(__thiscall *GetItem)(VectorBase_ELE *this, void *, int);
+};
+
+struct VectorBase_PTR : VectorBase {};
+
+struct VectorBase_PTR_vtbl : VectorBase_vtbl
+{
+  bool (__thiscall *SetCapacity)(VectorBase_PTR *this, int, void **);
+  void (__thiscall *Clear)(VectorBase_PTR *this);
+  int (__thiscall *FindItemIndex)(VectorBase_PTR *this, void **);
+  int (__thiscall *GetItemIndex)(VectorBase_PTR *this, void **);
+  void *(__thiscall *GetItem)(VectorBase_PTR *this, int);
+};
+
+struct VectorAddon
+{
+  int Capacity;
+  bool IsInitialized;
+  bool IsAllocated;
+};
+
+struct DynamicAddon
+{
+  int Count;
+  int CapacityIncrement;
+};
+
+struct TypeListAddon
+{
+  int unknown_18;
+};
+
+struct CRCEngine
+{
+  int CRC;
+  int Index;
+  int CompositeStagingBuffer;
+};
+
+union Union_DDD_D_SURFACE_DESC2_lPitch
+{
+  int lPitch;
+  unsigned int dwLinearSize;
+};
+
+union Union_DDD_D_SURFACE_DESC2_dw
+{
+  unsigned int dwMipMapCount;
+  unsigned int dwRefreshRate;
+  unsigned int dwSrcVBHandle;
+};
+
+union Union_D_D_PIXEL_FORMAT_dw1
+{
+  unsigned int dwRGBBitCount;
+  unsigned int dwYUVBitCount;
+  unsigned int dwZBufferBitDepth;
+  unsigned int dwAlphaBitDepth;
+  unsigned int dwLuminanceBitCount;
+  unsigned int dwBumpBitCount;
+  unsigned int dwPrivateFormatBitCount;
+};
+
+union Union_D_D_PIXEL_FORMAT_dw2
+{
+  unsigned int dwRBitMask;
+  unsigned int dwYBitMask;
+  unsigned int dwStencilBitDepth;
+  unsigned int dwLuminanceBitMask;
+  unsigned int dwBumpDuBitMask;
+  unsigned int dwOperations;
+};
+
+struct SUR_D_D_PIXEL_FORMAT_unnamed_tag_u_type_MultiSampleCaps
+{
+  unsigned __int16 wFlipMSTypes;
+  unsigned __int16 wBltMSTypes;
+};
+
+union Union_D_D_PIXEL_FORMAT_dw3
+{
+  unsigned int dwGBitMask;
+  unsigned int dwUBitMask;
+  unsigned int dwZBitMask;
+  unsigned int dwBumpDvBitMask;
+  SUR_D_D_PIXEL_FORMAT_unnamed_tag_u_type_MultiSampleCaps MultiSampleCaps;
+};
+
+union Union_D_D_PIXEL_FORMAT_dw4
+{
+  unsigned int dwBBitMask;
+  unsigned int dwVBitMask;
+  unsigned int dwStencilBitMask;
+  unsigned int dwBumpLuminanceBitMask;
+};
+
+union Union_D_D_PIXEL_FORMAT_dw5
+{
+  unsigned int dwRGBAlphaBitMask;
+  unsigned int dwYUVAlphaBitMask;
+  unsigned int dwLuminanceAlphaBitMask;
+  unsigned int dwRGBZBitMask;
+  unsigned int dwYUVZBitMask;
+};
+
+struct SUR_D_D_PIXEL_FORMAT
+{
+  unsigned int dwSize;
+  unsigned int dwFlags;
+  unsigned int dwFourCC;
+  Union_D_D_PIXEL_FORMAT_dw1 D_D_PIXEL_FORMAT_dw1;
+  Union_D_D_PIXEL_FORMAT_dw2 D_D_PIXEL_FORMAT_dw2;
+  Union_D_D_PIXEL_FORMAT_dw3 D_D_PIXEL_FORMAT_dw3;
+  Union_D_D_PIXEL_FORMAT_dw4 D_D_PIXEL_FORMAT_dw4;
+  Union_D_D_PIXEL_FORMAT_dw5 D_D_PIXEL_FORMAT_dw5;
+};
+
+union Union_DDD_D_SURFACE_DESC2_D_D_PIXEL_FORMAT
+{
+  SUR_D_D_PIXEL_FORMAT ddpfPixelFormat;
+  unsigned int dwFVF;
+};
+
+struct SUR_D_D_SCAPS2
+{
+  unsigned int dwCaps;
+  unsigned int dwCaps2;
+  unsigned int dwCaps3;
+  unsigned int dwCaps4;
+};
+
+struct SUR_D_D_COLOR_KEY
+{
+  unsigned int dwColorSpaceLowValue;
+  unsigned int dwColorSpaceHighValue;
+};
+
+union Union_DDD_D_SURFACE_DESC2_D_D_COLOR_KEY
+{
+  SUR_D_D_COLOR_KEY ddckCKDestOverlay;
+  unsigned int dwEmptyFaceColor;
+};
+
+struct SUR_D_D_SURFACE_DESC2
+{
+  unsigned int dwSize;
+  unsigned int dwFlags;
+  unsigned int dwHeight;
+  unsigned int dwWidth;
+  Union_DDD_D_SURFACE_DESC2_lPitch DDD_D_SURFACE_DESC2_lPitch;
+  unsigned int dwBackBufferCount;
+  Union_DDD_D_SURFACE_DESC2_dw DDD_D_SURFACE_DESC2_dw;
+  unsigned int dwAlphaBitDepth;
+  unsigned int dwReserved;
+  void *lpSurface;
+  Union_DDD_D_SURFACE_DESC2_D_D_COLOR_KEY DDD_D_SURFACE_DESC2_D_D_COLOR_KEY;
+  SUR_D_D_COLOR_KEY ddckCKDestBlt;
+  SUR_D_D_COLOR_KEY ddckCKSrcOverlay;
+  SUR_D_D_COLOR_KEY ddckCKSrcBlt;
+  Union_DDD_D_SURFACE_DESC2_D_D_PIXEL_FORMAT DDD_D_SURFACE_DESC2_D_D_PIXEL_FORMAT;
+  SUR_D_D_SCAPS2 ddsCaps;
+  unsigned int dwTextureStage;
+};
+
+struct _GUID
+{
+  unsigned int Data1;
+  unsigned __int16 Data2;
+  unsigned __int16 Data3;
+  unsigned __int8 Data4[8];
+};
+
+struct Large_Int_unnamed_type_s
+{
+  unsigned int LowPart;
+  int HighPart;
+};
+
+struct Large_Int_unnamed_type_u
+{
+  unsigned int LowPart;
+  int HighPart;
+};
+
+struct U_Large_Int_unnamed_type_s
+{
+  unsigned int LowPart;
+  unsigned int HighPart;
+};
+
+struct U_Large_Int_unnamed_type_u
+{
+  unsigned int LowPart;
+  unsigned int HighPart;
+};
+
+union Union_Large_Int
+{
+  Large_Int_unnamed_type_s type_s;
+  Large_Int_unnamed_type_u type_u;
+  __int64 QuadPart;
+};
+
+union Union_U_Large_Int
+{
+  U_Large_Int_unnamed_type_s type_s;
+  U_Large_Int_unnamed_type_u type_u;
+  unsigned __int64 QuadPart;
+};
+
+struct Tag_FILETIME
+{
+  unsigned int dwLowDateTime;
+  unsigned int dwHighDateTime;
+};
+
+struct Vector2D_short
+{
+  __int16 X;
+  __int16 Y;
+};
+typedef Vector2D_short CellStruct;
+
+struct Vector2D_int
+{
+  int X;
+  int Y;
+};
+typedef Vector2D_int Point2D;
+
+struct Vector3D_int : Vector2D_int
+{
+  int Z;
+};
+typedef Vector3D_int CoordStruct;
+
+struct Vector3D_float
+{
+  float X;
+  float Y;
+  float Z;
+};
+
+struct Vector3D_double
+{
+  double X;
+  double Y;
+  double Z;
+};
+typedef Vector3D_double BulletVelocity;
+
+struct Vector4D_float : Vector3D_float
+{
+  float W;
+};
+typedef Vector4D_float Quaternion;
+
+struct RectangleStruct : Vector2D_int
+{
+  int Width;
+  int Height;
+};
+
+struct RGBClass
+{
+  unsigned __int8 Red;
+  unsigned __int8 Green;
+  unsigned __int8 Blue;
+};
+
+struct TintStruct
+{
+  int Red;
+  int Green;
+  int Blue;
+};
+
+struct FrameTimer
+{
+  int buffer;
+};
+
+struct TimerStruct_FrameTimer
+{
+  int StartTime;
+  FrameTimer CurrentTime;
+  int TimeLeft;
+};
+typedef TimerStruct_FrameTimer CDTimerClass;
+
+struct SystemTimer
+{
+  int buffer;
+};
+
+struct TimerStruct_SystemTimer
+{
+  int StartTime;
+  SystemTimer CurrentTime;
+  int TimeLeft;
+};
+typedef TimerStruct_SystemTimer SysTimerClass;
+
+struct IndexBitfield_TL_HouseClass_PTR_TR_
+{
+  unsigned int data;
+};
+
+struct ColorStruct
+{
+  unsigned __int8 R;
+  unsigned __int8 G;
+  unsigned __int8 B;
+};
+
+struct BaseNodeClass
+{
+  int BuildingTypeIndex;
+  CellStruct MapCoords;
+  bool Placed;
+  int Attempts;
+};
+
+struct VectorBase_BaseNodeClass : VectorBase_ELE
+{
+  BaseNodeClass *Items;
+};
+struct VectorBase_BaseNodeClass_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_BaseNodeClass : VectorBase_BaseNodeClass, VectorAddon {};
+struct VectorClass_BaseNodeClass_vtbl : VectorBase_BaseNodeClass_vtbl {};
+struct DynamicVectorClass_BaseNodeClass : VectorClass_BaseNodeClass, DynamicAddon {};
+struct DynamicVectorClass_BaseNodeClass_vtbl : VectorClass_BaseNodeClass_vtbl {};
+
+struct WaypointClass
+{
+  CoordStruct Coords;
+};
+
+struct VectorBase_WaypointClass : VectorBase_ELE
+{
+  WaypointClass *Items;
+};
+struct VectorBase_WaypointClass_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_WaypointClass : VectorBase_WaypointClass, VectorAddon {};
+struct VectorClass_WaypointClass_vtbl : VectorBase_WaypointClass_vtbl {};
+struct DynamicVectorClass_WaypointClass : VectorClass_WaypointClass, DynamicAddon {};
+struct DynamicVectorClass_WaypointClass_vtbl : VectorClass_WaypointClass_vtbl {};
+
+struct StorageClass
+{
+  float Tiberium1;
+  float Tiberium2;
+  float Tiberium3;
+  float Tiberium4;
+};
+
+struct UnitTrackerClass
+{
+  int UnitTotals[512];
+  int UnitCount;
+  int InNetworkFormat;
+};
+
+struct ZoneInfoStruct
+{
+  int Aircraft;
+  int Armor;
+  int Infantry;
+};
+
+struct VectorBase_int : VectorBase_ELE
+{
+  int *Items;
+};
+struct VectorBase_int_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_int : VectorBase_int, VectorAddon {};
+struct VectorClass_int_vtbl : VectorBase_int_vtbl {};
+struct DynamicVectorClass_int : VectorClass_int, DynamicAddon {};
+struct DynamicVectorClass_int_vtbl : VectorClass_int_vtbl {};
+struct TypeList_int : DynamicVectorClass_int, TypeListAddon {};
+struct TypeList_int_vtbl : DynamicVectorClass_int_vtbl {};
+
+struct CounterClass : VectorClass_int
+{
+  int Total;
+};
+struct CounterClass_vtbl : VectorClass_int_vtbl {};
+
+struct FixedString_TL_25_A_char_TR_
+{
+  char chars[25];
+};
+
+struct VocClassHeader
+{
+  VocClassHeader *Next;
+  VocClassHeader *Prev;
+  unsigned int Magic;
+};
+
+struct VolumeStruct
+{
+  int Volume;
+  unsigned int unknown_4;
+  int unknown_int_8;
+  int unknown_int_C;
+  int unknown_int_10;
+  int unknown_int_14;
+  unsigned int unknown_18;
+  int unknown_int_1C;
+};
+
+struct VocClass
+{
+  VocClassHeader Header;
+  int SamplesOK;
+  SoundControl Control;
+  SoundType Type;
+  VolumeStruct Volume;
+  unsigned int unknown_38;
+  unsigned int unknown_3C;
+  SoundPriority Priority;
+  unsigned int unknown_44;
+  int Limit;
+  int Loop;
+  int Range;
+  float MinVolume;
+  int MinDelay;
+  int MaxDelay;
+  int MinFDelta;
+  int MaxFDelta;
+  int VShift;
+  char Name[32];
+  unsigned int unknown_8C;
+  unsigned int unknown_90;
+  unsigned int unknown_94;
+  unsigned int unknown_98;
+  unsigned int unknown_9C;
+  unsigned int unknown_A0;
+  unsigned int unknown_A4;
+  unsigned int unknown_A8;
+  unsigned int unknown_AC;
+  unsigned int unknown_B0;
+  int SampleIndex[32];
+  int NumSamples;
+  int Attack;
+  int Decay;
+  unsigned int unknown_140;
+  unsigned int unknown_144;
+};
+
+struct AudioIDXEntry
+{
+  char Name[16];
+  int Offset;
+  int Size;
+  unsigned int SampleRate;
+  unsigned int Flags;
+  unsigned int ChunkSize;
+};
+
+struct __declspec(align(4)) MemoryBuffer
+{
+  void *Buffer;
+  int Size;
+  bool Allocated;
+};
+
+struct LineTrailNode
+{
+  CoordStruct Position;
+  int Value;
+};
+
+struct SHPStruct
+{
+  unsigned __int16 Type;
+  __int16 Width;
+  __int16 Height;
+  __int16 Frames;
+};
+
+struct SHPFrame
+{
+  __int16 Left;
+  __int16 Top;
+  __int16 Width;
+  __int16 Height;
+  unsigned int Flags;
+  ColorStruct Color;
+  unsigned int unknown_10;
+  int Offset;
+};
+
+struct SHPFile : SHPStruct
+{
+  SHPFrame FirstFrame;
+};
+
+union Union_Matrix3D_Vector4D
+{
+  Vector4D_float Row[3];
+  float row[3][4];
+  float Data[12];
+};
+
+struct Matrix3D
+{
+  Union_Matrix3D_Vector4D Matrix3D_Vector4D;
+};
+
+struct __declspec(align(4)) VoxelSectionHeader
+{
+  int limb_number;
+  int unk1;
+  char unk2;
+};
+
+struct VoxelSectionTailer
+{
+  int span_start_off;
+  int span_end_off;
+  int span_data_off;
+  float HVAMultiplier;
+  Matrix3D TransformationMatrix;
+  Vector3D_float Bounds[8];
+  char size_X;
+  char size_Y;
+  char size_Z;
+  char NormalsMode;
+};
+
+struct VoxLib
+{
+  bool Initialized;
+  unsigned int CountHeaders;
+  unsigned int CountTailers;
+  unsigned int TotalSize;
+  VoxelSectionHeader *HeaderData;
+  VoxelSectionTailer *TailerData;
+  unsigned __int8 *BodyData;
+};
+
+struct MotLib
+{
+  bool LoadedFailed;
+  int LayerCount;
+  int FrameCount;
+  Matrix3D *Matrixes;
+};
+
+struct VoxelStruct
+{
+  VoxLib *VXL;
+  MotLib *HVA;
+};
+
+struct VoxelCacheStruct
+{
+  __int16 X;
+  __int16 Y;
+  unsigned __int16 Width;
+  unsigned __int16 Height;
+  void *Buffer;
+};
+
+struct MainVoxelIndexKey
+{
+  unsigned __int32 FrameIndex : 5;
+  unsigned __int32 RampType : 5;
+  unsigned __int32 bitfield_10 : 6;
+  unsigned __int32 UseAuxVoxel : 1;
+  unsigned __int32 bitfield_17 : 15;
+};
+
+struct IndexClass_TL_MainVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement
+{
+  MainVoxelIndexKey ID;
+  VoxelCacheStruct *Data;
+};
+
+struct IndexClass_TL_MainVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_
+{
+  IndexClass_TL_MainVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement *IndexTable;
+  int IndexCount;
+  int IndexSize;
+  bool IsSorted;
+  char padding[3];
+  IndexClass_TL_MainVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement *Archive;
+};
+
+struct TurretWeaponVoxelIndexKey
+{
+  unsigned __int32 Facing : 5;
+  unsigned __int32 HasTurretOffset : 5;
+  unsigned __int32 bitfield_10 : 6;
+  unsigned __int32 FrameIndex : 8;
+  unsigned __int32 TurretWeaponIndex : 8;
+};
+
+struct IndexClass_TL_TurretWeaponVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement
+{
+  TurretWeaponVoxelIndexKey ID;
+  VoxelCacheStruct *Data;
+};
+
+struct IndexClass_TL_TurretWeaponVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_
+{
+  IndexClass_TL_TurretWeaponVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement *IndexTable;
+  int IndexCount;
+  int IndexSize;
+  bool IsSorted;
+  char padding[3];
+  IndexClass_TL_TurretWeaponVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement *Archive;
+};
+
+struct ShadowVoxelIndexKey
+{
+  unsigned __int32 Data : 32;
+};
+
+struct IndexClass_TL_ShadowVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement
+{
+  ShadowVoxelIndexKey ID;
+  VoxelCacheStruct *Data;
+};
+
+struct IndexClass_TL_ShadowVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_
+{
+  IndexClass_TL_ShadowVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement *IndexTable;
+  int IndexCount;
+  int IndexSize;
+  bool IsSorted;
+  char padding[3];
+  IndexClass_TL_ShadowVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement *Archive;
+};
+
+struct TurretBarrelVoxelIndexKey
+{
+  unsigned __int32 Facing : 5;
+  unsigned __int32 HasTurretOffset : 5;
+  unsigned __int32 bitfield_10 : 6;
+  unsigned __int32 FrameIndex : 8;
+  unsigned __int32 bitfield_24 : 8;
+};
+
+struct IndexClass_TL_TurretBarrelVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement
+{
+  TurretBarrelVoxelIndexKey ID;
+  VoxelCacheStruct *Data;
+};
+
+struct IndexClass_TL_TurretBarrelVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_
+{
+  IndexClass_TL_TurretBarrelVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement *IndexTable;
+  int IndexCount;
+  int IndexSize;
+  bool IsSorted;
+  char padding[3];
+  IndexClass_TL_TurretBarrelVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_NodeElement *Archive;
+};
+
+struct StageClass
+{
+  int Value;
+  bool HasChanged;
+  CDTimerClass Timer;
+  int Rate;
+  int Step;
+};
+
+struct BounceClass
+{
+  double Elasticity;
+  double Gravity;
+  double MaxVelocity;
+  Vector3D_float Coords;
+  Vector3D_float Velocity;
+  Quaternion CurrentAngle;
+  Quaternion AngularVelocity;
+};
+
+struct RandomStruct
+{
+  int Min;
+  int Max;
+};
+
+struct ScriptActionNode
+{
+  int Action;
+  int Argument;
+};
+
+struct ReservedVoxelIndexKey
+{
+  unsigned __int32 bitfield_0 : 10;
+  unsigned __int32 ReservedIndex : 6;
+  unsigned __int32 bitfield_16 : 16;
+};
+
+union Union_VoxelIndexKey
+{
+  MainVoxelIndexKey MainVoxel;
+  TurretWeaponVoxelIndexKey TurretWeapon;
+  ShadowVoxelIndexKey Shadow;
+  TurretBarrelVoxelIndexKey TurretBarrel;
+  ReservedVoxelIndexKey Reserved;
+};
+
+struct __declspec(align(4)) FlashData
+{
+  int DurationRemaining;
+  bool FlashingNow;
+};
+
+struct VeterancyStruct
+{
+  float Veterancy;
+};
+
+struct DirStruct
+{
+  unsigned __int16 Raw;
+  unsigned __int16 Padding;
+};
+
+struct FacingClass
+{
+  DirStruct DesiredFacing;
+  DirStruct StartFacing;
+  CDTimerClass RotationTimer;
+  DirStruct ROT;
+};
+
+struct __declspec(align(8)) TransitionTimer
+{
+  double Rate1;
+  CDTimerClass ActionTimer;
+  unsigned int Rate2;
+  bool State1;
+  bool State2;
+};
+
+struct TurretControl
+{
+  int Travel;
+  int CompressFrames;
+  int RecoverFrames;
+  int HoldFrames;
+};
+
+struct RecoilData
+{
+  TurretControl Turret;
+  float TravelPerFrame;
+  float TravelSoFar;
+  RecoilData_RecoilState State;
+  int TravelFramesLeft;
+};
+
+struct BulletData
+{
+  CDTimerClass UnknownTimer;
+  CDTimerClass ArmTimer;
+  CoordStruct Location;
+  int Distance;
+};
+
+struct BytePalette
+{
+  ColorStruct Entries[256];
+};
+
+struct LTRBStruct : RectangleStruct {};
+
+struct Crate
+{
+  CDTimerClass CrateTimer;
+  CellStruct Location;
+};
+
+struct CellLevelPassabilityStruct
+{
+  char CellPassability;
+  char CellLevel;
+  unsigned __int16 ZoneArrayIndex;
+};
+
+struct LevelAndPassabilityStruct2
+{
+  unsigned __int16 Indexes[3];
+  unsigned __int16 ZoneArrayIndex;
+  char CellLevel;
+  char field_9;
+};
+
+struct RateTimer : CDTimerClass
+{
+  int Rate;
+};
+
+struct __declspec(align(4)) RadarEventClass
+{
+  RadarEventType Type;
+  int RadarX;
+  int RadarY;
+  float Speed;
+  float RotationValue;
+  float RotationSpeed;
+  float ColorValue;
+  float ColorSpeed;
+  CellStruct MapCoords;
+  CDTimerClass DurationTimer;
+  CDTimerClass VisibilityTimer;
+  bool Rotating;
+  bool Visible;
+};
+
+struct Theater
+{
+  char ID[16];
+  char UIName[32];
+  char ControlFileName[10];
+  char ArtFileName[10];
+  char PaletteFileName[10];
+  char Extension[4];
+  char MMExtension[4];
+  char Letter[2];
+  float RadarTerrainBrightness;
+  float unknown_float_5C;
+  float unknown_float_60;
+  float unknown_float_64;
+  int unknown_int_68;
+  int unknown_int_6C;
+};
+
+struct IonBlastClass
+{
+  CoordStruct Location;
+  int Lifetime;
+  int DisableIonBeam;
+};
+
+struct VoxClass
+{
+  char Name[40];
+  float Volume;
+  char Yuri[9];
+  char Russian[9];
+  char Allied[9];
+  VoxPriority Priority;
+  VoxType Type;
+  int unknown_int_50;
+};
+
+struct DifficultyStruct
+{
+  double Firepower;
+  double GroundSpeed;
+  double AirSpeed;
+  double Armor;
+  double ROF;
+  double Cost;
+  double BuildTime;
+  double RepairDelay;
+  double BuildDelay;
+  bool BuildSlowdown;
+  bool DestroyWalls;
+  bool ContentScan;
+  unsigned __int8 unused_4B[5];
+};
+
+struct Randomizer
+{
+  bool unknown_00;
+  int Next1;
+  int Next2;
+  unsigned int Table[250];
+};
+
+struct Variable
+{
+  char Name[40];
+  char Value;
+};
+
+struct LightingStruct
+{
+  TintStruct Tint;
+  int Ground;
+  int Level;
+};
+
+class ConvertClass
+{
+  ConvertClass_vtbl *__vftable;
+  int BytesPerPixel;
+  struct Blitter *Blitters[50];
+  struct RLEBlitter *RLEBlitters[39];
+  int ShadeCount;
+  void *FullColorData;
+  void *PaletteData;
+  void *ByteColorData;
+  unsigned int CurrentZRemap;
+  unsigned int HalfTranslucencyMask;
+  unsigned int QuatTranslucencyMask;
+};
+
+struct ConvertClass_vtbl
+{
+  void (__thiscall *~ConvertClass)(ConvertClass *this);
+};
+
+class LightConvertClass : ConvertClass
+{
+  RGBClass *UsedPalette1;
+  RGBClass *UsedPalette2;
+  unsigned __int8 *IndexesToIgnore;
+  int RefCount;
+  TintStruct Color1;
+  TintStruct Color2;
+  bool Tinted;
+  unsigned __int8 align_1B1[3];
+};
+
+struct LightConvertClass_vtbl : ConvertClass_vtbl
+{
+  void (__thiscall *UpdateColors)(LightConvertClass *this, int, int, int, bool);
+};
+
+struct ColorScheme
+{
+  int ArrayIndex;
+  BytePalette Colors;
+  char *ID;
+  ColorStruct BaseColor;
+  LightConvertClass *LightConvert;
+  int ShadeCount;
+  unsigned __int8 unknown_314[28];
+  int MainShadeIndex;
+  unsigned __int8 unknown_334[8];
+};
+
+struct VectorBase_ColorScheme_PTR : VectorBase_PTR
+{
+  ColorScheme **Items;
+};
+struct VectorBase_ColorScheme_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ColorScheme_PTR : VectorBase_ColorScheme_PTR, VectorAddon {};
+struct VectorClass_ColorScheme_PTR_vtbl : VectorBase_ColorScheme_PTR_vtbl {};
+struct DynamicVectorClass_ColorScheme_PTR : VectorClass_ColorScheme_PTR, DynamicAddon {};
+struct DynamicVectorClass_ColorScheme_PTR_vtbl : VectorClass_ColorScheme_PTR_vtbl {};
+
+struct In_addr_unnamed_type_un_u_b
+{
+  unsigned __int8 s_b1;
+  unsigned __int8 s_b2;
+  unsigned __int8 s_b3;
+  unsigned __int8 s_b4;
+};
+
+struct In_addr_unnamed_type_un_u_w
+{
+  unsigned __int16 s_w1;
+  unsigned __int16 s_w2;
+};
+
+union Union_In_addr_unnamed_type_un
+{
+  In_addr_unnamed_type_un_u_b S_un_b;
+  In_addr_unnamed_type_un_u_w S_un_w;
+  unsigned int S_addr;
+};
+
+struct In_addr
+{
+  Union_In_addr_unnamed_type_un S_un;
+};
+
+struct TagSTATSTG
+{
+  wchar_t *pwcsName;
+  unsigned int type;
+  Union_U_Large_Int cbSize;
+  Tag_FILETIME mtime;
+  Tag_FILETIME ctime;
+  Tag_FILETIME atime;
+  unsigned int grfMode;
+  unsigned int grfLocksSupported;
+  _GUID clsid;
+  unsigned int grfStateBits;
+  unsigned int reserved;
+};
+
+struct __declspec(align(4)) Tag_WIN32_FIND_DATAA
+{
+  unsigned int dwFileAttributes;
+  Tag_FILETIME ftCreationTime;
+  Tag_FILETIME ftLastAccessTime;
+  Tag_FILETIME ftLastWriteTime;
+  unsigned int nFileSizeHigh;
+  unsigned int nFileSizeLow;
+  unsigned int dwReserved0;
+  unsigned int dwReserved1;
+  char cFileName[260];
+  char cAlternateFileName[14];
+};
+
+union Union_HouseClass_StartingLocation
+{
+  int StartingPoint;
+  CellStruct StartingCell;
+};
+
+class FileClass
+{
+  FileClass_vtbl *__vftable;
+  bool SkipCDCheck;
+  unsigned __int8 padding_5[3];
+};
+
+struct FileClass_vtbl
+{
+  void (__thiscall *~FileClass)(FileClass *this);
+  char *(__thiscall *GetFileName)(FileClass *this);
+  char *(__thiscall *SetFileName)(FileClass *this, char *);
+  int (__thiscall *CreateFileA)(FileClass *this);
+  int (__thiscall *DeleteFileA)(FileClass *this);
+  bool (__thiscall *Exists)(FileClass *this, bool);
+  bool (__thiscall *HasHandle)(FileClass *this);
+  bool (__thiscall *Open)(FileClass *this, FileAccessMode);
+  bool (__thiscall *OpenEx)(FileClass *this, char *, FileAccessMode);
+  int (__thiscall *ReadBytes)(FileClass *this, void *, int);
+  int (__thiscall *Seek)(FileClass *this, int, FileSeekMode);
+  int (__thiscall *GetFileSize)(FileClass *this);
+  int (__thiscall *WriteBytes)(FileClass *this, void *, int);
+  void (__thiscall *Close)(FileClass *this);
+  unsigned int (__thiscall *GetFileTime)(FileClass *this);
+  bool (__thiscall *SetFileTime)(FileClass *this, unsigned int);
+  void (__thiscall *CDCheck)(FileClass *this, unsigned int, bool, char *);
+};
+
+class RawFileClass : FileClass
+{
+  FileAccessMode FileAccess;
+  int FilePointer;
+  int FileSize;
+  void *Handle;
+  char *FileName;
+  __int16 unknown_short_1C;
+  __int16 unknown_short_1E;
+  bool FileNameAllocated;
+  unsigned __int8 padding_21[3];
+};
+
+struct RawFileClass_vtbl : FileClass_vtbl {};
+
+class BufferIOFileClass : RawFileClass
+{
+  bool HasIOBuffer;
+  bool ConsiderAsValid;
+  bool IsOpening;
+  bool DataLeftInBuffer;
+  bool DataNeedFlushing;
+  bool AsBufferedIOFile;
+  FileAccessMode ActualAccessMode;
+  void *IOBuffer;
+  unsigned int IOBufferLength;
+  unsigned int IOBufferOffset;
+  unsigned int FilePrevOffset;
+  unsigned int FlushBeginOffset;
+  unsigned int FlushEndOffset;
+  unsigned int FileClipEnd;
+  unsigned int FileOffset;
+  unsigned int FileBeginOffset;
+};
+
+struct BufferIOFileClass_vtbl : RawFileClass_vtbl {};
+
+class __declspec(align(4)) CDFileClass : BufferIOFileClass
+{
+  bool IsDisabled;
+};
+
+struct CDFileClass_vtbl : BufferIOFileClass_vtbl {};
+
+class CCFileClass : CDFileClass
+{
+  MemoryBuffer Buffer;
+  unsigned int Position;
+  unsigned int Availablility;
+};
+
+struct CCFileClass_vtbl : CDFileClass_vtbl {};
+
+struct AudioIDXData
+{
+  AudioIDXEntry *Samples;
+  int SampleCount;
+  char Path[260];
+  CCFileClass *BagFile;
+  RawFileClass *ExternalFile;
+  int PathFound;
+  RawFileClass *CurrentSampleFile;
+  int CurrentSampleSize;
+  unsigned int unknown_120;
+};
+
+struct AudioController
+{
+  void *Event;
+  unsigned int Stamp;
+  VocClass *EventType;
+  AudioIDXData **AudioIndex;
+  unsigned int Unused;
+};
+
+struct PriorityQueueClassNode
+{
+  CellStruct MapCoord;
+  float Score;
+};
+
+struct PriorityQueueClass_TL_PriorityQueueClassNode_A_std_less_TL_PriorityQueueClassNode_TR_TR_
+{
+  int Count;
+  int Capacity;
+  PriorityQueueClassNode **Nodes;
+  PriorityQueueClassNode *LMost;
+  PriorityQueueClassNode *RMost;
+};
+
+struct TiberiumLogic
+{
+  int Count;
+  PriorityQueueClass_TL_PriorityQueueClassNode_A_std_less_TL_PriorityQueueClassNode_TR_TR_ *Queue;
+  bool *CellIndexesWithTiberium;
+  PriorityQueueClassNode *Nodes;
+  CDTimerClass Timer;
+};
+
+struct GenericNode
+{
+  GenericNode_vtbl *__vftable;
+  GenericNode *NextNode;
+  GenericNode *PrevNode;
+};
+
+struct GenericNode_vtbl
+{
+  void (__thiscall *~GenericNode)(GenericNode *this);
+};
+
+struct GenericList
+{
+  GenericList_vtbl *__vftable;
+  GenericNode FirstNode;
+  GenericNode LastNode;
+};
+
+struct GenericList_vtbl
+{
+  void (__thiscall *~GenericList)(GenericList *this);
+};
+
+struct List_TL_INIClass_INISection_PTR_TR_ : GenericList {};
+
+struct List_TL_INIClass_INISection_PTR_TR__vtbl
+{
+  void (__thiscall *~List_TL_INIClass_INISection_PTR_TR_)(List_TL_INIClass_INISection_PTR_TR_ *this);
+};
+
+struct HWND__
+{
+  int unused;
+};
+
+struct MPTeam
+{
+  MPTeam_vtbl *__vftable;
+  wchar_t *Title;
+  int Index;
+};
+
+struct MPTeam_vtbl
+{
+  void (__thiscall *~MPTeam)(MPTeam *this);
+  bool (__thiscall *IsTeamIncluded)(MPTeam *this, int);
+  bool (__thiscall *SetPlayerTeam)(MPTeam *this, int);
+};
+
+struct Wstring_base_TL_wchar_t_A_WCharTrait_TR_
+{
+  wchar_t *Buffer;
+};
+
+struct Wstring_base_TL_char_A_CharTrait_TR_
+{
+  char *Buffer;
+};
+
+union Union_MPGameModeClass_CSFTitle
+{
+  Wstring_base_TL_wchar_t_A_WCharTrait_TR_ CSFTitle;
+  char __CSFTitle[4];
+};
+
+union Union_MPGameModeClass_CSFTooltip
+{
+  Wstring_base_TL_wchar_t_A_WCharTrait_TR_ CSFTooltip;
+  char __CSFTooltip[4];
+};
+
+union Union_MPGameModeClass_INIFilename
+{
+  Wstring_base_TL_char_A_CharTrait_TR_ INIFilename;
+  char __INIFilename[4];
+};
+
+union Union_MPGameModeClass_MapFilter
+{
+  Wstring_base_TL_char_A_CharTrait_TR_ MapFilter;
+  char __MapFilter[4];
+};
+
+struct sockaddr_in
+{
+  unsigned __int16 sin_family;
+  unsigned __int16 sin_port;
+  In_addr sIn_addr;
+  char sin_zero[8];
+};
+
+struct __unaligned __declspec(align(1)) NodeNameType
+{
+  wchar_t Name[20];
+  sockaddr_in Address;
+  char Serial[19];
+  int Country;
+  int InitialCountry;
+  int Color;
+  int InitialColor;
+  int StartPoint;
+  int InitialStartPoint;
+  int Team;
+  int InitialTeam;
+  unsigned int SpectatorFlag;
+  int HouseIndex;
+  int Time;
+  unsigned int unknown_int_77;
+  int Clan;
+  unsigned int unknown_int_7F;
+  unsigned __int8 unknown_byte_83;
+  unsigned __int8 unknown_byte_84;
+};
+
+struct VectorBase_NodeNameType_PTR : VectorBase_PTR
+{
+  NodeNameType **Items;
+};
+struct VectorBase_NodeNameType_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_NodeNameType_PTR : VectorBase_NodeNameType_PTR, VectorAddon {};
+struct VectorClass_NodeNameType_PTR_vtbl : VectorBase_NodeNameType_PTR_vtbl {};
+struct DynamicVectorClass_NodeNameType_PTR : VectorClass_NodeNameType_PTR, DynamicAddon {};
+struct DynamicVectorClass_NodeNameType_PTR_vtbl : VectorClass_NodeNameType_PTR_vtbl {};
+
+struct AISlotsStruct
+{
+  int Difficulties[8];
+  int Countries[8];
+  int Colors[8];
+  int Starts[8];
+  int Allies[8];
+};
+
+struct GameModeOptionsClass
+{
+  int MPModeIndex;
+  int ScenarioIndex;
+  bool Bases;
+  int Money;
+  bool BridgeDestruction;
+  bool Crates;
+  bool ShortGame;
+  bool SWAllowed;
+  bool BuildOffAlly;
+  int GameSpeed;
+  bool MultiEngineer;
+  bool unknwon_bool_1D;
+  int UnitCount;
+  int AIPlayers;
+  int AIDifficulty;
+  AISlotsStruct AISlots;
+  bool AlliesAllowed;
+  bool HarvesterTruce;
+  bool CTF;
+  bool FogOfWar;
+  bool MCVRedeploy;
+  wchar_t MapDescription[45];
+};
+
+struct SessionOptionsClass
+{
+  int MPGameMode;
+  int ScenIndex;
+  int GameSpeed;
+  int Credits;
+  int UnitCount;
+  bool ShortGame;
+  bool SuperWeaponsAllowed;
+  bool BuildOffAlly;
+  bool MCVRepacks;
+  bool CratesAppear;
+  CoordStruct SlotData[8];
+};
+
+struct __declspec(align(4)) IPXAddressClass
+{
+  unsigned __int8 NetworkNumber[4];
+  unsigned __int8 NodeAddress[6];
+};
+
+struct SubSequenceStruct
+{
+  int StartFrame;
+  int CountFrames;
+  int FacingMultiplier;
+  SequenceFacing Facing;
+  int SoundCount;
+  int Sound1StartFrame;
+  int Sound1Index;
+  int Sound2StartFrame;
+  int Sound2Index;
+};
+
+struct SequenceStruct
+{
+  SubSequenceStruct Sequences[42];
+};
+
+struct IUnknown
+{
+  IUnknown_vtbl *__vftable;
+};
+
+struct IUnknown_vtbl
+{
+  HRESULT (__stdcall *QueryInterface)(IUnknown *this, _GUID *, void **);
+  unsigned int (__stdcall *AddRef)(IUnknown *this);
+  unsigned int (__stdcall *Release)(IUnknown *this);
+};
+
+struct IPersist : IUnknown {};
+
+struct IPersist_vtbl : IUnknown_vtbl
+{
+  HRESULT (__stdcall *GetClassID)(IPersist *this, _GUID *);
+};
+
+struct IPersistStream : IPersist {};
+
+struct IPersistStream_vtbl : IPersist_vtbl
+{
+  HRESULT (__stdcall *IsDirty)(IPersistStream *this);
+  HRESULT (__stdcall *Load)(IPersistStream *this, IStream *);
+  HRESULT (__stdcall *Save)(IPersistStream *this, IStream *, int);
+  HRESULT (__stdcall *GetSizeMax)(IPersistStream *this, Union_U_Large_Int *);
+};
+
+struct ISequentialStream : IUnknown {};
+
+struct ISequentialStream_vtbl : IUnknown_vtbl
+{
+  HRESULT (__stdcall *Read)(ISequentialStream *this, void *, unsigned int, unsigned int *);
+  HRESULT (__stdcall *Write)(ISequentialStream *this, void *, unsigned int, unsigned int *);
+};
+
+struct IStream : ISequentialStream {};
+
+struct IStream_vtbl : ISequentialStream_vtbl
+{
+  HRESULT (__stdcall *Seek)(IStream *this, Union_Large_Int, unsigned int, Union_U_Large_Int *);
+  HRESULT (__stdcall *SetSize)(IStream *this, Union_U_Large_Int);
+  HRESULT (__stdcall *CopyTo)(IStream *this, IStream *, Union_U_Large_Int, Union_U_Large_Int *, Union_U_Large_Int *);
+  HRESULT (__stdcall *Commit)(IStream *this, unsigned int);
+  HRESULT (__stdcall *Revert)(IStream *this);
+  HRESULT (__stdcall *LockRegion)(IStream *this, Union_U_Large_Int, Union_U_Large_Int, unsigned int);
+  HRESULT (__stdcall *UnlockRegion)(IStream *this, Union_U_Large_Int, Union_U_Large_Int, unsigned int);
+  HRESULT (__stdcall *Stat)(IStream *this, TagSTATSTG *, unsigned int);
+  HRESULT (__stdcall *Clone)(IStream *this, IStream **);
+};
+
+struct IRTTITypeInfo : IUnknown {};
+
+struct IRTTITypeInfo_vtbl : IUnknown_vtbl
+{
+  AbstractType (__stdcall *What_Am_I)(IRTTITypeInfo *this);
+  int (__stdcall *Fetch_ID)(IRTTITypeInfo *this);
+  void (__stdcall *Create_ID)(IRTTITypeInfo *this);
+};
+
+struct INoticeSink
+{
+  INoticeSink_vtbl *__vftable;
+};
+
+struct INoticeSink_vtbl
+{
+  bool (__stdcall *INoticeSink_Unknown)(INoticeSink *this, unsigned int);
+};
+
+struct INoticeSource
+{
+  INoticeSource_vtbl *__vftable;
+};
+
+struct INoticeSource_vtbl
+{
+  void (__stdcall *INoticeSource_Unknown)(INoticeSource *this);
+};
+
+struct IAIHouse : IUnknown {};
+
+struct IAIHouse_vtbl : IUnknown_vtbl
+{
+  void (__stdcall *Link_House)(IAIHouse *this, void *);
+  void (__stdcall *AI)(IAIHouse *this, int *);
+};
+
+struct IEnumConnections : IUnknown {};
+
+struct IEnumConnections_vtbl : IUnknown_vtbl
+{
+  HRESULT (__stdcall *Next)(IEnumConnections *this, unsigned int, TagCONNECTDATA *, unsigned int *);
+  HRESULT (__stdcall *Skip)(IEnumConnections *this, unsigned int);
+  HRESULT (__stdcall *Reset)(IEnumConnections *this);
+  HRESULT (__stdcall *Clone)(IEnumConnections *this, IEnumConnections **);
+};
+
+struct ISwizzle : IUnknown {};
+
+struct ISwizzle_vtbl : IUnknown_vtbl
+{
+  HRESULT (__stdcall *Reset)(ISwizzle *this);
+  HRESULT (__stdcall *Swizzle)(ISwizzle *this, void **);
+  HRESULT (__stdcall *Fetch_Swizzle_ID)(ISwizzle *this, void *, int *);
+  HRESULT (__stdcall *Here_I_Am)(ISwizzle *this, int, void *);
+  HRESULT (__stdcall *Save_Interface)(ISwizzle *this, IStream *, IUnknown *);
+  HRESULT (__stdcall *Load_Interface)(ISwizzle *this, IStream *, _GUID *, void **);
+  HRESULT (__stdcall *Get_Save_Size)(ISwizzle *this, int *);
+};
+
+struct IApplication : IUnknown {};
+
+struct IApplication_vtbl : IUnknown_vtbl
+{
+  HRESULT (__stdcall *FullName)(IApplication *this, wchar_t **);
+  HRESULT (__stdcall *Name)(IApplication *this, wchar_t **);
+  HRESULT (__stdcall *Quit)(IApplication *this);
+  HRESULT (__stdcall *ScenarioName)(IApplication *this, wchar_t **);
+  HRESULT (__stdcall *FrameCount)(IApplication *this, int *);
+  HRESULT (__stdcall *Swizzle_Interface)(IApplication *this, ISwizzle **);
+};
+
+struct IHouse : IUnknown {};
+
+struct IHouse_vtbl : IUnknown_vtbl
+{
+  int (__stdcall *ID_Number)(IHouse *this);
+  wchar_t *(__stdcall *Name)(IHouse *this);
+  IApplication *(__stdcall *Get_Application)(IHouse *this);
+  int (__stdcall *Available_Money)(IHouse *this);
+  int (__stdcall *Available_Storage)(IHouse *this);
+  int (__stdcall *Power_Output)(IHouse *this);
+  int (__stdcall *Power_Drain)(IHouse *this);
+  int (__stdcall *Category_Quantity)(IHouse *this, Category);
+  int (__stdcall *Category_Power)(IHouse *this, Category);
+  CellStruct (__stdcall *Base_Center)(IHouse *this);
+  HRESULT (__stdcall *Fire_Sale)(IHouse *this);
+  HRESULT (__stdcall *All_To_Hunt)(IHouse *this);
+};
+
+struct IPublicHouse : IUnknown {};
+
+struct IPublicHouse_vtbl : IUnknown_vtbl
+{
+  int (__stdcall *ID_Number)(IPublicHouse *this);
+  wchar_t *(__stdcall *Name)(IPublicHouse *this);
+  int (__stdcall *Apparent_Category_Quantity)(IPublicHouse *this, Category);
+  int (__stdcall *Apparent_Category_Power)(IPublicHouse *this, Category);
+  CellStruct (__stdcall *Apparent_Base_Center)(IPublicHouse *this);
+  bool (__stdcall *Is_Powered)(IPublicHouse *this);
+};
+
+struct IEnumConnectionPoints : IUnknown {};
+
+struct IEnumConnectionPoints_vtbl : IUnknown_vtbl
+{
+  HRESULT (__stdcall *Next)(IEnumConnectionPoints *this, unsigned int, IConnectionPoint **, unsigned int *);
+  HRESULT (__stdcall *Skip)(IEnumConnectionPoints *this, unsigned int);
+  HRESULT (__stdcall *Reset)(IEnumConnectionPoints *this);
+  HRESULT (__stdcall *Clone)(IEnumConnectionPoints *this, IEnumConnectionPoints **);
+};
+
+struct IConnectionPointContainer : IUnknown {};
+
+struct IConnectionPointContainer_vtbl : IUnknown_vtbl
+{
+  HRESULT (__stdcall *EnumConnectionPoints)(IConnectionPointContainer *this, IEnumConnectionPoints **);
+  HRESULT (__stdcall *FindConnectionPoint)(IConnectionPointContainer *this, _GUID *, IConnectionPoint **);
+};
+
+struct IConnectionPoint : IUnknown {};
+
+struct IConnectionPoint_vtbl : IUnknown_vtbl
+{
+  HRESULT (__stdcall *GetConnectionInterface)(IConnectionPoint *this, _GUID *);
+  HRESULT (__stdcall *GetConnectionPointContainer)(IConnectionPoint *this, IConnectionPointContainer **);
+  HRESULT (__stdcall *Advise)(IConnectionPoint *this, IUnknown *, unsigned int *);
+  HRESULT (__stdcall *Unadvise)(IConnectionPoint *this, unsigned int);
+  HRESULT (__stdcall *EnumConnections)(IConnectionPoint *this, IEnumConnections **);
+};
+
+struct IGameMap : IUnknown {};
+
+struct IGameMap_vtbl : IUnknown_vtbl
+{
+  int (__stdcall *Is_Visible)(IGameMap *this, CellStruct);
+};
+
+struct IFlyControl : IUnknown {};
+
+struct IFlyControl_vtbl : IUnknown_vtbl
+{
+  int (__stdcall *Landing_Altitude)(IFlyControl *this);
+  int (__stdcall *Landing_Direction)(IFlyControl *this);
+  int (__stdcall *Is_Loaded)(IFlyControl *this);
+  int (__stdcall *Is_Strafe)(IFlyControl *this);
+  int (__stdcall *Is_Fighter)(IFlyControl *this);
+  int (__stdcall *Is_Locked)(IFlyControl *this);
+};
+
+class CommandClass
+{
+  CommandClass_vtbl *__vftable;
+};
+
+struct CommandClass_vtbl
+{
+  void (__thiscall *~CommandClass)(CommandClass *this);
+  char *(__thiscall *GetName)(CommandClass *this);
+  wchar_t *(__thiscall *GetUIName)(CommandClass *this);
+  wchar_t *(__thiscall *GetUICategory)(CommandClass *this);
+  wchar_t *(__thiscall *GetUIDescription)(CommandClass *this);
+  bool (__thiscall *PreventCombinationOverride)(CommandClass *this, KeyNumType);
+  bool (__thiscall *ExtraTriggerCondition)(CommandClass *this, KeyNumType);
+  bool (__thiscall *CheckLoop55E020)(CommandClass *this, KeyNumType);
+  void (__thiscall *Execute)(CommandClass *this, KeyNumType);
+};
+
+struct SwizzlePointerClass
+{
+  unsigned int unknown_0;
+  void *pAnything;
+};
+
+struct VectorBase_SwizzlePointerClass : VectorBase_ELE
+{
+  SwizzlePointerClass *Items;
+};
+struct VectorBase_SwizzlePointerClass_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_SwizzlePointerClass : VectorBase_SwizzlePointerClass, VectorAddon {};
+struct VectorClass_SwizzlePointerClass_vtbl : VectorBase_SwizzlePointerClass_vtbl {};
+struct DynamicVectorClass_SwizzlePointerClass : VectorClass_SwizzlePointerClass, DynamicAddon {};
+struct DynamicVectorClass_SwizzlePointerClass_vtbl : VectorClass_SwizzlePointerClass_vtbl {};
+
+struct SwizzleManagerClass : ISwizzle
+{
+  DynamicVectorClass_SwizzlePointerClass Swizzles_Old;
+  DynamicVectorClass_SwizzlePointerClass Swizzles_New;
+};
+
+struct SwizzleManagerClass_vtbl : ISwizzle_vtbl
+{
+  void (__thiscall *~SwizzleManagerClass)(SwizzleManagerClass *this);
+};
+
+union Union_PlanningTokenClass_unknown_20_88
+{
+  unsigned int unknown_20_88[27];
+  char __unknown_20_88[108];
+};
+
+struct Node_TL_INIClass_INISection_PTR_TR_ : GenericNode {};
+
+struct Node_TL_INIClass_INISection_PTR_TR__vtbl
+{
+  void (__thiscall *~Node_TL_INIClass_INISection_PTR_TR_)(Node_TL_INIClass_INISection_PTR_TR_ *this);
+};
+
+struct List_TL_INIClass_INIEntry_PTR_TR_ : GenericList {};
+
+struct List_TL_INIClass_INIEntry_PTR_TR__vtbl
+{
+  void (__thiscall *~List_TL_INIClass_INIEntry_PTR_TR_)(List_TL_INIClass_INIEntry_PTR_TR_ *this);
+};
+
+struct Node_TL_INIClass_INIEntry_PTR_TR_ : GenericNode {};
+
+struct Node_TL_INIClass_INIEntry_PTR_TR__vtbl
+{
+  void (__thiscall *~Node_TL_INIClass_INIEntry_PTR_TR_)(Node_TL_INIClass_INIEntry_PTR_TR_ *this);
+};
+
+struct INIClass_INIComment
+{
+  char *Value;
+  INIClass_INIComment *Next;
+};
+
+struct INIClass_INIEntry : Node_TL_INIClass_INIEntry_PTR_TR_
+{
+  char *Key;
+  char *Value;
+  INIClass_INIComment *Comments;
+  char *CommentString;
+  int PreIndentCursor;
+  int PostIndentCursor;
+  int CommentCursor;
+};
+
+struct INIClass_INIEntry_vtbl
+{
+  void (__thiscall *~INIClass_INIEntry)(INIClass_INIEntry *this);
+};
+
+struct IndexClass_TL_int_A_INIClass_INIEntry_PTR_TR_NodeElement
+{
+  int ID;
+  INIClass_INIEntry *Data;
+};
+
+struct IndexClass_TL_int_A_INIClass_INIEntry_PTR_TR_
+{
+  IndexClass_TL_int_A_INIClass_INIEntry_PTR_TR_NodeElement *IndexTable;
+  int IndexCount;
+  int IndexSize;
+  bool IsSorted;
+  char padding[3];
+  IndexClass_TL_int_A_INIClass_INIEntry_PTR_TR_NodeElement *Archive;
+};
+
+struct INIClass_INISection : Node_TL_INIClass_INISection_PTR_TR_
+{
+  char *Name;
+  List_TL_INIClass_INIEntry_PTR_TR_ Entries;
+  IndexClass_TL_int_A_INIClass_INIEntry_PTR_TR_ EntryIndex;
+  INIClass_INIComment *Comments;
+};
+
+struct INIClass_INISection_vtbl
+{
+  void (__thiscall *~INIClass_INISection)(INIClass_INISection *this);
+};
+
+struct IndexClass_TL_int_A_INIClass_INISection_PTR_TR_NodeElement
+{
+  int ID;
+  INIClass_INISection *Data;
+};
+
+struct IndexClass_TL_int_A_INIClass_INISection_PTR_TR_
+{
+  IndexClass_TL_int_A_INIClass_INISection_PTR_TR_NodeElement *IndexTable;
+  int IndexCount;
+  int IndexSize;
+  bool IsSorted;
+  char padding[3];
+  IndexClass_TL_int_A_INIClass_INISection_PTR_TR_NodeElement *Archive;
+};
+
+struct VectorBase_CellStruct : VectorBase_ELE
+{
+  CellStruct *Items;
+};
+struct VectorBase_CellStruct_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_CellStruct : VectorBase_CellStruct, VectorAddon {};
+struct VectorClass_CellStruct_vtbl : VectorBase_CellStruct_vtbl {};
+struct DynamicVectorClass_CellStruct : VectorClass_CellStruct, DynamicAddon {};
+struct DynamicVectorClass_CellStruct_vtbl : VectorClass_CellStruct_vtbl {};
+
+struct PassengersClass
+{
+  int NumPassengers;
+  FootClass *FirstPassenger;
+};
+
+struct ILocomotion : IUnknown {};
+
+struct ILocomotion_vtbl : IUnknown_vtbl
+{
+  HRESULT (__stdcall *Link_To_Object)(ILocomotion *this, void *);
+  bool (__stdcall *Is_Moving)(ILocomotion *this);
+  CoordStruct *(__stdcall *Destination)(ILocomotion *this, CoordStruct *result);
+  CoordStruct *(__stdcall *Head_To_Coord)(ILocomotion *this, CoordStruct *result);
+  Move (__stdcall *Can_Enter_Cell)(ILocomotion *this, CellStruct);
+  bool (__stdcall *Is_To_Have_Shadow)(ILocomotion *this);
+  Matrix3D *(__stdcall *Draw_Matrix)(ILocomotion *this, Matrix3D *result, Union_VoxelIndexKey *);
+  Matrix3D *(__stdcall *Shadow_Matrix)(ILocomotion *this, Matrix3D *result, Union_VoxelIndexKey *);
+  Point2D *(__stdcall *Draw_Point)(ILocomotion *this, Point2D *);
+  Point2D *(__stdcall *Shadow_Point)(ILocomotion *this, Point2D *);
+  VisualType (__stdcall *Visual_Character)(ILocomotion *this, bool);
+  int (__stdcall *Z_Adjust)(ILocomotion *this);
+  ZGradient (__stdcall *Z_Gradient)(ILocomotion *this);
+  bool (__stdcall *Process)(ILocomotion *this);
+  void (__stdcall *Move_To)(ILocomotion *this, int, int, int);
+  void (__stdcall *Stop_Moving)(ILocomotion *this);
+  void (__stdcall *Do_Turn)(ILocomotion *this, DirStruct);
+  void (__stdcall *Unlimbo)(ILocomotion *this);
+  void (__stdcall *Tilt_Pitch_AI)(ILocomotion *this);
+  bool (__stdcall *Power_On)(ILocomotion *this);
+  bool (__stdcall *Power_Off)(ILocomotion *this);
+  bool (__stdcall *Is_Powered)(ILocomotion *this);
+  bool (__stdcall *Is_Ion_Sensitive)(ILocomotion *this);
+  bool (__stdcall *Push)(ILocomotion *this, DirStruct);
+  bool (__stdcall *Shove)(ILocomotion *this, DirStruct);
+  void (__stdcall *Force_Track)(ILocomotion *this, int, CoordStruct);
+  Layer (__stdcall *In_Which_Layer)(ILocomotion *this);
+  void (__stdcall *Force_Immediate_Destination)(ILocomotion *this, CoordStruct);
+  void (__stdcall *Force_New_Slope)(ILocomotion *this, int);
+  bool (__stdcall *Is_Moving_Now)(ILocomotion *this);
+  int (__stdcall *Apparent_Speed)(ILocomotion *this);
+  int (__stdcall *Drawing_Code)(ILocomotion *this);
+  FireError (__stdcall *Can_Fire)(ILocomotion *this);
+  int (__stdcall *Get_Status)(ILocomotion *this);
+  void (__stdcall *Acquire_Hunter_Seeker_Target)(ILocomotion *this);
+  bool (__stdcall *Is_Surfacing)(ILocomotion *this);
+  void (__stdcall *Mark_All_Occupation_Bits)(ILocomotion *this, MarkType);
+  bool (__stdcall *Is_Moving_Here)(ILocomotion *this, CoordStruct);
+  bool (__stdcall *Will_Jump_Tracks)(ILocomotion *this);
+  bool (__stdcall *Is_Really_Moving_Now)(ILocomotion *this);
+  void (__stdcall *Stop_Movement_Animation)(ILocomotion *this);
+  void (__stdcall *Limbo)(ILocomotion *this);
+  void (__stdcall *Lock)(ILocomotion *this);
+  void (__stdcall *Unlock)(ILocomotion *this);
+  int (__stdcall *Get_Track_Number)(ILocomotion *this);
+  int (__stdcall *Get_Track_Index)(ILocomotion *this);
+  int (__stdcall *Get_Speed_Accum)(ILocomotion *this);
+};
+
+struct LocomotionID
+{
+  ILocomotion *m_pInterface;
+};
+
+struct INIClass
+{
+  INIClass_vtbl *__vftable;
+  char *CurrentSectionName;
+  INIClass_INISection *CurrentSection;
+  List_TL_INIClass_INISection_PTR_TR_ Sections;
+  IndexClass_TL_int_A_INIClass_INISection_PTR_TR_ SectionIndex;
+  INIClass_INIComment *LineComments;
+};
+
+struct INIClass_vtbl
+{
+  void (__thiscall *~INIClass)(INIClass *this);
+};
+
+struct __declspec(align(4)) CCINIClass : INIClass
+{
+  __int8 Digested : 1;
+  unsigned __int8 Digest[20];
+};
+
+struct CCINIClass_vtbl
+{
+  void (__thiscall *~CCINIClass)(CCINIClass *this);
+};
+
+struct VectorBase_TagClass_PTR : VectorBase_PTR
+{
+  TagClass **Items;
+};
+struct VectorBase_TagClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TagClass_PTR : VectorBase_TagClass_PTR, VectorAddon {};
+struct VectorClass_TagClass_PTR_vtbl : VectorBase_TagClass_PTR_vtbl {};
+struct DynamicVectorClass_TagClass_PTR : VectorClass_TagClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TagClass_PTR_vtbl : VectorClass_TagClass_PTR_vtbl {};
+
+struct VectorBase_BuildingClass_PTR : VectorBase_PTR
+{
+  BuildingClass **Items;
+};
+struct VectorBase_BuildingClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_BuildingClass_PTR : VectorBase_BuildingClass_PTR, VectorAddon {};
+struct VectorClass_BuildingClass_PTR_vtbl : VectorBase_BuildingClass_PTR_vtbl {};
+struct DynamicVectorClass_BuildingClass_PTR : VectorClass_BuildingClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_BuildingClass_PTR_vtbl : VectorClass_BuildingClass_PTR_vtbl {};
+
+struct StartingTechnoStruct
+{
+  TechnoTypeClass *Unit;
+  CellStruct Cell;
+};
+
+struct VectorBase_StartingTechnoStruct_PTR : VectorBase_PTR
+{
+  StartingTechnoStruct **Items;
+};
+struct VectorBase_StartingTechnoStruct_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_StartingTechnoStruct_PTR : VectorBase_StartingTechnoStruct_PTR, VectorAddon {};
+struct VectorClass_StartingTechnoStruct_PTR_vtbl : VectorBase_StartingTechnoStruct_PTR_vtbl {};
+struct DynamicVectorClass_StartingTechnoStruct_PTR : VectorClass_StartingTechnoStruct_PTR, DynamicAddon {};
+struct DynamicVectorClass_StartingTechnoStruct_PTR_vtbl : VectorClass_StartingTechnoStruct_PTR_vtbl {};
+
+struct BaseClass
+{
+  BaseClass_vtbl *__vftable;
+  DynamicVectorClass_BaseNodeClass BaseNodes;
+  int PercentBuilt;
+  DynamicVectorClass_CellStruct Cells_24;
+  DynamicVectorClass_CellStruct Cells_38;
+  CellStruct Center;
+  RectangleStruct BaseRect;
+  RectangleStruct BaseRect2;
+  HouseClass *Owner;
+};
+
+struct BaseClass_vtbl
+{
+  HRESULT (__stdcall *Load)(BaseClass *this, IStream *);
+  HRESULT (__stdcall *Save)(BaseClass *this, IStream *);
+  void (__thiscall *ComputeCRC)(BaseClass *this, CRCEngine *);
+};
+
+struct VectorBase_SuperClass_PTR : VectorBase_PTR
+{
+  SuperClass **Items;
+};
+struct VectorBase_SuperClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_SuperClass_PTR : VectorBase_SuperClass_PTR, VectorAddon {};
+struct VectorClass_SuperClass_PTR_vtbl : VectorBase_SuperClass_PTR_vtbl {};
+struct DynamicVectorClass_SuperClass_PTR : VectorClass_SuperClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_SuperClass_PTR_vtbl : VectorClass_SuperClass_PTR_vtbl {};
+
+struct AngerStruct
+{
+  HouseClass *House;
+  int AngerLevel;
+};
+
+struct VectorBase_AngerStruct : VectorBase_ELE
+{
+  AngerStruct *Items;
+};
+struct VectorBase_AngerStruct_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_AngerStruct : VectorBase_AngerStruct, VectorAddon {};
+struct VectorClass_AngerStruct_vtbl : VectorBase_AngerStruct_vtbl {};
+struct DynamicVectorClass_AngerStruct : VectorClass_AngerStruct, DynamicAddon {};
+struct DynamicVectorClass_AngerStruct_vtbl : VectorClass_AngerStruct_vtbl {};
+
+struct __declspec(align(4)) ScoutStruct
+{
+  HouseClass *House;
+  bool IsPreferred;
+};
+
+struct VectorBase_ScoutStruct : VectorBase_ELE
+{
+  ScoutStruct *Items;
+};
+struct VectorBase_ScoutStruct_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_ScoutStruct : VectorBase_ScoutStruct, VectorAddon {};
+struct VectorClass_ScoutStruct_vtbl : VectorBase_ScoutStruct_vtbl {};
+struct DynamicVectorClass_ScoutStruct : VectorClass_ScoutStruct, DynamicAddon {};
+struct DynamicVectorClass_ScoutStruct_vtbl : VectorClass_ScoutStruct_vtbl {};
+
+struct DropshipStruct
+{
+  CDTimerClass FrameTimer;
+  unsigned __int8 unknown_C;
+  unsigned __int8 align_D[3];
+  int Count;
+  TechnoTypeClass *Types[5];
+  int TotalCost;
+};
+
+struct VectorBase_IConnectionPoint_PTR : VectorBase_PTR
+{
+  IConnectionPoint **Items;
+};
+struct VectorBase_IConnectionPoint_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_IConnectionPoint_PTR : VectorBase_IConnectionPoint_PTR, VectorAddon {};
+struct VectorClass_IConnectionPoint_PTR_vtbl : VectorBase_IConnectionPoint_PTR_vtbl {};
+struct DynamicVectorClass_IConnectionPoint_PTR : VectorClass_IConnectionPoint_PTR, DynamicAddon {};
+struct DynamicVectorClass_IConnectionPoint_PTR_vtbl : VectorClass_IConnectionPoint_PTR_vtbl {};
+
+struct TagCONNECTDATA
+{
+  IUnknown *pUnk;
+  unsigned int dwCookie;
+};
+
+struct VectorBase_InfantryTypeClass_PTR : VectorBase_PTR
+{
+  InfantryTypeClass **Items;
+};
+struct VectorBase_InfantryTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_InfantryTypeClass_PTR : VectorBase_InfantryTypeClass_PTR, VectorAddon {};
+struct VectorClass_InfantryTypeClass_PTR_vtbl : VectorBase_InfantryTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_InfantryTypeClass_PTR : VectorClass_InfantryTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_InfantryTypeClass_PTR_vtbl : VectorClass_InfantryTypeClass_PTR_vtbl {};
+struct TypeList_InfantryTypeClass_PTR : DynamicVectorClass_InfantryTypeClass_PTR, TypeListAddon {};
+struct TypeList_InfantryTypeClass_PTR_vtbl : DynamicVectorClass_InfantryTypeClass_PTR_vtbl {};
+
+struct VectorBase_UnitTypeClass_PTR : VectorBase_PTR
+{
+  UnitTypeClass **Items;
+};
+struct VectorBase_UnitTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_UnitTypeClass_PTR : VectorBase_UnitTypeClass_PTR, VectorAddon {};
+struct VectorClass_UnitTypeClass_PTR_vtbl : VectorBase_UnitTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_UnitTypeClass_PTR : VectorClass_UnitTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_UnitTypeClass_PTR_vtbl : VectorClass_UnitTypeClass_PTR_vtbl {};
+struct TypeList_UnitTypeClass_PTR : DynamicVectorClass_UnitTypeClass_PTR, TypeListAddon {};
+struct TypeList_UnitTypeClass_PTR_vtbl : DynamicVectorClass_UnitTypeClass_PTR_vtbl {};
+
+struct VectorBase_AircraftTypeClass_PTR : VectorBase_PTR
+{
+  AircraftTypeClass **Items;
+};
+struct VectorBase_AircraftTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_AircraftTypeClass_PTR : VectorBase_AircraftTypeClass_PTR, VectorAddon {};
+struct VectorClass_AircraftTypeClass_PTR_vtbl : VectorBase_AircraftTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_AircraftTypeClass_PTR : VectorClass_AircraftTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_AircraftTypeClass_PTR_vtbl : VectorClass_AircraftTypeClass_PTR_vtbl {};
+struct TypeList_AircraftTypeClass_PTR : DynamicVectorClass_AircraftTypeClass_PTR, TypeListAddon {};
+struct TypeList_AircraftTypeClass_PTR_vtbl : DynamicVectorClass_AircraftTypeClass_PTR_vtbl {};
+
+struct LineTrail
+{
+  ColorStruct Color;
+  ObjectClass *Owner;
+  int Decrement;
+  int ActiveSlot;
+  LineTrailNode Trails[32];
+};
+
+struct TaskForceEntryStruct
+{
+  int Amount;
+  TechnoTypeClass *Type;
+};
+
+struct VectorBase_TechnoTypeClass_PTR : VectorBase_PTR
+{
+  TechnoTypeClass **Items;
+};
+struct VectorBase_TechnoTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TechnoTypeClass_PTR : VectorBase_TechnoTypeClass_PTR, VectorAddon {};
+struct VectorClass_TechnoTypeClass_PTR_vtbl : VectorBase_TechnoTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_TechnoTypeClass_PTR : VectorClass_TechnoTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TechnoTypeClass_PTR_vtbl : VectorClass_TechnoTypeClass_PTR_vtbl {};
+struct TypeList_TechnoTypeClass_PTR : DynamicVectorClass_TechnoTypeClass_PTR, TypeListAddon {};
+struct TypeList_TechnoTypeClass_PTR_vtbl : DynamicVectorClass_TechnoTypeClass_PTR_vtbl {};
+
+struct ControlNode
+{
+  TechnoClass *Unit;
+  HouseClass *OriginalOwner;
+  CDTimerClass LinkDrawTimer;
+};
+
+struct VectorBase_ControlNode_PTR : VectorBase_PTR
+{
+  ControlNode **Items;
+};
+struct VectorBase_ControlNode_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ControlNode_PTR : VectorBase_ControlNode_PTR, VectorAddon {};
+struct VectorClass_ControlNode_PTR_vtbl : VectorBase_ControlNode_PTR_vtbl {};
+struct DynamicVectorClass_ControlNode_PTR : VectorClass_ControlNode_PTR, DynamicAddon {};
+struct DynamicVectorClass_ControlNode_PTR_vtbl : VectorClass_ControlNode_PTR_vtbl {};
+
+struct SpawnControl
+{
+  AircraftClass *Unit;
+  SpawnNodeStatus Status;
+  CDTimerClass SpawnTimer;
+  int IsSpawnMissile;
+};
+
+struct VectorBase_SpawnControl_PTR : VectorBase_PTR
+{
+  SpawnControl **Items;
+};
+struct VectorBase_SpawnControl_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_SpawnControl_PTR : VectorBase_SpawnControl_PTR, VectorAddon {};
+struct VectorClass_SpawnControl_PTR_vtbl : VectorBase_SpawnControl_PTR_vtbl {};
+struct DynamicVectorClass_SpawnControl_PTR : VectorClass_SpawnControl_PTR, DynamicAddon {};
+struct DynamicVectorClass_SpawnControl_PTR_vtbl : VectorClass_SpawnControl_PTR_vtbl {};
+
+struct SlaveManagerClass_SlaveControl
+{
+  InfantryClass *Slave;
+  SlaveControlStatus State;
+  CDTimerClass RespawnTimer;
+};
+
+struct VectorBase_SlaveControl_PTR : VectorBase_PTR
+{
+  SlaveManagerClass_SlaveControl **Items;
+};
+struct VectorBase_SlaveControl_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_SlaveControl_PTR : VectorBase_SlaveControl_PTR, VectorAddon {};
+struct VectorClass_SlaveControl_PTR_vtbl : VectorBase_SlaveControl_PTR_vtbl {};
+struct DynamicVectorClass_SlaveControl_PTR : VectorClass_SlaveControl_PTR, DynamicAddon {};
+struct DynamicVectorClass_SlaveControl_PTR_vtbl : VectorClass_SlaveControl_PTR_vtbl {};
+
+struct AITriggerConditionComparator
+{
+	int ComparatorOperand;
+	AITriggerConditionComparatorType ComparatorType;
+};
+
+struct VectorBase_AnimTypeClass_PTR : VectorBase_PTR
+{
+  AnimTypeClass **Items;
+};
+struct VectorBase_AnimTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_AnimTypeClass_PTR : VectorBase_AnimTypeClass_PTR, VectorAddon {};
+struct VectorClass_AnimTypeClass_PTR_vtbl : VectorBase_AnimTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_AnimTypeClass_PTR : VectorClass_AnimTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_AnimTypeClass_PTR_vtbl : VectorClass_AnimTypeClass_PTR_vtbl {};
+struct TypeList_AnimTypeClass_PTR : DynamicVectorClass_AnimTypeClass_PTR, TypeListAddon {};
+struct TypeList_AnimTypeClass_PTR_vtbl : DynamicVectorClass_AnimTypeClass_PTR_vtbl {};
+
+struct VectorBase_VoxelAnimTypeClass_PTR : VectorBase_PTR
+{
+  VoxelAnimTypeClass **Items;
+};
+struct VectorBase_VoxelAnimTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_VoxelAnimTypeClass_PTR : VectorBase_VoxelAnimTypeClass_PTR, VectorAddon {};
+struct VectorClass_VoxelAnimTypeClass_PTR_vtbl : VectorBase_VoxelAnimTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_VoxelAnimTypeClass_PTR : VectorClass_VoxelAnimTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_VoxelAnimTypeClass_PTR_vtbl : VectorClass_VoxelAnimTypeClass_PTR_vtbl {};
+struct TypeList_VoxelAnimTypeClass_PTR : DynamicVectorClass_VoxelAnimTypeClass_PTR, TypeListAddon {};
+struct TypeList_VoxelAnimTypeClass_PTR_vtbl : DynamicVectorClass_VoxelAnimTypeClass_PTR_vtbl {};
+
+struct VectorBase_RGBClass_PTR : VectorBase_PTR
+{
+  RGBClass **Items;
+};
+struct VectorBase_RGBClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_RGBClass_PTR : VectorBase_RGBClass_PTR, VectorAddon {};
+struct VectorClass_RGBClass_PTR_vtbl : VectorBase_RGBClass_PTR_vtbl {};
+struct DynamicVectorClass_RGBClass_PTR : VectorClass_RGBClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_RGBClass_PTR_vtbl : VectorClass_RGBClass_PTR_vtbl {};
+struct TypeList_RGBClass_PTR : DynamicVectorClass_RGBClass_PTR, TypeListAddon {};
+struct TypeList_RGBClass_PTR_vtbl : DynamicVectorClass_RGBClass_PTR_vtbl {};
+
+struct VectorBase_ParticleClass_PTR : VectorBase_PTR
+{
+  ParticleClass **Items;
+};
+struct VectorBase_ParticleClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ParticleClass_PTR : VectorBase_ParticleClass_PTR, VectorAddon {};
+struct VectorClass_ParticleClass_PTR_vtbl : VectorBase_ParticleClass_PTR_vtbl {};
+struct DynamicVectorClass_ParticleClass_PTR : VectorClass_ParticleClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_ParticleClass_PTR_vtbl : VectorClass_ParticleClass_PTR_vtbl {};
+
+struct VectorBase_TechnoClass_PTR : VectorBase_PTR
+{
+  TechnoClass **Items;
+};
+struct VectorBase_TechnoClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TechnoClass_PTR : VectorBase_TechnoClass_PTR, VectorAddon {};
+struct VectorClass_TechnoClass_PTR_vtbl : VectorBase_TechnoClass_PTR_vtbl {};
+struct DynamicVectorClass_TechnoClass_PTR : VectorClass_TechnoClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TechnoClass_PTR_vtbl : VectorClass_TechnoClass_PTR_vtbl {};
+
+struct VectorBase_AbstractClass_PTR : VectorBase_PTR
+{
+  AbstractClass **Items;
+};
+struct VectorBase_AbstractClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_AbstractClass_PTR : VectorBase_AbstractClass_PTR, VectorAddon {};
+struct VectorClass_AbstractClass_PTR_vtbl : VectorBase_AbstractClass_PTR_vtbl {};
+struct DynamicVectorClass_AbstractClass_PTR : VectorClass_AbstractClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_AbstractClass_PTR_vtbl : VectorClass_AbstractClass_PTR_vtbl {};
+
+struct VectorBase_CellClass_PTR : VectorBase_PTR
+{
+  CellClass **Items;
+};
+struct VectorBase_CellClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_CellClass_PTR : VectorBase_CellClass_PTR, VectorAddon {};
+struct VectorClass_CellClass_PTR_vtbl : VectorBase_CellClass_PTR_vtbl {};
+struct DynamicVectorClass_CellClass_PTR : VectorClass_CellClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_CellClass_PTR_vtbl : VectorClass_CellClass_PTR_vtbl {};
+
+struct __declspec(align(4)) WeaponStruct
+{
+  WeaponTypeClass *WeaponType;
+  CoordStruct FLH;
+  int BarrelLength;
+  int BarrelThickness;
+  bool TurretLocked;
+};
+
+struct AbilitiesStruct
+{
+  bool FASTER;
+  bool STRONGER;
+  bool FIREPOWER;
+  bool SCATTER;
+  bool ROF;
+  bool SIGHT;
+  bool CLOAK;
+  bool TIBERIUM_PROOF;
+  bool VEIN_PROOF;
+  bool SELF_HEAL;
+  bool EXPLODES;
+  bool RADAR_INVISIBLE;
+  bool SENSORS;
+  bool FEARLESS;
+  bool C4;
+  bool TIBERIUM_HEAL;
+  bool GUARD_AREA;
+  bool CRUSHER;
+};
+
+struct VectorBase_BuildingTypeClass_PTR : VectorBase_PTR
+{
+  BuildingTypeClass **Items;
+};
+struct VectorBase_BuildingTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_BuildingTypeClass_PTR : VectorBase_BuildingTypeClass_PTR, VectorAddon {};
+struct VectorClass_BuildingTypeClass_PTR_vtbl : VectorBase_BuildingTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_BuildingTypeClass_PTR : VectorClass_BuildingTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_BuildingTypeClass_PTR_vtbl : VectorClass_BuildingTypeClass_PTR_vtbl {};
+struct TypeList_BuildingTypeClass_PTR : DynamicVectorClass_BuildingTypeClass_PTR, TypeListAddon {};
+struct TypeList_BuildingTypeClass_PTR_vtbl : DynamicVectorClass_BuildingTypeClass_PTR_vtbl {};
+
+struct VectorBase_ParticleSystemTypeClass_PTR : VectorBase_PTR
+{
+  ParticleSystemTypeClass **Items;
+};
+struct VectorBase_ParticleSystemTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ParticleSystemTypeClass_PTR : VectorBase_ParticleSystemTypeClass_PTR, VectorAddon {};
+struct VectorClass_ParticleSystemTypeClass_PTR_vtbl : VectorBase_ParticleSystemTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_ParticleSystemTypeClass_PTR : VectorClass_ParticleSystemTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_ParticleSystemTypeClass_PTR_vtbl : VectorClass_ParticleSystemTypeClass_PTR_vtbl {};
+struct TypeList_ParticleSystemTypeClass_PTR : DynamicVectorClass_ParticleSystemTypeClass_PTR, TypeListAddon {};
+struct TypeList_ParticleSystemTypeClass_PTR_vtbl : DynamicVectorClass_ParticleSystemTypeClass_PTR_vtbl {};
+
+struct BuildType
+{
+  int ItemIndex;
+  AbstractType ItemType;
+  bool IsAlt;
+  FactoryClass *CurrentFactory;
+  unsigned int unknown_10;
+  StageClass Progress;
+  int FlashEndFrame;
+};
+
+struct StripClass
+{
+  StageClass Progress;
+  bool AllowedToDraw;
+  unsigned __int8 align_1D[3];
+  Point2D Location;
+  RectangleStruct Bounds;
+  int Index;
+  bool NeedsRedraw;
+  bool IsProducing;
+  bool ScrollDownward;
+  bool IsScrolling;
+  unsigned int unknown_40;
+  int TopRowIndex;
+  int ScrollDownOffset;
+  int SomeSizeCheck;
+  unsigned int unknown_50;
+  int CameoCount;
+  BuildType Cameos[75];
+};
+
+struct TabDataClass
+{
+  int TargetValue;
+  int LastValue;
+  bool NeedsRedraw;
+  bool ValueIncreased;
+  bool ValueChanged;
+  unsigned __int8 align_B;
+  int ValueDelta;
+};
+
+struct __declspec(align(4)) SubzoneConnectionStruct
+{
+  int Index;
+  bool IsDiagonal;
+};
+
+struct VectorBase_SubzoneConnectionStruct : VectorBase_ELE
+{
+  SubzoneConnectionStruct *Items;
+};
+struct VectorBase_SubzoneConnectionStruct_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_SubzoneConnectionStruct : VectorBase_SubzoneConnectionStruct, VectorAddon {};
+struct VectorClass_SubzoneConnectionStruct_vtbl : VectorBase_SubzoneConnectionStruct_vtbl {};
+struct DynamicVectorClass_SubzoneConnectionStruct : VectorClass_SubzoneConnectionStruct, DynamicAddon {};
+struct DynamicVectorClass_SubzoneConnectionStruct_vtbl : VectorClass_SubzoneConnectionStruct_vtbl {};
+
+struct SubzoneTrackingStruct
+{
+  DynamicVectorClass_SubzoneConnectionStruct SubzoneConnections;
+  unsigned __int16 SuperiorIndex;
+  PassabilityType Passability;
+  unsigned int ThreatNodeIndex;
+};
+
+struct VectorBase_SubzoneTrackingStruct : VectorBase_ELE
+{
+  SubzoneTrackingStruct *Items;
+};
+struct VectorBase_SubzoneTrackingStruct_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_SubzoneTrackingStruct : VectorBase_SubzoneTrackingStruct, VectorAddon {};
+struct VectorClass_SubzoneTrackingStruct_vtbl : VectorBase_SubzoneTrackingStruct_vtbl {};
+struct DynamicVectorClass_SubzoneTrackingStruct : VectorClass_SubzoneTrackingStruct, DynamicAddon {};
+struct DynamicVectorClass_SubzoneTrackingStruct_vtbl : VectorClass_SubzoneTrackingStruct_vtbl {};
+
+struct VectorBase_Point2D : VectorBase_ELE
+{
+  Point2D *Items;
+};
+struct VectorBase_Point2D_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_Point2D : VectorBase_Point2D, VectorAddon {};
+struct VectorClass_Point2D_vtbl : VectorBase_Point2D_vtbl {};
+struct DynamicVectorClass_Point2D : VectorClass_Point2D, DynamicAddon {};
+struct DynamicVectorClass_Point2D_vtbl : VectorClass_Point2D_vtbl {};
+
+struct ZoneConnectionClass
+{
+  CellStruct FromMapCoords;
+  CellStruct ToMapCoords;
+  bool unknown_bool_08;
+  CellClass *Cell;
+};
+
+struct VectorBase_ZoneConnectionClass : VectorBase_ELE
+{
+  ZoneConnectionClass *Items;
+};
+struct VectorBase_ZoneConnectionClass_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_ZoneConnectionClass : VectorBase_ZoneConnectionClass, VectorAddon {};
+struct VectorClass_ZoneConnectionClass_vtbl : VectorBase_ZoneConnectionClass_vtbl {};
+struct DynamicVectorClass_ZoneConnectionClass : VectorClass_ZoneConnectionClass, DynamicAddon {};
+struct DynamicVectorClass_ZoneConnectionClass_vtbl : VectorClass_ZoneConnectionClass_vtbl {};
+
+struct VectorBase_InfantryClass_PTR : VectorBase_PTR
+{
+  InfantryClass **Items;
+};
+struct VectorBase_InfantryClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_InfantryClass_PTR : VectorBase_InfantryClass_PTR, VectorAddon {};
+struct VectorClass_InfantryClass_PTR_vtbl : VectorBase_InfantryClass_PTR_vtbl {};
+struct DynamicVectorClass_InfantryClass_PTR : VectorClass_InfantryClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_InfantryClass_PTR_vtbl : VectorClass_InfantryClass_PTR_vtbl {};
+
+struct BuildingAnimFrameStruct
+{
+  unsigned int dwUnknown;
+  int FrameCount;
+  int FrameDuration;
+};
+
+struct BuildingAnimStruct
+{
+  char Anim[16];
+  char Damaged[16];
+  char Garrisoned[16];
+  Point2D Position;
+  int ZAdjust;
+  int YSort;
+  bool Powered;
+  bool PoweredLight;
+  bool PoweredEffect;
+  bool PoweredSpecial;
+};
+
+struct VectorBase_CoordStruct : VectorBase_ELE
+{
+  CoordStruct *Items;
+};
+struct VectorBase_CoordStruct_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_CoordStruct : VectorBase_CoordStruct, VectorAddon {};
+struct VectorClass_CoordStruct_vtbl : VectorBase_CoordStruct_vtbl {};
+
+class Surface
+{
+  Surface_vtbl *__vftable;
+  int Width;
+  int Height;
+};
+
+struct Surface_vtbl
+{
+  void (__thiscall *~Surface)(Surface *this, bool);
+  bool (__thiscall *CopyFromWhole)(Surface *this, Surface *, bool, bool);
+  bool (__thiscall *CopyFromPart)(Surface *this, RectangleStruct *, Surface *, RectangleStruct *, bool, bool);
+  bool (__thiscall *CopyFrom)(Surface *this, RectangleStruct *, RectangleStruct *, Surface *, RectangleStruct *, RectangleStruct *, bool, bool);
+  bool (__thiscall *FillRectEx)(Surface *this, RectangleStruct *, RectangleStruct *, unsigned int);
+  bool (__thiscall *FillRect)(Surface *this, RectangleStruct *, unsigned int);
+  bool (__thiscall *Fill)(Surface *this, unsigned int);
+  bool (__thiscall *FillRectTrans)(Surface *this, RectangleStruct *, ColorStruct *, int);
+  bool (__thiscall *DrawEllipse)(Surface *this, int, int, int, int, RectangleStruct, unsigned int);
+  bool (__thiscall *SetPixel)(Surface *this, Point2D *, unsigned int);
+  unsigned int (__thiscall *GetPixel)(Surface *this, Point2D *);
+  bool (__thiscall *DrawLineEx)(Surface *this, RectangleStruct *, Point2D *, Point2D *, unsigned int);
+  bool (__thiscall *DrawLine)(Surface *this, Point2D *, Point2D *, unsigned int);
+  bool (__thiscall *DrawLineColor_AZ)(Surface *this, RectangleStruct *, Point2D *, Point2D *, unsigned int, unsigned int, unsigned int, bool);
+  bool (__thiscall *DrawMultiplyingLine_AZ)(Surface *this, RectangleStruct *, Point2D *, Point2D *, unsigned int, unsigned int, unsigned int, bool);
+  bool (__thiscall *DrawSubtractiveLine_AZ)(Surface *this, RectangleStruct *, Point2D *, Point2D *, ColorStruct *, unsigned int, unsigned int, bool, bool, bool, bool, float);
+  bool (__thiscall *DrawRGBMultiplyingLine_AZ)(Surface *this, RectangleStruct *, Point2D *, Point2D *, ColorStruct *, float, unsigned int, unsigned int);
+  bool (__thiscall *PlotLine)(Surface *this, RectangleStruct *, Point2D *, Point2D *, bool (__fastcall *)(int *));
+  bool (__thiscall *DrawDashedLine)(Surface *this, Point2D *, Point2D *, int, bool *, int);
+  bool (__thiscall *DrawDashedLine_)(Surface *this, Point2D *, Point2D *, int, bool *, int, bool);
+  bool (__thiscall *DrawLine_)(Surface *this, Point2D *, Point2D *, int, bool);
+  bool (__thiscall *DrawRectEx)(Surface *this, RectangleStruct *, RectangleStruct *, int);
+  bool (__thiscall *DrawRect)(Surface *this, RectangleStruct *, unsigned int);
+  void *(__thiscall *Lock)(Surface *this, int, int);
+  bool (__thiscall *Unlock)(Surface *this);
+  bool (__thiscall *CanLock)(Surface *this, unsigned int, unsigned int);
+  bool (__thiscall *vt_entry_68)(Surface *this, unsigned int, unsigned int);
+  bool (__thiscall *IsLocked)(Surface *this);
+  int (__thiscall *GetBytesPerPixel)(Surface *this);
+  int (__thiscall *GetPitch)(Surface *this);
+  RectangleStruct *(__thiscall *GetRect)(Surface *this, RectangleStruct *);
+  int (__thiscall *GetWidth)(Surface *this);
+  int (__thiscall *GetHeight)(Surface *this);
+  bool (__thiscall *IsDSurface)(Surface *this);
+};
+
+struct __unaligned __declspec(align(1)) TargetClass
+{
+  int m_ID;
+  AbstractTypeE m_RTTI;
+};
+
+struct TacticalSelectableStruct
+{
+  TechnoClass *Techno;
+  int X;
+  int Y;
+};
+
+struct EventClass_EMPTY {};
+
+struct EventClass_POWERON
+{
+  TargetClass Target;
+};
+
+struct EventClass_POWEROFF
+{
+  TargetClass Target;
+};
+
+struct EventClass_ALLY
+{
+  int HouseID;
+};
+
+struct EventClass_MEGAMISSION
+{
+  TargetClass Whom;
+  MissionE Mission;
+  char _gap_;
+  TargetClass Target;
+  TargetClass Destination;
+  TargetClass Follow;
+  bool IsPlanningEvent;
+};
+
+struct EventClass_MEGAMISSION_F
+{
+  TargetClass Whom;
+  MissionE Mission;
+  TargetClass Target;
+  TargetClass Destination;
+  int Speed;
+  int MaxSpeed;
+};
+
+struct EventClass_IDLE
+{
+  TargetClass Whom;
+};
+
+struct EventClass_SCATTER
+{
+  TargetClass Whom;
+};
+
+struct EventClass_DESTRUCT {};
+
+struct EventClass_DEPLOY
+{
+  TargetClass Whom;
+};
+
+struct EventClass_DETONATE
+{
+  TargetClass Whom;
+};
+
+struct EventClass_PLACE
+{
+  AbstractType RTTIType;
+  int HeapID;
+  int IsNaval;
+  CellStruct Location;
+};
+
+struct EventClass_OPTIONS {};
+
+struct EventClass_GAMESPEED
+{
+  int GameSpeed;
+};
+
+struct EventClass_PRODUCE
+{
+  AbstractType RTTIType;
+  int HeapID;
+  int IsNaval;
+};
+
+struct EventClass_SUSPEND
+{
+  AbstractType RTTIType;
+  int HeapID;
+  int IsNaval;
+};
+
+struct EventClass_ABANDON
+{
+  AbstractType RTTIType;
+  int HeapID;
+  int IsNaval;
+};
+
+struct EventClass_PRIMARY
+{
+  TargetClass Whom;
+};
+
+struct EventClass_SPECIAL_PLACE
+{
+  int ID;
+  CellStruct Location;
+};
+
+struct EventClass_EXIT {};
+
+struct EventClass_ANIMATION
+{
+  int AnimID;
+  int HouseID;
+  Point2D Location;
+};
+
+struct EventClass_REPAIR
+{
+  TargetClass Whom;
+};
+
+struct EventClass_SELL
+{
+  TargetClass Whom;
+};
+
+struct EventClass_SELLCELL
+{
+  CellStruct Location;
+};
+
+struct EventClass_SPECIAL
+{
+  ScenarioFlags SpecialFlags;
+};
+
+struct EventClass_FRAMESYNC {};
+
+struct EventClass_MESSAGE {};
+
+struct EventClass_RESPONSE_TIME
+{
+  char unknown[6];
+  unsigned __int16 MaxAhead;
+};
+
+struct __unaligned __declspec(align(1)) EventClass_FRAMEINFO
+{
+  unsigned int CRC;
+  unsigned __int16 CommandCount;
+  unsigned __int8 Delay;
+};
+
+struct EventClass_SAVEGAME {};
+
+struct EventClass_ARCHIVE
+{
+  TargetClass Whom1;
+  TargetClass Whom2;
+};
+
+struct EventClass_ADDPLAYER
+{
+  void *unknownPointer;
+};
+
+struct __unaligned __declspec(align(1)) EventClass_TIMING
+{
+  unsigned __int16 RequestedFPS;
+  unsigned __int16 MaxAhead;
+  unsigned __int8 FrameSendRate;
+};
+
+struct EventClass_PROCESS_TIME
+{
+  unsigned __int16 Time;
+};
+
+struct EventClass_PAGEUSER {};
+
+struct EventClass_REMOVEPLAYER
+{
+  int HouseID;
+};
+
+struct EventClass_LATENCYFUDGE
+{
+  int LatencyFudge;
+};
+
+struct __unaligned EventClass_MEGAFRAMEINFO
+{
+  char Unknown[101];
+};
+
+struct EventClass_PACKETTIMING
+{
+  char Unknown[64];
+};
+
+struct EventClass_ABOUTTOEXIT {};
+
+struct EventClass_FALLBACKHOST
+{
+  int FallbackHost;
+};
+
+struct __unaligned __declspec(align(1)) EventClass_ADDRESSCHANGE
+{
+  char PlayerID;
+  unsigned int Address;
+};
+
+struct EventClass_PLANCONNECT
+{
+  TargetClass Target1;
+  TargetClass Target2;
+};
+
+struct EventClass_PLANCOMMIT {};
+
+struct EventClass_PLANNODEDELETE
+{
+  TargetClass Target;
+};
+
+struct EventClass_ALLCHEER
+{
+  char Unknown[4];
+};
+
+struct EventClass_ABANDON_ALL
+{
+  AbstractType RTTIType;
+  int HeapID;
+  int IsNaval;
+};
+
+union __unaligned Union_EventClass_Event
+{
+  char DataBuffer[101];
+  EventClass_EMPTY Empty;
+  EventClass_POWERON Poweron;
+  EventClass_POWEROFF Poweroff;
+  EventClass_ALLY Ally;
+  EventClass_MEGAMISSION MegaMission;
+  EventClass_MEGAMISSION_F MegaMissionF;
+  EventClass_IDLE Idle;
+  EventClass_SCATTER Scatter;
+  EventClass_DESTRUCT Destruct;
+  EventClass_DEPLOY Deploy;
+  EventClass_DETONATE Detonate;
+  EventClass_PLACE Place;
+  EventClass_OPTIONS Options;
+  EventClass_GAMESPEED GameSpeed;
+  EventClass_PRODUCE Produce;
+  EventClass_SUSPEND Suspend;
+  EventClass_ABANDON Abandon;
+  EventClass_PRIMARY Primary;
+  EventClass_SPECIAL_PLACE SpecialPlace;
+  EventClass_EXIT Exit;
+  EventClass_ANIMATION Animation;
+  EventClass_REPAIR Repair;
+  EventClass_SELL Sell;
+  EventClass_SELLCELL SellCell;
+  EventClass_SPECIAL Special;
+  EventClass_FRAMESYNC FrameSync;
+  EventClass_MESSAGE Message;
+  EventClass_RESPONSE_TIME ResponseTime;
+  EventClass_FRAMEINFO FrameInfo;
+  EventClass_SAVEGAME SaveGame;
+  EventClass_ARCHIVE Archive;
+  EventClass_ADDPLAYER AddPlayer;
+  EventClass_TIMING Timing;
+  EventClass_PROCESS_TIME ProcessTime;
+  EventClass_PAGEUSER PageUser;
+  EventClass_REMOVEPLAYER RemovePlayer;
+  EventClass_LATENCYFUDGE LatencyFudge;
+  EventClass_MEGAFRAMEINFO MegafFameInfo;
+  EventClass_PACKETTIMING PacketTiming;
+  EventClass_ABOUTTOEXIT AboutToExit;
+  EventClass_FALLBACKHOST FallbackHost;
+  EventClass_ADDRESSCHANGE AddressChange;
+  EventClass_PLANCONNECT PlanConnect;
+  EventClass_PLANCOMMIT PlanCommit;
+  EventClass_PLANNODEDELETE PlanNodeDelete;
+  EventClass_ALLCHEER AllCheer;
+  EventClass_ABANDON_ALL AbandonAll;
+};
+
+struct __unaligned EventClass
+{
+  EventType Type;
+  bool IsExecuted;
+  char HouseIndex;
+  unsigned int Frame;
+  Union_EventClass_Event EventClass_Event;
+  unsigned __int16 field_6C;
+  unsigned __int8 field_6E;
+};
+
+struct __declspec(align(4)) PlanningMemberClass
+{
+  TechnoClass *Owner;
+  EventClass *Packet;
+  int field_8;
+  char field_C;
+};
+
+struct VectorBase_PlanningMemberClass_PTR : VectorBase_PTR
+{
+  PlanningMemberClass **Items;
+};
+struct VectorBase_PlanningMemberClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_PlanningMemberClass_PTR : VectorBase_PlanningMemberClass_PTR, VectorAddon {};
+struct VectorClass_PlanningMemberClass_PTR_vtbl : VectorBase_PlanningMemberClass_PTR_vtbl {};
+struct DynamicVectorClass_PlanningMemberClass_PTR : VectorClass_PlanningMemberClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_PlanningMemberClass_PTR_vtbl : VectorClass_PlanningMemberClass_PTR_vtbl {};
+
+struct PlanningBranchClass
+{
+  EventClass Event;
+  int field_70;
+  int field_74;
+};
+
+struct VectorBase_PlanningBranchClass_PTR : VectorBase_PTR
+{
+  PlanningBranchClass **Items;
+};
+struct VectorBase_PlanningBranchClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_PlanningBranchClass_PTR : VectorBase_PlanningBranchClass_PTR, VectorAddon {};
+struct VectorClass_PlanningBranchClass_PTR_vtbl : VectorBase_PlanningBranchClass_PTR_vtbl {};
+struct DynamicVectorClass_PlanningBranchClass_PTR : VectorClass_PlanningBranchClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_PlanningBranchClass_PTR_vtbl : VectorClass_PlanningBranchClass_PTR_vtbl {};
+
+struct PlanningNodeClass
+{
+  DynamicVectorClass_PlanningMemberClass_PTR PlanningMembers;
+  int Frame;
+  bool field_1C;
+  DynamicVectorClass_PlanningBranchClass_PTR PlanningBranches;
+  EventClass Event;
+  int field_A8;
+  int field_AC;
+  int field_B0;
+  int field_B4;
+};
+
+struct VectorBase_PlanningNodeClass_PTR : VectorBase_PTR
+{
+  PlanningNodeClass **Items;
+};
+struct VectorBase_PlanningNodeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_PlanningNodeClass_PTR : VectorBase_PlanningNodeClass_PTR, VectorAddon {};
+struct VectorClass_PlanningNodeClass_PTR_vtbl : VectorBase_PlanningNodeClass_PTR_vtbl {};
+struct DynamicVectorClass_PlanningNodeClass_PTR : VectorClass_PlanningNodeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_PlanningNodeClass_PTR_vtbl : VectorClass_PlanningNodeClass_PTR_vtbl {};
+
+struct __unaligned __declspec(align(4)) PlanningTokenClass
+{
+  TechnoClass *OwnerUnit;
+  DynamicVectorClass_PlanningNodeClass_PTR PlanningNodes;
+  bool field_1C;
+  bool field_1D;
+  __declspec(align(4)) Union_PlanningTokenClass_unknown_20_88 ___u4;
+  int field_8C;
+  int ClosedLoopNodeCount;
+  int StepsToClosedLoop;
+  bool field_98;
+  bool field_99;
+};
+
+struct RadBeam
+{
+  TechnoClass *unknown_0;
+  TechnoClass *Owner;
+  bool unknown_8;
+  bool unknown_9;
+  int ZAdjust;
+  RadBeamType Type;
+  unsigned int unknown_14;
+  double unknown_18;
+  ColorStruct Color;
+  CoordStruct SourceLocation;
+  CoordStruct TargetLocation;
+  unsigned int Period;
+  double Amplitude;
+  double unknown_48;
+  int unknown_50;
+  int unknown_54;
+  bool unknown_58;
+  CoordStruct unknown_5C;
+  double unknown_68;
+  CoordStruct unknown_70;
+  int unknown_7C;
+  double unknown_80;
+  int unknown_88;
+  int unknown_8C;
+  CoordStruct unknown_90;
+  CoordStruct unknown_9C;
+  unsigned int unknown_A8;
+  unsigned int unknown_AC;
+  unsigned int unknown_B0;
+  unsigned int unknown_B4;
+  double unknown_B8;
+  ColorStruct unknown_C0;
+  unsigned int unknown_C4;
+};
+
+struct __declspec(align(4)) EBolt
+{
+  CoordStruct Point1;
+  CoordStruct Point2;
+  unsigned int unknown_18;
+  int Random;
+  TechnoClass *Owner;
+  int WeaponSlot;
+  int Lifetime;
+  bool AlternateColor;
+};
+
+struct LaserDrawClass
+{
+  StageClass Progress;
+  int Thickness;
+  bool IsHouseColor;
+  bool IsSupported;
+  unsigned __int8 align_22[2];
+  CoordStruct Source;
+  CoordStruct Target;
+  int ZAdjust;
+  char field_40;
+  ColorStruct InnerColor;
+  ColorStruct OuterColor;
+  ColorStruct OuterSpread;
+  unsigned __int8 align_4A[2];
+  int Duration;
+  bool Blinks;
+  bool BlinkState;
+  bool Fades;
+  unsigned __int8 align_53;
+  float StartIntensity;
+  float EndIntensity;
+};
+
+struct VectorBase_MPTeam_PTR : VectorBase_PTR
+{
+  MPTeam **Items;
+};
+struct VectorBase_MPTeam_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_MPTeam_PTR : VectorBase_MPTeam_PTR, VectorAddon {};
+struct VectorClass_MPTeam_PTR_vtbl : VectorBase_MPTeam_PTR_vtbl {};
+struct DynamicVectorClass_MPTeam_PTR : VectorClass_MPTeam_PTR, DynamicAddon {};
+struct DynamicVectorClass_MPTeam_PTR_vtbl : VectorClass_MPTeam_PTR_vtbl {};
+
+struct MultiMission {};
+
+struct VectorBase_MultiMission_PTR : VectorBase_PTR
+{
+  MultiMission **Items;
+};
+struct VectorBase_MultiMission_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_MultiMission_PTR : VectorBase_MultiMission_PTR, VectorAddon {};
+struct VectorClass_MultiMission_PTR_vtbl : VectorBase_MultiMission_PTR_vtbl {};
+struct DynamicVectorClass_MultiMission_PTR : VectorClass_MultiMission_PTR, DynamicAddon {};
+struct DynamicVectorClass_MultiMission_PTR_vtbl : VectorClass_MultiMission_PTR_vtbl {};
+
+class MPGameModeClass
+{
+  MPGameModeClass_vtbl *__vftable;
+  bool unknown_4;
+  DynamicVectorClass_MPTeam_PTR MPTeams;
+  Union_MPGameModeClass_CSFTitle MPGameModeClass_CSFTitle;
+  Union_MPGameModeClass_CSFTooltip MPGameModeClass_CSFTooltip;
+  int MPModeIndex;
+  Union_MPGameModeClass_INIFilename MPGameModeClass_INIFilename;
+  Union_MPGameModeClass_MapFilter MPGameModeClass_MapFilter;
+  bool AIAllowed;
+  CCINIClass *INI;
+  bool AlliesAllowed;
+  bool wolTourney;
+  bool wolClanTourney;
+  bool MustAlly;
+};
+
+struct MPGameModeClass_vtbl
+{
+  void (__thiscall *~MPGameModeClass)(MPGameModeClass *this);
+  bool (__thiscall *vt_entry_04)(MPGameModeClass *this);
+  bool (__thiscall *vt_entry_08)(MPGameModeClass *this);
+  bool (__thiscall *vt_entry_0C)(MPGameModeClass *this, unsigned int);
+  bool (__thiscall *vt_entry_10)(MPGameModeClass *this);
+  bool (__thiscall *vt_entry_14)(MPGameModeClass *this, unsigned int);
+  bool (__thiscall *vt_entry_18)(MPGameModeClass *this);
+  bool (__thiscall *vt_entry_1C)(MPGameModeClass *this, unsigned int);
+  void (__thiscall *vt_entry_20)(MPGameModeClass *this);
+  void (__thiscall *vt_entry_24)(MPGameModeClass *this);
+  int (__thiscall *vt_entry_28)(MPGameModeClass *this);
+  int (__thiscall *vt_entry_2C)(MPGameModeClass *this);
+  int (__thiscall *vt_entry_30)(MPGameModeClass *this);
+  bool (__thiscall *CanAllyWith)(MPGameModeClass *this, int);
+  void (__thiscall *vt_entry_38)(MPGameModeClass *this, unsigned int);
+  bool (__thiscall *IsAIAllowed)(MPGameModeClass *this);
+  bool (__thiscall *vt_entry_40)(MPGameModeClass *this);
+  int (__thiscall *FirstValidMapIndex)(MPGameModeClass *this);
+  void (__thiscall *PopulateTeamDropdown)(MPGameModeClass *this, HWND__ *, DynamicVectorClass_MPTeam_PTR *, MPTeam *);
+  void (__thiscall *DrawTeamDropdown)(MPGameModeClass *this, HWND__ *, DynamicVectorClass_MPTeam_PTR *, MPTeam *);
+  void (__thiscall *PopulateTeamDropdownForPlayer)(MPGameModeClass *this, HWND__ *, int);
+  bool (__thiscall *vt_entry_54)(MPGameModeClass *this, int, int, void *, int, __int16, int, int);
+  bool (__thiscall *vt_entry_58)(MPGameModeClass *this, int, int, void *, int, __int16, int, int, int, int);
+  bool (__thiscall *vt_entry_5C)(MPGameModeClass *this, unsigned int, unsigned int, unsigned int);
+  bool (__thiscall *vt_entry_60)(MPGameModeClass *this);
+  bool (__thiscall *vt_entry_64)(MPGameModeClass *this);
+  bool (__thiscall *vt_entry_68)(MPGameModeClass *this);
+  int (__thiscall *RandomHumanCountryIndex)(MPGameModeClass *this);
+  int (__thiscall *RandomAICountryIndex)(MPGameModeClass *this);
+  void (__thiscall *vt_entry_74)(MPGameModeClass *this, unsigned int, unsigned int);
+  void (__thiscall *vt_entry_78)(MPGameModeClass *this, unsigned int);
+  bool (__thiscall *UnfixAlliances)(MPGameModeClass *this);
+  bool (__thiscall *StartingPositionsToHouseBaseCells)(MPGameModeClass *this, char);
+  bool (__thiscall *StartingPositionsToHouseBaseCells2)(MPGameModeClass *this, bool);
+  bool (__thiscall *AllyTeams)(MPGameModeClass *this);
+  bool (__thiscall *vt_entry_8C)(MPGameModeClass *this);
+  void (__thiscall *vt_entry_90)(MPGameModeClass *this);
+  void (__thiscall *vt_entry_94)(MPGameModeClass *this);
+  int (__thiscall *vt_entry_98)(MPGameModeClass *this);
+  void (__thiscall *vt_entry_9C)(MPGameModeClass *this);
+  void (__thiscall *vt_entry_A0)(MPGameModeClass *this, unsigned int);
+  void (__thiscall *vt_entry_A4)(MPGameModeClass *this, unsigned int);
+  bool (__thiscall *vt_entry_A8)(MPGameModeClass *this);
+  void (__thiscall *vt_entry_AC)(MPGameModeClass *this);
+  void (__thiscall *vt_entry_B0)(MPGameModeClass *this);
+  bool (__thiscall *vt_entry_B4)(MPGameModeClass *this, int, void *, int, __int16, int, int, int);
+  int (__thiscall *vt_entry_B8)(MPGameModeClass *this);
+  bool (__thiscall *vt_entry_BC)(MPGameModeClass *this);
+  void (__thiscall *CreateMPTeams)(MPGameModeClass *this, DynamicVectorClass_MPTeam_PTR *);
+  CellStruct *(__thiscall *AssignStartingPositionsToHouse)(MPGameModeClass *this, CellStruct *, int, DynamicVectorClass_CellStruct *, unsigned __int8 *);
+  bool (__thiscall *SpawnBaseUnits)(MPGameModeClass *this, HouseClass *, unsigned int);
+  bool (__thiscall *GenerateStartingUnits)(MPGameModeClass *this, HouseClass *, int *);
+};
+
+struct RocketStruct
+{
+  int PauseFrames;
+  int TiltFrames;
+  float PitchInitial;
+  float PitchFinal;
+  float TurnRate;
+  int RaiseRate;
+  float Acceleration;
+  int Altitude;
+  int Damage;
+  int EliteDamage;
+  int BodyLength;
+  bool LazyCurve;
+  AircraftTypeClass *Type;
+};
+
+struct VectorBase_SmudgeTypeClass_PTR : VectorBase_PTR
+{
+  SmudgeTypeClass **Items;
+};
+struct VectorBase_SmudgeTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_SmudgeTypeClass_PTR : VectorBase_SmudgeTypeClass_PTR, VectorAddon {};
+struct VectorClass_SmudgeTypeClass_PTR_vtbl : VectorBase_SmudgeTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_SmudgeTypeClass_PTR : VectorClass_SmudgeTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_SmudgeTypeClass_PTR_vtbl : VectorClass_SmudgeTypeClass_PTR_vtbl {};
+struct TypeList_SmudgeTypeClass_PTR : DynamicVectorClass_SmudgeTypeClass_PTR, TypeListAddon {};
+struct TypeList_SmudgeTypeClass_PTR_vtbl : DynamicVectorClass_SmudgeTypeClass_PTR_vtbl {};
+
+struct VectorBase_TerrainTypeClass_PTR : VectorBase_PTR
+{
+  TerrainTypeClass **Items;
+};
+struct VectorBase_TerrainTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TerrainTypeClass_PTR : VectorBase_TerrainTypeClass_PTR, VectorAddon {};
+struct VectorClass_TerrainTypeClass_PTR_vtbl : VectorBase_TerrainTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_TerrainTypeClass_PTR : VectorClass_TerrainTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TerrainTypeClass_PTR_vtbl : VectorClass_TerrainTypeClass_PTR_vtbl {};
+struct TypeList_TerrainTypeClass_PTR : DynamicVectorClass_TerrainTypeClass_PTR, TypeListAddon {};
+struct TypeList_TerrainTypeClass_PTR_vtbl : DynamicVectorClass_TerrainTypeClass_PTR_vtbl {};
+
+struct __declspec(align(8)) RulesClass
+{
+  int DetailMinFrameRateNormal;
+  int DetailMinFrameRateMovie;
+  int DetailBufferZoneWidth;
+  int AmmoCrateDamage;
+  UnitTypeClass *LargeVisceroid;
+  UnitTypeClass *SmallVisceroid;
+  int AttackingAircraftSightRange;
+  double TunnelSpeed;
+  double TiberiumHeal;
+  int SelfHealInfantryFrames;
+  int SelfHealInfantryAmount;
+  int SelfHealUnitFrames;
+  int SelfHealUnitAmount;
+  bool FreeMCV;
+  bool BerzerkAllowed;
+  int PoseDir;
+  int DeployDir;
+  AnimTypeClass *DropPodPuff;
+  int WaypointAnimationSpeed;
+  AnimTypeClass *BarrelExplode;
+  TypeList_VoxelAnimTypeClass_PTR BarrelDebris;
+  ParticleSystemTypeClass *BarrelParticle;
+  float RadarEventColorSpeed;
+  int RadarEventMinRadius;
+  float RadarEventSpeed;
+  float RadarEventRotationSpeed;
+  int FlashFrameTime;
+  int RadarCombatFlashTime;
+  int MaxWaypointPathLength;
+  AnimTypeClass *Wake;
+  AnimTypeClass *NukeTakeOff;
+  AnimTypeClass *InfantryExplode;
+  AnimTypeClass *FlamingInfantry;
+  AnimTypeClass *InfantryHeadPop;
+  AnimTypeClass *InfantryNuked;
+  AnimTypeClass *InfantryVirus;
+  AnimTypeClass *InfantryBrute;
+  AnimTypeClass *InfantryMutate;
+  AnimTypeClass *Behind;
+  double AITriggerSuccessWeightDelta;
+  double AITriggerFailureWeightDelta;
+  double AITriggerTrackRecordCoefficient;
+  int VeinholeMonsterStrength;
+  int MaxVeinholeGrowth;
+  int VeinholeGrowthRate;
+  int VeinholeShrinkRate;
+  AnimTypeClass *VeinAttack;
+  int VeinDamage;
+  int MaximumQueuedObjects;
+  int AircraftFogReveal;
+  OverlayTypeClass *WoodCrateImg;
+  OverlayTypeClass *CrateImg;
+  OverlayTypeClass *WaterCrateImg;
+  TypeList_AnimTypeClass_PTR DropPod;
+  TypeList_AnimTypeClass_PTR DeadBodies;
+  TypeList_AnimTypeClass_PTR MetallicDebris;
+  TypeList_AnimTypeClass_PTR BridgeExplosions;
+  int DigSound;
+  int CreateUnitSound;
+  int CreateInfantrySound;
+  int CreateAircraftSound;
+  int BaseUnderAttackSound;
+  int GUIMainButtonSound;
+  int GUIBuildSound;
+  int GUITabSound;
+  int GUIOpenSound;
+  int GUICloseSound;
+  int GUIMoveOutSound;
+  int GUIMoveInSound;
+  int GUIComboOpenSound;
+  int GUIComboCloseSound;
+  int GUICheckboxSound;
+  int ScoreAnimSound;
+  int IFVTransformSound;
+  int PsychicSensorDetectSound;
+  int BuildingGarrisonedSound;
+  int BuildingAbandonedSound;
+  int BuildingRepairedSound;
+  int CheerSound;
+  int PlaceBeaconSound;
+  int DefaultChronoSound;
+  int StartPlanningModeSound;
+  int AddPlanningModeCommandSound;
+  int ExecutePlanSound;
+  int EndPlanningModeSound;
+  int CrateMoneySound;
+  int CrateRevealSound;
+  int CrateFireSound;
+  int CrateArmourSound;
+  int CrateSpeedSound;
+  int CrateUnitSound;
+  int CratePromoteSound;
+  int ImpactWaterSound;
+  int ImpactLandSound;
+  int SinkingSound;
+  int BombTickingSound;
+  int BombAttachSound;
+  int YuriMindControlSound;
+  int ChronoInSound;
+  int ChronoOutSound;
+  int SpySatActivationSound;
+  int SpySatDeactivationSound;
+  int UpgradeVeteranSound;
+  int UpgradeEliteSound;
+  int VoiceIFVRepair;
+  int SlavesFreeSound;
+  int SlaveMinerDeploySound;
+  int SlaveMinerUndeploySound;
+  int BunkerWallsUpSound;
+  int BunkerWallsDownSound;
+  int RepairBridgeSound;
+  int PsychicDominatorActivateSound;
+  int GeneticMutatorActivateSound;
+  int PsychicRevealActivateSound;
+  int MasterMindOverloadDeathSound;
+  int AirstrikeAbortSound;
+  int AirstrikeAttackVoice;
+  int MindClearedSound;
+  int EnterGrinderSound;
+  int LeaveGrinderSound;
+  int EnterBioReactorSound;
+  int LeaveBioReactorSound;
+  int ActivateSound;
+  int DeactivateSound;
+  int SpyPlaneCamera;
+  int LetsDoTheTimeWarpOutAgain;
+  int LetsDoTheTimeWarpInAgain;
+  int DiskLaserChargeUp;
+  int SpyPlaneCameraFrames;
+  AnimTypeClass *Dig;
+  AnimTypeClass *IonBlast;
+  AnimTypeClass *IonBeam;
+  TypeList_AnimTypeClass_PTR DamageFireTypes;
+  TypeList_AnimTypeClass_PTR WeatherConClouds;
+  TypeList_AnimTypeClass_PTR WeatherConBolts;
+  AnimTypeClass *WeatherConBoltExplosion;
+  WarheadTypeClass *DominatorWarhead;
+  AnimTypeClass *DominatorFirstAnim;
+  AnimTypeClass *DominatorSecondAnim;
+  int DominatorFireAtPercentage;
+  int DominatorCaptureRange;
+  int DominatorDamage;
+  int MindControlAttackLineFrames;
+  int DrainMoneyFrameDelay;
+  int DrainMoneyAmount;
+  AnimTypeClass *DrainAnimationType;
+  AnimTypeClass *ControlledAnimationType;
+  AnimTypeClass *PermaControlledAnimationType;
+  AnimTypeClass *ChronoBlast;
+  AnimTypeClass *ChronoBlastDest;
+  AnimTypeClass *ChronoPlacement;
+  AnimTypeClass *ChronoBeam;
+  AnimTypeClass *WarpIn;
+  AnimTypeClass *WarpOut;
+  AnimTypeClass *WarpAway;
+  AnimTypeClass *ChronoSparkle1;
+  AnimTypeClass *IronCurtainInvokeAnim;
+  AnimTypeClass *ForceShieldInvokeAnim;
+  AnimTypeClass *WeaponNullifyAnim;
+  AnimTypeClass *AtmosphereEntry;
+  TypeList_int PrerequisitePower;
+  TypeList_int PrerequisiteFactory;
+  TypeList_int PrerequisiteBarracks;
+  TypeList_int PrerequisiteRadar;
+  TypeList_int PrerequisiteTech;
+  TypeList_int PrerequisiteProc;
+  UnitTypeClass *PrerequisiteProcAlternate;
+  int GateUp;
+  int GateDown;
+  int TurnRate;
+  int Speed;
+  double Climb;
+  int CruiseHeight;
+  double Acceleration;
+  double WobblesPerSecond;
+  int WobbleDeviation;
+  TypeList_int RadarEventSuppressionDistances;
+  TypeList_int RadarEventVisibilityDurations;
+  TypeList_int RadarEventDurations;
+  int IonCannonDamage;
+  int RailgunDamageRadius;
+  BuildingTypeClass *PrismType;
+  int PrismSupportModifier;
+  int PrismSupportMax;
+  int PrismSupportDelay;
+  int PrismSupportDuration;
+  int PrismSupportHeight;
+  RocketStruct V3Rocket;
+  RocketStruct DMisl;
+  RocketStruct CMisl;
+  int ParadropRadius;
+  double ZoomInFactor;
+  double ConditionRedSparkingProbability;
+  double ConditionYellowSparkingProbability;
+  int TiberiumExplosionDamage;
+  int TiberiumStrength;
+  float MinLowPowerProductionSpeed;
+  float MaxLowPowerProductionSpeed;
+  float LowPowerPenaltyModifier;
+  float MultipleFactory;
+  int MaximumCheerRate;
+  double TreeFlammability;
+  double MissileSpeedVar;
+  double MissileROTVar;
+  int MissileSafetyAltitude;
+  WeaponTypeClass *DropPodWeapon;
+  int DropPodHeight;
+  int DropPodSpeed;
+  double DropPodAngle;
+  double ScrollMultiplier;
+  double CrewEscape;
+  int ShakeScreen;
+  int HoverHeight;
+  double HoverBob;
+  double HoverBoost;
+  double HoverAcceleration;
+  double HoverBrake;
+  double HoverDampen;
+  double PlacementDelay;
+  TypeList_VoxelAnimTypeClass_PTR ExplosiveVoxelDebris;
+  VoxelAnimTypeClass *TireVoxelDebris;
+  VoxelAnimTypeClass *ScrapVoxelDebris;
+  int BridgeVoxelMax;
+  int CloakingStages;
+  int RevealTriggerRadius;
+  double ShipSinkingWeight;
+  double IceCrackingWeight;
+  double IceBreakingWeight;
+  TypeList_int IceCrackSounds;
+  unsigned __int8 CliffBackImpassability;
+  double VeteranRatio;
+  double VeteranCombat;
+  double VeteranSpeed;
+  double VeteranSight;
+  double VeteranArmor;
+  double VeteranROF;
+  double VeteranCap;
+  int CloakSound;
+  int SellSound;
+  int GameClosed;
+  int IncomingMessage;
+  int SystemError;
+  int OptionsChanged;
+  int GameForming;
+  int PlayerLeft;
+  int PlayerJoined;
+  int MessageCharTyped;
+  int Construction;
+  TypeList_int CreditTicks;
+  int BuildingDieSound;
+  int BuildingSlam;
+  int RadarOn;
+  int RadarOff;
+  int MovieOn;
+  int MovieOff;
+  int ScoldSound;
+  int TeslaCharge;
+  int TeslaZap;
+  int GenericClick;
+  int GenericBeep;
+  int BuildingDamageSound;
+  int HealCrateSound;
+  int ChuteSound;
+  int StopSound;
+  int GuardSound;
+  int ScatterSound;
+  int DeploySound;
+  int StormSound;
+  TypeList_int LightningSounds;
+  int ShellButtonSlideSound;
+  double WallBuildSpeedCoefficient;
+  double ChargeToDrainRatio;
+  double TrackedUphill;
+  double TrackedDownhill;
+  double WheeledUphill;
+  double WheeledDownhill;
+  int SpotlightMovementRadius;
+  int SpotlightLocationRadius;
+  double SpotlightSpeed;
+  double SpotlightAcceleration;
+  double SpotlightAngle;
+  int SpotlightRadius;
+  int WindDirection;
+  int CameraRange;
+  int FlightLevel;
+  int ParachuteMaxFallRate;
+  int NoParachuteMaxFallRate;
+  int BuildingDrop;
+  TypeList_SmudgeTypeClass_PTR Scorches;
+  TypeList_SmudgeTypeClass_PTR Scorches1;
+  TypeList_SmudgeTypeClass_PTR Scorches2;
+  TypeList_SmudgeTypeClass_PTR Scorches3;
+  TypeList_SmudgeTypeClass_PTR Scorches4;
+  TypeList_BuildingTypeClass_PTR RepairBay;
+  BuildingTypeClass *GDIGateOne;
+  BuildingTypeClass *GDIGateTwo;
+  BuildingTypeClass *NodGateOne;
+  BuildingTypeClass *NodGateTwo;
+  BuildingTypeClass *WallTower;
+  TypeList_BuildingTypeClass_PTR Shipyard;
+  BuildingTypeClass *GDIPowerPlant;
+  BuildingTypeClass *NodRegularPower;
+  BuildingTypeClass *NodAdvancedPower;
+  BuildingTypeClass *ThirdPowerPlant;
+  TypeList_BuildingTypeClass_PTR BuildConst;
+  TypeList_BuildingTypeClass_PTR BuildPower;
+  TypeList_BuildingTypeClass_PTR BuildRefinery;
+  TypeList_BuildingTypeClass_PTR BuildBarracks;
+  TypeList_BuildingTypeClass_PTR BuildTech;
+  TypeList_BuildingTypeClass_PTR BuildWeapons;
+  TypeList_BuildingTypeClass_PTR AlliedBaseDefenses;
+  TypeList_BuildingTypeClass_PTR SovietBaseDefenses;
+  TypeList_BuildingTypeClass_PTR ThirdBaseDefenses;
+  TypeList_int AIForcePredictionFudge;
+  TypeList_BuildingTypeClass_PTR BuildDefense;
+  TypeList_BuildingTypeClass_PTR BuildPDefense;
+  TypeList_BuildingTypeClass_PTR BuildAA;
+  TypeList_BuildingTypeClass_PTR BuildHelipad;
+  TypeList_BuildingTypeClass_PTR BuildRadar;
+  TypeList_BuildingTypeClass_PTR ConcreteWalls;
+  TypeList_BuildingTypeClass_PTR NSGates;
+  TypeList_BuildingTypeClass_PTR EWGates;
+  TypeList_BuildingTypeClass_PTR BuildNavalYard;
+  TypeList_BuildingTypeClass_PTR BuildDummy;
+  TypeList_BuildingTypeClass_PTR NeutralTechBuildings;
+  double GDIWallDefense;
+  double GDIWallDefenseCoefficient;
+  double NodBaseDefenseCoefficient;
+  double GDIBaseDefenseCoefficient;
+  int ComputerBaseDefenseResponse;
+  int MaximumBaseDefenseValue;
+  TypeList_UnitTypeClass_PTR BaseUnit;
+  TypeList_UnitTypeClass_PTR HarvesterUnit;
+  TypeList_AircraftTypeClass_PTR PadAircraft;
+  TypeList_AnimTypeClass_PTR OnFire;
+  TypeList_AnimTypeClass_PTR TreeFire;
+  AnimTypeClass *Smoke;
+  AnimTypeClass *Smoke_;
+  AnimTypeClass *MoveFlash;
+  AnimTypeClass *BombParachute;
+  AnimTypeClass *Parachute;
+  TypeList_AnimTypeClass_PTR SplashList;
+  AnimTypeClass *SmallFire;
+  AnimTypeClass *LargeFire;
+  InfantryTypeClass *Paratrooper;
+  int EliteFlashTimer;
+  int ChronoDelay;
+  int ChronoReinfDelay;
+  int ChronoDistanceFactor;
+  bool ChronoTrigger;
+  int ChronoMinimumDelay;
+  int ChronoRangeMinimum;
+  TypeList_InfantryTypeClass_PTR AmerParaDropInf;
+  TypeList_int AmerParaDropNum;
+  TypeList_InfantryTypeClass_PTR AllyParaDropInf;
+  TypeList_int AllyParaDropNum;
+  TypeList_InfantryTypeClass_PTR SovParaDropInf;
+  TypeList_int SovParaDropNum;
+  TypeList_InfantryTypeClass_PTR YuriParaDropInf;
+  TypeList_int YuriParaDropNum;
+  TypeList_InfantryTypeClass_PTR AnimToInfantry;
+  TypeList_InfantryTypeClass_PTR SecretInfantry;
+  TypeList_UnitTypeClass_PTR SecretUnits;
+  TypeList_BuildingTypeClass_PTR SecretBuildings;
+  int SecretSum;
+  InfantryTypeClass *AlliedDisguise;
+  InfantryTypeClass *SovietDisguise;
+  InfantryTypeClass *ThirdDisguise;
+  int SpyPowerBlackout;
+  float SpyMoneyStealPercent;
+  bool AttackCursorOnDisguise;
+  float AIMinorSuperReadyPercent;
+  int AISafeDistance;
+  int HarvesterTooFarDistance;
+  int ChronoHarvTooFarDistance;
+  TypeList_int AlliedBaseDefenseCounts;
+  TypeList_int SovietBaseDefenseCounts;
+  TypeList_int ThirdBaseDefenseCounts;
+  TypeList_int AIPickWallDefensePercent;
+  int AIRestrictReplaceTime;
+  int ThreatPerOccupant;
+  int ApproachTargetResetMultiplier;
+  int CampaignMoneyDeltaEasy;
+  int CampaignMoneyDeltaHard;
+  int GuardAreaTargetingDelay;
+  int NormalTargetingDelay;
+  int AINavalYardAdjacency;
+  TypeList_int DisabledDisguiseDetectionPercent;
+  TypeList_int AIAutoDeployFrameDelay;
+  int MaximumBuildingPlacementFailures;
+  TypeList_int AICaptureNormal;
+  TypeList_int AICaptureWounded;
+  TypeList_int AICaptureLowPower;
+  TypeList_int AICaptureLowMoney;
+  int AICaptureLowMoneyMark;
+  int AICaptureWoundedMark;
+  TypeList_int AISuperDefenseProbability;
+  int AISuperDefenseFrames;
+  float AISuperDefenseDistance;
+  TypeList_int OverloadCount;
+  TypeList_int OverloadDamage;
+  TypeList_int OverloadFrames;
+  float PurifierBonus;
+  float OccupyDamageMultiplier;
+  float OccupyROFMultiplier;
+  int OccupyWeaponRange;
+  float BunkerDamageMultiplier;
+  float BunkerROFMultiplier;
+  int BunkerWeaponRangeBonus;
+  float OpenToppedDamageMultiplier;
+  int OpenToppedRangeBonus;
+  int OpenToppedWarpDistance;
+  float FallingDamageMultiplier;
+  bool CurrentStrengthDamage;
+  InfantryTypeClass *Technician;
+  InfantryTypeClass *Engineer;
+  InfantryTypeClass *Pilot;
+  InfantryTypeClass *AlliedCrew;
+  InfantryTypeClass *SovietCrew;
+  InfantryTypeClass *ThirdCrew;
+  WarheadTypeClass *FlameDamage;
+  WarheadTypeClass *FlameDamage2;
+  WarheadTypeClass *NukeWarhead;
+  BulletTypeClass *NukeProjectile;
+  BulletTypeClass *NukeDown;
+  WarheadTypeClass *MutateWarhead;
+  WarheadTypeClass *MutateExplosionWarhead;
+  WarheadTypeClass *EMPulseWarhead;
+  WarheadTypeClass *EMPulseProjectile;
+  WarheadTypeClass *C4Warhead;
+  WarheadTypeClass *CrushWarhead;
+  WarheadTypeClass *V3Warhead;
+  WarheadTypeClass *DMislWarhead;
+  WarheadTypeClass *V3EliteWarhead;
+  WarheadTypeClass *DMislEliteWarhead;
+  WarheadTypeClass *CMislWarhead;
+  WarheadTypeClass *CMislEliteWarhead;
+  WarheadTypeClass *IvanWarhead;
+  int IvanDamage;
+  int IvanTimedDelay;
+  bool CanDetonateTimeBomb;
+  bool CanDetonateDeathBomb;
+  int IvanIconFlickerRate;
+  WeaponTypeClass *DeathWeapon;
+  SHPStruct *BOMBCURS_SHP;
+  SHPStruct *CHRONOSK_SHP;
+  int IronCurtainDuration;
+  int PsychicRevealRadius;
+  WarheadTypeClass *IonCannonWarhead;
+  TerrainTypeClass *VeinholeTypeClass;
+  TypeList_TerrainTypeClass_PTR DefaultMirageDisguises;
+  int InfantryBlinkDisguiseTime;
+  ParticleSystemTypeClass *DefaultLargeGreySmokeSystem;
+  ParticleSystemTypeClass *DefaultSmallGreySmokeSystem;
+  ParticleSystemTypeClass *DefaultSparkSystem;
+  ParticleSystemTypeClass *DefaultLargeRedSmokeSystem;
+  ParticleSystemTypeClass *DefaultSmallRedSmokeSystem;
+  ParticleSystemTypeClass *DefaultDebrisSmokeSystem;
+  ParticleSystemTypeClass *DefaultFireStreamSystem;
+  ParticleSystemTypeClass *DefaultTestParticleSystem;
+  ParticleSystemTypeClass *DefaultRepairParticleSystem;
+  double MyEffectivenessCoefficientDefault;
+  double TargetEffectivenessCoefficientDefault;
+  double TargetSpecialThreatCoefficientDefault;
+  double TargetStrengthCoefficientDefault;
+  double TargetDistanceCoefficientDefault;
+  double DumbMyEffectivenessCoefficient;
+  double DumbTargetEffectivenessCoefficient;
+  double DumbTargetSpecialThreatCoefficient;
+  double DumbTargetStrengthCoefficient;
+  double DumbTargetDistanceCoefficient;
+  double EnemyHouseThreatBonus;
+  double TurboBoost;
+  double AttackInterval;
+  double AttackDelay;
+  double PowerEmergency;
+  double AirstripRatio;
+  int AirstripLimit;
+  double HelipadRatio;
+  int HelipadLimit;
+  double TeslaRatio;
+  int TeslaLimit;
+  double AARatio;
+  int AALimit;
+  double DefenseRatio;
+  int DefenseLimit;
+  double WarRatio;
+  int WarLimit;
+  double BarracksRatio;
+  int BarracksLimit;
+  int RefineryLimit;
+  double RefineryRatio;
+  int BaseSizeAdd;
+  int PowerSurplus;
+  int InfantryReserve;
+  int InfantryBaseMult;
+  int SoloCrateMoney;
+  int TreeStrength;
+  UnitTypeClass *UnitCrateType;
+  double PatrolScan;
+  TypeList_int TeamDelays;
+  TypeList_int AIHateDelays;
+  int DissolveUnfilledTeamDelay;
+  TypeList_int AIIonCannonConYardValue;
+  TypeList_int AIIonCannonWarFactoryValue;
+  TypeList_int AIIonCannonPowerValue;
+  TypeList_int AIIonCannonTechCenterValue;
+  TypeList_int AIIonCannonEngineerValue;
+  TypeList_int AIIonCannonThiefValue;
+  TypeList_int AIIonCannonHarvesterValue;
+  TypeList_int AIIonCannonMCVValue;
+  TypeList_int AIIonCannonAPCValue;
+  TypeList_int AIIonCannonBaseDefenseValue;
+  TypeList_int AIIonCannonPlugValue;
+  TypeList_int AIIonCannonHelipadValue;
+  TypeList_int AIIonCannonTempleValue;
+  int AIAlternateProductionCreditCutoff;
+  TypeList_int MultiplayerAICM;
+  TypeList_int AIVirtualPurifiers;
+  TypeList_int AISlaveMinerNumber;
+  TypeList_int HarvestersPerRefinery;
+  TypeList_int AIExtraRefineries;
+  TypeList_int MinimumAIDefensiveTeams;
+  TypeList_int MaximumAIDefensiveTeams;
+  TypeList_int TotalAITeamCap;
+  double AIUseTurbineUpgradeProbability;
+  TypeList_int FillEarliestTeamProbability;
+  double CloakDelay;
+  double GameSpeedBias;
+  double BaseBias;
+  double ExpSpread;
+  int FireSupress;
+  int MaxIQLevels;
+  int SuperWeapons;
+  int Production;
+  int GuardArea;
+  int RepairSell;
+  int AutoCrush;
+  int Scatter;
+  int ContentScan;
+  int Aircraft;
+  int Harvester;
+  int SellBack;
+  int AIBaseSpacing;
+  Powerup SilverCrate;
+  Powerup WoodCrate;
+  Powerup WaterCrate;
+  int CrateMinimum;
+  int CrateMaximum;
+  int unknown_int_1478;
+  AnimTypeClass *DropZoneAnim;
+  int MinMoney;
+  int Money;
+  int MaxMoney;
+  int MoneyIncrement;
+  int MinUnitCount;
+  int UnitCount;
+  int MaxUnitCount;
+  int TechLevel;
+  int GameSpeed;
+  int AIDifficultyStruct;
+  int AIPlayers;
+  bool BridgeDestruction;
+  bool ShadowGrow;
+  bool Shroud;
+  bool Bases;
+  bool TiberiumGrows;
+  bool Crates;
+  bool CaptureTheFlag;
+  bool HarvesterTruce;
+  bool MultiEngineer;
+  bool AlliesAllowed;
+  bool ShortGame;
+  bool FogOfWar;
+  bool MCVRedeploys;
+  bool SuperWeaponsAllowed;
+  bool BuildOffAlly;
+  bool AllyChangeAllowed;
+  int DropZoneRadius;
+  double MessageDelay;
+  double SavourDelay;
+  int Players;
+  double BaseDefenseDelay;
+  int SuspendPriority;
+  double SuspendDelay;
+  double SurvivorRate;
+  int AlliedSurvivorDivisor;
+  int SovietSurvivorDivisor;
+  int ThirdSurvivorDivisor;
+  double ReloadRate;
+  double AutocreateTime;
+  double BuildupTime;
+  int HarvesterLoadRate;
+  double HarvesterDumpRate;
+  int AtomDamage;
+  DifficultyStruct Easy;
+  DifficultyStruct Normal;
+  DifficultyStruct Difficult;
+  unsigned int align_1628[4];
+  double GrowthRate;
+  double ShroudRate;
+  double FogRate;
+  double IceGrowthRate;
+  double VeinGrowthRate;
+  int IceSolidifyFrameTime;
+  double AmbientChangeRate;
+  double AmbientChangeStep;
+  double CrateRegen;
+  double TimerWarning;
+  int TiberiumTransmogrify;
+  double unknown_double_1690;
+  double unknown_double_1698;
+  double unknown_double_16A0;
+  double SpeakDelay;
+  double DamageDelay;
+  int Gravity;
+  int LeptonsPerSightIncrease;
+  int Incoming;
+  int MinDamage;
+  int MaxDamage;
+  int RepairStep;
+  double RepairPercent;
+  int IRepairStep;
+  double RepairRate;
+  double URepairRate;
+  double IRepairRate;
+  double unknown_double_16F8;
+  double ConditionYellow;
+  double ConditionRed;
+  double IdleActionFrequency;
+  int CloseEnough;
+  int Stray;
+  int RelaxedStray;
+  int GuardModeStray;
+  int Crush;
+  int CrateRadius;
+  int HomingScatter;
+  int BallisticScatter;
+  double RefundPercent;
+  int BridgeStrength;
+  double BuildSpeed;
+  double C4Delay;
+  int CreditReserve;
+  double PathDelay;
+  int BlockagePathDelay;
+  double MovieTime;
+  int TiberiumShortScan;
+  int TiberiumLongScan;
+  int SlaveMinerShortScan;
+  int SlaveMinerSlaveScan;
+  int SlaveMinerLongScan;
+  int SlaveMinerScanCorrection;
+  int SlaveMinerKickFrameDelay;
+  int LightningDeferment;
+  int LightningDamage;
+  int LightningStormDuration;
+  int LightningHitDelay;
+  int LightningScatterDelay;
+  int LightningCellSpread;
+  int LightningSeparation;
+  bool LightningPrintText;
+  WarheadTypeClass *LightningWarhead;
+  int ForceShieldRadius;
+  int ForceShieldDuration;
+  int ForceShieldBlackoutDuration;
+  int ForceShieldPlayFadeSoundTime;
+  bool MutateExplosion;
+  int CollapseChance;
+  int WeedCapacity;
+  float ExtraUnitLight;
+  float ExtraInfantryLight;
+  float ExtraAircraftLight;
+  bool Paranoid;
+  bool CurleyShuffle;
+  bool BlendedFog;
+  bool CompEasyBonus;
+  bool FineDiffControl;
+  bool TiberiumExplosive;
+  bool EnemyHealth;
+  bool AllyReveal;
+  bool SeparateAircraft;
+  bool TreeTargeting;
+  bool NamedCivilians;
+  bool PlayerAutoCrush;
+  bool PlayerReturnFire;
+  bool PlayerScatter;
+  bool RevealByHeight;
+  bool AllowShroudedSubteranneanMoves;
+  bool ShroudGrow;
+  bool NodAIBuildsWalls;
+  bool AIBuildsWalls;
+  bool UseMinDefenseRule;
+  AnimTypeClass *EMPulseSparkles;
+  float EngineerCaptureLevel;
+  float EngineerCaptureLevel_;
+  float TalkBubbleTime;
+  int RadDurationMultiple;
+  int RadApplicationDelay;
+  int RadLevelMax;
+  int RadLevelDelay;
+  int RadLightDelay;
+  double RadLevelFactor;
+  double RadLightFactor;
+  double RadTintFactor;
+  ColorStruct RadColor;
+  WarheadTypeClass *RadSiteWarhead;
+  int ElevationIncrement;
+  double ElevationIncrementBonus;
+  double ElevationBonusCap;
+  bool AlliedWallTransparency;
+  double WallPenetratorThreshold;
+  ColorStruct LocalRadarColor;
+  ColorStruct LineTrailColorOverride;
+  ColorStruct ChronoBeamColor;
+  ColorStruct MagnaBeamColor;
+  int OreTwinkleChance;
+  AnimTypeClass *OreTwinkle;
+  ColorStruct ColorAdd[16];
+  int LaserTargetColor;
+  int IronCurtainColor;
+  int BerserkColor;
+  int ForceShieldColor;
+  float DirectRockingCoefficient;
+  float FallBackCoefficient;
+};
+
+struct __declspec(align(8)) ScenarioClass
+{
+  ScenarioFlags SpecialFlags;
+  char NextScenario[260];
+  char AltNextScenario[260];
+  int HomeCell;
+  int AltHomeCell;
+  int UniqueID;
+  Randomizer Random;
+  unsigned int Difficulty1;
+  unsigned int Difficulty2;
+  SysTimerClass ElapsedTimer;
+  SysTimerClass PauseTimer;
+  unsigned int unknown_62C;
+  bool IsGamePaused;
+  CellStruct Waypoints[702];
+  int StartX;
+  int StartY;
+  int Width;
+  int Height;
+  int NumberStartingPoints;
+  Point2D StartingPoints[8];
+  int HouseIndices[16];
+  CellStruct HouseHomeCells[8];
+  bool TeamsPresent;
+  int NumCoopHumanStartSpots;
+  CDTimerClass MissionTimer;
+  wchar_t *MissionTimerTextCSF;
+  char MissionTimerText[32];
+  CDTimerClass ShroudRegrowTimer;
+  CDTimerClass FogTimer;
+  CDTimerClass IceTimer;
+  CDTimerClass unknown_timer_123c;
+  CDTimerClass AmbientTimer;
+  int TechLevel;
+  TheaterType Theater;
+  char FileName[260];
+  wchar_t Name[45];
+  char UIName[32];
+  wchar_t UINameLoaded[45];
+  char *Intro;
+  char *Brief;
+  char *Win;
+  char *Lose;
+  char *Action;
+  char *PostScore;
+  char *PreMapSelect;
+  wchar_t Briefing[1024];
+  char BriefingCSF[32];
+  int ThemeIndex;
+  int HumanPlayerHouseTypeIndex;
+  double CarryOverMoney;
+  int CarryOverCap;
+  int Percent;
+  Variable GlobalVariables[50];
+  Variable LocalVariables[100];
+  CellStruct View1;
+  CellStruct View2;
+  CellStruct View3;
+  CellStruct View4;
+  unsigned int unknown_34A0;
+  bool FreeRadar;
+  bool TrainCrate;
+  bool TiberiumGrowthEnabled;
+  bool VeinGrowthEnabled;
+  bool IceGrowthEnabled;
+  bool BridgeDestroyed;
+  bool VariablesChanged;
+  bool AmbientChanged;
+  bool EndOfGame;
+  bool TimerInherit;
+  bool SkipScore;
+  bool OneTimeOnly;
+  bool SkipMapSelect;
+  bool TruckCrate;
+  bool FillSilos;
+  bool TiberiumDeathToVisceroid;
+  bool IgnoreGlobalAITriggers;
+  bool unknown_bool_34B5;
+  bool unknown_bool_34B6;
+  bool unknown_bool_34B7;
+  int PlayerSideIndex;
+  bool MultiplayerOnly;
+  bool IsRandom;
+  bool PickedUpAnyCrate;
+  CDTimerClass unknown_timer_34C0;
+  int CampaignIndex;
+  int StartingDropships;
+  TypeList_TechnoTypeClass_PTR AllowableUnits;
+  TypeList_int AllowableUnitMaximums;
+  TypeList_int DropshipUnitCounts;
+  int AmbientOriginal;
+  int AmbientCurrent;
+  int AmbientTarget;
+  LightingStruct NormalLighting;
+  int IonAmbient;
+  LightingStruct IonLighting;
+  int NukeAmbient;
+  LightingStruct NukeLighting;
+  int NukeAmbientChangeRate;
+  int DominatorAmbient;
+  LightingStruct DominatorLighting;
+  int DominatorAmbientChangeRate;
+  unsigned int unknown_3598;
+  int InitTime;
+  __int16 Stage;
+  bool UserInputLocked;
+  bool unknown_35A3;
+  int ParTimeEasy;
+  int ParTimeMedium;
+  int ParTimeDifficult;
+  char UnderParTitle[31];
+  char UnderParMessage[31];
+  char OverParTitle[31];
+  char OverParMessage[31];
+  char LSLoadMessage[31];
+  char LSBrief[31];
+  int LS640BriefLocX;
+  int LS640BriefLocY;
+  int LS800BriefLocX;
+  int LS800BriefLocY;
+  char LS640BkgdName[64];
+  char LS800BkgdName[64];
+  char LS800BkgdPal[64];
+};
+
+struct ABuffer
+{
+  RectangleStruct Bounds;
+  int BufferPosition;
+  BSurface *Surface;
+  void *BufferHead;
+  void *BufferTail;
+  int BufferSize;
+  int MaxValue;
+  int Width;
+  int Height;
+};
+
+struct ZBuffer
+{
+  RectangleStruct Bounds;
+  int BufferOffset;
+  BSurface *Surface;
+  void *BufferHead;
+  void *BufferTail;
+  int BufferSize;
+  int MaxValue;
+  int Width;
+  int Height;
+};
+
+struct IPiggyback : IUnknown {};
+
+struct IPiggyback_vtbl : IUnknown_vtbl
+{
+  HRESULT (__stdcall *Begin_Piggyback)(IPiggyback *this, ILocomotion *);
+  HRESULT (__stdcall *End_Piggyback)(IPiggyback *this, ILocomotion **);
+  bool (__stdcall *Is_Ok_To_End)(IPiggyback *this);
+  HRESULT (__stdcall *Piggyback_CLSID)(IPiggyback *this, _GUID *);
+  bool (__stdcall *Is_Piggybacking)(IPiggyback *this);
+};
+
+class AbstractClass : IPersistStream, IRTTITypeInfo, INoticeSink, INoticeSource
+{
+  unsigned int UniqueID;
+  AbstractFlags AbstractFlags;
+  unsigned int unknown_18;
+  int RefCount;
+  bool Dirty;
+  unsigned __int8 padding_21[3];
+};
+
+struct AbstractClass_vtbl : IPersistStream_vtbl
+{
+  void (__thiscall *~AbstractClass)(AbstractClass *this);
+  void (__thiscall *Init)(AbstractClass *this);
+  void (__thiscall *PointerExpired)(AbstractClass *this, AbstractClass *, bool);
+  AbstractType (__thiscall *WhatAmI)(AbstractClass *this);
+  int (__thiscall *Size)(AbstractClass *this);
+  void (__thiscall *ComputeCRC)(AbstractClass *this, CRCEngine *);
+  int (__thiscall *GetOwningHouseIndex)(AbstractClass *this);
+  HouseClass *(__thiscall *GetOwningHouse)(AbstractClass *this);
+  int (__thiscall *GetArrayIndex)(AbstractClass *this);
+  bool (__thiscall *IsDead)(AbstractClass *this);
+  CoordStruct *(__thiscall *GetCoords)(AbstractClass *this, CoordStruct *);
+  CoordStruct *(__thiscall *GetDestination)(AbstractClass *this, CoordStruct *, TechnoClass *);
+  bool (__thiscall *IsOnFloor)(AbstractClass *this);
+  bool (__thiscall *IsInAir)(AbstractClass *this);
+  CoordStruct *(__thiscall *GetCenterCoords)(AbstractClass *this, CoordStruct *);
+  void (__thiscall *Update)(AbstractClass *this);
+};
+
+class __declspec(align(4)) AbstractTypeClass : AbstractClass
+{
+  char ID[24];
+  unsigned __int8 zero_3C;
+  char UINameLabel[32];
+  wchar_t *UIName;
+  char Name[49];
+};
+
+struct AbstractTypeClass_vtbl : AbstractClass_vtbl
+{
+  void (__thiscall *LoadTheaterSpecificArt)(AbstractTypeClass *this, TheaterType);
+  bool (__thiscall *LoadFromINI)(AbstractTypeClass *this, CCINIClass *);
+  bool (__thiscall *SaveToINI)(AbstractTypeClass *this, CCINIClass *);
+};
+
+class TagClass : AbstractClass
+{
+  TagTypeClass *Type;
+  TriggerClass *FirstTrigger;
+  int InstanceCount;
+  CellStruct DefaultCoords;
+  bool Destroyed;
+  bool IsExecuting;
+  unsigned __int8 padding_36[2];
+};
+
+struct TagClass_vtbl : AbstractClass_vtbl {};
+
+class __unaligned __declspec(align(4)) TagTypeClass : AbstractTypeClass
+{
+  int ArrayIndex;
+  TriggerPersistence Persistence;
+  struct TriggerTypeClass *FirstTrigger;
+};
+
+struct TagTypeClass_vtbl : AbstractTypeClass_vtbl {};
+
+class TriggerClass : AbstractClass
+{
+  struct TriggerTypeClass *Type;
+  TriggerClass *NextTrigger;
+  HouseClass *House;
+  bool Destroyed;
+  unsigned __int8 align_31[3];
+  CDTimerClass Timer;
+  unsigned int OccuredEvents;
+  bool Enabled;
+  unsigned __int8 padding_45[3];
+};
+
+struct TriggerClass_vtbl : AbstractClass_vtbl {};
+
+class WaypointPathClass : AbstractClass
+{
+  int CurrentWaypointIndex;
+  DynamicVectorClass_WaypointClass Waypoints;
+};
+
+struct WaypointPathClass_vtbl : AbstractClass_vtbl {};
+
+class HouseClass : AbstractClass, IHouse, IPublicHouse, IConnectionPointContainer
+{
+  int ArrayIndex;
+  HouseTypeClass *Type;
+  DynamicVectorClass_TagClass_PTR RelatedTags;
+  DynamicVectorClass_BuildingClass_PTR ConYards;
+  DynamicVectorClass_BuildingClass_PTR Buildings;
+  DynamicVectorClass_BuildingClass_PTR UnitRepairStations;
+  DynamicVectorClass_BuildingClass_PTR Grinders;
+  DynamicVectorClass_BuildingClass_PTR Absorbers;
+  DynamicVectorClass_BuildingClass_PTR Bunkers;
+  DynamicVectorClass_BuildingClass_PTR Occupiables;
+  DynamicVectorClass_BuildingClass_PTR CloningVats;
+  DynamicVectorClass_BuildingClass_PTR SecretLabs;
+  DynamicVectorClass_BuildingClass_PTR PsychicDetectionBuildings;
+  DynamicVectorClass_BuildingClass_PTR FactoryPlants;
+  int CountResourceGatherers;
+  int CountResourceDestinations;
+  int CountWarfactories;
+  int InfantrySelfHeal;
+  int UnitsSelfHeal;
+  DynamicVectorClass_StartingTechnoStruct_PTR StartingUnits;
+  AIDifficulty AIDifficulty;
+  double FirepowerMultiplier;
+  double GroundspeedMultiplier;
+  double AirspeedMultiplier;
+  double ArmorMultiplier;
+  double ROFMultiplier;
+  double CostMultiplier;
+  double BuildTimeMultiplier;
+  double RepairDelay;
+  double BuildDelay;
+  int IQLevel;
+  int TechLevel;
+  IndexBitfield_TL_HouseClass_PTR_TR_ AltAllies;
+  int StartingCredits;
+  Edge StartingEdge;
+  unsigned int AIState_1E4;
+  int SideIndex;
+  bool IsHumanPlayer;
+  bool IsInPlayerControl;
+  bool Production;
+  bool AutocreateAllowed;
+  bool NodeLogic_1F0;
+  bool ShipYardConst_1F1;
+  bool AITriggersActive;
+  bool AutoBaseBuilding;
+  bool DiscoveredByPlayer;
+  bool Defeated;
+  bool IsGameOver;
+  bool IsWinner;
+  bool IsLoser;
+  bool CiviliansEvacuated;
+  bool FirestormActive;
+  bool HasThreatNode;
+  bool RecheckTechTree;
+  int IPAddress;
+  int TournamentTeamID;
+  bool LostConnection;
+  int SelectedPathIndex;
+  WaypointPathClass *PlanningPaths[12];
+  char Visionary;
+  bool MapIsClear;
+  bool IsTiberiumShort;
+  bool HasBeenSpied;
+  bool HasBeenThieved;
+  bool Repairing;
+  bool IsBuiltSomething;
+  bool IsResigner;
+  bool IsGiverUpper;
+  bool AllToHunt;
+  bool IsParanoid;
+  bool IsToLook;
+  int IQLevel2;
+  AIMode AIMode;
+  DynamicVectorClass_SuperClass_PTR Supers;
+  int LastBuiltBuildingType;
+  int LastBuiltInfantryType;
+  int LastBuiltAircraftType;
+  int LastBuiltVehicleType;
+  int AllowWinBlocks;
+  CDTimerClass RepairTimer;
+  CDTimerClass AlertTimer;
+  CDTimerClass BorrowedTime;
+  CDTimerClass PowerBlackoutTimer;
+  CDTimerClass RadarBlackoutTimer;
+  bool Side2TechInfiltrated;
+  bool Side1TechInfiltrated;
+  bool Side0TechInfiltrated;
+  bool BarracksInfiltrated;
+  bool WarFactoryInfiltrated;
+  unsigned int InfantryAltOwner;
+  unsigned int UnitAltOwner;
+  unsigned int AircraftAltOwner;
+  unsigned int BuildingAltOwner;
+  int AirportDocks;
+  int PoweredUnitCenters;
+  int CreditsSpent;
+  int HarvestedCredits;
+  int StolenBuildingsCredits;
+  int OwnedUnits;
+  int OwnedNavy;
+  int OwnedBuildings;
+  int OwnedInfantry;
+  int OwnedAircraft;
+  StorageClass OwnedTiberium;
+  int Balance;
+  int TotalStorage;
+  StorageClass OwnedWeed;
+  unsigned int unknown_324;
+  UnitTrackerClass BuiltAircraftTypes;
+  UnitTrackerClass BuiltInfantryTypes;
+  UnitTrackerClass BuiltUnitTypes;
+  UnitTrackerClass BuiltBuildingTypes;
+  UnitTrackerClass KilledAircraftTypes;
+  UnitTrackerClass KilledInfantryTypes;
+  UnitTrackerClass KilledUnitTypes;
+  UnitTrackerClass KilledBuildingTypes;
+  UnitTrackerClass CapturedBuildings;
+  UnitTrackerClass CollectedCrates;
+  int NumAirpads;
+  int NumBarracks;
+  int NumWarFactories;
+  int NumConYards;
+  int NumShipyards;
+  int NumOrePurifiers;
+  float CostInfantryMult;
+  float CostUnitsMult;
+  float CostAircraftMult;
+  float CostBuildingsMult;
+  float CostDefensesMult;
+  int PowerOutput;
+  int PowerDrain;
+  FactoryClass *Primary_ForAircraft;
+  FactoryClass *Primary_ForInfantry;
+  FactoryClass *Primary_ForVehicles;
+  FactoryClass *Primary_ForShips;
+  FactoryClass *Primary_ForBuildings;
+  FactoryClass *Primary_Unused1;
+  FactoryClass *Primary_Unused2;
+  FactoryClass *Primary_Unused3;
+  FactoryClass *Primary_ForDefenses;
+  unsigned __int8 AircraftType_53D0;
+  unsigned __int8 InfantryType_53D1;
+  unsigned __int8 VehicleType_53D2;
+  unsigned __int8 ShipType_53D3;
+  unsigned __int8 BuildingType_53D4;
+  unsigned __int8 unknown_53D5;
+  unsigned __int8 unknown_53D6;
+  unsigned __int8 unknown_53D7;
+  unsigned __int8 DefenseType_53D8;
+  unsigned __int8 unknown_53D9;
+  unsigned __int8 unknown_53DA;
+  unsigned __int8 unknown_53DB;
+  AbstractClass *OurFlagCarrier;
+  CellStruct OurFlagCoords;
+  int KilledUnitsOfHouses[20];
+  int TotalKilledUnits;
+  int KilledBuildingsOfHouses[20];
+  int TotalKilledBuildings;
+  int WhoLastHurtMe;
+  CellStruct BaseSpawnCell;
+  CellStruct BaseCenter;
+  int Radius;
+  ZoneInfoStruct ZoneInfos[5];
+  int LATime;
+  int LAEnemy;
+  BuildingClass *ToCapture;
+  IndexBitfield_TL_HouseClass_PTR_TR_ RadarVisibleTo;
+  int SiloMoney;
+  TargetType PreferredTargetType;
+  CellStruct PreferredTargetCell;
+  CellStruct PreferredDefensiveCell;
+  CellStruct PreferredDefensiveCell2;
+  int PreferredDefensiveCellStartTime;
+  CounterClass OwnedBuildingTypes;
+  CounterClass OwnedUnitTypes;
+  CounterClass OwnedInfantryTypes;
+  CounterClass OwnedAircraftTypes;
+  CounterClass ActiveBuildingTypes;
+  CounterClass ActiveUnitTypes;
+  CounterClass ActiveInfantryTypes;
+  CounterClass ActiveAircraftTypes;
+  CounterClass FactoryProducedBuildingTypes;
+  CounterClass FactoryProducedUnitTypes;
+  CounterClass FactoryProducedInfantryTypes;
+  CounterClass FactoryProducedAircraftTypes;
+  CDTimerClass AttackTimer;
+  int InitialAttackDelay;
+  int EnemyHouseIndex;
+  DynamicVectorClass_AngerStruct AngerNodes;
+  DynamicVectorClass_ScoutStruct ScoutNodes;
+  CDTimerClass AITimer;
+  CDTimerClass Unknown_Timer_5640;
+  int ProducingBuildingTypeIndex;
+  int ProducingUnitTypeIndex;
+  int ProducingInfantryTypeIndex;
+  int ProducingAircraftTypeIndex;
+  int RatioAITriggerTeam;
+  int RatioTeamAircraft;
+  int RatioTeamInfantry;
+  int RatioTeamBuildings;
+  int BaseDefenseTeamCount;
+  DropshipStruct DropshipData[3];
+  int CurrentDropshipIndex;
+  unsigned __int8 HasCloakingRanges;
+  ColorStruct Color;
+  ColorStruct LaserColor;
+  BaseClass Base;
+  bool RecheckPower;
+  bool RecheckRadar;
+  bool SpySatActive;
+  bool IsBeingDrained;
+  Edge Edge;
+  CellStruct EMPTarget;
+  CellStruct NukeTarget;
+  IndexBitfield_TL_HouseClass_PTR_TR_ Allies;
+  CDTimerClass DamageDelayTimer;
+  CDTimerClass TeamDelayTimer;
+  CDTimerClass TriggerDelayTimer;
+  CDTimerClass SpeakAttackDelayTimer;
+  CDTimerClass SpeakPowerDelayTimer;
+  CDTimerClass SpeakMoneyDelayTimer;
+  CDTimerClass SpeakMaxedDelayTimer;
+  IAIHouse *AIGeneral;
+  unsigned int ThreatPosedEstimates[130][130];
+  char PlainName[21];
+  char UINameString[33];
+  wchar_t UIName[21];
+  int ColorSchemeIndex;
+  Union_HouseClass_StartingLocation HouseClass_StartingLocation;
+  IndexBitfield_TL_HouseClass_PTR_TR_ StartingAllies;
+  unsigned int unknown_16060;
+  DynamicVectorClass_IConnectionPoint_PTR WaypointPath;
+  unsigned int unknown_1607C;
+  unsigned int unknown_16080;
+  unsigned int unknown_16084;
+  double unused_16088;
+  double unused_16090;
+  unsigned int padding_16098;
+  float PredictionEnemyArmor;
+  float PredictionEnemyAir;
+  float PredictionEnemyInfantry;
+  int TotalOwnedInfantryCost;
+  int TotalOwnedVehicleCost;
+  int TotalOwnedAircraftCost;
+  unsigned int unknown_power_160B4;
+};
+
+struct HouseClass_vtbl : AbstractClass_vtbl
+{
+  HRESULT (__stdcall *FindConnectionPoint)(HouseClass *this, _GUID *, IConnectionPoint **);
+};
+
+class HouseTypeClass : AbstractTypeClass
+{
+  FixedString_TL_25_A_char_TR_ ParentCountry;
+  unsigned __int8 align_B1[3];
+  int ArrayIndex;
+  int ArrayIndex2;
+  int SideIndex;
+  int ColorSchemeIndex;
+  unsigned int align_C4;
+  double FirepowerMult;
+  double GroundspeedMult;
+  double AirspeedMult;
+  double ArmorMult;
+  double ROFMult;
+  double CostMult;
+  double BuildtimeMult;
+  float ArmorInfantryMult;
+  float ArmorUnitsMult;
+  float ArmorAircraftMult;
+  float ArmorBuildingsMult;
+  float ArmorDefensesMult;
+  float CostInfantryMult;
+  float CostUnitsMult;
+  float CostAircraftMult;
+  float CostBuildingsMult;
+  float CostDefensesMult;
+  float SpeedInfantryMult;
+  float SpeedUnitsMult;
+  float SpeedAircraftMult;
+  float BuildtimeInfantryMult;
+  float BuildtimeUnitsMult;
+  float BuildtimeAircraftMult;
+  float BuildtimeBuildingsMult;
+  float BuildtimeDefensesMult;
+  float IncomeMult;
+  TypeList_InfantryTypeClass_PTR VeteranInfantry;
+  TypeList_UnitTypeClass_PTR VeteranUnits;
+  TypeList_AircraftTypeClass_PTR VeteranAircraft;
+  char Suffix[4];
+  char Prefix;
+  bool Multiplay;
+  bool MultiplayPassive;
+  bool WallOwner;
+  bool SmartAI;
+  unsigned __int8 padding_1A9[7];
+};
+
+struct HouseTypeClass_vtbl : AbstractTypeClass_vtbl {};
+
+class __declspec(align(4)) BombClass : AbstractClass
+{
+  TechnoClass *Owner;
+  HouseClass *OwnerHouse;
+  ObjectClass *Target;
+  int DeathBomb;
+  int PlantingFrame;
+  int DetonationFrame;
+  AudioController Audio;
+  int TickSound;
+  int ShouldPlayTickingSound;
+  bool Harmless;
+};
+
+struct BombClass_vtbl : AbstractClass_vtbl {};
+
+class ObjectClass : AbstractClass
+{
+  unsigned int unknown_24;
+  unsigned int unknown_28;
+  int FallRate;
+  ObjectClass *NextObject;
+  TagClass *AttachedTag;
+  BombClass *AttachedBomb;
+  AudioController AmbientSoundController;
+  AudioController CustomSoundController;
+  int CustomSound;
+  bool BombVisible;
+  unsigned __int8 align_69[3];
+  int Health;
+  int EstimatedHealth;
+  bool IsOnMap;
+  unsigned __int8 align_75[3];
+  unsigned int unknown_78;
+  unsigned int unknown_7C;
+  bool NeedsRedraw;
+  bool InLimbo;
+  bool InOpenToppedTransport;
+  bool IsSelected;
+  bool HasParachute;
+  unsigned __int8 align_85[3];
+  AnimClass *Parachute;
+  bool OnBridge;
+  bool IsFallingDown;
+  bool WasFallingDown;
+  bool IsABomb;
+  bool IsAlive;
+  unsigned __int8 align_91[3];
+  Layer LastLayer;
+  bool IsInLogic;
+  bool IsVisible;
+  unsigned __int8 align_99[2];
+  CoordStruct Location;
+  LineTrail *LineTrailer;
+};
+
+struct ObjectClass_vtbl : AbstractClass_vtbl
+{
+  void (__thiscall *AnimPointerExpired)(ObjectClass *this, AnimClass *);
+  bool (__thiscall *IsSelectable)(ObjectClass *this);
+  VisualType (__thiscall *VisualCharacter)(ObjectClass *this, __int16, HouseClass *);
+  SHPStruct *(__thiscall *GetImage)(ObjectClass *this);
+  Action (__thiscall *MouseOverCell)(ObjectClass *this, CellStruct *, bool, bool);
+  Action (__thiscall *MouseOverObject)(ObjectClass *this, ObjectClass *, bool);
+  Layer (__thiscall *InWhichLayer)(ObjectClass *this);
+  bool (__thiscall *IsSurfaced)(ObjectClass *this);
+  bool (__thiscall *IsStrange)(ObjectClass *this);
+  TechnoTypeClass *(__thiscall *GetTechnoType)(ObjectClass *this);
+  ObjectTypeClass *(__thiscall *GetType)(ObjectClass *this);
+  unsigned int (__thiscall *GetTypeOwners)(ObjectClass *this);
+  wchar_t *(__thiscall *GetUIName)(ObjectClass *this);
+  bool (__thiscall *CanBeRepaired)(ObjectClass *this);
+  bool (__thiscall *CanBeSold)(ObjectClass *this);
+  bool (__thiscall *IsActive)(ObjectClass *this);
+  bool (__thiscall *IsControllable)(ObjectClass *this);
+  CoordStruct *(__thiscall *GetTargetCoords)(ObjectClass *this, CoordStruct *);
+  CoordStruct *(__thiscall *GetDockCoords)(ObjectClass *this, CoordStruct *, TechnoClass *);
+  CoordStruct *(__thiscall *GetRenderCoords)(ObjectClass *this, CoordStruct *);
+  CoordStruct *(__thiscall *GetFLH)(ObjectClass *this, CoordStruct *, int, CoordStruct);
+  CoordStruct *(__thiscall *GetExitCoords)(ObjectClass *this, CoordStruct *, unsigned int);
+  int (__thiscall *GetYSort)(ObjectClass *this);
+  bool (__thiscall *IsOnBridge)(ObjectClass *this, TechnoClass *);
+  bool (__thiscall *IsStandingStill)(ObjectClass *this);
+  bool (__thiscall *IsDisguised)(ObjectClass *this);
+  bool (__thiscall *IsDisguisedAs)(ObjectClass *this, HouseClass *);
+  ObjectTypeClass *(__thiscall *GetDisguise)(ObjectClass *this, bool);
+  HouseClass *(__thiscall *GetDisguiseHouse)(ObjectClass *this, bool);
+  bool (__thiscall *Limbo)(ObjectClass *this);
+  bool (__thiscall *Unlimbo)(ObjectClass *this, CoordStruct *, DirType);
+  void (__thiscall *Disappear)(ObjectClass *this, bool);
+  void (__thiscall *RegisterDestruction)(ObjectClass *this, TechnoClass *);
+  void (__thiscall *RegisterKill)(ObjectClass *this, HouseClass *);
+  bool (__thiscall *SpawnParachuted)(ObjectClass *this, CoordStruct *);
+  void (__thiscall *DropAsBomb)(ObjectClass *this);
+  void (__thiscall *MarkAllOccupationBits)(ObjectClass *this, CoordStruct *);
+  void (__thiscall *UnmarkAllOccupationBits)(ObjectClass *this, CoordStruct *);
+  void (__thiscall *UnInit)(ObjectClass *this);
+  void (__thiscall *Reveal)(ObjectClass *this);
+  KickOutResult (__thiscall *KickOutUnit)(ObjectClass *this, TechnoClass *, CellStruct);
+  bool (__thiscall *DrawIfVisible)(ObjectClass *this, RectangleStruct *, bool, unsigned int);
+  CellStruct *(__thiscall *GetFoundationData)(ObjectClass *this, bool);
+  void (__thiscall *DrawBehind)(ObjectClass *this, Point2D *, RectangleStruct *);
+  void (__thiscall *DrawExtras)(ObjectClass *this, Point2D *, RectangleStruct *);
+  void (__thiscall *DrawIt)(ObjectClass *this, Point2D *, RectangleStruct *);
+  void (__thiscall *DrawAgain)(ObjectClass *this, Point2D *, RectangleStruct *);
+  void (__thiscall *Undiscover)(ObjectClass *this);
+  void (__thiscall *See)(ObjectClass *this, unsigned int, unsigned int);
+  bool (__thiscall *Mark)(ObjectClass *this, MarkType);
+  RectangleStruct *(__thiscall *GetDimensions)(ObjectClass *this, RectangleStruct *);
+  RectangleStruct *(__thiscall *GetRenderDimensions)(ObjectClass *this, RectangleStruct *);
+  void (__thiscall *DrawRadialIndicator)(ObjectClass *this, unsigned int);
+  void (__thiscall *MarkForRedraw)(ObjectClass *this);
+  bool (__thiscall *CanBeSelected)(ObjectClass *this);
+  bool (__thiscall *CanBeSelectedNow)(ObjectClass *this);
+  bool (__thiscall *CellClickedAction)(ObjectClass *this, Action, CellStruct *, CellStruct *, bool);
+  bool (__thiscall *ObjectClickedAction)(ObjectClass *this, Action, ObjectClass *, bool);
+  void (__thiscall *Flash)(ObjectClass *this, int);
+  bool (__thiscall *Select)(ObjectClass *this);
+  void (__thiscall *Deselect)(ObjectClass *this);
+  DamageState (__thiscall *IronCurtain)(ObjectClass *this, int, HouseClass *, bool);
+  void (__thiscall *StopAirstrikeTimer)(ObjectClass *this);
+  void (__thiscall *StartAirstrikeTimer)(ObjectClass *this, int);
+  bool (__thiscall *IsIronCurtained)(ObjectClass *this);
+  bool (__thiscall *IsCloseEnough3D)(ObjectClass *this, unsigned int, unsigned int);
+  int (__thiscall *GetWeaponRange)(ObjectClass *this, int);
+  DamageState (__thiscall *ReceiveDamage)(ObjectClass *this, int *, int, WarheadTypeClass *, ObjectClass *, bool, bool, HouseClass *);
+  void (__thiscall *Destroy)(ObjectClass *this);
+  void (__thiscall *Scatter)(ObjectClass *this, CoordStruct *, bool, bool);
+  bool (__thiscall *Ignite)(ObjectClass *this);
+  void (__thiscall *Extinguish)(ObjectClass *this);
+  unsigned int (__thiscall *GetPointsValue)(ObjectClass *this);
+  Mission (__thiscall *GetCurrentMission)(ObjectClass *this);
+  void (__thiscall *RestoreMission)(ObjectClass *this, Mission);
+  void (__thiscall *UpdatePosition)(ObjectClass *this, PCPType);
+  BuildingClass *(__thiscall *FindFactory)(ObjectClass *this, bool, bool);
+  RadioCommand (__thiscall *ReceiveCommand)(ObjectClass *this, TechnoClass *, RadioCommand, AbstractClass **);
+  bool (__thiscall *DiscoveredBy)(ObjectClass *this, HouseClass *);
+  void (__thiscall *SetRepairState)(ObjectClass *this, int);
+  void (__thiscall *Sell)(ObjectClass *this, unsigned int);
+  void (__thiscall *AssignPlanningPath)(ObjectClass *this, int, char);
+  void (__thiscall *MoveToDirection)(ObjectClass *this, FacingType);
+  Move (__thiscall *IsCellOccupied)(ObjectClass *this, CellClass *, FacingType, int, CellClass *, bool);
+  Move (__thiscall *CanCellBeOccupied)(ObjectClass *this, CellClass *, FacingType, int *, bool *, CellClass *);
+  void (__thiscall *SetLocation)(ObjectClass *this, CoordStruct *);
+  CellStruct *(__thiscall *GetMapCoords)(ObjectClass *this, CellStruct *);
+  CellClass *(__thiscall *GetCell)(ObjectClass *this);
+  CellStruct *(__thiscall *GetMapCoordsAgain)(ObjectClass *this, CellStruct *);
+  CellClass *(__thiscall *GetCellAgain)(ObjectClass *this);
+  int (__thiscall *GetHeight)(ObjectClass *this);
+  void (__thiscall *SetHeight)(ObjectClass *this, unsigned int);
+  int (__thiscall *GetZ)(ObjectClass *this);
+  bool (__thiscall *IsBeingWarpedOut)(ObjectClass *this);
+  bool (__thiscall *IsWarpingIn)(ObjectClass *this);
+  bool (__thiscall *IsWarpingSomethingOut)(ObjectClass *this);
+  bool (__thiscall *IsNotWarping)(ObjectClass *this);
+  LightConvertClass *(__thiscall *GetRemapColour)(ObjectClass *this);
+};
+
+class __unaligned __declspec(align(4)) ObjectTypeClass : AbstractTypeClass
+{
+  ColorStruct RadialColor;
+  unsigned __int8 unused_9B;
+  Armor Armor;
+  int Strength;
+  SHPStruct *Image;
+  bool ImageAllocated;
+  unsigned __int8 align_A9[3];
+  SHPStruct *AlphaImage;
+  VoxelStruct MainVoxel;
+  VoxelStruct TurretVoxel;
+  VoxelStruct BarrelVoxel;
+  VoxelStruct ChargerTurrets[18];
+  VoxelStruct ChargerBarrels[18];
+  bool NoSpawnAlt;
+  unsigned __int8 align_1E9[3];
+  int MaxDimension;
+  int CrushSound;
+  int AmbientSound;
+  char ImageFile[25];
+  bool AlternateArcticArt;
+  bool ArcticArtInUse;
+  char AlphaImageFile[25];
+  bool Theater;
+  bool Crushable;
+  bool Bombable;
+  bool RadarInvisible;
+  bool Selectable;
+  bool LegalTarget;
+  bool Insignificant;
+  bool Immune;
+  bool IsLogic;
+  bool AllowCellContent;
+  bool Voxel;
+  bool NewTheater;
+  bool HasRadialIndicator;
+  bool IgnoresFirestorm;
+  bool UseLineTrail;
+  ColorStruct LineTrailColor;
+  unsigned __int8 align_23E[2];
+  int LineTrailColorDecrement;
+  IndexClass_TL_MainVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_ VoxelMainCache;
+  IndexClass_TL_TurretWeaponVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_ VoxelTurretWeaponCache;
+  IndexClass_TL_ShadowVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_ VoxelShadowCache;
+  IndexClass_TL_TurretBarrelVoxelIndexKey_A_VoxelCacheStruct_PTR_TR_ VoxelTurretBarrelCache;
+};
+
+struct ObjectTypeClass_vtbl : AbstractTypeClass_vtbl
+{
+  CoordStruct *(__thiscall *vt_entry_6C)(ObjectTypeClass *this, CoordStruct *, CoordStruct *);
+  unsigned int (__thiscall *GetOwners)(ObjectTypeClass *this);
+  int (__thiscall *GetPipMax)(ObjectTypeClass *this);
+  void (__thiscall *vt_entry_78)(ObjectTypeClass *this, unsigned int);
+  CoordStruct *(__thiscall *Dimension2)(ObjectTypeClass *this, CoordStruct *);
+  bool (__thiscall *SpawnAtMapCoords)(ObjectTypeClass *this, CellStruct *, HouseClass *);
+  int (__thiscall *GetActualCost)(ObjectTypeClass *this, HouseClass *);
+  int (__thiscall *GetBuildSpeed)(ObjectTypeClass *this);
+  ObjectClass *(__thiscall *CreateObject)(ObjectTypeClass *this, HouseClass *);
+  CellStruct *(__thiscall *GetFoundationData)(ObjectTypeClass *this, bool);
+  BuildingClass *(__thiscall *FindFactory)(ObjectTypeClass *this, bool, bool, bool, HouseClass *);
+  SHPStruct *(__thiscall *GetCameo)(ObjectTypeClass *this);
+  SHPStruct *(__thiscall *GetImage)(ObjectTypeClass *this);
+};
+
+class AnimClass : ObjectClass
+{
+  StageClass Animation;
+  AnimTypeClass *Type;
+  ObjectClass *OwnerObject;
+  unsigned int unknown_D0;
+  LightConvertClass *LightConvert;
+  int LightConvertIndex;
+  char PaletteName[32];
+  int TintColor;
+  int ZAdjust;
+  int YSortAdjust;
+  CoordStruct FlamingGuyCoords;
+  int FlamingGuyRetries;
+  bool IsBuildingAnim;
+  bool UnderTemporal;
+  bool Paused;
+  bool Unpaused;
+  int PausedAnimFrame;
+  bool Reverse;
+  unsigned __int8 padding_121[7];
+  BounceClass Bounce;
+  unsigned __int8 TranslucencyLevel;
+  bool TimeToDie;
+  BulletClass *AttachedBullet;
+  HouseClass *Owner;
+  int LoopDelay;
+  double Accum;
+  BlitterFlags AnimFlags;
+  bool HasExtras;
+  unsigned __int8 RemainingIterations;
+  bool UseCellLightConvert;
+  bool DeleteOnMapCleanup;
+  bool IsInert;
+  bool IsFogged;
+  bool FlamingGuyExpire;
+  bool UnableToContinue;
+  bool SkipProcessOnce;
+  bool Invisible;
+  bool PowerOff;
+  unsigned __int8 unused_19F;
+  AudioController StartSoundAudioController;
+  AudioController StopSoundAudioController;
+};
+
+struct AnimClass_vtbl : ObjectClass_vtbl
+{
+  int (__thiscall *AnimExtras)(AnimClass *this);
+  int (__thiscall *GetEnd)(AnimClass *this);
+};
+
+class __declspec(align(4)) AnimTypeClass : ObjectTypeClass
+{
+  int ArrayIndex;
+  int MiddleFrameIndex;
+  int MiddleFrameWidth;
+  int MiddleFrameHeight;
+  unsigned __int8 unknown_2A4;
+  double Damage;
+  int Rate;
+  int Start;
+  int LoopStart;
+  int LoopEnd;
+  int End;
+  int LoopCount;
+  AnimTypeClass *Next;
+  int SpawnsParticle;
+  int NumParticles;
+  int DetailLevel;
+  int TranslucencyDetailLevel;
+  RandomStruct RandomLoopDelay;
+  RandomStruct RandomRate;
+  int Translucency;
+  AnimTypeClass *Spawns;
+  int SpawnCount;
+  int Report;
+  int StopSound;
+  AnimTypeClass *BounceAnim;
+  AnimTypeClass *ExpireAnim;
+  AnimTypeClass *TrailerAnim;
+  int TrailerSeperation;
+  double Elasticity;
+  double MinZVel;
+  double unknown_double_320;
+  double MaxXYVel;
+  WarheadTypeClass *Warhead;
+  int DamageRadius;
+  OverlayTypeClass *TiberiumSpawnType;
+  int TiberiumSpreadRadius;
+  int YSortAdjust;
+  int YDrawOffset;
+  int ZAdjust;
+  int MakeInfantry;
+  int RunningFrames;
+  bool IsFlamingGuy;
+  bool IsVeins;
+  bool IsMeteor;
+  bool TiberiumChainReaction;
+  bool IsTiberium;
+  bool HideIfNoOre;
+  bool Bouncer;
+  bool Tiled;
+  bool ShouldUseCellDrawer;
+  bool UseNormalLight;
+  bool DemandLoad;
+  bool FreeLoad;
+  bool IsAnimatedTiberium;
+  bool AltPalette;
+  bool Normalized;
+  Layer Layer;
+  bool DoubleThick;
+  bool Flat;
+  bool Translucent;
+  bool Scorch;
+  bool Flamer;
+  bool Crater;
+  bool ForceBigCraters;
+  bool Sticky;
+  bool PingPong;
+  bool Reverse;
+  bool Shadow;
+  bool PsiWarning;
+  bool ShouldFogRemove;
+};
+
+struct AnimTypeClass_vtbl : ObjectTypeClass_vtbl
+{
+  void (__thiscall *Load2DArt)(AnimTypeClass *this);
+};
+
+class SmudgeClass : ObjectClass
+{
+  SmudgeTypeClass *Type;
+};
+
+struct SmudgeClass_vtbl : ObjectClass_vtbl {};
+
+class __declspec(align(4)) SmudgeTypeClass : ObjectTypeClass
+{
+  int ArrayIndex;
+  int Width;
+  int Height;
+  bool Crater;
+  bool Burn;
+};
+
+struct SmudgeTypeClass_vtbl : ObjectTypeClass_vtbl
+{
+  void (__thiscall *DrawIt)(SmudgeTypeClass *this, Point2D *, RectangleStruct *, int, int, CellStruct *);
+};
+
+class SuperClass : AbstractClass
+{
+  int CustomChargeTime;
+  SuperWeaponTypeClass *Type;
+  HouseClass *Owner;
+  CDTimerClass RechargeTimer;
+  unsigned int unused_3C;
+  bool BlinkState;
+  unsigned __int8 unused_41[7];
+  Union_Large_Int BlinkTimer;
+  int SpecialSoundDuration;
+  CoordStruct SpecialSoundLocation;
+  bool CanHold;
+  unsigned __int8 unused_61;
+  CellStruct ChronoMapCoords;
+  unsigned __int8 unused_66[2];
+  AnimClass *Animation;
+  bool AnimationGotInvalid;
+  bool IsPresent;
+  bool IsOneTime;
+  bool IsReady;
+  bool IsSuspended;
+  unsigned __int8 unused_71[3];
+  int ReadyFrame;
+  int CameoChargeState;
+  ChargeDrainState ChargeDrainState;
+};
+
+struct SuperClass_vtbl : AbstractClass_vtbl {};
+
+class SuperWeaponTypeClass : AbstractTypeClass
+{
+  int ArrayIndex;
+  WeaponTypeClass *WeaponType;
+  int RechargeVoice;
+  int ChargingVoice;
+  int ImpatientVoice;
+  int SuspendVoice;
+  int RechargeTime;
+  SuperWeaponType Type;
+  SHPStruct *SidebarImage;
+  Action Action;
+  int SpecialSound;
+  int StartSound;
+  BuildingTypeClass *AuxBuilding;
+  char SidebarImageFile[24];
+  unsigned __int8 zero_E4;
+  bool UseChargeDrain;
+  bool IsPowered;
+  bool DisableableFromShell;
+  int FlashSidebarTabFrames;
+  bool AIDefendAgainst;
+  bool PreClick;
+  bool PostClick;
+  int PreDependent;
+  bool ShowTimer;
+  bool ManualControl;
+  float Range;
+  int LineMultiplier;
+};
+
+struct SuperWeaponTypeClass_vtbl : AbstractTypeClass_vtbl
+{
+  Action (__thiscall *MouseOverObject)(SuperWeaponTypeClass *this, CellStruct *, ObjectClass *);
+};
+
+class ScriptClass : AbstractClass
+{
+  ScriptTypeClass *Type;
+  int field_28;
+  int CurrentMission;
+};
+
+struct ScriptClass_vtbl : AbstractClass_vtbl {};
+
+class __unaligned __declspec(align(4)) ScriptTypeClass : AbstractTypeClass
+{
+  int ArrayIndex;
+  bool IsGlobal;
+  __declspec(align(4)) int ActionsCount;
+  ScriptActionNode ScriptActions[50];
+};
+
+struct ScriptTypeClass_vtbl : AbstractTypeClass_vtbl {};
+
+class TeamClass : AbstractClass
+{
+  TeamTypeClass *Type;
+  ScriptClass *CurrentScript;
+  HouseClass *Owner;
+  HouseClass *Target;
+  CellClass *SpawnCell;
+  FootClass *ClosestMember;
+  AbstractClass *QueuedFocus;
+  AbstractClass *Focus;
+  int unknown_44;
+  int TotalObjects;
+  int TotalThreatValue;
+  int CreationFrame;
+  FootClass *FirstUnit;
+  CDTimerClass GuardAreaTimer;
+  CDTimerClass SuspendTimer;
+  TagClass *Tag;
+  bool IsTransient;
+  bool NeedsReGrouping;
+  bool GuardSlowerIsNotUnderStrength;
+  bool IsForcedActive;
+  bool IsHasBeen;
+  bool IsFullStrength;
+  bool IsUnderStrength;
+  bool IsReforming;
+  bool IsLagging;
+  bool NeedsToDisappear;
+  bool JustDisappeared;
+  bool IsMoving;
+  bool StepCompleted;
+  bool TargetNotAssigned;
+  bool IsLeavingMap;
+  bool IsSuspended;
+  bool AchievedGreatSuccess;
+  int CountObjects[6];
+};
+
+struct TeamClass_vtbl : AbstractClass_vtbl {};
+
+class TeamTypeClass : AbstractTypeClass
+{
+  int ArrayIndex;
+  int Group;
+  int VeteranLevel;
+  bool Loadable;
+  bool Full;
+  bool Annoyance;
+  bool GuardSlower;
+  bool Recruiter;
+  bool Autocreate;
+  bool Prebuild;
+  bool Reinforce;
+  bool Whiner;
+  bool Aggressive;
+  bool LooseRecruit;
+  bool Suicide;
+  bool Droppod;
+  bool UseTransportOrigin;
+  bool DropshipLoadout;
+  bool OnTransOnly;
+  int Priority;
+  int Max;
+  int field_BC;
+  int MindControlDecision;
+  HouseClass *Owner;
+  int idxHouse;
+  int TechLevel;
+  TagClass *Tag;
+  int Waypoint;
+  int TransportWaypoint;
+  int cntInstances;
+  ScriptTypeClass *ScriptType;
+  TaskForceClass *TaskForce;
+  int IsGlobal;
+  int field_EC;
+  bool field_F0;
+  bool field_F1;
+  bool AvoidThreats;
+  bool IonImmune;
+  bool TransportsReturnOnUnload;
+  bool AreTeamMembersRecruitable;
+  bool IsBaseDefense;
+  bool OnlyTargetHouseEnemy;
+};
+
+struct TeamTypeClass_vtbl : AbstractTypeClass_vtbl {};
+
+class TActionClass : AbstractClass
+{
+  int ArrayIndex;
+  TActionClass *NextAction;
+  TriggerAction ActionKind;
+  TeamTypeClass *TeamType;
+  RectangleStruct TActionClass_Bounds;
+  int Waypoint;
+  int Value2;
+  TagTypeClass *TagType;
+  struct TriggerTypeClass *TriggerType;
+  char TechnoID[25];
+  char Text[32];
+  unsigned __int8 align_8D[3];
+  int Value;
+};
+
+struct TActionClass_vtbl : AbstractClass_vtbl {};
+
+class __unaligned __declspec(align(4)) TaskForceClass : AbstractTypeClass
+{
+  int Group;
+  int CountEntries;
+  bool IsGlobal;
+  __declspec(align(4)) TaskForceEntryStruct Entries[6];
+};
+
+struct TaskForceClass_vtbl : AbstractTypeClass_vtbl {};
+
+class TEventClass : AbstractClass
+{
+  int ArrayIndex;
+  TEventClass *NextEvent;
+  TriggerEvent EventKind;
+  TeamTypeClass *TeamType;
+  int Value;
+  char String[28];
+  HouseClass *House;
+};
+
+struct TEventClass_vtbl : AbstractClass_vtbl {};
+
+class WaypointPathClass : AbstractClass
+{
+  int CurrentWaypointIndex;
+  DynamicVectorClass_WaypointClass Waypoints;
+};
+
+struct WaypointPathClass_vtbl : AbstractClass_vtbl {};
+
+class AirstrikeClass : AbstractClass
+{
+  int AirstrikeTeam;
+  int EliteAirstrikeTeam;
+  int AirstrikeTeamTypeIndex;
+  int EliteAirstrikeTeamTypeIndex;
+  unsigned int unknown_34;
+  unsigned int unknown_38;
+  bool IsOnMission;
+  bool unknown_bool_3D;
+  unsigned int TeamDissolveFrame;
+  int AirstrikeRechargeTime;
+  int EliteAirstrikeRechargeTime;
+  TechnoClass *Owner;
+  ObjectClass *Target;
+  AircraftTypeClass *AirstrikeTeamType;
+  AircraftTypeClass *EliteAirstrikeTeamType;
+  FootClass *FirstObject;
+};
+
+struct AirstrikeClass_vtbl : AbstractClass_vtbl {};
+
+class CaptureManagerClass : AbstractClass
+{
+  DynamicVectorClass_ControlNode_PTR ControlNodes;
+  int MaxControlNodes;
+  bool InfiniteMindControl;
+  bool OverloadDeathSoundPlayed;
+  int OverloadPipState;
+  TechnoClass *Owner;
+  int OverloadDamageDelay;
+};
+
+struct CaptureManagerClass_vtbl : AbstractClass_vtbl {};
+
+class SpawnManagerClass : AbstractClass
+{
+  TechnoClass *Owner;
+  AircraftTypeClass *SpawnType;
+  int SpawnCount;
+  int RegenRate;
+  int ReloadRate;
+  DynamicVectorClass_SpawnControl_PTR SpawnedNodes;
+  CDTimerClass UpdateTimer;
+  CDTimerClass SpawnTimer;
+  AbstractClass *Target;
+  AbstractClass *NewTarget;
+  SpawnManagerStatus Status;
+};
+
+struct SpawnManagerClass_vtbl : AbstractClass_vtbl {};
+
+class SlaveManagerClass : AbstractClass
+{
+  TechnoClass *Owner;
+  InfantryTypeClass *SlaveType;
+  int SlaveCount;
+  int RegenRate;
+  int ReloadRate;
+  DynamicVectorClass_SlaveControl_PTR SlaveNodes;
+  CDTimerClass RespawnTimer;
+  SlaveManagerStatus State;
+  int LastScanFrame;
+};
+
+struct SlaveManagerClass_vtbl : AbstractClass_vtbl {};
+
+class __declspec(align(4)) ParasiteClass : AbstractClass
+{
+  FootClass *Owner;
+  FootClass *Victim;
+  CDTimerClass SuppressionTimer;
+  CDTimerClass DamageDeliveryTimer;
+  AnimClass *GrappleAnim;
+  ParasiteState GrappleState;
+  int GrappleAnimFrame;
+  int GrappleAnimDelay;
+  bool GrappleAnimGotInvalid;
+};
+
+struct ParasiteClass_vtbl : AbstractClass_vtbl {};
+
+class __unaligned __declspec(align(4)) FactoryClass : AbstractClass
+{
+  StageClass Production;
+  DynamicVectorClass_TechnoTypeClass_PTR QueuedObjects;
+  TechnoClass *Object;
+  bool OnHold;
+  bool IsDifferent;
+  unsigned __int8 align_5E[2];
+  int Balance;
+  int OriginalBalance;
+  int SpecialItem;
+  HouseClass *Owner;
+  bool IsSuspended;
+  bool IsManual;
+  unsigned __int8 padding_72[2];
+};
+
+struct FactoryClass_vtbl : AbstractClass_vtbl {};
+
+class __unaligned __declspec(align(4)) LightSourceClass : AbstractClass
+{
+  int LightIntensity;
+  TintStruct LightTint;
+  int DetailLevel;
+  CoordStruct Location;
+  int LightVisibility;
+  bool Activated;
+};
+
+struct LightSourceClass_vtbl : AbstractClass_vtbl {};
+
+class __unaligned __declspec(align(4)) RadSiteClass : AbstractClass
+{
+  LightSourceClass *LightSource;
+  CDTimerClass RadLevelTimer;
+  CDTimerClass RadLightTimer;
+  CellStruct BaseCell;
+  int Spread;
+  int SpreadInLeptons;
+  int RadLevel;
+  int LevelSteps;
+  int Intensity;
+  TintStruct Tint;
+  int IntensitySteps;
+  int IntensityDecrement;
+  int RadDuration;
+  int RadTimeLeft;
+};
+
+struct RadSiteClass_vtbl : AbstractClass_vtbl {};
+
+class __declspec(align(4)) AlphaShapeClass : AbstractClass
+{
+  ObjectClass *AttachedTo;
+  RectangleStruct Rect;
+  SHPStruct *AlphaImage;
+  bool IsObjectGone;
+};
+
+struct AlphaShapeClass_vtbl : AbstractClass_vtbl {};
+
+class EMPulseClass : AbstractClass
+{
+  CellStruct BaseCoords;
+  int Spread;
+  int CreationTime;
+  int Duration;
+};
+
+struct EMPulseClass_vtbl : AbstractClass_vtbl {};
+
+class TemporalClass : AbstractClass
+{
+  TechnoClass *Owner;
+  TechnoClass *Target;
+  CDTimerClass LifeTimer;
+  void *unknown_pointer_38;
+  SuperClass *SourceSW;
+  TemporalClass *NextTemporal;
+  TemporalClass *PrevTemporal;
+  int WarpRemaining;
+  int WarpPerStep;
+};
+
+struct TemporalClass_vtbl : AbstractClass_vtbl {};
+
+class NeuronClass : AbstractClass
+{
+  void *unknown_ptr_24;
+  void *unknown_ptr_28;
+  void *unknown_ptr_2C;
+  CDTimerClass unknown_timer_30;
+};
+
+struct NeuronClass_vtbl : AbstractClass_vtbl {};
+
+class DiskLaserClass : AbstractClass
+{
+  TechnoClass *Owner;
+  TechnoClass *Target;
+  WeaponTypeClass *Weapon;
+  unsigned int unknown_30;
+  unsigned int unknown_34;
+  unsigned int unknown_38;
+  int Damage;
+};
+
+struct DiskLaserClass_vtbl : AbstractClass_vtbl {};
+
+class SideClass : AbstractTypeClass
+{
+  TypeList_int HouseTypes;
+};
+
+struct SideClass_vtbl : AbstractTypeClass_vtbl {};
+
+class AITriggerTypeClass : AbstractTypeClass
+{
+  AITriggerCondition ConditionType;
+  int IsGlobal;
+  AITriggerHouseType OwnerHouseType;
+  bool IsEnabled;
+  int HouseIndex;
+  int SideIndex;
+  int TechLevel;
+  int unknown_B4;
+  double Weight_Current;
+  double Weight_Minimum;
+  double Weight_Maximum;
+  bool IsForSkirmish;
+  bool IsForBaseDefense;
+  bool Enabled_Easy;
+  bool Enabled_Normal;
+  bool Enabled_Hard;
+  TechnoTypeClass *ConditionObject;
+  TeamTypeClass *Team1;
+  TeamTypeClass *Team2;
+  AITriggerConditionComparator Conditions[4];
+  int TimesExecuted;
+  int TimesCompleted;
+  int unknown_10C;
+};
+
+struct AITriggerTypeClass_vtbl : AbstractTypeClass_vtbl {};
+
+class TiberiumClass : AbstractTypeClass
+{
+  int ArrayIndex;
+  int Spread;
+  double SpreadPercentage;
+  int Growth;
+  double GrowthPercentage;
+  int Value;
+  int Power;
+  int Color;
+  TypeList_AnimTypeClass_PTR Debris;
+  OverlayTypeClass *Image;
+  int NumFrames;
+  int NumImages;
+  int field_EC;
+  TiberiumLogic SpreadLogic;
+  TiberiumLogic GrowthLogic;
+};
+
+struct TiberiumClass_vtbl : AbstractTypeClass_vtbl {};
+
+class VoxelAnimClass : ObjectClass
+{
+  unsigned int unused_AC;
+  BounceClass Bounce;
+  int unknown_int_100;
+  VoxelAnimTypeClass *Type;
+  ParticleSystemClass *AttachedSystem;
+  HouseClass *OwnerHouse;
+  bool TimeToDie;
+  unsigned __int8 unused_111[3];
+  AudioController Audio3;
+  AudioController Audio4;
+  bool Invisible;
+  unsigned __int8 unused_13D[3];
+  int Duration;
+  unsigned int unused_144;
+};
+
+struct VoxelAnimClass_vtbl : ObjectClass_vtbl {};
+
+class __declspec(align(8)) VoxelAnimTypeClass : ObjectTypeClass
+{
+  bool Normalized;
+  bool Translucent;
+  bool SourceShared;
+  unsigned __int8 unused_297;
+  int VoxelIndex;
+  int Duration;
+  double Elasticity;
+  double MinAngularVelocity;
+  double MaxAngularVelocity;
+  double MinZVel;
+  double MaxZVel;
+  double MaxXYVel;
+  bool IsMeteor;
+  unsigned __int8 unused_2D1[3];
+  VoxelAnimTypeClass *Spawns;
+  int SpawnCount;
+  int StartSound;
+  int StopSound;
+  AnimTypeClass *BounceAnim;
+  AnimTypeClass *ExpireAnim;
+  AnimTypeClass *TrailerAnim;
+  int Damage;
+  int DamageRadius;
+  WarheadTypeClass *Warhead;
+  ParticleSystemTypeClass *AttachedSystem;
+  bool IsTiberium;
+  unsigned __int8 unused_301[3];
+};
+
+struct VoxelAnimTypeClass_vtbl : ObjectTypeClass_vtbl {};
+
+class WarheadTypeClass : AbstractTypeClass
+{
+  double Deform;
+  double Verses[11];
+  double ProneDamage;
+  int DeformTreshold;
+  TypeList_AnimTypeClass_PTR AnimList;
+  InfDeath InfDeath;
+  float CellSpread;
+  float CellInset;
+  float PercentAtMax;
+  bool CausesDelayKill;
+  int DelayKillFrames;
+  float DelayKillAtMax;
+  float CombatLightSize;
+  ParticleTypeClass *Particle;
+  bool Wall;
+  bool WallAbsoluteDestroyer;
+  bool PenetratesBunker;
+  bool Wood;
+  bool Tiberium;
+  bool unknown_bool_149;
+  bool Sparky;
+  bool Sonic;
+  bool Fire;
+  bool Conventional;
+  bool Rocker;
+  bool DirectRocker;
+  bool Bright;
+  bool CLDisableRed;
+  bool CLDisableGreen;
+  bool CLDisableBlue;
+  bool EMEffect;
+  bool MindControl;
+  bool Poison;
+  bool IvanBomb;
+  bool ElectricAssault;
+  bool Parasite;
+  bool Temporal;
+  bool IsLocomotor;
+  _GUID Locomotor;
+  bool Airstrike;
+  bool Psychedelic;
+  bool BombDisarm;
+  int Paralyzes;
+  bool Culling;
+  bool MakesDisguise;
+  bool NukeMaker;
+  bool Radiation;
+  bool PsychicDamage;
+  bool AffectsAllies;
+  bool Bullets;
+  bool Veinhole;
+  int ShakeXlo;
+  int ShakeXhi;
+  int ShakeYlo;
+  int ShakeYhi;
+  TypeList_VoxelAnimTypeClass_PTR DebrisTypes;
+  TypeList_int DebrisMaximums;
+  int MaxDebris;
+  int MinDebris;
+  unsigned int unused_1CC;
+};
+
+struct WarheadTypeClass_vtbl : AbstractTypeClass_vtbl {};
+
+class __declspec(align(4)) WeaponTypeClass : AbstractTypeClass
+{
+  int AmbientDamage;
+  int Burst;
+  BulletTypeClass *Projectile;
+  int Damage;
+  int Speed;
+  WarheadTypeClass *Warhead;
+  int ROF;
+  int Range;
+  int MinimumRange;
+  TypeList_int Report;
+  TypeList_int DownReport;
+  TypeList_AnimTypeClass_PTR Anim;
+  AnimTypeClass *OccupantAnim;
+  AnimTypeClass *AssaultAnim;
+  AnimTypeClass *OpenToppedAnim;
+  ParticleSystemTypeClass *AttachedParticleSystem;
+  ColorStruct LaserInnerColor;
+  ColorStruct LaserOuterColor;
+  ColorStruct LaserOuterSpread;
+  bool UseFireParticles;
+  bool UseSparkParticles;
+  bool OmniFire;
+  bool DistributedWeaponFire;
+  bool IsRailgun;
+  bool Lobber;
+  bool Bright;
+  bool IsSonic;
+  bool Spawner;
+  bool LimboLaunch;
+  bool DecloakToFire;
+  bool CellRangefinding;
+  bool FireOnce;
+  bool NeverUse;
+  bool RevealOnFire;
+  bool TerrainFire;
+  bool SabotageCursor;
+  bool MigAttackCursor;
+  bool DisguiseFireOnly;
+  int DisguiseFakeBlinkTime;
+  bool InfiniteMindControl;
+  bool FireWhileMoving;
+  bool DrainWeapon;
+  bool FireInTransport;
+  bool Suicide;
+  bool TurboBoost;
+  bool Supress;
+  bool Camera;
+  bool Charges;
+  bool IsLaser;
+  bool DiskLaser;
+  bool IsLine;
+  bool IsBigLaser;
+  bool IsHouseColor;
+  char LaserDuration;
+  bool IonSensitive;
+  bool AreaFire;
+  bool IsElectricBolt;
+  bool DrawBoltAsLaser;
+  bool IsAlternateColor;
+  bool IsRadBeam;
+  bool IsRadEruption;
+  int RadLevel;
+  bool IsMagBeam;
+};
+
+struct WeaponTypeClass_vtbl : AbstractTypeClass_vtbl {};
+
+class ParticleClass : ObjectClass
+{
+  ParticleTypeClass *Type;
+  unsigned __int8 unknown_B0;
+  unsigned __int8 unknown_B1;
+  unsigned __int8 unknown_B2;
+  unsigned int unknown_B4;
+  unsigned int unknown_B8;
+  unsigned int unknown_BC;
+  CoordStruct Velocity;
+  unsigned int unknown_CC;
+  double unknown_double_D0;
+  unsigned int unknown_D8;
+  unsigned int unknown_DC;
+  unsigned int unknown_E0;
+  float Speed;
+  CoordStruct unknown_coords_E8;
+  CoordStruct unknown_coords_F4;
+  CoordStruct unknown_coords_100;
+  Vector3D_float unknown_vector3d_10C;
+  Vector3D_float unknown_vector3d_118;
+  ParticleSystemClass *ParticleSystem;
+  unsigned __int16 RemainingEC;
+  unsigned __int16 RemainingDC;
+  unsigned __int8 StateAIAdvance;
+  unsigned __int8 unknown_12D;
+  unsigned __int8 StartStateAI;
+  unsigned __int8 Translucency;
+  unsigned __int8 unknown_130;
+  unsigned __int8 unknown_131;
+  unsigned int unused_134;
+};
+
+struct ParticleClass_vtbl : ObjectClass_vtbl
+{
+  int (__thiscall *vt_entry_1E8)(ParticleClass *this);
+};
+
+class ParticleTypeClass : ObjectTypeClass
+{
+  CoordStruct NextParticleOffset;
+  int XVelocity;
+  int YVelocity;
+  int MinZVelocity;
+  int ZVelocityRange;
+  double ColorSpeed;
+  TypeList_RGBClass_PTR ColorList;
+  ColorStruct StartColor1;
+  ColorStruct StartColor2;
+  int MaxDC;
+  int MaxEC;
+  WarheadTypeClass *Warhead;
+  int Damage;
+  int StartFrame;
+  int NumLoopFrames;
+  int Translucency;
+  int WindEffect;
+  float Velocity;
+  float Deacc;
+  int Radius;
+  bool DeleteOnStateLimit;
+  unsigned __int8 EndStateAI;
+  unsigned __int8 StartStateAI;
+  unsigned __int8 StateAIAdvance;
+  unsigned __int8 FinalDamageState;
+  unsigned __int8 Translucent25State;
+  unsigned __int8 Translucent50State;
+  bool Normalized;
+  int NextParticle;
+  BehavesLike BehavesLike;
+};
+
+struct ParticleTypeClass_vtbl : ObjectTypeClass_vtbl {};
+
+class ParticleSystemClass : ObjectClass
+{
+  ParticleSystemTypeClass *Type;
+  CoordStruct SpawnDistanceToOwner;
+  DynamicVectorClass_ParticleClass_PTR Particles;
+  CoordStruct TargetCoords;
+  ObjectClass *Owner;
+  AbstractClass *Target;
+  int SpawnFrames;
+  int Lifetime;
+  int SparkSpawnFrames;
+  int SpotlightRadius;
+  bool TimeToDie;
+  bool unknown_bool_F9;
+  HouseClass *OwnerHouse;
+};
+
+struct ParticleSystemClass_vtbl : ObjectClass_vtbl {};
+
+class __declspec(align(4)) ParticleSystemTypeClass : ObjectTypeClass
+{
+  int HoldsWhat;
+  bool Spawns;
+  int SpawnFrames;
+  float Slowdown;
+  int ParticleCap;
+  int SpawnRadius;
+  float SpawnCutoff;
+  float SpawnTranslucencyCutoff;
+  BehavesLike BehavesLike;
+  int Lifetime;
+  Vector3D_float SpawnDirection;
+  double ParticlesPerCoord;
+  double SpiralDeltaPerCoord;
+  double SpiralRadius;
+  double PositionPerturbationCoefficient;
+  double MovementPerturbationCoefficient;
+  double VelocityPerturbationCoefficient;
+  double SpawnSparkPercentage;
+  int SparkSpawnFrames;
+  int LightSize;
+  ColorStruct LaserColor;
+  bool Laser;
+  bool OneFrameLight;
+};
+
+struct ParticleSystemTypeClass_vtbl : ObjectTypeClass_vtbl {};
+
+class BulletClass : ObjectClass
+{
+  BulletTypeClass *Type;
+  TechnoClass *Owner;
+  bool unknown_B4;
+  BulletData Data;
+  bool Bright;
+  unsigned int unknown_E4;
+  BulletVelocity Velocity;
+  unsigned int unknown_100;
+  bool unknown_104;
+  bool CourseLock;
+  int CourseLockCounter;
+  AbstractClass *Target;
+  int Speed;
+  int InheritedColor;
+  unsigned int UnknownCounter;
+  unsigned int unknown_11C;
+  double UnknownAccumulatedLength;
+  WarheadTypeClass *WH;
+  unsigned __int8 AnimFrame;
+  unsigned __int8 AnimRateCounter;
+  WeaponTypeClass *WeaponType;
+  CoordStruct SourceCoords;
+  CoordStruct TargetCoords;
+  CellStruct LastMapCoords;
+  int DamageMultiplier;
+  AnimClass *NextAnim;
+  bool SpawnNextAnim;
+  int Range;
+};
+
+struct BulletClass_vtbl : ObjectClass_vtbl
+{
+  unsigned __int8 (__thiscall *GetAnimFrame)(BulletClass *this);
+  void (__thiscall *SetTarget)(BulletClass *this, AbstractClass *);
+  bool (__thiscall *MoveTo)(BulletClass *this, CoordStruct *, BulletVelocity *);
+};
+
+class BulletTypeClass : ObjectTypeClass
+{
+  bool Airburst;
+  bool Floater;
+  bool SubjectToCliffs;
+  bool SubjectToElevation;
+  bool SubjectToWalls;
+  bool VeryHigh;
+  bool Shadow;
+  bool Arcing;
+  bool Dropping;
+  bool Level;
+  bool Inviso;
+  bool Proximity;
+  bool Ranged;
+  bool NoRotate;
+  bool Inaccurate;
+  bool FlakScatter;
+  bool AA;
+  bool AG;
+  bool Degenerates;
+  bool Bouncy;
+  bool AnimPalette;
+  bool FirersPalette;
+  int Cluster;
+  WeaponTypeClass *AirburstWeapon;
+  WeaponTypeClass *ShrapnelWeapon;
+  int ShrapnelCount;
+  int DetonationAltitude;
+  bool Vertical;
+  double Elasticity;
+  int Acceleration;
+  ColorScheme *Color;
+  AnimTypeClass *Trailer;
+  int ROT;
+  int CourseLockDuration;
+  int SpawnDelay;
+  int ScaledSpawnDelay;
+  bool Scalable;
+  int Arm;
+  unsigned __int8 AnimLow;
+  unsigned __int8 AnimHigh;
+  unsigned __int8 AnimRate;
+  bool Flat;
+};
+
+struct BulletTypeClass_vtbl : ObjectTypeClass_vtbl {};
+
+class OverlayClass : ObjectClass
+{
+  OverlayTypeClass *Type;
+};
+
+struct OverlayClass_vtbl : ObjectClass_vtbl {};
+
+class __unaligned __declspec(align(4)) OverlayTypeClass : ObjectTypeClass
+{
+  int ArrayIndex;
+  LandType LandType;
+  AnimTypeClass *CellAnim;
+  int DamageLevels;
+  int Strength;
+  bool Wall;
+  bool Tiberium;
+  bool Crate;
+  bool CrateTrigger;
+  bool NoUseTileLandType;
+  bool IsVeinholeMonster;
+  bool IsVeins;
+  bool ImageLoaded;
+  bool Explodes;
+  bool ChainReaction;
+  bool Overrides;
+  bool DrawFlat;
+  bool IsRubble;
+  bool IsARock;
+  ColorStruct RadarColor;
+};
+
+struct OverlayTypeClass_vtbl : ObjectTypeClass_vtbl
+{
+  void (__thiscall *Draw)(OverlayTypeClass *this, Point2D *, RectangleStruct *, int);
+};
+
+class CellClass : AbstractClass
+{
+  CellStruct MapCoords;
+  DynamicVectorClass_FoggedObjectClass_PTR *FoggedObjects;
+  CellClass *BridgeOwnerCell;
+  unsigned int unknown_30;
+  LightConvertClass *LightConvert;
+  int IsoTileTypeIndex;
+  TagClass *AttachedTag;
+  BuildingTypeClass *Rubble;
+  int OverlayTypeIndex;
+  int SmudgeTypeIndex;
+  PassabilityType Passability;
+  int WallOwnerIndex;
+  int InfantryOwnerIndex;
+  int AltInfantryOwnerIndex;
+  int ShroudCellRedrawFrame;
+  unsigned int unknown_60;
+  unsigned int RedrawFrame;
+  RectangleStruct InViewportRect;
+  unsigned int CloakedByHouses;
+  unsigned __int16 SensorsOfHouses[24];
+  unsigned __int16 DisguiseSensorsOfHouses[24];
+  unsigned int BaseSpacerOfHouses;
+  FootClass *Jumpjet;
+  ObjectClass *FirstObject;
+  ObjectClass *AltObject;
+  LandType LandType;
+  double RadLevel;
+  RadSiteClass *RadSite;
+  struct PixelFXClass *PixelFX;
+  int OccupyHeightsCoveringMe;
+  unsigned int Intensity;
+  unsigned __int16 Ambient;
+  unsigned __int16 Intensity_Normal;
+  unsigned __int16 Intensity_Terrain;
+  unsigned __int16 Color1_Blue;
+  unsigned __int16 Color2_Red;
+  unsigned __int16 Color2_Green;
+  unsigned __int16 Color2_Blue;
+  __int16 TubeIndex;
+  char unknown_118;
+  char IsIceGrowthAllowed;
+  char Height;
+  char Level;
+  unsigned __int8 SlopeIndex;
+  unsigned __int8 unknown_11D;
+  unsigned __int8 OverlayData;
+  unsigned __int8 SmudgeData;
+  char Visibility;
+  char Foggedness;
+  unsigned __int8 BlockedNeighbours;
+  unsigned __int8 align_123;
+  Occupations OccupationFlags;
+  Occupations AltOccupationFlags;
+  AltCellFlags AltFlags;
+  int ShroudCounter;
+  unsigned int GapsCoveringThisCell;
+  bool VisibilityChanged;
+  unsigned __int8 align_139[3];
+  unsigned int unknown_13C;
+  CellFlags Flags;
+  unsigned __int8 padding_144[4];
+};
+
+struct CellClass_vtbl : AbstractClass_vtbl {};
+
+class WaveClass : ObjectClass
+{
+  AbstractClass *Target;
+  WaveType Type;
+  CoordStruct LimboCoords;
+  CoordStruct Pos0;
+  Point2D WaveStartMiddle;
+  Point2D WaveEndMiddle;
+  Point2D WaveEndSide1;
+  Point2D WaveEndSide2;
+  Point2D WaveStartSide1;
+  Point2D WaveStartSide2;
+  CoordStruct WaveEndSide1Coord;
+  CoordStruct WaveEndSide2Coord;
+  CoordStruct WaveStartSide1Coord;
+  CoordStruct WaveStartSide2Coord;
+  bool IsTraveling;
+  bool ShouldEnd;
+  unsigned __int8 field_12E;
+  unsigned __int8 field_12F;
+  int WaveEC;
+  int WaveCount;
+  double MatrixScale1;
+  double MatrixScale2;
+  int PointData_Counter;
+  unsigned int PointData_Pointer;
+  Point2D SonicPoints[6];
+  Point2D MagPoints[4];
+  int PointData2_X;
+  int PointData2_Y;
+  unsigned int PointData2_Pointer;
+  int PitchData[8];
+  int FacingIndex;
+  int LaserEC;
+  TechnoClass *Owner;
+  FacingClass Facing;
+  DynamicVectorClass_CellClass_PTR Cells;
+  int ColorData[14];
+};
+
+struct WaveClass_vtbl : ObjectClass_vtbl {};
+
+class MissionClass : ObjectClass
+{
+  Mission CurrentMission;
+  Mission SuspendedMission;
+  Mission QueuedMission;
+  bool unknown_bool_B8;
+  int MissionStatus;
+  int CurrentMissionStartTime;
+  int MissionAccumulateTime;
+  CDTimerClass UpdateTimer;
+};
+
+struct MissionClass_vtbl : ObjectClass_vtbl
+{
+  bool (__thiscall *QueueMission)(MissionClass *this, Mission, bool);
+  bool (__thiscall *NextMission)(MissionClass *this);
+  void (__thiscall *ForceMission)(MissionClass *this, Mission);
+  void (__thiscall *Override_Mission)(MissionClass *this, Mission, AbstractClass *, AbstractClass *);
+  bool (__thiscall *Mission_Revert)(MissionClass *this);
+  bool (__thiscall *MissionIsOverriden)(MissionClass *this);
+  bool (__thiscall *ReadyToNextMission)(MissionClass *this);
+  int (__thiscall *Mission_Sleep)(MissionClass *this);
+  int (__thiscall *Mission_Harmless)(MissionClass *this);
+  int (__thiscall *Mission_Ambush)(MissionClass *this);
+  int (__thiscall *Mission_Attack)(MissionClass *this);
+  int (__thiscall *Mission_Capture)(MissionClass *this);
+  int (__thiscall *Mission_Eaten)(MissionClass *this);
+  int (__thiscall *Mission_Guard)(MissionClass *this);
+  int (__thiscall *Mission_AreaGuard)(MissionClass *this);
+  int (__thiscall *Mission_Harvest)(MissionClass *this);
+  int (__thiscall *Mission_Hunt)(MissionClass *this);
+  int (__thiscall *Mission_Move)(MissionClass *this);
+  int (__thiscall *Mission_Retreat)(MissionClass *this);
+  int (__thiscall *Mission_Return)(MissionClass *this);
+  int (__thiscall *Mission_Stop)(MissionClass *this);
+  int (__thiscall *Mission_Unload)(MissionClass *this);
+  int (__thiscall *Mission_Enter)(MissionClass *this);
+  int (__thiscall *Mission_Construction)(MissionClass *this);
+  int (__thiscall *Mission_Selling)(MissionClass *this);
+  int (__thiscall *Mission_Repair)(MissionClass *this);
+  int (__thiscall *Mission_Missile)(MissionClass *this);
+  int (__thiscall *Mission_Open)(MissionClass *this);
+  int (__thiscall *Mission_Rescue)(MissionClass *this);
+  int (__thiscall *Mission_Patrol)(MissionClass *this);
+  int (__thiscall *Mission_ParaDropApproach)(MissionClass *this);
+  int (__thiscall *Mission_ParaDropOverfly)(MissionClass *this);
+  int (__thiscall *Mission_Wait)(MissionClass *this);
+  int (__thiscall *Mission_SpyPlaneApproach)(MissionClass *this);
+  int (__thiscall *Mission_SpyPlaneOverfly)(MissionClass *this);
+};
+
+class RadioClass : MissionClass
+{
+  RadioCommand LastCommands[3];
+  VectorClass_TechnoClass_PTR RadioLinks;
+};
+
+struct RadioClass_vtbl : MissionClass_vtbl
+{
+  RadioCommand (__thiscall *SendToFirstLink)(RadioClass *this, RadioCommand);
+  RadioCommand (__thiscall *SendCommand)(RadioClass *this, RadioCommand, TechnoClass *);
+  RadioCommand (__thiscall *SendCommandWithData)(RadioClass *this, RadioCommand, AbstractClass **, TechnoClass *);
+  void (__thiscall *SendToEachLink)(RadioClass *this, RadioCommand);
+};
+
+class TechnoClass : RadioClass
+{
+  FlashData Flashing;
+  StageClass Animation;
+  PassengersClass Passengers;
+  TechnoClass *Transporter;
+  int LastFireBulletFrame;
+  int CurrentTurretNumber;
+  int unknown_int_128;
+  AnimClass *BehindAnim;
+  AnimClass *DeployAnim;
+  bool InAir;
+  int CurrentWeaponNumber;
+  Rank CurrentRanking;
+  int CurrentGattlingStage;
+  int GattlingValue;
+  int TurretAnimFrame;
+  HouseClass *InitialOwner;
+  VeterancyStruct Veterancy;
+  unsigned int align_154;
+  double ArmorMultiplier;
+  double FirepowerMultiplier;
+  CDTimerClass IdleActionTimer;
+  CDTimerClass RadarFlashTimer;
+  CDTimerClass TargetingTimer;
+  CDTimerClass IronCurtainTimer;
+  CDTimerClass IronTintTimer;
+  int IronTintStage;
+  CDTimerClass AirstrikeTimer;
+  CDTimerClass AirstrikeTintTimer;
+  unsigned int AirstrikeTintStage;
+  int ForceShielded;
+  bool Deactivated;
+  TechnoClass *DrainTarget;
+  TechnoClass *DrainingMe;
+  AnimClass *DrainAnim;
+  bool Disguised;
+  unsigned int DisguiseCreationFrame;
+  CDTimerClass InfantryBlinkTimer;
+  CDTimerClass DisguiseBlinkTimer;
+  bool UnlimboingInfantry;
+  CDTimerClass ReloadTimer;
+  Point2D RadarPosition;
+  IndexBitfield_TL_HouseClass_PTR_TR_ DisplayProductionTo;
+  int Group;
+  AbstractClass *ArchiveTarget;
+  HouseClass *Owner;
+  CloakState CloakState;
+  StageClass CloakProgress;
+  CDTimerClass CloakDelayTimer;
+  float WarpFactor;
+  bool unknown_bool_250;
+  CoordStruct LastSightCoords;
+  int LastSightRange;
+  int LastSightHeight;
+  bool GapSuperCharged;
+  bool GeneratingGap;
+  int GapRadius;
+  bool BeingWarpedOut;
+  bool WarpingOut;
+  bool unknown_bool_272;
+  unsigned __int8 unused_273;
+  TemporalClass *TemporalImUsing;
+  TemporalClass *TemporalTargetingMe;
+  bool IsImmobilized;
+  unsigned int unknown_280;
+  int ChronoLockRemaining;
+  CoordStruct ChronoDestCoords;
+  AirstrikeClass *Airstrike;
+  bool Berzerk;
+  unsigned int BerzerkDurationLeft;
+  unsigned int SprayOffsetIndex;
+  bool Uncrushable;
+  FootClass *DirectRockerLinkedUnit;
+  FootClass *LocomotorTarget;
+  FootClass *LocomotorSource;
+  AbstractClass *Target;
+  AbstractClass *LastTarget;
+  CaptureManagerClass *CaptureManager;
+  TechnoClass *MindControlledBy;
+  bool MindControlledByAUnit;
+  AnimClass *MindControlRingAnim;
+  HouseClass *MindControlledByHouse;
+  SpawnManagerClass *SpawnManager;
+  TechnoClass *SpawnOwner;
+  SlaveManagerClass *SlaveManager;
+  TechnoClass *SlaveOwner;
+  HouseClass *OriginallyOwnedByHouse;
+  TechnoClass *BunkerLinkedItem;
+  float PitchAngle;
+  CDTimerClass RearmTimer;
+  int ChargeTurretDelay;
+  int Ammo;
+  int Value;
+  ParticleSystemClass *FireParticleSystem;
+  ParticleSystemClass *SparkParticleSystem;
+  ParticleSystemClass *NaturalParticleSystem;
+  ParticleSystemClass *DamageParticleSystem;
+  ParticleSystemClass *RailgunParticleSystem;
+  ParticleSystemClass *unk1ParticleSystem;
+  ParticleSystemClass *unk2ParticleSystem;
+  ParticleSystemClass *FiringParticleSystem;
+  WaveClass *Wave;
+  float AngleRotatedSideways;
+  float AngleRotatedForwards;
+  float RockingSidewaysPerFrame;
+  float RockingForwardsPerFrame;
+  int HijackerInfantryType;
+  StorageClass Tiberium;
+  unsigned int unknown_34C;
+  TransitionTimer UnloadTimer;
+  FacingClass BarrelFacing;
+  FacingClass PrimaryFacing;
+  FacingClass SecondaryFacing;
+  int CurrentBurstIndex;
+  CDTimerClass TargetLaserTimer;
+  __int16 FireReportRandomNumber;
+  unsigned __int16 unknown_3CA;
+  bool CountedAsOwned;
+  bool IsSinking;
+  bool WasSinkingAlready;
+  bool unknown_bool_3CF;
+  bool unknown_bool_3D0;
+  bool HasBeenAttacked;
+  bool Cloakable;
+  bool IsPrimaryFactory;
+  bool Spawned;
+  bool IsInPlayfield;
+  RecoilData TurretRecoil;
+  RecoilData BarrelRecoil;
+  bool IsTether;
+  bool IsAlternativeTether;
+  bool IsOwnedByCurrentPlayer;
+  bool DiscoveredByCurrentPlayer;
+  bool DiscoveredByComputer;
+  bool unknown_bool_41D;
+  bool unknown_bool_41E;
+  bool unknown_bool_41F;
+  char SightIncrease;
+  bool RecruitableA;
+  bool RecruitableB;
+  bool IsRadarTracked;
+  bool IsOnCarryall;
+  bool IsCrashing;
+  bool WasCrashingAlready;
+  bool IsBeingManipulated;
+  TechnoClass *BeingManipulatedBy;
+  HouseClass *ChronoWarpedByHouse;
+  bool unknown_bool_430;
+  bool IsMouseHovering;
+  bool ShouldBeReselectOnUnlimbo;
+  TeamClass *OldTeam;
+  bool CountedAsOwnedSpecial;
+  bool Absorbed;
+  bool unknown_bool_43A;
+  unsigned int unknown_43C;
+  DynamicVectorClass_int CurrentTargetThreatValues;
+  DynamicVectorClass_AbstractClass_PTR CurrentTargets;
+  DynamicVectorClass_AbstractClass_PTR AttackedTargets;
+  AudioController TurretRotateSoundController;
+  int IsTurretRotateSoundPlaying;
+  int TurretIsRotating;
+  AudioController GattlingSoundController;
+  bool IsGattlingSoundPlaying;
+  unsigned int unknown_4BC;
+  AudioController UnusedGattlingSoundController;
+  bool IsUnusedGattlingSoundPlaying;
+  unsigned int unknown_4D8;
+  AudioController QueuedVoiceSoundController;
+  unsigned int QueuedVoiceIndex;
+  unsigned int unknown_4F4;
+  bool unknown_bool_4F8;
+  unsigned int unknown_frame_4FC;
+  TechnoClass *QueueUpToEnter;
+  unsigned int EMPLockRemaining;
+  unsigned int ThreatPosed;
+  bool ShouldLoseTargetNow;
+  RadBeam *FiringRadBeam;
+  PlanningTokenClass *PlanningToken;
+  ObjectTypeClass *Disguise;
+  HouseClass *DisguisedAsHouse;
+};
+
+struct TechnoClass_vtbl : RadioClass_vtbl
+{
+  bool (__thiscall *IsUnitFactory)(TechnoClass *this);
+  bool (__thiscall *IsCloakable)(TechnoClass *this);
+  bool (__thiscall *CanScatter)(TechnoClass *this);
+  bool (__thiscall *BelongsToATeam)(TechnoClass *this);
+  bool (__thiscall *ShouldSelfHealOneStep)(TechnoClass *this);
+  bool (__thiscall *IsVoxel)(TechnoClass *this);
+  bool (__thiscall *vt_entry_29C)(TechnoClass *this);
+  bool (__thiscall *IsReadyToCloak)(TechnoClass *this);
+  bool (__thiscall *ShouldNotBeCloaked)(TechnoClass *this);
+  DirStruct *(__thiscall *TurretFacing)(TechnoClass *this, DirStruct *);
+  bool (__thiscall *IsArmed)(TechnoClass *this);
+  bool (__thiscall *vt_entry_2B0)(TechnoClass *this);
+  double (__thiscall *GetStoragePercentage)(TechnoClass *this);
+  int (__thiscall *GetPipFillLevel)(TechnoClass *this);
+  int (__thiscall *GetRefund)(TechnoClass *this);
+  int (__thiscall *GetThreatValue)(TechnoClass *this);
+  bool (__thiscall *IsInSameZoneAs)(TechnoClass *this, AbstractClass *);
+  unsigned int (__thiscall *vt_entry_2C8)(TechnoClass *this, unsigned int, unsigned int);
+  bool (__thiscall *IsInSameZoneAsCoords)(TechnoClass *this, CoordStruct *);
+  int (__thiscall *GetCrewCount)(TechnoClass *this);
+  int (__thiscall *GetAntiAirValue)(TechnoClass *this);
+  int (__thiscall *GetAntiArmorValue)(TechnoClass *this);
+  int (__thiscall *GetAntiInfantryValue)(TechnoClass *this);
+  void (__thiscall *GotHijacked)(TechnoClass *this);
+  int (__thiscall *SelectWeapon)(TechnoClass *this, AbstractClass *);
+  int (__thiscall *SelectNavalTargeting)(TechnoClass *this, AbstractClass *);
+  int (__thiscall *GetZAdjustment)(TechnoClass *this);
+  ZGradient (__thiscall *GetZGradient)(TechnoClass *this);
+  CellStruct *(__thiscall *GetLastFlightMapCoords)(TechnoClass *this);
+  void (__thiscall *SetLastFlightMapCoords)(TechnoClass *this, CellStruct);
+  CellStruct *(__thiscall *vt_entry_2FC)(TechnoClass *this, CellStruct *, unsigned int, unsigned int);
+  CoordStruct *(__thiscall *vt_entry_300)(TechnoClass *this, CoordStruct *, unsigned int);
+  unsigned int (__thiscall *vt_entry_304)(TechnoClass *this, unsigned int, unsigned int);
+  DirStruct *(__thiscall *GetRealFacing)(TechnoClass *this, DirStruct *);
+  InfantryTypeClass *(__thiscall *GetCrew)(TechnoClass *this);
+  bool (__thiscall *vt_entry_310)(TechnoClass *this);
+  bool (__thiscall *CanDeploySlashUnload)(TechnoClass *this);
+  int (__thiscall *GetROF)(TechnoClass *this, int);
+  int (__thiscall *GetGuardRange)(TechnoClass *this, int);
+  bool (__thiscall *CanGetOutOfMap)(TechnoClass *this);
+  bool (__thiscall *IsRadarVisible)(TechnoClass *this, int *);
+  bool (__thiscall *IsSensorVisibleToPlayer)(TechnoClass *this);
+  bool (__thiscall *IsSensorVisibleToHouse)(TechnoClass *this, HouseClass *);
+  bool (__thiscall *IsEngineer)(TechnoClass *this);
+  void (__thiscall *ProceedToNextPlanningWaypoint)(TechnoClass *this);
+  CellStruct *(__thiscall *ScanForTiberium)(TechnoClass *this, CellStruct *, unsigned int, unsigned int);
+  bool (__thiscall *EnterGrinder)(TechnoClass *this);
+  bool (__thiscall *EnterBioReactor)(TechnoClass *this);
+  bool (__thiscall *EnterTankBunker)(TechnoClass *this);
+  bool (__thiscall *EnterBattleBunker)(TechnoClass *this);
+  bool (__thiscall *GarrisonStructure)(TechnoClass *this);
+  bool (__thiscall *IsPowerOnline)(TechnoClass *this);
+  void (__thiscall *QueueVoice)(TechnoClass *this, int);
+  int (__thiscall *VoiceEnter)(TechnoClass *this);
+  int (__thiscall *VoiceHarvest)(TechnoClass *this);
+  int (__thiscall *VoiceSelect)(TechnoClass *this);
+  int (__thiscall *VoiceCapture)(TechnoClass *this);
+  int (__thiscall *VoiceMove)(TechnoClass *this);
+  int (__thiscall *VoiceDeploy)(TechnoClass *this);
+  int (__thiscall *VoiceAttack)(TechnoClass *this, ObjectClass *);
+  bool (__thiscall *ClickedEvent)(TechnoClass *this, EventType);
+  bool (__thiscall *ClickedMission)(TechnoClass *this, Mission, AbstractClass *, AbstractClass *, CellClass *);
+  bool (__thiscall *IsUnderEMP)(TechnoClass *this);
+  bool (__thiscall *IsParalyzed)(TechnoClass *this);
+  bool (__thiscall *CanCheer)(TechnoClass *this);
+  void (__thiscall *Cheer)(TechnoClass *this, bool);
+  int (__thiscall *GetDefaultSpeed)(TechnoClass *this);
+  void (__thiscall *DecreaseAmmo)(TechnoClass *this);
+  void (__thiscall *AddPassenger)(TechnoClass *this, FootClass *);
+  bool (__thiscall *CanDisguiseAs)(TechnoClass *this, AbstractClass *);
+  bool (__thiscall *TargetAndEstimateDamage)(TechnoClass *this, CoordStruct *, ThreatType);
+  void (__thiscall *Stun)(TechnoClass *this);
+  bool (__thiscall *TriggersCellInset)(TechnoClass *this, AbstractClass *);
+  bool (__thiscall *IsCloseEnough)(TechnoClass *this, AbstractClass *, int);
+  bool (__thiscall *IsCloseEnoughToAttack)(TechnoClass *this, AbstractClass *);
+  bool (__thiscall *IsCloseEnoughToAttackCoords)(TechnoClass *this, CoordStruct *);
+  bool (__thiscall *InAuxiliarySearchRange)(TechnoClass *this, AbstractClass *);
+  void (__thiscall *Destroyed)(TechnoClass *this, ObjectClass *);
+  FireError (__thiscall *GetFireErrorWithoutRange)(TechnoClass *this, AbstractClass *, int);
+  FireError (__thiscall *GetFireError)(TechnoClass *this, AbstractClass *, int, bool);
+  AbstractClass *(__thiscall *SelectAutoTarget)(TechnoClass *this, ThreatType, CoordStruct *, bool);
+  void (__thiscall *SetTarget)(TechnoClass *this, AbstractClass *);
+  BulletClass *(__thiscall *Fire)(TechnoClass *this, AbstractClass *, int);
+  void (__thiscall *Guard)(TechnoClass *this);
+  bool (__thiscall *SetOwningHouse)(TechnoClass *this, HouseClass *, bool);
+  void (__thiscall *ShakeVXL)(TechnoClass *this, CoordStruct *, float, bool);
+  bool (__thiscall *Crash)(TechnoClass *this, ObjectClass *);
+  bool (__thiscall *IsAreaFire)(TechnoClass *this);
+  int (__thiscall *IsNotSprayAttack)(TechnoClass *this);
+  int (__thiscall *GetSecondaryWeaponIndex)(TechnoClass *this);
+  int (__thiscall *IsNotSprayAttack2)(TechnoClass *this);
+  WeaponStruct *(__thiscall *GetDeployWeapon)(TechnoClass *this);
+  WeaponStruct *(__thiscall *GetTurretWeapon)(TechnoClass *this);
+  WeaponStruct *(__thiscall *GetWeapon)(TechnoClass *this, int);
+  bool (__thiscall *HasTurret)(TechnoClass *this);
+  bool (__thiscall *CanOccupyFire)(TechnoClass *this);
+  int (__thiscall *GetOccupyRangeBonus)(TechnoClass *this);
+  int (__thiscall *GetOccupantCount)(TechnoClass *this);
+  void (__thiscall *OnFinishRepair)(TechnoClass *this);
+  void (__thiscall *UpdateCloak)(TechnoClass *this, bool);
+  void (__thiscall *CreateGap)(TechnoClass *this);
+  void (__thiscall *DestroyGap)(TechnoClass *this);
+  void (__thiscall *vt_entry_41C)(TechnoClass *this);
+  void (__thiscall *Sensed)(TechnoClass *this);
+  void (__thiscall *Reload)(TechnoClass *this);
+  void (__thiscall *CheckTargetInDeployment)(TechnoClass *this);
+  CoordStruct *(__thiscall *GetAttackCoordinates)(TechnoClass *this, CoordStruct *);
+  bool (__thiscall *IsNotWarpingIn)(TechnoClass *this);
+  bool (__thiscall *vt_entry_434)(TechnoClass *this, unsigned int);
+  void (__thiscall *DrawActionLines)(TechnoClass *this, bool, unsigned int);
+  BlitterFlags (__thiscall *GetDisguiseFlags)(TechnoClass *this, BlitterFlags);
+  bool (__thiscall *IsClearlyVisibleTo)(TechnoClass *this, HouseClass *);
+  void (__thiscall *DrawVoxel)(TechnoClass *this, VoxelStruct *, unsigned int, __int16, IndexClass_TL_int_A_int_TR_ *, RectangleStruct *, Point2D *, Matrix3D *, int, unsigned int, BlitterFlags);
+  void (__thiscall *GetDrawExtraRect)(TechnoClass *this, Point2D *, RectangleStruct *);
+  void (__thiscall *DrawHealthBar)(TechnoClass *this, Point2D *, RectangleStruct *, bool);
+  void (__thiscall *DrawPipScalePips)(TechnoClass *this, Point2D *, Point2D *, RectangleStruct *);
+  void (__thiscall *DrawVeterancyPips)(TechnoClass *this, Point2D *, RectangleStruct *);
+  void (__thiscall *DrawExtraInfo)(TechnoClass *this, Point2D *, Point2D *, RectangleStruct *);
+  void (__thiscall *Uncloak)(TechnoClass *this, bool);
+  void (__thiscall *Cloak)(TechnoClass *this, bool);
+  int (__thiscall *GetBrightIntensity)(TechnoClass *this, int);
+  void (__thiscall *UpdateRefinerySmokeSystems)(TechnoClass *this);
+  unsigned int (__thiscall *DisguiseAs)(TechnoClass *this, AbstractClass *);
+  void (__thiscall *ClearDisguise)(TechnoClass *this);
+  bool (__thiscall *IsItTimeForIdleActionYet)(TechnoClass *this);
+  bool (__thiscall *UpdateIdleAction)(TechnoClass *this);
+  void (__thiscall *SetFollowTarget)(TechnoClass *this, AbstractClass *);
+  void (__thiscall *SetDestination)(TechnoClass *this, AbstractClass *, bool);
+  bool (__thiscall *EnterIdleMode)(TechnoClass *this, bool, bool);
+  void (__thiscall *UpdateSight)(TechnoClass *this, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
+  void (__thiscall *vt_entry_48C)(TechnoClass *this, unsigned int, unsigned int, unsigned int, unsigned int);
+  bool (__thiscall *ForceCreate)(TechnoClass *this, CoordStruct *, unsigned int);
+  void (__thiscall *RadarTrackingStart)(TechnoClass *this);
+  void (__thiscall *RadarTrackingStop)(TechnoClass *this);
+  void (__thiscall *RadarTrackingFlash)(TechnoClass *this);
+  void (__thiscall *RadarTrackingUpdate)(TechnoClass *this, bool);
+  Mission (__thiscall *RespondMegaEventMission)(TechnoClass *this, EventClass *);
+  void (__thiscall *ClearMegaMissionData)(TechnoClass *this);
+  bool (__thiscall *HaveMegaMission)(TechnoClass *this);
+  bool (__thiscall *HaveAttackMoveTarget)(TechnoClass *this);
+  Mission (__thiscall *GetMegaMission)(TechnoClass *this);
+  CoordStruct *(__thiscall *GetAttackMoveCoords)(TechnoClass *this, CoordStruct *);
+  bool (__thiscall *CanUseWaypoint)(TechnoClass *this);
+  bool (__thiscall *CanAttackOnTheMove)(TechnoClass *this);
+  bool (__thiscall *MegaMissionIsAttackMove)(TechnoClass *this);
+  bool (__thiscall *ContinueMegaMission)(TechnoClass *this);
+  void (__thiscall *UpdateAttackMove)(TechnoClass *this);
+  bool (__thiscall *RefreshMegaMission)(TechnoClass *this);
+};
+
+class TechnoTypeClass : ObjectTypeClass
+{
+  int WalkRate;
+  int IdleRate;
+  AbilitiesStruct VeteranAbilities;
+  AbilitiesStruct EliteAbilities;
+  double SpecialThreatValue;
+  double MyEffectivenessCoefficient;
+  double TargetEffectivenessCoefficient;
+  double TargetSpecialThreatCoefficient;
+  double TargetStrengthCoefficient;
+  double TargetDistanceCoefficient;
+  double ThreatAvoidanceCoefficient;
+  int SlowdownDistance;
+  unsigned int align_2FC;
+  double DecelerationFactor;
+  double AccelerationFactor;
+  int CloakingSpeed;
+  TypeList_VoxelAnimTypeClass_PTR DebrisTypes;
+  TypeList_int DebrisMaximums;
+  _GUID Locomotor;
+  unsigned int align_35C;
+  double VoxelScaleX;
+  double VoxelScaleY;
+  double Weight;
+  double PhysicalSize;
+  double Size;
+  double SizeLimit;
+  bool HoverAttack;
+  int VHPScan;
+  int unknown_int_398;
+  unsigned int align_39C;
+  double RollAngle;
+  double PitchSpeed;
+  double PitchAngle;
+  int BuildLimit;
+  Category Category;
+  unsigned int unknown_3C0;
+  unsigned int align_3C4;
+  double DeployTime;
+  int FireAngle;
+  PipScale PipScale;
+  bool PipsDrawForAll;
+  int LeptonMindControlOffset;
+  int PixelSelectionBracketDelta;
+  int PipWrap;
+  TypeList_BuildingTypeClass_PTR Dock;
+  BuildingTypeClass *DeploysInto;
+  UnitTypeClass *UndeploysInto;
+  UnitTypeClass *PowersUnit;
+  bool PoweredUnit;
+  TypeList_int VoiceSelect;
+  TypeList_int VoiceSelectEnslaved;
+  TypeList_int VoiceSelectDeactivated;
+  TypeList_int VoiceMove;
+  TypeList_int VoiceAttack;
+  TypeList_int VoiceSpecialAttack;
+  TypeList_int VoiceDie;
+  TypeList_int VoiceFeedback;
+  TypeList_int MoveSound;
+  TypeList_int DieSound;
+  int AuxSound1;
+  int AuxSound2;
+  int CreateSound;
+  int DamageSound;
+  int ImpactWaterSound;
+  int ImpactLandSound;
+  int CrashingSound;
+  int SinkingSound;
+  int VoiceFalling;
+  int VoiceCrashing;
+  int VoiceSinking;
+  int VoiceEnter;
+  int VoiceCapture;
+  int TurretRotateSound;
+  int EnterTransportSound;
+  int LeaveTransportSound;
+  int DeploySound;
+  int UndeploySound;
+  int ChronoInSound;
+  int ChronoOutSound;
+  int VoiceHarvest;
+  int VoicePrimaryWeaponAttack;
+  int VoicePrimaryEliteWeaponAttack;
+  int VoiceSecondaryWeaponAttack;
+  int VoiceSecondaryEliteWeaponAttack;
+  int VoiceDeploy;
+  int VoiceUndeploy;
+  int EnterGrinderSound;
+  int LeaveGrinderSound;
+  int EnterBioReactorSound;
+  int LeaveBioReactorSound;
+  int ActivateSound;
+  int DeactivateSound;
+  int MindClearedSound;
+  MovementZone MovementZone;
+  int GuardRange;
+  int MaxDebris;
+  int MinDebris;
+  TypeList_AnimTypeClass_PTR DebrisAnims;
+  int Passengers;
+  bool OpenTopped;
+  int Sight;
+  bool ResourceGatherer;
+  bool ResourceDestination;
+  bool RevealToAll;
+  bool Drainable;
+  int SensorsSight;
+  int DetectDisguiseRange;
+  int BombSight;
+  int LeadershipRating;
+  NavalTargetingType NavalTargeting;
+  LandTargetingType LandTargeting;
+  float BuildTimeMultiplier;
+  int MindControlRingOffset;
+  int Cost;
+  int Soylent;
+  int FlightLevel;
+  int AirstrikeTeam;
+  int EliteAirstrikeTeam;
+  AircraftTypeClass *AirstrikeTeamType;
+  AircraftTypeClass *EliteAirstrikeTeamType;
+  int AirstrikeRechargeTime;
+  int EliteAirstrikeRechargeTime;
+  int TechLevel;
+  TypeList_int Prerequisite;
+  TypeList_int PrerequisiteOverride;
+  int ThreatPosed;
+  int Points;
+  int Speed;
+  SpeedType SpeedType;
+  int InitialAmmo;
+  int Ammo;
+  int IFVMode;
+  int AirRangeBonus;
+  bool BerserkFriendly;
+  bool SprayAttack;
+  bool Pushy;
+  bool Natural;
+  bool Unnatural;
+  bool CloseRange;
+  int Reload;
+  int EmptyReload;
+  int ReloadIncrement;
+  int RadialFireSegments;
+  int DeployFireWeapon;
+  bool DeployFire;
+  bool DeployToLand;
+  bool MobileFire;
+  bool OpportunityFire;
+  bool DistributedFire;
+  bool DamageReducesReadiness;
+  int ReadinessReductionMultiplier;
+  UnitTypeClass *UnloadingClass;
+  AnimTypeClass *DeployingAnim;
+  bool AttackFriendlies;
+  bool AttackCursorOnFriendlies;
+  int UndeployDelay;
+  bool PreventAttackMove;
+  unsigned int OwnerFlags;
+  int AIBasePlanningSide;
+  bool StupidHunt;
+  bool AllowedToStartInMultiplayer;
+  char CameoFile[25];
+  unsigned __int8 align_6EF;
+  SHPStruct *Cameo;
+  bool CameoAllocated;
+  char AltCameoFile[25];
+  unsigned __int8 align_70E[2];
+  SHPStruct *AltCameo;
+  bool AltCameoAllocated;
+  int RotCount;
+  int ROT;
+  int TurretOffset;
+  bool CanBeHidden;
+  int Points2;
+  TypeList_AnimTypeClass_PTR Explosion;
+  TypeList_AnimTypeClass_PTR DestroyAnim;
+  ParticleSystemTypeClass *NaturalParticleSystem;
+  CoordStruct NaturalParticleSystemLocation;
+  ParticleSystemTypeClass *RefinerySmokeParticleSystem;
+  TypeList_ParticleSystemTypeClass_PTR DamageParticleSystems;
+  TypeList_ParticleSystemTypeClass_PTR DestroyParticleSystems;
+  CoordStruct DamageSmokeOffset;
+  bool DamSmkOffScrnRel;
+  CoordStruct DestroySmokeOffset;
+  CoordStruct RefinerySmokeOffsetOne;
+  CoordStruct RefinerySmokeOffsetTwo;
+  CoordStruct RefinerySmokeOffsetThree;
+  CoordStruct RefinerySmokeOffsetFour;
+  int ShadowIndex;
+  int Storage;
+  bool TurretNotExportedOnGround;
+  bool Gunner;
+  bool HasTurretTooltips;
+  int TurretCount;
+  int WeaponCount;
+  bool IsChargeTurret;
+  int TurretWeapon[18];
+  CoordStruct AlternativeFLH[5];
+  WeaponStruct Weapon[18];
+  bool ClearAllWeapons;
+  WeaponStruct EliteWeapon[18];
+  bool TypeImmune;
+  bool MoveToShroud;
+  bool Trainable;
+  bool DamageSparks;
+  bool TargetLaser;
+  bool ImmuneToVeins;
+  bool TiberiumHeal;
+  bool CloakStop;
+  bool IsTrain;
+  bool IsDropship;
+  bool ToProtect;
+  bool Disableable;
+  bool Unbuildable;
+  bool DoubleOwned;
+  bool Invisible;
+  bool RadarVisible;
+  bool HasPrimary;
+  bool Sensors;
+  bool Nominal;
+  bool DontScore;
+  bool DamageSelf;
+  bool Turret;
+  bool TurretRecoil;
+  TurretControl TurretAnimData;
+  bool unknown_bool_CB4;
+  TurretControl BarrelAnimData;
+  bool unknown_bool_CC8;
+  unsigned __int8 align_CC9;
+  unsigned __int8 align_CCA;
+  unsigned __int8 align_CCB;
+  bool Repairable;
+  bool Crewed;
+  bool Naval;
+  bool Remapable;
+  bool Cloakable;
+  bool GapGenerator;
+  char GapRadiusInCells;
+  char SuperGapRadiusInCells;
+  bool Teleporter;
+  bool IsGattling;
+  int WeaponStages;
+  int WeaponStage[6];
+  int EliteStage[6];
+  int RateUp;
+  int RateDown;
+  bool SelfHealing;
+  bool Explodes;
+  WeaponTypeClass *DeathWeapon;
+  float DeathWeaponDamageModifier;
+  bool NoAutoFire;
+  bool TurretSpins;
+  bool TiltCrashJumpjet;
+  bool Normalized;
+  bool ManualReload;
+  bool VisibleLoad;
+  bool LightningRod;
+  bool HunterSeeker;
+  bool Crusher;
+  bool OmniCrusher;
+  bool OmniCrushResistant;
+  bool TiltsWhenCrushes;
+  bool IsSubterranean;
+  bool AutoCrush;
+  bool Bunkerable;
+  bool CanDisguise;
+  bool PermaDisguise;
+  bool DetectDisguise;
+  bool DisguiseWhenStill;
+  bool CanApproachTarget;
+  bool CanRecalcApproachTarget;
+  bool ImmuneToPsionics;
+  bool ImmuneToPsionicWeapons;
+  bool ImmuneToRadiation;
+  bool Parasiteable;
+  bool DefaultToGuardArea;
+  bool Warpable;
+  bool ImmuneToPoison;
+  bool ReselectIfLimboed;
+  bool RejoinTeamIfLimboed;
+  bool Slaved;
+  InfantryTypeClass *Enslaves;
+  int SlavesNumber;
+  int SlaveRegenRate;
+  int SlaveReloadRate;
+  int OpenTransportWeapon;
+  bool Spawned;
+  AircraftTypeClass *Spawns;
+  int SpawnsNumber;
+  int SpawnRegenRate;
+  int SpawnReloadRate;
+  bool MissileSpawn;
+  bool Underwater;
+  bool BalloonHover;
+  int SuppressionThreshold;
+  int JumpjetTurnRate;
+  int JumpjetSpeed;
+  float JumpjetClimb;
+  float JumpjetCrash;
+  int JumpjetHeight;
+  float JumpjetAccel;
+  float JumpjetWobbles;
+  bool JumpjetNoWobbles;
+  int JumpjetDeviation;
+  bool JumpJet;
+  bool Crashable;
+  bool ConsideredAircraft;
+  bool Organic;
+  bool NoShadow;
+  bool CanPassiveAquire;
+  bool CanRetaliate;
+  bool RequiresStolenThirdTech;
+  bool RequiresStolenSovietTech;
+  bool RequiresStolenAlliedTech;
+  unsigned int RequiredHouses;
+  unsigned int ForbiddenHouses;
+  unsigned int SecretHouses;
+  bool UseBuffer;
+  CoordStruct SecondSpawnOffset;
+  bool IsSelectableCombatant;
+  bool Accelerates;
+  bool DisableVoxelCache;
+  bool DisableShadowCache;
+  int ZFudgeCliff;
+  int ZFudgeColumn;
+  int ZFudgeTunnel;
+  int ZFudgeBridge;
+  char PaletteFile[32];
+  DynamicVectorClass_ColorScheme_PTR *Palette;
+  unsigned int align_DF4;
+};
+
+struct TechnoTypeClass_vtbl : ObjectTypeClass_vtbl
+{
+  bool (__thiscall *CanUseWaypoint)(TechnoTypeClass *this);
+  bool (__thiscall *CanAttackMove)(TechnoTypeClass *this);
+  bool (__thiscall *CanCreateHere)(TechnoTypeClass *this, CellStruct *, HouseClass *);
+  int (__thiscall *GetCost)(TechnoTypeClass *this);
+  int (__thiscall *GetRepairStepCost)(TechnoTypeClass *this);
+  int (__thiscall *GetRepairStep)(TechnoTypeClass *this);
+  int (__thiscall *GetRefund)(TechnoTypeClass *this, HouseClass *, bool);
+  int (__thiscall *GetFlightLevel)(TechnoTypeClass *this);
+};
+
+class LinkClass
+{
+  LinkClass_vtbl *__vftable;
+  LinkClass *Next;
+  LinkClass *Previous;
+};
+
+struct LinkClass_vtbl
+{
+  void (__thiscall *~LinkClass)(LinkClass *this);
+  LinkClass *(__thiscall *GetNext)(LinkClass *this);
+  LinkClass *(__thiscall *GetPrev)(LinkClass *this);
+  LinkClass *(__thiscall *Add)(LinkClass *this, LinkClass *);
+  LinkClass *(__thiscall *AddTail)(LinkClass *this, LinkClass *);
+  LinkClass *(__thiscall *AddHead)(LinkClass *this, LinkClass *);
+  LinkClass *(__thiscall *HeadOfList)(LinkClass *this);
+  LinkClass *(__thiscall *TailOfList)(LinkClass *this);
+  void (__thiscall *Zap)(LinkClass *this);
+  LinkClass *(__thiscall *Remove)(LinkClass *this);
+};
+
+class GadgetClass : LinkClass
+{
+  int X;
+  int Y;
+  int Width;
+  int Height;
+  bool NeedsRedraw;
+  bool IsSticky;
+  bool Disabled;
+  GadgetFlag Flags;
+};
+
+struct GadgetClass_vtbl : LinkClass_vtbl
+{
+  unsigned int (__thiscall *Input)(GadgetClass *this);
+  void (__thiscall *DrawAll)(GadgetClass *this, bool);
+  void (__thiscall *DeleteList)(GadgetClass *this);
+  GadgetClass *(__thiscall *ExtractGadget)(GadgetClass *this, unsigned int);
+  void (__thiscall *MarkListToRedraw)(GadgetClass *this);
+  void (__thiscall *Disable)(GadgetClass *this);
+  void (__thiscall *Enable)(GadgetClass *this);
+  unsigned int (__thiscall *GetID)(GadgetClass *this);
+  void (__thiscall *MarkRedraw)(GadgetClass *this);
+  void (__thiscall *PeerToPeer)(GadgetClass *this, GadgetFlag, KeyNumType *, GadgetClass *);
+  void (__thiscall *SetFocus)(GadgetClass *this);
+  void (__thiscall *KillFocus)(GadgetClass *this);
+  bool (__thiscall *IsFocused)(GadgetClass *this);
+  bool (__thiscall *IsListToRedraw)(GadgetClass *this);
+  bool (__thiscall *IsToRedraw)(GadgetClass *this);
+  void (__thiscall *SetPosition)(GadgetClass *this, int, int);
+  void (__thiscall *SetDimension)(GadgetClass *this, int, int);
+  bool (__thiscall *Draw)(GadgetClass *this, bool);
+  void (__thiscall *OnMouseEnter)(GadgetClass *this);
+  void (__thiscall *OnMouseLeave)(GadgetClass *this);
+  void (__thiscall *StickyProcess)(GadgetClass *this, GadgetFlag);
+  bool (__thiscall *Action)(GadgetClass *this, GadgetFlag, KeyNumType *, KeyModifier);
+  bool (__thiscall *Clicked)(GadgetClass *this, KeyNumType *, GadgetFlag, int, int, KeyModifier);
+};
+
+class GScreenClass : IGameMap
+{
+  int ScreenShakeX;
+  int ScreenShakeY;
+  int Bitfield;
+};
+
+struct GScreenClass_vtbl
+{
+  HRESULT (__stdcall *QueryInterface)(IUnknown *this, _GUID *, void **);
+  unsigned int (__stdcall *AddRef)(IUnknown *this);
+  unsigned int (__stdcall *Release)(IUnknown *this);
+  int (__stdcall *Is_Visible)(IGameMap *this, CellStruct);
+  void (__thiscall *~GScreenClass)(GScreenClass *this);
+  void (__thiscall *One_Time)(GScreenClass *this);
+  void (__thiscall *Init)(GScreenClass *this);
+  void (__thiscall *Init_Clear)(GScreenClass *this);
+  void (__thiscall *Init_IO)(GScreenClass *this);
+  void (__thiscall *GetInputAndUpdate)(GScreenClass *this, unsigned int *, int *, int *);
+  void (__thiscall *Update)(GScreenClass *this, KeyNumType *, Point2D *);
+  bool (__thiscall *SetButtons)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *AddButton)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *RemoveButton)(GScreenClass *this, GadgetClass *);
+  void (__thiscall *MarkNeedsRedraw)(GScreenClass *this, int);
+  void (__thiscall *DrawOnTop)(GScreenClass *this);
+  void (__thiscall *Draw)(GScreenClass *this, unsigned int);
+  void (__thiscall *vt_entry_44)(GScreenClass *this);
+  bool (__thiscall *SetCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *UpdateCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *RestoreCursor)(GScreenClass *this);
+  void (__thiscall *UpdateCursorMinimapState)(GScreenClass *this, bool);
+};
+
+struct ZoneConnectionTable
+{
+  int SourceTargetPair;
+  int TargetSourcePair;
+};
+
+struct VectorBase_ZoneConnectionTable : VectorBase_ELE
+{
+  ZoneConnectionTable *Items;
+};
+struct VectorBase_ZoneConnectionTable_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_ZoneConnectionTable : VectorBase_ZoneConnectionTable, VectorAddon {};
+struct VectorClass_ZoneConnectionTable_vtbl : VectorBase_ZoneConnectionTable_vtbl {};
+struct DynamicVectorClass_ZoneConnectionTable : VectorClass_ZoneConnectionTable, DynamicAddon {};
+struct DynamicVectorClass_ZoneConnectionTable_vtbl : VectorClass_ZoneConnectionTable_vtbl {};
+
+struct ZoneConnectionTables
+{
+  int TableCount;
+  DynamicVectorClass_ZoneConnectionTable Tables[256];
+};
+
+struct ZoneConnectionTableManager
+{
+  DynamicVectorClass_ZoneConnectionTable* Manager;
+  int (__thiscall *GetID)(int*);
+  int TableCount;
+  int CapacityIncrement;
+};
+
+struct SubzoneConnectionTable
+{
+  int SourceTargetPair;
+  int TargetSourcePair;
+  bool IsDiagonal;
+};
+
+struct VectorBase_SubzoneConnectionTable : VectorBase_ELE
+{
+  SubzoneConnectionTable *Items;
+};
+struct VectorBase_SubzoneConnectionTable_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_SubzoneConnectionTable : VectorBase_SubzoneConnectionTable, VectorAddon {};
+struct VectorClass_SubzoneConnectionTable_vtbl : VectorBase_SubzoneConnectionTable_vtbl {};
+struct DynamicVectorClass_SubzoneConnectionTable : VectorClass_SubzoneConnectionTable, DynamicAddon {};
+struct DynamicVectorClass_SubzoneConnectionTable_vtbl : VectorClass_SubzoneConnectionTable_vtbl {};
+
+struct HierarchyConnectionTables
+{
+  int TableCount;
+  DynamicVectorClass_SubzoneConnectionTable Tables[256];
+};
+
+struct HierarchyConnectionTableManager
+{
+  DynamicVectorClass_SubzoneConnectionTable* Manager;
+  int (__thiscall *GetID)(int*);
+  int TableCount;
+  int CapacityIncrement;
+};
+
+class MapClass : GScreenClass
+{
+  unsigned int unknown_10;
+  ZoneConnectionTableManager *ZonesConnectionsData;
+  void *MovementZones[13];
+  unsigned int somecount_4C;
+  DynamicVectorClass_ZoneConnectionClass ZoneConnections;
+  CellLevelPassabilityStruct *LevelAndPassability;
+  int ValidMapCellCount;
+  LevelAndPassabilityStruct2 *LevelAndPassability2;
+  int SubZonesCounts[3];
+  HierarchyConnectionTableManager *SubZonesConnectionsData[3];
+  DynamicVectorClass_SubzoneTrackingStruct SubzoneTracking[3];
+  DynamicVectorClass_CellStruct CellStructs1;
+  RectangleStruct MapRect;
+  RectangleStruct VisibleRect;
+  int CellIterator_NextX;
+  int CellIterator_NextY;
+  int CellIterator_CurrentY;
+  CellClass *CellIterator_NextCell;
+  int ZoneIterator_X;
+  int ZoneIterator_Y;
+  LTRBStruct MapCoordBounds;
+  int TotalValue;
+  VectorClass_CellClass_PTR Cells;
+  int MaxLevel;
+  int MaxWidth;
+  int MaxHeight;
+  int MaxNumCells;
+  Crate Crates[256];
+  int Redraws;
+  DynamicVectorClass_CellStruct TaggedCells;
+};
+
+struct MapClass_vtbl
+{
+  HRESULT (__stdcall *QueryInterface)(IUnknown *this, _GUID *, void **);
+  unsigned int (__stdcall *AddRef)(IUnknown *this);
+  unsigned int (__stdcall *Release)(IUnknown *this);
+  int (__stdcall *Is_Visible)(IGameMap *this, CellStruct);
+  void (__thiscall *~GScreenClass)(GScreenClass *this);
+  void (__thiscall *One_Time)(GScreenClass *this);
+  void (__thiscall *Init)(GScreenClass *this);
+  void (__thiscall *Init_Clear)(GScreenClass *this);
+  void (__thiscall *Init_IO)(GScreenClass *this);
+  void (__thiscall *GetInputAndUpdate)(GScreenClass *this, unsigned int *, int *, int *);
+  void (__thiscall *Update)(GScreenClass *this, KeyNumType *, Point2D *);
+  bool (__thiscall *SetButtons)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *AddButton)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *RemoveButton)(GScreenClass *this, GadgetClass *);
+  void (__thiscall *MarkNeedsRedraw)(GScreenClass *this, int);
+  void (__thiscall *DrawOnTop)(GScreenClass *this);
+  void (__thiscall *Draw)(GScreenClass *this, unsigned int);
+  void (__thiscall *vt_entry_44)(GScreenClass *this);
+  bool (__thiscall *SetCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *UpdateCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *RestoreCursor)(GScreenClass *this);
+  void (__thiscall *UpdateCursorMinimapState)(GScreenClass *this, bool);
+  void (__thiscall *AllocateCells)(MapClass *this);
+  void (__thiscall *~Cells)(MapClass *this);
+  void (__thiscall *ConstructCells)(MapClass *this);
+  void (__thiscall *PointerGotInvalid)(MapClass *this, AbstractClass *, bool);
+  bool (__thiscall *DraggingInProgress)(MapClass *this);
+  void (__thiscall *UpdateCrates)(MapClass *this);
+  void (__thiscall *CreateEmptyMap)(MapClass *this, RectangleStruct *, bool, char, bool);
+  void (__thiscall *SetVisibleRect)(MapClass *this, RectangleStruct *);
+};
+
+class DisplayClass : MapClass
+{
+  CellStruct CurrentFoundation_CenterCell;
+  CellStruct CurrentFoundation_TopLeftOffset;
+  CellStruct *CurrentFoundation_Data;
+  bool CurrentFoundation_InAdjacent;
+  bool CurrentFoundation_NoShrouded;
+  CellStruct CurrentFoundationCopy_CenterCell;
+  CellStruct CurrentFoundationCopy_TopLeftOffset;
+  CellStruct *CurrentFoundationCopy_Data;
+  ObjectClass *CurrentBuilding_Buffer;
+  ObjectTypeClass *CurrentBuildingType_Buffer;
+  unsigned int CurrentBuildingOwnerArrayIndexCopy;
+  bool FollowObject;
+  ObjectClass *ObjectToFollow;
+  ObjectClass *CurrentBuilding;
+  ObjectTypeClass *CurrentBuildingType;
+  unsigned int CurrentBuildingOwnerArrayIndex;
+  bool RepairMode;
+  bool SellMode;
+  bool PowerToggleMode;
+  bool PlanningMode;
+  bool PlaceBeaconMode;
+  int CurrentSWTypeIndex;
+  WaypointClass *unknown_waypoint_11BC;
+  Point2D unknown_waypoint_location_11C0;
+  unsigned int unknown_11C8;
+  bool unknown_bool_11CC;
+  bool unknown_bool_11CD;
+  bool unknown_bool_11CE;
+  bool LeftPressAndDraggingRectangle;
+  bool LeftPressAndNoDraggingRectangle;
+  bool unknown_bool_11D1;
+  Point2D LeftDownPosition;
+  Point2D LeftDownPosition2;
+};
+
+struct DisplayClass_vtbl
+{
+  HRESULT (__stdcall *QueryInterface)(IUnknown *this, _GUID *, void **);
+  unsigned int (__stdcall *AddRef)(IUnknown *this);
+  unsigned int (__stdcall *Release)(IUnknown *this);
+  int (__stdcall *Is_Visible)(IGameMap *this, CellStruct);
+  void (__thiscall *~GScreenClass)(GScreenClass *this);
+  void (__thiscall *One_Time)(GScreenClass *this);
+  void (__thiscall *Init)(GScreenClass *this);
+  void (__thiscall *Init_Clear)(GScreenClass *this);
+  void (__thiscall *Init_IO)(GScreenClass *this);
+  void (__thiscall *GetInputAndUpdate)(GScreenClass *this, unsigned int *, int *, int *);
+  void (__thiscall *Update)(GScreenClass *this, KeyNumType *, Point2D *);
+  bool (__thiscall *SetButtons)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *AddButton)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *RemoveButton)(GScreenClass *this, GadgetClass *);
+  void (__thiscall *MarkNeedsRedraw)(GScreenClass *this, int);
+  void (__thiscall *DrawOnTop)(GScreenClass *this);
+  void (__thiscall *Draw)(GScreenClass *this, unsigned int);
+  void (__thiscall *vt_entry_44)(GScreenClass *this);
+  bool (__thiscall *SetCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *UpdateCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *RestoreCursor)(GScreenClass *this);
+  void (__thiscall *UpdateCursorMinimapState)(GScreenClass *this, bool);
+  void (__thiscall *AllocateCells)(MapClass *this);
+  void (__thiscall *~Cells)(MapClass *this);
+  void (__thiscall *ConstructCells)(MapClass *this);
+  void (__thiscall *PointerGotInvalid)(MapClass *this, AbstractClass *, bool);
+  bool (__thiscall *DraggingInProgress)(MapClass *this);
+  void (__thiscall *UpdateCrates)(MapClass *this);
+  void (__thiscall *CreateEmptyMap)(MapClass *this, RectangleStruct *, bool, char, bool);
+  void (__thiscall *SetVisibleRect)(MapClass *this, RectangleStruct *);
+  HRESULT (__thiscall *Load)(DisplayClass *this, IStream *);
+  HRESULT (__thiscall *Save)(DisplayClass *this, IStream *);
+  void (__thiscall *LoadFromINI)(DisplayClass *this, CCINIClass *);
+  wchar_t *(__thiscall *GetToolTip)(DisplayClass *this, unsigned int);
+  void (__thiscall *CloseWindow)(DisplayClass *this);
+  void (__thiscall *ClearDragBand)(DisplayClass *this);
+  bool (__thiscall *MapCell)(DisplayClass *this, CellStruct *, HouseClass *);
+  bool (__thiscall *RevealFogShroud)(DisplayClass *this, CellStruct *, HouseClass *, bool);
+  bool (__thiscall *MapCellFoggedness)(DisplayClass *this, CellStruct *, HouseClass *);
+  bool (__thiscall *MapCellVisibility)(DisplayClass *this, CellStruct *, HouseClass *);
+  MouseCursorType (__thiscall *GetLastMouseCursor)(DisplayClass *this);
+  bool (__thiscall *ScrollMap)(DisplayClass *this, unsigned int, unsigned int, unsigned int);
+  void (__thiscall *Set_View_Dimensions)(DisplayClass *this, RectangleStruct *);
+  void (__thiscall *vt_entry_AC)(DisplayClass *this, unsigned int);
+  void (__thiscall *RightMouseButtonClick)(DisplayClass *this, Point2D *);
+  void (__thiscall *LeftMouseButtonClick)(DisplayClass *this, Point2D *);
+  bool (__thiscall *ConvertAction)(DisplayClass *this, CellStruct *, bool, ObjectClass *, Action, bool);
+  void (__thiscall *LeftMouseButtonDown)(DisplayClass *this, Point2D *);
+  void (__thiscall *LeftMouseButtonUp)(DisplayClass *this, CoordStruct *, CellStruct *, ObjectClass *, Action, unsigned int);
+  void (__thiscall *RightMouseButtonUp)(DisplayClass *this, Point2D *);
+};
+
+class RadarClass : DisplayClass
+{
+  Point2D unknown_point2d_11E4;
+  int unknown_size_11EC;
+  int unknown_size_11F0;
+  int unknown_size_11F4;
+  int unknown_size_11F8;
+  unsigned int unknown_11FC;
+  Point2D unknown_point2d_1200;
+  unsigned int unknown_color_1208;
+  RectangleStruct unknown_rect_120C;
+  DSurface *unknown_surface_121C;
+  BSurface *unknown_surface_1220;
+  DynamicVectorClass_CellStruct unknown_cells_1124;
+  unsigned int unknown_123C;
+  Point2D unknown_point2d_1240;
+  RectangleStruct unknown_rect_1248;
+  void *unknown_ptr_1258;
+  DynamicVectorClass_Point2D unknown_points_125C;
+  void *unknown_ptr_1274;
+  DynamicVectorClass_Point2D FoundationTypePixels[22];
+  float RadarSizeFactor;
+  int unknown_int_148C;
+  unsigned int unknown_1490;
+  unsigned int unknown_1494;
+  unsigned int unknown_1498;
+  RectangleStruct RadarRect;
+  unsigned int unknown_14AC;
+  unsigned int unknown_14B0;
+  unsigned int unknown_14B4;
+  unsigned int unknown_14B8;
+  bool unknown_bool_14BC;
+  bool unknown_bool_14BD;
+  AudioController RadarAudioController;
+  int unknown_int_14D4;
+  bool IsAvailableNow;
+  bool unknown_bool_14D9;
+  bool unknown_bool_14DA;
+  RectangleStruct RadarScopeRect;
+  RectangleStruct RadarScopeRect2;
+  unsigned int unknown_14FC;
+  SysTimerClass unknown_timer_1500;
+};
+
+struct RadarClass_vtbl
+{
+  HRESULT (__stdcall *QueryInterface)(IUnknown *this, _GUID *, void **);
+  unsigned int (__stdcall *AddRef)(IUnknown *this);
+  unsigned int (__stdcall *Release)(IUnknown *this);
+  int (__stdcall *Is_Visible)(IGameMap *this, CellStruct);
+  void (__thiscall *~GScreenClass)(GScreenClass *this);
+  void (__thiscall *One_Time)(GScreenClass *this);
+  void (__thiscall *Init)(GScreenClass *this);
+  void (__thiscall *Init_Clear)(GScreenClass *this);
+  void (__thiscall *Init_IO)(GScreenClass *this);
+  void (__thiscall *GetInputAndUpdate)(GScreenClass *this, unsigned int *, int *, int *);
+  void (__thiscall *Update)(GScreenClass *this, KeyNumType *, Point2D *);
+  bool (__thiscall *SetButtons)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *AddButton)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *RemoveButton)(GScreenClass *this, GadgetClass *);
+  void (__thiscall *MarkNeedsRedraw)(GScreenClass *this, int);
+  void (__thiscall *DrawOnTop)(GScreenClass *this);
+  void (__thiscall *Draw)(GScreenClass *this, unsigned int);
+  void (__thiscall *vt_entry_44)(GScreenClass *this);
+  bool (__thiscall *SetCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *UpdateCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *RestoreCursor)(GScreenClass *this);
+  void (__thiscall *UpdateCursorMinimapState)(GScreenClass *this, bool);
+  void (__thiscall *AllocateCells)(MapClass *this);
+  void (__thiscall *~Cells)(MapClass *this);
+  void (__thiscall *ConstructCells)(MapClass *this);
+  void (__thiscall *PointerGotInvalid)(MapClass *this, AbstractClass *, bool);
+  bool (__thiscall *DraggingInProgress)(MapClass *this);
+  void (__thiscall *UpdateCrates)(MapClass *this);
+  void (__thiscall *CreateEmptyMap)(MapClass *this, RectangleStruct *, bool, char, bool);
+  void (__thiscall *SetVisibleRect)(MapClass *this, RectangleStruct *);
+  HRESULT (__thiscall *Load)(DisplayClass *this, IStream *);
+  HRESULT (__thiscall *Save)(DisplayClass *this, IStream *);
+  void (__thiscall *LoadFromINI)(DisplayClass *this, CCINIClass *);
+  wchar_t *(__thiscall *GetToolTip)(DisplayClass *this, unsigned int);
+  void (__thiscall *CloseWindow)(DisplayClass *this);
+  void (__thiscall *ClearDragBand)(DisplayClass *this);
+  bool (__thiscall *MapCell)(DisplayClass *this, CellStruct *, HouseClass *);
+  bool (__thiscall *RevealFogShroud)(DisplayClass *this, CellStruct *, HouseClass *, bool);
+  bool (__thiscall *MapCellFoggedness)(DisplayClass *this, CellStruct *, HouseClass *);
+  bool (__thiscall *MapCellVisibility)(DisplayClass *this, CellStruct *, HouseClass *);
+  MouseCursorType (__thiscall *GetLastMouseCursor)(DisplayClass *this);
+  bool (__thiscall *ScrollMap)(DisplayClass *this, unsigned int, unsigned int, unsigned int);
+  void (__thiscall *Set_View_Dimensions)(DisplayClass *this, RectangleStruct *);
+  void (__thiscall *vt_entry_AC)(DisplayClass *this, unsigned int);
+  void (__thiscall *RightMouseButtonClick)(DisplayClass *this, Point2D *);
+  void (__thiscall *LeftMouseButtonClick)(DisplayClass *this, Point2D *);
+  bool (__thiscall *ConvertAction)(DisplayClass *this, CellStruct *, bool, ObjectClass *, Action, bool);
+  void (__thiscall *LeftMouseButtonDown)(DisplayClass *this, Point2D *);
+  void (__thiscall *LeftMouseButtonUp)(DisplayClass *this, CoordStruct *, CellStruct *, ObjectClass *, Action, unsigned int);
+  void (__thiscall *RightMouseButtonUp)(DisplayClass *this, Point2D *);
+  void (__thiscall *DisposeOfArt)(RadarClass *this);
+  void *(__thiscall *vt_entry_CC)(RadarClass *this, void *, Point2D *);
+  void (__thiscall *vt_entry_D0)(RadarClass *this, unsigned int);
+  void (__thiscall *Init_For_House)(RadarClass *this);
+};
+
+class PowerClass : RadarClass
+{
+  bool PowerNeedRedraw;
+  unsigned __int8 align_150D[3];
+  CDTimerClass unknown_timer_1510;
+  int FloatingCompleteCountDown;
+  CDTimerClass unknown_timer_1520;
+  int GreenBarHeight;
+  int YellowBarHeight;
+  int RedBarHeight;
+  bool PowerIsFloating;
+  unsigned __int8 align_1539[3];
+  int PowerOutput;
+  int PowerDrain;
+};
+
+struct PowerClass_vtbl
+{
+  HRESULT (__stdcall *QueryInterface)(IUnknown *this, _GUID *, void **);
+  unsigned int (__stdcall *AddRef)(IUnknown *this);
+  unsigned int (__stdcall *Release)(IUnknown *this);
+  int (__stdcall *Is_Visible)(IGameMap *this, CellStruct);
+  void (__thiscall *~GScreenClass)(GScreenClass *this);
+  void (__thiscall *One_Time)(GScreenClass *this);
+  void (__thiscall *Init)(GScreenClass *this);
+  void (__thiscall *Init_Clear)(GScreenClass *this);
+  void (__thiscall *Init_IO)(GScreenClass *this);
+  void (__thiscall *GetInputAndUpdate)(GScreenClass *this, unsigned int *, int *, int *);
+  void (__thiscall *Update)(GScreenClass *this, KeyNumType *, Point2D *);
+  bool (__thiscall *SetButtons)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *AddButton)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *RemoveButton)(GScreenClass *this, GadgetClass *);
+  void (__thiscall *MarkNeedsRedraw)(GScreenClass *this, int);
+  void (__thiscall *DrawOnTop)(GScreenClass *this);
+  void (__thiscall *Draw)(GScreenClass *this, unsigned int);
+  void (__thiscall *vt_entry_44)(GScreenClass *this);
+  bool (__thiscall *SetCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *UpdateCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *RestoreCursor)(GScreenClass *this);
+  void (__thiscall *UpdateCursorMinimapState)(GScreenClass *this, bool);
+  void (__thiscall *AllocateCells)(MapClass *this);
+  void (__thiscall *~Cells)(MapClass *this);
+  void (__thiscall *ConstructCells)(MapClass *this);
+  void (__thiscall *PointerGotInvalid)(MapClass *this, AbstractClass *, bool);
+  bool (__thiscall *DraggingInProgress)(MapClass *this);
+  void (__thiscall *UpdateCrates)(MapClass *this);
+  void (__thiscall *CreateEmptyMap)(MapClass *this, RectangleStruct *, bool, char, bool);
+  void (__thiscall *SetVisibleRect)(MapClass *this, RectangleStruct *);
+  HRESULT (__thiscall *Load)(DisplayClass *this, IStream *);
+  HRESULT (__thiscall *Save)(DisplayClass *this, IStream *);
+  void (__thiscall *LoadFromINI)(DisplayClass *this, CCINIClass *);
+  wchar_t *(__thiscall *GetToolTip)(DisplayClass *this, unsigned int);
+  void (__thiscall *CloseWindow)(DisplayClass *this);
+  void (__thiscall *ClearDragBand)(DisplayClass *this);
+  bool (__thiscall *MapCell)(DisplayClass *this, CellStruct *, HouseClass *);
+  bool (__thiscall *RevealFogShroud)(DisplayClass *this, CellStruct *, HouseClass *, bool);
+  bool (__thiscall *MapCellFoggedness)(DisplayClass *this, CellStruct *, HouseClass *);
+  bool (__thiscall *MapCellVisibility)(DisplayClass *this, CellStruct *, HouseClass *);
+  MouseCursorType (__thiscall *GetLastMouseCursor)(DisplayClass *this);
+  bool (__thiscall *ScrollMap)(DisplayClass *this, unsigned int, unsigned int, unsigned int);
+  void (__thiscall *Set_View_Dimensions)(DisplayClass *this, RectangleStruct *);
+  void (__thiscall *vt_entry_AC)(DisplayClass *this, unsigned int);
+  void (__thiscall *RightMouseButtonClick)(DisplayClass *this, Point2D *);
+  void (__thiscall *LeftMouseButtonClick)(DisplayClass *this, Point2D *);
+  bool (__thiscall *ConvertAction)(DisplayClass *this, CellStruct *, bool, ObjectClass *, Action, bool);
+  void (__thiscall *LeftMouseButtonDown)(DisplayClass *this, Point2D *);
+  void (__thiscall *LeftMouseButtonUp)(DisplayClass *this, CoordStruct *, CellStruct *, ObjectClass *, Action, unsigned int);
+  void (__thiscall *RightMouseButtonUp)(DisplayClass *this, Point2D *);
+  void (__thiscall *DisposeOfArt)(RadarClass *this);
+  void *(__thiscall *vt_entry_CC)(RadarClass *this, void *, Point2D *);
+  void (__thiscall *vt_entry_D0)(RadarClass *this, unsigned int);
+  void (__thiscall *Init_For_House)(RadarClass *this);
+};
+
+class SidebarClass : PowerClass
+{
+  StripClass Tabs[4];
+  unsigned int unknown_5394;
+  unsigned int unknown_5398;
+  int ActiveTabIndex;
+  int unknown_frame_53A0;
+  bool HideObjectNameInTooltip;
+  bool IsSidebarActive;
+  bool SidebarNeedsRedraw;
+  bool SidebarBackgroundNeedsRedraw;
+  bool unknown_bool_53A8;
+  HouseClass *DiplomacyHouses[8];
+  int DiplomacyKills[8];
+  int DiplomacyOwned[8];
+  int DiplomacyPowerDrain[8];
+  ColorScheme *DiplomacyColors[8];
+  unsigned int unknown_544C[8];
+  unsigned int unknown_546C[8];
+  unsigned int unknown_548C[8];
+  unsigned int unknown_54AC[8];
+  unsigned int unknown_54CC[8];
+  unsigned int unknown_54EC[8];
+  unsigned __int8 unknown_550C;
+  int DiplomacyNumHouses;
+  bool unknown_bool_5514;
+  bool unknown_bool_5515;
+  unsigned __int8 padding_5516[2];
+};
+
+struct SidebarClass_vtbl
+{
+  HRESULT (__stdcall *QueryInterface)(IUnknown *this, _GUID *, void **);
+  unsigned int (__stdcall *AddRef)(IUnknown *this);
+  unsigned int (__stdcall *Release)(IUnknown *this);
+  int (__stdcall *Is_Visible)(IGameMap *this, CellStruct);
+  void (__thiscall *~GScreenClass)(GScreenClass *this);
+  void (__thiscall *One_Time)(GScreenClass *this);
+  void (__thiscall *Init)(GScreenClass *this);
+  void (__thiscall *Init_Clear)(GScreenClass *this);
+  void (__thiscall *Init_IO)(GScreenClass *this);
+  void (__thiscall *GetInputAndUpdate)(GScreenClass *this, unsigned int *, int *, int *);
+  void (__thiscall *Update)(GScreenClass *this, KeyNumType *, Point2D *);
+  bool (__thiscall *SetButtons)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *AddButton)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *RemoveButton)(GScreenClass *this, GadgetClass *);
+  void (__thiscall *MarkNeedsRedraw)(GScreenClass *this, int);
+  void (__thiscall *DrawOnTop)(GScreenClass *this);
+  void (__thiscall *Draw)(GScreenClass *this, unsigned int);
+  void (__thiscall *vt_entry_44)(GScreenClass *this);
+  bool (__thiscall *SetCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *UpdateCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *RestoreCursor)(GScreenClass *this);
+  void (__thiscall *UpdateCursorMinimapState)(GScreenClass *this, bool);
+  void (__thiscall *AllocateCells)(MapClass *this);
+  void (__thiscall *~Cells)(MapClass *this);
+  void (__thiscall *ConstructCells)(MapClass *this);
+  void (__thiscall *PointerGotInvalid)(MapClass *this, AbstractClass *, bool);
+  bool (__thiscall *DraggingInProgress)(MapClass *this);
+  void (__thiscall *UpdateCrates)(MapClass *this);
+  void (__thiscall *CreateEmptyMap)(MapClass *this, RectangleStruct *, bool, char, bool);
+  void (__thiscall *SetVisibleRect)(MapClass *this, RectangleStruct *);
+  HRESULT (__thiscall *Load)(DisplayClass *this, IStream *);
+  HRESULT (__thiscall *Save)(DisplayClass *this, IStream *);
+  void (__thiscall *LoadFromINI)(DisplayClass *this, CCINIClass *);
+  wchar_t *(__thiscall *GetToolTip)(DisplayClass *this, unsigned int);
+  void (__thiscall *CloseWindow)(DisplayClass *this);
+  void (__thiscall *ClearDragBand)(DisplayClass *this);
+  bool (__thiscall *MapCell)(DisplayClass *this, CellStruct *, HouseClass *);
+  bool (__thiscall *RevealFogShroud)(DisplayClass *this, CellStruct *, HouseClass *, bool);
+  bool (__thiscall *MapCellFoggedness)(DisplayClass *this, CellStruct *, HouseClass *);
+  bool (__thiscall *MapCellVisibility)(DisplayClass *this, CellStruct *, HouseClass *);
+  MouseCursorType (__thiscall *GetLastMouseCursor)(DisplayClass *this);
+  bool (__thiscall *ScrollMap)(DisplayClass *this, unsigned int, unsigned int, unsigned int);
+  void (__thiscall *Set_View_Dimensions)(DisplayClass *this, RectangleStruct *);
+  void (__thiscall *vt_entry_AC)(DisplayClass *this, unsigned int);
+  void (__thiscall *RightMouseButtonClick)(DisplayClass *this, Point2D *);
+  void (__thiscall *LeftMouseButtonClick)(DisplayClass *this, Point2D *);
+  bool (__thiscall *ConvertAction)(DisplayClass *this, CellStruct *, bool, ObjectClass *, Action, bool);
+  void (__thiscall *LeftMouseButtonDown)(DisplayClass *this, Point2D *);
+  void (__thiscall *LeftMouseButtonUp)(DisplayClass *this, CoordStruct *, CellStruct *, ObjectClass *, Action, unsigned int);
+  void (__thiscall *RightMouseButtonUp)(DisplayClass *this, Point2D *);
+  void (__thiscall *DisposeOfArt)(RadarClass *this);
+  void *(__thiscall *vt_entry_CC)(RadarClass *this, void *, Point2D *);
+  void (__thiscall *vt_entry_D0)(RadarClass *this, unsigned int);
+  void (__thiscall *Init_For_House)(RadarClass *this);
+  bool (__thiscall *vt_entry_D8)(SidebarClass *this, int);
+};
+
+class TabClass : SidebarClass, INoticeSink
+{
+  TabDataClass TabData;
+  CDTimerClass unknown_timer_552C;
+  CDTimerClass InsufficientFundsBlinkTimer;
+  bool ThumbActive;
+  bool MissionTimerPinged;
+  unsigned __int8 unknown_byte_5546;
+  unsigned __int8 padding_5547;
+};
+
+struct TabClass_vtbl
+{
+  HRESULT (__stdcall *QueryInterface)(IUnknown *this, _GUID *, void **);
+  unsigned int (__stdcall *AddRef)(IUnknown *this);
+  unsigned int (__stdcall *Release)(IUnknown *this);
+  int (__stdcall *Is_Visible)(IGameMap *this, CellStruct);
+  void (__thiscall *~GScreenClass)(GScreenClass *this);
+  void (__thiscall *One_Time)(GScreenClass *this);
+  void (__thiscall *Init)(GScreenClass *this);
+  void (__thiscall *Init_Clear)(GScreenClass *this);
+  void (__thiscall *Init_IO)(GScreenClass *this);
+  void (__thiscall *GetInputAndUpdate)(GScreenClass *this, unsigned int *, int *, int *);
+  void (__thiscall *Update)(GScreenClass *this, KeyNumType *, Point2D *);
+  bool (__thiscall *SetButtons)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *AddButton)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *RemoveButton)(GScreenClass *this, GadgetClass *);
+  void (__thiscall *MarkNeedsRedraw)(GScreenClass *this, int);
+  void (__thiscall *DrawOnTop)(GScreenClass *this);
+  void (__thiscall *Draw)(GScreenClass *this, unsigned int);
+  void (__thiscall *vt_entry_44)(GScreenClass *this);
+  bool (__thiscall *SetCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *UpdateCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *RestoreCursor)(GScreenClass *this);
+  void (__thiscall *UpdateCursorMinimapState)(GScreenClass *this, bool);
+  void (__thiscall *AllocateCells)(MapClass *this);
+  void (__thiscall *~Cells)(MapClass *this);
+  void (__thiscall *ConstructCells)(MapClass *this);
+  void (__thiscall *PointerGotInvalid)(MapClass *this, AbstractClass *, bool);
+  bool (__thiscall *DraggingInProgress)(MapClass *this);
+  void (__thiscall *UpdateCrates)(MapClass *this);
+  void (__thiscall *CreateEmptyMap)(MapClass *this, RectangleStruct *, bool, char, bool);
+  void (__thiscall *SetVisibleRect)(MapClass *this, RectangleStruct *);
+  HRESULT (__thiscall *Load)(DisplayClass *this, IStream *);
+  HRESULT (__thiscall *Save)(DisplayClass *this, IStream *);
+  void (__thiscall *LoadFromINI)(DisplayClass *this, CCINIClass *);
+  wchar_t *(__thiscall *GetToolTip)(DisplayClass *this, unsigned int);
+  void (__thiscall *CloseWindow)(DisplayClass *this);
+  void (__thiscall *ClearDragBand)(DisplayClass *this);
+  bool (__thiscall *MapCell)(DisplayClass *this, CellStruct *, HouseClass *);
+  bool (__thiscall *RevealFogShroud)(DisplayClass *this, CellStruct *, HouseClass *, bool);
+  bool (__thiscall *MapCellFoggedness)(DisplayClass *this, CellStruct *, HouseClass *);
+  bool (__thiscall *MapCellVisibility)(DisplayClass *this, CellStruct *, HouseClass *);
+  MouseCursorType (__thiscall *GetLastMouseCursor)(DisplayClass *this);
+  bool (__thiscall *ScrollMap)(DisplayClass *this, unsigned int, unsigned int, unsigned int);
+  void (__thiscall *Set_View_Dimensions)(DisplayClass *this, RectangleStruct *);
+  void (__thiscall *vt_entry_AC)(DisplayClass *this, unsigned int);
+  void (__thiscall *RightMouseButtonClick)(DisplayClass *this, Point2D *);
+  void (__thiscall *LeftMouseButtonClick)(DisplayClass *this, Point2D *);
+  bool (__thiscall *ConvertAction)(DisplayClass *this, CellStruct *, bool, ObjectClass *, Action, bool);
+  void (__thiscall *LeftMouseButtonDown)(DisplayClass *this, Point2D *);
+  void (__thiscall *LeftMouseButtonUp)(DisplayClass *this, CoordStruct *, CellStruct *, ObjectClass *, Action, unsigned int);
+  void (__thiscall *RightMouseButtonUp)(DisplayClass *this, Point2D *);
+  void (__thiscall *DisposeOfArt)(RadarClass *this);
+  void *(__thiscall *vt_entry_CC)(RadarClass *this, void *, Point2D *);
+  void (__thiscall *vt_entry_D0)(RadarClass *this, unsigned int);
+  void (__thiscall *Init_For_House)(RadarClass *this);
+  bool (__thiscall *vt_entry_D8)(SidebarClass *this, int);
+};
+
+class ScrollClass : TabClass
+{
+  unsigned int unknown_int_5548;
+  bool RightDownAndDragging;
+  unsigned __int8 align_554D[3];
+  Point2D RightDownPosition;
+  bool RightDownAndDragging2;
+  unsigned __int8 unknown_byte_5559;
+  bool AnyMouseButtonDown;
+  unsigned __int8 padding_555B;
+};
+
+struct ScrollClass_vtbl
+{
+  HRESULT (__stdcall *QueryInterface)(IUnknown *this, _GUID *, void **);
+  unsigned int (__stdcall *AddRef)(IUnknown *this);
+  unsigned int (__stdcall *Release)(IUnknown *this);
+  int (__stdcall *Is_Visible)(IGameMap *this, CellStruct);
+  void (__thiscall *~GScreenClass)(GScreenClass *this);
+  void (__thiscall *One_Time)(GScreenClass *this);
+  void (__thiscall *Init)(GScreenClass *this);
+  void (__thiscall *Init_Clear)(GScreenClass *this);
+  void (__thiscall *Init_IO)(GScreenClass *this);
+  void (__thiscall *GetInputAndUpdate)(GScreenClass *this, unsigned int *, int *, int *);
+  void (__thiscall *Update)(GScreenClass *this, KeyNumType *, Point2D *);
+  bool (__thiscall *SetButtons)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *AddButton)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *RemoveButton)(GScreenClass *this, GadgetClass *);
+  void (__thiscall *MarkNeedsRedraw)(GScreenClass *this, int);
+  void (__thiscall *DrawOnTop)(GScreenClass *this);
+  void (__thiscall *Draw)(GScreenClass *this, unsigned int);
+  void (__thiscall *vt_entry_44)(GScreenClass *this);
+  bool (__thiscall *SetCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *UpdateCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *RestoreCursor)(GScreenClass *this);
+  void (__thiscall *UpdateCursorMinimapState)(GScreenClass *this, bool);
+  void (__thiscall *AllocateCells)(MapClass *this);
+  void (__thiscall *~Cells)(MapClass *this);
+  void (__thiscall *ConstructCells)(MapClass *this);
+  void (__thiscall *PointerGotInvalid)(MapClass *this, AbstractClass *, bool);
+  bool (__thiscall *DraggingInProgress)(MapClass *this);
+  void (__thiscall *UpdateCrates)(MapClass *this);
+  void (__thiscall *CreateEmptyMap)(MapClass *this, RectangleStruct *, bool, char, bool);
+  void (__thiscall *SetVisibleRect)(MapClass *this, RectangleStruct *);
+  HRESULT (__thiscall *Load)(DisplayClass *this, IStream *);
+  HRESULT (__thiscall *Save)(DisplayClass *this, IStream *);
+  void (__thiscall *LoadFromINI)(DisplayClass *this, CCINIClass *);
+  wchar_t *(__thiscall *GetToolTip)(DisplayClass *this, unsigned int);
+  void (__thiscall *CloseWindow)(DisplayClass *this);
+  void (__thiscall *ClearDragBand)(DisplayClass *this);
+  bool (__thiscall *MapCell)(DisplayClass *this, CellStruct *, HouseClass *);
+  bool (__thiscall *RevealFogShroud)(DisplayClass *this, CellStruct *, HouseClass *, bool);
+  bool (__thiscall *MapCellFoggedness)(DisplayClass *this, CellStruct *, HouseClass *);
+  bool (__thiscall *MapCellVisibility)(DisplayClass *this, CellStruct *, HouseClass *);
+  MouseCursorType (__thiscall *GetLastMouseCursor)(DisplayClass *this);
+  bool (__thiscall *ScrollMap)(DisplayClass *this, unsigned int, unsigned int, unsigned int);
+  void (__thiscall *Set_View_Dimensions)(DisplayClass *this, RectangleStruct *);
+  void (__thiscall *vt_entry_AC)(DisplayClass *this, unsigned int);
+  void (__thiscall *RightMouseButtonClick)(DisplayClass *this, Point2D *);
+  void (__thiscall *LeftMouseButtonClick)(DisplayClass *this, Point2D *);
+  bool (__thiscall *ConvertAction)(DisplayClass *this, CellStruct *, bool, ObjectClass *, Action, bool);
+  void (__thiscall *LeftMouseButtonDown)(DisplayClass *this, Point2D *);
+  void (__thiscall *LeftMouseButtonUp)(DisplayClass *this, CoordStruct *, CellStruct *, ObjectClass *, Action, unsigned int);
+  void (__thiscall *RightMouseButtonUp)(DisplayClass *this, Point2D *);
+  void (__thiscall *DisposeOfArt)(RadarClass *this);
+  void *(__thiscall *vt_entry_CC)(RadarClass *this, void *, Point2D *);
+  void (__thiscall *vt_entry_D0)(RadarClass *this, unsigned int);
+  void (__thiscall *Init_For_House)(RadarClass *this);
+  bool (__thiscall *vt_entry_D8)(SidebarClass *this, int);
+};
+
+class MouseClass : ScrollClass
+{
+  bool MouseCursorIsMini;
+  unsigned __int8 unknown_byte_5559[3];
+  MouseCursorType MouseCursorIndex;
+  MouseCursorType MouseCursorLastIndex;
+  int MouseCursorCurrentFrame;
+};
+
+struct MouseClass_vtbl
+{
+  HRESULT (__stdcall *QueryInterface)(IUnknown *this, _GUID *, void **);
+  unsigned int (__stdcall *AddRef)(IUnknown *this);
+  unsigned int (__stdcall *Release)(IUnknown *this);
+  int (__stdcall *Is_Visible)(IGameMap *this, CellStruct);
+  void (__thiscall *~GScreenClass)(GScreenClass *this);
+  void (__thiscall *One_Time)(GScreenClass *this);
+  void (__thiscall *Init)(GScreenClass *this);
+  void (__thiscall *Init_Clear)(GScreenClass *this);
+  void (__thiscall *Init_IO)(GScreenClass *this);
+  void (__thiscall *GetInputAndUpdate)(GScreenClass *this, unsigned int *, int *, int *);
+  void (__thiscall *Update)(GScreenClass *this, KeyNumType *, Point2D *);
+  bool (__thiscall *SetButtons)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *AddButton)(GScreenClass *this, GadgetClass *);
+  bool (__thiscall *RemoveButton)(GScreenClass *this, GadgetClass *);
+  void (__thiscall *MarkNeedsRedraw)(GScreenClass *this, int);
+  void (__thiscall *DrawOnTop)(GScreenClass *this);
+  void (__thiscall *Draw)(GScreenClass *this, unsigned int);
+  void (__thiscall *vt_entry_44)(GScreenClass *this);
+  bool (__thiscall *SetCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *UpdateCursor)(GScreenClass *this, MouseCursorType, bool);
+  bool (__thiscall *RestoreCursor)(GScreenClass *this);
+  void (__thiscall *UpdateCursorMinimapState)(GScreenClass *this, bool);
+  void (__thiscall *AllocateCells)(MapClass *this);
+  void (__thiscall *~Cells)(MapClass *this);
+  void (__thiscall *ConstructCells)(MapClass *this);
+  void (__thiscall *PointerGotInvalid)(MapClass *this, AbstractClass *, bool);
+  bool (__thiscall *DraggingInProgress)(MapClass *this);
+  void (__thiscall *UpdateCrates)(MapClass *this);
+  void (__thiscall *CreateEmptyMap)(MapClass *this, RectangleStruct *, bool, char, bool);
+  void (__thiscall *SetVisibleRect)(MapClass *this, RectangleStruct *);
+  HRESULT (__thiscall *Load)(DisplayClass *this, IStream *);
+  HRESULT (__thiscall *Save)(DisplayClass *this, IStream *);
+  void (__thiscall *LoadFromINI)(DisplayClass *this, CCINIClass *);
+  wchar_t *(__thiscall *GetToolTip)(DisplayClass *this, unsigned int);
+  void (__thiscall *CloseWindow)(DisplayClass *this);
+  void (__thiscall *ClearDragBand)(DisplayClass *this);
+  bool (__thiscall *MapCell)(DisplayClass *this, CellStruct *, HouseClass *);
+  bool (__thiscall *RevealFogShroud)(DisplayClass *this, CellStruct *, HouseClass *, bool);
+  bool (__thiscall *MapCellFoggedness)(DisplayClass *this, CellStruct *, HouseClass *);
+  bool (__thiscall *MapCellVisibility)(DisplayClass *this, CellStruct *, HouseClass *);
+  MouseCursorType (__thiscall *GetLastMouseCursor)(DisplayClass *this);
+  bool (__thiscall *ScrollMap)(DisplayClass *this, unsigned int, unsigned int, unsigned int);
+  void (__thiscall *Set_View_Dimensions)(DisplayClass *this, RectangleStruct *);
+  void (__thiscall *vt_entry_AC)(DisplayClass *this, unsigned int);
+  void (__thiscall *RightMouseButtonClick)(DisplayClass *this, Point2D *);
+  void (__thiscall *LeftMouseButtonClick)(DisplayClass *this, Point2D *);
+  bool (__thiscall *ConvertAction)(DisplayClass *this, CellStruct *, bool, ObjectClass *, Action, bool);
+  void (__thiscall *LeftMouseButtonDown)(DisplayClass *this, Point2D *);
+  void (__thiscall *LeftMouseButtonUp)(DisplayClass *this, CoordStruct *, CellStruct *, ObjectClass *, Action, unsigned int);
+  void (__thiscall *RightMouseButtonUp)(DisplayClass *this, Point2D *);
+  void (__thiscall *DisposeOfArt)(RadarClass *this);
+  void *(__thiscall *vt_entry_CC)(RadarClass *this, void *, Point2D *);
+  void (__thiscall *vt_entry_D0)(RadarClass *this, unsigned int);
+  void (__thiscall *Init_For_House)(RadarClass *this);
+  bool (__thiscall *vt_entry_D8)(SidebarClass *this, int);
+};
+
+class TacticalClass : AbstractClass
+{
+  wchar_t ScreenText[64];
+  int EndGameGraphicsFrame;
+  int LastAIFrame;
+  bool field_AC;
+  bool field_AD;
+  char gap_AE[2];
+  Point2D TacticalPos;
+  Point2D LastTacticalPos;
+  double ZoomInFactor;
+  Point2D Point_C8;
+  Point2D Point_D0;
+  float field_D8;
+  float field_DC;
+  int VisibleCellCount;
+  CellClass *VisibleCells[800];
+  Point2D TacticalCoord1;
+  unsigned int field_D6C;
+  unsigned int field_D70;
+  Point2D TacticalCoord2;
+  bool field_D7C;
+  bool Redrawing;
+  char gap_D7E[2];
+  RectangleStruct ContainingMapCoords;
+  LTRBStruct Band;
+  unsigned int MouseFrameIndex;
+  CDTimerClass StartTime;
+  int SelectableCount;
+  Matrix3D Unused_Matrix3D;
+  Matrix3D IsoTransformMatrix;
+  unsigned int field_E14;
+};
+
+struct TacticalClass_vtbl : AbstractClass_vtbl
+{
+  bool (__thiscall *sub_6DBB60)(TacticalClass *this, CoordStruct *, CoordStruct *, unsigned int, unsigned int);
+};
+
+class BuildingLightClass : ObjectClass
+{
+  double Speed;
+  CoordStruct field_B8;
+  CoordStruct field_C4;
+  double Acceleration;
+  bool Direction;
+  SpotlightBehaviour BehaviourMode;
+  ObjectClass *FollowingObject;
+  TechnoClass *OwnerObject;
+};
+
+struct BuildingLightClass_vtbl : ObjectClass_vtbl {};
+
+class __declspec(align(8)) BuildingClass : TechnoClass
+{
+  BuildingTypeClass *Type;
+  FactoryClass *Factory;
+  CDTimerClass C4Timer;
+  int BState;
+  int QueueBState;
+  unsigned int OwnerCountryIndex;
+  InfantryClass *C4AppliedBy;
+  unsigned int unknown_544;
+  AnimClass *FirestormAnim;
+  AnimClass *PsiWarnAnim;
+  CDTimerClass FactoryRetryTimer;
+  AnimClass *Anims[21];
+  bool AnimStates[21];
+  char align_5C5[3];
+  AnimClass *DamageFireAnims[8];
+  bool RequiresDamageFires;
+  BuildingTypeClass *Upgrades[3];
+  int FiringSWType;
+  unsigned int unknown_5FC;
+  BuildingLightClass *Spotlight;
+  RateTimer GateTimer;
+  LightSourceClass *LightSource;
+  unsigned int LaserFenceFrame;
+  unsigned int FirestormWallFrame;
+  StageClass RepairProgress;
+  RectangleStruct LastRenderDimensions;
+  CoordStruct LastRenderCoords;
+  Point2D LastTacticalPos;
+  bool HasPower;
+  bool IsOverpowered;
+  bool RegisteredAsPoweredUnitSource;
+  unsigned int SupportingPrisms;
+  bool HasExtraPowerBonus;
+  bool HasExtraPowerDrain;
+  DynamicVectorClass_InfantryClass_PTR Overpowerers;
+  DynamicVectorClass_InfantryClass_PTR Occupants;
+  int FiringOccupantIndex;
+  AudioController Audio7;
+  AudioController Audio8;
+  bool WasOnline;
+  bool ShowRealName;
+  bool BeingProduced;
+  bool ShouldRebuild;
+  bool HasEngineer;
+  CDTimerClass CashProductionTimer;
+  bool AI_Sellable;
+  bool IsReadyToCommence;
+  bool NeedsRepairs;
+  bool C4Applied;
+  bool NoCrew;
+  bool unknown_bool_6E1;
+  bool unknown_bool_6E2;
+  bool HasBeenCaptured;
+  bool ActuallyPlacedOnMap;
+  bool unknown_bool_6E5;
+  bool IsDamaged;
+  bool IsFogged;
+  bool IsBeingRepaired;
+  bool HasBuildUp;
+  bool StuffEnabled;
+  char HasCloakingData;
+  unsigned __int8 CloakRadius;
+  char Translucency;
+  unsigned int StorageFilledSlots;
+  TechnoTypeClass *SecretProduction;
+  ColorStruct ColorAdd;
+  int unknown_int_6FC;
+  __int16 BrightIntensity;
+  unsigned __int8 UpgradeLevel;
+  char GateStage;
+  PrismChargeState PrismStage;
+  CoordStruct PrismTargetCoords;
+  unsigned int DelayBeforeFiring;
+  int BunkerState;
+};
+
+struct BuildingClass_vtbl : TechnoClass_vtbl
+{
+  CellStruct *(__thiscall *FindExitCell)(BuildingClass *this, CellStruct *, TechnoClass *);
+  int (__thiscall *DistanceToDockingCoord)(BuildingClass *this, ObjectClass *);
+  void (__thiscall *Place)(BuildingClass *this, bool);
+  void (__thiscall *UpdateConstructionOptions)(BuildingClass *this);
+  void (__thiscall *Draw)(BuildingClass *this, Point2D *, RectangleStruct *);
+  DirStruct *(__thiscall *FireAngleTo)(BuildingClass *this, DirStruct *result, ObjectClass *);
+  void (__thiscall *Destory)(BuildingClass *this, unsigned int, TechnoClass *, bool, CellStruct *);
+  bool (__thiscall *TogglePrimaryFactory)(BuildingClass *this);
+  void (__thiscall *SensorArrayActivate)(BuildingClass *this, CellStruct);
+  void (__thiscall *SensorArrayDeactivate)(BuildingClass *this, CellStruct);
+  void (__thiscall *DisguiseDetectorActivate)(BuildingClass *this, CellStruct);
+  void (__thiscall *DisguiseDetectorDeactivate)(BuildingClass *this, CellStruct);
+  int (__thiscall *AlwaysZero)(BuildingClass *this);
+};
+
+class BuildingTypeClass : TechnoTypeClass
+{
+  int ArrayIndex;
+  CellStruct *FoundationData;
+  SHPStruct *Buildup;
+  bool BuildupLoaded;
+  BuildCat BuildCat;
+  CoordStruct HalfDamageSmokeLocation1;
+  CoordStruct HalfDamageSmokeLocation2;
+  unsigned int align_E24;
+  double GateCloseDelay;
+  int LightVisibility;
+  int LightIntensity;
+  int LightRedTint;
+  int LightGreenTint;
+  int LightBlueTint;
+  Point2D PrimaryFirePixelOffset;
+  Point2D SecondaryFirePixelOffset;
+  OverlayTypeClass *ToOverlay;
+  IsometricTileTypeClass *ToTile;
+  char BuildupFile[16];
+  int BuildupSound;
+  int PackupSound;
+  int CreateUnitSound;
+  int UnitEnterSound;
+  int UnitExitSound;
+  int WorkingSound;
+  int NotWorkingSound;
+  char PowersUpBuilding[24];
+  UnitTypeClass *FreeUnit;
+  InfantryTypeClass *SecretInfantry;
+  UnitTypeClass *SecretUnit;
+  BuildingTypeClass *SecretBuilding;
+  int field_EB0;
+  int Adjacent;
+  AbstractType Factory;
+  CoordStruct TargetCoordOffset;
+  CoordStruct ExitCoord;
+  CellStruct *FoundationOutside;
+  int field_ED8;
+  int DeployFacing;
+  int PowerBonus;
+  int PowerDrain;
+  int ExtraPowerBonus;
+  int ExtraPowerDrain;
+  Foundation Foundation;
+  int Height;
+  int OccupyHeight;
+  int MidPoint;
+  int DoorStages;
+  BuildingAnimFrameStruct BuildingAnimFrame[6];
+  BuildingAnimStruct BuildingAnim[21];
+  int Upgrades;
+  SHPStruct *DeployingAnim;
+  bool DeployingAnimLoaded;
+  SHPStruct *UnderDoorAnim;
+  bool UnderDoorAnimLoaded;
+  SHPStruct *Rubble;
+  bool RubbleLoaded;
+  SHPStruct *RoofDeployingAnim;
+  bool RoofDeployingAnimLoaded;
+  SHPStruct *UnderRoofDoorAnim;
+  bool UnderRoofDoorAnimLoaded;
+  SHPStruct *DoorAnim;
+  SHPStruct *SpecialZOverlay;
+  int SpecialZOverlayZAdjust;
+  SHPStruct *BibShape;
+  bool BibShapeLoaded;
+  int NormalZAdjust;
+  int AntiAirValue;
+  int AntiArmorValue;
+  int AntiInfantryValue;
+  Point2D ZShapePointMove;
+  RectangleStruct unknown_rect_1538;
+  unsigned __int16 ExtraLight;
+  bool TogglePower;
+  bool HasSpotlight;
+  bool IsTemple;
+  bool IsPlug;
+  bool HoverPad;
+  bool BaseNormal;
+  bool EligibileForAllyBuilding;
+  bool EligibleForDelayKill;
+  bool NeedsEngineer;
+  int CaptureEvaEvent;
+  int ProduceCashStartup;
+  int ProduceCashAmount;
+  int ProduceCashDelay;
+  int InfantryGainSelfHeal;
+  int UnitsGainSelfHeal;
+  int RefinerySmokeFrames;
+  bool Bib;
+  bool Wall;
+  bool Capturable;
+  bool Powered;
+  bool PoweredSpecial;
+  bool Overpowerable;
+  bool Spyable;
+  bool CanC4;
+  bool WantsExtraSpace;
+  bool Unsellable;
+  bool ClickRepairable;
+  bool CanBeOccupied;
+  bool CanOccupyFire;
+  int MaxNumberOccupants;
+  bool ShowOccupantPips;
+  Point2D MuzzleFlash[10];
+  Point2D DamageFireOffset[8];
+  Point2D QueueingCell;
+  int NumberImpassableRows;
+  Point2D RemoveOccupy[8];
+  Point2D AddOccupy[8];
+  bool Radar;
+  bool SpySat;
+  bool ChargeAnim;
+  bool IsAnimDelayedFire;
+  bool SiloDamage;
+  bool UnitRepair;
+  bool UnitReload;
+  bool Bunker;
+  bool Cloning;
+  bool Grinding;
+  bool UnitAbsorb;
+  bool InfantryAbsorb;
+  bool SecretLab;
+  bool DoubleThick;
+  bool Flat;
+  bool DockUnload;
+  bool Recoilless;
+  bool HasStupidGuardMode;
+  bool BridgeRepairHut;
+  bool Gate;
+  bool SAM;
+  bool ConstructionYard;
+  bool NukeSilo;
+  bool Refinery;
+  bool Weeder;
+  bool WeaponsFactory;
+  bool LaserFencePost;
+  bool LaserFence;
+  bool FirestormWall;
+  bool Hospital;
+  bool Armory;
+  bool EMPulseCannon;
+  bool TickTank;
+  bool TurretAnimIsVoxel;
+  bool BarrelAnimIsVoxel;
+  bool CloakGenerator;
+  bool SensorArray;
+  bool ICBMLauncher;
+  bool Artillary;
+  bool Helipad;
+  bool OrePurifier;
+  bool FactoryPlant;
+  float InfantryCostBonus;
+  float UnitsCostBonus;
+  float AircraftCostBonus;
+  float BuildingsCostBonus;
+  float DefensesCostBonus;
+  bool GDIBarracks;
+  bool NODBarracks;
+  bool YuriBarracks;
+  float ChargedAnimTime;
+  int DelayedFireDelay;
+  int SuperWeapon;
+  int SuperWeapon2;
+  int GateStages;
+  int PowersUpToLevel;
+  bool DamagedDoor;
+  bool InvisibleInGame;
+  bool TerrainPalette;
+  bool PlaceAnywhere;
+  bool ExtraDamageStage;
+  bool AIBuildThis;
+  bool IsBaseDefense;
+  unsigned __int8 CloakRadiusInCells;
+  bool ConcentricRadialIndicator;
+  int PsychicDetectionRadius;
+  int BarrelStartPitch;
+  char VoxelBarrelFile[28];
+  CoordStruct VoxelBarrelOffsetToPitchPivotPoint;
+  CoordStruct VoxelBarrelOffsetToRotatePivotPoint;
+  CoordStruct VoxelBarrelOffsetToBuildingPivotPoint;
+  CoordStruct VoxelBarrelOffsetToBarrelEnd;
+  bool DemandLoad;
+  bool DemandLoadBuildup;
+  bool FreeBuildup;
+  bool IsThreatRatingNode;
+  bool PrimaryFireDualOffset;
+  bool ProtectWithWall;
+  bool CanHideThings;
+  bool CrateBeneath;
+  bool LeaveRubble;
+  bool CrateBeneathIsMoney;
+  char TheaterSpecificID[19];
+  int NumberOfDocks;
+  VectorClass_CoordStruct DockingOffsets;
+  unsigned int align_1794;
+};
+
+struct BuildingTypeClass_vtbl : TechnoTypeClass_vtbl
+{
+  SHPStruct *(__thiscall *LoadBuildup)(BuildingTypeClass *this);
+};
+
+class FootClass : TechnoClass
+{
+  int PlanningPathIdx;
+  CellStruct WaypointNearbyAccessibleCellDelta;
+  CellStruct WaypointCell;
+  unsigned int unknown_52C;
+  double ThreatAvoidanceCoefficient;
+  int WalkedFramesSoFar;
+  bool IsMoveSoundPlaying;
+  int MoveSoundDelay;
+  AudioController MoveSoundAudioController;
+  CellStruct CurrentMapCoords;
+  CellStruct LastMapCoords;
+  CellStruct LastFlightMapCoords;
+  CellStruct CurrentJumpjetMapCoords;
+  CoordStruct CurrentTunnelCoords;
+  unsigned int unused_574;
+  double SpeedPercentage;
+  double SpeedMultiplier;
+  DynamicVectorClass_AbstractClass_PTR unknown_abstract_array_588;
+  AbstractClass *Follow;
+  AbstractClass *Destination;
+  AbstractClass *LastDestination;
+  DynamicVectorClass_AbstractClass_PTR NavQueue;
+  Mission MegaMission;
+  AbstractClass *MegaDestination;
+  AbstractClass *MegaTarget;
+  unsigned __int8 unknown_5D0;
+  bool HaveAttackMoveTarget;
+  TeamClass *Team;
+  FootClass *NextTeamMember;
+  CellClass *PatrolTarget;
+  int PathDirections[24];
+  CDTimerClass PathDelayTimer;
+  int PathWaitTimes;
+  CDTimerClass BaseDefenseTimer;
+  CDTimerClass SightTimer;
+  CDTimerClass BlockagePathTimer;
+  LocomotionID Locomotor;
+  CoordStruct unknown_point3d_678;
+  char TubeIndex;
+  char TubeFaceIndex;
+  char WaypointIndex;
+  bool ShouldScatterInNextIdle;
+  bool IsScanLimited;
+  bool IsInitiated;
+  bool ShouldScanForTarget;
+  bool unknown_bool_68B;
+  bool IsDeploying;
+  bool IsFiring;
+  bool unknown_bool_68E;
+  bool ShouldEnterAbsorber;
+  bool ShouldEnterOccupiable;
+  bool ShouldGarrisonStructure;
+  FootClass *ParasiteEatingMe;
+  unsigned int LastBeParasitedStartFrame;
+  ParasiteClass *ParasiteImUsing;
+  CDTimerClass ParalysisTimer;
+  bool unknown_bool_6AC;
+  bool IsAttackedByLocomotor;
+  bool IsLetGoByLocomotor;
+  bool IsRotatingTurretNotSpin;
+  bool unknown_bool_6B0;
+  bool IsCycleNavQueue;
+  bool unknown_bool_6B2;
+  bool HaveEnteredIdleInThisFrame;
+  bool unknown_bool_6B4;
+  bool IsCrushingSomething;
+  bool FrozenStill;
+  bool IsWaitingBlockagePath;
+  bool unknown_bool_6B8;
+  unsigned int unused_6BC;
+};
+
+struct FootClass_vtbl : TechnoClass_vtbl
+{
+  void (__thiscall *ReceiveGunner)(FootClass *this, FootClass *);
+  void (__thiscall *RemoveGunner)(FootClass *this, FootClass *);
+  bool (__thiscall *IsLeavingMap)(FootClass *this);
+  bool (__thiscall *vt_entry_4E0)(FootClass *this);
+  bool (__thiscall *CanDeployNow)(FootClass *this);
+  void (__thiscall *AddSensorsAt)(FootClass *this, CellStruct);
+  void (__thiscall *RemoveSensorsAt)(FootClass *this, CellStruct);
+  CoordStruct *(__thiscall *vt_entry_4F0)(FootClass *this, CoordStruct *);
+  void (__thiscall *vt_entry_4F4)(FootClass *this);
+  bool (__thiscall *vt_entry_4F8)(FootClass *this);
+  bool (__thiscall *MoveTo)(FootClass *this, CoordStruct *);
+  bool (__thiscall *StopMoving)(FootClass *this);
+  bool (__thiscall *TryEnterIdle)(FootClass *this);
+  bool (__thiscall *ChronoWarpTo)(FootClass *this, CoordStruct);
+  void (__thiscall *Draw_A_SHP)(FootClass *this, SHPStruct *, int, Point2D *, RectangleStruct *, unsigned int, unsigned int, unsigned int, ZGradient, unsigned int, int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int);
+  void (__thiscall *Draw_A_VXL)(FootClass *this, VoxelStruct *, int, int, IndexClass_TL_int_A_int_TR_ *, RectangleStruct *, Point2D *, Matrix3D *, unsigned int, BlitterFlags, unsigned int);
+  void (__thiscall *GoBerzerk)(FootClass *this);
+  void (__thiscall *Panic)(FootClass *this);
+  void (__thiscall *UnPanic)(FootClass *this);
+  void (__thiscall *PlayIdleAnim)(FootClass *this, int);
+  unsigned int (__thiscall *vt_entry_524)(FootClass *this);
+  BuildingClass *(__thiscall *TryNearestDockBuilding)(FootClass *this, TypeList_BuildingTypeClass_PTR *, unsigned int, unsigned int);
+  BuildingClass *(__thiscall *FindCloserDockBuilding)(FootClass *this, BuildingTypeClass *, unsigned int, unsigned int, int *);
+  BuildingClass *(__thiscall *FindNearestDockBuilding)(FootClass *this, BuildingTypeClass *, unsigned int, unsigned int);
+  void (__thiscall *TryCrushCell)(FootClass *this, CellStruct *, bool);
+  int (__thiscall *GetCurrentSpeed)(FootClass *this);
+  AbstractClass *(__thiscall *ApproachTarget)(FootClass *this, bool);
+  void (__thiscall *vt_entry_540)(FootClass *this, AStarClass_PathFinderData *);
+  void (__thiscall *SetSpeedPercentage)(FootClass *this, long double);
+  void (__thiscall *vt_entry_548)(FootClass *this);
+  void (__thiscall *vt_entry_54C)(FootClass *this);
+  bool (__thiscall *IsLandZoneClear)(FootClass *this, AbstractClass *);
+};
+
+class InfantryClass : FootClass
+{
+  InfantryTypeClass *Type;
+  Sequence SequenceAnim;
+  CDTimerClass unknown_Timer_6C8;
+  unsigned int PanicDurationLeft;
+  bool PermanentBerzerk;
+  bool Technician;
+  bool unknown_bool_6DA;
+  bool Crawling;
+  bool unknown_bool_6DC;
+  bool unknown_bool_6DD;
+  unsigned int unknown_6E0;
+  bool ShouldDeploy;
+  int unknown_int_6E8;
+  unsigned int unused_6EC;
+};
+
+struct InfantryClass_vtbl : FootClass_vtbl
+{
+  bool (__thiscall *IsDeployed)(InfantryClass *this);
+  bool (__thiscall *PlayAnim)(InfantryClass *this, Sequence, bool, bool);
+};
+
+class InfantryTypeClass : TechnoTypeClass
+{
+  int ArrayIndex;
+  PipIndex Pip;
+  PipIndex OccupyPip;
+  WeaponStruct OccupyWeapon;
+  WeaponStruct EliteOccupyWeapon;
+  SequenceStruct *Sequence;
+  int FireUp;
+  int FireProne;
+  int SecondaryFire;
+  int SecondaryProne;
+  TypeList_AnimTypeClass_PTR DeadBodies;
+  TypeList_AnimTypeClass_PTR DeathAnims;
+  TypeList_int VoiceComment;
+  int EnterWaterSound;
+  int LeaveWaterSound;
+  bool Cyborg;
+  bool NotHuman;
+  bool Ivan;
+  int DirectionDistance;
+  bool Occupier;
+  bool Assaulter;
+  int HarvestRate;
+  bool Fearless;
+  bool Crawls;
+  bool Infiltrate;
+  bool Fraidycat;
+  bool TiberiumProof;
+  bool Civilian;
+  bool C4;
+  bool Engineer;
+  bool Agent;
+  bool Thief;
+  bool VehicleThief;
+  bool Doggie;
+  bool Deployer;
+  bool DeployedCrushable;
+  bool UseOwnName;
+  bool JumpJetTurn;
+  unsigned int align_ECC;
+};
+
+struct InfantryTypeClass_vtbl : TechnoTypeClass_vtbl {};
+
+class UnitClass : FootClass
+{
+  int CurrentFiringFrame;
+  UnitTypeClass *Type;
+  UnitClass *FollowerCar;
+  int FlagHouseIndex;
+  bool IsFollowerCar;
+  bool Unloading;
+  bool IsHarvesting;
+  bool TerrainPalette;
+  int unknown_int_6D4;
+  int DeathFrameCounter;
+  EBolt *ElectricBolt;
+  bool Deployed;
+  bool Deploying;
+  bool Undeploying;
+  int NonPassengerCount;
+  wchar_t ToolTipText[256];
+};
+
+struct UnitClass_vtbl : FootClass_vtbl
+{
+  void (__thiscall *DrawAsVXL)(UnitClass *this, Point2D, RectangleStruct, int, int);
+  void (__thiscall *DrawAsSHP)(UnitClass *this, Point2D, RectangleStruct, int, int);
+  void (__thiscall *DrawObject)(UnitClass *this, Surface *, Point2D, RectangleStruct, int, int);
+};
+
+class __declspec(align(2)) UnitTypeClass : TechnoTypeClass
+{
+  int ArrayIndex;
+  LandType MovementRestrictedTo;
+  CoordStruct HalfDamageSmokeLocation;
+  bool Passive;
+  bool CrateGoodie;
+  bool Harvester;
+  bool Weeder;
+  bool unknown_E10;
+  bool HasTurret;
+  bool DeployToFire;
+  bool IsSimpleDeployer;
+  bool IsTilter;
+  bool UseTurretShadow;
+  bool TooBigToFitUnderBridge;
+  bool CanBeach;
+  bool SmallVisceroid;
+  bool LargeVisceroid;
+  bool CarriesCrate;
+  bool NonVehicle;
+  int StandingFrames;
+  int DeathFrames;
+  int DeathFrameRate;
+  int StartStandFrame;
+  int StartWalkFrame;
+  int StartFiringFrame;
+  int StartDeathFrame;
+  int MaxDeathCounter;
+  int Facings;
+  int FiringSyncFrame0;
+  int FiringSyncFrame1;
+  int BurstDelay0;
+  int BurstDelay1;
+  int BurstDelay2;
+  int BurstDelay3;
+  SHPStruct *AltImage;
+  char WalkFrames;
+  char FiringFrames;
+  char AltImageFile[25];
+};
+
+struct UnitTypeClass_vtbl : TechnoTypeClass_vtbl {};
+
+class __declspec(align(4)) AircraftClass : FootClass, IFlyControl
+{
+  AircraftTypeClass *Type;
+  bool ShouldLoseAmmo;
+  bool HasPassengers;
+  bool IsKamikaze;
+  BuildingClass *DockNowHeadingTo;
+  bool unknown_bool_6D0;
+  bool unknown_bool_6D1;
+  bool IsLocked;
+  char NumParadropsLeft;
+  bool IsCarryallNotLanding;
+  bool IsReturningFromAttackRun;
+};
+
+struct AircraftClass_vtbl : FootClass_vtbl {};
+
+class __declspec(align(2)) AircraftTypeClass : TechnoTypeClass
+{
+  int ArrayIndex;
+  bool Carryall;
+  AnimTypeClass *Trailer;
+  int SpawnDelay;
+  bool Rotors;
+  bool CustomRotor;
+  bool Landable;
+  bool FlyBy;
+  bool FlyBack;
+  bool AirportBound;
+  bool Fighter;
+};
+
+struct AircraftTypeClass_vtbl : TechnoTypeClass_vtbl {};
+
+class TerrainClass : ObjectClass
+{
+  StageClass Animation;
+  TerrainTypeClass *Type;
+  bool IsBurning;
+  bool IsCrumbling;
+  RectangleStruct unknown_rect_D0;
+};
+
+struct TerrainClass_vtbl : ObjectClass_vtbl {};
+
+class TerrainTypeClass : ObjectTypeClass
+{
+  int ArrayIndex;
+  int Foundation;
+  ColorStruct RadarColor;
+  int AnimationRate;
+  float AnimationProbability;
+  Occupations TemperateOccupationBits;
+  Occupations SnowOccupationBits;
+  bool WaterBound;
+  bool SpawnsTiberium;
+  bool IsFlammable;
+  bool IsAnimated;
+  bool IsVeinhole;
+  CellStruct *FoundationData;
+};
+
+struct TerrainTypeClass_vtbl : ObjectTypeClass_vtbl {};
+
+class XSurface : Surface
+{
+  int LockLevel;
+  int BytesPerPixel;
+};
+
+struct XSurface_vtbl : Surface_vtbl
+{
+  bool (__thiscall *PutPixelClip)(XSurface *this, Point2D *, __int16, RectangleStruct *);
+  __int16 (__thiscall *GetPixelClip)(XSurface *this, Point2D *, RectangleStruct *);
+};
+
+class DSurface : XSurface
+{
+  void *Buffer;
+  bool IsAllocated;
+  bool IsInVideoRam;
+  char field_1A[2];
+  struct IDirectDrawSurface *VideoSurfacePtr;
+  SUR_D_D_SURFACE_DESC2 *VideoSurfaceDescription;
+};
+
+struct DSurface_vtbl : XSurface_vtbl
+{
+  bool (__thiscall *DrawGradientLine)(DSurface *this, RectangleStruct *, Point2D *, Point2D *, ColorStruct *, ColorStruct *, float, int);
+  bool (__thiscall *CanBlit)(DSurface *this);
+};
+
+class BSurface : XSurface
+{
+  MemoryBuffer Buffer;
+};
+
+struct BSurface_vtbl : XSurface_vtbl {};
+
+class LocomotionClass : IPersistStream, ILocomotion
+{
+  FootClass *Owner;
+  FootClass *LinkedTo;
+  bool Powered;
+  bool Dirty;
+  int RefCount;
+};
+
+struct LocomotionClass_vtbl : IPersistStream
+{
+  void (__thiscall *~LocomotionClass)(LocomotionClass *this);
+  int (__thiscall *Size)(LocomotionClass *this);
+};
+
+class JumpjetLocomotionClass : LocomotionClass, IPiggyback
+{
+  int TurnRate;
+  int Speed;
+  float Climb;
+  float Crash;
+  int Height;
+  float Accel;
+  float Wobbles;
+  int Deviation;
+  bool NoWobbles;
+  unsigned __int8 unknown_3D;
+  unsigned __int8 unknown_3E;
+  unsigned __int8 unknown_3F;
+  CoordStruct DestinationCoords;
+  bool IsMoving;
+  unsigned __int8 unknown_4D;
+  unsigned __int8 unknown_4E;
+  unsigned __int8 unknown_4F;
+  JumpjetLocomotionClass_State State;
+  FacingClass LocomotionFacing;
+  unsigned __int8 unknown_6C;
+  unsigned __int8 unknown_6D;
+  unsigned __int8 unknown_6E;
+  unsigned __int8 unknown_6F;
+  double CurrentSpeed;
+  double MaxSpeed;
+  int CurrentHeight;
+  unsigned __int8 unknown_84;
+  unsigned __int8 unknown_85;
+  unsigned __int8 unknown_86;
+  unsigned __int8 unknown_87;
+  double CurrentWobbles;
+  bool DestinationReached;
+  unsigned __int8 unknown_91;
+  unsigned __int8 unknown_92;
+  unsigned __int8 unknown_93;
+  ILocomotion *Piggybackee;
+};
+
+struct JumpjetLocomotionClass_vtbl : LocomotionClass_vtbl {};
+
+class FlyLocomotionClass : LocomotionClass
+{
+  bool AirportBound;
+  CoordStruct MovingDestination;
+  CoordStruct XYZ2;
+  bool HasMoveOrder;
+  int FlightLevel;
+  double TargetSpeed;
+  double CurrentSpeed;
+  char IsTakingOff;
+  bool IsLanding;
+  bool WasLanding;
+  bool unknown_bool_53;
+  unsigned int unknown_54;
+  unsigned int unknown_58;
+  bool IsElevating;
+  bool unknown_bool_5D;
+  bool unknown_bool_5E;
+  bool unknown_bool_5F;
+};
+
+struct FlyLocomotionClass_vtbl : LocomotionClass_vtbl {};
+
+class TeleportLocomotionClass : LocomotionClass, IPiggyback
+{
+  CoordStruct MovingDestination;
+  CoordStruct LastCoords;
+  bool Moving;
+  bool unknown_bool_35;
+  bool unknown_bool_36;
+  int State;
+  CDTimerClass Timer;
+  ILocomotion *Piggybackee;
+};
+
+struct TeleportLocomotionClass_vtbl : LocomotionClass_vtbl
+{
+  void (__stdcall *vt_entry_28)(TeleportLocomotionClass *this);
+  bool (__stdcall *IsStill)(TeleportLocomotionClass *this);
+};
+
+class __declspec(align(8)) ShipLocomotionClass : LocomotionClass, IPiggyback
+{
+  int CurrentRamp;
+  int PreviousRamp;
+  RateTimer SlopeTimer;
+  CoordStruct Destination;
+  CoordStruct HeadToCoord;
+  int SpeedAccum;
+  double Movementspeed;
+  int TrackNumber;
+  int TrackIndex;
+  bool IsOnShortTrack;
+  bool IsTurretLockedDown;
+  bool IsRotating;
+  bool IsDriving;
+  bool IsRocking;
+  bool UnLocked;
+  ILocomotion *Piggybackee;
+};
+
+struct ShipLocomotionClass_vtbl : LocomotionClass_vtbl {};
+
+class DriveLocomotionClass : LocomotionClass, IPiggyback
+{
+  int CurrentRamp;
+  int PreviousRamp;
+  RateTimer SlopeTimer;
+  CoordStruct Destination;
+  CoordStruct HeadToCoord;
+  int SpeedAccum;
+  double Movementspeed;
+  int TrackNumber;
+  int TrackIndex;
+  bool IsOnShortTrack;
+  bool IsTurretLockedDown;
+  bool IsRotating;
+  bool IsDriving;
+  bool IsRocking;
+  bool UnLocked;
+  ILocomotion *Piggybackee;
+};
+
+struct DriveLocomotionClass_vtbl : LocomotionClass_vtbl {};
+
+class __declspec(align(4)) TunnelLocomotionClass : LocomotionClass
+{
+  TunnelLocomotionClass_State State;
+  CoordStruct Coords;
+  RateTimer DigTimer;
+  bool bool38;
+};
+
+struct TunnelLocomotionClass_vtbl : LocomotionClass_vtbl {};
+
+class DropPodLocomotionClass : LocomotionClass, IPiggyback
+{
+  bool OutOfMap;
+  CoordStruct DestinationCoords;
+  LocomotionID Piggybackee;
+};
+
+struct DropPodLocomotionClass_vtbl : LocomotionClass_vtbl {};
+
+class RocketLocomotionClass : LocomotionClass
+{
+  CoordStruct MovingDestination;
+  RateTimer MissionTimer;
+  CDTimerClass TrailerTimer;
+  int MissionState;
+  unsigned int unknown_44;
+  double CurrentSpeed;
+  bool ShouldMark;
+  bool SpawnerIsElite;
+  float CurrentPitch;
+  int TargetHorizontalDistance;
+  unsigned int unknown_5C;
+};
+
+struct RocketLocomotionClass_vtbl : LocomotionClass_vtbl {};
+
+class HoverLocomotionClass : LocomotionClass
+{
+  CoordStruct Destination;
+  CoordStruct HeadToCoord;
+  FacingClass LocomotionFacing;
+  double MaxSpeed;
+  double CurrentSpeed;
+  double BoostSpeed;
+  double CurrentWobbles;
+  bool OutOfControl;
+  int TailSpin;
+  bool unknown_bool_70;
+};
+
+struct HoverLocomotionClass_vtbl : LocomotionClass_vtbl {};
+
+class MechLocomotionClass : LocomotionClass
+{
+  CoordStruct Destination;
+  CoordStruct HeadToCoord;
+  bool IsMoving;
+};
+
+struct MechLocomotionClass_vtbl : LocomotionClass_vtbl {};
+
+class WalkLocomotionClass : LocomotionClass, IPiggyback
+{
+  CoordStruct Destination;
+  CoordStruct HeadToCoord;
+  bool IsMoving;
+  bool InProcessing;
+  bool IsReallyMoving;
+  ILocomotion* Piggybackee;
+};
+
+struct WalkLocomotionClass_vtbl : LocomotionClass_vtbl {};
+
+struct WWMouseClass
+{
+  WWMouseClass_vtbl *__vftable;
+  SHPStruct *Image;
+  int ImageFrameIndex;
+  int RefCount;
+  bool IsCaptured;
+  Point2D BackUpPosition;
+  Point2D MousePosition;
+  DSurface *PrimarySurface;
+  HWND__ *hWnd;
+  RectangleStruct ClientRect;
+  Point2D DrawSize;
+  BSurface *CopySurface;
+  RectangleStruct CopySurfaceRect;
+  BSurface *TacticalSurface;
+  RectangleStruct TacticalSurfaceRect;
+  BSurface *SidebarSurface;
+  RectangleStruct SidebarSurfaceRect;
+  RectangleStruct unknownRect_80;
+  int field_90;
+  int field_94;
+};
+
+struct WWMouseClass_vtbl
+{
+  void (__thiscall *~WWMouseClass)(WWMouseClass *this);
+  void (__thiscall *Draw)(WWMouseClass *this, Point2D *, SHPStruct *, int);
+  bool (__thiscall *IsRefCountNegative)(WWMouseClass *this);
+  void (__thiscall *HideCursor)(WWMouseClass *this);
+  void (__thiscall *ShowCursor)(WWMouseClass *this);
+  void (__thiscall *ReleaseMouse)(WWMouseClass *this);
+  void (__thiscall *CaptureMouse)(WWMouseClass *this);
+  bool (__thiscall *IsMouseCaptured)(WWMouseClass *this);
+  void (__thiscall *HideCursorAgain)(WWMouseClass *this, RectangleStruct);
+  void (__thiscall *ShowCursorAgain)(WWMouseClass *this);
+  int (__thiscall *GetRefCount)(WWMouseClass *this);
+  int (__thiscall *GetX)(WWMouseClass *this);
+  int (__thiscall *GetY)(WWMouseClass *this);
+  Point2D *(__thiscall *GetCoords)(WWMouseClass *this, Point2D *);
+  void (__thiscall *SetCoords)(WWMouseClass *this, Point2D);
+  void (__thiscall *func_3C)(WWMouseClass *this, DSurface *, bool);
+  void (__thiscall *func_40)(WWMouseClass *this, DSurface *, bool);
+  void (__thiscall *func_44)(WWMouseClass *this, int *, int *);
+};
+
+class TextLabelClass : GadgetClass
+{
+  int DeleteTime;
+  int ID;
+  TextPrintType Style;
+  wchar_t *Text;
+  int ColorSchemeIndex;
+  unsigned int PixWidth;
+  unsigned int anim_dword3C;
+  bool SkipDraw;
+  bool Animate;
+  unsigned int AnimPos;
+  unsigned int AnimTiming;
+};
+
+struct TextLabelClass_vtbl : GadgetClass_vtbl
+{
+  void (__thiscall *SetText)(TextLabelClass *this, wchar_t *);
+};
+
+struct VectorBase_ObjectClass_PTR : VectorBase_PTR
+{
+  ObjectClass **Items;
+};
+struct VectorBase_ObjectClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ObjectClass_PTR : VectorBase_ObjectClass_PTR, VectorAddon {};
+struct VectorClass_ObjectClass_PTR_vtbl : VectorBase_ObjectClass_PTR_vtbl {};
+struct DynamicVectorClass_ObjectClass_PTR : VectorClass_ObjectClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_ObjectClass_PTR_vtbl : VectorClass_ObjectClass_PTR_vtbl {};
+
+class LayerClass : DynamicVectorClass_ObjectClass_PTR {};
+
+struct LayerClass_vtbl : DynamicVectorClass_ObjectClass_PTR_vtbl
+{
+  bool (__thiscall *AddObject)(LayerClass *this, ObjectClass *, bool);
+  void (__thiscall *RemoveAll)(LayerClass *this);
+  void (__thiscall *vt_entry_24)(LayerClass *this);
+};
+
+class LogicClass : LayerClass {};
+
+struct LogicClass_vtbl : LayerClass_vtbl
+{
+  void (__thiscall *PointerGotInvalid)(LogicClass *this, AbstractClass *, bool);
+};
+
+struct FixedString_32_A_char
+{
+  char chars[32];
+};
+
+struct FixedString_128_A_wchar_t
+{
+  wchar_t chars[128];
+};
+
+struct FixedString_64_A_wchar_t
+{
+  wchar_t chars[64];
+};
+
+struct FileEntryClass
+{
+  FixedString_128_A_wchar_t Name;
+  FixedString_32_A_char Filename;
+  int TechLevel;
+  int HouseIndex;
+  FixedString_64_A_wchar_t HouseName;
+  int CampaignIndex;
+  Tag_FILETIME LastWriteTime;
+  bool IsValid;
+  bool IsWrongVersion;
+  unsigned __int8 align_1B6[2];
+  GameMode GameMode;
+};
+
+struct VectorBase_FileEntryClass_PTR : VectorBase_PTR
+{
+  FileEntryClass **Items;
+};
+struct VectorBase_FileEntryClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_FileEntryClass_PTR : VectorBase_FileEntryClass_PTR, VectorAddon {};
+struct VectorClass_FileEntryClass_PTR_vtbl : VectorBase_FileEntryClass_PTR_vtbl {};
+struct DynamicVectorClass_FileEntryClass_PTR : VectorClass_FileEntryClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_FileEntryClass_PTR_vtbl : VectorClass_FileEntryClass_PTR_vtbl {};
+
+struct LoadOptionsClass
+{
+  LoadOptionsClass_vtbl *__vftable;
+  LoadOptionsMode Mode;
+  char *Extension;
+  wchar_t *Description;
+  unsigned int SpaceRequirement;
+  unsigned int unknown_14;
+  unsigned int unknown_18;
+  unsigned int unknown_1C;
+  DynamicVectorClass_FileEntryClass_PTR FileEntries;
+};
+
+struct LoadOptionsClass_vtbl
+{
+  void (__thiscall *~LoadOptionsClass)(LoadOptionsClass *this);
+  bool (__thiscall *LoadMission)(LoadOptionsClass *this, char *);
+  bool (__thiscall *SaveMission)(LoadOptionsClass *this, char *, wchar_t *);
+  bool (__thiscall *DeleteMission)(LoadOptionsClass *this, char *);
+  bool (__thiscall *GetFileEntry)(LoadOptionsClass *this, FileEntryClass *, Tag_WIN32_FIND_DATAA *);
+  wchar_t *(__thiscall *GetUIString_Load)(LoadOptionsClass *this);
+  wchar_t *(__thiscall *GetUIString_Save)(LoadOptionsClass *this);
+  wchar_t *(__thiscall *GetUIString_Delete)(LoadOptionsClass *this);
+  wchar_t *(__thiscall *GetUIString_GameSaved)(LoadOptionsClass *this);
+};
+
+struct VeinholeLogic
+{
+  int NextFreeNodeIndex;
+  PriorityQueueClass_TL_PriorityQueueClassNode_A_std_less_TL_PriorityQueueClassNode_TR_TR_ *Queue;
+  PriorityQueueClassNode *Nodes;
+  CDTimerClass VeinTimer;
+  bool *CellIndexesWithVeins;
+};
+
+union Union_VeinholeMonsterClass_GrowthLogic
+{
+  VeinholeLogic GrowthLogic;
+  char __GrowthLogic[28];
+};
+
+class VeinholeMonsterClass : ObjectClass
+{
+  Union_VeinholeMonsterClass_GrowthLogic VeinholeMonsterClass_GrowthLogic;
+  int CurrentState;
+  int NextState;
+  int MonsterFrameIdx;
+  char IsAnimationUpToDate;
+  CDTimerClass UpdateAnimationFrameTimer;
+  int AnimationUpdatePeriod;
+  int MonsterFrameIdxChange;
+  CDTimerClass UpdateStateTimer;
+  CellStruct Position;
+  int MonsterFrameToDraw;
+  char IsDead;
+  char DontPuffGas;
+  int VeinCount;
+};
+
+struct VeinholeMonsterClass_vtbl : ObjectClass_vtbl {};
+
+struct EventList_OutList
+{
+public:
+  int Count;
+  int Head;
+  int Tail;
+  EventClass List[0x80];
+  int Timings[0x80];
+};
+
+struct EventList_DoList
+{
+public:
+  int Count;
+  int Head;
+  int Tail;
+  EventClass List[0x4000];
+  int Timings[0x4000];
+};
+
+struct EventList_MegaMissionList
+{
+public:
+  int Count;
+  int Head;
+  int Tail;
+  EventClass List[0x100];
+  int Timings[0x100];
+};
+
+struct AircraftTrackerClass
+{
+  DynamicVectorClass_TechnoClass_PTR TrackerVectors[20][20];
+  DynamicVectorClass_TechnoClass_PTR CurrentVector;
+};
+
+struct __declspec(align(4)) ToolTip
+{
+  unsigned int GadgetID;
+  RectangleStruct Bounds;
+  char *Text;
+  bool field_18;
+};
+
+struct VectorBase_ToolTip_PTR : VectorBase_PTR
+{
+  ToolTip **Items;
+};
+struct VectorBase_ToolTip_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ToolTip_PTR : VectorBase_ToolTip_PTR, VectorAddon {};
+struct VectorClass_ToolTip_PTR_vtbl : VectorBase_ToolTip_PTR_vtbl {};
+struct DynamicVectorClass_ToolTip_PTR : VectorClass_ToolTip_PTR, DynamicAddon {};
+struct DynamicVectorClass_ToolTip_PTR_vtbl : VectorClass_ToolTip_PTR_vtbl {};
+
+struct IndexClass_TL_int_A_ToolTip_PTR_TR_NodeElement
+{
+  int ID;
+  ToolTip *Data;
+};
+
+struct IndexClass_TL_int_A_ToolTip_PTR_TR_
+{
+  IndexClass_TL_int_A_ToolTip_PTR_TR_NodeElement *IndexTable;
+  int IndexCount;
+  int IndexSize;
+  bool IsSorted;
+  char padding[3];
+  IndexClass_TL_int_A_ToolTip_PTR_TR_NodeElement *Archive;
+};
+
+struct ToolTipManagerData
+{
+  RectangleStruct Dimension;
+  wchar_t HelpText[256];
+};
+
+struct ToolTipManager
+{
+  ToolTipManager_vtbl *__vftable;
+  ToolTip *CurrentToolTip;
+  HWND__ *hWnd;
+  bool IsActive;
+  Point2D CurrentMousePosition;
+  ToolTipManagerData CurrentToolTipData;
+  int ToolTipDelay;
+  int LastToolTipDelay;
+  int ToolTipLifeTime;
+  DynamicVectorClass_ToolTip_PTR ToolTips;
+  IndexClass_TL_int_A_ToolTip_PTR_TR_ ToolTipIndex;
+};
+
+struct ToolTipManager_vtbl
+{
+  void (__thiscall *~ToolTipManager)(ToolTipManager *this);
+  bool (__thiscall *Update)(ToolTipManager *this, ToolTipManagerData *);
+  void (__thiscall *MarkToRedraw)(ToolTipManager *this, ToolTipManagerData *);
+  void (__thiscall *Draw)(ToolTipManager *this, bool);
+  void (__thiscall *DrawTextA)(ToolTipManager *this, ToolTipManagerData *);
+  wchar_t *(__thiscall *GetToolTipText)(ToolTipManager *this, unsigned int);
+};
+
+struct CCToolTip : ToolTipManager
+{
+  bool FullRedraw;
+  int Delay;
+};
+
+struct CCToolTip_vtbl
+{
+  void (__thiscall *~CCToolTip)(CCToolTip *this);
+  bool (__thiscall *Update)(CCToolTip *this, ToolTipManagerData *);
+  void (__thiscall *MarkToRedraw)(CCToolTip *this, ToolTipManagerData *);
+  void (__thiscall *Draw)(CCToolTip *this, bool);
+  void (__thiscall *DrawTextA)(CCToolTip *this, ToolTipManagerData *);
+  wchar_t *(__thiscall *GetToolTipText)(CCToolTip *this, unsigned int);
+};
+
+struct VectorBase_ThemeClass_PTR : VectorBase_PTR
+{
+  ThemeClass **Items;
+};
+struct VectorBase_ThemeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ThemeClass_PTR : VectorBase_ThemeClass_PTR, VectorAddon {};
+struct VectorClass_ThemeClass_PTR_vtbl : VectorBase_ThemeClass_PTR_vtbl {};
+struct DynamicVectorClass_ThemeClass_PTR : VectorClass_ThemeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_ThemeClass_PTR_vtbl : VectorClass_ThemeClass_PTR_vtbl {};
+
+struct AudioStream {};
+
+struct ThemeClass
+{
+  int CurrentTheme;
+  int LastTheme;
+  int QueuedTheme;
+  int Volume;
+  bool IsScoreRepeat;
+  bool IsFading;
+  bool IsScoreShuffle;
+  DynamicVectorClass_ThemeClass_PTR Themes;
+  AudioStream *Stream;
+};
+
+struct Color16Struct
+{
+  unsigned __int16 B : 5;
+  unsigned __int16 G : 6;
+  unsigned __int16 R : 5;
+};
+
+struct VectorBase_Color16Struct_PTR : VectorBase_PTR
+{
+  Color16Struct **Items;
+};
+struct VectorBase_Color16Struct_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_Color16Struct_PTR : VectorBase_Color16Struct_PTR, VectorAddon {};
+struct VectorClass_Color16Struct_PTR_vtbl : VectorBase_Color16Struct_PTR_vtbl {};
+struct DynamicVectorClass_Color16Struct_PTR : VectorClass_Color16Struct_PTR, DynamicAddon {};
+struct DynamicVectorClass_Color16Struct_PTR_vtbl : VectorClass_Color16Struct_PTR_vtbl {};
+
+class IsometricTileTypeClass : ObjectTypeClass
+{
+  int ArrayIndex;
+  int MarbleMadnessTile;
+  int NonMarbleMadnessTile;
+  unsigned int unk_2A0;
+  DynamicVectorClass_Color16Struct_PTR unk_2A4;
+  unsigned int unk_2BC;
+  int ToSnowTheater;
+  int ToTemperateTheater;
+  int TileAnimIndex;
+  int TileXOffset;
+  int TileYOffset;
+  int TileAttachesTo;
+  int TileZAdjust;
+  unsigned int unk_2DC;
+  bool Morphable;
+  bool ShadowCaster;
+  bool AllowToPlace;
+  bool RequiredByRMG;
+  unsigned int unk_2E4;
+  unsigned int unk_2E8;
+  unsigned int unk_2EC;
+  int unk_2F0;
+  bool unk_2F4;
+  char FileName[14];
+  char padding[2];
+  bool AllowBurrowing;
+  bool AllowTiberium;
+  unsigned int unk_308;
+};
+
+struct IsometricTileTypeClass_vtbl : ObjectTypeClass_vtbl {};
+
+struct VectorBase_UnitClass_PTR : VectorBase_PTR
+{
+  UnitClass **Items;
+};
+struct VectorBase_UnitClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_UnitClass_PTR : VectorBase_UnitClass_PTR, VectorAddon {};
+struct VectorClass_UnitClass_PTR_vtbl : VectorBase_UnitClass_PTR_vtbl {};
+struct DynamicVectorClass_UnitClass_PTR : VectorClass_UnitClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_UnitClass_PTR_vtbl : VectorClass_UnitClass_PTR_vtbl {};
+
+struct VectorBase_AircraftClass_PTR : VectorBase_PTR
+{
+  AircraftClass **Items;
+};
+struct VectorBase_AircraftClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_AircraftClass_PTR : VectorBase_AircraftClass_PTR, VectorAddon {};
+struct VectorClass_AircraftClass_PTR_vtbl : VectorBase_AircraftClass_PTR_vtbl {};
+struct DynamicVectorClass_AircraftClass_PTR : VectorClass_AircraftClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_AircraftClass_PTR_vtbl : VectorClass_AircraftClass_PTR_vtbl {};
+
+struct VectorBase_SuperWeaponTypeClass_PTR : VectorBase_PTR
+{
+  SuperWeaponTypeClass **Items;
+};
+struct VectorBase_SuperWeaponTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_SuperWeaponTypeClass_PTR : VectorBase_SuperWeaponTypeClass_PTR, VectorAddon {};
+struct VectorClass_SuperWeaponTypeClass_PTR_vtbl : VectorBase_SuperWeaponTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_SuperWeaponTypeClass_PTR : VectorClass_SuperWeaponTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_SuperWeaponTypeClass_PTR_vtbl : VectorClass_SuperWeaponTypeClass_PTR_vtbl {};
+
+struct VectorBase_ParticleTypeClass_PTR : VectorBase_PTR
+{
+  ParticleTypeClass **Items;
+};
+struct VectorBase_ParticleTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ParticleTypeClass_PTR : VectorBase_ParticleTypeClass_PTR, VectorAddon {};
+struct VectorClass_ParticleTypeClass_PTR_vtbl : VectorBase_ParticleTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_ParticleTypeClass_PTR : VectorClass_ParticleTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_ParticleTypeClass_PTR_vtbl : VectorClass_ParticleTypeClass_PTR_vtbl {};
+
+struct VectorBase_HouseClass_PTR : VectorBase_PTR
+{
+  HouseClass **Items;
+};
+struct VectorBase_HouseClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_HouseClass_PTR : VectorBase_HouseClass_PTR, VectorAddon {};
+struct VectorClass_HouseClass_PTR_vtbl : VectorBase_HouseClass_PTR_vtbl {};
+struct DynamicVectorClass_HouseClass_PTR : VectorClass_HouseClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_HouseClass_PTR_vtbl : VectorClass_HouseClass_PTR_vtbl {};
+
+struct VectorBase_HouseTypeClass_PTR : VectorBase_PTR
+{
+  HouseTypeClass **Items;
+};
+struct VectorBase_HouseTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_HouseTypeClass_PTR : VectorBase_HouseTypeClass_PTR, VectorAddon {};
+struct VectorClass_HouseTypeClass_PTR_vtbl : VectorBase_HouseTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_HouseTypeClass_PTR : VectorClass_HouseTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_HouseTypeClass_PTR_vtbl : VectorClass_HouseTypeClass_PTR_vtbl {};
+
+struct VectorBase_WeaponTypeClass_PTR : VectorBase_PTR
+{
+  WeaponTypeClass **Items;
+};
+struct VectorBase_WeaponTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_WeaponTypeClass_PTR : VectorBase_WeaponTypeClass_PTR, VectorAddon {};
+struct VectorClass_WeaponTypeClass_PTR_vtbl : VectorBase_WeaponTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_WeaponTypeClass_PTR : VectorClass_WeaponTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_WeaponTypeClass_PTR_vtbl : VectorClass_WeaponTypeClass_PTR_vtbl {};
+
+struct VectorBase_WarheadTypeClass_PTR : VectorBase_PTR
+{
+  WarheadTypeClass **Items;
+};
+struct VectorBase_WarheadTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_WarheadTypeClass_PTR : VectorBase_WarheadTypeClass_PTR, VectorAddon {};
+struct VectorClass_WarheadTypeClass_PTR_vtbl : VectorBase_WarheadTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_WarheadTypeClass_PTR : VectorClass_WarheadTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_WarheadTypeClass_PTR_vtbl : VectorClass_WarheadTypeClass_PTR_vtbl {};
+
+struct VectorBase_BulletClass_PTR : VectorBase_PTR
+{
+  BulletClass **Items;
+};
+struct VectorBase_BulletClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_BulletClass_PTR : VectorBase_BulletClass_PTR, VectorAddon {};
+struct VectorClass_BulletClass_PTR_vtbl : VectorBase_BulletClass_PTR_vtbl {};
+struct DynamicVectorClass_BulletClass_PTR : VectorClass_BulletClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_BulletClass_PTR_vtbl : VectorClass_BulletClass_PTR_vtbl {};
+
+struct VectorBase_BulletTypeClass_PTR : VectorBase_PTR
+{
+  BulletTypeClass **Items;
+};
+struct VectorBase_BulletTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_BulletTypeClass_PTR : VectorBase_BulletTypeClass_PTR, VectorAddon {};
+struct VectorClass_BulletTypeClass_PTR_vtbl : VectorBase_BulletTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_BulletTypeClass_PTR : VectorClass_BulletTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_BulletTypeClass_PTR_vtbl : VectorClass_BulletTypeClass_PTR_vtbl {};
+
+struct VectorBase_TeamClass_PTR : VectorBase_PTR
+{
+  TeamClass **Items;
+};
+struct VectorBase_TeamClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TeamClass_PTR : VectorBase_TeamClass_PTR, VectorAddon {};
+struct VectorClass_TeamClass_PTR_vtbl : VectorBase_TeamClass_PTR_vtbl {};
+struct DynamicVectorClass_TeamClass_PTR : VectorClass_TeamClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TeamClass_PTR_vtbl : VectorClass_TeamClass_PTR_vtbl {};
+
+struct VectorBase_TeamTypeClass_PTR : VectorBase_PTR
+{
+  TeamTypeClass **Items;
+};
+struct VectorBase_TeamTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TeamTypeClass_PTR : VectorBase_TeamTypeClass_PTR, VectorAddon {};
+struct VectorClass_TeamTypeClass_PTR_vtbl : VectorBase_TeamTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_TeamTypeClass_PTR : VectorClass_TeamTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TeamTypeClass_PTR_vtbl : VectorClass_TeamTypeClass_PTR_vtbl {};
+struct TypeList_TeamTypeClass_PTR : DynamicVectorClass_TeamTypeClass_PTR, TypeListAddon {};
+struct TypeList_TeamTypeClass_PTR_vtbl : DynamicVectorClass_TeamTypeClass_PTR_vtbl {};
+
+struct VectorBase_TaskForceClass_PTR : VectorBase_PTR
+{
+  TaskForceClass **Items;
+};
+struct VectorBase_TaskForceClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TaskForceClass_PTR : VectorBase_TaskForceClass_PTR, VectorAddon {};
+struct VectorClass_TaskForceClass_PTR_vtbl : VectorBase_TaskForceClass_PTR_vtbl {};
+struct DynamicVectorClass_TaskForceClass_PTR : VectorClass_TaskForceClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TaskForceClass_PTR_vtbl : VectorClass_TaskForceClass_PTR_vtbl {};
+
+struct VectorBase_SideClass_PTR : VectorBase_PTR
+{
+  SideClass **Items;
+};
+struct VectorBase_SideClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_SideClass_PTR : VectorBase_SideClass_PTR, VectorAddon {};
+struct VectorClass_SideClass_PTR_vtbl : VectorBase_SideClass_PTR_vtbl {};
+struct DynamicVectorClass_SideClass_PTR : VectorClass_SideClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_SideClass_PTR_vtbl : VectorClass_SideClass_PTR_vtbl {};
+
+struct VectorBase_ScriptTypeClass_PTR : VectorBase_PTR
+{
+  ScriptTypeClass **Items;
+};
+struct VectorBase_ScriptTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ScriptTypeClass_PTR : VectorBase_ScriptTypeClass_PTR, VectorAddon {};
+struct VectorClass_ScriptTypeClass_PTR_vtbl : VectorBase_ScriptTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_ScriptTypeClass_PTR : VectorClass_ScriptTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_ScriptTypeClass_PTR_vtbl : VectorClass_ScriptTypeClass_PTR_vtbl {};
+
+struct VectorBase_TiberiumClass_PTR : VectorBase_PTR
+{
+  TiberiumClass **Items;
+};
+struct VectorBase_TiberiumClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TiberiumClass_PTR : VectorBase_TiberiumClass_PTR, VectorAddon {};
+struct VectorClass_TiberiumClass_PTR_vtbl : VectorBase_TiberiumClass_PTR_vtbl {};
+struct DynamicVectorClass_TiberiumClass_PTR : VectorClass_TiberiumClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TiberiumClass_PTR_vtbl : VectorClass_TiberiumClass_PTR_vtbl {};
+
+struct VectorBase_FactoryClass_PTR : VectorBase_PTR
+{
+  FactoryClass **Items;
+};
+struct VectorBase_FactoryClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_FactoryClass_PTR : VectorBase_FactoryClass_PTR, VectorAddon {};
+struct VectorClass_FactoryClass_PTR_vtbl : VectorBase_FactoryClass_PTR_vtbl {};
+struct DynamicVectorClass_FactoryClass_PTR : VectorClass_FactoryClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_FactoryClass_PTR_vtbl : VectorClass_FactoryClass_PTR_vtbl {};
+
+struct VectorBase_IsometricTileTypeClass_PTR : VectorBase_PTR
+{
+  IsometricTileTypeClass **Items;
+};
+struct VectorBase_IsometricTileTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_IsometricTileTypeClass_PTR : VectorBase_IsometricTileTypeClass_PTR, VectorAddon {};
+struct VectorClass_IsometricTileTypeClass_PTR_vtbl : VectorBase_IsometricTileTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_IsometricTileTypeClass_PTR : VectorClass_IsometricTileTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_IsometricTileTypeClass_PTR_vtbl : VectorClass_IsometricTileTypeClass_PTR_vtbl {};
+
+struct VectorBase_BombClass_PTR : VectorBase_PTR
+{
+  BombClass **Items;
+};
+struct VectorBase_BombClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_BombClass_PTR : VectorBase_BombClass_PTR, VectorAddon {};
+struct VectorClass_BombClass_PTR_vtbl : VectorBase_BombClass_PTR_vtbl {};
+struct DynamicVectorClass_BombClass_PTR : VectorClass_BombClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_BombClass_PTR_vtbl : VectorClass_BombClass_PTR_vtbl {};
+
+struct VectorBase_NeuronClass_PTR : VectorBase_PTR
+{
+  NeuronClass **Items;
+};
+struct VectorBase_NeuronClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_NeuronClass_PTR : VectorBase_NeuronClass_PTR, VectorAddon {};
+struct VectorClass_NeuronClass_PTR_vtbl : VectorBase_NeuronClass_PTR_vtbl {};
+
+struct VectorBase_CommandClass_PTR : VectorBase_PTR
+{
+  CommandClass **Items;
+};
+struct VectorBase_CommandClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_CommandClass_PTR : VectorBase_CommandClass_PTR, VectorAddon {};
+struct VectorClass_CommandClass_PTR_vtbl : VectorBase_CommandClass_PTR_vtbl {};
+struct DynamicVectorClass_CommandClass_PTR : VectorClass_CommandClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_CommandClass_PTR_vtbl : VectorClass_CommandClass_PTR_vtbl {};
+
+struct VectorBase_AITriggerTypeClass_PTR : VectorBase_PTR
+{
+  AITriggerTypeClass **Items;
+};
+struct VectorBase_AITriggerTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_AITriggerTypeClass_PTR : VectorBase_AITriggerTypeClass_PTR, VectorAddon {};
+struct VectorClass_AITriggerTypeClass_PTR_vtbl : VectorBase_AITriggerTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_AITriggerTypeClass_PTR : VectorClass_AITriggerTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_AITriggerTypeClass_PTR_vtbl : VectorClass_AITriggerTypeClass_PTR_vtbl {};
+
+struct VectorBase_OverlayTypeClass_PTR : VectorBase_PTR
+{
+  OverlayTypeClass **Items;
+};
+struct VectorBase_OverlayTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_OverlayTypeClass_PTR : VectorBase_OverlayTypeClass_PTR, VectorAddon {};
+struct VectorClass_OverlayTypeClass_PTR_vtbl : VectorBase_OverlayTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_OverlayTypeClass_PTR : VectorClass_OverlayTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_OverlayTypeClass_PTR_vtbl : VectorClass_OverlayTypeClass_PTR_vtbl {};
+
+struct VectorBase_RadSiteClass_PTR : VectorBase_PTR
+{
+  RadSiteClass **Items;
+};
+struct VectorBase_RadSiteClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_RadSiteClass_PTR : VectorBase_RadSiteClass_PTR, VectorAddon {};
+struct VectorClass_RadSiteClass_PTR_vtbl : VectorBase_RadSiteClass_PTR_vtbl {};
+struct DynamicVectorClass_RadSiteClass_PTR : VectorClass_RadSiteClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_RadSiteClass_PTR_vtbl : VectorClass_RadSiteClass_PTR_vtbl {};
+
+struct VectorBase_AnimClass_PTR : VectorBase_PTR
+{
+  AnimClass **Items;
+};
+struct VectorBase_AnimClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_AnimClass_PTR : VectorBase_AnimClass_PTR, VectorAddon {};
+struct VectorClass_AnimClass_PTR_vtbl : VectorBase_AnimClass_PTR_vtbl {};
+struct DynamicVectorClass_AnimClass_PTR : VectorClass_AnimClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_AnimClass_PTR_vtbl : VectorClass_AnimClass_PTR_vtbl {};
+
+struct VectorBase_FootClass_PTR : VectorBase_PTR
+{
+  FootClass **Items;
+};
+struct VectorBase_FootClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_FootClass_PTR : VectorBase_FootClass_PTR, VectorAddon {};
+struct VectorClass_FootClass_PTR_vtbl : VectorBase_FootClass_PTR_vtbl {};
+struct DynamicVectorClass_FootClass_PTR : VectorClass_FootClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_FootClass_PTR_vtbl : VectorClass_FootClass_PTR_vtbl {};
+
+struct VectorBase_VocClass_PTR : VectorBase_PTR
+{
+  VocClass **Items;
+};
+struct VectorBase_VocClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_VocClass_PTR : VectorBase_VocClass_PTR, VectorAddon {};
+struct VectorClass_VocClass_PTR_vtbl : VectorBase_VocClass_PTR_vtbl {};
+struct DynamicVectorClass_VocClass_PTR : VectorClass_VocClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_VocClass_PTR_vtbl : VectorClass_VocClass_PTR_vtbl {};
+
+struct VectorBase_VoxClass_PTR : VectorBase_PTR
+{
+  VoxClass **Items;
+};
+struct VectorBase_VoxClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_VoxClass_PTR : VectorBase_VoxClass_PTR, VectorAddon {};
+struct VectorClass_VoxClass_PTR_vtbl : VectorBase_VoxClass_PTR_vtbl {};
+struct DynamicVectorClass_VoxClass_PTR : VectorClass_VoxClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_VoxClass_PTR_vtbl : VectorClass_VoxClass_PTR_vtbl {};
+
+struct VectorBase_char_PTR : VectorBase_PTR
+{
+  char **Items;
+};
+struct VectorBase_char_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_char_PTR : VectorBase_char_PTR, VectorAddon {};
+struct VectorClass_char_PTR_vtbl : VectorBase_char_PTR_vtbl {};
+struct DynamicVectorClass_char_PTR : VectorClass_char_PTR, DynamicAddon {};
+struct DynamicVectorClass_char_PTR_vtbl : VectorClass_char_PTR_vtbl {};
+
+struct VectorBase_LightSourceClass_PTR : VectorBase_PTR
+{
+  LightSourceClass **Items;
+};
+struct VectorBase_LightSourceClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_LightSourceClass_PTR : VectorBase_LightSourceClass_PTR, VectorAddon {};
+struct VectorClass_LightSourceClass_PTR_vtbl : VectorBase_LightSourceClass_PTR_vtbl {};
+struct DynamicVectorClass_LightSourceClass_PTR : VectorClass_LightSourceClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_LightSourceClass_PTR_vtbl : VectorClass_LightSourceClass_PTR_vtbl {};
+
+struct VectorBase_VeinholeMonsterClass_PTR : VectorBase_PTR
+{
+  VeinholeMonsterClass **Items;
+};
+struct VectorBase_VeinholeMonsterClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_VeinholeMonsterClass_PTR : VectorBase_VeinholeMonsterClass_PTR, VectorAddon {};
+struct VectorClass_VeinholeMonsterClass_PTR_vtbl : VectorBase_VeinholeMonsterClass_PTR_vtbl {};
+struct DynamicVectorClass_VeinholeMonsterClass_PTR : VectorClass_VeinholeMonsterClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_VeinholeMonsterClass_PTR_vtbl : VectorClass_VeinholeMonsterClass_PTR_vtbl {};
+
+class ControlClass : GadgetClass
+{
+  int ID;
+  GadgetClass *SendTo;
+};
+
+struct ControlClass_vtbl : GadgetClass_vtbl
+{
+  void (__thiscall *MakePeer)(ControlClass *this, GadgetClass *);
+};
+
+class ToggleClass : ControlClass
+{
+  bool IsPressed;
+  bool IsOn;
+  unsigned int ToggleType;
+};
+
+struct ToggleClass_vtbl : ControlClass_vtbl {};
+
+class ShapeButtonClass : ToggleClass
+{
+  bool IsToFlash;
+  int FlashDelay;
+  int FlashCounter;
+  bool UseFlash;
+  Point2D DrawPosition;
+  bool UseSidebarSurface;
+  ConvertClass *Drawer;
+  bool IsDrawn;
+  bool IsAlpha;
+  SHPStruct *ShapeData;
+  bool IsShapeLoaded;
+};
+
+struct ShapeButtonClass_vtbl : ToggleClass_vtbl
+{
+  void (__thiscall *SetShape)(ShapeButtonClass *this, SHPStruct*, int, int);
+};
+
+class EditClass : ControlClass
+{
+  TextPrintType TextFlags;
+  EditFlag EditFlags;
+  wchar_t *Text;
+  int MaxLength;
+  int Length;
+  int Color;
+  bool IsReadOnly;
+};
+
+struct EditClass_vtbl : ControlClass_vtbl
+{
+  void (__thiscall *SetText)(EditClass *this, wchar_t*, int);
+  wchar_t *(__thiscall *GetText)(EditClass *this);
+  void (__thiscall *DrawBackground)(EditClass *this);
+  void (__thiscall *DrawText)(EditClass *this, wchar_t*);
+  bool (__thiscall *HandleKeyInput)(EditClass *this, int);
+};
+
+class GaugeClass : ControlClass
+{
+  bool IsColorized;
+  bool HasThumb;
+  bool IsHorizontal;
+  int MaxValue;
+  int CurrentValue;
+  int ClickDiff;
+};
+
+struct GaugeClass_vtbl : ControlClass_vtbl
+{
+  bool (__thiscall *SetMaximum)(GaugeClass *this, int);
+  bool (__thiscall *SetValue)(GaugeClass *this, int);
+  int (__thiscall *GetValue)(GaugeClass *this);
+  void (__thiscall *SetThumb)(GaugeClass *this, bool);
+  int (__thiscall *GetThumbPixel)(GaugeClass *this);
+  void (__thiscall *DrawThumb)(GaugeClass *this);
+  int (__thiscall *PixelToValue)(GaugeClass *this, int);
+  int (__thiscall *ValueToPixel)(GaugeClass *this, int);
+};
+
+class SliderClass : GaugeClass
+{
+  GadgetClass *PlusGadget;
+  GadgetClass *MinusGadget;
+  bool BelongToList;
+  int Thumb;
+  int ThumbSize;
+  int ThumbStart;
+};
+
+struct SliderClass_vtbl : GaugeClass_vtbl
+{
+  int (__thiscall *vt_entry_A8)(SliderClass *this, int);
+  bool (__thiscall *Bump)(SliderClass *this, bool);
+  bool (__thiscall *Step)(SliderClass *this, bool);
+};
+
+class ListClass : ControlClass
+{
+  TextPrintType TextFlags;
+  void *Tabs;
+  DynamicVectorClass_char_PTR List;
+  int LineHeight;
+  int LineCount;
+  bool IsScrollActive;
+  ShapeButtonClass UpButton;
+  ShapeButtonClass DownButton;
+  SliderClass Scroller;
+  int SelectedIndex;
+  int CurrentTopIndex;
+};
+
+struct ListClass_vtbl : ControlClass_vtbl
+{
+  int (__thiscall *AddItem)(ListClass *this, char*);
+  bool (__thiscall *EnableScrollBar)(ListClass *this);
+  bool (__thiscall *Bump)(ListClass *this, bool);
+  int (__thiscall *GetCount)(ListClass *this);
+  int (__thiscall *GetCurrentIndex)(ListClass *this);
+  char *(__thiscall *GetCurrentItem)(ListClass *this);
+  char *(__thiscall *GetItem)(ListClass *this, int);
+  int (__thiscall *StepSelectedIndex)(ListClass *this, int);
+  void (__thiscall *RemoveItem)(ListClass *this, char*);
+  void (__thiscall *RemoveItemAt)(ListClass *this, int);
+  bool (__thiscall *DisableScrollBar)(ListClass *this);
+  void (__thiscall *SetSelectedIndex)(ListClass *this, int);
+  void (__thiscall *SetSelectedItem)(ListClass *this, char*);
+  void (__thiscall *SetTabs)(ListClass *this, void*);
+  bool (__thiscall *SetViewIndex)(ListClass *this, int);
+  bool (__thiscall *Step)(ListClass *this, bool);
+  void (__thiscall *DrawEntry)(ListClass *this, int, int, int, int, bool);
+};
+
+class DropListClass : EditClass
+{
+  bool bool_48;
+  int SomeHeight;
+  ShapeButtonClass SomeButton;
+  ListClass List;
+};
+
+struct DropListClass_vtbl : EditClass_vtbl
+{
+  int (__thiscall *AddItem)(DropListClass *this, wchar_t*);
+  wchar_t *(__thiscall *CurrentItem)(DropListClass *this);
+  int (__thiscall *CurrentIndex)(DropListClass *this);
+  void (__thiscall *SetSelectedItem)(DropListClass *this, wchar_t*);
+  void (__thiscall *SetSelectedIndex)(DropListClass *this, int);
+  int (__thiscall *GetCount)(DropListClass *this);
+  wchar_t *(__thiscall *GetItem)(DropListClass *this, int);
+};
+
+class TriColorGaugeClass : GaugeClass
+{
+  int RedLimit;
+  int YellowLimit;
+};
+
+struct TriColorGaugeClass_vtbl : GaugeClass_vtbl
+{
+  bool (__thiscall *SetRedLimit)(TriColorGaugeClass *this, int);
+  bool (__thiscall *SetYellowLimit)(TriColorGaugeClass *this, int);
+};
+
+class CheckListClass : ListClass
+{
+  bool IsReadOnly;
+};
+
+struct CheckListClass_vtbl : ListClass_vtbl {};
+
+class ColorListClass : ListClass
+{
+  DynamicVectorClass_int Colors;
+  int Style;
+  int SelectColor;
+};
+
+struct ColorListClass_vtbl : ListClass_vtbl
+{
+  int (__thiscall *AddNewItem)(ColorListClass *this, char*, int);
+  void (__thiscall *SetSelectedStyle)(ColorListClass *this, int, int);
+};
+
+class IsometricTileClass : ObjectClass
+{
+  IsometricTileTypeClass* Type;
+};
+
+struct IsometricTileClass_vtbl : ObjectClass_vtbl {};
+
+struct VectorBase_AbstractTypeClass_PTR : VectorBase_PTR
+{
+  AbstractTypeClass **Items;
+};
+struct VectorBase_AbstractTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_AbstractTypeClass_PTR : VectorBase_AbstractTypeClass_PTR, VectorAddon {};
+struct VectorClass_AbstractTypeClass_PTR_vtbl : VectorBase_AbstractTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_AbstractTypeClass_PTR : VectorClass_AbstractTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_AbstractTypeClass_PTR_vtbl : VectorClass_AbstractTypeClass_PTR_vtbl {};
+
+struct VectorBase_ObjectTypeClass_PTR : VectorBase_PTR
+{
+  ObjectTypeClass **Items;
+};
+struct VectorBase_ObjectTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ObjectTypeClass_PTR : VectorBase_ObjectTypeClass_PTR, VectorAddon {};
+struct VectorClass_ObjectTypeClass_PTR_vtbl : VectorBase_ObjectTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_ObjectTypeClass_PTR : VectorClass_ObjectTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_ObjectTypeClass_PTR_vtbl : VectorClass_ObjectTypeClass_PTR_vtbl {};
+
+struct VectorBase_ParticleSystemClass_PTR : VectorBase_PTR
+{
+  ParticleSystemClass **Items;
+};
+struct VectorBase_ParticleSystemClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ParticleSystemClass_PTR : VectorBase_ParticleSystemClass_PTR, VectorAddon {};
+struct VectorClass_ParticleSystemClass_PTR_vtbl : VectorBase_ParticleSystemClass_PTR_vtbl {};
+struct DynamicVectorClass_ParticleSystemClass_PTR : VectorClass_ParticleSystemClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_ParticleSystemClass_PTR_vtbl : VectorClass_ParticleSystemClass_PTR_vtbl {};
+
+struct VectorBase_TerrainClass_PTR : VectorBase_PTR
+{
+  TerrainClass **Items;
+};
+struct VectorBase_TerrainClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TerrainClass_PTR : VectorBase_TerrainClass_PTR, VectorAddon {};
+struct VectorClass_TerrainClass_PTR_vtbl : VectorBase_TerrainClass_PTR_vtbl {};
+struct DynamicVectorClass_TerrainClass_PTR : VectorClass_TerrainClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TerrainClass_PTR_vtbl : VectorClass_TerrainClass_PTR_vtbl {};
+
+struct VectorBase_OverlayClass_PTR : VectorBase_PTR
+{
+  OverlayClass **Items;
+};
+struct VectorBase_OverlayClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_OverlayClass_PTR : VectorBase_OverlayClass_PTR, VectorAddon {};
+struct VectorClass_OverlayClass_PTR_vtbl : VectorBase_OverlayClass_PTR_vtbl {};
+struct DynamicVectorClass_OverlayClass_PTR : VectorClass_OverlayClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_OverlayClass_PTR_vtbl : VectorClass_OverlayClass_PTR_vtbl {};
+
+struct VectorBase_IsometricTileClass_PTR : VectorBase_PTR
+{
+  IsometricTileClass **Items;
+};
+struct VectorBase_IsometricTileClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_IsometricTileClass_PTR : VectorBase_IsometricTileClass_PTR, VectorAddon {};
+struct VectorClass_IsometricTileClass_PTR_vtbl : VectorBase_IsometricTileClass_PTR_vtbl {};
+struct DynamicVectorClass_IsometricTileClass_PTR : VectorClass_IsometricTileClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_IsometricTileClass_PTR_vtbl : VectorClass_IsometricTileClass_PTR_vtbl {};
+
+struct VectorBase_unsigned_char : VectorBase_ELE
+{
+  unsigned char *Items;
+};
+struct VectorBase_unsigned_char_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_unsigned_char : VectorBase_unsigned_char, VectorAddon {};
+struct VectorClass_unsigned_char_vtbl : VectorBase_unsigned_char_vtbl {};
+
+struct VectorBase_unsigned_int : VectorBase_ELE
+{
+  unsigned int *Items;
+};
+struct VectorBase_unsigned_int_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_unsigned_int : VectorBase_unsigned_int, VectorAddon {};
+struct VectorClass_unsigned_int_vtbl : VectorBase_unsigned_int_vtbl {};
+struct DynamicVectorClass_unsigned_int : VectorClass_unsigned_int, DynamicAddon {};
+struct DynamicVectorClass_unsigned_int_vtbl : VectorClass_unsigned_int_vtbl {};
+
+struct VectorBase_unsigned_short : VectorBase_ELE
+{
+  unsigned short *Items;
+};
+struct VectorBase_unsigned_short_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_unsigned_short : VectorBase_unsigned_short, VectorAddon {};
+struct VectorClass_unsigned_short_vtbl : VectorBase_unsigned_short_vtbl {};
+struct DynamicVectorClass_unsigned_short : VectorClass_unsigned_short, DynamicAddon {};
+struct DynamicVectorClass_unsigned_short_vtbl : VectorClass_unsigned_short_vtbl {};
+
+struct VectorBase_bool : VectorBase_ELE
+{
+  bool *Items;
+};
+struct VectorBase_bool_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_bool : VectorBase_bool, VectorAddon {};
+struct VectorClass_bool_vtbl : VectorBase_bool_vtbl {};
+struct DynamicVectorClass_bool : VectorClass_bool, DynamicAddon {};
+struct DynamicVectorClass_bool_vtbl : VectorClass_bool_vtbl {};
+
+struct VectorBase_double : VectorBase_ELE
+{
+  double *Items;
+};
+struct VectorBase_double_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_double : VectorBase_double, VectorAddon {};
+struct VectorClass_double_vtbl : VectorBase_double_vtbl {};
+struct DynamicVectorClass_double : VectorClass_double, DynamicAddon {};
+struct DynamicVectorClass_double_vtbl : VectorClass_double_vtbl {};
+
+struct VectorBase_PassabilityType : VectorBase_ELE
+{
+  PassabilityType *Items;
+};
+struct VectorBase_PassabilityType_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_PassabilityType : VectorBase_PassabilityType, VectorAddon {};
+struct VectorClass_PassabilityType_vtbl : VectorBase_PassabilityType_vtbl {};
+struct DynamicVectorClass_PassabilityType : VectorClass_PassabilityType, DynamicAddon {};
+struct DynamicVectorClass_PassabilityType_vtbl : VectorClass_PassabilityType_vtbl {};
+
+class TriggerTypeClass : AbstractTypeClass
+{
+  int ArrayIndex;
+  bool Difficulty[3];
+  bool Enabled;
+  bool MustTransfer;
+  unsigned __int8 align_A1[3];
+  HouseTypeClass *House;
+  TriggerTypeClass *NextTrigger;
+  TEventClass *FirstEvent;
+  TActionClass *FirstAction;
+};
+
+struct TriggerTypeClass_vtbl : AbstractTypeClass_vtbl {};
+
+class CampaignClass : AbstractTypeClass
+{
+  int idxCD;
+  char Scenario[512];
+  int FinalMovie;
+  wchar_t Description[128];
+};
+
+struct CampaignClass_vtbl : AbstractTypeClass_vtbl {};
+
+struct ThemeControl
+{
+  wchar_t ID[0x100];
+  wchar_t Sound[0x100];
+  wchar_t UIName[0x40];
+  int Scenario;
+  float Length;
+  bool Normal;
+  bool Repeat;
+  bool Exists;
+  int Side;
+};
+
+struct KamikazeControl
+{
+  AircraftClass *Item;
+  AbstractClass *Target;
+};
+
+struct VectorBase_Kamikaze_PTR : VectorBase_PTR
+{
+  Kamikaze **Items;
+};
+struct VectorBase_Kamikaze_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_Kamikaze_PTR : VectorBase_Kamikaze_PTR, VectorAddon {};
+struct VectorClass_Kamikaze_PTR_vtbl : VectorBase_Kamikaze_PTR_vtbl {};
+struct DynamicVectorClass_Kamikaze_PTR : VectorClass_Kamikaze_PTR, DynamicAddon {};
+struct DynamicVectorClass_Kamikaze_PTR_vtbl : VectorClass_Kamikaze_PTR_vtbl {};
+
+struct VectorBase_KamikazeControl_PTR : VectorBase_PTR
+{
+  KamikazeControl **Items;
+};
+struct VectorBase_KamikazeControl_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_KamikazeControl_PTR : VectorBase_KamikazeControl_PTR, VectorAddon {};
+struct VectorClass_KamikazeControl_PTR_vtbl : VectorBase_KamikazeControl_PTR_vtbl {};
+struct DynamicVectorClass_KamikazeControl_PTR : VectorClass_KamikazeControl_PTR, DynamicAddon {};
+struct DynamicVectorClass_KamikazeControl_PTR_vtbl : VectorClass_KamikazeControl_PTR_vtbl {};
+
+struct Kamikaze
+{
+  CDTimerClass UpdateTimer;
+  DynamicVectorClass_KamikazeControl_PTR Nodes;
+};
+
+struct SpotLightClass
+{
+  CoordStruct Coords;
+  int MovementRadius;
+  int Size;
+  SpotlightFlags DisableFlags;
+};
+
+struct DirtyAreaStruct
+{
+  RectangleStruct Rect;
+  bool alphabool10;
+};
+
+struct VectorBase_LightConvertClass_PTR : VectorBase_PTR
+{
+  LightConvertClass **Items;
+};
+struct VectorBase_LightConvertClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_LightConvertClass_PTR : VectorBase_LightConvertClass_PTR, VectorAddon {};
+struct VectorClass_LightConvertClass_PTR_vtbl : VectorBase_LightConvertClass_PTR_vtbl {};
+struct DynamicVectorClass_LightConvertClass_PTR : VectorClass_LightConvertClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_LightConvertClass_PTR_vtbl : VectorClass_LightConvertClass_PTR_vtbl {};
+
+struct VectorBase_ScriptClass_PTR : VectorBase_PTR
+{
+  ScriptClass **Items;
+};
+struct VectorBase_ScriptClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ScriptClass_PTR : VectorBase_ScriptClass_PTR, VectorAddon {};
+struct VectorClass_ScriptClass_PTR_vtbl : VectorBase_ScriptClass_PTR_vtbl {};
+struct DynamicVectorClass_ScriptClass_PTR : VectorClass_ScriptClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_ScriptClass_PTR_vtbl : VectorClass_ScriptClass_PTR_vtbl {};
+
+struct VectorBase_VoxelAnimClass_PTR : VectorBase_PTR
+{
+  VoxelAnimClass **Items;
+};
+struct VectorBase_VoxelAnimClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_VoxelAnimClass_PTR : VectorBase_VoxelAnimClass_PTR, VectorAddon {};
+struct VectorClass_VoxelAnimClass_PTR_vtbl : VectorBase_VoxelAnimClass_PTR_vtbl {};
+struct DynamicVectorClass_VoxelAnimClass_PTR : VectorClass_VoxelAnimClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_VoxelAnimClass_PTR_vtbl : VectorClass_VoxelAnimClass_PTR_vtbl {};
+
+struct VectorBase_AirstrikeClass_PTR : VectorBase_PTR
+{
+  AirstrikeClass **Items;
+};
+struct VectorBase_AirstrikeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_AirstrikeClass_PTR : VectorBase_AirstrikeClass_PTR, VectorAddon {};
+struct VectorClass_AirstrikeClass_PTR_vtbl : VectorBase_AirstrikeClass_PTR_vtbl {};
+struct DynamicVectorClass_AirstrikeClass_PTR : VectorClass_AirstrikeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_AirstrikeClass_PTR_vtbl : VectorClass_AirstrikeClass_PTR_vtbl {};
+
+struct VectorBase_AlphaShapeClass_PTR : VectorBase_PTR
+{
+  AlphaShapeClass **Items;
+};
+struct VectorBase_AlphaShapeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_AlphaShapeClass_PTR : VectorBase_AlphaShapeClass_PTR, VectorAddon {};
+struct VectorClass_AlphaShapeClass_PTR_vtbl : VectorBase_AlphaShapeClass_PTR_vtbl {};
+struct DynamicVectorClass_AlphaShapeClass_PTR : VectorClass_AlphaShapeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_AlphaShapeClass_PTR_vtbl : VectorClass_AlphaShapeClass_PTR_vtbl {};
+
+struct VectorBase_CaptureManagerClass_PTR : VectorBase_PTR
+{
+  CaptureManagerClass **Items;
+};
+struct VectorBase_CaptureManagerClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_CaptureManagerClass_PTR : VectorBase_CaptureManagerClass_PTR, VectorAddon {};
+struct VectorClass_CaptureManagerClass_PTR_vtbl : VectorBase_CaptureManagerClass_PTR_vtbl {};
+struct DynamicVectorClass_CaptureManagerClass_PTR : VectorClass_CaptureManagerClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_CaptureManagerClass_PTR_vtbl : VectorClass_CaptureManagerClass_PTR_vtbl {};
+
+struct VectorBase_ConvertClass_PTR : VectorBase_PTR
+{
+  ConvertClass **Items;
+};
+struct VectorBase_ConvertClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ConvertClass_PTR : VectorBase_ConvertClass_PTR, VectorAddon {};
+struct VectorClass_ConvertClass_PTR_vtbl : VectorBase_ConvertClass_PTR_vtbl {};
+struct DynamicVectorClass_ConvertClass_PTR : VectorClass_ConvertClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_ConvertClass_PTR_vtbl : VectorClass_ConvertClass_PTR_vtbl {};
+
+struct VectorBase_DiskLaserClass_PTR : VectorBase_PTR
+{
+  DiskLaserClass **Items;
+};
+struct VectorBase_DiskLaserClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_DiskLaserClass_PTR : VectorBase_DiskLaserClass_PTR, VectorAddon {};
+struct VectorClass_DiskLaserClass_PTR_vtbl : VectorBase_DiskLaserClass_PTR_vtbl {};
+struct DynamicVectorClass_DiskLaserClass_PTR : VectorClass_DiskLaserClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_DiskLaserClass_PTR_vtbl : VectorClass_DiskLaserClass_PTR_vtbl {};
+
+struct VectorBase_EBolt_PTR : VectorBase_PTR
+{
+  EBolt **Items;
+};
+struct VectorBase_EBolt_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_EBolt_PTR : VectorBase_EBolt_PTR, VectorAddon {};
+struct VectorClass_EBolt_PTR_vtbl : VectorBase_EBolt_PTR_vtbl {};
+struct DynamicVectorClass_EBolt_PTR : VectorClass_EBolt_PTR, DynamicAddon {};
+struct DynamicVectorClass_EBolt_PTR_vtbl : VectorClass_EBolt_PTR_vtbl {};
+
+struct VectorBase_EMPulseClass_PTR : VectorBase_PTR
+{
+  EMPulseClass **Items;
+};
+struct VectorBase_EMPulseClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_EMPulseClass_PTR : VectorBase_EMPulseClass_PTR, VectorAddon {};
+struct VectorClass_EMPulseClass_PTR_vtbl : VectorBase_EMPulseClass_PTR_vtbl {};
+struct DynamicVectorClass_EMPulseClass_PTR : VectorClass_EMPulseClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_EMPulseClass_PTR_vtbl : VectorClass_EMPulseClass_PTR_vtbl {};
+
+struct VectorBase_TriggerTypeClass_PTR : VectorBase_PTR
+{
+  TriggerTypeClass **Items;
+};
+struct VectorBase_TriggerTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TriggerTypeClass_PTR : VectorBase_TriggerTypeClass_PTR, VectorAddon {};
+struct VectorClass_TriggerTypeClass_PTR_vtbl : VectorBase_TriggerTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_TriggerTypeClass_PTR : VectorClass_TriggerTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TriggerTypeClass_PTR_vtbl : VectorClass_TriggerTypeClass_PTR_vtbl {};
+
+struct VectorBase_TriggerClass_PTR : VectorBase_PTR
+{
+  TriggerClass **Items;
+};
+struct VectorBase_TriggerClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TriggerClass_PTR : VectorBase_TriggerClass_PTR, VectorAddon {};
+struct VectorClass_TriggerClass_PTR_vtbl : VectorBase_TriggerClass_PTR_vtbl {};
+struct DynamicVectorClass_TriggerClass_PTR : VectorClass_TriggerClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TriggerClass_PTR_vtbl : VectorClass_TriggerClass_PTR_vtbl {};
+
+struct VectorBase_BuildingLightClass_PTR : VectorBase_PTR
+{
+  BuildingLightClass **Items;
+};
+struct VectorBase_BuildingLightClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_BuildingLightClass_PTR : VectorBase_BuildingLightClass_PTR, VectorAddon {};
+struct VectorClass_BuildingLightClass_PTR_vtbl : VectorBase_BuildingLightClass_PTR_vtbl {};
+struct DynamicVectorClass_BuildingLightClass_PTR : VectorClass_BuildingLightClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_BuildingLightClass_PTR_vtbl : VectorClass_BuildingLightClass_PTR_vtbl {};
+
+struct VectorBase_WaveClass_PTR : VectorBase_PTR
+{
+  WaveClass **Items;
+};
+struct VectorBase_WaveClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_WaveClass_PTR : VectorBase_WaveClass_PTR, VectorAddon {};
+struct VectorClass_WaveClass_PTR_vtbl : VectorBase_WaveClass_PTR_vtbl {};
+struct DynamicVectorClass_WaveClass_PTR : VectorClass_WaveClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_WaveClass_PTR_vtbl : VectorClass_WaveClass_PTR_vtbl {};
+
+struct VectorBase_SmudgeClass_PTR : VectorBase_PTR
+{
+  SmudgeClass **Items;
+};
+struct VectorBase_SmudgeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_SmudgeClass_PTR : VectorBase_SmudgeClass_PTR, VectorAddon {};
+struct VectorClass_SmudgeClass_PTR_vtbl : VectorBase_SmudgeClass_PTR_vtbl {};
+struct DynamicVectorClass_SmudgeClass_PTR : VectorClass_SmudgeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_SmudgeClass_PTR_vtbl : VectorClass_SmudgeClass_PTR_vtbl {};
+
+struct VectorBase_CampaignClass_PTR : VectorBase_PTR
+{
+  CampaignClass **Items;
+};
+struct VectorBase_CampaignClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_CampaignClass_PTR : VectorBase_CampaignClass_PTR, VectorAddon {};
+struct VectorClass_CampaignClass_PTR_vtbl : VectorBase_CampaignClass_PTR_vtbl {};
+struct DynamicVectorClass_CampaignClass_PTR : VectorClass_CampaignClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_CampaignClass_PTR_vtbl : VectorClass_CampaignClass_PTR_vtbl {};
+
+struct VectorBase_ThemeControl_PTR : VectorBase_PTR
+{
+  ThemeControl **Items;
+};
+struct VectorBase_ThemeControl_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ThemeControl_PTR : VectorBase_ThemeControl_PTR, VectorAddon {};
+struct VectorClass_ThemeControl_PTR_vtbl : VectorBase_ThemeControl_PTR_vtbl {};
+struct DynamicVectorClass_ThemeControl_PTR : VectorClass_ThemeControl_PTR, DynamicAddon {};
+struct DynamicVectorClass_ThemeControl_PTR_vtbl : VectorClass_ThemeControl_PTR_vtbl {};
+
+struct VectorBase_CCINIClass_PTR : VectorBase_PTR
+{
+  CCINIClass **Items;
+};
+struct VectorBase_CCINIClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_CCINIClass_PTR : VectorBase_CCINIClass_PTR, VectorAddon {};
+struct VectorClass_CCINIClass_PTR_vtbl : VectorBase_CCINIClass_PTR_vtbl {};
+struct DynamicVectorClass_CCINIClass_PTR : VectorClass_CCINIClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_CCINIClass_PTR_vtbl : VectorClass_CCINIClass_PTR_vtbl {};
+
+struct VectorBase_IonBlastClass_PTR : VectorBase_PTR
+{
+  IonBlastClass **Items;
+};
+struct VectorBase_IonBlastClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_IonBlastClass_PTR : VectorBase_IonBlastClass_PTR, VectorAddon {};
+struct VectorClass_IonBlastClass_PTR_vtbl : VectorBase_IonBlastClass_PTR_vtbl {};
+struct DynamicVectorClass_IonBlastClass_PTR : VectorClass_IonBlastClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_IonBlastClass_PTR_vtbl : VectorClass_IonBlastClass_PTR_vtbl {};
+
+struct VectorBase_unsigned_short_PTR : VectorBase_PTR
+{
+  unsigned short **Items;
+};
+struct VectorBase_unsigned_short_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_unsigned_short_PTR : VectorBase_unsigned_short_PTR, VectorAddon {};
+struct VectorClass_unsigned_short_PTR_vtbl : VectorBase_unsigned_short_PTR_vtbl {};
+struct DynamicVectorClass_unsigned_short_PTR : VectorClass_unsigned_short_PTR, DynamicAddon {};
+struct DynamicVectorClass_unsigned_short_PTR_vtbl : VectorClass_unsigned_short_PTR_vtbl {};
+
+struct VectorBase_LaserDrawClass_PTR : VectorBase_PTR
+{
+  LaserDrawClass **Items;
+};
+struct VectorBase_LaserDrawClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_LaserDrawClass_PTR : VectorBase_LaserDrawClass_PTR, VectorAddon {};
+struct VectorClass_LaserDrawClass_PTR_vtbl : VectorBase_LaserDrawClass_PTR_vtbl {};
+struct DynamicVectorClass_LaserDrawClass_PTR : VectorClass_LaserDrawClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_LaserDrawClass_PTR_vtbl : VectorClass_LaserDrawClass_PTR_vtbl {};
+
+struct VectorBase_LineTrail_PTR : VectorBase_PTR
+{
+  LineTrail **Items;
+};
+struct VectorBase_LineTrail_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_LineTrail_PTR : VectorBase_LineTrail_PTR, VectorAddon {};
+struct VectorClass_LineTrail_PTR_vtbl : VectorBase_LineTrail_PTR_vtbl {};
+struct DynamicVectorClass_LineTrail_PTR : VectorClass_LineTrail_PTR, DynamicAddon {};
+struct DynamicVectorClass_LineTrail_PTR_vtbl : VectorClass_LineTrail_PTR_vtbl {};
+
+struct VectorBase_HWND___PTR : VectorBase_PTR
+{
+  HWND__ **Items;
+};
+struct VectorBase_HWND___PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_HWND___PTR : VectorBase_HWND___PTR, VectorAddon {};
+struct VectorClass_HWND___PTR_vtbl : VectorBase_HWND___PTR_vtbl {};
+struct DynamicVectorClass_HWND___PTR : VectorClass_HWND___PTR, DynamicAddon {};
+struct DynamicVectorClass_HWND___PTR_vtbl : VectorClass_HWND___PTR_vtbl {};
+
+struct VectorBase_SpotLightClass_PTR : VectorBase_PTR
+{
+  SpotLightClass **Items;
+};
+struct VectorBase_SpotLightClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_SpotLightClass_PTR : VectorBase_SpotLightClass_PTR, VectorAddon {};
+struct VectorClass_SpotLightClass_PTR_vtbl : VectorBase_SpotLightClass_PTR_vtbl {};
+struct DynamicVectorClass_SpotLightClass_PTR : VectorClass_SpotLightClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_SpotLightClass_PTR_vtbl : VectorClass_SpotLightClass_PTR_vtbl {};
+
+struct VectorBase_ParasiteClass_PTR : VectorBase_PTR
+{
+  ParasiteClass **Items;
+};
+struct VectorBase_ParasiteClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ParasiteClass_PTR : VectorBase_ParasiteClass_PTR, VectorAddon {};
+struct VectorClass_ParasiteClass_PTR_vtbl : VectorBase_ParasiteClass_PTR_vtbl {};
+struct DynamicVectorClass_ParasiteClass_PTR : VectorClass_ParasiteClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_ParasiteClass_PTR_vtbl : VectorClass_ParasiteClass_PTR_vtbl {};
+
+struct VectorBase_EventClass_PTR : VectorBase_PTR
+{
+  EventClass **Items;
+};
+struct VectorBase_EventClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_EventClass_PTR : VectorBase_EventClass_PTR, VectorAddon {};
+struct VectorClass_EventClass_PTR_vtbl : VectorBase_EventClass_PTR_vtbl {};
+struct DynamicVectorClass_EventClass_PTR : VectorClass_EventClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_EventClass_PTR_vtbl : VectorClass_EventClass_PTR_vtbl {};
+
+struct VectorBase_PlanningTokenClass_PTR : VectorBase_PTR
+{
+  PlanningTokenClass **Items;
+};
+struct VectorBase_PlanningTokenClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_PlanningTokenClass_PTR : VectorBase_PlanningTokenClass_PTR, VectorAddon {};
+struct VectorClass_PlanningTokenClass_PTR_vtbl : VectorBase_PlanningTokenClass_PTR_vtbl {};
+struct DynamicVectorClass_PlanningTokenClass_PTR : VectorClass_PlanningTokenClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_PlanningTokenClass_PTR_vtbl : VectorClass_PlanningTokenClass_PTR_vtbl {};
+
+struct VectorBase_RadBeam_PTR : VectorBase_PTR
+{
+  RadBeam **Items;
+};
+struct VectorBase_RadBeam_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_RadBeam_PTR : VectorBase_RadBeam_PTR, VectorAddon {};
+struct VectorClass_RadBeam_PTR_vtbl : VectorBase_RadBeam_PTR_vtbl {};
+struct DynamicVectorClass_RadBeam_PTR : VectorClass_RadBeam_PTR, DynamicAddon {};
+struct DynamicVectorClass_RadBeam_PTR_vtbl : VectorClass_RadBeam_PTR_vtbl {};
+
+struct VectorBase_RadarEventClass_PTR : VectorBase_PTR
+{
+  RadarEventClass **Items;
+};
+struct VectorBase_RadarEventClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_RadarEventClass_PTR : VectorBase_RadarEventClass_PTR, VectorAddon {};
+struct VectorClass_RadarEventClass_PTR_vtbl : VectorBase_RadarEventClass_PTR_vtbl {};
+struct DynamicVectorClass_RadarEventClass_PTR : VectorClass_RadarEventClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_RadarEventClass_PTR_vtbl : VectorClass_RadarEventClass_PTR_vtbl {};
+
+struct VectorBase_SlaveManagerClass_PTR : VectorBase_PTR
+{
+  SlaveManagerClass **Items;
+};
+struct VectorBase_SlaveManagerClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_SlaveManagerClass_PTR : VectorBase_SlaveManagerClass_PTR, VectorAddon {};
+struct VectorClass_SlaveManagerClass_PTR_vtbl : VectorBase_SlaveManagerClass_PTR_vtbl {};
+struct DynamicVectorClass_SlaveManagerClass_PTR : VectorClass_SlaveManagerClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_SlaveManagerClass_PTR_vtbl : VectorClass_SlaveManagerClass_PTR_vtbl {};
+
+struct VectorBase_SpawnManagerClass_PTR : VectorBase_PTR
+{
+  SpawnManagerClass **Items;
+};
+struct VectorBase_SpawnManagerClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_SpawnManagerClass_PTR : VectorBase_SpawnManagerClass_PTR, VectorAddon {};
+struct VectorClass_SpawnManagerClass_PTR_vtbl : VectorBase_SpawnManagerClass_PTR_vtbl {};
+struct DynamicVectorClass_SpawnManagerClass_PTR : VectorClass_SpawnManagerClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_SpawnManagerClass_PTR_vtbl : VectorClass_SpawnManagerClass_PTR_vtbl {};
+
+struct VectorBase_unsigned_long : VectorBase_ELE
+{
+  unsigned long *Items;
+};
+struct VectorBase_unsigned_long_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_unsigned_long : VectorBase_unsigned_long, VectorAddon {};
+struct VectorClass_unsigned_long_vtbl : VectorBase_unsigned_long_vtbl {};
+struct DynamicVectorClass_unsigned_long : VectorClass_unsigned_long, DynamicAddon {};
+struct DynamicVectorClass_unsigned_long_vtbl : VectorClass_unsigned_long_vtbl {};
+
+struct VectorBase_DirtyAreaStruct_PTR : VectorBase_PTR
+{
+  DirtyAreaStruct **Items;
+};
+struct VectorBase_DirtyAreaStruct_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_DirtyAreaStruct_PTR : VectorBase_DirtyAreaStruct_PTR, VectorAddon {};
+struct VectorClass_DirtyAreaStruct_PTR_vtbl : VectorBase_DirtyAreaStruct_PTR_vtbl {};
+struct DynamicVectorClass_DirtyAreaStruct_PTR : VectorClass_DirtyAreaStruct_PTR, DynamicAddon {};
+struct DynamicVectorClass_DirtyAreaStruct_PTR_vtbl : VectorClass_DirtyAreaStruct_PTR_vtbl {};
+
+struct VectorBase_TActionClass_PTR : VectorBase_PTR
+{
+  TActionClass **Items;
+};
+struct VectorBase_TActionClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TActionClass_PTR : VectorBase_TActionClass_PTR, VectorAddon {};
+struct VectorClass_TActionClass_PTR_vtbl : VectorBase_TActionClass_PTR_vtbl {};
+struct DynamicVectorClass_TActionClass_PTR : VectorClass_TActionClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TActionClass_PTR_vtbl : VectorClass_TActionClass_PTR_vtbl {};
+
+struct VectorBase_TagTypeClass_PTR : VectorBase_PTR
+{
+  TagTypeClass **Items;
+};
+struct VectorBase_TagTypeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TagTypeClass_PTR : VectorBase_TagTypeClass_PTR, VectorAddon {};
+struct VectorClass_TagTypeClass_PTR_vtbl : VectorBase_TagTypeClass_PTR_vtbl {};
+struct DynamicVectorClass_TagTypeClass_PTR : VectorClass_TagTypeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TagTypeClass_PTR_vtbl : VectorClass_TagTypeClass_PTR_vtbl {};
+
+struct VectorBase_TemporalClass_PTR : VectorBase_PTR
+{
+  TemporalClass **Items;
+};
+struct VectorBase_TemporalClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TemporalClass_PTR : VectorBase_TemporalClass_PTR, VectorAddon {};
+struct VectorClass_TemporalClass_PTR_vtbl : VectorBase_TemporalClass_PTR_vtbl {};
+struct DynamicVectorClass_TemporalClass_PTR : VectorClass_TemporalClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TemporalClass_PTR_vtbl : VectorClass_TemporalClass_PTR_vtbl {};
+
+struct VectorBase_TEventClass_PTR : VectorBase_PTR
+{
+  TEventClass **Items;
+};
+struct VectorBase_TEventClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TEventClass_PTR : VectorBase_TEventClass_PTR, VectorAddon {};
+struct VectorClass_TEventClass_PTR_vtbl : VectorBase_TEventClass_PTR_vtbl {};
+struct DynamicVectorClass_TEventClass_PTR : VectorClass_TEventClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TEventClass_PTR_vtbl : VectorClass_TEventClass_PTR_vtbl {};
+
+struct VectorBase_WaypointPathClass_PTR : VectorBase_PTR
+{
+  WaypointPathClass **Items;
+};
+struct VectorBase_WaypointPathClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_WaypointPathClass_PTR : VectorBase_WaypointPathClass_PTR, VectorAddon {};
+struct VectorClass_WaypointPathClass_PTR_vtbl : VectorBase_WaypointPathClass_PTR_vtbl {};
+struct DynamicVectorClass_WaypointPathClass_PTR : VectorClass_WaypointPathClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_WaypointPathClass_PTR_vtbl : VectorClass_WaypointPathClass_PTR_vtbl {};
+
+struct VectorBase_unsigned_char_PTR : VectorBase_PTR
+{
+  unsigned char **Items;
+};
+struct VectorBase_unsigned_char_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_unsigned_char_PTR : VectorBase_unsigned_char_PTR, VectorAddon {};
+struct VectorClass_unsigned_char_PTR_vtbl : VectorBase_unsigned_char_PTR_vtbl {};
+struct DynamicVectorClass_unsigned_char_PTR : VectorClass_unsigned_char_PTR, DynamicAddon {};
+struct DynamicVectorClass_unsigned_char_PTR_vtbl : VectorClass_unsigned_char_PTR_vtbl {};
+
+struct VectorBase_MPGameModeClass_PTR : VectorBase_PTR
+{
+  MPGameModeClass **Items;
+};
+struct VectorBase_MPGameModeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_MPGameModeClass_PTR : VectorBase_MPGameModeClass_PTR, VectorAddon {};
+struct VectorClass_MPGameModeClass_PTR_vtbl : VectorBase_MPGameModeClass_PTR_vtbl {};
+struct DynamicVectorClass_MPGameModeClass_PTR : VectorClass_MPGameModeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_MPGameModeClass_PTR_vtbl : VectorClass_MPGameModeClass_PTR_vtbl {};
+
+struct BombListClass
+{
+  DynamicVectorClass_BombClass_PTR Bombs;
+  DynamicVectorClass_TechnoClass_PTR Detectors;
+  int UpdateDelay;
+};
+
+struct IndexClass_TL_int_A_int_TR_NodeElement
+{
+  int ID;
+  int Data;
+};
+
+struct IndexClass_TL_int_A_int_TR_
+{
+  IndexClass_TL_int_A_int_TR_NodeElement *IndexTable;
+  int IndexCount;
+  int IndexSize;
+  bool IsSorted;
+  char padding[3];
+  IndexClass_TL_int_A_int_TR_NodeElement *Archive;
+};
+
+struct InputManagerClass
+{
+  int field_0;
+  int field_4;
+  int field_8;
+  int field_C;
+  int field_10;
+  unsigned __int8 Keycodes_b[256];
+  unsigned __int16 Keycodes_w[256];
+  int field_314;
+  int field_318;
+};
+
+class GGadgetClass : GadgetClass
+{
+  int X;
+  int Y;
+  int Width;
+  int Height;
+  bool NeedsRedraw;
+  bool IsSticky;
+  bool Disabled;
+  GadgetFlag Flags;
+};
+
+struct GGadgetClass_vtbl : GadgetClass_vtbl {};
+
+struct AlphaLightingRemapClass
+{
+	unsigned short Table[256][256];
+	int IntensityCount;
+	int RefCount;
+};
+
+struct VectorBase_AlphaLightingRemapClass_PTR : VectorBase_PTR
+{
+  AlphaLightingRemapClass **Items;
+};
+struct VectorBase_AlphaLightingRemapClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_AlphaLightingRemapClass_PTR : VectorBase_AlphaLightingRemapClass_PTR, VectorAddon {};
+struct VectorClass_AlphaLightingRemapClass_PTR_vtbl : VectorBase_AlphaLightingRemapClass_PTR_vtbl {};
+struct DynamicVectorClass_AlphaLightingRemapClass_PTR : VectorClass_AlphaLightingRemapClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_AlphaLightingRemapClass_PTR_vtbl : VectorClass_AlphaLightingRemapClass_PTR_vtbl {};
+
+struct GameOptionsClass
+{
+  int GameSpeed;
+  int Difficulty;
+  int CampDifficulty;
+  int ScrollMethod;
+  int ScrollRate;
+  bool AutoScroll;
+  int DetailLevel;
+  bool SidebarMode;
+  bool SidebarCameoText;
+  bool UnitActionLines;
+  bool ShowHidden;
+  bool Tooltips;
+  int ScreenWidth;
+  int ScreenHeight;
+  int ShellWidth;
+  int ShellHeight;
+  bool StretchMovies;
+  bool AllowHiResModes;
+  bool AllowVRAMSidebar;
+  float SoundVolume;
+  float VoiceVolume;
+  float MovieVolume;
+  bool IsScoreRepeat;
+  bool InGameMusic;
+  bool IsScoreShuffle;
+  __int16 SoundLatency;
+  __int16 Socket;
+  int LastUnlockedSovMovie;
+  int LastUnlockedAllMovie;
+  int NetCard;
+  char NetID[32];
+  int unknown_int_78;
+  int unknown_int_7C;
+  int unknown_int_80;
+  int unknown_int_84;
+  int unknown_int_88;
+  int unknown_int_8C;
+  int unknown_int_90;
+  int unknown_int_94;
+  int KeyForceMove1;
+  int KeyForceMove2;
+  int KeyForceFire1;
+  int KeyForceFire2;
+  int KeyForceSelect1;
+  int KeyForceSelect2;
+  int unknown_int_B0;
+  int unknown_int_B4;
+};
+
+class SelectClass : ControlClass
+{
+  StripClass *LinkTo;
+  int unknown_int_30;
+  bool MouseEntered;
+};
+
+struct SelectClass_vtbl : ControlClass_vtbl {};
+
+struct BasePlanningCell
+{
+  int Weight;
+  CellStruct Position;
+};
+
+struct BasePlanningCellContainer
+{
+  BasePlanningCell *Items;
+  int Count;
+  int Capacity;
+  bool Sorted;
+  unsigned int Unknown_10;
+};
+
+struct SHPReference : SHPStruct
+{
+  char *Filename;
+  SHPStruct *Data;
+  bool Loaded;
+  int Index;
+  SHPReference *Next;
+  SHPReference *Prev;
+  unsigned int unknown_20;
+};
+
+struct MessageListClass
+{
+  TextLabelClass *MessageList;
+  Point2D MessagePos;
+  int MaxMessageCount;
+  int MaxCharacters;
+  int Height;
+  bool EnableOverflow;
+  bool IsEdit;
+  bool AdjustEdit;
+  Point2D EditPos;
+  TextLabelClass *EditLabel;
+  wchar_t EditBuffer[162];
+  wchar_t OverflowBuffer[162];
+  unsigned int EditCurrentPos;
+  unsigned int EditInitialPos;
+  wchar_t CursorCharacter;
+  unsigned int OverflowStart;
+  unsigned int OverflowEnd;
+  int Width;
+  wchar_t MessageBuffers[14][162];
+  wchar_t BufferAvail[14];
+};
+
+struct BitFont
+{
+  BitFont_vtbl *__vftable;
+  BitFont_InternalData *InternalPTR;
+  void *Pointer_8;
+  __int16 *pGraphBuffer;
+  int PitchDiv2;
+  int Unknown_14;
+  wchar_t *field_18;
+  int MinLineSpace;
+  int field_20;
+  unsigned __int16 Color;
+  __int16 DefaultColor2;
+  int Unknown_28;
+  int State_2C;
+  LTRBStruct Bounds;
+  bool Bool_40;
+  bool field_41;
+  bool field_42;
+  bool field_43;
+};
+
+struct BitFont_vtbl
+{
+  void (__thiscall *~BitFont)(BitFont *this);
+};
+
+struct BitFont_InternalData
+{
+  int FontWidth;
+  int Stride;
+  int FontHeight;
+  int Lines;
+  int Count;
+  int SymbolDataSize;
+  __int16 *SymbolTable;
+  char *Bitmaps;
+  int ValidSymbolCount;
+};
+
+struct AStarClass_PathNode
+{
+  CellClass **CellItems;
+  int Level;
+  AStarClass_PathNode *PreviousNode;
+};
+
+struct AStarClass_PathNodeBuffer
+{
+  AStarClass_PathNode Nodes[131072];
+  int Count;
+};
+
+struct AStarClass_PathQueueNode
+{
+  AStarClass_PathNode *NodeData;
+  float PathCost;
+  float TotalCost;
+  int NodeCount;
+};
+
+struct AStarClass_PathQueueBuffer
+{
+  AStarClass_PathQueueNode Nodes[65536];
+  int Count;
+};
+
+struct AStarClass_PathQueueArray
+{
+  AStarClass_PathQueueNode *Nodes[65537];
+};
+
+struct PriorityQueueClass_PathQueueNode
+{
+  int Count;
+  int Capacity;
+  AStarClass_PathQueueArray *Nodes;
+  AStarClass_PathQueueNode *LMost;
+  AStarClass_PathQueueNode *RMost;
+};
+
+struct AStarClass_HierarchicalNode
+{
+  int PreviousNodeIndex;
+  int SubzoneIndex;
+  float Cost;
+  int Count;
+};
+
+struct AStarClass_HierarchicalBuffer
+{
+  AStarClass_HierarchicalNode Nodes[10000];
+};
+
+struct AStarClass_HierarchicalArray
+{
+  AStarClass_HierarchicalNode *Nodes[10001];
+};
+
+struct PriorityQueueClass_HierarchicalNode
+{
+  int Count;
+  int Capacity;
+  AStarClass_HierarchicalArray *Nodes;
+  AStarClass_HierarchicalNode *LMost;
+  AStarClass_HierarchicalNode *RMost;
+};
+
+struct AStarClass_PassabilityData
+{
+  unsigned __int16 Indices[500];
+};
+
+struct AStarClass
+{
+  __int8 unknown_byte_0;
+  bool FindBridgeDir;
+  __int8 unknown_byte_2;
+  bool CanFindPath;
+  float PathCostFactor;
+  bool IsAlt;
+  AStarClass_PathNodeBuffer *PathNodeBuffer;
+  AStarClass_PathQueueBuffer *PathQueueBuffer;
+  PriorityQueueClass_PathQueueNode *PathQueue;
+  int *VisitCounts;
+  int *AltVisitCounts;
+  float *AltDistances;
+  float *Distances;
+  int SearchID;
+  SpeedType FinderSpeedType;
+  int StartLevel;
+  int EndLevel;
+  bool IsSearching;
+  int FindMode;
+  int *LevelVisitedMarkers[3];
+  int *OpenSetMarkers[3];
+  float *GCostArray[3];
+  AStarClass_HierarchicalBuffer *HierarchyBuffer;
+  PriorityQueueClass_HierarchicalNode *HierarchyQueue;
+  int PathLength;
+  CellStruct CellStructBuffer;
+  DynamicVectorClass_unsigned_int ZoneIndices[3];
+  AStarClass_PassabilityData PassabilityData[3];
+  int PassabilityCounts[3];
+};
+
+struct AStarClass_PathFinderData
+{
+  CellStruct StartCell;
+  int TotalDistance;
+  int PathLength;
+  int *Directions;
+  int unknown_int_10;
+  int *Levels;
+  CellStruct unknown_cellstruct_18;
+  int unknown_int_1C;
+};
+
+struct FoggedObjectDraw
+{
+  ObjectTypeClass *DrawType;
+  int FrameIndex;
+  bool IsFirestormWall;
+  int ZAdjust;
+};
+
+struct VectorBase_FoggedObjectDraw : VectorBase_ELE
+{
+  FoggedObjectDraw *Items;
+};
+struct VectorBase_FoggedObjectDraw_vtbl : VectorBase_ELE_vtbl {};
+struct VectorClass_FoggedObjectDraw : VectorBase_FoggedObjectDraw, VectorAddon {};
+struct VectorClass_FoggedObjectDraw_vtbl : VectorBase_FoggedObjectDraw_vtbl {};
+struct DynamicVectorClass_FoggedObjectDraw : VectorClass_FoggedObjectDraw, DynamicAddon {};
+struct DynamicVectorClass_FoggedObjectDraw_vtbl : VectorClass_FoggedObjectDraw_vtbl {};
+
+class FoggedObjectClass : AbstractClass
+{
+  int OverlayTypeIndex;
+  HouseClass *Owner;
+  int OverlayData;
+  AbstractType ItemType;
+  CoordStruct Location;
+  RectangleStruct RenderDimension;
+  int CellLevel;
+  int SmudgeTypeIndex;
+  int SmudgeData;
+  DynamicVectorClass_FoggedObjectDraw DrawRecord;
+  bool Visible;
+};
+
+struct FoggedObjectClass_vtbl : AbstractClass_vtbl
+{
+  CellStruct *(__thiscall *GetCellStruct)(FoggedObjectClass *this, CellStruct *);
+};
+
+struct VectorBase_FoggedObjectClass_PTR : VectorBase_PTR
+{
+  FoggedObjectClass **Items;
+};
+struct VectorBase_FoggedObjectClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_FoggedObjectClass_PTR : VectorBase_FoggedObjectClass_PTR, VectorAddon {};
+struct VectorClass_FoggedObjectClass_PTR_vtbl : VectorBase_FoggedObjectClass_PTR_vtbl {};
+struct DynamicVectorClass_FoggedObjectClass_PTR : VectorClass_FoggedObjectClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_FoggedObjectClass_PTR_vtbl : VectorClass_FoggedObjectClass_PTR_vtbl {};
+
+struct FoggedObjectRenderVector
+{
+  FoggedObjectRenderStruct* Objects;
+  int Count;
+  int Capacity;
+  bool Sorted;
+  int unknown_int_10;
+};
+
+struct FoggedObjectRenderStruct
+{
+  unsigned int RenderSortKey;
+  FoggedObjectClass* FoggedObject;
+};
+
+struct __declspec(align(4)) SessionClass_TL_unnamed_type_MPStats_TR_
+{
+  char Name[64];
+  int MaxRoundTrip;
+  int Resends;
+  int Lost;
+  int PercentLost;
+  int MaxAvgRoundTrip;
+  int FrameSyncStalls;
+  int CommandCoundStalls;
+  IPXAddressClass Address;
+};
+
+struct __declspec(align(4)) SessionClass
+{
+  GameMode GameMode;
+  MPGameModeClass *MPGameMode;
+  unsigned int unknown_08;
+  unsigned int unknown_0C;
+  unsigned int unknown_10;
+  unsigned int unknown_14;
+  GameModeOptionsClass Config;
+  unsigned int UniqueID;
+  char Handle[20];
+  int PlayerColor;
+  unsigned int unknown_160;
+  unsigned int unknown_164;
+  unsigned int unknown_168;
+  unsigned int unknown_16C;
+  unsigned int unknown_170;
+  int idxSide;
+  int idxSide2;
+  int Color;
+  int Color2;
+  int Side;
+  int Side2;
+  SessionOptionsClass Skirmish;
+  SessionOptionsClass LAN;
+  SessionOptionsClass WOL;
+  int MultiplayerObserver;
+  unsigned int Unknown_304;
+  bool WOLLimitResolution;
+  int LastNickSlot;
+  int MPlayerMax;
+  int MPlayerCount;
+  int MaxAhead;
+  int FrameSendRate;
+  int DesiredFrameRate;
+  int ProcessTimer;
+  int ProcessTicks;
+  int ProcessFrames;
+  int MaxMaxAhead;
+  int PrecalcMaxAhead;
+  int PrecalcDesiredFrameRate;
+  SessionClass_TL_unnamed_type_MPStats_TR_ MPStats[8];
+  bool EnableMultiplayerDebug;
+  bool DrawMPDebugStats;
+  char field_67E;
+  char field_67F;
+  int LoadGame;
+  int SaveGame;
+  char field_688;
+  bool SawCompletion;
+  bool OutOfSync;
+  char field_68B;
+  int GameVersion;
+  DynamicVectorClass_MultiMission_PTR MultiMission;
+  char ScenarioFilename[514];
+  unsigned int unknown_8AC[8];
+  unsigned int unknown_8CC;
+  unsigned __int8 unknown_8D0;
+  unsigned int unknown_8D4;
+  unsigned int unknown_8D8[3];
+  IPXAddressClass unknown_8E4;
+  DynamicVectorClass_unsigned_int unknown_vector_8F0;
+  unsigned int unknown_908[8];
+  unsigned int unknown_928[64];
+  MessageListClass MessageListClassInstance;
+  IPXAddressClass unknown_1EC4;
+  unsigned int unknown_1ED0[2];
+  unsigned __int8 unknown_1ED8;
+  unsigned __int8 unknown_1ED9;
+  unsigned __int16 unknown_1EDA;
+  unsigned int unknown_1EDC[56];
+  unsigned int unknown_1FBC;
+  unsigned __int8 unknown_1FC0;
+  unsigned __int8 unknown_1FC1;
+  unsigned int unknown_1FC4[228];
+  CCFileClass CCFileClassInstance;
+  unsigned int unknown_23C0;
+  unsigned int unknown_23C4;
+  IPXAddressClass unknown_23C8;
+  unsigned __int8 unknown_23D4;
+  unsigned __int8 unknown_23D5;
+  unsigned __int8 unknown_23D6;
+  unsigned __int16 unknown_23D8;
+  unsigned int unknown_23DC[124];
+  IPXAddressClass unknown_25CC;
+  unsigned __int16 unknown_25D8;
+  unsigned int unknown_25DC[140];
+  DynamicVectorClass_NodeNameType_PTR unknown_vector_280C;
+  DynamicVectorClass_NodeNameType_PTR unknown_vector_2824;
+  DynamicVectorClass_NodeNameType_PTR StartSpots;
+  unsigned int unknown_2854[9];
+  unsigned __int8 unknown_2878;
+  unsigned int unknown_287C;
+  unsigned int unknown_2880;
+  unsigned int unknown_2884;
+  unsigned int unknown_2888;
+  unsigned int unknown_288C;
+  unsigned int unknown_2890;
+  unsigned int unknown_2894;
+  unsigned int unknown_2898;
+  unsigned int unknown_289C;
+  unsigned int unknown_28A0[2];
+  char unknown_28A8[80];
+  unsigned int unknown_28F8;
+  DynamicVectorClass_unsigned_int unknown_vector_28FC;
+  DynamicVectorClass_unsigned_int unknown_vector_2914;
+  DynamicVectorClass_unsigned_int unknown_vector_292C;
+  unsigned int unknown_2944[8];
+  unsigned int unknown_2964;
+  unsigned __int8 unknown_2968;
+  unsigned __int16 unknown_296A;
+  IPXAddressClass unknown_296C;
+  IPXAddressClass unknown_2978;
+  unsigned __int16 unknown_2984;
+  unsigned __int16 unknown_2986;
+  IPXAddressClass unknown_2988;
+  IPXAddressClass unknown_2994[8];
+  unsigned int unknown_29F4[341];
+  unsigned __int8 unknown_2F48;
+  unsigned int unknown_2F4C[16];
+  SysTimerClass unknown_2F8C[8];
+  unsigned int unknown_2FEC;
+  unsigned int unknown_2FF0;
+  unsigned int unknown_2FF4;
+  unsigned int unknown_2FF8[8];
+  unsigned __int8 unknown_3018;
+  unsigned int unknown_301C;
+  unsigned int unknown_3020[10];
+  unsigned __int16 unknown_3048;
+  unsigned int unknown_304C[8];
+  unsigned __int8 unknown_306C;
+  unsigned __int16 unknown_306E;
+  unsigned __int16 unknown_3070;
+  unsigned int unknown_3074;
+  unsigned __int8 unknown_3078;
+  unsigned __int16 unknown_307A[8];
+  unsigned int unknown_308C;
+  unsigned __int8 unknown_3090;
+  unsigned int unknown_3094;
+  unsigned __int8 unknown_3098;
+  unsigned int unknown_309C;
+  unsigned int unknown_30A0;
+  unsigned int unknown_30A4;
+  unsigned int unknown_30A8;
+  unsigned int unknown_30AC;
+  unsigned int unknown_30B0;
+  unsigned int unknown_30B4;
+  CoordStruct unknown_30B8;
+  unsigned int unknown_30C4;
+  unsigned __int8 unknown_30C8;
+  unsigned int unknown_30CC;
+  unsigned int unknown_30D0;
+  unsigned int unknown_30D4;
+  bool CurrentlyInGame;
+};
+
+struct PCX
+{
+  int unknown_int_0;
+  int unknown_int_4;
+  int unknown_int_8;
+  int unknown_int_C;
+  int unknown_int_10;
+  __int8 unknown_byte_14;
+  unsigned int (__fastcall *GetLength)(const char **this);
+  int unknown_int_1C;
+  unsigned int unknown_int_20;
+  float unknown_float_24;
+  unsigned int unknown_int_28;
+  float unknown_float_2C;
+  int unknown_int_30;
+};
+
+class StaticButtonClass : GadgetClass
+{
+  MemoryBuffer Buffer;
+  wchar_t *String;
+  TextPrintType PrintType;
+};
+
+struct StaticButtonClass_vtbl : GadgetClass_vtbl
+{
+  void (__thiscall *SetString)(StaticButtonClass *this, wchar_t *, bool);
+  bool (__thiscall *CopySurface)(StaticButtonClass *this);
+  bool (__thiscall *PrintString)(StaticButtonClass *this, wchar_t *);
+};
+
+struct DamageGroup
+{
+  ObjectClass *Target;
+  int Distance;
+};
+
+struct VectorBase_DamageGroup_PTR : VectorBase_PTR
+{
+  DamageGroup **Items;
+};
+struct VectorBase_DamageGroup_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_DamageGroup_PTR : VectorBase_DamageGroup_PTR, VectorAddon {};
+struct VectorClass_DamageGroup_PTR_vtbl : VectorBase_DamageGroup_PTR_vtbl {};
+struct DynamicVectorClass_DamageGroup_PTR : VectorClass_DamageGroup_PTR, DynamicAddon {};
+struct DynamicVectorClass_DamageGroup_PTR_vtbl : VectorClass_DamageGroup_PTR_vtbl {};
+
+struct FoundationStruct
+{
+  CellStruct cell[30];
+};
+
+struct FoundationCellsStruct
+{
+  FoundationStruct Foundation_1x1;
+  FoundationStruct Foundation_2x1;
+  FoundationStruct Foundation_1x2;
+  FoundationStruct Foundation_2x2;
+  FoundationStruct Foundation_2x3;
+  FoundationStruct Foundation_3x2;
+  FoundationStruct Foundation_3x3;
+  FoundationStruct Foundation_3x5;
+  FoundationStruct Foundation_4x2;
+  FoundationStruct Foundation_3x3Refinery;
+  FoundationStruct Foundation_1x3;
+  FoundationStruct Foundation_3x1;
+  FoundationStruct Foundation_4x3;
+  FoundationStruct Foundation_1x4;
+  FoundationStruct Foundation_1x5;
+  FoundationStruct Foundation_2x6;
+  FoundationStruct Foundation_2x5;
+  FoundationStruct Foundation_5x3;
+  FoundationStruct Foundation_4x4;
+  FoundationStruct Foundation_3x4;
+  FoundationStruct Foundation_6x4;
+  FoundationStruct Foundation_0x0;
+};
+
+struct ChangeLinkHouseStruct
+{
+  TechnoClass *Techno;
+  bool IsTether;
+};
+
+struct VectorBase_ChangeLinkHouseStruct_PTR : VectorBase_PTR
+{
+  ChangeLinkHouseStruct **Items;
+};
+struct VectorBase_ChangeLinkHouseStruct_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_ChangeLinkHouseStruct_PTR : VectorBase_ChangeLinkHouseStruct_PTR, VectorAddon {};
+struct VectorClass_ChangeLinkHouseStruct_PTR_vtbl : VectorBase_ChangeLinkHouseStruct_PTR_vtbl {};
+struct DynamicVectorClass_ChangeLinkHouseStruct_PTR : VectorClass_ChangeLinkHouseStruct_PTR, DynamicAddon {};
+struct DynamicVectorClass_ChangeLinkHouseStruct_PTR_vtbl : VectorClass_ChangeLinkHouseStruct_PTR_vtbl {};
+
+struct GroundType
+{
+	float Cost[8];
+	bool Buildable;
+};
+
+struct TurnTrackType
+{
+  char NormalTrackStructIndex;
+  char ShortTrackStructIndex;
+  int Face;
+  int Flag;
+};
+
+struct TrackType
+{
+  Point2D Point;
+  int Face;
+};
+
+struct RawTrackType
+{
+  TrackType *TrackPoint;
+  int JumpIndex;
+  int EntryIndex;
+  int CellIndex;
+};
+
+class TubeClass : AbstractClass
+{
+  CellStruct EnterCell;
+  CellStruct ExitCell;
+  int ExitFace;
+  int Faces[100];
+  int FaceCount;
+};
+
+struct TubeClass_vtbl : AbstractClass_vtbl {};
+
+struct VectorBase_TubeClass_PTR : VectorBase_PTR
+{
+  TubeClass **Items;
+};
+struct VectorBase_TubeClass_PTR_vtbl : VectorBase_PTR_vtbl {};
+struct VectorClass_TubeClass_PTR : VectorBase_TubeClass_PTR, VectorAddon {};
+struct VectorClass_TubeClass_PTR_vtbl : VectorBase_TubeClass_PTR_vtbl {};
+struct DynamicVectorClass_TubeClass_PTR : VectorClass_TubeClass_PTR, DynamicAddon {};
+struct DynamicVectorClass_TubeClass_PTR_vtbl : VectorClass_TubeClass_PTR_vtbl {};
+
+struct VoxelBoundaryData
+{
+  VoxLib* VoxLib;
+  int HeaderIndex;
+  int TrailerIndex;
+  int MinZIndex;
+  float MinX;
+  float MinY;
+  float MinZ;
+  float MaxX;
+  float MaxY;
+  float MaxZ;
+  Vector3D_float TransformedPoints[8];
+};
+
+struct VoxelBoundary
+{
+  Point2D Point;
+  RectangleStruct Bound;
+};
+
+struct VoxelSection
+{
+  int unk_int[6];
+  __int16 unk_short[12];
+  __int8 unk_byte[3];
+};
+
+struct LimitedRegister
+{
+  unsigned __int16 _LOWORD;
+  unsigned __int16 _HIWORD;
+};
+
+struct ExtendedRegister
+{
+  unsigned __int8 _LOBYTE;
+  unsigned __int8 _BYTE1;
+  unsigned __int8 _BYTE2;
+  unsigned __int8 _BYTE3;
+};
+
+struct StackRegister
+{
+  unsigned int StackHieght;
+};
+
+union Union_LimitedRegister
+{
+  void* As_Ptr;
+  unsigned int As_DWORD;
+  LimitedRegister As_WORD;
+};
+
+union Union_ExtendedRegister
+{
+  void* As_Ptr;
+  unsigned int As_DWORD;
+  LimitedRegister As_WORD;
+  ExtendedRegister As_BYTE;
+};
+
+union Union_StackRegister
+{
+  void* As_Ptr;
+  unsigned int As_DWORD;
+  LimitedRegister As_WORD;
+  ExtendedRegister As_BYTE;
+  StackRegister As_Stack;
+};
+
+struct Registers
+{
+  unsigned int origin;
+  unsigned int flags;
+  Union_LimitedRegister _EDI;
+  Union_LimitedRegister _ESI;
+  Union_StackRegister _EBP;
+  Union_StackRegister _ESP;
+  Union_ExtendedRegister _EBX;
+  Union_ExtendedRegister _EDX;
+  Union_ExtendedRegister _ECX;
+  Union_ExtendedRegister _EAX;
+};
+
+#pragma pack(push, 4)
+struct __declspec(align(4)) MouseThreadClass
+{
+  int IsInactive;
+  int CallCount;
+  int IsStopped;
+  int field_C;
+  unsigned __int64 Interval;
+  int IsThreadCalled;
+  void *ThreadHandle;
+  unsigned int ThreadID;
+};
+#pragma pack(pop)

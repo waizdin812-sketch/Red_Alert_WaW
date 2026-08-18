@@ -22,88 +22,6 @@ common = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(common)
 
 
-def build_fixed_test_stub(stub_va):
-    """Build the proven BFRT/E1 path without reading any INI values."""
-    x = common.X86(stub_va)
-    x.emit(b"\x8B\xCB")
-    x.call(common.COMPLETED_PRODUCTION_VA)
-    x.emit(b"\x9C\x60\x83\xEC\x18")
-    x.emit(b"\x85\xF6")
-    x.branch(b"\x0F\x84", "done")
-    x.emit(b"\x89\x74\x24\x0C")
-
-    # GetTechnoType and require BFRT.
-    x.emit(b"\x8B\x06\x8B\xCE\xFF\x90\x84\x00\x00\x00\x85\xC0")
-    x.branch(b"\x0F\x84", "done")
-    x.emit(b"\x89\x44\x24\x14")
-    x.emit(b"\x81\x78\x24BFRT")
-    x.branch(b"\x0F\x85", "done")
-    x.emit(b"\x80\x78\x28\x00")
-    x.branch(b"\x0F\x85", "done")
-
-    # Owner is the argument to InfantryTypeClass::CreateObject.
-    x.emit(b"\x8B\x74\x24\x0C\x8B\x86" + struct.pack("<I", common.OWNER_OFFSET))
-    x.emit(b"\x85\xC0")
-    x.branch(b"\x0F\x84", "done")
-    x.emit(b"\x89\x44\x24\x10")
-
-    # Find E1 in the global infantry type vector.
-    x.emit(b"\x8B\x1D" + struct.pack("<I", common.INFANTRY_TYPE_ARRAY_VA + 4))
-    x.emit(b"\x8B\x0D" + struct.pack("<I", common.INFANTRY_TYPE_ARRAY_VA + 0x10))
-    x.emit(b"\x85\xDB")
-    x.branch(b"\x0F\x84", "done")
-    x.emit(b"\x85\xC9")
-    x.branch(b"\x0F\x8E", "done")
-    x.emit(b"\x31\xD2")
-    x.label("find_e1")
-    x.emit(b"\x8B\x04\x93\x85\xC0")
-    x.branch(b"\x0F\x84", "next_e1")
-    x.emit(b"\x66\x81\x78\x24E1")
-    x.branch(b"\x0F\x85", "next_e1")
-    x.emit(b"\x80\x78\x26\x00")
-    x.branch(b"\x0F\x84", "found_e1")
-    x.label("next_e1")
-    x.emit(b"\x42\x39\xC8")
-    x.branch(b"\x0F\x8C", "find_e1")
-    x.branch(b"\xE9", "done")
-
-    x.label("found_e1")
-    x.emit(b"\x89\x44\x24\x08")
-    x.label("create_loop")
-    # ESI is reused as the transport pointer by native calls below. Mirror the
-    # proven payload and stop from the transport's passenger count instead of
-    # using ESI as a loop counter.
-    x.emit(b"\x8B\x74\x24\x0C")
-    x.emit(b"\x83\xBE" + struct.pack("<I", common.PASSENGERS_OFFSET) + b"\x04")
-    x.branch(b"\x0F\x8D", "done")
-    x.emit(b"\x8B\x6C\x24\x08\x8B\x45\x00\x8B\xCD")
-    x.emit(b"\xFF\x74\x24\x10\xFF\x90" + struct.pack("<I", common.CREATE_OBJECT_SLOT))
-    x.emit(b"\x85\xC0")
-    x.branch(b"\x0F\x84", "done")
-    x.emit(b"\x89\x04\x24")
-    x.emit(b"\x8B\x10\x8B\xC8")
-    x.emit(b"\x8B\x74\x24\x0C\x8D\x86" + struct.pack("<I", common.LOCATION_OFFSET) + b"\x50")
-    x.emit(b"\xFF\x92" + struct.pack("<I", common.SET_LOCATION_SLOT))
-    x.emit(b"\x8B\x04\x24\x8B\x10\x8B\xC8")
-    x.emit(b"\xFF\x92" + struct.pack("<I", common.REMOVE_SLOT))
-    x.emit(b"\x8B\x7C\x24\x14\x80\xBF" + struct.pack("<I", common.OPEN_TOPPED_OFFSET) + b"\x00")
-    x.branch(b"\x0F\x84", "not_open_topped")
-    x.emit(b"\x8B\x74\x24\x0C\xFF\x34\x24\x8B\xCE")
-    x.call(common.ENTERED_OPEN_TOPPED_VA)
-    x.label("not_open_topped")
-    x.emit(b"\x8B\x74\x24\x0C\x8B\x04\x24")
-    x.emit(b"\x89\xB0" + struct.pack("<I", common.TRANSPORTER_OFFSET))
-    x.emit(b"\x50\x8D\x8E" + struct.pack("<I", common.PASSENGERS_OFFSET))
-    x.call(common.PASSENGERS_ADD_VA)
-    x.branch(b"\xE9", "create_loop")
-
-    x.label("done")
-    x.emit(b"\x83\xC4\x18\x61\x9D")
-    x.jump(common.HOOK_RETURN_VA)
-    stub, unused_labels = x.finish()
-    return stub
-
-
 def verify_output(original, output, info):
     pe_offset = common.u32(output, 0x3C)
     file_header = pe_offset + 4
@@ -126,16 +44,14 @@ def verify_output(original, output, info):
     if HOOK_VA + 5 + struct.unpack_from("<i", hook, 1)[0] != info["new_va"]:
         raise ValueError("output hook target validation failed")
     stub = bytes(output[info["new_raw"]:info["new_raw"] + info["stub_size"]])
-    if stub != info["stub"] or b"BFRT" not in stub or b"E1" not in stub:
-        raise ValueError("output fixed BFRT/E1 payload validation failed")
+    if stub != info["stub"] or b"AutoLoad\0" not in stub or b"AutoLoadInf\0" not in stub:
+        raise ValueError("output INI autoload payload validation failed")
     for target in (common.COMPLETED_PRODUCTION_VA,
                    common.ENTERED_OPEN_TOPPED_VA, common.PASSENGERS_ADD_VA):
         if not any(stub[index] == 0xE8 and
                    info["new_va"] + index + 5 + struct.unpack_from("<i", stub, index + 1)[0] == target
                    for index in range(len(stub) - 4)):
             raise ValueError("required payload call missing: 0x%08X" % target)
-    if b"AutoLoad\0" in stub or b"AutoLoadInf\0" in stub:
-        raise ValueError("fixed test payload unexpectedly contains INI keys")
 
     stored_checksum = common.u32(output, optional + 64)
     check_data = bytearray(output)
@@ -204,8 +120,7 @@ def main():
     new_rva = common.align(last_virtual_end, section_alignment)
     new_raw = common.align(last_raw_end, file_alignment)
     new_va = image_base + new_rva
-    stub = build_fixed_test_stub(new_va)
-    labels = {}
+    stub = common.build_stub(new_va)
     virtual_size = len(stub)
     raw_size = common.align(virtual_size, file_alignment)
     if virtual_size > 0x1000:
@@ -241,7 +156,7 @@ def main():
     print("INI autoload hook: 0x%08X -> 0x%08X" % (HOOK_VA, new_va))
     print("stub size: %d (0x%X); section raw size: 0x%X" %
           (virtual_size, virtual_size, raw_size))
-    print("mode: fixed BFRT with four E1 passengers; INI is ignored")
+    print("mode: type-section INI AutoLoad/AutoLoadInf")
     print("created:", OUTPUT)
 
 
