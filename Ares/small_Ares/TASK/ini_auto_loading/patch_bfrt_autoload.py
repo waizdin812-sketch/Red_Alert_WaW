@@ -277,7 +277,7 @@ def build_stub(stub_va, with_metadata=False):
     x.emit(b"\x85\xC0")
     x.branch(b"\x0F\x84", "done")
     x.emit(b"\x89\x44\x24\x1C\x8B\x10\x8B\xC8")
-    x.emit(b"\x8B\x34\x24\x8D\x8E" + struct.pack("<I", LOCATION_OFFSET) + b"\x51")
+    x.emit(b"\x8B\x34\x24\x8D\x86" + struct.pack("<I", LOCATION_OFFSET) + b"\x50")
     x.emit(b"\xFF\x92" + struct.pack("<I", SET_LOCATION_SLOT))
     x.emit(b"\x8B\x44\x24\x1C\x8B\x10\x8B\xC8")
     x.emit(b"\xFF\x92" + struct.pack("<I", REMOVE_SLOT))
