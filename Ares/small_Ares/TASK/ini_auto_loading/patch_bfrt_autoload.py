@@ -317,7 +317,8 @@ def build_stub(stub_va, with_metadata=False):
     x.branch(b"\x0F\x87", "ieq_b_done")
     x.emit(b"\x80\xCD\x20")
     x.label("ieq_b_done")
-    x.emit(b"\x38\xF5")
+    # Compare the normalized bytes: CH (right string) against CL (left).
+    x.emit(b"\x38\xE9")
     x.branch(b"\x0F\x85", "ieq_false")
     x.emit(b"\x84\xC9")
     x.branch(b"\x0F\x84", "ieq_true")

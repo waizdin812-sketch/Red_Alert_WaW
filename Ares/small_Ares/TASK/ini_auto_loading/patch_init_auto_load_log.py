@@ -43,6 +43,13 @@ def build_stub_log(stub_va, with_metadata=False):
     x = X86Log(stub_va)
 
     # 与 common.build_stub 相同的入口：保护现场 + 分配局部栈。
+    # Replay the overwritten production call first.  The successful BFRT
+    # patch uses this order; only afterwards is entry ESI safe to inspect.
+    x.emit(b"\x8B\xCB")
+    x.call(common.COMPLETED_PRODUCTION_VA)
+
+    # Preserve the post-production state while the optional payload/logging
+    # operation runs.
     x.emit(b"\x9C\x60\x81\xEC" + struct.pack("<I", common.LOCAL_SIZE))
 
     # +00 transport, +04 type, +08 owner, +0C ini, +10 next token,
@@ -74,6 +81,8 @@ def build_stub_log(stub_va, with_metadata=False):
     x.emit(b"\x68")
     x.address("key_autoload")
     x.emit(b"\x8B\x44\x24\x14\x83\xC0" + bytes((common.TYPE_ID_OFFSET,)) + b"\x50")
+    # Five arguments are pushed above; the saved Rules INI is local +0x0C,
+    # therefore it is at [esp+0x20] at the call site.
     x.emit(b"\x8B\x4C\x24\x20")
     x.call(common.INI_READ_STRING_VA)
     x.emit(b"\x85\xC0")
@@ -130,6 +139,7 @@ def build_stub_log(stub_va, with_metadata=False):
     x.emit(b"\x68")
     x.address("key_autoloadinf")
     x.emit(b"\x8B\x44\x24\x14\x83\xC0" + bytes((common.TYPE_ID_OFFSET,)) + b"\x50")
+    # Same stack mapping as the AutoLoad read above.
     x.emit(b"\x8B\x4C\x24\x20")
     x.call(common.INI_READ_STRING_VA)
     x.emit(b"\x85\xC0")
@@ -249,9 +259,6 @@ def build_stub_log(stub_va, with_metadata=False):
 
     # ===== 退出 =====
     x.label("done")
-    x.emit(b"\x8B\xCB")
-    x.call(common.COMPLETED_PRODUCTION_VA)
-    x.emit(b"\x89\x84\x24" + struct.pack("<I", common.LOCAL_SIZE + 0x1C))
     x.emit(b"\x81\xC4" + struct.pack("<I", common.LOCAL_SIZE) + b"\x61\x9D")
     x.jump(common.HOOK_RETURN_VA)
 
@@ -273,7 +280,8 @@ def build_stub_log(stub_va, with_metadata=False):
     x.branch(b"\x0F\x87", "ieq_b_done")
     x.emit(b"\x80\xCD\x20")
     x.label("ieq_b_done")
-    x.emit(b"\x38\xF5")
+    # Compare the normalized bytes: CH (right string) against CL (left).
+    x.emit(b"\x38\xE9")
     x.branch(b"\x0F\x85", "ieq_false")
     x.emit(b"\x84\xC9")
     x.branch(b"\x0F\x84", "ieq_true")
