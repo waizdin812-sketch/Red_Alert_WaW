@@ -28,6 +28,7 @@ Ares/small_Ares/build.log
 *.SYNC
 art*.ini
 rulesmd*.ini
+*.ddll
 edge.exe
 click.exe
 nssm.exe
