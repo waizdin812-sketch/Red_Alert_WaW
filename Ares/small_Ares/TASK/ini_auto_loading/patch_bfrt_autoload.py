@@ -111,6 +111,8 @@ class X86(object):
 
 def build_stub(stub_va, with_metadata=False):
     x = X86(stub_va)
+    x.emit(b"\x8B\xCB")
+    x.call(COMPLETED_PRODUCTION_VA)
     x.emit(b"\x9C\x60\x81\xEC" + struct.pack("<I", LOCAL_SIZE))
 
     # +00 transport, +04 type, +08 owner, +0C ini, +10 next token,
@@ -330,16 +332,6 @@ def build_stub(stub_va, with_metadata=False):
     x.emit(b"\xB0\x01\x5E\xC3")
 
     x.label("done")
-    # The overwritten instruction is the production-completion call.  Do it
-    # after the optional autoload operation, while ESI still names the newly
-    # produced transport.  Every early exit reaches this single call, so the
-    # native production transition happens exactly once.
-    x.emit(b"\x8B\xCB")
-    x.call(COMPLETED_PRODUCTION_VA)
-    # pushad saved the entry EAX at locals + 0x1C.  Replace that saved value
-    # with CompletedProduction's bool result so popad reproduces the original
-    # overwritten CALL's observable return value.
-    x.emit(b"\x89\x84\x24" + struct.pack("<I", LOCAL_SIZE + 0x1C))
     x.emit(b"\x81\xC4" + struct.pack("<I", LOCAL_SIZE) + b"\x61\x9D")
     x.jump(HOOK_RETURN_VA)
     x.label("key_autoload")

@@ -28,6 +28,7 @@ HOOK_VA = 0x004FB64B
 HOOK_RETURN_VA = 0x004FB650
 EXPECTED_HOOK = bytes.fromhex("E8 50 EB FC FF")
 SECTION_CHARACTERISTICS = 0xE0000020
+INI_SECTION_NAME = b".aloini\0"
 
 # Permit another NPSE build only when every native entry point used by the
 # injected payload still has the verified 357/359 prologue.  This is stronger
@@ -163,7 +164,7 @@ def _apply_jump(data):
 
 
 def _load_ini_feature():
-    path = os.path.join(HERE, "ini_auto_loading", "patch_init_auto_load_log.py")
+    path = os.path.join(HERE, "ini_auto_loading", "patch_bfrt_autoload.py")
     return _load_module(path, "combined_ini_autoload")
 
 
@@ -182,13 +183,13 @@ def _append_ini_autoload(data):
     feature = _load_ini_feature()
     layout = _pe_layout(data)
     _validate_ini_compatibility(data, layout)
-    if any(section["name"] == feature.SECTION_NAME for section in layout["sections"]):
-        raise ValueError("input already contains the .alolog feature section")
+    if any(section["name"] == INI_SECTION_NAME for section in layout["sections"]):
+        raise ValueError("input already contains the .aloini feature section")
 
     new_header = layout["section_table"] + layout["section_count"] * 40
     first_raw = min(section["raw_offset"] for section in layout["sections"])
     if new_header + 40 > first_raw or any(data[new_header:new_header + 40]):
-        raise ValueError("PE headers have no empty slot for .alolog")
+        raise ValueError("PE headers have no empty slot for .aloini")
 
     last_virtual_end = max(
         section["virtual_address"] + max(section["virtual_size"], section["raw_size"])
@@ -206,18 +207,25 @@ def _append_ini_autoload(data):
     new_rva = _align(last_virtual_end, layout["section_alignment"])
     new_raw = _align(last_raw_end, layout["file_alignment"])
     new_va = layout["image_base"] + new_rva
-    stub = feature.build_stub_log(new_va)
+    stub = feature.build_stub(new_va)
     raw_size = _align(len(stub), layout["file_alignment"])
     if len(stub) > 0x2000:
         raise ValueError("INI autoload payload exceeds two pages")
+    for forbidden in (b"small_ares_hook.log\0", b"[SmallAres] AutoLoad",
+                      b"make_units.log\0", b"\xFF\x15\xBC\x11\x7E\x00",
+                      b"\xFF\x15\xA0\x11\x7E\x00",
+                      b"\xFF\x15\xC0\x11\x7E\x00",
+                      b"\xFF\x15\xE0\x11\x7E\x00"):
+        if forbidden in stub:
+            raise ValueError("INI autoload payload unexpectedly contains logging code")
     if new_raw > len(data):
         data.extend(b"\0" * (new_raw - len(data)))
     data.extend(stub)
     data.extend(b"\0" * (raw_size - len(stub)))
 
     struct.pack_into("<8sIIIIIIHHI", data, new_header,
-                     feature.SECTION_NAME, len(stub), new_rva, raw_size, new_raw,
-                     0, 0, 0, 0, feature.SECTION_CHARACTERISTICS)
+                     INI_SECTION_NAME, len(stub), new_rva, raw_size, new_raw,
+                     0, 0, 0, 0, SECTION_CHARACTERISTICS)
     struct.pack_into("<H", data, layout["file_header"] + 2,
                      layout["section_count"] + 1)
     struct.pack_into("<I", data, layout["optional"] + 56,
@@ -307,13 +315,17 @@ def build_combined_exe(source_path, output_path, features):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", help="input gamemd EXE", default="gamemd_359.exe")
-    parser.add_argument("--output", help="combined output EXE", default="gamemd_359_combined.exe")
+    parser.add_argument("source_pos", nargs="?", help="input gamemd EXE")
+    parser.add_argument("output_pos", nargs="?", help="combined output EXE")
+    parser.add_argument("--source", help="input gamemd EXE")
+    parser.add_argument("--output", help="combined output EXE")
     parser.add_argument("--features", nargs="+", default=DEFAULT_FEATURES,
                         choices=sorted(FEATURES),
                         help="TASK subfolder feature names")
     args = parser.parse_args(argv)
-    result = build_combined_exe(args.source, args.output, args.features)
+    source = args.source or args.source_pos or "gamemd_359.exe"
+    output = args.output or args.output_pos or "gamemd_359_combined.exe"
+    result = build_combined_exe(source, output, args.features)
     print("source:", result["source"])
     print("source sha256:", result["source_sha256"], "(%s)" % result["source_kind"])
     print("jump patches applied:", result["jump_patches_applied"])
