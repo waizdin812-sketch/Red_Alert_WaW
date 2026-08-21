@@ -39,6 +39,36 @@ MAIN_BG = "#2b0b0b"
 COMBO_HEIGHT = 48
 
 
+def _resolve_spawn_locations(position_values, map_maxplayers, rng=None):
+    """Resolve UI position values to zero-based spawn.ini locations."""
+    import random
+
+    participant_count = len(position_values)
+    try:
+        map_capacity = int(map_maxplayers)
+    except (TypeError, ValueError):
+        map_capacity = participant_count
+    map_capacity = max(participant_count, map_capacity)
+
+    available = list(range(map_capacity))
+    assigned = {}
+    for house_index, raw_position in enumerate(position_values):
+        try:
+            position = int(raw_position) - 1
+        except (TypeError, ValueError):
+            continue
+        if position in available:
+            assigned[house_index] = position
+            available.remove(position)
+
+    (rng or random).shuffle(available)
+    for house_index in range(participant_count):
+        if house_index not in assigned:
+            assigned[house_index] = available.pop()
+
+    return [assigned[index] for index in range(participant_count)]
+
+
 class FullMapRenderThread(QThread):
     """后台下载/解压渲染器并生成地图细节图，避免阻塞 Qt 主线程。"""
 
@@ -3090,6 +3120,7 @@ class SinglePlayerWindow(QDialog):
         config = {
             'map_section': section_name,
             'map_name': map_name,
+            'map_maxplayers': entry.get('maxplayers', 8),
             'player': player_info,
             'ai_count': len(ai_configs),
             'ai_configs': ai_configs,
@@ -3136,14 +3167,6 @@ class SinglePlayerWindow(QDialog):
                 if hasattr(self, 'country_list') and 0 <= idx < len(self.country_list):
                     return self.country_list[idx]
                 return '未知'
-
-            def pos_value(v):
-                try:
-                    if not v or v == '随机':
-                        return 0
-                    return int(v)
-                except Exception:
-                    return 0
 
             # Settings header values (mostly defaults from example)
             lines = []
@@ -3420,41 +3443,19 @@ class SinglePlayerWindow(QDialog):
                     lines.append(f'HouseAlly{eng[i]}={allies[i]}')
                 lines.append('')
 
-            # SpawnLocations: 先写用户指定的位置，其余随机分配
+            # SpawnLocations: 地图出生点数量由地图容量决定，与当前参战人数无关。
             lines.append('[SpawnLocations] ; 国家在地图中的位置')
-            total_slots = 1 + ai_count
-            # 可用位置池: 1..total_slots
-            available = list(range(1, total_slots + 1))
-            assigned = {}
-
-            # 玩家位置优先写入（若有效）
-            ppos = pos_value(player.get('position', '随机'))
-            if ppos and 1 <= ppos <= total_slots:
-                assigned[1] = ppos
-                if ppos in available:
-                    available.remove(ppos)
-            else:
-                assigned[1] = None
-
-            # AI 指定位置优先写入（若有效且未被占用）
-            for idx, ai in enumerate(ai_list, start=2):
-                aval = pos_value(ai.get('position', '随机'))
-                if aval and 1 <= aval <= total_slots and aval not in assigned.values():
-                    assigned[idx] = aval
-                    if aval in available:
-                        available.remove(aval)
-                else:
-                    assigned[idx] = None
-
-            # 随机分配剩余位置
-            random.shuffle(available)
-            for house in range(1, total_slots + 1):
-                if assigned.get(house) is None:
-                    assigned[house] = available.pop(0) if available else 0
-
-            # 写入最终位置
-            for house in range(1, total_slots + 1):
-                lines.append(f'Multi{house}={assigned.get(house, 0) - 1}')
+            position_values = [player.get('position', '随机')]
+            position_values.extend(ai.get('position', '随机') for ai in ai_list)
+            spawn_locations = _resolve_spawn_locations(
+                position_values,
+                config.get(
+                    'map_maxplayers',
+                    getattr(self, '_current_maxplayers', len(position_values)),
+                ),
+            )
+            for house, location in enumerate(spawn_locations, start=1):
+                lines.append(f'Multi{house}={location}')
             lines.append('')
 
             # write file
