@@ -39,6 +39,54 @@ MAIN_BG = "#2b0b0b"
 COMBO_HEIGHT = 48
 
 
+def _map_supports_player_count(entry, player_count):
+    """Return whether a map supports the requested player count.
+
+    Most skirmish maps have ``MinPlayers == MaxPlayers``.  PVE maps use a
+    range (for example ``2..3`` or ``2..5``), so comparing only MaxPlayers
+    incorrectly hides them from the 2-player filter.
+    """
+    if player_count is None:
+        return True
+    try:
+        requested = int(player_count)
+        maximum = int(entry.get('maxplayers', 8))
+        minimum = int(entry.get('minplayers', maximum))
+    except (TypeError, ValueError):
+        return False
+    if minimum > maximum:
+        minimum, maximum = maximum, minimum
+    return minimum <= requested <= maximum
+
+
+class _CompositeMixReader:
+    """Read map files from the MIX packages used by the map catalog.
+
+    The stock maps are split between expandmd96.mix and expandmd94.mix.  Keep
+    the existing MixReader-like interface so preview/rendering code can look
+    up a map without knowing which package contains it.
+    """
+
+    def __init__(self, readers):
+        self._readers = tuple(readers)
+        self.hash_map = {}
+        for reader in self._readers:
+            for key, entry in reader.hash_map.items():
+                # Prefer the first package when a key is present in both.
+                self.hash_map.setdefault(key, (reader, entry))
+
+    def filename_to_key(self, name):
+        if not self._readers:
+            raise KeyError(name)
+        return self._readers[0].filename_to_key(name)
+
+    def read(self, entry):
+        if isinstance(entry, tuple) and len(entry) == 2:
+            reader, real_entry = entry
+            return reader.read(real_entry)
+        raise TypeError('invalid composite MIX entry')
+
+
 def _resolve_spawn_locations(position_values, map_maxplayers, rng=None):
     """Resolve UI position values to zero-based spawn.ini locations."""
     import random
@@ -624,7 +672,7 @@ class SinglePlayerWindow(QDialog):
         self.color_list_to_text = color_list_to_text or {}
         self.mix_lang = mix_lang  # langmd.mix 的 MixReader 实例（保留兼容）
         self.mix99 = mix99  # expandmd99.mix 的 MixReader 实例，用于读取 mpmodesmd.ini
-        self._mix_maps = None  # expandmd96.mix 的 MixReader 实例，按需加载，用于读取地图文件提取预览图
+        self._mix_maps = None  # 地图 MIX 读取器（expandmd96/94.mix），按需加载
         self._preview_cache = OrderedDict()  # LRU 缓存（maxlen=30），避免无限增长
         self._preview_cache_maxlen = 30
         self._recomputing = False  # _recompute_uniques 防重入标志，阻断信号风暴
@@ -960,11 +1008,20 @@ class SinglePlayerWindow(QDialog):
                     maxplayers = int(section.get('maxplayers', 8))
                 except Exception:
                     maxplayers = 8
+                try:
+                    # PVE maps expose a supported player range instead of a
+                    # single fixed count (for example MinPlayers=2,
+                    # MaxPlayers=3).  Keep the range with the map entry so
+                    # the UI can filter it correctly.
+                    minplayers = int(section.get('minplayers', maxplayers))
+                except Exception:
+                    minplayers = maxplayers
                 result.append({
                     'name': map_name,
                     'section': section_name,
                     'gamemode': gamemode,
                     'gamemodes': gamemodes,  # 直接保留原始模式名，不再展开难度后缀
+                    'minplayers': minplayers,
                     'maxplayers': maxplayers,
                 })
         except Exception as e:
@@ -1823,10 +1880,10 @@ class SinglePlayerWindow(QDialog):
                 matched = any(g == map_mode_filter or g.startswith(map_mode_filter + '_') for g in gamemodes)
                 if not matched:
                     continue
-            # player_filter: 按最大人数筛选
-            if player_filter is not None:
-                if entry.get('maxplayers', 8) != player_filter:
-                    continue
+            # player_filter: 按地图支持的人数范围筛选。PVE 地图的
+            # MinPlayers/MaxPlayers 通常是一个区间，不能只比较 MaxPlayers。
+            if not _map_supports_player_count(entry, player_filter):
+                continue
             item = QListWidgetItem(entry.get('name', entry.get('section')))
             item.setData(Qt.UserRole, entry.get('section'))
             self.map_list_widget.addItem(item)
@@ -2052,20 +2109,33 @@ class SinglePlayerWindow(QDialog):
 
     def _get_mix_maps(self):
         """
-        按需加载 expandmd96.mix（地图文件所在的 MIX 包）。
-        首次调用时加载并缓存，后续直接返回缓存的 MixReader 实例。
+        按需加载地图所在的 MIX 包。
+
+        常规地图位于 expandmd96.mix，PVE 比赛地图位于 expandmd94.mix；
+        首次调用时将两者合并为一个 MixReader-like 读取器。
         """
         if self._mix_maps is not None:
             return self._mix_maps
 
         try:
             from launcher_lib.utils.basereader import MixReader
-            mix_path = 'expandmd96.mix'
-            if os.path.exists(mix_path):
-                self._mix_maps = MixReader(open(mix_path, 'rb').read())
-                logging.info('[SinglePlayerWindow] 成功加载 expandmd96.mix 用于地图预览')
+            readers = []
+            loaded_paths = []
+            for mix_path in ('expandmd96.mix', 'expandmd94.mix'):
+                if not os.path.exists(mix_path):
+                    logging.warning(
+                        f'[SinglePlayerWindow] {mix_path} 不存在: '
+                        f'{os.path.abspath(mix_path)}')
+                    continue
+                readers.append(MixReader(open(mix_path, 'rb').read()))
+                loaded_paths.append(mix_path)
+
+            if readers:
+                self._mix_maps = _CompositeMixReader(readers)
+                logging.info(
+                    '[SinglePlayerWindow] 成功加载地图预览包: %s',
+                    ', '.join(loaded_paths))
             else:
-                logging.warning(f'[SinglePlayerWindow] expandmd96.mix 不存在: {os.path.abspath(mix_path)}')
                 self._mix_maps = False  # 标记为加载失败，避免重复尝试
         except Exception as e:
             logging.error(f'[SinglePlayerWindow] 加载 expandmd96.mix 失败: {e}')
@@ -3026,7 +3096,10 @@ class SinglePlayerWindow(QDialog):
             candidates = self.filtered_maps
         else:
             target_players = int(self._random_settings.map_random_mode)
-            candidates = [m for m in self.filtered_maps if m.get('maxplayers', 8) == target_players]
+            candidates = [
+                m for m in self.filtered_maps
+                if _map_supports_player_count(m, target_players)
+            ]
 
         if not candidates:
             candidates = self.filtered_maps  # 兜底：使用全部
