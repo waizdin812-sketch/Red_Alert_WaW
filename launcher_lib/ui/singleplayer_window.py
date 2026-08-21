@@ -724,10 +724,10 @@ class SinglePlayerWindow(QDialog):
         # 音效播放器池（每个音效4个播放器轮换，避免mp3解码延迟导致音效丢失）
         # 音效1=下拉框/按钮, 2=地图列表, 3=单选框, 4=slider
         _SOUND_FILES = [
-            os.path.join('src', 'music', 'sound', 'style_14.mp3'),  # 音效1：最短，响应快
-            os.path.join('src', 'music', 'sound', 'style_3.mp3'),   # 音效2：地图列表
-            os.path.join('src', 'music', 'sound', 'style_4.mp3'),   # 音效3：单选框
-            os.path.join('src', 'music', 'sound', 'style_14.mp3'),   # 音效4：slider
+            os.path.join('src', 'music', 'sound', 'dropdown.wav'),  # 音效1：最短，响应快
+            os.path.join('src', 'music', 'sound', 'checkbox.wav'),   # 音效2：地图列表
+            os.path.join('src', 'music', 'sound', 'checkbox.wav'),   # 音效3：单选框
+            os.path.join('src', 'music', 'sound', 'checkbox.wav'),   # 音效4：slider
         ]
         _POOL_SIZE = 4  # 每个音效的播放器数量
         self._sound_pools = []   # list of list: [[p0,p1,p2,p3], [p0,p1,p2,p3], ...]
