@@ -459,16 +459,17 @@ class MultiPlayerWindow(QDialog):
         self.country_list = ['随机'] + list(self.country_mapping.keys())
 
         # 音效播放器池（每个音效4个播放器轮换，避免mp3解码延迟导致音效丢失）
-        # 音效1=下拉框/按钮, 2=地图列表, 3=单选框, 4=slider
+        # 音效1=下拉框, 2=地图列表, 3=单选框, 4=slider, 5=按钮
         _SOUND_FILES = [
-            os.path.join('src', 'music', 'sound', 'dropdown.wav'),  # 音效1：最短，响应快
+            os.path.join('src', 'music', 'sound', 'dropdown.wav'),  # 音效1：下拉框
             os.path.join('src', 'music', 'sound', 'dropdown.wav'),   # 音效2：地图列表
-            os.path.join('src', 'music', 'sound', 'checkbox.wav'),   # 音效3：单选框
+            os.path.join('src', 'music', 'sound', 'umenucl1.wav'),   # 音效3：单选框
             os.path.join('src', 'music', 'sound', '1.wav'),   # 音效4：slider
+            os.path.join('src', 'music', 'sound', 'umenscol.wav'),   # 音效5：按钮
         ]
         _POOL_SIZE = 4  # 每个音效的播放器数量
         self._sound_pools = []   # list of list: [[p0,p1,p2,p3], ...]
-        self._sound_pool_idx = [0, 0, 0, 0]  # 每个音效当前轮到哪个播放器
+        self._sound_pool_idx = [0, 0, 0, 0, 0]  # 每个音效当前轮到哪个播放器
         self._sound_players = []  # 兼容旧代码（不再使用）
         self._sound_idx = 0
         try:
@@ -514,7 +515,7 @@ class MultiPlayerWindow(QDialog):
         logging.info('[MultiPlayerWindow] 网络状态监控定时器已启动（每5秒检查一次）')
 
     def _play_sound(self, idx=1):
-        """播放指定编号的点击音效（1=下拉框/按钮, 2=地图列表, 3=单选框, 4=slider）
+        """播放指定编号的点击音效（1=下拉框, 2=地图列表, 3=单选框, 4=slider, 5=按钮）
         策略：立即停止该音效的所有播放器，然后用第一个播放器播放，
         确保用户快速点击时不会堆积延迟，始终播放最新一次操作的音效。
         """
@@ -683,13 +684,13 @@ class MultiPlayerWindow(QDialog):
 
         self._btn_create_room = QPushButton("创建房间")
         self._btn_create_room.setStyleSheet(RA_BUTTON_STYLE)
-        self._btn_create_room.clicked.connect(self._play_sound)
+        self._btn_create_room.clicked.connect(lambda: self._play_sound(5))
         self._btn_create_room.clicked.connect(self._on_create_room)
         top_row.addWidget(self._btn_create_room)
 
         self._btn_refresh = QPushButton("刷新列表")
         self._btn_refresh.setStyleSheet(RA_BUTTON_STYLE)
-        self._btn_refresh.clicked.connect(self._play_sound)
+        self._btn_refresh.clicked.connect(lambda: self._play_sound(5))
         self._btn_refresh.clicked.connect(self._on_refresh_rooms)
         top_row.addWidget(self._btn_refresh)
 
@@ -765,7 +766,7 @@ class MultiPlayerWindow(QDialog):
         self._btn_join_room = QPushButton("加入房间")
         self._btn_join_room.setStyleSheet(RA_BUTTON_STYLE)
         self._btn_join_room.setEnabled(False)   # 默认禁用，选中房间后才启用
-        self._btn_join_room.clicked.connect(self._play_sound)
+        self._btn_join_room.clicked.connect(lambda: self._play_sound(5))
         self._btn_join_room.clicked.connect(self._on_join_room)
         join_btn_row.addWidget(self._btn_join_room)
         room_panel_layout.addLayout(join_btn_row)
@@ -803,7 +804,7 @@ class MultiPlayerWindow(QDialog):
         btn_lobby_send = QPushButton("发送")
         btn_lobby_send.setStyleSheet(RA_BUTTON_STYLE)
         btn_lobby_send.setMaximumWidth(80)
-        btn_lobby_send.clicked.connect(self._play_sound)
+        btn_lobby_send.clicked.connect(lambda: self._play_sound(5))
         btn_lobby_send.clicked.connect(self._on_send_lobby_chat)
         chat_input_row.addWidget(btn_lobby_send)
         chat_widget_layout.addLayout(chat_input_row)
@@ -987,7 +988,7 @@ class MultiPlayerWindow(QDialog):
         btn_send = QPushButton("发送")
         btn_send.setStyleSheet(RA_BUTTON_STYLE)
         btn_send.setMaximumWidth(80)
-        btn_send.clicked.connect(lambda: self._play_sound(1))
+        btn_send.clicked.connect(lambda: self._play_sound(5))
         btn_send.clicked.connect(self._on_send_chat)
         chat_input_row.addWidget(btn_send)
         chat_layout.addLayout(chat_input_row)
@@ -1009,7 +1010,7 @@ class MultiPlayerWindow(QDialog):
         room_header.addStretch()
         self._btn_leave_room = QPushButton("离开房间")
         self._btn_leave_room.setStyleSheet(RA_BUTTON_STYLE)
-        self._btn_leave_room.clicked.connect(lambda: self._play_sound(1))
+        self._btn_leave_room.clicked.connect(lambda: self._play_sound(5))
         self._btn_leave_room.clicked.connect(self._on_leave_room)
         room_header.addWidget(self._btn_leave_room)
         right_layout.addLayout(room_header)
@@ -1211,14 +1212,14 @@ class MultiPlayerWindow(QDialog):
 
         self._btn_ready = QPushButton("准备")
         self._btn_ready.setStyleSheet(READY_BUTTON_STYLE)
-        self._btn_ready.clicked.connect(lambda: self._play_sound(1))
+        self._btn_ready.clicked.connect(lambda: self._play_sound(5))
         self._btn_ready.clicked.connect(self._on_toggle_ready)
         bottom_row.addWidget(self._btn_ready)
 
         self._btn_start_game = QPushButton("开始游戏")
         self._btn_start_game.setStyleSheet(START_BUTTON_STYLE)
         self._btn_start_game.setEnabled(False)
-        self._btn_start_game.clicked.connect(lambda: self._play_sound(1))
+        self._btn_start_game.clicked.connect(lambda: self._play_sound(5))
         self._btn_start_game.clicked.connect(self._on_start_game)
         bottom_row.addWidget(self._btn_start_game)
 

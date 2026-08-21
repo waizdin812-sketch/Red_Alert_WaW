@@ -722,16 +722,17 @@ class SinglePlayerWindow(QDialog):
                   _avail.y() + (_avail.height() - _h) // 2)
 
         # 音效播放器池（每个音效4个播放器轮换，避免mp3解码延迟导致音效丢失）
-        # 音效1=下拉框/按钮, 2=地图列表, 3=单选框, 4=slider
+        # 音效1=下拉框, 2=地图列表, 3=单选框, 4=slider, 5=按钮
         _SOUND_FILES = [
-            os.path.join('src', 'music', 'sound', 'dropdown.wav'),  # 音效1：最短，响应快
-            os.path.join('src', 'music', 'sound', 'checkbox.wav'),   # 音效2：地图列表
-            os.path.join('src', 'music', 'sound', 'checkbox.wav'),   # 音效3：单选框
-            os.path.join('src', 'music', 'sound', 'checkbox.wav'),   # 音效4：slider
+            os.path.join('src', 'music', 'sound', 'dropdown.wav'),  # 音效1：下拉框
+            os.path.join('src', 'music', 'sound', 'utab.wav'),   # 音效2：地图列表
+            os.path.join('src', 'music', 'sound', 'umenucl1.wav'),   # 音效3：单选框
+            os.path.join('src', 'music', 'sound', 'umenucl1.wav'),   # 音效4：slider
+            os.path.join('src', 'music', 'sound', 'umenscol.wav'),   # 音效5：按钮
         ]
         _POOL_SIZE = 4  # 每个音效的播放器数量
         self._sound_pools = []   # list of list: [[p0,p1,p2,p3], [p0,p1,p2,p3], ...]
-        self._sound_pool_idx = [0, 0, 0, 0]  # 每个音效当前轮到哪个播放器
+        self._sound_pool_idx = [0, 0, 0, 0, 0]  # 每个音效当前轮到哪个播放器
         try:
             from PyQt5 import QtMultimedia
             from PyQt5.QtCore import QUrl
@@ -968,7 +969,7 @@ class SinglePlayerWindow(QDialog):
         self.move(frame.topLeft())
 
     def _play_sound(self, idx=1):
-        """播放指定编号的点击音效（1=下拉框/按钮, 2=地图列表, 3=单选框, 4=slider）
+        """播放指定编号的点击音效（1=下拉框, 2=地图列表, 3=单选框, 4=slider, 5=按钮）
         策略：立即停止该音效的所有播放器，然后用第一个播放器播放，
         确保用户快速点击时不会堆积延迟，始终播放最新一次操作的音效。
         """
@@ -1272,7 +1273,7 @@ class SinglePlayerWindow(QDialog):
                 background: rgba(60,15,15,0.95);
             }
         """)
-        self._settings_btn.clicked.connect(lambda: self._play_sound(1))
+        self._settings_btn.clicked.connect(lambda: self._play_sound(5))
         self._settings_btn.clicked.connect(self._open_random_settings)
 
         # ------ 右上：玩家和AI配置 ------
@@ -1638,7 +1639,7 @@ class SinglePlayerWindow(QDialog):
                     stop:0.5 rgba(160, 120, 0, 255), stop:1 rgba(100, 60, 0, 255));
             }
         """)
-        self._load_save_btn.clicked.connect(lambda: self._play_sound(1))
+        self._load_save_btn.clicked.connect(lambda: self._play_sound(5))
         self._load_save_btn.clicked.connect(self._show_save_load_page)
         btn_layout.addWidget(self._load_save_btn)
 
@@ -1665,7 +1666,7 @@ class SinglePlayerWindow(QDialog):
                     stop:0.5 rgba(170, 0, 0, 255), stop:1 rgba(100, 0, 0, 255));
             }
         """)
-        self.start_btn.clicked.connect(lambda: self._play_sound(1))
+        self.start_btn.clicked.connect(lambda: self._play_sound(5))
         self.start_btn.clicked.connect(self._on_start_game)
         btn_layout.addWidget(self.start_btn)
 
@@ -1717,7 +1718,7 @@ class SinglePlayerWindow(QDialog):
 
     def _on_settings_close(self):
         """随机设置页面点击确定/取消后回到主界面。"""
-        self._play_sound(1)
+        self._play_sound(5)
         self._root_stack.setCurrentIndex(0)
 
     def _on_map_random_toggled(self, state):
@@ -3479,10 +3480,18 @@ class SinglePlayerWindow(QDialog):
             else:
                 # 为“随机”或“无”的参与者分配小队标签
                 available_labels = list(explicit_labels) if explicit_labels else ['A', 'B']
-                actual_player_team = (
-                    player_team if not _is_random(player_team)
-                    else random.choice(available_labels)
-                )
+                if not _is_random(player_team):
+                    actual_player_team = player_team
+                else:
+                    # 未指定玩家小队时，优先分配未被 AI 明确占用的小队。
+                    # 否则“玩家=无、AI=B”会因候选集合只有 B 而错误同队。
+                    preferred_labels = [
+                        label for label in ('A', 'B', 'C', 'D')
+                        if label not in explicit_labels
+                    ]
+                    actual_player_team = random.choice(
+                        preferred_labels or available_labels
+                    )
                 for i in ai_indices:
                     t = ai_team_vals[i]
                     if _is_random(t):
@@ -3516,9 +3525,11 @@ class SinglePlayerWindow(QDialog):
                 for h in team:
                     house_to_allies[h] = [x - 1 for x in team if x != h]
 
-            # 写入每个 AI（Multi2..MultiN）的 Alliances 节（仅当有盟友时写入）
+            # 写入所有参与者（Multi1..MultiN）的 Alliances 节（仅当有盟友时写入）。
+            # Multi1 是玩家；遗漏该节会导致玩家能攻击盟友，而盟友不会把玩家
+            # 视为友军，联盟关系变成单向的。
             eng = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
-            for idx in range(2, total + 1):
+            for idx in range(1, total + 1):
                 allies = house_to_allies.get(idx, [])
                 if not allies:
                     continue
