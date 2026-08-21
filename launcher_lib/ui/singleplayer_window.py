@@ -2138,7 +2138,7 @@ class SinglePlayerWindow(QDialog):
             else:
                 self._mix_maps = False  # 标记为加载失败，避免重复尝试
         except Exception as e:
-            logging.error(f'[SinglePlayerWindow] 加载 expandmd96.mix 失败: {e}')
+            logging.error(f'[SinglePlayerWindow] 加载地图预览 MIX 失败: {e}')
             self._mix_maps = False
 
         return self._mix_maps
@@ -2158,8 +2158,19 @@ class SinglePlayerWindow(QDialog):
         if not mix_maps:
             return None
 
-        # 使用公共模块获取带位置标记的预览图
+        # 使用公共模块获取带位置标记的预览图。部分地图的 PreviewPack
+        # 使用当前纯 Python 解压器无法处理的 LZO 变体，此时回退到已有
+        # CNCMaps 渲染器，确保资源存在时仍能显示缩略图。
         pixmap = get_map_preview_with_positions(mix_maps, section_name)
+        if pixmap is None:
+            try:
+                rendered = self._render_full_map(section_name)
+                if rendered is not None and not rendered.isNull():
+                    pixmap = rendered.scaled(
+                        400, 300, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            except Exception as exc:
+                logging.warning(
+                    f'[SinglePlayerWindow] 地图预览回退渲染失败 ({section_name}): {exc}')
         if pixmap:
             # LRU 淘汰：超过上限时移除最早插入的项
             while len(self._preview_cache) >= self._preview_cache_maxlen:
