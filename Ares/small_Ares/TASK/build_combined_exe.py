@@ -168,6 +168,11 @@ def _load_ini_feature():
     return _load_module(path, "combined_ini_autoload")
 
 
+def _load_randomset_feature():
+    path = os.path.join(HERE, "randomset", "patch_randomset.py")
+    return _load_module(path, "combined_randomset")
+
+
 def _validate_ini_compatibility(data, layout):
     for va, expected in INI_CODE_SIGNATURES.items():
         offset = _rva_to_offset(layout, va - layout["image_base"])
@@ -240,11 +245,71 @@ def _append_ini_autoload(data):
     return len(stub)
 
 
+def _append_randomset(data):
+    """Append the deterministic RNG bootstrap and hook InitRandom."""
+    feature = _load_randomset_feature()
+    layout = _pe_layout(data)
+    section_name = feature.SECTION_NAME
+    if any(section["name"] == section_name for section in layout["sections"]):
+        raise ValueError("input already contains the .rsrng feature section")
+
+    hook_offset = _rva_to_offset(
+        layout, feature.HOOK_VA - layout["image_base"])
+    actual_hook = bytes(data[hook_offset:hook_offset + len(feature.EXPECTED_HOOK)])
+    if actual_hook != feature.EXPECTED_HOOK:
+        raise ValueError(
+            "randomset hook mismatch at 0x%08X: expected %s, got %s" %
+            (feature.HOOK_VA, feature.EXPECTED_HOOK.hex(" "), actual_hook.hex(" ")))
+
+    new_header = layout["section_table"] + layout["section_count"] * 40
+    first_raw = min(section["raw_offset"] for section in layout["sections"])
+    if new_header + 40 > first_raw or any(data[new_header:new_header + 40]):
+        raise ValueError("PE headers have no empty slot for .rsrng")
+
+    last_virtual_end = max(
+        section["virtual_address"] + max(section["virtual_size"], section["raw_size"])
+        for section in layout["sections"])
+    last_raw_end = max(
+        section["raw_offset"] + section["raw_size"]
+        for section in layout["sections"])
+    if last_raw_end != len(data):
+        raise ValueError("input has overlay data; refusing to move it")
+
+    new_rva = _align(last_virtual_end, layout["section_alignment"])
+    new_raw = _align(last_raw_end, layout["file_alignment"])
+    new_va = layout["image_base"] + new_rva
+    stub = feature.build_stub(new_va)
+    raw_size = _align(len(stub), layout["file_alignment"])
+    if len(stub) > 0x2000:
+        raise ValueError("randomset payload exceeds two pages")
+    if new_raw > len(data):
+        data.extend(b"\0" * (new_raw - len(data)))
+    data.extend(stub)
+    data.extend(b"\0" * (raw_size - len(stub)))
+
+    struct.pack_into("<8sIIIIIIHHI", data, new_header,
+                     section_name, len(stub), new_rva, raw_size, new_raw,
+                     0, 0, 0, 0, feature.SECTION_CHARACTERISTICS)
+    struct.pack_into("<H", data, layout["file_header"] + 2,
+                     layout["section_count"] + 1)
+    struct.pack_into("<I", data, layout["optional"] + 56,
+                     _align(new_rva + len(stub), layout["section_alignment"]))
+    data[hook_offset:hook_offset + 5] = b"\xE9" + struct.pack(
+        "<i", new_va - (feature.HOOK_VA + 5))
+
+    checksum_offset = layout["optional"] + 64
+    struct.pack_into("<I", data, checksum_offset, 0)
+    struct.pack_into("<I", data, checksum_offset,
+                     _pe_checksum(bytes(data), checksum_offset))
+    return len(stub)
+
+
 FEATURES = {
     "ini_auto_loading": _append_ini_autoload,
+    "randomset": _append_randomset,
 }
 
-DEFAULT_FEATURES = ["ini_auto_loading"]
+DEFAULT_FEATURES = ["ini_auto_loading", "randomset"]
 
 
 def build_combined_exe(source_path, output_path, features):
