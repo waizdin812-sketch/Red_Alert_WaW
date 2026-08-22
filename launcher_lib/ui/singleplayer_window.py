@@ -1943,11 +1943,19 @@ class SinglePlayerWindow(QDialog):
     def _show_save_load_page(self):
         """点击"载入储存游戏"按钮：切换到存档读取页面并刷新列表"""
         self._root_stack.setCurrentIndex(2)
+        host = self.window()
+        back_btn = getattr(host, '_singleplayer_embed_back_btn', None)
+        if back_btn is not None:
+            back_btn.setText('← 返回单人游戏')
         self._save_load_page.populate_save_list()
 
     def _on_save_load_back(self):
-        """从存档读取页面返回主界面"""
+        """从存档读取页面返回单人游戏配置界面"""
         self._root_stack.setCurrentIndex(0)
+        host = self.window()
+        back_btn = getattr(host, '_singleplayer_embed_back_btn', None)
+        if back_btn is not None:
+            back_btn.setText('← 返回主菜单')
 
     def _on_settings_close(self):
         """随机设置页面点击确定/取消后回到主界面。"""

@@ -32,7 +32,7 @@ class SaveLoadPage(QWidget):
 
     信号：
         game_start_requested(dict): 用户点击"载入游戏"时发射，携带存档信息
-        back_requested(): 用户点击"← 返回"时发射
+        back_requested(): 用户点击"返回"时发射
     """
 
     game_start_requested = pyqtSignal(dict)
@@ -57,7 +57,7 @@ class SaveLoadPage(QWidget):
         page_layout.addWidget(title_label)
 
         # 提示
-        hint_label = QLabel("请选择一个存档后，点击右下角\"载入游戏\"按钮")
+        hint_label = QLabel("")
         hint_label.setFont(QFont("SimSun", 11))
         hint_label.setStyleSheet("color: #aaaaaa;")
         hint_label.setAlignment(Qt.AlignCenter)
@@ -86,15 +86,16 @@ class SaveLoadPage(QWidget):
             }
         """)
         self._save_list_widget.setMinimumHeight(300)
+        self._save_list_widget.setFixedWidth(820)
         self._save_list_widget.currentRowChanged.connect(self._on_selection_changed)
-        page_layout.addWidget(self._save_list_widget, stretch=1)
+        page_layout.addWidget(self._save_list_widget, stretch=1, alignment=Qt.AlignHCenter)
 
         # 底部按钮栏
         btn_layout = QHBoxLayout()
         btn_layout.addStretch()
 
         # 返回按钮
-        back_btn = QPushButton("← 返回")
+        back_btn = QPushButton("返回")
         back_btn.setMinimumSize(120, 45)
         back_btn.setFont(QFont("SimSun", 13, QFont.Bold))
         back_btn.setStyleSheet("""
@@ -146,7 +147,6 @@ class SaveLoadPage(QWidget):
         self._load_game_btn.clicked.connect(self._on_load_selected_save)
         self._load_game_btn.setEnabled(False)
         btn_layout.addWidget(self._load_game_btn)
-
         page_layout.addLayout(btn_layout, 0)
 
     def _on_selection_changed(self, row):

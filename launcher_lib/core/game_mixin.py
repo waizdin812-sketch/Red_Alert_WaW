@@ -395,9 +395,11 @@ class GameMixin:
             sp.setStyleSheet('')
             sp.setStyleSheet(sp_style)
 
-        # 2. 创建嵌入容器：背景由 SinglePlayerWindow 根层统一绘制
+        # 2. 创建嵌入容器：背景由 SinglePlayerWindow 根层统一绘制。
+        # 容器必须透明，否则会把 optionsbg.png 完全盖住。
         embed_container = QWidget()
-        embed_container.setStyleSheet('background-color: #0d0d1a;')
+        embed_container.setAttribute(QtCore.Qt.WA_TranslucentBackground)
+        embed_container.setStyleSheet('background: transparent;')
         embed_layout = QVBoxLayout(embed_container)
         embed_layout.setContentsMargins(0, 0, 0, 0)
         embed_layout.setSpacing(0)
@@ -419,7 +421,19 @@ class GameMixin:
             ' font: 10pt "Microsoft YaHei"; padding: 2px 12px; }'
             'QPushButton:hover { background: #330000; }'
         )
-        back_btn.clicked.connect(self._exit_embedded_singleplayer)
+        def _on_singleplayer_embed_return():
+            # The save page is a child view of the single-player screen. Its
+            # top-left back button should leave the save page first, while
+            # the same button on the normal view still leaves to the menu.
+            root_stack = getattr(sp, '_root_stack', None)
+            if root_stack is not None and root_stack.currentIndex() == 2:
+                root_stack.setCurrentIndex(0)
+                back_btn.setText('← 返回主菜单')
+            else:
+                self._exit_embedded_singleplayer()
+
+        back_btn.clicked.connect(_on_singleplayer_embed_return)
+        self._singleplayer_embed_back_btn = back_btn
         top_layout.addWidget(back_btn)
         top_layout.addStretch()
         embed_layout.addWidget(top_bar)
