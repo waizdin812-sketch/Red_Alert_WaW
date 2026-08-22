@@ -156,7 +156,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         frameless_enabled = self.user_config.get('enable_frameless_window', 1)
         self.ui.checkBox_3.setChecked(frameless_enabled == 1)
         # 连接无边框窗口复选框事件
-        self.ui.checkBox_3.stateChanged.connect(self._on_frameless_window_changed)
+        self. ui.checkBox_3.stateChanged.connect(self._on_frameless_window_changed)
 
         # 第5.5步：安装自定义标题栏（必须在 setupUi 之后）
         if self.user_config.get('enable_frameless_window', 1):

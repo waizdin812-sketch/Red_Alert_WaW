@@ -36,6 +36,65 @@ class GameMemoryReader:
     def reset_timeline_tracking(self):
         self._timeline_unit_registry.clear()
 
+    def _find_victim_by_last_attacker(
+            self, attacker_address, units=None, kill_value=0,
+            last_attacker_index=None):
+        """Resolve a victim by the live TechnoClass attacker backlink.
+
+        The veterancy hook sometimes exposes a zero/stale victim pointer. The
+        game still writes the killer address to the victim's ``+0x1A0`` field,
+        so scanning the units from the same snapshot provides a more useful
+        address-to-address match than guessing from time alone.
+        """
+        if not attacker_address or self.pm is None:
+            return {}
+        if last_attacker_index is None:
+            last_attacker_index = {}
+            for unit in units or []:
+                address = unit.get('address')
+                if not address or address == attacker_address:
+                    continue
+                try:
+                    last_attacker = self.pm.read_int(address + 0x1A0)
+                except Exception:
+                    continue
+                if last_attacker:
+                    last_attacker_index.setdefault(last_attacker, []).append(unit)
+        matches = list(last_attacker_index.get(attacker_address, ()))
+        if not matches:
+            return {}
+
+        # Prefer a dead/near-dead match, then the unit whose cost best fits
+        # the veterancy value recorded by the kill hook.
+        matches.sort(key=lambda unit: (
+            0 if unit.get('current_health', 1) <= 0 else 1,
+            abs(float(unit.get('cost', 0) or 0) - float(kill_value or 0)),
+        ))
+        return matches[0]
+
+    def _read_unit_identity(self, address):
+        """Read a unit's stable type name while its TechnoClass is still valid."""
+        if not address or self.pm is None:
+            return {}
+        try:
+            type_ptr = self.pm.read_int(address + 0x6C4)
+            if not type_ptr or type_ptr <= 0x10000:
+                return {}
+            raw_name = self.pm.read_bytes(type_ptr + 0x24, 32)
+            if not raw_name:
+                return {}
+            name = raw_name.split(b'\x00', 1)[0].decode('ascii', errors='ignore').strip()
+            if not name:
+                return {}
+            cost = 0
+            try:
+                cost = self.pm.read_int(type_ptr + 0x610)
+            except Exception:
+                pass
+            return {'address': address, 'name': name, 'cost': cost}
+        except Exception:
+            return {}
+
     # 不可用的进程状态集合：zombie（僵尸）和 stopped（挂起/崩溃）均视为不可用
     # _DEAD_STATUSES = {psutil.STATUS_ZOMBIE, psutil.STATUS_STOPPED}
 
@@ -1313,7 +1372,7 @@ class GameMemoryReader:
         time_address = self.pm.base_address + 0x68ED84
         return self.pm.read_int(time_address)
 
-    def get_current_game_info_v2(self, name_mapping=None, kill_monitor=None, rulesmd_value=None, artmd_value=None):
+    def get_current_game_info_v2(self, name_mapping=None, kill_monitor=None, death_hook=None, rulesmd_value=None, artmd_value=None):
         """获取当前时刻的游戏快照
         
         返回当前时间点下场上所有单位的实时状态，包括血量、星级、击杀价值等。
@@ -1384,6 +1443,23 @@ class GameMemoryReader:
             all_players_address=all_players_address, is_lan=is_lan,
             include_all_players=True
         )
+        death_events = []
+        if death_hook is not None and getattr(death_hook, 'installed', False):
+            # Keep the shellcode's proximity fallback limited to units that can
+            # actually cause unattributed damage. Direct kills are recorded by
+            # address regardless of this table.
+            hook_units = []
+            for unit in infantry_list + vehicle_list + aircraft_list + building_list:
+                if not (unit.get('has_radiation_weapon') or unit.get('has_anim_damage_weapon')):
+                    continue
+                try:
+                    x = self.pm.read_int(unit['address'] + 0x9C)
+                    y = self.pm.read_int(unit['address'] + 0xA0)
+                    hook_units.append((unit['address'], x, y))
+                except Exception:
+                    continue
+            death_hook.update_units(hook_units)
+            death_events = death_hook.poll_events()
         my_address = self._get_current_human_player_address(all_players_address)
         own_lists = {
             'infantry': [u for u in infantry_list if u.get('side_address') == my_address],
@@ -1405,19 +1481,72 @@ class GameMemoryReader:
                 stats.get('unit_address'): stats
                 for stats in kill_monitor.get_all_stats().values()
             }
+        last_attacker_index = {}
+        if kill_events and self.pm is not None:
+            for unit in unit_by_address.values():
+                address = unit.get('address')
+                if not address:
+                    continue
+                try:
+                    last_attacker = self.pm.read_int(address + 0x1A0)
+                except Exception:
+                    continue
+                if last_attacker:
+                    last_attacker_index.setdefault(last_attacker, []).append(unit)
+        # DeathHook gives the exact victim address. Pair events by attacker;
+        # when several kills arrive in one poll, use the victim cost as a
+        # stable secondary key instead of leaving every event unresolved.
+        death_by_attacker = {}
+        for death in death_events:
+            attacker_addr = death.get('attacker_addr')
+            victim_addr = death.get('victim_addr')
+            if attacker_addr and victim_addr:
+                death_by_attacker.setdefault(attacker_addr, []).append(death)
+
+        def _victim_info(address):
+            if not address:
+                return {}
+            return (
+                unit_by_address.get(address)
+                or previous_units.get(address)
+                or registered_by_address.get(address)
+                or {}
+            )
+
         timeline_kill_events = []
         for event in kill_events:
             attacker = unit_by_address.get(event.get('unit_address'), {})
-            victim = previous_units.get(event.get('victim_addr'), {})
+            victim_addr = event.get('victim_addr') or 0
+            if not victim_addr:
+                candidates = death_by_attacker.get(event.get('unit_address'), [])
+                if candidates:
+                    kill_value = float(event.get('kill_value') or 0)
+                    if len(candidates) == 1:
+                        chosen = candidates.pop(0)
+                    else:
+                        def _distance(candidate):
+                            info = _victim_info(candidate.get('victim_addr'))
+                            cost = float(info.get('cost') or 0)
+                            return abs(cost - kill_value) if cost and kill_value else 0
+                        chosen = min(candidates, key=_distance)
+                        candidates.remove(chosen)
+                    victim_addr = chosen.get('victim_addr') or 0
+            victim = _victim_info(victim_addr)
+            if not victim and victim_addr:
+                victim = self._read_unit_identity(victim_addr)
             if not victim:
-                victim = unit_by_address.get(event.get('victim_addr'), {})
-            if not victim:
-                victim = registered_by_address.get(event.get('victim_addr'), {})
+                victim = self._find_victim_by_last_attacker(
+                    event.get('unit_address'),
+                    kill_value=event.get('kill_value', 0),
+                    last_attacker_index=last_attacker_index,
+                )
             attacker_id = str(event.get('unit_name', '')).lower()
             victim_id = str(victim.get('name') or victim.get('unit_name') or '').lower()
             timeline_kill_events.append({
                 'time': current_time,
                 'player_address': hex(attacker.get('side_address')) if attacker.get('side_address') else '',
+                'attacker_address': hex(event.get('unit_address', 0)) if event.get('unit_address') else '',
+                'victim_address': hex(victim.get('address') or victim_addr) if (victim.get('address') or victim_addr) else '',
                 'attacker_id': attacker_id,
                 'attacker_name': name_mapping.get(attacker_id, event.get('unit_name', attacker_id)) if name_mapping else event.get('unit_name', attacker_id),
                 'victim_id': victim_id,
@@ -1429,6 +1558,8 @@ class GameMemoryReader:
                 'name': unit.get('name', ''),
                 'cost': unit.get('cost', 0),
                 'side_address': unit.get('side_address'),
+                'address': address,
+                'type': unit.get('type', ''),
             }
             for address, unit in unit_by_address.items()
         })

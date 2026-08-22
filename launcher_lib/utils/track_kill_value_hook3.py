@@ -586,6 +586,7 @@ class DeathHook:
         self.mem_addr = 0
         self.original_bytes = b''
         self.installed = False
+        self.read_index = 0
 
     def install(self, verbose=True):
         if self.installed:
@@ -647,10 +648,17 @@ class DeathHook:
         write_mem(self.handle, DEATH_HOOK_ADDRESS, hook_bytes)
 
         self.installed = True
+        # Start reading after any slots left by a previous process/session.
+        self.read_index = self.read_stats().get('kill_write_idx', 0)
         if verbose:
             print(f"  [DeathHook] ✅ 安装成功！Hook 点: 0x{DEATH_HOOK_ADDRESS:08X}（CE 验证的死亡处理调用点）")
             print(f"  [DeathHook] 原理：在死亡处理函数调用前，检查并修复 [victim+0x1A0] 攻击者归属")
         return True
+
+    def poll_events(self):
+        """Return new death events without exposing the ring-buffer cursor."""
+        events, self.read_index = self.poll_kill_events(self.read_index)
+        return events
 
     def _build_cave_code(self):
         """
@@ -760,10 +768,25 @@ class DeathHook:
         # test eax, eax
         code += b'\x85\xC0'
 
-        # jnz @done（先占位）
+        # jnz @direct_record（普通直接击杀已有攻击者地址）
         jnz_done_pos = len(code)
-        code += b'\x0F\x85\x00\x00\x00\x00'  # jnz rel32（6字节，支持长跳转）
+        code += b'\x0F\x85\x00\x00\x00\x00'
+        skip_direct_pos = len(code)
+        code += b'\xE9\x00\x00\x00\x00'
+        direct_record_pos = len(code)
+        code += b'\x51'
+        code += b'\x8B\x0D' + struct.pack('<I', pm + DH_OFF_KILL_WRITE_IDX)
+        code += b'\x83\xE1' + bytes([DEATH_KILL_SLOTS - 1])
+        code += b'\xC1\xE1\x03'
+        code += b'\x81\xC1' + struct.pack('<I', pm + DH_OFF_KILL_BUF)
+        code += b'\x89\x31'
+        code += b'\x89\x41\x04'
+        code += b'\xFF\x05' + struct.pack('<I', pm + DH_OFF_KILL_WRITE_IDX)
+        code += b'\x59'
+        direct_jmp_pos = len(code)
+        code += b'\xE9\x00\x00\x00\x00'
 
+        animation_pos = len(code)
         # inc dword [pm + DH_OFF_TRIGGER_COUNT]
         code += b'\xFF\x05' + struct.pack('<I', pm + DH_OFF_TRIGGER_COUNT)
 
@@ -937,8 +960,10 @@ class DeathHook:
 
         # ── @done（有攻击者时直接跳到这里）──
         done_pos = len(code)
-        # 回填 jnz @done
-        struct.pack_into('<i', code, jnz_done_pos + 2, done_pos - (jnz_done_pos + 6))
+        # 回填 jnz @direct_record，并让无攻击者分支跳过直接记录块
+        struct.pack_into('<i', code, jnz_done_pos + 2, direct_record_pos - (jnz_done_pos + 6))
+        struct.pack_into('<i', code, skip_direct_pos + 1, animation_pos - (skip_direct_pos + 5))
+        struct.pack_into('<i', code, direct_jmp_pos + 1, done_pos - (direct_jmp_pos + 5))
         # 回填 jz @done（unit_count == 0）
         struct.pack_into('<i', code, jz_done_pos + 2, done_pos - (jz_done_pos + 6))
 

@@ -1,4 +1,4 @@
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from PyQt5.QtCore import QPoint, QRectF, Qt, pyqtSignal
 from PyQt5.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
@@ -48,6 +48,42 @@ def _final_player_score(data):
         if isinstance(stats, dict) and stats.get('score') is not None:
             return stats.get('score')
     return None
+
+
+def _death_candidates(data):
+    """Collect unit IDs whose recorded health reached zero at each frame."""
+    sources = data.get('player_records') or {}
+    if not sources:
+        sources = {'current': data}
+    candidates = defaultdict(list)
+    for player_data in sources.values():
+        if not isinstance(player_data, dict):
+            continue
+        for category in UNIT_CATEGORIES:
+            units = player_data.get(category) or {}
+            if not isinstance(units, dict):
+                continue
+            for unit_id, unit_data in units.items():
+                if not isinstance(unit_data, dict):
+                    continue
+                display_name = str(unit_data.get('name') or unit_id)
+                instances = unit_data.get('all_keys') or {}
+                if not isinstance(instances, dict):
+                    continue
+                for trends in instances.values():
+                    if not isinstance(trends, dict):
+                        continue
+                    health = _number_points(trends.get('health_trend'))
+                    previous = None
+                    for frame_time, value in health:
+                        if previous is not None and previous > 0 and value <= 0:
+                            candidates[int(round(frame_time))].append({
+                                'id': str(unit_id).lower(),
+                                'name': display_name,
+                            })
+                            break
+                        previous = value
+    return candidates
 
 
 def build_timeline_model(data):
@@ -104,6 +140,12 @@ def build_timeline_model(data):
         })
 
     exact_kills = data.get('kill_events') or []
+    death_candidates = _death_candidates(data)
+    unresolved_kill_counts = Counter(
+        int(round(float(kill.get('time'))))
+        for kill in exact_kills
+        if isinstance(kill, dict) and not kill.get('victim_id')
+    )
     for kill in exact_kills:
         if not isinstance(kill, dict):
             continue
@@ -111,13 +153,28 @@ def build_timeline_model(data):
             frame_time = float(kill.get('time'))
         except (TypeError, ValueError):
             continue
-        victim_name = str(kill.get('victim_name') or '未知单位')
+        victim_id = str(kill.get('victim_id') or '').lower()
+        victim_name = str(kill.get('victim_name') or '')
+        if not victim_id:
+            # Older records omitted the victim address/ID. A same-frame
+            # health transition is the strongest information still available
+            # in those files, so consume each candidate only once.
+            frame_key = int(round(frame_time))
+            candidates = death_candidates.get(frame_key, [])
+            if len(candidates) == 1 and unresolved_kill_counts[frame_key] == 1:
+                candidate = candidates.pop(0)
+                victim_id = candidate['id']
+                victim_name = candidate['name']
+        if not victim_name:
+            victim_name = '未知单位'
         attacker_name = str(kill.get('attacker_name') or '未知单位')
         kill_value = int(round(float(kill.get('kill_value', 0) or 0)))
         events.append({
             'kind': 'kill',
             'time': frame_time,
-            'icon_id': str(kill.get('victim_id') or kill.get('attacker_id') or '').lower(),
+            # A kill marker represents the destroyed unit. Never substitute
+            # the attacker's cameo when victim resolution is unavailable.
+            'icon_id': victim_id,
             'label': f'击杀 {victim_name}',
             'tooltip': f'{attacker_name} 击杀 {victim_name}\n击杀价值：${kill_value:,}',
         })
@@ -143,7 +200,9 @@ def build_timeline_model(data):
                         events.append({
                             'kind': 'kill',
                             'time': frame_time,
-                            'icon_id': str(unit_id).lower(),
+                            # Legacy records only identify the attacker, so
+                            # showing its icon as the victim would be wrong.
+                            'icon_id': '',
                             'label': f'击杀 +${int(delta):,}',
                             'tooltip': f'{attacker_name} 产生击杀\n击杀价值增加：${int(delta):,}\n旧战绩未记录被击杀单位名称',
                         })
@@ -234,6 +293,28 @@ class TimelineCanvas(QWidget):
 
     def wheelEvent(self, event):
         if self._scroll_area is not None:
+            pixel_delta = event.pixelDelta()
+            angle_delta = event.angleDelta()
+            # Touchpads report pixel deltas (and, on some platforms, a
+            # non-zero scroll phase). Treat those as direct scrolling so a
+            # two-finger horizontal gesture moves the timeline instead of
+            # changing its zoom level.
+            try:
+                is_gesture = event.phase() != Qt.NoScrollPhase
+            except AttributeError:
+                is_gesture = False
+            if not pixel_delta.isNull() or is_gesture:
+                dx = pixel_delta.x() or angle_delta.x()
+                dy = pixel_delta.y() or angle_delta.y()
+                self._scroll_area.scroll_by(dx, dy)
+                event.accept()
+                return
+            # A horizontal wheel/trackpad delta is scrolling, even when the
+            # platform does not expose pixelDelta or a scroll phase.
+            if angle_delta.x():
+                self._scroll_area.scroll_by(angle_delta.x(), angle_delta.y())
+                event.accept()
+                return
             self._scroll_area.zoom_at(event.pos().x(), event.angleDelta().y())
             event.accept()
             return
@@ -509,6 +590,15 @@ class TimelineScrollArea(QScrollArea):
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         canvas.set_scroll_area(self)
+
+    def scroll_by(self, dx=0, dy=0):
+        """Scroll by a touchpad/wheel delta in content coordinates."""
+        if dx:
+            bar = self.horizontalScrollBar()
+            bar.setValue(bar.value() - int(dx))
+        if dy:
+            bar = self.verticalScrollBar()
+            bar.setValue(bar.value() - int(dy))
 
     def zoom_at(self, canvas_x, wheel_delta):
         if wheel_delta == 0:

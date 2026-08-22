@@ -47,6 +47,7 @@ class BattleTimelineModelTests(unittest.TestCase):
         self.assertTrue(any(event['label'].startswith('初始：') for event in model['events']))
         self.assertTrue(any(event['label'] == '中型坦克' for event in model['events']))
         kill = next(event for event in model['events'] if event['kind'] == 'kill')
+        self.assertEqual('e1', kill['icon_id'])
         self.assertIn('动员兵', kill['label'])
         self.assertIn('$100', kill['tooltip'])
 
@@ -72,7 +73,32 @@ class BattleTimelineModelTests(unittest.TestCase):
         kill = next(event for event in model['events'] if event['kind'] == 'kill')
 
         self.assertEqual('击杀 +$500', kill['label'])
+        self.assertEqual('', kill['icon_id'])
         self.assertIn('旧战绩未记录', kill['tooltip'])
+
+    def test_exact_kill_never_falls_back_to_attacker_icon(self):
+        data = {
+            'start_time': 100,
+            'end_time': 500,
+            'money_trend': [],
+            'vehicle': {},
+            'infantry': {},
+            'aircraft': {},
+            'building': {},
+            'kill_events': [{
+                'time': 300,
+                'attacker_id': 'mtnk',
+                'attacker_name': '中型坦克',
+                'victim_id': '',
+                'victim_name': '未知单位',
+                'kill_value': 100,
+            }],
+        }
+
+        model = build_timeline_model(data)
+        kill = next(event for event in model['events'] if event['kind'] == 'kill')
+
+        self.assertEqual('', kill['icon_id'])
 
     def test_slim_record_has_no_timeline(self):
         self.assertIsNone(build_timeline_model({'_is_slim': True}))

@@ -29,7 +29,7 @@ from launcher_lib.utils.jizhiduqu3 import (
     GameMemoryReader
 )
 from launcher_lib.utils.track_kill_value_hook3 import (
-    KillValueMonitor, get_process_id, PROCESS_ALL_ACCESS
+    KillValueMonitor, DeathHook, get_process_id, PROCESS_ALL_ACCESS
 )
 import ctypes
 import threading
@@ -455,6 +455,7 @@ class GameDetectThread(QThread):
         self.gamemory_reader = None  # 延迟到 run() 子线程中初始化，避免 _kill_zombie_process 阻塞主线程
         self._gamemd_exe_name = window.paths.gamemd_exe if window else 'gamemd.exe'
         self.kill_monitor = None  # 击杀价值监控器
+        self.death_hook = None     # 精确记录死亡单位地址的 Hook
         self.process_handle = None  # 进程句柄
         # 汇总数据结构
         self.game_summary = None
@@ -513,6 +514,14 @@ class GameDetectThread(QThread):
                 logging.error("[KillMonitor] Hook 安装失败")
                 self._cleanup_kill_monitor()
                 return False
+            self.death_hook = DeathHook(self.process_handle)
+            if not self.death_hook.install(verbose=False):
+                logging.warning('[KillMonitor] DeathHook 安装失败，受害者地址将仅使用经验 Hook/内存回退')
+                log_warning('[threads.py] GameDetectThread: DeathHook 安装失败，时间线无法精确解析被击杀单位', force=True)
+                self.death_hook = None
+            else:
+                logging.info('[KillMonitor] DeathHook 安装成功，已启用精确受害者记录')
+                log_info('[threads.py] GameDetectThread: DeathHook 安装成功，已启用精确受害者记录', force=True)
             logging.info("[KillMonitor] Hook 安装成功，击杀价値监控已启动")
             log_info('[threads.py] GameDetectThread._init_kill_monitor: Hook 安装成功')
             return True
@@ -528,6 +537,9 @@ class GameDetectThread(QThread):
                 self.kill_monitor.uninstall(verbose=False)
                 self.kill_monitor = None
                 logging.info("[KillMonitor] Hook 已卸载")
+            if self.death_hook is not None:
+                self.death_hook.uninstall(verbose=False)
+                self.death_hook = None
             if self.process_handle is not None:
                 kernel32 = ctypes.windll.kernel32
                 kernel32.CloseHandle(self.process_handle)
@@ -951,7 +963,8 @@ class GameDetectThread(QThread):
                         # 第一次快照
                         snapshot = self.gamemory_reader.get_current_game_info_v2(
                             name_mapping=self.name_mapping,
-                            kill_monitor=self.kill_monitor
+                            kill_monitor=self.kill_monitor,
+                            death_hook=self.death_hook,
                         )
                         self._update_summary(snapshot)
                         
@@ -991,7 +1004,8 @@ class GameDetectThread(QThread):
                         pid_check_fail_count = 0  # 游戏正常进行，重置失败计数
                         snapshot = self.gamemory_reader.get_current_game_info_v2(
                             name_mapping=self.name_mapping,
-                            kill_monitor=self.kill_monitor
+                            kill_monitor=self.kill_monitor,
+                            death_hook=self.death_hook,
                         )
                         self._update_summary(snapshot)
                     elif (1 <= val1 <= 8) and val2 == 264: # 结算界面（单机/联机均适用）
