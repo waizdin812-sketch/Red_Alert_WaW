@@ -555,6 +555,8 @@ class ClickableSlider(QSlider):
     This avoids platform/style-dependent behavior where clicking the groove
     performs page-step jumps or cannot reach exact ends due to margins.
     """
+    clicked = pyqtSignal()
+
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton:
             try:
@@ -579,6 +581,10 @@ class ClickableSlider(QSlider):
             minv = self.minimum(); maxv = self.maximum()
             val = int(round(minv + ratio * (maxv - minv)))
             self.setValue(val)
+            # QSlider does not consistently emit sliderReleased for a groove
+            # click (as opposed to a real handle drag).  Expose the user
+            # action explicitly so click sounds are reliable on every style.
+            self.clicked.emit()
             event.accept()
         super().mousePressEvent(event)
 
@@ -1205,9 +1211,12 @@ class SinglePlayerWindow(QDialog):
             i = max(0, min(idx - 1, len(self._sound_pools) - 1))
             pool = self._sound_pools[i]
             # 停止所有播放器（清除任何未完成的播放），然后用第一个立即播放
-            for p in pool:
-                p.stop()
-            pool[0].play()
+            player_index = self._sound_pool_idx[i] % len(pool)
+            self._sound_pool_idx[i] = (player_index + 1) % len(pool)
+            player = pool[player_index]
+            player.stop()
+            player.setPosition(0)
+            player.play()
         except Exception:
             pass
 
@@ -1742,7 +1751,7 @@ class SinglePlayerWindow(QDialog):
                     vl.setText(str(v))
 
             slider.valueChanged.connect(_on_change)
-            slider.sliderReleased.connect(lambda: self._play_sound(4))
+            slider.clicked.connect(lambda: self._play_sound(4))
 
             # 组装：label + slider框 + value框（slider框和value框紧挨，无间距）
             item = QWidget()
