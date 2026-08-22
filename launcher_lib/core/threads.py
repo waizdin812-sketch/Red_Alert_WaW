@@ -440,11 +440,15 @@ class OnlineThread(QThread):
 
 
 class GameDetectThread(QThread):
-    def __init__(self, rulesmd_value, csf_value):
+    def __init__(self, rulesmd_value, csf_value, session_ini_path=None):
         super().__init__()
         self.running = True
         self.rulesmd_value = rulesmd_value  # 原始务rulesmd数据，用于名称映射
         self.csf_value = csf_value
+        # The launcher supplies the exact INI used for this session (for
+        # single-player this is spawn.ini).  RA2MD.INI may contain stale menu
+        # values and must not override it.
+        self.session_ini_path = session_ini_path
         self.name_mapping = None  # 延迟到 run() 开始时构建，避免阻塞主线程启动        log_info('[threads.py] GameDetectThread.__init__: 游戏检测线程初始化')
         self.dat_reader = DatReader(key=window.paths.dat_reader_key if window else b'wawisverygood',
                                      secret=window.paths.dat_reader_secret if window else 'wawisverygoodcc')
@@ -555,9 +559,12 @@ class GameDetectThread(QThread):
             'infantry': {},
             'aircraft': {},
             'building': {},
+            # Per-player full-history records; top-level fields remain the
+            # current player's record for backward compatibility.
+            'player_records': {},
         }
 
-    def _update_summary(self, snapshot):
+    def _update_summary(self, snapshot, target_summary=None):
         """将一次快照数据合并到汇总数据中
         
         只保留关键值变化的时间点（相邻值相同则不记录）。
@@ -568,22 +575,23 @@ class GameDetectThread(QThread):
         参数:
             snapshot: get_current_game_info_v2 返回的快照字典
         """
-        if snapshot is None or self.game_summary is None:
+        summary = target_summary if target_summary is not None else self.game_summary
+        if snapshot is None or summary is None:
             return
         
         current_time = snapshot['current_time']
         
         # 更新 start_time（取最小值）
-        if self.game_summary['start_time'] is None:
+        if summary['start_time'] is None:
             log_info('[threads.py] 检测到游戏开始时间为 {}'.format(current_time), force=True)
-            self.game_summary['start_time'] = current_time
+            summary['start_time'] = current_time
         
         # 更新 end_time（取最大值）
-        self.game_summary['end_time'] = current_time
+        summary['end_time'] = current_time
         
         # 更新金钱趋势（只记录变化点）
         money = snapshot['current_money']
-        money_trend = self.game_summary['money_trend']
+        money_trend = summary['money_trend']
         if not money_trend:
             money_trend.append([current_time, money])
         elif money_trend[-1][1] != money:
@@ -599,7 +607,7 @@ class GameDetectThread(QThread):
         
         for summary_key, snapshot_key in type_mapping.items():
             current_units = snapshot.get(snapshot_key, {})
-            summary_units = self.game_summary[summary_key]
+            summary_units = summary[summary_key]
             
             # ── 收集当前快照中本类型所有存活的地址 ──
             current_alive_addrs = set(current_units.keys())
@@ -703,6 +711,36 @@ class GameDetectThread(QThread):
                         k_trend.append([current_time, kill_value])
                     elif k_trend[-1][1] != kill_value:
                         k_trend.append([current_time, kill_value])
+
+        # Store the same trend format for every teammate and opponent.  The
+        # recursive call updates only the selected player's summary.
+        if target_summary is None:
+            player_records = self.game_summary.setdefault('player_records', {})
+            for player_key, player_snapshot in snapshot.get('player_records', {}).items():
+                player_summary = player_records.setdefault(player_key, {
+                    'player_address': player_key,
+                    'player_name': player_snapshot.get('player_name', ''),
+                    'country': player_snapshot.get('country', ''),
+                    'map_position': player_snapshot.get('map_position'),
+                    'player_type': player_snapshot.get('player_type', ''),
+                    'is_human': player_snapshot.get('is_human', False),
+                    'is_current_player_controlled': player_snapshot.get('is_current_player_controlled', False),
+                    'start_time': None,
+                    'end_time': None,
+                    'money_trend': [],
+                    'vehicle': {},
+                    'infantry': {},
+                    'aircraft': {},
+                    'building': {},
+                })
+                self._update_summary({
+                    'current_time': current_time,
+                    'current_money': player_snapshot.get('current_money', 0),
+                    'current_vehicle': player_snapshot.get('vehicle', {}),
+                    'current_infantry': player_snapshot.get('infantry', {}),
+                    'current_aircraft': player_snapshot.get('aircraft', {}),
+                    'current_building': player_snapshot.get('building', {}),
+                }, target_summary=player_summary)
 
     def run(self):
         log_info('[threads.py] GameDetectThread.run: 游戏检测线程开始运行', force=True)
@@ -831,16 +869,36 @@ class GameDetectThread(QThread):
                         logging.info(f"[Pymem] 玩家已进入游戏（连续{IN_GAME_CONFIRM_THRESHOLD}次确认通过）")
                         logging.info("[状态机] RUNNING → IN_GAME（多重验证通过）")
                         if ingame_base_iniinfo is None: # 加载玩家的当前INI配制
+                            # RA2MD.INI is a persistent menu cache.  For a
+                            # launcher-started single-player session, use the
+                            # exact spawn.ini that was just generated.
                             ingame_base_iniinfo = parse_ini_to_dict(window.paths.ra2md_ini)
-                            current_player_country = ingame_base_iniinfo['MultiPlayer']['Side']
+                            session_settings = {}
+                            if self.session_ini_path and os.path.exists(self.session_ini_path):
+                                try:
+                                    session_settings = parse_ini_to_dict(self.session_ini_path).get('Settings', {})
+                                except Exception as e:
+                                    logging.warning(f'[threads.py] 无法读取本局 session INI: {e}')
+
+                            current_player_country = session_settings.get('Side') or ingame_base_iniinfo['MultiPlayer']['Side']
+                            current_player_country = str(current_player_country)
+                            if ';' in current_player_country:
+                                side_value, side_comment = current_player_country.split(';', 1)
+                                # spawn.ini writes the numeric side followed
+                                # by the human-readable country in a comment.
+                                current_player_country = side_comment.strip() or side_value.strip()
+                            else:
+                                current_player_country = current_player_country.strip()
                             current_player_country = current_player_country.lower()
-                            current_game_mode = ingame_base_iniinfo['MultiPlayer']['GameMode']
+                            current_game_mode = session_settings.get('GameMode') or ingame_base_iniinfo['MultiPlayer']['GameMode']
                             current_map_index = ingame_base_iniinfo['Skirmish']['ScenIndex']
-                            current_start_money = ingame_base_iniinfo['Skirmish']['Credits']
-                            current_game_speed = ingame_base_iniinfo['Skirmish']['GameSpeed']
-                            current_start_unitconut = ingame_base_iniinfo['Skirmish']['UnitCount']
+                            current_start_money = session_settings.get('Credits') or ingame_base_iniinfo['Skirmish']['Credits']
+                            current_game_speed = session_settings.get('GameSpeed') or ingame_base_iniinfo['Skirmish']['GameSpeed']
+                            current_start_unitconut = session_settings.get('UnitCount') or ingame_base_iniinfo['Skirmish']['UnitCount']
                             enemy_country_mode = ingame_base_iniinfo['Skirmish']['Slot01'][0]
                             start_game_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                            source_name = self.session_ini_path or window.paths.ra2md_ini
+                            logging.info(f"[Pymem] 本局配置来源: {source_name}, 国家={current_player_country}, GameMode={current_game_mode}")
                             logging.info("[Pymem] 当前国家：" + current_player_country)
                         
                         # 初始化击杀价值监控器

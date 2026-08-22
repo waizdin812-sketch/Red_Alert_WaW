@@ -1305,9 +1305,40 @@ class PlayinfoSystem(QMainWindow):
         pass
 
     def get_duiju_name(self, data):
-        name = data['start_game_time']
-        name += '_' + self.country_map[data['country']]
+        name = str(data.get('start_game_time', ''))
+        name += '_' + self._country_display_name(data.get('country'))
         return name
+
+    def _country_key(self, country):
+        """Return the canonical rules country key for old/new record values."""
+        value = str(country or '').strip()
+        if not value:
+            return ''
+
+        # Records written before spawn.ini support used the rules key, while
+        # newer records may contain the localized CSF name from spawn.ini.
+        for key, display in self.country_map.items():
+            if key in ('all', 'gdi', 'nod', 'thirdside'):
+                continue
+            if value == str(key) or value.casefold() == str(key).casefold():
+                return key
+            if value == str(display) or value.casefold() == str(display).casefold():
+                return key
+        return value
+
+    def _country_display_name(self, country):
+        """Resolve a record country safely, preserving unknown localized names."""
+        value = str(country or '').strip()
+        if not value:
+            return '未知国家'
+
+        key = self._country_key(value)
+        display = self.country_map.get(key)
+        if display:
+            return display
+
+        # An unknown/custom country can already be a localized display name.
+        return value
         
     def change_bottom_combo(self):
         """左栏筛选条件变化时，同步刷新对局选择下拉框"""
@@ -1325,9 +1356,9 @@ class PlayinfoSystem(QMainWindow):
             country_flag, map_flag, diff_flag, map_diff_flag, money_flag = 0, 0, 0, 0, 0 
             if selected[0] == 'all':
                 country_flag = 1
-            elif selected[0] in ['gdi', 'nod', 'thirdside'] and data['country'] in self.side_map[selected[0]]:
+            elif selected[0] in ['gdi', 'nod', 'thirdside'] and self._country_key(data.get('country')) in self.side_map[selected[0]]:
                 country_flag = 1
-            elif selected[0] == data['country']:
+            elif selected[0] == self._country_key(data.get('country')):
                 country_flag = 1
             
             if selected[1] == 'all':
@@ -1524,12 +1555,12 @@ class PlayinfoSystem(QMainWindow):
         for case in self.all_data:
             # ===== 国家 =====
             if '全部' not in country:
-                if self.country_map.get(case.get("country"), "") != country:
+                if self._country_display_name(case.get("country")) != country:
                     continue
             else:
                 label = self.country_remap[country]
                 if label != 'all':
-                    casecountry = case.get("country")
+                    casecountry = self._country_key(case.get("country"))
                     if casecountry not in self.side_map[label]:
                         continue
             # ===== 地图 =====

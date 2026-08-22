@@ -559,9 +559,14 @@ class GameMemoryReader:
             return None
 
 
-    def get_money(self):
+    def get_money(self, player_address=None):
         if not self._check_pymem():
             return None
+        if player_address is not None:
+            try:
+                return self.pm.read_int(player_address + 0x30C)
+            except Exception:
+                return None
         base_address = self.pm.base_address + 0x683D4C
         offsets = [0x30C]
         
@@ -690,7 +695,7 @@ class GameMemoryReader:
                 return addr
         return None
 
-    def get_vehicle_list(self, all_players_address=None, is_lan=False, rules_weapons=None):
+    def get_vehicle_list(self, all_players_address=None, is_lan=False, rules_weapons=None, include_all_players=False):
         """获取当前场上所有属于人类玩家的坦克列表
         
         参数:
@@ -731,7 +736,7 @@ class GameMemoryReader:
             side_for_value = self.pm.read_int(value + 0x21c)
             if side_for_value not in all_players_address:
                 continue
-            if side_for_value != my_address:
+            if side_for_value != my_address and not include_all_players:
                 continue
             # 获取单位名称，坦克单位的类型列表的偏移是6c4
             unit_type_list = self.pm.read_int(value + 0x6c4)
@@ -788,7 +793,7 @@ class GameMemoryReader:
             })
         return result
 
-    def get_infantry_list(self, all_players_address=None, is_lan=False, rules_weapons=None):
+    def get_infantry_list(self, all_players_address=None, is_lan=False, rules_weapons=None, include_all_players=False):
         """获取当前场上所有属于人类玩家的步兵列表
         
         参数:
@@ -829,7 +834,7 @@ class GameMemoryReader:
             side_for_value = self.pm.read_int(value + 0x21c)
             if side_for_value not in all_players_address: # 如果当前的步兵不属于玩家和AI
                 continue
-            if side_for_value != my_address: # 如果当前的步兵不属于玩家
+            if side_for_value != my_address and not include_all_players: # 如果当前的步兵不属于玩家
                 continue
             # 获取单位名称，步兵单位的类型列表的偏移是6c0
             unit_type_list = self.pm.read_int(value + 0x6c0)
@@ -891,7 +896,7 @@ class GameMemoryReader:
             })
         return result
 
-    def get_building_list(self, all_players_address=None, is_lan=False, rules_weapons=None):
+    def get_building_list(self, all_players_address=None, is_lan=False, rules_weapons=None, include_all_players=False):
         """获取当前场上所有属于人类玩家的建筑列表
 
         参数:
@@ -933,7 +938,7 @@ class GameMemoryReader:
             side_for_value = self.pm.read_int(value + 0x21c)
             if side_for_value not in all_players_address:
                 continue
-            if side_for_value != my_address:
+            if side_for_value != my_address and not include_all_players:
                 continue
             # 获取单位名称，建筑单位的类型列表的偏移是520
             unit_type_list = self.pm.read_int(value + 0x520)
@@ -982,7 +987,7 @@ class GameMemoryReader:
             })
         return result
     
-    def get_aircraft_list(self, all_players_address=None, is_lan=False):
+    def get_aircraft_list(self, all_players_address=None, is_lan=False, include_all_players=False):
         """获取当前场上所有属于人类玩家的飞机列表
         
         参数:
@@ -1023,7 +1028,7 @@ class GameMemoryReader:
             side_for_value = self.pm.read_int(value + 0x21c)
             if side_for_value not in all_players_address:
                 continue
-            if side_for_value != my_address:
+            if side_for_value != my_address and not include_all_players:
                 continue
             # 获取单位名称，飞机单位的类型列表的偏移是6C4
             unit_type_list = self.pm.read_int(value + 0x6C4)
@@ -1342,10 +1347,31 @@ class GameMemoryReader:
             rules_weapons = GameMemoryReader.parse_weapons_from_rules(rulesmd_value, artmd_value=artmd_value)
 
         # ── 获取各类单位的实时快照 ──
-        infantry_list = self.get_infantry_list(all_players_address=all_players_address, is_lan=is_lan, rules_weapons=rules_weapons)
-        vehicle_list = self.get_vehicle_list(all_players_address=all_players_address, is_lan=is_lan, rules_weapons=rules_weapons)
-        building_list = self.get_building_list(all_players_address=all_players_address, is_lan=is_lan, rules_weapons=rules_weapons)
-        aircraft_list = self.get_aircraft_list(all_players_address=all_players_address, is_lan=is_lan)
+        # Read all factions once for the match-history recorder.  The normal
+        # callers of these helpers still default to the current human player.
+        infantry_list = self.get_infantry_list(
+            all_players_address=all_players_address, is_lan=is_lan,
+            rules_weapons=rules_weapons, include_all_players=True
+        )
+        vehicle_list = self.get_vehicle_list(
+            all_players_address=all_players_address, is_lan=is_lan,
+            rules_weapons=rules_weapons, include_all_players=True
+        )
+        building_list = self.get_building_list(
+            all_players_address=all_players_address, is_lan=is_lan,
+            rules_weapons=rules_weapons, include_all_players=True
+        )
+        aircraft_list = self.get_aircraft_list(
+            all_players_address=all_players_address, is_lan=is_lan,
+            include_all_players=True
+        )
+        my_address = self._get_current_human_player_address(all_players_address)
+        own_lists = {
+            'infantry': [u for u in infantry_list if u.get('side_address') == my_address],
+            'vehicle': [u for u in vehicle_list if u.get('side_address') == my_address],
+            'building': [u for u in building_list if u.get('side_address') == my_address],
+            'aircraft': [u for u in aircraft_list if u.get('side_address') == my_address],
+        }
 
         # ── 注册新单位到击杀监控器 ──
         if kill_monitor is not None:
@@ -1401,13 +1427,44 @@ class GameMemoryReader:
             return result
 
         # ── 构建快照 ──
+        player_records = {}
+        for player_address, player_info in all_players_address.items():
+            player_key = hex(player_address)
+            player_records[player_key] = {
+                'player_address': player_key,
+                'player_name': player_info.get('player_name', ''),
+                'country': player_info.get('country_name', ''),
+                'map_position': player_info.get('map_position'),
+                'player_type': player_info.get('player_type', ''),
+                'is_human': bool(player_info.get('is_human', False)),
+                'is_current_player_controlled': bool(player_info.get('is_current_player_controlled', False)),
+                'current_money': self.get_money(player_address),
+                'vehicle': build_unit_dict(
+                    [u for u in vehicle_list if u.get('side_address') == player_address],
+                    has_kill_value=True,
+                ),
+                'infantry': build_unit_dict(
+                    [u for u in infantry_list if u.get('side_address') == player_address],
+                    has_kill_value=True,
+                ),
+                'aircraft': build_unit_dict(
+                    [u for u in aircraft_list if u.get('side_address') == player_address],
+                    has_kill_value=False,
+                ),
+                'building': build_unit_dict(
+                    [u for u in building_list if u.get('side_address') == player_address],
+                    has_kill_value=False,
+                ),
+            }
+
         snapshot = {
             'current_time': current_time,
             'current_money': money,
-            'current_vehicle': build_unit_dict(vehicle_list, has_kill_value=True),
-            'current_infantry': build_unit_dict(infantry_list, has_kill_value=True),
-            'current_aircraft': build_unit_dict(aircraft_list, has_kill_value=False),
-            'current_building': build_unit_dict(building_list, has_kill_value=False),
+            'current_vehicle': build_unit_dict(own_lists['vehicle'], has_kill_value=True),
+            'current_infantry': build_unit_dict(own_lists['infantry'], has_kill_value=True),
+            'current_aircraft': build_unit_dict(own_lists['aircraft'], has_kill_value=False),
+            'current_building': build_unit_dict(own_lists['building'], has_kill_value=False),
+            'player_records': player_records,
         }
 
         return snapshot

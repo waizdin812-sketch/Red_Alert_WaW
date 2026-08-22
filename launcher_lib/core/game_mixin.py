@@ -507,7 +507,11 @@ class GameMixin:
 
         # 创建新的检测线程，启用一次性模式（完成一轮游戏后自动退出）
         from launcher_lib.core.threads import GameDetectThread
-        self.game_thread = GameDetectThread(self.rulesmd_value, self.csf_value)
+        self.game_thread = GameDetectThread(
+            self.rulesmd_value,
+            self.csf_value,
+            session_ini_path=os.path.join(os.getcwd(), 'spawn.ini'),
+        )
         self.game_thread.enable_one_shot()
         self.game_thread.start()
         log_info('[game_mixin.py] _on_singleplayer_start: 一次性游戏检测线程已启动', force=True)
@@ -540,7 +544,11 @@ class GameMixin:
 
         # 创建新的检测线程，启用一次性模式
         from launcher_lib.core.threads import GameDetectThread
-        self.game_thread = GameDetectThread(self.rulesmd_value, self.csf_value)
+        self.game_thread = GameDetectThread(
+            self.rulesmd_value,
+            self.csf_value,
+            session_ini_path=os.path.join(os.getcwd(), 'spawn.ini'),
+        )
         self.game_thread.enable_one_shot()
         self.game_thread.start()
         log_info('[game_mixin.py] _on_multiplayer_start: 一次性游戏检测线程已启动', force=True)
