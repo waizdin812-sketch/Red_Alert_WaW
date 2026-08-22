@@ -3465,13 +3465,17 @@ class SinglePlayerWindow(QDialog):
             # 先将"随机"小队解析为具体标签，避免将不同小队的 AI 误归为同一阵营
             resolved_teams = {}  # {house_idx: team_label}
 
-            # 收集所有已使用的明确小队标签，用于"随机"分配
+            team_label_order = ('A', 'B', 'C', 'D')
+
+            # 收集所有已使用的明确小队标签，用于给“无”小队选择合理的默认阵营
             explicit_labels = set()
             if not _is_random(player_team):
                 explicit_labels.add(player_team)
+            explicit_ai_labels = set()
             for i, t in ai_team_vals.items():
                 if not _is_random(t):
                     explicit_labels.add(t)
+                    explicit_ai_labels.add(t)
 
             # 玩家和所有 AI 都选择“无”时，固定玩家为 A、所有 AI 为 B。
             # 这样默认配置必然形成清晰的玩家阵营与 AI 阵营，不会随机同队。
@@ -3483,24 +3487,36 @@ class SinglePlayerWindow(QDialog):
                 actual_player_team = 'A'
                 resolved_teams.update({i: 'B' for i in ai_indices})
             else:
-                # 为“随机”或“无”的参与者分配小队标签
-                available_labels = list(explicit_labels) if explicit_labels else ['A', 'B']
                 if not _is_random(player_team):
                     actual_player_team = player_team
                 else:
                     # 未指定玩家小队时，优先分配未被 AI 明确占用的小队。
-                    # 否则“玩家=无、AI=B”会因候选集合只有 B 而错误同队。
+                    # 否则“玩家=无、AI=B”会错误同队。
                     preferred_labels = [
-                        label for label in ('A', 'B', 'C', 'D')
+                        label for label in team_label_order
                         if label not in explicit_labels
                     ]
-                    actual_player_team = random.choice(
-                        preferred_labels or available_labels
+                    actual_player_team = preferred_labels[0] if preferred_labels else team_label_order[0]
+
+                # 未设置小队的 AI 默认归入玩家的敌对小队。
+                # 例如：玩家和一个 AI 选 A，其余 AI 选“无”时，其余 AI 应归到 B，
+                # 而不是继续随机进 A，避免误判成“玩家与所有 AI 同队”。
+                enemy_labels = [
+                    label for label in team_label_order
+                    if label in explicit_ai_labels and label != actual_player_team
+                ]
+                if enemy_labels:
+                    default_ai_team = enemy_labels[0]
+                else:
+                    default_ai_team = next(
+                        label for label in team_label_order
+                        if label != actual_player_team
                     )
+
                 for i in ai_indices:
                     t = ai_team_vals[i]
                     if _is_random(t):
-                        resolved_teams[i] = random.choice(available_labels)
+                        resolved_teams[i] = default_ai_team
                     else:
                         resolved_teams[i] = t
 
