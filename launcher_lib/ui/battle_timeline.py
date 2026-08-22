@@ -4,6 +4,7 @@ from PyQt5.QtCore import QPoint, QRectF, Qt, pyqtSignal
 from PyQt5.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
 from PyQt5.QtWidgets import (
     QFrame,
+    QComboBox,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -32,18 +33,21 @@ def _number_points(points):
     return sorted(result)
 
 
-def _final_player_score(data):
+def _final_player_score(data, selected_player=None):
     gameover = data.get('gameover_player_info') or {}
     if not gameover:
         return None
 
-    player_name = ''
-    for player in (data.get('player_records') or {}).values():
-        if player.get('is_current_player_controlled'):
-            player_name = str(player.get('player_name', ''))
-            break
+    player_name = str((selected_player or {}).get('player_name', ''))
+    if not player_name:
+        for player in (data.get('player_records') or {}).values():
+            if player.get('is_current_player_controlled'):
+                player_name = str(player.get('player_name', ''))
+                break
     if player_name and player_name in gameover:
         return gameover[player_name].get('score')
+    if selected_player is not None:
+        return None
     for stats in gameover.values():
         if isinstance(stats, dict) and stats.get('score') is not None:
             return stats.get('score')
@@ -86,9 +90,52 @@ def _death_candidates(data):
     return candidates
 
 
-def build_timeline_model(data):
+def _timeline_player_options(data):
+    """Return stable player choices for the timeline selector."""
+    records = data.get('player_records') or {}
+    if not isinstance(records, dict):
+        return []
+    current_key = next(
+        (key for key, value in records.items()
+         if isinstance(value, dict) and value.get('is_current_player_controlled')),
+        None,
+    )
+    current_team = records.get(current_key, {}).get('team') if current_key else None
+    options = []
+    for key, record in records.items():
+        if not isinstance(record, dict):
+            continue
+        is_current = key == current_key or bool(record.get('is_current_player_controlled'))
+        if is_current:
+            role = '玩家自己'
+        elif record.get('role') == 'teammate' or (
+                current_team is not None and record.get('team') == current_team):
+            role = '队友'
+        else:
+            # Older records do not contain alliance/team metadata. They can
+            # still be selected individually, but cannot safely be called an ally.
+            role = '对手'
+        name = str(record.get('player_name') or record.get('country') or key)
+        options.append({'key': key, 'label': f'{role} · {name}', 'role': role})
+    options.sort(key=lambda item: (0 if item['role'] == '玩家自己' else 1 if item['role'] == '队友' else 2, item['label']))
+    return options
+
+
+def build_timeline_model(data, player_key=None):
     if not isinstance(data, dict) or data.get('_is_slim'):
         return None
+    selected_player = None
+    if player_key is not None:
+        selected_player = (data.get('player_records') or {}).get(player_key)
+        if isinstance(selected_player, dict):
+            # Keep player_records intact for death-candidate matching, while
+            # switching all player-owned lanes to the selected player's data.
+            data = dict(data)
+            for category in UNIT_CATEGORIES:
+                data[category] = selected_player.get(category) or {}
+            data['money_trend'] = selected_player.get('money_trend') or []
+            data['score_trend'] = selected_player.get('score_trend') or []
+            data['kill_events'] = selected_player.get('kill_events') or []
     try:
         start_time = float(data.get('start_time', 0) or 0)
         end_time = float(data.get('end_time', start_time) or start_time)
@@ -209,7 +256,7 @@ def build_timeline_model(data):
 
     money = _number_points(data.get('money_trend'))
     score = _number_points(data.get('score_trend'))
-    final_score = _final_player_score(data)
+    final_score = _final_player_score(data, selected_player)
     if final_score is not None and (not score or score[-1][0] < end_time):
         try:
             score.append((end_time, float(final_score)))
@@ -621,6 +668,8 @@ class BattleTimelinePage(QWidget):
     def __init__(self, icon_provider, parent=None):
         super().__init__(parent)
         self._model = None
+        self._battle_data = None
+        self._selected_player_key = None
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 14, 16, 14)
         root.setSpacing(10)
@@ -637,6 +686,16 @@ class BattleTimelinePage(QWidget):
         title_box.addWidget(self.subtitle)
         toolbar.addLayout(title_box)
         toolbar.addStretch()
+
+        player_label = QLabel('查看玩家')
+        player_label.setStyleSheet("color: #c7ccda; font: 10pt 'Microsoft YaHei';")
+        toolbar.addWidget(player_label)
+        self.player_combo = QComboBox()
+        self.player_combo.setMinimumWidth(190)
+        self.player_combo.setFixedHeight(34)
+        self.player_combo.setToolTip('选择要显示的玩家时间线')
+        self.player_combo.currentIndexChanged.connect(self._on_player_changed)
+        toolbar.addWidget(self.player_combo)
 
         self.zoom_out_btn = QToolButton()
         self.zoom_out_btn.setText('-')
@@ -667,18 +726,36 @@ class BattleTimelinePage(QWidget):
 
         self.setStyleSheet("""
             BattleTimelinePage { background: #0d1016; }
-            QPushButton, QToolButton {
+            QPushButton, QToolButton, QComboBox {
                 background: #202530; color: #e8ebf2;
                 border: 1px solid #3a4150; border-radius: 5px;
                 padding: 5px 10px; font: 10pt 'Microsoft YaHei';
             }
-            QPushButton:hover, QToolButton:hover { background: #303746; border-color: #68738a; }
+            QPushButton:hover, QToolButton:hover, QComboBox:hover { background: #303746; border-color: #68738a; }
+            QComboBox QAbstractItemView { background: #202530; color: #e8ebf2; selection-background-color: #3d4960; }
             QScrollBar:horizontal { height: 14px; background: #151922; }
             QScrollBar::handle:horizontal { background: #4b5568; min-width: 50px; border-radius: 5px; }
         """)
 
     def set_battle(self, data, battle_name=''):
-        self._model = build_timeline_model(data)
+        self._battle_data = data
+        self.player_combo.blockSignals(True)
+        self.player_combo.clear()
+        options = _timeline_player_options(data or {})
+        for option in options:
+            self.player_combo.addItem(option['label'], option['key'])
+        self.player_combo.blockSignals(False)
+        if options:
+            current_index = next(
+                (index for index, option in enumerate(options)
+                 if option['role'] == '玩家自己'),
+                0,
+            )
+            self.player_combo.setCurrentIndex(current_index)
+            self._selected_player_key = options[current_index]['key']
+        else:
+            self._selected_player_key = None
+        self._model = build_timeline_model(data, self._selected_player_key)
         self.canvas.set_model(self._model)
         self.scroll.horizontalScrollBar().setValue(0)
         if not self._model:
@@ -688,3 +765,18 @@ class BattleTimelinePage(QWidget):
         duration_text = TimelineCanvas._format_time(duration)
         prefix = f'{battle_name}  ·  ' if battle_name else ''
         self.subtitle.setText(f"{prefix}{duration_text}  ·  {len(self._model['events'])} 个事件")
+
+    def _on_player_changed(self, index):
+        if index < 0 or self._battle_data is None:
+            return
+        self._selected_player_key = self.player_combo.itemData(index)
+        self._model = build_timeline_model(self._battle_data, self._selected_player_key)
+        self.canvas.set_model(self._model)
+        self.scroll.horizontalScrollBar().setValue(0)
+        if self._model:
+            duration = (self._model['end_time'] - self._model['start_time']) / GAME_FPS
+            self.subtitle.setText(
+                f'{self.player_combo.currentText()}  ·  '
+                f'{TimelineCanvas._format_time(duration)}  ·  '
+                f"{len(self._model['events'])} 个事件"
+            )
