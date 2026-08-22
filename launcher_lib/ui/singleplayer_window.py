@@ -9,6 +9,7 @@
 import os
 import logging
 import base64
+import configparser
 import json
 import tempfile
 import zipfile
@@ -31,6 +32,7 @@ import subprocess
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, decode_format5, draw_waypoints_on_full_map
 from launcher_lib.core.logger import log_info
 from launcher_lib.ui.singleplayer_settings import SinglePlayerSettings
+from launcher_lib.utils.spawn_history import load_spawn_cache, parse_spawn_cache, save_spawn_cache
 
 _translate = QtCore.QCoreApplication.translate
 
@@ -833,6 +835,7 @@ class SinglePlayerWindow(QDialog):
         # 默认选中第一张地图，但延迟到事件循环以确保布局完成后再触发选中
         if self.map_list_widget.count() > 0:
             QtCore.QTimer.singleShot(0, self._select_initial_map)
+            QtCore.QTimer.singleShot(0, self._restore_saved_spawn_config)
 
     def _select_initial_map(self):
         """在布局完成后选择首张地图，避免初始化信号触发用户音效。"""
@@ -865,7 +868,182 @@ class SinglePlayerWindow(QDialog):
         """重写 show()：若是重新打开窗口（非首次），先重置 UI 到默认状态，避免上次配置残留。"""
         if self._has_been_shown:
             self._reset_ui_to_defaults()
+            self._restore_saved_spawn_config()
         super().show()
+
+    def _restore_saved_spawn_config(self):
+        """Restore the last generated single-player spawn configuration."""
+        content = load_spawn_cache('singleplayer')
+        parser = parse_spawn_cache(content)
+        if parser is None:
+            return False
+        try:
+            settings = parser['Settings']
+
+            # Restore mode before map so the map list is filtered consistently.
+            game_mode = settings.get('GameMode', '')
+            mode_index = -1
+            for i in range(self.mode_filter_combo.count()):
+                if str(self.mode_filter_combo.itemData(i) or '') == str(game_mode):
+                    mode_index = i
+                    break
+            self.mode_filter_combo.blockSignals(True)
+            if mode_index >= 0:
+                self.mode_filter_combo.setCurrentIndex(mode_index)
+            self.mode_filter_combo.blockSignals(False)
+            mode_data = self.mode_filter_combo.currentData()
+            self._populate_map_list_widget(mode_data, self.player_filter_combo.currentData())
+
+            map_id = settings.get('MapID', '')
+            map_row = next(
+                (i for i, entry in enumerate(self.filtered_maps)
+                 if str(entry.get('section', '')) == str(map_id)),
+                -1,
+            )
+            if map_row >= 0:
+                self.map_list_widget.blockSignals(True)
+                self.map_list_widget.setCurrentRow(map_row)
+                self.map_list_widget.blockSignals(False)
+                self._on_map_selected(map_row)
+            try:
+                # The map capacity controls the number of available rows, but
+                # AIPlayers is the exact count used in the saved match.
+                self._set_ai_count(max(0, int(settings.get('AIPlayers', 0))))
+            except (ValueError, TypeError):
+                pass
+
+            def _int_value(section, key, default=None):
+                try:
+                    return int(parser.get(section, key))
+                except (ValueError, TypeError, configparser.Error):
+                    return default
+
+            # Resolve the generated country/color IDs back to launcher values.
+            country_by_id = {}
+            for name, info in self.country_mapping.items():
+                try:
+                    country_by_id[int(info.get('id'))] = name
+                except (TypeError, ValueError):
+                    pass
+
+            def _set_text(combo, value):
+                if value is None:
+                    return
+                idx = combo.findText(str(value))
+                if idx >= 0:
+                    combo.setCurrentIndex(idx)
+
+            player_country = country_by_id.get(_int_value('Settings', 'Side'))
+            _set_text(self.player_country_combo, player_country)
+
+            def _color_value(section, key):
+                value = _int_value(section, key)
+                if value is None:
+                    return None
+                display_name = next((name for name, idx in self.color_mapping.items()
+                                     if int(idx) == value), None)
+                if display_name is None:
+                    return None
+                return next((hex_value for hex_value, text_value in self.color_list_to_text.items()
+                             if text_value == display_name), display_name)
+
+            player_color = _color_value('Settings', 'Color') or _color_value('HouseColors', 'Multi1')
+            if player_color is not None:
+                self._populate_color_combo(self.player_color_combo, player_color)
+
+            spawn_section = parser['SpawnLocations'] if parser.has_section('SpawnLocations') else {}
+            _set_text(self.player_position_combo,
+                      str(int(spawn_section.get('Multi1')) + 1) if spawn_section.get('Multi1') is not None else None)
+            _set_text(self.player_team_combo, 'A')
+
+            setting_to_option = {
+                'ShortGame': '快速游戏', 'MCVRedeploy': '基地重新部署',
+                'MultiEngineer': '多位工程师', 'Superweapons': '超级武器',
+                'BuildOffAlly': '于盟友基地建设', 'Crates': '升级工具箱',
+                'IsSpectator': '观察者',
+            }
+            for key, name in setting_to_option.items():
+                if name in self.option_checkboxes and key in settings:
+                    self.option_checkboxes[name].setChecked(
+                        settings.get(key, '').strip().lower() in ('true', 'yes', '1')
+                    )
+            try:
+                self.speed_slider.setValue(max(1, min(6, 6 - int(settings.get('GameSpeed', 1)))))
+                self.funds_slider.setValue(max(0, min(8, (int(settings.get('Credits', 10000)) - 10000) // 5000)))
+                self.troops_slider.setValue(max(0, min(20, int(settings.get('UnitCount', 20)))))
+            except (ValueError, TypeError):
+                pass
+
+            handicaps = parser['HouseHandicaps'] if parser.has_section('HouseHandicaps') else {}
+            countries = parser['HouseCountries'] if parser.has_section('HouseCountries') else {}
+            colors = parser['HouseColors'] if parser.has_section('HouseColors') else {}
+            for index, row in enumerate(self.ai_rows, start=2):
+                # _set_ai_count leaves active rows with an enabled slot combo,
+                # while the other controls are disabled until a difficulty is
+                # selected.  Do not use country.enabled as the active-row test.
+                if not row['slot'].isEnabled():
+                    continue
+                slot_value = _int_value('HouseHandicaps', 'Multi%d' % index, 1)
+                slot_index = {2: 1, 1: 2, 0: 3}.get(slot_value, 2)
+                row['slot'].setCurrentIndex(slot_index)
+                country_id = _int_value('HouseCountries', 'Multi%d' % index)
+                _set_text(row['country'], country_by_id.get(country_id))
+                color_value = _color_value('HouseColors', 'Multi%d' % index)
+                if color_value is not None:
+                    self._populate_color_combo(row['color'], color_value)
+                try:
+                    position = int(spawn_section.get('Multi%d' % index)) + 1
+                    _set_text(row['position'], str(position))
+                except (ValueError, TypeError):
+                    pass
+
+            # Reconstruct the launcher team labels from the generated alliances.
+            houses = {1: set()}
+            for section_name in parser.sections():
+                if not (section_name.startswith('Multi') and section_name.endswith('_Alliances')):
+                    continue
+                try:
+                    house = int(section_name[5:-10])
+                except ValueError:
+                    continue
+                houses.setdefault(house, set())
+                for value in parser[section_name].values():
+                    try:
+                        other = int(value) + 1
+                    except (ValueError, TypeError):
+                        continue
+                    houses[house].add(other)
+                    houses.setdefault(other, set()).add(house)
+            groups = []
+            unseen = set(range(1, len(self.ai_rows) + 2))
+            while unseen:
+                root = min(unseen)
+                group = {root}
+                pending = [root]
+                unseen.remove(root)
+                while pending:
+                    current = pending.pop()
+                    for other in houses.get(current, ()):
+                        if other in unseen:
+                            unseen.remove(other)
+                            group.add(other)
+                            pending.append(other)
+                groups.append(group)
+            labels = {}
+            for label, group in zip(('A', 'B', 'C', 'D'), groups):
+                for house in group:
+                    labels[house] = label
+            _set_text(self.player_team_combo, labels.get(1, 'A'))
+            for index, row in enumerate(self.ai_rows, start=2):
+                if row['team'].isEnabled():
+                    _set_text(row['team'], labels.get(index, 'B'))
+
+            self._recompute_uniques()
+            logging.info('[SinglePlayerWindow] restored cached spawn.ini')
+            return True
+        except Exception:
+            logging.exception('[SinglePlayerWindow] failed to restore cached spawn.ini')
+            return False
 
     def _reset_ui_to_defaults(self):
         """将 UI 所有控件重置为初始默认值。
@@ -3629,8 +3807,10 @@ class SinglePlayerWindow(QDialog):
             lines.append('')
 
             # write file
-            with open(out_path, 'w', encoding='utf-8') as f:
-                f.write('\n'.join(lines))
+            content = '\n'.join(lines)
+            with open(out_path, 'w', encoding='utf-8', newline='') as f:
+                f.write(content)
+            save_spawn_cache('singleplayer', content)
 
             try:
                 pass

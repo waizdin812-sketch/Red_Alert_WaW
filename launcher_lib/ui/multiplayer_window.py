@@ -11,6 +11,7 @@ UI 风格与 SinglePlayerWindow 保持一致（深红色背景、金色文字、
 
 import os
 import json
+import configparser
 import time
 import random
 import logging
@@ -40,6 +41,7 @@ from launcher_lib.core.lobby_discovery import GameLobbyDiscovery
 from launcher_lib.core.voice_chat import VoiceChatManager, VOICE_UDP_PORT, PYAUDIO_AVAILABLE
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, draw_waypoints_on_full_map
+from launcher_lib.utils.spawn_history import load_spawn_cache, parse_spawn_cache, save_spawn_cache
 
 # 从公共样式模块导入遭遇战样式和数据
 from launcher_lib.ui.singleplayer_window import ClickableSlider
@@ -652,6 +654,158 @@ class MultiPlayerWindow(QDialog):
 
         # 默认显示大厅
         self._stacked.setCurrentIndex(0)
+
+    def _restore_saved_multiplayer_config(self):
+        """Restore the last host-generated multiplayer spawn into the room UI."""
+        parser = parse_spawn_cache(load_spawn_cache('multiplayer'))
+        if parser is None or not parser.has_section('Settings'):
+            return False
+        try:
+            settings = parser['Settings']
+            map_id = settings.get('MapID', '')
+            game_mode = settings.get('GameMode', '')
+            mode_index = next(
+                (i for i in range(self._room_mode_combo.count())
+                 if str(self._room_mode_combo.itemData(i) or '') == str(game_mode)),
+                -1,
+            )
+            self._room_mode_combo.blockSignals(True)
+            if mode_index >= 0:
+                self._room_mode_combo.setCurrentIndex(mode_index)
+            self._room_mode_combo.blockSignals(False)
+            self._populate_room_map_list()
+            map_row = next(
+                (i for i, entry in enumerate(self._filtered_room_maps)
+                 if str(entry.get('section', '')) == str(map_id)),
+                -1,
+            )
+            if map_row >= 0:
+                self._room_map_list.blockSignals(True)
+                self._room_map_list.setCurrentRow(map_row)
+                self._room_map_list.blockSignals(False)
+                self._on_room_map_selected(map_row)
+
+            def _int(section, key, default=None):
+                try:
+                    return int(parser.get(section, key))
+                except (ValueError, TypeError, configparser.Error):
+                    return default
+
+            maxplayers = self._filtered_room_maps[map_row].get('maxplayers', 8) if map_row >= 0 else 8
+            self._current_room_maxplayers = int(maxplayers)
+            self._room_settings = {
+                'mode_id': self._room_mode_combo.currentData(),
+                'player_filter': None,
+                'map_row': max(0, map_row),
+                'maxplayers': self._current_room_maxplayers,
+                'options': {},
+                'speed': max(1, min(6, 6 - (_int('Settings', 'GameSpeed', 1) or 1))),
+                'funds': max(0, min(8, ((_int('Settings', 'Credits', 10000) or 10000) - 10000) // 5000)),
+                'troops': max(0, min(20, _int('Settings', 'UnitCount', 20) or 20)),
+            }
+            option_map = {
+                'ShortGame': '快速游戏', 'MCVRedeploy': '基地重新部署',
+                'MultiEngineer': '多位工程师', 'Superweapons': '超级武器',
+                'BuildOffAlly': '于盟友基地建设', 'Crates': '升级工具箱',
+            }
+            for key, name in option_map.items():
+                self._room_settings['options'][name] = settings.get(key, '').strip().lower() in ('true', 'yes', '1')
+
+            country_by_id = {}
+            for name, info in self.country_mapping.items():
+                try:
+                    country_by_id[int(info.get('id'))] = name
+                except (TypeError, ValueError):
+                    pass
+            def color_name(value):
+                if value is None:
+                    return '随机'
+                display = next((name for name, idx in color_mapping.items() if int(idx) == value), None)
+                if display is None:
+                    return '随机'
+                return next((hex_value for hex_value, text_value in color_list_to_text.items()
+                             if text_value == display), display)
+
+            if self._my_player_id in self._room_players:
+                host_info = self._room_players[self._my_player_id]
+                host_info['config'] = {
+                    'country': country_by_id.get(_int('Settings', 'Side'), '随机'),
+                    'color': color_name(_int('Settings', 'Color')),
+                    'team': 'A',
+                    'position': str((_int('SpawnLocations', 'Multi1', 0) or 0) + 1),
+                }
+
+            handicaps = parser['HouseHandicaps'] if parser.has_section('HouseHandicaps') else {}
+            countries = parser['HouseCountries'] if parser.has_section('HouseCountries') else {}
+            colors = parser['HouseColors'] if parser.has_section('HouseColors') else {}
+            spawns = parser['SpawnLocations'] if parser.has_section('SpawnLocations') else {}
+            ai_slots = []
+            for house in range(2, self._current_room_maxplayers + 1):
+                handicap = _int('HouseHandicaps', 'Multi%d' % house, 1)
+                difficulty = {2: '初出茅庐', 1: '久经沙场', 0: '冷酷残酷'}.get(handicap, '久经沙场')
+                ai_slots.append({
+                    'row_index': house - 1,
+                    'slot': difficulty,
+                    'country': country_by_id.get(_int('HouseCountries', 'Multi%d' % house), '随机'),
+                    'color': color_name(_int('HouseColors', 'Multi%d' % house)),
+                    'team': 'B',
+                    'position': str((_int('SpawnLocations', 'Multi%d' % house, house - 1) or house - 1) + 1),
+                })
+            houses = {1: set()}
+            for section_name in parser.sections():
+                if not (section_name.startswith('Multi') and section_name.endswith('_Alliances')):
+                    continue
+                try:
+                    house = int(section_name[5:-10])
+                except ValueError:
+                    continue
+                houses.setdefault(house, set())
+                for value in parser[section_name].values():
+                    try:
+                        other = int(value) + 1
+                    except (ValueError, TypeError):
+                        continue
+                    houses[house].add(other)
+                    houses.setdefault(other, set()).add(house)
+            groups = []
+            unseen = set(range(1, self._current_room_maxplayers + 1))
+            while unseen:
+                root = min(unseen)
+                group = {root}
+                pending = [root]
+                unseen.remove(root)
+                while pending:
+                    current = pending.pop()
+                    for other in houses.get(current, ()):
+                        if other in unseen:
+                            unseen.remove(other)
+                            group.add(other)
+                            pending.append(other)
+                groups.append(group)
+            house_teams = {}
+            for label, group in zip(('A', 'B', 'C', 'D'), groups):
+                for house in group:
+                    house_teams[house] = label
+            if self._my_player_id in self._room_players:
+                self._room_players[self._my_player_id]['config']['team'] = house_teams.get(1, 'A')
+            for offset, cfg in enumerate(ai_slots, start=2):
+                cfg['team'] = house_teams.get(offset, 'B')
+            self._room_settings['ai_slots'] = ai_slots
+            for name, checked in self._room_settings['options'].items():
+                if name in self._option_checks:
+                    self._option_checks[name].blockSignals(True)
+                    self._option_checks[name].setChecked(checked)
+                    self._option_checks[name].blockSignals(False)
+            self._speed_slider.setValue(self._room_settings['speed'])
+            self._funds_slider.setValue(self._room_settings['funds'])
+            self._troops_slider.setValue(self._room_settings['troops'])
+            self._ai_slot_configs = ai_slots
+            self._refresh_player_grid()
+            logging.info('[MultiPlayerWindow] restored cached multiplayer spawn.ini')
+            return True
+        except Exception:
+            logging.exception('[MultiPlayerWindow] failed to restore cached multiplayer spawn.ini')
+            return False
 
     def _create_lobby_page(self):
         """创建大厅页面 - 上方玩家列表+房间列表并排，下方大厅聊天"""
@@ -1480,6 +1634,7 @@ class MultiPlayerWindow(QDialog):
 
         # 填充地图列表（会触发 _on_room_map_selected，自动更新 _current_room_maxplayers）
         self._populate_room_map_list()
+        self._restore_saved_multiplayer_config()
         # 初始化玩家行（在 populate 之后，此时 _current_room_maxplayers 已正确设置）
         self._refresh_player_grid()
 
@@ -1833,6 +1988,7 @@ class MultiPlayerWindow(QDialog):
             out_path = os.path.join(os.getcwd(), 'spawn.ini')
             with open(out_path, 'w', encoding='utf-8') as f:
                 f.write(spawn_ini_content)
+            save_spawn_cache('multiplayer', spawn_ini_content)
 
             # 检查 gamemd.exe 是否已打跳过菜单补丁（未打则引导用户打补丁）
             if not self._ensure_gamemd_jump_patched():
@@ -3170,6 +3326,7 @@ class MultiPlayerWindow(QDialog):
                 out_path = os.path.join(os.getcwd(), 'spawn.ini')
                 with open(out_path, 'w', encoding='utf-8') as f:
                     f.write(content)
+                save_spawn_cache('multiplayer', content)
             else:
                 # 发送给客户端
                 if self._room_server:
