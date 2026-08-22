@@ -117,6 +117,52 @@ def _resolve_spawn_locations(position_values, map_maxplayers, rng=None):
     return [assigned[index] for index in range(participant_count)]
 
 
+def _decode_ini_bytes(data):
+    """Decode map ini bytes while preserving a practical write-back encoding."""
+    for encoding in ('utf-8-sig', 'utf-8', 'gbk', 'latin-1'):
+        try:
+            return data.decode(encoding), encoding
+        except UnicodeDecodeError:
+            continue
+    return data.decode('utf-8', errors='ignore'), 'utf-8'
+
+
+def _set_ini_value(text, section_name, key, value):
+    """Set key=value in an INI section, creating the section/key if needed."""
+    import re
+
+    newline = '\r\n' if '\r\n' in text else '\n'
+    section_re = re.compile(
+        r'(?ms)^(\[' + re.escape(section_name) + r'\]\s*)(.*?)(?=^\[|\Z)')
+    match = section_re.search(text)
+    line = f'{key}={value}'
+
+    if match:
+        body = match.group(2)
+        key_re = re.compile(
+            r'(?m)^(' + re.escape(key) + r'\s*=\s*)[^;\r\n]*?'
+            r'([^\S\r\n]*(?:;[^\r\n]*)?)(\r?)$'
+        )
+        key_match = key_re.search(body)
+        if key_match:
+            body = (
+                body[:key_match.start()]
+                + key_match.group(1)
+                + str(value)
+                + key_match.group(2)
+                + key_match.group(3)
+                + body[key_match.end():]
+            )
+        else:
+            if body and not body.endswith(('\n', '\r')):
+                body += newline
+            body += line + newline
+        return text[:match.start(2)] + body + text[match.end(2):]
+
+    separator = '' if not text or text.endswith(('\n', '\r')) else newline
+    return f'{text}{separator}[{section_name}]{newline}{line}{newline}'
+
+
 class FullMapRenderThread(QThread):
     """后台下载/解压渲染器并生成地图细节图，避免阻塞 Qt 主线程。"""
 
@@ -2144,6 +2190,43 @@ class SinglePlayerWindow(QDialog):
 
         return self._mix_maps
 
+    def _read_map_data(self, section_name):
+        """Return raw map bytes and extension for the selected map section."""
+        mix_maps = self._get_mix_maps()
+        if not mix_maps:
+            return None, None
+
+        for ext in ('.yrm', '.map'):
+            filename = section_name + ext
+            try:
+                key = mix_maps.filename_to_key(filename)
+                if key in mix_maps.hash_map:
+                    return mix_maps.read(mix_maps.hash_map[key]), ext
+            except Exception:
+                continue
+        return None, None
+
+    def _write_spawn_map(self, section_name, enable_auto_repair):
+        """Copy the selected map to spawnmap.ini and optionally enable repair-sell AI."""
+        map_data, map_ext = self._read_map_data(section_name)
+        if not map_data:
+            raise FileNotFoundError(f'未找到地图文件: {section_name}.yrm/.map')
+
+        out_path = os.path.join(os.getcwd(), 'spawnmap.ini')
+        if enable_auto_repair:
+            text, encoding = _decode_ini_bytes(map_data)
+            text = _set_ini_value(text, 'IQ', 'RepairSell', '0')
+            with open(out_path, 'w', encoding=encoding, newline='') as f:
+                f.write(text)
+        else:
+            with open(out_path, 'wb') as f:
+                f.write(map_data)
+
+        logging.info(
+            '[SinglePlayerWindow] 已生成 spawnmap.ini: section=%s, ext=%s, auto_repair=%s',
+            section_name, map_ext, enable_auto_repair)
+        return out_path
+
     def _get_map_preview(self, section_name):
         """
         从 expandmd96.mix 中读取地图文件，提取预览图并绘制位置标记。
@@ -2328,25 +2411,8 @@ class SinglePlayerWindow(QDialog):
         import tempfile
         import subprocess
 
-        # 按需加载 expandmd96.mix
-        mix_maps = self._get_mix_maps()
-        if not mix_maps:
-            return None
-
         # 从 mix 中提取地图文件到临时文件
-        map_data = None
-        map_ext = '.yrm'
-        for ext in ('.yrm', '.map'):
-            filename = section_name + ext
-            try:
-                key = mix_maps.filename_to_key(filename)
-                if key in mix_maps.hash_map:
-                    entry = mix_maps.hash_map[key]
-                    map_data = mix_maps.read(entry)
-                    map_ext = ext
-                    break
-            except Exception:
-                continue
+        map_data, map_ext = self._read_map_data(section_name)
 
         if not map_data:
             return None
@@ -2826,21 +2892,7 @@ class SinglePlayerWindow(QDialog):
         section_name = entry.get('section')
         map_name = entry.get('name', section_name)
 
-        mix_maps = self._get_mix_maps()
-        if not mix_maps:
-            return
-
-        map_data = None
-        map_ext = '.yrm'
-        for ext in ('.yrm', '.map'):
-            try:
-                key = mix_maps.filename_to_key(section_name + ext)
-                if key in mix_maps.hash_map:
-                    map_data = mix_maps.read(mix_maps.hash_map[key])
-                    map_ext = ext
-                    break
-            except Exception:
-                continue
+        map_data, map_ext = self._read_map_data(section_name)
         if not map_data:
             self._show_message_box(QMessageBox.Warning, '地图预览', '无法从地图包中读取该地图。')
             return
@@ -3260,7 +3312,12 @@ class SinglePlayerWindow(QDialog):
             name_hex = player['name'] # ''.join([random.choice('0123456789abcdef') for _ in range(12)])
             lines.append(f'Name={name_hex}')
             mapid = config['map_section']
-            lines.append(f'Scenario={mapid}.map')
+            cb = self.option_checkboxes
+            auto_repair = bool(
+                cb.get('自动维修建筑') and cb['自动维修建筑'].isChecked()
+            )
+            self._write_spawn_map(mapid, auto_repair)
+            lines.append('Scenario=spawnmap.ini')
             # UIGameMode 根据当前选择的模式动态设置
             current_mode_id_for_ui = self.mode_filter_combo.currentData()
             ui_game_mode = 'Battle'  # 默认
@@ -3290,15 +3347,12 @@ class SinglePlayerWindow(QDialog):
             lines.append(f'DeterministicRNGSeed={match_seed}')
             # 从 UI 控件读取用户选择的参数值
             # --- 复选框 ---
-            cb = self.option_checkboxes
             short_game = 'True' if cb.get('快速游戏') and cb['快速游戏'].isChecked() else 'False'
             mcv_redeploy = 'True' if cb.get('基地重新部署') and cb['基地重新部署'].isChecked() else 'False'
             multi_engineer = 'True' if cb.get('多位工程师') and cb['多位工程师'].isChecked() else 'False'
             superweapons = 'True' if cb.get('超级武器') and cb['超级武器'].isChecked() else 'False'
             build_off_ally = 'True' if cb.get('于盟友基地建设') and cb['于盟友基地建设'].isChecked() else 'False'
             crates = 'True' if cb.get('升级工具箱') and cb['升级工具箱'].isChecked() else 'False'
-            # TODO: "自动维修建筑" 对应的 spawn.ini 参数待确认，暂不写入
-            # auto_repair = 'True' if cb.get('自动维修建筑') and cb['自动维修建筑'].isChecked() else 'False'
 
             # --- Slider ---
             game_speed = self.speed_slider.value()  # 范围 1-6
