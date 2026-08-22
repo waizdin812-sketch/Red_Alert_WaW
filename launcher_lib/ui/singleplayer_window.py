@@ -3282,7 +3282,12 @@ class SinglePlayerWindow(QDialog):
             lines.append('Color=0')  # 占位，稍后根据 HouseColors 分配回写
             lines.append('CustomLoadScreen=Resources/l600s01.pcx')
             lines.append(f'AIPlayers={ai_count}')
-            lines.append(f'Seed={random.randint(0, 2**31-1)}')
+            # Keep the launcher-generated seed available to small_Ares' optional
+            # deterministic RNG mode. It remains opt-in for normal games.
+            match_seed = random.randint(0, 2**31-1)
+            lines.append(f'Seed={match_seed}')
+            lines.append('DeterministicRNG=No')
+            lines.append(f'DeterministicRNGSeed={match_seed}')
             # 从 UI 控件读取用户选择的参数值
             # --- 复选框 ---
             cb = self.option_checkboxes

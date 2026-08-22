@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <cstdarg>
 #include <cstring>
+#include <cstdlib>
 #include <windows.h>
 
 // Match YRpp/StaticInits.cpp without linking the complete Ares static-init unit.
@@ -36,6 +37,32 @@ namespace
 	constexpr DWORD INI_READ_INTEGER_ADDRESS = 0x005276D0;
 	constexpr DWORD CCINI_VTABLE_ADDRESS = 0x007E1AF4;
 	constexpr int BFRT_PASSENGER_COUNT = 4;
+	constexpr DWORD GAME_SEED_ADDRESS = 0x00A8ED94;
+	constexpr DWORD GAME_SEED_OVERRIDE_ADDRESS = 0x00A8ED98;
+	constexpr DWORD SCENARIO_INSTANCE_ADDRESS = 0x00A8B230;
+	constexpr DWORD GLOBAL_RANDOMIZER_ADDRESS = 0x00886B88;
+	constexpr size_t SCENARIO_RANDOM_OFFSET = 0x218;
+	constexpr size_t RANDOMIZER_SIZE = 0x3F4;
+	struct DeterministicRngConfig
+	{
+		bool loaded;
+		bool enabled;
+		DWORD seed;
+	};
+
+	DeterministicRngConfig g_deterministicRng = {};
+
+	struct RandomizerView
+	{
+		BYTE disabled;
+		BYTE padding[3];
+		int next1;
+		int next2;
+		DWORD table[250];
+	};
+
+	static_assert(sizeof(RandomizerView) == RANDOMIZER_SIZE,
+		"Randomizer layout must match the game executable");
 
 	struct IniAutoLoadEntry
 	{
@@ -204,6 +231,156 @@ namespace
 			|| _stricmp(value, "true") == 0
 			|| _stricmp(value, "on") == 0
 			|| std::strcmp(value, "1") == 0;
+	}
+
+	DWORD ParseIniDword(const char* value, DWORD fallback)
+	{
+		if(!value || !*value) {
+			return fallback;
+		}
+
+		char* end = nullptr;
+		const unsigned long parsed = std::strtoul(value, &end, 0);
+		if(end == value || *end != '\0') {
+			return fallback;
+		}
+		return static_cast<DWORD>(parsed);
+	}
+
+	bool GetSpawnIniPath(char (&path)[MAX_PATH])
+	{
+		const DWORD length = GetModuleFileNameA(nullptr, path, MAX_PATH);
+		if(length == 0 || length >= MAX_PATH) {
+			path[0] = '\0';
+			return false;
+		}
+
+		char* const slash = std::strrchr(path, '\\');
+		if(!slash) {
+			path[0] = '\0';
+			return false;
+		}
+
+		static const char fileName[] = "spawn.ini";
+		const size_t directoryLength = static_cast<size_t>(slash + 1 - path);
+		if(directoryLength + sizeof(fileName) > MAX_PATH) {
+			path[0] = '\0';
+			return false;
+		}
+		std::memcpy(path + directoryLength, fileName, sizeof(fileName));
+		return true;
+	}
+
+	void LoadDeterministicRngConfig()
+	{
+		if(g_deterministicRng.loaded) {
+			return;
+		}
+		g_deterministicRng.loaded = true;
+		g_deterministicRng.enabled = false;
+		g_deterministicRng.seed = *reinterpret_cast<DWORD*>(GAME_SEED_ADDRESS);
+		char spawnIniPath[MAX_PATH] = {};
+		if(!GetSpawnIniPath(spawnIniPath)) {
+			return;
+		}
+
+		char enabled[32] = {};
+		GetPrivateProfileStringA("Settings", "DeterministicRNG", "No",
+			enabled, sizeof(enabled), spawnIniPath);
+		if(!ParseIniBool(TrimIniToken(enabled))) {
+			return;
+		}
+
+		char seedText[64] = {};
+		GetPrivateProfileStringA("Settings", "DeterministicRNGSeed", "",
+			seedText, sizeof(seedText), spawnIniPath);
+		if(!seedText[0]) {
+			GetPrivateProfileStringA("Settings", "Seed", "",
+				seedText, sizeof(seedText), spawnIniPath);
+		}
+		g_deterministicRng.seed = ParseIniDword(TrimIniToken(seedText), g_deterministicRng.seed);
+		// The game treats zero as "no override", so reserve it for the engine's
+		// sentinel and map an explicitly configured zero to a stable non-zero seed.
+		if(g_deterministicRng.seed == 0) {
+			g_deterministicRng.seed = 1;
+		}
+
+		g_deterministicRng.enabled = true;
+
+		std::FILE* log = nullptr;
+		fopen_s(&log, "small_ares_hook.log", "a");
+		if(log) {
+			std::fprintf(log,
+				"[SmallAres] DeterministicRNG enabled seed=%lu\n",
+				static_cast<unsigned long>(g_deterministicRng.seed));
+			std::fflush(log);
+			std::fclose(log);
+		}
+	}
+
+	DWORD HashRandomizerState(const RandomizerView* randomizer)
+	{
+		if(!IsReadable(randomizer, sizeof(*randomizer))) {
+			return 0;
+		}
+
+		DWORD hash = 2166136261u;
+		auto mixByte = [&hash](BYTE value) {
+			hash ^= value;
+			hash *= 16777619u;
+		};
+		auto mixDword = [&mixByte](DWORD value) {
+			mixByte(static_cast<BYTE>(value));
+			mixByte(static_cast<BYTE>(value >> 8));
+			mixByte(static_cast<BYTE>(value >> 16));
+			mixByte(static_cast<BYTE>(value >> 24));
+		};
+
+		// The three alignment bytes are not semantic RNG state and may contain
+		// unrelated allocator data, so intentionally exclude them.
+		mixByte(randomizer->disabled);
+		mixDword(static_cast<DWORD>(randomizer->next1));
+		mixDword(static_cast<DWORD>(randomizer->next2));
+		for(size_t index = 0; index < 250; ++index) {
+			mixDword(randomizer->table[index]);
+		}
+		return hash;
+	}
+
+	void LogDeterministicRngCheckpoint(int currentFrame)
+	{
+		if(!g_deterministicRng.enabled) {
+			return;
+		}
+
+		static const int checkpoints[] = { 0, 60, 300, 900 };
+		static size_t nextCheckpoint = 0;
+		if(nextCheckpoint >= _countof(checkpoints)
+			|| currentFrame < checkpoints[nextCheckpoint]) {
+			return;
+		}
+
+		const DWORD scenarioAddress = *reinterpret_cast<const DWORD*>(SCENARIO_INSTANCE_ADDRESS);
+		const auto* const scenarioRandom = scenarioAddress
+			? reinterpret_cast<const RandomizerView*>(scenarioAddress + SCENARIO_RANDOM_OFFSET)
+			: nullptr;
+		const auto* const globalRandom =
+			reinterpret_cast<const RandomizerView*>(GLOBAL_RANDOMIZER_ADDRESS);
+		const DWORD scenarioHash = HashRandomizerState(scenarioRandom);
+		const DWORD globalHash = HashRandomizerState(globalRandom);
+
+		std::FILE* log = nullptr;
+		fopen_s(&log, "small_ares_hook.log", "a");
+		if(log) {
+			std::fprintf(log,
+				"[SmallAres] DeterministicRNG checkpoint pid=%lu frame=%d scenario=%08lX global=%08lX\n",
+				static_cast<unsigned long>(GetCurrentProcessId()), currentFrame,
+				static_cast<unsigned long>(scenarioHash),
+				static_cast<unsigned long>(globalHash));
+			std::fflush(log);
+			std::fclose(log);
+		}
+		++nextCheckpoint;
 	}
 
 	InfantryTypeClass* FindInfantryType_simple_fortress_e1(const char* id)
@@ -536,12 +713,32 @@ namespace
 	}
 }
 
+SYRINGE_HOOK(SmallAres_InitRandom_Seed)
+{
+	UNREFERENCED_PARAMETER(pRegisters);
+	LoadDeterministicRngConfig();
+
+	if(g_deterministicRng.enabled) {
+		// This runs before InitRandom's mode-dependent branches. Both the ordinary
+		// path and the alternate path therefore receive the configured seed.
+		if(IsWritable(reinterpret_cast<void*>(GAME_SEED_ADDRESS), sizeof(DWORD))) {
+			*reinterpret_cast<DWORD*>(GAME_SEED_ADDRESS) = g_deterministicRng.seed;
+		}
+		if(IsWritable(reinterpret_cast<void*>(GAME_SEED_OVERRIDE_ADDRESS), sizeof(DWORD))) {
+			*reinterpret_cast<DWORD*>(GAME_SEED_OVERRIDE_ADDRESS) = g_deterministicRng.seed;
+		}
+	}
+	return 0;
+}
+
+DECLARE_HOOK(0x52FC28, SmallAres_InitRandom_Seed, 5);
+
 SYRINGE_HOOK(SmallAres_SetInitialMoney)
 {
 	UNREFERENCED_PARAMETER(pRegisters);
-
 	static bool armed = true;
 	const int currentFrame = *reinterpret_cast<const int*>(CURRENT_FRAME_ADDRESS);
+	LogDeterministicRngCheckpoint(currentFrame);
 	if(currentFrame != 0) {
 		armed = true;
 		return 0;

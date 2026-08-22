@@ -3315,6 +3315,8 @@ class MultiPlayerWindow(QDialog):
                 lines.append('CustomLoadScreen=Resources/l600s11.pcx')
                 lines.append('AIPlayers=0')
                 lines.append(f'Seed={seed}')
+                lines.append('DeterministicRNG=No')
+                lines.append(f'DeterministicRNGSeed={seed}')
                 lines.append('FrameSendRate=2')
                 lines.append('Protocol=0')
                 lines.append(f'GameID={random.randint(10000, 99999)}')

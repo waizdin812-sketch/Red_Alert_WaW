@@ -370,6 +370,10 @@ class SaveLoadPage(QWidget):
             lines.append('CustomLoadScreen=Resources/l600sg1.pcx')
             lines.append('Firestorm=No')
             lines.append('GameSpeed=1')
+            # Savegames restore the complete Scenario RNG state. Keep the
+            # new-match deterministic override explicitly disabled here.
+            lines.append('DeterministicRNG=No')
+            lines.append('DeterministicRNGSeed=0')
             lines.append('')
 
             with open(out_path, 'w', encoding='utf-8') as f:

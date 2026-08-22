@@ -1,5 +1,39 @@
 # small_Ares
 
+## Deterministic match RNG
+
+`small_Ares.dll` can make the game's initial random streams reproducible for
+single-player tests. Add these keys under `[Settings]` in `spawn.ini`:
+
+```ini
+DeterministicRNG=Yes
+DeterministicRNGSeed=123456789
+```
+
+`DeterministicRNGSeed` falls back to the existing `[Settings] Seed` when it is
+omitted. There is no second "work seed": the value that starts at zero inside
+the `Randomizer` constructor is its fixed table-generation loop counter, not a
+configurable source of randomness. The launcher writes both keys with
+`DeterministicRNG=No` by default, so existing games retain their
+normal behavior until the option is enabled manually.
+
+The DLL resolves `spawn.ini` relative to `gamemd.exe`. Win32's profile API does
+not reliably treat a bare INI filename as relative to the process working
+directory, so passing the executable-relative absolute path is required for
+these settings to take effect.
+
+For enabled deterministic matches, the existing battle-frame hook records the
+semantic hashes of the Scenario and global Randomizer states at frames 0, 60,
+300 and 900 in `small_ares_hook.log`. This reads state only and is used to
+compare unattended repeated runs without intercepting the Randomizer methods.
+
+This stabilizes the Scenario and global RNG initialization, including AI
+placement decisions and random trigger/production choices that consume those
+streams. Save-game loads still restore the complete Scenario RNG state from the
+SAV file. The mode cannot make simulations identical when external input,
+thread timing, or a different event/order of commands changes the game's call
+sequence.
+
 这是一个独立的 Syringe v2 Win32 DLL。开局资金功能使用以下 Hook：
 
 - 目标地址：`0x55AFB3`（`LogicClass::Update`，战场逻辑帧入口）

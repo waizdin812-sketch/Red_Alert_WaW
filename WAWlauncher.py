@@ -172,7 +172,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._main_stack = QStackedWidget()
         self._main_menu_page = self.centralWidget()          # 保存引用
         self._main_stack.addWidget(self._main_menu_page)     # index 0
-        self._singleplayer_embed_page = QWidget()
+        self._singleplayer_embed_page =  QWidget()
         self._singleplayer_embed_layout = QVBoxLayout(self._singleplayer_embed_page)
         self._singleplayer_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._singleplayer_embed_layout.setSpacing(0)
