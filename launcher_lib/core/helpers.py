@@ -102,9 +102,28 @@ def load_manifest(temp_path):
 
 
 class DatReader():
+    MAX_RECORDS = 10
+
     def __init__(self, key=b"wawisverygood", secret="wawisverygoodcc"):
         self.key = key
         self.secret = secret
+
+    @classmethod
+    def keep_latest_records(cls, records):
+        """Keep only the ten newest match records, oldest first on ties."""
+        if len(records) <= cls.MAX_RECORDS:
+            return list(records)
+
+        from datetime import datetime
+
+        def _sort_key(item):
+            value = item.get('start_game_time', '') if isinstance(item, dict) else ''
+            try:
+                return datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
+            except (TypeError, ValueError):
+                return datetime.min
+
+        return sorted(records, key=_sort_key)[-cls.MAX_RECORDS:]
     
     def xor_encrypt(self, data: bytes, key: bytes) -> bytes:
         return bytes([b ^ key[i % len(key)] for i, b in enumerate(data)])
@@ -154,8 +173,12 @@ class DatReader():
                 for existing in init_data:
                     if existing.get('start_game_time', '') == new_start_time:
                         logging.warning(f'[helpers.py] write_dat: 重复战绩已跳过 start_game_time={new_start_time}')
+                        trimmed = self.keep_latest_records(init_data)
+                        if len(trimmed) < len(init_data):
+                            self.save_dat(trimmed, input_path)
                         return
             init_data.append(data)
+            init_data = self.keep_latest_records(init_data)
             self.save_dat(init_data, input_path)  
         else:
             self.save_dat([data], input_path)  
@@ -172,8 +195,13 @@ class DatReader():
                 for existing in init_data:
                     if existing.get('start_game_time', '') == new_start_time:
                         logging.warning(f'[helpers.py] write_json: 重复战绩已跳过 start_game_time={new_start_time}')
+                        trimmed = self.keep_latest_records(init_data)
+                        if len(trimmed) < len(init_data):
+                            with open(input_path, "w", encoding="utf-8") as f:
+                                json.dump(trimmed, f, ensure_ascii=False, indent=4)
                         return
             init_data.append(data)
+            init_data = self.keep_latest_records(init_data)
             with open(input_path, "w", encoding="utf-8") as f:
                 json.dump(init_data, f, ensure_ascii=False, indent=4)
         else:

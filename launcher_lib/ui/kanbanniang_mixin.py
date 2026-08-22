@@ -689,7 +689,7 @@ class KanbanniangMixin:
         self._sync_progress_from_cloud_async(on_done=_refresh_signin_ui)
 
         # 异步拉取云端战绩（在 playerinfo_system 内跨线程回到主线程合并）
-        if _uc and hasattr(win, 'reload_cloud_records_async'):
+        if False and _uc and hasattr(win, 'reload_cloud_records_async'):
             try:
                 win.reload_cloud_records_async()
             except Exception as e:

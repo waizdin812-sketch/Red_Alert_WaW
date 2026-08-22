@@ -21,10 +21,10 @@ from PyQt5.QtWidgets import QMenu, QWidgetAction, QListWidget
 from PyQt5.QtGui import QColor
 from datetime import datetime
 try:
-    from launcher_lib.core.helpers import get_shp_image, get_heros_info, get_name_from_id
+    from launcher_lib.core.helpers import get_shp_image, get_heros_info, get_name_from_id, DatReader
 except ImportError:
     sys.path.append("D:\wenjian\moxing\qt5\waw_setup_test20260314")
-    from launcher_lib.core.helpers import get_shp_image, get_heros_info, get_name_from_id
+    from launcher_lib.core.helpers import get_shp_image, get_heros_info, get_name_from_id, DatReader
 
 try:
     from launcher_lib.core.logger import log_info, log_error, log_warning
@@ -1297,7 +1297,8 @@ class PlayinfoSystem(QMainWindow):
         from PyQt5.QtCore import QTimer
         QTimer.singleShot(0, self._update_combat_splitter_size)
 
-        self._merge_cloud_slim_records()  # 合并云端简略战绩
+        # Personal match details are local-only; cloud data is reserved for
+        # aggregate progress and the separate global statistics view.
 
     def setup_bottom_layout(self, bottom_layout):
         """兼容保留，实际布局已移至左栏 combatPanel"""
@@ -1657,10 +1658,14 @@ class PlayinfoSystem(QMainWindow):
         else:
             print("未找到 game_info.dat，跳过自动加载")
             # 本地无DAT文件，尝试从云端战绩重建
-            if self._user_code:
-                self._rebuild_dat_from_cloud(default_path)
+            # Personal detail history is local-only.  Do not rebuild it from
+            # cloud slim records when the local DAT is missing.
+            self.all_data = []
 
     def _rebuild_dat_from_cloud(self, dat_path: str):
+        # Deprecated: personal detail records must never be reconstructed from
+        # the cloud.  The method remains only for compatibility.
+        return
         """当本地 DAT 不存在时，从云端简略战绩重建本地 DAT 文件。
 
     重建后立即加载，保证战绩系统战绩显示与云端一致。
@@ -1743,6 +1748,9 @@ class PlayinfoSystem(QMainWindow):
         )
 
     def _merge_cloud_slim_records(self):
+        # Personal match details are local-only.  Compatibility callers must
+        # not download or merge cloud detail records.
+        return 0
         """从云端拉取简略战绩，与本地 all_data 合并（以开始时间去重）。
 
         简略战绩格式（字段含义）：
@@ -1766,6 +1774,8 @@ class PlayinfoSystem(QMainWindow):
             self._apply_cloud_slim_records(slim_records)
 
     def _download_cloud_slim_records(self):
+        # Cloud slim records belong to aggregate/global statistics only.
+        return []
         """仅从云端下载简略战绩（无 UI 操作，可安全在后台线程调用）。
 
         Returns:
@@ -1781,6 +1791,8 @@ class PlayinfoSystem(QMainWindow):
             return []
 
     def _apply_cloud_slim_records(self, slim_records):
+        # Never merge cloud detail rows into the personal history.
+        return
         """将已下载的云端简略战绩合并到 all_data 并刷新 UI（必须在主线程调用）。"""
         if not slim_records:
             return
@@ -2483,7 +2495,14 @@ class PlayinfoSystem(QMainWindow):
                     deduped_all.append(d)
             if len(deduped_all) < len(self.all_data):
                 log_info(f'[playerinfo_system.py] load_dat_from_path: 去重清理了 {len(self.all_data) - len(deduped_all)} 条重复记录', force=True)
-            self.all_data = deduped_all
+            self.all_data = DatReader.keep_latest_records(deduped_all)
+            if len(self.all_data) < len(deduped_all):
+                log_info(
+                    f'[playerinfo_system.py] load_dat_from_path: 仅保留最新 {DatReader.MAX_RECORDS} 条本地战绩',
+                    force=True,
+                )
+                # Persist cleanup so old records are removed from disk too.
+                DatReader().save_dat(self.all_data, path)
 
             # ===== 填充下拉框（倒序，最新对局在前）=====
             self.combo.clear()
@@ -2973,7 +2992,7 @@ class PlayinfoSystem(QMainWindow):
                 "font: bold 11pt 'Microsoft YaHei'; }"
             )
 
-    def reload_for_user_code(self, new_user_code: str, sync_cloud: bool = True):
+    def reload_for_user_code(self, new_user_code: str, sync_cloud: bool = False):
         """切换账号时调用：清空旧账号的云端简略战绩，用新 user_code 重新拉取。
 
         本地实际对局记录（非 _is_slim）保留，因为这些属于本台机器上的真实战绩。
@@ -2985,6 +3004,9 @@ class PlayinfoSystem(QMainWindow):
                         云端战绩稍后通过 reload_cloud_records_async 异步合并）。
         """
         log_info(f'[playerinfo_system.py] PlayerInfoSystem.reload_for_user_code: 切换用户码 {self._user_code} -> {new_user_code}', force=True)
+        # ``sync_cloud`` remains in the signature for compatibility, but cloud
+        # detail rows are no longer part of the personal record view.
+        sync_cloud = False
         self._user_code = new_user_code or ''
         # 剔除所有旧账号的云端简略战绩（保留本地真实对局）
         try:
@@ -3914,7 +3936,7 @@ class PlayinfoSystem(QMainWindow):
             # 重新加载本地DAT
             self.try_auto_load()
             # 重新合并云端简略战绩
-            self._merge_cloud_slim_records()
+            # Personal details are refreshed from the local DAT only.
             # 刷新统计面板
             self.update_stats()
             # 刷新奖励状态（解锁条件可能已满足）
