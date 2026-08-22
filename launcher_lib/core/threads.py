@@ -555,6 +555,8 @@ class GameDetectThread(QThread):
             'victory_label': None,
             'gameover_player_info': None,
             'money_trend': [],        # [[时间, 金钱], ...]
+            'score_trend': [],        # [[时间, 当前评分], ...]
+            'kill_events': [],        # 精确击杀事件（新记录格式）
             'vehicle': {},
             'infantry': {},
             'aircraft': {},
@@ -596,6 +598,10 @@ class GameDetectThread(QThread):
             money_trend.append([current_time, money])
         elif money_trend[-1][1] != money:
             money_trend.append([current_time, money])
+
+        new_kill_events = snapshot.get('kill_events', [])
+        if new_kill_events:
+            summary.setdefault('kill_events', []).extend(new_kill_events)
         
         # 更新各类型单位的趋势数据
         type_mapping = {
@@ -712,6 +718,22 @@ class GameDetectThread(QThread):
                     elif k_trend[-1][1] != kill_value:
                         k_trend.append([current_time, kill_value])
 
+        # HouseClass exposes a live score at +0x54E8. Fall back to confirmed
+        # cumulative kill value only when that memory read is unavailable.
+        tracked_score = snapshot.get('current_score')
+        if tracked_score is None:
+            tracked_score = 0
+            for category in ('infantry', 'vehicle'):
+                for unit_data in summary.get(category, {}).values():
+                    for trends in unit_data.get('all_keys', {}).values():
+                        kill_trend = trends.get('kill_trend', [])
+                        if kill_trend:
+                            tracked_score += kill_trend[-1][1]
+        score_trend = summary.setdefault('score_trend', [])
+        tracked_score = round(tracked_score)
+        if not score_trend or score_trend[-1][1] != tracked_score:
+            score_trend.append([current_time, tracked_score])
+
         # Store the same trend format for every teammate and opponent.  The
         # recursive call updates only the selected player's summary.
         if target_summary is None:
@@ -728,6 +750,8 @@ class GameDetectThread(QThread):
                     'start_time': None,
                     'end_time': None,
                     'money_trend': [],
+                    'score_trend': [],
+                    'kill_events': [],
                     'vehicle': {},
                     'infantry': {},
                     'aircraft': {},
@@ -736,6 +760,8 @@ class GameDetectThread(QThread):
                 self._update_summary({
                     'current_time': current_time,
                     'current_money': player_snapshot.get('current_money', 0),
+                    'current_score': player_snapshot.get('current_score'),
+                    'kill_events': player_snapshot.get('kill_events', []),
                     'current_vehicle': player_snapshot.get('vehicle', {}),
                     'current_infantry': player_snapshot.get('infantry', {}),
                     'current_aircraft': player_snapshot.get('aircraft', {}),
@@ -907,6 +933,7 @@ class GameDetectThread(QThread):
                         
                         # 初始化汇总数据
                         self._init_game_summary()
+                        self.gamemory_reader.reset_timeline_tracking()
                         self.game_summary['country'] = current_player_country
                         self.game_summary['game_mode'] = current_game_mode
                         self.game_summary['map_index'] = current_map_index
@@ -978,6 +1005,29 @@ class GameDetectThread(QThread):
                         self.game_summary['victory_label'] = self.gamemory_reader.get_victory_label()
                         self.game_summary['gameover_player_info'] = self.gamemory_reader.get_gameover_player_info()
                         self.game_summary['end_game_time'] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+                        gameover_info = self.game_summary.get('gameover_player_info') or {}
+                        final_frame = self.game_summary.get('end_time') or 0
+                        current_player_name = ''
+                        for player_summary in self.game_summary.get('player_records', {}).values():
+                            player_name = player_summary.get('player_name', '')
+                            player_score = (gameover_info.get(player_name) or {}).get('score')
+                            if player_score is not None:
+                                trend = player_summary.setdefault('score_trend', [])
+                                if not trend or trend[-1][1] != player_score:
+                                    trend.append([final_frame, player_score])
+                            if player_summary.get('is_current_player_controlled'):
+                                current_player_name = player_name
+                        final_score = (gameover_info.get(current_player_name) or {}).get('score')
+                        if final_score is None:
+                            final_score = next((
+                                stats.get('score') for stats in gameover_info.values()
+                                if isinstance(stats, dict) and stats.get('score') is not None
+                            ), None)
+                        if final_score is not None:
+                            trend = self.game_summary.setdefault('score_trend', [])
+                            if not trend or trend[-1][1] != final_score:
+                                trend.append([final_frame, final_score])
                         
                         # 只记录 game_mode 为 3/4/5（作战：简单/中等/困难）的对战
                         _gm = str(self.game_summary.get('game_mode', '')).strip()

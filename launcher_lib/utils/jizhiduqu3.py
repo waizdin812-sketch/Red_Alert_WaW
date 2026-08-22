@@ -25,12 +25,16 @@ class GameMemoryReader:
     # import psutil
     def __init__(self, process_name="gamemd.exe"):
         self.process_name = process_name
+        self._timeline_unit_registry = {}
         self.address_list = {
             "object": 0x68022C, # object基址（包含了很多东西，比如玩家，AI）
             "player": 0x683D4C,  # 玩家基地址
         }
         self._kill_zombie_process(self.process_name)
         self._attach_process()
+
+    def reset_timeline_tracking(self):
+        self._timeline_unit_registry.clear()
 
     # 不可用的进程状态集合：zombie（僵尸）和 stopped（挂起/崩溃）均视为不可用
     # _DEAD_STATUSES = {psutil.STATUS_ZOMBIE, psutil.STATUS_STOPPED}
@@ -572,6 +576,20 @@ class GameMemoryReader:
         
         val = self.get_value_by_pointer_chain(base_address, offsets) 
         return val
+
+    def get_score(self, player_address=None):
+        """Read the live score stored in HouseClass at offset 0x54E8."""
+        if not self._check_pymem():
+            return None
+        if player_address is None:
+            players = self.get_player_AI_address()
+            player_address = self._get_current_human_player_address(players) if players else None
+        if player_address is None:
+            return None
+        try:
+            return self.pm.read_int(player_address + 0x54E8)
+        except Exception:
+            return None
 
 
     def get_startgame_status(self):
@@ -1335,8 +1353,9 @@ class GameMemoryReader:
             return None
 
         # ── 轮询击杀事件（如果有监控器的话） ──
+        kill_events = []
         if kill_monitor is not None:
-            kill_monitor.poll_events()
+            kill_events = kill_monitor.poll_events()
 
         # 判断是否联机模式
         is_lan = self.is_lan_game()
@@ -1372,6 +1391,47 @@ class GameMemoryReader:
             'building': [u for u in building_list if u.get('side_address') == my_address],
             'aircraft': [u for u in aircraft_list if u.get('side_address') == my_address],
         }
+
+        # Attach stable names/owners while the involved objects are still
+        # available.  The hook itself only exposes attacker/victim addresses.
+        unit_by_address = {
+            unit['address']: unit
+            for unit in infantry_list + vehicle_list + aircraft_list + building_list
+        }
+        previous_units = self._timeline_unit_registry
+        registered_by_address = {}
+        if kill_monitor is not None:
+            registered_by_address = {
+                stats.get('unit_address'): stats
+                for stats in kill_monitor.get_all_stats().values()
+            }
+        timeline_kill_events = []
+        for event in kill_events:
+            attacker = unit_by_address.get(event.get('unit_address'), {})
+            victim = previous_units.get(event.get('victim_addr'), {})
+            if not victim:
+                victim = unit_by_address.get(event.get('victim_addr'), {})
+            if not victim:
+                victim = registered_by_address.get(event.get('victim_addr'), {})
+            attacker_id = str(event.get('unit_name', '')).lower()
+            victim_id = str(victim.get('name') or victim.get('unit_name') or '').lower()
+            timeline_kill_events.append({
+                'time': current_time,
+                'player_address': hex(attacker.get('side_address')) if attacker.get('side_address') else '',
+                'attacker_id': attacker_id,
+                'attacker_name': name_mapping.get(attacker_id, event.get('unit_name', attacker_id)) if name_mapping else event.get('unit_name', attacker_id),
+                'victim_id': victim_id,
+                'victim_name': name_mapping.get(victim_id, victim.get('name') or victim.get('unit_name') or '') if name_mapping else victim.get('name') or victim.get('unit_name') or '',
+                'kill_value': round(event.get('kill_value', 0)),
+            })
+        self._timeline_unit_registry.update({
+            address: {
+                'name': unit.get('name', ''),
+                'cost': unit.get('cost', 0),
+                'side_address': unit.get('side_address'),
+            }
+            for address, unit in unit_by_address.items()
+        })
 
         # ── 注册新单位到击杀监控器 ──
         if kill_monitor is not None:
@@ -1439,6 +1499,7 @@ class GameMemoryReader:
                 'is_human': bool(player_info.get('is_human', False)),
                 'is_current_player_controlled': bool(player_info.get('is_current_player_controlled', False)),
                 'current_money': self.get_money(player_address),
+                'current_score': self.get_score(player_address),
                 'vehicle': build_unit_dict(
                     [u for u in vehicle_list if u.get('side_address') == player_address],
                     has_kill_value=True,
@@ -1455,6 +1516,10 @@ class GameMemoryReader:
                     [u for u in building_list if u.get('side_address') == player_address],
                     has_kill_value=False,
                 ),
+                'kill_events': [
+                    event for event in timeline_kill_events
+                    if event.get('player_address') == player_key
+                ],
             }
 
         snapshot = {
@@ -1464,6 +1529,11 @@ class GameMemoryReader:
             'current_infantry': build_unit_dict(own_lists['infantry'], has_kill_value=True),
             'current_aircraft': build_unit_dict(own_lists['aircraft'], has_kill_value=False),
             'current_building': build_unit_dict(own_lists['building'], has_kill_value=False),
+            'current_score': self.get_score(my_address),
+            'kill_events': [
+                event for event in timeline_kill_events
+                if my_address is not None and event.get('player_address') == hex(my_address)
+            ],
             'player_records': player_records,
         }
 

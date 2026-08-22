@@ -1062,6 +1062,7 @@ class InitMixin:
                     info_data=getattr(self, 'extra_info', {}),
                     user_config=self.user_config,
                     user_code=self.user_config.get('user_code', ''),
+                    commander_window=self,
                 )
                 log_info('[init_mixin.py] InitMixin.record_system_window: PlayinfoSystem 创建完成', force=True)
             except Exception as e:

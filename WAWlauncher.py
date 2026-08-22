@@ -904,7 +904,22 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             ' border: 1px solid #800000; border-radius: 3px;'
             ' font: 10pt "Microsoft YaHei"; padding: 2px 12px; }'
             'QPushButton:hover { background: #330000; }')
-        back_btn.clicked.connect(lambda: self._main_stack.setCurrentIndex(0))
+
+        # Embedded pages may temporarily replace the destination of this
+        # existing button (the battle timeline returns to the record page).
+        # Keep the button owned by the embed container so pages never create
+        # duplicate top-left navigation controls.
+        def _embedded_back_clicked():
+            target = getattr(widget, '_embedded_back_target', None)
+            if callable(target):
+                target()
+            else:
+                self._main_stack.setCurrentIndex(0)
+
+        back_btn.clicked.connect(_embedded_back_clicked)
+        widget._embedded_back_btn = back_btn
+        widget._embedded_default_back_target = lambda: self._main_stack.setCurrentIndex(0)
+        widget._embedded_back_target = widget._embedded_default_back_target
         top_layout.addWidget(back_btn)
         top_layout.addStretch()
         container_layout.addWidget(top_bar)
@@ -939,6 +954,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             container_layout.addWidget(widget, 1)
 
         embed_layout.addWidget(container)
+
+        # The record window owns the page stack but the launcher owns the
+        # actual top-left button. Reset it to the normal record destination
+        # whenever the embedded page is recreated.
+        if hasattr(widget, '_set_record_navigation'):
+            widget._set_record_navigation()
 
     def _embed_personal_center(self):
         """嵌入个人中心"""

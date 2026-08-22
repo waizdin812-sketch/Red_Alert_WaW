@@ -8,7 +8,7 @@ from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QFileDialog,
     QPushButton, QVBoxLayout, QWidget, QLabel,
     QHBoxLayout, QComboBox, QToolButton, QProgressBar,
-    QGridLayout, QSizePolicy, QSpacerItem
+    QGridLayout, QSizePolicy, QSpacerItem, QStackedWidget
 )
 from PyQt5.QtChart import QChart, QChartView, QLineSeries, QValueAxis
 from PyQt5.QtCore import Qt, pyqtSignal, pyqtSlot, QThread
@@ -20,6 +20,7 @@ from PyQt5.QtCore import QPoint, QMargins
 from PyQt5.QtWidgets import QMenu, QWidgetAction, QListWidget
 from PyQt5.QtGui import QColor
 from datetime import datetime
+from launcher_lib.ui.battle_timeline import BattleTimelinePage
 try:
     from launcher_lib.core.helpers import get_shp_image, get_heros_info, get_name_from_id, DatReader
 except ImportError:
@@ -815,8 +816,15 @@ class PlayinfoSystem(QMainWindow):
     def __init__(self, rulesmd_value, csf_value, artmd_value, map_value,
                  mix95=None, mix_cameo=None, mix_cameomd=None,
                  sign_in_days=0, rewards_url=None, game_data_provider=None,
-                 info_data=None, user_config=None, user_code=None):  
+                 info_data=None, user_config=None, user_code=None,
+                 commander_window=None):
         super().__init__()
+
+        # The record window is normally opened as a standalone top-level
+        # window. Keep an explicit owner so its shared navigation button can
+        # return to the launcher command center without creating a second
+        # window-level back button.
+        self._commander_window = commander_window
         
         self.rulesmd_value = rulesmd_value
         self.csf_value = csf_value
@@ -1202,6 +1210,12 @@ class PlayinfoSystem(QMainWindow):
         ctrl_row1.addWidget(game_label)
         self.combo.setFixedHeight(34)
         ctrl_row1.addWidget(self.combo, 1)
+        self.timeline_btn = QPushButton('时间线')
+        self.timeline_btn.setFixedHeight(45)
+        self.timeline_btn.setMinimumWidth(96)
+        self.timeline_btn.setToolTip('查看当前对局时间线')
+        self.timeline_btn.clicked.connect(self._show_timeline)
+        ctrl_row1.addWidget(self.timeline_btn)
         chart_layout.addLayout(ctrl_row1)
 
         # 第二行：指标选择
@@ -1285,7 +1299,14 @@ class PlayinfoSystem(QMainWindow):
         main_splitter.setSizes([430, 1250])
         main_splitter.setHandleWidth(4)
 
-        self.setCentralWidget(main_splitter)
+        self._record_page = main_splitter
+        self._timeline_page = BattleTimelinePage(self._get_unit_icon_pixmap)
+        self._page_stack = QStackedWidget()
+        self._page_stack.addWidget(self._record_page)
+        self._page_stack.addWidget(self._timeline_page)
+
+        self.setCentralWidget(self._page_stack)
+        self._set_record_navigation()
 
         # 填充奖励数据
         self._fill_rewards_from_kbn_data()
@@ -1303,6 +1324,56 @@ class PlayinfoSystem(QMainWindow):
     def setup_bottom_layout(self, bottom_layout):
         """兼容保留，实际布局已移至左栏 combatPanel"""
         pass
+
+    def _show_timeline(self):
+        data = self.current_data_list[0] if self.current_data_list else None
+        battle_name = self.combo.currentText() if self.combo.currentIndex() >= 0 else ''
+        self._timeline_page.set_battle(data, battle_name)
+        self._page_stack.setCurrentWidget(self._timeline_page)
+        self._set_timeline_navigation()
+
+    def _show_record_page(self):
+        self._page_stack.setCurrentWidget(self._record_page)
+        self._set_record_navigation()
+
+    def _set_record_navigation(self):
+        self._update_embedded_navigation('record')
+
+    def _set_timeline_navigation(self):
+        self._update_embedded_navigation('timeline')
+
+    def _update_embedded_navigation(self, mode):
+        """Update the existing launcher embed button, when embedded.
+
+        PlayinfoSystem is also usable as a standalone window, so the method
+        quietly does nothing when the launcher has not attached an embed
+        button. In the normal commander-center flow this is the one and only
+        top-left navigation button.
+        """
+        button = getattr(self, '_embedded_back_btn', None)
+        if button is None:
+            return
+        if mode == 'timeline':
+            button.setText('← 返回战绩系统')
+            self._embedded_back_target = self._show_record_page
+        else:
+            button.setText('← 返回指挥官中心')
+            self._embedded_back_target = getattr(
+                self, '_embedded_default_back_target', None
+            )
+
+    def _return_to_commander_center(self):
+        """Hide the record window and restore the launcher command center."""
+        self.hide()
+        owner = self._commander_window
+        if owner is not None:
+            try:
+                owner.show()
+                owner.raise_()
+                owner.activateWindow()
+            except RuntimeError:
+                # The launcher may have already been closed during shutdown.
+                pass
 
     def get_duiju_name(self, data):
         name = str(data.get('start_game_time', ''))
@@ -3015,7 +3086,7 @@ class PlayinfoSystem(QMainWindow):
     def set_signed_today(self):
         """外部调用：将签到按钮设为"今日已签到"并禁用（当日不可再签）"""
         if hasattr(self, '_signin_btn'):
-            self._signin_btn.setText("今日已签到 ✓")
+            self._signin_btn.setText("今日已签到")
             self._signin_btn.setEnabled(False)
             self._signin_btn.setStyleSheet(
                 "QPushButton { background: rgba(80,80,80,0.6); color: #888888; "
