@@ -11,6 +11,10 @@ import os
 import logging
 import struct
 import shutil
+try:
+    import olefile
+except ImportError:  # Keep the bundled/manual parser as a fallback.
+    olefile = None
 
 from PyQt5 import QtCore
 from PyQt5.QtCore import Qt, pyqtSignal
@@ -207,6 +211,33 @@ class SaveLoadPage(QWidget):
         返回 dict: {'scenario_desc': str, 'player_house': str} 或 None
         """
         try:
+            # YR saves are OLE compound documents.  The old local parser
+            # mis-handled the Mini FAT for some files, turning valid names
+            # such as CCHAPPY and 测试随机 into "(未知存档)".
+            if olefile is not None:
+                compound = olefile.OleFileIO(filepath)
+                try:
+                    def _read_text_stream(name):
+                        if not compound.exists(name):
+                            return ''
+                        raw = compound.openstream(name).read()
+                        if not raw:
+                            return ''
+                        return raw.decode('utf-16-le', errors='ignore').rstrip('\x00').strip()
+
+                    scenario_desc = _read_text_stream('Scenario Description')
+                    player_house = _read_text_stream('Player House')
+                    if scenario_desc:
+                        if not player_house or '\ufffd' in player_house or not all(
+                                ch.isprintable() and ord(ch) < 128 for ch in player_house):
+                            player_house = '(未知阵营)'
+                        return {
+                            'scenario_desc': scenario_desc,
+                            'player_house': player_house,
+                        }
+                finally:
+                    compound.close()
+
             with open(filepath, 'rb') as f:
                 data = f.read()
 
@@ -258,7 +289,12 @@ class SaveLoadPage(QWidget):
                 nl = struct.unpack_from('<H', entry, 64)[0]
                 if nl == 0:
                     continue
-                name = entry[0:nl * 2].decode('utf-16-le', errors='replace').rstrip('\x00')
+                # The OLE length is measured in bytes (including the UTF-16
+                # terminator), and the fixed name buffer is 64 bytes.  Some
+                # YR saves contain an overlong/padded value; clamping it to
+                # the buffer prevents metadata from becoming part of the key.
+                name_bytes = min(max(nl, 2), 64)
+                name = entry[:name_bytes].decode('utf-16-le', errors='replace').rstrip('\x00')
                 start = struct.unpack_from('<I', entry, 116)[0]
                 size = struct.unpack_from('<I', entry, 120)[0]
                 dir_info[name] = (start, size)
