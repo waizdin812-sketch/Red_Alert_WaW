@@ -1300,7 +1300,10 @@ class PlayinfoSystem(QMainWindow):
         main_splitter.setHandleWidth(4)
 
         self._record_page = main_splitter
-        self._timeline_page = BattleTimelinePage(self._get_unit_icon_pixmap)
+        self._timeline_page = BattleTimelinePage(
+            self._get_unit_icon_pixmap,
+            rulesmd_value=self.rulesmd_value,
+        )
         self._page_stack = QStackedWidget()
         self._page_stack.addWidget(self._record_page)
         self._page_stack.addWidget(self._timeline_page)

@@ -1,7 +1,7 @@
 from collections import Counter, defaultdict
 
 from PyQt5.QtCore import QPoint, QRectF, Qt, pyqtSignal
-from PyQt5.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
+from PyQt5.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PyQt5.QtWidgets import (
     QFrame,
     QComboBox,
@@ -18,6 +18,13 @@ from PyQt5.QtWidgets import (
 
 
 GAME_FPS = 60.0
+TIMELINE_BLOCK_SECONDS = 5
+TIMELINE_BLOCK_FRAMES = int(GAME_FPS * TIMELINE_BLOCK_SECONDS)
+TIMELINE_MIN_ICON_WIDTH = 60.0
+TIMELINE_MIN_ICON_HEIGHT = 48.0
+TIMELINE_COLUMN_GAP = 140.0
+TIMELINE_LANE_PITCH = 80.0
+TIMELINE_AXIS_BASE = 150.0
 UNIT_CATEGORIES = ('infantry', 'vehicle', 'aircraft', 'building')
 
 
@@ -33,28 +40,42 @@ def _number_points(points):
     return sorted(result)
 
 
-def _final_player_score(data, selected_player=None):
-    gameover = data.get('gameover_player_info') or {}
-    if not gameover:
-        return None
-
-    player_name = str((selected_player or {}).get('player_name', ''))
-    if not player_name:
-        for player in (data.get('player_records') or {}).values():
-            if player.get('is_current_player_controlled'):
-                player_name = str(player.get('player_name', ''))
-                break
-    if player_name and player_name in gameover:
-        return gameover[player_name].get('score')
-    if selected_player is not None:
-        return None
-    for stats in gameover.values():
-        if isinstance(stats, dict) and stats.get('score') is not None:
-            return stats.get('score')
-    return None
+def _unit_cost(unit_data):
+    """Read a unit cost from recorded data, tolerating INI-style values."""
+    if not isinstance(unit_data, dict):
+        return 0
+    raw_cost = unit_data.get(
+        'cost', unit_data.get('Cost', unit_data.get('value', unit_data.get('Value', 0)))
+    )
+    try:
+        return max(0, int(float(str(raw_cost).split(';', 1)[0].strip() or 0)))
+    except (TypeError, ValueError):
+        return 0
 
 
-def _death_candidates(data):
+def _rulesmd_unit_cost(unit_id, rulesmd_value):
+    if not isinstance(rulesmd_value, dict) or not unit_id:
+        return 0
+    unit_key = str(unit_id)
+    candidates = [unit_key, unit_key.lower()]
+    if unit_key.lower().endswith('ai'):
+        candidates.extend((unit_key[:-2], unit_key[:-2].lower()))
+    section = next((rulesmd_value.get(key) for key in candidates if key in rulesmd_value), None)
+    if section is None:
+        lowered = {str(key).lower(): value for key, value in rulesmd_value.items()}
+        section = next((lowered.get(key.lower()) for key in candidates if key.lower() in lowered), None)
+    if section is None:
+        # Keep this fallback for unusual mapping objects with non-string keys.
+        lowered = unit_key.lower()
+        section = next(
+            (value for key, value in rulesmd_value.items()
+             if str(key).lower() == lowered),
+            None,
+        )
+    return _unit_cost(section)
+
+
+def _death_candidates(data, rulesmd_value=None):
     """Collect unit IDs whose recorded health reached zero at each frame."""
     sources = data.get('player_records') or {}
     if not sources:
@@ -84,6 +105,7 @@ def _death_candidates(data):
                             candidates[int(round(frame_time))].append({
                                 'id': str(unit_id).lower(),
                                 'name': display_name,
+                                'value': _unit_cost(unit_data) or _rulesmd_unit_cost(unit_id, rulesmd_value),
                             })
                             break
                         previous = value
@@ -121,7 +143,73 @@ def _timeline_player_options(data):
     return options
 
 
-def build_timeline_model(data, player_key=None):
+def _aggregate_timeline_events(events, start_time, end_time, block_frames=TIMELINE_BLOCK_FRAMES):
+    """Collapse events into time blocks and unit types.
+
+    The timeline is intentionally coarse: the exact death/build frame is kept
+    in each item's details, while the marker itself represents a five-second
+    block.  The block size is adjustable for zoomed-out views, preventing a
+    large battle from producing dozens of overlapping markers at virtually
+    the same timestamp.
+    """
+    groups = {}
+    block_frames = max(1.0, float(block_frames))
+    for event in events:
+        if not isinstance(event, dict):
+            continue
+        try:
+            frame_time = float(event.get('time'))
+        except (TypeError, ValueError):
+            continue
+        duration = end_time - start_time
+        relative_time = max(0.0, min(frame_time - start_time, duration - 1e-6))
+        block_index = int(relative_time // block_frames)
+        block_start = start_time + block_index * block_frames
+        block_end = min(end_time, block_start + block_frames)
+        kind = str(event.get('kind') or '')
+        icon_id = str(event.get('icon_id') or '').lower()
+        unit_key = str(event.get('unit_key') or icon_id or event.get('label') or '').lower()
+        key = (block_index, kind, unit_key)
+        group = groups.get(key)
+        if group is None:
+            group = dict(event)
+            group['time'] = block_start + (block_end - block_start) / 2.0
+            group['block_start'] = block_start
+            group['block_end'] = block_end
+            group['count'] = 0
+            group['value'] = 0
+            group['_details'] = []
+            groups[key] = group
+        group['count'] += int(event.get('count', 1) or 1)
+        try:
+            group['value'] += int(round(float(event.get('value', event.get('kill_value', 0)) or 0)))
+        except (TypeError, ValueError):
+            pass
+        detail = str(event.get('tooltip') or event.get('label') or '')
+        if detail:
+            group['_details'].append(detail)
+
+    result = []
+    for group in groups.values():
+        count = group['count']
+        base_label = str(group.get('label') or '')
+        group['label'] = base_label
+        details = group.pop('_details', [])
+        if details:
+            # Keep tooltips useful without allowing a mass battle to create a
+            # huge tooltip string.
+            unique_details = list(dict.fromkeys(details))
+            tooltip = '\n'.join(unique_details[:12])
+            if len(unique_details) > 12:
+                tooltip += f'\n另有 {len(unique_details) - 12} 条记录'
+            if count > 1:
+                tooltip = f'数量：x{count}\n{tooltip}'
+            group['tooltip'] = tooltip
+        result.append(group)
+    return sorted(result, key=lambda item: (item['time'], item.get('kind', ''), item.get('icon_id', '')))
+
+
+def build_timeline_model(data, player_key=None, view_mode='build_loss', rulesmd_value=None):
     if not isinstance(data, dict) or data.get('_is_slim'):
         return None
     selected_player = None
@@ -133,8 +221,6 @@ def build_timeline_model(data, player_key=None):
             data = dict(data)
             for category in UNIT_CATEGORIES:
                 data[category] = selected_player.get(category) or {}
-            data['money_trend'] = selected_player.get('money_trend') or []
-            data['score_trend'] = selected_player.get('score_trend') or []
             data['kill_events'] = selected_player.get('kill_events') or []
     try:
         start_time = float(data.get('start_time', 0) or 0)
@@ -145,7 +231,7 @@ def build_timeline_model(data, player_key=None):
         return None
 
     events = []
-    build_groups = defaultdict(lambda: {'count': 0, 'name': '', 'time': 0.0})
+    build_groups = defaultdict(lambda: {'count': 0, 'value': 0, 'name': '', 'time': 0.0})
     for category in UNIT_CATEGORIES:
         units = data.get(category) or {}
         if not isinstance(units, dict):
@@ -170,12 +256,15 @@ def build_timeline_model(data, player_key=None):
                 sample = int(round(frame_time / 30.0))
                 group = build_groups[(sample, str(unit_id).lower())]
                 group['count'] += 1
+                group['value'] += (
+                    _unit_cost(unit_data)
+                    or _rulesmd_unit_cost(unit_id, rulesmd_value)
+                )
                 group['name'] = display_name
                 group['time'] = frame_time
 
     for (_, unit_id), group in build_groups.items():
-        count_text = f" x{group['count']}" if group['count'] > 1 else ''
-        label = f"{group['name']}{count_text}"
+        label = group['name']
         is_initial = group['time'] <= start_time + GAME_FPS * 2
         event_label = f'初始：{label}' if is_initial else label
         events.append({
@@ -183,11 +272,41 @@ def build_timeline_model(data, player_key=None):
             'time': group['time'],
             'icon_id': unit_id,
             'label': event_label,
+            'count': group['count'],
+            'value': group['value'],
             'tooltip': f'初始拥有：{label}' if is_initial else f'建造完成：{label}',
         })
 
+    # Losses are derived from the selected player's per-instance health
+    # history. A transition from positive health to zero is the death frame.
+    loss_source = selected_player if isinstance(selected_player, dict) else data
+    loss_candidates = _death_candidates(loss_source, rulesmd_value)
+    loss_groups = defaultdict(lambda: {'count': 0, 'value': 0, 'name': '', 'time': 0.0})
+    for frame_time, candidates in loss_candidates.items():
+        for candidate in candidates:
+            unit_id = str(candidate.get('id') or '').lower()
+            if not unit_id:
+                continue
+            sample = int(round(float(frame_time) / 30.0))
+            group = loss_groups[(sample, unit_id)]
+            group['count'] += 1
+            group['value'] += int(candidate.get('value', 0) or 0)
+            group['name'] = str(candidate.get('name') or unit_id)
+            group['time'] = float(frame_time)
+    for (_, unit_id), group in loss_groups.items():
+        label = group['name']
+        events.append({
+            'kind': 'loss',
+            'time': group['time'],
+            'icon_id': unit_id,
+            'count': group['count'],
+            'value': group['value'],
+            'label': f'损失 {label}',
+            'tooltip': f'损失：{label}',
+        })
+
     exact_kills = data.get('kill_events') or []
-    death_candidates = _death_candidates(data)
+    death_candidates = _death_candidates(data, rulesmd_value)
     unresolved_kill_counts = Counter(
         int(round(float(kill.get('time'))))
         for kill in exact_kills
@@ -222,6 +341,8 @@ def build_timeline_model(data, player_key=None):
             # A kill marker represents the destroyed unit. Never substitute
             # the attacker's cameo when victim resolution is unavailable.
             'icon_id': victim_id,
+            'unit_key': victim_id or victim_name.lower(),
+            'value': kill_value,
             'label': f'击杀 {victim_name}',
             'tooltip': f'{attacker_name} 击杀 {victim_name}\n击杀价值：${kill_value:,}',
         })
@@ -250,25 +371,19 @@ def build_timeline_model(data, player_key=None):
                             # Legacy records only identify the attacker, so
                             # showing its icon as the victim would be wrong.
                             'icon_id': '',
+                            'value': int(delta),
                             'label': f'击杀 +${int(delta):,}',
                             'tooltip': f'{attacker_name} 产生击杀\n击杀价值增加：${int(delta):,}\n旧战绩未记录被击杀单位名称',
                         })
 
-    money = _number_points(data.get('money_trend'))
-    score = _number_points(data.get('score_trend'))
-    final_score = _final_player_score(data, selected_player)
-    if final_score is not None and (not score or score[-1][0] < end_time):
-        try:
-            score.append((end_time, float(final_score)))
-        except (TypeError, ValueError):
-            pass
-
+    raw_events = list(events)
+    events = _aggregate_timeline_events(raw_events, start_time, end_time)
     return {
         'start_time': start_time,
         'end_time': end_time,
-        'events': sorted(events, key=lambda item: item['time']),
-        'money': money,
-        'score': score,
+        'events': events,
+        'raw_events': raw_events,
+        'view_mode': view_mode if view_mode in ('build_loss', 'kills') else 'build_loss',
     }
 
 
@@ -288,8 +403,7 @@ class TimelineCanvas(QWidget):
         self._scroll_area = None
         self.setMouseTracking(True)
         self.setCursor(Qt.OpenHandCursor)
-        # The lower event lanes need room above the economic/score graphs.
-        self.setFixedHeight(930)
+        self.setFixedHeight(420)
         self._resize_for_zoom()
 
     def set_scroll_area(self, scroll_area):
@@ -297,12 +411,19 @@ class TimelineCanvas(QWidget):
 
     def set_model(self, model):
         self._model = model
+        self._base_events = list((model or {}).get('raw_events') or (model or {}).get('events') or [])
         if model:
-            duration_min = max(1.0, (model['end_time'] - model['start_time']) / GAME_FPS / 60.0)
-            self._base_width = max(1400, min(30000, int(duration_min * 220 + 180)))
+            duration = model['end_time'] - model['start_time']
+            block_count = max(
+                1,
+                int((duration + TIMELINE_BLOCK_FRAMES - 1) // TIMELINE_BLOCK_FRAMES),
+            )
+            # Give each block a stable horizontal column at the default zoom.
+            self._base_width = max(1400, min(60000, block_count * 64 + 180))
         else:
             self._base_width = 1400
         self._zoom = 1.0
+        self._apply_zoom_grouping()
         self._resize_for_zoom()
         self.zoom_changed.emit(100)
         self.update()
@@ -312,6 +433,7 @@ class TimelineCanvas(QWidget):
         if abs(zoom - self._zoom) < 0.001:
             return
         self._zoom = zoom
+        self._apply_zoom_grouping()
         self._resize_for_zoom()
         self.zoom_changed.emit(round(self._zoom * 100))
         self.update()
@@ -321,6 +443,65 @@ class TimelineCanvas(QWidget):
 
     def _resize_for_zoom(self):
         self.setFixedWidth(max(600, int(self._base_width * self._zoom)))
+        _, top_lanes, lower_lanes = self._placed_events()
+        axis_y = TIMELINE_AXIS_BASE + top_lanes * TIMELINE_LANE_PITCH
+        self.setFixedHeight(
+            max(260, int(axis_y + max(1, lower_lanes) * TIMELINE_LANE_PITCH + 100))
+        )
+
+    def _block_frames_for_zoom(self):
+        """Use wider aggregation windows as the timeline is compressed."""
+        # Five seconds is the normal granularity. At 15% zoom, events are
+        # grouped into roughly 40-second windows so markers retain room to
+        # render. Enlarging the window is capped to avoid losing too much
+        # temporal context on very long battles.
+        block_seconds = max(
+            5.0,
+            min(60.0, TIMELINE_BLOCK_SECONDS / (self._zoom ** 1.1)),
+        )
+        return block_seconds * GAME_FPS
+
+    def _apply_zoom_grouping(self):
+        if not self._model:
+            return
+        block_frames = self._block_frames_for_zoom()
+        self._model['events'] = _aggregate_timeline_events(
+            self._base_events,
+            self._model['start_time'],
+            self._model['end_time'],
+            block_frames,
+        )
+
+    def _visible_events(self):
+        if not self._model:
+            return []
+        view_mode = self._model.get('view_mode', 'build_loss')
+        if view_mode == 'kills':
+            return [item for item in self._model['events'] if item['kind'] == 'kill']
+        return [item for item in self._model['events'] if item['kind'] in ('build', 'loss')]
+
+    def _placed_events(self):
+        """Allocate as many vertical lanes as needed; never hide an event."""
+        if not self._model:
+            return [], 0, 0
+        build_lane_right = []
+        lower_lane_right = []
+        placed = []
+        for item in self._visible_events():
+            x = self._time_x(item['time'])
+            lane_right = build_lane_right if item['kind'] == 'build' else lower_lane_right
+            lane = next(
+                (idx for idx, last_x in enumerate(lane_right)
+                 if x - last_x >= TIMELINE_COLUMN_GAP),
+                None,
+            )
+            if lane is None:
+                lane = len(lane_right)
+                lane_right.append(x)
+            else:
+                lane_right[lane] = x
+            placed.append((item, x, lane))
+        return placed, len(build_lane_right), len(lower_lane_right)
 
     def _icon_rect(self, pixmap, center_x, top_y):
         """Return a proportional icon rectangle for the current zoom level.
@@ -331,9 +512,15 @@ class TimelineCanvas(QWidget):
         dimensions while capping the visual size at 1.3x the source image.
         """
         if pixmap is None or pixmap.isNull():
-            size = 36.0 * min(1.3, max(0.15, self._zoom))
-            return QRectF(center_x - size / 2.0, top_y, size, size)
-        scale = min(1.3, max(0.15, self._zoom))
+            width = max(TIMELINE_MIN_ICON_WIDTH, 60.0 * min(1.3, max(0.65, self._zoom)))
+            height = max(TIMELINE_MIN_ICON_HEIGHT, 48.0 * min(1.3, max(0.65, self._zoom)))
+            return QRectF(center_x - width / 2.0, top_y, width, height)
+        scale = min(1.3, max(0.65, self._zoom))
+        scale = max(
+            scale,
+            TIMELINE_MIN_ICON_WIDTH / max(1.0, float(pixmap.width())),
+            TIMELINE_MIN_ICON_HEIGHT / max(1.0, float(pixmap.height())),
+        )
         width = float(pixmap.width()) * scale
         height = float(pixmap.height()) * scale
         return QRectF(center_x - width / 2.0, top_y, width, height)
@@ -394,13 +581,7 @@ class TimelineCanvas(QWidget):
         if not tooltip and self._model and 90 <= event.pos().x() <= self.width() - 70:
             frame_time = self._frame_at_x(event.pos().x())
             elapsed = (frame_time - self._model['start_time']) / GAME_FPS
-            money = self._value_at(self._model['money'], frame_time)
-            score = self._value_at(self._model['score'], frame_time)
             values = [self._format_time(elapsed)]
-            if money is not None:
-                values.append(f'经济：${int(money):,}')
-            if score is not None:
-                values.append(f'得分：{int(score):,}')
             tooltip = '\n'.join(values)
             self._hover_x = event.pos().x()
             self.update()
@@ -448,55 +629,6 @@ class TimelineCanvas(QWidget):
         ratio = max(0.0, min(1.0, (float(x) - left) / max(1.0, right - left)))
         return self._model['start_time'] + ratio * (self._model['end_time'] - self._model['start_time'])
 
-    @staticmethod
-    def _value_at(points, frame_time):
-        value = None
-        for point_time, point_value in points:
-            if point_time > frame_time:
-                break
-            value = point_value
-        return value
-
-    def _draw_graph(self, painter, title, points, top, bottom, color, value_prefix=''):
-        painter.setFont(QFont('Microsoft YaHei', 10, QFont.Bold))
-        painter.setPen(QColor('#d9dde8'))
-        painter.drawText(90, top - 12, title)
-        left, right = 90, self.width() - 70
-        painter.setPen(QPen(QColor('#343947'), 1))
-        painter.drawLine(left, bottom, right, bottom)
-        if not points:
-            painter.setPen(QColor('#777d8d'))
-            painter.drawText(left, (top + bottom) // 2, '无可用数据')
-            return
-        values = [float(point[1]) for point in points]
-        low, high = min(values), max(values)
-        if high <= low:
-            high = low + 1.0
-        path = QPainterPath()
-        plotted = []
-        for index, (frame_time, value) in enumerate(points):
-            x = self._time_x(frame_time)
-            y = bottom - (float(value) - low) / (high - low) * (bottom - top)
-            if index == 0:
-                path.moveTo(x, y)
-            else:
-                path.lineTo(x, plotted[-1][1])
-                path.lineTo(x, y)
-            plotted.append((x, y, value))
-        painter.setPen(QPen(color, 2.4))
-        painter.drawPath(path)
-        for x, y, value in (plotted[0], plotted[-1]):
-            painter.setBrush(color)
-            painter.setPen(Qt.NoPen)
-            painter.drawEllipse(QPoint(int(x), int(y)), 4, 4)
-            painter.setPen(QColor('#cbd0dc'))
-            painter.setFont(QFont('Microsoft YaHei', 8))
-            painter.drawText(
-                QRectF(x - 45, y - 24, 90, 18),
-                Qt.AlignCenter,
-                f'{value_prefix}{int(value):,}',
-            )
-
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing, True)
@@ -509,70 +641,54 @@ class TimelineCanvas(QWidget):
             return
 
         model = self._model
-        axis_y = 300
         left, right = 90, self.width() - 70
         painter.setPen(QColor('#8f96a8'))
         painter.setFont(QFont('Microsoft YaHei', 9))
-        painter.drawText(left, 30, '建造与击杀事件')
-        painter.setBrush(QColor('#2ec4b6'))
+        view_mode = model.get('view_mode', 'build_loss')
+        show_build_loss = view_mode == 'build_loss'
+        painter.drawText(left, 30, '建造与损失事件' if show_build_loss else '击杀事件')
         painter.setPen(Qt.NoPen)
-        painter.drawEllipse(left + 112, 21, 9, 9)
-        painter.setPen(QColor('#aeb4c2'))
-        painter.drawText(left + 128, 30, '建造完成')
-        painter.setBrush(QColor('#ff5c6c'))
-        painter.setPen(Qt.NoPen)
-        painter.drawEllipse(left + 205, 21, 9, 9)
-        painter.setPen(QColor('#aeb4c2'))
-        painter.drawText(left + 221, 30, '击杀')
+        if show_build_loss:
+            painter.setBrush(QColor('#2ec4b6'))
+            painter.drawEllipse(left + 112, 21, 9, 9)
+            painter.setPen(QColor('#aeb4c2'))
+            painter.drawText(left + 128, 30, '建造完成')
+            painter.setBrush(QColor('#f5b642'))
+            painter.setPen(Qt.NoPen)
+            painter.drawEllipse(left + 205, 21, 9, 9)
+            painter.setPen(QColor('#aeb4c2'))
+            painter.drawText(left + 221, 30, '损失')
+        else:
+            painter.setBrush(QColor('#ff5c6c'))
+            painter.drawEllipse(left + 112, 21, 9, 9)
+            painter.setPen(QColor('#aeb4c2'))
+            painter.drawText(left + 128, 30, '击杀')
 
-        display_events = []
-        kill_bins = {}
-        for item in model['events']:
-            if item['kind'] != 'kill':
-                display_events.append(item)
-                continue
-            bucket = int(self._time_x(item['time']) / 34.0)
-            grouped = kill_bins.get(bucket)
-            if grouped is None:
-                grouped = dict(item)
-                grouped['_group_items'] = [item]
-                kill_bins[bucket] = grouped
-                display_events.append(grouped)
-            else:
-                grouped['_group_items'].append(item)
-                grouped['time'] = sum(value['time'] for value in grouped['_group_items']) / len(grouped['_group_items'])
-        for item in display_events:
-            grouped_items = item.get('_group_items', [])
-            if len(grouped_items) > 1:
-                item['label'] = f'{len(grouped_items)} 次击杀'
-                details = '\n'.join(value['tooltip'].split('\n')[0] for value in grouped_items[:8])
-                if len(grouped_items) > 8:
-                    details += f'\n另有 {len(grouped_items) - 8} 次'
-                item['tooltip'] = details
-
-        # Build events occupy lanes above the axis; kills occupy independent
-        # lanes below it so the two event types never cross each other.
-        build_lane_right = [-10000.0] * 5
-        kill_lane_right = [-10000.0] * 5
-        placed = []
-        for item in display_events:
-            x = self._time_x(item['time'])
-            lane_right = build_lane_right if item['kind'] == 'build' else kill_lane_right
-            lane = next((idx for idx, last_x in enumerate(lane_right) if x - last_x >= 105), None)
-            if lane is None:
-                lane = min(range(len(lane_right)), key=lambda idx: lane_right[idx])
-            lane_right[lane] = x
-            placed.append((item, x, lane))
+        # Events have already been grouped by time block and unit type. The
+        # lane allocator grows without a fixed cap, so every distinct victim
+        # type remains visible during a large simultaneous kill.
+        placed, top_lanes, _ = self._placed_events()
+        axis_y = TIMELINE_AXIS_BASE + top_lanes * TIMELINE_LANE_PITCH
+        rendered_events = []
 
         painter.setPen(QPen(QColor('#5c6373'), 2))
         painter.drawLine(left, axis_y, right, axis_y)
         for item, x, lane in placed:
-            color = QColor('#ff5c6c') if item['kind'] == 'kill' else QColor('#2ec4b6')
+            if item['kind'] == 'build':
+                color = QColor('#2ec4b6')
+            elif item['kind'] == 'loss':
+                color = QColor('#f5b642')
+            else:
+                color = QColor('#ff5c6c')
             pixmap = self._icon_provider(item.get('icon_id', '')) if item.get('icon_id') else None
             if item['kind'] == 'build':
-                y = axis_y - 62 - lane * 52
+                # Keep the build total between the axis and the build lanes;
+                # the icon/label stack starts farther above it.
+                y = axis_y - 108 - lane * TIMELINE_LANE_PITCH
             else:
-                y = axis_y + 32 + lane * 52
+                # Loss/kill content starts below its total-value label, which
+                # remains the closest annotation to the axis.
+                y = axis_y + 58 + lane * TIMELINE_LANE_PITCH
             icon_rect = self._icon_rect(pixmap, x, y)
             painter.setPen(QPen(QColor(color.red(), color.green(), color.blue(), 115), 1))
             if item['kind'] == 'build':
@@ -595,13 +711,73 @@ class TimelineCanvas(QWidget):
                 painter.drawRoundedRect(icon_rect, 4, 4)
                 painter.setPen(color)
                 painter.setFont(QFont('Microsoft YaHei', 9, QFont.Bold))
-                painter.drawText(icon_rect, Qt.AlignCenter, '击' if item['kind'] == 'kill' else '造')
+                placeholder = '击' if item['kind'] == 'kill' else ('损' if item['kind'] == 'loss' else '造')
+                painter.drawText(icon_rect, Qt.AlignCenter, placeholder)
+            count = int(item.get('count', 1) or 1)
+            if count > 1:
+                badge_text = f'x{count}'
+                painter.setFont(QFont('Microsoft YaHei', 8, QFont.Bold))
+                badge_width = max(24, QFontMetrics(painter.font()).horizontalAdvance(badge_text) + 10)
+                badge_rect = QRectF(icon_rect.right() - badge_width + 5, icon_rect.top() - 8, badge_width, 18)
+                painter.setPen(QPen(QColor('#10131a'), 1))
+                painter.setBrush(color)
+                painter.drawRoundedRect(badge_rect, 4, 4)
+                painter.setPen(QColor('#ffffff'))
+                painter.drawText(badge_rect, Qt.AlignCenter, badge_text)
             painter.setFont(QFont('Microsoft YaHei', 8))
             painter.setPen(QColor('#e1e5ee'))
             label = QFontMetrics(painter.font()).elidedText(item['label'], Qt.ElideRight, 96)
             painter.drawText(label_rect, Qt.AlignCenter, label)
-            tooltip = f"{self._format_time((item['time'] - model['start_time']) / GAME_FPS)}\n{item['tooltip']}"
+            rendered_events.append((item, x, lane, icon_rect, label_rect, count > 1))
+            block_start = (item.get('block_start', item['time']) - model['start_time']) / GAME_FPS
+            block_end = (item.get('block_end', item['time']) - model['start_time']) / GAME_FPS
+            block_text = f'{self._format_time(block_start)} - {self._format_time(block_end)}'
+            tooltip = f"{block_text}\n{item['tooltip']}"
             self._event_hits.append((hit_rect, tooltip))
+
+        # Show the total value for each visible block at the outer edge of its
+        # lanes. Build totals sit above the highest build icon; loss and kill
+        # totals sit below the lowest corresponding icon.
+        value_columns = {}
+        for item, x, lane, icon_rect, label_rect, has_badge in rendered_events:
+            kind = item.get('kind')
+            block_start = item.get('block_start', item.get('time', 0))
+            key = (kind, block_start)
+            column = value_columns.setdefault(
+                key,
+                {
+                    'kind': kind,
+                    'x': x,
+                    'total': 0,
+                    'top': float('inf'),
+                    'bottom': float('-inf'),
+                },
+            )
+            column['total'] += int(item.get('value', 0) or 0)
+            column['x'] = x
+            content_top = min(label_rect.top(), icon_rect.top() - (8 if has_badge else 0))
+            content_bottom = max(label_rect.bottom(), icon_rect.bottom())
+            column['top'] = min(column['top'], content_top)
+            column['bottom'] = max(column['bottom'], content_bottom)
+        painter.setFont(QFont('Microsoft YaHei', 8, QFont.Bold))
+        for column in value_columns.values():
+            kind = column['kind']
+            if kind == 'build':
+                color = QColor('#2ec4b6')
+                y = column['top'] - 22
+            elif kind == 'loss':
+                color = QColor('#f5b642')
+                y = column['bottom'] + 4
+            else:
+                color = QColor('#ff5c6c')
+                y = column['bottom'] + 4
+            value_text = f"${column['total']:,}"
+            painter.setPen(color)
+            painter.drawText(
+                QRectF(column['x'] - 60, y, 120, 18),
+                Qt.AlignCenter,
+                value_text,
+            )
 
         duration_seconds = max(1.0, (model['end_time'] - model['start_time']) / GAME_FPS)
         pixels_per_second = max(0.01, (right - left) / duration_seconds)
@@ -619,11 +795,9 @@ class TimelineCanvas(QWidget):
             painter.drawText(QRectF(x - 28, axis_y + 10, 56, 20), Qt.AlignCenter, self._format_time(tick))
             tick += tick_step
 
-        self._draw_graph(painter, '经济', model['money'], 650, 735, QColor('#f5b642'), '$')
-        self._draw_graph(painter, '得分', model['score'], 805, 890, QColor('#5aa9ff'))
         if self._hover_x is not None:
             painter.setPen(QPen(QColor(210, 218, 235, 100), 1, Qt.DashLine))
-            painter.drawLine(int(self._hover_x), axis_y, int(self._hover_x), 890)
+            painter.drawLine(int(self._hover_x), 46, int(self._hover_x), self.height() - 24)
 
 
 class TimelineScrollArea(QScrollArea):
@@ -665,11 +839,14 @@ class TimelineScrollArea(QScrollArea):
 
 
 class BattleTimelinePage(QWidget):
-    def __init__(self, icon_provider, parent=None):
+    def __init__(self, icon_provider, parent=None, rulesmd_value=None):
         super().__init__(parent)
+        self._rulesmd_value = rulesmd_value
         self._model = None
         self._battle_data = None
         self._selected_player_key = None
+        self._view_mode = 'build_loss'
+        self._battle_name = ''
         root = QVBoxLayout(self)
         root.setContentsMargins(16, 14, 16, 14)
         root.setSpacing(10)
@@ -697,6 +874,18 @@ class BattleTimelinePage(QWidget):
         self.player_combo.currentIndexChanged.connect(self._on_player_changed)
         toolbar.addWidget(self.player_combo)
 
+        view_label = QLabel('时间线')
+        view_label.setStyleSheet("color: #c7ccda; font: 10pt 'Microsoft YaHei';")
+        toolbar.addWidget(view_label)
+        self.view_combo = QComboBox()
+        self.view_combo.setMinimumWidth(140)
+        self.view_combo.setFixedHeight(34)
+        self.view_combo.addItem('建造/损失', 'build_loss')
+        self.view_combo.addItem('击杀', 'kills')
+        self.view_combo.setToolTip('选择时间线内容')
+        self.view_combo.currentIndexChanged.connect(self._on_view_changed)
+        toolbar.addWidget(self.view_combo)
+
         self.zoom_out_btn = QToolButton()
         self.zoom_out_btn.setText('-')
         self.zoom_out_btn.setToolTip('缩小时间尺度')
@@ -722,7 +911,7 @@ class BattleTimelinePage(QWidget):
         self.zoom_out_btn.clicked.connect(lambda: self.canvas.set_zoom(self.canvas.zoom() / 1.2))
         self.zoom_in_btn.clicked.connect(lambda: self.canvas.set_zoom(self.canvas.zoom() * 1.2))
         self.fit_btn.clicked.connect(self.scroll.fit_width)
-        self.canvas.zoom_changed.connect(lambda value: self.zoom_label.setText(f'{value}%'))
+        self.canvas.zoom_changed.connect(self._on_zoom_changed)
 
         self.setStyleSheet("""
             BattleTimelinePage { background: #0d1016; }
@@ -739,6 +928,11 @@ class BattleTimelinePage(QWidget):
 
     def set_battle(self, data, battle_name=''):
         self._battle_data = data
+        self._battle_name = battle_name
+        self._view_mode = 'build_loss'
+        self.view_combo.blockSignals(True)
+        self.view_combo.setCurrentIndex(0)
+        self.view_combo.blockSignals(False)
         self.player_combo.blockSignals(True)
         self.player_combo.clear()
         options = _timeline_player_options(data or {})
@@ -755,7 +949,9 @@ class BattleTimelinePage(QWidget):
             self._selected_player_key = options[current_index]['key']
         else:
             self._selected_player_key = None
-        self._model = build_timeline_model(data, self._selected_player_key)
+        self._model = build_timeline_model(
+            data, self._selected_player_key, self._view_mode, self._rulesmd_value
+        )
         self.canvas.set_model(self._model)
         self.scroll.horizontalScrollBar().setValue(0)
         if not self._model:
@@ -764,13 +960,17 @@ class BattleTimelinePage(QWidget):
         duration = (self._model['end_time'] - self._model['start_time']) / GAME_FPS
         duration_text = TimelineCanvas._format_time(duration)
         prefix = f'{battle_name}  ·  ' if battle_name else ''
-        self.subtitle.setText(f"{prefix}{duration_text}  ·  {len(self._model['events'])} 个事件")
+        self.subtitle.setText(
+            f"{prefix}{duration_text}  ·  {self._visible_event_count()} 个事件"
+        )
 
     def _on_player_changed(self, index):
         if index < 0 or self._battle_data is None:
             return
         self._selected_player_key = self.player_combo.itemData(index)
-        self._model = build_timeline_model(self._battle_data, self._selected_player_key)
+        self._model = build_timeline_model(
+            self._battle_data, self._selected_player_key, self._view_mode, self._rulesmd_value
+        )
         self.canvas.set_model(self._model)
         self.scroll.horizontalScrollBar().setValue(0)
         if self._model:
@@ -778,5 +978,45 @@ class BattleTimelinePage(QWidget):
             self.subtitle.setText(
                 f'{self.player_combo.currentText()}  ·  '
                 f'{TimelineCanvas._format_time(duration)}  ·  '
-                f"{len(self._model['events'])} 个事件"
+                f'{self._visible_event_count()} 个事件'
             )
+
+    def _on_view_changed(self, index):
+        if index < 0 or self._battle_data is None:
+            return
+        self._view_mode = self.view_combo.itemData(index) or 'build_loss'
+        self._model = build_timeline_model(
+            self._battle_data, self._selected_player_key, self._view_mode, self._rulesmd_value
+        )
+        self.canvas.set_model(self._model)
+        self.scroll.horizontalScrollBar().setValue(0)
+        if self._model:
+            duration = (self._model['end_time'] - self._model['start_time']) / GAME_FPS
+            visible_kinds = {'build', 'loss'} if self._view_mode == 'build_loss' else {'kill'}
+            event_count = sum(
+                1 for event in self._model['events'] if event.get('kind') in visible_kinds
+            )
+            self.subtitle.setText(
+                f'{self.player_combo.currentText()}  ·  '
+                f'{TimelineCanvas._format_time(duration)}  ·  {event_count} 个事件'
+            )
+
+    def _on_zoom_changed(self, value):
+        self.zoom_label.setText(f'{value}%')
+        if not self._model:
+            return
+        duration = (self._model['end_time'] - self._model['start_time']) / GAME_FPS
+        prefix = f'{self._battle_name}  ·  ' if self._battle_name else ''
+        self.subtitle.setText(
+            f'{prefix}{TimelineCanvas._format_time(duration)}  ·  '
+            f'{self._visible_event_count()} 个事件'
+        )
+
+    def _visible_event_count(self):
+        if not self._model:
+            return 0
+        visible_kinds = {'build', 'loss'} if self._view_mode == 'build_loss' else {'kill'}
+        return sum(
+            1 for event in self._model.get('events', [])
+            if event.get('kind') in visible_kinds
+        )
