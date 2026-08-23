@@ -747,6 +747,7 @@ class TimelineCanvas(QWidget):
                 key,
                 {
                     'kind': kind,
+                    'block_start': block_start,
                     'x': x,
                     'total': 0,
                     'top': float('inf'),
@@ -760,8 +761,15 @@ class TimelineCanvas(QWidget):
             column['top'] = min(column['top'], content_top)
             column['bottom'] = max(column['bottom'], content_bottom)
         painter.setFont(QFont('Microsoft YaHei', 8, QFont.Bold))
-        for column in value_columns.values():
+        running_totals = defaultdict(int)
+        ordered_columns = sorted(
+            value_columns.values(),
+            key=lambda column: (column.get('block_start', 0), column['kind']),
+        )
+        for column in ordered_columns:
             kind = column['kind']
+            running_totals[kind] += column['total']
+            display_total = running_totals[kind]
             if kind == 'build':
                 color = QColor('#2ec4b6')
                 y = column['top'] - 22
@@ -771,7 +779,7 @@ class TimelineCanvas(QWidget):
             else:
                 color = QColor('#ff5c6c')
                 y = column['bottom'] + 4
-            value_text = f"${column['total']:,}"
+            value_text = f"${display_total:,}"
             painter.setPen(color)
             painter.drawText(
                 QRectF(column['x'] - 60, y, 120, 18),
