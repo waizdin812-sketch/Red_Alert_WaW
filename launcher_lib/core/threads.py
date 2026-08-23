@@ -931,12 +931,10 @@ class GameDetectThread(QThread):
                         pid_check_fail_count = 0
                         state = "NOT_RUNNING"
                         continue
-                    if self.gamemory_reader.pm is None:
-                        self.gamemory_reader._attach_process()
-                        if self.gamemory_reader.pm is not None:
-                            logging.info("[Pymem] 已初始化")
-                            self.gamemory_reader.set_score_no_random()
-                            logging.info("[Pymem] 已设置为非随机分数")
+                    print('十六点三到了：', self.gamemory_reader.pm)
+                    if not self.gamemory_reader.random_set:
+                        self.gamemory_reader.set_score_no_random()
+                        logging.info("[Pymem] 已设置为非随机分数")
                     # ❗使用多重验证判断是否真的在游戏中
                     # 避免菜单切换过程中短暂的 (1, 0) 状态被误判
                     really_in_game, val1, val2 = self.gamemory_reader.is_really_in_game()

@@ -36,6 +36,7 @@ class GameMemoryReader:
         }
         self._kill_zombie_process(self.process_name)
         self._attach_process()
+        self.random_set = False
 
     def reset_timeline_tracking(self):
         self._timeline_unit_registry.clear()
@@ -1364,6 +1365,7 @@ class GameMemoryReader:
         nop_bytes = b'\x90' * 6
         # 写入NOP
         self.pm.write_bytes(addr, nop_bytes, 6)
+        self.random_set = True
         return 1
     
     def get_victory_label(self):

@@ -31,6 +31,7 @@ PROCESS_NAME = "gamemd.exe"
 IMAGE_BASE = 0x00400000
 POINT_TOTAL_OFFSET = 0x54E8
 PLAYER_HOUSE_RVA = 0x683D4C
+PLAYER_OBJECTS_RVA = 0x68022C
 
 PAGE_EXECUTE_READWRITE = 0x40
 MEM_COMMIT = 0x1000
@@ -295,13 +296,40 @@ class ScoreLedgerHook:
             self.ring = 0
 
 
-def read_player_house(handle: int, base: int) -> int:
-    # These data addresses are stored as RVAs in the existing launcher code
-    # (base + 0x683D4C), unlike the code-hook VAs above.
-    pointer = struct.unpack("<I", read_mem(handle, base + PLAYER_HOUSE_RVA, 4))[0]
-    if pointer < 0x10000:
+def read_score_houses(handle: int, base: int) -> dict[str, int]:
+    """Return the current human House and the first AI House."""
+    current = struct.unpack("<I", read_mem(handle, base + PLAYER_HOUSE_RVA, 4))[0]
+    if current < 0x10000:
         raise RuntimeError("player House pointer is not initialized")
-    return pointer
+
+    table = struct.unpack("<I", read_mem(handle, base + PLAYER_OBJECTS_RVA, 4))[0]
+    if table < 0x10000:
+        raise RuntimeError("player House table is not initialized")
+
+    houses: list[tuple[int, bool, bool]] = []
+    for index in range(8):
+        address = struct.unpack("<I", read_mem(handle, table + index * 4, 4))[0]
+        if address < 0x10000:
+            continue
+        try:
+            is_human = bool(read_mem(handle, address + 0x1EC, 1)[0])
+            is_spectator = bool(read_mem(handle, address + 0x1F1, 1)[0])
+        except OSError:
+            continue
+        houses.append((address, is_human, is_spectator))
+
+    ai = next(
+        (address for address, is_human, is_spectator in houses
+         if address != current and not is_human and not is_spectator),
+        None,
+    )
+    if ai is None:
+        # Fallback for the short initialization window before AI flags settle.
+        ai = next((address for address, _, _ in houses if address != current), None)
+    result = {"PLAYER": current}
+    if ai is not None:
+        result["AI"] = ai
+    return result
 
 
 def main() -> int:
@@ -325,49 +353,61 @@ def main() -> int:
         pm.close_process()
         hook = ScoreLedgerHook(handle, base)
         hook.install()
-        totals = {1: 0, 2: 0, 3: 0}
-        previous_actual = None
+        totals = {label: {1: 0, 2: 0, 3: 0} for label in ("PLAYER", "AI")}
+        residual_baseline = {label: None for label in totals}
+        house_identity = {label: None for label in totals}
         last_printed = None
         started = time.monotonic()
         print("已安装分数账本 Hook，按 Ctrl+C 停止并恢复 gamemd.exe。")
-        print("时间       击杀       采矿       其他       三项合计   引擎实际 PointTotal")
+        print("对象     时间       击杀       采矿       其他       三项合计   引擎实际 PointTotal")
         while True:
             time.sleep(max(0.02, args.interval))
-            house = read_player_house(handle, base)
+            houses = read_score_houses(handle, base)
+            house_to_label = {address: label for label, address in houses.items()}
+            for label, house in houses.items():
+                if house_identity[label] not in (None, house):
+                    totals[label] = {1: 0, 2: 0, 3: 0}
+                    residual_baseline[label] = None
+                house_identity[label] = house
             for category, _house, old, new in hook.poll():
-                if _house != house:
+                label = house_to_label.get(_house)
+                if label is None:
                     continue
                 delta = ctypes.c_int32((new - old) & 0xFFFFFFFF).value
-                if category in totals:
-                    totals[category] += delta
-            actual = struct.unpack("<i", read_mem(handle, house + POINT_TOTAL_OFFSET, 4))[0]
-            # Any write not covered by the five known stores is visible as a
-            # residual. This keeps the three-way sum equal to the live value.
-            accounted = sum(totals.values())
-            if previous_actual is None:
-                # If started after the match began, the already accumulated
-                # score has no event provenance. Keep the live invariant by
-                # placing that baseline in ``other``.
-                totals[3] += actual - accounted
-                previous_actual = 0
-            residual = actual - accounted - previous_actual
-            if residual:
-                totals[3] += residual
-                previous_actual += residual
-            elapsed = time.monotonic() - started
-            current_values = (
-                totals[1],
-                totals[2],
-                totals[3],
-                sum(totals.values()),
-                actual,
-            )
-            if current_values != last_printed:
-                print(
-                    f"{elapsed:7.1f}s {totals[1]:10d} {totals[2]:10d} "
-                    f"{totals[3]:10d} {current_values[3]:10d} {actual:18d}",
-                    flush=True,
+                if category in totals[label]:
+                    totals[label][category] += delta
+
+            current_values = {}
+            for label, house in houses.items():
+                actual = struct.unpack("<i", read_mem(handle, house + POINT_TOTAL_OFFSET, 4))[0]
+                accounted = sum(totals[label].values())
+                if residual_baseline[label] is None:
+                    # Events before monitor start have no provenance; assign
+                    # that baseline to OTHER so the ledger equals the engine.
+                    totals[label][3] += actual - accounted
+                    residual_baseline[label] = actual
+                else:
+                    expected = sum(totals[label].values())
+                    if actual != expected:
+                        totals[label][3] += actual - expected
+                current_values[label] = (
+                    totals[label][1],
+                    totals[label][2],
+                    totals[label][3],
+                    sum(totals[label].values()),
+                    actual,
                 )
+            elapsed = time.monotonic() - started
+            if current_values != last_printed:
+                for label in ("PLAYER", "AI"):
+                    values = current_values.get(label)
+                    if values is None:
+                        continue
+                    print(
+                        f"{label:6s} {elapsed:7.1f}s {values[0]:10d} {values[1]:10d} "
+                        f"{values[2]:10d} {values[3]:10d} {values[4]:18d}",
+                        flush=True,
+                    )
                 last_printed = current_values
     except KeyboardInterrupt:
         return 0
