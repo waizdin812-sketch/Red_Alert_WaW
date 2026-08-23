@@ -45,7 +45,9 @@ Hook 点：0x00C2CCC6（fadd dword ptr [ecx] 之前）
 
 import ctypes
 import ctypes.wintypes as wintypes
+from collections import deque
 import struct
+import threading
 import time
 
 
@@ -91,10 +93,10 @@ RETURN_ADDRESS = HOOK_ADDRESS + ORIGINAL_BYTES_LEN  # 0x00C2CCD0
 EXPECTED_ORIGINAL_BYTES = b'\xD8\x01\xD9\x11\x8B\x15\xE0\x71\x88\x00'
 
 # 环形缓冲区参数
-RING_BUFFER_SLOTS = 256       # 槽位数量（必须是 2 的幂）
+RING_BUFFER_SLOTS = 4096      # 槽位数量（必须是 2 的幂）
 RING_BUFFER_SLOT_SIZE = 16    # 每个槽 16 字节
 RING_BUFFER_HEADER_SIZE = 16  # 头部 16 字节
-RING_BUFFER_TOTAL_SIZE = RING_BUFFER_HEADER_SIZE + RING_BUFFER_SLOTS * RING_BUFFER_SLOT_SIZE  # 4112 字节
+RING_BUFFER_TOTAL_SIZE = RING_BUFFER_HEADER_SIZE + RING_BUFFER_SLOTS * RING_BUFFER_SLOT_SIZE
 
 # ============================================================
 # Windows API 定义
@@ -542,10 +544,10 @@ DEATH_HOOK_RETURN   = DEATH_HOOK_ADDRESS + DEATH_HOOK_LEN  # 0x00B9DE17
 DEATH_FUNC_ADDRESS  = 0x00B9DE30  # push esi; push ebx ...
 
 DEATH_HOOK_MAX_UNITS = 32   # 最多支持32个辐射工兵
-DEATH_HOOK_MEM_SIZE  = 1024 # 共享内存大小（扩大到1024字节）
+DEATH_HOOK_MEM_SIZE  = 0x10000 # 覆盖至击杀环并留出余量
 
 # 击杀环形缓冲区参数
-DEATH_KILL_SLOTS     = 32   # 击杀缓冲区槽位数（必须是2的幂）
+DEATH_KILL_SLOTS     = 4096 # 击杀缓冲区槽位数（必须是2的幂）
 DEATH_KILL_SLOT_SIZE = 8    # 每槽8字节：victim_addr(4) + attacker_addr(4)
 
 # 共享内存偏移
@@ -587,6 +589,12 @@ class DeathHook:
         self.original_bytes = b''
         self.installed = False
         self.read_index = 0
+        self.dropped_events = 0
+        self._poll_lock = threading.Lock()
+        self._queue_lock = threading.Lock()
+        self._event_queue = deque()
+        self._pump_stop = None
+        self._pump_thread = None
 
     def install(self, verbose=True):
         if self.installed:
@@ -657,8 +665,42 @@ class DeathHook:
 
     def poll_events(self):
         """Return new death events without exposing the ring-buffer cursor."""
-        events, self.read_index = self.poll_kill_events(self.read_index)
-        return events
+        with self._queue_lock:
+            queued = list(self._event_queue)
+            self._event_queue.clear()
+        with self._poll_lock:
+            events, self.read_index = self.poll_kill_events(self.read_index)
+        queued.extend(events)
+        return queued
+
+    def start_event_pump(self, interval=0.005):
+        """Drain the game-side ring independently of expensive unit scans."""
+        if self._pump_thread is not None and self._pump_thread.is_alive():
+            return
+        self._pump_stop = threading.Event()
+
+        def _run():
+            while not self._pump_stop.is_set():
+                with self._poll_lock:
+                    events, self.read_index = self.poll_kill_events(self.read_index)
+                if events:
+                    with self._queue_lock:
+                        self._event_queue.extend(events)
+                self._pump_stop.wait(interval)
+
+        self._pump_thread = threading.Thread(
+            target=_run, name='DeathHookEventPump', daemon=True
+        )
+        self._pump_thread.start()
+
+    def stop_event_pump(self):
+        if self._pump_stop is None:
+            return
+        self._pump_stop.set()
+        if self._pump_thread is not threading.current_thread():
+            self._pump_thread.join(timeout=1.0)
+        self._pump_stop = None
+        self._pump_thread = None
 
     def _build_cave_code(self):
         """
@@ -757,6 +799,14 @@ class DeathHook:
         pushad 后 esi 仍然有效（pushad 只是压栈备份，不改变寄存器值）。
         """
         pm = self.mem_addr
+
+        def and_ecx_ring_mask():
+            """Encode ECX &= (slot_count - 1), supporting masks above 8 bits."""
+            mask = DEATH_KILL_SLOTS - 1
+            if mask <= 0xFF:
+                return b'\x83\xE1' + bytes([mask])
+            return b'\x81\xE1' + struct.pack('<I', mask)
+
         code = bytearray()
 
         # pushad（保存所有寄存器，esi 仍然有效）
@@ -776,7 +826,7 @@ class DeathHook:
         direct_record_pos = len(code)
         code += b'\x51'
         code += b'\x8B\x0D' + struct.pack('<I', pm + DH_OFF_KILL_WRITE_IDX)
-        code += b'\x83\xE1' + bytes([DEATH_KILL_SLOTS - 1])
+        code += and_ecx_ring_mask()
         code += b'\xC1\xE1\x03'
         code += b'\x81\xC1' + struct.pack('<I', pm + DH_OFF_KILL_BUF)
         code += b'\x89\x31'
@@ -938,8 +988,8 @@ class DeathHook:
         code += b'\x51'
         # mov ecx, [pm + DH_OFF_KILL_WRITE_IDX]  ; ecx = write_idx
         code += b'\x8B\x0D' + struct.pack('<I', pm + DH_OFF_KILL_WRITE_IDX)
-        # and ecx, DEATH_KILL_SLOTS-1  ; ecx = write_idx % 32（取模，因为是2的幂）
-        code += b'\x83\xE1' + bytes([DEATH_KILL_SLOTS - 1])
+        # and ecx, DEATH_KILL_SLOTS-1  ; ring index mask
+        code += and_ecx_ring_mask()
         # shl ecx, 3  ; ecx = slot_index * 8（每槽8字节）
         code += b'\xC1\xE1\x03'
         # add ecx, pm + DH_OFF_KILL_BUF  ; ecx = 槽位地址
@@ -1001,12 +1051,15 @@ class DeathHook:
 
         count = min(len(units), DEATH_HOOK_MAX_UNITS)
 
-        # 构建写入数据
-        data = bytearray(DEATH_HOOK_MEM_SIZE)
+        # Only rewrite the header and unit table.  The kill ring is produced
+        # by the game thread; copying the whole (potentially large) ring on
+        # every unit refresh adds latency and can race with new records.
+        unit_table_size = DH_OFF_KILL_BUF
+        data = bytearray(unit_table_size)
 
         # 先读取当前内存（保留 trigger_count 和 patched_count）
-        current = read_mem(self.handle, self.mem_addr, DEATH_HOOK_MEM_SIZE)
-        if current:
+        current = read_mem(self.handle, self.mem_addr, unit_table_size)
+        if current and len(current) == unit_table_size:
             data[:] = current
 
         # 写入 unit_count
@@ -1071,6 +1124,7 @@ class DeathHook:
 
         # 防止读取超过缓冲区大小
         if count > DEATH_KILL_SLOTS:
+            self.dropped_events += count - DEATH_KILL_SLOTS
             count = DEATH_KILL_SLOTS
 
         # 批量读取缓冲区
@@ -1099,6 +1153,7 @@ class DeathHook:
     def uninstall(self, verbose=True):
         if not self.installed:
             return
+        self.stop_event_pump()
         set_mem_protection(self.handle, DEATH_HOOK_ADDRESS, DEATH_HOOK_LEN, PAGE_EXECUTE_READWRITE)
         write_mem(self.handle, DEATH_HOOK_ADDRESS, self.original_bytes)
         if self.cave_addr:
@@ -1140,6 +1195,7 @@ class KillValueMonitor:
         self.read_index = 0           # Python 端的读取索引
         self.units = {}               # vet_addr -> 单位信息字典
         self.installed = False
+        self.dropped_events = 0
 
     def install(self, verbose=True):
         """安装 Hook 并检查/恢复残留 Hook"""
@@ -1256,6 +1312,7 @@ class KillValueMonitor:
 
         # 防止读取超过缓冲区大小（说明丢失了事件）
         if count > RING_BUFFER_SLOTS:
+            self.dropped_events += count - RING_BUFFER_SLOTS
             count = RING_BUFFER_SLOTS
 
         # 批量读取所有新槽位

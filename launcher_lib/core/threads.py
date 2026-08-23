@@ -31,6 +31,7 @@ from launcher_lib.utils.jizhiduqu3 import (
 from launcher_lib.utils.track_kill_value_hook3 import (
     KillValueMonitor, DeathHook, get_process_id, PROCESS_ALL_ACCESS
 )
+from launcher_lib.utils.direct_kill_hook import DirectKillHook
 import ctypes
 import threading
 
@@ -454,8 +455,11 @@ class GameDetectThread(QThread):
                                      secret=window.paths.dat_reader_secret if window else 'wawisverygoodcc')
         self.gamemory_reader = None  # 延迟到 run() 子线程中初始化，避免 _kill_zombie_process 阻塞主线程
         self._gamemd_exe_name = window.paths.gamemd_exe if window else 'gamemd.exe'
-        self.kill_monitor = None  # 击杀价值监控器
-        self.death_hook = None     # 精确记录死亡单位地址的 Hook
+        # The legacy monitors remain in track_kill_value_hook3.py, but the
+        # launcher timeline now consumes the direct destruction stream.
+        self.kill_monitor = None
+        self.death_hook = None
+        self.direct_kill_hook = None
         self.process_handle = None  # 进程句柄
         # 汇总数据结构
         self.game_summary = None
@@ -495,7 +499,7 @@ class GameDetectThread(QThread):
         )
         return True
 
-    def _init_kill_monitor(self):
+    def _legacy_init_kill_monitor(self):
         """初始化击杀价値监控器（安装Hook）"""
         log_info('[threads.py] GameDetectThread._init_kill_monitor: 开始初始化击杀价値监控器')
         try:            
@@ -512,7 +516,7 @@ class GameDetectThread(QThread):
             self.kill_monitor = KillValueMonitor(self.process_handle)
             if not self.kill_monitor.install(verbose=False):
                 logging.error("[KillMonitor] Hook 安装失败")
-                self._cleanup_kill_monitor()
+                self._legacy_cleanup_kill_monitor()
                 return False
             self.death_hook = DeathHook(self.process_handle)
             if not self.death_hook.install(verbose=False):
@@ -527,10 +531,10 @@ class GameDetectThread(QThread):
             return True
         except Exception as e:
             logging.error(f"[KillMonitor] 初始化失败: {e}")
-            self._cleanup_kill_monitor()
+            self._legacy_cleanup_kill_monitor()
             return False
 
-    def _cleanup_kill_monitor(self):
+    def _legacy_cleanup_kill_monitor(self):
         """清理击杀价值监控器（卸载Hook、关闭句柄）"""
         try:
             if self.kill_monitor is not None:
@@ -547,6 +551,53 @@ class GameDetectThread(QThread):
         except Exception as e:
             logging.error(f"[KillMonitor] 清理失败: {e}")
             self.kill_monitor = None
+            self.process_handle = None
+
+    # New direct-stream lifecycle.  The legacy definitions above are kept for
+    # compatibility with older callers, but this later definition is the one
+    # used by GameDetectThread.
+    def _init_kill_monitor(self):
+        log_info('[threads.py] initializing DirectKillHook')
+        try:
+            exe_name = window.paths.gamemd_exe if window else 'gamemd.exe'
+            pid = get_process_id(exe_name)
+            if pid is None:
+                logging.error(f'[DirectKillHook] process not found: {exe_name}')
+                return False
+            self.process_handle = ctypes.windll.kernel32.OpenProcess(
+                PROCESS_ALL_ACCESS, False, pid
+            )
+            if not self.process_handle:
+                logging.error('[DirectKillHook] OpenProcess failed')
+                return False
+            self.direct_kill_hook = DirectKillHook(self.process_handle)
+            self.direct_kill_hook.install()
+            log_info('[threads.py] DirectKillHook installed', force=True)
+            return True
+        except Exception as exc:
+            logging.error(f'[DirectKillHook] install failed: {exc}')
+            self._cleanup_kill_monitor()
+            return False
+
+    def _cleanup_kill_monitor(self):
+        try:
+            if self.direct_kill_hook is not None:
+                self.direct_kill_hook.uninstall()
+                self.direct_kill_hook = None
+            if self.kill_monitor is not None:
+                self.kill_monitor.uninstall(verbose=False)
+                self.kill_monitor = None
+            if self.death_hook is not None:
+                self.death_hook.uninstall(verbose=False)
+                self.death_hook = None
+            if self.process_handle is not None:
+                ctypes.windll.kernel32.CloseHandle(self.process_handle)
+                self.process_handle = None
+        except Exception as exc:
+            logging.error(f'[DirectKillHook] cleanup failed: {exc}')
+            self.direct_kill_hook = None
+            self.kill_monitor = None
+            self.death_hook = None
             self.process_handle = None
 
     def _init_game_summary(self):
@@ -940,7 +991,7 @@ class GameDetectThread(QThread):
                             logging.info("[Pymem] 当前国家：" + current_player_country)
                         
                         # 初始化击杀价值监控器
-                        if self.kill_monitor is None:
+                        if self.direct_kill_hook is None:
                             self._init_kill_monitor()
                         
                         # 初始化汇总数据
@@ -965,6 +1016,8 @@ class GameDetectThread(QThread):
                             name_mapping=self.name_mapping,
                             kill_monitor=self.kill_monitor,
                             death_hook=self.death_hook,
+                            direct_kill_hook=self.direct_kill_hook,
+                            rulesmd_value=self.rulesmd_value,
                         )
                         self._update_summary(snapshot)
                         
@@ -1006,6 +1059,8 @@ class GameDetectThread(QThread):
                             name_mapping=self.name_mapping,
                             kill_monitor=self.kill_monitor,
                             death_hook=self.death_hook,
+                            direct_kill_hook=self.direct_kill_hook,
+                            rulesmd_value=self.rulesmd_value,
                         )
                         self._update_summary(snapshot)
                     elif (1 <= val1 <= 8) and val2 == 264: # 结算界面（单机/联机均适用）
@@ -1014,6 +1069,18 @@ class GameDetectThread(QThread):
                         # 最后一次轮询击杀事件，确保不遗漏
                         if self.kill_monitor is not None:
                             self.kill_monitor.poll_events()
+                        if self.direct_kill_hook is not None and self.gamemory_reader is not None:
+                            try:
+                                final_snapshot = self.gamemory_reader.get_current_game_info_v2(
+                                    name_mapping=self.name_mapping,
+                                    kill_monitor=None,
+                                    death_hook=None,
+                                    direct_kill_hook=self.direct_kill_hook,
+                                    rulesmd_value=self.rulesmd_value,
+                                )
+                                self._update_summary(final_snapshot)
+                            except Exception as exc:
+                                logging.warning(f'[DirectKillHook] final event drain failed: {exc}')
                         
                         # 填充结算信息
                         self.game_summary['victory_label'] = self.gamemory_reader.get_victory_label()

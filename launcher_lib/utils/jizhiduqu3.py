@@ -6,6 +6,7 @@ from launcher_lib.utils.track_kill_value_hook3 import (
     KillValueMonitor, get_process_id, read_mem, read_float,
 get_rank_name, VETERANCY_OFFSET, PROCESS_ALL_ACCESS, DeathHook,
 )
+from launcher_lib.utils.direct_kill_hook import DirectKillHook
 
 '''
 可能有用的地址：
@@ -26,6 +27,9 @@ class GameMemoryReader:
     def __init__(self, process_name="gamemd.exe"):
         self.process_name = process_name
         self._timeline_unit_registry = {}
+        self._timeline_pending_kills = []
+        self._timeline_pending_deaths = []
+        self._direct_kill_totals = {}
         self.address_list = {
             "object": 0x68022C, # object基址（包含了很多东西，比如玩家，AI）
             "player": 0x683D4C,  # 玩家基地址
@@ -35,6 +39,9 @@ class GameMemoryReader:
 
     def reset_timeline_tracking(self):
         self._timeline_unit_registry.clear()
+        self._timeline_pending_kills.clear()
+        self._timeline_pending_deaths.clear()
+        self._direct_kill_totals.clear()
 
     def _find_victim_by_last_attacker(
             self, attacker_address, units=None, kill_value=0,
@@ -1372,7 +1379,9 @@ class GameMemoryReader:
         time_address = self.pm.base_address + 0x68ED84
         return self.pm.read_int(time_address)
 
-    def get_current_game_info_v2(self, name_mapping=None, kill_monitor=None, death_hook=None, rulesmd_value=None, artmd_value=None):
+    def get_current_game_info_v2(self, name_mapping=None, kill_monitor=None, death_hook=None,
+                                 rulesmd_value=None, artmd_value=None,
+                                 death_hook_all_units=False, direct_kill_hook=None):
         """获取当前时刻的游戏快照
         
         返回当前时间点下场上所有单位的实时状态，包括血量、星级、击杀价值等。
@@ -1412,9 +1421,9 @@ class GameMemoryReader:
             return None
 
         # ── 轮询击杀事件（如果有监控器的话） ──
-        kill_events = []
+        new_kill_events = []
         if kill_monitor is not None:
-            kill_events = kill_monitor.poll_events()
+            new_kill_events = kill_monitor.poll_events()
 
         # 判断是否联机模式
         is_lan = self.is_lan_game()
@@ -1443,6 +1452,48 @@ class GameMemoryReader:
             all_players_address=all_players_address, is_lan=is_lan,
             include_all_players=True
         )
+        direct_timeline_events = []
+        if direct_kill_hook is not None and getattr(direct_kill_hook, 'installed', False):
+            def _ini_cost(unit_id):
+                """Read the victim value from the loaded TechnoType INI section."""
+                if not unit_id or not rulesmd_value:
+                    return 0
+                section = rulesmd_value.get(str(unit_id).lower())
+                if not isinstance(section, dict):
+                    section = rulesmd_value.get(str(unit_id))
+                if not isinstance(section, dict):
+                    return 0
+                raw_cost = section.get('cost', 0)
+                try:
+                    return max(0, int(str(raw_cost).split(';', 1)[0].strip()))
+                except (TypeError, ValueError):
+                    return 0
+
+            for direct_event in direct_kill_hook.poll():
+                killer_id = (direct_event.killer_id or '').lower()
+                victim_id = (direct_event.victim_id or '').lower()
+                if not killer_id or not direct_event.killer_address:
+                    # RegisterDestruction(nullptr) is a real game event, but it
+                    # has no concrete attacker and is not a kill timeline item.
+                    continue
+                victim_cost = _ini_cost(victim_id)
+                killer_address = direct_event.killer_address
+                self._direct_kill_totals[killer_address] = (
+                    self._direct_kill_totals.get(killer_address, 0) + victim_cost
+                )
+                direct_timeline_events.append({
+                    'time': current_time,
+                    'frame': direct_event.frame,
+                    'player_address': hex(direct_event.killer_owner_address) if direct_event.killer_owner_address else '',
+                    'attacker_address': hex(killer_address),
+                    'victim_address': hex(direct_event.victim_address) if direct_event.victim_address else '',
+                    'attacker_id': killer_id,
+                    'attacker_name': name_mapping.get(killer_id, killer_id) if name_mapping else killer_id,
+                    'victim_id': victim_id,
+                    'victim_name': name_mapping.get(victim_id, victim_id) if name_mapping else victim_id,
+                    'kill_value': victim_cost,
+                })
+
         death_events = []
         if death_hook is not None and getattr(death_hook, 'installed', False):
             # Keep the shellcode's proximity fallback limited to units that can
@@ -1450,7 +1501,8 @@ class GameMemoryReader:
             # address regardless of this table.
             hook_units = []
             for unit in infantry_list + vehicle_list + aircraft_list + building_list:
-                if not (unit.get('has_radiation_weapon') or unit.get('has_anim_damage_weapon')):
+                if not death_hook_all_units and not (
+                        unit.get('has_radiation_weapon') or unit.get('has_anim_damage_weapon')):
                     continue
                 try:
                     x = self.pm.read_int(unit['address'] + 0x9C)
@@ -1460,6 +1512,29 @@ class GameMemoryReader:
                     continue
             death_hook.update_units(hook_units)
             death_events = death_hook.poll_events()
+
+        # The veterancy hook and death hook run at different game call sites.
+        # A kill-value event can therefore arrive one snapshot before its
+        # victim-address event. Keep both sides briefly so ordering does not
+        # permanently turn a resolvable kill into "unknown".
+        kill_events = list(self._timeline_pending_kills)
+        kill_events.extend((event, current_time, 0) for event in new_kill_events)
+        # The two hooks run from different game call sites.  In practice the
+        # death hook can lag the veterancy event by several polling cycles
+        # (especially when the game processes a burst of deaths), so a two
+        # cycle cache is too short and permanently turns valid victims into
+        # "unknown".  Keep entries for roughly five seconds at the normal
+        # 0.2s polling interval; stale entries are still bounded and dropped.
+        timeline_event_cache_cycles = 25
+        pending_deaths = [
+            (event, age + 1)
+            for event, age in self._timeline_pending_deaths
+            if age < timeline_event_cache_cycles
+        ]
+        pending_deaths.extend((event, 0) for event in death_events)
+        death_events = [event for event, _age in pending_deaths]
+        self._timeline_pending_kills = []
+        self._timeline_pending_deaths = []
         my_address = self._get_current_human_player_address(all_players_address)
         own_lists = {
             'infantry': [u for u in infantry_list if u.get('side_address') == my_address],
@@ -1503,6 +1578,13 @@ class GameMemoryReader:
             if attacker_addr and victim_addr:
                 death_by_attacker.setdefault(attacker_addr, []).append(death)
 
+        # Keep a single pool as a fallback.  Some game paths leave the
+        # attacker backlink unavailable in one hook even though the victim
+        # address is valid.  A unique death record (or the closest cost match
+        # in a small batch) is still a better result than discarding it.
+        available_deaths = list(death_events)
+        claimed_deaths = set()
+
         def _victim_info(address):
             if not address:
                 return {}
@@ -1514,11 +1596,15 @@ class GameMemoryReader:
             )
 
         timeline_kill_events = []
-        for event in kill_events:
+        for event, event_time, event_age in kill_events:
             attacker = unit_by_address.get(event.get('unit_address'), {})
             victim_addr = event.get('victim_addr') or 0
             if not victim_addr:
-                candidates = death_by_attacker.get(event.get('unit_address'), [])
+                candidates = [
+                    candidate for candidate in
+                    death_by_attacker.get(event.get('unit_address'), [])
+                    if id(candidate) not in claimed_deaths
+                ]
                 if candidates:
                     kill_value = float(event.get('kill_value') or 0)
                     if len(candidates) == 1:
@@ -1529,8 +1615,33 @@ class GameMemoryReader:
                             cost = float(info.get('cost') or 0)
                             return abs(cost - kill_value) if cost and kill_value else 0
                         chosen = min(candidates, key=_distance)
-                        candidates.remove(chosen)
                     victim_addr = chosen.get('victim_addr') or 0
+                    claimed_deaths.add(id(chosen))
+                else:
+                    # If the backlink differs between hooks, only use a
+                    # globally unique candidate, or choose the closest cost
+                    # when several deaths arrived together.
+                    fallback = [
+                        candidate for candidate in available_deaths
+                        if id(candidate) not in claimed_deaths
+                        and candidate.get('victim_addr')
+                    ]
+                    if fallback:
+                        kill_value = float(event.get('kill_value') or 0)
+
+                        def _fallback_distance(candidate):
+                            info = _victim_info(candidate.get('victim_addr'))
+                            cost = float(info.get('cost') or 0)
+                            return abs(cost - kill_value) if cost and kill_value else 0
+
+                        chosen = min(fallback, key=_fallback_distance)
+                        # Do not steal an ambiguous death from unrelated
+                        # simultaneous kills unless its cost is informative.
+                        chosen_info = _victim_info(chosen.get('victim_addr'))
+                        chosen_cost = float(chosen_info.get('cost') or 0)
+                        if len(fallback) == 1 or (chosen_cost and kill_value):
+                            victim_addr = chosen.get('victim_addr') or 0
+                            claimed_deaths.add(id(chosen))
             victim = _victim_info(victim_addr)
             if not victim and victim_addr:
                 victim = self._read_unit_identity(victim_addr)
@@ -1540,10 +1651,13 @@ class GameMemoryReader:
                     kill_value=event.get('kill_value', 0),
                     last_attacker_index=last_attacker_index,
                 )
+            if not victim and not victim_addr and event_age < timeline_event_cache_cycles:
+                self._timeline_pending_kills.append((event, event_time, event_age + 1))
+                continue
             attacker_id = str(event.get('unit_name', '')).lower()
             victim_id = str(victim.get('name') or victim.get('unit_name') or '').lower()
             timeline_kill_events.append({
-                'time': current_time,
+                'time': event_time,
                 'player_address': hex(attacker.get('side_address')) if attacker.get('side_address') else '',
                 'attacker_address': hex(event.get('unit_address', 0)) if event.get('unit_address') else '',
                 'victim_address': hex(victim.get('address') or victim_addr) if (victim.get('address') or victim_addr) else '',
@@ -1553,6 +1667,16 @@ class GameMemoryReader:
                 'victim_name': name_mapping.get(victim_id, victim.get('name') or victim.get('unit_name') or '') if name_mapping else victim.get('name') or victim.get('unit_name') or '',
                 'kill_value': round(event.get('kill_value', 0)),
             })
+        if direct_kill_hook is not None and getattr(direct_kill_hook, 'installed', False):
+            # Direct events already contain both type IDs and addresses.  Do
+            # not run the legacy veterancy/death-address pairing path.
+            timeline_kill_events = direct_timeline_events
+            self._timeline_pending_kills = []
+            self._timeline_pending_deaths = []
+        self._timeline_pending_deaths.extend(
+            (event, 0) for event in available_deaths
+            if id(event) not in claimed_deaths
+        )
         self._timeline_unit_registry.update({
             address: {
                 'name': unit.get('name', ''),
@@ -1583,6 +1707,8 @@ class GameMemoryReader:
             如果没有 monitor 则 fallback 到从内存读取经验值计算（会受截断影响）。
             """
             # 优先从 KillValueMonitor 获取真实击杀价值
+            if direct_kill_hook is not None and getattr(direct_kill_hook, 'installed', False):
+                return round(self._direct_kill_totals.get(unit.get('address'), 0))
             if kill_monitor is not None:
                 unit_stats = kill_monitor.get_unit_stats(unit['address'])
                 if unit_stats is not None:
@@ -1641,11 +1767,11 @@ class GameMemoryReader:
                 ),
                 'aircraft': build_unit_dict(
                     [u for u in aircraft_list if u.get('side_address') == player_address],
-                    has_kill_value=False,
+                    has_kill_value=True,
                 ),
                 'building': build_unit_dict(
                     [u for u in building_list if u.get('side_address') == player_address],
-                    has_kill_value=False,
+                    has_kill_value=True,
                 ),
                 'kill_events': [
                     event for event in timeline_kill_events
@@ -1658,8 +1784,8 @@ class GameMemoryReader:
             'current_money': money,
             'current_vehicle': build_unit_dict(own_lists['vehicle'], has_kill_value=True),
             'current_infantry': build_unit_dict(own_lists['infantry'], has_kill_value=True),
-            'current_aircraft': build_unit_dict(own_lists['aircraft'], has_kill_value=False),
-            'current_building': build_unit_dict(own_lists['building'], has_kill_value=False),
+            'current_aircraft': build_unit_dict(own_lists['aircraft'], has_kill_value=True),
+            'current_building': build_unit_dict(own_lists['building'], has_kill_value=True),
             'current_score': self.get_score(my_address),
             'kill_events': [
                 event for event in timeline_kill_events
