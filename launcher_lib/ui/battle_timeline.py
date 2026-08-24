@@ -25,6 +25,8 @@ TIMELINE_MIN_ICON_HEIGHT = 48.0
 TIMELINE_COLUMN_GAP = 140.0
 TIMELINE_LANE_PITCH = 80.0
 TIMELINE_AXIS_BASE = 150.0
+TIMELINE_CANVAS_MIN_HEIGHT = 480.0
+TIMELINE_DEFAULT_ZOOM = 0.15
 ECONOMY_CHART_TOP = 60.0
 ECONOMY_CHART_HEIGHT = 110.0
 ECONOMY_CHART_GAP = 24.0
@@ -513,20 +515,55 @@ def build_timeline_model(data, player_key=None, view_mode='build_loss', rulesmd_
     economy_bars = _aggregate_economy_bars(money_trend, start_time, end_time)
     efficiency_bars = _aggregate_efficiency_bars(economy_bars, start_time)
     score_breakdown = money_source.get('score_breakdown') or {}
+    # Older battle records only have the cumulative score trend. Keep those
+    # records usable in the dedicated score view as a single total series.
+    if not isinstance(score_breakdown, dict) or not score_breakdown.get('total'):
+        score_breakdown = {
+            'kill': [],
+            'mining': [],
+            'other': [],
+            'total': money_source.get('score_trend') or money_source.get('score') or [],
+        }
+    score_total = list(score_breakdown.get('total') or [])
+    gameover_info = data.get('gameover_player_info') or {}
+    player_name = money_source.get('player_name') or money_source.get('country')
+    if not player_name:
+        player_name = next(
+            (record.get('player_name') for record in (data.get('player_records') or {}).values()
+             if isinstance(record, dict) and record.get('is_current_player_controlled')),
+            None,
+        )
+    final_score = (gameover_info.get(player_name, {}) or {}).get('score') if player_name else None
+    if final_score is not None:
+        try:
+            final_score = float(final_score)
+            last_score = _number_points(score_total)
+            if not last_score or last_score[-1][1] != final_score:
+                score_total.append([end_time, final_score])
+                score_breakdown = dict(score_breakdown)
+                score_breakdown['total'] = score_total
+        except (TypeError, ValueError):
+            pass
     score_bars = _aggregate_score_bars(score_breakdown, start_time, end_time)
     score_efficiency_bars = _aggregate_score_efficiency_bars(score_bars, start_time)
+    legacy_money = [tuple(point[:2]) for point in money_trend
+                    if isinstance(point, (list, tuple)) and len(point) >= 2]
+    legacy_score = [tuple(point[:2]) for point in (score_breakdown.get('total') or [])
+                    if isinstance(point, (list, tuple)) and len(point) >= 2]
     return {
         'start_time': start_time,
         'end_time': end_time,
         'events': events,
         'raw_events': raw_events,
         'money_trend': money_trend,
+        'money': legacy_money,
         'economy_bars': economy_bars,
         'efficiency_bars': efficiency_bars,
         'score_breakdown': score_breakdown,
+        'score': legacy_score,
         'score_bars': score_bars,
         'score_efficiency_bars': score_efficiency_bars,
-        'view_mode': view_mode if view_mode in ('build_loss', 'kills') else 'build_loss',
+        'view_mode': view_mode if view_mode in ('build_loss', 'kills', 'economy', 'score') else 'build_loss',
     }
 
 
@@ -539,7 +576,7 @@ class TimelineCanvas(QWidget):
         self._model = None
         self._money_trend = []
         self._score_breakdown = {}
-        self._zoom = 1.0
+        self._zoom = TIMELINE_DEFAULT_ZOOM
         self._base_width = 1400
         self._event_hits = []
         self._hover_x = None
@@ -569,10 +606,10 @@ class TimelineCanvas(QWidget):
             self._base_width = max(1400, min(60000, block_count * 64 + 180))
         else:
             self._base_width = 1400
-        self._zoom = 1.0
+        self._zoom = TIMELINE_DEFAULT_ZOOM
         self._apply_zoom_grouping()
         self._resize_for_zoom()
-        self.zoom_changed.emit(100)
+        self.zoom_changed.emit(round(self._zoom * 100))
         self.update()
 
     def set_zoom(self, zoom):
@@ -588,20 +625,27 @@ class TimelineCanvas(QWidget):
     def zoom(self):
         return self._zoom
 
-    def _axis_y(self, top_lanes):
-        """时间轴横线的 y 坐标；顶部预留经济与分数条形图的空间。"""
-        return (SCORE_CHART_TOP + SCORE_CHART_HEIGHT + SCORE_CHART_GAP
-                + top_lanes * TIMELINE_LANE_PITCH + 30.0)
+    @staticmethod
+    def _text_width(metrics, text):
+        """Support both Qt5 bindings that expose width or horizontalAdvance."""
+        advance = getattr(metrics, 'horizontalAdvance', None)
+        return advance(text) if advance is not None else metrics.width(text)
+
+    def _axis_y(self, top_lanes=0):
+        """所有视图共用一条位于画布中部的时间轴。"""
+        return float(self.height()) / 2.0
 
     def _resize_for_zoom(self):
         self.setFixedWidth(max(600, int(self._base_width * self._zoom)))
+        mode = (self._model or {}).get('view_mode', 'build_loss')
+        if mode in ('economy', 'score'):
+            self.setFixedHeight(int(TIMELINE_CANVAS_MIN_HEIGHT))
+            return
         _, top_lanes, lower_lanes = self._placed_events()
-        axis_y = self._axis_y(top_lanes)
-        lower_region = max(1, lower_lanes) * TIMELINE_LANE_PITCH + 120
-        bottom_charts = EFFICIENCY_CHART_HEIGHT * 2 + EFFICIENCY_CHART_GAP + EFFICIENCY_BOTTOM_PADDING
-        self.setFixedHeight(
-            max(300, int(axis_y + lower_region + bottom_charts))
-        )
+        # Keep the axis centered while allowing arbitrarily many event lanes.
+        lane_count = max(1, top_lanes, lower_lanes)
+        half_height = max(180.0, lane_count * TIMELINE_LANE_PITCH + 105.0)
+        self.setFixedHeight(int(half_height * 2.0))
 
     def _block_frames_for_zoom(self):
         """Use wider aggregation windows as the timeline is compressed."""
@@ -648,7 +692,7 @@ class TimelineCanvas(QWidget):
                 self._model['start_time'],
             )
 
-    def _draw_bar_chart(self, painter, bars, top, height, color, title, value_format):
+    def _draw_bar_chart(self, painter, bars, top, height, color, title, value_format, baseline=None):
         """绘制一组等宽条形统计图。
 
         bars 中的每项包含 block_start/block_end/value。条形高度按当前组内
@@ -658,7 +702,7 @@ class TimelineCanvas(QWidget):
             return
         left, right = 90.0, float(self.width() - 70)
         max_value = max((float(bar.get('value', 0) or 0) for bar in bars), default=0.0)
-        baseline = top + height
+        baseline = top + height if baseline is None else float(baseline)
         painter.setFont(QFont('Microsoft YaHei', 8, QFont.Bold))
         painter.setPen(color)
         painter.drawText(int(left), int(top - 16), title)
@@ -666,7 +710,7 @@ class TimelineCanvas(QWidget):
         painter.setPen(QColor('#aeb4c2'))
         max_text = value_format.format(max_value)
         fm = QFontMetrics(painter.font())
-        painter.drawText(int(right - fm.horizontalAdvance(max_text)), int(top - 16), max_text)
+        painter.drawText(int(right - self._text_width(fm, max_text)), int(top - 16), max_text)
         if max_value <= 0:
             return
         for bar in bars:
@@ -682,19 +726,16 @@ class TimelineCanvas(QWidget):
         painter.setPen(QPen(QColor('#5c6373'), 1))
         painter.drawLine(int(left), int(baseline), int(right), int(baseline))
 
-    def _draw_score_bar_chart(self, painter, bars, top, height):
-        """绘制两色堆叠的分数条形图：击杀 + 采矿 = 总分。
-
-        击杀为底部红色段，采矿为上部绿色段，二者叠加高度代表总分。
-        若总分大于击杀+采矿之和（存在 other 分量），顶部保留空白。
-        """
+    def _draw_score_bar_chart(self, painter, bars, top, height, baseline=None):
+        """绘制按来源堆叠的分数条形图，始终显示总分高度。"""
         if not bars or not self._model:
             return
         left, right = 90.0, float(self.width() - 70)
         max_total = max((float(bar.get('total', 0) or 0) for bar in bars), default=0.0)
-        baseline = top + height
+        baseline = top + height if baseline is None else float(baseline)
         kill_color = QColor('#ff5c6c')
         mining_color = QColor('#34d399')
+        other_color = QColor('#8b9cf6')
 
         painter.setFont(QFont('Microsoft YaHei', 8, QFont.Bold))
         painter.setPen(QColor('#e1e5ee'))
@@ -708,36 +749,55 @@ class TimelineCanvas(QWidget):
         painter.drawRect(int(legend_x), int(top - 13), 10, 10)
         painter.setPen(QColor('#aeb4c2'))
         painter.drawText(int(legend_x + 14), int(top - 4), '击杀')
-        legend_x += 14 + metrics.horizontalAdvance('击杀') + 14
+        legend_x += 14 + self._text_width(metrics, '击杀') + 14
         painter.setPen(Qt.NoPen)
         painter.setBrush(mining_color)
         painter.drawRect(int(legend_x), int(top - 13), 10, 10)
         painter.setPen(QColor('#aeb4c2'))
         painter.drawText(int(legend_x + 14), int(top - 4), '采矿')
+        legend_x += 14 + self._text_width(metrics, '采矿') + 14
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(other_color)
+        painter.drawRect(int(legend_x), int(top - 13), 10, 10)
+        painter.setPen(QColor('#aeb4c2'))
+        painter.drawText(int(legend_x + 14), int(top - 4), '其他')
 
         max_text = '{:,.0f}'.format(max_total)
         painter.setPen(QColor('#aeb4c2'))
-        painter.drawText(int(right - metrics.horizontalAdvance(max_text)), int(top - 16), max_text)
+        painter.drawText(int(right - self._text_width(metrics, max_text)), int(top - 16), max_text)
 
         if max_total <= 0:
             return
         for bar in bars:
             total = float(bar.get('total', 0) or 0)
-            kill = float(bar.get('kill', 0) or 0)
-            mining = float(bar.get('mining', 0) or 0)
+            # Keep stacked components inside the total even when an older
+            # record contains slightly inconsistent cumulative counters.
+            kill = max(0.0, min(total, float(bar.get('kill', 0) or 0)))
+            mining = max(0.0, min(total - kill, float(bar.get('mining', 0) or 0)))
+            other = max(0.0, total - kill - mining)
             x0 = self._time_x(bar['block_start'])
             x1 = self._time_x(bar['block_end'])
             bar_width = max(2.0, (x1 - x0) - 1.0)
             kill_height = (kill / max_total) * height
             mining_height = (mining / max_total) * height
+            other_height = (other / max_total) * height
             painter.setPen(Qt.NoPen)
+            if other_height > 0:
+                painter.setBrush(other_color)
+                other_rect = QRectF(x0, baseline - other_height, bar_width, other_height)
+                painter.drawRoundedRect(other_rect, 2, 2)
             if mining_height > 0:
                 painter.setBrush(mining_color)
-                mining_rect = QRectF(x0, baseline - kill_height - mining_height, bar_width, mining_height)
+                mining_rect = QRectF(
+                    x0, baseline - other_height - mining_height, bar_width, mining_height
+                )
                 painter.drawRoundedRect(mining_rect, 2, 2)
             if kill_height > 0:
                 painter.setBrush(kill_color)
-                kill_rect = QRectF(x0, baseline - kill_height, bar_width, kill_height)
+                kill_rect = QRectF(
+                    x0, baseline - other_height - mining_height - kill_height,
+                    bar_width, kill_height,
+                )
                 painter.drawRoundedRect(kill_rect, 2, 2)
         painter.setPen(QPen(QColor('#5c6373'), 1))
         painter.drawLine(int(left), int(baseline), int(right), int(baseline))
@@ -748,6 +808,8 @@ class TimelineCanvas(QWidget):
         view_mode = self._model.get('view_mode', 'build_loss')
         if view_mode == 'kills':
             return [item for item in self._model['events'] if item['kind'] == 'kill']
+        if view_mode in ('economy', 'score'):
+            return []
         return [item for item in self._model['events'] if item['kind'] in ('build', 'loss')]
 
     def _placed_events(self):
@@ -916,7 +978,12 @@ class TimelineCanvas(QWidget):
         painter.setFont(QFont('Microsoft YaHei', 9))
         view_mode = model.get('view_mode', 'build_loss')
         show_build_loss = view_mode == 'build_loss'
-        painter.drawText(left, 30, '建造与损失事件' if show_build_loss else '击杀事件')
+        if view_mode == 'economy':
+            painter.drawText(left, 30, '经济趋势')
+        elif view_mode == 'score':
+            painter.drawText(left, 30, '分数趋势')
+        else:
+            painter.drawText(left, 30, '建造与损失事件' if show_build_loss else '击杀事件')
         painter.setPen(Qt.NoPen)
         if show_build_loss:
             painter.setBrush(QColor('#2ec4b6'))
@@ -928,7 +995,7 @@ class TimelineCanvas(QWidget):
             painter.drawEllipse(left + 205, 21, 9, 9)
             painter.setPen(QColor('#aeb4c2'))
             painter.drawText(left + 221, 30, '损失')
-        else:
+        elif view_mode == 'kills':
             painter.setBrush(QColor('#ff5c6c'))
             painter.drawEllipse(left + 112, 21, 9, 9)
             painter.setPen(QColor('#aeb4c2'))
@@ -941,24 +1008,17 @@ class TimelineCanvas(QWidget):
         axis_y = self._axis_y(top_lanes)
         rendered_events = []
 
-        # 经济条形图（时间轴上方）
-        self._draw_bar_chart(
-            painter,
-            model.get('economy_bars') or [],
-            ECONOMY_CHART_TOP,
-            ECONOMY_CHART_HEIGHT,
-            QColor('#34d399'),
-            '平均经济',
-            '${:,.0f}',
-        )
-
-        # 分数条形图（时间轴上方，经济图下方；击杀+采矿两色堆叠）
-        self._draw_score_bar_chart(
-            painter,
-            model.get('score_bars') or [],
-            SCORE_CHART_TOP,
-            SCORE_CHART_HEIGHT,
-        )
+        # 经济和分数是独立视图：只绘制所选指标的柱状图，时间轴仍保持在中部。
+        if view_mode == 'economy':
+            self._draw_bar_chart(
+                painter, model.get('economy_bars') or [], axis_y - 150.0, 150.0,
+                QColor('#34d399'), '平均经济', '${:,.0f}', baseline=axis_y,
+            )
+        elif view_mode == 'score':
+            self._draw_score_bar_chart(
+                painter, model.get('score_bars') or [], axis_y - 150.0, 150.0,
+                baseline=axis_y,
+            )
 
         painter.setPen(QPen(QColor('#5c6373'), 2))
         painter.drawLine(left, axis_y, right, axis_y)
@@ -1006,7 +1066,7 @@ class TimelineCanvas(QWidget):
             if count > 1:
                 badge_text = f'x{count}'
                 painter.setFont(QFont('Microsoft YaHei', 8, QFont.Bold))
-                badge_width = max(24, QFontMetrics(painter.font()).horizontalAdvance(badge_text) + 10)
+                badge_width = max(24, self._text_width(QFontMetrics(painter.font()), badge_text) + 10)
                 badge_rect = QRectF(icon_rect.right() - badge_width + 5, icon_rect.top() - 8, badge_width, 18)
                 painter.setPen(QPen(QColor('#10131a'), 1))
                 painter.setBrush(color)
@@ -1096,29 +1156,6 @@ class TimelineCanvas(QWidget):
             painter.setPen(QPen(QColor(210, 218, 235, 100), 1, Qt.DashLine))
             painter.drawLine(int(self._hover_x), 46, int(self._hover_x), self.height() - 24)
 
-        # 得分效率条形图（时间轴下方，经济效率图上方）
-        score_efficiency_top = self.height() - EFFICIENCY_BOTTOM_PADDING - 2 * EFFICIENCY_CHART_HEIGHT - EFFICIENCY_CHART_GAP
-        self._draw_bar_chart(
-            painter,
-            model.get('score_efficiency_bars') or [],
-            score_efficiency_top,
-            EFFICIENCY_CHART_HEIGHT,
-            QColor('#c084fc'),
-            '得分效率',
-            '{:,.1f}/s',
-        )
-
-        # 经济获取效率条形图（时间轴下方，最底部）
-        efficiency_top = self.height() - EFFICIENCY_BOTTOM_PADDING - EFFICIENCY_CHART_HEIGHT
-        self._draw_bar_chart(
-            painter,
-            model.get('efficiency_bars') or [],
-            efficiency_top,
-            EFFICIENCY_CHART_HEIGHT,
-            QColor('#60a5fa'),
-            '经济获取效率',
-            '{:,.1f}/s',
-        )
 
 
 class TimelineScrollArea(QScrollArea):
@@ -1299,7 +1336,7 @@ class BattleTimelinePage(QWidget):
             self.subtitle.setText(
                 f'{self.player_combo.currentText()}  ·  '
                 f'{TimelineCanvas._format_time(duration)}  ·  '
-                f'{self._visible_event_count()} 个事件'
+                f'{self._view_summary()}'
             )
 
     def _on_view_changed(self, index):
@@ -1313,13 +1350,17 @@ class BattleTimelinePage(QWidget):
         self.scroll.horizontalScrollBar().setValue(0)
         if self._model:
             duration = (self._model['end_time'] - self._model['start_time']) / GAME_FPS
-            visible_kinds = {'build', 'loss'} if self._view_mode == 'build_loss' else {'kill'}
-            event_count = sum(
-                1 for event in self._model['events'] if event.get('kind') in visible_kinds
-            )
+            visible_kinds = {
+                'build_loss': {'build', 'loss'},
+                'kills': {'kill'},
+            }.get(self._view_mode, set())
+            event_count = sum(1 for event in self._model['events']
+                              if event.get('kind') in visible_kinds)
+            suffix = (f'{event_count} 个事件' if visible_kinds
+                      else ('经济条形图' if self._view_mode == 'economy' else '分数条形图'))
             self.subtitle.setText(
                 f'{self.player_combo.currentText()}  ·  '
-                f'{TimelineCanvas._format_time(duration)}  ·  {event_count} 个事件'
+                f'{TimelineCanvas._format_time(duration)}  ·  {suffix}'
             )
 
     def _on_zoom_changed(self, value):
@@ -1330,13 +1371,23 @@ class BattleTimelinePage(QWidget):
         prefix = f'{self._battle_name}  ·  ' if self._battle_name else ''
         self.subtitle.setText(
             f'{prefix}{TimelineCanvas._format_time(duration)}  ·  '
-            f'{self._visible_event_count()} 个事件'
+            f'{self._view_summary()}'
         )
+
+    def _view_summary(self):
+        if self._view_mode == 'economy':
+            return '经济条形图'
+        if self._view_mode == 'score':
+            return '分数条形图'
+        return f'{self._visible_event_count()} 个事件'
 
     def _visible_event_count(self):
         if not self._model:
             return 0
-        visible_kinds = {'build', 'loss'} if self._view_mode == 'build_loss' else {'kill'}
+        visible_kinds = {
+            'build_loss': {'build', 'loss'},
+            'kills': {'kill'},
+        }.get(self._view_mode, set())
         return sum(
             1 for event in self._model.get('events', [])
             if event.get('kind') in visible_kinds
