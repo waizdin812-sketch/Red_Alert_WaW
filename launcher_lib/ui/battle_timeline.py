@@ -28,7 +28,11 @@ TIMELINE_AXIS_BASE = 150.0
 ECONOMY_CHART_TOP = 60.0
 ECONOMY_CHART_HEIGHT = 110.0
 ECONOMY_CHART_GAP = 24.0
+SCORE_CHART_TOP = ECONOMY_CHART_TOP + ECONOMY_CHART_HEIGHT + ECONOMY_CHART_GAP
+SCORE_CHART_HEIGHT = 110.0
+SCORE_CHART_GAP = 24.0
 EFFICIENCY_CHART_HEIGHT = 110.0
+EFFICIENCY_CHART_GAP = 24.0
 EFFICIENCY_BOTTOM_PADDING = 40.0
 UNIT_CATEGORIES = ('infantry', 'vehicle', 'aircraft', 'building')
 
@@ -214,17 +218,17 @@ def _aggregate_timeline_events(events, start_time, end_time, block_frames=TIMELI
     return sorted(result, key=lambda item: (item['time'], item.get('kind', ''), item.get('icon_id', '')))
 
 
-def _aggregate_economy_bars(money_trend, start_time, end_time, block_frames=TIMELINE_BLOCK_FRAMES):
-    """将阶梯式经济趋势按时间块聚合为每块的平均经济。
+def _step_series_average(trend, start_time, end_time, block_frames):
+    """对阶梯式趋势按时间块做时长加权平均，返回每块的平均值。
 
-    money_trend 只在金钱变化时记录一个 ``[时间, 金钱]`` 点，相邻点之间金钱
-    保持不变。因此这里把序列展开成阶梯段，并对每个时间块做时长加权平均，
-    从而正确覆盖“块内没有变化点”的情况（此时沿用上一段的金钱值）。
+    trend 只在值变化时记录一个 ``[时间, 值]`` 点，相邻点之间保持不变。
+    这里把序列展开成阶梯段，对每个时间块做时长加权平均，从而正确覆盖
+    “块内没有变化点”的情况（此时沿用上一段的金钱值）。
     """
-    if not money_trend:
+    if not trend:
         return []
     points = []
-    for point in money_trend:
+    for point in trend:
         if not isinstance(point, (list, tuple)) or len(point) < 2:
             continue
         try:
@@ -235,7 +239,7 @@ def _aggregate_economy_bars(money_trend, start_time, end_time, block_frames=TIME
     if not points or end_time <= start_time:
         return []
 
-    # 阶梯段列表：(段起点, 段终点, 金钱值)，覆盖整个 [start_time, end_time]
+    # 阶梯段列表：(段起点, 段终点, 值)，覆盖整个 [start_time, end_time]
     segments = []
     if points[0][0] > start_time:
         segments.append((start_time, points[0][0], points[0][1]))
@@ -272,6 +276,11 @@ def _aggregate_economy_bars(money_trend, start_time, end_time, block_frames=TIME
     return bars
 
 
+def _aggregate_economy_bars(money_trend, start_time, end_time, block_frames=TIMELINE_BLOCK_FRAMES):
+    """将阶梯式经济趋势按时间块聚合为每块的平均经济。"""
+    return _step_series_average(money_trend, start_time, end_time, block_frames)
+
+
 def _aggregate_efficiency_bars(economy_bars, start_time):
     """由平均经济计算经济获取效率：平均经济 ÷ 块中心相对开局的秒数。"""
     efficiency_bars = []
@@ -282,6 +291,50 @@ def _aggregate_efficiency_bars(economy_bars, start_time):
             'block_end': bar['block_end'],
             'center': bar['center'],
             'value': bar['value'] / elapsed_seconds,
+        })
+    return efficiency_bars
+
+
+def _aggregate_score_bars(score_breakdown, start_time, end_time, block_frames=TIMELINE_BLOCK_FRAMES):
+    """将分数拆解趋势聚合为每块的平均击杀/采矿/总分。
+
+    score_breakdown 形如 ``{'kill': [], 'mining': [], 'other': [], 'total': []}``，
+    每个列表都是阶梯式 ``[时间, 值]`` 序列。这里对 kill/mining/total 三条
+    序列分别做时长加权平均，再按块合并，供两色堆叠柱使用。
+    """
+    if not isinstance(score_breakdown, dict):
+        return []
+    total_bars = _step_series_average(score_breakdown.get('total'), start_time, end_time, block_frames)
+    if not total_bars:
+        return []
+    kill_bars = _step_series_average(score_breakdown.get('kill'), start_time, end_time, block_frames)
+    mining_bars = _step_series_average(score_breakdown.get('mining'), start_time, end_time, block_frames)
+    kill_map = {bar['block_start']: bar['value'] for bar in kill_bars}
+    mining_map = {bar['block_start']: bar['value'] for bar in mining_bars}
+    result = []
+    for total_bar in total_bars:
+        block_start = total_bar['block_start']
+        result.append({
+            'block_start': block_start,
+            'block_end': total_bar['block_end'],
+            'center': total_bar['center'],
+            'kill': kill_map.get(block_start, 0.0),
+            'mining': mining_map.get(block_start, 0.0),
+            'total': total_bar['value'],
+        })
+    return result
+
+
+def _aggregate_score_efficiency_bars(score_bars, start_time):
+    """得分效率：累计总分 ÷ 块中心相对开局秒数。"""
+    efficiency_bars = []
+    for bar in score_bars:
+        elapsed_seconds = max(1.0, (bar['center'] - start_time) / GAME_FPS)
+        efficiency_bars.append({
+            'block_start': bar['block_start'],
+            'block_end': bar['block_end'],
+            'center': bar['center'],
+            'value': bar['total'] / elapsed_seconds,
         })
     return efficiency_bars
 
@@ -459,6 +512,9 @@ def build_timeline_model(data, player_key=None, view_mode='build_loss', rulesmd_
     money_trend = money_source.get('money_trend') or []
     economy_bars = _aggregate_economy_bars(money_trend, start_time, end_time)
     efficiency_bars = _aggregate_efficiency_bars(economy_bars, start_time)
+    score_breakdown = money_source.get('score_breakdown') or {}
+    score_bars = _aggregate_score_bars(score_breakdown, start_time, end_time)
+    score_efficiency_bars = _aggregate_score_efficiency_bars(score_bars, start_time)
     return {
         'start_time': start_time,
         'end_time': end_time,
@@ -467,6 +523,9 @@ def build_timeline_model(data, player_key=None, view_mode='build_loss', rulesmd_
         'money_trend': money_trend,
         'economy_bars': economy_bars,
         'efficiency_bars': efficiency_bars,
+        'score_breakdown': score_breakdown,
+        'score_bars': score_bars,
+        'score_efficiency_bars': score_efficiency_bars,
         'view_mode': view_mode if view_mode in ('build_loss', 'kills') else 'build_loss',
     }
 
@@ -479,6 +538,7 @@ class TimelineCanvas(QWidget):
         self._icon_provider = icon_provider
         self._model = None
         self._money_trend = []
+        self._score_breakdown = {}
         self._zoom = 1.0
         self._base_width = 1400
         self._event_hits = []
@@ -497,6 +557,7 @@ class TimelineCanvas(QWidget):
     def set_model(self, model):
         self._model = model
         self._money_trend = list((model or {}).get('money_trend') or [])
+        self._score_breakdown = dict((model or {}).get('score_breakdown') or {})
         self._base_events = list((model or {}).get('raw_events') or (model or {}).get('events') or [])
         if model:
             duration = model['end_time'] - model['start_time']
@@ -528,8 +589,8 @@ class TimelineCanvas(QWidget):
         return self._zoom
 
     def _axis_y(self, top_lanes):
-        """时间轴横线的 y 坐标；顶部预留经济条形图的空间。"""
-        return (ECONOMY_CHART_TOP + ECONOMY_CHART_HEIGHT + ECONOMY_CHART_GAP
+        """时间轴横线的 y 坐标；顶部预留经济与分数条形图的空间。"""
+        return (SCORE_CHART_TOP + SCORE_CHART_HEIGHT + SCORE_CHART_GAP
                 + top_lanes * TIMELINE_LANE_PITCH + 30.0)
 
     def _resize_for_zoom(self):
@@ -537,8 +598,9 @@ class TimelineCanvas(QWidget):
         _, top_lanes, lower_lanes = self._placed_events()
         axis_y = self._axis_y(top_lanes)
         lower_region = max(1, lower_lanes) * TIMELINE_LANE_PITCH + 120
+        bottom_charts = EFFICIENCY_CHART_HEIGHT * 2 + EFFICIENCY_CHART_GAP + EFFICIENCY_BOTTOM_PADDING
         self.setFixedHeight(
-            max(300, int(axis_y + lower_region + EFFICIENCY_CHART_HEIGHT + EFFICIENCY_BOTTOM_PADDING))
+            max(300, int(axis_y + lower_region + bottom_charts))
         )
 
     def _block_frames_for_zoom(self):
@@ -574,6 +636,17 @@ class TimelineCanvas(QWidget):
                 self._model['economy_bars'],
                 self._model['start_time'],
             )
+        if self._score_breakdown:
+            self._model['score_bars'] = _aggregate_score_bars(
+                self._score_breakdown,
+                self._model['start_time'],
+                self._model['end_time'],
+                block_frames,
+            )
+            self._model['score_efficiency_bars'] = _aggregate_score_efficiency_bars(
+                self._model['score_bars'],
+                self._model['start_time'],
+            )
 
     def _draw_bar_chart(self, painter, bars, top, height, color, title, value_format):
         """绘制一组等宽条形统计图。
@@ -606,6 +679,66 @@ class TimelineCanvas(QWidget):
             painter.setPen(Qt.NoPen)
             painter.setBrush(color)
             painter.drawRoundedRect(rect, 2, 2)
+        painter.setPen(QPen(QColor('#5c6373'), 1))
+        painter.drawLine(int(left), int(baseline), int(right), int(baseline))
+
+    def _draw_score_bar_chart(self, painter, bars, top, height):
+        """绘制两色堆叠的分数条形图：击杀 + 采矿 = 总分。
+
+        击杀为底部红色段，采矿为上部绿色段，二者叠加高度代表总分。
+        若总分大于击杀+采矿之和（存在 other 分量），顶部保留空白。
+        """
+        if not bars or not self._model:
+            return
+        left, right = 90.0, float(self.width() - 70)
+        max_total = max((float(bar.get('total', 0) or 0) for bar in bars), default=0.0)
+        baseline = top + height
+        kill_color = QColor('#ff5c6c')
+        mining_color = QColor('#34d399')
+
+        painter.setFont(QFont('Microsoft YaHei', 8, QFont.Bold))
+        painter.setPen(QColor('#e1e5ee'))
+        painter.drawText(int(left), int(top - 16), '总分构成')
+
+        painter.setFont(QFont('Microsoft YaHei', 8))
+        metrics = QFontMetrics(painter.font())
+        legend_x = left + 80
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(kill_color)
+        painter.drawRect(int(legend_x), int(top - 13), 10, 10)
+        painter.setPen(QColor('#aeb4c2'))
+        painter.drawText(int(legend_x + 14), int(top - 4), '击杀')
+        legend_x += 14 + metrics.horizontalAdvance('击杀') + 14
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(mining_color)
+        painter.drawRect(int(legend_x), int(top - 13), 10, 10)
+        painter.setPen(QColor('#aeb4c2'))
+        painter.drawText(int(legend_x + 14), int(top - 4), '采矿')
+
+        max_text = '{:,.0f}'.format(max_total)
+        painter.setPen(QColor('#aeb4c2'))
+        painter.drawText(int(right - metrics.horizontalAdvance(max_text)), int(top - 16), max_text)
+
+        if max_total <= 0:
+            return
+        for bar in bars:
+            total = float(bar.get('total', 0) or 0)
+            kill = float(bar.get('kill', 0) or 0)
+            mining = float(bar.get('mining', 0) or 0)
+            x0 = self._time_x(bar['block_start'])
+            x1 = self._time_x(bar['block_end'])
+            bar_width = max(2.0, (x1 - x0) - 1.0)
+            kill_height = (kill / max_total) * height
+            mining_height = (mining / max_total) * height
+            painter.setPen(Qt.NoPen)
+            if mining_height > 0:
+                painter.setBrush(mining_color)
+                mining_rect = QRectF(x0, baseline - kill_height - mining_height, bar_width, mining_height)
+                painter.drawRoundedRect(mining_rect, 2, 2)
+            if kill_height > 0:
+                painter.setBrush(kill_color)
+                kill_rect = QRectF(x0, baseline - kill_height, bar_width, kill_height)
+                painter.drawRoundedRect(kill_rect, 2, 2)
         painter.setPen(QPen(QColor('#5c6373'), 1))
         painter.drawLine(int(left), int(baseline), int(right), int(baseline))
 
@@ -819,6 +952,14 @@ class TimelineCanvas(QWidget):
             '${:,.0f}',
         )
 
+        # 分数条形图（时间轴上方，经济图下方；击杀+采矿两色堆叠）
+        self._draw_score_bar_chart(
+            painter,
+            model.get('score_bars') or [],
+            SCORE_CHART_TOP,
+            SCORE_CHART_HEIGHT,
+        )
+
         painter.setPen(QPen(QColor('#5c6373'), 2))
         painter.drawLine(left, axis_y, right, axis_y)
         for item, x, lane in placed:
@@ -955,7 +1096,19 @@ class TimelineCanvas(QWidget):
             painter.setPen(QPen(QColor(210, 218, 235, 100), 1, Qt.DashLine))
             painter.drawLine(int(self._hover_x), 46, int(self._hover_x), self.height() - 24)
 
-        # 经济获取效率条形图（时间轴下方）
+        # 得分效率条形图（时间轴下方，经济效率图上方）
+        score_efficiency_top = self.height() - EFFICIENCY_BOTTOM_PADDING - 2 * EFFICIENCY_CHART_HEIGHT - EFFICIENCY_CHART_GAP
+        self._draw_bar_chart(
+            painter,
+            model.get('score_efficiency_bars') or [],
+            score_efficiency_top,
+            EFFICIENCY_CHART_HEIGHT,
+            QColor('#c084fc'),
+            '得分效率',
+            '{:,.1f}/s',
+        )
+
+        # 经济获取效率条形图（时间轴下方，最底部）
         efficiency_top = self.height() - EFFICIENCY_BOTTOM_PADDING - EFFICIENCY_CHART_HEIGHT
         self._draw_bar_chart(
             painter,
