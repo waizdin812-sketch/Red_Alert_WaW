@@ -1059,7 +1059,6 @@ class PlayinfoSystem(QMainWindow):
         stats_layout.addLayout(info_panel)
         stats_widget.setLayout(stats_layout)
         left_panel_layout.addWidget(stats_widget)
-
         left_panel_layout.addStretch()
 
         # 左栏滚动容器
@@ -1172,20 +1171,22 @@ class PlayinfoSystem(QMainWindow):
         combat_widget.setLayout(combat_vbox)
 
         # 单局分数展示（替换原曲线图表）：展示自己/队友/AI 的建造/损失/摧毁等统计
-        self._score_display_label = QLabel()
-        self._score_display_label.setWordWrap(True)
-        self._score_display_label.setTextFormat(Qt.RichText)
-        self._score_display_label.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+        self._score_display_widget = QWidget()
+        self._score_display_layout = QVBoxLayout(self._score_display_widget)
+        self._score_display_layout.setContentsMargins(10, 10, 10, 10)
+        self._score_display_layout.setSpacing(10)
+        self._score_display_label = QLabel('请先加载/选择一局战绩')
+        self._score_display_label.setAlignment(Qt.AlignCenter)
         self._score_display_label.setStyleSheet(
-            "color: #e8e8f0; font: 11pt 'Microsoft YaHei'; background: transparent; padding: 8px;"
+            "color: #888; font: 15pt 'Microsoft YaHei'; background: transparent;"
         )
-        self._score_display_label.setText('<span style="color:#888">请先加载/选择一局战绩</span>')
+        self._score_display_layout.addWidget(self._score_display_label)
 
         self._score_display_scroll = QScrollArea()
         self._score_display_scroll.setWidgetResizable(True)
         self._score_display_scroll.setFrameShape(QFrame.NoFrame)
         self._score_display_scroll.setObjectName("scoreDisplayScroll")
-        self._score_display_scroll.setWidget(self._score_display_label)
+        self._score_display_scroll.setWidget(self._score_display_widget)
 
         # 垂直 Splitter：上方 combat，下方单局分数，拖动时总高度不变
         self._combat_chart_splitter = QSplitter(Qt.Vertical)
@@ -1483,7 +1484,7 @@ class PlayinfoSystem(QMainWindow):
             w.setFixedHeight(34)
             panel.addWidget(w)
 
-        panel.addSpacing(8)
+        panel.addSpacing(20)
 
         # ===== 统计数据：2列 × 3行 网格 =====
         self.stat_games   = QLabel("场次\n0")
@@ -1509,7 +1510,7 @@ class PlayinfoSystem(QMainWindow):
         ]
         for i, s in enumerate(stat_items):
             s.setAlignment(Qt.AlignCenter)
-            s.setMinimumHeight(82)
+            s.setMinimumHeight(120)
             s.setFont(QFont("Microsoft YaHei", 12, QFont.Bold))
             accent = _card_accent[i % len(_card_accent)]
             s.setStyleSheet(f"""
@@ -1912,22 +1913,79 @@ class PlayinfoSystem(QMainWindow):
 
     def update_score_display(self):
         """更新单局分数展示：自己/队友/AI 的建造、损失、摧毁等统计"""
-        if not hasattr(self, '_score_display_label'):
+        if not hasattr(self, '_score_display_layout'):
             return
+        self._clear_score_display()
         data = self.current_data_list[0] if self.current_data_list else None
         if data is None:
-            self._score_display_label.setText('<span style="color:#888">暂无对局数据</span>')
+            self._add_score_placeholder('暂无对局数据')
             return
         if data.get('_is_slim'):
-            self._score_display_label.setText(
-                '<span style="color:#888">云端简略战绩无详细分数数据</span>'
-            )
+            self._add_score_placeholder('云端简略战绩无详细分数数据')
             return
         rows = self._build_player_score_rows(data)
         if not rows:
-            self._score_display_label.setText('<span style="color:#888">该对局无玩家分数数据</span>')
+            self._add_score_placeholder('该对局无玩家分数数据')
             return
-        self._score_display_label.setText(self._render_player_score_rows(rows))
+        for row in rows:
+            self._score_display_layout.addWidget(self._create_score_card(row))
+        self._score_display_layout.addStretch()
+
+    def _clear_score_display(self):
+        while self._score_display_layout.count():
+            item = self._score_display_layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+
+    def _add_score_placeholder(self, text):
+        label = QLabel(text)
+        label.setAlignment(Qt.AlignCenter)
+        label.setStyleSheet("color: #888; font: 15pt 'Microsoft YaHei'; background: transparent;")
+        self._score_display_layout.addWidget(label, 1)
+
+    def _create_score_card(self, row):
+        role_colors = {'玩家自己': '#4fc3f7', '队友': '#81c784', 'AI': '#ffb74d'}
+        accent = role_colors.get(row['role'], '#e8e8f0')
+        card = QFrame()
+        card.setObjectName('scoreCard')
+        card.setStyleSheet(f"""
+            QFrame#scoreCard {{
+                background: rgba(40, 18, 18, 0.78);
+                border: 1px solid rgba(255,255,255,0.12);
+                border-top: 2px solid {accent};
+                border-radius: 10px;
+            }}
+            QFrame#scoreCard QLabel {{
+                background: transparent;
+                color: #e8e8f0;
+                font: 15pt 'Microsoft YaHei';
+            }}
+        """)
+        layout = QVBoxLayout(card)
+        layout.setContentsMargins(14, 10, 14, 10)
+        layout.setSpacing(8)
+        title = QLabel(f"{row['role']} · {row['name']}")
+        title.setStyleSheet(f"color: {accent}; font-weight: bold;")
+        title.setAlignment(Qt.AlignCenter)
+        layout.addWidget(title)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(18)
+        grid.setVerticalSpacing(6)
+        values = [
+            ('建造', f"{row['build_num']:,}"), ('损失', f"{row['lost_num']:,}"),
+            ('摧毁', f"{row['destroy_num']:,}"), ('采矿', f"${row['mining_score']:,}"),
+            ('建造价值', f"${row['build_value']:,}"), ('损失价值', f"${row['loss_value']:,}"),
+            ('总分', f"{row['total_score']:,}"),
+        ]
+        for index, (name, value) in enumerate(values):
+            cell = QLabel(f"{name}\n{value}")
+            cell.setAlignment(Qt.AlignCenter)
+            cell.setMinimumHeight(48)
+            if name == '总分':
+                cell.setStyleSheet("color: #FFD700; font-weight: bold;")
+            grid.addWidget(cell, index // 4, index % 4)
+        layout.addLayout(grid)
+        return card
 
     @staticmethod
     def _last_trend_value(trend):
@@ -2046,8 +2104,8 @@ class PlayinfoSystem(QMainWindow):
         from html import escape as _html_escape
         role_colors = {'玩家自己': '#4fc3f7', '队友': '#81c784', 'AI': '#ffb74d'}
         header = (
-            '<table cellspacing="0" cellpadding="4" style="border-collapse:collapse;'
-            'font-size:10pt;color:#e8e8f0;">'
+            '<table align="center" cellspacing="0" cellpadding="4" style="border-collapse:collapse;'
+            'font-size:12pt;color:#e8e8f0;">'
             '<tr style="color:#a0a0c0;background:rgba(255,255,255,0.04);">'
             '<th align="left">玩家</th><th>建造数</th><th>损失数</th><th>摧毁数</th>'
             '<th>建造价值</th><th>损失价值</th><th>摧毁价值</th><th>采矿价值</th><th>总分</th>'
@@ -2062,8 +2120,8 @@ class PlayinfoSystem(QMainWindow):
                 f'<td align="center">{row["build_num"]:,}</td>'
                 f'<td align="center">{row["lost_num"]:,}</td>'
                 f'<td align="center">{row["destroy_num"]:,}</td>'
-                f'<td align="right">${row["build_value"]:,}</td>'
-                f'<td align="right">${row["loss_value"]:,}</td>'
+                f'<td align="right">{row["build_value"]:,}</td>'
+                f'<td align="right">{row["loss_value"]:,}</td>'
                 f'<td align="right">{row["kill_score"]:,}</td>'
                 f'<td align="right">{row["mining_score"]:,}</td>'
                 f'<td align="right" style="color:#FFD700;font-weight:bold;">{row["total_score"]:,}</td>'
@@ -2398,7 +2456,7 @@ class PlayinfoSystem(QMainWindow):
         MARGIN_H = 20  # 内边距
         BTN_H = 30     # 展开按钮高度
 
-        count = 10 if self._combat_expanded else 3
+        count = 10 if self._combat_expanded else 5
         # 取 loss 和 kill 两侧实际行数的最大值
         actual = max(self._loss_count, self._kill_count)
         show = min(actual, count)
@@ -2468,7 +2526,7 @@ class PlayinfoSystem(QMainWindow):
         loss_data.sort(key=lambda x: x[2], reverse=True)
 
         self._loss_count = len(loss_data)  # 记录总行数，供 Splitter 计算使用
-        count = 10 if self._combat_expanded else 3
+        count = 10 if self._combat_expanded else 5
         show_items = loss_data[:count]
 
         for uid, display_name, dead, total in show_items:
@@ -2477,10 +2535,10 @@ class PlayinfoSystem(QMainWindow):
             self.loss_box.content_layout.addLayout(row)
         self.loss_box.content_layout.addStretch()
 
-        # 展开按钮可见性：loss 或 kill 任意一侧超过3条才显示
+        # 展开按钮可见性：loss 或 kill 任意一侧超过5条才显示
         # 注意：此时 _kill_count 可能还是上一次的值，kill_box 刷新后会再次校正
         if self._expand_btn is not None:
-            if len(loss_data) > 3 or self._kill_count > 3:
+            if len(loss_data) > 5 or self._kill_count > 5:
                 self._expand_btn.setVisible(True)
             else:
                 self._expand_btn.setVisible(False)
@@ -2552,7 +2610,7 @@ class PlayinfoSystem(QMainWindow):
         kill_data.sort(key=lambda x: x[2], reverse=True)
 
         self._kill_count = len(kill_data)  # 记录总行数，供 Splitter 计算使用
-        count = 10 if self._combat_expanded else 3
+        count = 10 if self._combat_expanded else 5
         show_items = kill_data[:count]
 
         for uid, display_name, kv in show_items:
@@ -2561,9 +2619,9 @@ class PlayinfoSystem(QMainWindow):
             self.kill_box.content_layout.addLayout(row)
         self.kill_box.content_layout.addStretch()
 
-        # 展开按钮可见性：loss 或 kill 任意一侧超过3条才显示
+        # 展开按钮可见性：loss 或 kill 任意一侧超过5条才显示
         if self._expand_btn is not None:
-            if max(self._loss_count, len(kill_data)) > 3:
+            if max(self._loss_count, len(kill_data)) > 5:
                 self._expand_btn.setVisible(True)
             else:
                 self._expand_btn.setVisible(False)
