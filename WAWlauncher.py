@@ -1100,7 +1100,38 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             log_error(f'[WAWlauncher.py] _ensure_wiki_server: 离线 WIKI 目录不存在 - {wiki_dir}')
             return None
 
-        handler = functools.partial(SimpleHTTPRequestHandler, directory=wiki_dir)
+        class _WikiHTTPRequestHandler(SimpleHTTPRequestHandler):
+            """在返回 HTML 时注入红警风格样式表，统一所有离线页面外观。"""
+            _CSS_TAG = '<link rel="stylesheet" href="/ra2waw_wiki.css">'
+
+            def do_GET(self):
+                path = self.path.split('?', 1)[0].split('#', 1)[0]
+                if path == '/' or path.endswith('/'):
+                    path = path + 'index.html'
+                if not path.endswith('.html'):
+                    return super().do_GET()
+
+                full_path = self.translate_path(path)
+                if not os.path.isfile(full_path):
+                    return super().do_GET()
+
+                try:
+                    with open(full_path, 'rb') as f:
+                        raw = f.read()
+                    text = raw.decode('utf-8', errors='replace')
+                    if self._CSS_TAG not in text:
+                        text = text.replace('</head>', self._CSS_TAG + '</head>')
+                    body = text.encode('utf-8')
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'text/html; charset=utf-8')
+                    self.send_header('Content-Length', str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                except Exception:
+                    log_warning(f'[WAWlauncher.py] 注入 WIKI 样式失败，回退默认处理: {path}')
+                    super().do_GET()
+
+        handler = functools.partial(_WikiHTTPRequestHandler, directory=wiki_dir)
         server = ThreadingHTTPServer(('127.0.0.1', 0), handler)
         self._wiki_server_port = server.server_address[1]
         self._wiki_server = server
