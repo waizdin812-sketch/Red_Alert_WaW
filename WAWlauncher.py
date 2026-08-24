@@ -151,6 +151,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._multiplayer_window = None   # 多人游戏窗口懒加载
         self.n2n_ip = None                # 连接n2n后存储完整虚拟IP（如 10.128.22.65），由 edge 日志解析，初始为None
         self.global_battle_data = []  # 初始为空，InitThread 运行后填充
+        self._wiki_server = None          # 离线 WIKI 本地 HTTP 服务器（懒加载）
+        self._wiki_server_port = None     # 离线 WIKI 服务器端口
 
         # 初始化无边框窗口设置
         frameless_enabled = self.user_config.get('enable_frameless_window', 1)
@@ -1079,15 +1081,46 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         except Exception as e:
             log_error(f'[WAWlauncher.py] _embed_waw_database: {e}')
 
+    def _ensure_wiki_server(self):
+        """启动本地离线 WIKI HTTP 服务器（懒加载，绑定 127.0.0.1）。
+
+        用本地 HTTP 服务器托管离线 WIKI 静态站点（index.html / pages / images），
+        而非 file:// 直开，这样页面里的 JS、fetch、相对路径资源都能完整生效。
+        返回首页访问 URL；若资源目录不存在则返回 None。
+        """
+        import threading
+        import functools
+        from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+
+        if self._wiki_server is not None:
+            return f'http://127.0.0.1:{self._wiki_server_port}/index.html'
+
+        wiki_dir = getattr(self.paths, 'wiki_dir', None)
+        if not wiki_dir or not os.path.isdir(wiki_dir):
+            log_error(f'[WAWlauncher.py] _ensure_wiki_server: 离线 WIKI 目录不存在 - {wiki_dir}')
+            return None
+
+        handler = functools.partial(SimpleHTTPRequestHandler, directory=wiki_dir)
+        server = ThreadingHTTPServer(('127.0.0.1', 0), handler)
+        self._wiki_server_port = server.server_address[1]
+        self._wiki_server = server
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        log_info(f'[WAWlauncher.py] _ensure_wiki_server: 本地 WIKI 服务器已启动，端口 {self._wiki_server_port}')
+        return f'http://127.0.0.1:{self._wiki_server_port}/index.html'
+
     def _embed_waw_wiki(self):
-        """嵌入WAW WIKI页面（内嵌网页浏览器）"""
+        """嵌入WAW WIKI页面（内嵌网页浏览器，加载本地离线 WIKI）"""
         self.sound_play()
         try:
             # from PyQt5.QtWebEngineWidgets import QWebEngineView
             from PyQt5.QtCore import QUrl
             self.kbn_frame.hide()
 
-            wiki_url = 'https://ra2waw.fandom.com/zh/wiki/%E4%B8%96%E7%95%8C%E6%88%98%E7%81%ABWiki_Wiki'
+            # 优先加载本地离线 WIKI；服务器未就绪或目录缺失时回退到 fandom 在线页
+            wiki_url = self._ensure_wiki_server()
+            if not wiki_url:
+                wiki_url = 'https://ra2waw.fandom.com/zh/wiki/%E4%B8%96%E7%95%8C%E6%88%98%E7%81%ABWiki_Wiki'
+                log_warning('[WAWlauncher.py] _embed_waw_wiki: 本地离线 WIKI 不可用，回退到 fandom 在线页')
 
             # 创建 WebEngineView 作为一个独立的 QWidget 传递给 _create_embed_page
             wiki_widget = QWidget()
@@ -1217,6 +1250,15 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                     t.terminate()
             except Exception as e:
                 log_warning(f'[WAWlauncher_1.32.py] closeEvent: 终止线程时出错 - {e}')
+
+        # 关闭离线 WIKI 本地 HTTP 服务器
+        if getattr(self, '_wiki_server', None) is not None:
+            try:
+                self._wiki_server.shutdown()
+                self._wiki_server.server_close()
+                self._wiki_server = None
+            except Exception as e:
+                log_warning(f'[WAWlauncher_1.32.py] closeEvent: 关闭 WIKI 服务器时出错 - {e}')
 
         # 以防万一，恢复tmp文件
         base_name = self.paths.start_game_cn_exe

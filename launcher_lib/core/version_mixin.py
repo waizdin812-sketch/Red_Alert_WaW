@@ -13,11 +13,12 @@ import traceback
 from shutil import rmtree
 
 from PyQt5 import QtCore
-from PyQt5.QtWidgets import QMessageBox
+from PyQt5.QtWidgets import QApplication, QMessageBox, QProgressDialog
 
 from launcher_lib.core.helpers import (
     error_msg,
     get_url,
+    file_sha256,
     copyfile_force,
     removefile_force,
     is_contain_chinese_space,
@@ -97,6 +98,56 @@ class VersionMixin:
                 self._cache_update_window_call('modify_update_game',
                     1, self.newest_version, self.current_version, self.test_version_history, self.release_version_history)  # 1表示需要更新
 
+    def _find_cache_file(self, cache_dir, name, version=None):
+        """在缓存目录中查找官方文件，优先不带版本后缀，其次带版本后缀。"""
+        plain = os.path.join(cache_dir, name)
+        if os.path.exists(plain) and os.path.isfile(plain):
+            return plain
+        if version:
+            versioned = os.path.join(cache_dir, f'{name}_{version}')
+            if os.path.exists(versioned) and os.path.isfile(versioned):
+                return versioned
+        return None
+
+    def _verify_root_files(self, filenames, cache_dir, version):
+        """校验根目录文件是否与缓存(.temp)官方文件一致。
+
+        返回 (mismatched, missing_cache)：
+        - mismatched: 根目录存在、缓存也存在，但两者 SHA256 不一致的文件名
+        - missing_cache: 根目录存在，但缓存中找不到官方文件的文件名
+        """
+        mismatched = []
+        missing_cache = []
+        for name in filenames:
+            root_file = f'./{name}'
+            if not os.path.exists(root_file) or not os.path.isfile(root_file):
+                # 根目录没有该文件，无需校验（切换时会从缓存复制）
+                continue
+            cache_file = self._find_cache_file(cache_dir, name, version)
+            if cache_file is None:
+                missing_cache.append(name)
+                continue
+            root_sha = file_sha256(root_file)
+            cache_sha = file_sha256(cache_file)
+            if root_sha is None or cache_sha is None:
+                missing_cache.append(name)
+                continue
+            if root_sha != cache_sha:
+                mismatched.append(name)
+        return mismatched, missing_cache
+
+    def _rollback_switch(self, file_replaced, backup_dir):
+        """用切换前备份恢复根目录文件，回退失败的切换。"""
+        for fi in file_replaced:
+            backup_file = os.path.join(backup_dir, fi)
+            if os.path.exists(backup_file):
+                copyfile_force(backup_file, fi)
+            else:
+                # 切换前根目录没有该文件，回退时应移除切换过程中可能写入的文件
+                root_file = f'./{fi}'
+                if os.path.exists(root_file):
+                    removefile_force(root_file)
+
     def _switch_version(self, cv, rv, tv):
         def remove_files(version):
             base_path = os.path.join(self.temp_path, version)
@@ -141,6 +192,8 @@ class VersionMixin:
             file_tobe_used_path = os.path.join(self.temp_path, 'test') + '/'
             file_tobe_used = tv
             label = 'test'
+            current_cache_dir = file_tobe_saved_path
+            current_cache_version = rv
         else:  # 反之
             # 内测 → 正式：同样只操作内测版涉及的文件（test_files），恢复这些文件的正式版版本
             file_replaced = test_files
@@ -148,48 +201,150 @@ class VersionMixin:
             file_tobe_used_path = os.path.join(self.temp_path, 'release') + '/'
             file_tobe_used = rv
             label = 'release'
+            current_cache_dir = file_tobe_saved_path
+            current_cache_version = tv
 
+        if not file_replaced:
+            log_warning('[version_mixin.py] VersionMixin._switch_version: 没有需要切换的文件，中止')
+            return
+
+        # ---------- 切换前校验：检测根目录文件是否被用户修改过 ----------
+        mismatched, missing_cache = self._verify_root_files(
+            file_replaced, current_cache_dir, current_cache_version)
+        if missing_cache:
+            log_warning(f'[version_mixin.py] VersionMixin._switch_version: 切换前缓存缺失文件（无法校验）：{missing_cache}')
+        if mismatched:
+            shown = '、'.join(mismatched[:6])
+            if len(mismatched) > 6:
+                shown += f' 等 {len(mismatched)} 个文件'
+            answer = QMessageBox.question(
+                self,
+                '版本切换确认',
+                f'检测到根目录文件与缓存(.temp)不匹配，可能已被修改：\n{shown}\n\n'
+                '是否以官方文件为准继续切换？',
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No,
+            )
+            if answer != QMessageBox.Yes:
+                log_info('[version_mixin.py] VersionMixin._switch_version: 用户选择不以官方文件为准，停止切换', force=True)
+                return
+
+        # ---------- 切换前备份（用于失败回退） ----------
+        backup_dir = os.path.join(self.temp_path, 'switch_backup')
+        if os.path.exists(backup_dir):
+            rmtree(backup_dir)
+        os.makedirs(backup_dir, exist_ok=True)
         for fi in file_replaced:
-            target_path = os.path.join(file_tobe_saved_path, fi)
-            # 根目录有该文件、且缓存中尚未备份，则补充到缓存
-            if os.path.exists(fi) and not os.path.exists(target_path):
-                copyfile_force(fi, target_path)
+            if os.path.exists(fi) and os.path.isfile(fi):
+                copyfile_force(fi, os.path.join(backup_dir, fi))
 
-        # 只删除 file_replaced 中涉及的文件，不涉及的文件留在根目录不动
-        for fi in file_replaced:
-            delete_path = f'./{fi}'
-            if os.path.exists(delete_path):
-                removefile_force(delete_path)
+        # ---------- 进度条 ----------
+        total_steps = len(file_replaced) * 3
+        progress = QProgressDialog('正在切换版本，请稍候...', '', 0, total_steps, self)
+        progress.setWindowTitle('版本切换')
+        progress.setWindowModality(QtCore.Qt.WindowModal)
+        progress.setMinimumDuration(0)
+        progress.setCancelButton(None)
+        progress.setValue(0)
+        QApplication.processEvents()
 
-        self.current_version = file_tobe_used
+        step = 0
 
-        for n in file_replaced:
-            src_path = file_tobe_used_path + n
-            src_path_versioned = file_tobe_used_path + n + '_' + self.current_version
-            if os.path.exists(src_path):
-                copyfile_force(src_path, n)
-            elif os.path.exists(src_path_versioned):
-                copyfile_force(src_path_versioned, n)
+        def _bump(value):
+            progress.setValue(value)
+            QApplication.processEvents()
+
+        try:
+            # 1. 备份：仅对校验通过的文件补充到缓存；被修改或无法校验的文件
+            #    不写入 .temp，避免用用户修改过的文件污染官方缓存。
+            skip_backup = set(mismatched) | set(missing_cache)
+            for fi in file_replaced:
+                if fi not in skip_backup:
+                    target_path = os.path.join(file_tobe_saved_path, fi)
+                    if os.path.exists(fi) and not os.path.exists(target_path):
+                        copyfile_force(fi, target_path)
+                step += 1
+                _bump(step)
+
+            # 2. 只删除 file_replaced 中涉及的文件，不涉及的文件留在根目录不动
+            for fi in file_replaced:
+                delete_path = f'./{fi}'
+                if os.path.exists(delete_path):
+                    removefile_force(delete_path)
+                step += 1
+                _bump(step)
+
+            # 3. 从目标缓存复制新版本文件
+            for n in file_replaced:
+                src_path = file_tobe_used_path + n
+                src_path_versioned = file_tobe_used_path + n + '_' + file_tobe_used
+                if os.path.exists(src_path):
+                    copyfile_force(src_path, n)
+                elif os.path.exists(src_path_versioned):
+                    copyfile_force(src_path_versioned, n)
+                else:
+                    log_warning(f'[version_mixin.py] VersionMixin._switch_version: 切换时找不到文件 {n}，跳过')
+                step += 1
+                _bump(step)
+
+            _bump(total_steps)
+
+            # ---------- 切换后校验 ----------
+            post_mismatched, post_missing = self._verify_root_files(
+                file_replaced, file_tobe_used_path, file_tobe_used)
+            if post_missing:
+                log_warning(f'[version_mixin.py] VersionMixin._switch_version: 切换后缓存缺失文件：{post_missing}')
+            if post_mismatched:
+                log_error(f'[version_mixin.py] VersionMixin._switch_version: 切换后校验失败，文件不一致：{post_mismatched}')
+                self._rollback_switch(file_replaced, backup_dir)
+                progress.close()
+                QMessageBox.warning(
+                    self,
+                    '版本切换失败',
+                    '切换后校验未通过，已回退到切换前的版本。\n请重新尝试或检查文件后重试。',
+                )
+                return
+
+            progress.close()
+
+            # 全部成功后再更新版本号，避免复制失败时版本号与文件不一致
+            self.current_version = file_tobe_used
+
+            self.ui.label_78.setText(_translate(
+                "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
+
+            if label == 'test':
+                if hasattr(self, 'update_game_ui') and self.update_game_ui is not None:
+                    self.update_game_ui.label_9.setText(_translate(
+                        "MainWindow", f"您现在为内测服版本{self.current_version}"))
             else:
-                log_warning(f'[version_mixin.py] VersionMixin._switch_version: 切换时找不到文件 {n}，跳过')
+                if hasattr(self, 'update_game_ui') and self.update_game_ui is not None:
+                    self.update_game_ui.label_9.setText(_translate(
+                        "MainWindow", f"您现在为正式服版本{self.current_version}"))
+            self.control_version()
+            with open(self.paths.version_filename, 'w') as f:
+                f.write(self.current_version)
 
-        self.ui.label_78.setText(_translate(
-            "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
-
-        if label == 'test':
-            if hasattr(self, 'update_game_ui') and self.update_game_ui is not None:
-                self.update_game_ui.label_9.setText(_translate(
-                    "MainWindow", f"您现在为内测服版本{self.current_version}"))
-        else:
-            if hasattr(self, 'update_game_ui') and self.update_game_ui is not None:
-                self.update_game_ui.label_9.setText(_translate(
-                    "MainWindow", f"您现在为正式服版本{self.current_version}"))
-        self.control_version()
-        with open(self.paths.version_filename, 'w') as f:
-            f.write(self.current_version)
-
-        log_info('[version_mixin.py] VersionMixin._switch_version: 版本切换成功', force=True)
-        logging.info('切换版本成功')
+            log_info('[version_mixin.py] VersionMixin._switch_version: 版本切换成功', force=True)
+            logging.info('切换版本成功')
+        except Exception as e:
+            log_error(f'[version_mixin.py] VersionMixin._switch_version: 切换异常 - {e}')
+            logging.error(traceback.format_exc())
+            self._rollback_switch(file_replaced, backup_dir)
+            progress.close()
+            QMessageBox.warning(
+                self,
+                '版本切换失败',
+                f'切换过程中发生错误，已回退到切换前的版本。\n{e}',
+            )
+            return
+        finally:
+            # 清理临时备份目录
+            if os.path.exists(backup_dir):
+                try:
+                    rmtree(backup_dir)
+                except Exception:
+                    pass
 
     def switch_version(self):
         log_info('[version_mixin.py] VersionMixin.switch_version: 用户触发版本切换', force=True)
