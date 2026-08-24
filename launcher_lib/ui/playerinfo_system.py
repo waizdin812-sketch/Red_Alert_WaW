@@ -10,7 +10,6 @@ from PyQt5.QtWidgets import (
     QHBoxLayout, QComboBox, QToolButton, QProgressBar,
     QGridLayout, QSizePolicy, QSpacerItem, QStackedWidget
 )
-from PyQt5.QtChart import QChart, QChartView, QLineSeries, QValueAxis
 from PyQt5.QtCore import Qt, pyqtSignal, pyqtSlot, QThread
 from PyQt5.QtWidgets import QMessageBox, QDialog
 import urllib.request
@@ -837,21 +836,6 @@ class PlayinfoSystem(QMainWindow):
         self._icon_size = 48  # 图标显示尺寸（像素）增大到48px
         self.fps = 60
         self.base_types = ["infantry", "vehicle", "aircraft", "building"]
-        self.combo_text_set = {
-            "全部总数": "all", 
-            "步兵总数": "infantry", 
-            "车辆总数": "vehicle", 
-            "飞机总数": "aircraft", 
-            "建筑总数": "building", 
-            "金钱数": "money",
-            "全部价值": "all_value",
-            "步兵价值": "infantry_value",
-            "车辆价值": "vehicle_value",
-            "飞机价值": "aircraft_value",
-            "建筑价值": "building_value",
-            "全部资产": "all_asset",
-        }
-        self.combotext_set_remap = {value: key for key, value in self.combo_text_set.items()}
 
         # 签到/等级/奖励相关
         self._sign_in_days = sign_in_days
@@ -877,74 +861,7 @@ class PlayinfoSystem(QMainWindow):
         self.data_list_2 = [] # 存筛选后的所有对局_2
         self.current_data_list = [] # 存当前选中的所有对局
         self.filtered_data = None
-        # ===== 图表 =====
-        self.chart = QChart()
-        self.chart.setTitle("单位总数随时间变化")
-        self.chart.legend().setVisible(True)
-        self.chart.setAnimationOptions(QChart.SeriesAnimations)
-        self.chart.setAnimationDuration(600)
 
-        # 深色背景
-        self.chart.setBackgroundBrush(QColor("#1a1a2e"))
-        self.chart.setBackgroundRoundness(12)
-        self.chart.setPlotAreaBackgroundVisible(True)
-        self.chart.setPlotAreaBackgroundBrush(QColor("#16213e"))
-
-        # 标题样式
-        self.chart.setTitleBrush(QColor("#FFD700"))
-        self.chart.setTitleFont(QFont("Microsoft YaHei", 13, QFont.Bold))
-
-        # 图例样式
-        legend = self.chart.legend()
-        legend.setVisible(True)
-        legend.setAlignment(Qt.AlignBottom)
-        legend.setLabelColor(QColor("#e0e0e0"))
-        legend.setFont(QFont("Microsoft YaHei", 10))
-        legend.setBackgroundVisible(True)
-        legend.setBrush(QColor("#0f3460"))
-        legend.setPen(QPen(QColor("#e94560"), 1))
-
-        self.chart_view = QChartView(self.chart)
-        self.chart_view.setRenderHints(
-            QPainter.Antialiasing | QPainter.SmoothPixmapTransform | QPainter.TextAntialiasing
-        )
-        self.chart_view.setMinimumHeight(440)
-        self.chart_view.setStyleSheet("background: transparent; border-radius: 12px;")
-
-        # 坐标轴样式
-        axis_pen = QPen(QColor("#e94560"))
-        axis_pen.setWidth(2)
-        grid_pen = QPen(QColor("#2a2a4a"))
-        grid_pen.setWidth(1)
-        font = QFont("Microsoft YaHei", 9)
-
-        self.axis_x = QValueAxis()
-        self.axis_x.setTitleText("时间（分钟）按游戏内5速换算现实时间")
-        self.axis_x.setLabelsColor(QColor("#a0a0c0"))
-        self.axis_x.setGridLineColor(QColor("#2a2a4a"))
-        self.axis_x.setGridLinePen(grid_pen)
-        self.axis_x.setLinePen(axis_pen)
-        self.axis_x.setTitleFont(QFont("Microsoft YaHei", 10, QFont.Bold))
-        self.axis_x.setTitleBrush(QColor("#e94560"))
-        self.axis_x.setLabelsFont(font)
-        self.axis_x.setMinorGridLineVisible(True)
-        self.axis_x.setMinorGridLinePen(QPen(QColor("#1e1e3a"), 1))
-
-        self.axis_y = QValueAxis()
-        self.axis_y.setTitleText("数值")
-        self.axis_y.setLabelsColor(QColor("#a0a0c0"))
-        self.axis_y.setGridLineColor(QColor("#2a2a4a"))
-        self.axis_y.setGridLinePen(grid_pen)
-        self.axis_y.setLinePen(axis_pen)
-        self.axis_y.setTitleFont(QFont("Microsoft YaHei", 10, QFont.Bold))
-        self.axis_y.setTitleBrush(QColor("#e94560"))
-        self.axis_y.setLabelsFont(font)
-        self.axis_y.setMinorGridLineVisible(True)
-        self.axis_y.setMinorGridLinePen(QPen(QColor("#1e1e3a"), 1))
-
-        self.chart.addAxis(self.axis_x, Qt.AlignBottom)
-        self.chart.addAxis(self.axis_y, Qt.AlignLeft)
-        
         # ===== 控件 =====
         self.btn = QPushButton("加载战绩")
         self.btn.setFixedHeight(44)
@@ -957,10 +874,6 @@ class PlayinfoSystem(QMainWindow):
             NoWheelComboBox.AdjustToContents
         )
         self.combo.currentIndexChanged.connect(self.on_select_game)
-        self.metric_combo = NoWheelComboBox()
-        self.metric_combo.setFixedHeight(36)
-        self.metric_combo.addItems([key for key in self.combo_text_set.keys()])
-        self.metric_combo.currentIndexChanged.connect(self.update_chart)
 
         # 损失率/击杀率：不再使用折叠框，改为普通容器
         self.loss_box = _CombatBox("📉 损失率")
@@ -1218,16 +1131,7 @@ class PlayinfoSystem(QMainWindow):
         ctrl_row1.addWidget(self.timeline_btn)
         chart_layout.addLayout(ctrl_row1)
 
-        # 第二行：指标选择
-        ctrl_row2 = QHBoxLayout()
-        metric_label = QLabel("数据指标：")
-        metric_label.setFont(QFont("Microsoft YaHei", 11))
-        ctrl_row2.addWidget(metric_label)
-        ctrl_row2.addWidget(self.metric_combo, 1)
-        ctrl_row2.addStretch()
-        chart_layout.addLayout(ctrl_row2)
-
-        # ── 损失率 / 击杀率 + 展开按钮 + 图表，用垂直 Splitter 保证总高度不变 ──
+        # ── 损失率 / 击杀率 + 展开按钮 + 单局分数，用垂直 Splitter 保证总高度不变 ──
         combat_row = QHBoxLayout()
         combat_row.setSpacing(14)
         combat_row.addWidget(self.loss_box, 1)
@@ -1267,14 +1171,27 @@ class PlayinfoSystem(QMainWindow):
         combat_vbox.addLayout(expand_row)
         combat_widget.setLayout(combat_vbox)
 
-        # 图表 widget
-        self.chart_view.setObjectName("chartView")
+        # 单局分数展示（替换原曲线图表）：展示自己/队友/AI 的建造/损失/摧毁等统计
+        self._score_display_label = QLabel()
+        self._score_display_label.setWordWrap(True)
+        self._score_display_label.setTextFormat(Qt.RichText)
+        self._score_display_label.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+        self._score_display_label.setStyleSheet(
+            "color: #e8e8f0; font: 11pt 'Microsoft YaHei'; background: transparent; padding: 8px;"
+        )
+        self._score_display_label.setText('<span style="color:#888">请先加载/选择一局战绩</span>')
 
-        # 垂直 Splitter：上方 combat，下方 chart，拖动时总高度不变
+        self._score_display_scroll = QScrollArea()
+        self._score_display_scroll.setWidgetResizable(True)
+        self._score_display_scroll.setFrameShape(QFrame.NoFrame)
+        self._score_display_scroll.setObjectName("scoreDisplayScroll")
+        self._score_display_scroll.setWidget(self._score_display_label)
+
+        # 垂直 Splitter：上方 combat，下方单局分数，拖动时总高度不变
         self._combat_chart_splitter = QSplitter(Qt.Vertical)
         self._combat_chart_splitter.setHandleWidth(4)
         self._combat_chart_splitter.addWidget(combat_widget)
-        self._combat_chart_splitter.addWidget(self.chart_view)
+        self._combat_chart_splitter.addWidget(self._score_display_scroll)
         self._combat_chart_splitter.setStretchFactor(0, 0)
         self._combat_chart_splitter.setStretchFactor(1, 1)
         # 初始比例先给一个合理默认值，窗口显示后由 _update_combat_splitter_size 动态调整
@@ -1317,6 +1234,7 @@ class PlayinfoSystem(QMainWindow):
 
         self.apply_style()
         self.update_stats()
+        self.update_score_display()
         # 延迟调整 combat/chart Splitter 比例（等窗口渲染完成后再计算实际高度）
         from PyQt5.QtCore import QTimer
         QTimer.singleShot(0, self._update_combat_splitter_size)
@@ -1477,7 +1395,7 @@ class PlayinfoSystem(QMainWindow):
             self._expand_btn.setText("▼ 展开更多")
         self.update_loss_box()
         self.update_kill_box()
-        self.update_chart()
+        self.update_score_display()
     
     def change_bottom_combo_compare(self):
         """已废弃，保留兼容性"""
@@ -1992,9 +1910,166 @@ class PlayinfoSystem(QMainWindow):
         worker.done.connect(_apply)
         _thr.Thread(target=worker.run, daemon=True).start()
 
-    def update_chart(self):
-        metric = self.metric_combo.currentText()
-        self.draw_chart(self.combo_text_set[metric])
+    def update_score_display(self):
+        """更新单局分数展示：自己/队友/AI 的建造、损失、摧毁等统计"""
+        if not hasattr(self, '_score_display_label'):
+            return
+        data = self.current_data_list[0] if self.current_data_list else None
+        if data is None:
+            self._score_display_label.setText('<span style="color:#888">暂无对局数据</span>')
+            return
+        if data.get('_is_slim'):
+            self._score_display_label.setText(
+                '<span style="color:#888">云端简略战绩无详细分数数据</span>'
+            )
+            return
+        rows = self._build_player_score_rows(data)
+        if not rows:
+            self._score_display_label.setText('<span style="color:#888">该对局无玩家分数数据</span>')
+            return
+        self._score_display_label.setText(self._render_player_score_rows(rows))
+
+    @staticmethod
+    def _last_trend_value(trend):
+        """取阶梯趋势序列的最终值"""
+        if not trend:
+            return 0
+        last = trend[-1]
+        if isinstance(last, (list, tuple)) and len(last) >= 2:
+            try:
+                return int(round(float(last[1])))
+            except (TypeError, ValueError):
+                return 0
+        try:
+            return int(last)
+        except (TypeError, ValueError):
+            return 0
+
+    def _unit_cost_from_rules(self, unit_id):
+        """从 rulesmd 读取单位造价，兼容 INI 注释格式"""
+        if not unit_id or not self.rulesmd_value:
+            return 0
+        section = self.rulesmd_value.get(str(unit_id)) or self.rulesmd_value.get(str(unit_id).lower())
+        if not isinstance(section, dict):
+            return 0
+        raw = section.get('cost', 0)
+        try:
+            return max(0, int(str(raw).split(';', 1)[0].strip()))
+        except (TypeError, ValueError):
+            return 0
+
+    def _build_player_score_rows(self, data):
+        """提取单局各玩家（自己/队友/AI）的分数统计"""
+        gameover_info = data.get('gameover_player_info') or {}
+        player_records = data.get('player_records') or {}
+        if not isinstance(player_records, dict):
+            return []
+
+        # unit_id -> cost 映射（优先用顶层数据中已注入的 cost）
+        cost_map = {}
+        for category in self.base_types:
+            for unit_id, unit_data in (data.get(category) or {}).items():
+                if isinstance(unit_data, dict):
+                    raw = unit_data.get('cost')
+                    if raw:
+                        try:
+                            cost_map[str(unit_id).lower()] = int(raw)
+                        except (TypeError, ValueError):
+                            pass
+
+        rows = []
+        for key, record in player_records.items():
+            if not isinstance(record, dict):
+                continue
+            name = str(record.get('player_name') or record.get('country') or key)
+            is_current = bool(record.get('is_current_player_controlled'))
+            is_human = bool(record.get('is_human'))
+            if is_current:
+                role = '玩家自己'
+            elif is_human:
+                role = '队友'
+            else:
+                role = 'AI'
+
+            go = gameover_info.get(name) or {}
+            build_num = int(go.get('build_num', 0) or 0)
+            lost_num = int(go.get('lost_num', 0) or 0)
+            destroy_num = int(go.get('destroy_num', 0) or 0)
+            total_score = int(go.get('score', 0) or 0)
+
+            build_value = 0
+            loss_value = 0
+            for category in self.base_types:
+                for unit_id, unit_data in (record.get(category) or {}).items():
+                    if not isinstance(unit_data, dict):
+                        continue
+                    uid = str(unit_id).lower()
+                    cost = cost_map.get(uid)
+                    if cost is None:
+                        cost = self._unit_cost_from_rules(unit_id)
+                    all_keys = unit_data.get('all_keys')
+                    if isinstance(all_keys, dict):
+                        for trends in all_keys.values():
+                            if isinstance(trends, dict):
+                                build_value += cost
+                                if trends.get('is_dead'):
+                                    loss_value += cost
+                    else:
+                        build_value += cost
+
+            sb = record.get('score_breakdown') or {}
+            kill_score = self._last_trend_value(sb.get('kill'))
+            mining_score = self._last_trend_value(sb.get('mining'))
+            # 总分优先用结算面板权威值，缺失则回退到分数账本
+            if total_score == 0:
+                total_score = self._last_trend_value(sb.get('total'))
+
+            rows.append({
+                'role': role,
+                'name': name,
+                'build_num': build_num,
+                'lost_num': lost_num,
+                'destroy_num': destroy_num,
+                'build_value': build_value,
+                'loss_value': loss_value,
+                'kill_score': kill_score,
+                'mining_score': mining_score,
+                'total_score': total_score,
+            })
+
+        order = {'玩家自己': 0, '队友': 1, 'AI': 2}
+        rows.sort(key=lambda r: (order.get(r['role'], 3), r['name']))
+        return rows
+
+    def _render_player_score_rows(self, rows):
+        """把玩家分数统计渲染成富文本 HTML 表格"""
+        from html import escape as _html_escape
+        role_colors = {'玩家自己': '#4fc3f7', '队友': '#81c784', 'AI': '#ffb74d'}
+        header = (
+            '<table cellspacing="0" cellpadding="4" style="border-collapse:collapse;'
+            'font-size:10pt;color:#e8e8f0;">'
+            '<tr style="color:#a0a0c0;background:rgba(255,255,255,0.04);">'
+            '<th align="left">玩家</th><th>建造数</th><th>损失数</th><th>摧毁数</th>'
+            '<th>建造价值</th><th>损失价值</th><th>摧毁价值</th><th>采矿价值</th><th>总分</th>'
+            '</tr>'
+        )
+        body = []
+        for row in rows:
+            color = role_colors.get(row['role'], '#e8e8f0')
+            body.append(
+                '<tr>'
+                f'<td style="color:{color};font-weight:bold;">{row["role"]} · {_html_escape(row["name"])}</td>'
+                f'<td align="center">{row["build_num"]:,}</td>'
+                f'<td align="center">{row["lost_num"]:,}</td>'
+                f'<td align="center">{row["destroy_num"]:,}</td>'
+                f'<td align="right">${row["build_value"]:,}</td>'
+                f'<td align="right">${row["loss_value"]:,}</td>'
+                f'<td align="right">{row["kill_score"]:,}</td>'
+                f'<td align="right">{row["mining_score"]:,}</td>'
+                f'<td align="right" style="color:#FFD700;font-weight:bold;">{row["total_score"]:,}</td>'
+                '</tr>'
+            )
+        return header + ''.join(body) + '</table>'
 
     # ===== UI样式 =====
     def apply_style(self):
@@ -2301,10 +2376,6 @@ class PlayinfoSystem(QMainWindow):
         width: 0px;
     }
 """)
-        
-        self.chart.setBackgroundBrush(QColor("#1a1a2e"))
-        self.chart.setPlotAreaBackgroundBrush(QColor("#16213e"))
-
 
     def _toggle_combat_expand(self):
         """切换损失率/击杀率的展开/收起状态"""
@@ -2625,7 +2696,7 @@ class PlayinfoSystem(QMainWindow):
             self.update_kill_box()
             # 默认显示第一个
             log_info(f'[playerinfo_system.py] PlayerInfoSystem.load_dat_from_path: 加载成功，共 {len(self.all_data)} 条战绩', force=True)
-            self.update_chart()
+            self.update_score_display()
             return True
         except Exception as e:
             log_error(f'[playerinfo_system.py] PlayerInfoSystem.load_dat_from_path: 加载失败 - {e}')
@@ -2655,7 +2726,7 @@ class PlayinfoSystem(QMainWindow):
             self._expand_btn.setText("▼ 展开更多")
         self.update_loss_box()
         self.update_kill_box()
-        self.update_chart()
+        self.update_score_display()
     
     
     def _is_new_format(self, data):
@@ -2791,19 +2862,6 @@ class PlayinfoSystem(QMainWindow):
 
         return all(v == 0 for _, v in num_list)
 
-    def check_money_data(self, arr):
-        """
-        输入: arr = [(t1, w1), (t2, w2), ...]
-        输出: 按时间 t 去重，只保留最后出现的元素
-        """
-        seen = {}
-        for t, w in arr:
-            seen[t] = w  # 如果 t 重复，会覆盖之前的值
-
-        # 按原数组中时间顺序输出最后保留的元素
-        result = [(t, seen[t]) for t in sorted(seen.keys(), key=lambda x: next(i for i, v in enumerate(arr) if v[0] == x))]
-        return result
-    
     def check_unit_data(self, data):
         def is_kaijubudui(clist, index):
             if index == 0:
@@ -2842,236 +2900,6 @@ class PlayinfoSystem(QMainWindow):
                 del data[category][key]
         return data        
         
-    def get_series_data(self, data, types, calculate_value=False):
-        """
-        统一返回 [(t, v)]
-        """
-        if types == 'all_asset':
-            money_data = self.get_series_data(data, 'money', False)
-            unit_value_data = self.get_series_data(data, 'all', True)  # all_value  
-
-            if not money_data and not unit_value_data:
-                return []
-
-            # 收集所有时间点
-            time_points = set()
-            for t, _ in money_data:
-                time_points.add(t)
-            for t, _ in unit_value_data:
-                time_points.add(t)
-
-            start_time = data.get("start_time", 0)
-            end_time = data.get("end_time", 100)
-            time_points.add(start_time)
-            time_points.add(end_time)
-
-            time_points = sorted(time_points)
-
-            # 双指针 / 状态保持
-            result = []
-            money_idx = 0
-            unit_idx = 0
-
-            current_money = 0
-            current_unit_value = 0  
-
-            for t in time_points:
-
-                # 更新 money
-                while money_idx < len(money_data) and money_data[money_idx][0] <= t:
-                    current_money = money_data[money_idx][1]
-                    money_idx += 1
-
-                # 更新 unit_value
-                while unit_idx < len(unit_value_data) and unit_value_data[unit_idx][0] <= t:
-                    current_unit_value = unit_value_data[unit_idx][1]
-                    unit_idx += 1
-
-                total = current_money + current_unit_value
-                result.append((t, total))
-
-            return result
-
-        # ✅ 1. money 直接返回（兼容新旧格式）
-        if types == 'money':
-            money_data = data.get("money", data.get("money_trend", []))
-            if not money_data:
-                return []
-            return self.check_money_data(money_data)
-
-        if types == 'all':
-            categories = self.base_types
-        else:
-            categories = [types]
-
-        units = []
-        for category in categories:
-            for unit in data.get(category, {}).values():
-                num_list = unit.get("num", [])
-                if not num_list:
-                    continue
-
-                if calculate_value:
-                    cost = int(unit.get('cost', 0))
-                    num_list = [(t, v * cost) for t, v in num_list]
-
-                units.append(num_list)
-
-        if not units:
-            return []
-
-        # 收集时间点
-        time_points = set()
-        start_time = data.get("start_time", 0)
-        end_time = data.get("end_time", 100)
-
-        for num_list in units:
-            for t, _ in num_list:
-                time_points.add(t)
-
-        time_points.add(start_time)
-        time_points.add(end_time)
-        time_points = sorted(time_points)
-
-        # 计算总量
-        current_values = [0] * len(units)
-        result = []
-
-        for t in time_points:
-            total = 0
-            for i, num_list in enumerate(units):
-                for time_i, value_i in num_list:
-                    if time_i == t:
-                        current_values[i] = value_i
-                total += current_values[i]
-
-            result.append((t, total))
-
-        return result
-
-    def draw_chart(self, types='money'):
-        log_info(f'[playerinfo_system.py] PlayerInfoSystem.draw_chart: 绘制图表 types={types}')
-        def find_nearest(data, x):
-            return min(data, key=lambda p: abs(p[0] - x))
-
-        def on_hover(point, state):
-            if not state:
-                QToolTip.hideText()
-                return
-
-            series = self.sender()
-            if not hasattr(series, "_data"):
-                return
-
-            real_point = find_nearest(series._data, point.x())
-
-            pos = self.chart_view.mapToGlobal(
-                self.chart_view.mapFromScene(
-                    self.chart.mapToPosition(point)
-                )
-            )
-
-            QToolTip.showText(
-                pos,
-                f"时间: {real_point[0]:.2f} min\n{label}: {real_point[1]:.0f}"
-            )
-
-        label = self.combotext_set_remap.get(types, "金钱")
-        self.chart.setTitle(f"📊  {label}  随时间变化")
-        self.chart.removeAllSeries()
-
-        # 精心设计的配色方案（适合深色背景）
-        SERIES_COLORS = [
-            QColor("#e94560"),   # 玫红
-            QColor("#0f9b8e"),   # 青绿
-            QColor("#f5a623"),   # 橙黄
-            QColor("#7b68ee"),   # 紫蓝
-            QColor("#00d2ff"),   # 天蓝
-            QColor("#a8ff78"),   # 嫩绿
-        ]
-
-        max_value = float('-inf')
-        min_value = float('inf')
-
-        calculate_value = False
-        if '_value' in types:
-            types = types.replace('_value', '')
-            calculate_value = True
-
-        global_start = float('inf')
-        global_end = 0
-
-        if not self.current_data_list:
-            self.chart.removeAllSeries()
-
-            # 清空坐标轴范围
-            self.axis_x.setRange(0, 1)
-            self.axis_y.setRange(0, 1)
-
-            # 可选：改标题提示
-            self.chart.setTitle("暂无数据")
-
-            return
-
-        for idx, data in enumerate(self.current_data_list):
-            if data is None:
-                continue
-            series_data = self.get_series_data(data, types, calculate_value)
-            if not series_data:
-                continue
-
-            series = QLineSeries()
-            # 友好的系列名称：显示对局时间
-            game_name = data.get('start_game_time', f'对局 {idx+1}')
-            series.setName(f"{label}  ·  {game_name}")
-
-            color = SERIES_COLORS[idx % len(SERIES_COLORS)]
-            pen = QPen(color)
-            pen.setWidth(3)
-            pen.setCapStyle(Qt.RoundCap)
-            pen.setJoinStyle(Qt.RoundJoin)
-            series.setPen(pen)
-
-            # ✅ 保存"真实数据"（关键修复点）
-            processed_data = []
-
-            for t, v in series_data:
-                if v is None:
-                    continue
-
-                t_min = t / self.fps / 60
-                series.append(t_min, v)
-
-                processed_data.append((t_min, v))
-
-                max_value = max(max_value, v)
-                min_value = min(min_value, v)
-
-            # 绑定数据到 series（每条线独立）
-            series._data = processed_data
-
-            series.hovered.connect(on_hover)
-
-            self.chart.addSeries(series)
-
-            series.attachAxis(self.axis_x)
-            series.attachAxis(self.axis_y)
-
-            global_start = min(global_start, data.get("start_time", 0))
-            global_end = max(global_end, data.get("end_time", 100))
-        if not self.chart.series():
-            return
-
-        self.axis_x.setRange(global_start / self.fps / 60, global_end / self.fps / 60)
-
-
-        if min_value == float('inf'):
-            min_value = 0
-        if max_value == float('-inf'):
-            max_value = 1
-
-        self.axis_y.setRange(min_value * 0.95, max_value * 1.05 if max_value else 1)
-
     # ============================================================
     # 签到 / 奖励相关方法
     # ============================================================

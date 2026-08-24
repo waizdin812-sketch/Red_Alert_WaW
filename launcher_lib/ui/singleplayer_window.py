@@ -1674,6 +1674,12 @@ class SinglePlayerWindow(QDialog):
         # 选项：采用复选框（多选），默认按要求设置
         # 字体样式与左侧combo保持一致（Microsoft YaHei, 11pt, 黄色）
         self.option_checkboxes = {}
+        # 固定随机种子仅对内测成员开放（对应 spawn.ini 的 DeterministicRNG=Yes）
+        try:
+            from launcher_lib.core import helpers as _helpers
+            self._is_inner = bool(getattr(_helpers.window, 'is_inner', False))
+        except Exception:
+            self._is_inner = False
         opts = [
             ("快速游戏", True),
             ("基地重新部署", True),
@@ -1684,6 +1690,8 @@ class SinglePlayerWindow(QDialog):
             ("多位工程师", True),
             ("观察者", False),
         ]
+        if self._is_inner:
+            opts.append(("固定随机种子", False))
         for name, default in opts:
             cb = QCheckBox(name)
             cb.setChecked(default)
@@ -3538,7 +3546,8 @@ class SinglePlayerWindow(QDialog):
             # deterministic RNG mode. It remains opt-in for normal games.
             match_seed = random.randint(0, 2**31-1)
             lines.append(f'Seed={match_seed}')
-            lines.append('DeterministicRNG=No')
+            deterministic_rng = 'Yes' if cb.get('固定随机种子') and cb['固定随机种子'].isChecked() else 'No'
+            lines.append(f'DeterministicRNG={deterministic_rng}')
             lines.append(f'DeterministicRNGSeed={match_seed}')
             # 从 UI 控件读取用户选择的参数值
             # --- 复选框 ---
