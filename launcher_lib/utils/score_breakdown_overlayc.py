@@ -17,8 +17,19 @@ import struct
 import sys
 import time
 
-from PyQt5.QtCore import QAbstractNativeEventFilter, QPoint, QTimer, Qt
-from PyQt5.QtWidgets import QApplication, QGridLayout, QLabel, QWidget
+from PyQt5.QtCore import QAbstractNativeEventFilter, QPoint, QSettings, QTimer, Qt
+from PyQt5.QtGui import QColor, QKeySequence
+from PyQt5.QtWidgets import (
+    QApplication,
+    QColorDialog,
+    QInputDialog,
+    QLabel,
+    QLayout,
+    QMenu,
+    QShortcut,
+    QVBoxLayout,
+    QWidget,
+)
 
 try:
     from .score_breakdown_monitor import (
@@ -48,6 +59,36 @@ WM_HOTKEY = 0x0312
 MOD_CONTROL = 0x0002
 MOD_SHIFT = 0x0004
 VK_F12 = 0x7B
+SINGLE_INSTANCE_MUTEX = r"Local\RedAlertWaW.ScoreBreakdownOverlay"
+ERROR_ALREADY_EXISTS = 183
+
+
+class SingleInstanceGuard:
+    """Use a Windows named mutex to keep the overlay single-instance."""
+
+    def __init__(self, name: str = SINGLE_INSTANCE_MUTEX) -> None:
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        self._close_handle = kernel32.CloseHandle
+        self._close_handle.argtypes = [ctypes.c_void_p]
+        self._close_handle.restype = ctypes.c_bool
+
+        create_mutex = kernel32.CreateMutexW
+        create_mutex.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
+        create_mutex.restype = ctypes.c_void_p
+        ctypes.set_last_error(0)
+        handle = create_mutex(None, False, name)
+        if not handle:
+            raise ctypes.WinError(ctypes.get_last_error())
+
+        self.is_primary = ctypes.get_last_error() != ERROR_ALREADY_EXISTS
+        self.handle: int | None = int(handle)
+        if not self.is_primary:
+            self.close()
+
+    def close(self) -> None:
+        if self.handle is not None:
+            self._close_handle(self.handle)
+            self.handle = None
 
 
 class ExitHotkeyFilter(QAbstractNativeEventFilter):
@@ -78,7 +119,11 @@ class ExitHotkeyFilter(QAbstractNativeEventFilter):
         if self.registered:
             app.installNativeEventFilter(self)
         else:
-            print("[score-overlay] Ctrl+Shift+F12 注册失败，请使用终端 Ctrl+C 退出。", file=sys.stderr)
+            print(
+                "[score-overlay] Ctrl+Shift+F12 全局注册失败，可能已被其他程序占用；"
+                "可右键叠加层选择关闭。",
+                file=sys.stderr,
+            )
 
     def nativeEventFilter(self, event_type, message):
         if self.registered and int(message):
@@ -95,7 +140,10 @@ class ExitHotkeyFilter(QAbstractNativeEventFilter):
 
 
 class ScoreOverlay(QWidget):
-    """Small independent desktop overlay with eight live score labels."""
+    """Small independent desktop overlay with one row per score owner."""
+
+    _DEFAULT_FONT_SIZE = 20
+    _DEFAULT_COLORS = {"PLAYER": "#dceeff", "AI": "#ffd8a8"}
 
     _COLUMNS = (
         ("kill", "击杀"),
@@ -106,63 +154,133 @@ class ScoreOverlay(QWidget):
 
     def __init__(self) -> None:
         super().__init__(None)
+        self.settings = QSettings("RedAlertWaW", "ScoreBreakdownOverlay")
+        self.font_size = self._read_font_size()
+        self.colors = {
+            owner: self._read_color(owner, default)
+            for owner, default in self._DEFAULT_COLORS.items()
+        }
         self.setWindowFlags(
             Qt.FramelessWindowHint
             | Qt.WindowStaysOnTopHint
             | Qt.Tool
         )
         self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.setObjectName("scoreOverlay")
+        self._apply_style()
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(4, 3, 4, 3)
+        layout.setSpacing(0)
+        layout.setSizeConstraint(QLayout.SetFixedSize)
+
+        self.labels: dict[str, QLabel] = {}
+        for owner, css_class in (("PLAYER", "player"), ("AI", "ai")):
+            label = QLabel()
+            label.setProperty("class", css_class)
+            label.setTextFormat(Qt.PlainText)
+            label.setMinimumWidth(1200)
+            layout.addWidget(label)
+            self.labels[owner] = label
+
+        self._set_scores({"PLAYER": (0, 0, 0, 0), "AI": (0, 0, 0, 0)})
+        self.exit_shortcut = QShortcut(QKeySequence("Ctrl+Shift+F12"), self)
+        self.exit_shortcut.setContext(Qt.ApplicationShortcut)
+        self.exit_shortcut.activated.connect(QApplication.instance().quit)
+        self.move(QPoint(0, 0))
+
+    def _read_font_size(self) -> int:
+        value = self.settings.value("font_size", self._DEFAULT_FONT_SIZE, type=int)
+        return max(8, min(72, value))
+
+    def _read_color(self, owner: str, default: str) -> str:
+        value = self.settings.value(f"{owner.lower()}_color", default, type=str)
+        color = QColor(value)
+        return color.name() if color.isValid() else default
+
+    def _apply_style(self) -> None:
         self.setStyleSheet(
-            """
-            QWidget#scoreOverlay {
+            f"""
+            QWidget#scoreOverlay {{
                 background: rgba(10, 16, 25, 225);
                 border: 1px solid rgba(130, 170, 215, 210);
                 border-radius: 4px;
-            }
-            QLabel {
-                color: #f0f4f8;
+            }}
+            QLabel {{
                 background: transparent;
                 padding: 1px 20px;
                 font-family: Consolas, 'Microsoft YaHei';
-                font-size: 20px;
-            }
-            QLabel.player {
-                color: #dceeff;
-            }
-            QLabel.ai {
-                color: #ffd8a8;
-            }
+                font-size: {self.font_size}px;
+            }}
+            QLabel.player {{
+                color: {self.colors['PLAYER']};
+            }}
+            QLabel.ai {{
+                color: {self.colors['AI']};
+            }}
             """
         )
-        self.setObjectName("scoreOverlay")
-
-        layout = QGridLayout(self)
-        layout.setContentsMargins(4, 3, 4, 3)
-        layout.setHorizontalSpacing(2)
-        layout.setVerticalSpacing(0)
-
-        self.labels: dict[str, dict[str, QLabel]] = {"PLAYER": {}, "AI": {}}
-        owner_titles = {"PLAYER": "玩家", "AI": "AI"}
-        for row, (key, title) in enumerate(self._COLUMNS):
-            for label_name, css_class, column in (
-                ("PLAYER", "player", 0),
-                ("AI", "ai", 1),
-            ):
-                label = QLabel(f"{owner_titles[label_name]} {title}: 0")
-                label.setProperty("class", css_class)
-                label.setMinimumWidth(140)
-                layout.addWidget(label, row, column)
-                self.labels[label_name][key] = label
-
-        self._set_scores({"PLAYER": (0, 0, 0, 0), "AI": (0, 0, 0, 0)})
-        self.adjustSize()
-        self.move(QPoint(0, 0))
 
     def _set_scores(self, values: dict[str, tuple[int, int, int, int]]) -> None:
         owner_titles = {"PLAYER": "玩家", "AI": "AI"}
         for owner, score_values in values.items():
-            for (key, title), value in zip(self._COLUMNS, score_values):
-                self.labels[owner][key].setText(f"{owner_titles[owner]} {title}: {value:,}")
+            score_text = "   ".join(
+                f"{title}: {value:,}"
+                for (_, title), value in zip(self._COLUMNS, score_values)
+            )
+            self.labels[owner].setText(f"{owner_titles[owner]}   {score_text}")
+
+    def contextMenuEvent(self, event) -> None:
+        menu = QMenu(self)
+        font_action = menu.addAction("字体大小...")
+        player_color_action = menu.addAction("玩家颜色...")
+        ai_color_action = menu.addAction("AI 颜色...")
+        menu.addSeparator()
+        reset_action = menu.addAction("恢复默认设置")
+        menu.addSeparator()
+        close_action = menu.addAction("关闭（Ctrl+Shift+F12）")
+
+        selected = menu.exec_(event.globalPos())
+        if selected == font_action:
+            self._choose_font_size()
+        elif selected == player_color_action:
+            self._choose_color("PLAYER", "选择玩家文字颜色")
+        elif selected == ai_color_action:
+            self._choose_color("AI", "选择 AI 文字颜色")
+        elif selected == reset_action:
+            self._reset_appearance()
+        elif selected == close_action:
+            QApplication.instance().quit()
+
+    def _choose_font_size(self) -> None:
+        size, accepted = QInputDialog.getInt(
+            self,
+            "字体大小",
+            "字号（像素）：",
+            self.font_size,
+            8,
+            72,
+            1,
+        )
+        if accepted and size != self.font_size:
+            self.font_size = size
+            self.settings.setValue("font_size", size)
+            self._apply_style()
+
+    def _choose_color(self, owner: str, title: str) -> None:
+        color = QColorDialog.getColor(QColor(self.colors[owner]), self, title)
+        if color.isValid():
+            self.colors[owner] = color.name()
+            self.settings.setValue(f"{owner.lower()}_color", color.name())
+            self._apply_style()
+
+    def _reset_appearance(self) -> None:
+        self.font_size = self._DEFAULT_FONT_SIZE
+        self.colors = self._DEFAULT_COLORS.copy()
+        self.settings.remove("font_size")
+        self.settings.remove("player_color")
+        self.settings.remove("ai_color")
+        self._apply_style()
 
 
 class ScoreOverlayController:
@@ -305,14 +423,23 @@ class ScoreOverlayController:
 
 
 def main() -> int:
-    app = QApplication(sys.argv)
-    overlay = ScoreOverlay()
-    controller = ScoreOverlayController(overlay)
-    hotkey = ExitHotkeyFilter(app)
-    app.aboutToQuit.connect(controller.close)
-    app.aboutToQuit.connect(hotkey.unregister)
-    overlay.show()
-    return app.exec_()
+    instance_guard = SingleInstanceGuard()
+    if not instance_guard.is_primary:
+        print("[score-overlay] 叠加层已在运行，本次重复启动已退出。")
+        return 0
+
+    try:
+        app = QApplication(sys.argv)
+        overlay = ScoreOverlay()
+        controller = ScoreOverlayController(overlay)
+        hotkey = ExitHotkeyFilter(app)
+        app.score_overlay_hotkey = hotkey
+        app.aboutToQuit.connect(controller.close)
+        app.aboutToQuit.connect(hotkey.unregister)
+        overlay.show()
+        return app.exec_()
+    finally:
+        instance_guard.close()
 
 
 if __name__ == "__main__":
