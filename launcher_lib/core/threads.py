@@ -32,6 +32,7 @@ from launcher_lib.utils.track_kill_value_hook3 import (
     KillValueMonitor, DeathHook, get_process_id, PROCESS_ALL_ACCESS
 )
 from launcher_lib.utils.direct_kill_hook import DirectKillHook
+from launcher_lib.utils.score_breakdown_monitor import ScoreLedgerHook
 import ctypes
 import threading
 
@@ -461,6 +462,8 @@ class GameDetectThread(QThread):
         self.death_hook = None
         self.direct_kill_hook = None
         self.process_handle = None  # 进程句柄
+        self.score_ledger = None  # 分数拆分监控（击杀/采矿/其他）
+        self._score_breakdown = {}  # player_key(hex house) -> {'kill': int, 'mining': int, 'other': int}
         # 汇总数据结构
         self.game_summary = None
         self.check_per_time = 0.5
@@ -573,6 +576,7 @@ class GameDetectThread(QThread):
             self.direct_kill_hook = DirectKillHook(self.process_handle)
             self.direct_kill_hook.install()
             log_info('[threads.py] DirectKillHook installed', force=True)
+            self._init_score_ledger()
             return True
         except Exception as exc:
             logging.error(f'[DirectKillHook] install failed: {exc}')
@@ -581,6 +585,7 @@ class GameDetectThread(QThread):
 
     def _cleanup_kill_monitor(self):
         try:
+            self._cleanup_score_ledger()
             if self.direct_kill_hook is not None:
                 self.direct_kill_hook.uninstall()
                 self.direct_kill_hook = None
@@ -598,7 +603,112 @@ class GameDetectThread(QThread):
             self.direct_kill_hook = None
             self.kill_monitor = None
             self.death_hook = None
+            self.score_ledger = None
             self.process_handle = None
+
+    def _init_score_ledger(self):
+        """安装 ScoreLedgerHook 以拆分击杀/采矿/其他分数。
+
+        复用 _init_kill_monitor 已打开的进程句柄，模块基址取自
+        gamemory_reader.pm.base_address。失败时仅告警，不阻断主流程。
+        """
+        if self.score_ledger is not None:
+            return True
+        try:
+            if not self.process_handle:
+                return False
+            base = None
+            if self.gamemory_reader is not None and getattr(self.gamemory_reader, 'pm', None):
+                base = getattr(self.gamemory_reader.pm, 'base_address', None)
+            if not base:
+                return False
+            self.score_ledger = ScoreLedgerHook(self.process_handle, int(base))
+            self.score_ledger.install()
+            self._score_breakdown = {}
+            log_info('[threads.py] ScoreLedgerHook installed', force=True)
+            return True
+        except Exception as exc:
+            logging.warning(f'[ScoreLedger] install failed: {exc}')
+            self.score_ledger = None
+            return False
+
+    def _cleanup_score_ledger(self):
+        """卸载分数拆分 Hook（需在关闭进程句柄前调用）。"""
+        try:
+            if self.score_ledger is not None:
+                self.score_ledger.uninstall()
+                self.score_ledger = None
+        except Exception as exc:
+            logging.warning(f'[ScoreLedger] cleanup failed: {exc}')
+            self.score_ledger = None
+        self._score_breakdown = {}
+
+    @staticmethod
+    def _append_score_trend(trend, current_time, value):
+        """只记录变化点，与 money/score_trend 风格一致。"""
+        if not trend or trend[-1][1] != value:
+            trend.append([current_time, value])
+
+    def _poll_score_breakdown(self, snapshot):
+        """轮询分数 Hook 事件，把击杀/采矿/其他分数写入 game_summary。
+
+        每个玩家的总分数直接复用快照中的 current_score（引擎 PointTotal），
+        other = 总分数 - 击杀 - 采矿，用于对齐未被 Hook 覆盖的分数来源。
+        结果同时写入顶层（玩家自己）与 player_records（含所有 AI）。
+        """
+        if self.score_ledger is None or self.game_summary is None or snapshot is None:
+            return
+        try:
+            current_time = snapshot.get('current_time')
+            player_snapshots = snapshot.get('player_records') or {}
+            if not player_snapshots:
+                return
+            for category, house, old, new in self.score_ledger.poll():
+                key = hex(house)
+                if key not in player_snapshots:
+                    continue
+                delta = ctypes.c_int32((new - old) & 0xFFFFFFFF).value
+                if category == 1:
+                    bucket = 'kill'
+                elif category == 2:
+                    bucket = 'mining'
+                else:
+                    bucket = 'other'
+                acc = self._score_breakdown.setdefault(
+                    key, {'kill': 0, 'mining': 0, 'other': 0}
+                )
+                acc[bucket] += delta
+            player_records = self.game_summary.setdefault('player_records', {})
+            for key, psnap in player_snapshots.items():
+                rec = player_records.get(key)
+                if rec is None:
+                    continue
+                total = psnap.get('current_score')
+                if total is None:
+                    continue
+                acc = self._score_breakdown.get(key, {'kill': 0, 'mining': 0, 'other': 0})
+                kill = acc['kill']
+                mining = acc['mining']
+                other = total - kill - mining
+                breakdown = rec.setdefault(
+                    'score_breakdown',
+                    {'kill': [], 'mining': [], 'other': [], 'total': []},
+                )
+                self._append_score_trend(breakdown['kill'], current_time, kill)
+                self._append_score_trend(breakdown['mining'], current_time, mining)
+                self._append_score_trend(breakdown['other'], current_time, other)
+                self._append_score_trend(breakdown['total'], current_time, total)
+                if psnap.get('is_current_player_controlled'):
+                    top = self.game_summary.setdefault(
+                        'score_breakdown',
+                        {'kill': [], 'mining': [], 'other': [], 'total': []},
+                    )
+                    self._append_score_trend(top['kill'], current_time, kill)
+                    self._append_score_trend(top['mining'], current_time, mining)
+                    self._append_score_trend(top['other'], current_time, other)
+                    self._append_score_trend(top['total'], current_time, total)
+        except Exception as exc:
+            logging.warning(f'[ScoreLedger] poll failed: {exc}')
 
     def _init_game_summary(self):
         """初始化一局游戏的汇总数据结构"""
@@ -619,6 +729,7 @@ class GameDetectThread(QThread):
             'gameover_player_info': None,
             'money_trend': [],        # [[时间, 金钱], ...]
             'score_trend': [],        # [[时间, 当前评分], ...]
+            'score_breakdown': {'kill': [], 'mining': [], 'other': [], 'total': []},  # 玩家自己分数拆分趋势
             'kill_events': [],        # 精确击杀事件（新记录格式）
             'vehicle': {},
             'infantry': {},
@@ -814,6 +925,7 @@ class GameDetectThread(QThread):
                     'end_time': None,
                     'money_trend': [],
                     'score_trend': [],
+                    'score_breakdown': {'kill': [], 'mining': [], 'other': [], 'total': []},
                     'kill_events': [],
                     'vehicle': {},
                     'infantry': {},
@@ -1061,6 +1173,7 @@ class GameDetectThread(QThread):
                             rulesmd_value=self.rulesmd_value,
                         )
                         self._update_summary(snapshot)
+                        self._poll_score_breakdown(snapshot)
                     elif (1 <= val1 <= 8) and val2 == 264: # 结算界面（单机/联机均适用）
                         if ingame_base_iniinfo is None:
                             continue
@@ -1077,6 +1190,7 @@ class GameDetectThread(QThread):
                                     rulesmd_value=self.rulesmd_value,
                                 )
                                 self._update_summary(final_snapshot)
+                                self._poll_score_breakdown(final_snapshot)
                             except Exception as exc:
                                 logging.warning(f'[DirectKillHook] final event drain failed: {exc}')
                         
