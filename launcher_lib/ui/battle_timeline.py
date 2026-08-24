@@ -1,7 +1,8 @@
+import hashlib
 from collections import Counter, defaultdict
 
-from PyQt5.QtCore import QPoint, QRectF, Qt, pyqtSignal
-from PyQt5.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
+from PyQt5.QtCore import QPoint, QRectF, QTimer, Qt, pyqtSignal
+from PyQt5.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPen
 from PyQt5.QtWidgets import (
     QFrame,
     QComboBox,
@@ -154,7 +155,13 @@ def _timeline_player_options(data):
     return options
 
 
-def _aggregate_timeline_events(events, start_time, end_time, block_frames=TIMELINE_BLOCK_FRAMES):
+def _aggregate_timeline_events(
+    events,
+    start_time,
+    end_time,
+    block_frames=TIMELINE_BLOCK_FRAMES,
+    icon_key_fn=None,
+):
     """Collapse events into time blocks and unit types.
 
     The timeline is intentionally coarse: the exact death/build frame is kept
@@ -180,7 +187,15 @@ def _aggregate_timeline_events(events, start_time, end_time, block_frames=TIMELI
         kind = str(event.get('kind') or '')
         icon_id = str(event.get('icon_id') or '').lower()
         unit_key = str(event.get('unit_key') or icon_id or event.get('label') or '').lower()
-        key = (block_index, kind, unit_key)
+        # Fake units often have distinct IDs but intentionally reuse one cameo.
+        # The canvas can provide a rendered-icon key so those IDs share a lane.
+        icon_key = unit_key
+        if icon_key_fn is not None and icon_id:
+            try:
+                icon_key = icon_key_fn(icon_id) or unit_key
+            except Exception:
+                icon_key = unit_key
+        key = (block_index, kind, icon_key)
         group = groups.get(key)
         if group is None:
             group = dict(event)
@@ -576,6 +591,7 @@ class TimelineCanvas(QWidget):
         self._model = None
         self._money_trend = []
         self._score_breakdown = {}
+        self._icon_group_keys = {}
         self._zoom = TIMELINE_DEFAULT_ZOOM
         self._base_width = 1400
         self._event_hits = []
@@ -593,6 +609,7 @@ class TimelineCanvas(QWidget):
 
     def set_model(self, model):
         self._model = model
+        self._icon_group_keys = {}
         self._money_trend = list((model or {}).get('money_trend') or [])
         self._score_breakdown = dict((model or {}).get('score_breakdown') or {})
         self._base_events = list((model or {}).get('raw_events') or (model or {}).get('events') or [])
@@ -650,14 +667,49 @@ class TimelineCanvas(QWidget):
     def _block_frames_for_zoom(self):
         """Use wider aggregation windows as the timeline is compressed."""
         # Five seconds is the normal granularity. At 15% zoom, events are
-        # grouped into roughly 40-second windows so markers retain room to
+        # grouped into roughly 60-second windows so markers retain room to
         # render. Enlarging the window is capped to avoid losing too much
         # temporal context on very long battles.
         block_seconds = max(
             5.0,
-            min(60.0, TIMELINE_BLOCK_SECONDS / (self._zoom ** 1.1)),
+            min(60.0, TIMELINE_BLOCK_SECONDS / (self._zoom ** 1.31)),
         )
         return block_seconds * GAME_FPS
+
+    def _icon_group_key(self, icon_id):
+        """Return a stable key for visually identical unit icons.
+
+        The icon provider accepts unit IDs, while fake units may point to the
+        same cameo under different IDs. Hashing the rendered pixels avoids
+        relying on rules/art lookup details that are not present in the
+        timeline record.
+        """
+        icon_id = str(icon_id or '').lower()
+        if not icon_id:
+            return None
+        if icon_id in self._icon_group_keys:
+            return self._icon_group_keys[icon_id]
+        try:
+            pixmap = self._icon_provider(icon_id) if self._icon_provider else None
+        except Exception:
+            pixmap = None
+        if pixmap is None or pixmap.isNull():
+            self._icon_group_keys[icon_id] = None
+            return None
+        image = pixmap.toImage().convertToFormat(QImage.Format_RGBA8888)
+        bits = image.bits()
+        try:
+            bits.setsize(image.byteCount())
+            payload = bytes(bits)
+        except (AttributeError, TypeError):
+            payload = bytes(image.bits())
+        key = (
+            image.width(),
+            image.height(),
+            hashlib.sha1(payload).hexdigest(),
+        )
+        self._icon_group_keys[icon_id] = key
+        return key
 
     def _apply_zoom_grouping(self):
         if not self._model:
@@ -668,6 +720,7 @@ class TimelineCanvas(QWidget):
             self._model['start_time'],
             self._model['end_time'],
             block_frames,
+            self._icon_group_key,
         )
         if self._money_trend:
             self._model['economy_bars'] = _aggregate_economy_bars(
@@ -813,27 +866,28 @@ class TimelineCanvas(QWidget):
         return [item for item in self._model['events'] if item['kind'] in ('build', 'loss')]
 
     def _placed_events(self):
-        """Allocate as many vertical lanes as needed; never hide an event."""
+        """Place events in independent per-time-block columns.
+
+        Lane allocation used to be global: a dense earlier column could force
+        every following column to start above its highest icon, creating a
+        staircase and an unnecessarily tall canvas. Each time block now
+        starts at lane zero, while distinct icons in that same block still
+        stack without hiding any event.
+        """
         if not self._model:
             return [], 0, 0
-        build_lane_right = []
-        lower_lane_right = []
+        column_lanes = defaultdict(int)
+        max_lanes = {'build': 0, 'lower': 0}
         placed = []
         for item in self._visible_events():
             x = self._time_x(item['time'])
-            lane_right = build_lane_right if item['kind'] == 'build' else lower_lane_right
-            lane = next(
-                (idx for idx, last_x in enumerate(lane_right)
-                 if x - last_x >= TIMELINE_COLUMN_GAP),
-                None,
-            )
-            if lane is None:
-                lane = len(lane_right)
-                lane_right.append(x)
-            else:
-                lane_right[lane] = x
+            side = 'build' if item['kind'] == 'build' else 'lower'
+            column_key = (side, item.get('block_start', item.get('time', x)))
+            lane = column_lanes[column_key]
+            column_lanes[column_key] += 1
+            max_lanes[side] = max(max_lanes[side], lane + 1)
             placed.append((item, x, lane))
-        return placed, len(build_lane_right), len(lower_lane_right)
+        return placed, max_lanes['build'], max_lanes['lower']
 
     def _icon_rect(self, pixmap, center_x, top_y):
         """Return a proportional icon rectangle for the current zoom level.
@@ -1195,6 +1249,17 @@ class TimelineScrollArea(QScrollArea):
         self._canvas.set_zoom(viewport_width / max(1, self._canvas._base_width))
         self.horizontalScrollBar().setValue(0)
 
+    def center_on_axis(self):
+        """Place the viewport around the timeline axis after layout settles."""
+        viewport_height = self.viewport().height()
+        if viewport_height <= 0:
+            QTimer.singleShot(0, self.center_on_axis)
+            return
+        axis_y = self._canvas._axis_y()
+        target = int(round(axis_y - viewport_height / 2.0))
+        bar = self.verticalScrollBar()
+        bar.setValue(max(bar.minimum(), min(bar.maximum(), target)))
+
 
 class BattleTimelinePage(QWidget):
     def __init__(self, icon_provider, parent=None, rulesmd_value=None):
@@ -1312,6 +1377,7 @@ class BattleTimelinePage(QWidget):
         )
         self.canvas.set_model(self._model)
         self.scroll.horizontalScrollBar().setValue(0)
+        self.scroll.center_on_axis()
         if not self._model:
             self.subtitle.setText(battle_name)
             return
@@ -1331,6 +1397,7 @@ class BattleTimelinePage(QWidget):
         )
         self.canvas.set_model(self._model)
         self.scroll.horizontalScrollBar().setValue(0)
+        self.scroll.center_on_axis()
         if self._model:
             duration = (self._model['end_time'] - self._model['start_time']) / GAME_FPS
             self.subtitle.setText(
@@ -1348,6 +1415,7 @@ class BattleTimelinePage(QWidget):
         )
         self.canvas.set_model(self._model)
         self.scroll.horizontalScrollBar().setValue(0)
+        self.scroll.center_on_axis()
         if self._model:
             duration = (self._model['end_time'] - self._model['start_time']) / GAME_FPS
             visible_kinds = {

@@ -947,7 +947,7 @@ class PlayinfoSystem(QMainWindow):
         self._signin_btn.clicked.connect(self._on_signin_clicked)
         level_row.addWidget(self._signin_btn)
         # 刷新按钮（刷新战绩+奖励，放在签到旁边）
-        self._refresh_btn = QPushButton(" 刷新数据")
+        self._refresh_btn = QPushButton("刷新")
         self._refresh_btn.setFixedSize(110, 42)
         self._refresh_btn.setToolTip("重新从本地和云端加载最新战绩及奖励状态")
         self._refresh_btn.setStyleSheet(
@@ -3882,7 +3882,7 @@ class PlayinfoSystem(QMainWindow):
             # 恢复按钮
             if hasattr(self, '_refresh_btn'):
                 self._refresh_btn.setEnabled(True)
-                self._refresh_btn.setText(" 刷新数据")
+                self._refresh_btn.setText("刷新")
 
 
 if __name__ == "__main__":

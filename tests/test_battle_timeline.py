@@ -1,6 +1,6 @@
 import unittest
 
-from launcher_lib.ui.battle_timeline import build_timeline_model
+from launcher_lib.ui.battle_timeline import _aggregate_timeline_events, build_timeline_model
 
 
 def _unit(name, instances):
@@ -11,6 +11,22 @@ def _unit(name, instances):
 
 
 class BattleTimelineModelTests(unittest.TestCase):
+    def test_events_with_shared_icon_are_grouped(self):
+        events = [
+            {'kind': 'build', 'time': 60, 'icon_id': 'ggi', 'label': 'GGI'},
+            {'kind': 'build', 'time': 60, 'icon_id': 'ggi1', 'label': 'GGI1'},
+            {'kind': 'build', 'time': 60, 'icon_id': 'ggi2', 'label': 'GGI2'},
+        ]
+        grouped = _aggregate_timeline_events(
+            events,
+            0,
+            600,
+            icon_key_fn=lambda icon_id: 'shared-cameo',
+        )
+
+        self.assertEqual(1, len(grouped))
+        self.assertEqual(3, grouped[0]['count'])
+
     def test_builds_events_economy_and_score(self):
         data = {
             'start_time': 100,
