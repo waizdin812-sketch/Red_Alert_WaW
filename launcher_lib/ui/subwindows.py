@@ -46,7 +46,6 @@ class Second(QDialog):
         # self.ui.pushButton.clicked.connect(self.ddd)
         self.ui.pushButton_2.clicked.connect(self.inner_test_validate)
         self.ui.pushButton_5.clicked.connect(self.open_update_exe)
-        self.ui.pushButton_np2_fix.clicked.connect(self.fix_npse2_version)
         # self.ui.pushButton_3.clicked.connect(self.first_runing_download)
         # 更新页面
         self.ui.label_5.close()
@@ -1035,50 +1034,6 @@ class Second(QDialog):
             self.ui.tab.setDisabled(True)
             self.ui.tab_2.setDisabled(True)
             self.ui.tab_4.setDisabled(True)
-
-    def fix_npse2_version(self):
-        """从云端下载正式版和内测版的NPSE2.0.mix，并根据当前版本复制到根目录"""
-        npse_filename = 'NPSE2.0.mix'
-        release_dir = self.paths.release_dir
-        test_dir = self.paths.test_dir
-        url_release = self.paths.url_npse2_release
-        url_test = self.paths.url_npse2_test
-
-        self.ui.pushButton_np2_fix.setEnabled(False)
-        self.ui.pushButton_np2_fix.setText(_translate("MainWindow", "修复中..."))
-        try:
-            # 确保缓存目录存在
-            os.makedirs(release_dir, exist_ok=True)
-            os.makedirs(test_dir, exist_ok=True)
-
-            # 下载正式版 NPSE2.0.mix 到正式版缓存
-            log_info('[subwindows.py] fix_npse2_version: 开始下载正式版 NPSE2.0.mix', force=True)
-            get_url(url_release, release_dir)
-            log_info('[subwindows.py] fix_npse2_version: 正式版 NPSE2.0.mix 下载完成', force=True)
-
-            # 下载内测版 NPSE2.0.mix 到内测版缓存
-            log_info('[subwindows.py] fix_npse2_version: 开始下载内测版 NPSE2.0.mix', force=True)
-            get_url(url_test, test_dir)
-            log_info('[subwindows.py] fix_npse2_version: 内测版 NPSE2.0.mix 下载完成', force=True)
-
-            # 根据当前版本决定将哪个复制到根目录
-            current_version = window.current_version if hasattr(window, 'current_version') else ''
-            if '_test' in current_version:
-                src = os.path.join(test_dir, npse_filename)
-                log_info(f'[subwindows.py] fix_npse2_version: 当前为内测版，从内测缓存复制 NPSE2.0.mix 到根目录')
-            else:
-                src = os.path.join(release_dir, npse_filename)
-                log_info(f'[subwindows.py] fix_npse2_version: 当前为正式版，从正式缓存复制 NPSE2.0.mix 到根目录')
-
-            copyfile_force(src, npse_filename)
-            log_info('[subwindows.py] fix_npse2_version: NPSE2.0.mix 已复制到根目录', force=True)
-            QMessageBox.information(self, "修复成功", "NPSE2.0.mix 已成功恢复！")
-        except Exception as e:
-            log_error(f'[subwindows.py] fix_npse2_version: 修复失败 - {e}')
-            QMessageBox.warning(self, "修复失败", f"恢复NP2版本失败，请检查网络后重试。\n{e}")
-        finally:
-            self.ui.pushButton_np2_fix.setEnabled(True)
-            self.ui.pushButton_np2_fix.setText(_translate("MainWindow", "恢复NP2版本"))
 
     def modify_switch_version(self, cv):
         if '_test' in cv:

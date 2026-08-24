@@ -78,7 +78,6 @@ class GameUpdateMixin:
         ui.pushButton_3.clicked.connect(self.first_runing_download)
         ui.pushButton_4.clicked.connect(self.switch_version)
         ui.pushButton_5.clicked.connect(self._game_update_open_update_exe)
-        ui.pushButton_np2_fix.clicked.connect(self._game_update_fix_npse2_version)
 
     # ------------------------------------------------------------------
     # 供外部调用的统一入口（兼容旧 update_window 惰性初始化模式）
@@ -975,40 +974,6 @@ class GameUpdateMixin:
                     QMessageBox.critical(
                         self, "认证异常",
                         "检测到当前内测用户环境异常，认证失败！请联系我爱二次元FM")
-
-    # ------------------------------------------------------------------
-    # NP2 修复
-    # ------------------------------------------------------------------
-
-    def _game_update_fix_npse2_version(self):
-        npse_filename = 'NPSE2.0.mix'
-        release_dir = self.paths.release_dir
-        test_dir = self.paths.test_dir
-        ui = self.update_game_ui
-
-        ui.pushButton_np2_fix.setEnabled(False)
-        ui.pushButton_np2_fix.setText(_translate("MainWindow", "修复中..."))
-        try:
-            os.makedirs(release_dir, exist_ok=True)
-            os.makedirs(test_dir, exist_ok=True)
-            log_info('[game_update_mixin.py] 下载正式版 NPSE2.0.mix', force=True)
-            helpers_get_url(self.paths.url_npse2_release, release_dir)
-            log_info('[game_update_mixin.py] 下载内测版 NPSE2.0.mix', force=True)
-            helpers_get_url(self.paths.url_npse2_test, test_dir)
-            current_version = getattr(self, 'current_version', '')
-            if '_test' in current_version:
-                src = os.path.join(test_dir, npse_filename)
-            else:
-                src = os.path.join(release_dir, npse_filename)
-            copyfile_force(src, npse_filename)
-            log_info('[game_update_mixin.py] NPSE2.0.mix 已复制到根目录', force=True)
-            QMessageBox.information(self, "修复成功", "NPSE2.0.mix 已成功恢复！")
-        except Exception as e:
-            log_error(f'[game_update_mixin.py] NP2修复失败 - {e}')
-            QMessageBox.warning(self, "修复失败", f"恢复NP2版本失败，请检查网络后重试。\n{e}")
-        finally:
-            ui.pushButton_np2_fix.setEnabled(True)
-            ui.pushButton_np2_fix.setText(_translate("MainWindow", "恢复NP2版本"))
 
     # ------------------------------------------------------------------
     # 内测人员管理

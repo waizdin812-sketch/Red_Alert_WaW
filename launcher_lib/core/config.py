@@ -140,10 +140,6 @@ class PathConfig:
         self.url_release_download_base = self.url_base_official + 'release/'
         self.url_test_download_base = self.url_base_main  # 后接 '{label}/'
 
-        # NPSE2.0.mix 修复下载地址
-        self.url_npse2_release = self.url_base_official + 'release/NPSE2.0.mix'
-        self.url_npse2_test = self.url_base_main + 'test/NPSE2.0.mix'
-
         # 启动器相关
         self.url_launcher_version = self.url_base_main + 'launcher/launcher_version_new.txt'
         self.url_launcher_version_beta = self.url_base_main + 'launcher/launcher_version_beta.txt'
