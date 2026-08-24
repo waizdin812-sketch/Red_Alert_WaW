@@ -128,6 +128,13 @@ class PathConfig:
         self.wiki_dir = './.temp/waw_wiki'   # 离线 WIKI 站点根目录（含 index.html / pages / images）
 
         # ============================================================
+        # WIKI 同步配置（Gitee 仓库：编辑者上传用 API，其他用户下载用 dulwich git）
+        # ============================================================
+        self.wiki_gitee_owner = 'ccworld'      # Gitee 仓库所有者（命名空间），需改成实际账号
+        self.wiki_gitee_repo = 'waw_wiki'      # Gitee 仓库名，需改成实际仓库
+        self.wiki_gitee_branch = 'master'      # 默认分支
+
+        # ============================================================
         # 远程 URL 配置
         # ============================================================
         # 基础 URL 前缀

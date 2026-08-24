@@ -39,6 +39,7 @@ from launcher_lib.core.logger import (
     log_warning,
 )
 from launcher_lib.core.bulletin_mixin import BulletinMixin
+from launcher_lib.core.wiki_sync import WikiSyncManager
 # Mixin 模块导入
 from launcher_lib.ui.kanbanniang_mixin import KanbanniangMixin
 from launcher_lib.ui.country_mixin import CountryMixin
@@ -54,7 +55,7 @@ if hasattr(sys, 'frozen'):
     os.environ['PATH'] = sys._MEIPASS + ";" + os.environ['PATH']
 
 from PyQt5 import QtCore, QtGui
-from PyQt5.QtCore import QUrl, Qt, QPoint
+from PyQt5.QtCore import QUrl, Qt, QPoint, pyqtSignal
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QMessageBox, QWidget,
                              QHBoxLayout, QVBoxLayout, QPushButton, QLabel,
                              QStackedWidget)
@@ -65,6 +66,10 @@ DEBUG = False
 
 class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
              GameUpdateMixin, VersionMixin, GameMixin, MusicMixin, BulletinMixin, QMainWindow):
+    # WIKI 同步后台任务完成信号：(action, success, message)
+    # action: 'pull' 同步最新 / 'push' 发布更改
+    _wiki_sync_finished = pyqtSignal(str, bool, str)
+
     def __init__(self, paths=None, parent=None, *args, **kwargs):
         super().__init__(parent, *args, **kwargs)
         # === 模块耗时统计 ===
@@ -81,6 +86,11 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # ---- 初始化用户配置 ----
         self.user_config = UserConfig(self.paths)
         self.user_config.load()
+
+        # ---- 初始化 WIKI 同步管理器（编辑者上传用 Gitee API，其他用户下载用 dulwich git）----
+        self.wiki_sync = WikiSyncManager(self.paths, self.user_config)
+        self._wiki_sync_finished.connect(self._on_wiki_sync_finished)
+        self._wiki_sync_running = False
         
         # ---- 设置日志详细程度 ----
         logging_level = self.user_config.get('logging_level', 'simple')
@@ -857,9 +867,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 btn.setMinimumHeight(new_btn_h)
                 btn.setMaximumHeight(int(new_btn_h * 1.5))
 
-    def _create_embed_page(self, widget, embed_layout, embed_page, title_text, back_text='← 返回指挥官中心'):
+    def _create_embed_page(self, widget, embed_layout, embed_page, title_text, back_text='← 返回指挥官中心', extra_buttons=None):
         """通用方法：将一个独立窗口嵌入 QStackedWidget 页面。
-        对 QMainWindow 会自动提取其 centralWidget 嵌入。"""
+        对 QMainWindow 会自动提取其 centralWidget 嵌入。
+        extra_buttons: 可选，[(按钮文字, 点击回调), ...]，追加到返回按钮右侧。"""
         from PyQt5.QtWidgets import QMainWindow
 
         # 在清除布局前，先把上次嵌入的内容抢救出来，防止被 Qt 一同销毁
@@ -924,6 +935,19 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         widget._embedded_back_target = widget._embedded_default_back_target
         top_layout.addWidget(back_btn)
         top_layout.addStretch()
+
+        # 可选：在返回按钮右侧追加额外操作按钮（如 WIKI 同步/发布）
+        if extra_buttons:
+            for text, slot in extra_buttons:
+                extra_btn = QPushButton(text)
+                extra_btn.setStyleSheet(
+                    'QPushButton { color: #FFD400; background: transparent;'
+                    ' border: 1px solid #800000; border-radius: 3px;'
+                    ' font: 10pt "Microsoft YaHei"; padding: 2px 12px; }'
+                    'QPushButton:hover { background: #330000; }')
+                extra_btn.clicked.connect(slot)
+                top_layout.addWidget(extra_btn)
+
         container_layout.addWidget(top_bar)
 
         # 嵌入内容：QMainWindow 提取 centralWidget，其他直接嵌入
@@ -1164,8 +1188,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             self._wiki_webview.setUrl(QUrl(wiki_url))
             wiki_layout.addWidget(self._wiki_webview)
 
+            # 顶部按钮：所有用户可「同步最新」；内测成员额外可「发布更改」
+            extra_buttons = [('同步最新', self._wiki_sync_pull_clicked)]
+            if getattr(self, 'is_inner', False):
+                extra_buttons.append(('发布更改', self._wiki_sync_push_clicked))
+
             self._create_embed_page(wiki_widget, self._waw_wiki_embed_layout,
-                                    self._waw_wiki_embed_page, 'WAW WIKI')
+                                    self._waw_wiki_embed_page, 'WAW WIKI',
+                                    extra_buttons=extra_buttons)
             self._main_stack.setCurrentIndex(5)
         except ImportError:
             log_error('[WAWlauncher.py] _embed_waw_wiki: PyQt5.QtWebEngineWidgets 不可用')
@@ -1173,6 +1203,78 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         except Exception as e:
             log_error(f'[WAWlauncher.py] _embed_waw_wiki: {e}')
             logging.critical(traceback.format_exc())
+
+    # ============================================================
+    # WIKI 同步（编辑者发布 / 其他用户同步）
+    # ============================================================
+    def _wiki_sync_pull_clicked(self):
+        """点击「同步最新」：后台用 dulwich 拉取 WIKI 最新内容"""
+        if getattr(self, '_wiki_sync_running', False):
+            QMessageBox.information(self, '同步 WIKI', '已有同步任务在进行中，请稍候。')
+            return
+        self._wiki_sync_running = True
+        log_info('[WAWlauncher.py] _wiki_sync_pull_clicked: 开始后台同步 WIKI')
+
+        def _worker():
+            try:
+                ok, msg = self.wiki_sync.pull()
+                self._wiki_sync_finished.emit('pull', ok, msg)
+            except Exception as e:
+                self._wiki_sync_finished.emit('pull', False, str(e))
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _wiki_sync_push_clicked(self):
+        """点击「发布更改」：编辑者通过 Gitee API 发布本地改动"""
+        if getattr(self, '_wiki_sync_running', False):
+            QMessageBox.information(self, '发布 WIKI', '已有同步任务在进行中，请稍候。')
+            return
+        if not getattr(self, 'is_inner', False):
+            QMessageBox.warning(self, '发布 WIKI', '仅内测成员可编辑并发布 WIKI 内容。')
+            return
+
+        token = self.wiki_sync.get_token()
+        if not token:
+            from PyQt5.QtWidgets import QInputDialog, QLineEdit
+            token, ok = QInputDialog.getText(
+                self, '配置 Gitee Token',
+                '请输入 Gitee access_token（仅编辑者需要，用于发布 WIKI）：',
+                QLineEdit.Password)
+            if not ok or not token.strip():
+                return
+            token = token.strip()
+            self.wiki_sync.set_token(token)
+
+        self._wiki_sync_running = True
+        log_info('[WAWlauncher.py] _wiki_sync_push_clicked: 开始后台发布 WIKI')
+
+        def _worker():
+            try:
+                ok, msg, _stat = self.wiki_sync.push(token)
+                self._wiki_sync_finished.emit('push', ok, msg)
+            except Exception as e:
+                self._wiki_sync_finished.emit('push', False, str(e))
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_wiki_sync_finished(self, action, success, message):
+        """WIKI 同步完成回调（主线程）"""
+        self._wiki_sync_running = False
+        if action == 'pull':
+            if success:
+                if getattr(self, '_wiki_webview', None) is not None:
+                    try:
+                        self._wiki_webview.reload()
+                    except Exception:
+                        pass
+                QMessageBox.information(self, '同步 WIKI', message)
+            else:
+                QMessageBox.warning(self, '同步 WIKI', message)
+        elif action == 'push':
+            if success:
+                QMessageBox.information(self, '发布 WIKI', message)
+            else:
+                QMessageBox.warning(self, '发布 WIKI', message)
 
     def _embed_waw_global_data(self):
         """嵌入WAW总体数据"""
