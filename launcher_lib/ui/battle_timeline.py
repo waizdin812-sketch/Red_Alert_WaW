@@ -25,6 +25,11 @@ TIMELINE_MIN_ICON_HEIGHT = 48.0
 TIMELINE_COLUMN_GAP = 140.0
 TIMELINE_LANE_PITCH = 80.0
 TIMELINE_AXIS_BASE = 150.0
+ECONOMY_CHART_TOP = 60.0
+ECONOMY_CHART_HEIGHT = 110.0
+ECONOMY_CHART_GAP = 24.0
+EFFICIENCY_CHART_HEIGHT = 110.0
+EFFICIENCY_BOTTOM_PADDING = 40.0
 UNIT_CATEGORIES = ('infantry', 'vehicle', 'aircraft', 'building')
 
 
@@ -209,6 +214,78 @@ def _aggregate_timeline_events(events, start_time, end_time, block_frames=TIMELI
     return sorted(result, key=lambda item: (item['time'], item.get('kind', ''), item.get('icon_id', '')))
 
 
+def _aggregate_economy_bars(money_trend, start_time, end_time, block_frames=TIMELINE_BLOCK_FRAMES):
+    """将阶梯式经济趋势按时间块聚合为每块的平均经济。
+
+    money_trend 只在金钱变化时记录一个 ``[时间, 金钱]`` 点，相邻点之间金钱
+    保持不变。因此这里把序列展开成阶梯段，并对每个时间块做时长加权平均，
+    从而正确覆盖“块内没有变化点”的情况（此时沿用上一段的金钱值）。
+    """
+    if not money_trend:
+        return []
+    points = []
+    for point in money_trend:
+        if not isinstance(point, (list, tuple)) or len(point) < 2:
+            continue
+        try:
+            points.append((float(point[0]), float(point[1])))
+        except (TypeError, ValueError):
+            continue
+    points.sort()
+    if not points or end_time <= start_time:
+        return []
+
+    # 阶梯段列表：(段起点, 段终点, 金钱值)，覆盖整个 [start_time, end_time]
+    segments = []
+    if points[0][0] > start_time:
+        segments.append((start_time, points[0][0], points[0][1]))
+    for index in range(len(points) - 1):
+        segments.append((points[index][0], points[index + 1][0], points[index][1]))
+    segments.append((points[-1][0], end_time, points[-1][1]))
+
+    bars = []
+    block_frames = max(1.0, float(block_frames))
+    block_index = 0
+    while True:
+        block_start = start_time + block_index * block_frames
+        if block_start >= end_time:
+            break
+        block_end = min(end_time, block_start + block_frames)
+        total_value = 0.0
+        total_length = 0.0
+        for seg_start, seg_end, value in segments:
+            overlap_start = max(seg_start, block_start)
+            overlap_end = min(seg_end, block_end)
+            if overlap_start < overlap_end:
+                length = overlap_end - overlap_start
+                total_value += value * length
+                total_length += length
+        center = block_start + (block_end - block_start) / 2.0
+        average = total_value / total_length if total_length > 0 else 0.0
+        bars.append({
+            'block_start': block_start,
+            'block_end': block_end,
+            'center': center,
+            'value': average,
+        })
+        block_index += 1
+    return bars
+
+
+def _aggregate_efficiency_bars(economy_bars, start_time):
+    """由平均经济计算经济获取效率：平均经济 ÷ 块中心相对开局的秒数。"""
+    efficiency_bars = []
+    for bar in economy_bars:
+        elapsed_seconds = max(1.0, (bar['center'] - start_time) / GAME_FPS)
+        efficiency_bars.append({
+            'block_start': bar['block_start'],
+            'block_end': bar['block_end'],
+            'center': bar['center'],
+            'value': bar['value'] / elapsed_seconds,
+        })
+    return efficiency_bars
+
+
 def build_timeline_model(data, player_key=None, view_mode='build_loss', rulesmd_value=None):
     if not isinstance(data, dict) or data.get('_is_slim'):
         return None
@@ -378,11 +455,18 @@ def build_timeline_model(data, player_key=None, view_mode='build_loss', rulesmd_
 
     raw_events = list(events)
     events = _aggregate_timeline_events(raw_events, start_time, end_time)
+    money_source = selected_player if isinstance(selected_player, dict) else data
+    money_trend = money_source.get('money_trend') or []
+    economy_bars = _aggregate_economy_bars(money_trend, start_time, end_time)
+    efficiency_bars = _aggregate_efficiency_bars(economy_bars, start_time)
     return {
         'start_time': start_time,
         'end_time': end_time,
         'events': events,
         'raw_events': raw_events,
+        'money_trend': money_trend,
+        'economy_bars': economy_bars,
+        'efficiency_bars': efficiency_bars,
         'view_mode': view_mode if view_mode in ('build_loss', 'kills') else 'build_loss',
     }
 
@@ -394,6 +478,7 @@ class TimelineCanvas(QWidget):
         super().__init__(parent)
         self._icon_provider = icon_provider
         self._model = None
+        self._money_trend = []
         self._zoom = 1.0
         self._base_width = 1400
         self._event_hits = []
@@ -411,6 +496,7 @@ class TimelineCanvas(QWidget):
 
     def set_model(self, model):
         self._model = model
+        self._money_trend = list((model or {}).get('money_trend') or [])
         self._base_events = list((model or {}).get('raw_events') or (model or {}).get('events') or [])
         if model:
             duration = model['end_time'] - model['start_time']
@@ -441,12 +527,18 @@ class TimelineCanvas(QWidget):
     def zoom(self):
         return self._zoom
 
+    def _axis_y(self, top_lanes):
+        """时间轴横线的 y 坐标；顶部预留经济条形图的空间。"""
+        return (ECONOMY_CHART_TOP + ECONOMY_CHART_HEIGHT + ECONOMY_CHART_GAP
+                + top_lanes * TIMELINE_LANE_PITCH + 30.0)
+
     def _resize_for_zoom(self):
         self.setFixedWidth(max(600, int(self._base_width * self._zoom)))
         _, top_lanes, lower_lanes = self._placed_events()
-        axis_y = TIMELINE_AXIS_BASE + top_lanes * TIMELINE_LANE_PITCH
+        axis_y = self._axis_y(top_lanes)
+        lower_region = max(1, lower_lanes) * TIMELINE_LANE_PITCH + 120
         self.setFixedHeight(
-            max(260, int(axis_y + max(1, lower_lanes) * TIMELINE_LANE_PITCH + 100))
+            max(300, int(axis_y + lower_region + EFFICIENCY_CHART_HEIGHT + EFFICIENCY_BOTTOM_PADDING))
         )
 
     def _block_frames_for_zoom(self):
@@ -471,6 +563,51 @@ class TimelineCanvas(QWidget):
             self._model['end_time'],
             block_frames,
         )
+        if self._money_trend:
+            self._model['economy_bars'] = _aggregate_economy_bars(
+                self._money_trend,
+                self._model['start_time'],
+                self._model['end_time'],
+                block_frames,
+            )
+            self._model['efficiency_bars'] = _aggregate_efficiency_bars(
+                self._model['economy_bars'],
+                self._model['start_time'],
+            )
+
+    def _draw_bar_chart(self, painter, bars, top, height, color, title, value_format):
+        """绘制一组等宽条形统计图。
+
+        bars 中的每项包含 block_start/block_end/value。条形高度按当前组内
+        最大值归一化，标题与最大值标签左右分布在同一行。
+        """
+        if not bars or not self._model:
+            return
+        left, right = 90.0, float(self.width() - 70)
+        max_value = max((float(bar.get('value', 0) or 0) for bar in bars), default=0.0)
+        baseline = top + height
+        painter.setFont(QFont('Microsoft YaHei', 8, QFont.Bold))
+        painter.setPen(color)
+        painter.drawText(int(left), int(top - 16), title)
+        painter.setFont(QFont('Microsoft YaHei', 8))
+        painter.setPen(QColor('#aeb4c2'))
+        max_text = value_format.format(max_value)
+        fm = QFontMetrics(painter.font())
+        painter.drawText(int(right - fm.horizontalAdvance(max_text)), int(top - 16), max_text)
+        if max_value <= 0:
+            return
+        for bar in bars:
+            value = float(bar.get('value', 0) or 0)
+            x0 = self._time_x(bar['block_start'])
+            x1 = self._time_x(bar['block_end'])
+            bar_width = max(2.0, (x1 - x0) - 1.0)
+            bar_height = (value / max_value) * height
+            rect = QRectF(x0, baseline - bar_height, bar_width, bar_height)
+            painter.setPen(Qt.NoPen)
+            painter.setBrush(color)
+            painter.drawRoundedRect(rect, 2, 2)
+        painter.setPen(QPen(QColor('#5c6373'), 1))
+        painter.drawLine(int(left), int(baseline), int(right), int(baseline))
 
     def _visible_events(self):
         if not self._model:
@@ -668,8 +805,19 @@ class TimelineCanvas(QWidget):
         # lane allocator grows without a fixed cap, so every distinct victim
         # type remains visible during a large simultaneous kill.
         placed, top_lanes, _ = self._placed_events()
-        axis_y = TIMELINE_AXIS_BASE + top_lanes * TIMELINE_LANE_PITCH
+        axis_y = self._axis_y(top_lanes)
         rendered_events = []
+
+        # 经济条形图（时间轴上方）
+        self._draw_bar_chart(
+            painter,
+            model.get('economy_bars') or [],
+            ECONOMY_CHART_TOP,
+            ECONOMY_CHART_HEIGHT,
+            QColor('#34d399'),
+            '平均经济',
+            '${:,.0f}',
+        )
 
         painter.setPen(QPen(QColor('#5c6373'), 2))
         painter.drawLine(left, axis_y, right, axis_y)
@@ -806,6 +954,18 @@ class TimelineCanvas(QWidget):
         if self._hover_x is not None:
             painter.setPen(QPen(QColor(210, 218, 235, 100), 1, Qt.DashLine))
             painter.drawLine(int(self._hover_x), 46, int(self._hover_x), self.height() - 24)
+
+        # 经济获取效率条形图（时间轴下方）
+        efficiency_top = self.height() - EFFICIENCY_BOTTOM_PADDING - EFFICIENCY_CHART_HEIGHT
+        self._draw_bar_chart(
+            painter,
+            model.get('efficiency_bars') or [],
+            efficiency_top,
+            EFFICIENCY_CHART_HEIGHT,
+            QColor('#60a5fa'),
+            '经济获取效率',
+            '{:,.1f}/s',
+        )
 
 
 class TimelineScrollArea(QScrollArea):
