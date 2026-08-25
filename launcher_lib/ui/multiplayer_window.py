@@ -10,6 +10,7 @@ UI 风格与 SinglePlayerWindow 保持一致（深红色背景、金色文字、
 """
 
 import os
+import uuid
 import json
 import configparser
 import time
@@ -1597,6 +1598,8 @@ class MultiPlayerWindow(QDialog):
         self._room_server.player_config_updated.connect(self._on_player_config_updated)
         self._room_server.player_ready_changed.connect(self._on_player_ready_changed)
         self._room_server.chat_received.connect(self._on_chat_received)
+        self._room_server.game_ready.connect(self._on_client_game_ready)
+        self._room_server.server_failed.connect(self._on_room_server_failed)
         self._room_server.start()
         logging.info(f'[MultiPlayerWindow] RoomServer 已启动，'
                      f'绑定 {self._my_n2n_ip or "127.0.0.1"}:{TCP_ROOM_PORT}')
@@ -1607,6 +1610,7 @@ class MultiPlayerWindow(QDialog):
         # 启动 UDP 广播（使用子网广播地址，同机双开时确保 n2n 网络可达）
         broadcast_addr = self._get_broadcast_addr()
         room_info = {
+            'room_id': f'{my_ip}-{time.time_ns()}-{uuid.uuid4().hex[:8]}',
             'room_name': room_name,
             'host_name': self.player_name,
             'map_name': '未选择',
@@ -1654,6 +1658,7 @@ class MultiPlayerWindow(QDialog):
             _msg_warning(self, "提示", "请先选择一个房间")
             return
         host_ip = current_item.data(Qt.UserRole)
+        room_info = self._find_room_by_ip(host_ip)
         if not host_ip:
             # 可能是游戏中的房间或提示项
             if current_item.text() and '游戏中' in current_item.text():
@@ -1680,6 +1685,7 @@ class MultiPlayerWindow(QDialog):
         # 连接到房主
         self._room_client = RoomClient(
             host_ip=host_ip,
+            host_port=int(room_info.get('host_port', TCP_ROOM_PORT)),
             player_id=self._my_player_id,
             player_name=self.player_name,
             my_ip=self._my_n2n_ip or '',
@@ -1697,7 +1703,6 @@ class MultiPlayerWindow(QDialog):
         self._room_client.start()
 
         # 切换到房间页面
-        room_info = self._find_room_by_ip(host_ip)
         room_name = room_info.get('room_name', '未知房间')
         self._room_title_label.setText(f"房间: {room_name}")
         self._btn_ready.setVisible(True)
@@ -1929,6 +1934,13 @@ class MultiPlayerWindow(QDialog):
         logging.info(f'[MultiPlayerWindow] 客户端连接成功: player_id={player_id}')
         self._add_chat_system_msg("已成功加入房间！")
 
+    def _on_room_server_failed(self, reason):
+        """房间 TCP 端口绑定失败时撤销房间，避免继续广播假房间。"""
+        logging.error(f'[MultiPlayerWindow] 房间服务启动失败: {reason}')
+        _msg_warning(self, "创建房间失败", f"房间服务无法启动：{reason}")
+        self._cleanup_room()
+        self._stacked.setCurrentIndex(0)
+
     def _on_client_connection_failed(self, reason):
         """连接失败"""
         logging.error(f'[MultiPlayerWindow] 客户端连接失败: {reason}')
@@ -1981,7 +1993,7 @@ class MultiPlayerWindow(QDialog):
                 self._current_room_maxplayers = synced_maxp
         self._refresh_player_grid()
 
-    def _on_game_starting(self, spawn_ini_content):
+    def _on_game_starting(self, game_id, spawn_ini_content):
         """收到开始游戏指令"""
         logging.info(f'[MultiPlayerWindow] 收到开始游戏指令! '
                      f'spawn.ini 大小: {len(spawn_ini_content)} bytes')
@@ -1996,6 +2008,8 @@ class MultiPlayerWindow(QDialog):
             # 检查 gamemd.exe 是否已打跳过菜单补丁（未打则引导用户打补丁）
             if not self._ensure_gamemd_jump_patched():
                 return
+            if self._room_client:
+                self._room_client.send_game_ready(game_id)
 
             # 发射信号：通知父窗口启动一次性战绩监控线程
             config = {k: v for k, v in (self._room_settings or {}).items()}
@@ -3322,6 +3336,11 @@ class MultiPlayerWindow(QDialog):
         if not spawn_contents:
             return
 
+        game_id = f'{self._my_player_id}-{time.time_ns()}'
+        self._pending_game_id = game_id
+        self._pending_game_players = {
+            pid for pid in spawn_contents if pid != self._my_player_id
+        }
         # 发送给每个客户端各自的 spawn.ini
         for pid, content in spawn_contents.items():
             if pid == self._my_player_id:
@@ -3335,6 +3354,7 @@ class MultiPlayerWindow(QDialog):
                 if self._room_server:
                     self._room_server.send_to_player(pid, {
                         'type': 'game_start',
+                        'game_id': game_id,
                         'spawn_ini': content,
                     })
 
@@ -3344,13 +3364,32 @@ class MultiPlayerWindow(QDialog):
         self._room_game_status = 'gaming'
         self._update_broadcaster_info()
 
-        # 延迟一小段时间让客户端写入文件，然后房主也启动
-        def _launch_and_monitor():
-            subprocess.Popen('Syringe.exe "gamemd.exe" -SPAWN', shell=True)
-            # 再延迟2秒等进程真正启动后再开始监控
-            QTimer.singleShot(2000, self._start_game_process_monitor)
+        if not self._pending_game_players:
+            self._launch_host_game(game_id)
+        else:
+            QTimer.singleShot(10000, lambda gid=game_id: self._on_game_ready_timeout(gid))
 
-        QTimer.singleShot(500, _launch_and_monitor)
+    def _on_client_game_ready(self, player_id, game_id):
+        if game_id != getattr(self, '_pending_game_id', None):
+            return
+        self._pending_game_players.discard(player_id)
+        if not self._pending_game_players:
+            self._launch_host_game(game_id)
+
+    def _on_game_ready_timeout(self, game_id):
+        if game_id != getattr(self, '_pending_game_id', None):
+            return
+        if self._pending_game_players:
+            waiting = ', '.join(sorted(self._pending_game_players))
+            _msg_warning(self, "启动超时", f"以下玩家尚未完成游戏准备：{waiting}")
+            self._pending_game_id = None
+
+    def _launch_host_game(self, game_id):
+        if game_id != getattr(self, '_pending_game_id', None):
+            return
+        self._pending_game_id = None
+        subprocess.Popen('Syringe.exe "gamemd.exe" -SPAWN', shell=True)
+        QTimer.singleShot(2000, self._start_game_process_monitor)
 
     def _generate_multiplayer_spawn_ini(self, map_entry):
         """
@@ -3954,6 +3993,8 @@ class MultiPlayerWindow(QDialog):
             self._game_proc_timer.stop()
             self._game_proc_timer = None
         self._room_game_status = 'waiting'
+        self._pending_game_id = None
+        self._pending_game_players = set()
 
         # 重置 UI
         self._btn_ready.setText("准备")

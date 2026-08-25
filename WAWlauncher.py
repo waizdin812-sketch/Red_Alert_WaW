@@ -1563,9 +1563,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if self.game_thread.isRunning():
             self.game_thread.stop()
 
-        # 停止 ping 扫描线程
-        self._stop_ping_scan()
-
         # 直接终止后台线程，不等待（避免关闭时卡顿）
         for t in [self.my_thread, self.init_thread, self.detect_online_thread, self.online_thread]:
             try:

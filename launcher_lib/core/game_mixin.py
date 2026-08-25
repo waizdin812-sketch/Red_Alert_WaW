@@ -266,9 +266,8 @@ class GameMixin:
                 # 嵌入主窗口
                 self._embed_multiplayer_lobby()
             else:
-                # 窗口已存在且嵌入过，直接切到嵌入页
+                # 大厅已嵌入服务器页，保持主页面不切换。
                 if self._embedded_multiplayer and self._multiplayer_window.isVisible():
-                    self._main_stack.setCurrentIndex(8)
                     return
                 # 窗口被 n2n 掉线自动关闭过，需重新嵌入
                 self._embed_multiplayer_lobby()
@@ -278,63 +277,44 @@ class GameMixin:
             error_msg(e)
 
     def _embed_multiplayer_lobby(self):
-        """将已创建的多人联机窗口嵌入主窗口 stacked widget 页面 6"""
+        """把大厅/房间组件嵌入服务器页，连接后直接显示。"""
         mp = self._multiplayer_window
         if mp is None:
             return
 
-        def _on_mp_return():
-            """多人嵌入页面返回到主菜单"""
-            self._main_stack.setCurrentIndex(0)
-
         # 移除 QDialog 窗口标志，转为普通 widget
         mp.setWindowFlags(QtCore.Qt.Widget)
-        mp.setParent(self._multiplayer_embed_page)
+        mp.setParent(self.ui.scrollAreaWidgetContents_2)
+        mp.setMinimumSize(0, 0)
         # setWindowFlags 可能触发 Qt 内部重建，强制重新应用样式表
         mp_style = mp.styleSheet()
         if mp_style:
             mp.setStyleSheet('')
             mp.setStyleSheet(mp_style)
 
-        embed_container = QWidget()
-        embed_container.setStyleSheet('background-color: #0d0d1a;')
-        embed_layout = QVBoxLayout(embed_container)
-        embed_layout.setContentsMargins(0, 0, 0, 0)
-        embed_layout.setSpacing(0)
-
-        # 顶部返回栏
-        top_bar = QWidget()
-        top_bar.setFixedHeight(36)
-        top_bar.setStyleSheet(
-            'background-color: #1a0000; border-bottom: 1px solid #800000;')
-        top_layout = QHBoxLayout(top_bar)
-        top_layout.setContentsMargins(10, 0, 10, 0)
-        top_layout.setSpacing(6)
-
-        back_btn = QtWidgets.QPushButton('← 返回主菜单')
-        back_btn.setStyleSheet(
-            'QPushButton { color: #FFD400; background: transparent;'
-            ' border: 1px solid #800000; border-radius: 3px;'
-            ' font: 10pt "Microsoft YaHei"; padding: 2px 12px; }'
-            'QPushButton:hover { background: #330000; }')
-        back_btn.clicked.connect(_on_mp_return)
-        top_layout.addWidget(back_btn)
-        top_layout.addStretch()
-        embed_layout.addWidget(top_bar)
-
-        # 多人联机主体
-        embed_layout.addWidget(mp, 1)
-
-        # 嵌入后若窗口因 n2n 断开等原因调用 close()，自动切回主菜单
-        # 继承自 QDialog.close() → 会隐藏自己并 emit rejected
-        mp.rejected.connect(_on_mp_return)
-
-        # 清空旧布局，放入新容器
-        self._clear_layout(self._multiplayer_embed_layout)
-        self._multiplayer_embed_layout.addWidget(embed_container)
-
-        # 切换到嵌入页面
-        self._main_stack.setCurrentIndex(8)
+        self.ui.label_online_players_title.setText('联机大厅')
+        # 从主页面布局中移除旧的在线玩家/刷新/入口控件，避免保留两套大厅入口。
+        legacy_widgets = (
+            getattr(self.ui, 'listWidget_online_players', None),
+            getattr(self.ui, 'pushButton_refresh_players', None),
+            getattr(self.ui, 'pushButton_7', None),
+            getattr(self.ui, 'label_online_players_title', None),
+        )
+        for widget in legacy_widgets:
+            if widget is None:
+                continue
+            widget.setParent(None)
+            widget.deleteLater()
+        legacy_layout = getattr(self.ui, 'horizontalLayout_online_players', None)
+        if legacy_layout is not None:
+            self.ui.verticalLayout_14.removeItem(legacy_layout)
+            legacy_layout.deleteLater()
+        old_widget = getattr(self, '_inline_multiplayer_widget', None)
+        if old_widget is not None and old_widget is not mp:
+            self.ui.verticalLayout_14.removeWidget(old_widget)
+            old_widget.deleteLater()
+        self.ui.verticalLayout_14.addWidget(mp, 1)
+        self._inline_multiplayer_widget = mp
         self._embedded_multiplayer = True
 
         # 确保窗口显示
@@ -561,8 +541,8 @@ class GameMixin:
         self.ui.comboBox_2.setStyleSheet(break_connection_combo_box_style)
         self.ui.pushButton_8.setText(_translate("MainWindow", "正在断开..."))
 
-        # 停止 ping 扫描线程
-        self._stop_ping_scan()
+        if getattr(self, '_multiplayer_window', None) is not None:
+            self._multiplayer_window.close()
 
         terminate_edge_process_gracefully(self.online_server)
         for i in range(50):
@@ -598,8 +578,8 @@ class GameMixin:
             elif text == '断开连接':
                 log_info('[game_mixin.py] GameMixin.button7: 断开联机连接', force=True)
                 self.detect_online_thread.terminate()  # 结束监视进程
-                # 停止 ping 扫描线程
-                self._stop_ping_scan()
+                if getattr(self, '_multiplayer_window', None) is not None:
+                    self._multiplayer_window.close()
                 self.ui.label_2.setStyleSheet(label_status_style_red)
                 self.ui.pushButton_8.setDisabled(True)
                 self.ui.pushButton_8.setStyleSheet(break_connection_button_style)
@@ -633,44 +613,6 @@ class GameMixin:
             logging.error('联机错误 (button7)')
             logging.critical(repr(e))
             error_msg(e)
-
-    # ============================================================
-    # 在线玩家 ping 扫描 + UDP 昵称广播相关方法
-    # ============================================================
-
-    def _start_ping_scan(self, ip_prefix, interval=30):
-        """启动 ping 扫描线程 + UDP 昵称广播线程"""
-        from launcher_lib.core.threads import PingScanThread, PlayerAnnounceThread
-        import socket
-        # 先停止旧的
-        self._stop_ping_scan()
-        log_info(f'[game_mixin.py] _start_ping_scan: 启动 ping 扫描，子网前缀={ip_prefix}')
-
-        # 启动 ping 扫描线程
-        self.ping_scan_thread = PingScanThread(ip_prefix=ip_prefix, interval=interval)
-        self.ping_scan_thread.players_updated.connect(self._on_players_updated)
-        self.ping_scan_thread.start()
-
-        # 启动 UDP 昵称广播线程
-        try:
-            # 直接使用 n2n 虚拟 IP（由连接时从 edge 日志解析存入）
-            my_ip = getattr(self, 'n2n_ip', None)
-            if my_ip:
-                # 广播地址：子网前缀 + .255
-                broadcast_addr = ip_prefix + '.255'
-                player_id = getattr(self, 'player_id', '') or '未知玩家'
-                self.announce_thread = PlayerAnnounceThread(
-                    player_id=player_id,
-                    my_ip=my_ip,
-                    broadcast_addr=broadcast_addr
-                )
-                self.announce_thread.players_map_updated.connect(self._on_players_map_updated)
-                self.announce_thread.start()
-                log_info(f'[game_mixin.py] _start_ping_scan: UDP 广播线程启动，my_ip={my_ip}')
-            else:
-                log_warning('[game_mixin.py] _start_ping_scan: 未能获取本机虚拟 IP，跳过 UDP 广播')
-        except Exception as e:
-            log_error(f'[game_mixin.py] _start_ping_scan: 启动 UDP 广播线程失败 - {e}')
 
     def _resolve_n2n_ip_for_multiplayer(self):
         """
@@ -758,105 +700,6 @@ class GameMixin:
     def _get_my_virtual_ip(self, ip_prefix):
         """获取本机虚拟 IP（直接返回 n2n_ip，不扫描物理网卡）"""
         return getattr(self, 'n2n_ip', None)
-
-    def _stop_ping_scan(self):
-        """停止 ping 扫描线程和 UDP 广播线程，并清空玩家列表"""
-        if self.ping_scan_thread is not None and self.ping_scan_thread.isRunning():
-            log_info('[game_mixin.py] _stop_ping_scan: 停止 ping 扫描线程')
-            self.ping_scan_thread.stop()
-            self.ping_scan_thread.wait(3000)
-            self.ping_scan_thread = None
-        # 停止 UDP 广播线程
-        if hasattr(self, 'announce_thread') and self.announce_thread is not None:
-            if self.announce_thread.isRunning():
-                log_info('[game_mixin.py] _stop_ping_scan: 停止 UDP 广播线程')
-                self.announce_thread.stop()
-                self.announce_thread.wait(3000)
-            self.announce_thread = None
-        # 清空昵称映射缓存
-        self._players_name_map = {}
-        self._last_ping_ips = None
-        # 清空列表显示
-        try:
-            self.ui.listWidget_online_players.clear()
-            self.ui.label_online_players_title.setText('当前在线玩家（0人）')
-        except Exception:
-            pass
-
-    def _on_players_map_updated(self, players_map):
-        """UDP 广播收到新的昵称映射时，立即刷新 UI（不再等下次 ping 扫描）"""
-        self._players_name_map = players_map
-        # 有上一次 ping 扫描的 IP 列表缓存时，直接用新昵称刷新列表
-        last_ips = getattr(self, '_last_ping_ips', None)
-        if last_ips:
-            self._on_players_updated(last_ips)
-            log_info(f'[game_mixin.py] _on_players_map_updated: 昵称映射更新，已刷新UI {players_map}')
-        else:
-            log_info(f'[game_mixin.py] _on_players_map_updated: 昵称映射更新（尚无IP缓存）{players_map}')
-
-    def _on_players_updated(self, ip_list):
-        """ping 扫描结果回调，更新 UI 上的在线玩家列表（结合昵称映射显示）"""
-        # 缓存最近 IP 列表，供 UDP 昵称到达时立即刷新 UI 使用
-        self._last_ping_ips = ip_list
-        try:
-            from PyQt5.QtWidgets import QListWidgetItem
-            self.ui.listWidget_online_players.clear()
-
-            # 过滤掉自己的 IP
-            my_ip = None
-            if hasattr(self, 'announce_thread') and self.announce_thread is not None:
-                my_ip = self.announce_thread.my_ip
-
-            # 分离：自己 / 有昵称的 / 只有IP的
-            my_entry = None
-            named_players = []
-            unnamed_players = []
-            name_map = getattr(self, '_players_name_map', {})
-
-            for ip in ip_list:
-                if ip == my_ip:
-                    my_entry = ip
-                elif ip in name_map:
-                    named_players.append((ip, name_map[ip]))
-                else:
-                    unnamed_players.append(ip)
-
-            # 统计总人数（包含自己）
-            count = len(ip_list)
-            self.ui.label_online_players_title.setText(f'当前在线玩家（{count}人）')
-
-            if count == 0:
-                item = QListWidgetItem('  暂无在线玩家')
-                self.ui.listWidget_online_players.addItem(item)
-            else:
-                # 先显示自己
-                if my_entry:
-                    my_name = getattr(self, 'player_id', '') or '我'
-                    item = QListWidgetItem(f'  🟡  {my_name}（我）   ({my_entry})')
-                    self.ui.listWidget_online_players.addItem(item)
-                # 显示有昵称的玩家
-                for ip, name in named_players:
-                    item = QListWidgetItem(f'  🟢  {name}   ({ip})')
-                    self.ui.listWidget_online_players.addItem(item)
-                # 显示只有 IP 的玩家（昵称广播还未收到，显示IP作为临时标识）
-                for ip in unnamed_players:
-                    item = QListWidgetItem(f'  🟢  {ip}（昵称获取中...）')
-                    self.ui.listWidget_online_players.addItem(item)
-
-            log_info(f'[game_mixin.py] _on_players_updated: 更新在线玩家列表，共 {count} 人')
-        except Exception as e:
-            log_error(f'[game_mixin.py] _on_players_updated: 更新列表出错 - {e}')
-
-    def _on_refresh_players_clicked(self):
-        """手动刷新按钮：立即触发一次扫描"""
-        if self.ping_scan_thread is not None and self.ping_scan_thread.isRunning():
-            # 已有扫描线程在跑，直接重启一次（停止旧的，启动新的）
-            ip_prefix = self.ping_scan_thread.ip_prefix
-            self._start_ping_scan(ip_prefix)
-        else:
-            # 未连接状态，提示用户
-            from PyQt5.QtWidgets import QMessageBox
-            QMessageBox.information(self, '提示', '请先连接联机服务器后再刷新玩家列表。')
 
     def button9(self):
         if not os.path.exists(os.path.join(self.temp_path, 'tap-windows.exe')):

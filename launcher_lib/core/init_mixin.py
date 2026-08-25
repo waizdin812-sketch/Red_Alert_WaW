@@ -686,7 +686,7 @@ class InitMixin:
         self.ui.pushButton_6.clicked.connect(self.button5)  # 赞助作者
 
         self.ui.pushButton_singleplayer.clicked.connect(self.start_singleplayer)  # 单人游戏按钮
-        self.ui.pushButton_7.clicked.connect(self.start_game)  # 多人游戏按钮
+        # 多人大厅在联机成功后由 OnlineThread.connected 自动嵌入主页面。
         self.ui.pushButton_8.clicked.connect(self.button7)  # 
         self.ui.pushButton_9.clicked.connect(self.button9)  # 重装网卡
         self.ui.pushButton_12.clicked.connect(self.update_game)  # 主界面检查更新
@@ -706,7 +706,6 @@ class InitMixin:
         self.ui.pushButton_60.clicked.connect(self.button60)  # 看板娘选择
         self.ui.pushButton_61.clicked.connect(self.button61) # 小贴士选择
         self.ui.pushButton_62.clicked.connect(self.button62) # 看板娘显示模式切换
-        self.ui.pushButton_refresh_players.clicked.connect(self._on_refresh_players_clicked)  # 刷新在线玩家列表
         # self.ui.textBrowser_2.setOpenExternalLinks(True)
         # Game Help controls are created lazily; their link policy is applied by
         # GameMixin._ensure_game_help_loaded after successful construction.
@@ -1109,7 +1108,7 @@ class InitMixin:
         log_info('[init_mixin.py] InitMixin._init_data_and_threads: 开始加载单位数据和启动后台线程', force=True)
         from launcher_lib.core.threads import (
             InitThread, OnlineDetectThread, OnlineThread,
-            GameDetectThread, MyThread, PingScanThread,
+            GameDetectThread, MyThread,
         )
         # 加载所有单位的字典
         with open(self.paths.country_details_list, 'r', encoding='utf-8') as f:
@@ -1140,15 +1139,10 @@ class InitMixin:
         self.online_thread = OnlineThread()
         self.online_thread.signal.connect(error_msg)
         self.online_thread.signal2.connect(error_msg2)
+        self.online_thread.connected.connect(self.start_game)
         self.init_thread = InitThread()
         self.detect_online_thread = OnlineDetectThread()
         self.detect_online_thread.signal.connect(error_msg)
-        # ping 扫描线程（连接成功后由 game_mixin 启动）
-        self.ping_scan_thread = None
-        # UDP 昵称广播线程（连接成功后由 game_mixin 启动）
-        self.announce_thread = None
-        # ip -> 玩家昵称 映射缓存
-        self._players_name_map = {}
         # self.click_thread = ClickDetectThread()
         # self.click_thread.signal.connect(error_msg)
 

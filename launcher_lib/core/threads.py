@@ -296,6 +296,7 @@ class OnlineDetectThread(QThread):
 class OnlineThread(QThread):
     signal = pyqtSignal(str)
     signal2 = pyqtSignal(str)
+    connected = pyqtSignal()
 
     def __init__(self):
         super().__init__()
@@ -416,12 +417,8 @@ class OnlineThread(QThread):
                     window.n2n_ip = None
                     log_error(f'[threads.py] OnlineThread.run: 解析虚拟IP失败 - {_e}')
                 window.detect_online_thread.start()
-                # 启动 ping 扫描线程，显示在线玩家列表
-                try:
-                    ip_prefix = virture_ip_mapping[text]
-                    window._start_ping_scan(ip_prefix, interval=10)
-                except Exception as _e:
-                    log_error(f'[threads.py] OnlineThread.run: 启动 ping 扫描失败 - {_e}')
+                # 联机大厅直接使用 UDP 玩家/房间发现，不再扫描整个虚拟子网。
+                self.connected.emit()
             else:
                 log_error('[threads.py] OnlineThread.run: 联机连接失败，建议重启或检查网络')
                 logging.error('未连接成功，建议重启启动器，或检查网络设置，重启电脑')
@@ -1393,202 +1390,6 @@ class GameDetectThread(QThread):
                 print(e)
                 time.sleep(self.check_per_time)
            
-
-
-class PlayerAnnounceThread(QThread):
-    """UDP 广播自己的昵称，并监听同局域网内其他玩家的昵称广播
-    
-    原理：
-      - 每隔 ANNOUNCE_INTERVAL 秒向广播地址发送 {"player_id": "xxx", "ip": "10.x.x.x"}
-      - 同时监听 UDP 端口，收到其他玩家广播后更新 ip->昵称 映射表
-      - 映射表通过 players_map_updated 信号通知外部
-    """
-    # 信号：传递 {ip: player_id} 映射字典
-    players_map_updated = pyqtSignal(dict)
-
-    ANNOUNCE_PORT = 19790       # UDP 广播端口（选一个不常用的）
-    ANNOUNCE_INTERVAL = 5       # 广播间隔（秒）
-    PLAYER_TIMEOUT = 20         # 超过此秒数未收到广播则认为玩家离线
-
-    def __init__(self, player_id, my_ip, broadcast_addr):
-        """
-        :param player_id: 本机玩家昵称
-        :param my_ip: 本机虚拟 IP（如 '10.128.22.3'）
-        :param broadcast_addr: 广播地址（如 '10.128.22.255'）
-        """
-        super().__init__()
-        self.player_id = player_id
-        self.my_ip = my_ip
-        self.broadcast_addr = broadcast_addr
-        self._stop_flag = False
-        self._players = {}          # {ip: {'name': str, 'last_seen': float}}
-        self._lock = threading.Lock()
-
-    def stop(self):
-        self._stop_flag = True
-
-    def run(self):
-        import socket
-        log_info(f'[threads.py] PlayerAnnounceThread.run: 启动，my_ip={self.my_ip}, broadcast={self.broadcast_addr}')
-        # 创建 UDP socket
-        try:
-            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-            sock.bind(('', self.ANNOUNCE_PORT))
-            sock.settimeout(1.0)  # 1秒超时，方便检查停止标志
-        except Exception as e:
-            log_error(f'[threads.py] PlayerAnnounceThread.run: 创建 socket 失败 - {e}')
-            return
-
-        last_announce = 0.0
-        try:
-            while not self._stop_flag:
-                now = time.time()
-                # 定时广播自己
-                if now - last_announce >= self.ANNOUNCE_INTERVAL:
-                    try:
-                        msg = json.dumps({
-                            'waw_announce': True,
-                            'player_id': self.player_id,
-                            'ip': self.my_ip
-                        }).encode('utf-8')
-                        sock.sendto(msg, (self.broadcast_addr, self.ANNOUNCE_PORT))
-                        last_announce = now
-                        log_info(f'[threads.py] PlayerAnnounceThread: 广播昵称 {self.player_id} @ {self.my_ip}')
-                    except Exception as e:
-                        log_error(f'[threads.py] PlayerAnnounceThread: 广播失败 - {e}')
-
-                # 接收其他玩家广播
-                try:
-                    data, addr = sock.recvfrom(512)
-                    self._handle_announce(data, addr)
-                except socket.timeout:
-                    pass
-                except Exception as e:
-                    if not self._stop_flag:
-                        log_error(f'[threads.py] PlayerAnnounceThread: 接收失败 - {e}')
-
-                # 清理超时玩家
-                self._cleanup_timeout()
-        finally:
-            sock.close()
-            log_info('[threads.py] PlayerAnnounceThread.run: 线程已停止')
-
-    def _handle_announce(self, data, addr):
-        """处理收到的广播消息"""
-        try:
-            msg = json.loads(data.decode('utf-8'))
-            if not msg.get('waw_announce'):
-                return
-            ip = msg.get('ip', '')
-            name = msg.get('player_id', '')
-            if not ip or not name:
-                return
-            # 忽略自己的广播
-            if ip == self.my_ip:
-                return
-            changed = False
-            with self._lock:
-                old = self._players.get(ip, {})
-                if old.get('name') != name or True:  # 每次都更新 last_seen
-                    self._players[ip] = {'name': name, 'last_seen': time.time()}
-                    changed = True
-            if changed:
-                self._emit_map()
-        except Exception as e:
-            log_error(f'[threads.py] PlayerAnnounceThread._handle_announce: 解析失败 - {e}')
-
-    def _cleanup_timeout(self):
-        """清理超时（离线）玩家"""
-        now = time.time()
-        changed = False
-        with self._lock:
-            to_remove = [ip for ip, v in self._players.items()
-                         if now - v['last_seen'] > self.PLAYER_TIMEOUT]
-            for ip in to_remove:
-                del self._players[ip]
-                changed = True
-        if changed:
-            log_info(f'[threads.py] PlayerAnnounceThread: 清理超时玩家 {to_remove}')
-            self._emit_map()
-
-    def _emit_map(self):
-        """发出当前 ip->昵称 映射信号"""
-        with self._lock:
-            snapshot = {ip: v['name'] for ip, v in self._players.items()}
-        self.players_map_updated.emit(snapshot)
-
-    def get_players_map(self):
-        """获取当前 ip->昵称 映射（线程安全）"""
-        with self._lock:
-            return {ip: v['name'] for ip, v in self._players.items()}
-
-
-class PingScanThread(QThread):
-    """定时 ping 扫描虚拟子网，获取当前在线玩家列表"""
-    # 信号：传递在线玩家 IP 列表
-    players_updated = pyqtSignal(list)
-
-    def __init__(self, ip_prefix, interval=30):
-        """
-        :param ip_prefix: 虚拟子网前缀，如 '10.128.22'
-        :param interval: 扫描间隔（秒），默认 30 秒
-        """
-        super().__init__()
-        self.ip_prefix = ip_prefix
-        self.interval = interval
-        self._stop_flag = False
-
-    def stop(self):
-        self._stop_flag = True
-
-    def run(self):
-        import concurrent.futures
-        import subprocess as sp
-        log_info(f'[threads.py] PingScanThread.run: 开始扫描虚拟子网 {self.ip_prefix}.x')
-        while not self._stop_flag:
-            try:
-                online_ips = self._scan(self.ip_prefix)
-                if not self._stop_flag:
-                    self.players_updated.emit(online_ips)
-                    log_info(f'[threads.py] PingScanThread.run: 扫描完成，在线 {len(online_ips)} 人: {online_ips}')
-            except Exception as e:
-                log_error(f'[threads.py] PingScanThread.run: 扫描出错 - {e}')
-            # 等待下次扫描，每秒检查一次停止标志
-            for _ in range(self.interval):
-                if self._stop_flag:
-                    break
-                time.sleep(1.0)
-        log_info('[threads.py] PingScanThread.run: 扫描线程已停止')
-
-    @staticmethod
-    def _ping_once(ip):
-        """ping 单个 IP，返回 IP（在线）或 None（离线）"""
-        import subprocess as sp
-        try:
-            # CREATE_NO_WINDOW：在 PyInstaller -w（无控制台）模式下，
-            # 防止每次调用 ping.exe 时弹出黑色命令行窗口
-            CREATE_NO_WINDOW = 0x08000000
-            result = sp.run(
-                ['ping', '-n', '1', '-w', '200', ip],
-                stdout=sp.DEVNULL, stderr=sp.DEVNULL,
-                timeout=2,
-                creationflags=CREATE_NO_WINDOW
-            )
-            return ip if result.returncode == 0 else None
-        except Exception:
-            return None
-
-    def _scan(self, ip_prefix, max_hosts=254):
-        """并发 ping 扫描，返回在线 IP 列表"""
-        import concurrent.futures
-        ips = [f'{ip_prefix}.{i}' for i in range(1, max_hosts + 1)]
-        online = []
-        with concurrent.futures.ThreadPoolExecutor(max_workers=50) as executor:
-            results = executor.map(self._ping_once, ips)
-            online = [ip for ip in results if ip is not None]
-        return online
 
 
 class MyThread(QThread):
