@@ -616,84 +616,21 @@ class GameMixin:
 
     def _resolve_n2n_ip_for_multiplayer(self):
         """
-        进入多人大厅前确认虚拟IP。
-        1. 如果启动器已连接n2n（n2n_ip有值），直接返回（由 threads 连接成功时从 edge 日志解析存入）。
-        2. 否则扫描本机所有网卡，找出前三位符合已知虚拟子网的IP（兼容 easyn2n 等第三方工具）。
-           - 只找到一个：直接使用，无需用户确认。
-           - 找到多个：弹出选择框让用户选。
-        3. 一个都没找到，提示用户先联机，返回 None。
-        4. 用户取消选择，返回 None。
+        进入多人大厅前确认启动器自身 edge 分配的虚拟 IP。
+        不再扫描或选择第三方工具的网卡/IP；大厅必须使用启动器连接会话的地址。
         """
-        import socket
-        from PyQt5.QtWidgets import QMessageBox, QInputDialog
+        from PyQt5.QtWidgets import QMessageBox
 
-        # 直接使用启动器连接 n2n 时从 edge 日志解析到的完整虚拟IP
         n2n_ip = getattr(self, 'n2n_ip', None)
         if n2n_ip:
             log_info(f'[game_mixin.py] _resolve_n2n_ip_for_multiplayer: '
                      f'已连接n2n，使用虚拟IP={n2n_ip}', force=True)
             return n2n_ip
 
-        # n2n_ip 为空（可能用 easyn2n 等第三方工具连接），扫描本机网卡
-        log_info('[game_mixin.py] _resolve_n2n_ip_for_multiplayer: '
-                 'n2n_ip 为空，扫描本机网卡寻找虚拟IP', force=True)
-
-        # 获取所有已知虚拟子网前缀
-        known_prefixes = list(getattr(self, 'virture_ip_mapping', {}).values())
-        if not known_prefixes:
-            # 兜底：使用硬编码的已知前缀
-            known_prefixes = ['10.128.22', '10.231.81', '10.140.162', '10.183.221', '10.209.148']
-
-        # 扫描本机所有网卡IP
-        candidate_ips = []
-        try:
-            hostname = socket.gethostname()
-            all_ips = socket.getaddrinfo(hostname, None)
-            seen = set()
-            for item in all_ips:
-                ip = item[4][0]
-                if ip in seen:
-                    continue
-                seen.add(ip)
-                # 只处理 IPv4
-                if ':' in ip:
-                    continue
-                # 检查是否匹配已知虚拟子网前缀
-                for prefix in known_prefixes:
-                    if ip.startswith(prefix + '.'):
-                        candidate_ips.append(ip)
-                        break
-        except Exception as e:
-            log_warning(f'[game_mixin.py] _resolve_n2n_ip_for_multiplayer: 扫描网卡失败 - {e}')
-
-        log_info(f'[game_mixin.py] _resolve_n2n_ip_for_multiplayer: '
-                 f'扫描到候选虚拟IP: {candidate_ips}', force=True)
-
-        if len(candidate_ips) == 1:
-            # 只有一个，直接使用
-            found_ip = candidate_ips[0]
-            log_info(f'[game_mixin.py] _resolve_n2n_ip_for_multiplayer: '
-                     f'自动使用扫描到的虚拟IP={found_ip}', force=True)
-            return found_ip
-
-        if len(candidate_ips) > 1:
-            # 多个候选，让用户选择
-            chosen, ok = QInputDialog.getItem(
-                self, "选择虚拟IP",
-                "检测到多个虚拟网络IP，请选择本次联机使用的IP：",
-                candidate_ips, 0, False
-            )
-            if ok and chosen:
-                log_info(f'[game_mixin.py] _resolve_n2n_ip_for_multiplayer: '
-                         f'用户选择虚拟IP={chosen}', force=True)
-                return chosen
-            return None
-
-        # 一个都没找到，提示用户先联机
         QMessageBox.warning(
             self, "未检测到虚拟网络",
-            "未检测到联机虚拟IP。\n\n"
-            "请先通过启动器或 EasyN2N 等工具连接联机服务器后，再进入多人游戏。"
+            "未检测到启动器联机会话的虚拟 IP。\n\n"
+            "请先通过启动器连接联机服务器，再进入多人游戏。"
         )
         return None
 

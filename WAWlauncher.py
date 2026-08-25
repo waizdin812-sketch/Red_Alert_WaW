@@ -1559,6 +1559,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 关闭时统一保存用户配置
         log_info('[WAWlauncher_1.32.py] closeEvent: 保存用户配置', force=True)
         self.user_config.save_if_dirty()
+
+        # 退出时按用户要求统一清理 WAW 联机服务和 TAP/TUN 网卡；
+        # 连接过程中不执行，避免影响同机运行的其他启动器实例。
+        try:
+            from launcher_lib.core.helpers import reset_all_network_resources
+            reset_all_network_resources()
+        except Exception as exc:
+            log_warning(f'[WAWlauncher_1.32.py] closeEvent: 联机资源清理失败 - {exc}')
         
         if self.game_thread.isRunning():
             self.game_thread.stop()

@@ -645,7 +645,7 @@ def release_ip(adapter_name):
 
 # 清除edge.exe
 def terminate_edge_process_gracefully(server_name):
-    server_name = window.get_server_name(server_name)
+    server_name = getattr(window, '_edge_service_name', window.get_server_name(server_name))
     if window.online_server_level != 0:
         server_name = server_name + '_' + str(window.online_server_level)
     cmd = f'nssm stop {server_name}'
@@ -672,6 +672,25 @@ def init_adapters_ip(virture_ip_mapping):
             logging.info(f'已关闭{server_name}服务')
         return 1
     
+    adapter_names = get_adapter_names_and_ipv4()
+    candidates = []
+    occupied = []
+    for key, info in adapter_names.items():
+        if str(info.get('name', '')).lower().startswith(('tap', 'tun')):
+            ip = str(info.get('ip', '')).strip()
+            # 已配置 IPv4 的虚拟网卡视为可能被其他 edge/实例占用，不能抢占。
+            if ip and not ip.startswith('169.254.') and ip != '0.0.0.0':
+                occupied.append(key)
+            else:
+                candidates.append(key)
+    if candidates:
+        selected = sorted(candidates)[0]
+        logging.info(f'本次 edge 选择空闲虚拟网卡: {selected}; 空闲={candidates}; 已配置={occupied}')
+        return selected
+    logging.warning(f'未检测到空闲 TAP/TUN 网卡；已配置/可能占用={occupied}')
+    return None
+
+    # 旧的全局清理逻辑保留在下方仅作历史参考，不再执行。
     adapter_names = get_adapter_names_and_ipv4()
     adapter_tobe_init = []
     adapter_save_path = window.paths.adapters_txt if window else '.temp/adapters.txt'
@@ -727,6 +746,47 @@ def init_adapters_ip(virture_ip_mapping):
             label = stop_server(temp_sn)
             if label == 0:  # 说明之后的服务都没有
                 break
+
+
+def reset_all_network_resources():
+    """启动器退出时执行的全局联机资源清理。
+
+    该操作会停止已知 WAW edge 服务，并将所有 TAP/TUN 网卡恢复为 DHCP。
+    仅由主启动器关闭流程调用；联机启动阶段不调用，避免破坏同机其他实例。
+    """
+    import subprocess
+
+    def stop_service(name):
+        try:
+            result = subrun(f'nssm status {name}', stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, text=True, shell=True)
+            if 'SERVICE_RUNNING' in result.stdout or 'SERVICE_PAUSED' in result.stdout:
+                subrun(f'nssm stop {name}', shell=True)
+                logging.info(f'退出清理：已停止联机服务 {name}')
+        except Exception as exc:
+            logging.warning(f'退出清理：停止服务 {name} 失败 - {exc}')
+
+    try:
+        if window is not None:
+            for key in window.online_mapping:
+                base = window.get_server_name(key)
+                stop_service(base)
+                for level in range(1, 5):
+                    stop_service(f'{base}_{level}')
+    except Exception as exc:
+        logging.warning(f'退出清理：扫描联机服务失败 - {exc}')
+
+    try:
+        adapters = get_adapter_names_and_ipv4()
+        for adapter_name, info in adapters.items():
+            description = str(info.get('name', ''))
+            if description.lower().startswith(('tap', 'tun')):
+                subrun(f'netsh interface ipv4 set address "{adapter_name}" dhcp',
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                       text=True, shell=True)
+                logging.info(f'退出清理：已重置虚拟网卡 {adapter_name}')
+    except Exception as exc:
+        logging.warning(f'退出清理：重置虚拟网卡失败 - {exc}')
 
 
 # 获取edge.exe当前使用的网卡信息
@@ -817,7 +877,7 @@ def run_click_server():
 
 
 # 建立edge服务
-def establish_server(server_name, server_ip, level=0):
+def establish_server(server_name, server_ip, level=0, adapter_name=None):
     import random, subprocess
     log_info(f'[helpers.py] establish_server: 建立联机服务 server_name={server_name} server_ip={server_ip} level={level}', force=True)
     if level == 4:
@@ -825,7 +885,12 @@ def establish_server(server_name, server_ip, level=0):
         return -1
     if level != 0:
         window.online_server_level = level
-    server_name = window.get_server_name(server_name)
+    base_server_name = window.get_server_name(server_name)
+    service_name = getattr(window, '_edge_service_name', None)
+    if not service_name:
+        service_name = f'{base_server_name}_{os.getpid()}'
+        window._edge_service_name = service_name
+    server_name = service_name
     AppDirectory = window.realpath
     Application_path = os.path.join(AppDirectory, 'edge.exe')
 
@@ -833,16 +898,17 @@ def establish_server(server_name, server_ip, level=0):
 
     name = window.player_id.replace(' ', '')
     # AppParameters = f'-c SJZHBCM1 -l {server_ip} -d "本地连接" -x 1 -I "{name}_{random_number}" -E -z2'
-    AppParameters = f'-c SJZHBCM1 -l {server_ip} -x 1 -I "{name}_{random_number}" -E -z2'
+    device_arg = f' -d "{adapter_name}"' if adapter_name else ''
+    AppParameters = f'-c SJZHBCM1 -l {server_ip}{device_arg} -x 1 -I "{name}_{random_number}" -E -z2'
 
     if server_name == 'SJZHWAW2':
-        AppParameters = f'-c SJZHBCM2 -l {server_ip} -x 1 -I "{name}_{random_number}" -E -z2'
+        AppParameters = f'-c SJZHBCM2 -l {server_ip}{device_arg} -x 1 -I "{name}_{random_number}" -E -z2'
     elif server_name == 'SJZHWAW3':
-        AppParameters = f'-c SJZHBCM3 -l {server_ip} -x 1 -I "{name}_{random_number}" -E -z2'
+        AppParameters = f'-c SJZHBCM3 -l {server_ip}{device_arg} -x 1 -I "{name}_{random_number}" -E -z2'
     elif server_name == 'SJZHWAW4':
-        AppParameters = f'-c SJZHBCM4 -l {server_ip} -x 1 -I "{name}_{random_number}" -E -z2'
+        AppParameters = f'-c SJZHBCM4 -l {server_ip}{device_arg} -x 1 -I "{name}_{random_number}" -E -z2'
     elif server_name == 'SJZHWAWxyz':
-        AppParameters = f'-c RA2WAWN -l {server_ip} -x 1 -I "{name}_{random_number}" -E -z2'
+        AppParameters = f'-c RA2WAWN -l {server_ip}{device_arg} -x 1 -I "{name}_{random_number}" -E -z2'
     logging.info(f'联机命令：edge {AppParameters}')
     AppStdout = os.path.join(AppDirectory, 'server_error.txt')
     logging.info(f'联机日志输出路径：{AppStdout}')

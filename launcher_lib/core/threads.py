@@ -339,7 +339,8 @@ class OnlineThread(QThread):
                 log_info('[threads.py] OnlineThread.run: 已清空 server_error.txt')
             except Exception as _e:
                 log_warning(f'[threads.py] OnlineThread.run: 清空 server_error.txt 失败 - {_e}')
-            establish_server(text, server)
+            adapter_name = init_adapters_ip(virture_ip_mapping)
+            establish_server(text, server, adapter_name=adapter_name)
             time.sleep(3)
 
             # 检查阶段
