@@ -276,6 +276,8 @@ class WikiSyncManager:
         self.branch = getattr(paths, 'wiki_gitee_branch', 'master')
         self.local_dir = getattr(paths, 'wiki_dir', './debug/ra2waw_recursive_dump')
         self.state_path = os.path.join(getattr(paths, 'src_dir', './src'), SYNC_STATE_FILENAME)
+        # 硬编码 token（config 中配置，优先级高于 user_config 存储的 token）
+        self._builtin_token = getattr(paths, 'wiki_gitee_token', '')
 
     # ------------------------------------------------------------------
     # 发布状态（文件内容哈希清单）
@@ -433,11 +435,12 @@ class WikiSyncManager:
             log_warning(f'[wiki_sync.py] _reset_local_git: 本地 git 同步失败（不影响发布结果）- {e}')
 
     def has_token(self):
-        """是否已配置编辑者 token"""
-        return bool(self.user_config.get('wiki_gitee_token', ''))
+        """是否已配置编辑者 token（优先使用 config 硬编码）"""
+        return bool(self._builtin_token or self.user_config.get('wiki_gitee_token', ''))
 
     def get_token(self):
-        return self.user_config.get('wiki_gitee_token', '')
+        """获取 token：优先返回 config 硬编码，其次 user_config 存储的"""
+        return self._builtin_token or self.user_config.get('wiki_gitee_token', '')
 
     def set_token(self, token):
         self.user_config.set('wiki_gitee_token', token)

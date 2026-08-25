@@ -130,9 +130,10 @@ class PathConfig:
         # ============================================================
         # WIKI 同步配置（Gitee 仓库：编辑者上传用 API，其他用户下载用 dulwich git）
         # ============================================================
-        self.wiki_gitee_owner = 'ccworld'      # Gitee 仓库所有者（命名空间），需改成实际账号
-        self.wiki_gitee_repo = 'waw_wiki'      # Gitee 仓库名，需改成实际仓库
+        self.wiki_gitee_owner = 'ccworld'      # Gitee 仓库所有者（命名空间）
+        self.wiki_gitee_repo = 'waw_wiki'      # Gitee 仓库名
         self.wiki_gitee_branch = 'master'      # 默认分支
+        self.wiki_gitee_token = '1fa22cd4409d53fc80ed809eafc52cab'  # 编辑者 Gitee access_token（仅上传时使用）
 
         # ============================================================
         # 远程 URL 配置

@@ -1337,6 +1337,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
         token = self.wiki_sync.get_token()
         if not token:
+            # config 中未硬编码 token，才弹窗让用户手动输入
             from PyQt5.QtWidgets import QInputDialog, QLineEdit
             token, ok = QInputDialog.getText(
                 self, '配置 Gitee Token',
