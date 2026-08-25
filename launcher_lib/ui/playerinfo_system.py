@@ -1592,7 +1592,41 @@ class PlayinfoSystem(QMainWindow):
     def update_stats(self):
         data = self.filter_data()
 
-        total_games = len(data)
+        local_games = len(data)
+        cloud_games = 0
+        cloud_wins = 0
+        if self._user_config is not None:
+            try:
+                cloud_games = int(self._user_config.get('total_battle_games', 0) or 0)
+                cloud_wins = int(self._user_config.get('total_battle_wins', 0) or 0)
+            except (TypeError, ValueError):
+                cloud_games = cloud_wins = 0
+        total_games = cloud_games or local_games
+        # When a country filter is active, derive the aggregate from cloud
+        # slim records so the label follows the selected country as well.
+        selected_country = ''
+        if hasattr(self, 'country_combo'):
+            selected_country = str(self.country_combo.currentText() or '')
+        cloud_records = getattr(self, '_cloud_slim_stats_records', None) or []
+        if cloud_records and selected_country and '全部' not in selected_country:
+            selected_key = self.country_remap.get(selected_country, selected_country) if hasattr(self, 'country_remap') else selected_country
+            selected_aliases = {str(selected_country).strip().casefold(), str(selected_key).strip().casefold()}
+            try:
+                from launcher_lib.core.config import PathConfig
+                for display, info in PathConfig().country_mapping.items():
+                    if str(display).strip().casefold() == str(selected_country).strip().casefold():
+                        selected_aliases.add(str(info.get('eng', '')).strip().casefold())
+            except Exception:
+                pass
+            filtered_cloud = [
+                r for r in cloud_records
+                if (str(r.get('c', '')).strip().casefold() in selected_aliases
+                    or self._country_display_name(r.get('c', '')) == selected_country)
+            ]
+            total_games = len(filtered_cloud)
+            wins = sum(1 for r in filtered_cloud if r.get('v', False))
+        else:
+            wins = cloud_wins if cloud_games else sum(1 for d in data if d.get("victory_label", False))
 
         if total_games == 0:
             self.stat_games.setText("场次\n0")
@@ -1607,7 +1641,6 @@ class PlayinfoSystem(QMainWindow):
         self.stat_games.setText(f"场次\n{total_games}")
 
         # ===== 胜率（先假设有字段）=====
-        wins = sum(1 for d in data if d.get("victory_label", False))
         winrate = wins / total_games * 100
         self.stat_winrate.setText(f"胜率\n{winrate:.1f}%")
         
@@ -1626,7 +1659,7 @@ class PlayinfoSystem(QMainWindow):
                 else:
                     total_values.append(0)
             
-        total_value = sum(total_values) / total_games if total_games > 0 else 0
+        total_value = sum(total_values) / local_games if local_games > 0 else 0
         self.stat_value.setText(f"评分\n{total_value:.2f}")
         
         # ===== 战损比 =====
@@ -1654,7 +1687,7 @@ class PlayinfoSystem(QMainWindow):
         # kd = sum(total_kills) / total_games if total_games > 0 else 0
         self.stat_kd.setText(f"战损比\n{kd:.2f}")
 
-        loss = sum(total_losses) / total_games
+        loss = sum(total_losses) / local_games if local_games > 0 else 0
         self.stat_loss.setText(f"损失价值\n{loss:.2f}")
 
         total_times = []

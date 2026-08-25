@@ -295,8 +295,14 @@ class KanbanniangMixin:
             if st and st not in seen:
                 seen.add(st)
                 deduped.append(d)
-        total_games = len(deduped)
-        total_wins = sum(1 for d in deduped if d.get('victory_label', False))
+        local_games = len(deduped)
+        local_wins = sum(1 for d in deduped if d.get('victory_label', False))
+        # The DAT file is intentionally capped (currently 10 records). Never
+        # let that local cap overwrite larger cloud aggregates.
+        cached_games = int(self.user_config.get('total_battle_games', 0) or 0)
+        cached_wins = int(self.user_config.get('total_battle_wins', 0) or 0)
+        total_games = max(local_games, cached_games)
+        total_wins = max(local_wins, cached_wins)
         max_score = 0
         for d in deduped:
             for key in d.get('gameover_player_info') or {}:
@@ -682,6 +688,10 @@ class KanbanniangMixin:
                 if win is not None:
                     win.update_sign_in_days(self.sign_in_days)
                     self._sync_signin_button_state(win)
+                    # Cloud progress is applied asynchronously; refresh the
+                    # aggregate battle statistics after the values are stored.
+                    if hasattr(win, 'update_stats'):
+                        win.update_stats()
             except Exception as e:
                 log_warning(f'[kanbanniang_mixin.py] _async_sync_personal_center: 刷新签到UI失败 - {e}')
 
@@ -783,8 +793,23 @@ class KanbanniangMixin:
             def run(self):
                 progress = None
                 try:
-                    from launcher_lib.core.supabase_client import get_or_init_user_progress
+                    from launcher_lib.core.supabase_client import (
+                        get_or_init_user_progress, download_battle_records_slim,
+                    )
                     progress = get_or_init_user_progress(user_code)
+                    # Repair stale progress rows that were previously written
+                    # from the local 10-record DAT cap.
+                    records = download_battle_records_slim(user_code)
+                    if progress is not None and records:
+                        cloud_games = int(progress.get('total_games', 0) or 0)
+                        cloud_wins = int(progress.get('total_wins', 0) or 0)
+                        record_games = len(records)
+                        record_wins = sum(1 for r in records if r.get('v', False))
+                        progress = dict(progress)
+                        progress['total_games'] = max(cloud_games, record_games)
+                        progress['total_wins'] = max(cloud_wins, record_wins)
+                    if progress is not None:
+                        progress['_slim_records'] = records or []
                 except Exception as e:
                     log_error(f'[kanbanniang_mixin.py] _sync_progress_from_cloud_async: 拉取云端进度异常 - {e}')
                     progress = None
@@ -799,6 +824,9 @@ class KanbanniangMixin:
                     cloud_games = progress.get('total_games', 0)
                     cloud_wins = progress.get('total_wins', 0)
                     cloud_score = progress.get('max_score', 0)
+                    record_win = getattr(outer, 'record_system_window', None)
+                    if record_win is not None:
+                        record_win._cloud_slim_stats_records = progress.get('_slim_records') or []
                     cloud_last_sign = progress.get('last_sign_date') or ''
                     outer.sign_in_days = cloud_days
                     outer.user_config.set('sign_in_days', cloud_days)

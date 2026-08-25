@@ -1092,8 +1092,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         import functools
         from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
+        wiki_home = '/pages/1-%E4%B8%96%E7%95%8C%E6%88%98%E7%81%ABWiki%20Wiki/index.html'
         if self._wiki_server is not None:
-            return f'http://127.0.0.1:{self._wiki_server_port}/index.html'
+            return f'http://127.0.0.1:{self._wiki_server_port}{wiki_home}'
 
         wiki_dir = getattr(self.paths, 'wiki_dir', None)
         if not wiki_dir or not os.path.isdir(wiki_dir):
@@ -1137,7 +1138,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._wiki_server = server
         threading.Thread(target=server.serve_forever, daemon=True).start()
         log_info(f'[WAWlauncher.py] _ensure_wiki_server: 本地 WIKI 服务器已启动，端口 {self._wiki_server_port}')
-        return f'http://127.0.0.1:{self._wiki_server_port}/index.html'
+        return f'http://127.0.0.1:{self._wiki_server_port}{wiki_home}'
 
     def _embed_waw_wiki(self):
         """嵌入WAW WIKI页面（内嵌网页浏览器，加载本地离线 WIKI）"""

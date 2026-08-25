@@ -125,7 +125,7 @@ class PathConfig:
         # ============================================================
         # 离线 WIKI 资源（本地 HTML 静态站点，替换 fandom 在线页）
         # ============================================================
-        self.wiki_dir = './temp/waw_wiki'   # 离线 WIKI 站点根目录（含 index.html / pages / images）
+        self.wiki_dir = './.temp/waw_wiki'   # 离线 WIKI 站点根目录（含 index.html / pages / images）
 
         # ============================================================
         # 远程 URL 配置
