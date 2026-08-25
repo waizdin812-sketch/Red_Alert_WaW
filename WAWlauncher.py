@@ -380,6 +380,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             # 让 MIX/单人窗口预加载先完成，更新窗口随后再创建，避免两个重型
             # UI 构造任务在同一首帧事件循环中互相重入。
             QtCore.QTimer.singleShot(100, self._preload_game_update)
+            # 启动后延迟 5 秒，静默后台检查 WIKI 更新（仅本地已有 clone 时触发）
+            QtCore.QTimer.singleShot(5000, self._auto_wiki_pull_if_cloned)
 
     def _apply_fixed_screen_size(self):
         """按设计宽高比固定窗口，使其面积约占可用区域的二分之一。
@@ -1165,44 +1167,105 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         return f'http://127.0.0.1:{self._wiki_server_port}{wiki_home}'
 
     def _embed_waw_wiki(self):
-        """嵌入WAW WIKI页面（内嵌网页浏览器，加载本地离线 WIKI）"""
+        """嵌入WAW WIKI页面（内嵌网页浏览器，加载本地离线 WIKI）
+
+        若本地 wiki 目录不存在，自动在后台触发首次 git clone，
+        clone 完成后再启动本地服务器并加载页面。
+        """
         self.sound_play()
         try:
-            # from PyQt5.QtWebEngineWidgets import QWebEngineView
             from PyQt5.QtCore import QUrl
             self.kbn_frame.hide()
 
-            # 优先加载本地离线 WIKI；服务器未就绪或目录缺失时回退到 fandom 在线页
-            wiki_url = self._ensure_wiki_server()
-            if not wiki_url:
-                wiki_url = 'https://ra2waw.fandom.com/zh/wiki/%E4%B8%96%E7%95%8C%E6%88%98%E7%81%ABWiki_Wiki'
-                log_warning('[WAWlauncher.py] _embed_waw_wiki: 本地离线 WIKI 不可用，回退到 fandom 在线页')
+            wiki_dir = getattr(self.paths, 'wiki_dir', None)
+            local_missing = not wiki_dir or not os.path.isdir(wiki_dir)
 
-            # 创建 WebEngineView 作为一个独立的 QWidget 传递给 _create_embed_page
-            wiki_widget = QWidget()
-            wiki_layout = QVBoxLayout(wiki_widget)
-            wiki_layout.setContentsMargins(0, 0, 0, 0)
-            wiki_layout.setSpacing(0)
+            if local_missing:
+                # 本地 wiki 目录不存在，先显示"正在下载"占位页，后台 clone
+                self._embed_waw_wiki_loading()
+                return
 
-            self._wiki_webview = QWebEngineView()
-            self._wiki_webview.setUrl(QUrl(wiki_url))
-            wiki_layout.addWidget(self._wiki_webview)
+            # 本地目录存在，直接启动服务器并加载
+            self._embed_waw_wiki_load_page()
 
-            # 顶部按钮：所有用户可「同步最新」；内测成员额外可「发布更改」
-            extra_buttons = [('同步最新', self._wiki_sync_pull_clicked)]
-            if getattr(self, 'is_inner', False):
-                extra_buttons.append(('发布更改', self._wiki_sync_push_clicked))
-
-            self._create_embed_page(wiki_widget, self._waw_wiki_embed_layout,
-                                    self._waw_wiki_embed_page, 'WAW WIKI',
-                                    extra_buttons=extra_buttons)
-            self._main_stack.setCurrentIndex(5)
         except ImportError:
             log_error('[WAWlauncher.py] _embed_waw_wiki: PyQt5.QtWebEngineWidgets 不可用')
             QMessageBox.warning(self, '缺少组件', 'WAW WIKI 需要 QtWebEngine 组件支持，请安装 PyQtWebEngine。')
         except Exception as e:
             log_error(f'[WAWlauncher.py] _embed_waw_wiki: {e}')
             logging.critical(traceback.format_exc())
+
+    def _embed_waw_wiki_loading(self):
+        """显示「正在下载 WIKI」占位页，并在后台触发首次 git clone。"""
+        from PyQt5.QtCore import QUrl
+
+        # 构建占位 widget（显示下载提示）
+        wiki_widget = QWidget()
+        wiki_layout = QVBoxLayout(wiki_widget)
+        wiki_layout.setContentsMargins(0, 0, 0, 0)
+        wiki_layout.setSpacing(0)
+
+        tip_label = QLabel(
+            '<div style="color:#FFD400; font:14pt \'Microsoft YaHei\'; text-align:center; margin-top:80px;">'
+            '正在首次下载离线 WIKI，请稍候…<br>'
+            '<span style="font-size:11pt; color:#aaa;">下载完成后将自动加载</span>'
+            '</div>'
+        )
+        tip_label.setAlignment(Qt.AlignCenter)
+        tip_label.setStyleSheet('background: transparent;')
+        wiki_layout.addWidget(tip_label, 1)
+
+        extra_buttons = [('同步最新', self._wiki_sync_pull_clicked)]
+        if getattr(self, 'is_inner', False):
+            extra_buttons.append(('发布更改', self._wiki_sync_push_clicked))
+
+        self._create_embed_page(wiki_widget, self._waw_wiki_embed_layout,
+                                self._waw_wiki_embed_page, 'WAW WIKI',
+                                extra_buttons=extra_buttons)
+        self._main_stack.setCurrentIndex(5)
+
+        # 后台 clone（复用已有的 pull 信号机制）
+        if getattr(self, '_wiki_sync_running', False):
+            return
+        self._wiki_sync_running = True
+        log_info('[WAWlauncher.py] _embed_waw_wiki_loading: 本地 WIKI 不存在，开始后台首次 clone')
+
+        def _worker():
+            try:
+                ok, msg = self.wiki_sync.pull()
+                self._wiki_sync_finished.emit('pull_and_open', ok, msg)
+            except Exception as e:
+                self._wiki_sync_finished.emit('pull_and_open', False, str(e))
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _embed_waw_wiki_load_page(self):
+        """本地 wiki 目录已就绪，启动服务器并嵌入 WebView。"""
+        from PyQt5.QtCore import QUrl
+
+        wiki_url = self._ensure_wiki_server()
+        if not wiki_url:
+            # 服务器启动失败（极少见），此时才真正回退 fandom
+            wiki_url = 'https://ra2waw.fandom.com/zh/wiki/%E4%B8%96%E7%95%8C%E6%88%98%E7%81%ABWiki_Wiki'
+            log_warning('[WAWlauncher.py] _embed_waw_wiki_load_page: 本地服务器启动失败，回退到 fandom 在线页')
+
+        wiki_widget = QWidget()
+        wiki_layout = QVBoxLayout(wiki_widget)
+        wiki_layout.setContentsMargins(0, 0, 0, 0)
+        wiki_layout.setSpacing(0)
+
+        self._wiki_webview = QWebEngineView()
+        self._wiki_webview.setUrl(QUrl(wiki_url))
+        wiki_layout.addWidget(self._wiki_webview)
+
+        extra_buttons = [('同步最新', self._wiki_sync_pull_clicked)]
+        if getattr(self, 'is_inner', False):
+            extra_buttons.append(('发布更改', self._wiki_sync_push_clicked))
+
+        self._create_embed_page(wiki_widget, self._waw_wiki_embed_layout,
+                                self._waw_wiki_embed_page, 'WAW WIKI',
+                                extra_buttons=extra_buttons)
+        self._main_stack.setCurrentIndex(5)
 
     # ============================================================
     # WIKI 同步（编辑者发布 / 其他用户同步）
@@ -1260,7 +1323,20 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     def _on_wiki_sync_finished(self, action, success, message):
         """WIKI 同步完成回调（主线程）"""
         self._wiki_sync_running = False
-        if action == 'pull':
+        if action == 'pull_and_open':
+            # 首次 clone 完成后，自动加载 WIKI 页面
+            if success:
+                log_info('[WAWlauncher.py] _on_wiki_sync_finished: 首次 clone 完成，加载 WIKI 页面')
+                try:
+                    self._embed_waw_wiki_load_page()
+                except Exception as e:
+                    log_error(f'[WAWlauncher.py] _on_wiki_sync_finished: 加载 WIKI 页面失败 - {e}')
+                    QMessageBox.warning(self, '加载 WIKI', f'WIKI 下载成功，但加载页面失败：{e}')
+            else:
+                QMessageBox.warning(self, '下载 WIKI',
+                                    f'首次下载 WIKI 失败：{message}\n\n'
+                                    '请检查网络后点击「同步最新」重试。')
+        elif action == 'pull':
             if success:
                 if getattr(self, '_wiki_webview', None) is not None:
                     try:
@@ -1275,6 +1351,40 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 QMessageBox.information(self, '发布 WIKI', message)
             else:
                 QMessageBox.warning(self, '发布 WIKI', message)
+
+    def _auto_wiki_pull_if_cloned(self):
+        """启动后静默后台检查 WIKI 更新。
+
+        仅当本地已有 git clone（.git 目录存在）时才触发，
+        首次 clone 由用户手动点击 WIKI 页面触发，不在此处处理。
+        完全静默：不弹任何提示，不阻塞 UI。
+        """
+        wiki_dir = getattr(self.paths, 'wiki_dir', None)
+        if not wiki_dir:
+            return
+        git_dir = os.path.join(wiki_dir, '.git')
+        if not os.path.isdir(git_dir):
+            # 本地尚未 clone，跳过
+            return
+        if getattr(self, '_wiki_sync_running', False):
+            return
+
+        self._wiki_sync_running = True
+        log_info('[WAWlauncher.py] _auto_wiki_pull_if_cloned: 后台静默检查 WIKI 更新')
+
+        def _worker():
+            try:
+                ok, msg = self.wiki_sync.pull()
+                if ok:
+                    log_info(f'[WAWlauncher.py] _auto_wiki_pull_if_cloned: WIKI 静默更新完成 - {msg}')
+                else:
+                    log_warning(f'[WAWlauncher.py] _auto_wiki_pull_if_cloned: WIKI 静默更新失败 - {msg}')
+            except Exception as e:
+                log_warning(f'[WAWlauncher.py] _auto_wiki_pull_if_cloned: 异常 - {e}')
+            finally:
+                self._wiki_sync_running = False
+
+        threading.Thread(target=_worker, daemon=True).start()
 
     def _embed_waw_global_data(self):
         """嵌入WAW总体数据"""
