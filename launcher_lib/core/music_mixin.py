@@ -41,11 +41,87 @@ class MusicMixin:
             self.user_config.set('music_state', self.music_state)
             self.user_config.save_if_dirty()
             self.ui.pushButton_52.setText(_translate("MainWindow", new_text))
+            if hasattr(self, '_music_play_button'):
+                self._music_play_button.setText('暂停' if self.music_state else '播放')
         except Exception as e:
             log_error('[music_mixin.py] MusicMixin.music_pause: 音乐播放/暂停出错')
             logging.error('music_pause error')
             logging.critical(repr(e))
             error_msg(e)
+
+    def _persist_music_state(self):
+        """Persist the shared background/player state without showing a dialog."""
+        self.user_config.set('music_state', self.music_state)
+        self.user_config.save_if_dirty()
+
+    def _music_playlist_mode_changed(self, mode):
+        """Apply the user-facing playlist mode to the shared playlist."""
+        modes = {
+            '顺序播放': QtMultimedia.QMediaPlaylist.Sequential,
+            '随机播放': QtMultimedia.QMediaPlaylist.Random,
+            '单曲循环': QtMultimedia.QMediaPlaylist.CurrentItemInLoop,
+        }
+        self.playerlist.setPlaybackMode(modes.get(mode, QtMultimedia.QMediaPlaylist.Sequential))
+
+    def _music_player_track_changed(self, index):
+        if not hasattr(self, '_music_track_label') or index < 0:
+            return
+        media = self.playerlist.media(index)
+        title = os.path.basename(media.canonicalUrl().toLocalFile()) if media else ''
+        self._music_track_label.setText(title or '暂无音乐')
+
+    def _music_player_toggle(self):
+        if self.player.state() == QtMultimedia.QMediaPlayer.PlayingState:
+            self.player.pause()
+            self.music_state = 0
+        else:
+            self.player.play()
+            self.music_state = 1
+        self._persist_music_state()
+        self._music_play_button.setText('暂停' if self.music_state else '播放')
+
+    def _music_player_previous(self):
+        self.playerlist.previous()
+        self.player.play()
+        self.music_state = 1
+        self._music_play_button.setText('暂停')
+
+    def _music_player_next(self):
+        self.playerlist.next()
+        self.player.play()
+        self.music_state = 1
+        self._music_play_button.setText('暂停')
+
+    def _init_today_music_player(self):
+        """Insert the controllable player below today's quote."""
+        if getattr(self, '_today_music_player_ready', False):
+            return
+        from PyQt5.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton
+        frame = QFrame(self.ui.tab_4)
+        frame.setObjectName('todayMusicPlayer')
+        frame.setStyleSheet('QFrame#todayMusicPlayer { background: rgba(20, 8, 8, 210); border: 1px solid rgba(255, 190, 80, 150); border-radius: 8px; } QLabel { color: #ffe6a3; } QPushButton, QComboBox { color: #fff; background: rgba(120, 20, 20, 220); border: 1px solid #d99a45; border-radius: 4px; padding: 5px 10px; }')
+        row = QHBoxLayout(frame)
+        row.setContentsMargins(12, 8, 12, 8)
+        row.addWidget(QLabel('♫'))
+        self._music_track_label = QLabel('暂无音乐')
+        self._music_track_label.setMinimumWidth(180)
+        row.addWidget(self._music_track_label, 1)
+        self._music_play_button = QPushButton('暂停' if self.music_state else '播放')
+        self._music_play_button.clicked.connect(self._music_player_toggle)
+        row.addWidget(self._music_play_button)
+        for text, slot in [('上一首', self._music_player_previous), ('下一首', self._music_player_next)]:
+            button = QPushButton(text)
+            button.clicked.connect(slot)
+            row.addWidget(button)
+        mode = QComboBox()
+        mode.addItems(['顺序播放', '随机播放', '单曲循环'])
+        mode.currentTextChanged.connect(self._music_playlist_mode_changed)
+        row.addWidget(mode)
+        self.ui.verticalLayout_10.insertWidget(self.ui.verticalLayout_10.indexOf(self.ui.label_24) + 1, frame)
+        self.playerlist.currentIndexChanged.connect(self._music_player_track_changed)
+        self._music_playlist_mode_changed(mode.currentText())
+        self._music_player_track_changed(self.playerlist.currentIndex())
+        self._today_music_player_ready = True
 
     def switch_muisc(self):
         log_info('[music_mixin.py] MusicMixin.switch_muisc: 切换自定义音乐')

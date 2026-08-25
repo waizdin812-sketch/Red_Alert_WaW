@@ -534,7 +534,8 @@ class CountryMixin:
             file = QUrl.fromLocalFile(temp)
             content = QtMultimedia.QMediaContent(file)
             self.playerlist.addMedia(content)
-        self.playerlist.setPlaybackMode(QtMultimedia.QMediaPlaylist.Loop)
+        # 播放模式由今日推荐页播放器控制，默认顺序播放。
+        self.playerlist.setPlaybackMode(QtMultimedia.QMediaPlaylist.Sequential)
         self.player.setPlaylist(self.playerlist)
 
         if self.music_state:
@@ -573,5 +574,6 @@ class CountryMixin:
 
         #设置宣言
         self.ui.label_24.setText(_translate("MainWindow", dec1[dec1_index]))
+        self._init_today_music_player()
         self.ui.label_24.setWordWrap(True)
         self.ui.label_24.setAlignment(QtCore.Qt.AlignTop)
