@@ -337,9 +337,28 @@ class WikiSyncManager:
     def pull(self):
         """同步最新 WIKI 内容（dulwich clone / pull）。
 
+        pull 前先检查本地是否有未发布的改动：
+        - 有改动：跳过 reset --hard，返回警告，保护本地编辑内容不被覆盖。
+        - 无改动：正常 reset --hard，与远程保持一致。
+
         返回 (bool, str)：是否成功、结果描述。
         """
         try:
+            # 兼容旧版本或状态文件损坏的已有 clone：先以当前工作区建立基线，
+            # 否则所有文件都会被误判为新增，导致后续 pull 永久被阻断。
+            if os.path.isdir(os.path.join(self.local_dir, '.git')) and not os.path.exists(self.state_path):
+                self._save_state(self._collect_files())
+            # 检查本地是否有未发布的改动
+            added, modified, deleted, _ = self._scan_changes()
+            has_local_changes = bool(added or modified or deleted)
+            if has_local_changes:
+                detail = f'新增 {len(added)}，修改 {len(modified)}，删除 {len(deleted)}'
+                log_warning(f'[wiki_sync.py] pull: 本地有未发布改动（{detail}），跳过同步以保护本地内容')
+                return False, (
+                    f'本地有未发布的改动（{detail}），已跳过自动同步。\n'
+                    '请先点击「发布更改」将改动上传，再同步最新版本。'
+                )
+
             syncer = WikiGitSyncer(self.owner, self.repo, self.branch, self.local_dir)
             syncer.sync()
             # 重建发布状态，使其与远程一致

@@ -1293,12 +1293,16 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             if home_url:
                 self._wiki_webview.setUrl(QUrl(home_url))
 
+        def _wiki_edit():
+            self._wiki_edit_clicked()
+
         extra_buttons = [
             ('← 后退', _wiki_go_back),
             ('🏠 主页', _wiki_go_home),
             ('同步最新', self._wiki_sync_pull_clicked),
         ]
         if getattr(self, 'is_inner', False):
+            extra_buttons.append(('✏️ 编辑', _wiki_edit))
             extra_buttons.append(('发布更改', self._wiki_sync_push_clicked))
 
         self._create_embed_page(wiki_widget, self._waw_wiki_embed_layout,
@@ -1325,6 +1329,39 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 self._wiki_sync_finished.emit('pull', False, str(e))
 
         threading.Thread(target=_worker, daemon=True).start()
+
+    def _wiki_edit_clicked(self):
+        """点击「✏️ 编辑」：打开所见即所得 WIKI 编辑器（仅内测成员）。"""
+        if not getattr(self, 'is_inner', False):
+            QMessageBox.warning(self, '编辑 WIKI', '仅内测成员可编辑 WIKI 内容。')
+            return
+        try:
+            from launcher_lib.ui.wiki_editor import WikiEditorDialog
+        except ImportError as e:
+            QMessageBox.warning(self, '编辑 WIKI', f'编辑器组件加载失败：{e}')
+            return
+
+        wiki_dir = getattr(self.paths, 'wiki_dir', None)
+        if not wiki_dir or not os.path.isdir(wiki_dir):
+            QMessageBox.warning(self, '编辑 WIKI', '本地 WIKI 目录不存在，请先同步最新内容。')
+            return
+
+        # 获取当前 WebView 正在浏览的 URL
+        current_url = ''
+        if getattr(self, '_wiki_webview', None) is not None:
+            try:
+                current_url = self._wiki_webview.url().toString()
+            except Exception:
+                pass
+
+        dlg = WikiEditorDialog(wiki_dir, current_url, parent=self)
+        dlg.exec_()
+        # 编辑器关闭后，刷新 WebView 以显示最新内容
+        if getattr(self, '_wiki_webview', None) is not None:
+            try:
+                self._wiki_webview.reload()
+            except Exception:
+                pass
 
     def _wiki_sync_push_clicked(self):
         """点击「发布更改」：编辑者通过 Gitee API 发布本地改动"""
@@ -1398,6 +1435,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         仅当本地已有 git clone（.git 目录存在）时才触发，
         首次 clone 由用户手动点击 WIKI 页面触发，不在此处处理。
         完全静默：不弹任何提示，不阻塞 UI。
+
+        wiki_sync.pull() 内部会先检查本地是否有未发布的改动，
+        有改动时跳过 reset --hard 并记录警告，不会覆盖本地编辑内容。
         """
         wiki_dir = getattr(self.paths, 'wiki_dir', None)
         if not wiki_dir:
