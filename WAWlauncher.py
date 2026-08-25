@@ -1130,6 +1130,28 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         class _WikiHTTPRequestHandler(SimpleHTTPRequestHandler):
             """在返回 HTML 时注入红警风格样式表，统一所有离线页面外观。"""
             _CSS_TAG = '<link rel="stylesheet" href="/ra2waw_wiki.css">'
+            # 注入 JS：拦截所有指向 fandom.com / auth.fandom.com 的外链，阻止跳转；
+            # 同时隐藏 MediaWiki 编辑按钮（mw-editsection）
+            _JS_TAG = (
+                '<script>'
+                '(function(){'
+                # 隐藏编辑按钮
+                'var style=document.createElement("style");'
+                'style.textContent=".mw-editsection{display:none!important;}";'
+                'document.head.appendChild(style);'
+                # 拦截 fandom 外链
+                'document.addEventListener("click",function(e){'
+                'var el=e.target;'
+                'while(el&&el.tagName!=="A")el=el.parentElement;'
+                'if(!el)return;'
+                'var href=el.getAttribute("href")||"";'
+                'if(href.indexOf("fandom.com")!==-1||href.indexOf("wikia.com")!==-1){'
+                'e.preventDefault();e.stopPropagation();'
+                '}'
+                '},true);'
+                '})();'
+                '</script>'
+            )
 
             def do_GET(self):
                 path = self.path.split('?', 1)[0].split('#', 1)[0]
@@ -1148,6 +1170,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                     text = raw.decode('utf-8', errors='replace')
                     if self._CSS_TAG not in text:
                         text = text.replace('</head>', self._CSS_TAG + '</head>')
+                    if self._JS_TAG not in text:
+                        text = text.replace('</body>', self._JS_TAG + '</body>')
+                        if '</body>' not in text:
+                            text = text + self._JS_TAG
                     body = text.encode('utf-8')
                     self.send_response(200)
                     self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -1258,7 +1284,20 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._wiki_webview.setUrl(QUrl(wiki_url))
         wiki_layout.addWidget(self._wiki_webview)
 
-        extra_buttons = [('同步最新', self._wiki_sync_pull_clicked)]
+        def _wiki_go_back():
+            if self._wiki_webview.history().canGoBack():
+                self._wiki_webview.back()
+
+        def _wiki_go_home():
+            home_url = self._ensure_wiki_server()
+            if home_url:
+                self._wiki_webview.setUrl(QUrl(home_url))
+
+        extra_buttons = [
+            ('← 后退', _wiki_go_back),
+            ('🏠 主页', _wiki_go_home),
+            ('同步最新', self._wiki_sync_pull_clicked),
+        ]
         if getattr(self, 'is_inner', False):
             extra_buttons.append(('发布更改', self._wiki_sync_push_clicked))
 
