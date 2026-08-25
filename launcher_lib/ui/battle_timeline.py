@@ -139,6 +139,9 @@ def _timeline_player_options(data):
     for key, record in records.items():
         if not isinstance(record, dict):
             continue
+        player_type = str(record.get('player_type') or '').strip().casefold()
+        if player_type not in ('computer', '<human player>'):
+            continue
         is_current = key == current_key or bool(record.get('is_current_player_controlled'))
         if is_current:
             role = '玩家自己'
@@ -149,7 +152,11 @@ def _timeline_player_options(data):
             # Older records do not contain alliance/team metadata. They can
             # still be selected individually, but cannot safely be called an ally.
             role = '对手'
-        name = str(record.get('player_name') or record.get('country') or key)
+        # AI names are difficulty labels in player_name; country is the
+        # meaningful per-player identity and is already localized in newer
+        # records.  Prefer it for opponents to avoid repeated labels.
+        name = str((record.get('country') or record.get('player_name') or key)
+                   if role == '瀵规墜' else (record.get('player_name') or record.get('country') or key))
         options.append({'key': key, 'label': f'{role} · {name}', 'role': role})
     options.sort(key=lambda item: (0 if item['role'] == '玩家自己' else 1 if item['role'] == '队友' else 2, item['label']))
     return options

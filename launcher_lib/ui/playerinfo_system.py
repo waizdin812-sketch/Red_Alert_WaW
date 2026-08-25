@@ -1304,7 +1304,8 @@ class PlayinfoSystem(QMainWindow):
 
     def _country_key(self, country):
         """Return the canonical rules country key for old/new record values."""
-        value = str(country or '').strip()
+        # Control bytes from an invalid memory string are not Chinese text.
+        value = ''.join(ch for ch in str(country or '') if ch.isprintable()).strip()
         if not value:
             return ''
 
@@ -1321,7 +1322,7 @@ class PlayinfoSystem(QMainWindow):
 
     def _country_display_name(self, country):
         """Resolve a record country safely, preserving unknown localized names."""
-        value = str(country or '').strip()
+        value = ''.join(ch for ch in str(country or '') if ch.isprintable()).strip()
         if not value:
             return '未知国家'
 
@@ -1927,8 +1928,7 @@ class PlayinfoSystem(QMainWindow):
         if not rows:
             self._add_score_placeholder('该对局无玩家分数数据')
             return
-        for row in rows:
-            self._score_display_layout.addWidget(self._create_score_card(row))
+        self._score_display_layout.addWidget(self._create_score_table(rows))
         self._score_display_layout.addStretch()
 
     def _clear_score_display(self):
@@ -1987,6 +1987,45 @@ class PlayinfoSystem(QMainWindow):
         layout.addLayout(grid)
         return card
 
+    def _create_score_table(self, rows):
+        """Render one header row followed by exactly one row per player."""
+        role_colors = {'玩家自己': '#4fc3f7', '队友': '#81c784', 'AI': '#ffb74d'}
+        table = QFrame()
+        table.setObjectName('scoreTable')
+        table.setStyleSheet("""
+            QFrame#scoreTable { background: rgba(40, 18, 18, 0.78); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; }
+            QFrame#scoreTable QLabel { background: transparent; color: #e8e8f0; font: 12pt 'Microsoft YaHei'; }
+            QFrame#scoreTable QLabel#scoreHeader { color: #a0a0c0; font-weight: bold; }
+        """)
+        grid = QGridLayout(table)
+        grid.setContentsMargins(10, 8, 10, 8)
+        grid.setHorizontalSpacing(12)
+        grid.setVerticalSpacing(4)
+        headers = ['玩家', '建造', '损失', '摧毁', '采矿', '建造价值', '损失价值', '摧毁价值', '总分']
+        for col, header in enumerate(headers):
+            label = QLabel(header)
+            label.setObjectName('scoreHeader')
+            label.setAlignment(Qt.AlignLeft if col == 0 else Qt.AlignCenter)
+            grid.addWidget(label, 0, col)
+        for row_idx, row in enumerate(rows, 1):
+            values = [
+                f"{row['name']}", f"{row['build_num']:,}", f"{row['lost_num']:,}",
+                f"{row['destroy_num']:,}", f"{row['mining_score']:,}", f"{row['build_value']:,}",
+                f"{row['loss_value']:,}", f"{row['kill_score']:,}", f"{row['total_score']:,}",
+            ]
+            for col, value in enumerate(values):
+                label = QLabel(value)
+                label.setAlignment(Qt.AlignLeft if col == 0 else Qt.AlignCenter)
+                if col == 0:
+                    label.setStyleSheet(f"color: {role_colors.get(row['role'], '#e8e8f0')}; font-weight: bold;")
+                elif col == len(values) - 1:
+                    label.setStyleSheet("color: #FFD700; font-weight: bold;")
+                grid.addWidget(label, row_idx, col)
+        grid.setColumnStretch(0, 3)
+        for col in range(1, len(headers)):
+            grid.setColumnStretch(col, 1)
+        return table
+
     @staticmethod
     def _last_trend_value(trend):
         """取阶梯趋势序列的最终值"""
@@ -2039,7 +2078,9 @@ class PlayinfoSystem(QMainWindow):
         for key, record in player_records.items():
             if not isinstance(record, dict):
                 continue
-            name = str(record.get('player_name') or record.get('country') or key)
+            player_type = str(record.get('player_type') or '').strip().casefold()
+            if player_type not in ('computer', '<human player>'):
+                continue
             is_current = bool(record.get('is_current_player_controlled'))
             is_human = bool(record.get('is_human'))
             if is_current:
@@ -2048,8 +2089,14 @@ class PlayinfoSystem(QMainWindow):
                 role = '队友'
             else:
                 role = 'AI'
+            # AI player_name is usually only a difficulty label (and repeats).
+            # Use the country display name as the stable, meaningful label.
+            lookup_name = str(record.get('player_name') or record.get('country') or key)
+            name = (self._country_display_name(record.get('country'))
+                    if role == 'AI' else lookup_name)
 
-            go = gameover_info.get(name) or {}
+            # gameover_player_info is keyed by the original player_name.
+            go = gameover_info.get(lookup_name) or gameover_info.get(name) or {}
             build_num = int(go.get('build_num', 0) or 0)
             lost_num = int(go.get('lost_num', 0) or 0)
             destroy_num = int(go.get('destroy_num', 0) or 0)
