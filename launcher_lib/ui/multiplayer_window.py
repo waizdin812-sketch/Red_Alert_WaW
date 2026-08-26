@@ -498,7 +498,7 @@ class MultiPlayerWindow(QDialog):
         _avail = _screen.availableGeometry()
         _w = max(1080, int(_avail.width() * 0.82))
         _h = max(800, int(_avail.height() * 0.82))
-        self.setMinimumSize(1080, 800)
+        self.setMinimumSize(0, 0)
         self.resize(_w, _h)
         # 居中显示
         self.move(_avail.x() + (_avail.width() - _w) // 2,
@@ -555,14 +555,8 @@ class MultiPlayerWindow(QDialog):
             return
 
         if parent_n2n_ip is None and not self._my_n2n_ip:
-            logging.warning('[MultiPlayerWindow] 检测到 n2n 已断开（n2n_ip=None），关闭多人大厅')
-            self._net_check_timer.stop()
-            _msg_warning(
-                self, "网络已断开",
-                "检测到虚拟网络已断开连接。\n\n"
-                "请重新连接联机服务器后再进入多人游戏大厅。"
-            )
-            self.close()
+            # 初始进入时 n2n_ip 本就为 None（未连接模式），属于正常情况，跳过断线检查
+            logging.debug('[MultiPlayerWindow] parent.n2n_ip=None 且 _my_n2n_ip=None，未连接模式，跳过断线检查')
             return
 
         # parent.n2n_ip 有值时，检查是否与窗口持有的IP一致（防止切换服务器后IP变化）
@@ -974,6 +968,16 @@ class MultiPlayerWindow(QDialog):
         main_splitter.setStretchFactor(1, 3)
 
         page_layout.addWidget(main_splitter, stretch=1)
+
+        # 未连接时禁用操作按钮，并显示提示条
+        if not self._my_n2n_ip:
+            self._btn_create_room.setEnabled(False)
+            self._btn_refresh.setEnabled(False)
+            self._btn_join_room.setEnabled(False)
+            self._room_name_input.setEnabled(False)
+            self._lobby_chat_input.setEnabled(False)
+            self._lobby_status.setText('⚠️ 未连接联机服务器，请先进入多人联机页面点击「连接」')
+            self._lobby_status.setStyleSheet('color: #FF6666; font-size: 10pt;')
 
         return page
 
@@ -1412,6 +1416,9 @@ class MultiPlayerWindow(QDialog):
         logging.info(f'[MultiPlayerWindow] 启动大厅玩家发现: UDP5000, '
                      f'my_name={self.player_name}, my_ip={self._my_n2n_ip}, '
                      f'broadcast={broadcast_addr}')
+        if not self._my_n2n_ip:
+            logging.warning('[MultiPlayerWindow] 未连接虚拟网络，跳过大厅发现服务启动')
+            return
         self._game_lobby_discovery = GameLobbyDiscovery(
             my_name=self.player_name,
             my_ip=self._my_n2n_ip,

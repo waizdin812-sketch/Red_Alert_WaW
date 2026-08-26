@@ -240,13 +240,10 @@ class GameMixin:
                     log_warning(f'[game_mixin.py] start_game: 打开战绩系统失败 - {_e}')
                 return
             display_name = self.user_config.get('display_name', '')
-            # 检查虚拟IP：优先使用已连接的n2n虚拟IP，否则扫描所有可能的虚拟IP让用户选择
+            # 获取虚拟IP（未连接时为 None，大厅仍可显示但按钮禁用）
             logging.critical('[TRACE] start_game before _resolve_n2n_ip_for_multiplayer')
-            n2n_ip = self._resolve_n2n_ip_for_multiplayer()
-            if n2n_ip is None:
-                # 用户取消选择或没有虚拟IP
-                return
-            log_info(f'[game_mixin.py] start_game: 使用虚拟IP={n2n_ip}', force=True)
+            n2n_ip = getattr(self, 'n2n_ip', None)
+            log_info(f'[game_mixin.py] start_game: 虚拟IP={n2n_ip}', force=True)
 
             # 懒加载多人游戏窗口（虚拟IP变化时需要重建）
             if (not hasattr(self, '_multiplayer_window') or self._multiplayer_window is None
@@ -280,8 +277,9 @@ class GameMixin:
                 self._embed_multiplayer_lobby()
                 logging.critical('[TRACE] start_game after _embed_multiplayer_lobby')
             else:
-                # 大厅已嵌入服务器页，保持主页面不切换。
+                # 大厅已嵌入，直接切换到多人联机页
                 if self._embedded_multiplayer and self._multiplayer_window.isVisible():
+                    self._main_stack.setCurrentIndex(8)
                     return
                 # 窗口被 n2n 掉线自动关闭过，需重新嵌入
                 self._embed_multiplayer_lobby()
@@ -291,32 +289,23 @@ class GameMixin:
             error_msg(e)
 
     def _embed_multiplayer_lobby(self):
-        """把大厅/房间组件嵌入服务器页，连接后直接显示。"""
+        """把大厅/房间组件嵌入 _main_stack 的多人联机专属页（index 8），全屏显示。"""
         mp = self._multiplayer_window
         if mp is None:
             return
 
-        # 移除 QDialog 窗口标志，转为普通 widget
-        mp.setWindowFlags(QtCore.Qt.Widget)
-        mp.setParent(self.ui.scrollAreaWidgetContents_2)
+        # 清除最小尺寸限制，让大厅自适应主窗口大小
         mp.setMinimumSize(0, 0)
-        # setWindowFlags 可能触发 Qt 内部重建，强制重新应用样式表
-        mp_style = mp.styleSheet()
-        if mp_style:
-            mp.setStyleSheet('')
-            mp.setStyleSheet(mp_style)
 
-        old_widget        old_widget = getattr(self, '_inline_multiplayer_widget', None)
-        if old_widget is not None and old_widget is not mp:
-            self.ui.verticalLayout_14.removeWidget(old_widget)
-            old_widget.deleteLater()
-        self.ui.verticalLayout_14.addWidget(mp, 1)
-        self._inline_multiplayer_widget = mp
+        self._create_embed_page(
+            widget=mp,
+            embed_layout=self._multiplayer_embed_layout,
+            embed_page=self._multiplayer_embed_page,
+            title_text='多人游戏大厅',
+            back_text='← 返回主菜单',
+        )
         self._embedded_multiplayer = True
-
-        # 确保窗口显示
-        mp.show()
-        mp.ensurePolished()
+        self._main_stack.setCurrentIndex(8)
     def start_singleplayer(self):
         """打开单人游戏（遭遇战）配置 —— 嵌入主窗口内，而非弹出独立对话框"""
         self._singleplayer_debug_log('用户点击单人游戏按钮：进入 start_singleplayer（嵌入模式）')
