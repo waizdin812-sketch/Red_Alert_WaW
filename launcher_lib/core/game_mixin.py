@@ -179,6 +179,10 @@ class GameMixin:
             self._pending_update_window_open = False
             logging.info('[TRACE] button4: cancelled pending update-page navigation')
         self._ensure_multiplayer_page_attached()
+        # Build the lobby as soon as the multiplayer tab is opened, even when
+        # the async n2n connection has not completed yet.
+        if getattr(self, '_multiplayer_window', None) is None:
+            self.start_game()
         self.ui.tabWidget.setCurrentIndex(3)
 
     def _ensure_multiplayer_page_attached(self):
@@ -272,6 +276,8 @@ class GameMixin:
                 )
                 # 连接游戏开始信号 → 启动一次性战绩监控线程
                 self._multiplayer_window.game_start_requested.connect(self._on_multiplayer_start)
+                self._multiplayer_window._show_room_callback = self._embed_multiplayer_room
+                self._multiplayer_window._show_lobby_callback = self._show_multiplayer_lobby
                 # 嵌入主窗口
                 logging.critical('[TRACE] start_game before _embed_multiplayer_lobby')
                 self._embed_multiplayer_lobby()
@@ -279,7 +285,7 @@ class GameMixin:
             else:
                 # 大厅已嵌入，直接切换到多人联机页
                 if self._embedded_multiplayer and self._multiplayer_window.isVisible():
-                    self._main_stack.setCurrentIndex(8)
+                    self._show_multiplayer_lobby()
                     return
                 # 窗口被 n2n 掉线自动关闭过，需重新嵌入
                 self._embed_multiplayer_lobby()
@@ -288,7 +294,7 @@ class GameMixin:
             logging.critical(repr(e))
             error_msg(e)
 
-    def _embed_multiplayer_lobby(self):
+    def _embed_multiplayer_lobby_legacy(self):
         """把大厅/房间组件嵌入 _main_stack 的多人联机专属页（index 8），全屏显示。"""
         mp = self._multiplayer_window
         if mp is None:
@@ -306,6 +312,76 @@ class GameMixin:
         )
         self._embedded_multiplayer = True
         self._main_stack.setCurrentIndex(8)
+    def _embed_multiplayer_lobby(self):
+        """Embed lobby in the multiplayer tab; rooms use the full-screen page."""
+        mp = self._multiplayer_window
+        if mp is None:
+            return
+        self._ensure_multiplayer_page_attached()
+        lobby = mp._lobby_page
+        lobby_layout = self.ui.verticalLayout_14
+        # The multiplayer window is recreated when n2n finishes connecting;
+        # the old boolean flag may then refer to a different lobby widget.
+        if lobby_layout.indexOf(lobby) < 0:
+            old_lobby = getattr(self, '_multiplayer_embedded_lobby_widget', None)
+            if old_lobby is not None and old_lobby is not lobby:
+                lobby_layout.removeWidget(old_lobby)
+                old_lobby.setParent(None)
+            lobby.setMinimumSize(0, 280)
+            lobby.setParent(self.ui.scrollAreaWidgetContents_2)
+            lobby_layout.insertWidget(4, lobby, 0)
+            # Widgets created off-screen stay hidden after reparenting; make
+            # the embedded lobby visible once it is inserted into the tab.
+            lobby.setVisible(True)
+            lobby.show()
+            self._multiplayer_embedded_lobby_widget = lobby
+            self._multiplayer_lobby_attached = True
+            logging.info('[game_mixin.py] 多人大厅已重新挂载到多人联机页，layout_index=%s visible=%s',
+                         lobby_layout.indexOf(lobby), lobby.isVisible())
+        else:
+            lobby.setVisible(True)
+            lobby.show()
+        self._embedded_multiplayer = True
+        self._main_stack.setCurrentIndex(0)
+        self.ui.tabWidget.setCurrentIndex(3)
+
+    def _embed_multiplayer_room(self):
+        mp = self._multiplayer_window
+        if mp is None:
+            return
+        self._create_embed_page(
+            widget=mp._room_page,
+            embed_layout=self._multiplayer_embed_layout,
+            embed_page=self._multiplayer_embed_page,
+            title_text='多人游戏房间',
+            back_text='返回大厅',
+        )
+        # Reparenting a page out of QStackedWidget can preserve its hidden
+        # state; explicitly show it so the full room UI fills the embed area.
+        mp._room_page.setMinimumSize(0, 0)
+        mp._room_page.setVisible(True)
+        mp._room_page.show()
+        logging.info('[game_mixin.py] 房间页面已嵌入: visible=%s size=%s',
+                     mp._room_page.isVisible(), mp._room_page.size())
+        mp._embedded_back_target = self._show_multiplayer_lobby
+        self._main_stack.setCurrentIndex(8)
+
+    def _show_multiplayer_lobby(self):
+        self._main_stack.setCurrentIndex(0)
+        self.ui.tabWidget.setCurrentIndex(3)
+
+    def _on_multiplayer_network_connected(self):
+        """Refresh an already-open lobby when the async n2n link succeeds."""
+        mp = getattr(self, '_multiplayer_window', None)
+        ip = getattr(self, 'n2n_ip', None)
+        logging.info('[game_mixin.py] 多人连接成功回调: mp=%s ip=%s', mp is not None, ip)
+        if mp is not None:
+            if ip:
+                mp._my_n2n_ip = ip
+            mp._set_lobby_connection_state(True)
+            logging.info('[game_mixin.py] 多人大厅连接态已刷新: connected=%s players=%d',
+                         mp._lobby_connected, mp._lobby_player_list.count())
+
     def start_singleplayer(self):
         """打开单人游戏（遭遇战）配置 —— 嵌入主窗口内，而非弹出独立对话框"""
         self._singleplayer_debug_log('用户点击单人游戏按钮：进入 start_singleplayer（嵌入模式）')

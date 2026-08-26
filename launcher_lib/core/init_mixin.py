@@ -1140,6 +1140,7 @@ class InitMixin:
         self.online_thread.signal.connect(error_msg)
         self.online_thread.signal2.connect(error_msg2)
         self.online_thread.connected.connect(self.start_game)
+        self.online_thread.connected.connect(self._on_multiplayer_network_connected)
         self.init_thread = InitThread()
         self.detect_online_thread = OnlineDetectThread()
         self.detect_online_thread.signal.connect(error_msg)

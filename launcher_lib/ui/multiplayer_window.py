@@ -430,6 +430,12 @@ class MultiPlayerWindow(QDialog):
         # 本实例的 n2n 虚拟 IP（由调用方传入，已在进入大厅前确认）
         # 物理IP对联机完全没用，只看虚拟IP
         self._my_n2n_ip = n2n_ip or None
+        self._lobby_connected = bool(self._my_n2n_ip)
+        # Set by the launcher when the lobby is embedded.  Keeping navigation
+        # callbacks here avoids coupling the networking window to the launcher's
+        # page stack implementation.
+        self._show_room_callback = None
+        self._show_lobby_callback = None
         if self._my_n2n_ip:
             logging.info(f'[MultiPlayerWindow] 使用虚拟IP: {self._my_n2n_ip}')
         else:
@@ -507,6 +513,8 @@ class MultiPlayerWindow(QDialog):
 
         self._init_ui()
 
+        self._set_lobby_connection_state(self._lobby_connected)
+
         # 启动房间发现
         self._start_room_discovery()
 
@@ -544,6 +552,19 @@ class MultiPlayerWindow(QDialog):
             return
         parent_n2n_ip = getattr(parent, 'n2n_ip', None)
 
+        # The multiplayer window can be created before the async n2n connect
+        # finishes.  Promote a newly available IP into the lobby immediately.
+        if parent_n2n_ip and parent_n2n_ip != self._my_n2n_ip and not self._is_in_room:
+            self._my_n2n_ip = parent_n2n_ip
+            self._set_lobby_connection_state(True)
+            return
+        if (parent_n2n_ip is None and self._my_n2n_ip and
+                hasattr(parent, 'online_server') and getattr(parent, 'online_server', None) is None and
+                not self._is_in_room):
+            self._my_n2n_ip = None
+            self._set_lobby_connection_state(False)
+            return
+
         # 判断逻辑：
         # 1. 如果 parent.n2n_ip 有值，说明是通过启动器正常连接的，以 parent.n2n_ip 为准
         # 2. 如果 parent.n2n_ip 为 None，但窗口自身 _my_n2n_ip 有值，
@@ -569,6 +590,40 @@ class MultiPlayerWindow(QDialog):
                 "请重新进入多人游戏大厅。"
             )
             self.close()
+
+    def _set_lobby_connection_state(self, connected):
+        """Enable lobby actions only while the launcher has a server link."""
+        connected = bool(connected)
+        self._lobby_connected = connected
+        if not hasattr(self, '_btn_create_room'):
+            return
+        for widget in (
+            self._btn_create_room, self._btn_refresh, self._btn_join_room,
+            self._room_name_input, self._lobby_chat_input, self._btn_lobby_send,
+        ):
+            widget.setEnabled(connected)
+        if not connected:
+            self._lobby_players.clear()
+            self._available_rooms.clear()
+            self._room_list_widget.clear()
+            self._lobby_player_list.clear()
+            self._btn_join_room.setEnabled(False)
+            self._lobby_status.setText('未连接联机服务器，连接后显示在线玩家和房间')
+            self._lobby_status.setStyleSheet('color: #FF6666; font-size: 10pt;')
+            if self._game_lobby_discovery:
+                self._game_lobby_discovery.stop()
+                self._game_lobby_discovery.wait(1000)
+                self._game_lobby_discovery = None
+            if getattr(self, '_room_discovery', None):
+                self._room_discovery.stop()
+                self._room_discovery.wait(1000)
+                self._room_discovery = None
+        else:
+            self._lobby_status.setText('正在搜索可用房间...')
+            self._lobby_status.setStyleSheet('color: #aaaaaa; font-size: 10pt;')
+            self._refresh_lobby_player_list(None)
+            if self._game_lobby_discovery is None:
+                self._start_room_discovery()
 
     # ============================================================
     # 初始化
@@ -953,12 +1008,12 @@ class MultiPlayerWindow(QDialog):
         self._lobby_chat_input.setStyleSheet(INPUT_STYLE)
         self._lobby_chat_input.returnPressed.connect(self._on_send_lobby_chat)
         chat_input_row.addWidget(self._lobby_chat_input)
-        btn_lobby_send = QPushButton("发送")
-        btn_lobby_send.setStyleSheet(RA_BUTTON_STYLE)
-        btn_lobby_send.setMaximumWidth(80)
-        btn_lobby_send.clicked.connect(lambda: self._play_sound(5))
-        btn_lobby_send.clicked.connect(self._on_send_lobby_chat)
-        chat_input_row.addWidget(btn_lobby_send)
+        self._btn_lobby_send = QPushButton("发送")
+        self._btn_lobby_send.setStyleSheet(RA_BUTTON_STYLE)
+        self._btn_lobby_send.setMaximumWidth(80)
+        self._btn_lobby_send.clicked.connect(lambda: self._play_sound(5))
+        self._btn_lobby_send.clicked.connect(self._on_send_lobby_chat)
+        chat_input_row.addWidget(self._btn_lobby_send)
         chat_widget_layout.addLayout(chat_input_row)
 
         main_splitter.addWidget(chat_widget)
@@ -1015,6 +1070,8 @@ class MultiPlayerWindow(QDialog):
         数据格式：{ip: {'name': str, 'last_seen': float}}
         """
         self._lobby_players = players_dict
+        logging.info('[MultiPlayerWindow] 在线玩家刷新: connected=%s count=%d my_ip=%s',
+                     self._lobby_connected, len(players_dict), self._my_n2n_ip)
         # logging.info(f'[MultiPlayerWindow] 大厅玩家更新: {len(players_dict)} 人在线')
         # 只在显示空闲玩家时刷新（选中房间时不刷新）
         current_row = self._room_list_widget.currentRow()
@@ -1412,6 +1469,8 @@ class MultiPlayerWindow(QDialog):
           （被动监听其他玩家的 RoomBroadcaster JSON 广播）
         """
         # 玩家发现（UDP 5000）
+        if self._game_lobby_discovery is not None or getattr(self, '_room_discovery', None) is not None:
+            return
         broadcast_addr = self._get_broadcast_addr()
         logging.info(f'[MultiPlayerWindow] 启动大厅玩家发现: UDP5000, '
                      f'my_name={self.player_name}, my_ip={self._my_n2n_ip}, '
@@ -1444,6 +1503,14 @@ class MultiPlayerWindow(QDialog):
         {host_ip: {'room_name', 'host_name', 'map_name', 'current_players',
                     'max_players', 'host_ip', 'host_port', 'game_status', ...}}
         """
+        logging.info('[MultiPlayerWindow] 房间列表刷新: connected=%s count=%d',
+                     self._lobby_connected, len(rooms_dict or {}))
+        if not self._lobby_connected:
+            self._available_rooms.clear()
+            self._room_list_widget.clear()
+            self._lobby_player_list.clear()
+            self._btn_join_room.setEnabled(False)
+            return
         self._available_rooms = rooms_dict
         # logging.info(f'[MultiPlayerWindow] 房间列表更新: 发现 {len(rooms_dict)} 个房间')
 
@@ -1656,6 +1723,8 @@ class MultiPlayerWindow(QDialog):
         self._connect_settings_signals()
 
         self._stacked.setCurrentIndex(1)
+        if callable(self._show_room_callback):
+            self._show_room_callback()
         self._add_chat_system_msg("你创建了房间，等待其他玩家加入...")
 
     def _on_join_room(self):
@@ -1679,6 +1748,8 @@ class MultiPlayerWindow(QDialog):
 
         self._is_host = False
         self._is_in_room = True
+        if callable(self._show_room_callback):
+            self._show_room_callback()
         self._my_player_id = f'client_{self.player_name}_{int(time.time())}'
         self._my_ready = False
         # 客户端加入时重置槽位状态，等待房主同步
@@ -1732,6 +1803,8 @@ class MultiPlayerWindow(QDialog):
         logging.info('[MultiPlayerWindow] 离开房间')
         self._cleanup_room()
         self._stacked.setCurrentIndex(0)
+        if callable(self._show_lobby_callback):
+            self._show_lobby_callback()
 
     # ============================================================
     # 房间逻辑 - 房主
