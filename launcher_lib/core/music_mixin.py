@@ -7,8 +7,8 @@ import os
 import logging
 
 from PyQt5 import QtCore, QtWidgets, QtMultimedia
-from PyQt5.QtCore import QUrl
-from PyQt5.QtWidgets import QMessageBox
+from PyQt5.QtCore import QUrl, QTimer
+from PyQt5.QtWidgets import QMessageBox, QLabel
 
 from launcher_lib.core.helpers import error_msg
 from launcher_lib.core.logger import log_info, log_error, log_warning
@@ -42,7 +42,7 @@ class MusicMixin:
             self.user_config.save_if_dirty()
             self.ui.pushButton_52.setText(_translate("MainWindow", new_text))
             if hasattr(self, '_music_play_button'):
-                self._music_play_button.setText('暂停' if self.music_state else '播放')
+                self._music_play_button.setText('\u23f8' if self.music_state else '\u25b6')
         except Exception as e:
             log_error('[music_mixin.py] MusicMixin.music_pause: 音乐播放/暂停出错')
             logging.error('music_pause error')
@@ -83,13 +83,6 @@ class MusicMixin:
         if files:
             self.playerlist.setCurrentIndex(0)
         log_info(f'[music_mixin.py] loaded {len(files)} recommendation tracks', force=True)
-        if hasattr(self, '_music_track_combo'):
-            self._music_track_combo.blockSignals(True)
-            self._music_track_combo.clear()
-            for path in files:
-                self._music_track_combo.addItem(
-                    os.path.relpath(path, os.path.join(self.realpath, 'src', 'music')), path)
-            self._music_track_combo.blockSignals(False)
         return files
 
     def _music_playlist_mode_changed(self, mode):
@@ -105,8 +98,10 @@ class MusicMixin:
         if not hasattr(self, '_music_track_label') or index < 0:
             return
         media = self.playerlist.media(index)
-        title = os.path.basename(media.canonicalUrl().toLocalFile()) if media else ''
-        self._music_track_label.setText(title or '暂无音乐')
+        title = os.path.splitext(os.path.basename(media.canonicalUrl().toLocalFile()))[0] if media else ''
+        self._music_marquee_text = title or '暂无音乐'
+        self._music_marquee_offset = 0
+        self._music_track_label.setText(self._music_marquee_text)
 
     def _music_player_track_selected(self, index):
         if 0 <= index < self.playerlist.mediaCount():
@@ -114,7 +109,29 @@ class MusicMixin:
             self.player.play()
             self.music_state = 1
             self._persist_music_state()
-            self._music_play_button.setText('暂停')
+            self._music_play_button.setText('⏸')
+
+    def _music_marquee_tick(self):
+        """走马灯定时器回调：每次向左移动一个字符"""
+        if not hasattr(self, '_music_marquee_text') or not self._music_marquee_text:
+            return
+        text = self._music_marquee_text
+        # 只有文字超过显示宽度时才滚动
+        label = self._music_track_label
+        fm = label.fontMetrics()
+        label_w = label.width()
+        text_w = fm.horizontalAdvance(text)
+        if text_w <= label_w:
+            label.setText(text)
+            return
+        # 拼接空格分隔符，形成循环滚动效果
+        sep = '    ·    '
+        full = text + sep
+        offset = getattr(self, '_music_marquee_offset', 0)
+        # 循环偏移
+        display = (full * 3)[offset:offset + len(full)]
+        label.setText(display)
+        self._music_marquee_offset = (offset + 1) % len(full)
 
     def _music_player_toggle(self):
         if self.player.state() == QtMultimedia.QMediaPlayer.PlayingState:
@@ -124,62 +141,154 @@ class MusicMixin:
             self.player.play()
             self.music_state = 1
         self._persist_music_state()
-        self._music_play_button.setText('暂停' if self.music_state else '播放')
+        self._music_play_button.setText('⏸' if self.music_state else '▶')
 
     def _music_player_previous(self):
         self.playerlist.previous()
         self.player.play()
         self.music_state = 1
-        self._music_play_button.setText('暂停')
+        self._music_play_button.setText('⏸')
 
     def _music_player_next(self):
         self.playerlist.next()
         self.player.play()
         self.music_state = 1
-        self._music_play_button.setText('暂停')
+        self._music_play_button.setText('⏸')
 
     def _init_today_music_player(self):
         """Insert the controllable player below today's quote."""
         if getattr(self, '_today_music_player_ready', False):
             return
-        from PyQt5.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton
+        from PyQt5.QtWidgets import QFrame, QHBoxLayout, QPushButton
+        from PyQt5.QtGui import QFont
+
+        # ── 外框 ──
         frame = QFrame(self.ui.tab_4)
         frame.setObjectName('todayMusicPlayer')
-        frame.setStyleSheet('QFrame#todayMusicPlayer { background: #202228; border: 1px solid #555962; border-radius: 6px; } QLabel { color: #e8e9ed; } QPushButton, QComboBox { color: #f4f4f5; background: #353840; border: 1px solid #686d78; border-radius: 4px; padding: 5px 9px; } QPushButton:hover { background: #464b56; }')
+        frame.setFixedHeight(44)
+        frame.setStyleSheet(
+            'QFrame#todayMusicPlayer {'
+            '  background: qlineargradient(x1:0,y1:0,x2:1,y2:0,'
+            '    stop:0 #1a1a2e, stop:0.5 #16213e, stop:1 #0f3460);'
+            '  border: 1px solid #e94560;'
+            '  border-radius: 8px;'
+            '}'
+        )
+
+        # ── 按钮公共样式 ──
+        _BTN_BASE = (
+            'QPushButton {'
+            '  color: #e0e0e0;'
+            '  background: transparent;'
+            '  border: none;'
+            '  border-radius: 4px;'
+            '  font-size: 16px;'
+            '  padding: 2px 6px;'
+            '  min-width: 28px;'
+            '}'
+            'QPushButton:hover { color: #e94560; background: rgba(233,69,96,0.12); }'
+            'QPushButton:pressed { color: #ffffff; background: rgba(233,69,96,0.28); }'
+        )
+        _BTN_PLAY = (
+            'QPushButton {'
+            '  color: #ffffff;'
+            '  background: #e94560;'
+            '  border: none;'
+            '  border-radius: 14px;'
+            '  font-size: 15px;'
+            '  padding: 2px 6px;'
+            '  min-width: 28px;'
+            '  max-width: 28px;'
+            '  min-height: 28px;'
+            '  max-height: 28px;'
+            '}'
+            'QPushButton:hover { background: #ff6b81; }'
+            'QPushButton:pressed { background: #c0392b; }'
+        )
+
         row = QHBoxLayout(frame)
-        row.setContentsMargins(12, 8, 12, 8)
-        row.addWidget(QLabel('♫'))
+        row.setContentsMargins(10, 0, 10, 0)
+        row.setSpacing(6)
+
+        # 音符图标
+        icon_lbl = QLabel('♫')
+        icon_lbl.setStyleSheet('color: #e94560; font-size: 14px; background: transparent;')
+        row.addWidget(icon_lbl)
+
+        # 走马灯曲目名
         self._music_track_label = QLabel('暂无音乐')
-        self._music_track_label.setMinimumWidth(180)
+        self._music_track_label.setStyleSheet(
+            'color: #e0e0e0; font-size: 11px;'
+            ' background: transparent;'
+        )
+        self._music_track_label.setMinimumWidth(80)
+        # 裁剪超出部分，走马灯靠定时器驱动
+        self._music_track_label.setMaximumWidth(260)
         row.addWidget(self._music_track_label, 1)
-        self._music_track_combo = QComboBox()
-        self._music_track_combo.setMinimumWidth(220)
-        self._music_track_combo.currentIndexChanged.connect(self._music_player_track_selected)
-        row.addWidget(self._music_track_combo, 1)
-        self._music_play_button = QPushButton('暂停' if self.music_state else '播放')
+
+        row.addStretch()
+
+        # 上一首
+        btn_prev = QPushButton('⏮')
+        btn_prev.setStyleSheet(_BTN_BASE)
+        btn_prev.setToolTip('上一首')
+        btn_prev.clicked.connect(self._music_player_previous)
+        row.addWidget(btn_prev)
+
+        # 播放/暂停（圆形高亮按钮）
+        self._music_play_button = QPushButton('⏸' if self.music_state else '▶')
+        self._music_play_button.setStyleSheet(_BTN_PLAY)
+        self._music_play_button.setToolTip('播放/暂停')
         self._music_play_button.clicked.connect(self._music_player_toggle)
         row.addWidget(self._music_play_button)
-        for text, slot in [('上一首', self._music_player_previous), ('下一首', self._music_player_next)]:
-            button = QPushButton(text)
-            button.clicked.connect(slot)
-            row.addWidget(button)
-        mode = QComboBox()
-        mode.addItems(['顺序播放', '随机播放', '单曲循环'])
-        mode.currentTextChanged.connect(self._music_playlist_mode_changed)
-        row.addWidget(mode)
-        self.ui.verticalLayout_10.insertWidget(self.ui.verticalLayout_10.indexOf(self.ui.label_24) + 1, frame)
+
+        # 下一首
+        btn_next = QPushButton('⏭')
+        btn_next.setStyleSheet(_BTN_BASE)
+        btn_next.setToolTip('下一首')
+        btn_next.clicked.connect(self._music_player_next)
+        row.addWidget(btn_next)
+
+        # 播放模式循环按钮（点击切换）
+        self._music_mode_btn = QPushButton('🔁')
+        self._music_mode_btn.setStyleSheet(_BTN_BASE)
+        self._music_mode_btn.setToolTip('顺序播放')
+        self._music_mode_btn.setProperty('_mode_index', 0)
+        self._music_mode_btn.clicked.connect(self._music_mode_cycle)
+        row.addWidget(self._music_mode_btn)
+
+        self.ui.verticalLayout_10.insertWidget(
+            self.ui.verticalLayout_10.indexOf(self.ui.label_24) + 1, frame)
+
+        # 连接播放列表信号
         self.playerlist.currentIndexChanged.connect(self._music_player_track_changed)
-        self._music_playlist_mode_changed(mode.currentText())
+        # 初始化默认播放模式（顺序）
+        self._music_playlist_mode_changed('顺序播放')
         self._music_player_track_changed(self.playerlist.currentIndex())
-        self._music_track_combo.blockSignals(True)
-        for index in range(self.playerlist.mediaCount()):
-            media = self.playerlist.media(index)
-            if media:
-                path = media.canonicalUrl().toLocalFile()
-                self._music_track_combo.addItem(
-                    os.path.relpath(path, os.path.join(self.realpath, 'src', 'music')), path)
-        self._music_track_combo.blockSignals(False)
+
+        # 走马灯定时器（每 200ms 滚动一格）
+        self._music_marquee_text = ''
+        self._music_marquee_offset = 0
+        self._music_marquee_timer = QTimer(self)
+        self._music_marquee_timer.setInterval(200)
+        self._music_marquee_timer.timeout.connect(self._music_marquee_tick)
+        self._music_marquee_timer.start()
+
         self._today_music_player_ready = True
+
+    def _music_mode_cycle(self):
+        """点击播放模式按钮，在顺序/随机/单曲循环之间切换"""
+        modes = [
+            ('顺序播放', '🔁'),
+            ('随机播放', '🔀'),
+            ('单曲循环', '🔂'),
+        ]
+        idx = (self._music_mode_btn.property('_mode_index') + 1) % len(modes)
+        self._music_mode_btn.setProperty('_mode_index', idx)
+        mode_name, icon = modes[idx]
+        self._music_mode_btn.setText(icon)
+        self._music_mode_btn.setToolTip(mode_name)
+        self._music_playlist_mode_changed(mode_name)
 
     def switch_muisc(self):
         log_info('[music_mixin.py] MusicMixin.switch_muisc: 切换自定义音乐')
