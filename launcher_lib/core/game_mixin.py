@@ -172,6 +172,12 @@ class GameMixin:
     def button4(self):
         # 多人联机
         self.sound_play()
+        logging.critical('[TRACE] button4: opening multiplayer page')
+        # If the user navigates away while an update check is still running,
+        # do not let its completion callback steal the newly selected page.
+        if getattr(self, '_pending_update_window_open', False):
+            self._pending_update_window_open = False
+            logging.info('[TRACE] button4: cancelled pending update-page navigation')
         self._ensure_multiplayer_page_attached()
         self.ui.tabWidget.setCurrentIndex(3)
 
@@ -199,10 +205,13 @@ class GameMixin:
     def start_game(self):
         """打开多人游戏（联机遭遇战）—— 嵌入主窗口内显示"""
         log_info('[game_mixin.py] GameMixin.start_game: 嵌入多人联机大厅', force=True)
+        logging.critical('[TRACE] start_game entered')
         try:
+            logging.critical('[TRACE] start_game before _ensure_mix_data_ready')
             if not self._ensure_mix_data_ready():
                 QMessageBox.information(self, '提示', '游戏数据尚未准备完成，请稍后再试。')
                 return
+            logging.critical('[TRACE] start_game before sound_play')
             self.sound_play()
             # 检查中文路径
             if is_contain_chinese_space(self.realpath):
@@ -211,6 +220,7 @@ class GameMixin:
                 return
             # 检查是否第一次运行（未安装游戏）
             if self.first_run == '1':
+                logging.critical('[TRACE] start_game: first_run=1, redirecting to update_game')
                 self.update_game()
                 return
             # 检查是否已注册个人中心（有 user_code 且有 display_name）
@@ -231,6 +241,7 @@ class GameMixin:
                 return
             display_name = self.user_config.get('display_name', '')
             # 检查虚拟IP：优先使用已连接的n2n虚拟IP，否则扫描所有可能的虚拟IP让用户选择
+            logging.critical('[TRACE] start_game before _resolve_n2n_ip_for_multiplayer')
             n2n_ip = self._resolve_n2n_ip_for_multiplayer()
             if n2n_ip is None:
                 # 用户取消选择或没有虚拟IP
@@ -250,6 +261,7 @@ class GameMixin:
                 # 获取玩家名
                 player_name = getattr(self, 'player_id', '') or '玩家'
                 display_name = self.user_config.get('display_name', '')
+                logging.critical('[TRACE] start_game before MultiPlayerWindow construction')
                 self._multiplayer_window = MultiPlayerWindow(
                     parent=self,
                     map_value=self.map_value,
@@ -264,7 +276,9 @@ class GameMixin:
                 # 连接游戏开始信号 → 启动一次性战绩监控线程
                 self._multiplayer_window.game_start_requested.connect(self._on_multiplayer_start)
                 # 嵌入主窗口
+                logging.critical('[TRACE] start_game before _embed_multiplayer_lobby')
                 self._embed_multiplayer_lobby()
+                logging.critical('[TRACE] start_game after _embed_multiplayer_lobby')
             else:
                 # 大厅已嵌入服务器页，保持主页面不切换。
                 if self._embedded_multiplayer and self._multiplayer_window.isVisible():
@@ -339,6 +353,7 @@ class GameMixin:
             # 检查是否第一次运行（未安装游戏）
             if self.first_run == '1':
                 self._singleplayer_debug_log('检测到首次运行，转入 update_game')
+                logging.critical('[TRACE] start_singleplayer: first_run=1, redirecting to update_game')
                 self.update_game()
                 return
             # 首次点击时创建窗口
@@ -572,6 +587,9 @@ class GameMixin:
             text = self.ui.pushButton_8.text()
             if text == '连接':
                 log_info('[game_mixin.py] GameMixin.button7: 开始连接联机服务器', force=True)
+                self.online_thread.selected_server_index = self.ui.comboBox_2.currentIndex()
+                self.online_server_selection = self.ui.comboBox_2.currentText()
+                self.online_thread.selected_server_text = self.ui.comboBox_2.currentText()
                 init_adapters_ip(self.virture_ip_mapping)
                 self.online_thread.start()
                 # self.detect_online_thread.start()

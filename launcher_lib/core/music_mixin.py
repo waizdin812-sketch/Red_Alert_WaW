@@ -54,6 +54,44 @@ class MusicMixin:
         self.user_config.set('music_state', self.music_state)
         self.user_config.save_if_dirty()
 
+    def _discover_today_music_files(self):
+        """Scan all music subfolders except sound for playable files."""
+        root = os.path.join(self.realpath, 'src', 'music')
+        extensions = {'.mp3', '.wav', '.ogg', '.flac', '.m4a', '.aac'}
+        files = []
+        try:
+            for folder, _dirs, names in os.walk(root):
+                rel_parts = os.path.relpath(folder, root).split(os.sep)
+                if any(part.casefold() == 'sound' for part in rel_parts):
+                    continue
+                for name in sorted(names, key=str.casefold):
+                    path = os.path.join(folder, name)
+                    if os.path.splitext(name)[1].casefold() in extensions:
+                        files.append(path)
+            files.sort(key=lambda path: os.path.relpath(path, root).casefold())
+        except OSError as exc:
+            log_warning(f'[music_mixin.py] music scan failed: {exc}')
+        return files
+
+    def _replace_today_music_playlist(self):
+        files = self._discover_today_music_files()
+        self.player.stop()
+        self.playerlist.clear()
+        for path in files:
+            self.playerlist.addMedia(QtMultimedia.QMediaContent(QUrl.fromLocalFile(path)))
+        self.player.setPlaylist(self.playerlist)
+        if files:
+            self.playerlist.setCurrentIndex(0)
+        log_info(f'[music_mixin.py] loaded {len(files)} recommendation tracks', force=True)
+        if hasattr(self, '_music_track_combo'):
+            self._music_track_combo.blockSignals(True)
+            self._music_track_combo.clear()
+            for path in files:
+                self._music_track_combo.addItem(
+                    os.path.relpath(path, os.path.join(self.realpath, 'src', 'music')), path)
+            self._music_track_combo.blockSignals(False)
+        return files
+
     def _music_playlist_mode_changed(self, mode):
         """Apply the user-facing playlist mode to the shared playlist."""
         modes = {
@@ -69,6 +107,14 @@ class MusicMixin:
         media = self.playerlist.media(index)
         title = os.path.basename(media.canonicalUrl().toLocalFile()) if media else ''
         self._music_track_label.setText(title or '暂无音乐')
+
+    def _music_player_track_selected(self, index):
+        if 0 <= index < self.playerlist.mediaCount():
+            self.playerlist.setCurrentIndex(index)
+            self.player.play()
+            self.music_state = 1
+            self._persist_music_state()
+            self._music_play_button.setText('暂停')
 
     def _music_player_toggle(self):
         if self.player.state() == QtMultimedia.QMediaPlayer.PlayingState:
@@ -99,13 +145,17 @@ class MusicMixin:
         from PyQt5.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton
         frame = QFrame(self.ui.tab_4)
         frame.setObjectName('todayMusicPlayer')
-        frame.setStyleSheet('QFrame#todayMusicPlayer { background: rgba(20, 8, 8, 210); border: 1px solid rgba(255, 190, 80, 150); border-radius: 8px; } QLabel { color: #ffe6a3; } QPushButton, QComboBox { color: #fff; background: rgba(120, 20, 20, 220); border: 1px solid #d99a45; border-radius: 4px; padding: 5px 10px; }')
+        frame.setStyleSheet('QFrame#todayMusicPlayer { background: #202228; border: 1px solid #555962; border-radius: 6px; } QLabel { color: #e8e9ed; } QPushButton, QComboBox { color: #f4f4f5; background: #353840; border: 1px solid #686d78; border-radius: 4px; padding: 5px 9px; } QPushButton:hover { background: #464b56; }')
         row = QHBoxLayout(frame)
         row.setContentsMargins(12, 8, 12, 8)
         row.addWidget(QLabel('♫'))
         self._music_track_label = QLabel('暂无音乐')
         self._music_track_label.setMinimumWidth(180)
         row.addWidget(self._music_track_label, 1)
+        self._music_track_combo = QComboBox()
+        self._music_track_combo.setMinimumWidth(220)
+        self._music_track_combo.currentIndexChanged.connect(self._music_player_track_selected)
+        row.addWidget(self._music_track_combo, 1)
         self._music_play_button = QPushButton('暂停' if self.music_state else '播放')
         self._music_play_button.clicked.connect(self._music_player_toggle)
         row.addWidget(self._music_play_button)
@@ -121,6 +171,14 @@ class MusicMixin:
         self.playerlist.currentIndexChanged.connect(self._music_player_track_changed)
         self._music_playlist_mode_changed(mode.currentText())
         self._music_player_track_changed(self.playerlist.currentIndex())
+        self._music_track_combo.blockSignals(True)
+        for index in range(self.playerlist.mediaCount()):
+            media = self.playerlist.media(index)
+            if media:
+                path = media.canonicalUrl().toLocalFile()
+                self._music_track_combo.addItem(
+                    os.path.relpath(path, os.path.join(self.realpath, 'src', 'music')), path)
+        self._music_track_combo.blockSignals(False)
         self._today_music_player_ready = True
 
     def switch_muisc(self):

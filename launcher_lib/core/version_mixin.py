@@ -509,6 +509,15 @@ class VersionMixin:
         """打开游戏更新页面（切换到内嵌 tab 而非弹出独立窗口）"""
         log_info('[version_mixin.py] VersionMixin.update_game: 打开更新页面', force=True)
         try:
+            current_tab = self.ui.tabWidget.currentIndex()
+        except Exception:
+            current_tab = None
+        logging.critical(
+            '[TRACE] update_game entered: first_run=%r current_tab=%r caller=\n%s',
+            getattr(self, 'first_run', None), current_tab,
+            ''.join(traceback.format_stack(limit=8)),
+        )
+        try:
             self.sound_play()
             log_info('[version_mixin.py] VersionMixin.update_game: 检查游戏路径')
             logging.info('检查游戏路径')

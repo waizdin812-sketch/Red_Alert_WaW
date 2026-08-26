@@ -474,6 +474,9 @@ def check_firewall_status():
     try:
         output = result.stdout
         output = output.split('\n')
+        states = [line.upper() for line in output if 'OFF' in line.upper() or ' ON' in line.upper()]
+        if states:
+            return not any(' ON' in line or line.strip().endswith('ON') for line in states)
     except:
         output = None
         return False
@@ -506,23 +509,34 @@ def run_exe_async(command):
 
 # subprocess.run一个命令
 def subrun(command, stdout=None, stderr=None, text=None, shell=False):
-    encodes = ['gbk', None, 'gb2312', 'utf-8']
-    success = False
     result = None
+    success = False
     # CREATE_NO_WINDOW：在 PyInstaller -w（无控制台）模式下，
     # 防止调用子进程时弹出黑色命令行窗口
     CREATE_NO_WINDOW = 0x08000000
-    for ec in encodes:
+    for ec in (None,):
         try:
             import subprocess
             result = subprocess.run(command, stdout=stdout,
-                            stderr=stderr, text=text, shell=shell, encoding=ec,
+                            stderr=stderr, text=False, shell=shell,
                             creationflags=CREATE_NO_WINDOW)
             success = True
         except Exception as e:
             pass
         if success:
             break
+    if text and result is not None:
+        for attr in ('stdout', 'stderr'):
+            value = getattr(result, attr, None)
+            if isinstance(value, bytes):
+                decoded = None
+                for encoding in ('utf-8', 'gbk', 'gb18030'):
+                    try:
+                        decoded = value.decode(encoding)
+                        break
+                    except UnicodeDecodeError:
+                        continue
+                setattr(result, attr, decoded if decoded is not None else value.decode('gb18030', errors='replace'))
     return result
 
 
@@ -888,7 +902,10 @@ def establish_server(server_name, server_ip, level=0, adapter_name=None):
     base_server_name = window.get_server_name(server_name)
     service_name = getattr(window, '_edge_service_name', None)
     if not service_name:
-        service_name = f'{base_server_name}_{os.getpid()}'
+        # Keep the NSSM service name stable and compatible with the original
+        # launcher (for example, SJZHWAW3). The player/session identifier is
+        # already randomized in AppParameters below.
+        service_name = base_server_name
         window._edge_service_name = service_name
     server_name = service_name
     AppDirectory = window.realpath

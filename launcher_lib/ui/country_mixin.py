@@ -526,17 +526,9 @@ class CountryMixin:
         dec1_index = (year + month * day + seed) % len(dec1)
 
         # 今日推荐国音乐播放
-        music_path = os.path.join(self.realpath, f'src/music/{country_name}/')
-        music_list = os.listdir(music_path)
-        for p in music_list:
-            temp = os.path.join(music_path, p)
-            logging.info(temp)
-            file = QUrl.fromLocalFile(temp)
-            content = QtMultimedia.QMediaContent(file)
-            self.playerlist.addMedia(content)
-        # 播放模式由今日推荐页播放器控制，默认顺序播放。
-        self.playerlist.setPlaybackMode(QtMultimedia.QMediaPlaylist.Sequential)
-        self.player.setPlaylist(self.playerlist)
+        # Use one stable playlist for all recommendation music. The sound
+        # folder contains UI effects and is intentionally excluded.
+        self._replace_today_music_playlist()
 
         if self.music_state:
             try:

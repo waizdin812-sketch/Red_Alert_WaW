@@ -1143,6 +1143,7 @@ class InitMixin:
         self.init_thread = InitThread()
         self.detect_online_thread = OnlineDetectThread()
         self.detect_online_thread.signal.connect(error_msg)
+        self.detect_online_thread.disconnect_requested.connect(self.break_connection)
         # self.click_thread = ClickDetectThread()
         # self.click_thread.signal.connect(error_msg)
 

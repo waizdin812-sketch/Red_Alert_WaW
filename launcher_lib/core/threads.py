@@ -180,9 +180,29 @@ class InitThread(QThread):
 
 class OnlineDetectThread(QThread):
     signal = pyqtSignal(str)
+    ui_state = pyqtSignal(str)
+    disconnect_requested = pyqtSignal()
 
     def __init__(self):
         super().__init__()
+        self.ui_state.connect(self._apply_ui_state)
+
+    def _apply_ui_state(self, state):
+        window = helpers.window
+        if not window:
+            return
+        if state == 'reconnecting':
+            window.ui.comboBox_2.setDisabled(True)
+            window.ui.comboBox_2.setStyleSheet(OnlineDetectThread_style['combo_box_style'])
+            window.ui.pushButton_8.setDisabled(True)
+            window.ui.pushButton_8.setText(_translate("MainWindow", "正在重连..."))
+            window.ui.label_2.setStyleSheet(OnlineDetectThread_style['label_status_style_red'])
+        elif state == 'connected':
+            window.ui.pushButton_8.setDisabled(False)
+            window.ui.pushButton_8.setStyleSheet(OnlineDetectThread_style['button_style'])
+            window.ui.pushButton_8.setText(_translate("MainWindow", "断开连接"))
+            window.ui.comboBox_2.setStyleSheet(OnlineDetectThread_style['combo_box_style_connected'])
+            window.ui.label_2.setStyleSheet(OnlineDetectThread_style['label_status_style_green'])
 
     def run(self):
         window = helpers.window
@@ -196,7 +216,7 @@ class OnlineDetectThread(QThread):
                 check_game_time += 2
                 time.sleep(2)
                 if window.player_id in window.bad_ids:
-                    window.break_connection()
+                    self.disconnect_requested.emit()
                     break
                 if check_game_time % 60 == 0:
                     running_game = proc_exist_ra2()
@@ -206,7 +226,7 @@ class OnlineDetectThread(QThread):
                         running_false_time = 0
                 if running_false_time >= 5:
                     logging.info('未检测到游戏，断开连接...')
-                    window.break_connection()
+                    self.disconnect_requested.emit()
                     break
                 if check_game_time > 100000:
                     check_game_time = 0
@@ -228,16 +248,14 @@ class OnlineDetectThread(QThread):
                     window.n2n_ip = None
                     log_warning('[threads.py] OnlineDetectThread: 断网，已清空 n2n_ip')
                     init_adapters_ip(None)
-                    window.ui.comboBox_2.setDisabled(True)
-                    window.ui.comboBox_2.setStyleSheet(OnlineDetectThread_style['combo_box_style'])
-                    window.ui.pushButton_8.setDisabled(True)
-                    window.ui.pushButton_8.setText(
-                        _translate("MainWindow", "正在重连..."))
-                    window.ui.label_2.setStyleSheet(OnlineDetectThread_style['label_status_style_red'])
+                    self.ui_state.emit('reconnecting')
+                    # UI state is applied by the queued ui_state signal.
                     online_mapping = window.online_mapping
                     virture_ip_mapping = window.virture_ip_mapping
-                    index = window.ui.comboBox_2.currentIndex()
-                    text = window.ui.comboBox_2.itemText(index)
+                    text = getattr(window, 'online_server_selection', None)
+                    if not text:
+                        index = 0
+                        text = list(window.online_mapping)[index]
                     server = online_mapping[text]
                     # 重连前清空 server_error.txt，防止旧日志干扰 IP 解析
                     try:
@@ -249,8 +267,7 @@ class OnlineDetectThread(QThread):
                         log_warning(f'[threads.py] OnlineDetectThread: 清空 server_error.txt 失败 - {_e}')
                     establish_server(text, server)
 
-                    window.ui.pushButton_8.setDisabled(False)
-                    window.ui.pushButton_8.setStyleSheet(OnlineDetectThread_style['button_style'])
+                    self.ui_state.emit('connected')
                     if True:
                         logging.info(f'已连接{text}')
                         interface_name = get_n2n_interface(virture_ip_mapping[text])
@@ -259,10 +276,7 @@ class OnlineDetectThread(QThread):
                             instr += name
                             instr += ' '
                         logging.info(f'记录所使用的网卡信息：{interface_name}')
-                        window.ui.pushButton_8.setText(
-                            _translate("MainWindow", "断开连接"))
-                        window.ui.comboBox_2.setStyleSheet(OnlineDetectThread_style['combo_box_style_connected'])
-                        window.ui.label_2.setStyleSheet(OnlineDetectThread_style['label_status_style_green'])
+                        # UI state is applied by the queued ui_state signal.
                         logging.info('监视联机状态')
                         window.current_virture_ip = virture_ip_mapping[text]
                         # 重连成功后重新从日志解析完整虚拟IP
@@ -297,9 +311,56 @@ class OnlineThread(QThread):
     signal = pyqtSignal(str)
     signal2 = pyqtSignal(str)
     connected = pyqtSignal()
+    ui_state = pyqtSignal(str)
+    connection_ready = pyqtSignal()
 
     def __init__(self):
         super().__init__()
+        # QThread objects retain the creator (GUI) thread affinity, so this
+        # slot is delivered through the main event loop when emitted by run().
+        self.ui_state.connect(self._apply_ui_state)
+        self.connection_ready.connect(self._on_connection_ready)
+
+    def _on_connection_ready(self):
+        """Start the monitor and notify the GUI from the GUI thread."""
+        window = helpers.window
+        if not window:
+            logging.error('[TRACE] OnlineThread: connection_ready without window')
+            return
+        logging.critical('[TRACE] OnlineThread(main): before detect_online_thread.start()')
+        try:
+            if not window.detect_online_thread.isRunning():
+                window.detect_online_thread.start()
+        except Exception:
+            logging.exception('[TRACE] OnlineThread(main): detect thread start failed')
+            return
+        logging.critical('[TRACE] OnlineThread(main): before connected.emit()')
+        self.connected.emit()
+        logging.critical('[TRACE] OnlineThread(main): after connected.emit()')
+
+    def _apply_ui_state(self, state):
+        window = helpers.window
+        if not window:
+            return
+        if state == 'connecting':
+            window.ui.label_2.setStyleSheet(OnlineThread_style['label_status_style_red'])
+            window.ui.pushButton_8.setDisabled(True)
+            window.ui.pushButton_8.setText(_translate("MainWindow", "正在连接..."))
+            window.ui.pushButton_8.setStyleSheet(OnlineThread_style['button_style'])
+            window.ui.comboBox_2.setDisabled(True)
+            window.ui.comboBox_2.setStyleSheet(OnlineThread_style['combo_box_style'])
+        elif state == 'connected':
+            window.ui.pushButton_8.setDisabled(False)
+            window.ui.pushButton_8.setText(_translate("MainWindow", "断开连接"))
+            window.ui.comboBox_2.setDisabled(True)
+            window.ui.comboBox_2.setStyleSheet(OnlineThread_style['combo_box_style_2'])
+            window.ui.label_2.setStyleSheet(OnlineThread_style['label_status_style_green'])
+        elif state == 'failed':
+            window.ui.pushButton_8.setDisabled(False)
+            window.ui.pushButton_8.setText(_translate("MainWindow", "连接"))
+            window.ui.comboBox_2.setDisabled(False)
+            window.ui.comboBox_2.setStyleSheet(OnlineThread_style['combo_box_style_3'])
+            window.ui.label_2.setStyleSheet(OnlineThread_style['label_status_style_black'])
 
     def run(self):
         log_info('[threads.py] OnlineThread.run: 联机线程开始运行', force=True)
@@ -309,15 +370,14 @@ class OnlineThread(QThread):
             return
         try:
             error_type = "START"
-            window.ui.label_2.setStyleSheet(OnlineThread_style['label_status_style_red'])
-            window.ui.pushButton_8.setDisabled(True)
-            window.ui.pushButton_8.setText(_translate("MainWindow", "正在连接..."))
-            window.ui.pushButton_8.setStyleSheet(OnlineThread_style['button_style'])
-            window.ui.comboBox_2.setDisabled(True)
-            window.ui.comboBox_2.setStyleSheet(OnlineThread_style['combo_box_style'])
+            self.ui_state.emit('connecting')
 
-            index = window.ui.comboBox_2.currentIndex()
-            text = window.ui.comboBox_2.itemText(index)
+            index = getattr(self, 'selected_server_index', None)
+            if index is None:
+                index = window.ui.comboBox_2.currentIndex()
+            text = getattr(self, 'selected_server_text', None)
+            if text is None:
+                text = window.ui.comboBox_2.itemText(index)
             online_mapping = window.online_mapping
             virture_ip_mapping = window.virture_ip_mapping
             server = online_mapping[text]
@@ -371,8 +431,7 @@ class OnlineThread(QThread):
                     if virture_ip_mapping[text] in line:
                         ip_set_succ = True
                         break
-            window.ui.pushButton_8.setDisabled(False)
-            window.ui.pushButton_8.setStyleSheet(OnlineThread_style['button_style_2'])
+            self.ui_state.emit('connected' if ip_set_succ else 'failed')
             if ip_set_succ:
                 error_type = '获取网卡信息'
                 log_info(f'[threads.py] OnlineThread.run: 联机连接成功 - {text}', force=True)
@@ -387,9 +446,6 @@ class OnlineThread(QThread):
                 error_type = '设置跃点数'
                 newcmd = f'netsh interface ipv4 set interface "{interface_name[0]}" metric=1'
                 subrun(newcmd, text=True, shell=True)
-                window.ui.pushButton_8.setText(_translate("MainWindow", "断开连接"))
-                window.ui.comboBox_2.setStyleSheet(OnlineThread_style['combo_box_style_2'])
-                window.ui.label_2.setStyleSheet(OnlineThread_style['label_status_style_green'])
                 logging.info('监视联机状态')
                 window.online_server = text
                 window.current_virture_ip = virture_ip_mapping[text]
@@ -417,23 +473,17 @@ class OnlineThread(QThread):
                 except Exception as _e:
                     window.n2n_ip = None
                     log_error(f'[threads.py] OnlineThread.run: 解析虚拟IP失败 - {_e}')
-                window.detect_online_thread.start()
                 # 联机大厅直接使用 UDP 玩家/房间发现，不再扫描整个虚拟子网。
-                self.connected.emit()
+                self.connection_ready.emit()
             else:
                 log_error('[threads.py] OnlineThread.run: 联机连接失败，建议重启或检查网络')
                 logging.error('未连接成功，建议重启启动器，或检查网络设置，重启电脑')
-                window.ui.pushButton_8.setText(_translate("MainWindow", "连接"))
-                window.ui.comboBox_2.setDisabled(False)
-                window.ui.comboBox_2.setStyleSheet(OnlineThread_style['combo_box_style_3'])
-                window.ui.label_2.setStyleSheet(OnlineThread_style['label_status_style_black'])
+                self.ui_state.emit('failed')
                 self.signal2.emit('OnlineThread Class E机')
         except Exception as e:
             logging.critical(repr(e))
             try:
-                window.ui.pushButton_8.setText(_translate("MainWindow", "连接"))
-                window.ui.pushButton_8.setDisabled(False)
-                window.ui.comboBox_2.setDisabled(False)
+                self.ui_state.emit('failed')
             except Exception:
                 pass
             self.signal.emit('OnlineThread Class Error: ' + str(e) + ' ' + error_type + '\n遇到问题，无法连接，请尝试以下操作：\n1. 通过群文件导航页，将启动器更新至最新版\n2. 尝试其他WAW官方服务器分区，个别用户仅能链接一部分服务器\n3. 若仍然无法解决，请通过群文件中的导航页，阅读相关说明再尝试')
