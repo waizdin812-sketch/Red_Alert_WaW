@@ -133,7 +133,7 @@ QLabel#image_label::pressed {{
 
         # 三个系列的布局
         world_war_unit_series = CustomWidget("世界战火系列", [
-            ("image/show.png", "默认"), ("image/logo_style2.jpg", "增幅磁暴坦克"), ("image/logo_style3.jpg", "戴高乐坦克"),
+            ("image/show.png", "默认"), ("image/logo_style2.jpg", "增幅磁暴坦克"), ("image/logo_style3.jpg", "炎龙坦克"),
             ("image/logo_style5.bmp", "超时空军团长"), ("image/logo_style6.bmp", "辐射工兵"), ("image/logo_style7.jpg", "自行火箭炮"),
             ("image/logo_style8.jpg", "白色死神"), ("image/logo_style9.jpg", "威龙战机"), ("image/logo_style10.png", "喀秋莎火箭炮"),
             ("image/logo_style11.jpg", "玛丽娜"), ("image/logo_style12.jpg", "格瓦拉"), ("image/logo_style15.jpg", "安娜"),
