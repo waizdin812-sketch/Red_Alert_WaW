@@ -306,24 +306,7 @@ class GameMixin:
             mp.setStyleSheet('')
             mp.setStyleSheet(mp_style)
 
-        self.ui.label_online_players_title.setText('联机大厅')
-        # 从主页面布局中移除旧的在线玩家/刷新/入口控件，避免保留两套大厅入口。
-        legacy_widgets = (
-            getattr(self.ui, 'listWidget_online_players', None),
-            getattr(self.ui, 'pushButton_refresh_players', None),
-            getattr(self.ui, 'pushButton_7', None),
-            getattr(self.ui, 'label_online_players_title', None),
-        )
-        for widget in legacy_widgets:
-            if widget is None:
-                continue
-            widget.setParent(None)
-            widget.deleteLater()
-        legacy_layout = getattr(self.ui, 'horizontalLayout_online_players', None)
-        if legacy_layout is not None:
-            self.ui.verticalLayout_14.removeItem(legacy_layout)
-            legacy_layout.deleteLater()
-        old_widget = getattr(self, '_inline_multiplayer_widget', None)
+        old_widget        old_widget = getattr(self, '_inline_multiplayer_widget', None)
         if old_widget is not None and old_widget is not mp:
             self.ui.verticalLayout_14.removeWidget(old_widget)
             old_widget.deleteLater()

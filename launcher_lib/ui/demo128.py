@@ -495,109 +495,7 @@ class Ui_MainWindow(object):
         self.horizontalLayout_32.addLayout(self.horizontalLayout_35)
         self.verticalLayout_14.addLayout(self.horizontalLayout_32)
         mark_multiplayer_step('5c4b_server_actions')
-        # ---- 在线玩家列表区域 ----
-        self.horizontalLayout_online_players = QtWidgets.QHBoxLayout()
-        self.horizontalLayout_online_players.setObjectName("horizontalLayout_online_players")
-        self.verticalLayout_online_players = QtWidgets.QVBoxLayout()
-        self.verticalLayout_online_players.setObjectName("verticalLayout_online_players")
-        # 标题行：标题 + 刷新按钮
-        self.horizontalLayout_online_title = QtWidgets.QHBoxLayout()
-        self.horizontalLayout_online_title.setObjectName("horizontalLayout_online_title")
-        self.label_online_players_title = QtWidgets.QLabel(self.scrollAreaWidgetContents_2)
-        self.label_online_players_title.setStyleSheet("color: rgb(255, 220, 100);\nfont: 14pt \"微软雅黑\";")
-        self.label_online_players_title.setObjectName("label_online_players_title")
-        self.horizontalLayout_online_title.addWidget(self.label_online_players_title)
-        self.pushButton_refresh_players = QtWidgets.QPushButton(self.scrollAreaWidgetContents_2)
-        self.pushButton_refresh_players.setFixedSize(QtCore.QSize(80, 28))
-        self.pushButton_refresh_players.setStyleSheet(
-            "#pushButton_refresh_players{"
-            "    font: 10pt \"微软雅黑\";"
-            "    color: #2f3640;"
-            "    background-color: #f5f6fa;"
-            "    border-radius: 10px;"
-            "    border-style: solid;"
-            "    border-width: 2px;"
-            "    border-color: #2f3640;"
-            "    padding: 2px;"
-            "}"
-            "#pushButton_refresh_players::hover{"
-            "    color: #FFFFFF;"
-            "    background-color: #CC0000;"
-            "}"
-            "#pushButton_refresh_players::disabled{"
-            "    color: #FFFFFF;"
-            "    background-color: #dcdde1;"
-            "    border-color: #dcdde1;"
-            "}"
-        )
-        self.pushButton_refresh_players.setObjectName("pushButton_refresh_players")
-        self.horizontalLayout_online_title.addWidget(self.pushButton_refresh_players)
-        spacerItem_online_title = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
-        self.horizontalLayout_online_title.addItem(spacerItem_online_title)
-        self.verticalLayout_online_players.addLayout(self.horizontalLayout_online_title)
-        # 玩家列表
-        self.listWidget_online_players = QtWidgets.QListWidget(self.scrollAreaWidgetContents_2)
-        self.listWidget_online_players.setMinimumSize(QtCore.QSize(0, 120))
-        self.listWidget_online_players.setMaximumSize(QtCore.QSize(16777215, 280))
-        self.listWidget_online_players.setStyleSheet(
-            "QListWidget {"
-            "    background-color: rgba(0, 0, 0, 160);"
-            "    color: rgb(255, 255, 255);"
-            "    font: 12pt \"微软雅黑\";"
-            "    border: 1px solid rgb(200, 200, 200);"
-            "    border-radius: 6px;"
-            "}"
-            "QListWidget::item {"
-            "    padding: 4px 8px;"
-            "}"
-            "QListWidget::item:selected {"
-            "    background-color: rgba(100, 0, 0, 200);"
-            "}"
-        )
-        self.listWidget_online_players.setObjectName("listWidget_online_players")
-        self.verticalLayout_online_players.addWidget(self.listWidget_online_players)
-        # 将"多人联机大厅"按钮放在玩家列表下方居中
-        self.pushButton_7 = QtWidgets.QPushButton(self.scrollAreaWidgetContents_2)
-        self.pushButton_7.setMinimumSize(QtCore.QSize(180, 40))
-        self.pushButton_7.setMaximumSize(QtCore.QSize(260, 60))
-        self.pushButton_7.setCursor(QtGui.QCursor(QtCore.Qt.PointingHandCursor))
-        self.pushButton_7.setStyleSheet("#pushButton_7{\n"
-"    font: 13pt \"微软雅黑\";\n"
-"    color: #2f3640;\n"
-"    background-color: #f5f6fa;\n"
-"    border-color: #2f3640;\n"
-"    border-radius: 15px;\n"
-"    border-style: solid;\n"
-"    border-width: 2px;\n"
-"    padding: 5px;\n"
-"}\n"
-"\n"
-"/**鼠标停留在按钮上的样式**/\n"
-"#pushButton_7::hover{    \n"
-"    color: #FFFFFF;\n"
-"    background-color: #CC0000;\n"
-"    border-color: #2f3640;\n"
-"}\n"
-"\n"
-"/**鼠标按压下去的样式**/\n"
-"#pushButton_7::pressed,QPushButton::checked{\n"
-"    color: #FFFFFF;\n"
-"    background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 #273c75, stop:1 #487eb0);\n"
-"}\n"
-"\n"
-"/**按钮失能情况下样式**/\n"
-"#pushButton_7::disabled{\n"
-"    color: #FFFFFF;\n"
-"    background-color: #dcdde1;\n"
-"    border-color: #dcdde1;\n"
-"}")
-        self.pushButton_7.setObjectName("pushButton_7")
-        self.verticalLayout_online_players.addWidget(self.pushButton_7, 0, QtCore.Qt.AlignHCenter)
-        self.verticalLayout_online_players.addSpacing(6)
-        self.horizontalLayout_online_players.addLayout(self.verticalLayout_online_players, 1)
-        self.verticalLayout_14.addLayout(self.horizontalLayout_online_players)
         mark_multiplayer_step('5c4c_player_list')
-        # ---- 在线玩家列表区域 END ----
         self.horizontalLayout_8 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_8.setContentsMargins(-1, 0, 0, 0)
         self.horizontalLayout_8.setObjectName("horizontalLayout_8")
@@ -1913,9 +1811,7 @@ class Ui_MainWindow(object):
         self.label_16.setText(_translate("MainWindow", "当前序列号："))
         self.label_8.setText(_translate("MainWindow", "<html><head/><body><p><span style=\" font-size:16pt; font-weight:600;\">若进入游戏后看不到其他玩家或无法正常联机，请尝试以下步骤：</span></p><p><span style=\" font-size:12pt;\">1. 请检查本机的网络连接是否通畅，关闭VPN、游戏加速器、虚拟局域网平台等软件。</span></p><p><span style=\" font-size:12pt;\">2. 点击链接后没反应或链接失败，一般为虚拟网卡被占用，请重启电脑再尝试。 </span></p><p><span style=\" font-size:12pt;\">3. 重启电脑、关闭所有联网应用后，若仍然无法链接，请尝试上方“重装虚拟网卡”按钮。</span></p><p><span style=\" font-size:12pt;\">4. 点击链接后立马闪退，请关闭防火墙并在杀毒中将游戏路径添加信任。</span></p><p><span style=\" font-size:12pt;\">5. 关闭防火墙、添加信任后，若仍然无法链接，请尝试在信任路径内重新安装游戏。</span></p><p><span style=\" font-size:12pt;\">6. 请勿修改Red_Alert_WaW文件夹名，以免发生错误。</span></p><p><span style=\" font-size:12pt;\">7. 若提示序列号已被占用，可点击“点我更新序列号”按钮随机更换，并重启游戏。</span></p><p><span style=\" font-size:12pt;\">8. 如果有安装网易UU加速器，请卸载UU的虚拟网卡（可在网易UU设置中找到）。</span></p><p><span style=\" font-size:12pt;\">9. 若仍无法解决问题，可参阅导航页常见问题板块，</span><a href=\"https://docs.qq.com/doc/DU2FLTU1xTVNzd0FR\"><span style=\" font-size:12pt; text-decoration: underline; color:#0000ff;\">点击访问!</span></a></p></body></html>"))
         self.label_5.setText(_translate("MainWindow", "<html><head/><body><p align=\"right\"><br/><span style=\" font-size:12pt; font-weight:600; text-decoration: underline; color:#ffff00;\">特别鸣谢</span><span style=\" font-size:12pt; text-decoration: underline; color:#ffff00;\">：EasyN2N作者——Bug侠</span></p><p align=\"right\"><span style=\" font-size:12pt; text-decoration: underline; color:#ffff00;\">WAW服务器支持——膜法指南</span></p><p align=\"right\"><br/></p></body></html>"))
-        self.label_online_players_title.setText(_translate("MainWindow", "当前在线玩家（0人）"))
-        self.pushButton_refresh_players.setText(_translate("MainWindow", "刷新"))
-        self.label_17.setText(_translate("MainWindow", "<html><head/><body><p>如自愿打赏作者<span style=\" font-weight:600; color:#ffff00;\">我爱二次元FM</span>，可扫码：</p></body></html>"))
+        self.label_17        self.label_17.setText(_translate("MainWindow", "<html><head/><body><p>如自愿打赏作者<span style=\" font-weight:600; color:#ffff00;\">我爱二次元FM</span>，可扫码：</p></body></html>"))
         self.label_84.setText(_translate("MainWindow", "<html><head/><body><p><span style=\" font-size:20pt; font-weight:600;\">游戏设置</span></p></body></html>"))
         self.label_80.setText(_translate("MainWindow", "<html><head/><body><p>1.画面设置选项</p></body></html>"))
         self.pushButton_13.setText(_translate("MainWindow", "全屏"))
