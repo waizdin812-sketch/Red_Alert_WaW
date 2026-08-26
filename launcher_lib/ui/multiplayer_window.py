@@ -906,9 +906,14 @@ class MultiPlayerWindow(QDialog):
         # 状态栏（右侧）
         self._lobby_status = QLabel("正在搜索可用房间...")
         self._lobby_status.setStyleSheet("color: #aaaaaa; font-size: 10pt;")
-        top_row.addWidget(self._lobby_status)
-
         page_layout.addLayout(top_row)
+        # Keep the potentially long status message out of the horizontal
+        # action row.  Its previous 420px minimum width forced the entire
+        # multiplayer page wider than the launcher viewport before connect.
+        status_row = QHBoxLayout()
+        status_row.addWidget(self._lobby_status)
+        status_row.addStretch()
+        page_layout.addLayout(status_row)
 
         # ========== 主体区域：上下分割（列表区 + 聊天区）==========
         main_splitter = QSplitter(Qt.Vertical)

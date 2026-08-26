@@ -244,12 +244,13 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 从原布局中取出 tabWidget，放入新容器
         self.ui.horizontalLayout_34.removeWidget(self.ui.tabWidget)
         _left_vbox.addWidget(self.ui.tabWidget, stretch=1)
-        # 创建全局播放器条占位 frame（高度固定 44px）
+        # 创建全局播放器条占位 frame（高度固定 58px，给放大的控件留出空间）
         self._global_music_bar_frame = QWidget(_left_container)
-        self._global_music_bar_frame.setFixedHeight(44)
+        self._global_music_bar_frame.setFixedHeight(58)
         self._global_music_bar_frame.setObjectName('globalMusicBarFrame')
         _bar_layout = QVBoxLayout(self._global_music_bar_frame)
-        _bar_layout.setContentsMargins(0, 0, 0, 0)
+        # 外框左右各留 5px，宽度只比播放器区域略窄。
+        _bar_layout.setContentsMargins(12, 0, 12, 0)
         _bar_layout.setSpacing(0)
         _left_vbox.addWidget(self._global_music_bar_frame, stretch=0)
         # 把容器放回原布局

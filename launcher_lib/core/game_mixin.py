@@ -191,6 +191,14 @@ class GameMixin:
             return
 
         started_at = time.perf_counter()
+        # The multiplayer tab is vertically scrollable only.  Keep its
+        # content width bound to the viewport so the lobby's former dialog
+        # size cannot introduce a horizontal scrollbar before/after connect.
+        self.ui.scrollArea_2.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        self.ui.scrollArea_2.setWidgetResizable(True)
+        contents = self.ui.scrollAreaWidgetContents_2
+        contents.setMinimumWidth(0)
+        contents.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Preferred)
         self.ui.scrollArea_2.setWidget(self.ui.scrollAreaWidgetContents_2)
         elapsed = time.perf_counter() - started_at
         self._multiplayer_page_attached = True
@@ -320,6 +328,11 @@ class GameMixin:
         self._ensure_multiplayer_page_attached()
         lobby = mp._lobby_page
         lobby_layout = self.ui.verticalLayout_14
+        lobby.setMinimumWidth(0)
+        # Ignored horizontal policy lets the page shrink below its dialog-sized
+        # sizeHint (the top row contains long labels), preventing the parent
+        # scroll area from requesting a wider viewport before connection.
+        lobby.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
         # The multiplayer window is recreated when n2n finishes connecting;
         # the old boolean flag may then refer to a different lobby widget.
         if lobby_layout.indexOf(lobby) < 0:

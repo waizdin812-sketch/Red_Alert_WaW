@@ -100,8 +100,8 @@ class MusicMixin:
         media = self.playerlist.media(index)
         title = os.path.splitext(os.path.basename(media.canonicalUrl().toLocalFile()))[0] if media else ''
         self._music_marquee_text = title or '暂无音乐'
-        self._music_marquee_offset = 0
         self._music_track_label.setText(self._music_marquee_text)
+        QtCore.QTimer.singleShot(0, self._reset_music_marquee)
 
     def _music_player_track_selected(self, index):
         if 0 <= index < self.playerlist.mediaCount():
@@ -111,27 +111,38 @@ class MusicMixin:
             self._persist_music_state()
             self._music_play_button.setText('⏸')
 
+    def _reset_music_marquee(self):
+        """Size the moving label to its text and return it to the left edge."""
+        if not hasattr(self, '_music_marquee_viewport'):
+            return
+        label = self._music_track_label
+        viewport = self._music_marquee_viewport
+        text_width = label.fontMetrics().horizontalAdvance(self._music_marquee_text) + 4
+        label.setFixedWidth(max(text_width, viewport.width()))
+        label.move(0, max(0, (viewport.height() - label.height()) // 2))
+        self._music_marquee_direction = -1 if text_width > viewport.width() else 1
+
     def _music_marquee_tick(self):
-        """走马灯定时器回调：每次向左移动一个字符"""
+        """Move long track titles between both edges of the clipped viewport."""
         if not hasattr(self, '_music_marquee_text') or not self._music_marquee_text:
             return
-        text = self._music_marquee_text
-        # 只有文字超过显示宽度时才滚动
+        viewport = self._music_marquee_viewport
         label = self._music_track_label
-        fm = label.fontMetrics()
-        label_w = label.width()
-        text_w = fm.horizontalAdvance(text)
-        if text_w <= label_w:
-            label.setText(text)
+        if viewport.width() <= 0:
             return
-        # 拼接空格分隔符，形成循环滚动效果
-        sep = '    ·    '
-        full = text + sep
-        offset = getattr(self, '_music_marquee_offset', 0)
-        # 循环偏移
-        display = (full * 3)[offset:offset + len(full)]
-        label.setText(display)
-        self._music_marquee_offset = (offset + 1) % len(full)
+        text_width = label.fontMetrics().horizontalAdvance(self._music_marquee_text) + 4
+        if label.width() != max(text_width, viewport.width()):
+            self._reset_music_marquee()
+        left_edge = min(0, viewport.width() - text_width)
+        right_edge = max(0, viewport.width() - text_width)
+        x = label.x() + getattr(self, '_music_marquee_direction', -1)
+        if x <= left_edge:
+            x = left_edge
+            self._music_marquee_direction = 1
+        elif x >= right_edge:
+            x = right_edge
+            self._music_marquee_direction = -1
+        label.move(x, max(0, (viewport.height() - label.height()) // 2))
 
     def _music_player_toggle(self):
         if self.player.state() == QtMultimedia.QMediaPlayer.PlayingState:
@@ -166,13 +177,13 @@ class MusicMixin:
         _bar_parent = getattr(self, '_global_music_bar_frame', self.ui.tab_4)
         frame = QFrame(_bar_parent)
         frame.setObjectName('todayMusicPlayer')
-        frame.setFixedHeight(44)
+        frame.setFixedHeight(46)
         frame.setStyleSheet(
             'QFrame#todayMusicPlayer {'
             '  background: qlineargradient(x1:0,y1:0,x2:1,y2:0,'
             '    stop:0 #1a1a2e, stop:0.5 #16213e, stop:1 #0f3460);'
             '  border: 1px solid #e94560;'
-            '  border-radius: 8px;'
+            '  border-radius: 2px;'
             '}'
         )
 
@@ -182,10 +193,13 @@ class MusicMixin:
             '  color: #e0e0e0;'
             '  background: transparent;'
             '  border: none;'
-            '  border-radius: 4px;'
-            '  font-size: 16px;'
-            '  padding: 2px 6px;'
-            '  min-width: 28px;'
+            '  border-radius: 5px;'
+            '  font-size: 20px;'
+            '  padding: 0 0px;'
+            '  min-width: 32px;'
+            '  max-width: 32px;'
+            '  min-height: 32px;'
+            '  max-height: 32px;'
             '}'
             'QPushButton:hover { color: #e94560; background: rgba(233,69,96,0.12); }'
             'QPushButton:pressed { color: #ffffff; background: rgba(233,69,96,0.28); }'
@@ -195,37 +209,44 @@ class MusicMixin:
             '  color: #ffffff;'
             '  background: #e94560;'
             '  border: none;'
-            '  border-radius: 14px;'
-            '  font-size: 15px;'
-            '  padding: 2px 6px;'
-            '  min-width: 28px;'
-            '  max-width: 28px;'
-            '  min-height: 28px;'
-            '  max-height: 28px;'
+            '  border-radius: 5px;'
+            '  font-size: 19px;'
+            '  padding: 0 0px;'
+            '  min-width: 32px;'
+            '  max-width: 32px;'
+            '  min-height: 32px;'
+            '  max-height: 32px;'
             '}'
             'QPushButton:hover { background: #ff6b81; }'
             'QPushButton:pressed { background: #c0392b; }'
         )
 
         row = QHBoxLayout(frame)
-        row.setContentsMargins(10, 0, 10, 0)
-        row.setSpacing(6)
+        row.setContentsMargins(8, 6, 8, 6)
+        row.setSpacing(8)
 
         # 音符图标
         icon_lbl = QLabel('♫')
-        icon_lbl.setStyleSheet('color: #e94560; font-size: 14px; background: transparent;')
-        row.addWidget(icon_lbl)
+        icon_lbl.setStyleSheet('color: #e94560; font-size: 18px; background: transparent;')
+        icon_lbl.setFixedSize(24, 32)
+        icon_lbl.setAlignment(QtCore.Qt.AlignCenter)
+        row.addWidget(icon_lbl, 0, QtCore.Qt.AlignVCenter)
 
-        # 走马灯曲目名
-        self._music_track_label = QLabel('暂无音乐')
+        # The viewport clips the title while the child label moves inside it.
+        self._music_marquee_viewport = QtWidgets.QWidget(frame)
+        self._music_marquee_viewport.setMinimumWidth(100)
+        self._music_marquee_viewport.setMaximumWidth(300)
+        self._music_marquee_viewport.setFixedHeight(32)
+        self._music_marquee_viewport.setSizePolicy(
+            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
+        self._music_track_label = QLabel('暂无音乐', self._music_marquee_viewport)
         self._music_track_label.setStyleSheet(
-            'color: #e0e0e0; font-size: 11px;'
-            ' background: transparent;'
+            'color: #e0e0e0; font-size: 14px;'
+            ' background: transparent; padding: 0 2px;'
         )
-        self._music_track_label.setMinimumWidth(80)
-        # 裁剪超出部分，走马灯靠定时器驱动
-        self._music_track_label.setMaximumWidth(260)
-        row.addWidget(self._music_track_label, 1)
+        self._music_track_label.setFixedHeight(32)
+        self._music_track_label.setAlignment(QtCore.Qt.AlignLeft | QtCore.Qt.AlignVCenter)
+        row.addWidget(self._music_marquee_viewport, 1, QtCore.Qt.AlignVCenter)
 
         row.addStretch()
 
@@ -234,21 +255,21 @@ class MusicMixin:
         btn_prev.setStyleSheet(_BTN_BASE)
         btn_prev.setToolTip('上一首')
         btn_prev.clicked.connect(self._music_player_previous)
-        row.addWidget(btn_prev)
+        row.addWidget(btn_prev, 0, QtCore.Qt.AlignVCenter)
 
         # 播放/暂停（圆形高亮按钮）
         self._music_play_button = QPushButton('⏸' if self.music_state else '▶')
         self._music_play_button.setStyleSheet(_BTN_PLAY)
         self._music_play_button.setToolTip('播放/暂停')
         self._music_play_button.clicked.connect(self._music_player_toggle)
-        row.addWidget(self._music_play_button)
+        row.addWidget(self._music_play_button, 0, QtCore.Qt.AlignVCenter)
 
         # 下一首
         btn_next = QPushButton('⏭')
         btn_next.setStyleSheet(_BTN_BASE)
         btn_next.setToolTip('下一首')
         btn_next.clicked.connect(self._music_player_next)
-        row.addWidget(btn_next)
+        row.addWidget(btn_next, 0, QtCore.Qt.AlignVCenter)
 
         # 播放模式循环按钮（点击切换）
         self._music_mode_btn = QPushButton('🔁')
@@ -256,28 +277,32 @@ class MusicMixin:
         self._music_mode_btn.setToolTip('顺序播放')
         self._music_mode_btn.setProperty('_mode_index', 0)
         self._music_mode_btn.clicked.connect(self._music_mode_cycle)
-        row.addWidget(self._music_mode_btn)
+        row.addWidget(self._music_mode_btn, 0, QtCore.Qt.AlignVCenter)
 
         # 将播放器 frame 放入全局播放器条（底部固定区域，所有 tab 页均可见）
         if hasattr(self, '_global_music_bar_frame'):
-            self._global_music_bar_frame.layout().addWidget(frame)
+            self._global_music_bar_frame.layout().addWidget(
+                frame, 0, QtCore.Qt.AlignVCenter)
         else:
             # 降级：插入到今日推荐页（兼容旧布局）
             self.ui.verticalLayout_10.insertWidget(
                 self.ui.verticalLayout_10.indexOf(self.ui.label_24) + 1, frame)
 
         # 连接播放列表信号
+        # Initialise the marquee before selecting the first track.  Previously
+        # this state was reset after the title had been assigned, leaving the
+        # timer with an empty string and no visible movement.
+        self._music_marquee_text = ''
+        self._music_marquee_direction = -1
+        self._music_marquee_timer = QTimer(self)
+        self._music_marquee_timer.setInterval(40)
+        self._music_marquee_timer.timeout.connect(self._music_marquee_tick)
         self.playerlist.currentIndexChanged.connect(self._music_player_track_changed)
         # 初始化默认播放模式（顺序）
         self._music_playlist_mode_changed('顺序播放')
         self._music_player_track_changed(self.playerlist.currentIndex())
 
         # 走马灯定时器（每 200ms 滚动一格）
-        self._music_marquee_text = ''
-        self._music_marquee_offset = 0
-        self._music_marquee_timer = QTimer(self)
-        self._music_marquee_timer.setInterval(200)
-        self._music_marquee_timer.timeout.connect(self._music_marquee_tick)
         self._music_marquee_timer.start()
 
         self._today_music_player_ready = True
