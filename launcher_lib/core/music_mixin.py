@@ -163,7 +163,8 @@ class MusicMixin:
         from PyQt5.QtGui import QFont
 
         # ── 外框 ──
-        frame = QFrame(self.ui.tab_4)
+        _bar_parent = getattr(self, '_global_music_bar_frame', self.ui.tab_4)
+        frame = QFrame(_bar_parent)
         frame.setObjectName('todayMusicPlayer')
         frame.setFixedHeight(44)
         frame.setStyleSheet(
@@ -257,8 +258,13 @@ class MusicMixin:
         self._music_mode_btn.clicked.connect(self._music_mode_cycle)
         row.addWidget(self._music_mode_btn)
 
-        self.ui.verticalLayout_10.insertWidget(
-            self.ui.verticalLayout_10.indexOf(self.ui.label_24) + 1, frame)
+        # 将播放器 frame 放入全局播放器条（底部固定区域，所有 tab 页均可见）
+        if hasattr(self, '_global_music_bar_frame'):
+            self._global_music_bar_frame.layout().addWidget(frame)
+        else:
+            # 降级：插入到今日推荐页（兼容旧布局）
+            self.ui.verticalLayout_10.insertWidget(
+                self.ui.verticalLayout_10.indexOf(self.ui.label_24) + 1, frame)
 
         # 连接播放列表信号
         self.playerlist.currentIndexChanged.connect(self._music_player_track_changed)

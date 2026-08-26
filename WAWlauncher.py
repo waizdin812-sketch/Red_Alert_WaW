@@ -233,6 +233,28 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._main_stack.addWidget(self._multiplayer_embed_page)  # index 8
         self.setCentralWidget(self._main_stack)
         self._main_stack.setCurrentIndex(0)  # 默认显示主菜单
+
+        # ---- 重构左侧 frame 布局：tabWidget 上方 + 全局播放器条下方 ----
+        # frame（左侧主内容区）原布局：horizontalLayout_34 → tabWidget
+        # 改为：horizontalLayout_34 → 容器widget（VBox：tabWidget + 播放器条）
+        _left_container = QWidget()
+        _left_vbox = QVBoxLayout(_left_container)
+        _left_vbox.setContentsMargins(0, 0, 0, 0)
+        _left_vbox.setSpacing(0)
+        # 从原布局中取出 tabWidget，放入新容器
+        self.ui.horizontalLayout_34.removeWidget(self.ui.tabWidget)
+        _left_vbox.addWidget(self.ui.tabWidget, stretch=1)
+        # 创建全局播放器条占位 frame（高度固定 44px）
+        self._global_music_bar_frame = QWidget(_left_container)
+        self._global_music_bar_frame.setFixedHeight(44)
+        self._global_music_bar_frame.setObjectName('globalMusicBarFrame')
+        _bar_layout = QVBoxLayout(self._global_music_bar_frame)
+        _bar_layout.setContentsMargins(0, 0, 0, 0)
+        _bar_layout.setSpacing(0)
+        _left_vbox.addWidget(self._global_music_bar_frame, stretch=0)
+        # 把容器放回原布局
+        self.ui.horizontalLayout_34.addWidget(_left_container)
+
         self._embedded_singleplayer = False   # 当前是否处于嵌入式单人模式
         self._embedded_multiplayer = False    # 当前是否处于嵌入式多人模式
         self._commander_mode = False          # 当前是否处于指挥官中心模式
