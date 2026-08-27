@@ -461,6 +461,9 @@ class MultiPlayerWindow(QDialog):
         # 房间状态
         self._is_host = False
         self._is_in_room = False
+        # Room controls/grid are refreshed during room creation, before any
+        # network status callback has a chance to set the game state.
+        self._room_game_status = 'waiting'
         self._my_player_id = ''
         self._my_ready = False
         self._room_players = {}  # {player_id: {'name', 'ip', 'ready', 'config'}}
