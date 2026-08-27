@@ -1638,9 +1638,9 @@ class MultiPlayerWindow(QDialog):
         """创建房间"""
         if self._is_in_room:
             if self._is_host:
-                _msg_information(self, "提示", "你已经创建了房间，请先返回当前房间。")
+                _msg_information(self, "提示", "您已经创建了房间，请先返回当前房间。")
             else:
-                _msg_information(self, "提示", "你当前已在房间中，不能创建新房间。")
+                _msg_information(self, "提示", "您当前已在房间中，不能创建新房间。")
             return
         room_name = self._room_name_input.text().strip()
         if not room_name:
@@ -1738,7 +1738,7 @@ class MultiPlayerWindow(QDialog):
         self._stacked.setCurrentIndex(1)
         if callable(self._show_room_callback):
             self._show_room_callback()
-        self._add_chat_system_msg("你创建了房间，等待其他玩家加入...")
+        self._add_chat_system_msg("您创建了房间，等待其他玩家加入...")
 
     def _on_join_room(self):
         """加入选中的房间"""
@@ -1828,6 +1828,10 @@ class MultiPlayerWindow(QDialog):
 
     def _return_to_lobby(self):
         """同步切回内部大厅页和启动器宿主中的大厅页。"""
+        # Keep room ownership while viewing the lobby, but prevent creating a
+        # second room from the same client.
+        if hasattr(self, '_btn_create_room'):
+            self._btn_create_room.setEnabled(not self._is_in_room)
         self._stacked.setCurrentIndex(0)
         if callable(self._show_lobby_callback):
             self._show_lobby_callback()
@@ -2225,7 +2229,7 @@ class MultiPlayerWindow(QDialog):
     def _on_kicked(self, reason):
         """被踢出"""
         logging.warning(f'[MultiPlayerWindow] 被踢出房间: {reason}')
-        _msg_warning(self, "被踢出", f"你被房主踢出了房间: {reason}")
+        _msg_warning(self, "被踢出", f"您被房主踢出了房间: {reason}")
         self._cleanup_room()
         self._return_to_lobby()
 
@@ -4274,6 +4278,8 @@ class MultiPlayerWindow(QDialog):
         logging.info('[MultiPlayerWindow] 清理房间资源...')
         self._is_in_room = False
         self._my_ready = False
+        if hasattr(self, '_btn_create_room'):
+            self._btn_create_room.setEnabled(True)
         self._room_players.clear()
 
         # 停止语音
