@@ -1136,17 +1136,16 @@ class MultiPlayerWindow(QDialog):
         """
         self._lobby_player_list.clear()
         if selected_room_ip is None:
-            # 先显示自己（含虚拟IP）
-            my_ip_str = f"  ({self._my_n2n_ip})" if self._my_n2n_ip else ""
-            my_item = QListWidgetItem(f"  👤  {self.player_name} (你){my_ip_str}")
+            # 先显示自己；列表只展示昵称，不暴露网络地址。
+            my_item = QListWidgetItem(f"  👤  {self.player_name}")
             my_item.setForeground(QColor("#FFD400"))
             self._lobby_player_list.addItem(my_item)
 
             # 显示通过游戏原生协议发现的其他在线玩家
             if self._lobby_players:
-                for ip, info in self._lobby_players.items():
-                    name = info.get('name', ip) if isinstance(info, dict) else info
-                    item = QListWidgetItem(f"  🟢  {name}   ({ip})")
+                for _ip, info in self._lobby_players.items():
+                    name = info.get('name', '未知玩家') if isinstance(info, dict) else info
+                    item = QListWidgetItem(f"  🟢  {name}")
                     self._lobby_player_list.addItem(item)
             elif not hasattr(self, '_game_lobby_discovery') or self._game_lobby_discovery is None:
                 # 发现模块未启动（异常情况）

@@ -189,9 +189,9 @@ class GameLobbyDiscovery(QThread):
                  bind_addr='0.0.0.0', my_ip=None, broadcast_addr='255.255.255.255',
                  parent=None):
         """
-        :param my_ip: 本实例的 n2n 虚拟 IP（用于精确自我排除 + 绑定发包网卡）。
+        :param my_ip: 本实例的 n2n 虚拟 IP（用于精确自我排除 + 绑定发送网卡）。
                       同机多实例时，必须传入各自的虚拟IP，否则发包源IP会错乱。
-                      如果为 None，回退到绑定 0.0.0.0（不推荐同机双开场景）。
+                      接收端始终监听 0.0.0.0，以接收发往子网广播地址的数据包。
         :param broadcast_addr: UDP 广播目标地址。
                                默认 255.255.255.255（全局广播），
                                同机双开时应设为子网广播如 10.140.162.255。
@@ -199,13 +199,13 @@ class GameLobbyDiscovery(QThread):
         super().__init__(parent)
         self.port = port
         self.my_name = my_name
-        # 如果有 my_ip，优先绑定到虚拟IP网卡，确保发包源IP正确
-        # 同机双开时两个启动器各自绑定自己的虚拟IP，发包源IP不会混淆
+        # bind_addr 保留用于兼容旧调用；接收端必须使用通配地址。
         self.bind_addr = my_ip if my_ip else bind_addr
         self.my_ip = my_ip
         self.broadcast_addr = broadcast_addr
         self._running = False
-        self._sock = None
+        self._sock = None       # 接收：监听所有网卡上的 UDP 5000 广播
+        self._send_sock = None  # 发送：绑定本实例选择的 n2n 虚拟 IP
         self._packet_id_counter = 1
         self.debug = False
 
@@ -215,10 +215,10 @@ class GameLobbyDiscovery(QThread):
     def run(self):
         self._running = True
 
-        # 创建 UDP socket
+        # 广播接收必须绑定通配地址。Windows 不会可靠地把发往子网广播地址的
+        # 数据包投递给仅绑定某个单播 IP 的 socket。
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
 
         # SO_REUSEPORT (Linux 3.9+) 允许多个 socket 绑定同一端口
         try:
@@ -228,13 +228,27 @@ class GameLobbyDiscovery(QThread):
             logging.debug('[GameLobbyDiscovery] SO_REUSEPORT 不可用（可能不是 Linux 3.9+）')
 
         try:
-            self._sock.bind((self.bind_addr, self.port))
+            self._sock.bind(('', self.port))
         except OSError as e:
             logging.error(f'[GameLobbyDiscovery] 绑定端口 {self.port} 失败: {e}')
+            self._sock.close()
+            self._sock = None
             return
 
+        # 发送使用独立 socket，并绑定所选虚拟 IP，确保同机多开时每个实例
+        # 的心跳和聊天都有正确的源 IP。
+        self._send_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self._send_sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        if self.my_ip:
+            try:
+                self._send_sock.bind((self.my_ip, 0))
+            except OSError as e:
+                logging.warning('[GameLobbyDiscovery] 发送 socket 绑定虚拟 IP %s 失败: %s',
+                                self.my_ip, e)
+
         self._sock.settimeout(1.0)
-        logging.info(f'[GameLobbyDiscovery] 已绑定 {self.bind_addr}:{self.port}，开始监听玩家...')
+        logging.info('[GameLobbyDiscovery] 接收监听 0.0.0.0:%s，发送网卡 %s',
+                     self.port, self.my_ip or '系统默认')
 
         # 心跳发送线程
         heartbeat_thread = threading.Thread(target=self._heartbeat_loop, daemon=True)
@@ -311,6 +325,9 @@ class GameLobbyDiscovery(QThread):
         if self._sock:
             self._sock.close()
             self._sock = None
+        if self._send_sock:
+            self._send_sock.close()
+            self._send_sock = None
         logging.info('[GameLobbyDiscovery] 线程已停止')
 
     def _handle_chat_packet(self, data, src_ip):
@@ -340,7 +357,7 @@ class GameLobbyDiscovery(QThread):
 
     def send_lobby_chat(self, text):
         """向大厅广播聊天消息"""
-        if not self._sock or not text:
+        if not self._send_sock or not text:
             return
         try:
             name_bytes = self.my_name.encode('utf-8', errors='replace')
@@ -359,7 +376,7 @@ class GameLobbyDiscovery(QThread):
             hdr = CommHeader()
             hdr.packet_id = self._next_packet_id()
             full_pkt = hdr.to_bytes() + bytes(payload)
-            self._sock.sendto(full_pkt, (self.broadcast_addr, self.port))
+            self._send_sock.sendto(full_pkt, (self.broadcast_addr, self.port))
         except Exception as e:
             logging.debug(f'[GameLobbyDiscovery] 发送聊天失败: {e}')
 
@@ -401,10 +418,10 @@ class GameLobbyDiscovery(QThread):
         return pid
 
     def _send_broadcast(self, data):
-        if not self._sock:
+        if not self._send_sock:
             return
         try:
-            self._sock.sendto(data, (self.broadcast_addr, self.port))
+            self._send_sock.sendto(data, (self.broadcast_addr, self.port))
         except Exception as e:
             if self.debug:
                 logging.debug(f'[GameLobbyDiscovery] 广播失败({self.broadcast_addr}): {e}')
@@ -427,7 +444,7 @@ class GameLobbyDiscovery(QThread):
 
     def stop(self):
         self._running = False
-        if self._sock:
+        if self._send_sock:
             try:
                 self._send_sign_off()
             except Exception:
