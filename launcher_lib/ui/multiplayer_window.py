@@ -1110,9 +1110,8 @@ class MultiPlayerWindow(QDialog):
         host_name = room_info.get('host_name', '未知')
         self._player_list_hint.setText(f"显示房间 [{host_name}] 中的玩家")
         self._refresh_lobby_player_list(host_ip)
-        # not_joinable 标志：游戏中或满员时禁用加入按钮
-        not_joinable = item.data(Qt.UserRole + 1) or False
-        self._btn_join_room.setEnabled(not not_joinable)
+        # 不可加入的房间仍允许点击，以便给出明确原因。
+        self._btn_join_room.setEnabled(True)
 
     def _on_lobby_players_updated(self, players_dict):
         """大厅玩家更新回调（来自 GameLobbyDiscovery）
@@ -1603,15 +1602,15 @@ class MultiPlayerWindow(QDialog):
                 item = QListWidgetItem(text)
                 item.setData(Qt.UserRole, host_ip)
                 item.setData(Qt.UserRole + 1, not_joinable)
+                item.setData(Qt.UserRole + 2,
+                             'gaming' if is_gaming else ('full' if is_full else 'waiting'))
 
                 if is_gaming:
-                    # 游戏中：灰色，不可选
+                    # 游戏中：灰色，允许选中以显示无法加入的原因
                     item.setForeground(QColor('#666666'))
-                    item.setFlags(item.flags() & ~Qt.ItemIsSelectable)
                 elif is_full:
-                    # 满员：暗色，不可选
+                    # 满员：暗色，允许选中以显示无法加入的原因
                     item.setForeground(QColor('#888888'))
-                    item.setFlags(item.flags() & ~Qt.ItemIsSelectable)
                 else:
                     # 等待中：正常金色
                     item.setForeground(QColor('#FFD400'))
@@ -1641,8 +1640,7 @@ class MultiPlayerWindow(QDialog):
             restored_row = self._room_list_widget.currentRow()
             if restored_row >= 0:
                 restored_item = self._room_list_widget.item(restored_row)
-                not_joinable = restored_item.data(Qt.UserRole + 1) if restored_item else True
-                self._btn_join_room.setEnabled(not not_joinable)
+                self._btn_join_room.setEnabled(restored_item is not None)
         else:
             # 没有恢复选中，清空选中状态
             self._btn_join_room.setEnabled(False)
@@ -1763,13 +1761,13 @@ class MultiPlayerWindow(QDialog):
         host_ip = current_item.data(Qt.UserRole)
         room_info = self._find_room_by_ip(host_ip)
         if not host_ip:
-            # 可能是游戏中的房间或提示项
-            if current_item.text() and '游戏中' in current_item.text():
-                _msg_information(self, "提示", "该房间正在游戏中，无法加入")
-                return
-        # 检查房间是否已满
-        is_full = current_item.data(Qt.UserRole + 1)
-        if is_full:
+            _msg_warning(self, "提示", "请选择一个有效房间")
+            return
+        room_state = current_item.data(Qt.UserRole + 2)
+        if room_state == 'gaming':
+            _msg_information(self, "提示", "该房间正在进行中，无法加入")
+            return
+        if room_state == 'full':
             _msg_information(self, "提示", "该房间已满，无法加入")
             return
 
@@ -3443,6 +3441,12 @@ class MultiPlayerWindow(QDialog):
         if not spawn_contents:
             return
 
+        # 配置生成成功后立即关闭新玩家入口，避免发送启动指令期间仍有人加入。
+        self._room_game_status = 'gaming'
+        if self._room_server:
+            self._room_server.set_game_status('gaming')
+        self._update_broadcaster_info()
+
         game_id = f'{self._my_player_id}-{time.time_ns()}'
         self._pending_game_id = game_id
         self._pending_game_players = {
@@ -3466,10 +3470,6 @@ class MultiPlayerWindow(QDialog):
                     })
 
         self._add_chat_system_msg("游戏启动中...")
-
-        # 设置房间状态为「游戏中」，让大厅其他玩家看到
-        self._room_game_status = 'gaming'
-        self._update_broadcaster_info()
 
         if not self._pending_game_players:
             self._launch_host_game(game_id)
@@ -3913,6 +3913,8 @@ class MultiPlayerWindow(QDialog):
         if self._is_host:
             # 房主：将房间状态改回「等待中」，重新广播
             self._room_game_status = 'waiting'
+            if self._room_server:
+                self._room_server.set_game_status('waiting')
             self._update_broadcaster_info()
             self._add_chat_system_msg("游戏已结束，房间重新开放，等待玩家加入...")
             # 重置所有玩家准备状态

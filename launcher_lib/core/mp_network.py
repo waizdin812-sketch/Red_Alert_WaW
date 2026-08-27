@@ -286,6 +286,33 @@ class RoomServer(QThread):
         self._clients = {}  # {player_id: {'sock': socket, 'name': str, 'ip': str, 'ready': bool}}
         self._lock = threading.Lock()
         self._ai_count_callback = None  # 可设置为一个返回当前AI占位数的回调函数
+        self._game_status = 'waiting'
+
+    def set_game_status(self, status):
+        """更新房间加入状态；gaming 状态拒绝新的加入请求。"""
+        with self._lock:
+            self._game_status = status
+
+    def _join_rejection_reason_locked(self, player_id):
+        if self._game_status == 'gaming':
+            return '房间正在进行中'
+        ai_count = 0
+        if self._ai_count_callback:
+            try:
+                ai_count = self._ai_count_callback()
+            except Exception:
+                pass
+        occupied = len(self._clients) + ai_count + 1  # 客户端 + AI + 房主
+        if occupied >= self.max_players:
+            return '房间已满'
+        if player_id in self._clients:
+            return '玩家身份已在房间中'
+        return None
+
+    def join_rejection_reason(self, player_id):
+        """返回拒绝加入的原因；允许加入时返回 None。"""
+        with self._lock:
+            return self._join_rejection_reason_locked(player_id)
 
     def run(self):
         self._running = True
@@ -349,21 +376,10 @@ class RoomServer(QThread):
 
             # 检查人数（真人客户端 + AI占位 + 房主 = 总占位）
             with self._lock:
-                ai_count = 0
-                if self._ai_count_callback:
-                    try:
-                        ai_count = self._ai_count_callback()
-                    except Exception:
-                        pass
-                # 已占位 = 已连客户端 + AI占位 + 1(房主)
-                occupied = len(self._clients) + ai_count + 1
-                if occupied >= self.max_players:
-                    send_message(sock, {'type': 'join_response', 'success': False, 'reason': '房间已满'})
-                    sock.close()
-                    return
-                if player_id in self._clients:
+                rejection_reason = self._join_rejection_reason_locked(player_id)
+                if rejection_reason:
                     send_message(sock, {'type': 'join_response', 'success': False,
-                                         'reason': '玩家身份已在房间中'})
+                                         'reason': rejection_reason})
                     sock.close()
                     return
                 # 注册客户端
