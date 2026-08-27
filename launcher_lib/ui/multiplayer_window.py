@@ -21,6 +21,7 @@ import subprocess
 import socket
 import html
 import hashlib
+import threading
 
 from PyQt5 import QtCore, QtGui
 from PyQt5.QtCore import Qt, pyqtSignal, QSize, QTimer, QObject, QEvent
@@ -273,6 +274,24 @@ class ZoomableImageWidget(QWidget):
             self._pixmap.save(path)
 
 
+class PingWidget(QLabel):
+    """Display a player's measured network round-trip time."""
+    def __init__(self, parent=None):
+        super().__init__('-- ms', parent)
+        self.setAlignment(Qt.AlignCenter)
+        self.set_ping(-1)
+
+    def set_ping(self, ms):
+        if ms < 0:
+            self.setText('-- ms')
+            color = '#555555'
+        else:
+            self.setText(f'{ms} ms')
+            color = '#00cc44' if ms <= 80 else ('#ffcc00' if ms <= 200 else '#ff2222')
+        self.setStyleSheet(f'color: {color}; font-size: 10pt;')
+        self.setToolTip('延迟: ' + ('超时' if ms < 0 else f'{ms} ms'))
+
+
 class SoundComboBox(QComboBox):
     """下拉框：弹出列表时播放音效1，选中选项时再播放音效1（共两次）。
     通过 set_sound_func(fn) 注入音效回调。
@@ -426,6 +445,7 @@ def _set_combo_readonly(combo, readonly: bool):
 
 
 class MultiPlayerWindow(QDialog):
+    _ping_result_signal = pyqtSignal(str, int)
     """多人游戏窗口 - 包含大厅和房间两层"""
 
     # 信号：用户开始游戏时发射，父窗口据此启动 GameDetectThread（一次性模式）
@@ -1270,14 +1290,26 @@ class MultiPlayerWindow(QDialog):
         self._btn_leave_room.clicked.connect(lambda: self._play_sound(5))
         self._btn_leave_room.clicked.connect(self._on_leave_room)
         room_header.addWidget(self._btn_leave_room)
-        right_layout.addLayout(room_header)
+        self._room_title_label.hide()
 
         # ------ 玩家与AI配置 + 游戏选项（合并为一个GroupBox，与单人游戏布局一致）------
-        config_group = QGroupBox("玩家与AI配置")
+        config_group = QGroupBox()
         config_group.setFont(QFont(LAUNCHER_LABEL_FONT, 12, QFont.Bold))
-        config_group.setStyleSheet(ROOM_GROUPBOX_STYLE)
+        config_group.setStyleSheet(ROOM_GROUPBOX_STYLE + "\nQGroupBox { margin-top: 0px; padding-top: 0px; }")
         config_layout = QVBoxLayout(config_group)
+        config_layout.setContentsMargins(0, 0, 0, 0)
         config_layout.setSpacing(8)
+        config_header_widget = QWidget()
+        config_header = QHBoxLayout(config_header_widget)
+        config_header.setContentsMargins(0, 0, 0, 0)
+        config_title = QLabel("玩家与AI配置")
+        config_title.setFont(QFont(LAUNCHER_LABEL_FONT, 13, QFont.Bold))
+        config_title.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
+        config_header.addWidget(config_title)
+        config_header.addStretch()
+        config_header.addWidget(self._btn_leave_room)
+        config_header_widget.setMinimumHeight(self._btn_leave_room.sizeHint().height())
+        config_layout.addWidget(config_header_widget)
 
         # 玩家表格（使用 QGridLayout）
         self._player_grid_container = QWidget()
@@ -1286,7 +1318,7 @@ class MultiPlayerWindow(QDialog):
         self._player_grid.setHorizontalSpacing(10)
 
         # 表头
-        headers = ['玩家', '国家', '颜色', '小队', '位置', '状态']
+        headers = ['玩家', '国家', '颜色', '小队', '位置', '状态', '延迟']
         for col, h in enumerate(headers):
             lbl = QLabel(h)
             lbl.setFont(QFont(LAUNCHER_LABEL_FONT, 10, QFont.Bold))
@@ -1300,10 +1332,15 @@ class MultiPlayerWindow(QDialog):
         # 一次性创建所有固定行（8行统一槽位），后续只更新值，不重建
         self._init_player_grid_rows()
 
+        self._ping_timer = QTimer(self)
+        self._ping_timer.setInterval(3000)
+        self._ping_timer.timeout.connect(self._update_all_pings)
+        self._ping_result_signal.connect(self._on_ping_result)
+
         # 设置每列的伸缩比例（与单人游戏一致，多出状态列）
         # 列索引: 0=玩家,1=国家,2=颜色,3=小队,4=位置,5=状态
         try:
-            stretches = [10, 14, 4, 7, 7, 6]
+            stretches = [10, 14, 4, 7, 7, 6, 7]
             for i, s in enumerate(stretches):
                 self._player_grid.setColumnStretch(i, s)
         except Exception:
@@ -2655,6 +2692,60 @@ class MultiPlayerWindow(QDialog):
         # 注意：不在此处重复广播 settings_sync，
         # _on_host_settings_changed 已经调用了 _broadcast_settings()，避免客户端收到两次推送
 
+    def _ping_ip(self, ip):
+        try:
+            if not ip:
+                return -1
+            import platform
+            cmd = (['ping', '-n', '1', '-w', '1000', ip] if platform.system() == 'Windows'
+                   else ['ping', '-c', '1', '-W', '1', ip])
+            result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=3)
+            if result.returncode != 0:
+                return -1
+            output = result.stdout.decode('gbk' if platform.system() == 'Windows' else 'utf-8', errors='replace')
+            match = re.search(r'(?:Average|平均)\s*[=：]\s*(\d+)\s*ms', output, re.I)
+            if not match:
+                match = re.search(r'min/avg/max/[\w/]+\s*=\s*[\d.]+/([\d.]+)/', output)
+            if match:
+                return int(float(match.group(1)))
+            return -1
+        except (subprocess.TimeoutExpired, OSError):
+            return -1
+
+    def _apply_ping_result(self, player_id, ms):
+        for index, assigned_pid in enumerate(self._slot_assignments):
+            if assigned_pid == player_id and index < len(self._slot_rows):
+                self._slot_rows[index]['ping'].set_ping(ms)
+                return
+
+    def _on_ping_result(self, player_id, ms):
+        if self._is_in_room:
+            self._apply_ping_result(player_id, ms)
+
+    def _update_all_pings(self):
+        if not self._is_in_room:
+            return
+        self._apply_ping_result(self._my_player_id, 0)
+        for pid, info in list(self._room_players.items()):
+            if pid == self._my_player_id:
+                continue
+            # AI rows have no player id and therefore remain at the default 0 ms.
+            ip = info.get('ip', '')
+            if ip:
+                threading.Thread(
+                    target=lambda p=pid, address=ip: self._ping_result_signal.emit(p, self._ping_ip(address)),
+                    daemon=True,
+                ).start()
+
+    def _start_ping_timer(self):
+        if not self._ping_timer.isActive():
+            self._ping_timer.start()
+            QTimer.singleShot(0, self._update_all_pings)
+
+    def _stop_ping_timer(self):
+        if self._ping_timer.isActive():
+            self._ping_timer.stop()
+
     MAX_SLOT_COUNT = 8  # 统一槽位数（最多8人图）
 
     def _init_player_grid_rows(self):
@@ -2711,6 +2802,7 @@ class MultiPlayerWindow(QDialog):
                 color_combo.setIconSize(QSize(60, 36))
             except Exception:
                 pass
+
             color_combo.addItem('随机')
             color_combo.setItemData(color_combo.count() - 1, '随机', Qt.UserRole)
             for color_hex in color_list:
@@ -2763,6 +2855,10 @@ class MultiPlayerWindow(QDialog):
             status_label.setAlignment(Qt.AlignCenter)
             self._player_grid.addWidget(status_label, row_idx, 5)
             widgets['status'] = status_label
+
+            ping_widget = PingWidget(_p)
+            self._player_grid.addWidget(ping_widget, row_idx, 6)
+            widgets['ping'] = ping_widget
 
             # 初始隐藏整行（_refresh_player_grid 会按需显示）
             for w in widgets.values():
@@ -3067,8 +3163,10 @@ class MultiPlayerWindow(QDialog):
                 status_label = row_widgets['status']
                 if has_ai:
                     self._set_status_icon(status_label, 'ok')
+                    row_widgets['ping'].set_ping(0)
                 else:
                     self._set_status_icon(status_label, 'none')
+                    row_widgets['ping'].set_ping(0)
 
             else:
                 # ---- 超出 maxplayers 的行：显示但全部禁用（保持8行固定，UI不跳动）----
@@ -3119,12 +3217,15 @@ class MultiPlayerWindow(QDialog):
                 row_widgets['status'].setText('—')
                 row_widgets['status'].setStyleSheet('color: #333333; font-size: 10pt;')
                 row_widgets['status'].show()
+                row_widgets['ping'].set_ping(0)
 
         # 重新计算颜色/位置唯一性
         try:
             self._recompute_uniques()
         except Exception:
             pass
+        if self._is_in_room:
+            self._start_ping_timer()
 
     def _recompute_uniques(self):
         """重新计算颜色和位置的唯一性约束（移植自单人游戏 _recompute_uniques）
@@ -4272,6 +4373,7 @@ class MultiPlayerWindow(QDialog):
         """清理房间资源"""
         logging.info('[MultiPlayerWindow] 清理房间资源...')
         self._is_in_room = False
+        self._stop_ping_timer()
         self._my_ready = False
         if hasattr(self, '_btn_create_room'):
             self._btn_create_room.setEnabled(True)
