@@ -16,6 +16,7 @@ import configparser
 import time
 import random
 import logging
+import re
 import subprocess
 import socket
 import threading
@@ -3476,6 +3477,38 @@ class MultiPlayerWindow(QDialog):
         subprocess.Popen('Syringe.exe "gamemd.exe" -SPAWN', shell=True)
         QTimer.singleShot(2000, self._start_game_process_monitor)
 
+    def _write_pve_map_override(self, map_section):
+        """Write a local PVE map override with AI flag-building sections."""
+        try:
+            if self._mix_maps is None:
+                from launcher_lib.utils.basereader import MixReader
+                with open('expandmd96.mix', 'rb') as stream:
+                    self._mix_maps = MixReader(stream.read())
+            if not self._mix_maps or not hasattr(self._mix_maps, 'hash_map'):
+                return
+            entry = None
+            for filename in (f'{map_section}.map', f'{map_section}.yrm'):
+                key = self._mix_maps.filename_to_key(filename)
+                if key in self._mix_maps.hash_map:
+                    entry = self._mix_maps.hash_map[key]
+                    break
+            if entry is None:
+                return
+            raw = self._mix_maps.read(entry)
+            try:
+                text = raw.decode('utf-8-sig')
+            except UnicodeDecodeError:
+                text = raw.decode('gbk', errors='replace')
+            additions = []
+            for section in ('MAPPVE1', 'MAPPVE2', 'MAPPVE3'):
+                if not re.search(rf'(?im)^\s*\[{re.escape(section)}\]\s*$', text):
+                    additions.append(f'[{section}]\nAIBuildThis=yes')
+            if additions:
+                with open(f'{map_section}.map', 'w', encoding='utf-8', newline='') as stream:
+                    stream.write(text.rstrip() + '\n\n' + '\n\n'.join(additions) + '\n')
+        except Exception as exc:
+            logging.warning('[MultiPlayerWindow] 写入 PVE 地图覆盖失败: %s', exc)
+
     def _generate_multiplayer_spawn_ini(self, map_entry):
         """
         为多人游戏生成所有玩家的 spawn.ini
@@ -3513,6 +3546,12 @@ class MultiPlayerWindow(QDialog):
             seed = random.randint(0, 2**31 - 1)
             map_section = map_entry['section']
             map_name = map_entry['name']
+
+            # Multiplayer normally loads the map directly from MIX.  Create a
+            # local override for PVE match mode so the scenario contains the
+            # same AI flag-building rules as a menu-launched game.
+            if game_mode_val == 23:
+                self._write_pve_map_override(map_section)
 
             # 解析颜色分配
             all_color_indices = set(color_mapping.values())

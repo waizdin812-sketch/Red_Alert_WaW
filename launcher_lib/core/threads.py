@@ -1091,7 +1091,6 @@ class GameDetectThread(QThread):
                         pid_check_fail_count = 0
                         state = "NOT_RUNNING"
                         continue
-                    print('十六点三到了：', self.gamemory_reader.pm)
                     if not self.gamemory_reader.random_set:
                         self.gamemory_reader.set_score_no_random()
                         logging.info("[Pymem] 已设置为非随机分数")

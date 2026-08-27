@@ -11,6 +11,7 @@ import logging
 import base64
 import configparser
 import json
+import re
 import tempfile
 import zipfile
 from collections import OrderedDict
@@ -2409,16 +2410,24 @@ class SinglePlayerWindow(QDialog):
                 continue
         return None, None
 
-    def _write_spawn_map(self, section_name, enable_auto_repair):
-        """Copy the selected map to spawnmap.ini and optionally enable repair-sell AI."""
+    def _write_spawn_map(self, section_name, enable_auto_repair, pve_match=False):
+        """Copy the selected map to spawnmap.ini and apply PVE AI build rules."""
         map_data, map_ext = self._read_map_data(section_name)
         if not map_data:
             raise FileNotFoundError(f'未找到地图文件: {section_name}.yrm/.map')
 
         out_path = os.path.join(os.getcwd(), 'spawnmap.ini')
-        if enable_auto_repair:
+        if enable_auto_repair or pve_match:
             text, encoding = _decode_ini_bytes(map_data)
-            text = _set_ini_value(text, 'IQ', 'RepairSell', '0')
+            if enable_auto_repair:
+                text = _set_ini_value(text, 'IQ', 'RepairSell', '0')
+            if pve_match:
+                # PVE match mode enables these flag buildings for AI through
+                # the mode INI.  Keep the sections in the scenario itself so
+                # direct -SPAWN launches receive the same rules as menu games.
+                for section in ('MAPPVE1', 'MAPPVE2', 'MAPPVE3'):
+                    if not re.search(rf'(?im)^\s*\[{re.escape(section)}\]\s*$', text):
+                        text = text.rstrip() + f'\n\n[{section}]\nAIBuildThis=yes\n'
             with open(out_path, 'w', encoding=encoding, newline='') as f:
                 f.write(text)
         else:
@@ -3519,7 +3528,11 @@ class SinglePlayerWindow(QDialog):
             auto_repair = bool(
                 cb.get('自动维修建筑') and cb['自动维修建筑'].isChecked()
             )
-            self._write_spawn_map(mapid, auto_repair)
+            # GameMode 23 is the PVE match mode.  Its flag buildings are
+            # normally enabled by the menu-selected mode INI; direct SPAWN
+            # launches need the same sections embedded in the map.
+            pve_match = str(self.mode_filter_combo.currentData() or '') == '23'
+            self._write_spawn_map(mapid, auto_repair, pve_match=pve_match)
             lines.append('Scenario=spawnmap.ini')
             # UIGameMode 根据当前选择的模式动态设置
             current_mode_id_for_ui = self.mode_filter_combo.currentData()
