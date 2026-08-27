@@ -1030,7 +1030,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         try:
             self.kbn_frame.hide()
             if self.record_system_window is None:
-                from launcher_lib.ui.kanbanniang_mixin import KanbanniangMixin
                 self._show_kbn_tip('请先完成首次安装，个人中心功能即可使用~')
                 return
             self._ensure_user_code()

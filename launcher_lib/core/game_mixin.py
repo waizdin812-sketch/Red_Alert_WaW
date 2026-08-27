@@ -235,23 +235,6 @@ class GameMixin:
                 logging.critical('[TRACE] start_game: first_run=1, redirecting to update_game')
                 self.update_game()
                 return
-            # 检查是否已注册个人中心（有 user_code 且有 display_name）
-            user_code = self.user_config.get('user_code', '')
-            display_name = self.user_config.get('display_name', '')
-            if not user_code or not display_name:
-                from PyQt5.QtWidgets import QMessageBox as _QMB
-                _QMB.information(
-                    self, "请先注册战绩系统",
-                    "进入多人游戏大厅前，请先在「战绩系统」完成注册并设置昵称。\n\n"
-                    "即将为您打开战绩系统，注册完成后请重新点击多人游戏。"
-                )
-                # 自动弹出战绩系统
-                try:
-                    self._open_personal_center()
-                except Exception as _e:
-                    log_warning(f'[game_mixin.py] start_game: 打开战绩系统失败 - {_e}')
-                return
-            display_name = self.user_config.get('display_name', '')
             # 获取虚拟IP（未连接时为 None，大厅仍可显示但按钮禁用）
             logging.critical('[TRACE] start_game before _resolve_n2n_ip_for_multiplayer')
             n2n_ip = getattr(self, 'n2n_ip', None)
@@ -641,11 +624,40 @@ class GameMixin:
         # 联机
         log_info('[game_mixin.py] GameMixin.button7: 联机按钮点击')
         try:
+            text = self.ui.pushButton_8.text()
+            if text == '连接':
+                user_code = (self.user_config.get('user_code', '') or '').strip()
+                display_name = (self.user_config.get('display_name', '') or '').strip()
+                if not user_code or not display_name:
+                    QMessageBox.information(
+                        self, "请先完成注册",
+                        "开始联机前，请先完成注册。\n\n"
+                        "即将为您打开注册窗口，完成后可多人联机。"
+                    )
+                    try:
+                        if not user_code:
+                            self._show_user_code_dialog()
+                        else:
+                            self._open_personal_center_embedded()
+                    except Exception as _e:
+                        log_warning(f'[game_mixin.py] button7: 打开注册界面失败 - {_e}')
+                    return
+
+                # 大厅可能在注册前就已构建；连接前刷新为刚保存的昵称。
+                self.get_player_id()
+                multiplayer = getattr(self, '_multiplayer_window', None)
+                if multiplayer is not None:
+                    old_default_room_name = (
+                        f"{multiplayer.display_name or multiplayer.player_name}的房间")
+                    multiplayer.player_name = self.player_id
+                    multiplayer.display_name = display_name
+                    if multiplayer._room_name_input.text() == old_default_room_name:
+                        multiplayer._room_name_input.setText(f"{display_name}的房间")
+
             if not self.connect_network or self.player_id in self.bad_ids:
                 QMessageBox.critical(self, "网络无法连接", f"网络无法连接，请检查您的网络或关闭加速器，并重新启动启动器")
                 return
-            
-            text = self.ui.pushButton_8.text()
+
             if text == '连接':
                 log_info('[game_mixin.py] GameMixin.button7: 开始连接联机服务器', force=True)
                 self.online_thread.selected_server_index = self.ui.comboBox_2.currentIndex()

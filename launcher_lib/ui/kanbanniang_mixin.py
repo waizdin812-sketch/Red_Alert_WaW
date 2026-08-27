@@ -646,69 +646,6 @@ class KanbanniangMixin:
             log_error(f'[kanbanniang_mixin.py] kanbanniang_signin: 签到异常 - {e}')
             logging.critical(traceback.format_exc())
 
-    def _open_personal_center(self):
-        """打开个人中心（签到+战绩合并页面）
-
-        优化：先用本地数据立即渲染并显示界面，云端进度/战绩放到后台异步同步，
-        避免网络慢时界面卡顿、点击无反应。
-        """
-        try:
-            self.kbn_frame.hide()
-            # mix 未就绪（首次下载前）时，用气泡提示引导用户完成首次下载，不弹模态对话框
-            if self.record_system_window is None:
-                self._show_kbn_tip('请先完成首次安装，个人中心功能即可使用~')
-                return
-            # 打开前先确保用户码已设置
-            self._ensure_user_code()
-            # 若用户关闭了用户码界面但未登录，则不打开个人中心
-            if not self.user_config.get('user_code', ''):
-                return
-
-            win = self.record_system_window
-            if win is None:
-                return
-
-            # 首次打开或切换账号后：连接信号（不再阻塞式同步云端）
-            if not self._record_system_signal_connected:
-                # 切换账号后可能会重复进入此分支：先断开旧连接，避免信号重复触发
-                try:
-                    win.signin_signal.disconnect(self.kanbanniang_signin)
-                except (TypeError, RuntimeError):
-                    pass  # 首次进入尚未连接时 disconnect 会抛 TypeError
-                try:
-                    win.show_user_code_dialog_signal.disconnect(self._show_user_code_dialog)
-                except (TypeError, RuntimeError):
-                    pass
-                win.signin_signal.connect(self.kanbanniang_signin)
-                win.show_user_code_dialog_signal.connect(self._show_user_code_dialog)
-                # 先用本地数据快速渲染战绩列表（云端战绩稍后异步合并，避免阻塞）
-                _uc = self.user_config.get('user_code', '')
-                if _uc and hasattr(win, 'reload_for_user_code'):
-                    win.reload_for_user_code(_uc, sync_cloud=False)
-                self._record_system_signal_connected = True
-
-            # 每次打开时，若 extra_info 已就绪但窗口内音乐包数据为空，则主动刷新。
-            extra = getattr(self, 'extra_info', {})
-            if extra and not win._info_data.get('97mix'):
-                win.update_info_data(extra)
-            # 推送签到天数到UI（用本地当前值，云端同步完成后会再次刷新）
-            win.update_sign_in_days(self.sign_in_days)
-            # 推送昵称到UI
-            _dn = self.user_config.get('display_name', '')
-            if _dn and hasattr(win, 'update_display_name'):
-                win.update_display_name(_dn)
-            # 同步签到按钮状态
-            self._sync_signin_button_state(win)
-
-            # 立即显示界面（本地数据），让用户马上看到反馈
-            win.show()
-
-            # 后台异步同步云端进度 + 云端战绩，完成后自动刷新 UI
-            self._async_sync_personal_center(win)
-        except Exception as e:
-            log_error(f'[kanbanniang_mixin.py] _open_personal_center: 打开个人中心异常 - {e}')
-            logging.critical(traceback.format_exc())
-
     def _sync_signin_button_state(self, win):
         """根据本地签到状态同步个人中心签到按钮显示。"""
         try:
@@ -1579,9 +1516,8 @@ class KanbanniangMixin:
                         self._bulletin_update_login_state()
                 except Exception as _e:
                     log_error(f'[kanbanniang_mixin.py] _show_user_code_dialog: 注册后刷新留言板状态失败 - {_e}')
-                # 注册成功：关闭用户码界面，打开个人中心
+                # 注册成功后关闭注册窗口，返回用户此前所在的页面。
                 dialog.accept()
-                self._open_personal_center()
             else:
                 result_label.setText('❌ 注册失败，可能网络不佳，请稍后重试。\n进度将暂时保存在本地。')
 
@@ -1764,9 +1700,8 @@ class KanbanniangMixin:
                     '已使用本地缓存数据，联网后云端进度会自动同步。'
                 )
                 recover_result_label.setStyleSheet('color: #ffcc66;')
-            # 登录成功：关闭用户码界面，打开个人中心
+            # 登录成功后关闭登录窗口，返回用户此前所在的页面。
             dialog.accept()
-            self._open_personal_center()
 
         _signals.recover_done.connect(_on_recover_done)
 
