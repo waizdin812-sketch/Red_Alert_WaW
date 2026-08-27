@@ -1625,9 +1625,12 @@ class SinglePlayerWindow(QDialog):
         # 使用只读 combo 保留框体外观，同时禁止下拉和隐藏箭头
         self.player_name_combo = ReadOnlyCombo()
         self.player_name_combo.addItem(player_name)
+        self.player_name_combo.setFixedHeight(COMBO_HEIGHT-3)
         combo_style = RA_COMBO_STYLE + "QComboBox::down-arrow{image: none; width:0; height:0;} QComboBox::drop-down{width:0; border:none;}"
         self.player_name_combo.setStyleSheet(combo_style)
         self.first_slot_stack = QStackedWidget()
+        self.first_slot_stack.setFrameShape(QFrame.NoFrame)
+        self.first_slot_stack.setFixedHeight(COMBO_HEIGHT)
         self.first_slot_stack.addWidget(self.player_name_combo)
         self.first_ai_slot_combo = SoundComboBox()
         self.first_ai_slot_combo.set_sound_func(self._play_sound)
