@@ -6,7 +6,7 @@
 - 大厅层：显示可用房间列表，创建/加入房间
 - 房间层：复用 SinglePlayerWindow 的 UI 风格，实现多人配置和游戏启动
 
-UI 风格与 SinglePlayerWindow 保持一致（深红色背景、金色文字、红警风格控件）
+UI 风格与启动器服务器区域保持一致（深红色背景、白色微软雅黑标题、红警风格控件）
 """
 
 import os
@@ -68,6 +68,18 @@ from launcher_lib.styles.style import (
     SKIRMISH_COLOR_LIST as color_list,
     SKIRMISH_COLOR_LIST_TO_TEXT as color_list_to_text,
 )
+
+
+# 与主界面“请选择服务器”保持相同的字体族和文字颜色。各标题保留原有
+# 字号与字重，以免多人页面的紧凑布局被 20pt 字号挤压。
+LAUNCHER_LABEL_FONT = "微软雅黑"
+LAUNCHER_LABEL_COLOR = "rgb(255, 255, 255)"
+ROOM_GROUPBOX_STYLE = GROUPBOX_STYLE + f"""
+QGroupBox::title {{
+    color: {LAUNCHER_LABEL_COLOR};
+    font-family: \"{LAUNCHER_LABEL_FONT}\";
+}}
+"""
 
 
 class ZoomableImageWidget(QWidget):
@@ -872,15 +884,16 @@ class MultiPlayerWindow(QDialog):
         top_row = QHBoxLayout()
 
         # 标题
-        title = QLabel("多人游戏 - 大厅")
-        title.setFont(QFont("SimSun", 16, QFont.Bold))
-        title.setStyleSheet("color: #FFD400;")
+        title = QLabel("游戏大厅")
+        title.setFont(QFont(LAUNCHER_LABEL_FONT, 16, QFont.Bold))
+        title.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
         top_row.addWidget(title)
         top_row.addSpacing(20)
 
         # 房间名输入
         name_label = QLabel("房间名称:")
-        name_label.setStyleSheet("color: #FFD400; font-size: 11pt;")
+        name_label.setStyleSheet(
+            f'color: {LAUNCHER_LABEL_COLOR}; font: 11pt "{LAUNCHER_LABEL_FONT}";')
         top_row.addWidget(name_label)
         self._room_name_input = QLineEdit()
         self._room_name_input.setPlaceholderText("输入房间名称...")
@@ -937,8 +950,8 @@ class MultiPlayerWindow(QDialog):
 
         player_header = QHBoxLayout()
         player_title = QLabel("在线玩家")
-        player_title.setFont(QFont("SimSun", 12, QFont.Bold))
-        player_title.setStyleSheet("color: #FFD400;")
+        player_title.setFont(QFont(LAUNCHER_LABEL_FONT, 12, QFont.Bold))
+        player_title.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
         player_header.addWidget(player_title)
         player_header.addStretch()
         player_panel_layout.addLayout(player_header)
@@ -961,8 +974,8 @@ class MultiPlayerWindow(QDialog):
 
         room_header = QHBoxLayout()
         rooms_title = QLabel("房间列表")
-        rooms_title.setFont(QFont("SimSun", 12, QFont.Bold))
-        rooms_title.setStyleSheet("color: #FFD400;")
+        rooms_title.setFont(QFont(LAUNCHER_LABEL_FONT, 12, QFont.Bold))
+        rooms_title.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
         room_header.addWidget(rooms_title)
         room_header.addStretch()
         room_panel_layout.addLayout(room_header)
@@ -998,8 +1011,8 @@ class MultiPlayerWindow(QDialog):
         chat_widget_layout.setSpacing(4)
 
         chat_title = QLabel("大厅聊天")
-        chat_title.setFont(QFont("SimSun", 11, QFont.Bold))
-        chat_title.setStyleSheet("color: #FFD400;")
+        chat_title.setFont(QFont(LAUNCHER_LABEL_FONT, 11, QFont.Bold))
+        chat_title.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
         chat_widget_layout.addWidget(chat_title)
 
         self._lobby_chat_display = QTextEdit()
@@ -1142,8 +1155,8 @@ class MultiPlayerWindow(QDialog):
         left_layout.setContentsMargins(0, 0, 0, 0)
 
         map_label = QLabel("选择地图")
-        map_label.setFont(QFont("SimSun", 13, QFont.Bold))
-        map_label.setStyleSheet("color: #FFD400; margin-bottom: 5px;")
+        map_label.setFont(QFont(LAUNCHER_LABEL_FONT, 13, QFont.Bold))
+        map_label.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR}; margin-bottom: 5px;")
         left_layout.addWidget(map_label)
 
         # 游戏模式筛选
@@ -1152,7 +1165,8 @@ class MultiPlayerWindow(QDialog):
         mode_row_layout.setContentsMargins(0, 0, 0, 0)
         mode_row_layout.setSpacing(6)
         mode_lbl = QLabel("游戏模式")
-        mode_lbl.setStyleSheet("color: #FFD400;")
+        mode_lbl.setStyleSheet(
+            f'color: {LAUNCHER_LABEL_COLOR}; font-family: "{LAUNCHER_LABEL_FONT}";')
         mode_row_layout.addWidget(mode_lbl)
         self._room_mode_combo = SoundComboBox()
         self._room_mode_combo.set_sound_func(self._play_sound)
@@ -1170,7 +1184,8 @@ class MultiPlayerWindow(QDialog):
         player_row_layout.setContentsMargins(0, 0, 0, 0)
         player_row_layout.setSpacing(6)
         player_lbl = QLabel("地图人数")
-        player_lbl.setStyleSheet("color: #FFD400;")
+        player_lbl.setStyleSheet(
+            f'color: {LAUNCHER_LABEL_COLOR}; font-family: "{LAUNCHER_LABEL_FONT}";')
         player_row_layout.addWidget(player_lbl)
         self._room_player_filter = SoundComboBox()
         self._room_player_filter.set_sound_func(self._play_sound)
@@ -1194,8 +1209,8 @@ class MultiPlayerWindow(QDialog):
 
         # ------ 左下方：聊天窗口 ------
         chat_group = QGroupBox("聊天")
-        chat_group.setFont(QFont("SimSun", 10, QFont.Bold))
-        chat_group.setStyleSheet(GROUPBOX_STYLE)
+        chat_group.setFont(QFont(LAUNCHER_LABEL_FONT, 10, QFont.Bold))
+        chat_group.setStyleSheet(ROOM_GROUPBOX_STYLE)
         chat_layout = QVBoxLayout(chat_group)
         chat_layout.setContentsMargins(5, 15, 5, 5)
 
@@ -1229,8 +1244,8 @@ class MultiPlayerWindow(QDialog):
         # ------ 房间标题栏 ------
         room_header = QHBoxLayout()
         self._room_title_label = QLabel("房间")
-        self._room_title_label.setFont(QFont("SimSun", 14, QFont.Bold))
-        self._room_title_label.setStyleSheet("color: #FFD400;")
+        self._room_title_label.setFont(QFont(LAUNCHER_LABEL_FONT, 14, QFont.Bold))
+        self._room_title_label.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
         room_header.addWidget(self._room_title_label)
         room_header.addStretch()
         self._btn_leave_room = QPushButton("离开房间")
@@ -1242,8 +1257,8 @@ class MultiPlayerWindow(QDialog):
 
         # ------ 玩家与AI配置 + 游戏选项（合并为一个GroupBox，与单人游戏布局一致）------
         config_group = QGroupBox("玩家与AI配置")
-        config_group.setFont(QFont("SimSun", 12, QFont.Bold))
-        config_group.setStyleSheet(GROUPBOX_STYLE)
+        config_group.setFont(QFont(LAUNCHER_LABEL_FONT, 12, QFont.Bold))
+        config_group.setStyleSheet(ROOM_GROUPBOX_STYLE)
         config_layout = QVBoxLayout(config_group)
         config_layout.setSpacing(8)
 
@@ -1257,8 +1272,8 @@ class MultiPlayerWindow(QDialog):
         headers = ['玩家', '国家', '颜色', '小队', '位置', '状态', '延迟']
         for col, h in enumerate(headers):
             lbl = QLabel(h)
-            lbl.setFont(QFont("SimSun", 10, QFont.Bold))
-            lbl.setStyleSheet("color: #FFD400;")
+            lbl.setFont(QFont(LAUNCHER_LABEL_FONT, 10, QFont.Bold))
+            lbl.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
             lbl.setAlignment(Qt.AlignCenter)
             self._player_grid.addWidget(lbl, 0, col)
 
@@ -1296,7 +1311,7 @@ class MultiPlayerWindow(QDialog):
             cb = QCheckBox(name)
             cb.setChecked(default)
             cb.setStyleSheet(CHECKBOX_STYLE)
-            cb.setFont(QFont("SimSun", 13))
+            cb.setFont(QFont(LAUNCHER_LABEL_FONT, 13))
             cb.stateChanged.connect(lambda _: self._play_sound(3))
             cb.stateChanged.connect(lambda _: self._on_options_changed())
             self._option_checks[name] = cb
@@ -1320,8 +1335,8 @@ class MultiPlayerWindow(QDialog):
 
         def _make_mp_slider_item(label_text, min_v, max_v, init_v, value_formatter=None):
             lbl = QLabel(label_text)
-            lbl.setStyleSheet('color: #FFD400;')
-            lbl.setFont(QFont('SimSun', 11))
+            lbl.setStyleSheet(f'color: {LAUNCHER_LABEL_COLOR};')
+            lbl.setFont(QFont(LAUNCHER_LABEL_FONT, 11))
 
             slider_box = QWidget()
             slider_box.setStyleSheet(SLIDER_BOX_STYLE)
@@ -1386,8 +1401,8 @@ class MultiPlayerWindow(QDialog):
 
         # ------ 地图预览（独占右下角）------
         preview_group = QGroupBox("地图预览")
-        preview_group.setFont(QFont("SimSun", 12, QFont.Bold))
-        preview_group.setStyleSheet(GROUPBOX_STYLE)
+        preview_group.setFont(QFont(LAUNCHER_LABEL_FONT, 12, QFont.Bold))
+        preview_group.setStyleSheet(ROOM_GROUPBOX_STYLE)
         preview_layout = QVBoxLayout(preview_group)
         preview_layout.setContentsMargins(5, 5, 5, 5)
 
@@ -3973,12 +3988,14 @@ class MultiPlayerWindow(QDialog):
         self._funds_slider.setEnabled(not readonly)
         self._troops_slider.setEnabled(not readonly)
 
-        # 客户端只读时，将单选框文字、slider标题/数值标签改为灰色；恢复时改回金色
+        # 客户端只读时改为灰色；恢复后，结构性标题回到启动器白色基准样式。
         text_color = '#888888' if readonly else '#FFD400'
         for cb in self._option_checks.values():
             cb.setStyleSheet(CHECKBOX_STYLE.replace('color: #FFD400', f'color: {text_color}'))
+            cb.setFont(QFont(LAUNCHER_LABEL_FONT, 13))
+        title_color = '#888888' if readonly else LAUNCHER_LABEL_COLOR
         for lbl in (self._speed_title_lbl, self._funds_title_lbl, self._troops_title_lbl):
-            lbl.setStyleSheet(f'color: {text_color};')
+            lbl.setStyleSheet(f'color: {title_color};')
         # 数值标签只改文字颜色，用 replace 替换颜色值，保留其余样式
         val_color = '#888888' if readonly else '#FFD400'
         for val_lbl in (self._speed_label, self._funds_label, self._troops_label):
