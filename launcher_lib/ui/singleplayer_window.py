@@ -3760,6 +3760,7 @@ class SinglePlayerWindow(QDialog):
             # HouseHandicaps
             lines.append('[HouseHandicaps];游戏难度，0困难，1中等，2简单')
             for idx, ai in zip(ai_house_numbers, ai_list):
+                idx = idx + (1 if is_spectator else 0)
                 # use provided difficulty code if present, else default 5
                 try:
                     val = int(ai.get('difficulty', 5))
@@ -3772,6 +3773,7 @@ class SinglePlayerWindow(QDialog):
             lines.append('[HouseCountries]; 国家类型，分别是...')
             # player is Multi1
             for idx, ai in zip(ai_house_numbers, ai_list):
+                idx = idx + (1 if is_spectator else 0)
                 ai_country_name = ai.get("country", "随机")
                 ai_country_id = country_id(ai_country_name)
                 if ai_country_name == '随机':
@@ -3790,6 +3792,7 @@ class SinglePlayerWindow(QDialog):
             if not is_spectator:
                 participants_color_raw[1] = player.get("color", "随机")
             for idx, ai in zip(ai_house_numbers, ai_list):
+                idx = idx + (1 if is_spectator else 0)
                 participants_color_raw[idx] = ai.get("color", "随机")
 
             # 解析明确颜色的参与者（非随机）
