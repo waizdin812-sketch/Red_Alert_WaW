@@ -19,7 +19,8 @@ import logging
 import re
 import subprocess
 import socket
-import threading
+import html
+import hashlib
 
 from PyQt5 import QtCore, QtGui
 from PyQt5.QtCore import Qt, pyqtSignal, QSize, QTimer, QObject, QEvent
@@ -40,13 +41,19 @@ from launcher_lib.core.mp_network import (
     RoomClient, TCP_ROOM_PORT, send_message
 )
 from launcher_lib.core.lobby_discovery import GameLobbyDiscovery
+from launcher_lib.core.mp_spawn_config import (
+    apply_map_directives, build_spawn_ini_contents, process_monitor_state,
+)
 from launcher_lib.core.voice_chat import VoiceChatManager, VOICE_UDP_PORT, PYAUDIO_AVAILABLE
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, draw_waypoints_on_full_map
 from launcher_lib.utils.spawn_history import load_spawn_cache, parse_spawn_cache, save_spawn_cache
 
 # 从公共样式模块导入遭遇战样式和数据
-from launcher_lib.ui.singleplayer_window import ClickableSlider
+from launcher_lib.ui.singleplayer_window import (
+    ClickableSlider, _CompositeMixReader, _decode_ini_bytes, _set_ini_value,
+    _resolve_spawn_locations,
+)
 from launcher_lib.styles.style import (
     SKIRMISH_MAIN_BG as MAIN_BG,
     SKIRMISH_COMBO_HEIGHT as COMBO_HEIGHT,
@@ -254,44 +261,6 @@ class ZoomableImageWidget(QWidget):
             self._pixmap.save(path)
 
 
-class PingWidget(QLabel):
-    """延迟数值显示控件，格式为 "XX ms"，按延迟大小显示绿/黄/红色文字"""
-
-    # 延迟阈值（ms）
-    _GOOD_MAX   = 80   # ≤80ms  绿色
-    _MID_MAX    = 200  # ≤200ms 黄色，>200ms 红色
-
-    _COLOR_GOOD    = '#00cc44'
-    _COLOR_MID     = '#ffcc00'
-    _COLOR_BAD     = '#ff2222'
-    _COLOR_UNKNOWN = '#555555'
-
-    def __init__(self, parent=None):
-        super().__init__('-- ms', parent)
-        self._ping_ms = -1
-        self.setAlignment(Qt.AlignCenter)
-        self.setStyleSheet(f'color: {self._COLOR_UNKNOWN}; font-size: 10pt;')
-        self.setToolTip('延迟: 测量中...')
-
-    def set_ping(self, ms):
-        """设置延迟值（ms），-1 表示超时/不可达"""
-        self._ping_ms = ms
-        if ms < 0:
-            self.setText('-- ms')
-            self.setStyleSheet(f'color: {self._COLOR_UNKNOWN}; font-size: 10pt;')
-            self.setToolTip('延迟: 超时')
-        else:
-            self.setText(f'{ms} ms')
-            if ms <= self._GOOD_MAX:
-                color = self._COLOR_GOOD
-            elif ms <= self._MID_MAX:
-                color = self._COLOR_MID
-            else:
-                color = self._COLOR_BAD
-            self.setStyleSheet(f'color: {color}; font-size: 10pt;')
-            self.setToolTip(f'延迟: {ms} ms')
-
-
 class SoundComboBox(QComboBox):
     """下拉框：弹出列表时播放音效1，选中选项时再播放音效1（共两次）。
     通过 set_sound_func(fn) 注入音效回调。
@@ -450,9 +419,6 @@ class MultiPlayerWindow(QDialog):
     # 信号：用户开始游戏时发射，父窗口据此启动 GameDetectThread（一次性模式）
     game_start_requested = pyqtSignal(dict)
 
-    # 子线程 ping 完成后通过信号回主线程更新 UI
-    _ping_result_signal = pyqtSignal(str, int)  # (player_id, ms)
-
     def __init__(self, parent=None, map_value=None, csf_value=None,
                  country_mapping=None, mix_lang=None, mix99=None, player_name='', display_name='',
                  n2n_ip=None):
@@ -499,6 +465,7 @@ class MultiPlayerWindow(QDialog):
         self._my_ready = False
         self._room_players = {}  # {player_id: {'name', 'ip', 'ready', 'config'}}
         self._room_settings = {}  # 房主的游戏设置
+        self._settings_signals_connected = False
         self._available_rooms = {}  # 大厅中发现的可用房间
         self._preview_cache = {}  # 地图预览缓存
         self._mix_maps = None  # expandmd96.mix 的 MixReader 实例
@@ -1298,7 +1265,7 @@ class MultiPlayerWindow(QDialog):
         self._player_grid.setHorizontalSpacing(10)
 
         # 表头
-        headers = ['玩家', '国家', '颜色', '小队', '位置', '状态', '延迟']
+        headers = ['玩家', '国家', '颜色', '小队', '位置', '状态']
         for col, h in enumerate(headers):
             lbl = QLabel(h)
             lbl.setFont(QFont(LAUNCHER_LABEL_FONT, 10, QFont.Bold))
@@ -1312,20 +1279,14 @@ class MultiPlayerWindow(QDialog):
         # 一次性创建所有固定行（8行统一槽位），后续只更新值，不重建
         self._init_player_grid_rows()
 
-        # 设置每列的伸缩比例（与单人游戏一致，多出状态列和延迟列）
-        # 列索引: 0=玩家,1=国家,2=颜色,3=小队,4=位置,5=状态,6=延迟
+        # 设置每列的伸缩比例（与单人游戏一致，多出状态列）
+        # 列索引: 0=玩家,1=国家,2=颜色,3=小队,4=位置,5=状态
         try:
-            stretches = [10, 14, 4, 7, 7, 6, 4]
+            stretches = [10, 14, 4, 7, 7, 6]
             for i, s in enumerate(stretches):
                 self._player_grid.setColumnStretch(i, s)
         except Exception:
             pass
-        # ping 定时器：每3秒测量一次房间内所有玩家的延迟
-        self._ping_timer = QTimer(self)
-        self._ping_timer.setInterval(3000)
-        self._ping_timer.timeout.connect(self._update_all_pings)
-        # 子线程 ping 完成后通过信号回主线程更新 UI
-        self._ping_result_signal.connect(self._on_ping_result)
 
         # 右侧复选框列（与单人游戏一致）
         checks_widget = QWidget()
@@ -1342,7 +1303,6 @@ class MultiPlayerWindow(QDialog):
             cb.setStyleSheet(CHECKBOX_STYLE)
             cb.setFont(QFont(LAUNCHER_LABEL_FONT, 13))
             cb.stateChanged.connect(lambda _: self._play_sound(3))
-            cb.stateChanged.connect(lambda _: self._on_options_changed())
             self._option_checks[name] = cb
             checks_layout.addWidget(cb)
         checks_layout.addStretch()
@@ -1698,6 +1658,7 @@ class MultiPlayerWindow(QDialog):
         self._room_server.player_ready_changed.connect(self._on_player_ready_changed)
         self._room_server.chat_received.connect(self._on_chat_received)
         self._room_server.game_ready.connect(self._on_client_game_ready)
+        self._room_server.game_prepare_failed.connect(self._on_client_game_prepare_failed)
         self._room_server.server_failed.connect(self._on_room_server_failed)
         self._room_server.start()
         logging.info(f'[MultiPlayerWindow] RoomServer 已启动，'
@@ -1775,7 +1736,7 @@ class MultiPlayerWindow(QDialog):
         self._is_in_room = True
         if callable(self._show_room_callback):
             self._show_room_callback()
-        self._my_player_id = f'client_{self.player_name}_{int(time.time())}'
+        self._my_player_id = f'client_{uuid.uuid4().hex}'
         self._my_ready = False
         # 客户端加入时重置槽位状态，等待房主同步
         self._slot_assignments = [None] * 8
@@ -1799,7 +1760,10 @@ class MultiPlayerWindow(QDialog):
         self._room_client.disconnected.connect(self._on_client_disconnected)
         self._room_client.settings_received.connect(self._on_settings_received)
         self._room_client.player_list_updated.connect(self._on_player_list_received)
-        self._room_client.game_starting.connect(self._on_game_starting)
+        self._room_client.game_preparing.connect(self._on_game_starting)
+        self._room_client.game_launching.connect(self._on_game_launching)
+        self._room_client.game_cancelled.connect(self._on_game_cancelled)
+        self._room_client.room_waiting.connect(self._on_room_waiting)
         self._room_client.chat_received.connect(self._on_chat_received)
         self._room_client.kicked.connect(self._on_kicked)
         self._room_client.ready_state_updated.connect(self._on_remote_ready_changed)
@@ -1890,10 +1854,17 @@ class MultiPlayerWindow(QDialog):
         self._update_start_button_state()
         self._update_broadcaster_info()
         self._update_voice_targets()
+        if player_id in getattr(self, '_pending_game_players', set()):
+            self._restore_waiting_after_start_failure()
+            _msg_warning(self, "启动取消", f"{name} 在游戏准备期间离开了房间。")
 
     def _on_player_config_updated(self, player_id, config):
         """玩家配置更新（房主收到）"""
         if player_id in self._room_players:
+            config = self._sanitize_player_config(config)
+            if config is None:
+                logging.warning('[MultiPlayerWindow] 忽略无效玩家配置: player_id=%s', player_id)
+                return
             name = self._room_players[player_id]['name']
             logging.info(f'[MultiPlayerWindow] 玩家配置更新: {name} (id={player_id}) '
                          f'config={config}')
@@ -1901,6 +1872,21 @@ class MultiPlayerWindow(QDialog):
             self._refresh_player_grid()
             # 广播给其他玩家
             self._broadcast_player_list()
+
+    def _sanitize_player_config(self, config):
+        country = config.get('country', '随机')
+        color = config.get('color', '随机')
+        team = config.get('team', '无')
+        position = config.get('position', '随机')
+        if country not in self.country_list:
+            return None
+        if color not in {'随机', *color_mapping.keys(), *color_list}:
+            return None
+        if team not in {'无', '随机', 'A', 'B', 'C', 'D'}:
+            return None
+        if position != '随机' and position not in {str(value) for value in range(1, 9)}:
+            return None
+        return {'country': country, 'color': color, 'team': team, 'position': position}
 
     def _on_player_ready_changed(self, player_id, ready):
         """玩家准备状态变更（房主收到）"""
@@ -1925,6 +1911,10 @@ class MultiPlayerWindow(QDialog):
     def _update_start_button_state(self):
         """更新开始游戏按钮状态（所有非房主玩家都准备才可点击）"""
         if not self._is_host:
+            return
+        if self._room_game_status != 'waiting':
+            self._btn_start_game.setEnabled(False)
+            self._btn_start_game.setToolTip("游戏正在启动或进行中")
             return
         # 至少需要2个玩家（包括房主）
         if len(self._room_players) < 2:
@@ -1962,7 +1952,7 @@ class MultiPlayerWindow(QDialog):
                 'ready': info['ready'],
                 'config': info.get('config', {}),
                 'slot_index': slot_index,  # 携带槽位索引，客户端按此还原位置
-                'ip': info.get('ip', ''),  # 携带虚拟IP，客户端用于 ping 测量
+                'ip': info.get('ip', ''),  # spawn.ini 直连和语音目标需要虚拟 IP
             })
         self._room_server.broadcast_to_all({'type': 'player_list', 'players': players})
         logging.info(f'[MultiPlayerWindow] 广播玩家列表: {len(players)} 人')
@@ -1978,12 +1968,9 @@ class MultiPlayerWindow(QDialog):
         if not self._room_server:
             return
         settings = self._collect_room_settings()
-        # 调试：打印广播的玩家与AI配置包内容
-        import json
-        print('[DEBUG] 广播 settings_sync 包内容:')
-        print(f'  maxplayers={settings.get("maxplayers")}')
-        print(f'  ai_slots={json.dumps(settings.get("ai_slots", []), ensure_ascii=False, indent=2)}')
-        print(f'  slot_assignments={self._slot_assignments}')
+        row = self._room_map_list.currentRow()
+        if 0 <= row < len(self._filtered_room_maps):
+            settings['map_section'] = self._filtered_room_maps[row].get('section', '')
         self._room_server.broadcast_to_all({'type': 'settings_sync', 'settings': settings})
         logging.info('[MultiPlayerWindow] 广播游戏设置同步')
 
@@ -2079,10 +2066,14 @@ class MultiPlayerWindow(QDialog):
         for p in players:
             self._room_players[p['player_id']] = {
                 'name': p['name'],
-                'ip': p.get('ip', ''),  # 使用房主广播的虚拟IP，用于 ping 测量
+                'ip': p.get('ip', ''),  # spawn.ini 直连和语音目标需要虚拟 IP
                 'ready': p['ready'],
                 'config': p.get('config', {}),
             }
+        if self._my_player_id in self._room_players:
+            self._my_ready = bool(self._room_players[self._my_player_id].get('ready', False))
+            self._btn_ready.setText("取消准备" if self._my_ready else "准备")
+            self._btn_ready.setStyleSheet(UNREADY_BUTTON_STYLE if self._my_ready else READY_BUTTON_STYLE)
         # 按广播中携带的 slot_index 还原槽位分配，保持与房主一致
         self._slot_assignments = [None] * 8
         for p in players:
@@ -2101,11 +2092,13 @@ class MultiPlayerWindow(QDialog):
                 self._current_room_maxplayers = synced_maxp
         self._refresh_player_grid()
 
-    def _on_game_starting(self, game_id, spawn_ini_content):
-        """收到开始游戏指令"""
-        logging.info(f'[MultiPlayerWindow] 收到开始游戏指令! '
+    def _on_game_starting(self, game_id, spawn_ini_content, map_directives=None):
+        """收到游戏准备指令；此阶段不启动游戏进程。"""
+        logging.info(f'[MultiPlayerWindow] 收到游戏准备指令! '
                      f'spawn.ini 大小: {len(spawn_ini_content)} bytes')
         self._add_chat_system_msg("游戏即将开始！")
+        self._room_game_status = 'gaming'
+        self._refresh_player_grid()
         # 写入 spawn.ini
         try:
             out_path = os.path.join(os.getcwd(), 'spawn.ini')
@@ -2114,21 +2107,65 @@ class MultiPlayerWindow(QDialog):
             save_spawn_cache('multiplayer', spawn_ini_content)
 
             # 检查 gamemd.exe 是否已打跳过菜单补丁（未打则引导用户打补丁）
+            if map_directives:
+                map_path = self._write_multiplayer_spawn_map(
+                    map_directives.get('map_section', ''),
+                    bool(map_directives.get('auto_repair', False)),
+                    bool(map_directives.get('pve_mode', False)),
+                )
+                with open(map_path, 'rb') as stream:
+                    local_hash = hashlib.sha256(stream.read()).hexdigest()
+                expected_hash = map_directives.get('spawnmap_sha256', '')
+                if expected_hash and local_hash != expected_hash:
+                    raise ValueError('本地地图版本与房主不一致')
             if not self._ensure_gamemd_jump_patched():
+                if self._room_client:
+                    self._room_client.send_game_prepare_failed(game_id, '未完成游戏补丁准备')
+                self._room_game_status = 'waiting'
+                self._btn_ready.setEnabled(True)
+                self._refresh_player_grid()
                 return
+            self._prepared_client_game_id = game_id
             if self._room_client:
                 self._room_client.send_game_ready(game_id)
-
-            # 发射信号：通知父窗口启动一次性战绩监控线程
-            config = {k: v for k, v in (self._room_settings or {}).items()}
-            self.game_start_requested.emit(config)
-
-            # 启动游戏
-            subprocess.Popen('Syringe.exe "gamemd.exe" -SPAWN', shell=True)
-            # 延迟2秒等进程真正启动后开始监控（客户端也监控，游戏结束后显示提示）
-            QTimer.singleShot(2000, self._start_game_process_monitor)
         except Exception as e:
+            self._room_game_status = 'waiting'
+            self._btn_ready.setEnabled(True)
+            self._refresh_player_grid()
+            if self._room_client:
+                self._room_client.send_game_prepare_failed(game_id, str(e))
             _msg_critical(self, "错误", f"启动游戏失败: {e}")
+
+    def _on_game_launching(self, game_id):
+        """房主收齐准备确认后，统一启动客户端游戏。"""
+        if game_id != getattr(self, '_prepared_client_game_id', None):
+            logging.warning('[MultiPlayerWindow] 忽略未准备的启动指令: %s', game_id)
+            return
+        self._prepared_client_game_id = None
+        try:
+            config = dict(self._room_settings or {})
+            self.game_start_requested.emit(config)
+            subprocess.Popen('Syringe.exe "gamemd.exe" -SPAWN', shell=True)
+            QTimer.singleShot(2000, self._start_game_process_monitor)
+        except Exception as exc:
+            _msg_critical(self, "错误", f"启动游戏失败: {exc}")
+
+    def _on_game_cancelled(self, game_id, reason):
+        if game_id != getattr(self, '_prepared_client_game_id', None):
+            return
+        self._prepared_client_game_id = None
+        self._room_game_status = 'waiting'
+        self._btn_ready.setEnabled(True)
+        self._refresh_player_grid()
+        self._add_chat_system_msg(f"游戏启动已取消：{reason}")
+
+    def _on_room_waiting(self):
+        """房主确认本局已结束，恢复客户端房间操作。"""
+        if not self._is_in_room or self._is_host:
+            return
+        self._room_game_status = 'waiting'
+        self._btn_ready.setEnabled(True)
+        self._refresh_player_grid()
 
     def _ensure_gamemd_jump_patched(self):
         """检查 gamemd.exe 是否已打跳过菜单补丁，未打则引导用户打补丁。
@@ -2303,29 +2340,32 @@ class MultiPlayerWindow(QDialog):
         if section_name in self._preview_cache:
             return self._preview_cache[section_name]
 
-        # 按需加载 expandmd96.mix
-        if not hasattr(self, '_mix_maps'):
-            self._mix_maps = None
-        if self._mix_maps is None:
-            try:
-                from launcher_lib.utils.basereader import MixReader
-                mix_path = 'expandmd96.mix'
-                if os.path.exists(mix_path):
-                    self._mix_maps = MixReader(open(mix_path, 'rb').read())
-                else:
-                    self._mix_maps = False
-            except Exception as e:
-                logging.error(f'[MultiPlayerWindow] 加载 expandmd96.mix 失败: {e}')
-                self._mix_maps = False
-
-        if not self._mix_maps:
+        mix_maps = self._get_mix_maps()
+        if not mix_maps:
             return None
 
         # 使用公共模块获取带位置标记的预览图
-        pixmap = get_map_preview_with_positions(self._mix_maps, section_name)
+        pixmap = get_map_preview_with_positions(mix_maps, section_name)
         if pixmap:
             self._preview_cache[section_name] = pixmap
         return pixmap
+
+    def _get_mix_maps(self):
+        if self._mix_maps is not None:
+            return self._mix_maps
+        try:
+            from launcher_lib.utils.basereader import MixReader
+            readers = []
+            for mix_path in ('expandmd96.mix', 'expandmd94.mix'):
+                if not os.path.exists(mix_path):
+                    continue
+                with open(mix_path, 'rb') as stream:
+                    readers.append(MixReader(stream.read()))
+            self._mix_maps = _CompositeMixReader(readers) if readers else False
+        except Exception as exc:
+            logging.error('[MultiPlayerWindow] 加载地图 MIX 失败: %s', exc)
+            self._mix_maps = False
+        return self._mix_maps
 
     def _on_room_preview_mouse_press(self, event):
         """预览图鼠标按下：左键无反应，右键弹出菜单"""
@@ -2578,119 +2618,10 @@ class MultiPlayerWindow(QDialog):
                 if status_lbl:
                     self._set_status_icon(status_lbl, 'in_progress')
         self._update_start_button_state()
+        if changed:
+            self._broadcast_player_list()
         # 注意：不在此处重复广播 settings_sync，
         # _on_host_settings_changed 已经调用了 _broadcast_settings()，避免客户端收到两次推送
-
-    def _ping_ip(self, ip):
-        """用系统 ping 命令（ICMP）测量到目标 IP 的延迟（ms），失败返回 -1。
-        ICMP 不依赖对方开放任何端口，双向均可测量。
-        """
-        try:
-            print(f'[PING] 开始 ICMP ping: {ip}')
-            start = time.monotonic()
-            # Windows: ping -n 1 -w 1000 <ip>；Linux/Mac: ping -c 1 -W 1 <ip>
-            import platform
-            if platform.system() == 'Windows':
-                cmd = ['ping', '-n', '1', '-w', '1000', ip]
-            else:
-                cmd = ['ping', '-c', '1', '-W', '1', ip]
-            result = subprocess.run(
-                cmd,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                timeout=3
-            )
-            elapsed = int((time.monotonic() - start) * 1000)
-            if result.returncode == 0:
-                # 尝试从输出中解析更精确的 RTT
-                output = result.stdout.decode('gbk', errors='replace') if platform.system() == 'Windows' \
-                    else result.stdout.decode('utf-8', errors='replace')
-                import re
-                # Windows: "最短 = Xms，最长 = Xms，平均 = Xms" 或 "Average = Xms"
-                # Linux:   "rtt min/avg/max/mdev = X.X/X.X/X.X/X.X ms"
-                m = re.search(r'[Aa]verage\s*=\s*(\d+)\s*ms', output)  # Windows 中文/英文
-                if not m:
-                    m = re.search(r'平均\s*=\s*(\d+)\s*ms', output)    # Windows 中文
-                if not m:
-                    m = re.search(r'min/avg/max/[\w/]+\s*=\s*[\d.]+/([\d.]+)/', output)  # Linux
-                if m:
-                    elapsed = int(float(m.group(1)))
-                print(f'[PING] {ip} 成功，延迟={elapsed}ms')
-                return elapsed
-            else:
-                print(f'[PING] {ip} 失败（ping 返回码={result.returncode}），耗时={elapsed}ms')
-                return -1
-        except subprocess.TimeoutExpired:
-            print(f'[PING] {ip} 超时')
-            return -1
-        except Exception as e:
-            print(f'[PING] {ip} 异常: {e}')
-            return -1
-
-    def _update_all_pings(self):
-        """定时更新房间内所有玩家的延迟显示"""
-        if not self._is_in_room:
-            return
-
-        print(f'[PING] _update_all_pings 触发，my_id={self._my_player_id}, '
-              f'_room_players={list(self._room_players.keys())}')
-        for pid, info in self._room_players.items():
-            print(f'[PING]   player={pid}, name={info.get("name")}, ip={info.get("ip")!r}')
-
-        # 先把自己直接设为 0 ms（本机延迟为0，无需测量）
-        self._apply_ping_result(self._my_player_id, 0, self._slot_rows)
-
-        # 收集需要真正 ping 的目标：{player_id: ip}（排除自己）
-        targets = {}
-        for pid, info in self._room_players.items():
-            ip = info.get('ip', '')
-            if pid == self._my_player_id:
-                continue
-            if ip:
-                targets[pid] = ip
-
-        print(f'[PING] 需要 ping 的目标: {targets}')
-
-        def _do_ping(pid, ip):
-            ms = self._ping_ip(ip)
-            # 通过信号回主线程更新 UI（QTimer.singleShot 在子线程中无效）
-            self._ping_result_signal.emit(pid, ms)
-
-        for pid, ip in targets.items():
-            t = threading.Thread(target=_do_ping, args=(pid, ip), daemon=True)
-            t.start()
-
-    def _on_ping_result(self, player_id, ms):
-        """_ping_result_signal 的槽函数，在主线程中更新 UI"""
-        self._apply_ping_result(player_id, ms, self._slot_rows)
-
-    def _apply_ping_result(self, player_id, ms, row_list):
-        """将 ping 结果应用到对应玩家行的 PingWidget"""
-        # 通过 _slot_assignments 找到该 player_id 对应的行索引
-        print(f'[PING] _apply_ping_result: player_id={player_id}, ms={ms}, '
-              f'_slot_assignments={self._slot_assignments}, row_list长度={len(row_list)}')
-        for i, assigned_pid in enumerate(self._slot_assignments):
-            if assigned_pid == player_id and i < len(row_list):
-                pw = row_list[i].get('ping')
-                print(f'[PING]   找到行 i={i}, pw类型={type(pw).__name__}, isinstance={isinstance(pw, PingWidget)}')
-                if pw and isinstance(pw, PingWidget):
-                    pw.set_ping(ms)
-                    print(f'[PING]   已设置行{i}的ping={ms}ms')
-                break
-        else:
-            print(f'[PING]   未找到 player_id={player_id} 对应的行！')
-
-    def _start_ping_timer(self):
-        """进入房间后启动 ping 定时器"""
-        if not self._ping_timer.isActive():
-            self._ping_timer.start()
-            logging.info('[MultiPlayerWindow] ping 定时器已启动')
-
-    def _stop_ping_timer(self):
-        """离开房间后停止 ping 定时器"""
-        if self._ping_timer.isActive():
-            self._ping_timer.stop()
-            logging.info('[MultiPlayerWindow] ping 定时器已停止')
 
     MAX_SLOT_COUNT = 8  # 统一槽位数（最多8人图）
 
@@ -2801,11 +2732,6 @@ class MultiPlayerWindow(QDialog):
             self._player_grid.addWidget(status_label, row_idx, 5)
             widgets['status'] = status_label
 
-            # ---- 第6列：延迟 ----
-            ping_widget = PingWidget(_p)
-            self._player_grid.addWidget(ping_widget, row_idx, 6)
-            widgets['ping'] = ping_widget
-
             # 初始隐藏整行（_refresh_player_grid 会按需显示）
             for w in widgets.values():
                 if hasattr(w, 'hide'):
@@ -2892,7 +2818,7 @@ class MultiPlayerWindow(QDialog):
                 name_label = row_widgets['name']
                 slot_combo = row_widgets['slot_combo']
                 # 真人行：用 slot_combo 显示玩家名（禁用，不可操作），隐藏 name_label
-                display_name = info['name'] + (' (你)' if is_me else '')
+                display_name = info['name']
                 name_label.hide()
                 slot_combo.blockSignals(True)
                 # 临时添加/替换第0项为玩家名（真人行专用占位）
@@ -2919,9 +2845,10 @@ class MultiPlayerWindow(QDialog):
                 idx = country_combo.findText(current_country)
                 country_combo.setCurrentIndex(idx if idx >= 0 else 0)
                 country_combo.blockSignals(False)
+                can_edit = is_me and self._room_game_status == 'waiting'
                 country_combo.setEnabled(True)
-                _set_combo_readonly(country_combo, not is_me)
-                if not is_me:
+                _set_combo_readonly(country_combo, not can_edit)
+                if not can_edit:
                     country_combo.setStyleSheet(RA_COMBO_STYLE + ' QComboBox { color: #808080; }')
                 else:
                     country_combo.setStyleSheet(RA_COMBO_STYLE)
@@ -2941,8 +2868,8 @@ class MultiPlayerWindow(QDialog):
                 color_combo.setCurrentIndex(found_idx)
                 color_combo.blockSignals(False)
                 color_combo.setEnabled(True)
-                _set_combo_readonly(color_combo, not is_me)
-                if not is_me:
+                _set_combo_readonly(color_combo, not can_edit)
+                if not can_edit:
                     color_combo.setStyleSheet(RA_COMBO_STYLE + ' QComboBox { color: #808080; }')
                 else:
                     color_combo.setStyleSheet(RA_COMBO_STYLE)
@@ -2954,7 +2881,7 @@ class MultiPlayerWindow(QDialog):
                 team_combo.blockSignals(True)
                 idx = team_combo.findText(config.get('team', '无'))
                 team_combo.setCurrentIndex(idx if idx >= 0 else 0)
-                team_combo.setEnabled(is_me)
+                team_combo.setEnabled(can_edit)
                 team_combo.blockSignals(False)
 
                 # 位置：根据 maxplayers 更新选项范围
@@ -2969,16 +2896,12 @@ class MultiPlayerWindow(QDialog):
                         pos_combo.addItem(str(pi))
                 idx = pos_combo.findText(str(cur_pos))
                 pos_combo.setCurrentIndex(idx if idx >= 0 else 0)
-                pos_combo.setEnabled(is_me)
+                pos_combo.setEnabled(can_edit)
                 pos_combo.blockSignals(False)
 
                 # 状态
                 status_label = row_widgets['status']
                 self._set_status_icon(status_label, 'ok' if ready else 'in_progress')
-
-                # ping（房主自己为0，其他保持不变）
-                if is_me and self._is_host:
-                    row_widgets['ping'].set_ping(0)
 
             elif row_idx_0 < maxplayers:
                 # ---- 空/AI 槽位行 ----
@@ -2989,7 +2912,6 @@ class MultiPlayerWindow(QDialog):
                     if hasattr(w, 'show'):
                         w.show()
                 row_widgets['name'].hide()
-                row_widgets['ping'].hide()
 
                 # slot_combo：房主可编辑，客户端只读
                 slot_combo = row_widgets['slot_combo']
@@ -2997,7 +2919,8 @@ class MultiPlayerWindow(QDialog):
                 # 恢复 index=0 为 '无'（防止被真人行改成了玩家名）
                 if slot_combo.count() > 0:
                     slot_combo.setItemText(0, '无')
-                slot_combo.setEnabled(self._is_host)
+                host_can_edit = self._is_host and self._room_game_status == 'waiting'
+                slot_combo.setEnabled(host_can_edit)
                 slot_val = saved_cfg.get('slot', '无') if saved_cfg else '无'
                 idx = slot_combo.findText(slot_val)
                 slot_combo.setCurrentIndex(idx if idx >= 0 else 0)  # 找不到则默认"无"(index=0)
@@ -3013,7 +2936,7 @@ class MultiPlayerWindow(QDialog):
                     country_combo.show()
                     country_label.hide()
                     country_combo.blockSignals(True)
-                    country_combo.setEnabled(has_ai)
+                    country_combo.setEnabled(has_ai and host_can_edit)
                     if saved_cfg:
                         idx = country_combo.findText(saved_cfg.get('country', '随机'))
                         country_combo.setCurrentIndex(idx if idx >= 0 else 0)
@@ -3044,7 +2967,7 @@ class MultiPlayerWindow(QDialog):
                     color_combo.show()
                     color_label.hide()
                     color_combo.blockSignals(True)
-                    color_combo.setEnabled(has_ai)
+                    color_combo.setEnabled(has_ai and host_can_edit)
                     if saved_cfg:
                         target_color = saved_cfg.get('color', '随机')
                         found_idx = 0
@@ -3081,7 +3004,7 @@ class MultiPlayerWindow(QDialog):
                 # 小队
                 team_combo = row_widgets['team']
                 team_combo.blockSignals(True)
-                team_combo.setEnabled(has_ai and self._is_host)
+                team_combo.setEnabled(has_ai and host_can_edit)
                 if saved_cfg:
                     idx = team_combo.findText(saved_cfg.get('team', '无'))
                     team_combo.setCurrentIndex(idx if idx >= 0 else 0)
@@ -3093,7 +3016,7 @@ class MultiPlayerWindow(QDialog):
                 # 位置
                 pos_combo = row_widgets['position']
                 pos_combo.blockSignals(True)
-                pos_combo.setEnabled(has_ai and self._is_host)
+                pos_combo.setEnabled(has_ai and host_can_edit)
                 expected_count = maxplayers + 1
                 if pos_combo.count() != expected_count:
                     pos_combo.clear()
@@ -3120,7 +3043,6 @@ class MultiPlayerWindow(QDialog):
                 # 超出行 combo 使用暗灰色边框，与可操作行区分
                 DISABLED_ROW_COMBO_STYLE = RA_COMBO_STYLE + ' QComboBox { border-color: #3a3a3a; }'
                 row_widgets['name'].hide()
-                row_widgets['ping'].hide()
                 row_widgets['name'].hide()
                 row_widgets['slot_combo'].show()
                 row_widgets['slot_combo'].blockSignals(True)
@@ -3165,11 +3087,6 @@ class MultiPlayerWindow(QDialog):
                 row_widgets['status'].setText('—')
                 row_widgets['status'].setStyleSheet('color: #333333; font-size: 10pt;')
                 row_widgets['status'].show()
-
-        # 刷新后触发 ping 更新
-        if self._is_in_room:
-            self._start_ping_timer()
-            QTimer.singleShot(200, self._update_all_pings)
 
         # 重新计算颜色/位置唯一性
         try:
@@ -3405,6 +3322,8 @@ class MultiPlayerWindow(QDialog):
 
     def _on_toggle_ready(self):
         """切换准备状态"""
+        if self._room_game_status != 'waiting':
+            return
         self._my_ready = not self._my_ready
         logging.info(f'[MultiPlayerWindow] 切换准备状态: ready={self._my_ready}')
         if self._my_ready:
@@ -3425,7 +3344,7 @@ class MultiPlayerWindow(QDialog):
 
     def _on_start_game(self):
         """房主点击开始游戏"""
-        if not self._is_host:
+        if not self._is_host or self._room_game_status != 'waiting':
             return
 
         logging.info(f'[MultiPlayerWindow] 房主点击开始游戏: '
@@ -3443,41 +3362,63 @@ class MultiPlayerWindow(QDialog):
         spawn_contents = self._generate_multiplayer_spawn_ini(map_entry)
         if not spawn_contents:
             return
+        if not self._ensure_gamemd_jump_patched():
+            return
 
         # 配置生成成功后立即关闭新玩家入口，避免发送启动指令期间仍有人加入。
         self._room_game_status = 'gaming'
         if self._room_server:
             self._room_server.set_game_status('gaming')
         self._update_broadcaster_info()
+        self._set_room_controls_readonly(True)
+        self._refresh_player_grid()
+        self._btn_ready.setEnabled(False)
+        self._update_start_button_state()
 
         game_id = f'{self._my_player_id}-{time.time_ns()}'
         self._pending_game_id = game_id
         self._pending_game_players = {
             pid for pid in spawn_contents if pid != self._my_player_id
         }
-        # 发送给每个客户端各自的 spawn.ini
-        for pid, content in spawn_contents.items():
-            if pid == self._my_player_id:
-                # 房主自己写入本地
-                out_path = os.path.join(os.getcwd(), 'spawn.ini')
-                with open(out_path, 'w', encoding='utf-8') as f:
-                    f.write(content)
-                save_spawn_cache('multiplayer', content)
-            else:
-                # 发送给客户端
-                if self._room_server:
-                    self._room_server.send_to_player(pid, {
-                        'type': 'game_start',
-                        'game_id': game_id,
-                        'spawn_ini': content,
-                    })
+        map_directives = {
+            'map_section': map_entry.get('section', ''),
+            'auto_repair': bool(self._option_checks.get('自动维修建筑') and self._option_checks['自动维修建筑'].isChecked()),
+            'pve_mode': str(self._room_mode_combo.currentData() or '') == '23',
+        }
+        try:
+            with open(os.path.join(os.getcwd(), 'spawnmap.ini'), 'rb') as stream:
+                map_directives['spawnmap_sha256'] = hashlib.sha256(stream.read()).hexdigest()
+        except OSError as exc:
+            self._restore_waiting_after_start_failure()
+            _msg_critical(self, "错误", f"无法校验本地地图：{exc}")
+            return
+        try:
+            # 发送给每个客户端各自的 spawn.ini。
+            for pid, content in spawn_contents.items():
+                if pid == self._my_player_id:
+                    out_path = os.path.join(os.getcwd(), 'spawn.ini')
+                    with open(out_path, 'w', encoding='utf-8') as f:
+                        f.write(content)
+                    save_spawn_cache('multiplayer', content)
+                elif not self._room_server or not self._room_server.send_to_player(pid, {
+                    'type': 'game_prepare',
+                    'game_id': game_id,
+                    'spawn_ini': content,
+                    'map_directives': map_directives,
+                }):
+                    raise ConnectionError(f'无法向玩家 {pid} 发送游戏配置')
+        except Exception as exc:
+            self._restore_waiting_after_start_failure()
+            _msg_critical(self, "启动失败", str(exc))
+            return
 
         self._add_chat_system_msg("游戏启动中...")
 
         if not self._pending_game_players:
             self._launch_host_game(game_id)
         else:
-            QTimer.singleShot(10000, lambda gid=game_id: self._on_game_ready_timeout(gid))
+            # 首次补丁检查可能需要用户确认，给客户端留出充足准备时间。
+            QTimer.singleShot(120000, lambda gid=game_id: self._on_game_ready_timeout(gid))
 
     def _on_client_game_ready(self, player_id, game_id):
         if game_id != getattr(self, '_pending_game_id', None):
@@ -3486,54 +3427,86 @@ class MultiPlayerWindow(QDialog):
         if not self._pending_game_players:
             self._launch_host_game(game_id)
 
+    def _on_client_game_prepare_failed(self, player_id, game_id, reason):
+        if game_id != getattr(self, '_pending_game_id', None):
+            return
+        name = self._room_players.get(player_id, {}).get('name', player_id)
+        self._restore_waiting_after_start_failure()
+        _msg_warning(self, "启动失败", f"{name} 未能完成游戏准备：{reason}")
+
+    def _restore_waiting_after_start_failure(self):
+        cancelled_game_id = getattr(self, '_pending_game_id', None)
+        if cancelled_game_id and self._room_server:
+            self._room_server.broadcast_to_all({
+                'type': 'game_cancel',
+                'game_id': cancelled_game_id,
+                'reason': '有玩家未能完成游戏准备',
+            })
+        self._pending_game_id = None
+        self._pending_game_players = set()
+        self._room_game_status = 'waiting'
+        if self._room_server:
+            self._room_server.set_game_status('waiting')
+        self._update_broadcaster_info()
+        self._set_room_controls_readonly(not self._is_host)
+        self._refresh_player_grid()
+        self._btn_ready.setEnabled(True)
+        self._reset_all_ready_states()
+
     def _on_game_ready_timeout(self, game_id):
         if game_id != getattr(self, '_pending_game_id', None):
             return
         if self._pending_game_players:
             waiting = ', '.join(sorted(self._pending_game_players))
             _msg_warning(self, "启动超时", f"以下玩家尚未完成游戏准备：{waiting}")
-            self._pending_game_id = None
+            self._restore_waiting_after_start_failure()
 
     def _launch_host_game(self, game_id):
         if game_id != getattr(self, '_pending_game_id', None):
             return
+        try:
+            config = dict(self._collect_room_settings())
+            self.game_start_requested.emit(config)
+            subprocess.Popen('Syringe.exe "gamemd.exe" -SPAWN', shell=True)
+        except Exception as exc:
+            self._restore_waiting_after_start_failure()
+            _msg_critical(self, "错误", f"启动游戏失败: {exc}")
+            return
+        if self._room_server:
+            self._room_server.broadcast_to_all({
+                'type': 'game_launch',
+                'game_id': game_id,
+            })
         self._pending_game_id = None
-        subprocess.Popen('Syringe.exe "gamemd.exe" -SPAWN', shell=True)
         QTimer.singleShot(2000, self._start_game_process_monitor)
 
-    def _write_pve_map_override(self, map_section):
-        """Write a local PVE map override with AI flag-building sections."""
+    def _write_multiplayer_spawn_map(self, map_section, auto_repair=False, pve_mode=False):
+        """Build the local spawnmap.ini from the installed map package."""
+        if not map_section:
+            raise ValueError('缺少地图标识')
         try:
-            if self._mix_maps is None:
-                from launcher_lib.utils.basereader import MixReader
-                with open('expandmd96.mix', 'rb') as stream:
-                    self._mix_maps = MixReader(stream.read())
-            if not self._mix_maps or not hasattr(self._mix_maps, 'hash_map'):
-                return
+            mix_maps = self._get_mix_maps()
+            if not mix_maps or not hasattr(mix_maps, 'hash_map'):
+                raise FileNotFoundError('地图包不可用')
             entry = None
             for filename in (f'{map_section}.map', f'{map_section}.yrm'):
-                key = self._mix_maps.filename_to_key(filename)
-                if key in self._mix_maps.hash_map:
-                    entry = self._mix_maps.hash_map[key]
+                key = mix_maps.filename_to_key(filename)
+                if key in mix_maps.hash_map:
+                    entry = mix_maps.hash_map[key]
                     break
             if entry is None:
-                return
-            raw = self._mix_maps.read(entry)
-            try:
-                text = raw.decode('utf-8-sig')
-            except UnicodeDecodeError:
-                text = raw.decode('gbk', errors='replace')
-            additions = []
-            for section in ('MAPPVE1', 'MAPPVE2', 'MAPPVE3'):
-                if not re.search(rf'(?im)^\s*\[{re.escape(section)}\]\s*$', text):
-                    additions.append(f'[{section}]\nAIBuildThis=yes')
-            if additions:
-                with open(f'{map_section}.map', 'w', encoding='utf-8', newline='') as stream:
-                    stream.write(text.rstrip() + '\n\n' + '\n\n'.join(additions) + '\n')
+                raise FileNotFoundError(f'未找到地图文件: {map_section}.map/.yrm')
+            raw = mix_maps.read(entry)
+            out_path = os.path.join(os.getcwd(), 'spawnmap.ini')
+            output = apply_map_directives(raw, auto_repair, pve_mode)
+            with open(out_path, 'wb') as stream:
+                stream.write(output)
+            return out_path
         except Exception as exc:
-            logging.warning('[MultiPlayerWindow] 写入 PVE 地图覆盖失败: %s', exc)
+            logging.warning('[MultiPlayerWindow] 生成多人 spawnmap.ini 失败: %s', exc)
+            raise
 
-    def _generate_multiplayer_spawn_ini(self, map_entry):
+    def _generate_multiplayer_spawn_ini_legacy(self, map_entry):
         """
         为多人游戏生成所有玩家的 spawn.ini
         返回 {player_id: spawn_ini_content_str}
@@ -3541,6 +3514,9 @@ class MultiPlayerWindow(QDialog):
         try:
             players_ordered = list(self._room_players.items())
             total_players = len(players_ordered)
+            active_ai = [cfg for cfg in self._collect_ai_slot_configs()
+                         if cfg.get('slot', '无') != '无']
+            total_participants = total_players + len(active_ai)
 
             if total_players < 2:
                 _msg_warning(self, "错误", "至少需要2名玩家")
@@ -3554,9 +3530,6 @@ class MultiPlayerWindow(QDialog):
             superweapons = 'True' if cb.get('超级武器') and cb['超级武器'].isChecked() else 'False'
             build_off_ally = 'True' if cb.get('于盟友基地建设') and cb['于盟友基地建设'].isChecked() else 'False'
             crates = 'True' if cb.get('升级工具箱') and cb['升级工具箱'].isChecked() else 'False'
-            # TODO: "自动维修建筑" 对应的 spawn.ini 参数待确认，暂不写入
-            # auto_repair = 'True' if cb.get('自动维修建筑') and cb['自动维修建筑'].isChecked() else 'False'
-
             game_speed = self._speed_slider.value()
             credits_val = 10000 + self._funds_slider.value() * 5000
             unit_count = self._troops_slider.value()
@@ -3568,14 +3541,17 @@ class MultiPlayerWindow(QDialog):
                 mode_ini_file = self.battle_modes[mode_id].get('ini_file', '')
 
             seed = random.randint(0, 2**31 - 1)
+            shared_game_id = random.randint(10000, 99999)
             map_section = map_entry['section']
             map_name = map_entry['name']
 
             # Multiplayer normally loads the map directly from MIX.  Create a
             # local override for PVE match mode so the scenario contains the
             # same AI flag-building rules as a menu-launched game.
-            if game_mode_val == 23:
-                self._write_pve_map_override(map_section)
+            auto_repair = bool(cb.get('自动维修建筑') and cb['自动维修建筑'].isChecked())
+            self._write_multiplayer_spawn_map(map_section, auto_repair, game_mode_val == 23)
+
+            participant_configs = [info.get('config', {}) for _, info in players_ordered] + active_ai
 
             # 解析颜色分配
             all_color_indices = set(color_mapping.values())
@@ -3583,8 +3559,10 @@ class MultiPlayerWindow(QDialog):
             player_colors = {}  # {player_idx: color_index}
 
             # 先处理明确颜色
-            for idx, (pid, info) in enumerate(players_ordered):
-                color_val = info.get('config', {}).get('color', '随机')
+            for idx, config in enumerate(participant_configs):
+                color_val = config.get('color', '随机')
+                if color_val in color_list:
+                    color_val = color_list_to_text.get(color_val, '随机')
                 if color_val and color_val != '随机':
                     if color_val in color_mapping:
                         cidx = color_mapping[color_val]
@@ -3594,7 +3572,7 @@ class MultiPlayerWindow(QDialog):
             # 再处理随机颜色
             available = list(all_color_indices - used_color_indices)
             random.shuffle(available)
-            for idx in range(total_players):
+            for idx in range(total_participants):
                 if idx not in player_colors:
                     if available:
                         player_colors[idx] = available.pop()
@@ -3602,26 +3580,24 @@ class MultiPlayerWindow(QDialog):
                         player_colors[idx] = random.choice(list(all_color_indices))
 
             # 解析位置分配
-            available_pos = list(range(total_players))
-            player_positions = {}
-            for idx, (pid, info) in enumerate(players_ordered):
-                pos_val = info.get('config', {}).get('position', '随机')
-                try:
-                    pos_int = int(pos_val) - 1
-                    if 0 <= pos_int < total_players and pos_int not in player_positions.values():
-                        player_positions[idx] = pos_int
-                        available_pos.remove(pos_int)
-                except (ValueError, TypeError):
-                    pass
-            random.shuffle(available_pos)
-            for idx in range(total_players):
-                if idx not in player_positions:
-                    player_positions[idx] = available_pos.pop(0)
+            map_capacity = int(map_entry.get('maxplayers', total_participants))
+            if total_participants > map_capacity:
+                raise ValueError(
+                    f'当前共有 {total_participants} 名参与者，地图最多支持 {map_capacity} 名')
+            requested_positions = [cfg.get('position', '随机') for cfg in participant_configs]
+            explicit_positions = [value for value in requested_positions if value != '随机']
+            duplicate_positions = sorted({
+                value for value in explicit_positions if explicit_positions.count(value) > 1
+            })
+            if duplicate_positions:
+                raise ValueError(f'出生点重复：{", ".join(duplicate_positions)}')
+            resolved_positions = _resolve_spawn_locations(requested_positions, map_capacity)
+            player_positions = dict(enumerate(resolved_positions))
 
             # 解析国家
             player_countries = {}
-            for idx, (pid, info) in enumerate(players_ordered):
-                country_name = info.get('config', {}).get('country', '随机')
+            for idx, config in enumerate(participant_configs):
+                country_name = config.get('country', '随机')
                 if country_name == '随机':
                     cid = random.randint(0, len(self.country_list) - 2)
                 else:
@@ -3633,8 +3609,8 @@ class MultiPlayerWindow(QDialog):
 
             # 解析小队/联盟
             player_teams = {}
-            for idx, (pid, info) in enumerate(players_ordered):
-                team = info.get('config', {}).get('team', '无')
+            for idx, config in enumerate(participant_configs):
+                team = config.get('team', '无')
                 player_teams[idx] = team
 
             # 获取房主虚拟 IP
@@ -3647,7 +3623,7 @@ class MultiPlayerWindow(QDialog):
                 lines = []
                 lines.append('[Settings]')
                 lines.append(f'Name={info["name"]}')
-                lines.append(f'Scenario={map_section}.map')
+                lines.append('Scenario=spawnmap.ini')
 
                 mode_display = '标准'
                 if mode_id and mode_id in self.battle_modes:
@@ -3660,13 +3636,13 @@ class MultiPlayerWindow(QDialog):
                 lines.append('IsSpectator=False')
                 lines.append(f'Color={player_colors[my_idx]}')
                 lines.append('CustomLoadScreen=Resources/l600s11.pcx')
-                lines.append('AIPlayers=0')
+                lines.append(f'AIPlayers={len(active_ai)}')
                 lines.append(f'Seed={seed}')
                 lines.append('DeterministicRNG=No')
                 lines.append(f'DeterministicRNGSeed={seed}')
                 lines.append('FrameSendRate=2')
                 lines.append('Protocol=0')
-                lines.append(f'GameID={random.randint(10000, 99999)}')
+                lines.append(f'GameID={shared_game_id}')
                 lines.append(f'Host={"True" if is_this_host else "False"}')
                 lines.append(f'Port=0')
                 lines.append(f'ShortGame={short_game}')
@@ -3702,43 +3678,71 @@ class MultiPlayerWindow(QDialog):
                 lines.append('Port=50000')
                 lines.append('')
 
-                # HouseHandicaps（多人模式无AI，全部为0）
+                # 每份配置都把本机放在 Multi1，其余真人随后，AI 最后。
+                perspective_order = ([my_idx]
+                                     + [idx for idx in range(total_players) if idx != my_idx]
+                                     + list(range(total_players, total_participants)))
+
+                # HouseHandicaps
                 lines.append('[HouseHandicaps]')
-                for idx in range(total_players):
-                    if idx != my_idx:
-                        lines.append(f'Multi{idx + 1}=0')
+                difficulty_values = {
+                    '冷酷：困难上将': 0,
+                    '中校：久经沙场': 1,
+                    '士官：初出茅庐': 2,
+                }
+                for house_idx, participant_idx in enumerate(perspective_order[1:], start=2):
+                    handicap = 0
+                    if participant_idx >= total_players:
+                        handicap = difficulty_values.get(
+                            active_ai[participant_idx - total_players].get('slot'), 1)
+                    lines.append(f'Multi{house_idx}={handicap}')
                 lines.append('')
 
                 # HouseCountries
                 lines.append('[HouseCountries]')
-                for idx in range(total_players):
-                    if idx != my_idx:
-                        lines.append(f'Multi{idx + 1}={player_countries[idx]}')
+                for house_idx, participant_idx in enumerate(perspective_order[1:], start=2):
+                    lines.append(f'Multi{house_idx}={player_countries[participant_idx]}')
                 lines.append('')
 
                 # HouseColors
                 lines.append('[HouseColors]')
-                for idx in range(total_players):
-                    if idx != my_idx:
-                        lines.append(f'Multi{idx + 1}={player_colors[idx]}')
+                for house_idx, participant_idx in enumerate(perspective_order[1:], start=2):
+                    lines.append(f'Multi{house_idx}={player_colors[participant_idx]}')
                 lines.append('')
+
+                team_groups = {}
+                for house_idx, participant_idx in enumerate(perspective_order, start=1):
+                    team = player_teams.get(participant_idx, '无')
+                    if team not in ('', '无', '随机'):
+                        team_groups.setdefault(team, []).append(house_idx)
+                number_words = ('One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven')
+                for members in team_groups.values():
+                    if len(members) < 2:
+                        continue
+                    for member in members:
+                        lines.append(f'[Multi{member}_Alliances]')
+                        allies = [other - 1 for other in members if other != member]
+                        for word, ally in zip(number_words, allies):
+                            lines.append(f'HouseAlly{word}={ally}')
+                        lines.append('')
 
                 # SpawnLocations
                 lines.append('[SpawnLocations]')
-                for idx in range(total_players):
-                    lines.append(f'Multi{idx + 1}={player_positions[idx]}')
+                for house_idx, participant_idx in enumerate(perspective_order, start=1):
+                    lines.append(f'Multi{house_idx}={player_positions[participant_idx]}')
                 lines.append('')
 
                 # [OtherN] 段：每个其他玩家独立一个段（真实 YR 引擎格式，来自 CnCNet spawn.ini 实测）
                 # n2n 虚拟局域网直连模式：Ip 填对方真实虚拟IP，Port=50000
                 other_idx = 1
-                for idx, (other_pid, other_info) in enumerate(players_ordered):
-                    if idx == my_idx:
+                for participant_idx in perspective_order[1:total_players]:
+                    other_pid, other_info = players_ordered[participant_idx]
+                    if participant_idx == my_idx:
                         continue
                     other_ip = other_info.get('ip', host_ip)
                     other_name = other_info.get('name', f'Player{other_idx}')
-                    other_side = player_countries[idx]
-                    other_color = player_colors[idx]
+                    other_side = player_countries[participant_idx]
+                    other_color = player_colors[participant_idx]
                     lines.append(f'[Other{other_idx}]')
                     lines.append(f'Name={other_name}')
                     lines.append(f'Side={other_side}')
@@ -3758,6 +3762,85 @@ class MultiPlayerWindow(QDialog):
             _msg_warning(self, "错误", f"生成游戏配置失败: {e}")
             return None
 
+    def _generate_multiplayer_spawn_ini(self, map_entry):
+        """Generate the authoritative per-player spawn.ini set."""
+        try:
+            players = [
+                {
+                    'player_id': pid,
+                    'name': info.get('name', pid),
+                    'ip': info.get('ip', ''),
+                    'config': self._normalize_spawn_config(info.get('config', {})),
+                }
+                for pid, info in self._room_players.items()
+            ]
+            active_ai = [
+                self._normalize_spawn_config(config, include_slot=True)
+                for config in self._collect_ai_slot_configs()
+                if config.get('slot', '无') != '无'
+            ]
+            if len(players) < 2:
+                raise ValueError('至少需要2名玩家')
+
+            mode_id = self._room_mode_combo.currentData()
+            mode_info = self.battle_modes.get(mode_id, {}) if mode_id else {}
+            options = self._option_checks
+            spawn_settings = {
+                'scenario': 'spawnmap.ini',
+                'map_name': map_entry.get('name', ''),
+                'map_section': map_entry.get('section', ''),
+                'map_maxplayers': int(map_entry.get('maxplayers', len(players) + len(active_ai))),
+                'game_mode': int(mode_id) if mode_id else 3,
+                'mode_display': mode_info.get('display_name', '标准'),
+                'mode_ini_file': mode_info.get('ini_file', ''),
+                'host_ip': self._my_n2n_ip or '127.0.0.1',
+                'host_player_id': self._my_player_id,
+                'short_game': self._checked_option(options, '快速游戏'),
+                'mcv_redeploy': self._checked_option(options, '基地重新部署'),
+                'multi_engineer': self._checked_option(options, '多位工程师'),
+                'superweapons': self._checked_option(options, '超级武器'),
+                'build_off_ally': self._checked_option(options, '于盟友基地建设'),
+                'crates': self._checked_option(options, '升级工具箱'),
+                'game_speed': 6 - self._speed_slider.value(),
+                'credits': 10000 + self._funds_slider.value() * 5000,
+                'unit_count': self._troops_slider.value(),
+            }
+            self._write_multiplayer_spawn_map(
+                spawn_settings['map_section'],
+                self._checked_option(options, '自动维修建筑') == 'True',
+                spawn_settings['game_mode'] == 23,
+            )
+            country_ids = {
+                name: int(info.get('id', 0))
+                for name, info in self.country_mapping.items()
+            }
+            return build_spawn_ini_contents(
+                players,
+                active_ai,
+                country_ids,
+                color_mapping,
+                spawn_settings,
+            )
+        except Exception as exc:
+            logging.error('[MultiPlayerWindow] 生成多人 spawn.ini 失败: %s', exc)
+            _msg_warning(self, "错误", f"生成游戏配置失败: {exc}")
+            return None
+
+    @staticmethod
+    def _checked_option(options, name):
+        checkbox = options.get(name)
+        return 'True' if checkbox and checkbox.isChecked() else 'False'
+
+    @staticmethod
+    def _normalize_spawn_config(config, include_slot=False):
+        normalized = dict(config)
+        color = normalized.get('color', '随机')
+        if color in color_list:
+            normalized['color'] = color_list_to_text.get(color, '随机')
+        if include_slot:
+            normalized['slot'] = config.get('slot', '中校：久经沙场')
+        return normalized
+
     # ============================================================
     # 大厅聊天
     # ============================================================
@@ -3767,6 +3850,7 @@ class MultiPlayerWindow(QDialog):
         text = self._lobby_chat_input.text().strip()
         if not text:
             return
+        text = text[:1000]
         self._lobby_chat_input.clear()
         # 本地回显
         self._add_lobby_chat_msg(self.player_name, text)
@@ -3786,14 +3870,14 @@ class MultiPlayerWindow(QDialog):
         import time as _time
         timestamp = _time.strftime('%H:%M:%S')
         self._lobby_chat_display.append(
-            f'<span style="color:#FFD400;">[{timestamp}] {name}:</span> {text}')
+            f'<span style="color:#FFD400;">[{timestamp}] {html.escape(str(name))}:</span> {html.escape(text)}')
 
     def _add_lobby_chat_system_msg(self, text):
         """添加系统消息到大厅聊天显示区"""
         import time as _time
         timestamp = _time.strftime('%H:%M:%S')
         self._lobby_chat_display.append(
-            f'<span style="color:#888888;">[{timestamp}] [系统] {text}</span>')
+            f'<span style="color:#888888;">[{timestamp}] [系统] {html.escape(text)}</span>')
 
     # ============================================================
     # 聊天
@@ -3804,6 +3888,7 @@ class MultiPlayerWindow(QDialog):
         text = self._chat_input.text().strip()
         if not text:
             return
+        text = text[:1000]
         self._chat_input.clear()
 
         # 显示自己的消息
@@ -3838,12 +3923,14 @@ class MultiPlayerWindow(QDialog):
     def _add_chat_msg(self, name, text):
         """添加聊天消息到显示区"""
         timestamp = time.strftime('%H:%M:%S')
-        self._chat_display.append(f'<span style="color:#FFD400;">[{timestamp}] {name}:</span> {text}')
+        self._chat_display.append(
+            f'<span style="color:#FFD400;">[{timestamp}] {html.escape(str(name))}:</span> {html.escape(text)}')
 
     def _add_chat_system_msg(self, text):
         """添加系统消息"""
         timestamp = time.strftime('%H:%M:%S')
-        self._chat_display.append(f'<span style="color:#888888;">[{timestamp}] [系统] {text}</span>')
+        self._chat_display.append(
+            f'<span style="color:#888888;">[{timestamp}] [系统] {html.escape(text)}</span>')
 
     # ============================================================
     # 辅助方法
@@ -3881,6 +3968,8 @@ class MultiPlayerWindow(QDialog):
         self._game_proc_timer = QTimer(self)
         self._game_proc_timer.setInterval(2000)
         self._game_proc_timer.timeout.connect(self._check_game_process)
+        self._game_process_seen = False
+        self._game_monitor_started_at = time.monotonic()
         self._game_proc_timer.start()
         logging.info('[MultiPlayerWindow] 游戏进程监控已启动')
 
@@ -3888,10 +3977,17 @@ class MultiPlayerWindow(QDialog):
         """检查 gamemd.exe 进程是否存在，消失则视为游戏结束"""
         try:
             import psutil
-            alive = any(
-                p.name().lower() == 'gamemd.exe'
-                for p in psutil.process_iter(['name'])
-            )
+            game_root = os.path.normcase(os.path.abspath(os.getcwd()))
+            alive = False
+            for process in psutil.process_iter(['name', 'exe', 'cwd']):
+                if (process.info.get('name') or '').lower() != 'gamemd.exe':
+                    continue
+                process_root = process.info.get('cwd')
+                if not process_root and process.info.get('exe'):
+                    process_root = os.path.dirname(process.info['exe'])
+                if process_root and os.path.normcase(os.path.abspath(process_root)) == game_root:
+                    alive = True
+                    break
         except Exception:
             # psutil 不可用时用 tasklist 命令兜底
             try:
@@ -3903,11 +3999,24 @@ class MultiPlayerWindow(QDialog):
             except Exception:
                 return  # 检测失败，跳过本次
 
-        if not alive:
+        state = process_monitor_state(
+            alive,
+            getattr(self, '_game_process_seen', False),
+            time.monotonic() - getattr(self, '_game_monitor_started_at', time.monotonic()),
+        )
+        if state == 'running':
+            self._game_process_seen = True
+            return
+        if state == 'waiting':
+            return
+        if state in ('ended', 'failed'):
             # 进程消失，游戏结束
             if hasattr(self, '_game_proc_timer') and self._game_proc_timer is not None:
                 self._game_proc_timer.stop()
                 self._game_proc_timer = None
+            if state == 'failed':
+                logging.warning('[MultiPlayerWindow] 启动后未检测到当前目录的 gamemd.exe')
+                self._add_chat_system_msg("未检测到游戏进程，请检查启动日志。")
             self._on_game_process_ended()
 
     def _on_game_process_ended(self):
@@ -3919,11 +4028,19 @@ class MultiPlayerWindow(QDialog):
             if self._room_server:
                 self._room_server.set_game_status('waiting')
             self._update_broadcaster_info()
+            if self._room_server:
+                self._room_server.broadcast_to_all({'type': 'room_waiting'})
+            self._set_room_controls_readonly(False)
+            self._refresh_player_grid()
+            self._btn_ready.setEnabled(True)
             self._add_chat_system_msg("游戏已结束，房间重新开放，等待玩家加入...")
             # 重置所有玩家准备状态
             self._reset_all_ready_states()
         else:
             # 客户端：游戏结束，仍留在房间页面
+            self._room_game_status = 'waiting'
+            self._refresh_player_grid()
+            self._btn_ready.setEnabled(True)
             self._add_chat_system_msg("游戏已结束，已返回房间")
 
     def _on_ai_slot_changed(self):
@@ -4047,6 +4164,10 @@ class MultiPlayerWindow(QDialog):
         self._ai_slot_configs = settings.get('ai_slots', [])
 
         map_row = settings.get('map_row', 0)
+        map_section = settings.get('map_section', '')
+        if map_section:
+            map_row = next((idx for idx, entry in enumerate(self._filtered_room_maps)
+                            if entry.get('section') == map_section), -1)
         if 0 <= map_row < self._room_map_list.count():
             self._room_map_list.blockSignals(True)
             self._room_map_list.setCurrentRow(map_row)
@@ -4085,6 +4206,9 @@ class MultiPlayerWindow(QDialog):
 
     def _connect_settings_signals(self):
         """连接设置变更信号（房主用，变更时广播给客户端）"""
+        if self._settings_signals_connected:
+            return
+        self._settings_signals_connected = True
         # 注意：单选框的音效已在 UI 构建时连接（_play_sound(3)），此处只连接广播逻辑，
         # 不再重复连接音效，避免每次点击触发多次音效
         for name, cb in self._option_checks.items():
@@ -4137,9 +4261,6 @@ class MultiPlayerWindow(QDialog):
             self._room_client.wait(2000)
             self._room_client = None
 
-        # 停止 ping 定时器
-        self._stop_ping_timer()
-
         # 停止游戏进程监控定时器
         if hasattr(self, '_game_proc_timer') and self._game_proc_timer is not None:
             self._game_proc_timer.stop()
@@ -4147,6 +4268,7 @@ class MultiPlayerWindow(QDialog):
         self._room_game_status = 'waiting'
         self._pending_game_id = None
         self._pending_game_players = set()
+        self._prepared_client_game_id = None
 
         # 重置 UI
         self._btn_ready.setText("准备")
@@ -4212,6 +4334,7 @@ class MultiPlayerWindow(QDialog):
 
         self._voice_manager = VoiceChatManager(
             player_id=self._my_player_id,
+            bind_ip=self._my_n2n_ip or '',
             parent=self,
         )
         success = self._voice_manager.start(targets=targets)
@@ -4225,6 +4348,11 @@ class MultiPlayerWindow(QDialog):
         if self._voice_manager:
             self._voice_manager.stop()
             self._voice_manager = None
+
+    def _on_voice_error(self, reason):
+        logging.warning('[MultiPlayerWindow] 语音错误: %s', reason)
+        self._add_chat_system_msg(f"语音不可用: {reason}")
+        self._update_mic_button_icon(muted=True)
 
     def _get_voice_targets(self):
         """获取语音发送目标列表 [(ip, port), ...]"""

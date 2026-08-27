@@ -362,6 +362,10 @@ class GameLobbyDiscovery(QThread):
         try:
             name_bytes = self.my_name.encode('utf-8', errors='replace')
             text_bytes = text.encode('utf-8', errors='replace')
+            max_text_bytes = GLOBAL_PACKET_MAX_SIZE - 4 - len(name_bytes) - 2
+            text_bytes = text_bytes[:max(0, max_text_bytes)]
+            # Avoid ending the fixed-size packet with a partial UTF-8 sequence.
+            text_bytes = text_bytes.decode('utf-8', errors='ignore').encode('utf-8')
             # payload: command(4) + name + \x00 + text + \x00
             payload = bytearray(GLOBAL_PACKET_MAX_SIZE)
             struct.pack_into('<I', payload, 0, CMD_CHAT)

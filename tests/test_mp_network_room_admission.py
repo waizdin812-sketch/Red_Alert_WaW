@@ -24,7 +24,7 @@ if 'PyQt5.QtCore' not in sys.modules:
     sys.modules['PyQt5'] = pyqt5
     sys.modules['PyQt5.QtCore'] = qtcore
 
-from launcher_lib.core.mp_network import RoomBroadcaster, RoomDiscovery, RoomServer
+from launcher_lib.core.mp_network import RoomBroadcaster, RoomClient, RoomDiscovery, RoomServer
 
 
 class RoomAdmissionTests(unittest.TestCase):
@@ -41,6 +41,83 @@ class RoomAdmissionTests(unittest.TestCase):
         server._ai_count_callback = lambda: 1
 
         self.assertEqual('房间已满', server.join_rejection_reason('new-player'))
+
+    def test_player_config_rejects_unknown_or_invalid_values(self):
+        self.assertTrue(RoomServer._valid_player_config({
+            'country': '随机', 'color': '随机', 'team': 'A', 'position': '8'}))
+        self.assertFalse(RoomServer._valid_player_config({'team': '作弊队'}))
+        self.assertFalse(RoomServer._valid_player_config({'position': '9'}))
+        self.assertFalse(RoomServer._valid_player_config({'unexpected': 'value'}))
+
+    def test_join_identity_requires_current_protocol_and_registered_nickname(self):
+        self.assertIsNone(RoomServer._join_request_error({
+            'protocol_version': 2,
+            'player_id': 'client_' + 'a' * 32,
+            'player_name': 'Player_01',
+        }))
+        self.assertIn('版本', RoomServer._join_request_error({
+            'protocol_version': 1,
+            'player_id': 'client_' + 'a' * 32,
+            'player_name': 'Player_01',
+        }))
+        self.assertIn('昵称', RoomServer._join_request_error({
+            'protocol_version': 2,
+            'player_id': 'client_' + 'a' * 32,
+            'player_name': '坏名字',
+        }))
+
+    def test_ready_state_must_be_boolean(self):
+        self.assertTrue(RoomServer._valid_ready_state(True))
+        self.assertFalse(RoomServer._valid_ready_state('true'))
+
+    def test_room_updates_are_blocked_after_start_begins(self):
+        server = RoomServer()
+        self.assertTrue(server.accepts_room_updates())
+
+        server.set_game_status('gaming')
+
+        self.assertFalse(server.accepts_room_updates())
+
+
+class RoomStartProtocolTests(unittest.TestCase):
+    def test_prepare_and_launch_are_separate_messages(self):
+        client = RoomClient('10.10.0.1')
+        client.game_preparing = MagicMock()
+        client.game_launching = MagicMock()
+
+        client._dispatch_message({
+            'type': 'game_prepare', 'game_id': 'g1', 'spawn_ini': 'ini',
+            'map_directives': {'map_section': 'TEST'},
+        })
+        client.game_preparing.emit.assert_called_once_with(
+            'g1', 'ini', {'map_section': 'TEST'})
+        client.game_launching.emit.assert_not_called()
+
+        client._dispatch_message({'type': 'game_launch', 'game_id': 'g1'})
+        client.game_launching.emit.assert_called_once_with('g1')
+
+    def test_duplicate_prepare_message_is_ignored(self):
+        client = RoomClient('10.10.0.1')
+        client.game_preparing = MagicMock()
+        message = {'type': 'game_prepare', 'game_id': 'g1', 'spawn_ini': 'ini'}
+
+        client._dispatch_message(message)
+        client._dispatch_message(message)
+
+        client.game_preparing.emit.assert_called_once()
+
+    def test_cancel_allows_same_game_to_be_prepared_again(self):
+        client = RoomClient('10.10.0.1')
+        client.game_preparing = MagicMock()
+        client.game_cancelled = MagicMock()
+        message = {'type': 'game_prepare', 'game_id': 'g1', 'spawn_ini': 'ini'}
+
+        client._dispatch_message(message)
+        client._dispatch_message({'type': 'game_cancel', 'game_id': 'g1', 'reason': '失败'})
+        client._dispatch_message(message)
+
+        self.assertEqual(2, client.game_preparing.emit.call_count)
+        client.game_cancelled.emit.assert_called_once_with('g1', '失败')
 
 
 class RoomDiscoveryLifecycleTests(unittest.TestCase):

@@ -14,7 +14,9 @@
 - player_update: 玩家配置更新
 - settings_sync: 房主设置同步
 - ready_state: 准备状态变更
-- game_start: 开始游戏（附带 spawn.ini 内容）
+- game_prepare: 准备游戏（附带 spawn.ini 和地图指令）
+- game_ready/game_prepare_failed: 客户端准备结果
+- game_launch/game_cancel: 房主统一启动或取消
 - chat_message: 聊天消息
 - player_left: 玩家离开
 - kick_player: 踢出玩家
@@ -27,6 +29,7 @@ import threading
 import time
 import logging
 import ipaddress
+import re
 
 from PyQt5.QtCore import QThread, pyqtSignal, QTimer
 
@@ -41,6 +44,7 @@ BROADCAST_INTERVAL = 1.0    # 广播间隔（秒）
 HEARTBEAT_INTERVAL = 3.0    # 心跳间隔（秒）
 HEARTBEAT_TIMEOUT = 10.0    # 心跳超时（秒）
 MAX_MSG_SIZE = 65536        # 最大消息大小
+ROOM_PROTOCOL_VERSION = 2
 
 
 # ============================================================
@@ -320,6 +324,7 @@ class RoomServer(QThread):
     player_ready_changed = pyqtSignal(str, bool)   # 玩家准备状态变更 (player_id, ready)
     chat_received = pyqtSignal(str, str)  # 聊天消息 (player_name, message)
     game_ready = pyqtSignal(str, str)     # (player_id, game_id)
+    game_prepare_failed = pyqtSignal(str, str, str)  # (player_id, game_id, reason)
     server_started = pyqtSignal()
     server_failed = pyqtSignal(str)
 
@@ -331,6 +336,7 @@ class RoomServer(QThread):
         self._running = False
         self._clients = {}  # {player_id: {'sock': socket, 'name': str, 'ip': str, 'ready': bool}}
         self._lock = threading.Lock()
+        self._send_locks = {}
         self._ai_count_callback = None  # 可设置为一个返回当前AI占位数的回调函数
         self._game_status = 'waiting'
 
@@ -338,6 +344,10 @@ class RoomServer(QThread):
         """更新房间加入状态；gaming 状态拒绝新的加入请求。"""
         with self._lock:
             self._game_status = status
+
+    def accepts_room_updates(self):
+        with self._lock:
+            return self._game_status == 'waiting'
 
     def _join_rejection_reason_locked(self, player_id):
         if self._game_status == 'gaming':
@@ -395,6 +405,7 @@ class RoomServer(QThread):
                 except Exception:
                     pass
             self._clients.clear()
+            self._send_locks.clear()
         self._server_sock.close()
         logging.info('[RoomServer] 服务端已关闭')
 
@@ -410,6 +421,12 @@ class RoomServer(QThread):
 
             player_id = msg.get('player_id', f'player_{addr[0]}')
             player_name = msg.get('player_name', '未知玩家')
+            request_error = self._join_request_error(msg)
+            if request_error:
+                send_message(sock, {
+                    'type': 'join_response', 'success': False, 'reason': request_error})
+                sock.close()
+                return
             # 优先使用客户端主动上报的虚拟IP，回退到 TCP 连接源地址
             # 客户端上报的虚拟IP更可靠，TCP 源地址在同机双开时可能不是虚拟IP
             client_ip = addr[0]
@@ -435,9 +452,11 @@ class RoomServer(QThread):
                     'ip': client_ip,
                     'ready': False,
                 }
+                self._send_locks[player_id] = threading.Lock()
 
-            # 发送加入成功响应
-            send_message(sock, {'type': 'join_response', 'success': True, 'player_id': player_id})
+            # 从注册开始，所有对该 socket 的写入都经过同一把锁。
+            self._send(player_id, sock, {
+                'type': 'join_response', 'success': True, 'player_id': player_id})
             self.player_joined.emit({'player_id': player_id, 'player_name': player_name, 'ip': client_ip})
 
             # 持续接收消息
@@ -451,12 +470,18 @@ class RoomServer(QThread):
 
                 msg_type = msg.get('type')
                 if msg_type == 'player_update':
+                    if not self.accepts_room_updates():
+                        continue
                     config = msg.get('config', {})
-                    if not isinstance(config, dict) or len(config) > 32:
+                    if not self._valid_player_config(config):
                         continue
                     self.player_config_updated.emit(player_id, config)
                 elif msg_type == 'ready_state':
+                    if not self.accepts_room_updates():
+                        continue
                     ready = msg.get('ready', False)
+                    if not self._valid_ready_state(ready):
+                        continue
                     with self._lock:
                         if player_id in self._clients:
                             self._clients[player_id]['ready'] = ready
@@ -467,9 +492,11 @@ class RoomServer(QThread):
                         continue
                     self.chat_received.emit(player_name, text)
                 elif msg_type == 'heartbeat':
-                    send_message(sock, {'type': 'heartbeat_ack'})
+                    self._send(player_id, sock, {'type': 'heartbeat_ack'})
                 elif msg_type == 'game_ready':
                     self.game_ready.emit(player_id, msg.get('game_id', ''))
+                elif msg_type == 'game_prepare_failed':
+                    self.game_prepare_failed.emit(player_id, msg.get('game_id', ''), msg.get('reason', '客户端准备失败'))
 
         except Exception as e:
             logging.debug(f'[RoomServer] 客户端处理异常: {e}')
@@ -481,6 +508,7 @@ class RoomServer(QThread):
                     removed = current is not None and current.get('sock') is sock
                     if removed:
                         self._clients.pop(player_id, None)
+                        self._send_locks.pop(player_id, None)
                 if removed:
                     self.player_left.emit(player_id)
             try:
@@ -494,7 +522,7 @@ class RoomServer(QThread):
             clients = list(self._clients.items())
         failed = []
         for pid, info in clients:
-            if not send_message(info['sock'], msg_dict):
+            if not self._send(pid, info['sock'], msg_dict):
                 failed.append((pid, info['sock']))
         for pid, sock in failed:
             try:
@@ -508,8 +536,45 @@ class RoomServer(QThread):
             info = self._clients.get(player_id)
             sock = info['sock'] if info else None
         if sock:
-            return send_message(sock, msg_dict)
+            return self._send(player_id, sock, msg_dict)
         return False
+
+    @staticmethod
+    def _valid_player_config(config):
+        if not isinstance(config, dict) or set(config) - {'country', 'color', 'team', 'position'}:
+            return False
+        for key, value in config.items():
+            if not isinstance(value, str) or len(value) > 64:
+                return False
+            if key == 'team' and value not in {'无', '随机', 'A', 'B', 'C', 'D'}:
+                return False
+            if key == 'position' and value != '随机' and (not value.isdigit() or not 1 <= int(value) <= 8):
+                return False
+        return True
+
+    @staticmethod
+    def _valid_ready_state(ready):
+        return isinstance(ready, bool)
+
+    @staticmethod
+    def _join_request_error(message):
+        if message.get('protocol_version') != ROOM_PROTOCOL_VERSION:
+            return '联机协议版本不一致，请将双方启动器更新到相同版本'
+        player_id = message.get('player_id', '')
+        if not isinstance(player_id, str) or not re.fullmatch(r'client_[0-9a-f]{32}', player_id):
+            return '玩家身份无效'
+        name = message.get('player_name', '')
+        if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9_]{2,16}', name):
+            return '玩家昵称无效，请先完成注册'
+        return None
+
+    def _send(self, player_id, sock, msg_dict):
+        with self._lock:
+            lock = self._send_locks.get(player_id)
+        if lock is None:
+            return False
+        with lock:
+            return send_message(sock, msg_dict)
 
     def get_connected_players(self):
         """获取当前已连接的玩家列表"""
@@ -521,13 +586,16 @@ class RoomServer(QThread):
         """踢出指定玩家"""
         with self._lock:
             info = self._clients.pop(player_id, None)
-            if info:
-                send_message(info['sock'], {'type': 'kicked', 'reason': '被房主踢出'})
-                try:
-                    info['sock'].close()
-                except Exception:
-                    pass
-        self.player_left.emit(player_id)
+            send_lock = self._send_locks.pop(player_id, None)
+        if info:
+            if send_lock:
+                with send_lock:
+                    send_message(info['sock'], {'type': 'kicked', 'reason': '被房主踢出'})
+            try:
+                info['sock'].close()
+            except Exception:
+                pass
+            self.player_left.emit(player_id)
 
     def stop(self):
         self._running = False
@@ -552,7 +620,10 @@ class RoomClient(QThread):
     disconnected = pyqtSignal()            # 断开连接
     settings_received = pyqtSignal(dict)   # 收到房主设置同步
     player_list_updated = pyqtSignal(list) # 收到玩家列表更新
-    game_starting = pyqtSignal(str, str)   # (game_id, spawn_ini_content)
+    game_preparing = pyqtSignal(str, str, dict)
+    game_launching = pyqtSignal(str)
+    game_cancelled = pyqtSignal(str, str)
+    room_waiting = pyqtSignal()
     chat_received = pyqtSignal(str, str)   # 聊天消息 (player_name, message)
     kicked = pyqtSignal(str)               # 被踢出 (原因)
     ready_state_updated = pyqtSignal(str, bool)  # 其他玩家准备状态变更
@@ -568,6 +639,7 @@ class RoomClient(QThread):
         self._sock = None
         self._connected_ok = False
         self._game_start_ids = set()
+        self._send_lock = threading.Lock()
 
     def run(self):
         self._running = True
@@ -579,6 +651,7 @@ class RoomClient(QThread):
             # 发送加入请求（主动上报自己的虚拟IP，避免房主依赖 TCP 源地址）
             join_msg = {
                 'type': 'join_request',
+                'protocol_version': ROOM_PROTOCOL_VERSION,
                 'player_id': self.player_id,
                 'player_name': self.player_name,
                 'my_ip': self.my_ip,  # 客户端主动上报虚拟IP
@@ -612,7 +685,7 @@ class RoomClient(QThread):
                     if time.time() - last_heartbeat > HEARTBEAT_TIMEOUT:
                         logging.warning('[RoomClient] 心跳超时，断开连接')
                         break
-                    if not send_message(self._sock, {'type': 'heartbeat'}):
+                    if not self._send({'type': 'heartbeat'}):
                         break
                     continue
 
@@ -623,14 +696,14 @@ class RoomClient(QThread):
                     self.settings_received.emit(msg.get('settings', {}))
                 elif msg_type == 'player_list':
                     self.player_list_updated.emit(msg.get('players', []))
-                elif msg_type == 'game_start':
-                    game_id = msg.get('game_id', '')
-                    if game_id and game_id in self._game_start_ids:
-                        continue
-                    if game_id:
-                        self._game_start_ids.add(game_id)
-                    spawn_content = msg.get('spawn_ini', '')
-                    self.game_starting.emit(game_id, spawn_content)
+                elif msg_type == 'game_prepare':
+                    self._dispatch_message(msg)
+                elif msg_type == 'game_launch':
+                    self._dispatch_message(msg)
+                elif msg_type == 'game_cancel':
+                    self._dispatch_message(msg)
+                elif msg_type == 'room_waiting':
+                    self.room_waiting.emit()
                 elif msg_type == 'chat_broadcast':
                     self.chat_received.emit(msg.get('player_name', ''), msg.get('text', ''))
                 elif msg_type == 'kicked':
@@ -657,24 +730,52 @@ class RoomClient(QThread):
             if self._connected_ok:
                 self.disconnected.emit()
 
+    def _dispatch_message(self, msg):
+        """Dispatch one already-decoded message; used by the receive loop and tests."""
+        msg_type = msg.get('type')
+        if msg_type == 'game_prepare':
+            game_id = msg.get('game_id', '')
+            if game_id and game_id in self._game_start_ids:
+                return
+            if game_id:
+                self._game_start_ids.add(game_id)
+            self.game_preparing.emit(game_id, msg.get('spawn_ini', ''), msg.get('map_directives', {}))
+        elif msg_type == 'game_launch':
+            game_id = msg.get('game_id', '')
+            if game_id:
+                self.game_launching.emit(game_id)
+        elif msg_type == 'game_cancel':
+            game_id = msg.get('game_id', '')
+            if game_id:
+                self._game_start_ids.discard(game_id)
+                self.game_cancelled.emit(game_id, msg.get('reason', '启动已取消'))
+
     def send_config_update(self, config):
         """发送自己的配置更新给房主"""
         if self._sock:
-            send_message(self._sock, {'type': 'player_update', 'config': config})
+            self._send({'type': 'player_update', 'config': config})
 
     def send_ready_state(self, ready):
         """发送准备状态"""
         if self._sock:
-            send_message(self._sock, {'type': 'ready_state', 'ready': ready})
+            self._send({'type': 'ready_state', 'ready': ready})
 
     def send_chat(self, text):
         """发送聊天消息"""
         if self._sock:
-            send_message(self._sock, {'type': 'chat_message', 'text': text})
+            self._send({'type': 'chat_message', 'text': text})
 
     def send_game_ready(self, game_id):
         if self._sock:
-            send_message(self._sock, {'type': 'game_ready', 'game_id': game_id})
+            self._send({'type': 'game_ready', 'game_id': game_id})
+
+    def send_game_prepare_failed(self, game_id, reason):
+        if self._sock:
+            self._send({'type': 'game_prepare_failed', 'game_id': game_id, 'reason': str(reason)[:256]})
+
+    def _send(self, msg):
+        with self._send_lock:
+            return send_message(self._sock, msg)
 
     def stop(self):
         self._running = False

@@ -109,7 +109,7 @@ class VoiceSender(QThread):
     # 信号：发生错误
     error_occurred = pyqtSignal(str)
 
-    def __init__(self, targets=None, player_id='', parent=None):
+    def __init__(self, targets=None, player_id='', bind_ip='', parent=None):
         """
         targets: list of (ip, port) 目标地址列表
         player_id: 本机玩家ID（用于标识语音来源）
@@ -118,6 +118,7 @@ class VoiceSender(QThread):
         self.setTerminationEnabled(True)  # 允许强制终止
         self._targets = targets or []
         self._player_id = player_id.encode('utf-8')[:32]  # 限制32字节
+        self._bind_ip = bind_ip
         self._running = False
         self._muted = True  # 默认静音（需要手动开麦）
 
@@ -155,6 +156,8 @@ class VoiceSender(QThread):
                     frames_per_buffer=SAMPLES_PER_FRAME,
                 )
             sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            if self._bind_ip:
+                sock.bind((self._bind_ip, 0))
 
             logging.info('[VoiceSender] 语音发送线程启动')
 
@@ -223,13 +226,14 @@ class VoiceReceiver(QThread):
     # 信号：发生错误
     error_occurred = pyqtSignal(str)
 
-    def __init__(self, my_player_id='', parent=None):
+    def __init__(self, my_player_id='', bind_ip='', parent=None):
         """
         my_player_id: 本机玩家ID（用于过滤自己的语音包）
         """
         super().__init__(parent)
         self.setTerminationEnabled(True)  # 允许强制终止
         self._my_player_id = my_player_id.encode('utf-8')[:32]
+        self._bind_ip = bind_ip
         self._running = False
 
     def set_my_player_id(self, player_id):
@@ -263,7 +267,7 @@ class VoiceReceiver(QThread):
                 sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
             except (AttributeError, OSError):
                 pass
-            sock.bind(('', VOICE_UDP_PORT))
+            sock.bind((self._bind_ip, VOICE_UDP_PORT))
             sock.settimeout(0.5)
 
             logging.info('[VoiceReceiver] 语音接收线程启动')
@@ -330,9 +334,10 @@ class VoiceReceiver(QThread):
 class VoiceChatManager:
     """语音聊天管理器 - 统一管理发送和接收"""
 
-    def __init__(self, player_id='', parent=None):
+    def __init__(self, player_id='', bind_ip='', parent=None):
         self._player_id = player_id
         self._parent = parent
+        self._bind_ip = bind_ip
         self._sender = None
         self._receiver = None
         self._is_active = False
@@ -367,14 +372,19 @@ class VoiceChatManager:
         targets = targets or []
 
         # 启动接收线程（不传 parent，避免 Qt 跨线程 parent 问题导致主线程卡死）
-        self._receiver = VoiceReceiver(my_player_id=self._player_id)
+        self._receiver = VoiceReceiver(my_player_id=self._player_id, bind_ip=self._bind_ip)
+        if self._parent and hasattr(self._parent, '_on_voice_error'):
+            self._receiver.error_occurred.connect(self._parent._on_voice_error)
         self._receiver.start()
 
         # 启动发送线程
         self._sender = VoiceSender(
             targets=targets,
             player_id=self._player_id,
+            bind_ip=self._bind_ip,
         )
+        if self._parent and hasattr(self._parent, '_on_voice_error'):
+            self._sender.error_occurred.connect(self._parent._on_voice_error)
         self._sender.set_muted(self._is_muted)
         self._sender.start()
 
@@ -383,14 +393,15 @@ class VoiceChatManager:
         return True
 
     def stop(self):
-        """停止语音通信（非阻塞，让子线程自行退出，避免 wait() 卡住主线程）"""
+        """停止语音通信，并限时等待线程释放音频和 socket 资源。"""
         if self._sender:
             self._sender.stop()
-            # 不在主线程 wait()，让线程自行退出；设置为 daemon 线程后进程退出时会自动清理
+            self._sender.wait(1500)
             self._sender = None
 
         if self._receiver:
             self._receiver.stop()
+            self._receiver.wait(1500)
             self._receiver = None
 
         self._is_active = False

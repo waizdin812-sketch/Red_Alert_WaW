@@ -1,0 +1,196 @@
+"""Pure multiplayer spawn.ini construction helpers."""
+
+import random as _random
+import re
+
+
+def process_monitor_state(alive, was_seen, elapsed_seconds, grace_seconds=15):
+    """Return the next process-monitor state without depending on Qt/psutil."""
+    if alive:
+        return 'running'
+    if was_seen:
+        return 'ended'
+    if elapsed_seconds >= grace_seconds:
+        return 'failed'
+    return 'waiting'
+
+
+def _decode_ini(data):
+    for encoding in ('utf-8-sig', 'utf-8', 'gbk', 'latin-1'):
+        try:
+            return data.decode(encoding), encoding
+        except UnicodeDecodeError:
+            continue
+    return data.decode('latin-1'), 'latin-1'
+
+
+def apply_map_directives(map_bytes, auto_repair=False, pve_mode=False):
+    if not auto_repair and not pve_mode:
+        return map_bytes
+    text, encoding = _decode_ini(map_bytes)
+    if auto_repair:
+        match = re.search(r'(?im)^\s*\[IQ\]\s*$', text)
+        if match:
+            start = match.end()
+            next_section = re.search(r'(?im)^\s*\[[^\]]+\]\s*$', text[start:])
+            end = start + (next_section.start() if next_section else len(text[start:]))
+            section = text[start:end]
+            if re.search(r'(?im)^\s*RepairSell\s*=', section):
+                section = re.sub(r'(?im)^\s*RepairSell\s*=.*$', 'RepairSell=0', section)
+            else:
+                section = '\nRepairSell=0\n' + section
+            text = text[:start] + section + text[end:]
+        else:
+            text = text.rstrip() + '\n\n[IQ]\nRepairSell=0\n'
+    if pve_mode:
+        for section in ('MAPPVE1', 'MAPPVE2', 'MAPPVE3'):
+            if not re.search(rf'(?im)^\s*\[{section}\]\s*$', text):
+                text = text.rstrip() + f'\n\n[{section}]\nAIBuildThis=yes\n'
+    return text.encode(encoding)
+
+
+def _positions(configs, capacity, rng):
+    try:
+        capacity = int(capacity)
+    except (TypeError, ValueError):
+        capacity = len(configs)
+    if len(configs) > capacity:
+        raise ValueError(f'地图最多支持 {capacity} 名参与者')
+    explicit = {}
+    for index, config in enumerate(configs):
+        value = config.get('position', '随机')
+        if value == '随机':
+            continue
+        try:
+            pos = int(value)
+        except (TypeError, ValueError):
+            raise ValueError(f'出生点无效: {value}')
+        if not 1 <= pos <= capacity:
+            raise ValueError(f'出生点 {pos} 超出地图容量')
+        if pos in explicit.values():
+            raise ValueError(f'出生点 {pos} 重复')
+        explicit[index] = pos
+    available = [value for value in range(1, capacity + 1) if value not in explicit.values()]
+    rng.shuffle(available)
+    return [explicit.get(i) or available.pop() for i in range(len(configs))]
+
+
+def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settings,
+                             rng=None, game_id=None, seed=None):
+    rng = rng or _random.Random()
+    players = list(players)
+    ai_players = list(ai_players)
+    if len(players) < 2:
+        raise ValueError('至少需要2名玩家')
+    participants = [dict(item.get('config', {}), _id=pid, _name=item.get('name', pid),
+                         _ip=item.get('ip', '')) for pid, item in
+                    ((item.get('player_id'), item) for item in players)]
+    participants += [dict(item, _id=None, _name='AI', _ip='') for item in ai_players]
+    positions = _positions(participants, settings.get('map_maxplayers', len(participants)), rng)
+    if seed is None:
+        seed = rng.randint(0, 2 ** 31 - 1)
+    if game_id is None:
+        game_id = rng.randint(10000, 99999)
+    colors = {}
+    used = set()
+    for i, config in enumerate(participants):
+        value = config.get('color', '随机')
+        if value in color_ids:
+            colors[i] = color_ids[value]
+            used.add(colors[i])
+    available = [value for value in color_ids.values() if value not in used]
+    for i in range(len(participants)):
+        if i not in colors:
+            if not available:
+                available = list(color_ids.values())
+            colors[i] = available.pop(0)
+    country_values = list(country_ids.values()) or [0]
+    countries = [country_ids.get(config.get('country', '随机'), rng.choice(country_values))
+                 for config in participants]
+    teams = [config.get('team', '无') for config in participants]
+    result = {}
+    host_ip = settings.get('host_ip', '127.0.0.1')
+    for local_index, local in enumerate(players):
+        local_pid = local.get('player_id')
+        human_order = [i for i in range(len(players)) if i == local_index] + [
+            i for i in range(len(players)) if i != local_index]
+        order = human_order + list(range(len(players), len(participants)))
+        lines = [
+            '[Settings]', f'Name={local.get("name", local_pid)}',
+            f'Scenario={settings.get("scenario", "spawnmap.ini")}',
+            f'UIGameMode={settings.get("mode_display", "标准")}',
+            f'UIMapName={settings.get("map_name", "")}',
+            f'MapID={settings.get("map_section", "")}',
+            f'PlayerCount={len(players)}', f'Side={countries[local_index]}',
+            'IsSpectator=False', f'Color={colors[local_index]}',
+            'CustomLoadScreen=Resources/l600s11.pcx', f'AIPlayers={len(ai_players)}',
+            f'Seed={seed}', 'DeterministicRNG=No', f'DeterministicRNGSeed={seed}',
+            'FrameSendRate=2', 'Protocol=0', f'GameID={game_id}',
+            'Host=True' if local_pid == settings.get('host_player_id', players[0].get('player_id')) else 'Host=False',
+            'Port=0',
+            f'ShortGame={settings.get("short_game", "False")}',
+            f'MCVRedeploy={settings.get("mcv_redeploy", "False")}',
+            f'MultiEngineer={settings.get("multi_engineer", "False")}',
+            'AlliesAllowed=True', 'BridgeDestroy=True',
+            f'BuildOffAlly={settings.get("build_off_ally", "False")}',
+            'Ra2Mode=False', 'DisableGameSpeed=True',
+            f'Crates={settings.get("crates", "False")}', 'AutoSaveInterval=0',
+            f'Credits={settings.get("credits", 10000)}',
+            f'UnitCount={settings.get("unit_count", 0)}',
+            f'GameSpeed={settings.get("game_speed", 2)}', 'Bases=Yes', 'FogOfWar=No',
+            'SidebarHack=Yes', 'ReconnectTimeout=1400',
+            f'Superweapons={settings.get("superweapons", "False")}',
+            'AINamesByDifficulty=Yes', 'Observer.ShowAIOnSidebar=Yes',
+            'SpecialHouseIsAlly=No', 'DefeatedBecomesObserver=Yes',
+            f'GameMode={settings.get("game_mode", 3)}',
+        ]
+        if settings.get('mode_ini_file'):
+            lines.append(f'MPModeIni={settings["mode_ini_file"]}')
+        lines += ['', '[Tunnel]',
+            f'Ip={host_ip}', 'Port=50000', '', '[HouseCountries]',
+        ]
+        for house, participant in enumerate(order, 1):
+            if house == 1:
+                continue
+            lines.append(f'Multi{house}={countries[participant]}')
+        lines += ['', '[HouseColors]']
+        for house, participant in enumerate(order, 1):
+            if house > 1:
+                lines.append(f'Multi{house}={colors[participant]}')
+        lines += ['', '[HouseHandicaps]']
+        difficulty = {
+            '冷酷：困难上将': 0,
+            '中校：久经沙场': 1,
+            '士官：初出茅庐': 2,
+        }
+        for house, participant in enumerate(order, 1):
+            if house > 1:
+                value = difficulty.get(participants[participant].get('slot'), 0)
+                lines.append(f'Multi{house}={value}')
+        groups = {}
+        for house, participant in enumerate(order, 1):
+            team = teams[participant]
+            if team not in ('', '无', '随机'):
+                groups.setdefault(team, []).append(house)
+        for members in groups.values():
+            if len(members) < 2:
+                continue
+            for member in members:
+                words = ('One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven')
+                lines.append(f'[Multi{member}_Alliances]')
+                for word, ally in zip(words, (value for value in members if value != member)):
+                    lines.append(f'HouseAlly{word}={ally - 1}')
+                lines.append('')
+        lines.append('[SpawnLocations]')
+        for house, participant in enumerate(order, 1):
+            lines.append(f'Multi{house}={positions[participant] - 1}')
+        lines.append('')
+        other = 1
+        for participant in order[1:len(players)]:
+            lines += [f'[Other{other}]', f'Name={participants[participant]["_name"]}',
+                      f'Side={countries[participant]}', 'IsSpectator=False',
+                      f'Color={colors[participant]}',
+                      f'Ip={participants[participant]["_ip"] or host_ip}', 'Port=50000', '']
+            other += 1
+        result[local_pid] = '\n'.join(lines)
+    return result

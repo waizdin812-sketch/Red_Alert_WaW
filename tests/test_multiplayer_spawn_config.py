@@ -1,0 +1,124 @@
+import configparser
+import io
+import random
+import unittest
+
+from launcher_lib.core.mp_spawn_config import (
+    apply_map_directives,
+    build_spawn_ini_contents,
+    process_monitor_state,
+)
+
+
+def parse_ini(content):
+    parser = configparser.ConfigParser(interpolation=None, strict=False)
+    parser.optionxform = str
+    parser.read_file(io.StringIO(content))
+    return parser
+
+
+class MultiplayerMapDirectiveTests(unittest.TestCase):
+    def test_applies_auto_repair_and_pve_sections_without_duplication(self):
+        source = b'[IQ]\r\nRepairSell=1\r\n\r\n[MAPPVE1]\r\nAIBuildThis=yes\r\n'
+
+        result = apply_map_directives(source, auto_repair=True, pve_mode=True)
+        text = result.decode('utf-8')
+
+        self.assertIn('RepairSell=0', text)
+        self.assertEqual(1, text.count('[MAPPVE1]'))
+        self.assertIn('[MAPPVE2]', text)
+        self.assertIn('[MAPPVE3]', text)
+
+    def test_preserves_unmodified_map_bytes(self):
+        source = b'\x00\xffbinary-map-data'
+
+        self.assertIs(source, apply_map_directives(source, False, False))
+
+
+class MultiplayerSpawnConfigTests(unittest.TestCase):
+    def setUp(self):
+        self.players = [
+            {
+                'player_id': 'host', 'name': 'Host', 'ip': '10.10.0.1',
+                'config': {'country': '盟军', 'color': '红色', 'team': 'A', 'position': '8'},
+            },
+            {
+                'player_id': 'client', 'name': 'Client', 'ip': '10.10.0.2',
+                'config': {'country': '苏军', 'color': '蓝色', 'team': 'A', 'position': '7'},
+            },
+        ]
+        self.ai_players = [
+            {'slot': '中校：久经沙场', 'country': '盟军', 'color': '绿色',
+             'team': 'B', 'position': '随机'},
+        ]
+        self.country_ids = {'盟军': 0, '苏军': 1}
+        self.color_ids = {'红色': 0, '蓝色': 1, '绿色': 2, '黄色': 3}
+        self.settings = {
+            'scenario': 'spawnmap.ini',
+            'map_name': '测试地图',
+            'map_section': 'TESTMAP',
+            'map_maxplayers': 8,
+            'game_mode': 3,
+            'mode_display': '标准',
+            'host_ip': '10.10.0.1',
+        }
+
+    def test_builds_ai_shared_game_id_positions_and_alliances(self):
+        contents = build_spawn_ini_contents(
+            self.players, self.ai_players, self.country_ids, self.color_ids,
+            self.settings, rng=random.Random(7), game_id=45678, seed=123,
+        )
+
+        self.assertEqual({'host', 'client'}, set(contents))
+        host = parse_ini(contents['host'])
+        client = parse_ini(contents['client'])
+        for parser in (host, client):
+            self.assertEqual('spawnmap.ini', parser['Settings']['Scenario'])
+            self.assertEqual('1', parser['Settings']['AIPlayers'])
+            self.assertEqual('45678', parser['Settings']['GameID'])
+            locations = {
+                parser['SpawnLocations'][key]
+                for key in parser['SpawnLocations']
+            }
+            self.assertEqual(3, len(locations))
+            self.assertTrue({'6', '7'} <= locations)
+            self.assertTrue(all(0 <= int(value) < 8 for value in locations))
+            self.assertEqual('1', parser['Multi1_Alliances']['HouseAllyOne'])
+            self.assertEqual('0', parser['Multi2_Alliances']['HouseAllyOne'])
+
+        self.assertEqual('Host', host['Settings']['Name'])
+        self.assertEqual('Client', host['Other1']['Name'])
+        self.assertEqual('Client', client['Settings']['Name'])
+        self.assertEqual('Host', client['Other1']['Name'])
+
+    def test_rejects_duplicate_explicit_spawn_positions(self):
+        self.players[1]['config']['position'] = '8'
+
+        with self.assertRaisesRegex(ValueError, '出生点 8 重复'):
+            build_spawn_ini_contents(
+                self.players, [], self.country_ids, self.color_ids,
+                self.settings, rng=random.Random(1), game_id=1, seed=1,
+            )
+
+    def test_rejects_more_participants_than_map_capacity(self):
+        self.settings['map_maxplayers'] = 2
+
+        with self.assertRaisesRegex(ValueError, '地图最多支持 2 名参与者'):
+            build_spawn_ini_contents(
+                self.players, self.ai_players, self.country_ids, self.color_ids,
+                self.settings, rng=random.Random(1), game_id=1, seed=1,
+            )
+
+
+class MultiplayerProcessMonitorTests(unittest.TestCase):
+    def test_waits_for_slow_process_before_declaring_launch_failed(self):
+        self.assertEqual('waiting', process_monitor_state(False, False, 5))
+        self.assertEqual('failed', process_monitor_state(False, False, 16))
+
+    def test_only_ends_after_process_was_seen(self):
+        self.assertEqual('running', process_monitor_state(True, False, 2))
+        self.assertEqual('ended', process_monitor_state(False, True, 3))
+
+
+if __name__ == '__main__':
+    unittest.main()
