@@ -1096,6 +1096,9 @@ class MultiPlayerWindow(QDialog):
         self._player_list_hint.setText(f"显示房间 [{host_name}] 中的玩家")
         self._refresh_lobby_player_list(host_ip)
         # 不可加入的房间仍允许点击，以便给出明确原因。
+        is_own_room = bool(self._is_host and self._is_in_room and
+                           host_ip == (self._my_n2n_ip or '127.0.0.1'))
+        self._btn_join_room.setText('返回房间' if is_own_room else '加入房间')
         self._btn_join_room.setEnabled(True)
 
     def _on_lobby_players_updated(self, players_dict):
@@ -1633,6 +1636,12 @@ class MultiPlayerWindow(QDialog):
 
     def _on_create_room(self):
         """创建房间"""
+        if self._is_in_room:
+            if self._is_host:
+                _msg_information(self, "提示", "你已经创建了房间，请先返回当前房间。")
+            else:
+                _msg_information(self, "提示", "你当前已在房间中，不能创建新房间。")
+            return
         room_name = self._room_name_input.text().strip()
         if not room_name:
             _msg_warning(self, "提示", "请输入房间名称")
@@ -1741,6 +1750,12 @@ class MultiPlayerWindow(QDialog):
         room_info = self._find_room_by_ip(host_ip)
         if not host_ip:
             _msg_warning(self, "提示", "请选择一个有效房间")
+            return
+        if (self._is_host and self._is_in_room and
+                host_ip == (self._my_n2n_ip or '127.0.0.1')):
+            if callable(self._show_room_callback):
+                self._show_room_callback()
+            self._stacked.setCurrentIndex(1)
             return
         room_state = current_item.data(Qt.UserRole + 2)
         if room_state == 'gaming':
