@@ -32,6 +32,10 @@ import subprocess
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, decode_format5, draw_waypoints_on_full_map
 from launcher_lib.core.logger import log_info
+from launcher_lib.core.singleplayer_slots import (
+    _ai_house_numbers,
+    _singleplayer_ai_capacity,
+)
 from launcher_lib.ui.singleplayer_settings import SinglePlayerSettings
 from launcher_lib.utils.spawn_history import load_spawn_cache, parse_spawn_cache, save_spawn_cache
 
@@ -731,6 +735,8 @@ class SinglePlayerWindow(QDialog):
         self._preview_cache = OrderedDict()  # LRU 缓存（maxlen=30），避免无限增长
         self._preview_cache_maxlen = 30
         self._recomputing = False  # _recompute_uniques 防重入标志，阻断信号风暴
+        self._observer_mode_active = False
+        self._human_row_snapshot = None
 
         # 从 mix99 (expandmd99.mix) 中读取 mpmodesmd.ini，获取游戏模式配置
         self.modeini_info = {}
@@ -912,6 +918,13 @@ class SinglePlayerWindow(QDialog):
                 self.map_list_widget.setCurrentRow(map_row)
                 self.map_list_widget.blockSignals(False)
                 self._on_map_selected(map_row)
+            saved_is_spectator = (
+                settings.get('IsSpectator', '').strip().lower()
+                in ('true', 'yes', '1')
+            )
+            spectator_checkbox = self.option_checkboxes.get('观察者')
+            if spectator_checkbox is not None:
+                spectator_checkbox.setChecked(saved_is_spectator)
             try:
                 # The map capacity controls the number of available rows, but
                 # AIPlayers is the exact count used in the saved match.
@@ -940,8 +953,9 @@ class SinglePlayerWindow(QDialog):
                 if idx >= 0:
                     combo.setCurrentIndex(idx)
 
-            player_country = country_by_id.get(_int_value('Settings', 'Side'))
-            _set_text(self.player_country_combo, player_country)
+            if not saved_is_spectator:
+                player_country = country_by_id.get(_int_value('Settings', 'Side'))
+                _set_text(self.player_country_combo, player_country)
 
             def _color_value(section, key):
                 value = _int_value(section, key)
@@ -954,20 +968,21 @@ class SinglePlayerWindow(QDialog):
                 return next((hex_value for hex_value, text_value in self.color_list_to_text.items()
                              if text_value == display_name), display_name)
 
-            player_color = _color_value('Settings', 'Color') or _color_value('HouseColors', 'Multi1')
-            if player_color is not None:
-                self._populate_color_combo(self.player_color_combo, player_color)
+            if not saved_is_spectator:
+                player_color = _color_value('Settings', 'Color') or _color_value('HouseColors', 'Multi1')
+                if player_color is not None:
+                    self._populate_color_combo(self.player_color_combo, player_color)
 
             spawn_section = parser['SpawnLocations'] if parser.has_section('SpawnLocations') else {}
-            _set_text(self.player_position_combo,
-                      str(int(spawn_section.get('Multi1')) + 1) if spawn_section.get('Multi1') is not None else None)
-            _set_text(self.player_team_combo, 'A')
+            if not saved_is_spectator:
+                _set_text(self.player_position_combo,
+                          str(int(spawn_section.get('Multi1')) + 1) if spawn_section.get('Multi1') is not None else None)
+                _set_text(self.player_team_combo, 'A')
 
             setting_to_option = {
                 'ShortGame': '快速游戏', 'MCVRedeploy': '基地重新部署',
                 'MultiEngineer': '多位工程师', 'Superweapons': '超级武器',
                 'BuildOffAlly': '于盟友基地建设', 'Crates': '升级工具箱',
-                'IsSpectator': '观察者',
             }
             for key, name in setting_to_option.items():
                 if name in self.option_checkboxes and key in settings:
@@ -984,14 +999,28 @@ class SinglePlayerWindow(QDialog):
             handicaps = parser['HouseHandicaps'] if parser.has_section('HouseHandicaps') else {}
             countries = parser['HouseCountries'] if parser.has_section('HouseCountries') else {}
             colors = parser['HouseColors'] if parser.has_section('HouseColors') else {}
-            for index, row in enumerate(self.ai_rows, start=2):
+            ai_controls = []
+            if saved_is_spectator:
+                ai_controls.append({
+                    'slot': self.first_ai_slot_combo,
+                    'country': self.player_country_combo,
+                    'color': self.player_color_combo,
+                    'team': self.player_team_combo,
+                    'position': self.player_position_combo,
+                })
+            ai_controls.extend(self.ai_rows)
+            ai_count = max(0, int(settings.get('AIPlayers', 0)))
+            house_numbers = _ai_house_numbers(ai_count, saved_is_spectator)
+            for index, row in zip(house_numbers, ai_controls):
                 # _set_ai_count leaves active rows with an enabled slot combo,
                 # while the other controls are disabled until a difficulty is
                 # selected.  Do not use country.enabled as the active-row test.
                 if not row['slot'].isEnabled():
                     continue
                 slot_value = _int_value('HouseHandicaps', 'Multi%d' % index, 1)
-                slot_index = {2: 1, 1: 2, 0: 3}.get(slot_value, 2)
+                slot_index = ({2: 0, 1: 1, 0: 2}.get(slot_value, 1)
+                              if row['slot'] is self.first_ai_slot_combo
+                              else {2: 1, 1: 2, 0: 3}.get(slot_value, 2))
                 row['slot'].setCurrentIndex(slot_index)
                 country_id = _int_value('HouseCountries', 'Multi%d' % index)
                 _set_text(row['country'], country_by_id.get(country_id))
@@ -1005,7 +1034,9 @@ class SinglePlayerWindow(QDialog):
                     pass
 
             # Reconstruct the launcher team labels from the generated alliances.
-            houses = {1: set()}
+            houses = {index: set() for index in house_numbers}
+            if not saved_is_spectator:
+                houses.setdefault(1, set())
             for section_name in parser.sections():
                 if not (section_name.startswith('Multi') and section_name.endswith('_Alliances')):
                     continue
@@ -1022,7 +1053,10 @@ class SinglePlayerWindow(QDialog):
                     houses[house].add(other)
                     houses.setdefault(other, set()).add(house)
             groups = []
-            unseen = set(range(1, len(self.ai_rows) + 2))
+            active_houses = set(house_numbers)
+            if not saved_is_spectator:
+                active_houses.add(1)
+            unseen = set(active_houses)
             while unseen:
                 root = min(unseen)
                 group = {root}
@@ -1040,10 +1074,11 @@ class SinglePlayerWindow(QDialog):
             for label, group in zip(('A', 'B', 'C', 'D'), groups):
                 for house in group:
                     labels[house] = label
-            _set_text(self.player_team_combo, labels.get(1, 'A'))
-            for index, row in enumerate(self.ai_rows, start=2):
+            if not saved_is_spectator:
+                _set_text(self.player_team_combo, labels.get(1, 'A'))
+            for index, row in zip(house_numbers, ai_controls):
                 if row['team'].isEnabled():
-                    _set_text(row['team'], labels.get(index, 'B'))
+                    _set_text(row['team'], labels.get(index, '无' if saved_is_spectator else 'B'))
 
             self._recompute_uniques()
             logging.info('[SinglePlayerWindow] restored cached spawn.ini')
@@ -1088,7 +1123,11 @@ class SinglePlayerWindow(QDialog):
         if hasattr(self, '_random_settings'):
             self._random_settings.reset()
 
-        # 2. 玩家配置
+        # 2. 玩家配置。先退出观察者模式，再写默认值，避免模式切换
+        # 恢复旧的真人行快照并覆盖下面的默认配置。
+        observer_checkbox = self.option_checkboxes.get('观察者')
+        if observer_checkbox is not None and observer_checkbox.isChecked():
+            observer_checkbox.setChecked(False)
         if len(self.country_list) > 1:
             self.player_country_combo.setCurrentIndex(1)
         if len(self.color_list) > 0:
@@ -1588,7 +1627,18 @@ class SinglePlayerWindow(QDialog):
         self.player_name_combo.addItem(player_name)
         combo_style = RA_COMBO_STYLE + "QComboBox::down-arrow{image: none; width:0; height:0;} QComboBox::drop-down{width:0; border:none;}"
         self.player_name_combo.setStyleSheet(combo_style)
-        self.participant_grid.addWidget(self.player_name_combo, 1, 0)
+        self.first_slot_stack = QStackedWidget()
+        self.first_slot_stack.addWidget(self.player_name_combo)
+        self.first_ai_slot_combo = SoundComboBox()
+        self.first_ai_slot_combo.set_sound_func(self._play_sound)
+        self.first_ai_slot_combo.addItems([
+            '士官：初出茅庐', '中校：久经沙场', '冷酷：困难上将'
+        ])
+        self.first_ai_slot_combo.setCurrentIndex(1)
+        self.first_ai_slot_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.first_ai_slot_combo.activated.connect(lambda _: self._play_sound(1))
+        self.first_slot_stack.addWidget(self.first_ai_slot_combo)
+        self.participant_grid.addWidget(self.first_slot_stack, 1, 0)
 
         # 玩家国家列（索引 1）
         self.player_country_combo = SoundComboBox()
@@ -1701,6 +1751,8 @@ class SinglePlayerWindow(QDialog):
             cb.stateChanged.connect(lambda _: self._play_sound(3))
             options_layout.addWidget(cb)
             self.option_checkboxes[name] = cb
+            if name == '观察者':
+                cb.toggled.connect(self._apply_observer_mode)
         options_layout.addStretch()
 
         # 把左右两部分放入一个水平容器
@@ -1712,6 +1764,25 @@ class SinglePlayerWindow(QDialog):
         hlayout.addWidget(options_widget, stretch=1)
 
         config_layout.addWidget(horiz)
+
+        observer_row = QWidget()
+        observer_layout = QHBoxLayout(observer_row)
+        observer_layout.setContentsMargins(0, 0, 300, 0)
+        observer_layout.setSpacing(8)
+        observer_title = QLabel('观察者:')
+        observer_title.setStyleSheet('color: #FFD400;')
+        observer_title.setFont(QFont('SimSun', 11))
+        self.observer_name_label = QLabel('')
+        self.observer_name_label.setFixedHeight(COMBO_HEIGHT)
+        self.observer_name_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self.observer_name_label.setStyleSheet(
+            'QLabel { background: white; color: #550000; border: 1px solid #550000; '
+            'border-radius: 4px; padding: 0 10px; }'
+        )
+        self.observer_name_label.setFont(QFont('SimSun', 11))
+        observer_layout.addWidget(observer_title)
+        observer_layout.addWidget(self.observer_name_label, stretch=1)
+        config_layout.addWidget(observer_row)
 
         # 在配置区下方（但在统一难度上方）添加三个滑动条：游戏速度、资金、部队数（放在同一行）
         sliders_row = QWidget()
@@ -2200,10 +2271,12 @@ class SinglePlayerWindow(QDialog):
         """Enable/disable AI rows according to ai_count (number of active AIs).
         Always keep rows visible; disabled rows are cleared and disabled.
         """
-        ai_count = max(0, min(ai_count, self.MAX_AI_COUNT))
-        # 玩家行始终可用（第0行对应玩家 widgets are separate）
+        is_spectator = bool(getattr(self, '_observer_mode_active', False))
+        maximum = self.MAX_AI_COUNT + (1 if is_spectator else 0)
+        ai_count = max(0, min(ai_count, maximum))
+        regular_ai_count = max(0, ai_count - (1 if is_spectator else 0))
         for i, row in enumerate(self.ai_rows):
-            active = i < ai_count
+            active = i < regular_ai_count
             for widget in row.values():
                 widget.setEnabled(active)
                 # 如果不激活，则重置为第一个选项（通常为 '随机' 等）
@@ -2230,6 +2303,49 @@ class SinglePlayerWindow(QDialog):
                                 pass
                 except Exception:
                     pass
+
+    def _current_map_capacity(self):
+        try:
+            row = self.map_list_widget.currentRow()
+            return int(self.filtered_maps[row].get('maxplayers', 8))
+        except (AttributeError, IndexError, TypeError, ValueError):
+            return int(getattr(self, '_current_maxplayers', 8))
+
+    def _apply_observer_mode(self, checked):
+        """Move the local identity out of the combatant table when observing."""
+        is_spectator = bool(checked)
+        if is_spectator == self._observer_mode_active:
+            return
+
+        controls = (
+            self.player_country_combo,
+            self.player_color_combo,
+            self.player_team_combo,
+            self.player_position_combo,
+        )
+        if is_spectator:
+            self._human_row_snapshot = [combo.currentText() for combo in controls]
+            self.first_slot_stack.setCurrentWidget(self.first_ai_slot_combo)
+            self.first_ai_slot_combo.setCurrentIndex(1)
+            for combo in controls:
+                combo.setCurrentIndex(0)
+            self.observer_name_label.setText(self.player_name_combo.currentText())
+        else:
+            self.first_slot_stack.setCurrentWidget(self.player_name_combo)
+            self.observer_name_label.clear()
+            for combo, value in zip(controls, self._human_row_snapshot or []):
+                if combo is self.player_color_combo:
+                    self._populate_color_combo(combo, value)
+                else:
+                    index = combo.findText(value)
+                    combo.setCurrentIndex(index if index >= 0 else 0)
+            self._human_row_snapshot = None
+
+        self._observer_mode_active = is_spectator
+        capacity = self._current_map_capacity()
+        self._set_ai_count(_singleplayer_ai_capacity(capacity, is_spectator))
+        self._update_position_options(capacity)
+        self._recompute_uniques()
 
     def _update_position_options(self, maxplayers):
         """更新位置下拉框范围到 1..maxplayers，并重新计算位置互斥。"""
@@ -2345,12 +2461,13 @@ class SinglePlayerWindow(QDialog):
             self.map_preview_label.setStyleSheet(
                 "background-color: rgba(26, 26, 46, 0); border-radius: 4px; "
                 "color: #888; font-size: 14pt;")
-        # 根据地图的 maxplayers 更新 AI 行数（AI 数 = maxplayers - 1）
+        # 观察者不占参战槽；普通玩家占用一个槽位。
         try:
             maxplayers = int(entry.get('maxplayers', 8))
         except Exception:
             maxplayers = 8
-        ai_count = max(0, maxplayers - 1)
+        is_spectator = bool(getattr(self, '_observer_mode_active', False))
+        ai_count = _singleplayer_ai_capacity(maxplayers, is_spectator)
         self._set_ai_count(ai_count)
         # 更新位置下拉以匹配地图的最大玩家数
         try:
@@ -3439,20 +3556,34 @@ class SinglePlayerWindow(QDialog):
             '中校：久经沙场': '5',
             '冷酷：困难上将': '4',
         }
+        is_spectator = self.option_checkboxes['观察者'].isChecked()
+
+        def _ai_config(slot, country, color, team, position):
+            slot_text = slot.currentText()
+            return {
+                'country': country.currentText(),
+                'difficulty': text_to_code.get(slot_text, '5'),
+                'color': color.currentData(Qt.UserRole) if color.currentData(Qt.UserRole) is not None else color.currentText(),
+                'team': team.currentText(),
+                'position': position.currentText(),
+            }
+
+        if is_spectator:
+            ai_configs.append(_ai_config(
+                self.first_ai_slot_combo,
+                self.player_country_combo,
+                self.player_color_combo,
+                self.player_team_combo,
+                self.player_position_combo,
+            ))
+
         for row in self.ai_rows:
             # include only enabled (active) AI rows; inactive rows are disabled and cleared
             if not row['country'].isEnabled():
                 continue
-            slot_text = row['slot'].currentText()
-            # 如果 slot_text 对应难度文本，则转换为代码，否则使用默认 '5'
-            difficulty_code = text_to_code.get(slot_text, '5')
-            ai_configs.append({
-                'country': row['country'].currentText(),
-                'difficulty': difficulty_code,
-                'color': row['color'].currentData(Qt.UserRole) if row['color'].currentData(Qt.UserRole) is not None else row['color'].currentText(),
-                'team': row['team'].currentText(),
-                'position': row['position'].currentText(),
-            })
+            ai_configs.append(_ai_config(
+                row['slot'], row['country'], row['color'], row['team'], row['position']
+            ))
 
         # 玩家信息：读取只读玩家名控件
         player_slot_text = self.player_name_combo.currentText()
@@ -3462,7 +3593,7 @@ class SinglePlayerWindow(QDialog):
             'color': self.player_color_combo.currentData(Qt.UserRole) if self.player_color_combo.currentData(Qt.UserRole) is not None else self.player_color_combo.currentText(),
             'team': self.player_team_combo.currentText(),
             'position': self.player_position_combo.currentText(),
-            'is_spectator': self.option_checkboxes['观察者'].isChecked(),
+            'is_spectator': is_spectator,
         }
         # 玩家列为只读标签，默认不包含 difficulty，若需要可在此处设置
 
@@ -3492,6 +3623,8 @@ class SinglePlayerWindow(QDialog):
             player = config.get('player', {})
             ai_list = config.get('ai_configs', [])
             ai_count = len(ai_list)
+            is_spectator = bool(player.get('is_spectator', False))
+            ai_house_numbers = _ai_house_numbers(ai_count, is_spectator)
 
             if ai_count == 0:
                 self._show_message_box(QMessageBox.Warning, '提示框', 'AI数量不能为0')
@@ -3543,14 +3676,15 @@ class SinglePlayerWindow(QDialog):
             lines.append(f'UIMapName={config.get("map_name", "")}')
             lines.append(f'MapID={config.get("map_section", "")}')
             # PlayerCount = number of human players (assume 1 if player present)
+            # The observer is still the one local human connection, but does
+            # not own a Multi house. AI house numbering handles that split.
             lines.append(f'PlayerCount={1 if player else 0}')
             player_country_name = player.get("country", "随机")
             player_country_id = country_id(player_country_name)
             if player_country_name == '随机':
                 player_country_name = country_name_for_id(player_country_id)
             lines.append(f'Side={player_country_id} ; {player_country_name}')
-            is_spectator = 'True' if player.get('is_spectator', False) else 'False'
-            lines.append(f'IsSpectator={is_spectator}')
+            lines.append(f'IsSpectator={"True" if is_spectator else "False"}')
             _color_line_pos = len(lines)
             lines.append('Color=0')  # 占位，稍后根据 HouseColors 分配回写
             lines.append('CustomLoadScreen=Resources/l600s01.pcx')
@@ -3622,7 +3756,7 @@ class SinglePlayerWindow(QDialog):
 
             # HouseHandicaps
             lines.append('[HouseHandicaps];游戏难度，0困难，1中等，2简单')
-            for idx, ai in enumerate(ai_list, start=2):
+            for idx, ai in zip(ai_house_numbers, ai_list):
                 # use provided difficulty code if present, else default 5
                 try:
                     val = int(ai.get('difficulty', 5))
@@ -3634,7 +3768,7 @@ class SinglePlayerWindow(QDialog):
             # HouseCountries
             lines.append('[HouseCountries]; 国家类型，分别是...')
             # player is Multi1
-            for idx, ai in enumerate(ai_list, start=2):
+            for idx, ai in zip(ai_house_numbers, ai_list):
                 ai_country_name = ai.get("country", "随机")
                 ai_country_id = country_id(ai_country_name)
                 if ai_country_name == '随机':
@@ -3648,10 +3782,11 @@ class SinglePlayerWindow(QDialog):
             all_color_indices = set(color_mapping.values())  # 所有可用颜色索引
             used_color_indices = set()  # 已使用的颜色索引
 
-            # 收集所有参与者的颜色选择（Multi1=玩家, Multi2+=AI）
+            # 观察者没有 house 颜色；参战玩家才占用 Multi1。
             participants_color_raw = {}  # {multi_idx: raw_color_value}
-            participants_color_raw[1] = player.get("color", "随机")
-            for idx, ai in enumerate(ai_list, start=2):
+            if not is_spectator:
+                participants_color_raw[1] = player.get("color", "随机")
+            for idx, ai in zip(ai_house_numbers, ai_list):
                 participants_color_raw[idx] = ai.get("color", "随机")
 
             # 解析明确颜色的参与者（非随机）
@@ -3702,7 +3837,7 @@ class SinglePlayerWindow(QDialog):
             lines.append('')
 
             # 根据 HouseColors 解析结果回写玩家的真实颜色到 Settings 段
-            if 1 in participants_color_resolved:
+            if not is_spectator and 1 in participants_color_resolved:
                 try:
                     lines[_color_line_pos] = f'Color={participants_color_resolved[1][1]}'
                 except Exception:
@@ -3714,8 +3849,8 @@ class SinglePlayerWindow(QDialog):
             #    则这些AI与玩家为一队，其余AI为另一队。
             # 2) 如果玩家未与任何AI同队，则所有AI为一队，玩家为另一队。
             # 3) 如果玩家与所有AI同队，则提示用户并中止（无法开始）。
-            total = 1 + ai_count
-            ai_indices = list(range(2, total + 1))
+            total = ai_count if is_spectator else 1 + ai_count
+            ai_indices = list(ai_house_numbers)
 
             player_team = player.get('team', '')
 
@@ -3724,7 +3859,7 @@ class SinglePlayerWindow(QDialog):
 
             # normalize AI team values and find explicit (non-random) teams
             ai_team_vals = {}
-            for i, ai in enumerate(ai_list, start=2):
+            for i, ai in zip(ai_house_numbers, ai_list):
                 try:
                     ai_team = ai.get('team', '')
                 except Exception:
@@ -3740,7 +3875,7 @@ class SinglePlayerWindow(QDialog):
 
             # 收集所有已使用的明确小队标签，用于给“无”小队选择合理的默认阵营
             explicit_labels = set()
-            if not _is_random(player_team):
+            if not is_spectator and not _is_random(player_team):
                 explicit_labels.add(player_team)
             explicit_ai_labels = set()
             for i, t in ai_team_vals.items():
@@ -3750,15 +3885,19 @@ class SinglePlayerWindow(QDialog):
 
             # 玩家和所有 AI 都选择“无”时，固定玩家为 A、所有 AI 为 B。
             # 这样默认配置必然形成清晰的玩家阵营与 AI 阵营，不会随机同队。
-            all_teams_none = (
-                player_team == '无'
-                and all(ai_team_vals[i] == '无' for i in ai_indices)
-            )
-            if all_teams_none:
+            all_teams_none = all(ai_team_vals[i] == '无' for i in ai_indices)
+            if all_teams_none and is_spectator:
+                # With no human combatant, the default must be AI free-for-all;
+                # grouping every AI together would produce no battle to watch.
+                actual_player_team = None
+                resolved_teams.update({i: f'AI-{i}' for i in ai_indices})
+            elif all_teams_none:
                 actual_player_team = 'A'
                 resolved_teams.update({i: 'B' for i in ai_indices})
             else:
-                if not _is_random(player_team):
+                if is_spectator:
+                    actual_player_team = None
+                elif not _is_random(player_team):
                     actual_player_team = player_team
                 else:
                     # 未指定玩家小队时，优先分配未被 AI 明确占用的小队。
@@ -3787,19 +3926,21 @@ class SinglePlayerWindow(QDialog):
                 for i in ai_indices:
                     t = ai_team_vals[i]
                     if _is_random(t):
-                        resolved_teams[i] = default_ai_team
+                        resolved_teams[i] = (f'AI-{i}' if is_spectator else default_ai_team)
                     else:
                         resolved_teams[i] = t
 
             # 按解析后的小队标签分组，每个标签 = 一个独立联盟
             from collections import defaultdict
             team_groups = defaultdict(list)
-            team_groups[actual_player_team].append(1)  # 玩家
+            if not is_spectator:
+                team_groups[actual_player_team].append(1)  # 玩家
             for i, label in resolved_teams.items():
                 team_groups[label].append(i)
 
             # 检查：所有 AI 与玩家同队 -> 阻止开始
-            if ai_count > 0 and len(team_groups.get(actual_player_team, [])) - 1 == ai_count:
+            if (not is_spectator and ai_count > 0
+                    and len(team_groups.get(actual_player_team, [])) - 1 == ai_count):
                 try:
                     self._show_message_box(
                         QMessageBox.Warning, '提示框',
@@ -3832,7 +3973,7 @@ class SinglePlayerWindow(QDialog):
 
             # SpawnLocations: 地图出生点数量由地图容量决定，与当前参战人数无关。
             lines.append('[SpawnLocations] ; 国家在地图中的位置')
-            position_values = [player.get('position', '随机')]
+            position_values = [] if is_spectator else [player.get('position', '随机')]
             position_values.extend(ai.get('position', '随机') for ai in ai_list)
             spawn_locations = _resolve_spawn_locations(
                 position_values,
