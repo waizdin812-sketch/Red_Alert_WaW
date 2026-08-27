@@ -144,14 +144,18 @@ class RoomBroadcaster(QThread):
         self.broadcast_addr = broadcast_addr
         self.my_ip = my_ip  # 绑定发包网卡用的虚拟IP
         self._running = False
+        self._sock = None
+        self._room_lock = threading.Lock()
 
     def update_room_info(self, room_info):
         """更新房间信息（线程安全）"""
-        self.room_info = room_info
+        with self._room_lock:
+            self.room_info = {**self.room_info, **room_info}
 
     def run(self):
         self._running = True
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self._sock = sock
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         sock.settimeout(1.0)
         # 绑定到虚拟IP网卡，确保广播包源IP是虚拟IP而非物理IP
@@ -164,9 +168,11 @@ class RoomBroadcaster(QThread):
 
         while self._running:
             try:
+                with self._room_lock:
+                    room_info = dict(self.room_info)
                 msg = {
                     'type': 'room_info',
-                    'data': self.room_info,
+                    'data': room_info,
                     'timestamp': time.time(),
                 }
                 data = json.dumps(msg, ensure_ascii=False).encode('utf-8')
@@ -180,8 +186,26 @@ class RoomBroadcaster(QThread):
                 time.sleep(0.1)
 
         sock.close()
+        self._sock = None
 
     def stop(self):
+        sock = self._sock
+        if sock:
+            try:
+                with self._room_lock:
+                    room_info = dict(self.room_info)
+                closed_msg = {
+                    'type': 'room_closed',
+                    'data': {
+                        'host_ip': room_info.get('host_ip'),
+                        'room_id': room_info.get('room_id'),
+                    },
+                    'timestamp': time.time(),
+                }
+                data = json.dumps(closed_msg, ensure_ascii=False).encode('utf-8')
+                sock.sendto(data, (self.broadcast_addr, UDP_BROADCAST_PORT))
+            except Exception as e:
+                logging.debug(f'[RoomBroadcaster] 发送房间关闭通知失败: {e}')
         self._running = False
 
 
@@ -199,6 +223,46 @@ class RoomDiscovery(QThread):
         super().__init__(parent)
         self._running = False
         self._rooms = {}  # {host_ip: {'info': dict, 'last_seen': float}}
+
+    def process_message(self, msg, addr):
+        """处理一条房间生命周期消息，返回房间集合是否发生变化。"""
+        if not isinstance(msg, dict):
+            return False
+        msg_type = msg.get('type')
+        room_data = msg.get('data', {})
+        if not isinstance(room_data, dict):
+            return False
+        host_ip = room_data.get('host_ip') or addr[0]
+        try:
+            ipaddress.ip_address(host_ip)
+        except (ValueError, TypeError):
+            return False
+
+        if msg_type == 'room_closed':
+            existing = self._rooms.get(host_ip)
+            if not existing:
+                return False
+            existing_id = existing['info'].get('room_id')
+            closed_id = room_data.get('room_id')
+            if existing_id and closed_id != existing_id:
+                return False
+            del self._rooms[host_ip]
+            return True
+
+        if msg_type != 'room_info':
+            return False
+        try:
+            host_port = int(room_data.get('host_port', TCP_ROOM_PORT))
+            if not 1 <= host_port <= 65535:
+                return False
+        except (ValueError, TypeError):
+            return False
+        room_data['host_ip'] = host_ip
+        self._rooms[host_ip] = {
+            'info': room_data,
+            'last_seen': time.time(),
+        }
+        return True
 
     def run(self):
         self._running = True
@@ -220,25 +284,7 @@ class RoomDiscovery(QThread):
             try:
                 data, addr = sock.recvfrom(4096)
                 msg = json.loads(data.decode('utf-8'))
-                if msg.get('type') == 'room_info':
-                    room_data = msg.get('data', {})
-                    if not isinstance(room_data, dict):
-                        continue
-                    # 优先使用房主在 JSON 中声明的 host_ip（n2n 虚拟 IP），
-                    # 回退到 UDP 源地址（同机双开时 UDP 源地址可能是物理 IP，不可靠）
-                    host_ip = room_data.get('host_ip') or addr[0]
-                    try:
-                        ipaddress.ip_address(host_ip)
-                        host_port = int(room_data.get('host_port', TCP_ROOM_PORT))
-                        if not 1 <= host_port <= 65535:
-                            continue
-                    except (ValueError, TypeError):
-                        continue
-                    room_data['host_ip'] = host_ip
-                    self._rooms[host_ip] = {
-                        'info': room_data,
-                        'last_seen': time.time(),
-                    }
+                self.process_message(msg, addr)
             except socket.timeout:
                 pass
             except Exception as e:
