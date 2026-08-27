@@ -118,6 +118,18 @@ QLineEdit {
     border-radius: 10px;
 }
 """
+LOBBY_LIST_STYLE = LIST_STYLE + """
+QListWidget {
+    background-color: transparent;
+    border: 1px solid #cc0000;
+}
+"""
+LOBBY_CHAT_STYLE = CHAT_STYLE + """
+QTextEdit {
+    background-color: transparent;
+    border: 1px solid #cc0000;
+}
+"""
 
 
 class ZoomableImageWidget(QWidget):
@@ -461,8 +473,8 @@ class MultiPlayerWindow(QDialog):
         # 房间状态
         self._is_host = False
         self._is_in_room = False
-        # Room controls/grid are refreshed during room creation, before any
-        # network status callback has a chance to set the game state.
+        # Default state is needed because room creation refreshes the player
+        # grid before networking callbacks update the room status.
         self._room_game_status = 'waiting'
         self._my_player_id = ''
         self._my_ready = False
@@ -906,12 +918,14 @@ class MultiPlayerWindow(QDialog):
 
         self._btn_create_room = QPushButton("创建房间")
         self._btn_create_room.setStyleSheet(LOBBY_BUTTON_STYLE)
+        self._btn_create_room.setMinimumWidth(100)
         self._btn_create_room.clicked.connect(lambda: self._play_sound(5))
         self._btn_create_room.clicked.connect(self._on_create_room)
         top_row.addWidget(self._btn_create_room)
 
         self._btn_refresh = QPushButton("刷新列表")
         self._btn_refresh.setStyleSheet(LOBBY_BUTTON_STYLE)
+        self._btn_refresh.setMinimumWidth(100)
         self._btn_refresh.clicked.connect(lambda: self._play_sound(5))
         self._btn_refresh.clicked.connect(self._on_refresh_rooms)
         top_row.addWidget(self._btn_refresh)
@@ -958,7 +972,7 @@ class MultiPlayerWindow(QDialog):
         player_panel_layout.addLayout(player_header)
 
         self._lobby_player_list = QListWidget()
-        self._lobby_player_list.setStyleSheet(LIST_STYLE)
+        self._lobby_player_list.setStyleSheet(LOBBY_LIST_STYLE)
         player_panel_layout.addWidget(self._lobby_player_list, stretch=1)
 
         self._player_list_hint = QLabel("显示大厅中未进入房间的玩家")
@@ -982,7 +996,7 @@ class MultiPlayerWindow(QDialog):
         room_panel_layout.addLayout(room_header)
 
         self._room_list_widget = QListWidget()
-        self._room_list_widget.setStyleSheet(LIST_STYLE)
+        self._room_list_widget.setStyleSheet(LOBBY_LIST_STYLE)
         self._room_list_widget.itemDoubleClicked.connect(self._on_join_room)
         self._room_list_widget.currentRowChanged.connect(self._on_lobby_room_selected)
         room_panel_layout.addWidget(self._room_list_widget, stretch=1)
@@ -992,6 +1006,7 @@ class MultiPlayerWindow(QDialog):
         join_btn_row.addStretch()
         self._btn_join_room = QPushButton("加入房间")
         self._btn_join_room.setStyleSheet(LOBBY_BUTTON_STYLE)
+        self._btn_join_room.setMinimumWidth(100)
         self._btn_join_room.setEnabled(False)   # 默认禁用，选中房间后才启用
         self._btn_join_room.clicked.connect(lambda: self._play_sound(5))
         self._btn_join_room.clicked.connect(self._on_join_room)
@@ -1018,7 +1033,7 @@ class MultiPlayerWindow(QDialog):
 
         self._lobby_chat_display = QTextEdit()
         self._lobby_chat_display.setReadOnly(True)
-        self._lobby_chat_display.setStyleSheet(CHAT_STYLE)
+        self._lobby_chat_display.setStyleSheet(LOBBY_CHAT_STYLE)
         self._lobby_chat_display.setMinimumHeight(80)
         chat_widget_layout.addWidget(self._lobby_chat_display, stretch=1)
 
@@ -1030,7 +1045,7 @@ class MultiPlayerWindow(QDialog):
         chat_input_row.addWidget(self._lobby_chat_input)
         self._btn_lobby_send = QPushButton("发送")
         self._btn_lobby_send.setStyleSheet(LOBBY_BUTTON_STYLE)
-        self._btn_lobby_send.setMaximumWidth(80)
+        self._btn_lobby_send.setMinimumWidth(100)
         self._btn_lobby_send.clicked.connect(lambda: self._play_sound(5))
         self._btn_lobby_send.clicked.connect(self._on_send_lobby_chat)
         chat_input_row.addWidget(self._btn_lobby_send)
@@ -1561,7 +1576,7 @@ class MultiPlayerWindow(QDialog):
                 not_joinable = is_full or is_gaming
 
                 status_text = "进行中" if is_gaming else "等待中"
-                text = f"[{host_name}]{room_name}  {status_text}"
+                text = f"{room_name}  {status_text}"
                 item = QListWidgetItem(text)
                 item.setData(Qt.UserRole, host_ip)
                 item.setData(Qt.UserRole + 1, not_joinable)
