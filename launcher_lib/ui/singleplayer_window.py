@@ -1776,11 +1776,11 @@ class SinglePlayerWindow(QDialog):
         observer_title.setStyleSheet('color: #FFD400;')
         observer_title.setFont(QFont('SimSun', 11))
         self.observer_name_label = QLabel('')
-        self.observer_name_label.setFixedHeight(COMBO_HEIGHT)
+        self.observer_name_label.setFixedHeight(COMBO_HEIGHT - 10)
         self.observer_name_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.observer_name_label.setStyleSheet(
-            'QLabel { background: white; color: #550000; border: 1px solid #550000; '
-            'border-radius: 4px; padding: 0 10px; }'
+            'QLabel {color: #FFD400; border: 2px solid #550000; '
+            'border-radius: 4px; padding: 0 0px; }'
         )
         self.observer_name_label.setFont(QFont('SimSun', 11))
         observer_layout.addWidget(observer_title)
@@ -3985,7 +3985,8 @@ class SinglePlayerWindow(QDialog):
                     getattr(self, '_current_maxplayers', len(position_values)),
                 ),
             )
-            for house, location in enumerate(spawn_locations, start=1):
+            multi_start = 2 if is_spectator else 1
+            for house, location in enumerate(spawn_locations, start=multi_start):
                 lines.append(f'Multi{house}={location}')
             lines.append('')
 
