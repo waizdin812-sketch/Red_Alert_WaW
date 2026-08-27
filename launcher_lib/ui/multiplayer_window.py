@@ -1588,7 +1588,6 @@ class MultiPlayerWindow(QDialog):
                 cur = info.get('current_players', 1)
                 max_p = info.get('max_players', 8)
                 ai_cnt = info.get('ai_count', 0)
-                map_name = info.get('map_name', '未选择')
                 game_status = info.get('game_status', 'waiting')
 
                 # 判断是否满员
@@ -1599,26 +1598,8 @@ class MultiPlayerWindow(QDialog):
                 # 不可进入 = 满员 或 游戏中
                 not_joinable = is_full or is_gaming
 
-                # 主标题：房间名[用户名]
-                main_text = f"{room_name}[{host_name}]"
-
-                # 状态小字
-                if is_gaming:
-                    status_text = "游戏中"
-                elif is_full:
-                    status_text = f"已满  {cur}/{max_p}人  {map_name}"
-                else:
-                    status_text = f"等待中  {cur}/{max_p}人  {map_name}"
-
-                # 图标
-                if is_gaming:
-                    icon = "⚔️"
-                elif is_full:
-                    icon = "🔒"
-                else:
-                    icon = "🎮"
-
-                text = f"  {icon}  {main_text}    {status_text}"
+                status_text = "进行中" if is_gaming else "等待中"
+                text = f"[{host_name}]{room_name}  {status_text}"
                 item = QListWidgetItem(text)
                 item.setData(Qt.UserRole, host_ip)
                 item.setData(Qt.UserRole + 1, not_joinable)
@@ -1680,11 +1661,6 @@ class MultiPlayerWindow(QDialog):
         if not room_name:
             _msg_warning(self, "提示", "请输入房间名称")
             return
-        # 自动追加注册昵称后缀
-        if self.display_name:
-            _suffix = f" [{self.display_name}]"
-            if not room_name.endswith(_suffix):
-                room_name = f"{room_name}{_suffix}"
 
         self._is_host = True
         self._is_in_room = True
