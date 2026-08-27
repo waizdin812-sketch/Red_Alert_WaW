@@ -1817,11 +1817,6 @@ class MultiPlayerWindow(QDialog):
 
     def _on_leave_room(self):
         """离开房间"""
-        reply = _msg_question(self, "确认", "确定要离开房间吗？",
-                               QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-        if reply != QMessageBox.Yes:
-            return
-
         logging.info('[MultiPlayerWindow] 离开房间')
         self._cleanup_room()
         self._return_to_lobby()
