@@ -80,6 +80,37 @@ QGroupBox::title {{
     font-family: \"{LAUNCHER_LABEL_FONT}\";
 }}
 """
+LOBBY_BUTTON_STYLE = f"""
+QPushButton {{
+    font: 10pt \"{LAUNCHER_LABEL_FONT}\";
+    color: #2f3640;
+    background-color: #f5f6fa;
+    border: 2px solid #2f3640;
+    border-radius: 15px;
+    padding: 5px;
+}}
+QPushButton:hover {{
+    color: #ffffff;
+    background-color: #cc0000;
+    border-color: #2f3640;
+}}
+QPushButton:pressed, QPushButton:checked {{
+    color: #ffffff;
+    background-color: qlineargradient(
+        spread: pad, x1: 0, y1: 0, x2: 0, y2: 1,
+        stop: 0 #273c75, stop: 1 #487eb0);
+}}
+QPushButton:disabled {{
+    color: #ffffff;
+    background-color: #dcdde1;
+    border-color: #dcdde1;
+}}
+"""
+LOBBY_ROOM_NAME_INPUT_STYLE = INPUT_STYLE + """
+QLineEdit {
+    border-radius: 10px;
+}
+"""
 
 
 class ZoomableImageWidget(QWidget):
@@ -891,26 +922,26 @@ class MultiPlayerWindow(QDialog):
         top_row.addSpacing(20)
 
         # 房间名输入
-        name_label = QLabel("房间名称:")
+        name_label = QLabel("房间名")
         name_label.setStyleSheet(
             f'color: {LAUNCHER_LABEL_COLOR}; font: 11pt "{LAUNCHER_LABEL_FONT}";')
         top_row.addWidget(name_label)
         self._room_name_input = QLineEdit()
         self._room_name_input.setPlaceholderText("输入房间名称...")
         self._room_name_input.setText(f"{self.display_name}的房间" if self.display_name else f"{self.player_name}的房间")
-        self._room_name_input.setStyleSheet(INPUT_STYLE)
+        self._room_name_input.setStyleSheet(LOBBY_ROOM_NAME_INPUT_STYLE)
         self._room_name_input.setMaximumWidth(300)
         top_row.addWidget(self._room_name_input)
         top_row.addSpacing(10)
 
         self._btn_create_room = QPushButton("创建房间")
-        self._btn_create_room.setStyleSheet(RA_BUTTON_STYLE)
+        self._btn_create_room.setStyleSheet(LOBBY_BUTTON_STYLE)
         self._btn_create_room.clicked.connect(lambda: self._play_sound(5))
         self._btn_create_room.clicked.connect(self._on_create_room)
         top_row.addWidget(self._btn_create_room)
 
         self._btn_refresh = QPushButton("刷新列表")
-        self._btn_refresh.setStyleSheet(RA_BUTTON_STYLE)
+        self._btn_refresh.setStyleSheet(LOBBY_BUTTON_STYLE)
         self._btn_refresh.clicked.connect(lambda: self._play_sound(5))
         self._btn_refresh.clicked.connect(self._on_refresh_rooms)
         top_row.addWidget(self._btn_refresh)
@@ -990,7 +1021,7 @@ class MultiPlayerWindow(QDialog):
         join_btn_row = QHBoxLayout()
         join_btn_row.addStretch()
         self._btn_join_room = QPushButton("加入房间")
-        self._btn_join_room.setStyleSheet(RA_BUTTON_STYLE)
+        self._btn_join_room.setStyleSheet(LOBBY_BUTTON_STYLE)
         self._btn_join_room.setEnabled(False)   # 默认禁用，选中房间后才启用
         self._btn_join_room.clicked.connect(lambda: self._play_sound(5))
         self._btn_join_room.clicked.connect(self._on_join_room)
@@ -1028,7 +1059,7 @@ class MultiPlayerWindow(QDialog):
         self._lobby_chat_input.returnPressed.connect(self._on_send_lobby_chat)
         chat_input_row.addWidget(self._lobby_chat_input)
         self._btn_lobby_send = QPushButton("发送")
-        self._btn_lobby_send.setStyleSheet(RA_BUTTON_STYLE)
+        self._btn_lobby_send.setStyleSheet(LOBBY_BUTTON_STYLE)
         self._btn_lobby_send.setMaximumWidth(80)
         self._btn_lobby_send.clicked.connect(lambda: self._play_sound(5))
         self._btn_lobby_send.clicked.connect(self._on_send_lobby_chat)
