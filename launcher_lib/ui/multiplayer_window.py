@@ -1827,6 +1827,10 @@ class MultiPlayerWindow(QDialog):
 
         logging.info('[MultiPlayerWindow] 离开房间')
         self._cleanup_room()
+        self._return_to_lobby()
+
+    def _return_to_lobby(self):
+        """同步切回内部大厅页和启动器宿主中的大厅页。"""
         self._stacked.setCurrentIndex(0)
         if callable(self._show_lobby_callback):
             self._show_lobby_callback()
@@ -2044,23 +2048,22 @@ class MultiPlayerWindow(QDialog):
         logging.error(f'[MultiPlayerWindow] 房间服务启动失败: {reason}')
         _msg_warning(self, "创建房间失败", f"房间服务无法启动：{reason}")
         self._cleanup_room()
-        self._stacked.setCurrentIndex(0)
+        self._return_to_lobby()
 
     def _on_client_connection_failed(self, reason):
         """连接失败"""
         logging.error(f'[MultiPlayerWindow] 客户端连接失败: {reason}')
         _msg_warning(self, "连接失败", f"无法加入房间: {reason}")
         self._cleanup_room()
-        self._stacked.setCurrentIndex(0)
+        self._return_to_lobby()
 
     def _on_client_disconnected(self):
         """断开连接"""
         if self._is_in_room:
             logging.warning('[MultiPlayerWindow] 客户端与房主断开连接')
-            self._add_chat_system_msg("与房主的连接已断开")
-            _msg_warning(self, "断开连接", "与房主的连接已断开")
             self._cleanup_room()
-            self._stacked.setCurrentIndex(0)
+            self._return_to_lobby()
+            _msg_warning(self, "房间已关闭", "房主已退出，房间已关闭，已返回大厅。")
 
     def _on_settings_received(self, settings):
         """收到房主的设置同步"""
@@ -2154,7 +2157,7 @@ class MultiPlayerWindow(QDialog):
         logging.warning(f'[MultiPlayerWindow] 被踢出房间: {reason}')
         _msg_warning(self, "被踢出", f"你被房主踢出了房间: {reason}")
         self._cleanup_room()
-        self._stacked.setCurrentIndex(0)
+        self._return_to_lobby()
 
     def _on_remote_ready_changed(self, player_id, ready):
         """其他玩家准备状态变更（客户端收到）"""
