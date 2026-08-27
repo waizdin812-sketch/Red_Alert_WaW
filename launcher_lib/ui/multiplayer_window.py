@@ -446,6 +446,7 @@ def _set_combo_readonly(combo, readonly: bool):
 
 class MultiPlayerWindow(QDialog):
     _ping_result_signal = pyqtSignal(str, int)
+    _cpu_result_signal = pyqtSignal(int)
     """多人游戏窗口 - 包含大厅和房间两层"""
 
     # 信号：用户开始游戏时发射，父窗口据此启动 GameDetectThread（一次性模式）
@@ -499,6 +500,8 @@ class MultiPlayerWindow(QDialog):
         self._my_player_id = ''
         self._my_ready = False
         self._room_players = {}  # {player_id: {'name', 'ip', 'ready', 'config'}}
+        self._cpu_score = 0
+        self._cpu_test_started = False
         self._room_settings = {}  # 房主的游戏设置
         self._settings_signals_connected = False
         self._available_rooms = {}  # 大厅中发现的可用房间
@@ -1298,7 +1301,7 @@ class MultiPlayerWindow(QDialog):
         config_group.setStyleSheet(ROOM_GROUPBOX_STYLE + "\nQGroupBox { margin-top: 0px; padding-top: 0px; }")
         config_layout = QVBoxLayout(config_group)
         config_layout.setContentsMargins(0, 0, 0, 0)
-        config_layout.setSpacing(8)
+        config_layout.setSpacing(0)
         config_header_widget = QWidget()
         config_header = QHBoxLayout(config_header_widget)
         config_header.setContentsMargins(0, 0, 0, 0)
@@ -1314,11 +1317,12 @@ class MultiPlayerWindow(QDialog):
         # 玩家表格（使用 QGridLayout）
         self._player_grid_container = QWidget()
         self._player_grid = QGridLayout(self._player_grid_container)
+        self._player_grid.setContentsMargins(22, 0, 9, 9)
         self._player_grid.setSpacing(2)
         self._player_grid.setHorizontalSpacing(10)
 
         # 表头
-        headers = ['玩家', '国家', '颜色', '小队', '位置', '状态', '延迟']
+        headers = ['玩家', '国家', '颜色', '小队', '位置', '状态', 'CPU', '延迟']
         for col, h in enumerate(headers):
             lbl = QLabel(h)
             lbl.setFont(QFont(LAUNCHER_LABEL_FONT, 10, QFont.Bold))
@@ -1336,11 +1340,12 @@ class MultiPlayerWindow(QDialog):
         self._ping_timer.setInterval(3000)
         self._ping_timer.timeout.connect(self._update_all_pings)
         self._ping_result_signal.connect(self._on_ping_result)
+        self._cpu_result_signal.connect(self._on_cpu_score)
 
         # 设置每列的伸缩比例（与单人游戏一致，多出状态列）
         # 列索引: 0=玩家,1=国家,2=颜色,3=小队,4=位置,5=状态
         try:
-            stretches = [10, 14, 4, 7, 7, 6, 7]
+            stretches = [10, 14, 4, 7, 7, 6, 8, 7]
             for i, s in enumerate(stretches):
                 self._player_grid.setColumnStretch(i, s)
         except Exception:
@@ -1349,7 +1354,7 @@ class MultiPlayerWindow(QDialog):
         # 右侧复选框列（与单人游戏一致）
         checks_widget = QWidget()
         checks_layout = QVBoxLayout(checks_widget)
-        checks_layout.setContentsMargins(6, 50, 6, 4)
+        checks_layout.setContentsMargins(6, 0, 6, 4)
         checks_layout.setSpacing(4)
 
         self._option_checks = {}
@@ -1428,6 +1433,7 @@ class MultiPlayerWindow(QDialog):
 
         speed_item, self._speed_slider, self._speed_label, self._speed_title_lbl = _make_mp_slider_item(
             '游戏速度:', 1, 6, 5)
+        speed_item.layout().setContentsMargins(10, 0, 0, 0)
         funds_item, self._funds_slider, self._funds_label, self._funds_title_lbl = _make_mp_slider_item(
             '资金:', 0, 8, 8, lambda v: str(10000 + v * 5000))
         troops_item, self._troops_slider, self._troops_label, self._troops_title_lbl = _make_mp_slider_item(
@@ -1699,7 +1705,8 @@ class MultiPlayerWindow(QDialog):
             self._my_player_id: {
                 'name': self.player_name,
                 'ip': self._my_n2n_ip or '127.0.0.1',
-                'ready': True,
+            'ready': True,
+            'cpu_score': self._cpu_score,
                 'config': {'country': '随机', 'color': '随机', 'team': '无', 'position': '随机'},
             }
         }
@@ -1825,6 +1832,7 @@ class MultiPlayerWindow(QDialog):
             my_ip=self._my_n2n_ip or '',
             parent=self,
         )
+        self._room_client.cpu_score = self._cpu_score
         self._room_client.connected.connect(self._on_client_connected)
         self._room_client.connection_failed.connect(self._on_client_connection_failed)
         self._room_client.disconnected.connect(self._on_client_disconnected)
@@ -1881,6 +1889,7 @@ class MultiPlayerWindow(QDialog):
             'name': player_info['player_name'],
             'ip': player_info['ip'],
             'ready': False,
+            'cpu_score': player_info.get('cpu_score', 0),
             'config': {'country': '随机', 'color': '随机', 'team': '无', 'position': '随机'},
         }
         # 找第一个真正空的槽位（None 且 slot_combo 为"无"）分配给新玩家
@@ -2022,6 +2031,7 @@ class MultiPlayerWindow(QDialog):
                 'config': info.get('config', {}),
                 'slot_index': slot_index,  # 携带槽位索引，客户端按此还原位置
                 'ip': info.get('ip', ''),  # spawn.ini 直连和语音目标需要虚拟 IP
+                'cpu_score': int(info.get('cpu_score', 0) or 0),
             })
         self._room_server.broadcast_to_all({'type': 'player_list', 'players': players})
         logging.info(f'[MultiPlayerWindow] 广播玩家列表: {len(players)} 人')
@@ -2138,6 +2148,7 @@ class MultiPlayerWindow(QDialog):
                 'ip': p.get('ip', ''),  # spawn.ini 直连和语音目标需要虚拟 IP
                 'ready': p['ready'],
                 'config': p.get('config', {}),
+                'cpu_score': int(p.get('cpu_score', 0) or 0),
             }
         if self._my_player_id in self._room_players:
             self._my_ready = bool(self._room_players[self._my_player_id].get('ready', False))
@@ -2692,6 +2703,33 @@ class MultiPlayerWindow(QDialog):
         # 注意：不在此处重复广播 settings_sync，
         # _on_host_settings_changed 已经调用了 _broadcast_settings()，避免客户端收到两次推送
 
+    def _run_cpu_benchmark(self):
+        """Run one short single-core benchmark and cache the score."""
+        if self._cpu_test_started:
+            return
+        self._cpu_test_started = True
+        def measure():
+            import math
+            start = time.perf_counter()
+            count = 0
+            while time.perf_counter() - start < 0.25:
+                count += 1
+                math.sqrt((count % 10000) + 0.5)
+            elapsed = max(time.perf_counter() - start, 0.001)
+            score = max(1, int(count / elapsed / 1000))
+            self._cpu_result_signal.emit(score)
+        threading.Thread(target=measure, daemon=True).start()
+
+    def _on_cpu_score(self, score):
+        self._cpu_score = int(score)
+        if self._my_player_id in self._room_players:
+            self._room_players[self._my_player_id]['cpu_score'] = self._cpu_score
+        if self._room_client:
+            self._room_client.cpu_score = self._cpu_score
+        self._refresh_player_grid()
+        if self._is_host:
+            self._broadcast_player_list()
+
     def _ping_ip(self, ip):
         try:
             if not ip:
@@ -2856,8 +2894,14 @@ class MultiPlayerWindow(QDialog):
             self._player_grid.addWidget(status_label, row_idx, 5)
             widgets['status'] = status_label
 
+            cpu_label = QLabel('0', _p)
+            cpu_label.setAlignment(Qt.AlignCenter)
+            cpu_label.setStyleSheet('color: #ffffff; font-size: 10pt;')
+            self._player_grid.addWidget(cpu_label, row_idx, 6)
+            widgets['cpu'] = cpu_label
+
             ping_widget = PingWidget(_p)
-            self._player_grid.addWidget(ping_widget, row_idx, 6)
+            self._player_grid.addWidget(ping_widget, row_idx, 7)
             widgets['ping'] = ping_widget
 
             # 初始隐藏整行（_refresh_player_grid 会按需显示）
@@ -2937,6 +2981,7 @@ class MultiPlayerWindow(QDialog):
                 is_me = (pid == self._my_player_id)
                 config = info.get('config', {})
                 ready = info.get('ready', False)
+                row_widgets['cpu'].setText(str(int(info.get('cpu_score', 0) or 0)))
 
                 # 显示整行，name_label 显示玩家名字，slot_combo 隐藏
                 for key, w in row_widgets.items():
@@ -3163,9 +3208,11 @@ class MultiPlayerWindow(QDialog):
                 status_label = row_widgets['status']
                 if has_ai:
                     self._set_status_icon(status_label, 'ok')
+                    row_widgets['cpu'].setText('0')
                     row_widgets['ping'].set_ping(0)
                 else:
                     self._set_status_icon(status_label, 'none')
+                    row_widgets['cpu'].setText('0')
                     row_widgets['ping'].set_ping(0)
 
             else:
@@ -3226,6 +3273,7 @@ class MultiPlayerWindow(QDialog):
             pass
         if self._is_in_room:
             self._start_ping_timer()
+            self._run_cpu_benchmark()
 
     def _recompute_uniques(self):
         """重新计算颜色和位置的唯一性约束（移植自单人游戏 _recompute_uniques）

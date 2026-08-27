@@ -457,7 +457,8 @@ class RoomServer(QThread):
             # 从注册开始，所有对该 socket 的写入都经过同一把锁。
             self._send(player_id, sock, {
                 'type': 'join_response', 'success': True, 'player_id': player_id})
-            self.player_joined.emit({'player_id': player_id, 'player_name': player_name, 'ip': client_ip})
+            self.player_joined.emit({'player_id': player_id, 'player_name': player_name,
+                                     'ip': client_ip, 'cpu_score': msg.get('cpu_score', 0)})
 
             # 持续接收消息
             while self._running:
@@ -655,6 +656,7 @@ class RoomClient(QThread):
                 'player_id': self.player_id,
                 'player_name': self.player_name,
                 'my_ip': self.my_ip,  # 客户端主动上报虚拟IP
+                'cpu_score': getattr(self, 'cpu_score', 0),
             }
             send_message(self._sock, join_msg)
 
