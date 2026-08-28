@@ -579,11 +579,43 @@ class KanbanniangMixin:
 
             # ---- 云端去重：有用户码时先查云端，防止重装启动器后重复签到 ----
             user_code = self.user_config.get('user_code', '')
+            # Cloud requests run off the UI thread; re-enter this method with
+            # the result once the worker completes.
+            if user_code and not getattr(self, '_signin_cloud_result', None) and not getattr(self, '_signin_in_progress', False):
+                self._signin_in_progress = True
+                win = self._record_system_window
+                if win is not None and hasattr(win, '_signin_btn'):
+                    win._signin_btn.setEnabled(False)
+                from PyQt5.QtCore import QObject, pyqtSignal as _pyqtSignal
+                class _SigninWorker(QObject):
+                    done = _pyqtSignal(str)
+                worker = _SigninWorker()
+                self._signin_worker = worker
+                def _run():
+                    try:
+                        from launcher_lib.core.supabase_client import check_and_sign_in_cloud
+                        result = check_and_sign_in_cloud(user_code)
+                    except Exception:
+                        result = 'network_error'
+                    worker.done.emit(result)
+                def _done(result):
+                    self._signin_cloud_result = result
+                    self._signin_in_progress = False
+                    self.kanbanniang_signin()
+                    self._signin_cloud_result = None
+                    if result == 'network_error' and win is not None and hasattr(win, '_signin_btn'):
+                        win._signin_btn.setEnabled(True)
+                worker.done.connect(_done)
+                import threading
+                threading.Thread(target=_run, daemon=True).start()
+                return
             cloud_new_days = None  # 云端签到后返回的新天数（用于本地同步）
             if user_code:
                 try:
-                    from launcher_lib.core.supabase_client import check_and_sign_in_cloud
-                    cloud_result = check_and_sign_in_cloud(user_code)
+                    cloud_result = getattr(self, '_signin_cloud_result', None)
+                    if cloud_result is None:
+                        from launcher_lib.core.supabase_client import check_and_sign_in_cloud
+                        cloud_result = check_and_sign_in_cloud(user_code)
                     if cloud_result == 'already_signed':
                         # 云端已签到，同步本地状态，更新按钮（不弹窗）
                         self.have_signed = f'{year} {month} {day} {1}'
