@@ -3219,6 +3219,7 @@ class MultiPlayerWindow(QDialog):
                     # 空槽位也允许房主预设 AI 配置。玩家离开或转为观察者
                     # 后，该行会恢复为空槽位，预设控件仍需保持可编辑。
                     country_combo.setEnabled(host_can_edit)
+                    _set_combo_readonly(country_combo, not host_can_edit)
                     if saved_cfg:
                         idx = country_combo.findText(saved_cfg.get('country', '随机'))
                         country_combo.setCurrentIndex(idx if idx >= 0 else 0)
@@ -3250,6 +3251,7 @@ class MultiPlayerWindow(QDialog):
                     color_label.hide()
                     color_combo.blockSignals(True)
                     color_combo.setEnabled(host_can_edit)
+                    _set_combo_readonly(color_combo, not host_can_edit)
                     if saved_cfg:
                         target_color = saved_cfg.get('color', '随机')
                         found_idx = 0
