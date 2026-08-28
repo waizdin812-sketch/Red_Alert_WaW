@@ -640,6 +640,45 @@ def get_adapter_ipv4(adapter_name, adapters=None):
     return str(adapters.get(adapter_name, {}).get('ip', '')).strip()
 
 
+def is_supported_virtual_adapter(info):
+    """Return whether an adapter is a virtual device supported by edge.exe."""
+    description = str(info.get('name', '')).strip().lower()
+    return (
+        description.startswith(('tap', 'tun'))
+        or description == 'ngnclient adapter'
+    )
+
+
+def virtual_adapter_priority(info):
+    """Order supported adapters as TAP, TUN, then NGNClient."""
+    description = str(info.get('name', '')).strip().lower()
+    if description.startswith('tap'):
+        return 0
+    if description.startswith('tun'):
+        return 1
+    return 2
+
+
+def select_available_virtual_adapter(adapters):
+    """Return one unused supported virtual adapter and the occupied adapters."""
+    candidates = []
+    occupied = []
+    for adapter_name, info in adapters.items():
+        if not is_supported_virtual_adapter(info):
+            continue
+
+        ip = str(info.get('ip', '')).strip()
+        # An adapter with a configured IPv4 may be owned by another edge instance.
+        if ip and not ip.startswith('169.254.') and ip != '0.0.0.0':
+            occupied.append(adapter_name)
+        else:
+            candidates.append(adapter_name)
+
+    candidates.sort(key=lambda name: (virtual_adapter_priority(adapters[name]), name))
+    occupied.sort()
+    return (candidates[0] if candidates else None), candidates, occupied
+
+
 def get_adapter_names_and_ipv4_origin():
     import re, subprocess
     command = 'netsh interface ip show addresses'
@@ -732,21 +771,11 @@ def init_adapters_ip(virture_ip_mapping):
         return 1
     
     adapter_names = get_adapter_names_and_ipv4()
-    candidates = []
-    occupied = []
-    for key, info in adapter_names.items():
-        if str(info.get('name', '')).lower().startswith(('tap', 'tun')):
-            ip = str(info.get('ip', '')).strip()
-            # 已配置 IPv4 的虚拟网卡视为可能被其他 edge/实例占用，不能抢占。
-            if ip and not ip.startswith('169.254.') and ip != '0.0.0.0':
-                occupied.append(key)
-            else:
-                candidates.append(key)
-    if candidates:
-        selected = sorted(candidates)[0]
+    selected, candidates, occupied = select_available_virtual_adapter(adapter_names)
+    if selected:
         logging.info(f'本次 edge 选择空闲虚拟网卡: {selected}; 空闲={candidates}; 已配置={occupied}')
         return selected
-    logging.warning(f'未检测到空闲 TAP/TUN 网卡；已配置/可能占用={occupied}')
+    logging.warning(f'未检测到空闲 TAP/TUN/NGNClient 网卡；已配置/可能占用={occupied}')
     return None
 
     # 旧的全局清理逻辑保留在下方仅作历史参考，不再执行。
