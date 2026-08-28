@@ -679,6 +679,11 @@ def select_available_virtual_adapter(adapters):
     return (candidates[0] if candidates else None), candidates, occupied
 
 
+def nssm_set_app_parameters_command(service_name, app_parameters):
+    """Keep edge parameters as one NSSM value so quoted device names survive."""
+    return ['nssm', 'set', service_name, 'AppParameters', app_parameters]
+
+
 def get_adapter_names_and_ipv4_origin():
     import re, subprocess
     command = 'netsh interface ip show addresses'
@@ -1050,7 +1055,7 @@ def establish_server(server_name, server_ip, level=0, adapter_name=None):
         else:
             subrun(runcmd3)
             subrun(runcmd4)
-    runcmd6 = f'nssm set {server_name} AppParameters {AppParameters}'
+    runcmd6 = nssm_set_app_parameters_command(server_name, AppParameters)
     # A service is system-wide, unlike the copied launcher directory. Refresh
     # all per-instance fields on every launch before starting it.
     subrun(runcmd_application, shell=True)
@@ -1058,7 +1063,7 @@ def establish_server(server_name, server_ip, level=0, adapter_name=None):
     subrun(runcmd2, shell=True)
     subrun(runcmd3, shell=True)
     subrun(runcmd4, shell=True)
-    subrun(runcmd6, shell=True)
+    subrun(runcmd6)
     runcmd5 = f'nssm start {server_name}'
     logging.info('正在开启服务')
     runres = subrun(runcmd5, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, shell=True)

@@ -2,6 +2,7 @@ import unittest
 
 from launcher_lib.core.helpers import (
     adapter_has_ipv4,
+    nssm_set_app_parameters_command,
     select_available_virtual_adapter,
 )
 
@@ -47,6 +48,16 @@ class N2NAdapterBindingTests(unittest.TestCase):
         self.assertEqual(selected, 'TAP-2')
         self.assertEqual(candidates, ['TAP-2', 'TUN-1', '以太网 4'])
         self.assertEqual(occupied, [])
+
+    def test_preserves_a_device_name_with_spaces_for_nssm(self):
+        parameters = '-c SJZHBCM1 -d "以太网 4" -x 1'
+
+        command = nssm_set_app_parameters_command('WAW2', parameters)
+
+        self.assertEqual(
+            command,
+            ['nssm', 'set', 'WAW2', 'AppParameters', parameters],
+        )
 
 
 if __name__ == '__main__':
