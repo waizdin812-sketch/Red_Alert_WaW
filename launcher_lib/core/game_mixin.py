@@ -531,6 +531,7 @@ class GameMixin:
         - 若 120 秒内未检测到游戏进程，线程也会自动退出（超时保护）
         """
         log_info(f'[game_mixin.py] GameMixin._on_singleplayer_start: 收到开始游戏请求, 地图={config.get("map_name")}', force=True)
+        self.pause_music_for_game_start()
 
         # 检查 MIX 数据是否就绪（热重载后 rulesmd_value 可能已更新）
         if self.rulesmd_value is None:
@@ -568,6 +569,7 @@ class GameMixin:
         GameDetectThread 负责深度内存战绩记录，两者并行不冲突。
         """
         log_info(f'[game_mixin.py] _on_multiplayer_start: 收到多人游戏开始请求', force=True)
+        self.pause_music_for_game_start()
 
         # 检查 MIX 数据是否就绪
         if self.rulesmd_value is None:

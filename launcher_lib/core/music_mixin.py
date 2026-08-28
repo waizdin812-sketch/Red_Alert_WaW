@@ -19,6 +19,20 @@ _translate = QtCore.QCoreApplication.translate
 class MusicMixin:
     """音乐系统相关方法的 Mixin"""
 
+    def pause_music_for_game_start(self):
+        """Pause launcher music when a game is about to start."""
+        try:
+            self.player.pause()
+            self.music_state = 0
+            if hasattr(self, 'ui') and hasattr(self.ui, 'pushButton_52'):
+                self.ui.pushButton_52.setText(_translate("MainWindow", '播放音乐'))
+            if hasattr(self, '_music_play_button'):
+                self._music_play_button.setText('\u25b6')
+            self._persist_music_state()
+            log_info('[music_mixin.py] launcher music paused for game start', force=True)
+        except Exception as exc:
+            log_warning(f'[music_mixin.py] failed to pause music for game start: {exc}')
+
     def music_pause(self):
         log_info('[music_mixin.py] MusicMixin.music_pause: 音乐播放/暂停切换')
         try:
@@ -180,8 +194,7 @@ class MusicMixin:
         frame.setFixedHeight(46)
         frame.setStyleSheet(
             'QFrame#todayMusicPlayer {'
-            '  background: qlineargradient(x1:0,y1:0,x2:1,y2:0,'
-            '    stop:0 #1a1a2e, stop:0.5 #16213e, stop:1 #0f3460);'
+            '  background: transparent;'
             '  border: 1px solid #e94560;'
             '  border-radius: 2px;'
             '}'
