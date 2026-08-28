@@ -131,6 +131,16 @@ class RoomStartProtocolTests(unittest.TestCase):
 
 
 class RoomDiscoveryLifecycleTests(unittest.TestCase):
+    def test_stop_closes_socket_to_wake_receive_loop(self):
+        discovery = RoomDiscovery()
+        discovery._running = True
+        discovery._sock = MagicMock()
+
+        discovery.stop()
+
+        self.assertFalse(discovery._running)
+        discovery._sock.close.assert_called_once_with()
+
     def test_room_closed_message_removes_room_immediately(self):
         discovery = RoomDiscovery()
         discovery._rooms['10.10.10.21'] = {

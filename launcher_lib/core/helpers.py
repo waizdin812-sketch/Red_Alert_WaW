@@ -1,6 +1,7 @@
 import os
 import time
 import logging
+import threading
 try:
     from launcher_lib.core.logger import log_info, log_error, log_warning
 except ImportError:
@@ -720,16 +721,9 @@ def release_ip(adapter_name):
     logging.info(res.stdout)
 
 
-def cleanup_current_edge_resources(server_name=None):
-    """Stop/delete only this launcher instance's n2n service and adapter."""
-    if window is None:
-        return
-    service_name = getattr(window, '_edge_service_name', None)
-    if not service_name and server_name:
-        service_name = window.get_server_name(server_name)
+def _cleanup_edge_resources(service_name, adapter_name):
+    """Run the blocking Windows commands for one launcher instance."""
     if service_name:
-        if getattr(window, 'online_server_level', 0) != 0:
-            service_name = service_name + '_' + str(window.online_server_level)
         try:
             subrun(f'nssm stop {service_name}', text=True, shell=True)
             removed = subrun(f'nssm remove {service_name} confirm', text=True, shell=True)
@@ -739,7 +733,6 @@ def cleanup_current_edge_resources(server_name=None):
         except Exception as exc:
             logging.warning(f'清理当前联机服务 {service_name} 失败: {exc}')
 
-    adapter_name = getattr(window, '_edge_adapter_name', None)
     if adapter_name:
         try:
             subrun(f'netsh interface ipv4 set address "{adapter_name}" dhcp',
@@ -747,9 +740,54 @@ def cleanup_current_edge_resources(server_name=None):
             logging.info(f'已释放当前联机网卡 {adapter_name}')
         except Exception as exc:
             logging.warning(f'释放当前联机网卡 {adapter_name} 失败: {exc}')
+
+
+def _current_edge_resource_names(server_name=None):
+    """Snapshot this launcher instance's n2n service and adapter names."""
+    if window is None:
+        return None, None
+    service_name = getattr(window, '_edge_service_name', None)
+    if not service_name and server_name:
+        service_name = window.get_server_name(server_name)
+    if service_name and getattr(window, 'online_server_level', 0) != 0:
+        service_name = service_name + '_' + str(window.online_server_level)
+    return service_name, getattr(window, '_edge_adapter_name', None)
+
+
+def cleanup_current_edge_resources(server_name=None):
+    """Stop/delete only this launcher instance's n2n service and adapter."""
+    if window is None:
+        return
+    service_name, adapter_name = _current_edge_resource_names(server_name)
+    _cleanup_edge_resources(service_name, adapter_name)
     window._edge_service_name = None
     window._edge_adapter_name = None
     window.online_server_level = 0
+
+
+def cleanup_current_edge_resources_for_close(server_name=None):
+    """Release n2n resources after the launcher window has begun closing.
+
+    This variant is intentionally asynchronous.  Other callers use the
+    synchronous cleanup_current_edge_resources() so their existing ordering
+    guarantees remain unchanged.
+    """
+    if window is None:
+        return None
+    service_name, adapter_name = _current_edge_resource_names(server_name)
+    window._edge_service_name = None
+    window._edge_adapter_name = None
+    window.online_server_level = 0
+    worker = threading.Thread(
+        target=_cleanup_edge_resources,
+        args=(service_name, adapter_name),
+        name='EdgeCloseCleanup',
+        daemon=False,
+    )
+    worker.start()
+    logging.info('已在后台启动当前联机资源清理 service=%s adapter=%s',
+                 service_name, adapter_name)
+    return worker
 
 
 # 清除当前启动器的 edge.exe / NSSM 服务

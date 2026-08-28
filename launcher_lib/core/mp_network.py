@@ -227,6 +227,7 @@ class RoomDiscovery(QThread):
         super().__init__(parent)
         self._running = False
         self._rooms = {}  # {host_ip: {'info': dict, 'last_seen': float}}
+        self._sock = None
 
     def process_message(self, msg, addr):
         """处理一条房间生命周期消息，返回房间集合是否发生变化。"""
@@ -271,6 +272,7 @@ class RoomDiscovery(QThread):
     def run(self):
         self._running = True
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self._sock = sock
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         # SO_REUSEPORT 允许多个进程绑定同一端口，实现同机多实例
         try:
@@ -281,6 +283,9 @@ class RoomDiscovery(QThread):
             sock.bind(('', UDP_BROADCAST_PORT))
         except OSError as e:
             logging.error(f'[RoomDiscovery] 绑定端口失败: {e}')
+            sock.close()
+            if self._sock is sock:
+                self._sock = None
             return
         sock.settimeout(1.0)
 
@@ -304,10 +309,22 @@ class RoomDiscovery(QThread):
             rooms_dict = {k: v['info'] for k, v in self._rooms.items()}
             self.rooms_updated.emit(rooms_dict)
 
-        sock.close()
+        try:
+            sock.close()
+        finally:
+            if self._sock is sock:
+                self._sock = None
 
     def stop(self):
         self._running = False
+        # Closing the socket wakes recvfrom() immediately instead of waiting
+        # for its one-second timeout during application shutdown.
+        sock = self._sock
+        if sock is not None:
+            try:
+                sock.close()
+            except OSError:
+                pass
 
 
 # ============================================================

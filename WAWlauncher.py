@@ -1571,8 +1571,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 仅清理当前目录的服务和网卡，避免关闭一份启动器影响同机另一份。
         step_started_at = time.perf_counter()
         try:
-            from launcher_lib.core.helpers import cleanup_current_edge_resources
-            cleanup_current_edge_resources()
+            from launcher_lib.core.helpers import cleanup_current_edge_resources_for_close
+            cleanup_current_edge_resources_for_close()
         except Exception as exc:
             log_warning(f'[WAWlauncher_1.32.py] closeEvent: 联机资源清理失败 - {exc}')
         log_shutdown_timing('cleanup_current_edge_resources', step_started_at)
