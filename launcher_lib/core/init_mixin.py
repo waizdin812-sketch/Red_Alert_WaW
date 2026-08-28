@@ -721,12 +721,21 @@ class InitMixin:
         button = QtWidgets.QPushButton(self.ui.scrollAreaWidgetContents_2)
         button.setObjectName('pushButton_release_network')
         button.setMinimumSize(self.ui.pushButton_59.minimumSize())
-        button.setStyleSheet(self.ui.pushButton_59.styleSheet())
+        button.setMaximumSize(self.ui.pushButton_59.maximumSize())
+        button.setSizePolicy(self.ui.pushButton_59.sizePolicy())
+        serial_button_style = self.ui.pushButton_59.styleSheet()
+        button.setStyleSheet(
+            serial_button_style.replace(
+                '#pushButton_59',
+                '#pushButton_release_network',
+            )
+        )
         button.setText('解除占用网卡')
         button.setToolTip('停止本机 WAW 联机服务并重置全部虚拟网卡')
         button.clicked.connect(self.release_all_virtual_network_adapters)
         self.ui.pushButton_release_network = button
-        self.ui.horizontalLayout_35.addWidget(button)
+        serial_button_index = self.ui.horizontalLayout_35.indexOf(self.ui.pushButton_59)
+        self.ui.horizontalLayout_35.insertWidget(serial_button_index + 1, button)
 
     @property
     def mix_local(self):
