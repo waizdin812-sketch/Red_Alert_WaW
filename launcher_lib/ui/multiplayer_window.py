@@ -3609,6 +3609,12 @@ class MultiPlayerWindow(QDialog):
 
     def _on_my_config_changed(self):
         """自己的配置变更时，发送给房主"""
+        if self._is_host and self._is_ai_slot_control(self.sender()):
+            # AI controls share the same combo widgets as player controls.  Do
+            # not refresh the host player's row here: that would restore the
+            # old AI values before the separately connected AI handler
+            # collects and broadcasts them.
+            return
         if not self._is_host and self._my_ready:
             logging.warning('[MultiPlayerWindow] 忽略已准备玩家的配置变更')
             self._refresh_player_grid()
@@ -3625,6 +3631,25 @@ class MultiPlayerWindow(QDialog):
         elif self._is_host:
             # 房主直接广播
             self._broadcast_player_list()
+
+    def _is_ai_slot_control(self, widget):
+        """Return whether a signal sender belongs to an unassigned AI row."""
+        if widget is None:
+            return False
+        for row_index, row_widgets in enumerate(self._slot_rows):
+            if widget not in (
+                row_widgets['country_combo'],
+                row_widgets['color_combo'],
+                row_widgets['team'],
+                row_widgets['position'],
+            ):
+                continue
+            assigned = (
+                self._slot_assignments[row_index]
+                if row_index < len(self._slot_assignments) else None
+            )
+            return assigned is None
+        return False
 
     def _update_observer_slot_assignment(self, player_id, is_observer):
         if not player_id:
