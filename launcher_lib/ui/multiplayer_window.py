@@ -2181,6 +2181,7 @@ class MultiPlayerWindow(QDialog):
                 observer_box.blockSignals(False)
             self._btn_ready.setText("取消准备" if self._my_ready else "准备")
             self._btn_ready.setStyleSheet(UNREADY_BUTTON_STYLE if self._my_ready else READY_BUTTON_STYLE)
+            self._set_room_controls_readonly(not self._is_host)
         # 按广播中携带的 slot_index 还原槽位分配，保持与房主一致
         self._slot_assignments = [None] * 8
         for p in players:
@@ -2315,6 +2316,9 @@ class MultiPlayerWindow(QDialog):
             name = self._room_players[player_id]['name']
             logging.info(f'[MultiPlayerWindow] 远程玩家准备状态: {name} ready={ready}')
             self._room_players[player_id]['ready'] = ready
+            if player_id == self._my_player_id:
+                self._my_ready = bool(ready)
+                self._set_room_controls_readonly(not self._is_host)
             self._refresh_player_grid()
 
     # ============================================================
@@ -3052,7 +3056,11 @@ class MultiPlayerWindow(QDialog):
                 idx = country_combo.findText(current_country)
                 country_combo.setCurrentIndex(idx if idx >= 0 else 0)
                 country_combo.blockSignals(False)
-                can_edit = is_me and self._room_game_status == 'waiting'
+                can_edit = (
+                    is_me
+                    and self._room_game_status == 'waiting'
+                    and (self._is_host or not self._my_ready)
+                )
                 country_combo.setEnabled(True)
                 _set_combo_readonly(country_combo, not can_edit)
                 if not can_edit:
@@ -3507,6 +3515,10 @@ class MultiPlayerWindow(QDialog):
 
     def _on_my_config_changed(self):
         """自己的配置变更时，发送给房主"""
+        if not self._is_host and self._my_ready:
+            logging.warning('[MultiPlayerWindow] 忽略已准备玩家的配置变更')
+            self._refresh_player_grid()
+            return
         config = self._get_my_config()
         # 更新本地
         if self._my_player_id in self._room_players:
@@ -3574,6 +3586,7 @@ class MultiPlayerWindow(QDialog):
         # 更新本地状态
         if self._my_player_id in self._room_players:
             self._room_players[self._my_player_id]['ready'] = self._my_ready
+        self._set_room_controls_readonly(not self._is_host)
         self._refresh_player_grid()
 
         # 发送给房主
@@ -4354,7 +4367,9 @@ class MultiPlayerWindow(QDialog):
         self._room_player_filter.setEnabled(not readonly)
         self._room_map_list.setEnabled(not readonly)
         for name, cb in self._option_checks.items():
-            if name != '观察者':
+            if name == '观察者':
+                cb.setEnabled(self._is_host or not self._my_ready)
+            else:
                 cb.setEnabled(not readonly)
         self._speed_slider.setEnabled(not readonly)
         self._funds_slider.setEnabled(not readonly)

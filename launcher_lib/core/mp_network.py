@@ -349,6 +349,15 @@ class RoomServer(QThread):
         with self._lock:
             return self._game_status == 'waiting'
 
+    def can_accept_player_config(self, player_id):
+        """Only unprepared players may change their own match settings."""
+        with self._lock:
+            return (
+                self._game_status == 'waiting'
+                and player_id in self._clients
+                and not self._clients[player_id].get('ready', False)
+            )
+
     def _join_rejection_reason_locked(self, player_id):
         if self._game_status == 'gaming':
             return '房间正在进行中'
@@ -471,7 +480,7 @@ class RoomServer(QThread):
 
                 msg_type = msg.get('type')
                 if msg_type == 'player_update':
-                    if not self.accepts_room_updates():
+                    if not self.can_accept_player_config(player_id):
                         continue
                     config = msg.get('config', {})
                     if not self._valid_player_config(config):

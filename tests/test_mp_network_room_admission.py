@@ -78,6 +78,16 @@ class RoomAdmissionTests(unittest.TestCase):
 
         self.assertFalse(server.accepts_room_updates())
 
+    def test_ready_player_cannot_update_match_config(self):
+        server = RoomServer()
+        server._clients = {'p1': {'ready': False}}
+
+        self.assertTrue(server.can_accept_player_config('p1'))
+        server._clients['p1']['ready'] = True
+        self.assertFalse(server.can_accept_player_config('p1'))
+        server._clients['p1']['ready'] = False
+        self.assertTrue(server.can_accept_player_config('p1'))
+
 
 class RoomStartProtocolTests(unittest.TestCase):
     def test_prepare_and_launch_are_separate_messages(self):
