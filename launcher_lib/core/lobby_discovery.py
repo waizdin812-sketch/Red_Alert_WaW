@@ -210,6 +210,8 @@ class GameLobbyDiscovery(QThread):
         self.debug = False
 
         self._lobby_players = {}
+        self._peer_endpoints = {}
+        self._recent_packets = {}
         self._lock = threading.Lock()
 
     def run(self):
@@ -246,7 +248,8 @@ class GameLobbyDiscovery(QThread):
                 logging.warning('[GameLobbyDiscovery] 发送 socket 绑定虚拟 IP %s 失败: %s',
                                 self.my_ip, e)
 
-        self._sock.settimeout(1.0)
+        self._sock.settimeout(0.2)
+        self._send_sock.setblocking(False)
         logging.info('[GameLobbyDiscovery] 接收监听 0.0.0.0:%s，发送网卡 %s',
                      self.port, self.my_ip or '系统默认')
 
@@ -260,66 +263,19 @@ class GameLobbyDiscovery(QThread):
 
         # ======== 主接收循环（捕获 lan_packets 方式） ========
         while self._running:
+            received = None
             try:
-                data, addr = self._sock.recvfrom(65535)
+                received = self._sock.recvfrom(65535)
             except socket.timeout:
-                continue
+                pass
             except OSError:
                 if self._running:
                     continue
                 break
 
-            src_ip, src_port = addr
-
-            # 跳过自己发的包
-            # 只精确排除自己的 n2n 虚拟 IP 和 loopback。
-            # 不能用"收集所有本机网卡IP"的方式，因为同机双开时两个虚拟IP
-            # 都属于同一台机器，会把对方的包也过滤掉，导致互相看不见。
-            if src_ip == '127.0.0.1':
-                continue
-            if self.my_ip and src_ip == self.my_ip:
-                continue
-
-            # 第一步：校验 CommHeader magic，过滤掉原版 RA2/YR IPX-over-UDP 包
-            # 原版包前2字节不是 0xAAAA，直接跳过，避免把房间名/随机字节当玩家名
-            if len(data) < 2 or struct.unpack_from('<H', data, 0)[0] != COMM_MAGIC:
-                continue
-
-            # 第二步：直接从偏移24提取玩家名字（捕获 lan_packets 方式）
-            simple_name = extract_name_offset24(data)
-
-            # 第三步：协议解析（用于 Command 分类，不用于判断是否在线）
-            hdr, pkt = parse_packet(data)
-            command = CMD_PLAYER_HERE  # 默认当作在线广播
-            name = simple_name
-            if pkt is not None:
-                command = pkt.command
-                pkt_name = pkt.name.strip() if pkt.name else ""
-                if pkt_name and len(pkt_name) > len(simple_name.strip()):
-                    name = pkt_name
-
-            # 补充自我排除（仅在没有精确 IP 时才用名字兜底）：
-            # 有 my_ip 时已经精确排除了自己，不能再用名字过滤，
-            # 否则同机双开时两个启动器昵称相同会互相过滤。
-            if name and name == self.my_name and not self.my_ip:
-                continue
-
-            if self.debug:
-                cmd_name = CMD_NAMES.get(command, f"UNKNOWN({command})")
-                self.debug_packet.emit(src_ip, cmd_name, name)
-
-            # 第四步：处理聊天包（CMD_CHAT=5）
-            if command == CMD_CHAT:
-                # 聊天包格式：偏移24是发送者名字，名字后面跟\x00，再后面是消息文本
-                self._handle_chat_packet(data, src_ip)
-                # 聊天包也更新在线状态
-                if name:
-                    self._update_state(src_ip, name, command)
-                continue
-
-            # 第五步：只要有名字就是在线玩家（不限制 Command==10）
-            if name:
-                self._update_state(src_ip, name, command)
+            if received:
+                self._process_datagram(*received)
+            self._drain_direct_packets()
 
         # 清理
         if self._sock:
@@ -329,6 +285,95 @@ class GameLobbyDiscovery(QThread):
             self._send_sock.close()
             self._send_sock = None
         logging.info('[GameLobbyDiscovery] 线程已停止')
+
+    def _drain_direct_packets(self):
+        """读取发送 socket 收到的定向回应，避免同机端口复用丢包。"""
+        if not self._send_sock:
+            return
+        while self._running:
+            try:
+                data, addr = self._send_sock.recvfrom(65535)
+            except (BlockingIOError, socket.timeout):
+                break
+            except OSError:
+                break
+            self._process_datagram(data, addr)
+
+    def _process_datagram(self, data, addr):
+        """解析广播或定向数据包，并在收到心跳时直接回应发送端。"""
+        src_ip, src_port = addr
+
+        # 跳过自己发的包。不能排除全部本机 IP，否则同机双开会互相过滤。
+        if src_ip == '127.0.0.1' or (self.my_ip and src_ip == self.my_ip):
+            return
+
+        # 校验 CommHeader magic，过滤原版 RA2/YR IPX-over-UDP 包。
+        if len(data) < 2 or struct.unpack_from('<H', data, 0)[0] != COMM_MAGIC:
+            return
+
+        simple_name = extract_name_offset24(data)
+
+        hdr, pkt = parse_packet(data)
+        command = CMD_PLAYER_HERE
+        name = simple_name
+        if pkt is not None:
+            command = pkt.command
+            pkt_name = pkt.name.strip() if pkt.name else ""
+            if pkt_name and len(pkt_name) > len(simple_name.strip()):
+                name = pkt_name
+
+        if name and name == self.my_name and not self.my_ip:
+            return
+        if self._is_duplicate_packet(src_ip, hdr, command):
+            return
+
+        if self.debug:
+            cmd_name = CMD_NAMES.get(command, f"UNKNOWN({command})")
+            self.debug_packet.emit(src_ip, cmd_name, name)
+
+        if name and command not in (CMD_SIGN_OFF, CMD_SIGN_OFF_EX):
+            with self._lock:
+                self._peer_endpoints[src_ip] = (src_ip, src_port)
+
+        if command == CMD_CHAT:
+            self._handle_chat_packet(data, src_ip)
+            if name:
+                self._update_state(src_ip, name, command)
+            return
+
+        if name:
+            self._update_state(src_ip, name, command)
+
+        # Windows 可能只把共享端口上的广播交给一个进程。接收者直接回应
+        # 心跳的源端点，使另一个实例能从自己独占的发送 socket 收到在线信息。
+        if command in (CMD_PLAYER_HERE, CMD_QUERY_PLAYER) and self._send_sock:
+            reply = build_packet(
+                CMD_ANSWER_PLAYER,
+                self.my_name,
+                self._next_packet_id(),
+            )
+            try:
+                self._send_sock.sendto(reply, (src_ip, src_port))
+            except OSError as e:
+                logging.debug('[GameLobbyDiscovery] 定向在线回应失败: %s', e)
+
+    def _is_duplicate_packet(self, src_ip, header, command):
+        """仅过滤聊天经广播和定向通道重复到达的情况。"""
+        if command != CMD_CHAT:
+            return False
+        packet_id = header.packet_id if header else 0
+        if not packet_id:
+            return False
+        now = time.monotonic()
+        key = (src_ip, packet_id, command)
+        with self._lock:
+            duplicate = key in self._recent_packets
+            self._recent_packets[key] = now
+            stale = [item for item, seen_at in self._recent_packets.items()
+                     if now - seen_at > 10.0]
+            for item in stale:
+                self._recent_packets.pop(item, None)
+        return duplicate
 
     def _handle_chat_packet(self, data, src_ip):
         """解析聊天包并发射信号
@@ -381,6 +426,13 @@ class GameLobbyDiscovery(QThread):
             hdr.packet_id = self._next_packet_id()
             full_pkt = hdr.to_bytes() + bytes(payload)
             self._send_sock.sendto(full_pkt, (self.broadcast_addr, self.port))
+            with self._lock:
+                peer_endpoints = list(self._peer_endpoints.values())
+            for endpoint in peer_endpoints:
+                try:
+                    self._send_sock.sendto(full_pkt, endpoint)
+                except OSError as e:
+                    logging.debug('[GameLobbyDiscovery] 定向聊天发送失败: %s', e)
         except Exception as e:
             logging.debug(f'[GameLobbyDiscovery] 发送聊天失败: {e}')
 
@@ -413,6 +465,7 @@ class GameLobbyDiscovery(QThread):
                          if now - info['last_seen'] > timeout]
                 for ip in stale:
                     del self._lobby_players[ip]
+                    self._peer_endpoints.pop(ip, None)
             self._emit()
             time.sleep(5.0)
 
