@@ -674,6 +674,14 @@ class MultiPlayerWindow(QDialog):
             if self._game_lobby_discovery is None:
                 self._start_room_discovery()
 
+    def handle_server_disconnected(self):
+        """Reset embedded lobby state after the launcher loses its server link."""
+        logging.info('[MultiPlayerWindow] 联机服务器已断开，清空大厅和房间状态')
+        self._my_n2n_ip = None
+        self._cleanup_room()
+        self._stacked.setCurrentIndex(0)
+        self._set_lobby_connection_state(False)
+
     # ============================================================
     # 初始化
     # ============================================================

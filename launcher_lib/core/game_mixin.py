@@ -603,7 +603,7 @@ class GameMixin:
         self.ui.pushButton_8.setText(_translate("MainWindow", "正在断开..."))
 
         if getattr(self, '_multiplayer_window', None) is not None:
-            self._multiplayer_window.close()
+            self._multiplayer_window.handle_server_disconnected()
 
         terminate_edge_process_gracefully(self.online_server)
         for i in range(50):
@@ -672,7 +672,7 @@ class GameMixin:
                 log_info('[game_mixin.py] GameMixin.button7: 断开联机连接', force=True)
                 self.detect_online_thread.terminate()  # 结束监视进程
                 if getattr(self, '_multiplayer_window', None) is not None:
-                    self._multiplayer_window.close()
+                    self._multiplayer_window.handle_server_disconnected()
                 self.ui.label_2.setStyleSheet(label_status_style_red)
                 self.ui.pushButton_8.setDisabled(True)
                 self.ui.pushButton_8.setStyleSheet(break_connection_button_style)
