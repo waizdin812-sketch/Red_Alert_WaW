@@ -1388,11 +1388,15 @@ class MultiPlayerWindow(QDialog):
         observer_title = QLabel('观察者:')
         observer_title.setStyleSheet(f'color: {LAUNCHER_LABEL_COLOR};')
         observer_title.setFont(QFont(LAUNCHER_LABEL_FONT, 11))
-        self._observer_names_label = QLabel('')
+        self._observer_names_label = QWidget()
+        self._observer_names_label.setObjectName('observerStatusContainer')
         self._observer_names_label.setStyleSheet(
-            'QLabel { color: #FFD400; border: 2px solid #550000; '
-            'border-radius: 4px; padding: 0 4px; }')
+            'QWidget#observerStatusContainer { border: 2px solid #550000; border-radius: 4px; }')
         self._observer_names_label.setMinimumHeight(COMBO_HEIGHT - 10)
+        self._observer_names_layout = QHBoxLayout(self._observer_names_label)
+        self._observer_names_layout.setContentsMargins(6, 0, 6, 0)
+        self._observer_names_layout.setSpacing(12)
+        self._observer_names_layout.addStretch()
         observer_layout.addWidget(observer_title)
         observer_layout.addWidget(self._observer_names_label, stretch=1)
         config_layout.addWidget(observer_row)
@@ -3313,14 +3317,39 @@ class MultiPlayerWindow(QDialog):
             self._recompute_uniques()
         except Exception:
             pass
-        observer_names = [
-            info.get('name', pid) for pid, info in self._room_players.items()
-            if info.get('config', {}).get('is_spectator', False)
-        ]
-        self._observer_names_label.setText(', '.join(observer_names))
+        self._refresh_observer_statuses()
         if self._is_in_room:
             self._start_ping_timer()
             self._run_cpu_benchmark()
+
+    def _refresh_observer_statuses(self):
+        """Render each observer's name together with their ready-state icon."""
+        layout = self._observer_names_layout
+        while layout.count():
+            item = layout.takeAt(0)
+            widget = item.widget()
+            if widget is not None:
+                widget.deleteLater()
+
+        observers = [
+            (pid, info) for pid, info in self._room_players.items()
+            if info.get('config', {}).get('is_spectator', False)
+        ]
+        for pid, info in observers:
+            name_label = QLabel(info.get('name', pid))
+            name_label.setStyleSheet('QLabel { color: #FFD400; border: none; }')
+            name_label.setFont(QFont(LAUNCHER_LABEL_FONT, 11))
+            layout.addWidget(name_label)
+
+            status_label = QLabel()
+            status_label.setFixedSize(24, 24)
+            status_label.setAlignment(Qt.AlignCenter)
+            self._set_status_icon(
+                status_label,
+                'ok' if info.get('ready', False) else 'in_progress',
+            )
+            layout.addWidget(status_label)
+        layout.addStretch()
 
     def _recompute_uniques(self):
         """重新计算颜色和位置的唯一性约束（移植自单人游戏 _recompute_uniques）
