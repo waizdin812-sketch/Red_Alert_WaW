@@ -68,6 +68,10 @@ def extract_summary(game_summary, player_id=None, app_version=None):
         'ai_country': json.dumps(game_summary.get('ai_country', []), ensure_ascii=False),
         'game_mode': game_summary.get('game_mode', ''),
         'map_index': game_summary.get('map_index', ''),
+        # Stable map identity captured at game setup.  ScenIndex is only an
+        # engine-local ordinal and can differ between map/mode lists.
+        'map_name': game_summary.get('map_name', ''),
+        'map_section': game_summary.get('map_section', ''),
         'start_money': game_summary.get('start_money', ''),
         'game_speed': game_summary.get('game_speed', ''),
         'start_unitcount': game_summary.get('start_unitcount', ''),

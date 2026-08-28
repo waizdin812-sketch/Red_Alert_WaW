@@ -1576,7 +1576,11 @@ class PlayinfoSystem(QMainWindow):
                 # Normalize before lookup so selecting a map never drops all
                 # otherwise matching records.
                 map_index = case.get("map_index", "")
-                if self.map_map.get(str(map_index).strip(), "") != map_:
+                recorded_map_name = str(case.get("map_name", "") or "").strip()
+                resolved_map_name = recorded_map_name or self.map_map.get(
+                    str(map_index).strip(), ""
+                )
+                if resolved_map_name != map_:
                     continue
 
             # ===== 难度 =====
@@ -1772,6 +1776,8 @@ class PlayinfoSystem(QMainWindow):
                 'start_game_time': t,
                 'country': rec.get('c', ''),
                 'map_index': rec.get('m', 0),
+                'map_name': rec.get('mn', ''),
+                'map_section': rec.get('ms', ''),
                 'victory_label': rec.get('v', False),
                 'enemy_country_mode': rec.get('ecm', ''),
                 'game_mode': rec.get('gm', ''),
@@ -1889,6 +1895,8 @@ class PlayinfoSystem(QMainWindow):
                 'start_game_time': t,
                 'country': rec.get('c', ''),
                 'map_index': rec.get('m', 0),
+                'map_name': rec.get('mn', ''),
+                'map_section': rec.get('ms', ''),
                 'victory_label': rec.get('v', False),
                 'enemy_country_mode': rec.get('ecm', ''),  # AI难度
                 'game_mode': rec.get('gm', ''),             # 地图难度

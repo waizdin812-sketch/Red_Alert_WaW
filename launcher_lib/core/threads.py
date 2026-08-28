@@ -788,6 +788,8 @@ class GameDetectThread(QThread):
             'game_mode': None,
             'enemy_country_mode': None,
             'map_index': None,
+            'map_name': '',
+            'map_section': '',
             'start_money': None,
             'game_speed': None,
             'start_unitcount': None,
@@ -1158,6 +1160,11 @@ class GameDetectThread(QThread):
                             current_player_country = current_player_country.lower()
                             current_game_mode = session_settings.get('GameMode') or ingame_base_iniinfo['MultiPlayer']['GameMode']
                             current_map_index = ingame_base_iniinfo['Skirmish']['ScenIndex']
+                            current_map_section = session_settings.get('MapID', '')
+                            # MapID is the stable English map section.  Keep
+                            # it as the canonical name when UIMapName is
+                            # localized or unavailable.
+                            current_map_name = session_settings.get('MapName', '') or current_map_section
                             current_start_money = session_settings.get('Credits') or ingame_base_iniinfo['Skirmish']['Credits']
                             current_game_speed = session_settings.get('GameSpeed') or ingame_base_iniinfo['Skirmish']['GameSpeed']
                             current_start_unitconut = session_settings.get('UnitCount') or ingame_base_iniinfo['Skirmish']['UnitCount']
@@ -1177,6 +1184,8 @@ class GameDetectThread(QThread):
                         self.game_summary['country'] = current_player_country
                         self.game_summary['game_mode'] = current_game_mode
                         self.game_summary['map_index'] = current_map_index
+                        self.game_summary['map_name'] = current_map_name
+                        self.game_summary['map_section'] = current_map_section
                         self.game_summary['start_money'] = current_start_money
                         self.game_summary['game_speed'] = current_game_speed
                         self.game_summary['start_unitcount'] = current_start_unitconut
@@ -1390,6 +1399,8 @@ class GameDetectThread(QThread):
                                         'c':   s.get('country', ''),
                                         'ac':  s.get('ai_country', []),
                                         'm':   s.get('map_index', 0),
+                                        'mn':  s.get('map_name', ''),
+                                        'ms':  s.get('map_section', ''),
                                         'v':   bool(s.get('victory_label', False)),
                                         's':   this_score,
                                         'd':   duration,
