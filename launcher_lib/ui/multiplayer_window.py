@@ -48,12 +48,11 @@ from launcher_lib.core.mp_spawn_config import (
 from launcher_lib.core.voice_chat import VoiceChatManager, VOICE_UDP_PORT, PYAUDIO_AVAILABLE
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, draw_waypoints_on_full_map
-from launcher_lib.utils.spawn_history import load_spawn_cache, parse_spawn_cache, save_spawn_cache
 
 # 从公共样式模块导入遭遇战样式和数据
 from launcher_lib.ui.singleplayer_window import (
     ClickableSlider, _CompositeMixReader, _decode_ini_bytes, _set_ini_value,
-    _resolve_spawn_locations,
+    _resolve_spawn_locations, FullMapRenderThread,
 )
 from launcher_lib.styles.style import (
     SKIRMISH_MAIN_BG as MAIN_BG,
@@ -117,6 +116,9 @@ QPushButton:disabled {{
 LOBBY_ROOM_NAME_INPUT_STYLE = INPUT_STYLE + """
 QLineEdit {
     border-radius: 10px;
+}
+QLineEdit:disabled {
+    color: #808080;
 }
 """
 LOBBY_LIST_STYLE = LIST_STYLE + """
@@ -782,158 +784,6 @@ class MultiPlayerWindow(QDialog):
         # 默认显示大厅
         self._stacked.setCurrentIndex(0)
 
-    def _restore_saved_multiplayer_config(self):
-        """Restore the last host-generated multiplayer spawn into the room UI."""
-        parser = parse_spawn_cache(load_spawn_cache('multiplayer'))
-        if parser is None or not parser.has_section('Settings'):
-            return False
-        try:
-            settings = parser['Settings']
-            map_id = settings.get('MapID', '')
-            game_mode = settings.get('GameMode', '')
-            mode_index = next(
-                (i for i in range(self._room_mode_combo.count())
-                 if str(self._room_mode_combo.itemData(i) or '') == str(game_mode)),
-                -1,
-            )
-            self._room_mode_combo.blockSignals(True)
-            if mode_index >= 0:
-                self._room_mode_combo.setCurrentIndex(mode_index)
-            self._room_mode_combo.blockSignals(False)
-            self._populate_room_map_list()
-            map_row = next(
-                (i for i, entry in enumerate(self._filtered_room_maps)
-                 if str(entry.get('section', '')) == str(map_id)),
-                -1,
-            )
-            if map_row >= 0:
-                self._room_map_list.blockSignals(True)
-                self._room_map_list.setCurrentRow(map_row)
-                self._room_map_list.blockSignals(False)
-                self._on_room_map_selected(map_row)
-
-            def _int(section, key, default=None):
-                try:
-                    return int(parser.get(section, key))
-                except (ValueError, TypeError, configparser.Error):
-                    return default
-
-            maxplayers = self._filtered_room_maps[map_row].get('maxplayers', 8) if map_row >= 0 else 8
-            self._current_room_maxplayers = int(maxplayers)
-            self._room_settings = {
-                'mode_id': self._room_mode_combo.currentData(),
-                'player_filter': None,
-                'map_row': max(0, map_row),
-                'maxplayers': self._current_room_maxplayers,
-                'options': {},
-                'speed': max(1, min(6, 6 - (_int('Settings', 'GameSpeed', 1) or 1))),
-                'funds': max(0, min(8, ((_int('Settings', 'Credits', 10000) or 10000) - 10000) // 5000)),
-                'troops': max(0, min(20, _int('Settings', 'UnitCount', 20) or 20)),
-            }
-            option_map = {
-                'ShortGame': '快速游戏', 'MCVRedeploy': '基地重新部署',
-                'MultiEngineer': '多位工程师', 'Superweapons': '超级武器',
-                'BuildOffAlly': '于盟友基地建设', 'Crates': '升级工具箱',
-            }
-            for key, name in option_map.items():
-                self._room_settings['options'][name] = settings.get(key, '').strip().lower() in ('true', 'yes', '1')
-
-            country_by_id = {}
-            for name, info in self.country_mapping.items():
-                try:
-                    country_by_id[int(info.get('id'))] = name
-                except (TypeError, ValueError):
-                    pass
-            def color_name(value):
-                if value is None:
-                    return '随机'
-                display = next((name for name, idx in color_mapping.items() if int(idx) == value), None)
-                if display is None:
-                    return '随机'
-                return next((hex_value for hex_value, text_value in color_list_to_text.items()
-                             if text_value == display), display)
-
-            if self._my_player_id in self._room_players:
-                host_info = self._room_players[self._my_player_id]
-                host_info['config'] = {
-                    'country': country_by_id.get(_int('Settings', 'Side'), '随机'),
-                    'color': color_name(_int('Settings', 'Color')),
-                    'team': 'A',
-                    'position': str((_int('SpawnLocations', 'Multi1', 0) or 0) + 1),
-                }
-
-            handicaps = parser['HouseHandicaps'] if parser.has_section('HouseHandicaps') else {}
-            countries = parser['HouseCountries'] if parser.has_section('HouseCountries') else {}
-            colors = parser['HouseColors'] if parser.has_section('HouseColors') else {}
-            spawns = parser['SpawnLocations'] if parser.has_section('SpawnLocations') else {}
-            ai_slots = []
-            for house in range(2, self._current_room_maxplayers + 1):
-                handicap = _int('HouseHandicaps', 'Multi%d' % house, 1)
-                difficulty = {2: '初出茅庐', 1: '久经沙场', 0: '冷酷残酷'}.get(handicap, '久经沙场')
-                ai_slots.append({
-                    'row_index': house - 1,
-                    'slot': difficulty,
-                    'country': country_by_id.get(_int('HouseCountries', 'Multi%d' % house), '随机'),
-                    'color': color_name(_int('HouseColors', 'Multi%d' % house)),
-                    'team': 'B',
-                    'position': str((_int('SpawnLocations', 'Multi%d' % house, house - 1) or house - 1) + 1),
-                })
-            houses = {1: set()}
-            for section_name in parser.sections():
-                if not (section_name.startswith('Multi') and section_name.endswith('_Alliances')):
-                    continue
-                try:
-                    house = int(section_name[5:-10])
-                except ValueError:
-                    continue
-                houses.setdefault(house, set())
-                for value in parser[section_name].values():
-                    try:
-                        other = int(value) + 1
-                    except (ValueError, TypeError):
-                        continue
-                    houses[house].add(other)
-                    houses.setdefault(other, set()).add(house)
-            groups = []
-            unseen = set(range(1, self._current_room_maxplayers + 1))
-            while unseen:
-                root = min(unseen)
-                group = {root}
-                pending = [root]
-                unseen.remove(root)
-                while pending:
-                    current = pending.pop()
-                    for other in houses.get(current, ()):
-                        if other in unseen:
-                            unseen.remove(other)
-                            group.add(other)
-                            pending.append(other)
-                groups.append(group)
-            house_teams = {}
-            for label, group in zip(('A', 'B', 'C', 'D'), groups):
-                for house in group:
-                    house_teams[house] = label
-            if self._my_player_id in self._room_players:
-                self._room_players[self._my_player_id]['config']['team'] = house_teams.get(1, 'A')
-            for offset, cfg in enumerate(ai_slots, start=2):
-                cfg['team'] = house_teams.get(offset, 'B')
-            self._room_settings['ai_slots'] = ai_slots
-            for name, checked in self._room_settings['options'].items():
-                if name in self._option_checks:
-                    self._option_checks[name].blockSignals(True)
-                    self._option_checks[name].setChecked(checked)
-                    self._option_checks[name].blockSignals(False)
-            self._speed_slider.setValue(self._room_settings['speed'])
-            self._funds_slider.setValue(self._room_settings['funds'])
-            self._troops_slider.setValue(self._room_settings['troops'])
-            self._ai_slot_configs = ai_slots
-            self._refresh_player_grid()
-            logging.info('[MultiPlayerWindow] restored cached multiplayer spawn.ini')
-            return True
-        except Exception:
-            logging.exception('[MultiPlayerWindow] failed to restore cached multiplayer spawn.ini')
-            return False
-
     def _create_lobby_page(self):
         """创建大厅页面 - 上方玩家列表+房间列表并排，下方大厅聊天"""
         page = QWidget()
@@ -1082,7 +932,7 @@ class MultiPlayerWindow(QDialog):
         self._lobby_chat_display = QTextEdit()
         self._lobby_chat_display.setReadOnly(True)
         self._lobby_chat_display.setStyleSheet(LOBBY_CHAT_STYLE)
-        self._lobby_chat_display.setMinimumHeight(80)
+        self._lobby_chat_display.setMinimumHeight(160)
         chat_widget_layout.addWidget(self._lobby_chat_display, stretch=1)
 
         chat_input_row = QHBoxLayout()
@@ -1854,7 +1704,6 @@ class MultiPlayerWindow(QDialog):
 
         # 填充地图列表（会触发 _on_room_map_selected，自动更新 _current_room_maxplayers）
         self._populate_room_map_list()
-        self._restore_saved_multiplayer_config()
         # 初始化玩家行（在 populate 之后，此时 _current_room_maxplayers 已正确设置）
         self._refresh_player_grid()
 
@@ -2287,7 +2136,6 @@ class MultiPlayerWindow(QDialog):
             out_path = os.path.join(os.getcwd(), 'spawn.ini')
             with open(out_path, 'w', encoding='utf-8') as f:
                 f.write(spawn_ini_content)
-            save_spawn_cache('multiplayer', spawn_ini_content)
 
             # 检查 gamemd.exe 是否已打跳过菜单补丁（未打则引导用户打补丁）
             if map_directives:
@@ -2585,10 +2433,15 @@ class MultiPlayerWindow(QDialog):
         menu.exec_(global_pos)
 
     def _open_room_full_map_dialog(self):
-        """打开细节大图弹窗（原 _on_room_preview_clicked 逻辑）"""
+        """在后台下载/渲染房间地图细节图，并显示与单人模式一致的提示框。"""
         if not hasattr(self, '_filtered_room_maps') or not self._filtered_room_maps:
             return
-        if not hasattr(self, '_room_map_list'):
+        worker = getattr(self, '_room_full_map_thread', None)
+        if worker is not None and worker.isRunning():
+            loading = getattr(self, '_room_full_map_loading_dialog', None)
+            if loading is not None:
+                loading.raise_()
+                loading.activateWindow()
             return
         current_row = self._room_map_list.currentRow()
         if current_row < 0 or current_row >= len(self._filtered_room_maps):
@@ -2596,14 +2449,87 @@ class MultiPlayerWindow(QDialog):
         entry = self._filtered_room_maps[current_row]
         section_name = entry.get('section', '')
         map_name = entry.get('name', section_name)
-
-        # 尝试获取完整渲染图，后备使用缩略图
-        pixmap = self._render_full_map(section_name)
-        if not pixmap:
-            pixmap = self._get_map_preview(section_name)
-        if not pixmap:
+        map_data, map_ext = self._read_room_map_data(section_name)
+        if not map_data:
+            _msg_warning(self, '地图预览', '无法从地图包中读取该地图。')
             return
 
+        loading = QDialog(self)
+        loading.setWindowTitle('提示框')
+        loading.setWindowModality(Qt.NonModal)
+        loading.setModal(False)
+        loading.setFixedSize(420, 130)
+        loading.setWindowFlags(Qt.Dialog | Qt.CustomizeWindowHint | Qt.WindowTitleHint)
+        loading.setStyleSheet(f'background-color: {MAIN_BG};')
+        loading_layout = QVBoxLayout(loading)
+        loading_label = QLabel('正在准备地图渲染器，请稍候…')
+        loading_label.setAlignment(Qt.AlignCenter)
+        loading_label.setWordWrap(True)
+        loading_label.setStyleSheet('color: #FFD400; font-size: 12pt;')
+        loading_layout.addWidget(loading_label)
+
+        worker = FullMapRenderThread(map_data, map_ext, section_name, self)
+        self._room_full_map_thread = worker
+        self._room_full_map_loading_dialog = loading
+        worker.status_changed.connect(loading_label.setText)
+        worker.render_finished.connect(
+            lambda image_data, name=map_name, section=section_name:
+            self._on_room_full_map_rendered(image_data, name, section))
+        worker.render_failed.connect(
+            lambda error, name=map_name, section=section_name:
+            self._on_room_full_map_render_failed(error, name, section))
+        worker.finished.connect(self._cleanup_room_full_map_worker)
+        loading.show()
+        worker.start()
+
+    def _read_room_map_data(self, section_name):
+        mix_maps = self._get_mix_maps()
+        if not mix_maps:
+            return None, ''
+        for extension in ('.map', '.mpr'):
+            try:
+                key = mix_maps.filename_to_key(section_name + extension)
+                if key in mix_maps.hash_map:
+                    return mix_maps.read(mix_maps.hash_map[key]), extension
+            except Exception:
+                continue
+        return None, ''
+
+    def _on_room_full_map_rendered(self, image_data, map_name, section_name):
+        self._close_room_full_map_loading_dialog()
+        pixmap = QPixmap()
+        if image_data and pixmap.loadFromData(image_data, 'PNG'):
+            self._show_room_full_map_dialog(pixmap, map_name, section_name)
+        else:
+            self._on_room_full_map_render_failed('无法读取渲染器生成的 PNG', map_name, section_name)
+
+    def _on_room_full_map_render_failed(self, error, map_name, section_name):
+        self._close_room_full_map_loading_dialog()
+        logging.warning('[MultiPlayerWindow] 地图细节图渲染失败: %s', error)
+        pixmap = self._get_map_preview(section_name)
+        if pixmap:
+            self._show_room_full_map_dialog(pixmap, map_name, section_name)
+        else:
+            _msg_warning(self, '地图细节图', f'地图细节图生成失败：\n{error}')
+
+    def _close_room_full_map_loading_dialog(self):
+        loading = getattr(self, '_room_full_map_loading_dialog', None)
+        if loading is not None:
+            loading.close()
+
+    def _cleanup_room_full_map_worker(self):
+        loading = getattr(self, '_room_full_map_loading_dialog', None)
+        if loading is not None:
+            loading.close()
+            loading.deleteLater()
+        worker = getattr(self, '_room_full_map_thread', None)
+        if worker is not None:
+            worker.deleteLater()
+        self._room_full_map_loading_dialog = None
+        self._room_full_map_thread = None
+
+    def _show_room_full_map_dialog(self, pixmap, map_name, section_name):
+        """显示后台渲染完成的房间地图细节图。"""
         # 在细节大图上叠加路径点标记
         if hasattr(self, '_mix_maps') and self._mix_maps and self._mix_maps is not False:
             pixmap = draw_waypoints_on_full_map(pixmap, self._mix_maps, section_name)
@@ -3216,14 +3142,13 @@ class MultiPlayerWindow(QDialog):
                     country_combo.show()
                     country_label.hide()
                     country_combo.blockSignals(True)
-                    # 空槽位也允许房主预设 AI 配置。玩家离开或转为观察者
-                    # 后，该行会恢复为空槽位，预设控件仍需保持可编辑。
-                    country_combo.setEnabled(host_can_edit)
-                    _set_combo_readonly(country_combo, not host_can_edit)
-                    if saved_cfg:
+                    can_edit_ai = has_ai and host_can_edit
+                    country_combo.setEnabled(can_edit_ai)
+                    _set_combo_readonly(country_combo, not can_edit_ai)
+                    if has_ai and saved_cfg:
                         idx = country_combo.findText(saved_cfg.get('country', '随机'))
                         country_combo.setCurrentIndex(idx if idx >= 0 else 0)
-                    elif not has_ai:
+                    else:
                         country_combo.setCurrentIndex(0)
                     country_combo.blockSignals(False)
                     country_combo.setStyleSheet(RA_COMBO_STYLE)
@@ -3250,9 +3175,9 @@ class MultiPlayerWindow(QDialog):
                     color_combo.show()
                     color_label.hide()
                     color_combo.blockSignals(True)
-                    color_combo.setEnabled(host_can_edit)
-                    _set_combo_readonly(color_combo, not host_can_edit)
-                    if saved_cfg:
+                    color_combo.setEnabled(can_edit_ai)
+                    _set_combo_readonly(color_combo, not can_edit_ai)
+                    if has_ai and saved_cfg:
                         target_color = saved_cfg.get('color', '随机')
                         found_idx = 0
                         for ci in range(color_combo.count()):
@@ -3260,7 +3185,7 @@ class MultiPlayerWindow(QDialog):
                                 found_idx = ci
                                 break
                         color_combo.setCurrentIndex(found_idx)
-                    elif not has_ai:
+                    else:
                         color_combo.setCurrentIndex(0)
                     color_combo.blockSignals(False)
                     color_combo.setStyleSheet(RA_COMBO_STYLE)
@@ -3288,11 +3213,11 @@ class MultiPlayerWindow(QDialog):
                 # 小队
                 team_combo = row_widgets['team']
                 team_combo.blockSignals(True)
-                team_combo.setEnabled(host_can_edit)
-                if saved_cfg:
+                team_combo.setEnabled(can_edit_ai)
+                if has_ai and saved_cfg:
                     idx = team_combo.findText(saved_cfg.get('team', '无'))
                     team_combo.setCurrentIndex(idx if idx >= 0 else 0)
-                elif not has_ai:
+                else:
                     team_combo.setCurrentIndex(0)
                 team_combo.blockSignals(False)
                 team_combo.setStyleSheet(RA_COMBO_STYLE)
@@ -3300,17 +3225,17 @@ class MultiPlayerWindow(QDialog):
                 # 位置
                 pos_combo = row_widgets['position']
                 pos_combo.blockSignals(True)
-                pos_combo.setEnabled(host_can_edit)
+                pos_combo.setEnabled(can_edit_ai)
                 expected_count = maxplayers + 1
                 if pos_combo.count() != expected_count:
                     pos_combo.clear()
                     pos_combo.addItem('随机')
                     for pi in range(1, maxplayers + 1):
                         pos_combo.addItem(str(pi))
-                if saved_cfg:
+                if has_ai and saved_cfg:
                     idx = pos_combo.findText(str(saved_cfg.get('position', '随机')))
                     pos_combo.setCurrentIndex(idx if idx >= 0 else 0)
-                elif not has_ai:
+                else:
                     pos_combo.setCurrentIndex(0)
                 pos_combo.blockSignals(False)
                 pos_combo.setStyleSheet(RA_COMBO_STYLE)
@@ -3770,7 +3695,6 @@ class MultiPlayerWindow(QDialog):
                     out_path = os.path.join(os.getcwd(), 'spawn.ini')
                     with open(out_path, 'w', encoding='utf-8') as f:
                         f.write(content)
-                    save_spawn_cache('multiplayer', content)
                 elif not self._room_server or not self._room_server.send_to_player(pid, {
                     'type': 'game_prepare',
                     'game_id': game_id,
