@@ -147,8 +147,7 @@ STYLESHEET = """
    全局背景：深邃宇宙黑 + 微红渐变，科技感底色
 ============================================================ */
 QWidget#WAWDatabase {
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-        stop:0 #0d0d1a, stop:0.4 #1a0808, stop:1 #0d0d1a);
+    background: transparent;
 }
 
 QLabel {
@@ -2204,6 +2203,19 @@ class UnitAttributeCard(QFrame):
 
 class WAWDatabaseWindow(QWidget):
     """WAW 数据库主窗口"""
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        if not hasattr(self, '_options_bg_pixmap'):
+            import os
+            root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+            self._options_bg_pixmap = QPixmap(os.path.join(root, 'image', 'optionsbg.png'))
+        if not self._options_bg_pixmap.isNull():
+            painter.setRenderHint(QPainter.SmoothPixmapTransform)
+            painter.drawPixmap(self.rect(), self._options_bg_pixmap)
+        else:
+            painter.fillRect(self.rect(), QColor('#0d0d1a'))
+        painter.end()
 
     def __init__(self, rulesmd_value, csf_value, artmd_value,
                  mix95=None, mix_cameo=None, mix_cameomd=None,

@@ -22,7 +22,7 @@ from PyQt5.QtGui import QFont, QColor, QPixmap
 # ============================================================
 _WINDOW_STYLE = """
 QDialog {
-    background-color: rgb(85, 0, 0);
+    background-color: transparent;
 }
 QLabel#titleLabel {
     color: rgb(255, 255, 0);
@@ -165,6 +165,19 @@ def _win_rate_color(rate_float):
 
 class WawGlobalDataWindow(QDialog):
     """WAW 总体数据展示窗口 — 按多维度筛选，统计出场率与胜率"""
+
+    def paintEvent(self, event):
+        painter = QtGui.QPainter(self)
+        if not hasattr(self, '_options_bg_pixmap'):
+            import os
+            root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+            self._options_bg_pixmap = QPixmap(os.path.join(root, 'image', 'optionsbg.png'))
+        if not self._options_bg_pixmap.isNull():
+            painter.setRenderHint(QtGui.QPainter.SmoothPixmapTransform)
+            painter.drawPixmap(self.rect(), self._options_bg_pixmap)
+        else:
+            painter.fillRect(self.rect(), QColor(85, 0, 0))
+        painter.end()
 
     def __init__(self, parent=None, rulesmd_value=None, csf_value=None, map_value=None):
         super().__init__(parent)

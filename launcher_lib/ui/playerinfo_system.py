@@ -812,6 +812,18 @@ class PlayinfoSystem(QMainWindow):
     signin_signal = pyqtSignal()  # 签到信号，通知主窗口执行签到逻辑
     show_user_code_dialog_signal = pyqtSignal()  # 请求主窗口弹出用户码界面
 
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        if not hasattr(self, '_options_bg_pixmap'):
+            root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+            self._options_bg_pixmap = QPixmap(os.path.join(root, 'image', 'optionsbg.png'))
+        if not self._options_bg_pixmap.isNull():
+            painter.setRenderHint(QPainter.SmoothPixmapTransform)
+            painter.drawPixmap(self.rect(), self._options_bg_pixmap)
+        else:
+            painter.fillRect(self.rect(), QColor('#0d0d1a'))
+        painter.end()
+
     def __init__(self, rulesmd_value, csf_value, artmd_value, map_value,
                  mix95=None, mix_cameo=None, mix_cameomd=None,
                  sign_in_days=0, rewards_url=None, game_data_provider=None,
@@ -2240,10 +2252,7 @@ class PlayinfoSystem(QMainWindow):
     /* ============================================================
        全局背景：深邃宇宙黑 + 微红渐变，科技感底色
     ============================================================ */
-    QMainWindow {
-        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 #0d0d1a, stop:0.4 #1a0a0a, stop:1 #0d0d1a);
-    }
+    QMainWindow { background: transparent; }
 
     QLabel {
         color: #e8e8f0;
