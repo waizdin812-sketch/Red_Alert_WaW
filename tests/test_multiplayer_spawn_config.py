@@ -100,6 +100,21 @@ class MultiplayerSpawnConfigTests(unittest.TestCase):
                 self.settings, rng=random.Random(1), game_id=1, seed=1,
             )
 
+    def test_allows_two_observers(self):
+        for player in self.players:
+            player['config']['is_spectator'] = True
+
+        contents = build_spawn_ini_contents(
+            self.players, [], self.country_ids, self.color_ids,
+            self.settings, rng=random.Random(1), game_id=1, seed=1,
+        )
+
+        self.assertEqual({'host', 'client'}, set(contents))
+        for content in contents.values():
+            settings = parse_ini(content)['Settings']
+            self.assertEqual('0', settings['PlayerCount'])
+            self.assertEqual('True', settings['IsSpectator'])
+
     def test_rejects_more_participants_than_map_capacity(self):
         self.settings['map_maxplayers'] = 2
 

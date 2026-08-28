@@ -2787,8 +2787,6 @@ class MultiPlayerWindow(QDialog):
 
     def _reset_all_ready_states(self):
         """房主修改设置时，重置所有非房主玩家的准备状态
-        
-        只更新状态标签，不重建整个表格，避免 UI 跳动闪烁。
         """
         if not self._is_host:
             return
@@ -2798,11 +2796,9 @@ class MultiPlayerWindow(QDialog):
                 info['ready'] = False
                 changed = True
         if changed:
-            # 只更新状态标签，不重建整个表格
-            for row_widgets in self._slot_rows:
-                status_lbl = row_widgets.get('status')
-                if status_lbl:
-                    self._set_status_icon(status_lbl, 'in_progress')
+            # 普通玩家和观察者共用同一份 ready 状态，统一刷新以避免
+            # 错误清除房主图标或遗漏观察者的状态图标。
+            self._refresh_player_grid()
         self._update_start_button_state()
         if changed:
             self._broadcast_player_list()
@@ -3220,7 +3216,9 @@ class MultiPlayerWindow(QDialog):
                     country_combo.show()
                     country_label.hide()
                     country_combo.blockSignals(True)
-                    country_combo.setEnabled(has_ai and host_can_edit)
+                    # 空槽位也允许房主预设 AI 配置。玩家离开或转为观察者
+                    # 后，该行会恢复为空槽位，预设控件仍需保持可编辑。
+                    country_combo.setEnabled(host_can_edit)
                     if saved_cfg:
                         idx = country_combo.findText(saved_cfg.get('country', '随机'))
                         country_combo.setCurrentIndex(idx if idx >= 0 else 0)
@@ -3251,7 +3249,7 @@ class MultiPlayerWindow(QDialog):
                     color_combo.show()
                     color_label.hide()
                     color_combo.blockSignals(True)
-                    color_combo.setEnabled(has_ai and host_can_edit)
+                    color_combo.setEnabled(host_can_edit)
                     if saved_cfg:
                         target_color = saved_cfg.get('color', '随机')
                         found_idx = 0
@@ -3288,7 +3286,7 @@ class MultiPlayerWindow(QDialog):
                 # 小队
                 team_combo = row_widgets['team']
                 team_combo.blockSignals(True)
-                team_combo.setEnabled(has_ai and host_can_edit)
+                team_combo.setEnabled(host_can_edit)
                 if saved_cfg:
                     idx = team_combo.findText(saved_cfg.get('team', '无'))
                     team_combo.setCurrentIndex(idx if idx >= 0 else 0)
@@ -3300,7 +3298,7 @@ class MultiPlayerWindow(QDialog):
                 # 位置
                 pos_combo = row_widgets['position']
                 pos_combo.blockSignals(True)
-                pos_combo.setEnabled(has_ai and host_can_edit)
+                pos_combo.setEnabled(host_can_edit)
                 expected_count = maxplayers + 1
                 if pos_combo.count() != expected_count:
                     pos_combo.clear()
@@ -3631,6 +3629,7 @@ class MultiPlayerWindow(QDialog):
         elif self._is_host:
             # 房主直接广播
             self._broadcast_player_list()
+            self._reset_all_ready_states()
 
     def _is_ai_slot_control(self, widget):
         """Return whether a signal sender belongs to an unassigned AI row."""
@@ -4149,9 +4148,6 @@ class MultiPlayerWindow(QDialog):
                 for config in self._collect_ai_slot_configs()
                 if config.get('slot', '无') != '无'
             ]
-            observer_count = sum(bool(p['config'].get('is_spectator', False)) for p in players)
-            if len(players) - observer_count < 2:
-                raise ValueError('至少需要两名参战玩家')
             for player in players:
                 player['config']['is_spectator'] = bool(player['config'].get('is_spectator', False))
             if len(players) < 2:
@@ -4426,6 +4422,7 @@ class MultiPlayerWindow(QDialog):
         self._broadcast_settings()
         self._update_broadcaster_info()
         self._update_start_button_state()
+        self._reset_all_ready_states()
 
     def _on_slot_type_changed(self):
         """slot_combo变更时（无/AI难度切换），刷新该行其他控件的启用状态并广播"""
@@ -4436,6 +4433,7 @@ class MultiPlayerWindow(QDialog):
         self._broadcast_settings()
         self._update_broadcaster_info()
         self._update_start_button_state()
+        self._reset_all_ready_states()
 
     def _collect_ai_slot_configs(self):
         """收集当前所有AI槽位的配置（从统一 _slot_rows 中筛选出空/AI行），携带行索引"""
