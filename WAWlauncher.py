@@ -1535,8 +1535,18 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         return self._waw_global_data_window
 
     def closeEvent(self, event):
+        shutdown_started_at = time.perf_counter()
+
+        def log_shutdown_timing(step, started_at):
+            elapsed_ms = (time.perf_counter() - started_at) * 1000
+            log_info(
+                f'[ShutdownTiming] step={step} elapsed_ms={elapsed_ms:.1f}',
+                force=True,
+            )
+
         log_info('[WAWlauncher_1.32.py] closeEvent: 启动器关闭事件触发', force=True)
         # 保存强制窗口化设置
+        step_started_at = time.perf_counter()
         with open(self.force_windowed_path, 'w') as f:
             if self.ui.checkBox.isChecked():
                 f.write('1')
@@ -1550,22 +1560,30 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             self.user_config.set('enable_frameless_window', 1)
         else:
             self.user_config.set('enable_frameless_window', 0)
+        log_shutdown_timing('save_window_settings', step_started_at)
         
         # 关闭时统一保存用户配置
         log_info('[WAWlauncher_1.32.py] closeEvent: 保存用户配置', force=True)
+        step_started_at = time.perf_counter()
         self.user_config.save_if_dirty()
+        log_shutdown_timing('save_user_config', step_started_at)
 
         # 仅清理当前目录的服务和网卡，避免关闭一份启动器影响同机另一份。
+        step_started_at = time.perf_counter()
         try:
             from launcher_lib.core.helpers import cleanup_current_edge_resources
             cleanup_current_edge_resources()
         except Exception as exc:
             log_warning(f'[WAWlauncher_1.32.py] closeEvent: 联机资源清理失败 - {exc}')
+        log_shutdown_timing('cleanup_current_edge_resources', step_started_at)
         
+        step_started_at = time.perf_counter()
         if self.game_thread.isRunning():
             self.game_thread.stop()
+        log_shutdown_timing('game_detect_thread_stop', step_started_at)
 
         # 直接终止后台线程，不等待（避免关闭时卡顿）
+        step_started_at = time.perf_counter()
         for t in [self.my_thread, self.init_thread, self.detect_online_thread, self.online_thread]:
             try:
                 if t is not None and t.isRunning():
@@ -1573,8 +1591,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                     t.terminate()
             except Exception as e:
                 log_warning(f'[WAWlauncher_1.32.py] closeEvent: 终止线程时出错 - {e}')
+        log_shutdown_timing('terminate_background_threads', step_started_at)
 
         # 关闭离线 WIKI 本地 HTTP 服务器
+        step_started_at = time.perf_counter()
         if getattr(self, '_wiki_server', None) is not None:
             try:
                 self._wiki_server.shutdown()
@@ -1582,17 +1602,26 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 self._wiki_server = None
             except Exception as e:
                 log_warning(f'[WAWlauncher_1.32.py] closeEvent: 关闭 WIKI 服务器时出错 - {e}')
+        log_shutdown_timing('wiki_server_shutdown', step_started_at)
 
         # 以防万一，恢复tmp文件
+        step_started_at = time.perf_counter()
         base_name = self.paths.start_game_cn_exe
         tmp_name = base_name + '.tmp'
         if not os.path.exists(base_name) and os.path.exists(tmp_name):
             os.rename(tmp_name, base_name)
+        log_shutdown_timing('restore_tmp_exe', step_started_at)
+
         # 关闭时检查是否有下载任务进行中
+        step_started_at = time.perf_counter()
         if not self._game_update_closing_cleanup():
+            log_shutdown_timing('update_download_guard', step_started_at)
+            log_shutdown_timing('total_cancelled', shutdown_started_at)
             event.ignore()
             return
+        log_shutdown_timing('update_download_guard', step_started_at)
 
+        step_started_at = time.perf_counter()
         if self.update_window is not None:
             self.update_window.close()
         if self.resolusion_setting_window is not None:
@@ -1612,18 +1641,26 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             self._waw_database_window.close()
         if self._waw_global_data_window is not None:
             self._waw_global_data_window.close()
+        log_shutdown_timing('close_secondary_windows', step_started_at)
+
+        step_started_at = time.perf_counter()
         if self._singleplayer_window is not None:
             try:
                 self._singleplayer_window.game_start_requested.disconnect()
             except TypeError:
                 pass
             self._singleplayer_window.close()
+        log_shutdown_timing('close_singleplayer_window', step_started_at)
+
+        step_started_at = time.perf_counter()
         if self._multiplayer_window is not None:
             try:
                 self._multiplayer_window.game_start_requested.disconnect()
             except TypeError:
                 pass
             self._multiplayer_window.close()
+        log_shutdown_timing('close_multiplayer_window', step_started_at)
+        log_shutdown_timing('total', shutdown_started_at)
         log_info('[WAWlauncher_1.32.py] closeEvent: 启动器关闭完成', force=True)
 
     # ============================================================

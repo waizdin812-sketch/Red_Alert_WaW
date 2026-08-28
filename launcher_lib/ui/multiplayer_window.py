@@ -4539,31 +4539,51 @@ class MultiPlayerWindow(QDialog):
 
     def _cleanup_room(self):
         """清理房间资源"""
+        cleanup_started_at = time.perf_counter()
+
+        def log_cleanup_timing(step, started_at):
+            elapsed_ms = (time.perf_counter() - started_at) * 1000
+            logging.info(
+                '[ShutdownTiming] component=multiplayer step=%s elapsed_ms=%.1f',
+                step,
+                elapsed_ms,
+            )
+
         logging.info('[MultiPlayerWindow] 清理房间资源...')
+        step_started_at = time.perf_counter()
         self._is_in_room = False
         self._stop_ping_timer()
         self._my_ready = False
         if hasattr(self, '_btn_create_room'):
             self._btn_create_room.setEnabled(True)
         self._room_players.clear()
+        log_cleanup_timing('prepare_room_cleanup', step_started_at)
 
         # 停止语音
+        step_started_at = time.perf_counter()
         self._stop_voice_chat()
+        log_cleanup_timing('voice_stop', step_started_at)
 
         if self._room_broadcaster:
+            step_started_at = time.perf_counter()
             self._room_broadcaster.stop()
             self._room_broadcaster.wait(2000)
             self._room_broadcaster = None
+            log_cleanup_timing('room_broadcaster_stop_wait', step_started_at)
 
         if self._room_server:
+            step_started_at = time.perf_counter()
             self._room_server.stop()
             self._room_server.wait(2000)
             self._room_server = None
+            log_cleanup_timing('room_server_stop_wait', step_started_at)
 
         if self._room_client:
+            step_started_at = time.perf_counter()
             self._room_client.stop()
             self._room_client.wait(2000)
             self._room_client = None
+            log_cleanup_timing('room_client_stop_wait', step_started_at)
 
         # 停止游戏进程监控定时器
         if hasattr(self, '_game_proc_timer') and self._game_proc_timer is not None:
@@ -4584,6 +4604,7 @@ class MultiPlayerWindow(QDialog):
         self._current_room_maxplayers = 8
         # 离开房间后恢复控件为可用状态（防止下次创建房间时仍处于只读）
         self._set_room_controls_readonly(False)
+        log_cleanup_timing('room_cleanup_total', cleanup_started_at)
 
     # ============================================================
     # 语音功能
@@ -4783,18 +4804,39 @@ class MultiPlayerWindow(QDialog):
 
     def closeEvent(self, event):
         """窗口关闭时清理"""
+        shutdown_started_at = time.perf_counter()
+
+        def log_shutdown_timing(step, started_at):
+            elapsed_ms = (time.perf_counter() - started_at) * 1000
+            logging.info(
+                '[ShutdownTiming] component=multiplayer step=%s elapsed_ms=%.1f',
+                step,
+                elapsed_ms,
+            )
+
         logging.info('[MultiPlayerWindow] 窗口关闭，清理所有网络资源...')
         # 停止网络状态监控定时器
+        step_started_at = time.perf_counter()
         if hasattr(self, '_net_check_timer') and self._net_check_timer is not None:
             self._net_check_timer.stop()
             self._net_check_timer = None
+        log_shutdown_timing('network_monitor_stop', step_started_at)
+
+        step_started_at = time.perf_counter()
         self._cleanup_room()
+        log_shutdown_timing('room_cleanup', step_started_at)
+
         if self._game_lobby_discovery:
+            step_started_at = time.perf_counter()
             self._game_lobby_discovery.stop()
             self._game_lobby_discovery.wait(2000)
             self._game_lobby_discovery = None
+            log_shutdown_timing('game_lobby_discovery_stop_wait', step_started_at)
         if hasattr(self, '_room_discovery') and self._room_discovery:
+            step_started_at = time.perf_counter()
             self._room_discovery.stop()
             self._room_discovery.wait(2000)
             self._room_discovery = None
+            log_shutdown_timing('room_discovery_stop_wait', step_started_at)
+        log_shutdown_timing('total', shutdown_started_at)
         super().closeEvent(event)
