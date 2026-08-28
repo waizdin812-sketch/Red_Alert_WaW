@@ -1285,13 +1285,13 @@ class MultiPlayerWindow(QDialog):
             'QWidget#observerStatusContainer { border: 2px solid #550000; border-radius: 4px; }')
         self._observer_names_label.setMinimumHeight(COMBO_HEIGHT - 7)
         self._observer_names_layout = QHBoxLayout(self._observer_names_label)
-        self._observer_names_layout.setContentsMargins(6, 0, 6, 0)
+        self._observer_names_layout.setContentsMargins(6, 2, 6, 2)
         self._observer_names_layout.setSpacing(12)
         self._observer_names_layout.addStretch()
         observer_layout.addWidget(observer_title)
         observer_layout.addWidget(self._observer_names_label, stretch=1)
         config_layout.addWidget(observer_row)
-        config_layout.addSpacing(3)
+        config_layout.addSpacing(10)
 
         # 下半部分：三个 slider 同一行（与单人游戏一致）
         sliders_row = QWidget()
