@@ -452,6 +452,22 @@ class MultiPlayerWindow(QDialog):
     # 信号：用户开始游戏时发射，父窗口据此启动 GameDetectThread（一次性模式）
     game_start_requested = pyqtSignal(dict)
 
+    def paintEvent(self, event):
+        # The lobby intentionally remains transparent; only the room view
+        # uses the shared single-player background image.
+        if not hasattr(self, '_stacked') or self._stacked.currentIndex() != 1:
+            return
+        painter = QPainter(self)
+        if not hasattr(self, '_options_bg_pixmap'):
+            root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+            self._options_bg_pixmap = QPixmap(os.path.join(root, 'image', 'optionsbg.png'))
+        if not self._options_bg_pixmap.isNull():
+            painter.setRenderHint(QPainter.SmoothPixmapTransform)
+            painter.drawPixmap(self.rect(), self._options_bg_pixmap)
+        else:
+            painter.fillRect(self.rect(), QColor(MAIN_BG))
+        painter.end()
+
     def __init__(self, parent=None, map_value=None, csf_value=None,
                  country_mapping=None, mix_lang=None, mix99=None, player_name='', display_name='',
                  n2n_ip=None):
@@ -558,9 +574,10 @@ class MultiPlayerWindow(QDialog):
         # 居中显示
         self.move(_avail.x() + (_avail.width() - _w) // 2,
                   _avail.y() + (_avail.height() - _h) // 2)
-        self.setStyleSheet(f"background-color: {MAIN_BG};")
+        self.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
 
         self._init_ui()
+        self._stacked.currentChanged.connect(lambda _index: self.update())
 
         self._set_lobby_connection_state(self._lobby_connected)
 
