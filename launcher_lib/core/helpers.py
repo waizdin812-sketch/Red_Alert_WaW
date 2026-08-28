@@ -657,15 +657,41 @@ def release_ip(adapter_name):
     logging.info(res.stdout)
 
 
-# 清除edge.exe
+def cleanup_current_edge_resources(server_name=None):
+    """Stop/delete only this launcher instance's n2n service and adapter."""
+    if window is None:
+        return
+    service_name = getattr(window, '_edge_service_name', None)
+    if not service_name and server_name:
+        service_name = window.get_server_name(server_name)
+    if service_name:
+        if getattr(window, 'online_server_level', 0) != 0:
+            service_name = service_name + '_' + str(window.online_server_level)
+        try:
+            subrun(f'nssm stop {service_name}', text=True, shell=True)
+            removed = subrun(f'nssm remove {service_name} confirm', text=True, shell=True)
+            if removed.returncode != 0:
+                subrun(f'sc delete {service_name}', text=True, shell=True)
+            logging.info(f'已停止并删除当前联机服务 {service_name}')
+        except Exception as exc:
+            logging.warning(f'清理当前联机服务 {service_name} 失败: {exc}')
+
+    adapter_name = getattr(window, '_edge_adapter_name', None)
+    if adapter_name:
+        try:
+            subrun(f'netsh interface ipv4 set address "{adapter_name}" dhcp',
+                   text=True, shell=True)
+            logging.info(f'已释放当前联机网卡 {adapter_name}')
+        except Exception as exc:
+            logging.warning(f'释放当前联机网卡 {adapter_name} 失败: {exc}')
+    window._edge_service_name = None
+    window._edge_adapter_name = None
+    window.online_server_level = 0
+
+
+# 清除当前启动器的 edge.exe / NSSM 服务
 def terminate_edge_process_gracefully(server_name):
-    server_name = getattr(window, '_edge_service_name', window.get_server_name(server_name))
-    if window.online_server_level != 0:
-        server_name = server_name + '_' + str(window.online_server_level)
-    cmd = f'nssm stop {server_name}'
-    res = subrun(cmd, text=True, shell=True)
-    if res.returncode == 0:
-        logging.info(f'已断开连接 {server_name}.')
+    cleanup_current_edge_resources(server_name)
 
 
 # 初始化相关适配器[虚拟网卡]的ip[清空]
@@ -918,19 +944,21 @@ def establish_server(server_name, server_ip, level=0, adapter_name=None):
     device_arg = f' -d "{adapter_name}"' if adapter_name else ''
     AppParameters = f'-c SJZHBCM1 -l {server_ip}{device_arg} -x 1 -I "{name}_{random_number}" -E -z2'
 
-    if server_name == 'SJZHWAW2':
+    if base_server_name.startswith('SJZHWAW2_'):
         AppParameters = f'-c SJZHBCM2 -l {server_ip}{device_arg} -x 1 -I "{name}_{random_number}" -E -z2'
-    elif server_name == 'SJZHWAW3':
+    elif base_server_name.startswith('SJZHWAW3_'):
         AppParameters = f'-c SJZHBCM3 -l {server_ip}{device_arg} -x 1 -I "{name}_{random_number}" -E -z2'
-    elif server_name == 'SJZHWAW4':
+    elif base_server_name.startswith('SJZHWAW4_'):
         AppParameters = f'-c SJZHBCM4 -l {server_ip}{device_arg} -x 1 -I "{name}_{random_number}" -E -z2'
-    elif server_name == 'SJZHWAWxyz':
+    elif base_server_name.startswith('SJZHWAWxyz_'):
         AppParameters = f'-c RA2WAWN -l {server_ip}{device_arg} -x 1 -I "{name}_{random_number}" -E -z2'
     logging.info(f'联机命令：edge {AppParameters}')
     AppStdout = os.path.join(AppDirectory, 'server_error.txt')
     logging.info(f'联机日志输出路径：{AppStdout}')
     AppEnvironmentExtra = 'PATH=C:\Windows\System32'
     runcmd1 = f'nssm install {server_name} edge.exe Application {Application_path} AppDirectory {AppDirectory} AppParameters {AppParameters}'
+    runcmd_application = f'nssm set {server_name} Application "{Application_path}"'
+    runcmd_directory = f'nssm set {server_name} AppDirectory "{AppDirectory}"'
     logging.info(runcmd1)
     runcmd2 = f'nssm set {server_name} AppStdout {AppStdout}'
     logging.info(runcmd2)
@@ -974,11 +1002,16 @@ def establish_server(server_name, server_ip, level=0, adapter_name=None):
         else:
             subrun(runcmd3)
             subrun(runcmd4)
-    runcmd5 = f'nssm start {server_name}'
     runcmd6 = f'nssm set {server_name} AppParameters {AppParameters}'
+    # A service is system-wide, unlike the copied launcher directory. Refresh
+    # all per-instance fields on every launch before starting it.
+    subrun(runcmd_application, shell=True)
+    subrun(runcmd_directory, shell=True)
     subrun(runcmd2, shell=True)
     subrun(runcmd3, shell=True)
+    subrun(runcmd4, shell=True)
     subrun(runcmd6, shell=True)
+    runcmd5 = f'nssm start {server_name}'
     logging.info('正在开启服务')
     runres = subrun(runcmd5, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, shell=True)
     logging.info(runres.stderr)
@@ -991,6 +1024,7 @@ def establish_server(server_name, server_ip, level=0, adapter_name=None):
             logging.critical('联机失败')
     else:
         logging.critical('联机成功')
+        window._edge_adapter_name = adapter_name
         return level
 
 

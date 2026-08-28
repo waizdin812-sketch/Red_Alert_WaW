@@ -1230,11 +1230,15 @@ class GameMixin:
             label.setMaximumSize(QtCore.QSize(min(16777215, 2 * scalew * origin_size.width()), min(16777215, 2 * scaleh * origin_size.height())))
 
     def get_server_name(self, key):
+        from launcher_lib.core.n2n_service_identity import service_instance_suffix
+
         key = key.replace('官方服务器', '')
         key = key.replace('服务器', '')
         key = key.replace('区', '')
         key = key.replace('小鸭子', 'xyz')
-        key  = 'SJZH' + key
+        key = 'SJZH' + key
+        install_dir = getattr(self, 'realpath', os.getcwd())
+        key = f'{key}_{service_instance_suffix(install_dir)}'
         return key
 
     def _init_screen_and_dpi(self):

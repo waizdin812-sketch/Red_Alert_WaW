@@ -1536,33 +1536,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
     def closeEvent(self, event):
         log_info('[WAWlauncher_1.32.py] closeEvent: 启动器关闭事件触发', force=True)
-        def stop_server(server_name):
-            checkcmd = f'nssm status {server_name}'
-            result = subrun(
-                checkcmd, stdout=subprocess.PIPE, text=True, shell=True)
-            code = result.returncode
-            output = result.stdout
-            if code != 0:
-                return 0
-            if code == 0 and ('SERVICE_RUNNING' in output or 'SERVICE_PAUSED' in output):  #服务正在运行中
-                logging.info(f'检测到{server_name}服务正在运行中，正在关闭...')
-                stopcmd = f'nssm stop {server_name}'
-                subrun(stopcmd, shell=True)
-                logging.info(f'已关闭{server_name}服务')
-            return 1
-
-        ulist = []
-        for key in self.online_mapping:
-            ulist.append(key)
-
-        for key in ulist:
-            server_name = self.get_server_name(key) 
-            stop_server(server_name)
-            for i in range(1, 5):
-                temp_sn = server_name + f'_{i}'
-                label = stop_server(temp_sn)
-                if label == 0: # 说明之后的服务都没有
-                    break
         # 保存强制窗口化设置
         with open(self.force_windowed_path, 'w') as f:
             if self.ui.checkBox.isChecked():
@@ -1582,11 +1555,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] closeEvent: 保存用户配置', force=True)
         self.user_config.save_if_dirty()
 
-        # 退出时按用户要求统一清理 WAW 联机服务和 TAP/TUN 网卡；
-        # 连接过程中不执行，避免影响同机运行的其他启动器实例。
+        # 仅清理当前目录的服务和网卡，避免关闭一份启动器影响同机另一份。
         try:
-            from launcher_lib.core.helpers import reset_all_network_resources
-            reset_all_network_resources()
+            from launcher_lib.core.helpers import cleanup_current_edge_resources
+            cleanup_current_edge_resources()
         except Exception as exc:
             log_warning(f'[WAWlauncher_1.32.py] closeEvent: 联机资源清理失败 - {exc}')
         
