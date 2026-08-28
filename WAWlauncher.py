@@ -920,9 +920,20 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             widget.setCentralWidget(saved_content)
 
         container = QWidget()
-        container.setStyleSheet(
-            'background-color: #0d0d1a;'  # 与原窗口深色主题匹配，防止白底露出
+        is_multiplayer_page = (
+            embed_page is getattr(self, '_multiplayer_embed_page', None)
         )
+        if is_multiplayer_page:
+            # The multiplayer room paints optionsbg.png itself.  A solid
+            # embed surface here would cover that background like a canvas.
+            container.setStyleSheet('background-color: transparent;')
+            embed_page.setStyleSheet('background-color: transparent;')
+            container.setAutoFillBackground(False)
+            embed_page.setAutoFillBackground(False)
+        else:
+            container.setStyleSheet(
+                'background-color: #0d0d1a;'  # 与原窗口深色主题匹配，防止白底露出
+            )
         container_layout = QVBoxLayout(container)
         container_layout.setContentsMargins(0, 0, 0, 0)
         container_layout.setSpacing(0)

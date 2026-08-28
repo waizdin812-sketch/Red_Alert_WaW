@@ -1,0 +1,242 @@
+# -*- coding: utf-8 -*-
+"""Shared access to resources stored in Westwood MIX containers."""
+
+from __future__ import annotations
+
+import io
+import logging
+import os
+import struct
+import time
+import wave
+import weakref
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict, Iterable, Mapping, Optional, Sequence, Tuple
+
+from launcher_lib.utils.basereader import MixReader
+
+
+_IMA_STEP_TABLE = (
+    7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31,
+    34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130,
+    143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449,
+    494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411,
+    1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660,
+    4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493,
+    10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385,
+    24623, 27086, 29794, 32767,
+)
+_IMA_INDEX_TABLE = (-1, -1, -1, -1, 2, 4, 6, 8) * 2
+
+
+@dataclass(frozen=True)
+class AudioIndexEntry:
+    name: str
+    offset: int
+    size: int
+    sample_rate: int
+    flags: int
+    chunk_size: int
+
+
+class MixAudioLibrary:
+    """Read and decode the audio.idx/audio.bag pair nested in langmd.mix."""
+
+    def __init__(self, mix_reader: MixReader):
+        audio_mix = self._open_nested_mix(mix_reader, 'audiomd.mix')
+        idx_entry = self._find_entry(audio_mix, 'audio.idx')
+        bag_entry = self._find_entry(audio_mix, 'audio.bag')
+        idx_data = bytes(audio_mix.data[idx_entry.offset:idx_entry.offset + idx_entry.size])
+        self._bag_data = memoryview(audio_mix.data)[
+            bag_entry.offset:bag_entry.offset + bag_entry.size]
+        self.entries = self._parse_index(idx_data, len(self._bag_data))
+        self._wav_cache: Dict[str, bytes] = {}
+
+    @staticmethod
+    def _find_entry(reader: MixReader, name: str):
+        entry = reader.hash_map.get(reader.filename_to_key(name))
+        if entry is None:
+            raise KeyError(f'{name} not found in MIX')
+        return entry
+
+    @classmethod
+    def _open_nested_mix(cls, reader: MixReader, name: str) -> MixReader:
+        entry = cls._find_entry(reader, name)
+        # A memoryview avoids copying the complete 74 MB audiomd.mix payload.
+        data = memoryview(reader.data)[entry.offset:entry.offset + entry.size]
+        return MixReader(data)
+
+    @staticmethod
+    def _parse_index(data: bytes, bag_size: int) -> Dict[str, AudioIndexEntry]:
+        if len(data) < 12:
+            raise ValueError('audio.idx header is truncated')
+        magic, version, count = struct.unpack_from('<4sII', data, 0)
+        if magic != b'GABA' or version not in (1, 2):
+            raise ValueError(f'unsupported audio.idx header: {magic!r}, version={version}')
+        entry_size = 32 if version == 1 else 36
+        expected_size = 12 + count * entry_size
+        if expected_size > len(data):
+            raise ValueError('audio.idx entries are truncated')
+
+        entries = {}
+        for index in range(count):
+            offset = 12 + index * entry_size
+            raw_name = data[offset:offset + 16].split(b'\0', 1)[0]
+            name = raw_name.decode('ascii', errors='ignore').lower()
+            sample_offset, size, sample_rate, flags = struct.unpack_from(
+                '<IIII', data, offset + 16)
+            chunk_size = struct.unpack_from('<I', data, offset + 32)[0] if version == 2 else 0
+            if sample_offset < 0 or size < 0 or sample_offset + size > bag_size:
+                raise ValueError(f'audio sample {name!r} points outside audio.bag')
+            entries[name] = AudioIndexEntry(
+                name, sample_offset, size, sample_rate, flags, chunk_size)
+        return entries
+
+    def wav_bytes(self, name: str) -> bytes:
+        key = name.lower().removesuffix('.wav')
+        cached = self._wav_cache.get(key)
+        if cached is not None:
+            return cached
+        entry = self.entries.get(key)
+        if entry is None:
+            raise KeyError(f'audio sample {name!r} not found')
+        encoded = bytes(self._bag_data[entry.offset:entry.offset + entry.size])
+        pcm, channels, sample_width = self._decode_sample(entry, encoded)
+        wav_data = self._build_wav(pcm, entry.sample_rate, channels, sample_width)
+        self._wav_cache[key] = wav_data
+        return wav_data
+
+    @staticmethod
+    def _decode_sample(entry: AudioIndexEntry, data: bytes) -> Tuple[bytes, int, int]:
+        # The game uses flags 2/3 for 8-bit PCM and 6/7 for 16-bit PCM.
+        if entry.flags in (2, 3):
+            return data, 2 if entry.flags & 1 else 1, 1
+        if entry.flags in (6, 7):
+            return data, 2 if entry.flags & 1 else 1, 2
+        # Flags 12 is mono IMA ADPCM. ChunkSize is the encoded block size and
+        # each block starts with a fresh four-byte predictor header.
+        if entry.flags == 12:
+            block_size = entry.chunk_size or len(data)
+            pcm_blocks = [
+                _decode_ima_adpcm_mono(data[offset:offset + block_size])
+                for offset in range(0, len(data), block_size)
+            ]
+            return b''.join(pcm_blocks), 1, 2
+        raise ValueError(
+            f'unsupported audio encoding flags={entry.flags} for {entry.name!r}')
+
+    @staticmethod
+    def _build_wav(pcm: bytes, sample_rate: int, channels: int, sample_width: int) -> bytes:
+        output = io.BytesIO()
+        with wave.open(output, 'wb') as wav_file:
+            wav_file.setnchannels(channels)
+            wav_file.setsampwidth(sample_width)
+            wav_file.setframerate(sample_rate)
+            wav_file.writeframes(pcm)
+        return output.getvalue()
+
+
+def _decode_ima_adpcm_mono(data: bytes) -> bytes:
+    if len(data) < 4:
+        raise ValueError('IMA ADPCM sample is missing its block header')
+    predictor = struct.unpack_from('<h', data, 0)[0]
+    step_index = data[2]
+    if step_index > 88:
+        raise ValueError(f'invalid IMA ADPCM step index: {step_index}')
+    samples = [predictor]
+    for value in data[4:]:
+        for nibble in (value & 0x0F, value >> 4):
+            step = _IMA_STEP_TABLE[step_index]
+            delta = step >> 3
+            if nibble & 1:
+                delta += step >> 2
+            if nibble & 2:
+                delta += step >> 1
+            if nibble & 4:
+                delta += step
+            predictor += -delta if nibble & 8 else delta
+            predictor = max(-32768, min(32767, predictor))
+            step_index = max(0, min(88, step_index + _IMA_INDEX_TABLE[nibble]))
+            samples.append(predictor)
+    return struct.pack(f'<{len(samples)}h', *samples)
+
+
+_AUDIO_LIBRARY_CACHE = weakref.WeakKeyDictionary()
+
+
+def get_mix_audio_library(mix_lang: Optional[MixReader] = None) -> MixAudioLibrary:
+    """Return a cached audio library backed by langmd.mix."""
+    owns_reader = False
+    if mix_lang is None:
+        path = Path('langmd.mix')
+        if not path.exists():
+            raise FileNotFoundError(path)
+        mix_lang = MixReader(path.read_bytes())
+        owns_reader = True
+    library = _AUDIO_LIBRARY_CACHE.get(mix_lang)
+    if library is None:
+        started = time.perf_counter()
+        library = MixAudioLibrary(mix_lang)
+        _AUDIO_LIBRARY_CACHE[mix_lang] = library
+        logging.info(
+            '[MixResources] 音频索引加载完成 samples=%d elapsed_ms=%.1f',
+            len(library.entries), (time.perf_counter() - started) * 1000)
+    # A fallback reader has no caller keeping it alive, so retain it through
+    # the library. Normal launcher-owned readers remain weakly cached.
+    if owns_reader:
+        library._owned_mix_reader = mix_lang
+    return library
+
+
+def load_mix_wav_bytes(mix_lang: MixReader, names: Iterable[str]) -> Dict[str, bytes]:
+    library = get_mix_audio_library(mix_lang)
+    return {name: library.wav_bytes(name) for name in dict.fromkeys(names)}
+
+
+def create_qt_sound_pools(
+        owner,
+        mix_lang: MixReader,
+        sound_names: Sequence[str],
+        fallback_paths: Optional[Sequence[str]] = None,
+        pool_size: int = 4,
+        volume: int = 60):
+    """Create QMediaPlayer pools backed by in-memory WAV data from MIX.
+
+    Returns ``(pools, buffers)``. The caller must retain the buffers for as
+    long as the players exist. Existing loose WAV paths are used only if MIX
+    extraction fails, so they can be removed after the new path is verified.
+    """
+    from PyQt5 import QtCore, QtMultimedia
+    from PyQt5.QtCore import QUrl
+
+    fallback_paths = fallback_paths or ()
+    pools = []
+    buffers = []
+    wav_by_name: Mapping[str, bytes] = {}
+    try:
+        wav_by_name = load_mix_wav_bytes(mix_lang, sound_names)
+    except Exception:
+        logging.exception('[MixResources] 从 MIX 加载界面音效失败，将使用本地 WAV')
+
+    for sound_index, name in enumerate(sound_names):
+        pool = []
+        wav_data = wav_by_name.get(name)
+        fallback = fallback_paths[sound_index] if sound_index < len(fallback_paths) else ''
+        for _ in range(pool_size):
+            player = QtMultimedia.QMediaPlayer(owner)
+            player.setVolume(volume)
+            if wav_data:
+                buffer = QtCore.QBuffer(player)
+                buffer.setData(QtCore.QByteArray(wav_data))
+                buffer.open(QtCore.QIODevice.ReadOnly)
+                player.setMedia(QtMultimedia.QMediaContent(), buffer)
+                buffers.append(buffer)
+            elif fallback:
+                absolute_path = os.path.abspath(fallback)
+                if os.path.exists(absolute_path):
+                    player.setMedia(
+                        QtMultimedia.QMediaContent(QUrl.fromLocalFile(absolute_path)))
+            pool.append(player)
+        pools.append(pool)
+    return pools, buffers

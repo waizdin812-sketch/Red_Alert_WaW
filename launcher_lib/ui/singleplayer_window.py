@@ -31,6 +31,7 @@ from PyQt5.QtGui import QPixmap, QImage, QFont, QColor, QPainter, QIcon, QPen, Q
 import subprocess
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, decode_format5, draw_waypoints_on_full_map
+from launcher_lib.utils.mix_resources import create_qt_sound_pools
 from launcher_lib.core.logger import log_info
 from launcher_lib.core.singleplayer_slots import (
     _ai_house_numbers,
@@ -784,7 +785,14 @@ class SinglePlayerWindow(QDialog):
 
         # 音效播放器池（每个音效4个播放器轮换，避免mp3解码延迟导致音效丢失）
         # 音效1=下拉框, 2=地图列表, 3=单选框, 4=slider, 5=按钮
-        _SOUND_FILES = [
+        _SOUND_NAMES = [
+            'uacbopen',  # 音效1：下拉框
+            'utab',      # 音效2：地图列表
+            'umenucl1',  # 音效3：单选框
+            'umenucl1',  # 音效4：slider
+            'umenscol',  # 音效5：按钮
+        ]
+        _SOUND_FALLBACK_FILES = [
             os.path.join('src', 'music', 'sound', 'dropdown.wav'),  # 音效1：下拉框
             os.path.join('src', 'music', 'sound', 'utab.wav'),   # 音效2：地图列表
             os.path.join('src', 'music', 'sound', 'umenucl1.wav'),   # 音效3：单选框
@@ -793,20 +801,17 @@ class SinglePlayerWindow(QDialog):
         ]
         _POOL_SIZE = 4  # 每个音效的播放器数量
         self._sound_pools = []   # list of list: [[p0,p1,p2,p3], [p0,p1,p2,p3], ...]
+        self._sound_buffers = []  # QMediaPlayer 异步读取期间必须保持 QBuffer 存活
         self._sound_pool_idx = [0, 0, 0, 0, 0]  # 每个音效当前轮到哪个播放器
         try:
-            from PyQt5 import QtMultimedia
-            from PyQt5.QtCore import QUrl
-            for sf in _SOUND_FILES:
-                pool = []
-                abs_path = os.path.abspath(sf)
-                for _ in range(_POOL_SIZE):
-                    p = QtMultimedia.QMediaPlayer()
-                    p.setVolume(60)
-                    if os.path.exists(abs_path):
-                        p.setMedia(QtMultimedia.QMediaContent(QUrl.fromLocalFile(abs_path)))
-                    pool.append(p)
-                self._sound_pools.append(pool)
+            self._sound_pools, self._sound_buffers = create_qt_sound_pools(
+                self,
+                self.mix_lang,
+                _SOUND_NAMES,
+                fallback_paths=_SOUND_FALLBACK_FILES,
+                pool_size=_POOL_SIZE,
+                volume=60,
+            )
         except Exception as _e:
             logging.warning(f'[SinglePlayerWindow] 音效初始化失败: {_e}')
         self._sound_players = []  # 兼容旧代码（不再使用）

@@ -48,6 +48,7 @@ from launcher_lib.core.mp_spawn_config import (
 from launcher_lib.core.voice_chat import VoiceChatManager, VOICE_UDP_PORT, PYAUDIO_AVAILABLE
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, draw_waypoints_on_full_map
+from launcher_lib.utils.mix_resources import create_qt_sound_pools
 
 # 从公共样式模块导入遭遇战样式和数据
 from launcher_lib.ui.singleplayer_window import (
@@ -87,6 +88,16 @@ QGroupBox::title {{
     font-family: \"{LAUNCHER_LABEL_FONT}\";
 }}
 """
+# The room page uses an image background.  Keep the group borders and titles,
+# but let the image show through the structural group-box surfaces.
+ROOM_TRANSPARENT_GROUPBOX_STYLE = ROOM_GROUPBOX_STYLE + """
+QGroupBox {
+    background-color: transparent;
+}
+"""
+# Player-grid refresh code uses this room-local name so all states retain the
+# standard combo appearance while the room surface stays independent.
+ROOM_COMBO_STYLE = RA_COMBO_STYLE
 LOBBY_BUTTON_STYLE = f"""
 QPushButton {{
     font: 10pt \"{LAUNCHER_LABEL_FONT}\";
@@ -297,6 +308,27 @@ class PingWidget(QLabel):
             color = '#00cc44' if ms <= 80 else ('#ffcc00' if ms <= 200 else '#ff2222')
         self.setStyleSheet(f'color: {color}; font-size: 10pt;')
         self.setToolTip('延迟: ' + ('超时' if ms < 0 else f'{ms} ms'))
+
+
+class RoomBackgroundPage(QWidget):
+    """Room-page surface that paints the shared skirmish background behind widgets."""
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        # Do not inherit the launcher's window-color fill.  paintEvent below
+        # paints this full surface with optionsbg.png on every update.
+        self.setAutoFillBackground(False)
+        self.setAttribute(Qt.WA_OpaquePaintEvent)
+        root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+        self._background_pixmap = QPixmap(os.path.join(root, 'image', 'optionsbg.png'))
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        if self._background_pixmap.isNull():
+            painter.fillRect(self.rect(), QColor(MAIN_BG))
+        else:
+            painter.setRenderHint(QPainter.SmoothPixmapTransform)
+            painter.drawPixmap(self.rect(), self._background_pixmap)
+        painter.end()
 
 
 class SoundComboBox(QComboBox):
@@ -542,31 +574,35 @@ class MultiPlayerWindow(QDialog):
 
         # 音效播放器池（每个音效4个播放器轮换，避免mp3解码延迟导致音效丢失）
         # 音效1=下拉框, 2=地图列表, 3=单选框, 4=slider, 5=按钮
-        _SOUND_FILES = [
+        _SOUND_NAMES = [
+            'uacbopen',  # 音效1：下拉框
+            'utab',      # 音效2：地图列表
+            'umenucl1',  # 音效3：单选框
+            'umenucl1',  # 音效4：slider
+            'umenscol',  # 音效5：按钮
+        ]
+        _SOUND_FALLBACK_FILES = [
             os.path.join('src', 'music', 'sound', 'dropdown.wav'),  # 音效1：下拉框
-            os.path.join('src', 'music', 'sound', 'dropdown.wav'),   # 音效2：地图列表
+            os.path.join('src', 'music', 'sound', 'utab.wav'),   # 音效2：地图列表
             os.path.join('src', 'music', 'sound', 'umenucl1.wav'),   # 音效3：单选框
-            os.path.join('src', 'music', 'sound', '1.wav'),   # 音效4：slider
+            os.path.join('src', 'music', 'sound', 'umenucl1.wav'),   # 音效4：slider
             os.path.join('src', 'music', 'sound', 'umenscol.wav'),   # 音效5：按钮
         ]
         _POOL_SIZE = 4  # 每个音效的播放器数量
         self._sound_pools = []   # list of list: [[p0,p1,p2,p3], ...]
+        self._sound_buffers = []  # QMediaPlayer 异步读取期间必须保持 QBuffer 存活
         self._sound_pool_idx = [0, 0, 0, 0, 0]  # 每个音效当前轮到哪个播放器
         self._sound_players = []  # 兼容旧代码（不再使用）
         self._sound_idx = 0
         try:
-            from PyQt5 import QtMultimedia
-            from PyQt5.QtCore import QUrl
-            for sf in _SOUND_FILES:
-                pool = []
-                abs_path = os.path.abspath(sf)
-                for _ in range(_POOL_SIZE):
-                    p = QtMultimedia.QMediaPlayer()
-                    p.setVolume(60)
-                    if os.path.exists(abs_path):
-                        p.setMedia(QtMultimedia.QMediaContent(QUrl.fromLocalFile(abs_path)))
-                    pool.append(p)
-                self._sound_pools.append(pool)
+            self._sound_pools, self._sound_buffers = create_qt_sound_pools(
+                self,
+                self.mix_lang,
+                _SOUND_NAMES,
+                fallback_paths=_SOUND_FALLBACK_FILES,
+                pool_size=_POOL_SIZE,
+                volume=60,
+            )
         except Exception as _e:
             logging.warning(f'[MultiPlayerWindow] 音效初始化失败: {_e}')
 
@@ -777,6 +813,8 @@ class MultiPlayerWindow(QDialog):
         main_layout.setContentsMargins(0, 0, 0, 0)
 
         self._stacked = QStackedWidget()
+        self._stacked.setStyleSheet("QStackedWidget { background: transparent; border: none; }")
+        self._stacked.setAutoFillBackground(False)
         main_layout.addWidget(self._stacked)
 
         # 页面0：大厅
@@ -1072,13 +1110,14 @@ class MultiPlayerWindow(QDialog):
 
     def _create_room_page(self):
         """创建房间页面（复用 SinglePlayerWindow 的布局风格）"""
-        page = QWidget()
+        page = RoomBackgroundPage()
         main_layout = QHBoxLayout(page)
         main_layout.setContentsMargins(10, 10, 10, 10)
         main_layout.setSpacing(10)
 
         # ========== 左侧：地图选择 ==========
         left_widget = QWidget()
+        left_widget.setStyleSheet("background: transparent;")
         left_layout = QVBoxLayout(left_widget)
         left_layout.setContentsMargins(0, 0, 0, 0)
 
@@ -1089,6 +1128,7 @@ class MultiPlayerWindow(QDialog):
 
         # 游戏模式筛选
         mode_row = QWidget()
+        mode_row.setStyleSheet("background: transparent;")
         mode_row_layout = QHBoxLayout(mode_row)
         mode_row_layout.setContentsMargins(0, 0, 0, 0)
         mode_row_layout.setSpacing(6)
@@ -1108,6 +1148,7 @@ class MultiPlayerWindow(QDialog):
 
         # 人数筛选
         player_row = QWidget()
+        player_row.setStyleSheet("background: transparent;")
         player_row_layout = QHBoxLayout(player_row)
         player_row_layout.setContentsMargins(0, 0, 0, 0)
         player_row_layout.setSpacing(6)
@@ -1138,7 +1179,7 @@ class MultiPlayerWindow(QDialog):
         # ------ 左下方：聊天窗口 ------
         chat_group = QGroupBox("聊天")
         chat_group.setFont(QFont(LAUNCHER_LABEL_FONT, 10, QFont.Bold))
-        chat_group.setStyleSheet(ROOM_GROUPBOX_STYLE)
+        chat_group.setStyleSheet(ROOM_TRANSPARENT_GROUPBOX_STYLE)
         chat_layout = QVBoxLayout(chat_group)
         chat_layout.setContentsMargins(5, 15, 5, 5)
 
@@ -1165,6 +1206,7 @@ class MultiPlayerWindow(QDialog):
 
         # ========== 右侧：配置 + 玩家列表 + 地图预览 ==========
         right_widget = QWidget()
+        right_widget.setStyleSheet("background: transparent;")
         right_layout = QVBoxLayout(right_widget)
         right_layout.setContentsMargins(0, 0, 0, 0)
         right_layout.setSpacing(8)
@@ -1186,11 +1228,13 @@ class MultiPlayerWindow(QDialog):
         # ------ 玩家与AI配置 + 游戏选项（合并为一个GroupBox，与单人游戏布局一致）------
         config_group = QGroupBox()
         config_group.setFont(QFont(LAUNCHER_LABEL_FONT, 12, QFont.Bold))
-        config_group.setStyleSheet(ROOM_GROUPBOX_STYLE + "\nQGroupBox { margin-top: 0px; padding-top: 0px; }")
+        config_group.setStyleSheet(
+            ROOM_TRANSPARENT_GROUPBOX_STYLE + "\nQGroupBox { margin-top: 0px; padding-top: 0px; }")
         config_layout = QVBoxLayout(config_group)
         config_layout.setContentsMargins(0, 0, 0, 0)
         config_layout.setSpacing(0)
         config_header_widget = QWidget()
+        config_header_widget.setStyleSheet("background: transparent;")
         config_header = QHBoxLayout(config_header_widget)
         config_header.setContentsMargins(0, 0, 0, 0)
         config_title = QLabel("玩家与AI配置")
@@ -1204,6 +1248,7 @@ class MultiPlayerWindow(QDialog):
 
         # 玩家表格（使用 QGridLayout）
         self._player_grid_container = QWidget()
+        self._player_grid_container.setStyleSheet("background: transparent;")
         self._player_grid = QGridLayout(self._player_grid_container)
         self._player_grid.setContentsMargins(22, 0, 9, 9)
         self._player_grid.setSpacing(2)
@@ -1244,6 +1289,7 @@ class MultiPlayerWindow(QDialog):
 
         # 右侧复选框列（与单人游戏一致）
         checks_widget = QWidget()
+        checks_widget.setStyleSheet("background: transparent;")
         checks_layout = QVBoxLayout(checks_widget)
         checks_layout.setContentsMargins(6, 0, 6, 4)
         checks_layout.setSpacing(4)
@@ -1265,6 +1311,7 @@ class MultiPlayerWindow(QDialog):
 
         # 上半部分：左侧玩家表格 + 右侧复选框（水平并排，与单人一致）
         horiz_widget = QWidget()
+        horiz_widget.setStyleSheet("background: transparent;")
         horiz_layout = QHBoxLayout(horiz_widget)
         horiz_layout.setContentsMargins(0, 0, 0, 0)
         horiz_layout.setSpacing(8)
@@ -1273,6 +1320,7 @@ class MultiPlayerWindow(QDialog):
         config_layout.addWidget(horiz_widget)
 
         observer_row = QWidget()
+        observer_row.setStyleSheet("background: transparent;")
         observer_layout = QHBoxLayout(observer_row)
         observer_layout.setContentsMargins(22, 0, 300, 0)
         observer_layout.setSpacing(8)
@@ -1295,6 +1343,7 @@ class MultiPlayerWindow(QDialog):
 
         # 下半部分：三个 slider 同一行（与单人游戏一致）
         sliders_row = QWidget()
+        sliders_row.setStyleSheet("background: transparent;")
         sliders_row_layout = QHBoxLayout(sliders_row)
         sliders_row_layout.setContentsMargins(0, 0, 300, 0)
         sliders_row_layout.setSpacing(12)
@@ -1369,7 +1418,7 @@ class MultiPlayerWindow(QDialog):
         # ------ 地图预览（独占右下角）------
         preview_group = QGroupBox("地图预览")
         preview_group.setFont(QFont(LAUNCHER_LABEL_FONT, 12, QFont.Bold))
-        preview_group.setStyleSheet(ROOM_GROUPBOX_STYLE)
+        preview_group.setStyleSheet(ROOM_TRANSPARENT_GROUPBOX_STYLE)
         preview_layout = QVBoxLayout(preview_group)
         preview_layout.setContentsMargins(5, 5, 5, 5)
 
@@ -1382,7 +1431,8 @@ class MultiPlayerWindow(QDialog):
         self._room_map_preview_label = QLabel(room_preview_container)
         self._room_map_preview_label.setAlignment(Qt.AlignCenter)
         self._room_map_preview_label.setMinimumSize(200, 150)
-        self._room_map_preview_label.setStyleSheet(f"background-color: #1a1a2e; border-radius: 4px; color: #888; font-size: 11pt;")
+        self._room_map_preview_label.setStyleSheet(
+            "background-color: #1a1a2e; border-radius: 4px; color: #888; font-size: 11pt;")
         self._room_map_preview_label.setText("选择地图后显示预览")
         self._room_map_preview_label.setCursor(Qt.ArrowCursor)
         self._room_map_preview_label.mousePressEvent = self._on_room_preview_mouse_press
@@ -2355,7 +2405,7 @@ class MultiPlayerWindow(QDialog):
                     Qt.SmoothTransformation
                 )
                 self._room_map_preview_label.setPixmap(scaled)
-                self._room_map_preview_label.setStyleSheet(f"background-color: #1a1a2e; border-radius: 4px;")
+                self._room_map_preview_label.setStyleSheet("background-color: #1a1a2e; border-radius: 4px;")
             # 延迟一帧执行，确保布局已完成渲染，size() 返回真实尺寸
             QTimer.singleShot(0, _do_scale)
         else:
@@ -2833,7 +2883,7 @@ class MultiPlayerWindow(QDialog):
             # AI难度 combo（AI槽位时显示，房主专用）
             slot_combo = SoundComboBox(_p)
             slot_combo.set_sound_func(self._play_sound)
-            slot_combo.setStyleSheet(RA_COMBO_STYLE)
+            slot_combo.setStyleSheet(ROOM_COMBO_STYLE)
             slot_combo.addItems(['无', '士官：初出茅庐', '中校：久经沙场', '冷酷：困难上将'])
             slot_combo.activated.connect(lambda: self._play_sound(1))
             slot_combo.currentIndexChanged.connect(lambda: self._on_slot_type_changed())
@@ -2843,7 +2893,7 @@ class MultiPlayerWindow(QDialog):
             # ---- 第1列：国家 combo（自己用）+ label（他人/AI用） ----
             country_combo = SoundComboBox(_p)
             country_combo.set_sound_func(self._play_sound)
-            country_combo.setStyleSheet(RA_COMBO_STYLE)
+            country_combo.setStyleSheet(ROOM_COMBO_STYLE)
             country_combo.setIconSize(QSize(48, 30))
             country_combo.addItem('随机')
             for c in self.country_list[1:]:
@@ -2865,7 +2915,7 @@ class MultiPlayerWindow(QDialog):
             # ---- 第2列：颜色 combo（自己用）+ label（他人/AI用） ----
             color_combo = SoundComboBox(_p)
             color_combo.set_sound_func(self._play_sound)
-            color_combo.setStyleSheet(RA_COMBO_STYLE)
+            color_combo.setStyleSheet(ROOM_COMBO_STYLE)
             try:
                 color_combo.setIconSize(QSize(60, 36))
             except Exception:
@@ -2896,7 +2946,7 @@ class MultiPlayerWindow(QDialog):
             # ---- 第3列：小队 ----
             team_combo = SoundComboBox(_p)
             team_combo.set_sound_func(self._play_sound)
-            team_combo.setStyleSheet(RA_COMBO_STYLE)
+            team_combo.setStyleSheet(ROOM_COMBO_STYLE)
             team_combo.addItems(['无', 'A', 'B', 'C', 'D'])
             team_combo.activated.connect(lambda: self._play_sound(1))
             team_combo.currentIndexChanged.connect(lambda: self._on_my_config_changed())
@@ -2907,7 +2957,7 @@ class MultiPlayerWindow(QDialog):
             # ---- 第4列：位置 ----
             pos_combo = SoundComboBox(_p)
             pos_combo.set_sound_func(self._play_sound)
-            pos_combo.setStyleSheet(RA_COMBO_STYLE)
+            pos_combo.setStyleSheet(ROOM_COMBO_STYLE)
             pos_combo.addItem('随机')
             for i in range(1, 9):
                 pos_combo.addItem(str(i))
@@ -3061,9 +3111,9 @@ class MultiPlayerWindow(QDialog):
                 slot_combo.blockSignals(False)
                 slot_combo.show()
                 if is_me:
-                    slot_combo.setStyleSheet(RA_COMBO_STYLE + ' QComboBox { color: #FFD400; font-weight: bold; }')
+                    slot_combo.setStyleSheet(ROOM_COMBO_STYLE + ' QComboBox { color: #FFD400; font-weight: bold; }')
                 else:
-                    slot_combo.setStyleSheet(RA_COMBO_STYLE)
+                    slot_combo.setStyleSheet(ROOM_COMBO_STYLE)
 
                 # 国家：自己用可操作combo，他人用禁用combo（保持外框显示，彩色国旗）
                 current_country = config.get('country', '随机')
@@ -3083,9 +3133,9 @@ class MultiPlayerWindow(QDialog):
                 country_combo.setEnabled(True)
                 _set_combo_readonly(country_combo, not can_edit)
                 if not can_edit:
-                    country_combo.setStyleSheet(RA_COMBO_STYLE + ' QComboBox { color: #808080; }')
+                    country_combo.setStyleSheet(ROOM_COMBO_STYLE + ' QComboBox { color: #808080; }')
                 else:
-                    country_combo.setStyleSheet(RA_COMBO_STYLE)
+                    country_combo.setStyleSheet(ROOM_COMBO_STYLE)
 
                 # 颜色：自己用可操作combo，他人用禁用combo（保持外框显示，彩色色块）
                 current_color = config.get('color', '随机')
@@ -3104,9 +3154,9 @@ class MultiPlayerWindow(QDialog):
                 color_combo.setEnabled(True)
                 _set_combo_readonly(color_combo, not can_edit)
                 if not can_edit:
-                    color_combo.setStyleSheet(RA_COMBO_STYLE + ' QComboBox { color: #808080; }')
+                    color_combo.setStyleSheet(ROOM_COMBO_STYLE + ' QComboBox { color: #808080; }')
                 else:
-                    color_combo.setStyleSheet(RA_COMBO_STYLE)
+                    color_combo.setStyleSheet(ROOM_COMBO_STYLE)
                 # 供互斥计算使用
                 color_label._color_val = current_color if current_color else '随机'
 
@@ -3159,7 +3209,7 @@ class MultiPlayerWindow(QDialog):
                 idx = slot_combo.findText(slot_val)
                 slot_combo.setCurrentIndex(idx if idx >= 0 else 0)  # 找不到则默认"无"(index=0)
                 slot_combo.blockSignals(False)
-                slot_combo.setStyleSheet(RA_COMBO_STYLE)
+                slot_combo.setStyleSheet(ROOM_COMBO_STYLE)
 
                 has_ai = (slot_combo.currentText() != '无')
 
@@ -3179,7 +3229,7 @@ class MultiPlayerWindow(QDialog):
                     else:
                         country_combo.setCurrentIndex(0)
                     country_combo.blockSignals(False)
-                    country_combo.setStyleSheet(RA_COMBO_STYLE)
+                    country_combo.setStyleSheet(ROOM_COMBO_STYLE)
                 else:
                     # 客户端视角：用禁用的 combo 显示（缩小图标尺寸以同时显示国旗+国家名）
                     country_label.hide()
@@ -3195,7 +3245,7 @@ class MultiPlayerWindow(QDialog):
                     country_combo.setEnabled(True)
                     _set_combo_readonly(country_combo, True)
                     country_combo.blockSignals(False)
-                    country_combo.setStyleSheet(RA_COMBO_STYLE + ' QComboBox { color: #808080; }')
+                    country_combo.setStyleSheet(ROOM_COMBO_STYLE + ' QComboBox { color: #808080; }')
                 # 颜色（AI用label显示，房主可通过combo编辑）
                 color_combo = row_widgets['color_combo']
                 color_label = row_widgets['color_label']
@@ -3216,7 +3266,7 @@ class MultiPlayerWindow(QDialog):
                     else:
                         color_combo.setCurrentIndex(0)
                     color_combo.blockSignals(False)
-                    color_combo.setStyleSheet(RA_COMBO_STYLE)
+                    color_combo.setStyleSheet(ROOM_COMBO_STYLE)
                 else:
                     # 客户端视角：AI行和空行都用禁用的 combo 显示，保持 UI 一致
                     color_label.hide()
@@ -3236,7 +3286,7 @@ class MultiPlayerWindow(QDialog):
                     color_combo.setEnabled(True)
                     _set_combo_readonly(color_combo, True)
                     color_combo.blockSignals(False)
-                    color_combo.setStyleSheet(RA_COMBO_STYLE + ' QComboBox { color: #808080; }')
+                    color_combo.setStyleSheet(ROOM_COMBO_STYLE + ' QComboBox { color: #808080; }')
 
                 # 小队
                 team_combo = row_widgets['team']
@@ -3248,7 +3298,7 @@ class MultiPlayerWindow(QDialog):
                 else:
                     team_combo.setCurrentIndex(0)
                 team_combo.blockSignals(False)
-                team_combo.setStyleSheet(RA_COMBO_STYLE)
+                team_combo.setStyleSheet(ROOM_COMBO_STYLE)
 
                 # 位置
                 pos_combo = row_widgets['position']
@@ -3266,7 +3316,7 @@ class MultiPlayerWindow(QDialog):
                 else:
                     pos_combo.setCurrentIndex(0)
                 pos_combo.blockSignals(False)
-                pos_combo.setStyleSheet(RA_COMBO_STYLE)
+                pos_combo.setStyleSheet(ROOM_COMBO_STYLE)
 
                 # 状态列：显示"🤖 AI"或"空"
                 status_label = row_widgets['status']
@@ -3283,7 +3333,7 @@ class MultiPlayerWindow(QDialog):
             else:
                 # ---- 超出 maxplayers 的行：显示但全部禁用（保持8行固定，UI不跳动）----
                 # 超出行 combo 使用暗灰色边框，与可操作行区分
-                DISABLED_ROW_COMBO_STYLE = RA_COMBO_STYLE + ' QComboBox { border-color: #3a3a3a; }'
+                DISABLED_ROW_COMBO_STYLE = ROOM_COMBO_STYLE + ' QComboBox { border-color: #3a3a3a; }'
                 row_widgets['name'].hide()
                 row_widgets['name'].hide()
                 row_widgets['slot_combo'].show()
