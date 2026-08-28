@@ -1318,6 +1318,18 @@ class PlayinfoSystem(QMainWindow):
                 return key
             if value == str(display) or value.casefold() == str(display).casefold():
                 return key
+
+        # Some newer records were uploaded with the launcher's localized
+        # country name (for example ``苏维埃北非``) instead of the rules key
+        # (``Africans``).  Resolve those aliases to the same canonical key so
+        # old and new records participate in identical filters/statistics.
+        try:
+            from launcher_lib.core.config import PathConfig
+            for localized, info in PathConfig().country_mapping.items():
+                if value == localized and info.get('eng') in self.country_map:
+                    return info['eng']
+        except Exception:
+            pass
         return value
 
     def _country_display_name(self, country):
@@ -1357,7 +1369,7 @@ class PlayinfoSystem(QMainWindow):
             
             if selected[1] == 'all':
                 map_flag = 1
-            elif selected[1] == data['map_index']:
+            elif selected[1] == str(data.get('map_index', '')).strip():
                 map_flag = 1
     
             if selected[2] == 'all':
@@ -1559,7 +1571,12 @@ class PlayinfoSystem(QMainWindow):
                         continue
             # ===== 地图 =====
             if map_ != "全部地图":
-                if self.map_map.get(case.get("map_index"), "") != map_:
+                # Cloud/slim records may deserialize the index as int while
+                # map_map uses string keys (and legacy records use strings).
+                # Normalize before lookup so selecting a map never drops all
+                # otherwise matching records.
+                map_index = case.get("map_index", "")
+                if self.map_map.get(str(map_index).strip(), "") != map_:
                     continue
 
             # ===== 难度 =====
