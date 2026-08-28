@@ -530,6 +530,7 @@ class MultiPlayerWindow(QDialog):
         self._available_rooms = {}  # 大厅中发现的可用房间
         self._preview_cache = {}  # 地图预览缓存
         self._mix_maps = None  # expandmd96.mix 的 MixReader 实例
+        self._player_grid_widths_locked = False
 
         # 加载游戏模式
         self.battle_modes = {}
@@ -1232,9 +1233,12 @@ class MultiPlayerWindow(QDialog):
         # 设置每列的伸缩比例（与单人游戏一致，多出状态列）
         # 列索引: 0=玩家,1=国家,2=颜色,3=小队,4=位置,5=状态
         try:
-            stretches = [10, 14, 4, 7, 7, 6, 8, 7]
+            stretches = [10, 14, 4, 7, 7, 0, 0, 0]
             for i, s in enumerate(stretches):
                 self._player_grid.setColumnStretch(i, s)
+            self._player_grid.setColumnMinimumWidth(5, 30)
+            self._player_grid.setColumnMinimumWidth(6, 44)
+            self._player_grid.setColumnMinimumWidth(7, 56)
         except Exception:
             pass
 
@@ -1279,7 +1283,7 @@ class MultiPlayerWindow(QDialog):
         self._observer_names_label.setObjectName('observerStatusContainer')
         self._observer_names_label.setStyleSheet(
             'QWidget#observerStatusContainer { border: 2px solid #550000; border-radius: 4px; }')
-        self._observer_names_label.setMinimumHeight(COMBO_HEIGHT - 10)
+        self._observer_names_label.setMinimumHeight(COMBO_HEIGHT - 7)
         self._observer_names_layout = QHBoxLayout(self._observer_names_label)
         self._observer_names_layout.setContentsMargins(6, 0, 6, 0)
         self._observer_names_layout.setSpacing(12)
@@ -1287,6 +1291,7 @@ class MultiPlayerWindow(QDialog):
         observer_layout.addWidget(observer_title)
         observer_layout.addWidget(self._observer_names_label, stretch=1)
         config_layout.addWidget(observer_row)
+        config_layout.addSpacing(3)
 
         # 下半部分：三个 slider 同一行（与单人游戏一致）
         sliders_row = QWidget()
@@ -1706,6 +1711,7 @@ class MultiPlayerWindow(QDialog):
         self._connect_settings_signals()
 
         self._stacked.setCurrentIndex(1)
+        QTimer.singleShot(0, self._lock_player_grid_widths)
         if callable(self._show_room_callback):
             self._show_room_callback()
         self._add_chat_system_msg("您创建了房间，等待其他玩家加入...")
@@ -1786,6 +1792,7 @@ class MultiPlayerWindow(QDialog):
 
         self._populate_room_map_list()
         self._stacked.setCurrentIndex(1)
+        QTimer.singleShot(0, self._lock_player_grid_widths)
         self._add_chat_system_msg("正在连接到房间...")
 
     def _on_leave_room(self):
@@ -2914,16 +2921,19 @@ class MultiPlayerWindow(QDialog):
             # ---- 第5列：状态 ----
             status_label = QLabel('', _p)
             status_label.setAlignment(Qt.AlignCenter)
+            status_label.setFixedWidth(30)
             self._player_grid.addWidget(status_label, row_idx, 5)
             widgets['status'] = status_label
 
             cpu_label = QLabel('0', _p)
             cpu_label.setAlignment(Qt.AlignCenter)
             cpu_label.setStyleSheet('color: #ffffff; font-size: 10pt;')
+            cpu_label.setFixedWidth(44)
             self._player_grid.addWidget(cpu_label, row_idx, 6)
             widgets['cpu'] = cpu_label
 
             ping_widget = PingWidget(_p)
+            ping_widget.setFixedWidth(56)
             self._player_grid.addWidget(ping_widget, row_idx, 7)
             widgets['ping'] = ping_widget
 
@@ -2933,6 +2943,29 @@ class MultiPlayerWindow(QDialog):
                     w.hide()
 
             self._slot_rows.append(widgets)
+
+    def _lock_player_grid_widths(self):
+        """Freeze the initially rendered slot widths across row state changes."""
+        if self._player_grid_widths_locked:
+            return
+        if not self._player_grid_container.isVisible():
+            QTimer.singleShot(20, self._lock_player_grid_widths)
+            return
+        widths = [self._player_grid.cellRect(1, column).width() for column in range(5)]
+        if any(width <= 0 for width in widths):
+            QTimer.singleShot(20, self._lock_player_grid_widths)
+            return
+        for row_widgets in self._slot_rows:
+            for keys, width in (
+                (('name', 'slot_combo'), widths[0]),
+                (('country_combo', 'country_label'), widths[1]),
+                (('color_combo', 'color_label'), widths[2]),
+                (('team',), widths[3]),
+                (('position',), widths[4]),
+            ):
+                for key in keys:
+                    row_widgets[key].setFixedWidth(width)
+        self._player_grid_widths_locked = True
 
     # 状态图标路径
     _STATUS_ICON_OK   = os.path.join('image', 'statusOk.png')
@@ -3243,8 +3276,9 @@ class MultiPlayerWindow(QDialog):
                     row_widgets['ping'].set_ping(0)
                 else:
                     self._set_status_icon(status_label, 'none')
-                    row_widgets['cpu'].setText('0')
-                    row_widgets['ping'].set_ping(0)
+                    row_widgets['cpu'].clear()
+                    row_widgets['ping'].clear()
+                    row_widgets['ping'].setToolTip('')
 
             else:
                 # ---- 超出 maxplayers 的行：显示但全部禁用（保持8行固定，UI不跳动）----
@@ -3295,7 +3329,9 @@ class MultiPlayerWindow(QDialog):
                 row_widgets['status'].setText('—')
                 row_widgets['status'].setStyleSheet('color: #333333; font-size: 10pt;')
                 row_widgets['status'].show()
-                row_widgets['ping'].set_ping(0)
+                row_widgets['cpu'].clear()
+                row_widgets['ping'].clear()
+                row_widgets['ping'].setToolTip('')
 
         # 重新计算颜色/位置唯一性
         try:
