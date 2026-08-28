@@ -86,7 +86,10 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
                          _ip=item.get('ip', '')) for pid, item in
                     ((item.get('player_id'), item) for item in players)]
     participants += [dict(item, _id=None, _name='AI', _ip='') for item in ai_players]
-    positions = _positions(participants, settings.get('map_maxplayers', len(participants)), rng)
+    observers = [i for i, config in enumerate(participants) if config.get('is_spectator', False)]
+    combatants = [i for i in range(len(participants)) if i not in observers]
+    positions = _positions([participants[i] for i in combatants], settings.get('map_maxplayers', len(combatants)), rng)
+    position_by_participant = dict(zip(combatants, positions))
     if seed is None:
         seed = rng.randint(0, 2 ** 31 - 1)
     if game_id is None:
@@ -112,17 +115,20 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
     host_ip = settings.get('host_ip', '127.0.0.1')
     for local_index, local in enumerate(players):
         local_pid = local.get('player_id')
-        human_order = [i for i in range(len(players)) if i == local_index] + [
-            i for i in range(len(players)) if i != local_index]
-        order = human_order + list(range(len(players), len(participants)))
+        local_is_observer = local_index in observers
+        human_order = [i for i in range(len(players)) if i == local_index and i not in observers] + [
+            i for i in range(len(players)) if i != local_index and i not in observers]
+        order = human_order + [i for i in range(len(players), len(participants)) if i not in observers]
+        multi_offset = len(observers)
+        local_spectator = 'True' if local_is_observer else 'False'
         lines = [
             '[Settings]', f'Name={local.get("name", local_pid)}',
             f'Scenario={settings.get("scenario", "spawnmap.ini")}',
             f'UIGameMode={settings.get("mode_display", "标准")}',
             f'UIMapName={settings.get("map_name", "")}',
             f'MapID={settings.get("map_section", "")}',
-            f'PlayerCount={len(players)}', f'Side={countries[local_index]}',
-            'IsSpectator=False', f'Color={colors[local_index]}',
+            f'PlayerCount={len(combatants)}', f'Side={countries[local_index]}',
+            f'IsSpectator={local_spectator}', f'Color={colors[local_index]}',
             'CustomLoadScreen=Resources/l600s11.pcx', f'AIPlayers={len(ai_players)}',
             f'Seed={seed}', 'DeterministicRNG=No', f'DeterministicRNGSeed={seed}',
             'FrameSendRate=2', 'Protocol=0', f'GameID={game_id}',
@@ -149,13 +155,13 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
         lines += ['', '[Tunnel]',
             f'Ip={host_ip}', 'Port=50000', '', '[HouseCountries]',
         ]
-        for house, participant in enumerate(order, 1):
-            if house == 1:
+        for house, participant in enumerate(order, multi_offset + 1):
+            if house == multi_offset + 1:
                 continue
             lines.append(f'Multi{house}={countries[participant]}')
         lines += ['', '[HouseColors]']
-        for house, participant in enumerate(order, 1):
-            if house > 1:
+        for house, participant in enumerate(order, multi_offset + 1):
+            if house > multi_offset + 1:
                 lines.append(f'Multi{house}={colors[participant]}')
         lines += ['', '[HouseHandicaps]']
         difficulty = {
@@ -163,12 +169,12 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
             '中校：久经沙场': 1,
             '士官：初出茅庐': 2,
         }
-        for house, participant in enumerate(order, 1):
-            if house > 1:
+        for house, participant in enumerate(order, multi_offset + 1):
+            if house > multi_offset + 1:
                 value = difficulty.get(participants[participant].get('slot'), 0)
                 lines.append(f'Multi{house}={value}')
         groups = {}
-        for house, participant in enumerate(order, 1):
+        for house, participant in enumerate(order, multi_offset + 1):
             team = teams[participant]
             if team not in ('', '无', '随机'):
                 groups.setdefault(team, []).append(house)
@@ -182,13 +188,14 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
                     lines.append(f'HouseAlly{word}={ally - 1}')
                 lines.append('')
         lines.append('[SpawnLocations]')
-        for house, participant in enumerate(order, 1):
-            lines.append(f'Multi{house}={positions[participant] - 1}')
+        for house, participant in enumerate(order, multi_offset + 1):
+            lines.append(f'Multi{house}={position_by_participant[participant] - 1}')
         lines.append('')
         other = 1
-        for participant in order[1:len(players)]:
+        for participant in [i for i in range(len(players)) if i != local_index]:
             lines += [f'[Other{other}]', f'Name={participants[participant]["_name"]}',
-                      f'Side={countries[participant]}', 'IsSpectator=False',
+                      f'Side={countries[participant]}',
+                      f'IsSpectator={"True" if participant in observers else "False"}',
                       f'Color={colors[participant]}',
                       f'Ip={participants[participant]["_ip"] or host_ip}', 'Port=50000', '']
             other += 1

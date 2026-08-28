@@ -542,9 +542,13 @@ class RoomServer(QThread):
 
     @staticmethod
     def _valid_player_config(config):
-        if not isinstance(config, dict) or set(config) - {'country', 'color', 'team', 'position'}:
+        if not isinstance(config, dict) or set(config) - {'country', 'color', 'team', 'position', 'is_spectator'}:
             return False
         for key, value in config.items():
+            if key == 'is_spectator':
+                if not isinstance(value, bool):
+                    return False
+                continue
             if not isinstance(value, str) or len(value) > 64:
                 return False
             if key == 'team' and value not in {'无', '随机', 'A', 'B', 'C', 'D'}:

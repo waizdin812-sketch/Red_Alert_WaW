@@ -1358,8 +1358,8 @@ class MultiPlayerWindow(QDialog):
         checks_layout.setSpacing(4)
 
         self._option_checks = {}
-        check_options = ['快速游戏', '基地重新部署', '升级工具箱', '超级武器', '于盟友基地建设', '自动维修建筑', '多位工程师']
-        check_defaults = [True, True, False, False, True, True, True]
+        check_options = ['快速游戏', '基地重新部署', '升级工具箱', '超级武器', '于盟友基地建设', '自动维修建筑', '多位工程师', '观察者']
+        check_defaults = [True, True, False, False, True, True, True, False]
         for name, default in zip(check_options, check_defaults):
             cb = QCheckBox(name)
             cb.setChecked(default)
@@ -1367,6 +1367,8 @@ class MultiPlayerWindow(QDialog):
             cb.setFont(QFont(LAUNCHER_LABEL_FONT, 13))
             cb.stateChanged.connect(lambda _: self._play_sound(3))
             self._option_checks[name] = cb
+            if name == '观察者':
+                cb.toggled.connect(self._on_my_config_changed)
             checks_layout.addWidget(cb)
         checks_layout.addStretch()
 
@@ -1378,6 +1380,22 @@ class MultiPlayerWindow(QDialog):
         horiz_layout.addWidget(self._player_grid_container, stretch=3)
         horiz_layout.addWidget(checks_widget, stretch=1)
         config_layout.addWidget(horiz_widget)
+
+        observer_row = QWidget()
+        observer_layout = QHBoxLayout(observer_row)
+        observer_layout.setContentsMargins(22, 0, 300, 0)
+        observer_layout.setSpacing(8)
+        observer_title = QLabel('观察者:')
+        observer_title.setStyleSheet(f'color: {LAUNCHER_LABEL_COLOR};')
+        observer_title.setFont(QFont(LAUNCHER_LABEL_FONT, 11))
+        self._observer_names_label = QLabel('')
+        self._observer_names_label.setStyleSheet(
+            'QLabel { color: #FFD400; border: 2px solid #550000; '
+            'border-radius: 4px; padding: 0 4px; }')
+        self._observer_names_label.setMinimumHeight(COMBO_HEIGHT - 10)
+        observer_layout.addWidget(observer_title)
+        observer_layout.addWidget(self._observer_names_label, stretch=1)
+        config_layout.addWidget(observer_row)
 
         # 下半部分：三个 slider 同一行（与单人游戏一致）
         sliders_row = QWidget()
@@ -1947,6 +1965,8 @@ class MultiPlayerWindow(QDialog):
             logging.info(f'[MultiPlayerWindow] 玩家配置更新: {name} (id={player_id}) '
                          f'config={config}')
             self._room_players[player_id]['config'] = config
+            self._update_observer_slot_assignment(
+                player_id, config.get('is_spectator', False))
             self._refresh_player_grid()
             # 广播给其他玩家
             self._broadcast_player_list()
@@ -1964,7 +1984,8 @@ class MultiPlayerWindow(QDialog):
             return None
         if position != '随机' and position not in {str(value) for value in range(1, 9)}:
             return None
-        return {'country': country, 'color': color, 'team': team, 'position': position}
+        return {'country': country, 'color': color, 'team': team, 'position': position,
+                'is_spectator': bool(config.get('is_spectator', False))}
 
     def _on_player_ready_changed(self, player_id, ready):
         """玩家准备状态变更（房主收到）"""
@@ -2067,7 +2088,8 @@ class MultiPlayerWindow(QDialog):
             'ai_slots': self._collect_ai_slot_configs(),
         }
         for name, cb in self._option_checks.items():
-            settings['options'][name] = cb.isChecked()
+            if name != '观察者':
+                settings['options'][name] = cb.isChecked()
         return settings
 
     def _update_broadcaster_info(self):
@@ -2152,18 +2174,29 @@ class MultiPlayerWindow(QDialog):
             }
         if self._my_player_id in self._room_players:
             self._my_ready = bool(self._room_players[self._my_player_id].get('ready', False))
+            observer_box = self._option_checks.get('观察者')
+            if observer_box is not None:
+                observer_box.blockSignals(True)
+                observer_box.setChecked(bool(self._room_players[self._my_player_id].get('config', {}).get('is_spectator', False)))
+                observer_box.blockSignals(False)
             self._btn_ready.setText("取消准备" if self._my_ready else "准备")
             self._btn_ready.setStyleSheet(UNREADY_BUTTON_STYLE if self._my_ready else READY_BUTTON_STYLE)
         # 按广播中携带的 slot_index 还原槽位分配，保持与房主一致
         self._slot_assignments = [None] * 8
         for p in players:
             si = p.get('slot_index', -1)
-            if 0 <= si < 8:
+            if not p.get('config', {}).get('is_spectator', False) and 0 <= si < 8:
                 self._slot_assignments[si] = p['player_id']
             # 兼容旧版本（没有 slot_index 字段时按顺序填）
         if all(self._slot_assignments[i] is None for i in range(len(players))):
-            for i, p in enumerate(players[:8]):
-                self._slot_assignments[i] = p['player_id']
+            next_slot = 0
+            for p in players:
+                if p.get('config', {}).get('is_spectator', False):
+                    continue
+                if next_slot >= 8:
+                    break
+                self._slot_assignments[next_slot] = p['player_id']
+                next_slot += 1
         # 确保 _current_room_maxplayers 与最新 settings 同步，
         # 避免 settings 尚未到达时用默认值 8 计算 active_ai_slots 导致行数错误
         if hasattr(self, '_room_settings') and self._room_settings:
@@ -2974,7 +3007,8 @@ class MultiPlayerWindow(QDialog):
         for row_idx_0, row_widgets in enumerate(self._slot_rows):
             # 判断该行是否分配给了真人玩家（统一使用 _slot_assignments，客户端已通过 slot_index 正确还原）
             assigned_pid = self._slot_assignments[row_idx_0] if row_idx_0 < len(self._slot_assignments) else None
-            if assigned_pid is not None and assigned_pid in self._room_players:
+            if (assigned_pid is not None and assigned_pid in self._room_players
+                    and not self._room_players[assigned_pid].get('config', {}).get('is_spectator', False)):
                 # ---- 真人行 ----
                 pid = assigned_pid
                 info = self._room_players[pid]
@@ -3271,6 +3305,11 @@ class MultiPlayerWindow(QDialog):
             self._recompute_uniques()
         except Exception:
             pass
+        observer_names = [
+            info.get('name', pid) for pid, info in self._room_players.items()
+            if info.get('config', {}).get('is_spectator', False)
+        ]
+        self._observer_names_label.setText(', '.join(observer_names))
         if self._is_in_room:
             self._start_ping_timer()
             self._run_cpu_benchmark()
@@ -3472,12 +3511,28 @@ class MultiPlayerWindow(QDialog):
         # 更新本地
         if self._my_player_id in self._room_players:
             self._room_players[self._my_player_id]['config'] = config
+        self._update_observer_slot_assignment(self._my_player_id, config.get('is_spectator', False))
+        self._refresh_player_grid()
         # 发送给房主（如果是客户端）
         if not self._is_host and self._room_client:
             self._room_client.send_config_update(config)
         elif self._is_host:
             # 房主直接广播
             self._broadcast_player_list()
+
+    def _update_observer_slot_assignment(self, player_id, is_observer):
+        if not player_id:
+            return
+        if is_observer:
+            for index, assigned in enumerate(self._slot_assignments):
+                if assigned == player_id:
+                    self._slot_assignments[index] = None
+                    break
+        elif player_id in self._room_players and player_id not in self._slot_assignments:
+            for index, assigned in enumerate(self._slot_assignments):
+                if assigned is None:
+                    self._slot_assignments[index] = player_id
+                    break
 
     def _get_my_config(self):
         """获取自己当前的配置"""
@@ -3498,8 +3553,10 @@ class MultiPlayerWindow(QDialog):
                 'color': color_val,
                 'team': row_widgets['team'].currentText(),
                 'position': row_widgets['position'].currentText(),
+                'is_spectator': bool(self._option_checks.get('观察者') and self._option_checks['观察者'].isChecked()),
             }
-        return {'country': '随机', 'color': '随机', 'team': '无', 'position': '随机'}
+        return {'country': '随机', 'color': '随机', 'team': '无', 'position': '随机',
+                'is_spectator': bool(self._option_checks.get('观察者') and self._option_checks['观察者'].isChecked())}
 
     def _on_toggle_ready(self):
         """切换准备状态"""
@@ -3960,6 +4017,11 @@ class MultiPlayerWindow(QDialog):
                 for config in self._collect_ai_slot_configs()
                 if config.get('slot', '无') != '无'
             ]
+            observer_count = sum(bool(p['config'].get('is_spectator', False)) for p in players)
+            if len(players) - observer_count < 2:
+                raise ValueError('至少需要两名参战玩家')
+            for player in players:
+                player['config']['is_spectator'] = bool(player['config'].get('is_spectator', False))
             if len(players) < 2:
                 raise ValueError('至少需要2名玩家')
 
@@ -4292,7 +4354,8 @@ class MultiPlayerWindow(QDialog):
         self._room_player_filter.setEnabled(not readonly)
         self._room_map_list.setEnabled(not readonly)
         for name, cb in self._option_checks.items():
-            cb.setEnabled(not readonly)
+            if name != '观察者':
+                cb.setEnabled(not readonly)
         self._speed_slider.setEnabled(not readonly)
         self._funds_slider.setEnabled(not readonly)
         self._troops_slider.setEnabled(not readonly)
@@ -4359,7 +4422,7 @@ class MultiPlayerWindow(QDialog):
         # 选项（阻塞信号，避免触发 _on_host_settings_changed 导致循环广播和 UI 跳动）
         options = settings.get('options', {})
         for name, checked in options.items():
-            if name in self._option_checks:
+            if name in self._option_checks and name != '观察者':
                 self._option_checks[name].blockSignals(True)
                 self._option_checks[name].setChecked(checked)
                 self._option_checks[name].blockSignals(False)
