@@ -124,13 +124,18 @@ QLineEdit:disabled {
 LOBBY_LIST_STYLE = LIST_STYLE + """
 QListWidget {
     background-color: transparent;
-    border: 1px solid #cc0000;
+    border: 2px solid #000000;
 }
 """
 LOBBY_CHAT_STYLE = CHAT_STYLE + """
 QTextEdit {
     background-color: transparent;
-    border: 1px solid #cc0000;
+    border: 2px solid #000000;
+}
+"""
+LOBBY_CHAT_INPUT_STYLE = INPUT_STYLE + """
+QLineEdit {
+    border-radius: 10px;
 }
 """
 
@@ -842,18 +847,17 @@ class MultiPlayerWindow(QDialog):
         status_row.addStretch()
         page_layout.addLayout(status_row)
 
-        # ========== 主体区域：上下分割（列表区 + 聊天区）==========
-        main_splitter = QSplitter(Qt.Vertical)
-        main_splitter.setStyleSheet("QSplitter::handle { background-color: #440000; height: 3px; }")
+        # ========== 主体区域：固定比例的列表区 + 聊天区 ==========
+        main_content = QWidget()
+        main_layout = QVBoxLayout(main_content)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(4)
 
         # ------ 上半部分：玩家列表 + 房间列表 左右并排 ------
         upper_widget = QWidget()
         upper_layout = QHBoxLayout(upper_widget)
         upper_layout.setContentsMargins(0, 0, 0, 0)
         upper_layout.setSpacing(0)
-
-        upper_splitter = QSplitter(Qt.Horizontal)
-        upper_splitter.setStyleSheet("QSplitter::handle { background-color: #440000; width: 2px; }")
 
         # 玩家列表面板
         player_panel = QWidget()
@@ -877,7 +881,7 @@ class MultiPlayerWindow(QDialog):
         self._player_list_hint.setStyleSheet("color: #888888; font-size: 9pt;")
         player_panel_layout.addWidget(self._player_list_hint)
 
-        upper_splitter.addWidget(player_panel)
+        upper_layout.addWidget(player_panel, stretch=3)
 
         # 房间列表面板
         room_panel = QWidget()
@@ -911,12 +915,8 @@ class MultiPlayerWindow(QDialog):
         join_btn_row.addWidget(self._btn_join_room)
         room_panel_layout.addLayout(join_btn_row)
 
-        upper_splitter.addWidget(room_panel)
-        upper_splitter.setStretchFactor(0, 3)
-        upper_splitter.setStretchFactor(1, 7)
-
-        upper_layout.addWidget(upper_splitter)
-        main_splitter.addWidget(upper_widget)
+        upper_layout.addWidget(room_panel, stretch=7)
+        main_layout.addWidget(upper_widget, stretch=7)
 
         # ------ 下半部分：大厅聊天 ------
         chat_widget = QWidget()
@@ -932,13 +932,13 @@ class MultiPlayerWindow(QDialog):
         self._lobby_chat_display = QTextEdit()
         self._lobby_chat_display.setReadOnly(True)
         self._lobby_chat_display.setStyleSheet(LOBBY_CHAT_STYLE)
-        self._lobby_chat_display.setMinimumHeight(160)
+        self._lobby_chat_display.setMinimumHeight(240)
         chat_widget_layout.addWidget(self._lobby_chat_display, stretch=1)
 
         chat_input_row = QHBoxLayout()
         self._lobby_chat_input = QLineEdit()
         self._lobby_chat_input.setPlaceholderText("输入消息，回车发送...")
-        self._lobby_chat_input.setStyleSheet(INPUT_STYLE)
+        self._lobby_chat_input.setStyleSheet(LOBBY_CHAT_INPUT_STYLE)
         self._lobby_chat_input.returnPressed.connect(self._on_send_lobby_chat)
         chat_input_row.addWidget(self._lobby_chat_input)
         self._btn_lobby_send = QPushButton("发送")
@@ -949,13 +949,8 @@ class MultiPlayerWindow(QDialog):
         chat_input_row.addWidget(self._btn_lobby_send)
         chat_widget_layout.addLayout(chat_input_row)
 
-        main_splitter.addWidget(chat_widget)
-
-        # 上下比例 7:3
-        main_splitter.setStretchFactor(0, 7)
-        main_splitter.setStretchFactor(1, 3)
-
-        page_layout.addWidget(main_splitter, stretch=1)
+        main_layout.addWidget(chat_widget, stretch=3)
+        page_layout.addWidget(main_content, stretch=1)
 
         # 未连接时禁用操作按钮，并显示提示条
         if not self._my_n2n_ip:
