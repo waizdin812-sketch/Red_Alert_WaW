@@ -4375,10 +4375,15 @@ class MultiPlayerWindow(QDialog):
         self._funds_slider.setEnabled(not readonly)
         self._troops_slider.setEnabled(not readonly)
 
-        # 客户端只读时改为灰色；恢复后，结构性标题回到启动器白色基准样式。
+        # 客户端未准备时，“观察者”是唯一可编辑的房间选项，保持亮色；
+        # 准备后它也随所有配置一起冻结并变灰。
         text_color = '#888888' if readonly else '#FFD400'
-        for cb in self._option_checks.values():
-            cb.setStyleSheet(CHECKBOX_STYLE.replace('color: #FFD400', f'color: {text_color}'))
+        for name, cb in self._option_checks.items():
+            option_color = (
+                '#FFD400' if name == '观察者' and cb.isEnabled()
+                else text_color
+            )
+            cb.setStyleSheet(CHECKBOX_STYLE.replace('color: #FFD400', f'color: {option_color}'))
             cb.setFont(QFont(LAUNCHER_LABEL_FONT, 13))
         title_color = '#888888' if readonly else LAUNCHER_LABEL_COLOR
         for lbl in (self._speed_title_lbl, self._funds_title_lbl, self._troops_title_lbl):
