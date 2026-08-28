@@ -219,13 +219,24 @@ class OnlineDetectThread(QThread):
                     self.disconnect_requested.emit()
                     break
                 if check_game_time % 60 == 0:
-                    running_game = proc_exist_ra2()
-                    if not running_game:
-                        running_false_time += 1
-                    else:
+                    multiplayer = getattr(window, '_multiplayer_window', None)
+                    in_multiplayer_room = bool(
+                        multiplayer is not None
+                        and getattr(multiplayer, '_is_in_room', False)
+                    )
+                    if in_multiplayer_room:
+                        # A room may remain open while players configure or
+                        # wait for others. It is an active multiplayer session,
+                        # even before gamemd.exe is running.
                         running_false_time = 0
+                    else:
+                        running_game = proc_exist_ra2()
+                        if not running_game:
+                            running_false_time += 1
+                        else:
+                            running_false_time = 0
                 if running_false_time >= 5:
-                    logging.info('未检测到游戏，断开连接...')
+                    logging.info('未进入多人房间且长时间未检测到游戏，断开连接...')
                     self.disconnect_requested.emit()
                     break
                 if check_game_time > 100000:
