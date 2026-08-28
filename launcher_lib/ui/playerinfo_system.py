@@ -1469,7 +1469,8 @@ class PlayinfoSystem(QMainWindow):
             "all": "全部地图难度",
             "3": "作战：简单",
             "4": "作战：中等",
-            "5": "作战：困难"
+            "5": "作战：困难",
+            "23": "比赛模式",
         }
         self.map_diff_remap = {value: key for key, value in self.map_diff_map.items()}
 
@@ -1856,7 +1857,7 @@ class PlayinfoSystem(QMainWindow):
             tl  - 总损失单位数 (total_loss, int)
             tk  - 总击杀单位数 (total_kill, int)
             st  - 游戏开始帧数 (start_time, int)
-            gm  - 地图难度 (game_mode)
+        gm  - 游戏模式/地图难度 (game_mode，含比赛模式 23)
             ecm - AI难度 (enemy_country_mode)
             il  - 是否联机 (is_lan, bool)
         

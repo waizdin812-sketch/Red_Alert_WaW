@@ -381,7 +381,7 @@ def upload_battle_record_slim(user_code: str, record: dict) -> bool:
         tl  - 总损失单位数 (total_loss, int)
         tk  - 总击杀单位数 (total_kill, int)
         st  - 游戏开始帧数 (start_time, int)
-        gm  - 地图难度 (game_mode: "3"=简单/"4"=中等/"5"=困难)
+        gm  - 游戏模式/地图难度 (game_mode: "3"=简单/"4"=中等/"5"=困难/"23"=比赛模式)
         ecm - AI难度 (enemy_country_mode: "6"=初出茅庐/"5"=久经沙场/"4"=冷酷凶残)
         il  - 是否联机 (is_lan, bool)
 

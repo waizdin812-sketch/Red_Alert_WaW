@@ -1298,10 +1298,11 @@ class GameDetectThread(QThread):
                             if not trend or trend[-1][1] != final_score:
                                 trend.append([final_frame, final_score])
                         
-                        # 只记录 game_mode 为 3/4/5（作战：简单/中等/困难）的对战
+                        # 记录标准作战难度及比赛模式（GameMode=23）。
+                        # 比赛模式同样会产生完整结算与战绩数据。
                         _gm = str(self.game_summary.get('game_mode', '')).strip()
-                        if _gm not in ('3', '4', '5'):
-                            logging.info(f'[threads.py] GameDetectThread.run: game_mode={_gm!r} 不在 3/4/5 范围内，跳过记录和上传')
+                        if _gm not in ('3', '4', '5', '23'):
+                            logging.info(f'[threads.py] GameDetectThread.run: game_mode={_gm!r} 不在支持范围内，跳过记录和上传')
                             self._cleanup_kill_monitor()
                             self.game_summary = None
                             ingame_base_iniinfo = None
