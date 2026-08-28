@@ -621,6 +621,25 @@ def get_adapter_names_and_ipv4():
     return adapters
 
 
+def adapter_has_ipv4(adapter_name, expected_ip, adapters=None):
+    """Return whether one named adapter currently owns the exact IPv4 address."""
+    if not adapter_name or not expected_ip:
+        return False
+    if adapters is None:
+        adapters = get_adapter_names_and_ipv4()
+    info = adapters.get(adapter_name, {})
+    return str(info.get('ip', '')).strip() == str(expected_ip).strip()
+
+
+def get_adapter_ipv4(adapter_name, adapters=None):
+    """Return the current IPv4 on one named adapter, or an empty string."""
+    if not adapter_name:
+        return ''
+    if adapters is None:
+        adapters = get_adapter_names_and_ipv4()
+    return str(adapters.get(adapter_name, {}).get('ip', '')).strip()
+
+
 def get_adapter_names_and_ipv4_origin():
     import re, subprocess
     command = 'netsh interface ip show addresses'

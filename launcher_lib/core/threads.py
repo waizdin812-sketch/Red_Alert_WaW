@@ -15,6 +15,8 @@ from launcher_lib.core.helpers import (
     show_ip_config,
     init_adapters_ip,
     establish_server,
+    get_adapter_ipv4,
+    adapter_has_ipv4,
     check_firewall_status,
     get_n2n_interface,
     proc_exist_ra2,
@@ -243,22 +245,21 @@ class OnlineDetectThread(QThread):
                     check_game_time = 0
 
                 for i in range(1):
-                    ipconfig = show_ip_config()
-                    if ipconfig is None:
-                        ip_set_succ = True
-                    else:
-                        ipconfig = ipconfig.split('\n')
-                        ip_set_succ = False
-                        for line in ipconfig:
-                            if window.current_virture_ip in line:
-                                ip_set_succ = True
-                                break
+                    selected_adapter = getattr(window, '_edge_adapter_name', None)
+                    selected_ip = get_adapter_ipv4(selected_adapter)
+                    ip_set_succ = selected_ip.startswith(
+                        str(window.current_virture_ip or '') + '.'
+                    )
                 if ip_set_succ is False:
                     logging.info('检测到服务器断开连接，正在尝试重新连接...')
                     # 断网瞬间先清空 n2n_ip，让大厅感知到断网
                     window.n2n_ip = None
                     log_warning('[threads.py] OnlineDetectThread: 断网，已清空 n2n_ip')
-                    init_adapters_ip(None)
+                    adapter_name = init_adapters_ip(None)
+                    if not adapter_name:
+                        log_error('[threads.py] OnlineDetectThread: 无空闲虚拟网卡，取消自动重连')
+                        self.ui_state.emit('failed')
+                        break
                     self.ui_state.emit('reconnecting')
                     # UI state is applied by the queued ui_state signal.
                     online_mapping = window.online_mapping
@@ -276,9 +277,8 @@ class OnlineDetectThread(QThread):
                             pass
                     except Exception as _e:
                         log_warning(f'[threads.py] OnlineDetectThread: 清空 server_error.txt 失败 - {_e}')
-                    establish_server(text, server)
+                    establish_server(text, server, adapter_name=adapter_name)
 
-                    self.ui_state.emit('connected')
                     if True:
                         logging.info(f'已连接{text}')
                         interface_name = get_n2n_interface(virture_ip_mapping[text])
@@ -304,15 +304,21 @@ class OnlineDetectThread(QThread):
                                         if _candidate.startswith(_ip_prefix + '.'):
                                             _n2n_ip_found = _candidate
                                             break
-                            if _n2n_ip_found:
+                            if (_n2n_ip_found and
+                                    adapter_has_ipv4(adapter_name, _n2n_ip_found)):
                                 window.n2n_ip = _n2n_ip_found
                                 log_info(f'[threads.py] OnlineDetectThread: 重连成功，n2n_ip={_n2n_ip_found}', force=True)
                             else:
                                 window.n2n_ip = None
-                                log_warning(f'[threads.py] OnlineDetectThread: 重连后未能解析到完整虚拟IP（前缀={_ip_prefix}）')
+                                log_warning(
+                                    '[threads.py] OnlineDetectThread: 重连后虚拟IP未配置到本实例网卡 '
+                                    f'(adapter={adapter_name}, adapter_ip={get_adapter_ipv4(adapter_name)}, '
+                                    f'edge_ip={_n2n_ip_found or "未解析"})'
+                                )
                         except Exception as _e:
                             window.n2n_ip = None
                             log_error(f'[threads.py] OnlineDetectThread: 重连后解析虚拟IP失败 - {_e}')
+                    self.ui_state.emit('connected' if window.n2n_ip else 'failed')
         except Exception as e:
             logging.critical(repr(e))
             self.signal.emit('OnlineDetectThread Class Error: ' + str(e) + '\n请重新启动启动器，待问题解决后再尝试联机，或使用小鸭子联机')
@@ -411,6 +417,10 @@ class OnlineThread(QThread):
             except Exception as _e:
                 log_warning(f'[threads.py] OnlineThread.run: 清空 server_error.txt 失败 - {_e}')
             adapter_name = init_adapters_ip(virture_ip_mapping)
+            if not adapter_name:
+                log_error('[threads.py] OnlineThread.run: 未找到空闲虚拟网卡，取消连接')
+                self.ui_state.emit('failed')
+                return
             establish_server(text, server, adapter_name=adapter_name)
             time.sleep(3)
 
@@ -430,24 +440,15 @@ class OnlineThread(QThread):
             logging.info(virture_ip_mapping[text])
             for i in range(3):
                 time.sleep(0.4)
-                ipconfig = show_ip_config()
-                if ipconfig is None:
+                selected_ip = get_adapter_ipv4(adapter_name)
+                if selected_ip.startswith(virture_ip_mapping[text] + '.'):
                     ip_set_succ = True
                     break
-                try:
-                    ipconfig = ipconfig.split('\n')
-                except:
-                    continue
-                for line in ipconfig:
-                    if virture_ip_mapping[text] in line:
-                        ip_set_succ = True
-                        break
-            self.ui_state.emit('connected' if ip_set_succ else 'failed')
             if ip_set_succ:
                 error_type = '获取网卡信息'
                 log_info(f'[threads.py] OnlineThread.run: 联机连接成功 - {text}', force=True)
                 logging.info(f'已连接{text}')
-                interface_name = get_n2n_interface(virture_ip_mapping[text]) # 获取所使用的网卡信息
+                interface_name = [adapter_name]
                 instr = ""
                 for name in interface_name:
                     instr += name
@@ -475,17 +476,25 @@ class OnlineThread(QThread):
                                 if _candidate.startswith(_ip_prefix + '.'):
                                     _n2n_ip_found = _candidate
                                     break
-                    if _n2n_ip_found:
+                    if _n2n_ip_found and adapter_has_ipv4(adapter_name, _n2n_ip_found):
                         window.n2n_ip = _n2n_ip_found
                         log_info(f'[threads.py] OnlineThread.run: 从日志解析到完整虚拟IP={_n2n_ip_found}', force=True)
                     else:
                         window.n2n_ip = None
-                        log_warning(f'[threads.py] OnlineThread.run: 未能从 server_error.txt 解析到完整虚拟IP（前缀={_ip_prefix}）')
+                        log_warning(
+                            '[threads.py] OnlineThread.run: 虚拟IP未配置到本实例网卡 '
+                            f'(adapter={adapter_name}, adapter_ip={get_adapter_ipv4(adapter_name)}, '
+                            f'edge_ip={_n2n_ip_found or "未解析"})'
+                        )
                 except Exception as _e:
                     window.n2n_ip = None
                     log_error(f'[threads.py] OnlineThread.run: 解析虚拟IP失败 - {_e}')
-                # 联机大厅直接使用 UDP 玩家/房间发现，不再扫描整个虚拟子网。
-                self.connection_ready.emit()
+                if window.n2n_ip:
+                    self.ui_state.emit('connected')
+                    # 联机大厅直接使用 UDP 玩家/房间发现，不再扫描整个虚拟子网。
+                    self.connection_ready.emit()
+                else:
+                    self.ui_state.emit('failed')
             else:
                 log_error('[threads.py] OnlineThread.run: 联机连接失败，建议重启或检查网络')
                 logging.error('未连接成功，建议重启启动器，或检查网络设置，重启电脑')

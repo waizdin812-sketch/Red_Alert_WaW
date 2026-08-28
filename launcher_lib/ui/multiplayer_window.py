@@ -1733,6 +1733,23 @@ class MultiPlayerWindow(QDialog):
             else:
                 _msg_information(self, "提示", "您当前已在房间中，不能创建新房间。")
             return
+        parent = self.parent()
+        selected_adapter = getattr(parent, '_edge_adapter_name', None) if parent else None
+        if selected_adapter:
+            from launcher_lib.core.helpers import adapter_has_ipv4, get_adapter_ipv4
+            if not adapter_has_ipv4(selected_adapter, self._my_n2n_ip):
+                adapter_ip = get_adapter_ipv4(selected_adapter)
+                logging.error(
+                    '[MultiPlayerWindow] 拒绝创建房间：虚拟IP未绑定到所选网卡 '
+                    'adapter=%s adapter_ip=%s n2n_ip=%s',
+                    selected_adapter, adapter_ip, self._my_n2n_ip,
+                )
+                _msg_warning(
+                    self, '创建房间失败',
+                    '当前虚拟网络 IP 未正确配置到启动器所选网卡。\n\n'
+                    '请断开后重新连接服务器，再创建房间。'
+                )
+                return
         room_name = self._room_name_input.text().strip()
         if not room_name:
             _msg_warning(self, "提示", "请输入房间名称")
