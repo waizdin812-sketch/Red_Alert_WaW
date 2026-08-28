@@ -29,6 +29,7 @@ from launcher_lib.core.helpers import (
     proc_exist_ra2,
     terminate_edge_process_gracefully,
     init_adapters_ip,
+    reset_all_network_resources,
     is_contain_chinese_space,
 )
 from launcher_lib.styles.style import (
@@ -1066,6 +1067,47 @@ class GameMixin:
             self.ui.label_16.setText(_translate("MainWindow", f"当前序列号：{label}"))
         except Exception as e:
             logging.error(e)
+
+    def release_all_virtual_network_adapters(self):
+        """Stop local WAW edge services and release every TAP/TUN adapter."""
+        result = QMessageBox.warning(
+            self,
+            '解除占用网卡',
+            '这会断开本机所有正在运行的 WAW 联机连接，并重置全部虚拟网卡。\n\n是否继续？',
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
+        )
+        if result != QMessageBox.Yes:
+            return
+
+        try:
+            for thread_name in ('online_thread', 'detect_online_thread'):
+                thread = getattr(self, thread_name, None)
+                if thread is not None and thread.isRunning():
+                    thread.terminate()
+
+            multiplayer = getattr(self, '_multiplayer_window', None)
+            if multiplayer is not None:
+                multiplayer.handle_server_disconnected()
+
+            reset_all_network_resources()
+            self.n2n_ip = None
+            self.online_server = None
+            self.current_virture_ip = None
+            self._edge_adapter_name = None
+            self._edge_service_name = None
+
+            self.ui.pushButton_8.setText(_translate('MainWindow', '连接'))
+            self.ui.pushButton_8.setDisabled(False)
+            self.ui.pushButton_8.setStyleSheet(break_connection_button_style_reset)
+            self.ui.comboBox_2.setDisabled(False)
+            self.ui.comboBox_2.setStyleSheet(break_connection_combo_box_style_reset)
+            self.ui.label_2.setStyleSheet(label_status_style_black)
+            log_info('[game_mixin.py] 已解除所有 WAW 虚拟网卡占用', force=True)
+            QMessageBox.information(self, '解除占用网卡', '已重置全部虚拟网卡，请重新连接服务器。')
+        except Exception as exc:
+            log_error(f'[game_mixin.py] 解除占用网卡失败 - {exc}')
+            QMessageBox.critical(self, '解除占用网卡失败', str(exc))
 
     def modify_resolusion(self, reso=None, from_selector=True):
         log_info(f'[game_mixin.py] GameMixin.modify_resolusion: 修改分辨率 reso={reso} from_selector={from_selector}')

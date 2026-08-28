@@ -20,7 +20,7 @@ from smtplib import SMTP
 from email.mime.text import MIMEText
 from email.header import Header
 
-from PyQt5 import QtCore
+from PyQt5 import QtCore, QtWidgets
 from PyQt5.QtCore import Qt
 
 from launcher_lib.core.helpers import (
@@ -703,6 +703,7 @@ class InitMixin:
         self.ui.pushButton_57.clicked.connect(self.button57)  # 画面调整选项恢复默认
         self.ui.pushButton_58.clicked.connect(self.button58)  # 恢复出厂设置
         self.ui.pushButton_59.clicked.connect(self.button59)  # 序列号替换
+        self._install_release_network_button()
         self.ui.pushButton_60.clicked.connect(self.button60)  # 看板娘选择
         self.ui.pushButton_61.clicked.connect(self.button61) # 小贴士选择
         self.ui.pushButton_62.clicked.connect(self.button62) # 看板娘显示模式切换
@@ -712,6 +713,20 @@ class InitMixin:
         # self.ui.textBrowser_12.setOpenExternalLinks(True)
         self.update_over = False
         log_info('[init_mixin.py] InitMixin._init_event_bindings: UI 事件绑定完成')
+
+    def _install_release_network_button(self):
+        """Add the global virtual-network reset action beside the serial button."""
+        if hasattr(self.ui, 'pushButton_release_network'):
+            return
+        button = QtWidgets.QPushButton(self.ui.scrollAreaWidgetContents_2)
+        button.setObjectName('pushButton_release_network')
+        button.setMinimumSize(self.ui.pushButton_59.minimumSize())
+        button.setStyleSheet(self.ui.pushButton_59.styleSheet())
+        button.setText('解除占用网卡')
+        button.setToolTip('停止本机 WAW 联机服务并重置全部虚拟网卡')
+        button.clicked.connect(self.release_all_virtual_network_adapters)
+        self.ui.pushButton_release_network = button
+        self.ui.horizontalLayout_35.addWidget(button)
 
     @property
     def mix_local(self):
