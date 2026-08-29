@@ -273,9 +273,9 @@ from launcher_lib.styles.style import (
     SKIRMISH_COLOR_LIST_TO_TEXT as color_list_to_text,
     SKIRMISH_COMBO_STYLE_TEMPLATE as RA_COMBO_STYLE_TEMPLATE,
     get_skirmish_combo_style,
-    SKIRMISH_CHECKBOX_STYLE as CHECKBOX_STYLE,
-    SKIRMISH_SLIDER_STYLE as SLIDER_STYLE,
-    SKIRMISH_TRACK_VALUE_STYLE as TRACK_VALUE_STYLE,
+    get_skirmish_checkbox_style,
+    get_skirmish_slider_style,
+    get_skirmish_track_value_style,
     SKIRMISH_SLIDER_BOX_STYLE as SLIDER_BOX_STYLE,
 )
 
@@ -735,6 +735,13 @@ class SinglePlayerWindow(QDialog):
         self.mix_localmd = mix_localmd
         self._combo_style = get_skirmish_combo_style(
             get_mix_image_path(self.mix_localmd, 'dnarrowr.pcx'))
+        self._checkbox_style = get_skirmish_checkbox_style(
+            get_mix_image_path(self.mix_localmd, 'cce_i.pcx'),
+            get_mix_image_path(self.mix_localmd, 'cue_i.pcx'))
+        self._slider_style = get_skirmish_slider_style(
+            get_mix_image_path(self.mix_localmd, 'trakgrip.pcx'))
+        self._track_value_style = get_skirmish_track_value_style(
+            get_mix_image_path(self.mix_localmd, 'trofnew.pcx'))
         self._mix_maps = None  # 地图 MIX 读取器（expandmd96/94.mix），按需加载
         self._preview_cache = OrderedDict()  # LRU 缓存（maxlen=30），避免无限增长
         self._preview_cache_maxlen = 30
@@ -1757,7 +1764,7 @@ class SinglePlayerWindow(QDialog):
         for name, default in opts:
             cb = QCheckBox(name)
             cb.setChecked(default)
-            cb.setStyleSheet(CHECKBOX_STYLE)
+            cb.setStyleSheet(self._checkbox_style)
             cb.setFont(QFont("SimSun", 13))
             cb.stateChanged.connect(lambda _: self._play_sound(3))
             options_layout.addWidget(cb)
@@ -1815,7 +1822,7 @@ class SinglePlayerWindow(QDialog):
             slider_box_layout.setSpacing(0)
 
             slider = ClickableSlider(Qt.Horizontal)
-            slider.setStyleSheet(SLIDER_STYLE)
+            slider.setStyleSheet(self._slider_style)
             slider.setRange(min_v, max_v)
             slider.setSingleStep(1)
             slider.setTracking(True)
@@ -1824,7 +1831,7 @@ class SinglePlayerWindow(QDialog):
 
             # value label 放在右侧白框中（左边界去掉，与 slider 框共享边线）
             val_lbl = QLabel()
-            val_lbl.setStyleSheet(TRACK_VALUE_STYLE)
+            val_lbl.setStyleSheet(self._track_value_style)
             val_lbl.setFont(QFont('SimSun', 11))
             # 固定宽度使数值显示区域大小一致
             val_lbl.setFixedWidth(60)

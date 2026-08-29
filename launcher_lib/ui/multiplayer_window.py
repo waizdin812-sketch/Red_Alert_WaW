@@ -66,11 +66,11 @@ from launcher_lib.styles.style import (
     SKIRMISH_START_BUTTON_STYLE as START_BUTTON_STYLE,
     SKIRMISH_LIST_STYLE as LIST_STYLE,
     SKIRMISH_INPUT_STYLE as INPUT_STYLE,
-    SKIRMISH_SLIDER_STYLE as SLIDER_STYLE,
-    SKIRMISH_TRACK_VALUE_STYLE as TRACK_VALUE_STYLE,
+    get_skirmish_slider_style,
+    get_skirmish_track_value_style,
     SKIRMISH_SLIDER_BOX_STYLE as SLIDER_BOX_STYLE,
     SKIRMISH_CHAT_STYLE as CHAT_STYLE,
-    SKIRMISH_CHECKBOX_STYLE as CHECKBOX_STYLE,
+    get_skirmish_checkbox_style,
     SKIRMISH_GROUPBOX_STYLE as GROUPBOX_STYLE,
     SKIRMISH_COLOR_MAPPING as color_mapping,
     SKIRMISH_COLOR_LIST as color_list,
@@ -516,6 +516,13 @@ class MultiPlayerWindow(QDialog):
         self.mix_localmd = mix_localmd
         self._room_combo_style = get_skirmish_combo_style(
             get_mix_image_path(self.mix_localmd, 'dnarrowr.pcx'))
+        self._checkbox_style = get_skirmish_checkbox_style(
+            get_mix_image_path(self.mix_localmd, 'cce_i.pcx'),
+            get_mix_image_path(self.mix_localmd, 'cue_i.pcx'))
+        self._slider_style = get_skirmish_slider_style(
+            get_mix_image_path(self.mix_localmd, 'trakgrip.pcx'))
+        self._track_value_style = get_skirmish_track_value_style(
+            get_mix_image_path(self.mix_localmd, 'trofnew.pcx'))
         self.player_name = player_name or '玩家'
         self.display_name = display_name or ''
 
@@ -1300,7 +1307,7 @@ class MultiPlayerWindow(QDialog):
         for name, default in zip(check_options, check_defaults):
             cb = QCheckBox(name)
             cb.setChecked(default)
-            cb.setStyleSheet(CHECKBOX_STYLE)
+            cb.setStyleSheet(self._checkbox_style)
             cb.setFont(QFont(LAUNCHER_LABEL_FONT, 13))
             cb.stateChanged.connect(lambda _: self._play_sound(3))
             self._option_checks[name] = cb
@@ -1363,7 +1370,7 @@ class MultiPlayerWindow(QDialog):
             slider_box_layout.setSpacing(0)
 
             slider = ClickableSlider(Qt.Horizontal)
-            slider.setStyleSheet(SLIDER_STYLE)
+            slider.setStyleSheet(self._slider_style)
             slider.setRange(min_v, max_v)
             slider.setSingleStep(1)
             slider.setTracking(True)
@@ -1371,7 +1378,7 @@ class MultiPlayerWindow(QDialog):
             slider_box_layout.addWidget(slider)
 
             val_lbl = QLabel()
-            val_lbl.setStyleSheet(TRACK_VALUE_STYLE)
+            val_lbl.setStyleSheet(self._track_value_style)
             val_lbl.setFont(QFont('SimSun', 11))
             val_lbl.setFixedWidth(60)
             if value_formatter:
@@ -4547,7 +4554,7 @@ class MultiPlayerWindow(QDialog):
                 '#FFD400' if name == '观察者' and cb.isEnabled()
                 else text_color
             )
-            cb.setStyleSheet(CHECKBOX_STYLE.replace('color: #FFD400', f'color: {option_color}'))
+            cb.setStyleSheet(self._checkbox_style.replace('color: #FFD400', f'color: {option_color}'))
             cb.setFont(QFont(LAUNCHER_LABEL_FONT, 13))
         title_color = '#888888' if readonly else LAUNCHER_LABEL_COLOR
         for lbl in (self._speed_title_lbl, self._funds_title_lbl, self._troops_title_lbl):
@@ -4555,7 +4562,7 @@ class MultiPlayerWindow(QDialog):
         # 数值标签只改文字颜色，用 replace 替换颜色值，保留其余样式
         val_color = '#888888' if readonly else '#FFD400'
         for val_lbl in (self._speed_label, self._funds_label, self._troops_label):
-            val_lbl.setStyleSheet(TRACK_VALUE_STYLE.replace('color: #FFD400', f'color: {val_color}'))
+            val_lbl.setStyleSheet(self._track_value_style.replace('color: #FFD400', f'color: {val_color}'))
 
     def _apply_received_settings(self, settings):
         """应用从房主收到的设置（客户端）"""

@@ -81,6 +81,21 @@ class MixImageResourceTests(unittest.TestCase):
             self.assertEqual(image.format, 'PNG')
             self.assertEqual(image.size, (18, 22))
 
+    def test_skirmish_control_images_convert_to_png(self):
+        expected_sizes = {
+            'cce_i.pcx': (18, 18),
+            'cue_i.pcx': (18, 18),
+            'trakgrip.pcx': (12, 22),
+            'trofnew.pcx': (48, 22),
+        }
+        for resource_name, expected_size in expected_sizes.items():
+            with self.subTest(resource_name=resource_name):
+                image_path = get_mix_image_path(self.local_mix, resource_name)
+                self.assertIsNotNone(image_path)
+                with Image.open(image_path) as image:
+                    self.assertEqual(image.format, 'PNG')
+                    self.assertEqual(image.size, expected_size)
+
 
 if __name__ == '__main__':
     unittest.main()

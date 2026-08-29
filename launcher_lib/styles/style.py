@@ -1263,6 +1263,15 @@ QCheckBox::indicator:unchecked {
 }
 """
 
+
+def get_skirmish_checkbox_style(checked_url=None, unchecked_url=None):
+    """Build checkbox styling with optional MIX-derived indicator images."""
+    return (SKIRMISH_CHECKBOX_STYLE
+            .replace('./image/checkBoxChecked.png',
+                     checked_url or './image/checkBoxChecked.png')
+            .replace('./image/checkBoxClear.png',
+                     unchecked_url or './image/checkBoxClear.png'))
+
 # 滑动条样式
 SKIRMISH_SLIDER_STYLE = """
 QSlider {
@@ -1282,6 +1291,13 @@ QSlider::handle:horizontal {
     margin: 0px 0;
 }
 """
+
+
+def get_skirmish_slider_style(handle_url=None):
+    """Build slider styling with an optional MIX-derived handle image."""
+    return SKIRMISH_SLIDER_STYLE.replace(
+        './image/trackbarButton.png',
+        handle_url or './image/trackbarButton.png')
 
 # 数值显示模块样式
 SKIRMISH_TRACK_VALUE_STYLE = """
@@ -1303,6 +1319,13 @@ QLabel {
     qproperty-alignment: AlignCenter;
 }
 """
+
+
+def get_skirmish_track_value_style(background_url=None):
+    """Build track-value styling with an optional MIX-derived background."""
+    return SKIRMISH_TRACK_VALUE_STYLE.replace(
+        './image/trackbarButton_difficulty.png',
+        background_url or './image/trackbarButton_difficulty.png')
 
 # 滑动条框样式
 SKIRMISH_SLIDER_BOX_STYLE = """
