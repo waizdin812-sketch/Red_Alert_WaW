@@ -2116,8 +2116,11 @@ class UnitAttributeCard(QFrame):
         # 展示基础属性
         row = 0
         tech_level = self._compute_unit_tech_level(unit_id, unit_info, rulesmd_value, tech_level_map)
+        # unitlock used to be excluded from the database and was represented
+        # by T100 as a sentinel. Eligible unitlock entries now display their
+        # full attributes; their build tier is simply unknown.
         if tech_level == 'T100':
-            return
+            tech_level = ''
         for attr_key, attr_label in UNIT_ATTRS:
             # 特殊处理 Owner 字段：使用正确计算的所属阵营，并转换为中文
             if attr_key == 'Owner':
@@ -2651,7 +2654,7 @@ class WAWDatabaseWindow(QWidget):
         title_label.setObjectName('PageTitle')
         title_bar.addWidget(title_label)
 
-        subtitle = QLabel('查询并对比各类单位的详细属性')
+        subtitle = QLabel('查询并对比各类单位的详细属性，模拟对战结果不代表真实结果，仅供参考')
         subtitle.setObjectName('PageSubtitle')
         title_bar.addWidget(subtitle)
         title_bar.addStretch()
@@ -2779,12 +2782,12 @@ class WAWDatabaseWindow(QWidget):
         root_layout.addLayout(self.search_area)
 
         # ---- 内容区域（滚动） ----
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        scroll.setAutoFillBackground(False)
-        scroll.viewport().setAutoFillBackground(False)
-        scroll.viewport().setAttribute(Qt.WA_TranslucentBackground)
+        self._unit_scroll = QScrollArea()
+        self._unit_scroll.setWidgetResizable(True)
+        self._unit_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self._unit_scroll.setAutoFillBackground(False)
+        self._unit_scroll.viewport().setAutoFillBackground(False)
+        self._unit_scroll.viewport().setAttribute(Qt.WA_TranslucentBackground)
 
         self.content_widget = QWidget()
         self.content_widget.setStyleSheet('background: transparent;')
@@ -2813,7 +2816,7 @@ class WAWDatabaseWindow(QWidget):
         )
         self.content_layout.addWidget(self.empty_hint)
 
-        scroll.setWidget(self.content_widget)
+        self._unit_scroll.setWidget(self.content_widget)
 
         # ---- 模拟对战结果面板（包裹在 QScrollArea 中，防止内容重叠）----
         self.battle_result_panel = BattleResultPanel()
@@ -2831,7 +2834,7 @@ class WAWDatabaseWindow(QWidget):
         from PyQt5.QtWidgets import QSplitter
         self._main_splitter = QSplitter(Qt.Vertical)
         self._main_splitter.setAutoFillBackground(False)
-        self._main_splitter.addWidget(scroll)
+        self._main_splitter.addWidget(self._unit_scroll)
         self._main_splitter.addWidget(self._battle_scroll)
         # 初始比例：单位属性占 60%，对战结果占 40%
         self._main_splitter.setStretchFactor(0, 6)
@@ -3078,6 +3081,44 @@ class WAWDatabaseWindow(QWidget):
             model_pixmap=model_pixmap, country_map=self._country_map,
             tech_level_map=self._tech_level_map
         )
+        # Weapon widgets are appended dynamically. Refresh the scroll
+        # content after Qt has completed its layout pass so the final weapon
+        # section is always reachable.
+        QTimer.singleShot(0, self._refresh_unit_scroll_range)
+        QTimer.singleShot(100, self._refresh_unit_scroll_range)
+        QTimer.singleShot(250, self._refresh_unit_scroll_range)
+
+    def _refresh_unit_scroll_range(self):
+        """Propagate dynamically added unit details to the vertical scrollbar."""
+        if not hasattr(self, '_unit_scroll'):
+            return
+        self.content_layout.activate()
+        self.left_card.updateGeometry()
+        self.right_card.updateGeometry()
+        visible_cards = [
+            card for card in (self.left_card, self.right_card)
+            if card.isVisible()
+        ]
+        card_heights = [card.sizeHint().height() for card in visible_cards]
+        required_height = max(
+            [self.content_layout.sizeHint().height()] + card_heights
+        )
+        # Some dynamically appended weapon grids can extend below the parent
+        # card's cached size hint. Measure every non-hidden descendant of the
+        # visible card directly so the scrollbar includes the true last row.
+        for card in visible_cards:
+            for child in card.findChildren(QWidget):
+                if child.isHidden():
+                    continue
+                child_bottom = child.mapTo(
+                    self.content_widget, child.rect().bottomLeft()).y() + 1
+                required_height = max(required_height, child_bottom)
+        # Leave a small trailing area so the last weapon row is not flush
+        # against the viewport edge or obscured by a horizontal scrollbar.
+        required_height += 200
+        self.content_widget.setMinimumHeight(max(0, required_height))
+        self.content_widget.updateGeometry()
+        self._unit_scroll.widget().updateGeometry()
 
 
 # ============================================================
