@@ -31,8 +31,21 @@ from PyQt5.QtGui import QPixmap, QImage, QFont, QColor, QPainter, QIcon, QPen, Q
 import subprocess
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, decode_format5, draw_waypoints_on_full_map
-from launcher_lib.utils.mix_resources import create_qt_sound_pools, get_mix_image_path
+from launcher_lib.utils.mix_resources import (
+    create_qt_sound_pools,
+    get_custom_match_lobby_background_path,
+    get_mix_image_path,
+)
 from launcher_lib.core.logger import log_info
+from launcher_lib.core.config import (
+    MIX_UI_CHECKBOX_CHECKED_PCX,
+    MIX_UI_CHECKBOX_CLEAR_PCX,
+    MIX_UI_COMBO_ARROW_PCX,
+    MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX,
+    MIX_UI_SLIDER_GRIP_PCX,
+    MIX_UI_SOUND_FALLBACK_FILES,
+    MIX_UI_SOUND_NAMES,
+)
 from launcher_lib.core.singleplayer_slots import (
     _ai_house_numbers,
     _singleplayer_ai_capacity,
@@ -633,8 +646,11 @@ class SinglePlayerWindow(QDialog):
             project_root = os.path.abspath(
                 os.path.join(os.path.dirname(__file__), '..', '..')
             )
-            image_path = os.path.join(project_root, 'image', 'optionsbg.png')
+            image_path = (get_custom_match_lobby_background_path()
+                          or os.path.join(project_root, 'image', 'optionsbg.png'))
             self._options_bg_pixmap = QPixmap(image_path)
+            self._debug_log(
+                f'背景资源={"MIX" if image_path.endswith(".png") and "wawlauncher-mix-resources" in image_path else "本地回退"}: {image_path}')
 
         if not self._options_bg_pixmap.isNull():
             painter.setRenderHint(QPainter.SmoothPixmapTransform)
@@ -734,14 +750,14 @@ class SinglePlayerWindow(QDialog):
         self.mix99 = mix99  # expandmd99.mix 的 MixReader 实例，用于读取 mpmodesmd.ini
         self.mix_localmd = mix_localmd
         self._combo_style = get_skirmish_combo_style(
-            get_mix_image_path(self.mix_localmd, 'dnarrowr.pcx'))
+            get_mix_image_path(self.mix_localmd, MIX_UI_COMBO_ARROW_PCX))
         self._checkbox_style = get_skirmish_checkbox_style(
-            get_mix_image_path(self.mix_localmd, 'cce_i.pcx'),
-            get_mix_image_path(self.mix_localmd, 'cue_i.pcx'))
+            get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CHECKED_PCX),
+            get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CLEAR_PCX))
         self._slider_style = get_skirmish_slider_style(
-            get_mix_image_path(self.mix_localmd, 'trakgrip.pcx'))
+            get_mix_image_path(self.mix_localmd, MIX_UI_SLIDER_GRIP_PCX))
         self._track_value_style = get_skirmish_track_value_style(
-            get_mix_image_path(self.mix_localmd, 'trofnew.pcx'))
+            get_mix_image_path(self.mix_localmd, MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX))
         self._mix_maps = None  # 地图 MIX 读取器（expandmd96/94.mix），按需加载
         self._preview_cache = OrderedDict()  # LRU 缓存（maxlen=30），避免无限增长
         self._preview_cache_maxlen = 30
@@ -795,20 +811,6 @@ class SinglePlayerWindow(QDialog):
 
         # 音效播放器池（每个音效4个播放器轮换，避免mp3解码延迟导致音效丢失）
         # 音效1=下拉框, 2=地图列表, 3=单选框, 4=slider, 5=按钮
-        _SOUND_NAMES = [
-            'uacbopen',  # 音效1：下拉框
-            'utab',      # 音效2：地图列表
-            'umenucl1',  # 音效3：单选框
-            'umenucl1',  # 音效4：slider
-            'umenscol',  # 音效5：按钮
-        ]
-        _SOUND_FALLBACK_FILES = [
-            os.path.join('src', 'music', 'sound', 'dropdown.wav'),  # 音效1：下拉框
-            os.path.join('src', 'music', 'sound', 'utab.wav'),   # 音效2：地图列表
-            os.path.join('src', 'music', 'sound', 'umenucl1.wav'),   # 音效3：单选框
-            os.path.join('src', 'music', 'sound', 'umenucl1.wav'),   # 音效4：slider
-            os.path.join('src', 'music', 'sound', 'umenscol.wav'),   # 音效5：按钮
-        ]
         _POOL_SIZE = 4  # 每个音效的播放器数量
         self._sound_pools = []   # list of list: [[p0,p1,p2,p3], [p0,p1,p2,p3], ...]
         self._sound_buffers = []  # QMediaPlayer 异步读取期间必须保持 QBuffer 存活
@@ -817,8 +819,8 @@ class SinglePlayerWindow(QDialog):
             self._sound_pools, self._sound_buffers = create_qt_sound_pools(
                 self,
                 self.mix_lang,
-                _SOUND_NAMES,
-                fallback_paths=_SOUND_FALLBACK_FILES,
+                MIX_UI_SOUND_NAMES,
+                fallback_paths=MIX_UI_SOUND_FALLBACK_FILES,
                 pool_size=_POOL_SIZE,
                 volume=60,
             )

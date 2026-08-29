@@ -7,6 +7,63 @@
 import os
 
 
+# ================================================================
+# MIX 界面资源
+#
+# 这些名称位于 PathConfig 之外：单人和多人窗口在拥有 PathConfig 实例前
+# 就会共同加载界面资源。所有已接入的 MIX WAV/PCX/SHP/PAL 都集中登记于此。
+# ================================================================
+
+# langmd.mix -> audiomd.mix：打开任意下拉框的音效。
+MIX_UI_SOUND_DROPDOWN = 'uacbopen'
+# langmd.mix -> audiomd.mix：选择地图列表项的音效。
+MIX_UI_SOUND_MAP_LIST = 'utab'
+# langmd.mix -> audiomd.mix：点击复选框或单选框的音效。
+MIX_UI_SOUND_TOGGLE = 'umenucl1'
+# langmd.mix -> audiomd.mix：拖动游戏速度滑块的音效。
+MIX_UI_SOUND_SLIDER = 'umenucl1'
+# langmd.mix -> audiomd.mix：点击普通菜单按钮的音效。
+MIX_UI_SOUND_BUTTON = 'umenscol'
+
+# 顺序对应五个音效播放器池：下拉框、地图列表、单选/复选框、滑块、按钮。
+# 本地 WAV 在 MIX 解码失败时回退使用，验证完成前不删除。
+MIX_UI_SOUND_NAMES = (
+    MIX_UI_SOUND_DROPDOWN,
+    MIX_UI_SOUND_MAP_LIST,
+    MIX_UI_SOUND_TOGGLE,
+    MIX_UI_SOUND_SLIDER,
+    MIX_UI_SOUND_BUTTON,
+)
+MIX_UI_SOUND_FALLBACK_FILES = (
+    os.path.join('src', 'music', 'sound', 'dropdown.wav'),  # 下拉框音效回退
+    os.path.join('src', 'music', 'sound', 'utab.wav'),  # 地图列表音效回退
+    os.path.join('src', 'music', 'sound', 'umenucl1.wav'),  # 单选/复选框音效回退
+    os.path.join('src', 'music', 'sound', 'umenucl1.wav'),  # 滑块音效回退
+    os.path.join('src', 'music', 'sound', 'umenscol.wav'),  # 普通按钮音效回退
+)
+
+# ra2md.mix -> localmd.mix：遭遇战下拉框右箭头图。
+MIX_UI_COMBO_ARROW_PCX = 'dnarrowr.pcx'
+# ra2md.mix -> localmd.mix：复选框选中图。
+MIX_UI_CHECKBOX_CHECKED_PCX = 'cce_i.pcx'
+# ra2md.mix -> localmd.mix：复选框未选中图。
+MIX_UI_CHECKBOX_CLEAR_PCX = 'cue_i.pcx'
+# ra2md.mix -> localmd.mix：普通游戏速度滑块手柄图。
+MIX_UI_SLIDER_GRIP_PCX = 'trakgrip.pcx'
+# ra2md.mix -> localmd.mix：难度滑块手柄图。
+MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX = 'trofnew.pcx'
+
+# ra2md.mix -> ntrlmd.mix：自定义遭遇战大厅背景动画。
+MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_SHP = 'mnscrnlcustommatchlobby.shp'
+# ra2md.mix -> ntrlmd.mix：上述大厅背景 SHP 的 6-bit RGB 色盘。
+MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_PAL = 'mnscrnlcustommatchlobby.pal'
+# 大厅背景从原图顶部裁掉的像素数；修改此值即可调整裁切起点。
+MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP = 10
+# 上述 PCX 和大厅背景资源所在的嵌套 MIX。
+MIX_UI_LOCALMD_CONTAINER = 'localmd.mix'
+MIX_UI_NTRLMD_CONTAINER = 'ntrlmd.mix'
+
+
 class PathConfig:
     """集中管理所有本地文件路径的配置类"""
 

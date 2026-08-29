@@ -46,6 +46,15 @@ from launcher_lib.core.mp_spawn_config import (
     apply_map_directives, build_spawn_ini_contents, process_monitor_state,
 )
 from launcher_lib.core.voice_chat import VoiceChatManager, VOICE_UDP_PORT, PYAUDIO_AVAILABLE
+from launcher_lib.core.config import (
+    MIX_UI_CHECKBOX_CHECKED_PCX,
+    MIX_UI_CHECKBOX_CLEAR_PCX,
+    MIX_UI_COMBO_ARROW_PCX,
+    MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX,
+    MIX_UI_SLIDER_GRIP_PCX,
+    MIX_UI_SOUND_FALLBACK_FILES,
+    MIX_UI_SOUND_NAMES,
+)
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, draw_waypoints_on_full_map
 from launcher_lib.utils.mix_resources import create_qt_sound_pools, get_mix_image_path
@@ -515,14 +524,14 @@ class MultiPlayerWindow(QDialog):
         self.mix99 = mix99
         self.mix_localmd = mix_localmd
         self._room_combo_style = get_skirmish_combo_style(
-            get_mix_image_path(self.mix_localmd, 'dnarrowr.pcx'))
+            get_mix_image_path(self.mix_localmd, MIX_UI_COMBO_ARROW_PCX))
         self._checkbox_style = get_skirmish_checkbox_style(
-            get_mix_image_path(self.mix_localmd, 'cce_i.pcx'),
-            get_mix_image_path(self.mix_localmd, 'cue_i.pcx'))
+            get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CHECKED_PCX),
+            get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CLEAR_PCX))
         self._slider_style = get_skirmish_slider_style(
-            get_mix_image_path(self.mix_localmd, 'trakgrip.pcx'))
+            get_mix_image_path(self.mix_localmd, MIX_UI_SLIDER_GRIP_PCX))
         self._track_value_style = get_skirmish_track_value_style(
-            get_mix_image_path(self.mix_localmd, 'trofnew.pcx'))
+            get_mix_image_path(self.mix_localmd, MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX))
         self.player_name = player_name or '玩家'
         self.display_name = display_name or ''
 
@@ -581,20 +590,6 @@ class MultiPlayerWindow(QDialog):
 
         # 音效播放器池（每个音效4个播放器轮换，避免mp3解码延迟导致音效丢失）
         # 音效1=下拉框, 2=地图列表, 3=单选框, 4=slider, 5=按钮
-        _SOUND_NAMES = [
-            'uacbopen',  # 音效1：下拉框
-            'utab',      # 音效2：地图列表
-            'umenucl1',  # 音效3：单选框
-            'umenucl1',  # 音效4：slider
-            'umenscol',  # 音效5：按钮
-        ]
-        _SOUND_FALLBACK_FILES = [
-            os.path.join('src', 'music', 'sound', 'dropdown.wav'),  # 音效1：下拉框
-            os.path.join('src', 'music', 'sound', 'utab.wav'),   # 音效2：地图列表
-            os.path.join('src', 'music', 'sound', 'umenucl1.wav'),   # 音效3：单选框
-            os.path.join('src', 'music', 'sound', 'umenucl1.wav'),   # 音效4：slider
-            os.path.join('src', 'music', 'sound', 'umenscol.wav'),   # 音效5：按钮
-        ]
         _POOL_SIZE = 4  # 每个音效的播放器数量
         self._sound_pools = []   # list of list: [[p0,p1,p2,p3], ...]
         self._sound_buffers = []  # QMediaPlayer 异步读取期间必须保持 QBuffer 存活
@@ -605,8 +600,8 @@ class MultiPlayerWindow(QDialog):
             self._sound_pools, self._sound_buffers = create_qt_sound_pools(
                 self,
                 self.mix_lang,
-                _SOUND_NAMES,
-                fallback_paths=_SOUND_FALLBACK_FILES,
+                MIX_UI_SOUND_NAMES,
+                fallback_paths=MIX_UI_SOUND_FALLBACK_FILES,
                 pool_size=_POOL_SIZE,
                 volume=60,
             )

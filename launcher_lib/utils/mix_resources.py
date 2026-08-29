@@ -16,6 +16,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, Mapping, Optional, Sequence, Tuple
 
+from launcher_lib.core.config import (
+    MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP,
+    MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_PAL,
+    MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_SHP,
+    MIX_UI_NTRLMD_CONTAINER,
+)
 from launcher_lib.utils.basereader import MixReader
 
 
@@ -166,6 +172,121 @@ def _decode_ima_adpcm_mono(data: bytes) -> bytes:
 
 _AUDIO_LIBRARY_CACHE = weakref.WeakKeyDictionary()
 _IMAGE_PATH_CACHE: Dict[Tuple[int, str], str] = {}
+_MIX_FILE_CACHE: Dict[Tuple[str, int, int], MixReader] = {}
+_NESTED_SHP_PATH_CACHE: Dict[Tuple[str, str, str, str, str, str, str], str] = {}
+
+
+def _get_mix_file_reader(path: str) -> MixReader:
+    absolute_path = os.path.abspath(path)
+    stat = os.stat(absolute_path)
+    cache_key = (absolute_path, stat.st_mtime_ns, stat.st_size)
+    reader = _MIX_FILE_CACHE.get(cache_key)
+    if reader is None:
+        reader = MixReader(Path(absolute_path).read_bytes())
+        _MIX_FILE_CACHE.clear()
+        _MIX_FILE_CACHE[cache_key] = reader
+    return reader
+
+
+def _mix_entry(reader: MixReader, resource_name: str):
+    entry = reader.hash_map.get(reader.filename_to_key(resource_name))
+    if entry is None:
+        raise KeyError(f'{resource_name} not found in MIX')
+    return entry
+
+
+def get_nested_shp_image_path(
+        source_mix_path: str,
+        nested_mix_name: str,
+        resource_name: str,
+        palette_mix_path: str,
+        palette_nested_mix_name: str,
+        palette_name: str,
+        crop_top: int = 0) -> Optional[str]:
+    """Render a first-frame RA2 SHP from a nested MIX to a cached PNG.
+
+    The game's menu SHP files are indexed-color images.  They require their
+    matching palette, which can live in a different nested MIX. ``crop_top``
+    removes that many pixels from the top of the rendered image.
+    """
+    cache_key = (
+        os.path.abspath(source_mix_path), nested_mix_name.lower(),
+        resource_name.lower(), os.path.abspath(palette_mix_path),
+        palette_nested_mix_name.lower(), palette_name.lower(), str(crop_top))
+    cached_path = _NESTED_SHP_PATH_CACHE.get(cache_key)
+    if cached_path and os.path.isfile(cached_path):
+        return cached_path
+    try:
+        source_root = _get_mix_file_reader(source_mix_path)
+        source_mix = MixReader(source_root.read(_mix_entry(source_root, nested_mix_name)))
+        shp = source_mix.find_shplist(resource_name)
+        if not shp or not shp.get('frames'):
+            raise ValueError(f'unsupported or empty SHP: {resource_name}')
+
+        frame = shp['frames'][0]
+        width = int(shp['canvas_width'])
+        height = int(shp['canvas_height'])
+        pixels = frame.get('pixels')
+        if width <= 0 or height <= 0 or pixels is None:
+            raise ValueError(f'invalid SHP frame: {resource_name}')
+        crop_top = max(0, int(crop_top))
+        if crop_top >= height:
+            raise ValueError(
+                f'crop_top {crop_top} must be smaller than image height {height}')
+
+        palette_root = _get_mix_file_reader(palette_mix_path)
+        palette_mix = MixReader(
+            palette_root.read(_mix_entry(palette_root, palette_nested_mix_name)))
+        palette_data = bytes(palette_mix.read(_mix_entry(palette_mix, palette_name)))
+        if len(palette_data) < 768:
+            raise ValueError(f'invalid palette: {palette_name}')
+
+        # Westwood palettes use six-bit RGB channel values.
+        palette = bytes(min(255, value * 4) for value in palette_data[:768])
+        content_hash = hashlib.sha256(
+            b'atomic-png-v1' + bytes(pixels) + palette_data[:768]
+            + str(crop_top).encode('ascii')
+        ).hexdigest()[:16]
+        output_dir = Path(tempfile.gettempdir()) / 'wawlauncher-mix-resources'
+        output_path = output_dir / f'{Path(resource_name).stem}-{content_hash}.png'
+        if not output_path.is_file():
+            from PIL import Image
+
+            output_dir.mkdir(parents=True, exist_ok=True)
+            image = Image.new('P', (width, height), 0)
+            frame_image = Image.frombytes(
+                'P', (int(frame['width']), int(frame['height'])), bytes(pixels))
+            image.paste(frame_image, (int(frame['x']), int(frame['y'])))
+            image.putpalette(palette)
+            # A preloading window and paintEvent can request this resource at
+            # the same time. Publish only a complete PNG to other readers.
+            with tempfile.NamedTemporaryFile(
+                    dir=output_dir, suffix='.png', delete=False) as temp_file:
+                temporary_path = Path(temp_file.name)
+            try:
+                image.convert('RGB').crop(
+                    (0, crop_top, width, height)).save(str(temporary_path), 'PNG')
+                os.replace(temporary_path, output_path)
+            finally:
+                if temporary_path.exists():
+                    temporary_path.unlink()
+        path = output_path.resolve().as_posix()
+        _NESTED_SHP_PATH_CACHE[cache_key] = path
+        logging.info('[MixResources] SHP extracted: %s -> %s', resource_name, path)
+        return path
+    except Exception:
+        logging.exception('[MixResources] Unable to load SHP %s from MIX', resource_name)
+        return None
+
+
+def get_custom_match_lobby_background_path() -> Optional[str]:
+    """Return the stock custom-match lobby background rendered from MIX."""
+    return get_nested_shp_image_path(
+        'ra2md.mix', MIX_UI_NTRLMD_CONTAINER,
+        MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_SHP,
+        'ra2md.mix', MIX_UI_NTRLMD_CONTAINER,
+        MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_PAL,
+        crop_top=MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP)
 
 
 def get_mix_image_path(mix_reader: Optional[MixReader], resource_name: str) -> Optional[str]:

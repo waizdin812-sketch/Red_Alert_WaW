@@ -6,7 +6,12 @@ from pathlib import Path
 from PIL import Image
 
 from launcher_lib.utils.basereader import MixReader
-from launcher_lib.utils.mix_resources import MixAudioLibrary, get_mix_image_path
+from launcher_lib.utils.mix_resources import (
+    MixAudioLibrary,
+    get_custom_match_lobby_background_path,
+    get_mix_image_path,
+)
+from launcher_lib.core.config import MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,6 +100,18 @@ class MixImageResourceTests(unittest.TestCase):
                 with Image.open(image_path) as image:
                     self.assertEqual(image.format, 'PNG')
                     self.assertEqual(image.size, expected_size)
+
+
+@unittest.skipUnless(
+    (ROOT / 'ra2.mix').exists() and (ROOT / 'ra2md.mix').exists(),
+    'ra2.mix and ra2md.mix are not available')
+class MixShpResourceTests(unittest.TestCase):
+    def test_custom_match_lobby_background_converts_to_png(self):
+        image_path = get_custom_match_lobby_background_path()
+        self.assertIsNotNone(image_path)
+        with Image.open(image_path) as image:
+            self.assertEqual(image.format, 'PNG')
+            self.assertEqual(image.size, (632, 568 - MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP))
 
 
 if __name__ == '__main__':
