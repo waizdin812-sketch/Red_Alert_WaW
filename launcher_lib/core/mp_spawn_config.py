@@ -165,9 +165,12 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
                 lines.append(f'Multi{house}={colors[participant]}')
         lines += ['', '[HouseHandicaps]']
         difficulty = {
+            '困难：冷酷凶残': 0,
+            '中等：久经沙场': 1,
+            '士官：初出茅庐': 2,
+            # Compatibility with persisted room data using the old labels.
             '冷酷：困难上将': 0,
             '中校：久经沙场': 1,
-            '士官：初出茅庐': 2,
         }
         for house, participant in enumerate(order, multi_offset + 1):
             if house > multi_offset + 1:

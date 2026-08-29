@@ -2916,7 +2916,7 @@ class MultiPlayerWindow(QDialog):
             slot_combo = SoundComboBox(_p)
             slot_combo.set_sound_func(self._play_sound)
             slot_combo.setStyleSheet(self._room_combo_style)
-            slot_combo.addItems(['无', '士官：初出茅庐', '中校：久经沙场', '冷酷：困难上将'])
+            slot_combo.addItems(['无', '士官：初出茅庐', '中等：久经沙场', '困难：冷酷凶残'])
             slot_combo.activated.connect(lambda: self._play_sound(1))
             slot_combo.currentIndexChanged.connect(lambda: self._on_slot_type_changed())
             self._player_grid.addWidget(slot_combo, row_idx, 0)
@@ -4148,9 +4148,13 @@ class MultiPlayerWindow(QDialog):
                 # HouseHandicaps
                 lines.append('[HouseHandicaps]')
                 difficulty_values = {
+                    '困难：冷酷凶残': 0,
+                    '中等：久经沙场': 1,
+                    '士官：初出茅庐': 2,
+                    # Compatibility with room data created before the labels
+                    # were corrected.
                     '冷酷：困难上将': 0,
                     '中校：久经沙场': 1,
-                    '士官：初出茅庐': 2,
                 }
                 for house_idx, participant_idx in enumerate(perspective_order[1:], start=2):
                     handicap = 0
@@ -4302,7 +4306,7 @@ class MultiPlayerWindow(QDialog):
         if color in color_list:
             normalized['color'] = color_list_to_text.get(color, '随机')
         if include_slot:
-            normalized['slot'] = config.get('slot', '中校：久经沙场')
+            normalized['slot'] = config.get('slot', '中等：久经沙场')
         return normalized
 
     # ============================================================

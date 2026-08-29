@@ -517,7 +517,7 @@ f"    background-color: {color};\n"
             self.tab_bulletin.setPalette(palette)
             self.tab_bulletin.setAutoFillBackground(True)
 
-        # ---- 同步指挥官中心按钮样式（跟随 pushButton_singleplayer 主题）----
+        # ---- 同步指挥中心按钮样式（跟随 pushButton_singleplayer 主题）----
         self._sync_commander_button_styles()
 
         self.sound_name = self.paths.sound_file(self.ui_state)
@@ -526,7 +526,7 @@ f"    background-color: {color};\n"
         self.sound_player.setVolume(50.0)
 
     def _sync_commander_button_styles(self):
-        """将主界面各按钮的当前 stylesheet 同步到对应的指挥官中心按钮。
+        """将主界面各按钮的当前 stylesheet 同步到对应的指挥中心按钮。
         
         策略：读取对应主按钮的完整 stylesheet，替换 CSS 选择器名，
         确保指挥官按钮与主按钮外观完全一致，并支持主题切换。

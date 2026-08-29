@@ -69,6 +69,12 @@ MIX_MULTIPLAYER_ROOM_BACKGROUND_CROP_TOP = 0
 # ra2md.mix -> ntrlmd.mix：战绩系统背景图及其色盘。
 MIX_RECORD_SYSTEM_BACKGROUND_SHP = 'mnscrnlcoopgamesetup.shp'
 MIX_RECORD_SYSTEM_BACKGROUND_PAL = 'mnscrnlcoopgamesetup.pal'
+# ra2md.mix -> ntrlmd.mix：指挥中心战绩系统页面背景图及其色盘。
+MIX_RECORD_SYSTEM_COMMANDER_BACKGROUND_SHP = 'quickmatch.shp'
+MIX_RECORD_SYSTEM_COMMANDER_BACKGROUND_PAL = 'quickmatch.pal'
+# ra2md.mix -> ntrlmd.mix：指挥中心成就奖励页面背景图及其色盘。
+MIX_ACHIEVEMENT_REWARDS_BACKGROUND_SHP = 'wolsoundoptions.shp'
+MIX_ACHIEVEMENT_REWARDS_BACKGROUND_PAL = 'wolsoundoptions.pal'
 # ra2md.mix -> ntrlmd.mix：WAW 数据库背景图及其色盘。
 MIX_DATABASE_BACKGROUND_SHP = 'mnscrnlcustomizebattle.shp'
 MIX_DATABASE_BACKGROUND_PAL = 'mnscrnlcustomizebattle.pal'

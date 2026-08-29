@@ -80,6 +80,20 @@ class _SharedBackgroundTopBar(QWidget):
         painter.end()
 
 
+class _SharedBackgroundContainer(QWidget):
+    """Paint a shared background behind an embedded page and its navigation bar."""
+
+    def __init__(self, background_source, parent=None):
+        super().__init__(parent)
+        self._background_source = background_source
+        self.setAutoFillBackground(False)
+
+    def paintEvent(self, event):
+        painter = QtGui.QPainter(self)
+        self._background_source.paint_shared_background(painter, canvas_size=self.size())
+        painter.end()
+
+
 class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
              GameUpdateMixin, VersionMixin, GameMixin, MusicMixin, BulletinMixin, QMainWindow):
     # WIKI 同步后台任务完成信号：(action, success, message)
@@ -274,22 +288,22 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
         self._embedded_singleplayer = False   # 当前是否处于嵌入式单人模式
         self._embedded_multiplayer = False    # 当前是否处于嵌入式多人模式
-        self._commander_mode = False          # 当前是否处于指挥官中心模式
+        self._commander_mode = False          # 当前是否处于指挥中心模式
 
-        # ---- 动态添加"指挥官中心"按钮到侧边栏（检查更新之后、赞助作者之前）----
-        # 留言板已迁移至指挥官中心子页面，主侧边栏按钮隐藏
+        # ---- 动态添加"指挥中心"按钮到侧边栏（检查更新之后、赞助作者之前）----
+        # 留言板已迁移至指挥中心子页面，主侧边栏按钮隐藏
         self.ui.pushButton_63.hide()
-        self._commander_btn = QPushButton('指挥官中心')
+        self._commander_btn = QPushButton('指挥中心')
         self._commander_btn.setMinimumSize(0, 50)
         self._commander_btn.setObjectName('pushButton_commander')
         self._commander_btn.clicked.connect(self._enter_commander_center)
         # 主菜单按钮间的实际间距由 InitMixin 统一调整为固定 20 px。
         # 所有新增 spacer 最终都会被改为 Fixed/Minimum (20,20)，因此
-        # 检查更新和指挥官中心之间插入与原有按钮相同的 Expanding spacer。
+        # 检查更新和指挥中心之间插入与原有按钮相同的 Expanding spacer。
         from PyQt5.QtWidgets import QSpacerItem, QSizePolicy
         _sp = lambda: QSpacerItem(20, 40, QSizePolicy.Minimum, QSizePolicy.Expanding)
 
-        # 1) 指挥官中心入口按钮：插入到检查更新和赞助作者之间
+        # 1) 指挥中心入口按钮：插入到检查更新和赞助作者之间
         idx_update = self.ui.verticalLayout.indexOf(self.ui.pushButton_12)
         self.ui.verticalLayout.insertItem(idx_update + 1, _sp())
         self.ui.verticalLayout.insertWidget(idx_update + 2, self._commander_btn)
@@ -313,7 +327,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             self.ui.verticalLayout.insertWidget(main_idx + 1, btn)
             self._commander_sub_btns[btn_id] = btn
 
-        # 第六个功能按钮占用主界面“指挥官中心”入口的槽位。
+        # 第六个功能按钮占用主界面“指挥中心”入口的槽位。
         bulletin_btn = QPushButton('留言板')
         bulletin_btn.setMinimumSize(0, 50)
         bulletin_btn.setObjectName('pushButton_commander_bulletin')
@@ -777,7 +791,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                     self.ui.pushButton_singleplayer):
             btn.setMinimumHeight(new_btn_h)
             btn.setMaximumHeight(int(new_btn_h * 1.5))
-        # 指挥官中心按钮（如果已创建）
+        # 指挥中心按钮（如果已创建）
         if hasattr(self, '_commander_btn') and self._commander_btn:
             self._commander_btn.setMinimumHeight(new_btn_h)
             self._commander_btn.setMaximumHeight(int(new_btn_h * 1.5))
@@ -833,7 +847,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.ui.label.setMinimumHeight(new_home_label_h)
 
     # ============================================================
-    # 指挥官中心模式
+    # 指挥中心模式
     # ============================================================
 
     _MAIN_BTN_NAMES = [
@@ -842,14 +856,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     ]
 
     def _enter_commander_center(self):
-        """进入指挥官中心模式，功能按钮替换主界面对应槽位。"""
+        """进入指挥中心模式，功能按钮替换主界面对应槽位。"""
         self.sound_play()
         self._commander_mode = True
 
         # 确保指挥官按钮样式与主按钮当前主题一致
         self._sync_commander_button_styles()
 
-        # 隐藏主菜单侧边栏按钮（含指挥官中心入口按钮自身）
+        # 隐藏主菜单侧边栏按钮（含指挥中心入口按钮自身）
         for name in self._MAIN_BTN_NAMES:
             btn = getattr(self.ui, name, None)
             if btn:
@@ -878,7 +892,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             self._commander_return_btn.setMaximumHeight(int(new_btn_h * 1.5))
 
     def _exit_commander_center(self):
-        """退出指挥官中心模式，恢复主菜单侧边栏"""
+        """退出指挥中心模式，恢复主菜单侧边栏"""
         self.sound_play()
         self._commander_mode = False
 
@@ -908,7 +922,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 btn.setMinimumHeight(new_btn_h)
                 btn.setMaximumHeight(int(new_btn_h * 1.5))
 
-    def _create_embed_page(self, widget, embed_layout, embed_page, title_text, back_text='← 返回指挥官中心', extra_buttons=None):
+    def _create_embed_page(self, widget, embed_layout, embed_page, title_text, back_text='← 返回指挥中心', extra_buttons=None):
         """通用方法：将一个独立窗口嵌入 QStackedWidget 页面。
         对 QMainWindow 会自动提取其 centralWidget 嵌入。
         extra_buttons: 可选，[(按钮文字, 点击回调), ...]，追加到返回按钮右侧。"""
@@ -935,9 +949,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if saved_content is not None and isinstance(widget, QMainWindow):
             widget.setCentralWidget(saved_content)
 
-        container = QWidget()
         supports_shared_background = callable(
             getattr(widget, 'paint_shared_background', None))
+        container = (_SharedBackgroundContainer(widget)
+                     if supports_shared_background else QWidget())
         is_multiplayer_page = (
             embed_page is getattr(self, '_multiplayer_embed_page', None)
         )
@@ -1016,6 +1031,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 content = widget
             widget.setWindowFlags(Qt.Widget)
             content.setParent(container)
+            if supports_shared_background:
+                # QStackedWidget/QScrollArea use the platform palette unless
+                # this is disabled explicitly.  That opaque surface would
+                # otherwise cover the MIX image painted by the container.
+                content.setAutoFillBackground(False)
+                content.setAttribute(Qt.WA_TranslucentBackground)
             # setWindowFlags 可能触发 Qt 内部重建，导致样式表丢失；
             # 重新应用原 QMainWindow 的样式表，并将 QMainWindow 选择器
             # 替换为对 centralWidget 生效的通用选择器，确保背景色不丢失。
@@ -1025,7 +1046,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 widget.setStyleSheet(main_style)
                 # 把 QMainWindow { ... } 改为对 content 也生效
                 content.setStyleSheet(
-                    main_style.replace('QMainWindow', 'QWidget#embedContent'))
+                    main_style.replace('QMainWindow', 'QWidget#embedContent') +
+                    'QStackedWidget#embedContent { background: transparent; }')
                 content.setObjectName('embedContent')
             container_layout.addWidget(content, 1)
         else:

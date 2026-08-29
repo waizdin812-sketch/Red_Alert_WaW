@@ -87,10 +87,10 @@ WEAPON_ATTRS = [
 
 # 单位类型分类
 UNIT_TYPE_LABELS = {
-    'infantrytypes': '🪖 步兵',
-    'vehicletypes':  '🚛 载具',
-    'aircrafttypes': '✈️ 飞机',
-    'buildingtypes': '🏗️ 建筑',
+    'infantrytypes': '步兵',
+    'vehicletypes':  '载具',
+    'aircrafttypes': '飞机',
+    'buildingtypes': '建筑',
 }
 
 LOCOMOTOR_NAMES = {
@@ -1157,13 +1157,13 @@ class BattleSimulator:
         if total_cost_a > 0 and total_cost_b > 0:
             analysis.append(f'总投入：A方 {int(total_cost_a)} vs B方 {int(total_cost_b)}')
             if winner == 'a' and total_cost_a <= total_cost_b:
-                analysis.append('💰 A方以更少或相同的投入获胜，性价比更高！')
+                analysis.append('A方以更少或相同的投入获胜，性价比更高！')
             elif winner == 'b' and total_cost_b <= total_cost_a:
-                analysis.append('💰 B方以更少或相同的投入获胜，性价比更高！')
+                analysis.append('B方以更少或相同的投入获胜，性价比更高！')
             elif winner == 'a' and total_cost_a > total_cost_b:
-                analysis.append('⚠️ A方虽然获胜，但投入更多')
+                analysis.append('A方虽然获胜，但投入更多')
             elif winner == 'b' and total_cost_b > total_cost_a:
-                analysis.append('⚠️ B方虽然获胜，但投入更多')
+                analysis.append('B方虽然获胜，但投入更多')
         
         # 计算单个单位的击杀时间（用于1v1兼容显示）
         kill_time_a = (stats_b['max_hp'] / dps_a_to_b) if dps_a_to_b > 0 else float('inf')
@@ -1250,7 +1250,7 @@ class BattleResultPanel(QFrame):
         self.main_layout.setSpacing(10)
         
         # 标题
-        self.title_label = QLabel('⚔️ 模拟对战结果')
+        self.title_label = QLabel('模拟对战结果')
         self.title_label.setObjectName('BattleTitle')
         self.title_label.setAlignment(Qt.AlignCenter)
         self.main_layout.addWidget(self.title_label)
@@ -1277,7 +1277,7 @@ class BattleResultPanel(QFrame):
         self.data_layout.addLayout(self.left_data)
         
         # VS 分隔
-        vs_label = QLabel('⚔️')
+        vs_label = QLabel('')
         vs_label.setAlignment(Qt.AlignCenter)
         vs_label.setStyleSheet('font: bold 22pt "Microsoft YaHei"; color: #FF8C42;')
         vs_label.setFixedWidth(40)
@@ -1301,7 +1301,7 @@ class BattleResultPanel(QFrame):
         self.main_layout.addLayout(self.analysis_layout)
         
         # 战斗日志区域（可折叠）
-        self.log_toggle_btn = QPushButton('📜 展开战斗日志')
+        self.log_toggle_btn = QPushButton('展开战斗日志')
         self.log_toggle_btn.setObjectName('CompareBtn')
         self.log_toggle_btn.setFixedWidth(160)
         self.log_toggle_btn.setCursor(Qt.PointingHandCursor)
@@ -1331,15 +1331,15 @@ class BattleResultPanel(QFrame):
         self._log_expanded = not self._log_expanded
         if self._log_expanded:
             self.log_container.show()
-            self.log_toggle_btn.setText('📜 收起战斗日志')
+            self.log_toggle_btn.setText('收起战斗日志')
         else:
             self.log_container.hide()
-            self.log_toggle_btn.setText('📜 展开战斗日志')
+            self.log_toggle_btn.setText('展开战斗日志')
 
     def display_result(self, result, name_a, name_b):
         """展示模拟对战结果"""
         if result is None:
-            self.conclusion_label.setText('⚠️ 无法模拟：缺少单位数据')
+            self.conclusion_label.setText('无法模拟：缺少单位数据')
             self.conclusion_label.setObjectName('LoserLabel')
             self.conclusion_label.style().unpolish(self.conclusion_label)
             self.conclusion_label.style().polish(self.conclusion_label)
@@ -1356,8 +1356,8 @@ class BattleResultPanel(QFrame):
         # 模式信息
         if is_multi:
             self.mode_info_label.setText(
-                f'🎮 模式：{count_a} × {name_a}  vs  {count_b} × {name_b}  |  '
-                f'⏱️ 战斗时长：{result.get("battle_time", 0):.1f}s'
+                f'模式：{count_a} × {name_a}  vs  {count_b} × {name_b}  |  '
+                f'战斗时长：{result.get("battle_time", 0):.1f}s'
             )
             self.mode_info_label.show()
         else:
@@ -1370,12 +1370,12 @@ class BattleResultPanel(QFrame):
             if is_multi:
                 surviving = result.get('surviving_a', 0)
                 self.conclusion_label.setText(
-                    f'🏆 {winner_name} 方获胜！存活 {surviving}/{count_a} 个，'
+                    f'{winner_name} 方获胜！存活 {surviving}/{count_a} 个，'
                     f'剩余总血量 {pct:.1f}%'
                 )
             else:
                 self.conclusion_label.setText(
-                    f'🏆 {winner_name} 获胜！剩余 {pct:.1f}% 血量'
+                    f'{winner_name} 获胜！剩余 {pct:.1f}% 血量'
                 )
             self.conclusion_label.setObjectName('WinnerLabel')
         elif winner == 'b':
@@ -1384,16 +1384,16 @@ class BattleResultPanel(QFrame):
             if is_multi:
                 surviving = result.get('surviving_b', 0)
                 self.conclusion_label.setText(
-                    f'🏆 {winner_name} 方获胜！存活 {surviving}/{count_b} 个，'
+                    f'{winner_name} 方获胜！存活 {surviving}/{count_b} 个，'
                     f'剩余总血量 {pct:.1f}%'
                 )
             else:
                 self.conclusion_label.setText(
-                    f'🏆 {winner_name} 获胜！剩余 {pct:.1f}% 血量'
+                    f'{winner_name} 获胜！剩余 {pct:.1f}% 血量'
                 )
             self.conclusion_label.setObjectName('WinnerLabel')
         else:
-            self.conclusion_label.setText('⚖️ 势均力敌，同归于尽！')
+            self.conclusion_label.setText('势均力敌，同归于尽！')
             self.conclusion_label.setObjectName('BattleHighlight')
         
         self.conclusion_label.style().unpolish(self.conclusion_label)
@@ -1407,7 +1407,7 @@ class BattleResultPanel(QFrame):
         self._clear_layout(self.log_layout)
         self.log_container.hide()
         self._log_expanded = False
-        self.log_toggle_btn.setText('📜 展开战斗日志')
+        self.log_toggle_btn.setText('展开战斗日志')
         
         # 左侧数据（单位A）
         self._add_unit_data(self.left_data, name_a, ua, winner == 'a',
@@ -1436,7 +1436,7 @@ class BattleResultPanel(QFrame):
             # 默认展开战斗日志
             self._log_expanded = True
             self.log_container.show()
-            self.log_toggle_btn.setText('📜 收起战斗日志')
+            self.log_toggle_btn.setText('收起战斗日志')
             # 最多显示前 100 条日志
             display_log = battle_log[:100]
             for log_text in display_log:
@@ -1474,21 +1474,21 @@ class BattleResultPanel(QFrame):
         
         # 数据项
         data_items = [
-            ('❤️ 单体血量', f"{int(unit_data['hp'])}"),
-            ('🛡️ 护甲', f"{unit_data['armor_cn']}"),
-            ('🔫 武器', f"{unit_data['weapon']}"),
-            ('💥 单次伤害', f"{unit_data.get('single_damage', '—')}"),
-            ('💥 DPS(每秒伤害)', f"{unit_data['dps']:.1f}"),
-            ('📏 射程', f"{unit_data['range']}"),
-            ('⏱️ 1v1击杀时间', f"{unit_data['kill_time']:.1f}s" if unit_data['kill_time'] != float('inf') else '无法击杀'),
-            ('🎯 护甲修正', f"{unit_data['verses_modifier']*100:.0f}%"),
-            ('💰 单价', f"{int(unit_data['cost'])}"),
+            ('单血量', f"{int(unit_data['hp'])}"),
+            ('护甲', f"{unit_data['armor_cn']}"),
+            ('武器', f"{unit_data['weapon']}"),
+            ('单次伤害', f"{unit_data.get('single_damage', '—')}"),
+            ('DPS(每秒伤害)', f"{unit_data['dps']:.1f}"),
+            ('射程', f"{unit_data['range']}"),
+            ('1v1击杀时间', f"{unit_data['kill_time']:.1f}s" if unit_data['kill_time'] != float('inf') else '无法击杀'),
+            ('护甲修正', f"{unit_data['verses_modifier']*100:.0f}%"),
+            ('单价', f"{int(unit_data['cost'])}"),
         ]
         
         # 多v多时增加总DPS和总造价
         if count is not None:
-            data_items.append(('💥 总DPS(满编)', f"{unit_data['dps'] * count:.1f}"))
-            data_items.append(('💰 总造价', f"{int(unit_data['cost'] * count)}"))
+            data_items.append(('DPS(满编)', f"{unit_data['dps'] * count:.1f}"))
+            data_items.append(('总造价', f"{int(unit_data['cost'] * count)}"))
         
         for label, value in data_items:
             row = QHBoxLayout()
@@ -2630,7 +2630,7 @@ class WAWDatabaseWindow(QWidget):
 
         # ---- 标题栏 ----
         title_bar = QHBoxLayout()
-        title_label = QLabel('⚔️ WAW 数据库')
+        title_label = QLabel('WAW 数据库')
         title_label.setObjectName('PageTitle')
         title_bar.addWidget(title_label)
 
@@ -2639,13 +2639,13 @@ class WAWDatabaseWindow(QWidget):
         title_bar.addWidget(subtitle)
         title_bar.addStretch()
 
-        self.compare_btn = QPushButton('📊 开启对比')
+        self.compare_btn = QPushButton('开启对比')
         self.compare_btn.setObjectName('CompareBtn')
         self.compare_btn.setCursor(Qt.PointingHandCursor)
         self.compare_btn.clicked.connect(self._toggle_compare)
         title_bar.addWidget(self.compare_btn)
 
-        self.battle_btn = QPushButton('⚔️ 模拟对战')
+        self.battle_btn = QPushButton('模拟对战')
         self.battle_btn.setObjectName('BattleBtn')
         self.battle_btn.setCursor(Qt.PointingHandCursor)
         self.battle_btn.clicked.connect(self._run_battle_simulation)
@@ -2663,16 +2663,16 @@ class WAWDatabaseWindow(QWidget):
         battle_mode_layout.setContentsMargins(0, 0, 0, 0)
         battle_mode_layout.setSpacing(12)
 
-        mode_label = QLabel('🎮 对战模式：')
+        mode_label = QLabel('对战模式：')
         mode_label.setStyleSheet(
             'background: transparent; color: #a09080; font: bold 12pt "Microsoft YaHei";')
         battle_mode_layout.addWidget(mode_label)
 
         self.battle_mode_combo = QComboBox()
         self.battle_mode_combo.setObjectName('BattleModeCombo')
-        self.battle_mode_combo.addItem('⚔️ 1v1 单挑', '1v1')
-        self.battle_mode_combo.addItem('💰 等价对战', 'cost_equal')
-        self.battle_mode_combo.addItem('🎯 自定义数量', 'custom')
+        self.battle_mode_combo.addItem('1v1 单挑', '1v1')
+        self.battle_mode_combo.addItem('等价对战', 'cost_equal')
+        self.battle_mode_combo.addItem('自定义数量', 'custom')
         self.battle_mode_combo.currentIndexChanged.connect(self._on_battle_mode_changed)
         battle_mode_layout.addWidget(self.battle_mode_combo)
 
@@ -2734,7 +2734,7 @@ class WAWDatabaseWindow(QWidget):
 
         # 左侧搜索面板
         left_search_container = QVBoxLayout()
-        left_search_label = QLabel('🔍 搜索单位')
+        left_search_label = QLabel('搜索单位')
         left_search_label.setStyleSheet(
             'background: transparent; color: #FFB347; font: bold 12pt "Microsoft YaHei";')
         left_search_container.addWidget(left_search_label)
@@ -2749,7 +2749,7 @@ class WAWDatabaseWindow(QWidget):
         self.right_search_container.setAutoFillBackground(False)
         right_layout = QVBoxLayout(self.right_search_container)
         right_layout.setContentsMargins(0, 0, 0, 0)
-        right_search_label = QLabel('🔍 对比单位')
+        right_search_label = QLabel('对比单位')
         right_search_label.setStyleSheet(
             'background: transparent; color: #FFB347; font: bold 12pt "Microsoft YaHei";')
         right_layout.addWidget(right_search_label)
@@ -2786,7 +2786,7 @@ class WAWDatabaseWindow(QWidget):
         self.content_layout.addWidget(self.right_card)
 
         # 空状态提示
-        self.empty_hint = QLabel('🎯 在上方搜索栏输入单位名称或ID开始查询\n\n'
+        self.empty_hint = QLabel('在上方搜索栏输入单位名称或ID开始查询\n\n'
                                   '支持中文名称（自动繁简转换）和英文ID模糊搜索\n\n'
                                   '例如：灰熊坦克、MTNK、大兵、E1')
         self.empty_hint.setAlignment(Qt.AlignCenter)
@@ -2830,7 +2830,7 @@ class WAWDatabaseWindow(QWidget):
         """切换对比模式"""
         self._compare_mode = not self._compare_mode
         if self._compare_mode:
-            self.compare_btn.setText('❌ 关闭对比')
+            self.compare_btn.setText('关闭对比')
             self.compare_btn.setObjectName('CloseCompareBtn')
             # 切换 objectName 后必须重新 polish 才能让新样式生效
             self.compare_btn.style().unpolish(self.compare_btn)
@@ -2851,7 +2851,7 @@ class WAWDatabaseWindow(QWidget):
             self.left_card.set_compact(True)
             self.right_card.set_compact(True)
         else:
-            self.compare_btn.setText('📊 开启对比')
+            self.compare_btn.setText('开启对比')
             self.compare_btn.setObjectName('CompareBtn')
             # 切换 objectName 后必须重新 polish 才能让新样式生效
             self.compare_btn.style().unpolish(self.compare_btn)
@@ -2921,7 +2921,7 @@ class WAWDatabaseWindow(QWidget):
         cost_b = _try_float(info_b.get('cost', '0')) or 0
         
         if cost_a <= 0 or cost_b <= 0:
-            self.cost_info_label.setText('⚠️ 单位造价为0，无法计算')
+            self.cost_info_label.setText('单位造价为0，无法计算')
             return
         
         multiplier = self.multiplier_combo.currentData()

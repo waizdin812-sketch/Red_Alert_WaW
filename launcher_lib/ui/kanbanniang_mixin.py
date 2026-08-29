@@ -3048,7 +3048,7 @@ class KanbanniangMixin:
         self.kbn_frame.hide()
         self.kbn_pushButton_2.clicked.connect(self._open_character_select)
         self.kbn_pushButton_5.clicked.connect(self.kanbanniang_close)
-        # 个人中心/WAW数据库/WAW总体数据已迁移至主界面指挥官中心，不再连接
+        # 个人中心/WAW数据库/WAW总体数据已迁移至主界面指挥中心，不再连接
         # 个人中心的信号连接延迟到首次打开时执行（懒加载兼容）
         self._record_system_signal_connected = False
 

@@ -154,10 +154,12 @@ def _timeline_player_options(data):
             role = '对手'
         # AI names are difficulty labels in player_name; country is the
         # meaningful per-player identity and is already localized in newer
-        # records.  Prefer it for opponents to avoid repeated labels.
+        # records. Prefer it for AI players to avoid repeated labels. The
+        # role remains internal for default selection and sorting only.
         name = str((record.get('country') or record.get('player_name') or key)
-                   if role == '瀵规墜' else (record.get('player_name') or record.get('country') or key))
-        options.append({'key': key, 'label': f'{role} · {name}', 'role': role})
+                   if player_type == 'computer'
+                   else (record.get('player_name') or record.get('country') or key))
+        options.append({'key': key, 'label': name, 'role': role})
     options.sort(key=lambda item: (0 if item['role'] == '玩家自己' else 1 if item['role'] == '队友' else 2, item['label']))
     return options
 

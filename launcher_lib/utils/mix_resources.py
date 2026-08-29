@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import Dict, Iterable, Mapping, Optional, Sequence, Tuple
 
 from launcher_lib.core.config import (
+    MIX_ACHIEVEMENT_REWARDS_BACKGROUND_PAL,
+    MIX_ACHIEVEMENT_REWARDS_BACKGROUND_SHP,
     MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP,
     MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_PAL,
     MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_SHP,
@@ -29,6 +31,8 @@ from launcher_lib.core.config import (
     MIX_MULTIPLAYER_ROOM_BACKGROUND_SHP,
     MIX_RECORD_SYSTEM_BACKGROUND_PAL,
     MIX_RECORD_SYSTEM_BACKGROUND_SHP,
+    MIX_RECORD_SYSTEM_COMMANDER_BACKGROUND_PAL,
+    MIX_RECORD_SYSTEM_COMMANDER_BACKGROUND_SHP,
     MIX_UI_NTRLMD_CONTAINER,
 )
 from launcher_lib.utils.basereader import MixReader
@@ -319,6 +323,20 @@ def get_record_system_background_path() -> Optional[str]:
     """Return the stock background for the record system."""
     return get_ntrlmd_shp_background_path(
         MIX_RECORD_SYSTEM_BACKGROUND_SHP, MIX_RECORD_SYSTEM_BACKGROUND_PAL)
+
+
+def get_record_system_commander_background_path() -> Optional[str]:
+    """Return the command-center background for the record system."""
+    return get_ntrlmd_shp_background_path(
+        MIX_RECORD_SYSTEM_COMMANDER_BACKGROUND_SHP,
+        MIX_RECORD_SYSTEM_COMMANDER_BACKGROUND_PAL)
+
+
+def get_achievement_rewards_background_path() -> Optional[str]:
+    """Return the command-center background for achievement rewards."""
+    return get_ntrlmd_shp_background_path(
+        MIX_ACHIEVEMENT_REWARDS_BACKGROUND_SHP,
+        MIX_ACHIEVEMENT_REWARDS_BACKGROUND_PAL)
 
 
 def get_database_background_path() -> Optional[str]:

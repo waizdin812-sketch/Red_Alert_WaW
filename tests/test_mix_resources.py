@@ -8,12 +8,14 @@ from PIL import Image
 from launcher_lib.utils.basereader import MixReader
 from launcher_lib.utils.mix_resources import (
     MixAudioLibrary,
+    get_achievement_rewards_background_path,
     get_custom_match_lobby_background_path,
     get_database_background_path,
     get_global_data_background_path,
     get_mix_image_path,
     get_multiplayer_room_background_path,
     get_record_system_background_path,
+    get_record_system_commander_background_path,
 )
 from launcher_lib.core.config import (
     MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP,
@@ -125,6 +127,8 @@ class MixShpResourceTests(unittest.TestCase):
             (get_multiplayer_room_background_path,
              (632, 568 - MIX_MULTIPLAYER_ROOM_BACKGROUND_CROP_TOP)),
             (get_record_system_background_path, (632, 568)),
+            (get_record_system_commander_background_path, (632, 568)),
+            (get_achievement_rewards_background_path, (632, 568)),
             (get_database_background_path, (632, 568)),
             (get_global_data_background_path, (632, 568)),
         )

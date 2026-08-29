@@ -1696,7 +1696,7 @@ class SinglePlayerWindow(QDialog):
         self.first_ai_slot_combo = SoundComboBox()
         self.first_ai_slot_combo.set_sound_func(self._play_sound)
         self.first_ai_slot_combo.addItems([
-            '士官：初出茅庐', '中校：久经沙场', '冷酷：困难上将'
+            '士官：初出茅庐', '中等：久经沙场', '困难：冷酷凶残'
         ])
         self.first_ai_slot_combo.setCurrentIndex(1)
         self.first_ai_slot_combo.setStyleSheet(self._combo_style)
@@ -2152,7 +2152,7 @@ class SinglePlayerWindow(QDialog):
         # 左侧合并列（玩家/难度），默认 '无'，并提供难度选项
         slot_combo = SoundComboBox()
         slot_combo.set_sound_func(self._play_sound)
-        slot_combo.addItems(['无', '士官：初出茅庐', '中校：久经沙场', '冷酷：困难上将'])
+        slot_combo.addItems(['无', '士官：初出茅庐', '中等：久经沙场', '困难：冷酷凶残'])
         slot_combo.setCurrentIndex(0)
         slot_combo.setStyleSheet(self._combo_style)
         self.participant_grid.addWidget(slot_combo, row, 0)
@@ -2594,11 +2594,11 @@ class SinglePlayerWindow(QDialog):
         # 将全局下拉的内部键映射到显示文本
         mapping = {
             '初出茅庐': '士官：初出茅庐',
-            '久经沙场': '中校：久经沙场',
-            '冷酷凶残': '冷酷：困难上将',
+            '久经沙场': '中等：久经沙场',
+            '冷酷凶残': '困难：冷酷凶残',
         }
         key = self.ai_difficulty_combo.currentText()
-        target_text = mapping.get(key, '中校：久经沙场')
+        target_text = mapping.get(key, '中等：久经沙场')
         for row in self.ai_rows:
             try:
                 idx = row['slot'].findText(target_text)
@@ -3720,6 +3720,10 @@ class SinglePlayerWindow(QDialog):
         # 文本到难度代码映射（与 AI_DIFFICULTY 对应）
         text_to_code = {
             '士官：初出茅庐': '6',
+            '中等：久经沙场': '5',
+            '困难：冷酷凶残': '4',
+            # Compatibility with configurations created before the labels
+            # were corrected.
             '中校：久经沙场': '5',
             '冷酷：困难上将': '4',
         }

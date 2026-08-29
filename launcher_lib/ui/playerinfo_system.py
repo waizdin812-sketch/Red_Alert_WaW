@@ -15,12 +15,15 @@ from PyQt5.QtWidgets import QMessageBox, QDialog
 import urllib.request
 from PyQt5.QtGui import QPainter, QFont, QPixmap, QFont, QIcon, QPen, QImage
 from PyQt5.QtWidgets import QToolTip, QScrollArea, QFrame, QSplitter, QTabWidget
-from PyQt5.QtCore import QPoint, QMargins
+from PyQt5.QtCore import QPoint, QMargins, QRect
 from PyQt5.QtWidgets import QMenu, QWidgetAction, QListWidget
 from PyQt5.QtGui import QColor
 from datetime import datetime
 from launcher_lib.ui.battle_timeline import BattleTimelinePage
-from launcher_lib.utils.mix_resources import get_record_system_background_path
+from launcher_lib.utils.mix_resources import (
+    get_achievement_rewards_background_path,
+    get_record_system_commander_background_path,
+)
 try:
     from launcher_lib.core.helpers import get_shp_image, get_heros_info, get_name_from_id, DatReader
 except ImportError:
@@ -724,7 +727,7 @@ class _AvatarCropDialog(QDialog):
 
 
 class _AvatarLabel(QLabel):
-    """可右键点击的用户头像控件，悬停时有缩放动画"""
+    """可右键点击的用户头像控件，悬停时高亮边框。"""
     change_avatar_requested = pyqtSignal()       # 请求换头像
     show_user_code_requested = pyqtSignal()      # 请求打开用户码界面
     change_nickname_requested = pyqtSignal()     # 请求修改昵称
@@ -745,13 +748,12 @@ class _AvatarLabel(QLabel):
         self._hovered = False
 
     def enterEvent(self, event):
-        """鼠标进入：放大 + 边框高亮"""
+        """鼠标进入：保持尺寸，仅高亮边框。"""
         self._hovered = True
-        self.setFixedSize(70, 70)
         self.setStyleSheet("""
             _AvatarLabel {
                 border: 2px solid #FFD700;
-                border-radius: 35px;
+                border-radius: 32px;
                 background: #16213e;
             }
         """)
@@ -759,9 +761,8 @@ class _AvatarLabel(QLabel):
         super().enterEvent(event)
 
     def leaveEvent(self, event):
-        """鼠标离开：恢复原始大小"""
+        """鼠标离开：恢复默认边框。"""
         self._hovered = False
-        self.setFixedSize(64, 64)
         self.setStyleSheet("""
             _AvatarLabel {
                 border: 2px solid #e94560;
@@ -794,9 +795,9 @@ class _AvatarLabel(QLabel):
                     color: white;
                 }
             """)
-            act_avatar = menu.addAction('🖼️  更换头像')
-            act_nick   = menu.addAction('✏️  修改昵称')
-            act_code   = menu.addAction('🔑  用户码设置')
+            act_avatar = menu.addAction('更换头像')
+            act_nick   = menu.addAction('修改昵称')
+            act_code   = menu.addAction('用户码设置')
             action = menu.exec_(self.mapToGlobal(event.pos()))
             if action == act_avatar:
                 self.change_avatar_requested.emit()
@@ -808,21 +809,61 @@ class _AvatarLabel(QLabel):
             super().mousePressEvent(event)
 
 
+class _AchievementBackgroundPage(QWidget):
+    """Achievement page whose MIX background also extends into the embed bar."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setAutoFillBackground(False)
+        self._background_pixmap = None
+
+    def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
+        if self._background_pixmap is None:
+            image_path = get_achievement_rewards_background_path()
+            self._background_pixmap = QPixmap(image_path) if image_path else QPixmap()
+        if not self._background_pixmap.isNull():
+            painter.setRenderHint(QPainter.SmoothPixmapTransform)
+            if canvas_size is None:
+                canvas_size = self.size()
+            painter.drawPixmap(
+                QRect(0, -int(top_offset), canvas_size.width(), canvas_size.height()),
+                self._background_pixmap)
+        else:
+            painter.fillRect(self.rect(), QColor('#0d0d1a'))
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        top_offset = getattr(self, '_embedded_background_top_offset', 0)
+        canvas_size = self.parentWidget().size() if top_offset and self.parentWidget() else None
+        self.paint_shared_background(painter, top_offset, canvas_size)
+        painter.end()
+
+
 class PlayinfoSystem(QMainWindow):
     """战绩系统：签到/等级/奖励 + 战绩数据可视化"""
     signin_signal = pyqtSignal()  # 签到信号，通知主窗口执行签到逻辑
     show_user_code_dialog_signal = pyqtSignal()  # 请求主窗口弹出用户码界面
 
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        if not hasattr(self, '_options_bg_pixmap'):
-            image_path = get_record_system_background_path()
-            self._options_bg_pixmap = QPixmap(image_path) if image_path else QPixmap()
-        if not self._options_bg_pixmap.isNull():
+    def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
+        """Draw the record-system background in embedded-page coordinates."""
+        if not hasattr(self, '_record_background_pixmap'):
+            image_path = get_record_system_commander_background_path()
+            self._record_background_pixmap = QPixmap(image_path) if image_path else QPixmap()
+        if not self._record_background_pixmap.isNull():
             painter.setRenderHint(QPainter.SmoothPixmapTransform)
-            painter.drawPixmap(self.rect(), self._options_bg_pixmap)
+            if canvas_size is None:
+                canvas_size = self.size()
+            painter.drawPixmap(
+                QRect(0, -int(top_offset), canvas_size.width(), canvas_size.height()),
+                self._record_background_pixmap)
         else:
             painter.fillRect(self.rect(), QColor('#0d0d1a'))
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        top_offset = getattr(self, '_embedded_background_top_offset', 0)
+        canvas_size = self.parentWidget().size() if top_offset and self.parentWidget() else None
+        self.paint_shared_background(painter, top_offset, canvas_size)
         painter.end()
 
     def __init__(self, rulesmd_value, csf_value, artmd_value, map_value,
@@ -889,8 +930,8 @@ class PlayinfoSystem(QMainWindow):
         self.combo.currentIndexChanged.connect(self.on_select_game)
 
         # 损失率/击杀率：不再使用折叠框，改为普通容器
-        self.loss_box = _CombatBox("📉 损失率")
-        self.kill_box = _CombatBox("⚔️ 击杀率")
+        self.loss_box = _CombatBox("损失率")
+        self.kill_box = _CombatBox("击杀率")
         self._combat_expanded = False  # 是否展开更多
         self._loss_count = 0           # 损失率数据总行数
         self._kill_count = 0           # 击杀率数据总行数
@@ -1060,7 +1101,7 @@ class PlayinfoSystem(QMainWindow):
         stats_layout.setSpacing(10)
 
         stats_title_row = QHBoxLayout()
-        self.subtitle1 = QLabel("📊 总体数据")
+        self.subtitle1 = QLabel("总体数据")
         self.subtitle1.setFont(QFont("Microsoft YaHei", 14, QFont.Bold))
         self.subtitle1.setStyleSheet("color: #FFD700;")
         stats_title_row.addWidget(self.subtitle1)
@@ -1098,7 +1139,7 @@ class PlayinfoSystem(QMainWindow):
         top_bar.setObjectName("topBar")
         top_bar_layout = QHBoxLayout()
         top_bar_layout.setContentsMargins(20, 12, 20, 12)
-        self.title = QLabel("📊 个人战绩数据")
+        self.title = QLabel("个人战绩数据")
         self.title.setFont(QFont("Microsoft YaHei", 17, QFont.Bold))
         self.title.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)
         top_bar_layout.addWidget(self.title)
@@ -1107,7 +1148,7 @@ class PlayinfoSystem(QMainWindow):
         btn_hint_layout = QVBoxLayout()
         btn_hint_layout.setSpacing(2)
         btn_hint_layout.addWidget(self.btn)
-        _hint_label = QLabel("💡 战绩文件：游戏根目录game_info.dat，卸载前请自行备份")
+        _hint_label = QLabel("战绩文件：游戏根目录game_info.dat，卸载前请自行备份")
         _hint_label.setStyleSheet("color: #a0a0c0; font: 9pt 'Microsoft YaHei';")
         _hint_label.setAlignment(Qt.AlignRight)
         btn_hint_layout.addWidget(_hint_label)
@@ -1124,7 +1165,7 @@ class PlayinfoSystem(QMainWindow):
 
         # 第一行：标题 + 对局选择
         ctrl_row1 = QHBoxLayout()
-        self.title2 = QLabel("📈 对局详情")
+        self.title2 = QLabel("对局详情")
         self.title2.setFont(QFont("Microsoft YaHei", 14, QFont.Bold))
         self.title2.setStyleSheet("color: #FFD700;")
         ctrl_row1.addWidget(self.title2)
@@ -1292,7 +1333,7 @@ class PlayinfoSystem(QMainWindow):
             button.setText('← 返回战绩系统')
             self._embedded_back_target = self._show_record_page
         else:
-            button.setText('← 返回指挥官中心')
+            button.setText('← 返回指挥中心')
             self._embedded_back_target = getattr(
                 self, '_embedded_default_back_target', None
             )
@@ -1489,7 +1530,7 @@ class PlayinfoSystem(QMainWindow):
         panel.setSpacing(10)
 
         # ===== 筛选条件标题 =====
-        filter_title = QLabel("🔍 筛选条件")
+        filter_title = QLabel("筛选条件")
         filter_title.setFont(QFont("Microsoft YaHei", 11, QFont.Bold))
         filter_title.setStyleSheet("color: #a0c8ff; margin-bottom: 2px;")
         panel.addWidget(filter_title)
@@ -2322,7 +2363,7 @@ class PlayinfoSystem(QMainWindow):
     QComboBox {
         border: 1px solid rgba(255,255,255,0.18);
         background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 rgba(40,20,20,0.90), stop:1 rgba(25,10,10,0.90));
+            stop:0 rgba(40,20,20,0.58), stop:1 rgba(25,10,10,0.58));
         font: 11pt "Microsoft YaHei";
         color: #dde0f0;
         border-radius: 8px;
@@ -2333,7 +2374,7 @@ class PlayinfoSystem(QMainWindow):
     QComboBox:hover {
         border: 1px solid rgba(255,150,150,0.45);
         background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 rgba(60,25,25,0.95), stop:1 rgba(40,15,15,0.95));
+            stop:0 rgba(60,25,25,0.68), stop:1 rgba(40,15,15,0.68));
     }
     QComboBox:focus {
         border: 1px solid rgba(255,200,0,0.50);
@@ -2381,7 +2422,7 @@ class PlayinfoSystem(QMainWindow):
     ============================================================ */
     #profilePanel {
         background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 rgba(70,10,10,0.90), stop:1 rgba(40,5,5,0.90));
+            stop:0 rgba(70,10,10,0.52), stop:1 rgba(40,5,5,0.52));
         border: 1px solid rgba(255,200,0,0.22);
         border-radius: 14px;
         margin: 6px;
@@ -2431,8 +2472,8 @@ class PlayinfoSystem(QMainWindow):
     ============================================================ */
     #topBar {
         background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-            stop:0 rgba(100,10,10,0.80), stop:0.5 rgba(70,5,5,0.80),
-            stop:1 rgba(50,0,0,0.80));
+            stop:0 rgba(100,10,10,0.50), stop:0.5 rgba(70,5,5,0.50),
+            stop:1 rgba(50,0,0,0.50));
         border-radius: 12px;
         border: 1px solid rgba(255,200,0,0.20);
     }
@@ -2447,7 +2488,7 @@ class PlayinfoSystem(QMainWindow):
     ============================================================ */
     #statsPanel {
         background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 rgba(80,15,15,0.85), stop:1 rgba(45,5,5,0.85));
+            stop:0 rgba(80,15,15,0.52), stop:1 rgba(45,5,5,0.52));
         border: 1px solid rgba(255,200,0,0.18);
         border-top: 2px solid rgba(255,200,0,0.45);
         border-radius: 12px;
@@ -2458,7 +2499,7 @@ class PlayinfoSystem(QMainWindow):
     ============================================================ */
     #combatPanel {
         background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 rgba(60,12,12,0.88), stop:1 rgba(35,5,5,0.88));
+            stop:0 rgba(60,12,12,0.52), stop:1 rgba(35,5,5,0.52));
         border: 1px solid rgba(255,255,255,0.10);
         border-top: 2px solid rgba(233,69,96,0.50);
         border-radius: 12px;
@@ -2469,7 +2510,7 @@ class PlayinfoSystem(QMainWindow):
     ============================================================ */
     #chartContainer {
         background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-            stop:0 rgba(18,8,8,0.92), stop:1 rgba(10,4,4,0.92));
+            stop:0 rgba(18,8,8,0.52), stop:1 rgba(10,4,4,0.52));
         border-radius: 14px;
         border: 1px solid rgba(233,69,96,0.20);
         border-top: 2px solid rgba(233,69,96,0.40);
@@ -3742,7 +3783,7 @@ class PlayinfoSystem(QMainWindow):
         卡片设计与原小尺寸不同：使用更大的图标、更清晰的布局，
         适合全页显示。
         """
-        page = QWidget()
+        page = _AchievementBackgroundPage()
         page.setStyleSheet('background: transparent;')
         main_layout = QVBoxLayout(page)
         main_layout.setContentsMargins(24, 16, 24, 16)
@@ -3764,9 +3805,14 @@ class PlayinfoSystem(QMainWindow):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setAutoFillBackground(False)
+        scroll.viewport().setAutoFillBackground(False)
+        scroll.viewport().setAttribute(Qt.WA_TranslucentBackground)
         scroll.setStyleSheet('QScrollArea { background: transparent; border: none; }')
 
         scroll_content = QWidget()
+        scroll_content.setAutoFillBackground(False)
+        scroll_content.setAttribute(Qt.WA_TranslucentBackground)
         scroll_content.setStyleSheet('background: transparent;')
         scroll_layout = QVBoxLayout(scroll_content)
         scroll_layout.setContentsMargins(0, 0, 0, 0)
