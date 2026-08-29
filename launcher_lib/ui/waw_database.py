@@ -1968,7 +1968,7 @@ class UnitAttributeCard(QFrame):
         weapons_col_layout.setContentsMargins(0, 0, 0, 0)
         weapons_col_layout.setSpacing(0)
         self.weapons_layout = QVBoxLayout()
-        self.weapons_layout.setSpacing(4)
+        self.weapons_layout.setSpacing(3)
         weapons_col_layout.addLayout(self.weapons_layout)
         weapons_col_layout.addStretch()
         self._weapons_container.hide()  # 无武器时隐藏，避免空白
@@ -2456,6 +2456,15 @@ class UnitAttributeCard(QFrame):
             self.armor_layout.addWidget(modifier_title_spacer)
             self.armor_layout.addWidget(armor_table)
             armor_table.resizeRowsToContents()
+            armor_table_height = armor_table.horizontalHeader().height() + sum(
+                armor_table.rowHeight(i) for i in range(armor_table.rowCount())
+            ) + 2
+            armor_table.setFixedHeight(max(1, armor_table_height))
+            # Reserve the same vertical row extent in the weapon column so
+            # subsequent weapon groups align with their modifier tables.
+            weapon_row_height = (modifier_title_spacer.sizeHint().height() +
+                                 self.armor_layout.spacing() + armor_table.height())
+            weapon_box.setFixedHeight(max(1, weapon_row_height))
             if first_modifier_table is None:
                 first_modifier_table = armor_table
             self.weapons_layout.addWidget(weapon_box)
