@@ -1887,98 +1887,10 @@ class MixReader:
         color_buffer[:, :, 2] = bg_b
         color_buffer[:, :, 3] = 255
 
-        # ============================================================
-        # 预计算每个部件的世界空间 Z 范围，检测炮塔是否埋入车身
-        # ============================================================
-        def _calc_limb_world_z_range(limb, section_idx, limb_hva):
-            """计算某个 limb 在世界空间中的 Z 轴范围（不含旋转，只看原始偏移）"""
-            x_s = limb['x_size']
-            y_s = limb['y_size']
-            z_s = limb['z_size']
-            if x_s == 0 or y_s == 0 or z_s == 0:
-                return (0.0, 0.0)
-
-            if (limb_hva is not None
-                    and section_idx < limb_hva.get('section_count', 0)):
-                df = frame if frame < limb_hva.get('frame_count', 1) else 0
-                hva_mat = limb_hva['matrices'][df][section_idx]
-            else:
-                tf = limb.get('transform', [1,0,0,0, 0,1,0,0, 0,0,1,0])
-                hva_mat = [
-                    [tf[0], tf[1], tf[2], tf[3]],
-                    [tf[4], tf[5], tf[6], tf[7]],
-                    [tf[8], tf[9], tf[10], tf[11]],
-                ]
-
-            mn = limb.get('min_bounds', [0, 0, 0])
-            mx = limb.get('max_bounds', [x_s, y_s, z_s])
-            ls = limb.get('scale', 1.0 / max(x_s, y_s, z_s, 1))
-
-            svx = (mx[0] - mn[0]) / x_s
-            svy = (mx[1] - mn[1]) / y_s
-            svz = (mx[2] - mn[2]) / z_s
-
-            base_m = _build_base_matrix(hva_mat, (svx, svy, svz), ls)
-            trans_m = _build_translation(mn[0], mn[1], mn[2])
-            scale_m = _build_scale(svx, svy, svz)
-            temp_m = _mat4x4_multiply(trans_m, scale_m)
-            pos_m = _mat4x4_multiply(temp_m, base_m)
-            # 注意：这里不乘 world（旋转矩阵），因为旋转只绕 Z 轴，不影响 Z 范围
-
-            # 用包围盒的 8 个角点计算世界空间 Z 范围
-            z_min_world = float('inf')
-            z_max_world = float('-inf')
-            for cx in (0, x_s):
-                for cy in (0, y_s):
-                    for cz in (0, z_s):
-                        pt = _mat3x4_transform_point(pos_m, (float(cx), float(cy), float(cz)))
-                        z_min_world = min(z_min_world, pt[2])
-                        z_max_world = max(z_max_world, pt[2])
-            return (z_min_world, z_max_world)
-
-        # 计算所有部件的 Z 范围
-        _limb_z_ranges = []
-        for limb_item, sec_idx, l_hva in all_render_items:
-            if not limb_item.get('voxels', {}):
-                _limb_z_ranges.append(None)
-            else:
-                _limb_z_ranges.append(_calc_limb_world_z_range(limb_item, sec_idx, l_hva))
-
-        # 以第一个有效部件（车身）为基准，检测后续部件是否埋入
+        # HVA/VXL 已经为车身、炮塔和炮管提供了同一模型坐标系中的装配
+        # 位置。不要根据包围盒重叠率再次抬升部件：炮管应保持相对炮塔的
+        # 原始位置，否则不同尺寸的模型会被错误拆开。
         _z_offsets = [0.0] * len(all_render_items)
-        body_z_range = None
-        for i, zr in enumerate(_limb_z_ranges):
-            if zr is not None:
-                body_z_range = zr
-                break
-
-        if body_z_range is not None:
-            body_z_min, body_z_max = body_z_range
-            body_z_height = body_z_max - body_z_min
-            for i, zr in enumerate(_limb_z_ranges):
-                if zr is None or i == 0:
-                    continue
-                part_z_min, part_z_max = zr
-                part_z_height = part_z_max - part_z_min
-                if part_z_height <= 0:
-                    continue
-
-                # 计算该部件落在车身 Z 范围内的重叠量
-                overlap_min = max(body_z_min, part_z_min)
-                overlap_max = min(body_z_max, part_z_max)
-                overlap = max(0.0, overlap_max - overlap_min)
-                overlap_ratio = overlap / part_z_height
-
-                # 如果超过 50% 的高度埋在车身中，则需要抬高
-                if overlap_ratio > 0.5:
-                    # 将该部件抬高到车身顶部，底部对齐车身顶部偏下一点（嵌入 20% 车身高度，看起来更自然）
-                    desired_z_min = body_z_max - body_z_height * 0.2
-                    z_shift = desired_z_min - part_z_min
-                    if z_shift > 0:
-                        _z_offsets[i] = z_shift
-                        logging.debug(f"  [炮塔修正] 部件{i}: Z范围({part_z_min:.2f}~{part_z_max:.2f}) "
-                                      f"车身Z范围({body_z_min:.2f}~{body_z_max:.2f}) "
-                                      f"重叠{overlap_ratio*100:.0f}%, 抬高 {z_shift:.2f}")
 
         # ============================================================
         # 渲染每个 limb
