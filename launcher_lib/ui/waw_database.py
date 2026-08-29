@@ -1943,7 +1943,7 @@ class UnitAttributeCard(QFrame):
         self._attrs_container.setMinimumWidth(220)
         attrs_col_layout = QVBoxLayout(self._attrs_container)
         attrs_col_layout.setContentsMargins(0, 0, 0, 0)
-        attrs_col_layout.setSpacing(0)
+        attrs_col_layout.setSpacing(3)
         self.attrs_table = QTableWidget(0, 2)
         self.attrs_table.setHorizontalHeaderLabels(['属性', '数值'])
         self.attrs_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
@@ -1977,8 +1977,9 @@ class UnitAttributeCard(QFrame):
         self._armor_container.setStyleSheet('background: transparent;')
         armor_col_layout = QVBoxLayout(self._armor_container)
         armor_col_layout.setContentsMargins(0, 0, 0, 0)
+        armor_col_layout.setSpacing(0)
         self.armor_layout = QVBoxLayout()
-        self.armor_layout.setSpacing(4)
+        self.armor_layout.setSpacing(3)
         armor_col_layout.addLayout(self.armor_layout)
         armor_col_layout.addStretch()
         self._armor_container.hide()
@@ -2012,11 +2013,24 @@ class UnitAttributeCard(QFrame):
         self._model_container.hide()
         self.name_label.clear()
         self._weapons_container.hide()
+        self._armor_container.hide()
         # 清空属性网格
         self.attrs_table.setRowCount(0)
         # 清空武器区域
         while self.weapons_layout.count():
             item = self.weapons_layout.takeAt(0)
+            if item.widget():
+                item.widget().deleteLater()
+            elif item.layout():
+                sub = item.layout()
+                while sub.count():
+                    si = sub.takeAt(0)
+                    if si.widget():
+                        si.widget().deleteLater()
+
+        # 清理动态创建的护甲修正标题和表格，避免切换单位后累积旧控件。
+        while self.armor_layout.count():
+            item = self.armor_layout.takeAt(0)
             if item.widget():
                 item.widget().deleteLater()
             elif item.layout():
@@ -2324,7 +2338,8 @@ class UnitAttributeCard(QFrame):
 
         # 展示武器信息
         _has_weapon = False
-        first_weapon_height = None
+        first_weapon_table = None
+        first_modifier_table = None
         for weapon_key_label, weapon_field in [('主武器', 'primary'), ('副武器', 'secondary'),
                                                 ('精英主武器', 'eliteprimary'), ('精英副武器', 'elitesecondary')]:
             weapon_name = unit_info.get(weapon_field, '')
@@ -2350,7 +2365,8 @@ class UnitAttributeCard(QFrame):
             weapon_box_layout = QVBoxLayout(weapon_box)
             weapon_box_layout.setContentsMargins(0, 0, 0, 0)
             weapon_box_layout.setSpacing(3)
-            weapon_box_layout.addWidget(QLabel(weapon_key_label))
+            weapon_title_label = QLabel(weapon_key_label)
+            weapon_box_layout.addWidget(weapon_title_label)
             w_table = QTableWidget(0, 2)
             w_table.setHorizontalHeaderLabels(['武器属性', '数值'])
             w_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
@@ -2393,11 +2409,8 @@ class UnitAttributeCard(QFrame):
 
             weapon_box_layout.addWidget(w_table)
             w_table.resizeRowsToContents()
-            w_table_height = w_table.horizontalHeader().height() + sum(
-                w_table.rowHeight(i) for i in range(w_table.rowCount())
-            ) + 2
-            if first_weapon_height is None:
-                first_weapon_height = max(1, w_table_height)
+            if first_weapon_table is None:
+                first_weapon_table = w_table
             verses = self._parse_weapon_verses(
                 weapon_info.get('warhead', ''), rulesmd_value
             )
@@ -2433,20 +2446,35 @@ class UnitAttributeCard(QFrame):
             for armor_key in armor_keys:
                 idx = ARMOR_INDEX_MAP.get(armor_key.lower(), 0)
                 continue
+            # Keep each modifier table aligned with its corresponding weapon
+            # table by reserving the same title-label row above it.
+            # Use the same label content/font metrics as the weapon column;
+            # hide only the text so the corresponding tables share its exact
+            # title-row geometry.
+            modifier_title_spacer = QLabel(weapon_key_label)
+            modifier_title_spacer.setStyleSheet('color: transparent; background: transparent;')
+            self.armor_layout.addWidget(modifier_title_spacer)
             self.armor_layout.addWidget(armor_table)
             armor_table.resizeRowsToContents()
-            if first_weapon_height is not None:
-                for table in (self.attrs_table, armor_table):
-                    table.setMinimumHeight(first_weapon_height)
-                    table.setMaximumHeight(first_weapon_height)
-                    table.setFixedHeight(first_weapon_height)
-            w_table.setMinimumHeight(first_weapon_height if first_weapon_height is not None else w_table_height)
-            w_table.setMaximumHeight(first_weapon_height if first_weapon_height is not None else w_table_height)
+            if first_modifier_table is None:
+                first_modifier_table = armor_table
             self.weapons_layout.addWidget(weapon_box)
 
         if _has_weapon:
             self._weapons_container.show()
             self._armor_container.show()
+            def _geometry_info(widget):
+                if widget is None:
+                    return 'None'
+                geo = widget.geometry()
+                return f'x={geo.x()}, y={geo.y()}, w={geo.width()}, h={geo.height()}'
+            QTimer.singleShot(0, lambda: log_info(
+                '[waw_database.py] final table geometry: '
+                f'unit_attrs({_geometry_info(self.attrs_table)}), '
+                f'first_weapon({_geometry_info(first_weapon_table)}), '
+                f'first_modifier({_geometry_info(first_modifier_table)})',
+                force=True,
+            ))
 
 
 # ============================================================
@@ -2846,7 +2874,7 @@ class WAWDatabaseWindow(QWidget):
         title_label.setObjectName('PageTitle')
         title_bar.addWidget(title_label)
 
-        subtitle = QLabel('查询并对比各类单位的详细属性，模拟对战结果不代表真实结果，仅供参考')
+        subtitle = QLabel('查询并对比各类单位的详细属性')
         subtitle.setObjectName('PageSubtitle')
         title_bar.addWidget(subtitle)
         title_bar.addStretch()
