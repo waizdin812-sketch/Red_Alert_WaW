@@ -58,7 +58,7 @@ MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_SHP = 'mnscrnlcustommatchlobby.shp'
 # ra2md.mix -> ntrlmd.mix：上述大厅背景 SHP 的 6-bit RGB 色盘。
 MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_PAL = 'mnscrnlcustommatchlobby.pal'
 # 大厅背景从原图顶部裁掉的像素数；修改此值即可调整裁切起点。
-MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP = 10
+MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP = 0
 # 上述 PCX 和大厅背景资源所在的嵌套 MIX。
 MIX_UI_LOCALMD_CONTAINER = 'localmd.mix'
 MIX_UI_NTRLMD_CONTAINER = 'ntrlmd.mix'

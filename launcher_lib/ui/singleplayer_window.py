@@ -639,9 +639,8 @@ class SinglePlayerWindow(QDialog):
     # 信号：用户点击"开始游戏"时发射，携带配置字典
     game_start_requested = pyqtSignal(dict)
 
-    def paintEvent(self, event):
-        """只在窗口根层绘制一张共享背景图，不影响任何子控件样式。"""
-        painter = QPainter(self)
+    def _background_pixmap(self):
+        """Load the MIX lobby background once, retaining the local fallback."""
         if not hasattr(self, '_options_bg_pixmap'):
             project_root = os.path.abspath(
                 os.path.join(os.path.dirname(__file__), '..', '..')
@@ -651,12 +650,30 @@ class SinglePlayerWindow(QDialog):
             self._options_bg_pixmap = QPixmap(image_path)
             self._debug_log(
                 f'背景资源={"MIX" if image_path.endswith(".png") and "wawlauncher-mix-resources" in image_path else "本地回退"}: {image_path}')
+        return self._options_bg_pixmap
 
-        if not self._options_bg_pixmap.isNull():
-            painter.setRenderHint(QPainter.SmoothPixmapTransform)
-            painter.drawPixmap(self.rect(), self._options_bg_pixmap)
-        else:
+    def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
+        """Paint this page's background in a shared embedded-page coordinate system."""
+        pixmap = self._background_pixmap()
+        if pixmap.isNull():
             painter.fillRect(self.rect(), QColor(MAIN_BG))
+            return
+
+        if canvas_size is None:
+            canvas_size = self.size()
+        painter.setRenderHint(QPainter.SmoothPixmapTransform)
+        painter.drawPixmap(
+            QtCore.QRect(0, -int(top_offset), canvas_size.width(), canvas_size.height()),
+            pixmap)
+
+    def paintEvent(self, event):
+        """只在窗口根层绘制一张共享背景图，不影响任何子控件样式。"""
+        painter = QPainter(self)
+        embedded_offset = getattr(self, '_embedded_background_top_offset', 0)
+        canvas_size = None
+        if embedded_offset and self.parentWidget() is not None:
+            canvas_size = self.parentWidget().size()
+        self.paint_shared_background(painter, embedded_offset, canvas_size)
         painter.end()
 
     def _debug_log(self, message):

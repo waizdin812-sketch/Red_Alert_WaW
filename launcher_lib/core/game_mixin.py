@@ -15,7 +15,7 @@ from shutil import rmtree
 from ctypes import windll
 from functools import partial
 
-from PyQt5 import QtCore, QtWidgets, QtMultimedia
+from PyQt5 import QtCore, QtGui, QtWidgets, QtMultimedia
 from PyQt5.QtCore import QUrl
 from PyQt5.QtWidgets import QApplication, QMessageBox, QWidget, QVBoxLayout, QHBoxLayout
 
@@ -44,6 +44,21 @@ from launcher_lib.core.logger import log_info, log_error, log_warning
 
 _translate = QtCore.QCoreApplication.translate
 SCALE_FACTOR = 1
+
+
+class _SinglePlayerTopBar(QtWidgets.QWidget):
+    """Top navigation painted as the upper slice of the single-player background."""
+
+    def __init__(self, singleplayer_window, parent=None):
+        super().__init__(parent)
+        self._singleplayer_window = singleplayer_window
+
+    def paintEvent(self, event):
+        painter = QtGui.QPainter(self)
+        canvas_size = self.parentWidget().size() if self.parentWidget() else self.size()
+        self._singleplayer_window.paint_shared_background(
+            painter, top_offset=self.y(), canvas_size=canvas_size)
+        painter.end()
 
 
 class GameMixin:
@@ -455,11 +470,11 @@ class GameMixin:
         embed_layout.setContentsMargins(0, 0, 0, 0)
         embed_layout.setSpacing(0)
 
-        # 顶部返回栏
-        top_bar = QWidget()
+        # 顶部返回栏。与单人页主体使用同一背景坐标，图像在栏和主体间连续。
+        top_bar = _SinglePlayerTopBar(sp, embed_container)
         top_bar.setFixedHeight(36)
         top_bar.setStyleSheet(
-            'background-color: #1a0000; border-bottom: 1px solid #800000;'
+            'background: transparent; border-bottom: 1px solid #800000;'
         )
         top_layout = QHBoxLayout(top_bar)
         top_layout.setContentsMargins(10, 0, 10, 0)
@@ -491,6 +506,7 @@ class GameMixin:
 
         # 单人游戏主体
         sp_widget = sp  # SinglePlayerWindow 本身就是完整的 QWidget
+        sp_widget._embedded_background_top_offset = top_bar.height()
         sp_widget.setStyleSheet(sp_widget.styleSheet())  # 保持原样式不变
         embed_layout.addWidget(sp_widget, 1)  # stretch=1，占据剩余空间
 
