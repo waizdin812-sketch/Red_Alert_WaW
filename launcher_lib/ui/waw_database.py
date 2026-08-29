@@ -569,6 +569,16 @@ def _fuzzy_match(query, target):
     return query.lower() in target.lower()
 
 
+def _normalize_unit_name(value):
+    """Collapse CSF line breaks and whitespace for searchable unit names."""
+    return ' '.join(str(value or '').split())
+
+
+def _has_chinese_character(value):
+    """Return whether a name contains a CJK unified ideograph."""
+    return any('\u4e00' <= character <= '\u9fff' for character in str(value))
+
+
 def _try_float(val):
     """尝试将值转为浮点数，失败返回 None"""
     try:
@@ -2436,25 +2446,31 @@ class WAWDatabaseWindow(QWidget):
         index = []
         type_keys = ['infantrytypes', 'vehicletypes', 'aircrafttypes', 'buildingtypes']
 
-        # 读取 [General] 中的 Secret 单位列表（科技类随机解锁单位白名单）
-        # rulesmd.ini 字段对应关系：
-        #   SecretBuildings -> secretbuildings
-        #   SecretInfantry  -> secretinfantry
-        #   SecretUnits     -> secretunits
-        general = self.rulesmd_value.get('general', {}) or {}
-        def _parse_secret_list(key):
-            raw = general.get(key, '')
-            return set(s.strip().lower() for s in raw.split(',') if s.strip())
-        secret_buildings = _parse_secret_list('secretbuildings')
-        secret_infantries = _parse_secret_list('secretinfantry')
-        secret_units = _parse_secret_list('secretunits')
-        # type_key -> 对应的 secret 白名单集合
-        secret_map = {
-            'infantrytypes': secret_infantries,
-            'vehicletypes': secret_units,
-            'aircrafttypes': secret_units,
-            'buildingtypes': secret_buildings,
-        }
+        def _get_display_name(unit_id, unit_info):
+            ui_name = unit_info['uiname'].split(':')[-1]
+            csf_key = f'name:{ui_name}'
+            if csf_key in self.csf_value:
+                return _normalize_unit_name(self.csf_value[csf_key]['text'])
+            return unit_id
+
+        # A unitlock entry is only useful to the database when it has its own
+        # Chinese display name. Names already used by normal units would only
+        # create duplicate search results, so collect them before indexing.
+        non_unitlock_names = set()
+        for type_key in type_keys:
+            for unit_id in self.rulesmd_value.get(type_key, {}).values():
+                unit_info = self.rulesmd_value.get(unit_id, {})
+                if 'uiname' not in unit_info:
+                    continue
+                prereq_items = {
+                    item.strip().lower()
+                    for item in unit_info.get('prerequisite', '').split(',')
+                    if item.strip()
+                }
+                if 'unitlock' not in prereq_items:
+                    name = _get_display_name(unit_id, unit_info)
+                    if _has_chinese_character(name):
+                        non_unitlock_names.add(name)
 
         for type_key in type_keys:
             if type_key not in self.rulesmd_value:
@@ -2466,23 +2482,16 @@ class WAWDatabaseWindow(QWidget):
                 unit_info = self.rulesmd_value[unit_id]
                 if 'uiname' not in unit_info:
                     continue
-                # 严格筛查 prerequisite 中带 unitlock 的单位
-                # 规则：
-                #   1) 若单位 ID 以 'ai'/'ai2'/'ai3'/... 结尾（即剥掉末尾数字后以 'ai' 结尾）
-                #      -> 一律视为 AI 专属单位，过滤
-                #   2) 否则查对应类型的 Secret 列表（SecretBuildings/SecretInfantry/SecretUnits）
-                #      -> 在列表中则保留（属于科技解锁单位），不在则过滤
+                cn_name = _get_display_name(unit_id, unit_info)
                 prereq = unit_info.get('prerequisite', '')
                 prereq_items = [p.strip().lower() for p in prereq.split(',') if p.strip()]
                 if 'unitlock' in prereq_items:
                     uid_lower = unit_id.lower()
-                    # 规则1：AI 后缀过滤
                     stripped = uid_lower.rstrip('0123456789')
                     if stripped.endswith('ai'):
                         continue
-                    # 规则2：必须在对应类型的 Secret 列表中才保留
-                    allowed_secret = secret_map.get(type_key, set())
-                    if uid_lower not in allowed_secret:
+                    if (not _has_chinese_character(cn_name) or
+                            cn_name in non_unitlock_names):
                         continue
                 if unit_info.get('techlevel', '') == '-1':
                     continue
@@ -2492,16 +2501,6 @@ class WAWDatabaseWindow(QWidget):
                 # 现改为仅保留 techlevel == -1 这条游戏内明确禁用的硬性规则；
                 # 科技等级无法识别时，display_unit 中会显示为"未知"，不影响搜索。
 
-                ui_name = unit_info['uiname'].split(':')[-1]
-                csf_key = f'name:{ui_name}'
-                if csf_key in self.csf_value:
-                    # Some CSF entries contain line breaks intended for
-                    # in-game UI labels. Database search and detail headings
-                    # should always remain a single line.
-                    cn_name = ' '.join(
-                        str(self.csf_value[csf_key]['text']).split())
-                else:
-                    cn_name = unit_id
                 index.append((unit_id, cn_name, type_key))
 
         # ---- 基于 UIName 的去重 ----
