@@ -65,7 +65,7 @@ from launcher_lib.utils.mix_resources import (
 
 # 从公共样式模块导入遭遇战样式和数据
 from launcher_lib.ui.singleplayer_window import (
-    ClickableSlider, _CompositeMixReader, _decode_ini_bytes, _set_ini_value,
+    ClickableSlider, StretchBackgroundLabel, _CompositeMixReader, _decode_ini_bytes, _set_ini_value,
     _resolve_spawn_locations, FullMapRenderThread,
 )
 from launcher_lib.styles.style import (
@@ -549,8 +549,10 @@ class MultiPlayerWindow(QDialog):
             get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CLEAR_PCX))
         self._slider_style = get_skirmish_slider_style(
             get_mix_image_path(self.mix_localmd, MIX_UI_SLIDER_GRIP_PCX))
+        self._track_value_background_path = get_mix_image_path(
+            self.mix_localmd, MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX)
         self._track_value_style = get_skirmish_track_value_style(
-            get_mix_image_path(self.mix_localmd, MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX))
+            self._track_value_background_path)
         self.player_name = player_name or '玩家'
         self.display_name = display_name or ''
 
@@ -1397,7 +1399,7 @@ class MultiPlayerWindow(QDialog):
             slider.setValue(init_v)
             slider_box_layout.addWidget(slider)
 
-            val_lbl = QLabel()
+            val_lbl = StretchBackgroundLabel(self._track_value_background_path)
             val_lbl.setStyleSheet(self._track_value_style)
             val_lbl.setFont(QFont('SimSun', 11))
             val_lbl.setFixedWidth(60)

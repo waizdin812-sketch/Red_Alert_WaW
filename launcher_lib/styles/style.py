@@ -1302,9 +1302,7 @@ def get_skirmish_slider_style(handle_url=None):
 # 数值显示模块样式
 SKIRMISH_TRACK_VALUE_STYLE = """
 QLabel {
-    background-image: url('./image/trackbarButton_difficulty.png');
-    background-repeat: no-repeat;
-    background-position: center;
+    background: transparent;
     border: 2px solid #ffffff;
     border-top-right-radius: 3px;
     border-bottom-right-radius: 3px;
@@ -1322,10 +1320,8 @@ QLabel {
 
 
 def get_skirmish_track_value_style(background_url=None):
-    """Build track-value styling with an optional MIX-derived background."""
-    return SKIRMISH_TRACK_VALUE_STYLE.replace(
-        './image/trackbarButton_difficulty.png',
-        background_url or './image/trackbarButton_difficulty.png')
+    """Return the value-label frame style; its MIX image is painted by the label."""
+    return SKIRMISH_TRACK_VALUE_STYLE
 
 # 滑动条框样式
 SKIRMISH_SLIDER_BOX_STYLE = """

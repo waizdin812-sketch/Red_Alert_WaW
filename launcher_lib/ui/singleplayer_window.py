@@ -568,6 +568,26 @@ class CountryDelegate(QStyledItemDelegate):
         return QSize(150, height)
 
 
+class StretchBackgroundLabel(QLabel):
+    """A label that scales a decorative background without taking over its frame."""
+
+    def __init__(self, background_path=None, parent=None):
+        super().__init__(parent)
+        self._background_pixmap = QPixmap(background_path) if background_path else QPixmap()
+        self.setAutoFillBackground(False)
+
+    def paintEvent(self, event):
+        if not self._background_pixmap.isNull():
+            # Keep the original 2px frame unobscured by drawing only inside it.
+            target = self.rect().adjusted(2, 2, -2, -2)
+            if target.width() > 0 and target.height() > 0:
+                painter = QPainter(self)
+                painter.setRenderHint(QPainter.SmoothPixmapTransform)
+                painter.drawPixmap(target, self._background_pixmap)
+                painter.end()
+        super().paintEvent(event)
+
+
 class ClickableSlider(QSlider):
     """QSlider variant that sets value based on click/drag position on the groove.
 
@@ -773,8 +793,10 @@ class SinglePlayerWindow(QDialog):
             get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CLEAR_PCX))
         self._slider_style = get_skirmish_slider_style(
             get_mix_image_path(self.mix_localmd, MIX_UI_SLIDER_GRIP_PCX))
+        self._track_value_background_path = get_mix_image_path(
+            self.mix_localmd, MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX)
         self._track_value_style = get_skirmish_track_value_style(
-            get_mix_image_path(self.mix_localmd, MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX))
+            self._track_value_background_path)
         self._mix_maps = None  # 地图 MIX 读取器（expandmd96/94.mix），按需加载
         self._preview_cache = OrderedDict()  # LRU 缓存（maxlen=30），避免无限增长
         self._preview_cache_maxlen = 30
@@ -1864,11 +1886,10 @@ class SinglePlayerWindow(QDialog):
             slider.setValue(init_v)
             slider_box_layout.addWidget(slider)
 
-            # value label 放在右侧白框中（左边界去掉，与 slider 框共享边线）
-            val_lbl = QLabel()
+            # Keep the original white frame and paint the MIX art inside it.
+            val_lbl = StretchBackgroundLabel(self._track_value_background_path)
             val_lbl.setStyleSheet(self._track_value_style)
             val_lbl.setFont(QFont('SimSun', 11))
-            # 固定宽度使数值显示区域大小一致
             val_lbl.setFixedWidth(60)
             # 初始文本
             if value_formatter:
