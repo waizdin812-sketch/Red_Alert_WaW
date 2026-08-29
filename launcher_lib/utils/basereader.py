@@ -1875,6 +1875,18 @@ class MixReader:
 
         # 世界矩阵 = 旋转矩阵
         world = _build_rotation_z(rotation_deg)
+        # RA2's voxel renderer gives the barrel a small local elevation.  The
+        # barrel is the final attached part (body -> turret -> barrel); keep
+        # this rotation local so its HVA placement remains unchanged.
+        # Negative angle raises the muzzle in the renderer's coordinate
+        # system (positive Y-axis rotation points it downward).
+        barrel_pitch = math.radians(-6.0)
+        barrel_pitch_m = [
+            [math.cos(barrel_pitch), 0.0, -math.sin(barrel_pitch), 0.0],
+            [0.0, 1.0, 0.0, 0.0],
+            [math.sin(barrel_pitch), 0.0, math.cos(barrel_pitch), 0.0],
+            [0.0, 0.0, 0.0, 1.0],
+        ]
 
         # 颜色缓冲和深度缓冲
         color_buffer = np.zeros((H, W, 4), dtype=np.uint8)
@@ -1963,7 +1975,15 @@ class MixReader:
 
             # position_transform = translation_to_center * scale * base * world
             temp = _mat4x4_multiply(translation_to_center, scale_mat)
+            # With a turret and barrel attached, the last extra part is the
+            # barrel.  Apply pitch after HVA so the mounting point is preserved.
+            is_barrel = (
+                len(all_render_items) > len(main_limbs) + 1
+                and _render_idx == len(all_render_items) - 1
+            )
             temp = _mat4x4_multiply(temp, base)
+            if is_barrel:
+                temp = _mat4x4_multiply(temp, barrel_pitch_m)
             position_transform = _mat4x4_multiply(temp, world)
 
             # ---- 应用炮塔高度修正偏移 ----
@@ -1973,7 +1993,8 @@ class MixReader:
                 position_transform[3][2] += z_off
 
             # normal_transform = base * world
-            normal_transform = _mat4x4_multiply(base, world)
+            normal_base = _mat4x4_multiply(base, barrel_pitch_m) if is_barrel else base
+            normal_transform = _mat4x4_multiply(normal_base, world)
 
             # ---- 预计算 VPL 重索引表 ----
             vpl_reindex_table = [0] * 256
