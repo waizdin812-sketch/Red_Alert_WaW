@@ -941,9 +941,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         is_multiplayer_page = (
             embed_page is getattr(self, '_multiplayer_embed_page', None)
         )
-        if is_multiplayer_page:
+        if is_multiplayer_page or supports_shared_background:
             # The multiplayer room paints optionsbg.png itself.  A solid
-            # embed surface here would cover that background like a canvas.
+            # embed surface here would cover an embedded page's own background.
             container.setStyleSheet('background-color: transparent;')
             embed_page.setStyleSheet('background-color: transparent;')
             container.setAutoFillBackground(False)

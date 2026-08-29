@@ -14,7 +14,7 @@ from PyQt5.QtWidgets import (
     QPushButton, QTableWidget, QTableWidgetItem,
     QHeaderView, QAbstractItemView, QFrame, QComboBox, QGridLayout
 )
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtGui import QFont, QColor, QPixmap
 from launcher_lib.utils.mix_resources import get_global_data_background_path
 
@@ -67,12 +67,19 @@ QComboBox QAbstractItemView {
     border: 1px solid rgb(150, 0, 0);
 }
 QTableWidget {
-    background-color: rgb(50, 0, 0);
+    background-color: transparent;
     color: rgb(255, 255, 200);
     font: 10pt "微软雅黑";
     gridline-color: rgb(120, 0, 0);
     border: 1px solid rgb(120, 0, 0);
     selection-background-color: rgb(150, 0, 0);
+}
+QTableWidget::viewport {
+    background-color: transparent;
+}
+QTableWidget::item,
+QTableWidget::item:alternate {
+    background-color: transparent;
 }
 QHeaderView::section {
     background-color: rgb(120, 0, 0);
@@ -93,18 +100,6 @@ QPushButton#refreshBtn {
 QPushButton#refreshBtn:hover {
     background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
         stop:0 rgba(235,0,0,255), stop:0.5 rgba(130,0,0,255), stop:1 rgba(0,0,0,255));
-}
-QPushButton#closeBtn {
-    background-color: rgb(60, 0, 0);
-    color: rgb(180, 180, 180);
-    font: 11pt "微软雅黑";
-    border: 1px solid rgb(100, 0, 0);
-    border-radius: 4px;
-    padding: 4px 14px;
-}
-QPushButton#closeBtn:hover {
-    color: rgb(255, 255, 255);
-    background-color: rgb(80, 0, 0);
 }
 QScrollBar:vertical {
     background: rgb(50, 0, 0);
@@ -168,16 +163,26 @@ def _win_rate_color(rate_float):
 class WawGlobalDataWindow(QDialog):
     """WAW 总体数据展示窗口 — 按多维度筛选，统计出场率与胜率"""
 
-    def paintEvent(self, event):
-        painter = QtGui.QPainter(self)
+    def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
+        """Draw the global-data MIX background in embedded-page coordinates."""
         if not hasattr(self, '_options_bg_pixmap'):
             image_path = get_global_data_background_path()
             self._options_bg_pixmap = QPixmap(image_path) if image_path else QPixmap()
         if not self._options_bg_pixmap.isNull():
             painter.setRenderHint(QtGui.QPainter.SmoothPixmapTransform)
-            painter.drawPixmap(self.rect(), self._options_bg_pixmap)
+            if canvas_size is None:
+                canvas_size = self.size()
+            painter.drawPixmap(
+                QtCore.QRect(0, -int(top_offset), canvas_size.width(), canvas_size.height()),
+                self._options_bg_pixmap)
         else:
             painter.fillRect(self.rect(), QColor(85, 0, 0))
+
+    def paintEvent(self, event):
+        painter = QtGui.QPainter(self)
+        embedded_offset = getattr(self, '_embedded_background_top_offset', 0)
+        canvas_size = self.parentWidget().size() if embedded_offset and self.parentWidget() else None
+        self.paint_shared_background(painter, embedded_offset, canvas_size)
         painter.end()
 
     def __init__(self, parent=None, rulesmd_value=None, csf_value=None, map_value=None):
@@ -297,11 +302,6 @@ class WawGlobalDataWindow(QDialog):
         self.refresh_btn.clicked.connect(self.refresh_data)
         title_row.addWidget(self.refresh_btn)
 
-        self.close_btn = QPushButton("关闭", self)
-        self.close_btn.setObjectName("closeBtn")
-        self.close_btn.clicked.connect(self.close)
-        title_row.addWidget(self.close_btn)
-
         main_layout.addLayout(title_row)
 
         # ---- 分隔线 ----
@@ -371,17 +371,27 @@ class WawGlobalDataWindow(QDialog):
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setAlternatingRowColors(True)
+        self.table.setAutoFillBackground(False)
+        self.table.viewport().setAutoFillBackground(False)
+        self.table.viewport().setAttribute(Qt.WA_TranslucentBackground)
         self.table.setStyleSheet(
-            "QTableWidget { alternate-background-color: rgb(65, 0, 0); }"
+            "QTableWidget { alternate-background-color: transparent; }"
         )
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Interactive)
-        self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.horizontalHeader().setStretchLastSection(False)
         self.table.verticalHeader().setVisible(False)
-
-        for i, (_, width) in enumerate(_STAT_COLUMNS):
-            self.table.setColumnWidth(i, width)
-
         main_layout.addWidget(self.table)
+        QTimer.singleShot(0, self._set_equal_table_column_widths)
+
+    def _set_equal_table_column_widths(self):
+        """Set equal initial widths while keeping headers manually resizable."""
+        column_count = self.table.columnCount()
+        available_width = self.table.viewport().width()
+        if column_count <= 0 or available_width <= 0:
+            return
+        column_width, remainder = divmod(available_width, column_count)
+        for index in range(column_count):
+            self.table.setColumnWidth(index, column_width + (1 if index < remainder else 0))
 
     # ============================================================
     # 数据加载
