@@ -20,6 +20,15 @@ from launcher_lib.core.config import (
     MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP,
     MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_PAL,
     MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_SHP,
+    MIX_DATABASE_BACKGROUND_PAL,
+    MIX_DATABASE_BACKGROUND_SHP,
+    MIX_GLOBAL_DATA_BACKGROUND_PAL,
+    MIX_GLOBAL_DATA_BACKGROUND_SHP,
+    MIX_MULTIPLAYER_ROOM_BACKGROUND_CROP_TOP,
+    MIX_MULTIPLAYER_ROOM_BACKGROUND_PAL,
+    MIX_MULTIPLAYER_ROOM_BACKGROUND_SHP,
+    MIX_RECORD_SYSTEM_BACKGROUND_PAL,
+    MIX_RECORD_SYSTEM_BACKGROUND_SHP,
     MIX_UI_NTRLMD_CONTAINER,
 )
 from launcher_lib.utils.basereader import MixReader
@@ -287,6 +296,41 @@ def get_custom_match_lobby_background_path() -> Optional[str]:
         'ra2md.mix', MIX_UI_NTRLMD_CONTAINER,
         MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_PAL,
         crop_top=MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP)
+
+
+def get_ntrlmd_shp_background_path(
+        resource_name: str, palette_name: str, crop_top: int = 0) -> Optional[str]:
+    """Render a menu background whose SHP and PAL both live in ntrlmd.mix."""
+    return get_nested_shp_image_path(
+        'ra2md.mix', MIX_UI_NTRLMD_CONTAINER, resource_name,
+        'ra2md.mix', MIX_UI_NTRLMD_CONTAINER, palette_name,
+        crop_top=crop_top)
+
+
+def get_multiplayer_room_background_path() -> Optional[str]:
+    """Return the cropped stock background for the multiplayer room."""
+    return get_ntrlmd_shp_background_path(
+        MIX_MULTIPLAYER_ROOM_BACKGROUND_SHP,
+        MIX_MULTIPLAYER_ROOM_BACKGROUND_PAL,
+        MIX_MULTIPLAYER_ROOM_BACKGROUND_CROP_TOP)
+
+
+def get_record_system_background_path() -> Optional[str]:
+    """Return the stock background for the record system."""
+    return get_ntrlmd_shp_background_path(
+        MIX_RECORD_SYSTEM_BACKGROUND_SHP, MIX_RECORD_SYSTEM_BACKGROUND_PAL)
+
+
+def get_database_background_path() -> Optional[str]:
+    """Return the stock background for the WAW database."""
+    return get_ntrlmd_shp_background_path(
+        MIX_DATABASE_BACKGROUND_SHP, MIX_DATABASE_BACKGROUND_PAL)
+
+
+def get_global_data_background_path() -> Optional[str]:
+    """Return the stock background for the global-data window."""
+    return get_ntrlmd_shp_background_path(
+        MIX_GLOBAL_DATA_BACKGROUND_SHP, MIX_GLOBAL_DATA_BACKGROUND_PAL)
 
 
 def get_mix_image_path(mix_reader: Optional[MixReader], resource_name: str) -> Optional[str]:

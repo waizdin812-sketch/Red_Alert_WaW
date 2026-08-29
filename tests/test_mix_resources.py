@@ -9,9 +9,16 @@ from launcher_lib.utils.basereader import MixReader
 from launcher_lib.utils.mix_resources import (
     MixAudioLibrary,
     get_custom_match_lobby_background_path,
+    get_database_background_path,
+    get_global_data_background_path,
     get_mix_image_path,
+    get_multiplayer_room_background_path,
+    get_record_system_background_path,
 )
-from launcher_lib.core.config import MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP
+from launcher_lib.core.config import (
+    MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP,
+    MIX_MULTIPLAYER_ROOM_BACKGROUND_CROP_TOP,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -112,6 +119,22 @@ class MixShpResourceTests(unittest.TestCase):
         with Image.open(image_path) as image:
             self.assertEqual(image.format, 'PNG')
             self.assertEqual(image.size, (632, 568 - MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP))
+
+    def test_additional_menu_backgrounds_convert_to_png(self):
+        backgrounds = (
+            (get_multiplayer_room_background_path,
+             (632, 568 - MIX_MULTIPLAYER_ROOM_BACKGROUND_CROP_TOP)),
+            (get_record_system_background_path, (632, 568)),
+            (get_database_background_path, (632, 568)),
+            (get_global_data_background_path, (632, 568)),
+        )
+        for background_loader, expected_size in backgrounds:
+            with self.subTest(background_loader=background_loader.__name__):
+                image_path = background_loader()
+                self.assertIsNotNone(image_path)
+                with Image.open(image_path) as image:
+                    self.assertEqual(image.format, 'PNG')
+                    self.assertEqual(image.size, expected_size)
 
 
 if __name__ == '__main__':

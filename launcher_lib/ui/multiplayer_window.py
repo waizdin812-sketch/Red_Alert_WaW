@@ -57,7 +57,11 @@ from launcher_lib.core.config import (
 )
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, draw_waypoints_on_full_map
-from launcher_lib.utils.mix_resources import create_qt_sound_pools, get_mix_image_path
+from launcher_lib.utils.mix_resources import (
+    create_qt_sound_pools,
+    get_mix_image_path,
+    get_multiplayer_room_background_path,
+)
 
 # 从公共样式模块导入遭遇战样式和数据
 from launcher_lib.ui.singleplayer_window import (
@@ -321,19 +325,29 @@ class RoomBackgroundPage(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         # Do not inherit the launcher's window-color fill.  paintEvent below
-        # paints this full surface with optionsbg.png on every update.
+        # paints this full surface with the stock multiplayer-room SHP.
         self.setAutoFillBackground(False)
         self.setAttribute(Qt.WA_OpaquePaintEvent)
-        root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-        self._background_pixmap = QPixmap(os.path.join(root, 'image', 'optionsbg.png'))
+        image_path = get_multiplayer_room_background_path()
+        self._background_pixmap = QPixmap(image_path) if image_path else QPixmap()
+
+    def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
+        """Draw the room background using the embedded page's shared coordinates."""
+        if self._background_pixmap.isNull():
+            painter.fillRect(self.rect(), QColor(MAIN_BG))
+            return
+        if canvas_size is None:
+            canvas_size = self.size()
+        painter.setRenderHint(QPainter.SmoothPixmapTransform)
+        painter.drawPixmap(
+            QtCore.QRect(0, -int(top_offset), canvas_size.width(), canvas_size.height()),
+            self._background_pixmap)
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        if self._background_pixmap.isNull():
-            painter.fillRect(self.rect(), QColor(MAIN_BG))
-        else:
-            painter.setRenderHint(QPainter.SmoothPixmapTransform)
-            painter.drawPixmap(self.rect(), self._background_pixmap)
+        top_offset = getattr(self, '_embedded_background_top_offset', 0)
+        canvas_size = self.parentWidget().size() if top_offset and self.parentWidget() else None
+        self.paint_shared_background(painter, top_offset, canvas_size)
         painter.end()
 
 
@@ -496,22 +510,6 @@ class MultiPlayerWindow(QDialog):
 
     # 信号：用户开始游戏时发射，父窗口据此启动 GameDetectThread（一次性模式）
     game_start_requested = pyqtSignal(dict)
-
-    def paintEvent(self, event):
-        # The lobby intentionally remains transparent; only the room view
-        # uses the shared single-player background image.
-        if not hasattr(self, '_stacked') or self._stacked.currentIndex() != 1:
-            return
-        painter = QPainter(self)
-        if not hasattr(self, '_options_bg_pixmap'):
-            root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-            self._options_bg_pixmap = QPixmap(os.path.join(root, 'image', 'optionsbg.png'))
-        if not self._options_bg_pixmap.isNull():
-            painter.setRenderHint(QPainter.SmoothPixmapTransform)
-            painter.drawPixmap(self.rect(), self._options_bg_pixmap)
-        else:
-            painter.fillRect(self.rect(), QColor(MAIN_BG))
-        painter.end()
 
     def __init__(self, parent=None, map_value=None, csf_value=None,
                  country_mapping=None, mix_lang=None, mix99=None, player_name='', display_name='',

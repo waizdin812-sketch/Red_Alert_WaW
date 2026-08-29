@@ -16,6 +16,7 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QFont, QColor, QPixmap
+from launcher_lib.utils.mix_resources import get_global_data_background_path
 
 # ============================================================
 # 样式常量（与主界面 ui_state=0 保持一致）
@@ -170,9 +171,8 @@ class WawGlobalDataWindow(QDialog):
     def paintEvent(self, event):
         painter = QtGui.QPainter(self)
         if not hasattr(self, '_options_bg_pixmap'):
-            import os
-            root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-            self._options_bg_pixmap = QPixmap(os.path.join(root, 'image', 'optionsbg.png'))
+            image_path = get_global_data_background_path()
+            self._options_bg_pixmap = QPixmap(image_path) if image_path else QPixmap()
         if not self._options_bg_pixmap.isNull():
             painter.setRenderHint(QtGui.QPainter.SmoothPixmapTransform)
             painter.drawPixmap(self.rect(), self._options_bg_pixmap)

@@ -59,6 +59,22 @@ MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_SHP = 'mnscrnlcustommatchlobby.shp'
 MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_PAL = 'mnscrnlcustommatchlobby.pal'
 # 大厅背景从原图顶部裁掉的像素数；修改此值即可调整裁切起点。
 MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP = 0
+
+# ra2md.mix -> ntrlmd.mix：多人房间背景图及其色盘。
+MIX_MULTIPLAYER_ROOM_BACKGROUND_SHP = 'multiplayselection.shp'
+MIX_MULTIPLAYER_ROOM_BACKGROUND_PAL = 'multiplayselection.pal'
+# 多人房间背景从原图顶部裁掉的像素数；修改此值即可调整裁切起点。
+MIX_MULTIPLAYER_ROOM_BACKGROUND_CROP_TOP = 10
+
+# ra2md.mix -> ntrlmd.mix：战绩系统背景图及其色盘。
+MIX_RECORD_SYSTEM_BACKGROUND_SHP = 'mnscrnlcoopgamesetup.shp'
+MIX_RECORD_SYSTEM_BACKGROUND_PAL = 'mnscrnlcoopgamesetup.pal'
+# ra2md.mix -> ntrlmd.mix：WAW 数据库背景图及其色盘。
+MIX_DATABASE_BACKGROUND_SHP = 'mnscrnlcustomizebattle.shp'
+MIX_DATABASE_BACKGROUND_PAL = 'mnscrnlcustomizebattle.pal'
+# ra2md.mix -> ntrlmd.mix：WAW 总体数据背景图及其色盘。
+MIX_GLOBAL_DATA_BACKGROUND_SHP = 'mnscrnlmyinformation.shp'
+MIX_GLOBAL_DATA_BACKGROUND_PAL = 'mnscrnlmyinformation.pal'
 # 上述 PCX 和大厅背景资源所在的嵌套 MIX。
 MIX_UI_LOCALMD_CONTAINER = 'localmd.mix'
 MIX_UI_NTRLMD_CONTAINER = 'ntrlmd.mix'

@@ -20,6 +20,7 @@ from PyQt5.QtWidgets import QMenu, QWidgetAction, QListWidget
 from PyQt5.QtGui import QColor
 from datetime import datetime
 from launcher_lib.ui.battle_timeline import BattleTimelinePage
+from launcher_lib.utils.mix_resources import get_record_system_background_path
 try:
     from launcher_lib.core.helpers import get_shp_image, get_heros_info, get_name_from_id, DatReader
 except ImportError:
@@ -815,8 +816,8 @@ class PlayinfoSystem(QMainWindow):
     def paintEvent(self, event):
         painter = QPainter(self)
         if not hasattr(self, '_options_bg_pixmap'):
-            root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-            self._options_bg_pixmap = QPixmap(os.path.join(root, 'image', 'optionsbg.png'))
+            image_path = get_record_system_background_path()
+            self._options_bg_pixmap = QPixmap(image_path) if image_path else QPixmap()
         if not self._options_bg_pixmap.isNull():
             painter.setRenderHint(QPainter.SmoothPixmapTransform)
             painter.drawPixmap(self.rect(), self._options_bg_pixmap)

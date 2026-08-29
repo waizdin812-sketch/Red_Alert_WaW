@@ -64,6 +64,22 @@ _translate = QtCore.QCoreApplication.translate
 
 DEBUG = False
 
+
+class _SharedBackgroundTopBar(QWidget):
+    """Draw an embedded page's background continuously behind its top bar."""
+
+    def __init__(self, background_source, parent=None):
+        super().__init__(parent)
+        self._background_source = background_source
+
+    def paintEvent(self, event):
+        painter = QtGui.QPainter(self)
+        canvas_size = self.parentWidget().size() if self.parentWidget() else self.size()
+        self._background_source.paint_shared_background(
+            painter, top_offset=self.y(), canvas_size=canvas_size)
+        painter.end()
+
+
 class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
              GameUpdateMixin, VersionMixin, GameMixin, MusicMixin, BulletinMixin, QMainWindow):
     # WIKI 同步后台任务完成信号：(action, success, message)
@@ -920,6 +936,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             widget.setCentralWidget(saved_content)
 
         container = QWidget()
+        supports_shared_background = callable(
+            getattr(widget, 'paint_shared_background', None))
         is_multiplayer_page = (
             embed_page is getattr(self, '_multiplayer_embed_page', None)
         )
@@ -939,10 +957,13 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         container_layout.setSpacing(0)
 
         # 顶部返回栏
-        top_bar = QWidget()
+        top_bar = (_SharedBackgroundTopBar(widget, container)
+                   if supports_shared_background else QWidget())
         top_bar.setFixedHeight(36)
         top_bar.setStyleSheet(
-            'background-color: #1a0000; border-bottom: 1px solid #800000;')
+            ('background: transparent; border-bottom: 1px solid #800000;'
+             if supports_shared_background else
+             'background-color: #1a0000; border-bottom: 1px solid #800000;'))
         top_layout = QHBoxLayout(top_bar)
         top_layout.setContentsMargins(10, 0, 10, 0)
         top_layout.setSpacing(6)
@@ -985,6 +1006,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 top_layout.addWidget(extra_btn)
 
         container_layout.addWidget(top_bar)
+        if supports_shared_background:
+            widget._embedded_background_top_offset = top_bar.height()
 
         # 嵌入内容：QMainWindow 提取 centralWidget，其他直接嵌入
         if isinstance(widget, QMainWindow):

@@ -4,6 +4,7 @@
 从 rulesmd.ini 中解析步兵、坦克、飞机、建筑的属性，
 支持模糊搜索（含繁简自动转换）、属性展示、双单位对比。
 """
+import os
 import sys
 import math
 import logging
@@ -41,6 +42,8 @@ except ImportError:
     def log_info(msg, force=False): logging.info(msg)
     def log_error(msg): logging.error(msg)
     def log_warning(msg): logging.warning(msg)
+
+from launcher_lib.utils.mix_resources import get_database_background_path
 
 
 # ============================================================
@@ -2207,9 +2210,8 @@ class WAWDatabaseWindow(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         if not hasattr(self, '_options_bg_pixmap'):
-            import os
-            root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-            self._options_bg_pixmap = QPixmap(os.path.join(root, 'image', 'optionsbg.png'))
+            image_path = get_database_background_path()
+            self._options_bg_pixmap = QPixmap(image_path) if image_path else QPixmap()
         if not self._options_bg_pixmap.isNull():
             painter.setRenderHint(QPainter.SmoothPixmapTransform)
             painter.drawPixmap(self.rect(), self._options_bg_pixmap)
