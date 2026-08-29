@@ -18,7 +18,7 @@ from collections import OrderedDict
 from urllib.request import urlretrieve
 
 from PyQt5 import QtCore, QtGui
-from PyQt5.QtCore import Qt, pyqtSignal, QSize, QThread
+from PyQt5.QtCore import Qt, pyqtSignal, QSize, QThread, QTimer
 from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QSplitter, QListWidget,
     QLabel, QComboBox, QPushButton, QGroupBox, QGridLayout,
@@ -905,6 +905,7 @@ class SinglePlayerWindow(QDialog):
         parser = parse_spawn_cache(content)
         if parser is None:
             return False
+        self._restoring_spawn_config = True
         try:
             settings = parser['Settings']
 
@@ -1101,6 +1102,8 @@ class SinglePlayerWindow(QDialog):
         except Exception:
             logging.exception('[SinglePlayerWindow] failed to restore cached spawn.ini')
             return False
+        finally:
+            self._restoring_spawn_config = False
 
     def _reset_ui_to_defaults(self):
         """将 UI 所有控件重置为初始默认值。
@@ -1258,7 +1261,8 @@ class SinglePlayerWindow(QDialog):
         策略：立即停止该音效的所有播放器，然后用第一个播放器播放，
         确保用户快速点击时不会堆积延迟，始终播放最新一次操作的音效。
         """
-        if not self._sound_enabled:
+        if (not self._sound_enabled
+                or getattr(self, '_restoring_spawn_config', False)):
             return
         try:
             if not self._sound_pools:
@@ -1566,6 +1570,7 @@ class SinglePlayerWindow(QDialog):
 
         # ------ 右上：玩家和AI配置 ------
         config_group = QGroupBox("玩家与AI配置")
+        self._config_group = config_group
         config_group.setFont(QFont("SimSun", 12, QFont.Bold))
         config_group.setStyleSheet("""
             QGroupBox {
@@ -1720,7 +1725,13 @@ class SinglePlayerWindow(QDialog):
         # 固定高度以显示头部 + 玩家 + MAX_AI_COUNT 行（不出现滚动条）
         row_height = COMBO_HEIGHT
         total_rows = 1 + 1 + self.MAX_AI_COUNT  # header + player + ai rows
-        self.participant_container.setFixedHeight(total_rows * row_height)
+        self._participant_base_height = total_rows * row_height
+        self.participant_container.setFixedHeight(self._participant_base_height)
+        # Keep every table row reserved even when a map disables an AI slot.
+        # Otherwise Qt can under-report the table's height after a relayout.
+        for row_index in range(total_rows):
+            self.participant_grid.setRowMinimumHeight(
+                row_index, COMBO_HEIGHT - 5)
 
         # 设置每列的伸缩比例（通过调整这些数字可以改变各列的宽度占比）
         # 默认示例：左侧玩家列较窄，国家列稍宽，其余列为默认
@@ -1780,10 +1791,13 @@ class SinglePlayerWindow(QDialog):
         hlayout.setSpacing(8)
         hlayout.addWidget(self.participant_container, stretch=3)
         hlayout.addWidget(options_widget, stretch=1)
+        self._participant_horiz = horiz
+        self._participant_options_widget = options_widget
 
         config_layout.addWidget(horiz)
 
         observer_row = QWidget()
+        observer_row.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         observer_layout = QHBoxLayout(observer_row)
         observer_layout.setContentsMargins(0, 0, 300, 0)
         observer_layout.setSpacing(8)
@@ -1800,7 +1814,9 @@ class SinglePlayerWindow(QDialog):
         self.observer_name_label.setFont(QFont('SimSun', 11))
         observer_layout.addWidget(observer_title)
         observer_layout.addWidget(self.observer_name_label, stretch=1)
-        config_layout.addWidget(observer_row)
+        observer_row.setFixedHeight(self.observer_name_label.height())
+        self._observer_row = observer_row
+        config_layout.addWidget(observer_row, 0)
 
         # 在配置区下方（但在统一难度上方）添加三个滑动条：游戏速度、资金、部队数（放在同一行）
         sliders_row = QWidget()
@@ -1872,6 +1888,7 @@ class SinglePlayerWindow(QDialog):
         row_layout.addWidget(troops_item, stretch=2)
 
         config_layout.addWidget(sliders_row)
+        QTimer.singleShot(0, self._sync_participant_area_height)
 
         # 将统一难度下拉放在玩家选择区下方
         # config_layout.addLayout(ai_header_layout)
@@ -1910,7 +1927,9 @@ class SinglePlayerWindow(QDialog):
         self.map_preview_label = QLabel(preview_container)
         self.map_preview_label.setAlignment(Qt.AlignCenter)
         self.map_preview_label.setMinimumSize(0, 0)
-        self.map_preview_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        # A pixmap changes QLabel.sizeHint().  Ignore that hint so a preview
+        # rendered while preloading cannot dictate the embedded layout height.
+        self.map_preview_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored)
         # 预览控件不再使用不透明红色，空预览时也能透出根背景图。
         self.map_preview_label.setStyleSheet(
             "background-color: rgba(26, 26, 46, 0); border-radius: 4px;")
@@ -2285,6 +2304,93 @@ class SinglePlayerWindow(QDialog):
             self.map_list_widget.blockSignals(False)
             self._on_map_selected(target_row)
 
+    def _log_participant_geometry(self, source):
+        container = getattr(self, 'participant_container', None)
+        area = getattr(self, '_participant_horiz', None)
+        observer = getattr(self, '_observer_row', None)
+        options = getattr(self, '_participant_options_widget', None)
+        config = getattr(self, '_config_group', None)
+        rows = getattr(self, 'ai_rows', ())
+        if not all((container, area, observer, options, config)) or not rows:
+            self._debug_log(f'layout source={source} unavailable')
+            return
+        last_widget = rows[-1].get('position')
+        if last_widget is None:
+            return
+        last_top = last_widget.mapTo(config, QtCore.QPoint(0, 0)).y()
+        last_bottom = last_top + last_widget.height()
+        observer_top = observer.mapTo(config, QtCore.QPoint(0, 0)).y()
+        observer_bottom = observer_top + observer.height()
+        grid_min = self.participant_grid.minimumSize().height()
+        grid_hint = self.participant_grid.sizeHint().height()
+        preview_height = (self.map_preview_label.height()
+                          if hasattr(self, 'map_preview_label') else -1)
+        self._debug_log(
+            'layout source=%s preloading=%s visible=%s window=%dx%d '
+            'config=%s area=%s table=%s grid_min=%d grid_hint=%d '
+            'options_hint=%d last=%d..%d observer=%d..%d overlap=%s '
+            'preview_h=%d' % (
+                source, self._preloading, self.isVisible(),
+                self.width(), self.height(), config.geometry().getRect(),
+                area.geometry().getRect(), container.geometry().getRect(),
+                grid_min, grid_hint, options.minimumSizeHint().height(),
+                last_top, last_bottom, observer_top, observer_bottom,
+                last_bottom > observer_top, preview_height))
+
+    def _sync_participant_area_height(self):
+        """Keep the eight-row table tall enough after Qt reapplies styles."""
+        container = getattr(self, 'participant_container', None)
+        grid = getattr(self, 'participant_grid', None)
+        options = getattr(self, '_participant_options_widget', None)
+        horiz = getattr(self, '_participant_horiz', None)
+        if container is None or grid is None or options is None or horiz is None:
+            return
+        for widget in container.findChildren(QWidget):
+            widget.ensurePolished()
+        grid.invalidate()
+        grid.activate()
+        table_height = max(
+            getattr(self, '_participant_base_height', 0),
+            grid.minimumSize().height(),
+            grid.sizeHint().height(),
+        )
+        if table_height <= 0:
+            return
+        if container.height() != table_height:
+            container.setFixedHeight(table_height)
+        required_height = max(
+            table_height,
+            options.minimumSizeHint().height(),
+        )
+        if required_height <= 0:
+            return
+        if horiz.height() != required_height:
+            horiz.setFixedHeight(required_height)
+        parent = horiz.parentWidget()
+        if parent is not None:
+            layout = parent.layout()
+            if layout is not None:
+                layout.invalidate()
+                layout.activate()
+                config_height = max(
+                    layout.minimumSize().height(),
+                    layout.sizeHint().height(),
+                    parent.minimumSizeHint().height(),
+                )
+                if parent.height() != config_height:
+                    parent.setFixedHeight(config_height)
+                layout.setGeometry(parent.rect())
+            parent.updateGeometry()
+            outer_parent = parent.parentWidget()
+            outer_layout = (outer_parent.layout()
+                            if outer_parent is not None else None)
+            if outer_layout is not None:
+                outer_layout.invalidate()
+                outer_layout.activate()
+            QtCore.QCoreApplication.sendPostedEvents(
+                parent, QtCore.QEvent.LayoutRequest)
+        self._log_participant_geometry('sync')
+
     def _set_ai_count(self, ai_count):
         """Enable/disable AI rows according to ai_count (number of active AIs).
         Always keep rows visible; disabled rows are cleared and disabled.
@@ -2492,6 +2598,9 @@ class SinglePlayerWindow(QDialog):
             self._update_position_options(maxplayers)
         except Exception:
             pass
+        # A map preview changes the right column's size hint.  Re-apply the
+        # measured player-area height after that relayout has settled.
+        QTimer.singleShot(0, self._sync_participant_area_height)
 
     def _get_mix_maps(self):
         """

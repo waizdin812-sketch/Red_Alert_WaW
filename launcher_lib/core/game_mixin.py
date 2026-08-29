@@ -82,6 +82,14 @@ class GameMixin:
         try:
             self._singleplayer_debug_log('开始预加载窗口')
             self._create_singleplayer_window(preloading=True)
+            sp = self._singleplayer_window
+            for delay in (0, 100, 500):
+                QtCore.QTimer.singleShot(
+                    delay, sp._sync_participant_area_height)
+                QtCore.QTimer.singleShot(
+                    delay,
+                    lambda d=delay, window=sp: window._log_participant_geometry(
+                        f'preload+{d}ms'))
             self._singleplayer_debug_log('预加载窗口完成')
             log_info('[game_mixin.py] 单人游戏窗口预加载完成')
         except Exception as exc:
@@ -493,6 +501,15 @@ class GameMixin:
         # 4. 切换到嵌入页面
         self._main_stack.setCurrentIndex(1)
         self._embedded_singleplayer = True
+        QtCore.QTimer.singleShot(0, sp._sync_participant_area_height)
+        for delay in (0, 100, 500, 1500):
+            if delay:
+                QtCore.QTimer.singleShot(
+                    delay, sp._sync_participant_area_height)
+            QtCore.QTimer.singleShot(
+                delay,
+                lambda d=delay, window=sp: window._log_participant_geometry(
+                    f'embed+{d}ms'))
 
         # 5. 手动触发首次显示逻辑（原 QDialog.showEvent 中的内容）
         if not getattr(sp, '_has_been_shown', False):
