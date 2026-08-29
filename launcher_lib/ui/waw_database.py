@@ -21,7 +21,8 @@ from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLineEdit, QLabel,
     QPushButton, QListWidget, QListWidgetItem, QScrollArea,
     QFrame, QGridLayout, QSizePolicy, QSpacerItem, QApplication,
-    QGraphicsDropShadowEffect, QCompleter, QProgressBar
+    QGraphicsDropShadowEffect, QCompleter, QProgressBar, QTableWidget,
+    QTableWidgetItem, QHeaderView
 )
 from PyQt5.QtCore import Qt, QTimer, pyqtSignal, QStringListModel, QSize, QRect
 from PyQt5.QtGui import (
@@ -60,18 +61,12 @@ UNIT_ATTRS = [
     ('Soylent',    '回收价'),
     ('TechLevel',  '科技等级'),
     ('Owner',      '所属阵营'),
-    ('Primary',    '主武器'),
-    ('Secondary',  '副武器'),
-    ('ElitePrimary',   '精英主武器'),
-    ('EliteSecondary', '精英副武器'),
     ('Turret',     '有炮塔'),
     ('Crusher',    '可碾压'),
     ('Passengers', '载员数'),
     ('Size',       '体积'),
     ('ROT',        '转向速度'),
     ('Locomotor',  '移动方式'),
-    ('VeteranAbilities', '老兵能力'),
-    ('EliteAbilities',   '精英能力'),
 ]
 
 # 武器属性
@@ -79,9 +74,7 @@ WEAPON_ATTRS = [
     ('Damage',     '单次伤害'),
     ('ROF',        '射速(帧)'),
     ('Range',      '射程'),
-    ('Projectile', '弹头类型'),
     ('Speed',      '弹速'),
-    ('Warhead',    '弹头'),
     ('Burst',      '连射数'),
 ]
 
@@ -120,6 +113,8 @@ BASE_ARMOR_NAMES = [
 # 对应 [ArmorTypes] 节中的 1-6 号自定义护甲
 EXTRA_ARMOR_NAMES = [
     'TechBuilding', 'FlameTruck', 'CivInf', 'CivBuilding', 'Tower', 'FlakAntiMind',
+    'LowTech', 'AntiRange', 'HeroInf', 'SuperLight', 'LightAntiMind', 'HeavyAntiMind',
+    'YuriTank', 'SuperHeavy', 'HighTech', 'HeroTank',
 ]
 
 # 护甲名称到 Verses 索引的映射
@@ -131,7 +126,7 @@ for _i, _name in enumerate(EXTRA_ARMOR_NAMES):
 # 护甲中文名称
 ARMOR_CN_NAMES = {
     'none': '步兵轻甲', 'flak': '步兵重甲', 'plate': '步兵重甲II',
-    'light': '轻甲', 'medium': '中甲', 'heavy': '重甲',
+    'light': '坦克轻甲',  'heavy': '坦克重甲',
     'wood': '木质建筑', 'steel': '钢铁建筑', 'concrete': '混凝土建筑',
     'special_1': '机器人', 'special_2': '导弹子机',
     'techbuilding': '科技建筑', 'flametruck': '火焰载具',
@@ -141,9 +136,35 @@ ARMOR_CN_NAMES = {
     'heroinf': '英雄步兵甲', 'superlight': '超轻甲',
     'lightantimind': '反心控坦克轻甲', 'heavyantimind': '反心控坦克重甲',
     'yuritank': '尤里坦克重甲', 'superheavy': '超重甲',
+    'aircraft': '空军轻甲', 'medium': '空军重甲',
     'hightech': '反高科护甲', 'herotank': '英雄坦克甲',
     'techbomb': '科技炸弹',
 }
+
+# WAW 中仅为特殊机制保留、但相克关系等价的护甲统一到最终显示类别。
+# medium 由单位类别判定：载具为坦克重甲，飞行器为飞行器重甲。
+ARMOR_CANONICAL = {
+    'flak': 'flak', 'plate': 'flak', 'flakantimind': 'flak',
+    'light': 'light', 'lightantimind': 'light',
+    'heavy': 'heavy', 'medium': 'heavy', 'heavyantimind': 'heavy',
+    'flametruck': 'heavy', 'yuritank': 'heavy',
+    'concrete': 'concrete', 'techbuilding': 'concrete',
+    'herotank': 'superheavy', 'superheavy': 'superheavy',
+    'aircraft': 'aircraft',
+}
+
+def canonical_armor_name(armor, unit_type=None):
+    """Return the de-duplicated armor key used by the database UI."""
+    key = str(armor or 'none').strip().lower()
+    if key == 'medium' and str(unit_type or '').lower() == 'aircrafttypes':
+        return 'aircraft'
+    return ARMOR_CANONICAL.get(key, key)
+
+ARMOR_DISPLAY_KEYS = [
+    'none', 'flak', 'light', 'medium', 'heavy', 'wood', 'steel', 'concrete',
+    'special_1', 'special_2', 'tower', 'superheavy', 'aircraft',
+    'lowtech', 'antirange', 'heroinf', 'superlight', 'hightech',
+]
 
 STYLESHEET = """
 /* ============================================================
@@ -157,6 +178,23 @@ QLabel {
     color: #e8e0d8;
     font: 12pt "Microsoft YaHei";
     background: transparent;
+}
+
+QTableWidget#DatabaseTable {
+    background: rgba(20, 8, 8, 0.45);
+    alternate-background-color: rgba(70, 20, 20, 0.28);
+    color: #e8e0d8;
+    border: 1px solid rgba(255, 150, 80, 0.28);
+    gridline-color: rgba(255, 150, 80, 0.18);
+}
+QTableWidget#DatabaseTable::item {
+    padding: 3px 6px;
+}
+QHeaderView::section {
+    background: rgba(90, 25, 20, 0.75);
+    color: #ffd2a6;
+    border: 0;
+    padding: 4px 6px;
 }
 
 /* ============================================================
@@ -1799,6 +1837,34 @@ class _SaveableRenderLabel(QLabel):
 # ============================================================
 
 class UnitAttributeCard(QFrame):
+    @staticmethod
+    def _parse_weapon_verses(warhead_name, rulesmd_value):
+        """Parse a warhead's Verses/EVerses into normalized armor multipliers."""
+        if not warhead_name or not isinstance(rulesmd_value, dict):
+            return [1.0] * 28
+        warhead_info = rulesmd_value.get(warhead_name, {})
+        if not warhead_info:
+            target = str(warhead_name).lower()
+            for key, value in rulesmd_value.items():
+                if str(key).lower() == target:
+                    warhead_info = value
+                    break
+        if not isinstance(warhead_info, dict):
+            return [1.0] * 28
+        normalized = {str(key).lower(): value for key, value in warhead_info.items()}
+        verses = []
+        for field in ('verses', 'everses'):
+            raw = normalized.get(field, '')
+            if not raw:
+                continue
+            for value in str(raw).split(','):
+                try:
+                    verses.append(float(value.strip().replace('%', '')) / 100.0)
+                except (TypeError, ValueError):
+                    verses.append(1.0)
+        while len(verses) < 28:
+            verses.append(1.0)
+        return verses[:28]
     """单个单位的属性展示卡片"""
 
     def __init__(self, parent=None):
@@ -1874,14 +1940,21 @@ class UnitAttributeCard(QFrame):
         self._attrs_container.setStyleSheet('background: transparent;')
         self._attrs_container.setAutoFillBackground(False)
         self._attrs_container.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        self._attrs_container.setMinimumWidth(220)
         attrs_col_layout = QVBoxLayout(self._attrs_container)
         attrs_col_layout.setContentsMargins(0, 0, 0, 0)
         attrs_col_layout.setSpacing(0)
-        self.attrs_layout = QGridLayout()
-        self.attrs_layout.setSpacing(6)
-        self.attrs_layout.setColumnStretch(0, 1)
-        self.attrs_layout.setColumnStretch(1, 2)
-        attrs_col_layout.addLayout(self.attrs_layout)
+        self.attrs_table = QTableWidget(0, 2)
+        self.attrs_table.setHorizontalHeaderLabels(['属性', '数值'])
+        self.attrs_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
+        self.attrs_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
+        self.attrs_table.verticalHeader().setVisible(False)
+        self.attrs_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.attrs_table.setSelectionMode(QTableWidget.NoSelection)
+        self.attrs_table.setObjectName('DatabaseTable')
+        self.attrs_table.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        attrs_col_layout.addWidget(QLabel('单位属性'))
+        attrs_col_layout.addWidget(self.attrs_table)
         attrs_col_layout.addStretch()
         self._body_layout.addWidget(self._attrs_container, stretch=1)
 
@@ -1890,6 +1963,7 @@ class UnitAttributeCard(QFrame):
         self._weapons_container.setStyleSheet('background: transparent;')
         self._weapons_container.setAutoFillBackground(False)
         self._weapons_container.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        self._weapons_container.setMinimumWidth(440)
         weapons_col_layout = QVBoxLayout(self._weapons_container)
         weapons_col_layout.setContentsMargins(0, 0, 0, 0)
         weapons_col_layout.setSpacing(0)
@@ -1899,6 +1973,20 @@ class UnitAttributeCard(QFrame):
         weapons_col_layout.addStretch()
         self._weapons_container.hide()  # 无武器时隐藏，避免空白
         self._body_layout.addWidget(self._weapons_container, stretch=1)
+        self._armor_container = QWidget()
+        self._armor_container.setStyleSheet('background: transparent;')
+        armor_col_layout = QVBoxLayout(self._armor_container)
+        armor_col_layout.setContentsMargins(0, 0, 0, 0)
+        self.armor_layout = QVBoxLayout()
+        self.armor_layout.setSpacing(4)
+        armor_col_layout.addLayout(self.armor_layout)
+        armor_col_layout.addStretch()
+        self._armor_container.hide()
+        self._body_layout.addWidget(self._armor_container, stretch=1)
+        self._body_layout.setStretch(0, 1)
+        self._body_layout.setStretch(1, 1)
+        self._body_layout.setStretch(2, 1)
+        self._body_layout.setAlignment(Qt.AlignTop)
 
         self.main_layout.addStretch()
 
@@ -1925,10 +2013,7 @@ class UnitAttributeCard(QFrame):
         self.name_label.clear()
         self._weapons_container.hide()
         # 清空属性网格
-        while self.attrs_layout.count():
-            item = self.attrs_layout.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
+        self.attrs_table.setRowCount(0)
         # 清空武器区域
         while self.weapons_layout.count():
             item = self.weapons_layout.takeAt(0)
@@ -2190,7 +2275,8 @@ class UnitAttributeCard(QFrame):
                 # 格式化特殊值
                 display_val = val
                 if attr_key == 'Armor':
-                    display_val = ARMOR_CN_NAMES.get(val.lower(), val)
+                    armor_key = canonical_armor_name(val, type_key)
+                    display_val = ARMOR_CN_NAMES.get(armor_key, armor_key)
                 elif attr_key == 'Locomotor': # 不显示移动方式了
                     display_val = _format_locomotor(val)
                 elif attr_key in ('Turret', 'Crusher'):
@@ -2223,12 +2309,22 @@ class UnitAttributeCard(QFrame):
             value_w.setObjectName(obj_name)
             value_w.setWordWrap(True)
 
-            self.attrs_layout.addWidget(label_w, row, 0)
-            self.attrs_layout.addWidget(value_w, row, 1)
+            self.attrs_table.insertRow(row)
+            self.attrs_table.setItem(row, 0, QTableWidgetItem(attr_label))
+            self.attrs_table.setItem(row, 1, QTableWidgetItem(str(display_val)))
+            self.attrs_table.item(row, 0).setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+            self.attrs_table.item(row, 1).setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+            self.attrs_table.item(row, 1).setData(Qt.UserRole, obj_name)
             row += 1
+
+        self.attrs_table.resizeRowsToContents()
+        self.attrs_table.setFixedHeight(self.attrs_table.horizontalHeader().height() + sum(
+            self.attrs_table.rowHeight(i) for i in range(self.attrs_table.rowCount())
+        ) + 2)
 
         # 展示武器信息
         _has_weapon = False
+        first_weapon_height = None
         for weapon_key_label, weapon_field in [('主武器', 'primary'), ('副武器', 'secondary'),
                                                 ('精英主武器', 'eliteprimary'), ('精英副武器', 'elitesecondary')]:
             weapon_name = unit_info.get(weapon_field, '')
@@ -2236,30 +2332,42 @@ class UnitAttributeCard(QFrame):
                 continue
             weapon_info = rulesmd_value.get(weapon_name, {})
             if not weapon_info:
+                weapon_key = str(weapon_name).lower()
+                weapon_info = rulesmd_value.get(weapon_key, {})
+                if not weapon_info:
+                    # Some INI loaders preserve section casing.
+                    for section_name, section_data in rulesmd_value.items():
+                        if str(section_name).lower() == weapon_key:
+                            weapon_info = section_data
+                            break
+            if not weapon_info:
                 continue
             _has_weapon = True
 
-            # 武器标题
-            title = QLabel(f'{weapon_key_label}: {weapon_name}')
-            title.setObjectName('WeaponName')
-            self.weapons_layout.addWidget(title)
-
-            # 武器属性网格
-            w_grid = QGridLayout()
-            w_grid.setSpacing(4)
-            w_row = 0
+            # 武器基础属性表
+            weapon_box = QWidget()
+            weapon_box.setObjectName('WeaponGroup')
+            weapon_box_layout = QVBoxLayout(weapon_box)
+            weapon_box_layout.setContentsMargins(0, 0, 0, 0)
+            weapon_box_layout.setSpacing(3)
+            weapon_box_layout.addWidget(QLabel(weapon_key_label))
+            w_table = QTableWidget(0, 2)
+            w_table.setHorizontalHeaderLabels(['武器属性', '数值'])
+            w_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
+            w_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
+            w_table.verticalHeader().setVisible(False)
+            w_table.setEditTriggers(QTableWidget.NoEditTriggers)
+            w_table.setSelectionMode(QTableWidget.NoSelection)
+            w_table.setObjectName('DatabaseTable')
+            w_table.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
             for w_attr_key, w_attr_label in WEAPON_ATTRS:
                 w_val = weapon_info.get(w_attr_key.lower(), '')
                 if not w_val:
                     continue
-                wl = QLabel(f'  {w_attr_label}')
-                wl.setObjectName('AttrLabel')
-                wl.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-                wv = QLabel(str(w_val))
-                wv.setObjectName('AttrValue')
-                w_grid.addWidget(wl, w_row, 0)
-                w_grid.addWidget(wv, w_row, 1)
-                w_row += 1
+                r = w_table.rowCount()
+                w_table.insertRow(r)
+                w_table.setItem(r, 0, QTableWidgetItem(w_attr_label))
+                w_table.setItem(r, 1, QTableWidgetItem(str(w_val)))
 
             # 计算并展示单次总伤害 = Damage × Burst
             w_damage = _try_float(weapon_info.get('damage', '0')) or 0
@@ -2267,14 +2375,10 @@ class UnitAttributeCard(QFrame):
             w_rof = _try_float(weapon_info.get('rof', '60')) or 60
             if w_damage > 0:
                 total_single_dmg = w_damage * w_burst
-                wl = QLabel(f'  单次总伤害')
-                wl.setObjectName('AttrLabel')
-                wl.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-                wv = QLabel(f'{total_single_dmg:.0f} ({w_damage:.0f}×{int(w_burst)})')
-                wv.setObjectName('AttrValueBetter')
-                w_grid.addWidget(wl, w_row, 0)
-                w_grid.addWidget(wv, w_row, 1)
-                w_row += 1
+                r = w_table.rowCount()
+                w_table.insertRow(r)
+                w_table.setItem(r, 0, QTableWidgetItem('单次总伤害'))
+                w_table.setItem(r, 1, QTableWidgetItem(f'{total_single_dmg:.0f} ({w_damage:.0f}×{int(w_burst)})'))
 
                 # 计算并展示 DPS（不计护甲修正，Verses=100%）
                 # 红警2 5速 60帧/秒，ROF 单位为逻辑帧
@@ -2282,23 +2386,67 @@ class UnitAttributeCard(QFrame):
                 attack_interval = w_rof / _GAME_FPS
                 if attack_interval > 0:
                     w_dps = total_single_dmg / attack_interval
-                    wl2 = QLabel(f'  DPS(无护甲修正)')
-                    wl2.setObjectName('AttrLabel')
-                    wl2.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-                    wv2 = QLabel(f'{w_dps:.1f}')
-                    wv2.setObjectName('AttrValueBetter')
-                    w_grid.addWidget(wl2, w_row, 0)
-                    w_grid.addWidget(wv2, w_row, 1)
-                    w_row += 1
+                    r = w_table.rowCount()
+                    w_table.insertRow(r)
+                    w_table.setItem(r, 0, QTableWidgetItem('DPS（无护甲修正）'))
+                    w_table.setItem(r, 1, QTableWidgetItem(f'{w_dps:.1f}'))
 
-            w_container = QWidget()
-            w_container.setStyleSheet('background: transparent;')
-            w_container.setAutoFillBackground(False)
-            w_container.setLayout(w_grid)
-            self.weapons_layout.addWidget(w_container)
+            weapon_box_layout.addWidget(w_table)
+            w_table.resizeRowsToContents()
+            w_table_height = w_table.horizontalHeader().height() + sum(
+                w_table.rowHeight(i) for i in range(w_table.rowCount())
+            ) + 2
+            if first_weapon_height is None:
+                first_weapon_height = max(1, w_table_height)
+            verses = self._parse_weapon_verses(
+                weapon_info.get('warhead', ''), rulesmd_value
+            )
+            armor_index_map = dict(ARMOR_INDEX_MAP)
+            armor_types = rulesmd_value.get('armortypes', {}) if isinstance(rulesmd_value, dict) else {}
+            if isinstance(armor_types, dict):
+                for key, name in armor_types.items():
+                    try:
+                        armor_index_map[str(name).lower()] = 11 + int(key) - 1
+                    except (TypeError, ValueError):
+                        continue
+            armor_groups = [('步兵重甲', ('flak', 'plate', 'flakantimind')), ('坦克轻甲', ('light', 'lightantimind')), ('坦克重甲', ('heavy', 'medium', 'heavyantimind', 'flametruck', 'yuritank')), ('混凝土建筑', ('concrete', 'techbuilding')), ('超重甲', ('herotank', 'superheavy')), ('空军重甲', ('aircraft',))]
+            columns = 5
+            armor_table = QTableWidget((len(ARMOR_DISPLAY_KEYS) + columns - 1) // columns, columns)
+            armor_keys = [k for k in ARMOR_CN_NAMES if k != 'techbomb']
+            armor_keys = ARMOR_DISPLAY_KEYS
+            for pos, armor_key in enumerate(armor_keys):
+                idx = armor_index_map.get(('medium' if armor_key == 'aircraft' else armor_key).lower(), 0)
+                name = '步兵重甲' if armor_key == 'flak_plate' else ARMOR_CN_NAMES.get(armor_key.lower(), armor_key)
+                value = f'{verses[idx] * 100:.0f}%'
+                r, c = divmod(pos, columns)
+                item = QTableWidgetItem(f'{name}\n{value}')
+                item.setTextAlignment(Qt.AlignCenter)
+                armor_table.setItem(r, c, item)
+            armor_table.setHorizontalHeaderLabels(['护甲修正', '', '', '', ''])
+            armor_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+            armor_table.verticalHeader().setVisible(False)
+            armor_table.setEditTriggers(QTableWidget.NoEditTriggers)
+            armor_table.setSelectionMode(QTableWidget.NoSelection)
+            armor_table.setObjectName('DatabaseTable')
+            armor_table.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+            armor_keys = list(BASE_ARMOR_NAMES) + list(EXTRA_ARMOR_NAMES)
+            for armor_key in armor_keys:
+                idx = ARMOR_INDEX_MAP.get(armor_key.lower(), 0)
+                continue
+            self.armor_layout.addWidget(armor_table)
+            armor_table.resizeRowsToContents()
+            if first_weapon_height is not None:
+                for table in (self.attrs_table, armor_table):
+                    table.setMinimumHeight(first_weapon_height)
+                    table.setMaximumHeight(first_weapon_height)
+                    table.setFixedHeight(first_weapon_height)
+            w_table.setMinimumHeight(first_weapon_height if first_weapon_height is not None else w_table_height)
+            w_table.setMaximumHeight(first_weapon_height if first_weapon_height is not None else w_table_height)
+            self.weapons_layout.addWidget(weapon_box)
 
         if _has_weapon:
             self._weapons_container.show()
+            self._armor_container.show()
 
 
 # ============================================================
