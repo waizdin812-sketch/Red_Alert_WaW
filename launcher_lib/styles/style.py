@@ -1085,7 +1085,13 @@ QComboBox:disabled {{
     background-color: #151515;
 }}
 """
-SKIRMISH_COMBO_STYLE = SKIRMISH_COMBO_STYLE_TEMPLATE.format(arrow_url='./image/comboBoxArrow.png')
+def get_skirmish_combo_style(arrow_url=None):
+    """Build combo styling with an optional game-resource arrow image."""
+    return SKIRMISH_COMBO_STYLE_TEMPLATE.format(
+        arrow_url=arrow_url or './image/comboBoxArrow.png')
+
+
+SKIRMISH_COMBO_STYLE = get_skirmish_combo_style()
 
 # 按钮样式
 SKIRMISH_BUTTON_STYLE = """

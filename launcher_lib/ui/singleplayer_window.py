@@ -31,7 +31,7 @@ from PyQt5.QtGui import QPixmap, QImage, QFont, QColor, QPainter, QIcon, QPen, Q
 import subprocess
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, decode_format5, draw_waypoints_on_full_map
-from launcher_lib.utils.mix_resources import create_qt_sound_pools
+from launcher_lib.utils.mix_resources import create_qt_sound_pools, get_mix_image_path
 from launcher_lib.core.logger import log_info
 from launcher_lib.core.singleplayer_slots import (
     _ai_house_numbers,
@@ -272,7 +272,7 @@ from launcher_lib.styles.style import (
     SKIRMISH_COLOR_LIST as color_list,
     SKIRMISH_COLOR_LIST_TO_TEXT as color_list_to_text,
     SKIRMISH_COMBO_STYLE_TEMPLATE as RA_COMBO_STYLE_TEMPLATE,
-    SKIRMISH_COMBO_STYLE as RA_COMBO_STYLE,
+    get_skirmish_combo_style,
     SKIRMISH_CHECKBOX_STYLE as CHECKBOX_STYLE,
     SKIRMISH_SLIDER_STYLE as SLIDER_STYLE,
     SKIRMISH_TRACK_VALUE_STYLE as TRACK_VALUE_STYLE,
@@ -718,7 +718,7 @@ class SinglePlayerWindow(QDialog):
     MAX_AI_COUNT = 7
 
     def __init__(self, parent=None, map_value=None, csf_value=None, country_mapping=None, mix_lang=None, mix99=None,
-                 preloading=False):
+                 mix_localmd=None, preloading=False):
         super().__init__(parent)
         self._debug_log(f'开始构造 SinglePlayerWindow，preloading={preloading}')
         self._preloading = preloading
@@ -732,6 +732,9 @@ class SinglePlayerWindow(QDialog):
         self.color_list_to_text = color_list_to_text or {}
         self.mix_lang = mix_lang  # langmd.mix 的 MixReader 实例（保留兼容）
         self.mix99 = mix99  # expandmd99.mix 的 MixReader 实例，用于读取 mpmodesmd.ini
+        self.mix_localmd = mix_localmd
+        self._combo_style = get_skirmish_combo_style(
+            get_mix_image_path(self.mix_localmd, 'dnarrowr.pcx'))
         self._mix_maps = None  # 地图 MIX 读取器（expandmd96/94.mix），按需加载
         self._preview_cache = OrderedDict()  # LRU 缓存（maxlen=30），避免无限增长
         self._preview_cache_maxlen = 30
@@ -1426,7 +1429,7 @@ class SinglePlayerWindow(QDialog):
         # 模式筛选下拉（位于地图列表上方）
         self.mode_filter_combo = SoundComboBox()
         self.mode_filter_combo.set_sound_func(self._play_sound)
-        self.mode_filter_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.mode_filter_combo.setStyleSheet(self._combo_style)
         # 从 battle_modes（mpmodesmd.ini 解析结果）构建模式筛选项
         # userData 存储 GameMode 数值（str），用于生成 spawn.ini 时直接写入
         self.mode_filter_combo.addItem('全部', None)
@@ -1482,7 +1485,7 @@ class SinglePlayerWindow(QDialog):
         # 人数筛选下拉（位于模式筛选下方、地图列表上方）：label + combo 并列一行
         self.player_filter_combo = SoundComboBox()
         self.player_filter_combo.set_sound_func(self._play_sound)
-        self.player_filter_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.player_filter_combo.setStyleSheet(self._combo_style)
         self.player_filter_combo.addItem('全部人数', None)
         for n in range(2, 9):
             self.player_filter_combo.addItem(f'{n}人图', n)
@@ -1631,7 +1634,7 @@ class SinglePlayerWindow(QDialog):
         self.player_name_combo = ReadOnlyCombo()
         self.player_name_combo.addItem(player_name)
         self.player_name_combo.setFixedHeight(COMBO_HEIGHT-3)
-        combo_style = RA_COMBO_STYLE + "QComboBox::down-arrow{image: none; width:0; height:0;} QComboBox::drop-down{width:0; border:none;}"
+        combo_style = self._combo_style + "QComboBox::down-arrow{image: none; width:0; height:0;} QComboBox::drop-down{width:0; border:none;}"
         self.player_name_combo.setStyleSheet(combo_style)
         self.first_slot_stack = QStackedWidget()
         self.first_slot_stack.setFrameShape(QFrame.NoFrame)
@@ -1643,7 +1646,7 @@ class SinglePlayerWindow(QDialog):
             '士官：初出茅庐', '中校：久经沙场', '冷酷：困难上将'
         ])
         self.first_ai_slot_combo.setCurrentIndex(1)
-        self.first_ai_slot_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.first_ai_slot_combo.setStyleSheet(self._combo_style)
         self.first_ai_slot_combo.activated.connect(lambda _: self._play_sound(1))
         self.first_slot_stack.addWidget(self.first_ai_slot_combo)
         self.participant_grid.addWidget(self.first_slot_stack, 1, 0)
@@ -1652,7 +1655,7 @@ class SinglePlayerWindow(QDialog):
         self.player_country_combo = SoundComboBox()
         self.player_country_combo.set_sound_func(self._play_sound)
         self._populate_country_combo(self.player_country_combo)
-        self.player_country_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.player_country_combo.setStyleSheet(self._combo_style)
         self.player_country_combo.activated.connect(lambda _: self._play_sound(1))
         if len(self.country_list) > 1:
             self.player_country_combo.setCurrentIndex(1)
@@ -1669,7 +1672,7 @@ class SinglePlayerWindow(QDialog):
         # 默认选中第二个（第一个是"随机"）
         if len(self.color_list) > 0:
             self.player_color_combo.setCurrentIndex(1)
-        self.player_color_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.player_color_combo.setStyleSheet(self._combo_style)
         self.participant_grid.addWidget(self.player_color_combo, 1, 2)
         try:
             self.player_color_combo.activated.connect(lambda _: self._play_sound(1))
@@ -1681,7 +1684,7 @@ class SinglePlayerWindow(QDialog):
         self.player_team_combo = SoundComboBox()
         self.player_team_combo.set_sound_func(self._play_sound)
         self.player_team_combo.addItems(self.TEAMS)
-        self.player_team_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.player_team_combo.setStyleSheet(self._combo_style)
         self.participant_grid.addWidget(self.player_team_combo, 1, 3)
         try:
             self.player_team_combo.activated.connect(lambda _: self._play_sound(1))
@@ -1692,7 +1695,7 @@ class SinglePlayerWindow(QDialog):
         self.player_position_combo = SoundComboBox()
         self.player_position_combo.set_sound_func(self._play_sound)
         self._populate_position_combo(self.player_position_combo, maxp=8)
-        self.player_position_combo.setStyleSheet(RA_COMBO_STYLE)
+        self.player_position_combo.setStyleSheet(self._combo_style)
         self.participant_grid.addWidget(self.player_position_combo, 1, 4)
         # 当玩家位置改变时，刷新其它行的可选项以避免重复
         try:
@@ -2085,14 +2088,14 @@ class SinglePlayerWindow(QDialog):
         slot_combo.set_sound_func(self._play_sound)
         slot_combo.addItems(['无', '士官：初出茅庐', '中校：久经沙场', '冷酷：困难上将'])
         slot_combo.setCurrentIndex(0)
-        slot_combo.setStyleSheet(RA_COMBO_STYLE)
+        slot_combo.setStyleSheet(self._combo_style)
         self.participant_grid.addWidget(slot_combo, row, 0)
 
         # 国家
         country_combo = SoundComboBox()
         country_combo.set_sound_func(self._play_sound)
         self._populate_country_combo(country_combo)
-        country_combo.setStyleSheet(RA_COMBO_STYLE)
+        country_combo.setStyleSheet(self._combo_style)
         self.participant_grid.addWidget(country_combo, row, 1)
 
         # 颜色
@@ -2109,7 +2112,7 @@ class SinglePlayerWindow(QDialog):
         except Exception:
             color_idx = (index + 1) % len(self.COLORS)
         color_combo.setCurrentIndex(color_idx)
-        color_combo.setStyleSheet(RA_COMBO_STYLE)
+        color_combo.setStyleSheet(self._combo_style)
         self.participant_grid.addWidget(color_combo, row, 2)
         try:
             color_combo.activated.connect(lambda _idx: self._play_sound(1))
@@ -2121,14 +2124,14 @@ class SinglePlayerWindow(QDialog):
         team_combo = SoundComboBox()
         team_combo.set_sound_func(self._play_sound)
         team_combo.addItems(self.TEAMS)
-        team_combo.setStyleSheet(RA_COMBO_STYLE)
+        team_combo.setStyleSheet(self._combo_style)
         self.participant_grid.addWidget(team_combo, row, 3)
 
         # 位置
         pos_combo = SoundComboBox()
         pos_combo.set_sound_func(self._play_sound)
         self._populate_position_combo(pos_combo, maxp=8)
-        pos_combo.setStyleSheet(RA_COMBO_STYLE)
+        pos_combo.setStyleSheet(self._combo_style)
         self.participant_grid.addWidget(pos_combo, row, 4)
         # 当该行位置变化时，刷新其他行的位置可选项
         try:

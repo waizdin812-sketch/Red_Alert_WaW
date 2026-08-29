@@ -68,6 +68,7 @@ class GameMixin:
             country_mapping=self.country_mapping,
             mix_lang=self.mix_lang,
             mix99=self.mix99,
+            mix_localmd=self.mix_localmd,
             preloading=preloading,
         )
         self._singleplayer_window.game_start_requested.connect(self._on_singleplayer_start)
@@ -262,6 +263,7 @@ class GameMixin:
                     country_mapping=self.country_mapping,
                     mix_lang=self.mix_lang,
                     mix99=self.mix99,
+                    mix_localmd=self.mix_localmd,
                     player_name=player_name,
                     display_name=display_name,
                     n2n_ip=n2n_ip,
@@ -358,6 +360,7 @@ class GameMixin:
         mp._room_page.setMinimumSize(0, 0)
         mp._room_page.setVisible(True)
         mp._room_page.show()
+        QtCore.QTimer.singleShot(0, mp._sync_player_area_height)
         logging.info('[game_mixin.py] 房间页面已嵌入: visible=%s size=%s',
                      mp._room_page.isVisible(), mp._room_page.size())
         mp._embedded_back_target = self._show_multiplayer_lobby

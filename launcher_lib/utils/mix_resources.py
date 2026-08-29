@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import io
+import hashlib
 import logging
 import os
 import struct
+import tempfile
 import time
 import wave
 import weakref
@@ -163,6 +165,45 @@ def _decode_ima_adpcm_mono(data: bytes) -> bytes:
 
 
 _AUDIO_LIBRARY_CACHE = weakref.WeakKeyDictionary()
+_IMAGE_PATH_CACHE: Dict[Tuple[int, str], str] = {}
+
+
+def get_mix_image_path(mix_reader: Optional[MixReader], resource_name: str) -> Optional[str]:
+    """Decode an image stored in a MIX and return a cached temporary PNG path.
+
+    Qt style sheets need a filesystem URL for ``border-image``. Keeping the
+    converted PNG in the temporary directory lets UI code use the original
+    game resource without adding generated assets to the project.
+    """
+    if mix_reader is None:
+        return None
+    name = resource_name.lower()
+    cache_key = (id(mix_reader), name)
+    cached_path = _IMAGE_PATH_CACHE.get(cache_key)
+    if cached_path and os.path.isfile(cached_path):
+        return cached_path
+    try:
+        entry = mix_reader.hash_map.get(mix_reader.filename_to_key(name))
+        if entry is None:
+            raise KeyError(f'{resource_name} not found in MIX')
+        source = bytes(mix_reader.read(entry))
+        content_hash = hashlib.sha256(source).hexdigest()[:16]
+        output_dir = Path(tempfile.gettempdir()) / 'wawlauncher-mix-resources'
+        output_path = output_dir / f'{Path(name).stem}-{content_hash}.png'
+        if not output_path.is_file():
+            from PIL import Image
+
+            output_dir.mkdir(parents=True, exist_ok=True)
+            with Image.open(io.BytesIO(source)) as image:
+                image.load()
+                image.convert('RGBA').save(str(output_path), 'PNG')
+        path = output_path.resolve().as_posix()
+        _IMAGE_PATH_CACHE[cache_key] = path
+        logging.info('[MixResources] Image extracted: %s -> %s', resource_name, path)
+        return path
+    except Exception:
+        logging.exception('[MixResources] Unable to load image %s from MIX', resource_name)
+        return None
 
 
 def get_mix_audio_library(mix_lang: Optional[MixReader] = None) -> MixAudioLibrary:

@@ -48,7 +48,7 @@ from launcher_lib.core.mp_spawn_config import (
 from launcher_lib.core.voice_chat import VoiceChatManager, VOICE_UDP_PORT, PYAUDIO_AVAILABLE
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, draw_waypoints_on_full_map
-from launcher_lib.utils.mix_resources import create_qt_sound_pools
+from launcher_lib.utils.mix_resources import create_qt_sound_pools, get_mix_image_path
 
 # 从公共样式模块导入遭遇战样式和数据
 from launcher_lib.ui.singleplayer_window import (
@@ -59,7 +59,7 @@ from launcher_lib.styles.style import (
     SKIRMISH_MAIN_BG as MAIN_BG,
     SKIRMISH_COMBO_HEIGHT as COMBO_HEIGHT,
     SKIRMISH_COMBO_STYLE_TEMPLATE as RA_COMBO_STYLE_TEMPLATE,
-    SKIRMISH_COMBO_STYLE as RA_COMBO_STYLE,
+    get_skirmish_combo_style,
     SKIRMISH_BUTTON_STYLE as RA_BUTTON_STYLE,
     SKIRMISH_READY_BUTTON_STYLE as READY_BUTTON_STYLE,
     SKIRMISH_UNREADY_BUTTON_STYLE as UNREADY_BUTTON_STYLE,
@@ -95,9 +95,6 @@ QGroupBox {
     background-color: transparent;
 }
 """
-# Player-grid refresh code uses this room-local name so all states retain the
-# standard combo appearance while the room surface stays independent.
-ROOM_COMBO_STYLE = RA_COMBO_STYLE
 LOBBY_BUTTON_STYLE = f"""
 QPushButton {{
     font: 10pt \"{LAUNCHER_LABEL_FONT}\";
@@ -509,13 +506,16 @@ class MultiPlayerWindow(QDialog):
 
     def __init__(self, parent=None, map_value=None, csf_value=None,
                  country_mapping=None, mix_lang=None, mix99=None, player_name='', display_name='',
-                 n2n_ip=None):
+                 n2n_ip=None, mix_localmd=None):
         super().__init__(parent)
         self.map_value = map_value or {}
         self.csf_value = csf_value or {}
         self.country_mapping = country_mapping or {}
         self.mix_lang = mix_lang
         self.mix99 = mix99
+        self.mix_localmd = mix_localmd
+        self._room_combo_style = get_skirmish_combo_style(
+            get_mix_image_path(self.mix_localmd, 'dnarrowr.pcx'))
         self.player_name = player_name or '玩家'
         self.display_name = display_name or ''
 
@@ -1138,7 +1138,7 @@ class MultiPlayerWindow(QDialog):
         mode_row_layout.addWidget(mode_lbl)
         self._room_mode_combo = SoundComboBox()
         self._room_mode_combo.set_sound_func(self._play_sound)
-        self._room_mode_combo.setStyleSheet(RA_COMBO_STYLE)
+        self._room_mode_combo.setStyleSheet(self._room_combo_style)
         self._room_mode_combo.addItem('全部', None)
         for mode_id in sorted(self.battle_modes.keys(), key=lambda x: int(x)):
             info = self.battle_modes[mode_id]
@@ -1158,7 +1158,7 @@ class MultiPlayerWindow(QDialog):
         player_row_layout.addWidget(player_lbl)
         self._room_player_filter = SoundComboBox()
         self._room_player_filter.set_sound_func(self._play_sound)
-        self._room_player_filter.setStyleSheet(RA_COMBO_STYLE)
+        self._room_player_filter.setStyleSheet(self._room_combo_style)
         self._room_player_filter.addItem('全部人数', None)
         for n in range(2, 9):
             self._room_player_filter.addItem(f'{n}人图', n)
@@ -1317,6 +1317,9 @@ class MultiPlayerWindow(QDialog):
         horiz_layout.setSpacing(8)
         horiz_layout.addWidget(self._player_grid_container, stretch=3)
         horiz_layout.addWidget(checks_widget, stretch=1)
+        self._player_area_widget = horiz_widget
+        self._room_checks_widget = checks_widget
+        self._sync_player_area_height()
         config_layout.addWidget(horiz_widget)
 
         observer_row = QWidget()
@@ -2872,6 +2875,9 @@ class MultiPlayerWindow(QDialog):
 
         for row_idx in range(1, self.MAX_SLOT_COUNT + 1):
             widgets = {}
+            # Hidden alternatives in a grid cell can make Qt under-report the
+            # table height, so reserve one full combo-height slot per row.
+            self._player_grid.setRowMinimumHeight(row_idx, COMBO_HEIGHT - 5)
 
             # ---- 第0列：名字label（真人/空用）或 slot_combo（AI难度，房主专用） ----
             # 名字 label（真人/空时显示）
@@ -2883,7 +2889,7 @@ class MultiPlayerWindow(QDialog):
             # AI难度 combo（AI槽位时显示，房主专用）
             slot_combo = SoundComboBox(_p)
             slot_combo.set_sound_func(self._play_sound)
-            slot_combo.setStyleSheet(ROOM_COMBO_STYLE)
+            slot_combo.setStyleSheet(self._room_combo_style)
             slot_combo.addItems(['无', '士官：初出茅庐', '中校：久经沙场', '冷酷：困难上将'])
             slot_combo.activated.connect(lambda: self._play_sound(1))
             slot_combo.currentIndexChanged.connect(lambda: self._on_slot_type_changed())
@@ -2893,7 +2899,7 @@ class MultiPlayerWindow(QDialog):
             # ---- 第1列：国家 combo（自己用）+ label（他人/AI用） ----
             country_combo = SoundComboBox(_p)
             country_combo.set_sound_func(self._play_sound)
-            country_combo.setStyleSheet(ROOM_COMBO_STYLE)
+            country_combo.setStyleSheet(self._room_combo_style)
             country_combo.setIconSize(QSize(48, 30))
             country_combo.addItem('随机')
             for c in self.country_list[1:]:
@@ -2915,7 +2921,7 @@ class MultiPlayerWindow(QDialog):
             # ---- 第2列：颜色 combo（自己用）+ label（他人/AI用） ----
             color_combo = SoundComboBox(_p)
             color_combo.set_sound_func(self._play_sound)
-            color_combo.setStyleSheet(ROOM_COMBO_STYLE)
+            color_combo.setStyleSheet(self._room_combo_style)
             try:
                 color_combo.setIconSize(QSize(60, 36))
             except Exception:
@@ -2946,7 +2952,7 @@ class MultiPlayerWindow(QDialog):
             # ---- 第3列：小队 ----
             team_combo = SoundComboBox(_p)
             team_combo.set_sound_func(self._play_sound)
-            team_combo.setStyleSheet(ROOM_COMBO_STYLE)
+            team_combo.setStyleSheet(self._room_combo_style)
             team_combo.addItems(['无', 'A', 'B', 'C', 'D'])
             team_combo.activated.connect(lambda: self._play_sound(1))
             team_combo.currentIndexChanged.connect(lambda: self._on_my_config_changed())
@@ -2957,7 +2963,7 @@ class MultiPlayerWindow(QDialog):
             # ---- 第4列：位置 ----
             pos_combo = SoundComboBox(_p)
             pos_combo.set_sound_func(self._play_sound)
-            pos_combo.setStyleSheet(ROOM_COMBO_STYLE)
+            pos_combo.setStyleSheet(self._room_combo_style)
             pos_combo.addItem('随机')
             for i in range(1, 9):
                 pos_combo.addItem(str(i))
@@ -2993,6 +2999,37 @@ class MultiPlayerWindow(QDialog):
                     w.hide()
 
             self._slot_rows.append(widgets)
+
+    def _sync_player_area_height(self):
+        """Match the player-area container to its visible post-polish content."""
+        area = getattr(self, '_player_area_widget', None)
+        checks = getattr(self, '_room_checks_widget', None)
+        grid = getattr(self, '_player_grid_container', None)
+        if area is None or checks is None or grid is None:
+            return
+        for row in getattr(self, '_slot_rows', ()):
+            for widget in row.values():
+                if hasattr(widget, 'ensurePolished'):
+                    widget.ensurePolished()
+        self._player_grid.invalidate()
+        self._player_grid.activate()
+        required_height = max(
+            grid.minimumSizeHint().height(),
+            checks.minimumSizeHint().height(),
+        )
+        if required_height > 0 and area.height() != required_height:
+            area.setFixedHeight(required_height)
+            area.updateGeometry()
+        parent = area.parentWidget()
+        parent_layout = parent.layout() if parent is not None else None
+        if parent_layout is not None:
+            parent_layout.invalidate()
+            parent_layout.activate()
+            parent_layout.setGeometry(parent.rect())
+        if parent is not None:
+            parent.updateGeometry()
+            QtCore.QCoreApplication.sendPostedEvents(
+                parent, QtCore.QEvent.LayoutRequest)
 
     def _lock_player_grid_widths(self):
         """Freeze the initially rendered slot widths across row state changes."""
@@ -3111,9 +3148,9 @@ class MultiPlayerWindow(QDialog):
                 slot_combo.blockSignals(False)
                 slot_combo.show()
                 if is_me:
-                    slot_combo.setStyleSheet(ROOM_COMBO_STYLE + ' QComboBox { color: #FFD400; font-weight: bold; }')
+                    slot_combo.setStyleSheet(self._room_combo_style + ' QComboBox { color: #FFD400; font-weight: bold; }')
                 else:
-                    slot_combo.setStyleSheet(ROOM_COMBO_STYLE)
+                    slot_combo.setStyleSheet(self._room_combo_style)
 
                 # 国家：自己用可操作combo，他人用禁用combo（保持外框显示，彩色国旗）
                 current_country = config.get('country', '随机')
@@ -3133,9 +3170,9 @@ class MultiPlayerWindow(QDialog):
                 country_combo.setEnabled(True)
                 _set_combo_readonly(country_combo, not can_edit)
                 if not can_edit:
-                    country_combo.setStyleSheet(ROOM_COMBO_STYLE + ' QComboBox { color: #808080; }')
+                    country_combo.setStyleSheet(self._room_combo_style + ' QComboBox { color: #808080; }')
                 else:
-                    country_combo.setStyleSheet(ROOM_COMBO_STYLE)
+                    country_combo.setStyleSheet(self._room_combo_style)
 
                 # 颜色：自己用可操作combo，他人用禁用combo（保持外框显示，彩色色块）
                 current_color = config.get('color', '随机')
@@ -3154,9 +3191,9 @@ class MultiPlayerWindow(QDialog):
                 color_combo.setEnabled(True)
                 _set_combo_readonly(color_combo, not can_edit)
                 if not can_edit:
-                    color_combo.setStyleSheet(ROOM_COMBO_STYLE + ' QComboBox { color: #808080; }')
+                    color_combo.setStyleSheet(self._room_combo_style + ' QComboBox { color: #808080; }')
                 else:
-                    color_combo.setStyleSheet(ROOM_COMBO_STYLE)
+                    color_combo.setStyleSheet(self._room_combo_style)
                 # 供互斥计算使用
                 color_label._color_val = current_color if current_color else '随机'
 
@@ -3209,7 +3246,7 @@ class MultiPlayerWindow(QDialog):
                 idx = slot_combo.findText(slot_val)
                 slot_combo.setCurrentIndex(idx if idx >= 0 else 0)  # 找不到则默认"无"(index=0)
                 slot_combo.blockSignals(False)
-                slot_combo.setStyleSheet(ROOM_COMBO_STYLE)
+                slot_combo.setStyleSheet(self._room_combo_style)
 
                 has_ai = (slot_combo.currentText() != '无')
 
@@ -3229,7 +3266,7 @@ class MultiPlayerWindow(QDialog):
                     else:
                         country_combo.setCurrentIndex(0)
                     country_combo.blockSignals(False)
-                    country_combo.setStyleSheet(ROOM_COMBO_STYLE)
+                    country_combo.setStyleSheet(self._room_combo_style)
                 else:
                     # 客户端视角：用禁用的 combo 显示（缩小图标尺寸以同时显示国旗+国家名）
                     country_label.hide()
@@ -3245,7 +3282,7 @@ class MultiPlayerWindow(QDialog):
                     country_combo.setEnabled(True)
                     _set_combo_readonly(country_combo, True)
                     country_combo.blockSignals(False)
-                    country_combo.setStyleSheet(ROOM_COMBO_STYLE + ' QComboBox { color: #808080; }')
+                    country_combo.setStyleSheet(self._room_combo_style + ' QComboBox { color: #808080; }')
                 # 颜色（AI用label显示，房主可通过combo编辑）
                 color_combo = row_widgets['color_combo']
                 color_label = row_widgets['color_label']
@@ -3266,7 +3303,7 @@ class MultiPlayerWindow(QDialog):
                     else:
                         color_combo.setCurrentIndex(0)
                     color_combo.blockSignals(False)
-                    color_combo.setStyleSheet(ROOM_COMBO_STYLE)
+                    color_combo.setStyleSheet(self._room_combo_style)
                 else:
                     # 客户端视角：AI行和空行都用禁用的 combo 显示，保持 UI 一致
                     color_label.hide()
@@ -3286,7 +3323,7 @@ class MultiPlayerWindow(QDialog):
                     color_combo.setEnabled(True)
                     _set_combo_readonly(color_combo, True)
                     color_combo.blockSignals(False)
-                    color_combo.setStyleSheet(ROOM_COMBO_STYLE + ' QComboBox { color: #808080; }')
+                    color_combo.setStyleSheet(self._room_combo_style + ' QComboBox { color: #808080; }')
 
                 # 小队
                 team_combo = row_widgets['team']
@@ -3298,7 +3335,7 @@ class MultiPlayerWindow(QDialog):
                 else:
                     team_combo.setCurrentIndex(0)
                 team_combo.blockSignals(False)
-                team_combo.setStyleSheet(ROOM_COMBO_STYLE)
+                team_combo.setStyleSheet(self._room_combo_style)
 
                 # 位置
                 pos_combo = row_widgets['position']
@@ -3316,7 +3353,7 @@ class MultiPlayerWindow(QDialog):
                 else:
                     pos_combo.setCurrentIndex(0)
                 pos_combo.blockSignals(False)
-                pos_combo.setStyleSheet(ROOM_COMBO_STYLE)
+                pos_combo.setStyleSheet(self._room_combo_style)
 
                 # 状态列：显示"🤖 AI"或"空"
                 status_label = row_widgets['status']
@@ -3333,7 +3370,7 @@ class MultiPlayerWindow(QDialog):
             else:
                 # ---- 超出 maxplayers 的行：显示但全部禁用（保持8行固定，UI不跳动）----
                 # 超出行 combo 使用暗灰色边框，与可操作行区分
-                DISABLED_ROW_COMBO_STYLE = ROOM_COMBO_STYLE + ' QComboBox { border-color: #3a3a3a; }'
+                DISABLED_ROW_COMBO_STYLE = self._room_combo_style + ' QComboBox { border-color: #3a3a3a; }'
                 row_widgets['name'].hide()
                 row_widgets['name'].hide()
                 row_widgets['slot_combo'].show()
@@ -3389,6 +3426,9 @@ class MultiPlayerWindow(QDialog):
         except Exception:
             pass
         self._refresh_observer_statuses()
+        # Visibility and style changes alter the grid's true minimum height.
+        # Measure on the next event-loop turn, after embedding/repolishing.
+        QTimer.singleShot(0, self._sync_player_area_height)
         if self._is_in_room:
             self._start_ping_timer()
             self._run_cpu_benchmark()
