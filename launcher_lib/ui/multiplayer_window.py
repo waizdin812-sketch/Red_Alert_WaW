@@ -3061,28 +3061,48 @@ class MultiPlayerWindow(QDialog):
                     row_widgets[key].setFixedWidth(width)
         self._player_grid_widths_locked = True
 
-    # 状态图标路径
-    _STATUS_ICON_OK   = os.path.join('image', 'statusOk.png')
-    _STATUS_ICON_PROG = os.path.join('image', 'statusClear.png')
+    _STATUS_ICON_PIXMAPS = {}
+
+    @classmethod
+    def _status_icon_pixmap(cls, is_ready):
+        """Create the room status icon in memory without external assets."""
+        key = bool(is_ready)
+        cached = cls._STATUS_ICON_PIXMAPS.get(key)
+        if cached is not None:
+            return cached
+
+        pixmap = QPixmap(21, 21)
+        pixmap.fill(QColor(0, 0, 0, 0))
+        painter = QPainter(pixmap)
+        painter.fillRect(0, 0, 21, 21, QColor('#111111' if key else '#505050'))
+        painter.setPen(QPen(QColor('#a0a0a0'), 1))
+        painter.drawRect(0, 0, 20, 20)
+        painter.setPen(QPen(QColor('#000000'), 1))
+        painter.drawRect(2, 2, 16, 16)
+        painter.setRenderHint(QPainter.Antialiasing)
+        check_pen = QPen(QColor('#00e634' if key else '#121212'), 2)
+        check_pen.setCapStyle(Qt.RoundCap)
+        check_pen.setJoinStyle(Qt.RoundJoin)
+        painter.setPen(check_pen)
+        painter.drawLine(5, 10, 9, 14)
+        painter.drawLine(9, 14, 16, 6)
+        painter.end()
+        cls._STATUS_ICON_PIXMAPS[key] = pixmap
+        return pixmap
 
     def _set_status_icon(self, label: 'QLabel', state: str):
         """设置状态列图标。
         state:
-          'ok'          → statusOk.png（房主/AI/已准备）
-          'in_progress' → statusInProgress.png（未准备）
+          'ok'          → 绿色对勾（房主/AI/已准备）
+          'in_progress' → 黑色对勾（未准备）
           'none'        → 清空（空槽位/超出行）
         """
         if state == 'none':
             label.clear()
             label.setToolTip('')
             return
-        path = self._STATUS_ICON_OK if state == 'ok' else self._STATUS_ICON_PROG
-        pix = QPixmap(path)
-        if pix.isNull():
-            # 图片不存在时降级为空，避免报错
-            label.clear()
-        else:
-            label.setPixmap(pix.scaled(24, 24, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        pix = self._status_icon_pixmap(state == 'ok')
+        label.setPixmap(pix.scaled(24, 24, Qt.KeepAspectRatio, Qt.SmoothTransformation))
         label.setToolTip('')
 
     def _refresh_player_grid(self):
