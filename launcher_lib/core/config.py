@@ -64,7 +64,7 @@ MIX_CUSTOM_MATCH_LOBBY_BACKGROUND_CROP_TOP = 0
 MIX_MULTIPLAYER_ROOM_BACKGROUND_SHP = 'multiplayselection.shp'
 MIX_MULTIPLAYER_ROOM_BACKGROUND_PAL = 'multiplayselection.pal'
 # 多人房间背景从原图顶部裁掉的像素数；修改此值即可调整裁切起点。
-MIX_MULTIPLAYER_ROOM_BACKGROUND_CROP_TOP = 10
+MIX_MULTIPLAYER_ROOM_BACKGROUND_CROP_TOP = 0
 
 # ra2md.mix -> ntrlmd.mix：战绩系统背景图及其色盘。
 MIX_RECORD_SYSTEM_BACKGROUND_SHP = 'mnscrnlcoopgamesetup.shp'

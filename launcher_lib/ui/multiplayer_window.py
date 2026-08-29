@@ -108,6 +108,27 @@ QGroupBox {
     background-color: transparent;
 }
 """
+ROOM_MAP_LIST_STYLE = LIST_STYLE + """
+QListWidget {
+    background-color: rgba(43, 11, 11, 150);
+}
+QListWidget::viewport {
+    background-color: transparent;
+}
+"""
+ROOM_CHAT_STYLE = CHAT_STYLE + """
+QTextEdit {
+    background-color: transparent;
+}
+QTextEdit::viewport {
+    background-color: transparent;
+}
+"""
+ROOM_MAP_PREVIEW_STYLE = (
+    "background-color: transparent; border-radius: 4px; "
+    "color: #888; font-size: 11pt;"
+)
+ROOM_MAP_PREVIEW_IMAGE_STYLE = "background-color: transparent; border-radius: 4px;"
 LOBBY_BUTTON_STYLE = f"""
 QPushButton {{
     font: 10pt \"{LAUNCHER_LABEL_FONT}\";
@@ -1167,7 +1188,10 @@ class MultiPlayerWindow(QDialog):
 
         # 地图列表
         self._room_map_list = QListWidget()
-        self._room_map_list.setStyleSheet(LIST_STYLE)
+        self._room_map_list.setStyleSheet(ROOM_MAP_LIST_STYLE)
+        self._room_map_list.setAutoFillBackground(False)
+        self._room_map_list.viewport().setAutoFillBackground(False)
+        self._room_map_list.viewport().setAttribute(Qt.WA_TranslucentBackground)
         self._room_map_list.currentRowChanged.connect(lambda _: self._play_sound(2))
         self._room_map_list.currentRowChanged.connect(self._on_room_map_selected)
         left_layout.addWidget(self._room_map_list, stretch=1)
@@ -1185,7 +1209,10 @@ class MultiPlayerWindow(QDialog):
 
         self._chat_display = QTextEdit()
         self._chat_display.setReadOnly(True)
-        self._chat_display.setStyleSheet(CHAT_STYLE)
+        self._chat_display.setStyleSheet(ROOM_CHAT_STYLE)
+        self._chat_display.setAutoFillBackground(False)
+        self._chat_display.viewport().setAutoFillBackground(False)
+        self._chat_display.viewport().setAttribute(Qt.WA_TranslucentBackground)
         chat_layout.addWidget(self._chat_display)
 
         chat_input_row = QHBoxLayout()
@@ -1434,8 +1461,7 @@ class MultiPlayerWindow(QDialog):
         self._room_map_preview_label = QLabel(room_preview_container)
         self._room_map_preview_label.setAlignment(Qt.AlignCenter)
         self._room_map_preview_label.setMinimumSize(200, 150)
-        self._room_map_preview_label.setStyleSheet(
-            "background-color: #1a1a2e; border-radius: 4px; color: #888; font-size: 11pt;")
+        self._room_map_preview_label.setStyleSheet(ROOM_MAP_PREVIEW_STYLE)
         self._room_map_preview_label.setText("选择地图后显示预览")
         self._room_map_preview_label.setCursor(Qt.ArrowCursor)
         self._room_map_preview_label.mousePressEvent = self._on_room_preview_mouse_press
@@ -2386,8 +2412,7 @@ class MultiPlayerWindow(QDialog):
         if row < 0 or not hasattr(self, '_filtered_room_maps') or row >= len(self._filtered_room_maps):
             self._room_map_preview_label.setPixmap(QPixmap())
             self._room_map_preview_label.setText("选择地图后显示预览")
-            self._room_map_preview_label.setStyleSheet(
-                f"background-color: #1a1a2e; border-radius: 4px; color: #888; font-size: 11pt;")
+            self._room_map_preview_label.setStyleSheet(ROOM_MAP_PREVIEW_STYLE)
             return
 
         entry = self._filtered_room_maps[row]
@@ -2408,14 +2433,13 @@ class MultiPlayerWindow(QDialog):
                     Qt.SmoothTransformation
                 )
                 self._room_map_preview_label.setPixmap(scaled)
-                self._room_map_preview_label.setStyleSheet("background-color: #1a1a2e; border-radius: 4px;")
+                self._room_map_preview_label.setStyleSheet(ROOM_MAP_PREVIEW_IMAGE_STYLE)
             # 延迟一帧执行，确保布局已完成渲染，size() 返回真实尺寸
             QTimer.singleShot(0, _do_scale)
         else:
             self._room_map_preview_label.setPixmap(QPixmap())
             self._room_map_preview_label.setText(f"暂无预览\n{map_name}")
-            self._room_map_preview_label.setStyleSheet(
-                f"background-color: #1a1a2e; border-radius: 4px; color: #888; font-size: 11pt;")
+            self._room_map_preview_label.setStyleSheet(ROOM_MAP_PREVIEW_STYLE)
 
     def _get_map_preview(self, section_name):
         """
