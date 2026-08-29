@@ -2889,13 +2889,13 @@ class WAWDatabaseWindow(QWidget):
         title_bar.addStretch()
 
         self.compare_btn = QPushButton('开启对比')
-        self.compare_btn.setObjectName('CompareBtn')
+        self.compare_btn.hide()
         self.compare_btn.setCursor(Qt.PointingHandCursor)
         self.compare_btn.clicked.connect(self._toggle_compare)
         title_bar.addWidget(self.compare_btn)
 
         self.battle_btn = QPushButton('模拟对战')
-        self.battle_btn.setObjectName('BattleBtn')
+        self.battle_btn.hide()
         self.battle_btn.setCursor(Qt.PointingHandCursor)
         self.battle_btn.clicked.connect(self._run_battle_simulation)
         self.battle_btn.hide()  # 仅在对比模式下显示
@@ -3077,6 +3077,7 @@ class WAWDatabaseWindow(QWidget):
 
     def _toggle_compare(self):
         """切换对比模式"""
+        return
         self._compare_mode = not self._compare_mode
         if self._compare_mode:
             self.compare_btn.setText('关闭对比')
@@ -3132,6 +3133,7 @@ class WAWDatabaseWindow(QWidget):
         self.compare_btn.style().polish(self.compare_btn)
 
     def _on_battle_mode_changed(self, index):
+        return
         """对战模式切换"""
         mode = self.battle_mode_combo.currentData()
         # 隐藏所有模式专属控件
@@ -3249,6 +3251,7 @@ class WAWDatabaseWindow(QWidget):
 
     def _run_battle_simulation(self):
         """执行模拟对战"""
+        return
         if not self._current_unit_id or not self._compare_unit_id:
             return
         
