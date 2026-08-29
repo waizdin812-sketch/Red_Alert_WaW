@@ -1592,11 +1592,27 @@ class UnitSearchPanel(QWidget):
     def __init__(self, unit_index, placeholder='搜索单位名称或ID...', parent=None):
         super().__init__(parent)
         self.unit_index = unit_index  # [(unit_id, cn_name, type_key), ...]
+        self._suggestion_host = None
         self._setup_ui(placeholder)
         self._debounce_timer = QTimer(self)
         self._debounce_timer.setSingleShot(True)
         self._debounce_timer.setInterval(150)
         self._debounce_timer.timeout.connect(self._do_search)
+        self._install_suggestion_host_filter()
+
+    def _install_suggestion_host_filter(self):
+        """Hide the top-level suggestion popup when its host window moves."""
+        host = self.window()
+        if host is self or host is self._suggestion_host:
+            return
+        if self._suggestion_host is not None:
+            self._suggestion_host.removeEventFilter(self)
+        self._suggestion_host = host
+        host.installEventFilter(self)
+
+    def _hide_suggestions(self):
+        self._debounce_timer.stop()
+        self.suggestion_list.hide()
 
     def _setup_ui(self, placeholder):
         layout = QVBoxLayout(self)
@@ -1616,7 +1632,7 @@ class UnitSearchPanel(QWidget):
         self.suggestion_list = QListWidget()
         self.suggestion_list.setObjectName('SuggestionList')
         self.suggestion_list.setWindowFlags(Qt.ToolTip | Qt.FramelessWindowHint)
-        self.suggestion_list.setMaximumHeight(200)
+        self.suggestion_list.setMaximumHeight(520)
         self.suggestion_list.hide()
         self.suggestion_list.itemClicked.connect(self._on_item_clicked)
         # 浮动窗口不继承父组件QSS，需单独设置样式
@@ -1654,23 +1670,32 @@ class UnitSearchPanel(QWidget):
             self.suggestion_list.hide()
             return
 
-        # 生成繁体版本用于匹配
-        text_trad = _to_traditional(text)
+        # OpenCC is optional and its conversion table can vary by version.
+        # Keep the Apocalypse Tank's commonly entered name searchable even
+        # when the installed converter does not map 启 <-> 啟.
+        text_variants = {
+            text,
+            _to_traditional(text),
+            text.replace('启', '啟'),
+            text.replace('啟', '启'),
+        }
         matches = []
         for unit_id, cn_name, type_key in self.unit_index:
             # 匹配 ID 或中文名（简体/繁体）
             if (_fuzzy_match(text, unit_id) or
                 _fuzzy_match(text, cn_name) or
-                _fuzzy_match(text_trad, cn_name)):
+                any(_fuzzy_match(variant, cn_name) for variant in text_variants)):
                 matches.append((unit_id, cn_name, type_key))
             if len(matches) >= 50:  # 限制建议数量
                 break
 
         if matches:
-            for uid, name, tkey in matches:
-                type_label = UNIT_TYPE_LABELS.get(tkey, '')
-                item = QListWidgetItem(f'{type_label}  {name}  ({uid})')
+            for index, (uid, name, tkey) in enumerate(matches, start=1):
+                # IDs and internal type categories are useful for lookup but
+                # should not clutter the search result shown to players.
+                item = QListWidgetItem(f'{index}. {name}')
                 item.setData(Qt.UserRole, uid)
+                item.setData(Qt.UserRole + 1, name)
                 self.suggestion_list.addItem(item)
             # 将浮动下拉列表定位到输入框正下方
             input_rect = self.search_input.rect()
@@ -1678,7 +1703,7 @@ class UnitSearchPanel(QWidget):
             self.suggestion_list.setGeometry(
                 global_pos.x(), global_pos.y(),
                 self.search_input.width(),
-                min(200, self.suggestion_list.sizeHintForRow(0) * len(matches) + 12)
+                min(520, self.suggestion_list.sizeHintForRow(0) * min(10, len(matches)) + 12)
             )
             self.suggestion_list.show()
             self.suggestion_list.raise_()
@@ -1687,8 +1712,8 @@ class UnitSearchPanel(QWidget):
 
     def _on_item_clicked(self, item):
         unit_id = item.data(Qt.UserRole)
-        self.search_input.setText(item.text())
-        self.suggestion_list.hide()
+        self.search_input.setText(item.data(Qt.UserRole + 1))
+        self._hide_suggestions()
         self.unitSelected.emit(unit_id)
 
     def _on_return(self):
@@ -1696,17 +1721,24 @@ class UnitSearchPanel(QWidget):
         if self.suggestion_list.count() > 0:
             item = self.suggestion_list.item(0)
             unit_id = item.data(Qt.UserRole)
-            self.search_input.setText(item.text())
-            self.suggestion_list.hide()
+            self.search_input.setText(item.data(Qt.UserRole + 1))
+            self._hide_suggestions()
             self.unitSelected.emit(unit_id)
 
     def eventFilter(self, obj, event):
         """输入框失焦时隐藏浮动下拉列表"""
         from PyQt5.QtCore import QEvent
+        if obj is self._suggestion_host and event.type() in (QEvent.Move, QEvent.Hide):
+            self._hide_suggestions()
         if obj is self.search_input and event.type() == QEvent.FocusOut:
             # 延迟隐藏，避免点击列表项时列表先消失导致点击失效
             QTimer.singleShot(150, self.suggestion_list.hide)
         return super().eventFilter(obj, event)
+
+    def showEvent(self, event):
+        # The panel may be reparented while an embedded page is recreated.
+        self._install_suggestion_host_filter()
+        super().showEvent(event)
 
 
 # ============================================================
@@ -1744,16 +1776,6 @@ class UnitAttributeCard(QFrame):
         self.name_label = QLabel()
         self.name_label.setObjectName('UnitName')
         name_layout.addWidget(self.name_label)
-
-        id_type_layout = QHBoxLayout()
-        self.id_label = QLabel()
-        self.id_label.setObjectName('UnitId')
-        id_type_layout.addWidget(self.id_label)
-        self.type_label = QLabel()
-        self.type_label.setObjectName('UnitType')
-        id_type_layout.addWidget(self.type_label)
-        id_type_layout.addStretch()
-        name_layout.addLayout(id_type_layout)
 
         header.addLayout(name_layout)
         header.addStretch()
@@ -1831,16 +1853,12 @@ class UnitAttributeCard(QFrame):
         if compact:
             # 对比模式：恢复默认字体大小和渲染图尺寸
             self.name_label.setStyleSheet('')
-            self.id_label.setStyleSheet('')
-            self.type_label.setStyleSheet('')
             self.model_label.setMaximumWidth(240)
             self.model_label.setMaximumHeight(16777215)
             self.icon_label.setFixedSize(60, 60)
         else:
             # 宽松模式：放大字体和渲染图
             self.name_label.setStyleSheet('font: bold 20pt "Microsoft YaHei"; color: #FF8C42;')
-            self.id_label.setStyleSheet('font: 11pt "Microsoft YaHei"; color: #a09080;')
-            self.type_label.setStyleSheet('font: bold 12pt "Microsoft YaHei"; color: #FFB347;')
             self.model_label.setMaximumWidth(400)
             self.model_label.setMaximumHeight(400)
             self.icon_label.setFixedSize(80, 80)
@@ -1851,8 +1869,6 @@ class UnitAttributeCard(QFrame):
         self.model_label.clear()
         self._model_container.hide()
         self.name_label.clear()
-        self.id_label.clear()
-        self.type_label.clear()
         self._weapons_container.hide()
         # 清空属性网格
         while self.attrs_layout.count():
@@ -2086,8 +2102,6 @@ class UnitAttributeCard(QFrame):
 
         # 设置名称
         self.name_label.setText(cn_name)
-        self.id_label.setText(f'ID: {unit_id}')
-        self.type_label.setText(UNIT_TYPE_LABELS.get(type_key, '未知'))
 
         # 展示基础属性
         row = 0
@@ -2158,8 +2172,8 @@ class UnitAttributeCard(QFrame):
 
         # 展示武器信息
         _has_weapon = False
-        for weapon_key_label, weapon_field in [('🔫 主武器', 'primary'), ('🔫 副武器', 'secondary'),
-                                                ('⭐ 精英主武器', 'eliteprimary'), ('⭐ 精英副武器', 'elitesecondary')]:
+        for weapon_key_label, weapon_field in [('主武器', 'primary'), ('副武器', 'secondary'),
+                                                ('精英主武器', 'eliteprimary'), ('精英副武器', 'elitesecondary')]:
             weapon_name = unit_info.get(weapon_field, '')
             if not weapon_name:
                 continue
@@ -2481,7 +2495,11 @@ class WAWDatabaseWindow(QWidget):
                 ui_name = unit_info['uiname'].split(':')[-1]
                 csf_key = f'name:{ui_name}'
                 if csf_key in self.csf_value:
-                    cn_name = self.csf_value[csf_key]['text']
+                    # Some CSF entries contain line breaks intended for
+                    # in-game UI labels. Database search and detail headings
+                    # should always remain a single line.
+                    cn_name = ' '.join(
+                        str(self.csf_value[csf_key]['text']).split())
                 else:
                     cn_name = unit_id
                 index.append((unit_id, cn_name, type_key))

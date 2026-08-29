@@ -596,6 +596,8 @@ class TimelineCanvas(QWidget):
 
     def __init__(self, icon_provider, parent=None):
         super().__init__(parent)
+        self.setAutoFillBackground(False)
+        self.setAttribute(Qt.WA_TranslucentBackground)
         self._icon_provider = icon_provider
         self._model = None
         self._money_trend = []
@@ -1027,7 +1029,9 @@ class TimelineCanvas(QWidget):
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing, True)
-        painter.fillRect(self.rect(), QColor('#10131a'))
+        # Keep the timeline legible without hiding the record page's MIX
+        # background beneath this large canvas.
+        painter.fillRect(self.rect(), QColor(16, 19, 26, 112))
         self._event_hits = []
         if not self._model:
             painter.setPen(QColor('#aeb4c2'))
@@ -1224,6 +1228,9 @@ class TimelineCanvas(QWidget):
 class TimelineScrollArea(QScrollArea):
     def __init__(self, canvas, parent=None):
         super().__init__(parent)
+        self.setAutoFillBackground(False)
+        self.viewport().setAutoFillBackground(False)
+        self.viewport().setAttribute(Qt.WA_TranslucentBackground)
         self._canvas = canvas
         self.setWidget(canvas)
         self.setWidgetResizable(False)
@@ -1273,6 +1280,8 @@ class TimelineScrollArea(QScrollArea):
 class BattleTimelinePage(QWidget):
     def __init__(self, icon_provider, parent=None, rulesmd_value=None):
         super().__init__(parent)
+        self.setAutoFillBackground(False)
+        self.setAttribute(Qt.WA_TranslucentBackground)
         self._rulesmd_value = rulesmd_value
         self._model = None
         self._battle_data = None
@@ -1346,7 +1355,9 @@ class BattleTimelinePage(QWidget):
         self.canvas.zoom_changed.connect(self._on_zoom_changed)
 
         self.setStyleSheet("""
-            BattleTimelinePage { background: #0d1016; }
+            BattleTimelinePage { background: transparent; }
+            QScrollArea { background: transparent; border: none; }
+            QScrollArea > QWidget > QWidget { background: transparent; }
             QPushButton, QToolButton, QComboBox {
                 background: #202530; color: #e8ebf2;
                 border: 1px solid #3a4150; border-radius: 5px;
