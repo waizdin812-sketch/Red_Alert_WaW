@@ -1991,6 +1991,12 @@ class MixReader:
             if not voxels:
                 continue
 
+            # NormalsMode=2 uses Tiberian Sun's 36-normal encoding.  Those
+            # indices are incompatible with the RA2 256-normal/VPL tables.
+            # Use Z-buffering for visibility and retain palette colors instead
+            # of incorrectly culling legacy-model voxels.
+            uses_ts_normals = limb.get('norm_type') == 2
+
             # ---- 构建 HVA 矩阵 ----
             # 优先使用 HVA 数据（包含正确的位置偏移），否则回退到 VXL tailer 内嵌矩阵
             if (limb_hva is not None
@@ -2074,7 +2080,7 @@ class MixReader:
                     tn = _mat4x4_transform_vec(normal_transform, normal)
 
                     # 背面剔除
-                    if _vec3_dot(tn, camera_dir) < 0.0:
+                    if not uses_ts_normals and _vec3_dot(tn, camera_dir) < 0.0:
                         continue
 
                     # 计算世界坐标
@@ -2095,7 +2101,7 @@ class MixReader:
                         continue
 
                     # VPL 查表光照
-                    if vpl_sections is not None:
+                    if vpl_sections is not None and not uses_ts_normals:
                         vpl_table_idx = vpl_reindex_table[normal_idx]
                         real_color_idx = vpl_sections[vpl_table_idx][color_idx]
 

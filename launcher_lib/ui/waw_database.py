@@ -1751,6 +1751,49 @@ class UnitSearchPanel(QWidget):
         super().showEvent(event)
 
 
+class _SaveableRenderLabel(QLabel):
+    """A rendered unit image that can be exported with a right click."""
+
+    def mousePressEvent(self, event):
+        if event.button() != Qt.RightButton:
+            return super().mousePressEvent(event)
+        pixmap = self.pixmap()
+        if pixmap is None or pixmap.isNull():
+            event.accept()
+            return
+        from PyQt5.QtWidgets import QMenu
+        menu = QMenu(self)
+        menu.setStyleSheet("""
+            QMenu {
+                background-color: #1a1a2e;
+                color: #FFD400;
+                border: 1px solid #555555;
+                font-size: 11pt;
+            }
+            QMenu::item:selected {
+                background-color: #2a2a4e;
+            }
+        """)
+        save_action = menu.addAction('保存图片')
+        if menu.exec_(event.globalPos()) == save_action:
+            self._save_pixmap(pixmap)
+        event.accept()
+
+    def _save_pixmap(self, pixmap):
+        from PyQt5.QtWidgets import QFileDialog
+        filename, _ = QFileDialog.getSaveFileName(
+            self, '保存渲染图', 'unit_render.png', 'PNG 图片 (*.png)')
+        if filename:
+            if not filename.lower().endswith('.png'):
+                filename += '.png'
+            export_pixmap = QPixmap(pixmap.size())
+            export_pixmap.fill(QColor('#0000FF'))
+            painter = QPainter(export_pixmap)
+            painter.drawPixmap(0, 0, pixmap)
+            painter.end()
+            export_pixmap.save(filename, 'PNG')
+
+
 # ============================================================
 # 单位属性卡片
 # ============================================================
@@ -1799,11 +1842,12 @@ class UnitAttributeCard(QFrame):
         model_container_layout = QHBoxLayout(model_container)
         model_container_layout.setContentsMargins(0, 0, 0, 0)
         
-        self.model_label = QLabel()
+        self.model_label = _SaveableRenderLabel()
         self.model_label.setAlignment(Qt.AlignCenter)
         self.model_label.setStyleSheet(
-            'background: rgba(15,5,5,0.85); border-radius: 10px; border: 1px solid rgba(255,150,80,0.22); padding: 6px;'
+            'background: #0000FF; border-radius: 10px; border: 1px solid rgba(255,150,80,0.22); padding: 6px;'
         )
+        self.model_label.setToolTip('右键保存渲染图')
         self.model_label.hide()  # 默认隐藏，有模型数据时才显示
         # 设置model_label的最大宽度为240，避免过度扩展
         self.model_label.setMaximumWidth(240)
