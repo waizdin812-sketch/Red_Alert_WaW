@@ -4,9 +4,12 @@
 包含音乐播放、暂停、切换等功能。
 """
 import os
+import filecmp
 import logging
+import threading
+import urllib.request
 
-from PyQt5 import QtCore, QtWidgets, QtMultimedia
+from PyQt5 import QtCore, QtGui, QtWidgets, QtMultimedia
 from PyQt5.QtCore import QUrl, QTimer
 from PyQt5.QtWidgets import QMessageBox, QLabel
 
@@ -16,8 +19,165 @@ from launcher_lib.core.logger import log_info, log_error, log_warning
 _translate = QtCore.QCoreApplication.translate
 
 
+class _HomepageFramePlayer(QtCore.QObject):
+    """Loop an MP4 into a QLabel without relying on Qt's DirectShow codecs."""
+
+    def __init__(self, media_path, label):
+        super().__init__(label)
+        import cv2
+
+        self._cv2 = cv2
+        self._label = label
+        self._capture = cv2.VideoCapture(os.path.abspath(media_path))
+        fps = self._capture.get(cv2.CAP_PROP_FPS) if self._capture.isOpened() else 0
+        self._timer = QtCore.QTimer(self)
+        self._timer.setTimerType(QtCore.Qt.PreciseTimer)
+        self._timer.setInterval(max(1, round(1000 / (fps or 15))))
+        self._timer.timeout.connect(self._next_frame)
+
+    def is_opened(self):
+        return self._capture.isOpened()
+
+    def play(self):
+        if self.is_opened():
+            self._timer.start()
+            self._next_frame()
+
+    def pause(self):
+        self._timer.stop()
+
+    def stop(self):
+        self._timer.stop()
+        if self._capture.isOpened():
+            self._capture.release()
+
+    def _next_frame(self):
+        ok, frame = self._capture.read()
+        if not ok:
+            self._capture.set(self._cv2.CAP_PROP_POS_FRAMES, 0)
+            ok, frame = self._capture.read()
+        if not ok:
+            self.pause()
+            logging.warning('[Homepage] OpenCV 无法继续读取默认 MP4')
+            return
+        rgb = self._cv2.cvtColor(frame, self._cv2.COLOR_BGR2RGB)
+        height, width, channels = rgb.shape
+        image = QtGui.QImage(
+            rgb.data, width, height, channels * width,
+            QtGui.QImage.Format_RGB888).copy()
+        self._label.setPixmap(QtGui.QPixmap.fromImage(image))
+
+
 class MusicMixin:
     """音乐系统相关方法的 Mixin"""
+
+    def _is_legacy_default_homepage(self, media_path):
+        """Recognize the old copied default GIF without replacing custom GIFs."""
+        if not media_path:
+            return False
+        configured = os.path.abspath(media_path)
+        default_gif = os.path.abspath(self.paths.default_page_gif)
+        if configured == default_gif:
+            return True
+        legacy_copy = os.path.abspath(os.path.join(self.paths.src_dir, 'page.gif'))
+        if configured != legacy_copy:
+            return False
+        try:
+            return filecmp.cmp(configured, default_gif, shallow=False)
+        except OSError:
+            return False
+
+    def _start_default_homepage_video_download(self):
+        """Download the default MP4 in the background for the next launch."""
+        destination = os.path.abspath(self.paths.default_page_mp4)
+        if os.path.isfile(destination) or getattr(
+                self, '_default_homepage_download_started', False):
+            return
+        self._default_homepage_download_started = True
+
+        def _download():
+            temporary_path = destination + '.download'
+            try:
+                os.makedirs(os.path.dirname(destination), exist_ok=True)
+                request = urllib.request.Request(
+                    self.paths.default_page_mp4_url,
+                    headers={'User-Agent': 'WAWLauncher/1.0'})
+                with urllib.request.urlopen(request, timeout=30) as response, \
+                        open(temporary_path, 'wb') as output:
+                    while True:
+                        block = response.read(1024 * 256)
+                        if not block:
+                            break
+                        output.write(block)
+                with open(temporary_path, 'rb') as downloaded:
+                    header = downloaded.read(32)
+                if os.path.getsize(temporary_path) < 1024 * 1024 or b'ftyp' not in header:
+                    raise ValueError('下载内容不是有效的 MP4 文件')
+                os.replace(temporary_path, destination)
+                logging.info(
+                    '[Homepage] 默认首页视频下载完成，下次启动生效: %s', destination)
+            except Exception as exc:
+                logging.warning('[Homepage] 默认首页视频后台下载失败: %s', exc)
+                try:
+                    if os.path.exists(temporary_path):
+                        os.remove(temporary_path)
+                except OSError:
+                    pass
+
+        threading.Thread(
+            target=_download,
+            name='HomepageVideoDownload',
+            daemon=True,
+        ).start()
+
+    def _default_homepage_media_path(self):
+        """Return the available default media without delaying startup."""
+        mp4_path = os.path.abspath(self.paths.default_page_mp4)
+        # Themes 0-14 share the default homepage media. Themes 15+ replace
+        # that area with their own full-page static artwork.
+        if getattr(self, 'ui_state', 0) < 15 and os.path.isfile(mp4_path):
+            return mp4_path
+        if getattr(self, 'ui_state', 0) < 15:
+            self._start_default_homepage_video_download()
+        return self.paths.default_page_gif
+
+    def _show_homepage_media(self, media_path):
+        """Show an image/GIF or loop an MP4 using the existing homepage widgets."""
+        from PyQt5.QtGui import QMovie
+
+        if getattr(self, 'mp4player', None) is not None:
+            self.mp4player.stop()
+        frame_player = getattr(self, '_homepage_frame_player', None)
+        if frame_player is not None:
+            frame_player.stop()
+            self._homepage_frame_player = None
+        if hasattr(self, 'movie') and self.movie is not None:
+            self.movie.stop()
+        self.wgt_video.close()
+        self.ui.label.clear()
+        self._homepage_active_media_path = os.path.abspath(media_path)
+
+        if str(media_path).lower().endswith('.mp4'):
+            self.mp4player = None
+            frame_player = _HomepageFramePlayer(media_path, self.ui.label)
+            if frame_player.is_opened():
+                self._homepage_frame_player = frame_player
+                self.ui.label.show()
+                frame_player.play()
+                logging.info('[Homepage] 正在使用 OpenCV 播放默认 MP4: %s', media_path)
+                return
+            frame_player.stop()
+            logging.warning('[Homepage] 默认 MP4 无法打开，回退 GIF: %s', media_path)
+            media_path = self.paths.default_page_gif
+            self._homepage_active_media_path = os.path.abspath(media_path)
+
+        self.mp4player = None
+        self.movie = QMovie(media_path)
+        self.movie.setScaledSize(
+            QtCore.QSize(self.desktop_width - 1000, self.desktop_height))
+        self.ui.label.setMovie(self.movie)
+        self.movie.start()
+        logging.info('[Homepage] 正在播放 GIF 回退: %s', media_path)
 
     def pause_music_for_game_start(self):
         """Pause launcher music when a game is about to start."""
@@ -381,7 +541,12 @@ class MusicMixin:
         # 检查初始化的主页面（从统一配置读取）
         self.page_path_file = self.paths.page_lst  # 保留兼容引用
         page_path_val = self.user_config.get('page_path', '')
-        if page_path_val:
+        if self._is_legacy_default_homepage(page_path_val):
+            self.page_path = None
+            self.user_config.set('page_path', '')
+            self.user_config.save_if_dirty()
+            logging.info('[Homepage] 已将旧版 round2.gif 配置迁移为默认首页')
+        elif page_path_val:
             self.page_path = page_path_val
         else:
             self.page_path = None
@@ -449,9 +614,8 @@ class MusicMixin:
                 self.wgt_video.show()
         else:
             self.mp4player = None
-            self.movie = QMovie(self.paths.default_page_gif)
-            self.ui.label.setMovie(self.movie)
-            self.movie.start()
+            self.movie = None
+            self._show_homepage_media(self._default_homepage_media_path())
 
         log_info('[music_mixin.py] MusicMixin._init_media_and_homepage: 首页媒体初始化完成，开始应用样式')
         self.style_change()

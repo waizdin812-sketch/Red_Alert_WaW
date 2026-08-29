@@ -193,6 +193,9 @@ class PathConfig:
         self.kbn_base_dir = './image/kbn/'                      # 看板娘图片根目录
         self.country_image_dir = './image/country/'             # 国家图片目录
         self.default_page_gif = './image/round2.gif'            # 默认首页 GIF
+        self.default_page_mp4 = './image/ra2ts_l.mp4'           # 默认首页视频；不存在时回退 GIF
+        self.default_page_mp4_url = ('https://gitee.com/ccworld/wawsucai/releases/download/'
+                                     'qiddongqidmp4/ra2ts_l.mp4')  # 默认首页视频下载地址
         self.logo_icon = '../logo_trans.png'                    # 窗口图标路径
 
         # ============================================================

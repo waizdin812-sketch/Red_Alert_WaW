@@ -868,6 +868,10 @@ class GameMixin:
             self, "选取首页显示文件（.png .jpg .gif）", "./", "*.*")
         if not filePath:
             return
+        frame_player = getattr(self, '_homepage_frame_player', None)
+        if frame_player is not None:
+            frame_player.stop()
+            self._homepage_frame_player = None
         if 'png' in filePath or 'jpg' in filePath or 'gif' in filePath:
             name = filePath.split('/')[-1]
             prefix = name.split('.')[-1]
@@ -908,20 +912,12 @@ class GameMixin:
 
     def button53(self):
         # 使用默认首页
-        from PyQt5.QtGui import QMovie
-        if self.mp4player is not None:
-            self.mp4player.pause()
-        self.wgt_video.close()
-        filePath = self.paths.default_page_gif
-        self.movie = QMovie(filePath)
-        copyfile_force(filePath, os.path.join(self.paths.src_dir, 'page.gif'))
-        self.ui.label.setMovie(self.movie)
-        self.movie.start()
+        self._show_homepage_media(self._default_homepage_media_path())
         self.ui.tabWidget.setCurrentIndex(0)
-        self.page_path = os.path.join(self.paths.src_dir, 'page.gif')
+        self.page_path = None
         with open(self.page_path_file, 'w') as f:
-            f.write(self.page_path)
-        self.user_config.set('page_path', self.page_path)
+            f.write('')
+        self.user_config.set('page_path', '')
         self.user_config.save_if_dirty()
         logging.info('使用默认首页')
 

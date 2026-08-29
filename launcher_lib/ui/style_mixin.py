@@ -248,6 +248,11 @@ class StyleMixin:
             self.ui.pushButton_50.setStyleSheet(style_change_single_button_50_style)
 
             self.ui.label.close()
+            frame_player = getattr(self, '_homepage_frame_player', None)
+            if frame_player is not None:
+                frame_player.pause()
+            if hasattr(self, 'wgt_video'):
+                self.wgt_video.close()
             self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
             self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
             self.ui.frame.setStyleSheet("#frame{ border-image: url(" + image_path_large + ");}")
@@ -384,7 +389,21 @@ class StyleMixin:
         # self.ui.label.setMovie(self.movie)
         # self.movie.start()
         if self.ui_state < 15:
-            self.ui.label.show()
+            if (getattr(self, 'page_path', None) is None
+                    and hasattr(self, '_default_homepage_media_path')):
+                desired_media = self._default_homepage_media_path()
+                if os.path.abspath(desired_media) != getattr(
+                        self, '_homepage_active_media_path', ''):
+                    self._show_homepage_media(desired_media)
+            frame_player = getattr(self, '_homepage_frame_player', None)
+            if frame_player is not None:
+                self.ui.label.show()
+                frame_player.play()
+            elif getattr(self, 'mp4player', None) is not None:
+                self.wgt_video.show()
+                self.wgt_video.raise_()
+            else:
+                self.ui.label.show()
             self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
             # self.ui.tab.setStyleSheet(f"background-color: {color};")
             self.ui.tab_2.setStyleSheet(f"background-color: {color};")
@@ -425,6 +444,11 @@ f"    background-color: {color};\n"
             self._sync_game_update_tab_style(color, color2, is_single=False)
         elif self.ui_state == 15:
             self.ui.label.close()
+            frame_player = getattr(self, '_homepage_frame_player', None)
+            if frame_player is not None:
+                frame_player.pause()
+            if hasattr(self, 'wgt_video'):
+                self.wgt_video.close()
             self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
             self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
             self.ui.tabWidget.setStyleSheet(style_change_single_tabWidget_style)
@@ -436,6 +460,11 @@ f"    background-color: {color};\n"
             self._sync_game_update_tab_style("rgba(0,0,0,0)", "", is_single=True)
         elif self.ui_state == 16:
             self.ui.label.close()
+            frame_player = getattr(self, '_homepage_frame_player', None)
+            if frame_player is not None:
+                frame_player.pause()
+            if hasattr(self, 'wgt_video'):
+                self.wgt_video.close()
             self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
             self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
             self.ui.frame.setStyleSheet("#frame{ border-image: url(image/logo_style16_large.jpg);}")
@@ -447,6 +476,11 @@ f"    background-color: {color};\n"
             self._sync_game_update_tab_style("rgba(0,0,0,0)", "", is_single=True)
         elif self.ui_state == 17:
             self.ui.label.close()
+            frame_player = getattr(self, '_homepage_frame_player', None)
+            if frame_player is not None:
+                frame_player.pause()
+            if hasattr(self, 'wgt_video'):
+                self.wgt_video.close()
             self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
             self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
             self.ui.frame.setStyleSheet("#frame{ border-image: url(image/logo_style17_large.png);}")
