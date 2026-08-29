@@ -23,7 +23,7 @@ from PyQt5.QtWidgets import (
     QFrame, QGridLayout, QSizePolicy, QSpacerItem, QApplication,
     QGraphicsDropShadowEffect, QCompleter, QProgressBar
 )
-from PyQt5.QtCore import Qt, QTimer, pyqtSignal, QStringListModel, QSize
+from PyQt5.QtCore import Qt, QTimer, pyqtSignal, QStringListModel, QSize, QRect
 from PyQt5.QtGui import (
     QPixmap, QImage, QFont, QColor, QPainter, QIcon,
     QLinearGradient, QPalette, QBrush
@@ -348,10 +348,12 @@ QSpinBox#CountSpin:focus {
 QLabel#FormationLabel {
     color: #ffbb77;
     font: italic 12pt "Microsoft YaHei";
+    background: transparent;
 }
 QLabel#BattleLogLabel {
     color: #b8a898;
     font: 11pt "Consolas", "Microsoft YaHei";
+    background: transparent;
 }
 
 /* ============================================================
@@ -367,22 +369,27 @@ QFrame#BattleResultCard {
 QLabel#BattleTitle {
     color: #FF8C42;
     font: bold 17pt "Microsoft YaHei";
+    background: transparent;
 }
 QLabel#WinnerLabel {
     color: #FFD700;
     font: bold 16pt "Microsoft YaHei";
+    background: transparent;
 }
 QLabel#LoserLabel {
     color: #FF5555;
     font: bold 16pt "Microsoft YaHei";
+    background: transparent;
 }
 QLabel#BattleDetail {
     color: #b8a898;
     font: 12pt "Microsoft YaHei";
+    background: transparent;
 }
 QLabel#BattleHighlight {
     color: #f0e8e0;
     font: bold 13pt "Microsoft YaHei";
+    background: transparent;
 }
 
 /* ============================================================
@@ -410,6 +417,10 @@ QScrollArea {
     border: none;
     background: transparent;
 }
+QScrollArea::viewport,
+QSplitter {
+    background: transparent;
+}
 
 /* ============================================================
    单位卡片：带顶部高亮线的玻璃卡片
@@ -432,18 +443,22 @@ QFrame#UnitCard:hover {
 QLabel#AttrLabel {
     color: #a09080;
     font: 11pt "Microsoft YaHei";
+    background: transparent;
 }
 QLabel#AttrValue {
     color: #f0e8e0;
     font: bold 12pt "Microsoft YaHei";
+    background: transparent;
 }
 QLabel#AttrValueBetter {
     color: #FFD700;
     font: bold 12pt "Microsoft YaHei";
+    background: transparent;
 }
 QLabel#AttrValueWorse {
     color: #FF5555;
     font: bold 12pt "Microsoft YaHei";
+    background: transparent;
 }
 
 /* ============================================================
@@ -452,14 +467,17 @@ QLabel#AttrValueWorse {
 QLabel#UnitName {
     color: #FF8C42;
     font: bold 20pt "Microsoft YaHei";
+    background: transparent;
 }
 QLabel#UnitId {
     color: #a09080;
     font: 11pt "Microsoft YaHei";
+    background: transparent;
 }
 QLabel#UnitType {
     color: #FFB347;
     font: bold 12pt "Microsoft YaHei";
+    background: transparent;
 }
 
 /* ============================================================
@@ -469,10 +487,12 @@ QLabel#SectionTitle {
     color: #FF8C42;
     font: bold 13pt "Microsoft YaHei";
     padding: 4px 0px;
+    background: transparent;
 }
 QLabel#WeaponName {
     color: #FFB347;
     font: bold 12pt "Microsoft YaHei";
+    background: transparent;
 }
 
 /* ============================================================
@@ -481,10 +501,12 @@ QLabel#WeaponName {
 QLabel#PageTitle {
     color: #f0e8e0;
     font: bold 22pt "Microsoft YaHei";
+    background: transparent;
 }
 QLabel#PageSubtitle {
     color: #a09080;
     font: 12pt "Microsoft YaHei";
+    background: transparent;
 }
 
 /* ============================================================
@@ -1740,6 +1762,8 @@ class UnitAttributeCard(QFrame):
         # 模型展示区域（图标下方）
         # 用QWidget包装model_label并居中对齐，使其能够自适应容器宽度
         model_container = QWidget()
+        model_container.setStyleSheet('background: transparent;')
+        model_container.setAutoFillBackground(False)
         model_container_layout = QHBoxLayout(model_container)
         model_container_layout.setContentsMargins(0, 0, 0, 0)
         
@@ -1771,6 +1795,8 @@ class UnitAttributeCard(QFrame):
 
         # 左列：基础属性网格
         self._attrs_container = QWidget()
+        self._attrs_container.setStyleSheet('background: transparent;')
+        self._attrs_container.setAutoFillBackground(False)
         self._attrs_container.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         attrs_col_layout = QVBoxLayout(self._attrs_container)
         attrs_col_layout.setContentsMargins(0, 0, 0, 0)
@@ -1785,6 +1811,8 @@ class UnitAttributeCard(QFrame):
 
         # 右列：武器区域
         self._weapons_container = QWidget()
+        self._weapons_container.setStyleSheet('background: transparent;')
+        self._weapons_container.setAutoFillBackground(False)
         self._weapons_container.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         weapons_col_layout = QVBoxLayout(self._weapons_container)
         weapons_col_layout.setContentsMargins(0, 0, 0, 0)
@@ -2193,6 +2221,8 @@ class UnitAttributeCard(QFrame):
                     w_row += 1
 
             w_container = QWidget()
+            w_container.setStyleSheet('background: transparent;')
+            w_container.setAutoFillBackground(False)
             w_container.setLayout(w_grid)
             self.weapons_layout.addWidget(w_container)
 
@@ -2207,16 +2237,26 @@ class UnitAttributeCard(QFrame):
 class WAWDatabaseWindow(QWidget):
     """WAW 数据库主窗口"""
 
-    def paintEvent(self, event):
-        painter = QPainter(self)
+    def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
+        """Draw the database MIX background in embedded-page coordinates."""
         if not hasattr(self, '_options_bg_pixmap'):
             image_path = get_database_background_path()
             self._options_bg_pixmap = QPixmap(image_path) if image_path else QPixmap()
         if not self._options_bg_pixmap.isNull():
             painter.setRenderHint(QPainter.SmoothPixmapTransform)
-            painter.drawPixmap(self.rect(), self._options_bg_pixmap)
+            if canvas_size is None:
+                canvas_size = self.size()
+            painter.drawPixmap(
+                QRect(0, -int(top_offset), canvas_size.width(), canvas_size.height()),
+                self._options_bg_pixmap)
         else:
             painter.fillRect(self.rect(), QColor('#0d0d1a'))
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        embedded_offset = getattr(self, '_embedded_background_top_offset', 0)
+        canvas_size = self.parentWidget().size() if embedded_offset and self.parentWidget() else None
+        self.paint_shared_background(painter, embedded_offset, canvas_size)
         painter.end()
 
     def __init__(self, rulesmd_value, csf_value, artmd_value,
@@ -2617,12 +2657,15 @@ class WAWDatabaseWindow(QWidget):
         # ---- 对战模式选择区域 ----
         from PyQt5.QtWidgets import QComboBox, QSpinBox
         self.battle_mode_bar = QWidget()
+        self.battle_mode_bar.setStyleSheet('background: transparent;')
+        self.battle_mode_bar.setAutoFillBackground(False)
         battle_mode_layout = QHBoxLayout(self.battle_mode_bar)
         battle_mode_layout.setContentsMargins(0, 0, 0, 0)
         battle_mode_layout.setSpacing(12)
 
         mode_label = QLabel('🎮 对战模式：')
-        mode_label.setStyleSheet('color: #a09080; font: bold 12pt "Microsoft YaHei";')
+        mode_label.setStyleSheet(
+            'background: transparent; color: #a09080; font: bold 12pt "Microsoft YaHei";')
         battle_mode_layout.addWidget(mode_label)
 
         self.battle_mode_combo = QComboBox()
@@ -2635,7 +2678,8 @@ class WAWDatabaseWindow(QWidget):
 
         # 等价对战倍率选择
         self.multiplier_label = QLabel('倍率：')
-        self.multiplier_label.setStyleSheet('color: #a09080; font: 12pt "Microsoft YaHei";')
+        self.multiplier_label.setStyleSheet(
+            'background: transparent; color: #a09080; font: 12pt "Microsoft YaHei";')
         self.multiplier_label.hide()
         battle_mode_layout.addWidget(self.multiplier_label)
 
@@ -2655,7 +2699,8 @@ class WAWDatabaseWindow(QWidget):
 
         # 自定义数量输入
         self.count_a_label = QLabel('A方数量：')
-        self.count_a_label.setStyleSheet('color: #a09080; font: 12pt "Microsoft YaHei";')
+        self.count_a_label.setStyleSheet(
+            'background: transparent; color: #a09080; font: 12pt "Microsoft YaHei";')
         self.count_a_label.hide()
         battle_mode_layout.addWidget(self.count_a_label)
 
@@ -2667,7 +2712,8 @@ class WAWDatabaseWindow(QWidget):
         battle_mode_layout.addWidget(self.count_a_spin)
 
         self.count_b_label = QLabel('B方数量：')
-        self.count_b_label.setStyleSheet('color: #a09080; font: 12pt "Microsoft YaHei";')
+        self.count_b_label.setStyleSheet(
+            'background: transparent; color: #a09080; font: 12pt "Microsoft YaHei";')
         self.count_b_label.hide()
         battle_mode_layout.addWidget(self.count_b_label)
 
@@ -2689,7 +2735,8 @@ class WAWDatabaseWindow(QWidget):
         # 左侧搜索面板
         left_search_container = QVBoxLayout()
         left_search_label = QLabel('🔍 搜索单位')
-        left_search_label.setStyleSheet('color: #FFB347; font: bold 12pt "Microsoft YaHei";')
+        left_search_label.setStyleSheet(
+            'background: transparent; color: #FFB347; font: bold 12pt "Microsoft YaHei";')
         left_search_container.addWidget(left_search_label)
         self.left_search = UnitSearchPanel(self.unit_index, '输入单位名称或ID...')
         self.left_search.unitSelected.connect(self._on_left_unit_selected)
@@ -2698,10 +2745,13 @@ class WAWDatabaseWindow(QWidget):
 
         # 右侧搜索面板（对比模式）
         self.right_search_container = QWidget()
+        self.right_search_container.setStyleSheet('background: transparent;')
+        self.right_search_container.setAutoFillBackground(False)
         right_layout = QVBoxLayout(self.right_search_container)
         right_layout.setContentsMargins(0, 0, 0, 0)
         right_search_label = QLabel('🔍 对比单位')
-        right_search_label.setStyleSheet('color: #FFB347; font: bold 12pt "Microsoft YaHei";')
+        right_search_label.setStyleSheet(
+            'background: transparent; color: #FFB347; font: bold 12pt "Microsoft YaHei";')
         right_layout.addWidget(right_search_label)
         self.right_search = UnitSearchPanel(self.unit_index, '输入要对比的单位...')
         self.right_search.unitSelected.connect(self._on_right_unit_selected)
@@ -2715,9 +2765,13 @@ class WAWDatabaseWindow(QWidget):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setAutoFillBackground(False)
+        scroll.viewport().setAutoFillBackground(False)
+        scroll.viewport().setAttribute(Qt.WA_TranslucentBackground)
 
         self.content_widget = QWidget()
         self.content_widget.setStyleSheet('background: transparent;')
+        self.content_widget.setAutoFillBackground(False)
         self.content_layout = QHBoxLayout(self.content_widget)
         self.content_layout.setContentsMargins(0, 0, 0, 0)
         self.content_layout.setSpacing(16)
@@ -2737,7 +2791,8 @@ class WAWDatabaseWindow(QWidget):
                                   '例如：灰熊坦克、MTNK、大兵、E1')
         self.empty_hint.setAlignment(Qt.AlignCenter)
         self.empty_hint.setStyleSheet(
-            'color: rgba(160,144,128,0.55); font: 13pt "Microsoft YaHei"; padding: 60px;'
+            'background: transparent; color: rgba(160,144,128,0.55); '
+            'font: 13pt "Microsoft YaHei"; padding: 60px;'
         )
         self.content_layout.addWidget(self.empty_hint)
 
@@ -2749,12 +2804,16 @@ class WAWDatabaseWindow(QWidget):
         self._battle_scroll = QScrollArea()
         self._battle_scroll.setWidgetResizable(True)
         self._battle_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self._battle_scroll.setAutoFillBackground(False)
+        self._battle_scroll.viewport().setAutoFillBackground(False)
+        self._battle_scroll.viewport().setAttribute(Qt.WA_TranslucentBackground)
         self._battle_scroll.setWidget(self.battle_result_panel)
         self._battle_scroll.hide()
 
         # ---- 用 QSplitter 将单位属性区和对战结果区上下分割，互不挤压 ----
         from PyQt5.QtWidgets import QSplitter
         self._main_splitter = QSplitter(Qt.Vertical)
+        self._main_splitter.setAutoFillBackground(False)
         self._main_splitter.addWidget(scroll)
         self._main_splitter.addWidget(self._battle_scroll)
         # 初始比例：单位属性占 60%，对战结果占 40%
