@@ -1992,10 +1992,33 @@ class MixReader:
                 continue
 
             # NormalsMode=2 uses Tiberian Sun's 36-normal encoding.  Those
-            # indices are incompatible with the RA2 256-normal/VPL tables.
-            # Use Z-buffering for visibility and retain palette colors instead
-            # of incorrectly culling legacy-model voxels.
+            # indices are incompatible with the RA2 256-normal table.  Build
+            # normals from the voxel shell so legacy models retain VPL lighting
+            # without falsely culling visible voxels.
             uses_ts_normals = limb.get('norm_type') == 2
+            ts_surface_normals = limb.get('_ts_surface_normals')
+            if uses_ts_normals:
+                if ts_surface_normals is None:
+                    occupied = {
+                        (col_x, col_y, vox['z'])
+                        for (col_x, col_y), col_voxels in voxels.items()
+                        for vox in col_voxels
+                    }
+                    ts_surface_normals = {}
+                    neighbor_directions = (
+                        (-1, 0, 0), (1, 0, 0), (0, -1, 0),
+                        (0, 1, 0), (0, 0, -1), (0, 0, 1),
+                    )
+                    for point in occupied:
+                        nx = ny = nz = 0.0
+                        px, py, pz = point
+                        for dx_n, dy_n, dz_n in neighbor_directions:
+                            if (px + dx_n, py + dy_n, pz + dz_n) not in occupied:
+                                nx += dx_n
+                                ny += dy_n
+                                nz += dz_n
+                        ts_surface_normals[point] = _vec3_normalize((nx, ny, nz))
+                    limb['_ts_surface_normals'] = ts_surface_normals
 
             # ---- 构建 HVA 矩阵 ----
             # 优先使用 HVA 数据（包含正确的位置偏移），否则回退到 VXL tailer 内嵌矩阵
@@ -2074,7 +2097,10 @@ class MixReader:
                         continue
 
                     # 获取法线
-                    normal = _GAME_NORMALS[normal_idx] if normal_idx < len(_GAME_NORMALS) else (0, 0, 1)
+                    if uses_ts_normals:
+                        normal = ts_surface_normals.get((col_x, col_y, vz), (0.0, 0.0, 1.0))
+                    else:
+                        normal = _GAME_NORMALS[normal_idx] if normal_idx < len(_GAME_NORMALS) else (0, 0, 1)
 
                     # 变换法线
                     tn = _mat4x4_transform_vec(normal_transform, normal)
@@ -2101,8 +2127,18 @@ class MixReader:
                         continue
 
                     # VPL 查表光照
-                    if vpl_sections is not None and not uses_ts_normals:
-                        vpl_table_idx = vpl_reindex_table[normal_idx]
+                    if vpl_sections is not None:
+                        if uses_ts_normals:
+                            cos_n_l = _vec3_dot(tn, light_dir)
+                            cos_n_l2 = _vec3_dot(tn, l2)
+                            f1 = max(0.0, cos_n_l)
+                            denom = alpha_d - (alpha_d - 1.0) * cos_n_l2
+                            f2_val = cos_n_l2 / denom if abs(denom) > 1e-10 else 0.0
+                            f2 = max(0.0, f2_val)
+                            vpl_table_idx = int(16.0 * (f1 + f2))
+                            vpl_table_idx = min(vpl_section_count - 1, max(0, vpl_table_idx))
+                        else:
+                            vpl_table_idx = vpl_reindex_table[normal_idx]
                         real_color_idx = vpl_sections[vpl_table_idx][color_idx]
 
                         # 阵营色处理（官方 shaders.hlsl pmain）
