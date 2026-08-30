@@ -3027,6 +3027,7 @@ class WAWDatabaseWindow(QWidget):
 
         # 左侧属性卡片
         self.left_card = UnitAttributeCard()
+        self.left_card.hide()
         self.content_layout.addWidget(self.left_card)
 
         # 右侧属性卡片（对比模式）
