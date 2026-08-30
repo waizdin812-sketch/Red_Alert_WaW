@@ -1043,7 +1043,7 @@ class PlayinfoSystem(QMainWindow):
                 lbl.setStyleSheet("color: #c0c0c0; font: 10pt 'Microsoft YaHei';")
 
         # ── 子折叠框：单位成就奖励 ──
-        _unit_sub = CollapsibleBox("🦏 二、单位成就奖励")
+        _unit_sub = CollapsibleBox("🦏 二、单位成就奖励（功能预留）")
         _unit_sub.toggle_button.setStyleSheet(
             "QToolButton { border: none; font-size: 10pt; color: #FFA500; "
             "background: rgba(60,20,10,0.7); border-radius: 6px; }"
@@ -1057,27 +1057,27 @@ class PlayinfoSystem(QMainWindow):
                 lbl.setStyleSheet("color: #c0c0c0; font: 10pt 'Microsoft YaHei';")
 
         # ── 子折叠框：音乐包成就奖励 ──
-        _music_sub = CollapsibleBox("🎵 三、音乐包成就奖励")
+        _music_sub = CollapsibleBox("🎵 三、音乐包成就奖励（功能预留）")
         _music_sub.toggle_button.setStyleSheet(
             "QToolButton { border: none; font-size: 10pt; color: #FFA500; "
             "background: rgba(60,20,10,0.7); border-radius: 6px; }"
             "QToolButton:checked { color: #FFD700; background: rgba(100,30,10,0.85); }"
         )
         _music_sub.content_layout.addWidget(
-            QLabel("解锁后可在设置页面切换对应音乐包。"))
+            QLabel("音乐包成就功能预留，敬请期待。"))
         _music_sub.content_layout.addLayout(self._music_rewards_layout)
         for lbl in _music_sub.content_area.findChildren(QLabel):
             if lbl.font().pointSize() < 12:
                 lbl.setStyleSheet("color: #c0c0c0; font: 10pt 'Microsoft YaHei';")
 
         # ── 子折叠框：其他奖励（占位）──
-        _other_sub = CollapsibleBox("🎁 四、其他奖励")
+        _other_sub = CollapsibleBox("🎁 四、其他奖励（功能预留）")
         _other_sub.toggle_button.setStyleSheet(
             "QToolButton { border: none; font-size: 10pt; color: #FFA500; "
             "background: rgba(60,20,10,0.7); border-radius: 6px; }"
             "QToolButton:checked { color: #FFD700; background: rgba(100,30,10,0.85); }"
         )
-        _other_placeholder = QLabel("🚧 更多奖励内容即将开放，敬请期待…")
+        _other_placeholder = QLabel("🚧 其他奖励功能预留，敬请期待。")
         _other_placeholder.setStyleSheet("color: #888888; font: 10pt 'Microsoft YaHei'; padding: 8px 4px;")
         _other_placeholder.setAlignment(Qt.AlignCenter)
         _other_sub.content_layout.addWidget(_other_placeholder)
@@ -1668,6 +1668,13 @@ class PlayinfoSystem(QMainWindow):
     def update_stats(self):
         data = self.filter_data()
 
+        # Aggregate statistics must use one coherent source.  Cloud slim
+        # records are the authoritative history (the local DAT is capped at
+        # ten rows), and their player country is stored in ``ac``; ``c`` is a
+        # scenario/map country and must not be used for country filters.
+        cloud_records = getattr(self, '_cloud_slim_stats_records', None) or []
+        stats_data = self._filter_stats_records(cloud_records) if cloud_records else data
+
         local_games = len(data)
         cloud_games = 0
         cloud_wins = 0
@@ -1683,26 +1690,12 @@ class PlayinfoSystem(QMainWindow):
         selected_country = ''
         if hasattr(self, 'country_combo'):
             selected_country = str(self.country_combo.currentText() or '')
-        cloud_records = getattr(self, '_cloud_slim_stats_records', None) or []
-        if cloud_records and selected_country and '全部' not in selected_country:
-            selected_key = self.country_remap.get(selected_country, selected_country) if hasattr(self, 'country_remap') else selected_country
-            selected_aliases = {str(selected_country).strip().casefold(), str(selected_key).strip().casefold()}
-            try:
-                from launcher_lib.core.config import PathConfig
-                for display, info in PathConfig().country_mapping.items():
-                    if str(display).strip().casefold() == str(selected_country).strip().casefold():
-                        selected_aliases.add(str(info.get('eng', '')).strip().casefold())
-            except Exception:
-                pass
-            filtered_cloud = [
-                r for r in cloud_records
-                if (str(r.get('c', '')).strip().casefold() in selected_aliases
-                    or self._country_display_name(r.get('c', '')) == selected_country)
-            ]
-            total_games = len(filtered_cloud)
-            wins = sum(1 for r in filtered_cloud if r.get('v', False))
+        if cloud_records:
+            total_games = len(stats_data)
+            wins = sum(1 for r in stats_data if r.get('v', r.get('victory_label', False)))
         else:
-            wins = cloud_wins if cloud_games else sum(1 for d in data if d.get("victory_label", False))
+            wins = cloud_wins if cloud_games else sum(1 for d in stats_data if d.get("victory_label", False))
+            total_games = cloud_games or len(stats_data)
 
         if total_games == 0:
             self.stat_games.setText("场次\n0")
@@ -1723,7 +1716,10 @@ class PlayinfoSystem(QMainWindow):
         # ===== 评分 =====
         total_values = []
         total_kd = 0
-        for d in data:
+        for d in stats_data:
+            if 's' in d:
+                total_values.append(float(d.get('s', 0) or 0))
+                continue
             if d.get('_is_slim'):
                 # 简略战绩：直接用 _slim_score
                 total_values.append(d.get('_slim_score', 0))
@@ -1735,13 +1731,16 @@ class PlayinfoSystem(QMainWindow):
                 else:
                     total_values.append(0)
             
-        total_value = sum(total_values) / local_games if local_games > 0 else 0
+        total_value = sum(total_values) / len(stats_data) if stats_data else 0
         self.stat_value.setText(f"评分\n{total_value:.2f}")
         
         # ===== 战损比 =====
         relative_list = ['infantry', 'vehicle', 'aircraft', 'building']
         total_losses = []
-        for d in data:
+        for d in stats_data:
+            if 'tl' in d:
+                total_losses.append(float(d.get('tl', 0) or 0))
+                continue
             if d.get('_is_slim'):
                 # 简略战绩：直接用 _slim_total_loss（单位数，无法精确计算价值，用数量代替）
                 total_losses.append(d.get('_slim_total_loss', 0))
@@ -1763,11 +1762,16 @@ class PlayinfoSystem(QMainWindow):
         # kd = sum(total_kills) / total_games if total_games > 0 else 0
         self.stat_kd.setText(f"战损比\n{kd:.2f}")
 
-        loss = sum(total_losses) / local_games if local_games > 0 else 0
+        loss = sum(total_losses) / len(stats_data) if stats_data else 0
         self.stat_loss.setText(f"损失价值\n{loss:.2f}")
 
         total_times = []
-        for d in data:
+        for d in stats_data:
+            if 'd' in d:
+                dur = float(d.get('d', 0) or 0)
+                if dur > 0:
+                    total_times.append(dur)
+                continue
             if d.get('_is_slim'):
                 # 简略战绩：直接用 _slim_duration（秒）
                 dur = d.get('_slim_duration', 0)
@@ -1781,6 +1785,41 @@ class PlayinfoSystem(QMainWindow):
                 total_times.append((et - st).total_seconds())
         avg_time = (sum(total_times) / len(total_times) / 60) if total_times else 0
         self.stat_time.setText(f"平均时间\n{avg_time:.1f}min")
+
+    def _filter_stats_records(self, records):
+        """Filter cloud slim records using the same controls as the UI."""
+        selected = [self.country_remap[self.country_combo.currentText()],
+                    self.map_remap[self.map_combo.currentText()],
+                    self.diff_remap[self.diff_combo.currentText()],
+                    self.map_diff_remap[self.map_diff_combo.currentText()],
+                    self.money_remap[self.money_combo.currentText()]]
+        result = []
+        for rec in records:
+            countries = rec.get('ac') or rec.get('active_countries') or []
+            if isinstance(countries, str):
+                countries = [countries]
+            countries = {self._country_key(c) for c in countries}
+            country = selected[0]
+            if country != 'all':
+                if country in ('gdi', 'nod', 'thirdside'):
+                    if not countries.intersection(self.side_map.get(country, [])):
+                        continue
+                elif self._country_key(country) not in countries:
+                    continue
+            if selected[1] != 'all' and str(rec.get('m', rec.get('map_index', ''))).strip() != str(selected[1]).strip():
+                continue
+            if selected[2] != 'all' and str(rec.get('ecm', rec.get('enemy_country_mode', ''))) != selected[2]:
+                continue
+            if selected[3] != 'all' and str(rec.get('gm', rec.get('game_mode', ''))) != selected[3]:
+                continue
+            if selected[4] != 'all':
+                money = str(rec.get('sm', rec.get('start_money', '')))
+                units = str(rec.get('uc', rec.get('start_unitcount', '')))
+                expected = {'5000020': ('50000', '20'), '3000010': ('30000', '10'), '3000000': ('30000', '0')}[selected[4]]
+                if (money, units) != expected:
+                    continue
+            result.append(rec)
+        return result
 
     def try_auto_load(self):
         default_path = "game_info.dat"
@@ -3583,7 +3622,7 @@ class PlayinfoSystem(QMainWindow):
 
         # 单位成就（预留）
         unit_rewards = [
-            ('🦏', '黄金犀牛', '解锁黄金犀牛特殊皮肤', '签到 99999 天（功能预留）'),
+            ('🦏', '黄金犀牛', '单位成就奖励功能预留，敬请期待', '功能预留，敬请期待'),
         ]
         for icon, name, content, cond in unit_rewards:
             card = self._make_reward_card(
@@ -3608,7 +3647,7 @@ class PlayinfoSystem(QMainWindow):
             return
 
         # 统一说明文字，只显示一次
-        hint_lbl = QLabel("💡 下载后将替换本地音乐包（expandmd97.mix）")
+        hint_lbl = QLabel("💡 音乐包成就功能预留，敬请期待。")
         hint_lbl.setFont(QFont("Microsoft YaHei", 9))
         hint_lbl.setStyleSheet("color: #a0a0c0; padding: 2px 4px;")
         self._music_rewards_layout.addWidget(hint_lbl)
@@ -3661,20 +3700,19 @@ class PlayinfoSystem(QMainWindow):
         """
         unlock_conds = unlock_conds or []
         card = QFrame()
-        card.setObjectName("rewardCardUnlocked" if unlocked else "rewardCardLocked")
+        card.setObjectName("rewardCard")
         card.setFrameShape(QFrame.NoFrame)
 
         card_layout = QHBoxLayout()
         card_layout.setContentsMargins(12, 6, 12, 6)
         card_layout.setSpacing(10)
 
-        # 图标（未解锁时显示锁图标）
-        icon_lbl = QLabel("🎵" if unlocked else "🔒")
+        # 音乐包奖励当前为功能预留，统一显示占位状态。
+        icon_lbl = QLabel("🚧")
         icon_lbl.setFont(QFont("Segoe UI Emoji", 18))
         icon_lbl.setFixedWidth(36)
         icon_lbl.setAlignment(Qt.AlignCenter)
-        if not unlocked:
-            icon_lbl.setStyleSheet("color: #888888;")
+        icon_lbl.setStyleSheet("color: #888888;")
         card_layout.addWidget(icon_lbl)
 
         # 文字区
@@ -3682,8 +3720,12 @@ class PlayinfoSystem(QMainWindow):
         text_layout.setSpacing(1)
         name_lbl = QLabel(pack_name)
         name_lbl.setFont(QFont("Microsoft YaHei", 10, QFont.Bold))
-        name_lbl.setStyleSheet("color: #ffffff;" if unlocked else "color: #aaaaaa;")
+        name_lbl.setStyleSheet("color: #aaaaaa;")
         text_layout.addWidget(name_lbl)
+        reserve_lbl = QLabel("功能预留，敬请期待")
+        reserve_lbl.setFont(QFont("Microsoft YaHei", 8))
+        reserve_lbl.setStyleSheet("color: #ffb74d;")
+        text_layout.addWidget(reserve_lbl)
         # 未解锁：显示解锁条件文案
         if not unlocked and unlock_conds:
             cond_texts = []
@@ -3703,7 +3745,7 @@ class PlayinfoSystem(QMainWindow):
             text_layout.addWidget(cond_lbl)
         card_layout.addLayout(text_layout, 1)
 
-        # 右侧：进度条（隐藏）+ 下载按钮
+        # 右侧：进度条（隐藏）+ 预留按钮
         right_layout = QVBoxLayout()
         right_layout.setSpacing(3)
         right_layout.setAlignment(Qt.AlignVCenter)
@@ -3727,37 +3769,14 @@ class PlayinfoSystem(QMainWindow):
         """)
         right_layout.addWidget(progress_bar)
 
-        is_current = (pack_name == current_pack)
-        is_default = (pack_name == 'default')
-        if is_current:
-            btn_text = "✅ 使用中"
-        elif is_default:
-            # 默认包：玩家本地初始就有，未下载其他包时显示"✅ 使用中"
-            btn_text = "✅ 使用中"
-        elif not unlocked:
-            btn_text = "🔒 未解锁"
-        else:
-            btn_text = "下载"
-        dl_btn = QPushButton(btn_text)
-        dl_btn.setFixedSize(100, 40)
+        dl_btn = QPushButton("功能预留，敬请期待")
+        dl_btn.setFixedSize(150, 40)
         dl_btn.setFont(QFont("Microsoft YaHei", 9))
-        if is_current or (is_default and current_pack == 'default'):
-            dl_btn.setStyleSheet(
-                "QPushButton { background: #1b5e20; color: #69f0ae; border-radius: 6px; }"
-            )
-        elif not unlocked:
-            # 未解锁：灰色禁用样式
-            dl_btn.setEnabled(False)
-            dl_btn.setStyleSheet(
-                "QPushButton { background: #555555; color: #999999; border-radius: 6px; }"
-                "QPushButton:disabled { background: #555555; color: #999999; }"
-            )
-        else:
-            dl_btn.setStyleSheet(
-                "QPushButton { background: #1565C0; color: #ffffff; border-radius: 6px; }"
-                "QPushButton:hover { background: #1976D2; }"
-                "QPushButton:disabled { background: #555; color: #999; }"
-            )
+        dl_btn.setEnabled(False)
+        dl_btn.setStyleSheet(
+            "QPushButton { background: #555555; color: #999999; border-radius: 6px; }"
+            "QPushButton:disabled { background: #555555; color: #999999; }"
+        )
         right_layout.addWidget(dl_btn)
         card_layout.addLayout(right_layout)
         card.setLayout(card_layout)
@@ -3765,11 +3784,6 @@ class PlayinfoSystem(QMainWindow):
         # 保存按钮引用，供下载完成后统一刷新
         self._music_pack_buttons[pack_name] = (dl_btn, progress_bar)
 
-        # 绑定点击事件
-        dl_btn.clicked.connect(
-            lambda checked, pn=pack_name, pu=pack_urls, btn=dl_btn, pb=progress_bar:
-                self._on_music_download_clicked(pn, pu, btn, pb)
-        )
         return card
 
     def get_achievement_widget(self):
@@ -3795,7 +3809,7 @@ class PlayinfoSystem(QMainWindow):
         title.setStyleSheet('color: #FFD700; background: transparent; padding: 4px 0;')
         main_layout.addWidget(title)
 
-        subtitle = QLabel('完成指定条件即可解锁对应奖励，看板娘皮肤 / 单位皮肤 / 音乐包等你来拿！')
+        subtitle = QLabel('完成指定条件即可解锁对应奖励；单位奖励、音乐包奖励与其他奖励当前为功能预留，敬请期待。')
         subtitle.setFont(QFont('Microsoft YaHei', 11))
         subtitle.setStyleSheet('color: #a0a0c0; background: transparent;')
         subtitle.setWordWrap(True)
@@ -3828,7 +3842,7 @@ class PlayinfoSystem(QMainWindow):
 
         # ── 二、单位成就奖励 ──
         unit_section = self._build_achievement_section(
-            '🦏 二、单位成就奖励',
+            '🦏 二、单位成就奖励（功能预留）',
             '解锁后可在游戏中使用特殊单位皮肤（功能预留，敬请期待）。',
             self._unit_rewards_layout,
         )
@@ -3836,8 +3850,8 @@ class PlayinfoSystem(QMainWindow):
 
         # ── 三、音乐包成就奖励 ──
         music_section = self._build_achievement_section(
-            '🎵 三、音乐包成就奖励',
-            '解锁后可在设置页面切换对应音乐包。',
+            '🎵 三、音乐包成就奖励（功能预留）',
+            '音乐包成就功能预留，敬请期待。',
             self._music_rewards_layout,
         )
         scroll_layout.addWidget(music_section)
@@ -3850,11 +3864,11 @@ class PlayinfoSystem(QMainWindow):
             ' border-radius: 12px; }'
         )
         other_sec_layout = QVBoxLayout(other_section)
-        other_sec_layout.addWidget(QLabel('🎁 四、其他奖励'))
+        other_sec_layout.addWidget(QLabel('🎁 四、其他奖励（功能预留）'))
         for lbl in other_section.findChildren(QLabel):
             lbl.setFont(QFont('Microsoft YaHei', 13, QFont.Bold))
             lbl.setStyleSheet('color: #FFA500; background: transparent; padding: 4px 0;')
-        other_placeholder = QLabel('🚧 更多奖励内容即将开放，敬请期待…')
+        other_placeholder = QLabel('🚧 其他奖励功能预留，敬请期待。')
         other_placeholder.setFont(QFont('Microsoft YaHei', 11))
         other_placeholder.setStyleSheet('color: #888; background: transparent; padding: 20px 4px;')
         other_placeholder.setAlignment(Qt.AlignCenter)
@@ -3925,6 +3939,9 @@ class PlayinfoSystem(QMainWindow):
     def _on_music_download_clicked(self, pack_name: str, pack_url: str,
                                    btn: QPushButton, progress_bar: QProgressBar):
         """用户点击下载音乐包按钮"""
+        QMessageBox.information(self, "提示", "音乐包成就奖励功能预留，敬请期待。")
+        return
+
         # 如果已经是使用中，不重复下载
         if btn.text() == "✅ 使用中":
             return
