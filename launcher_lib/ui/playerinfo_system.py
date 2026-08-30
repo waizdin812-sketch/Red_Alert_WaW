@@ -1635,7 +1635,9 @@ class PlayinfoSystem(QMainWindow):
         if not modes:
             return False
         if mode_key == '23':
-            return any(m == 'pvpgame' or m.startswith('pvp') for m in modes)
+            # mpmodesmd.ini maps GameMode=23 (比赛模式) to ``pvematch``.
+            # These are the special referee/PVE match maps, not pvpgame.
+            return any(m == 'pvematch' or m.startswith('pvematch_') for m in modes)
         return any(m == 'standard' or m.startswith('standard_') for m in modes)
 
     def _on_stats_mode_changed(self, _index):
