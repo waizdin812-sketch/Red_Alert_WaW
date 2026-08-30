@@ -35,6 +35,7 @@ _EDITOR_HTML = r"""<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
 <title>WIKI 编辑器</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -120,14 +121,20 @@ body { font-family: 'Microsoft YaHei', system-ui, sans-serif; background: #1a1a2
 <script>
 // ── 与 Python 通信的 bridge ──
 var bridge = null;
-new QWebChannel(qt.webChannelTransport, function(channel) {
-    bridge = channel.objects.bridge;
-    // 加载初始内容
-    bridge.getContent(function(html) {
-        document.getElementById('editor').innerHTML = html;
-        setStatus('内容已加载');
+if (typeof QWebChannel === 'undefined') {
+    setStatus('编辑器通信组件加载失败，请重试');
+} else if (typeof qt === 'undefined' || !qt.webChannelTransport) {
+    setStatus('编辑器通信通道不可用，请重试');
+} else {
+    new QWebChannel(qt.webChannelTransport, function(channel) {
+        bridge = channel.objects.bridge;
+        // 加载初始内容
+        bridge.getContent(function(html) {
+            document.getElementById('editor').innerHTML = html;
+            setStatus('内容已加载');
+        });
     });
-});
+}
 
 function setStatus(msg) {
     document.getElementById('statusbar').textContent = msg;
@@ -400,8 +407,13 @@ class WikiEditorDialog(QDialog):
     def _load_page_list(self):
         """扫描 pages/ 目录，填充左侧列表。"""
         self._all_pages = []  # [(显示名, 目录绝对路径)]
+        # 首页不在 pages/ 下，也应作为可编辑的现有页面列出。
+        root_index = os.path.join(self.wiki_dir, 'index.html')
+        if os.path.isfile(root_index):
+            self._all_pages.append(('WIKI 首页', self.wiki_dir, '.'))
         pages_dir = os.path.join(self.wiki_dir, 'pages')
         if not os.path.isdir(pages_dir):
+            self._refresh_list_widget(self._all_pages)
             return
         for entry in sorted(os.listdir(pages_dir)):
             full = os.path.join(pages_dir, entry)
@@ -439,6 +451,13 @@ class WikiEditorDialog(QDialog):
         """根据当前 WebView URL 定位并打开对应页面目录。"""
         if not url:
             return
+        # 本地首页 URL 形如 http://127.0.0.1:PORT/index.html 或根路径。
+        if re.search(r'/index\.html(?:[?#].*)?$', url, re.IGNORECASE) or re.search(r':\d+/?(?:[?#].*)?$', url):
+            if os.path.isfile(os.path.join(self.wiki_dir, 'index.html')):
+                self._load_page_dir(self.wiki_dir)
+                if self._page_list.count() > 0:
+                    self._page_list.setCurrentRow(0)
+                return
         # URL 形如 http://127.0.0.1:PORT/pages/977-机枪悍马车/index.html
         # 从 URL 中提取页面目录名
         match = re.search(r'/pages/([^/]+)/', url)
@@ -464,9 +483,9 @@ class WikiEditorDialog(QDialog):
             return
 
         self._current_page_dir = page_dir
-        dirname = os.path.basename(page_dir)
+        dirname = os.path.basename(page_dir) or 'WIKI 首页'
         parts = dirname.split('-', 1)
-        self._current_page_name = parts[1] if len(parts) == 2 else dirname
+        self._current_page_name = 'WIKI 首页' if page_dir == self.wiki_dir else (parts[1] if len(parts) == 2 else dirname)
         self._title_label.setText(f'当前页面：{self._current_page_name}')
 
         # 读取 index.html 中的 body 内容
@@ -481,7 +500,11 @@ class WikiEditorDialog(QDialog):
                 content = raw
             # 将相对路径 ../../images/ 转为绝对路径（file://）以便编辑器显示图片
             images_abs = os.path.join(self.wiki_dir, 'images').replace('\\', '/')
-            content = content.replace('../../images/', f'file:///{images_abs}/')
+            # 首页位于 wiki 根目录，子页面位于 pages/<id>/，两者资源相对路径不同。
+            if page_dir == self.wiki_dir:
+                content = re.sub(r'(?<!\.\.)images/', f'file:///{images_abs}/', content)
+            else:
+                content = content.replace('../../images/', f'file:///{images_abs}/')
         except Exception as e:
             log_error(f'[wiki_editor.py] _load_page_dir: 读取失败 {index_html} - {e}')
             QMessageBox.warning(self, '打开页面', f'读取页面失败：{e}')
@@ -505,9 +528,12 @@ class WikiEditorDialog(QDialog):
             try:
                 # 将 file:///绝对路径/images/ 还原为相对路径 ../../images/
                 images_abs = os.path.join(self.wiki_dir, 'images').replace('\\', '/')
-                html_content = html_content.replace(f'file:///{images_abs}/', '../../images/')
+                image_rel = 'images/' if self._current_page_dir == self.wiki_dir else '../../images/'
+                html_content = html_content.replace(f'file:///{images_abs}/', image_rel)
                 # 也处理 Windows 路径风格
-                html_content = re.sub(r'file:///[^"\']*?/images/', '../../images/', html_content)
+                html_content = re.sub(
+                    r'file:///[^"\']*?/images/', image_rel, html_content
+                )
 
                 # 写 page.html（纯内容片段）
                 page_html_path = os.path.join(self._current_page_dir, 'page.html')
