@@ -91,6 +91,20 @@ class InitThread(QThread):
         else:
             # 更新窗口是懒加载的，线程只缓存名单，不能直接操作 Qt 窗口。
             window._pending_test_list = window.test_list
+            window.is_inner = False
+            if os.path.exists(window.inner_path):
+                try:
+                    with open(window.inner_path, 'r', encoding='utf-8') as f:
+                        data = f.readline()
+                    code, name = data.split('#')
+                    code = code.strip().lstrip('\ufeff')
+                    name = name.strip()
+                    test_codes = {str(t).strip().lstrip('\ufeff') for t in window.test_list if str(t).strip()}
+                    if code in test_codes and name == os.getlogin():
+                        window.is_inner = True
+                        window._pending_inner_authenticated = True
+                except Exception as e:
+                    log_warning(f'[threads.py] InitThread.run: 本地内测认证状态读取失败 - {e}')
             logging.info('检测内测成员信息' + str(window.is_inner))
 
         try:

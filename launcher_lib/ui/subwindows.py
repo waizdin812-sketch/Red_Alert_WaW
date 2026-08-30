@@ -723,7 +723,10 @@ class Second(QDialog):
                 log_info('[subwindows.py] Second.first_runing_download: 首次下载完成', force=True)
                 self.ui.label_6.setText(_translate(
                     "MainWindow", f"<html><head/><body><p align=\"center\">您已完成首次下载</p></body></html>"))
+                self.ui.label_6.setMinimumWidth(0)
+                self.ui.label_6.setWordWrap(False)
                 self.ui.label_6.setAlignment(Qt.AlignCenter)
+                self.ui.label_6.adjustSize()
                 self.ui.label_7.close()
                 self.ui.label_8.close()
                 self.ui.lineEdit_3.close()
@@ -942,10 +945,11 @@ class Second(QDialog):
         log_info('[subwindows.py] Second.inner_test_validate: 开始内测认证')
         logging.info('开始内测认证')
         save_path = self.paths.inner_member_lst
-        input_content = self.ui.lineEdit.text()
+        input_content = self.ui.lineEdit.text().strip().lstrip('\ufeff')
+        inner_people = {str(code).strip().lstrip('\ufeff') for code in self.inner_people_list if str(code).strip()}
         if not input_content:
             QMessageBox.critical(self, "认证失败", f"您还未输入内测认证码")
-        elif input_content not in self.inner_people_list:
+        elif input_content not in inner_people:
             QMessageBox.critical(self, "认证失败", f"您的内测认证码无效")
         else:
             if not os.path.exists(save_path):  # 证明是第一次认证用户
@@ -1029,12 +1033,17 @@ class Second(QDialog):
         if not state:  # 如果不是首次运行
             self.ui.label_6.setText(_translate(
                 "MainWindow", f"<html><head/><body><p align=\"center\">您已完成首次下载</p></body></html>"))
+            self.ui.label_6.setMinimumWidth(0)
+            self.ui.label_6.setWordWrap(False)
             self.ui.label_6.setAlignment(Qt.AlignCenter)
+            self.ui.label_6.adjustSize()
             self.ui.label_7.close()
             self.ui.lineEdit_3.close()
             self.ui.pushButton_3.close()
         else:
-            self.ui.label_6.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+            self.ui.label_6.setMinimumWidth(1000)
+            self.ui.label_6.setWordWrap(True)
+            self.ui.label_6.setAlignment(Qt.AlignCenter)
             self.ui.tab.setDisabled(True)
             self.ui.tab_2.setDisabled(True)
             self.ui.tab_4.setDisabled(True)
@@ -1087,8 +1096,9 @@ class Second(QDialog):
     def update_inner_people_list(self, list):
         # 更新内测名单
         for l in list:
-            if l not in self.inner_people_list:
-                self.inner_people_list.append(l)
+            code = str(l).strip().lstrip('\ufeff')
+            if code and code not in self.inner_people_list:
+                self.inner_people_list.append(code)
         self.init_is_inner_people()
         return self.is_inner
 

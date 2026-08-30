@@ -55,8 +55,8 @@ class GameUpdateMixin:
         self._game_update_is_inner = False
         self._game_update_user_name = os.getlogin()
         self._game_update_state = []
-        self._pending_test_list = None
-        self._pending_inner_authenticated = False
+        self._pending_test_list = getattr(self, '_pending_test_list', None)
+        self._pending_inner_authenticated = getattr(self, '_pending_inner_authenticated', False)
         self._game_update_preload_scheduled = False
         self._pending_update_window_open = False
 
@@ -80,6 +80,17 @@ class GameUpdateMixin:
         ui.pushButton_4.clicked.connect(self.switch_version)
         ui.pushButton_5.clicked.connect(self._game_update_open_update_exe)
 
+        pending_test_list = getattr(self, '_pending_test_list', None) or getattr(self, 'test_list', None)
+        if pending_test_list:
+            self.update_inner_people_list(pending_test_list)
+        if getattr(self, '_pending_inner_authenticated', False) or getattr(self, 'is_inner', False):
+            ui.label_4.setText(_translate("MainWindow", "<html><head/><body><p>您已成功认证</p></body></html>"))
+            ui.label_3.close()
+            ui.lineEdit.close()
+            ui.pushButton_2.close()
+            ui.label_2.close()
+            ui.lineEdit_2.close()
+
     # ------------------------------------------------------------------
     # 供外部调用的统一入口（兼容旧 update_window 惰性初始化模式）
     # ------------------------------------------------------------------
@@ -92,6 +103,37 @@ class GameUpdateMixin:
             log_error('[game_update_mixin.py] _ensure_game_update_ready: UI 尚未创建，无法操作')
             return None
         return self.update_game_ui
+
+    def refresh_inner_auth_state(self):
+        """Refresh inner-test auth UI after async init has loaded the member list."""
+        if not hasattr(self, 'update_game_ui') or self.update_game_ui is None:
+            return
+        pending_test_list = getattr(self, '_pending_test_list', None) or getattr(self, 'test_list', None)
+        if pending_test_list:
+            self.update_inner_people_list(pending_test_list)
+        if not getattr(self, 'is_inner', False):
+            return
+
+        ui = self.update_game_ui
+        ui.label_4.setText(_translate("MainWindow", "<html><head/><body><p>您已成功认证</p></body></html>"))
+        ui.label_3.close()
+        ui.lineEdit.close()
+        ui.pushButton_2.close()
+        ui.label_2.close()
+        ui.lineEdit_2.close()
+        required_version_attrs = (
+            'current_version',
+            'release_version',
+            'test_version',
+            'release_version_history',
+            'test_version_history',
+        )
+        if not all(hasattr(self, attr) for attr in required_version_attrs):
+            return
+        self.control_version()
+        self.modify_switch_version(self.current_version)
+        if hasattr(self, 'local_launcher_verion'):
+            self.check_launcher_version(self.local_launcher_verion)
 
     def _cache_update_window_call(self, method_name, *args):
         """缓存对更新窗口的方法调用（兼容旧接口）。
@@ -705,7 +747,10 @@ class GameUpdateMixin:
             log_info('[game_update_mixin.py] 首次下载完成', force=True)
             ui.label_6.setText(_translate(
                 "MainWindow", "<html><head/><body><p align=\"center\">您已完成首次下载</p></body></html>"))
+            ui.label_6.setMinimumWidth(0)
+            ui.label_6.setWordWrap(False)
             ui.label_6.setAlignment(Qt.AlignCenter)
+            ui.label_6.adjustSize()
             ui.label_7.close()
             ui.label_8.close()
             ui.lineEdit_3.close()
@@ -951,26 +996,56 @@ class GameUpdateMixin:
         logging.info('开始内测认证')
         ui = self.update_game_ui
         save_path = self.paths.inner_member_lst
-        input_content = ui.lineEdit.text()
+        input_content = ui.lineEdit.text().strip().lstrip('\ufeff')
+        pending_test_list = getattr(self, '_pending_test_list', None) or getattr(self, 'test_list', None)
+        if pending_test_list:
+            self.update_inner_people_list(pending_test_list)
+        inner_people = {str(code).strip().lstrip('\ufeff') for code in self._game_update_inner_people_list if str(code).strip()}
+
+        def apply_inner_authenticated_state():
+            self.is_inner = True
+            self._game_update_is_inner = True
+            self._pending_inner_authenticated = True
+            ui.label_4.setText(_translate("MainWindow", "<html><head/><body><p>您已成功认证</p></body></html>"))
+            ui.label_3.close()
+            ui.lineEdit.close()
+            ui.pushButton_2.close()
+            ui.label_2.close()
+            ui.lineEdit_2.close()
+            required_version_attrs = (
+                'current_version',
+                'release_version',
+                'test_version',
+                'release_version_history',
+                'test_version_history',
+            )
+            if not all(hasattr(self, attr) for attr in required_version_attrs):
+                return
+            self.control_version()
+            self.modify_switch_version(self.current_version)
+            if hasattr(self, 'local_launcher_verion'):
+                self.check_launcher_version(self.local_launcher_verion)
+
         if not input_content:
             QMessageBox.critical(self, "认证失败", "您还未输入内测认证码")
-        elif input_content not in self._game_update_inner_people_list:
+        elif input_content not in inner_people:
             QMessageBox.critical(self, "认证失败", "您的内测认证码无效")
         else:
             if not os.path.exists(save_path):
                 with open(save_path, 'w', encoding='utf-8') as f:
                     f.write(input_content + '#' + self._game_update_user_name)
                 QMessageBox.information(self, "认证成功", "请重启启动器以查看是否有最新更新")
-                ui.label_4.setText(_translate("MainWindow", "<html><head/><body><p>您已成功认证</p></body></html>"))
-                ui.label_2.close()
-                ui.lineEdit_2.close()
+                apply_inner_authenticated_state()
             else:
                 with open(save_path, 'r', encoding='utf-8') as f:
                     data = f.readline()
                 data = data.strip('\n')
                 code, name = data.split('#')
+                code = code.strip().lstrip('\ufeff')
+                name = name.strip()
                 if name == self._game_update_user_name and input_content == code:
                     QMessageBox.information(self, "温馨提示", "您已成功认证内测，无需重复认证")
+                    apply_inner_authenticated_state()
                 elif name == self._game_update_user_name and input_content != code:
                     QMessageBox.critical(self, "认证异常", "请勿使用他人的内测认证码，本次认证无效")
                 else:
@@ -984,8 +1059,9 @@ class GameUpdateMixin:
 
     def update_inner_people_list(self, lst):
         for l in lst:
-            if l not in self._game_update_inner_people_list:
-                self._game_update_inner_people_list.append(l)
+            code = str(l).strip().lstrip('\ufeff')
+            if code and code not in self._game_update_inner_people_list:
+                self._game_update_inner_people_list.append(code)
         self._game_update_init_is_inner()
 
     def _game_update_init_is_inner(self):
@@ -998,6 +1074,8 @@ class GameUpdateMixin:
             with open(path, 'r') as f:
                 data = f.readline()
             code, name = data.split('#')
+            code = code.strip().lstrip('\ufeff')
+            name = name.strip()
             if code in self._game_update_inner_people_list and name == self._game_update_user_name:
                 true1 = True
         except Exception:
@@ -1006,6 +1084,8 @@ class GameUpdateMixin:
             with open(path, 'r', encoding='utf-8') as f:
                 data = f.readline()
             code, name = data.split('#')
+            code = code.strip().lstrip('\ufeff')
+            name = name.strip()
             if code in self._game_update_inner_people_list and name == self._game_update_user_name:
                 true2 = True
         except Exception:
@@ -1014,6 +1094,7 @@ class GameUpdateMixin:
         if true1 or true2:
             ui = self.update_game_ui
             ui.label_4.setText(_translate("MainWindow", "<html><head/><body><p>您已成功认证</p></body></html>"))
+            self.is_inner = True
             self._game_update_is_inner = True
             logging.info('检测是否是内测')
 
@@ -1083,12 +1164,17 @@ class GameUpdateMixin:
         if not state:
             ui.label_6.setText(_translate(
                 "MainWindow", "<html><head/><body><p align=\"center\">您已完成首次下载</p></body></html>"))
+            ui.label_6.setMinimumWidth(0)
+            ui.label_6.setWordWrap(False)
             ui.label_6.setAlignment(Qt.AlignCenter)
+            ui.label_6.adjustSize()
             ui.label_7.close()
             ui.lineEdit_3.close()
             ui.pushButton_3.close()
         else:
-            ui.label_6.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+            ui.label_6.setMinimumWidth(1000)
+            ui.label_6.setWordWrap(True)
+            ui.label_6.setAlignment(Qt.AlignCenter)
             ui.tab.setDisabled(True)
             ui.tab_2.setDisabled(True)
             ui.tab_4.setDisabled(True)

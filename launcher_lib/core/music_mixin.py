@@ -414,7 +414,7 @@ class MusicMixin:
             QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
         self._music_track_label = QLabel('暂无音乐', self._music_marquee_viewport)
         self._music_track_label.setStyleSheet(
-            'color: #e0e0e0; font-size: 16px;'
+            'color: #e0e0e0; font-family: "微软雅黑"; font-size: 18px;'
             ' background: transparent; padding: 0 2px;'
         )
         self._music_track_label.setFixedHeight(32)
