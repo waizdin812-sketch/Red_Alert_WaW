@@ -1101,7 +1101,7 @@ class PlayinfoSystem(QMainWindow):
         stats_layout.setSpacing(10)
 
         stats_title_row = QHBoxLayout()
-        self.subtitle1 = QLabel("总体数据")
+        self.subtitle1 = QLabel("总体战绩数据")
         self.subtitle1.setFont(QFont("Microsoft YaHei", 14, QFont.Bold))
         self.subtitle1.setStyleSheet("color: #FFD700;")
         stats_title_row.addWidget(self.subtitle1)
@@ -1139,7 +1139,7 @@ class PlayinfoSystem(QMainWindow):
         top_bar.setObjectName("topBar")
         top_bar_layout = QHBoxLayout()
         top_bar_layout.setContentsMargins(20, 12, 20, 12)
-        self.title = QLabel("个人战绩数据")
+        self.title = QLabel("详细战绩数据（仅保存最新10条）")
         self.title.setFont(QFont("Microsoft YaHei", 17, QFont.Bold))
         self.title.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)
         top_bar_layout.addWidget(self.title)
@@ -1405,7 +1405,30 @@ class PlayinfoSystem(QMainWindow):
         return value
         
     def change_bottom_combo(self):
-        """左栏筛选条件变化时，同步刷新对局选择下拉框"""
+        """Refresh detail selector with the newest ten local matches only.
+
+        The left-side controls belong to aggregate statistics and must not
+        change the detail history shown on the right.
+        """
+        self.data_list = list(reversed(self.all_data))[:10]
+        self.data_list_2 = list(self.data_list)
+        self.combo.blockSignals(True)
+        self.combo.clear()
+        for data in self.data_list:
+            self.combo.addItem(self.get_duiju_name(data))
+        if self.data_list:
+            self.combo.setCurrentIndex(0)
+        self.combo.blockSignals(False)
+        self.current_data_list = self.data_list[:1]
+        self._combat_expanded = False
+        if self._expand_btn is not None:
+            self._expand_btn.setText("▼ 展开更多")
+        self.update_loss_box()
+        self.update_kill_box()
+        self.update_score_display()
+        return
+
+        # Legacy filtered-detail implementation retained below for reference.
         # 复用左栏的筛选条件（country_combo / map_combo / diff_combo / map_diff_combo / money_combo）
         combos = [self.country_combo, self.map_combo, self.diff_combo, self.map_diff_combo, self.money_combo]
         remaps = [self.country_remap, self.map_remap, self.diff_remap, self.map_diff_remap, self.money_remap]
