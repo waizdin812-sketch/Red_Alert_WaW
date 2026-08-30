@@ -88,14 +88,14 @@ UNIT_TYPE_LABELS = {
 
 LOCOMOTOR_NAMES = {
     '{4A582741-9839-11D1-B709-00A024DDAFD1}': '履带/轮式',
-    '{4A582742-9839-11D1-B709-00A024DDAFD1}': '悬浮',
+    '{4A582742-9839-11D1-B709-00A024DDAFD1}': '两栖悬浮',
     '{4A582743-9839-11D1-B709-00A024DDAFD1}': '潜地移动',
     '{4A582744-9839-11D1-B709-00A024DDAFD1}': '行走',
     '{4A582745-9839-11D1-B709-00A024DDAFD1}': '落下动画效果',
     '{4A582746-9839-11D1-B709-00A024DDAFD1}': '机场飞机',
     '{4A582747-9839-11D1-B709-00A024DDAFD1}': '超时空移动',
     '{55D141B8-DB94-11D1-AC98-006008055BB5}': '机甲行走',
-    '{92612C46-F71F-11D1-AC9F-006008055BB5}': '飞行兵喷气',
+    '{92612C46-F71F-11D1-AC9F-006008055BB5}': '悬停',
     '{B7B49766-E576-11D3-9BD9-00104B972FE8}': '弹道导弹',
     '{2BEA74E1-7CCA-11D3-BE14-00104B62A16C}': '船只'
 }
@@ -2289,8 +2289,8 @@ class UnitAttributeCard(QFrame):
                 # 格式化特殊值
                 display_val = val
                 if attr_key == 'Armor':
-                    armor_key = canonical_armor_name(val, type_key)
-                    display_val = ARMOR_CN_NAMES.get(armor_key, armor_key)
+                    armor_key = str(val).strip().lower()
+                    display_val = ARMOR_CN_NAMES.get(armor_key, val)
                 elif attr_key == 'Locomotor': # 不显示移动方式了
                     display_val = _format_locomotor(val)
                 elif attr_key in ('Turret', 'Crusher'):
