@@ -21,7 +21,6 @@
 import os
 import json
 import base64
-import hashlib
 import urllib.request
 import urllib.parse
 import urllib.error
@@ -41,6 +40,7 @@ DEFAULT_COMMIT_MESSAGE = '启动器更新 WIKI 内容'
 
 def _file_sha256(filepath: str) -> str:
     """计算文件的 SHA256"""
+    import hashlib
     h = hashlib.sha256()
     try:
         with open(filepath, 'rb') as f:
@@ -194,8 +194,6 @@ class WikiGitSyncer:
 
     def _progress_stream(self):
         callback = self.progress_callback
-        if callback is None:
-            return None
         class Stream:
             def write(_, data):
                 if isinstance(data, bytes):
@@ -203,7 +201,8 @@ class WikiGitSyncer:
                 log_info(f'[wiki_sync.py] dulwich raw progress: {data!r}', force=True)
                 for line in str(data).splitlines():
                     if line.strip():
-                        callback(line.strip())
+                        if callback:
+                            callback(line.strip())
             def flush(_):
                 pass
         return Stream()
@@ -340,14 +339,18 @@ class WikiSyncManager:
 
     def _scan_changes(self):
         """对比本地文件与发布状态，返回 (added, modified, deleted)"""
-        local_files = self._collect_files()
-        state = self._load_state()
-
-        added = [p for p in local_files if p not in state]
-        modified = [p for p in local_files if p in state and state[p] != local_files[p]]
-        deleted = [p for p in state if p not in local_files]
-
-        return added, modified, deleted, local_files
+        from dulwich import porcelain
+        from dulwich.repo import Repo
+        status = porcelain.status(Repo(self.local_dir))
+        decode = lambda p: p.decode('utf-8', 'replace') if isinstance(p, bytes) else str(p)
+        added, modified, deleted = [], [], []
+        added.extend(decode(p) for p in (status.untracked or []))
+        for changes in (status.staged or {}, status.unstaged or {}):
+            if isinstance(changes, dict):
+                added.extend(decode(p) for p in changes.get('add', []))
+                modified.extend(decode(p) for p in changes.get('modify', []))
+                deleted.extend(decode(p) for p in changes.get('delete', []))
+        return added, modified, deleted, {}
 
     # ------------------------------------------------------------------
     # 下载（pull）
@@ -430,6 +433,31 @@ class WikiSyncManager:
 
         added, modified, deleted, local_files = self._scan_changes()
         total = len(added) + len(modified) + len(deleted)
+        # 以 Git 工作树为最终依据，避免旧的哈希状态文件导致漏报改动。
+        if os.path.isdir(os.path.join(self.local_dir, '.git')):
+            try:
+                from dulwich import porcelain
+                from dulwich.repo import Repo
+                git_status = porcelain.status(Repo(self.local_dir))
+                decode = lambda p: p.decode('utf-8', 'replace') if isinstance(p, bytes) else str(p)
+                untracked = list(git_status.untracked or [])
+                staged = git_status.staged or {}
+                unstaged = git_status.unstaged or {}
+                # dulwich 返回 {'add'/'modify'/'delete': [路径]} 分类字典。
+                staged_add = list(staged.get('add', [])) if isinstance(staged, dict) else []
+                staged_mod = list(staged.get('modify', [])) if isinstance(staged, dict) else []
+                staged_del = list(staged.get('delete', [])) if isinstance(staged, dict) else []
+                unstaged_add = list(unstaged.get('add', [])) if isinstance(unstaged, dict) else []
+                unstaged_mod = list(unstaged.get('modify', [])) if isinstance(unstaged, dict) else []
+                unstaged_del = list(unstaged.get('delete', [])) if isinstance(unstaged, dict) else []
+                added = [decode(p) for p in untracked + staged_add + unstaged_add]
+                modified = [decode(p) for p in staged_mod + unstaged_mod]
+                deleted = [decode(p) for p in staged_del + unstaged_del]
+                total = len(added) + len(modified) + len(deleted)
+                if total:
+                    log_info(f'[wiki_sync.py] push: Git 检测到改动 added={added}, modified={modified}, deleted={deleted}', force=True)
+            except Exception as e:
+                log_warning(f'[wiki_sync.py] push: Git 状态检测失败，继续使用哈希状态: {e}')
         if total == 0:
             return True, '没有检测到改动，无需发布', {'added': 0, 'modified': 0, 'deleted': 0}
 
@@ -478,7 +506,6 @@ class WikiSyncManager:
 
         # 无论是否全部成功，只要没有失败，就更新本地发布状态
         if stat['failed'] == 0:
-            self._save_state(local_files)
             # 本地 git 状态也强制同步到远程（保持 git 仓库干净）
             self._reset_local_git()
 

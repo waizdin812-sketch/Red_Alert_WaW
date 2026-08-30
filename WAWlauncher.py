@@ -1013,6 +1013,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
         # 可选：在返回按钮右侧追加额外操作按钮（如 WIKI 同步/发布）
         if extra_buttons:
+            widget._wiki_action_buttons = []
             for text, slot in extra_buttons:
                 extra_btn = QPushButton(text)
                 extra_btn.setStyleSheet(
@@ -1022,6 +1023,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                     'QPushButton:hover { background: #330000; }')
                 extra_btn.clicked.connect(slot)
                 top_layout.addWidget(extra_btn)
+                widget._wiki_action_buttons.append((text, extra_btn))
 
         container_layout.addWidget(top_bar)
         if supports_shared_background:
@@ -1207,6 +1209,16 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if not wiki_dir or not os.path.isdir(wiki_dir):
             log_error(f'[WAWlauncher.py] _ensure_wiki_server: 离线 WIKI 目录不存在 - {wiki_dir}')
             return None
+
+        # 同步后的临时目录可能被覆盖，启动服务前恢复项目内置主题样式。
+        theme_src = os.path.join(os.path.dirname(__file__), 'launcher_lib', 'ui', 'wiki_theme.css')
+        theme_dst = os.path.join(wiki_dir, 'ra2waw_wiki.css')
+        try:
+            if os.path.isfile(theme_src):
+                import shutil
+                shutil.copyfile(theme_src, theme_dst)
+        except Exception as e:
+            log_warning(f'[WAWlauncher.py] 写入 WIKI 主题失败: {e}')
 
         class _WikiHTTPRequestHandler(SimpleHTTPRequestHandler):
             """在返回 HTML 时注入红警风格样式表，统一所有离线页面外观。"""
@@ -1409,6 +1421,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             QMessageBox.information(self, '同步 WIKI', '已有同步任务在进行中，请稍候。')
             return
         self._wiki_sync_running = True
+        self._set_wiki_action_buttons_enabled(False)
         self._show_wiki_sync_dialog('正在同步 WAW WIKI...')
         log_info('[WAWlauncher.py] _wiki_sync_pull_clicked: 开始后台同步 WIKI')
 
@@ -1481,6 +1494,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             self.wiki_sync.set_token(token)
 
         self._wiki_sync_running = True
+        self._set_wiki_action_buttons_enabled(False)
+        self._show_wiki_sync_dialog('正在发布 WAW WIKI...')
         log_info('[WAWlauncher.py] _wiki_sync_push_clicked: 开始后台发布 WIKI')
 
         def _worker():
@@ -1500,6 +1515,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         """WIKI 同步完成回调（主线程）"""
         log_info(f'[WAWlauncher.py] _on_wiki_sync_finished: action={action} success={success}', force=True)
         self._wiki_sync_running = False
+        self._set_wiki_action_buttons_enabled(True)
         self._close_wiki_sync_dialog()
         if action == 'pull_and_open':
             # 首次 clone 完成后，自动加载 WIKI 页面
@@ -1561,6 +1577,16 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 dialog.deleteLater()
             except RuntimeError:
                 pass
+
+    def _set_wiki_action_buttons_enabled(self, enabled):
+        for widget in (getattr(self, '_waw_wiki_embed_page', None),
+                       getattr(self, '_waw_db_embed_page', None)):
+            for _text, button in getattr(widget, '_wiki_action_buttons', []):
+                button.setEnabled(enabled)
+                if _text == '同步最新':
+                    button.setText('同步最新' if enabled else '同步数据中')
+                elif _text == '发布更改':
+                    button.setText('发布更改' if enabled else '发布中')
 
     def _on_wiki_sync_progress(self, message, percent):
         dialog = getattr(self, '_wiki_sync_dialog', None)
