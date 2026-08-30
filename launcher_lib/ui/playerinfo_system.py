@@ -1520,6 +1520,7 @@ class PlayinfoSystem(QMainWindow):
 
         self.map_map = {"all": "全部地图"}
         self.map_modes = {}
+        self.map_sections = {}
         maps = self.map_value['multimaps']
         for key in maps:
             section = self.map_value[maps[key]]
@@ -1527,6 +1528,7 @@ class PlayinfoSystem(QMainWindow):
             csf_info = self.csf_value[desc]
             map_key = str(int(key) - 1)
             self.map_map[map_key] = csf_info['text']
+            self.map_sections[map_key] = str(maps[key]).strip()
             raw_modes = str(section.get('gamemode', '') or '').strip()
             self.map_modes[map_key] = [m.strip().lower() for m in raw_modes.split(',') if m.strip()]
         self.map_remap = {value: key for key, value in self.map_map.items()}
@@ -1896,8 +1898,19 @@ class PlayinfoSystem(QMainWindow):
                         continue
                 elif self._country_key(country).casefold() not in {str(k).casefold() for k in countries}:
                     continue
-            if selected[1] != 'all' and str(rec.get('m', rec.get('map_index', ''))).strip() != str(selected[1]).strip():
-                continue
+            if selected[1] != 'all':
+                selected_map_key = str(selected[1]).strip()
+                selected_map_name = self.map_map.get(selected_map_key, '')
+                selected_map_section = self.map_sections.get(selected_map_key, '')
+                record_section = str(rec.get('ms', rec.get('map_section', '')) or '').strip()
+                record_name = str(rec.get('mn', rec.get('map_name', '')) or '').strip()
+                # ScenIndex is mode-local (not a stable map identity).  Match
+                # the section/name first, then support legacy rows by index.
+                if record_section or record_name:
+                    if not ({selected_map_name, selected_map_section} & {record_section, record_name}):
+                        continue
+                elif str(rec.get('m', rec.get('map_index', ''))).strip() != str(selected[1]).strip():
+                    continue
             if selected[2] != 'all' and str(rec.get('ecm', rec.get('enemy_country_mode', ''))) != selected[2]:
                 continue
             if selected[3] != 'all' and str(rec.get('gm', rec.get('game_mode', ''))) != selected[3]:
