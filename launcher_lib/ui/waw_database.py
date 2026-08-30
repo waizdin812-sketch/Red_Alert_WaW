@@ -126,7 +126,7 @@ for _i, _name in enumerate(EXTRA_ARMOR_NAMES):
 # 护甲中文名称
 ARMOR_CN_NAMES = {
     'none': '步兵轻甲', 'flak': '步兵重甲', 'plate': '步兵重甲II',
-    'light': '坦克轻甲',  'heavy': '坦克重甲',
+    'light': '轻甲',  'heavy': '坦克重甲',
     'wood': '木质建筑', 'steel': '钢铁建筑', 'concrete': '混凝土建筑',
     'special_1': '机器人', 'special_2': '导弹子机',
     'techbuilding': '科技建筑', 'flametruck': '火焰载具',
@@ -136,7 +136,7 @@ ARMOR_CN_NAMES = {
     'heroinf': '英雄步兵甲', 'superlight': '超轻甲',
     'lightantimind': '反心控坦克轻甲', 'heavyantimind': '反心控坦克重甲',
     'yuritank': '尤里坦克重甲', 'superheavy': '超重甲',
-    'aircraft': '空军轻甲', 'medium': '空军重甲',
+    'aircraft': '轻甲', 'medium': '空军重甲',
     'hightech': '反高科护甲', 'herotank': '英雄坦克甲',
     'techbomb': '科技炸弹',
 }
@@ -156,13 +156,13 @@ ARMOR_CANONICAL = {
 def canonical_armor_name(armor, unit_type=None):
     """Return the de-duplicated armor key used by the database UI."""
     key = str(armor or 'none').strip().lower()
-    if key == 'medium' and str(unit_type or '').lower() == 'aircrafttypes':
-        return 'aircraft'
+    if key == 'medium':
+        return 'medium'
     return ARMOR_CANONICAL.get(key, key)
 
 ARMOR_DISPLAY_KEYS = [
     'none', 'flak', 'light', 'medium', 'heavy', 'wood', 'steel', 'concrete',
-    'special_1', 'special_2', 'tower', 'superheavy', 'aircraft',
+    'special_1', 'special_2', 'tower', 'superheavy',
     'lowtech', 'antirange', 'heroinf', 'superlight', 'hightech',
 ]
 
@@ -2289,8 +2289,8 @@ class UnitAttributeCard(QFrame):
                 # 格式化特殊值
                 display_val = val
                 if attr_key == 'Armor':
-                    armor_key = str(val).strip().lower()
-                    display_val = ARMOR_CN_NAMES.get(armor_key, val)
+                    armor_key = canonical_armor_name(val, type_key)
+                    display_val = ARMOR_CN_NAMES.get(armor_key, armor_key)
                 elif attr_key == 'Locomotor': # 不显示移动方式了
                     display_val = _format_locomotor(val)
                 elif attr_key in ('Turret', 'Crusher'):
