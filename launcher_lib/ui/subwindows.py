@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 import os
 import re
 import time
@@ -11,6 +11,7 @@ from launcher_lib.core.helpers import copyfile_force, mergeFile, get_url, copyfi
 
 from shutil import rmtree, move
 from urllib.request import urlretrieve      
+from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QApplication, QDialog, QMessageBox
 from launcher_lib.styles.style import _translate
 from launcher_lib.core.logger import log_info, log_error, log_warning
@@ -721,7 +722,8 @@ class Second(QDialog):
                 QMessageBox.information(self, "下载成功", f"您已完成下载，现在可正常运行游戏了")
                 log_info('[subwindows.py] Second.first_runing_download: 首次下载完成', force=True)
                 self.ui.label_6.setText(_translate(
-                    "MainWindow", f"<html><head/><body><p>您已完成首次下载</p></body></html>"))
+                    "MainWindow", f"<html><head/><body><p align=\"center\">您已完成首次下载</p></body></html>"))
+                self.ui.label_6.setAlignment(Qt.AlignCenter)
                 self.ui.label_7.close()
                 self.ui.label_8.close()
                 self.ui.lineEdit_3.close()
@@ -1026,11 +1028,13 @@ class Second(QDialog):
     def modify_first_run(self, state):
         if not state:  # 如果不是首次运行
             self.ui.label_6.setText(_translate(
-                "MainWindow", f"<html><head/><body><p>您已完成首次下载</p></body></html>"))
+                "MainWindow", f"<html><head/><body><p align=\"center\">您已完成首次下载</p></body></html>"))
+            self.ui.label_6.setAlignment(Qt.AlignCenter)
             self.ui.label_7.close()
             self.ui.lineEdit_3.close()
             self.ui.pushButton_3.close()
         else:
+            self.ui.label_6.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
             self.ui.tab.setDisabled(True)
             self.ui.tab_2.setDisabled(True)
             self.ui.tab_4.setDisabled(True)

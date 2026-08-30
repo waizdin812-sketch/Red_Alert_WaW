@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 
 # Form implementation generated from reading ui file 'update_game.ui'
 #
@@ -437,6 +437,7 @@ class EmbeddedUpdateGameUI:
         self.label_6 = QtWidgets.QLabel(self.tab_3)
         self.label_6.setStyleSheet('font: 16pt "微软雅黑"; color: white;')
         self.label_6.setWordWrap(True)  # 安装说明文字较长，保留自动换行
+        self.label_6.setMinimumWidth(900)
         self.label_6.setObjectName("label_6")
         _hl12.addWidget(self.label_6)
         _hl12.addItem(

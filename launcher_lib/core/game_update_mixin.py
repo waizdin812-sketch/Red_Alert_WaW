@@ -17,6 +17,7 @@ ssl._create_default_https_context = ssl._create_unverified_context
 from shutil import rmtree, move
 from urllib.request import urlretrieve
 
+from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QApplication, QMessageBox
 
 from launcher_lib.core.helpers import (
@@ -702,7 +703,9 @@ class GameUpdateMixin:
             )
             QMessageBox.information(self, "下载成功", "您已完成下载，现在可正常运行游戏了")
             log_info('[game_update_mixin.py] 首次下载完成', force=True)
-            ui.label_6.setText(_translate("MainWindow", "<html><head/><body><p>您已完成首次下载</p></body></html>"))
+            ui.label_6.setText(_translate(
+                "MainWindow", "<html><head/><body><p align=\"center\">您已完成首次下载</p></body></html>"))
+            ui.label_6.setAlignment(Qt.AlignCenter)
             ui.label_7.close()
             ui.label_8.close()
             ui.lineEdit_3.close()
@@ -1079,11 +1082,13 @@ class GameUpdateMixin:
         ui = self.update_game_ui
         if not state:
             ui.label_6.setText(_translate(
-                "MainWindow", "<html><head/><body><p>您已完成首次下载</p></body></html>"))
+                "MainWindow", "<html><head/><body><p align=\"center\">您已完成首次下载</p></body></html>"))
+            ui.label_6.setAlignment(Qt.AlignCenter)
             ui.label_7.close()
             ui.lineEdit_3.close()
             ui.pushButton_3.close()
         else:
+            ui.label_6.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
             ui.tab.setDisabled(True)
             ui.tab_2.setDisabled(True)
             ui.tab_4.setDisabled(True)
