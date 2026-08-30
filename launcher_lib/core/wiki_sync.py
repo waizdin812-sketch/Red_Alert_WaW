@@ -25,6 +25,7 @@ import hashlib
 import urllib.request
 import urllib.parse
 import urllib.error
+import time
 
 from launcher_lib.core.logger import log_info, log_error, log_warning
 
@@ -184,11 +185,28 @@ class WikiGitSyncer:
     首次 clone，后续 pull（增量）。本地始终与远程分支保持一致。
     """
 
-    def __init__(self, owner, repo, branch='master', local_dir=''):
+    def __init__(self, owner, repo, branch='master', local_dir='', progress_callback=None):
         self.owner = owner
         self.repo = repo
         self.branch = branch
         self.local_dir = local_dir
+        self.progress_callback = progress_callback
+
+    def _progress_stream(self):
+        callback = self.progress_callback
+        if callback is None:
+            return None
+        class Stream:
+            def write(_, data):
+                if isinstance(data, bytes):
+                    data = data.decode('utf-8', errors='replace')
+                log_info(f'[wiki_sync.py] dulwich raw progress: {data!r}', force=True)
+                for line in str(data).splitlines():
+                    if line.strip():
+                        callback(line.strip())
+            def flush(_):
+                pass
+        return Stream()
 
     def _repo_url(self):
         return f'https://gitee.com/{self.owner}/{self.repo}.git'
@@ -217,7 +235,7 @@ class WikiGitSyncer:
             tmp_dir = self.local_dir + '.clone_tmp'
             if os.path.isdir(tmp_dir):
                 shutil.rmtree(tmp_dir, ignore_errors=True)
-            porcelain.clone(repo_url, tmp_dir, checkout=True)
+            porcelain.clone(repo_url, tmp_dir, checkout=True, errstream=self._progress_stream())
 
             backup = self.local_dir + '.old'
             if os.path.isdir(backup):
@@ -227,7 +245,7 @@ class WikiGitSyncer:
             shutil.rmtree(backup, ignore_errors=True)
             log_info(f'[wiki_sync.py] 已克隆 WIKI 仓库并替换旧数据: {repo_url} -> {self.local_dir}')
         else:
-            porcelain.clone(repo_url, self.local_dir, checkout=True)
+            porcelain.clone(repo_url, self.local_dir, checkout=True, errstream=self._progress_stream())
             log_info(f'[wiki_sync.py] 已克隆 WIKI 仓库: {repo_url} -> {self.local_dir}')
 
     def pull(self):
@@ -245,7 +263,7 @@ class WikiGitSyncer:
 
         repo = Repo(self.local_dir)
         # fetch 远程分支
-        porcelain.fetch(repo, remote_location=repo_url)
+        porcelain.fetch(repo, remote_location=repo_url, errstream=self._progress_stream())
         # reset --hard 到远程分支，强制本地工作区 = 远程
         remote_ref = f'refs/remotes/origin/{self.branch}'.encode('utf-8')
         porcelain.reset(repo, 'hard', treeish=remote_ref)
@@ -334,7 +352,7 @@ class WikiSyncManager:
     # ------------------------------------------------------------------
     # 下载（pull）
     # ------------------------------------------------------------------
-    def pull(self):
+    def pull(self, progress_callback=None):
         """同步最新 WIKI 内容（dulwich clone / pull）。
 
         pull 前先检查本地是否有未发布的改动：
@@ -344,32 +362,57 @@ class WikiSyncManager:
         返回 (bool, str)：是否成功、结果描述。
         """
         try:
-            # 兼容旧版本或状态文件损坏的已有 clone：先以当前工作区建立基线，
-            # 否则所有文件都会被误判为新增，导致后续 pull 永久被阻断。
-            if os.path.isdir(os.path.join(self.local_dir, '.git')) and not os.path.exists(self.state_path):
-                self._save_state(self._collect_files())
+            if progress_callback:
+                progress_callback('正在启动 Git 同步...')
+            pull_started = time.time()
+            log_info('[wiki_sync.py] pull: 开始执行 Git fetch/pull', force=True)
+            before_commit = self._local_head()
             # 检查本地是否有未发布的改动
-            added, modified, deleted, _ = self._scan_changes()
-            has_local_changes = bool(added or modified or deleted)
+            staged = unstaged = untracked = []
+            if os.path.isdir(os.path.join(self.local_dir, '.git')):
+                from dulwich import porcelain
+                from dulwich.repo import Repo
+                status = porcelain.status(Repo(self.local_dir))
+                staged = list(status.staged or [])
+                unstaged = list(status.unstaged or [])
+                untracked = list(status.untracked or [])
+            has_local_changes = bool(staged or unstaged or untracked)
             if has_local_changes:
-                detail = f'新增 {len(added)}，修改 {len(modified)}，删除 {len(deleted)}'
+                detail = f'暂存 {len(staged)}，未暂存 {len(unstaged)}，未跟踪 {len(untracked)}'
                 log_warning(f'[wiki_sync.py] pull: 本地有未发布改动（{detail}），跳过同步以保护本地内容')
                 return False, (
                     f'本地有未发布的改动（{detail}），已跳过自动同步。\n'
                     '请先点击「发布更改」将改动上传，再同步最新版本。'
                 )
 
-            syncer = WikiGitSyncer(self.owner, self.repo, self.branch, self.local_dir)
+            syncer = WikiGitSyncer(self.owner, self.repo, self.branch, self.local_dir, progress_callback)
             syncer.sync()
-            # 重建发布状态，使其与远程一致
-            self._save_state(self._collect_files())
-            return True, 'WIKI 已同步到最新版本'
+            log_info(f'[wiki_sync.py] pull: Git fetch/pull 执行完成，耗时 {time.time() - pull_started:.2f}s', force=True)
+            log_info(f'[wiki_sync.py] pull: Git 流程完成，总耗时 {time.time() - pull_started:.2f}s（未执行全量哈希扫描）', force=True)
+            after_commit = self._local_head()
+            if before_commit and after_commit and before_commit == after_commit:
+                result = 'WIKI 已是最新版本（没有远端更新）'
+            elif before_commit and after_commit:
+                result = f'WIKI 已更新到最新版本（commit {before_commit[:8]} -> {after_commit[:8]}）'
+            else:
+                result = 'WIKI 已同步到最新版本'
+            log_info(f'[wiki_sync.py] pull: 结果={result}', force=True)
+            return True, result
         except ImportError:
             log_error('[wiki_sync.py] pull: 缺少 dulwich 库')
             return False, '缺少 dulwich 库，无法同步 WIKI（请安装 dulwich）'
         except Exception as e:
             log_error(f'[wiki_sync.py] pull: {e}')
             return False, f'同步 WIKI 失败：{e}'
+
+    def _local_head(self):
+        """Return the checked-out commit id for user-facing sync reporting."""
+        try:
+            from dulwich.repo import Repo
+            repo = Repo(self.local_dir)
+            return repo.head().decode('ascii')
+        except Exception:
+            return ''
 
     # ------------------------------------------------------------------
     # 发布（push）

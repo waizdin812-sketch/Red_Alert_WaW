@@ -58,7 +58,7 @@ from PyQt5 import QtCore, QtGui
 from PyQt5.QtCore import QUrl, Qt, QPoint, pyqtSignal
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QMessageBox, QWidget,
                              QHBoxLayout, QVBoxLayout, QPushButton, QLabel,
-                             QStackedWidget)
+                             QStackedWidget, QDialog, QProgressBar)
 from PyQt5.QtWebEngineWidgets import QWebEngineView
 _translate = QtCore.QCoreApplication.translate
 
@@ -99,6 +99,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     # WIKI 同步后台任务完成信号：(action, success, message)
     # action: 'pull' 同步最新 / 'push' 发布更改
     _wiki_sync_finished = pyqtSignal(str, bool, str)
+    _wiki_sync_progress = pyqtSignal(str, int)
 
     def __init__(self, paths=None, parent=None, *args, **kwargs):
         super().__init__(parent, *args, **kwargs)
@@ -120,7 +121,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # ---- 初始化 WIKI 同步管理器（编辑者上传用 Gitee API，其他用户下载用 dulwich git）----
         self.wiki_sync = WikiSyncManager(self.paths, self.user_config)
         self._wiki_sync_finished.connect(self._on_wiki_sync_finished)
+        self._wiki_sync_progress.connect(self._on_wiki_sync_progress)
         self._wiki_sync_running = False
+        self._wiki_sync_dialog = None
         
         # ---- 设置日志详细程度 ----
         logging_level = self.user_config.get('logging_level', 'simple')
@@ -1336,10 +1339,18 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
         def _worker():
             try:
-                ok, msg = self.wiki_sync.pull()
+                def progress(message):
+                    import re
+                    match = re.search(r'(Receiving objects|Resolving deltas|Updating files).*?(\d+)%', message)
+                    percent = int(match.group(2)) if match else -1
+                    self._wiki_sync_progress.emit(message, percent)
+                ok, msg = self.wiki_sync.pull(progress_callback=progress)
                 self._wiki_sync_finished.emit('pull_and_open', ok, msg)
             except Exception as e:
                 self._wiki_sync_finished.emit('pull_and_open', False, str(e))
+            finally:
+                self._wiki_sync_running = False
+                log_info('[WAWlauncher.py] WIKI clone 后台任务已释放运行状态', force=True)
 
         threading.Thread(target=_worker, daemon=True).start()
 
@@ -1393,18 +1404,24 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     # ============================================================
     def _wiki_sync_pull_clicked(self):
         """点击「同步最新」：后台用 dulwich 拉取 WIKI 最新内容"""
+        log_info(f'[WAWlauncher.py] _wiki_sync_pull_clicked: 点击时 running={getattr(self, "_wiki_sync_running", False)}', force=True)
         if getattr(self, '_wiki_sync_running', False):
             QMessageBox.information(self, '同步 WIKI', '已有同步任务在进行中，请稍候。')
             return
         self._wiki_sync_running = True
+        self._show_wiki_sync_dialog('正在同步 WAW WIKI...')
         log_info('[WAWlauncher.py] _wiki_sync_pull_clicked: 开始后台同步 WIKI')
 
         def _worker():
+            ok, msg = False, ''
             try:
                 ok, msg = self.wiki_sync.pull()
-                self._wiki_sync_finished.emit('pull', ok, msg)
             except Exception as e:
-                self._wiki_sync_finished.emit('pull', False, str(e))
+                msg = str(e)
+            finally:
+                self._wiki_sync_running = False
+                log_info('[WAWlauncher.py] WIKI pull 后台任务已释放运行状态', force=True)
+            self._wiki_sync_finished.emit('pull', ok, msg)
 
         threading.Thread(target=_worker, daemon=True).start()
 
@@ -1467,17 +1484,23 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher.py] _wiki_sync_push_clicked: 开始后台发布 WIKI')
 
         def _worker():
+            ok, msg = False, ''
             try:
                 ok, msg, _stat = self.wiki_sync.push(token)
-                self._wiki_sync_finished.emit('push', ok, msg)
             except Exception as e:
-                self._wiki_sync_finished.emit('push', False, str(e))
+                msg = str(e)
+            finally:
+                self._wiki_sync_running = False
+                log_info('[WAWlauncher.py] WIKI push 后台任务已释放运行状态', force=True)
+            self._wiki_sync_finished.emit('push', ok, msg)
 
         threading.Thread(target=_worker, daemon=True).start()
 
     def _on_wiki_sync_finished(self, action, success, message):
         """WIKI 同步完成回调（主线程）"""
+        log_info(f'[WAWlauncher.py] _on_wiki_sync_finished: action={action} success={success}', force=True)
         self._wiki_sync_running = False
+        self._close_wiki_sync_dialog()
         if action == 'pull_and_open':
             # 首次 clone 完成后，自动加载 WIKI 页面
             if success:
@@ -1506,6 +1529,51 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 QMessageBox.information(self, '发布 WIKI', message)
             else:
                 QMessageBox.warning(self, '发布 WIKI', message)
+
+    def _show_wiki_sync_dialog(self, text):
+        """Show a small busy progress dialog for user-initiated Wiki sync."""
+        self._close_wiki_sync_dialog()
+        dialog = QDialog(self)
+        dialog.setWindowTitle('WAW WIKI')
+        dialog.setModal(False)
+        dialog.setFixedSize(360, 125)
+        layout = QVBoxLayout(dialog)
+        layout.setContentsMargins(22, 18, 22, 18)
+        label = QLabel(text, dialog)
+        label.setAlignment(Qt.AlignCenter)
+        progress = QProgressBar(dialog)
+        progress.setRange(0, 0)
+        progress.setTextVisible(False)
+        progress.setFixedHeight(12)
+        layout.addWidget(label)
+        layout.addWidget(progress)
+        self._wiki_sync_dialog = dialog
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
+
+    def _close_wiki_sync_dialog(self):
+        dialog = getattr(self, '_wiki_sync_dialog', None)
+        self._wiki_sync_dialog = None
+        if dialog is not None:
+            try:
+                dialog.close()
+                dialog.deleteLater()
+            except RuntimeError:
+                pass
+
+    def _on_wiki_sync_progress(self, message, percent):
+        dialog = getattr(self, '_wiki_sync_dialog', None)
+        if dialog is None:
+            return
+        label = dialog.findChild(QLabel)
+        progress = dialog.findChild(QProgressBar)
+        if label is not None:
+            label.setText(message)
+        if progress is not None and percent >= 0:
+            if progress.minimum() == 0 and progress.maximum() == 0:
+                progress.setRange(0, 100)
+            progress.setValue(percent)
 
     def _auto_wiki_pull_if_cloned(self):
         """启动后静默后台检查 WIKI 更新。
