@@ -1850,10 +1850,8 @@ class PlayinfoSystem(QMainWindow):
                     self.money_remap[self.money_combo.currentText()]]
         result = []
         for rec in records:
-            countries = rec.get('ac') or rec.get('active_countries') or []
-            if isinstance(countries, str):
-                countries = [countries]
-            countries = {self._country_key(c) for c in countries}
+            # ``c`` is the player's country; ``ac`` contains AI countries.
+            countries = {self._country_key(rec.get('c', ''))}
             country = selected[0]
             if country != 'all':
                 if country in ('gdi', 'nod', 'thirdside'):
