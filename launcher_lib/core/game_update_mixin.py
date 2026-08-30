@@ -1106,6 +1106,9 @@ class GameUpdateMixin:
                            test_version_history=None, release_verion_history=None):
         """state == 0 不需要更新"""
         ui = self.update_game_ui
+        ui.label.setWordWrap(True)
+        ui.label.setMinimumWidth(1000)
+        ui.label.setMaximumWidth(max(1000, ui.tab.width() - 80))
         inner = getattr(self, 'is_inner', False)
         if inner:
             ui.label_2.close()

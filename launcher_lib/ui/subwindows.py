@@ -979,6 +979,9 @@ class Second(QDialog):
         '''
             state == 0 不需要更新
         '''
+        self.ui.label.setWordWrap(True)
+        self.ui.label.setMinimumWidth(300)
+        self.ui.label.setMaximumWidth(max(300, self.ui.tab.width() - 80))
         if self.is_inner: # 如果是内测
             self.ui.label_2.close()   # 无群号输入提示
             self.ui.lineEdit_2.close() # 无需写群号
