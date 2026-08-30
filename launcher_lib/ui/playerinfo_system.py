@@ -1363,6 +1363,17 @@ class PlayinfoSystem(QMainWindow):
         if not value:
             return ''
 
+        # Cloud records may contain the localized CSF name directly. Resolve
+        # it from the canonical launcher mapping before consulting the parsed
+        # rules/csf dictionaries (which can differ by language pack).
+        try:
+            from launcher_lib.core.config import PathConfig
+            for localized, info in PathConfig().country_mapping.items():
+                if value == str(localized).strip():
+                    return str(info.get('eng', '')).strip() or value
+        except Exception:
+            pass
+
         # Records written before spawn.ini support used the rules key, while
         # newer records may contain the localized CSF name from spawn.ini.
         for key, display in self.country_map.items():
@@ -1377,13 +1388,6 @@ class PlayinfoSystem(QMainWindow):
         # country name (for example ``苏维埃北非``) instead of the rules key
         # (``Africans``).  Resolve those aliases to the same canonical key so
         # old and new records participate in identical filters/statistics.
-        try:
-            from launcher_lib.core.config import PathConfig
-            for localized, info in PathConfig().country_mapping.items():
-                if value == localized and info.get('eng') in self.country_map:
-                    return info['eng']
-        except Exception:
-            pass
         return value
 
     def _country_display_name(self, country):
@@ -1848,16 +1852,26 @@ class PlayinfoSystem(QMainWindow):
                     self.diff_remap[self.diff_combo.currentText()],
                     self.map_diff_remap[self.map_diff_combo.currentText()],
                     self.money_remap[self.money_combo.currentText()]]
+        log_info(
+            f'[stats-debug] filters country_text={self.country_combo.currentText()!r} '
+            f'country_key={selected[0]!r} mode={selected[3]!r} records={len(records)}',
+            force=True,
+        )
         result = []
+        country_debug = {}
         for rec in records:
             # ``c`` is the player's country; ``ac`` contains AI countries.
             countries = {self._country_key(rec.get('c', ''))}
+            if str(rec.get('gm', '')).strip() == selected[3]:
+                country_debug.setdefault(tuple(sorted(countries)), 0)
+                country_debug[tuple(sorted(countries))] += 1
             country = selected[0]
             if country != 'all':
                 if country in ('gdi', 'nod', 'thirdside'):
-                    if not countries.intersection(self.side_map.get(country, [])):
+                    side_keys = {str(k).casefold() for k in self.side_map.get(country, [])}
+                    if not {str(k).casefold() for k in countries}.intersection(side_keys):
                         continue
-                elif self._country_key(country) not in countries:
+                elif self._country_key(country).casefold() not in {str(k).casefold() for k in countries}:
                     continue
             if selected[1] != 'all' and str(rec.get('m', rec.get('map_index', ''))).strip() != str(selected[1]).strip():
                 continue
@@ -1872,6 +1886,7 @@ class PlayinfoSystem(QMainWindow):
                 if (money, units) != expected:
                     continue
             result.append(rec)
+        log_info(f'[stats-debug] mode-matching country_keys={country_debug!r} result={len(result)}', force=True)
         return result
 
     def try_auto_load(self):
