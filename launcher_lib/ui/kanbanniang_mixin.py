@@ -244,15 +244,16 @@ class KanbanniangMixin:
         tooltip = self._kbn_hover_tooltip
         tooltip.adjustSize()
         w, h = tooltip.width(), tooltip.height()
+        cursor = QtGui.QCursor.pos()
         if self.kbn_windowset:
             # 嵌入模式：相对于主窗口定位
             cw, ch = self.size().width(), self.size().height()
-            # 优先显示在看板娘右侧，右侧放不下则显示在左侧
-            tx = self.kbnx + self.kbn_width + 8
+            # 优先靠近鼠标，右侧放不下则显示在左侧
+            tx = max(0, min(cursor.x() - self.geometry().x() + 18, cw - w))
             if tx + w > cw:
-                tx = self.kbnx - w - 8
+                tx = self.kbnx - w - 6
             tx = max(0, tx)
-            ty = max(0, min(self.kbny, ch - h))
+            ty = max(0, min(cursor.y() - self.geometry().y() + 20, ch - h))
             tooltip.setParent(self)
             tooltip.move(tx, ty)
         else:
@@ -261,13 +262,18 @@ class KanbanniangMixin:
             try:
                 user32 = ctypes.windll.user32
                 sw = user32.GetSystemMetrics(0)
+                sh = user32.GetSystemMetrics(1)
             except Exception:
                 sw = 1920
-            tx = self.kbnx + self.kbn_width + 8
+                sh = 1080
+            tx = cursor.x() + 18
             if tx + w > sw:
-                tx = self.kbnx - w - 8
+                tx = cursor.x() - w - 6
             tx = max(0, tx)
-            ty = max(0, self.kbny)
+            ty = cursor.y() + 20
+            if ty + h > sh:
+                ty = cursor.y() - h - 6
+            ty = max(0, ty)
             tooltip.move(tx, ty)
         tooltip.raise_()
         tooltip.show()
@@ -2969,9 +2975,9 @@ class KanbanniangMixin:
             '  color: #e8e8f0;'
             '  border: 1px solid rgba(150, 180, 255, 120);'
             '  border-radius: 10px;'
-            '  padding: 12px 16px;'
-            '  font-size: 13px;'
-            '  line-height: 1.6;'
+            '  padding: 14px 18px;'
+            '  font-size: 15px;'
+            '  line-height: 1.7;'
             '}'
         )
         if not self.kbn_windowset:
