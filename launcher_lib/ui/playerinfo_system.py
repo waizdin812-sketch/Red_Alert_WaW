@@ -1492,11 +1492,16 @@ class PlayinfoSystem(QMainWindow):
                 self.side_map[key] = sides[key].split(',')
 
         self.map_map = {"all": "全部地图"}
+        self.map_modes = {}
         maps = self.map_value['multimaps']
         for key in maps:
-            desc = self.map_value[maps[key]]['description'].lower()
+            section = self.map_value[maps[key]]
+            desc = section['description'].lower()
             csf_info = self.csf_value[desc]
-            self.map_map[str(int(key) - 1)] = csf_info['text']
+            map_key = str(int(key) - 1)
+            self.map_map[map_key] = csf_info['text']
+            raw_modes = str(section.get('gamemode', '') or '').strip()
+            self.map_modes[map_key] = [m.strip().lower() for m in raw_modes.split(',') if m.strip()]
         self.map_remap = {value: key for key, value in self.map_map.items()}
 
         self.diff_map = {
@@ -1508,7 +1513,6 @@ class PlayinfoSystem(QMainWindow):
         self.diff_remap = {value: key for key, value in self.diff_map.items()}
 
         self.map_diff_map = {
-            "all": "全部地图难度",
             "3": "作战：简单",
             "4": "作战：中等",
             "5": "作战：困难",
@@ -1535,7 +1539,7 @@ class PlayinfoSystem(QMainWindow):
         filter_title.setStyleSheet("color: #a0c8ff; margin-bottom: 2px;")
         panel.addWidget(filter_title)
 
-        # ===== 筛选条件（竖排，紧凑） =====
+        # ===== 筛选条件（标签 + 下拉框，模式位于最上方） =====
         self.country_combo = NoWheelComboBox()
         self.country_combo.addItems(self.country_map.values())
         self.map_combo = NoWheelComboBox()
@@ -1544,13 +1548,29 @@ class PlayinfoSystem(QMainWindow):
         self.diff_combo.addItems(self.diff_map.values())
         self.map_diff_combo = NoWheelComboBox()
         self.map_diff_combo.addItems(self.map_diff_map.values())
+        self.map_diff_combo.setCurrentIndex(self.map_diff_combo.findText("作战：简单"))
         self.money_combo = NoWheelComboBox()
         self.money_combo.addItems(self.money_map.values())
 
-        for w in [self.country_combo, self.map_combo, self.diff_combo,
-                  self.map_diff_combo, self.money_combo]:
-            w.setFixedHeight(34)
-            panel.addWidget(w)
+        filter_rows = [
+            ("模式：", self.map_diff_combo),
+            ("阵营：", self.country_combo),
+            ("地图：", self.map_combo),
+            ("AI难度：", self.diff_combo),
+            ("初始条件：", self.money_combo),
+        ]
+        for label_text, combo in filter_rows:
+            row = QWidget()
+            row_layout = QHBoxLayout(row)
+            row_layout.setContentsMargins(0, 0, 0, 0)
+            row_layout.setSpacing(6)
+            label = QLabel(label_text)
+            label.setFixedWidth(72)
+            label.setStyleSheet("color: #a0c8ff;")
+            combo.setFixedHeight(34)
+            row_layout.addWidget(label)
+            row_layout.addWidget(combo, 1)
+            panel.addWidget(row)
 
         panel.addSpacing(20)
 
@@ -1601,7 +1621,40 @@ class PlayinfoSystem(QMainWindow):
                    self.map_diff_combo, self.money_combo]:
             cb.currentIndexChanged.connect(self.update_stats)
             cb.currentIndexChanged.connect(self.change_bottom_combo)
+        self.map_diff_combo.currentIndexChanged.connect(self._on_stats_mode_changed)
+        # Apply the default mode's map set immediately (before the user opens
+        # the filter), matching the single-player map selector behavior.
+        self._on_stats_mode_changed(self.map_diff_combo.currentIndex())
         return panel
+
+    def _map_matches_stats_mode(self, map_key, mode_key):
+        """Match missionsmd.pkt gamemode values like single-player does."""
+        if mode_key == 'all':
+            return True
+        modes = self.map_modes.get(str(map_key), [])
+        if not modes:
+            return False
+        if mode_key == '23':
+            return any(m == 'pvpgame' or m.startswith('pvp') for m in modes)
+        return any(m == 'standard' or m.startswith('standard_') for m in modes)
+
+    def _on_stats_mode_changed(self, _index):
+        """Rebuild map choices when the selected game mode changes."""
+        mode_key = self.map_diff_remap.get(self.map_diff_combo.currentText(), '3')
+        current_key = self.map_remap.get(self.map_combo.currentText(), 'all')
+        available = {'all': '全部地图'}
+        for key, name in self.map_map.items():
+            if key != 'all' and self._map_matches_stats_mode(key, mode_key):
+                available[key] = name
+        self.map_combo.blockSignals(True)
+        self.map_combo.clear()
+        self.map_combo.addItems(available.values())
+        restore_name = available.get(current_key, '全部地图')
+        self.map_combo.setCurrentIndex(self.map_combo.findText(restore_name))
+        self.map_remap = {value: key for key, value in available.items()}
+        self.map_combo.blockSignals(False)
+        self.update_stats()
+        self.change_bottom_combo()
 
 
     def filter_data(self):
