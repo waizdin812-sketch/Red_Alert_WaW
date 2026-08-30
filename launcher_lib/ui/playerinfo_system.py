@@ -1556,8 +1556,8 @@ class PlayinfoSystem(QMainWindow):
             ("模式：", self.map_diff_combo),
             ("阵营：", self.country_combo),
             ("地图：", self.map_combo),
-            ("AI难度：", self.diff_combo),
-            ("初始条件：", self.money_combo),
+            ("难度：", self.diff_combo),
+            ("条件：", self.money_combo),
         ]
         for label_text, combo in filter_rows:
             row = QWidget()
