@@ -166,6 +166,29 @@ class WikiGiteeApi:
         self._request('DELETE', path, params)
         log_info(f'[wiki_sync.py] 已删除文件: {path}')
 
+    def latest_commit(self):
+        """Return the latest remote commit summary for publish reporting."""
+        url = f'{GITEE_API_BASE}/repos/{self.owner}/{self.repo}/commits'
+        query = urllib.parse.urlencode({
+            'access_token': self.token,
+            'sha': self.branch,
+            'page': 1,
+            'per_page': 1,
+        })
+        req = urllib.request.Request(
+            f'{url}?{query}',
+            headers={'User-Agent': 'WAWLauncher/1.0'},
+            method='GET',
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            commits = json.loads(resp.read().decode('utf-8'))
+        if not commits:
+            return ''
+        commit = commits[0]
+        sha = commit.get('sha', '')[:10]
+        message = (commit.get('commit') or {}).get('message', '').splitlines()[0]
+        return f'{sha} {message}'.strip()
+
     def upload_file(self, path, content_bytes, message=DEFAULT_COMMIT_MESSAGE):
         """上传单个文件：自动判断是新建还是更新。
 
@@ -420,7 +443,7 @@ class WikiSyncManager:
     # ------------------------------------------------------------------
     # 发布（push）
     # ------------------------------------------------------------------
-    def push(self, token, message=DEFAULT_COMMIT_MESSAGE):
+    def push(self, token, message=DEFAULT_COMMIT_MESSAGE, progress_callback=None):
         """发布本地改动（Gitee API 上传）。
 
         参数:
@@ -465,6 +488,16 @@ class WikiSyncManager:
 
         stat = {'added': 0, 'modified': 0, 'deleted': 0, 'failed': 0}
         errors = []
+        done = 0
+
+        def emit(message):
+            percent = int(done * 100 / total) if total else 100
+            log_info(f'[wiki_sync.py] push: {message} ({percent}%)', force=True)
+            if progress_callback:
+                try:
+                    progress_callback(message, percent)
+                except TypeError:
+                    progress_callback(message)
 
         # 新增
         for path in added:
@@ -472,12 +505,15 @@ class WikiSyncManager:
             try:
                 with open(full, 'rb') as f:
                     content = f.read()
+                emit(f'正在处理文件: {path}')
                 api.upload_file(path, content, message)
                 stat['added'] += 1
             except Exception as e:
                 stat['failed'] += 1
                 errors.append(f'{path}: {e}')
                 log_error(f'[wiki_sync.py] push 新增失败 {path}: {e}')
+            finally:
+                done += 1
 
         # 修改
         for path in modified:
@@ -485,16 +521,20 @@ class WikiSyncManager:
             try:
                 with open(full, 'rb') as f:
                     content = f.read()
+                emit(f'正在处理文件: {path}')
                 api.upload_file(path, content, message)
                 stat['modified'] += 1
             except Exception as e:
                 stat['failed'] += 1
                 errors.append(f'{path}: {e}')
                 log_error(f'[wiki_sync.py] push 更新失败 {path}: {e}')
+            finally:
+                done += 1
 
         # 删除
         for path in deleted:
             try:
+                emit(f'正在处理文件: {path}')
                 _, sha = api.get_file(path)
                 if sha:
                     api.delete_file(path, sha, message)
@@ -503,13 +543,30 @@ class WikiSyncManager:
                 stat['failed'] += 1
                 errors.append(f'{path}: {e}')
                 log_error(f'[wiki_sync.py] push 删除失败 {path}: {e}')
+            finally:
+                done += 1
 
         # 无论是否全部成功，只要没有失败，就更新本地发布状态
+        if progress_callback:
+            try:
+                progress_callback('发布处理完成', 100)
+            except TypeError:
+                progress_callback('发布处理完成')
+
         if stat['failed'] == 0:
             # 本地 git 状态也强制同步到远程（保持 git 仓库干净）
             self._reset_local_git()
+            try:
+                commit_info = api.latest_commit()
+                if commit_info:
+                    log_info(f'[wiki_sync.py] push: latest commit {commit_info}', force=True)
+            except Exception as e:
+                commit_info = ''
+                log_warning(f'[wiki_sync.py] push: failed to read commit log: {e}')
 
         desc = f"新增 {stat['added']}，修改 {stat['modified']}，删除 {stat['deleted']}"
+        if stat['failed'] == 0 and commit_info:
+            desc += f'，最新提交 {commit_info}'
         if stat['failed'] > 0:
             desc += f"，失败 {stat['failed']}"
             return False, desc + '\n' + '\n'.join(errors[:5]), stat

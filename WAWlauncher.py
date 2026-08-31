@@ -1501,7 +1501,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         def _worker():
             ok, msg = False, ''
             try:
-                ok, msg, _stat = self.wiki_sync.push(token)
+                def progress(message, percent=-1):
+                    self._wiki_sync_progress.emit(message, percent)
+                ok, msg, _stat = self.wiki_sync.push(token, progress_callback=progress)
             except Exception as e:
                 msg = str(e)
             finally:
