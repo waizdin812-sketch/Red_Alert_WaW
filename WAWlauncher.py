@@ -1428,7 +1428,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         def _worker():
             ok, msg = False, ''
             try:
-                ok, msg = self.wiki_sync.pull()
+                import re
+                def progress(message, percent=-1):
+                    # 尝试从 dulwich 输出中解析百分比，如 "Receiving objects: 45%"
+                    m = re.search(r'(\d{1,3})%', message or '')
+                    if m:
+                        percent = int(m.group(1))
+                    self._wiki_sync_progress.emit(message, percent)
+                ok, msg = self.wiki_sync.pull(progress_callback=progress)
             except Exception as e:
                 msg = str(e)
             finally:
@@ -1439,7 +1446,11 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         threading.Thread(target=_worker, daemon=True).start()
 
     def _wiki_edit_clicked(self):
-        """点击「✏️ 编辑」：打开所见即所得 WIKI 编辑器（仅内测成员）。"""
+        """点击「✏️ 编辑」：打开所见即所得 WIKI 编辑器（仅内测成员）。
+
+        首次点击时，若未配置 Gitee 凭证，弹出对话框让编辑者输入
+        Gitee 账号与私人令牌（用于后续发布 push 认证）。
+        """
         if not getattr(self, 'is_inner', False):
             QMessageBox.warning(self, '编辑 WIKI', '仅内测成员可编辑 WIKI 内容。')
             return
@@ -1452,6 +1463,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         wiki_dir = getattr(self.paths, 'wiki_dir', None)
         if not wiki_dir or not os.path.isdir(wiki_dir):
             QMessageBox.warning(self, '编辑 WIKI', '本地 WIKI 目录不存在，请先同步最新内容。')
+            return
+
+        # 首次编辑时配置 Gitee 凭证（账号 + 私人令牌）
+        if not self._ensure_wiki_credentials():
             return
 
         # 获取当前 WebView 正在浏览的 URL
@@ -1471,8 +1486,62 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             except Exception:
                 pass
 
+    def _ensure_wiki_credentials(self):
+        """确保已配置 WIKI 编辑令牌（Gitee 私人令牌）。
+
+        已配置则直接返回 True；未配置则弹出输入对话框让编辑者填写。
+        返回是否已配置好令牌（用户取消或填写为空时返回 False）。
+        """
+        if self.wiki_sync.has_token():
+            return True
+
+        from PyQt5.QtWidgets import QFormLayout, QDialogButtonBox, QLineEdit
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle('配置 WIKI 编辑令牌')
+        dialog.setMinimumWidth(420)
+
+        layout = QVBoxLayout(dialog)
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(12)
+
+        tip = QLabel(
+            '首次编辑 WIKI 需要配置 Gitee 私人令牌，用于发布时推送改动。\n'
+            '请在 Gitee「个人设置 → 私人令牌」中生成一个令牌（勾选 projects 权限）。'
+        )
+        tip.setWordWrap(True)
+        tip.setStyleSheet('color: #aaa; font-size: 12px;')
+        layout.addWidget(tip)
+
+        form = QFormLayout()
+        form.setSpacing(8)
+        token_edit = QLineEdit()
+        token_edit.setPlaceholderText('Gitee 私人令牌（access_token）')
+        token_edit.setEchoMode(QLineEdit.Password)
+        form.addRow('令牌：', token_edit)
+        layout.addLayout(form)
+
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.button(QDialogButtonBox.Ok).setText('确定')
+        buttons.button(QDialogButtonBox.Cancel).setText('取消')
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+
+        if dialog.exec_() != QDialog.Accepted:
+            return False
+
+        token = token_edit.text().strip()
+        if not token:
+            QMessageBox.warning(self, '配置令牌', '令牌不能为空。')
+            return False
+
+        self.wiki_sync.set_token(token)
+        log_info('[WAWlauncher.py] _ensure_wiki_credentials: 已保存 WIKI 编辑令牌')
+        return True
+
     def _wiki_sync_push_clicked(self):
-        """点击「发布更改」：编辑者通过 Gitee API 发布本地改动"""
+        """点击「发布更改」：编辑者通过 git push 发布本地改动"""
         if getattr(self, '_wiki_sync_running', False):
             QMessageBox.information(self, '发布 WIKI', '已有同步任务在进行中，请稍候。')
             return
@@ -1480,18 +1549,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             QMessageBox.warning(self, '发布 WIKI', '仅内测成员可编辑并发布 WIKI 内容。')
             return
 
+        # 确保已配置凭证（未配置则引导用户输入）
+        if not self._ensure_wiki_credentials():
+            return
+
+        username = self.wiki_sync.get_username()
         token = self.wiki_sync.get_token()
-        if not token:
-            # config 中未硬编码 token，才弹窗让用户手动输入
-            from PyQt5.QtWidgets import QInputDialog, QLineEdit
-            token, ok = QInputDialog.getText(
-                self, '配置 Gitee Token',
-                '请输入 Gitee access_token（仅编辑者需要，用于发布 WIKI）：',
-                QLineEdit.Password)
-            if not ok or not token.strip():
-                return
-            token = token.strip()
-            self.wiki_sync.set_token(token)
 
         self._wiki_sync_running = True
         self._set_wiki_action_buttons_enabled(False)
@@ -1503,7 +1566,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             try:
                 def progress(message, percent=-1):
                     self._wiki_sync_progress.emit(message, percent)
-                ok, msg, _stat = self.wiki_sync.push(token, progress_callback=progress)
+                ok, msg, _stat = self.wiki_sync.push(username, token, progress_callback=progress)
             except Exception as e:
                 msg = str(e)
             finally:

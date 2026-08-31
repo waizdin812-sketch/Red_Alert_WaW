@@ -210,12 +210,12 @@ class PathConfig:
         self.wiki_dir = './.temp/waw_wiki'   # 离线 WIKI 站点根目录（含 index.html / pages / images）
 
         # ============================================================
-        # WIKI 同步配置（Gitee 仓库：编辑者上传用 API，其他用户下载用 dulwich git）
+        # WIKI 同步配置（Gitee 仓库：编辑者上传用 git push，其他用户下载用 git clone/pull）
         # ============================================================
         self.wiki_gitee_owner = 'ccworld'      # Gitee 仓库所有者（命名空间）
         self.wiki_gitee_repo = 'waw_wiki'      # Gitee 仓库名
         self.wiki_gitee_branch = 'master'      # 默认分支
-        self.wiki_gitee_token = '1fa22cd4409d53fc80ed809eafc52cab'  # 编辑者 Gitee access_token（仅上传时使用）
+        self.wiki_gitee_username = 'ccworld'   # Gitee 账号（写死，push 认证时的用户名）
 
         # ============================================================
         # 远程 URL 配置

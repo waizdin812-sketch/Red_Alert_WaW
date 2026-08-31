@@ -97,8 +97,8 @@ _DEFAULTS = {
     # ---- NP2 跳过菜单补丁状态 ----
     'np2_jump': False,                    # gamemd.exe 是否已打过跳过菜单补丁（后台自动检测更新）
 
-    # ---- WIKI 同步（编辑者侧 Gitee access_token）----
-    'wiki_gitee_token': '',               # 编辑者 Gitee access_token（用于 WIKI 发布上传，普通用户留空）
+    # ---- WIKI 同步（编辑者侧 Gitee 令牌，用户名写死在 config）----
+    'wiki_gitee_token': '',               # 编辑者 Gitee 私人令牌（作为 push 密码，普通用户留空）
 }
 
 

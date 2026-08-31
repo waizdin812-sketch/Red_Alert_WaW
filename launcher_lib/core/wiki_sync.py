@@ -1,205 +1,84 @@
 # -*- coding: utf-8 -*-
-"""WIKI 站点同步模块
+"""WIKI 站点同步模块（全 git 方案）
 
-实现离线 WIKI（本地 HTML 静态站点）的分发与协作编辑：
+实现离线 WIKI（本地 HTML 静态站点）的分发与协作编辑，统一使用 git：
 
 1. 下载（普通用户侧）：
    用 dulwich（纯 Python Git 库）从 Gitee 仓库 clone / pull 最新 WIKI 文件，
-   天然支持增量（git 只传输 diff），避免逐文件 HTTP 请求导致的限流。
+   天然支持增量（git 只传输 diff）。
 
 2. 上传（编辑者侧）：
-   编辑者在启动器里修改本地 WIKI 文件后，由本模块扫描改动，
-   通过 Gitee 开放 API（contents 接口）逐个文件上传（创建/更新/删除），
-   编辑者无需了解任何 git 知识。
+   编辑者在启动器里修改本地 WIKI 文件后，点击「发布更改」，
+   启动器后台用 dulwich 执行 add + commit + push，
+   与下载侧完全统一，天然拥有增量、历史与冲突检测能力。
 
 设计说明：
-   - 上传端每次只改少数文件，走 Gitee API 请求量小，合理；
-   - 下载端要拉取海量小文件，走 git（dulwich）增量，避免 API 限流；
-   - 编辑者本地改动通过“文件内容哈希清单”识别（不依赖 git 工作区状态），
-     对“直接用记事本改 html”的场景最友好。
+   - 上传与下载共用同一套 git 机制，状态天然一致，无需额外对齐；
+   - 凭证（Gitee 用户名 + 私人令牌）由编辑者首次点击「编辑」时输入，
+     保存在本地 src 配置中，不硬编码、不随启动器分发；
+   - 编辑者无需了解任何 git 知识，全程只需点击按钮。
 """
 import os
-import json
-import base64
-import urllib.request
-import urllib.parse
-import urllib.error
 import time
+import urllib.request
 
 from launcher_lib.core.logger import log_info, log_error, log_warning
-
-# 本地发布状态文件名（存放于 src 目录，避免污染 git 仓库）
-SYNC_STATE_FILENAME = 'wiki_sync_state.json'
-
-# Gitee API 基础地址
-GITEE_API_BASE = 'https://gitee.com/api/v5'
 
 # 上传时的默认提交说明
 DEFAULT_COMMIT_MESSAGE = '启动器更新 WIKI 内容'
 
-
-def _file_sha256(filepath: str) -> str:
-    """计算文件的 SHA256"""
-    import hashlib
-    h = hashlib.sha256()
-    try:
-        with open(filepath, 'rb') as f:
-            for chunk in iter(lambda: f.read(65536), b''):
-                h.update(chunk)
-        return h.hexdigest()
-    except Exception as e:
-        log_error(f'[wiki_sync.py] _file_sha256: 计算失败 {filepath} - {e}')
-        return ''
+# 提交作者/提交者标识（不影响 push 认证，仅作为 git 元数据）
+GIT_COMMITTER_NAME = 'WIKI Editor'
+GIT_COMMITTER_EMAIL = 'wiki@waw.local'
 
 
-class WikiGiteeApi:
-    """通过 Gitee API v5 的 contents 接口操作 WIKI 仓库文件。
+def _git_status_change_lists(status):
+    """从 dulwich porcelain.status 的返回对象中提取 (added, modified, deleted)。
 
-    用于编辑者侧上传：创建 / 更新 / 删除单个文件。
+    关键：dulwich 不同版本中 staged/unstaged 字典的键可能是 bytes（b'add'）
+    或 str（'add'），此处统一兼容，避免键类型不匹配导致检测不到任何改动。
     """
+    def _pick(d, *keys):
+        """从 dict 中取第一个存在的键对应的值，否则返回空列表。"""
+        if not isinstance(d, dict):
+            return []
+        for k in keys:
+            if k in d:
+                v = d[k]
+                return list(v) if v else []
+        return []
 
-    def __init__(self, owner, repo, branch='master', token=''):
-        """
-        参数:
-            owner: Gitee 仓库所有者（命名空间），如 'ccworld'
-            repo:  Gitee 仓库名，如 'waw_wiki'
-            branch: 分支名，默认 'master'
-            token: Gitee access_token（编辑者才需要，普通用户留空）
-        """
-        self.owner = owner
-        self.repo = repo
-        self.branch = branch
-        self.token = token
-        self.api_base = GITEE_API_BASE
+    def _decode(p):
+        return p.decode('utf-8', 'replace') if isinstance(p, bytes) else str(p)
 
-    # ------------------------------------------------------------------
-    # 底层 HTTP 请求
-    # ------------------------------------------------------------------
-    def _request(self, method, path, params=None):
-        """向 Gitee contents 接口发起请求，返回解析后的 JSON 字典。
+    added, modified, deleted = [], [], []
 
-        参数:
-            method: 'GET' / 'POST' / 'PUT' / 'DELETE'
-            path:   仓库内文件相对路径，如 'pages/1-xxx/index.html'
-            params: 额外表单参数（不含 access_token，会自动追加）
-        """
-        url = f'{self.api_base}/repos/{self.owner}/{self.repo}/contents/{urllib.parse.quote(path, safe="/")}'
+    for changes in (getattr(status, 'staged', None), getattr(status, 'unstaged', None)):
+        added.extend(_decode(p) for p in _pick(changes, 'add', b'add'))
+        modified.extend(_decode(p) for p in _pick(changes, 'modify', b'modify'))
+        deleted.extend(_decode(p) for p in _pick(changes, 'delete', b'delete'))
 
-        if method.upper() == 'GET':
-            query = {'ref': self.branch}
-            if self.token:
-                query['access_token'] = self.token
-            url = url + '?' + urllib.parse.urlencode(query)
-            body = None
-            headers = {'User-Agent': 'WAWLauncher/1.0'}
-        else:
-            payload = dict(params or {})
-            payload['access_token'] = self.token
-            payload['branch'] = self.branch
-            body = urllib.parse.urlencode(payload).encode('utf-8')
-            headers = {
-                'User-Agent': 'WAWLauncher/1.0',
-                'Content-Type': 'application/x-www-form-urlencoded',
-            }
+    # 未跟踪文件视为新增
+    untracked = getattr(status, 'untracked', None) or []
+    added.extend(_decode(p) for p in untracked)
 
-        req = urllib.request.Request(url, data=body, headers=headers, method=method.upper())
-        try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                raw = resp.read().decode('utf-8')
-                return json.loads(raw) if raw else {}
-        except urllib.error.HTTPError as e:
-            # 404 表示文件不存在，调用方据此判断创建还是更新
-            if e.code == 404:
-                return None
-            err_body = ''
-            try:
-                err_body = e.read().decode('utf-8', errors='replace')
-            except Exception:
-                pass
-            log_error(f'[wiki_sync.py] Gitee API {method} {path} 失败: HTTP {e.code} - {err_body[:200]}')
-            raise
-        except Exception as e:
-            log_error(f'[wiki_sync.py] Gitee API {method} {path} 异常: {e}')
-            raise
+    # 去重并保持顺序
+    return (
+        list(dict.fromkeys(added)),
+        list(dict.fromkeys(modified)),
+        list(dict.fromkeys(deleted)),
+    )
 
-    def get_file(self, path):
-        """获取文件元信息，返回 (content_bytes, sha)；不存在返回 (None, None)"""
-        data = self._request('GET', path)
-        if not data:
-            return None, None
-        content = data.get('content')
-        sha = data.get('sha')
-        if content:
-            try:
-                content_bytes = base64.b64decode(content)
-            except Exception:
-                content_bytes = b''
-        else:
-            content_bytes = b''
-        return content_bytes, sha
 
-    def create_file(self, path, content_bytes, message=DEFAULT_COMMIT_MESSAGE):
-        """新建文件"""
-        params = {
-            'content': base64.b64encode(content_bytes).decode('ascii'),
-            'message': message,
-        }
-        self._request('POST', path, params)
-        log_info(f'[wiki_sync.py] 已创建文件: {path}')
+def _make_auth_opener(username, token):
+    """构建带 HTTP Basic Auth 的 urllib opener，用于 Gitee HTTPS push 认证。
 
-    def update_file(self, path, content_bytes, sha, message=DEFAULT_COMMIT_MESSAGE):
-        """更新已有文件（需提供 sha 做乐观锁）"""
-        params = {
-            'content': base64.b64encode(content_bytes).decode('ascii'),
-            'sha': sha,
-            'message': message,
-        }
-        self._request('PUT', path, params)
-        log_info(f'[wiki_sync.py] 已更新文件: {path}')
-
-    def delete_file(self, path, sha, message=DEFAULT_COMMIT_MESSAGE):
-        """删除文件"""
-        params = {
-            'sha': sha,
-            'message': message,
-        }
-        self._request('DELETE', path, params)
-        log_info(f'[wiki_sync.py] 已删除文件: {path}')
-
-    def latest_commit(self):
-        """Return the latest remote commit summary for publish reporting."""
-        url = f'{GITEE_API_BASE}/repos/{self.owner}/{self.repo}/commits'
-        query = urllib.parse.urlencode({
-            'access_token': self.token,
-            'sha': self.branch,
-            'page': 1,
-            'per_page': 1,
-        })
-        req = urllib.request.Request(
-            f'{url}?{query}',
-            headers={'User-Agent': 'WAWLauncher/1.0'},
-            method='GET',
-        )
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            commits = json.loads(resp.read().decode('utf-8'))
-        if not commits:
-            return ''
-        commit = commits[0]
-        sha = commit.get('sha', '')[:10]
-        message = (commit.get('commit') or {}).get('message', '').splitlines()[0]
-        return f'{sha} {message}'.strip()
-
-    def upload_file(self, path, content_bytes, message=DEFAULT_COMMIT_MESSAGE):
-        """上传单个文件：自动判断是新建还是更新。
-
-        返回 'created' / 'updated'。
-        """
-        _, sha = self.get_file(path)
-        if sha:
-            self.update_file(path, content_bytes, sha, message)
-            return 'updated'
-        self.create_file(path, content_bytes, message)
-        return 'created'
+    Gitee 的 HTTPS 推送认证方式：用户名 = Gitee 账号，密码 = 私人令牌（access_token）。
+    """
+    password_mgr = urllib.request.HTTPPasswordMgrWithDefaultRealm()
+    password_mgr.add_password(None, 'https://gitee.com', username, token)
+    auth_handler = urllib.request.HTTPBasicAuthHandler(password_mgr)
+    return urllib.request.build_opener(auth_handler)
 
 
 class WikiGitSyncer:
@@ -298,6 +177,51 @@ class WikiGitSyncer:
         else:
             self.pull()
 
+    def push(self, username, token, message=DEFAULT_COMMIT_MESSAGE):
+        """提交本地所有改动并推送到远程（add + commit + push）。
+
+        参数:
+            username: Gitee 账号（用于 HTTPS Basic Auth）
+            token:    Gitee 私人令牌（作为密码）
+            message:  提交说明
+        """
+        porcelain, Repo = self._import_dulwich()
+        repo_url = self._repo_url()
+        repo = Repo(self.local_dir)
+
+        def _notify(text):
+            """向进度回调发送阶段提示（兼容单参数/双参数两种回调签名）。"""
+            cb = self.progress_callback
+            if not cb:
+                return
+            try:
+                cb(text, -1)
+            except TypeError:
+                cb(text)
+
+        # 1. 暂存所有改动（新增/修改/删除，等价 git add -A）
+        _notify('正在暂存改动 (git add)...')
+        porcelain.add(repo)
+
+        # 2. 提交
+        _notify('正在提交改动 (git commit)...')
+        author = f'{GIT_COMMITTER_NAME} <{GIT_COMMITTER_EMAIL}>'.encode('utf-8')
+        porcelain.commit(repo, message=message, author=author, committer=author)
+
+        # 3. 推送（HTTPS Basic Auth）
+        _notify('正在推送到远程 (git push)...')
+        opener = _make_auth_opener(username, token)
+        refspec = f'refs/heads/{self.branch}:refs/heads/{self.branch}'
+        porcelain.push(
+            repo,
+            remote_location=repo_url,
+            refspecs=[refspec],
+            opener=opener,
+            errstream=self._progress_stream(),
+        )
+        _notify('推送完成')
+        log_info(f'[wiki_sync.py] 已推送 WIKI 改动到 {repo_url} 分支 {self.branch}')
+
 
 class WikiSyncManager:
     """WIKI 同步门面：封装下载（pull）与发布（push）的高层流程。
@@ -315,65 +239,27 @@ class WikiSyncManager:
         self.repo = getattr(paths, 'wiki_gitee_repo', 'waw_wiki')
         self.branch = getattr(paths, 'wiki_gitee_branch', 'master')
         self.local_dir = getattr(paths, 'wiki_dir', './debug/ra2waw_recursive_dump')
-        self.state_path = os.path.join(getattr(paths, 'src_dir', './src'), SYNC_STATE_FILENAME)
-        # 硬编码 token（config 中配置，优先级高于 user_config 存储的 token）
-        self._builtin_token = getattr(paths, 'wiki_gitee_token', '')
 
     # ------------------------------------------------------------------
-    # 发布状态（文件内容哈希清单）
+    # 改动检测（基于 git status）
     # ------------------------------------------------------------------
-    def _load_state(self):
-        """读取发布状态 {相对路径: sha256}"""
-        if not os.path.exists(self.state_path):
-            return {}
-        try:
-            with open(self.state_path, 'r', encoding='utf-8') as f:
-                data = json.load(f)
-            return data.get('files', {}) if isinstance(data, dict) else {}
-        except Exception as e:
-            log_error(f'[wiki_sync.py] _load_state: 读取失败 - {e}')
-            return {}
-
-    def _save_state(self, files):
-        """保存发布状态"""
-        try:
-            os.makedirs(os.path.dirname(self.state_path), exist_ok=True)
-            with open(self.state_path, 'w', encoding='utf-8') as f:
-                json.dump({'files': files}, f, ensure_ascii=False, indent=2)
-        except Exception as e:
-            log_error(f'[wiki_sync.py] _save_state: 保存失败 - {e}')
-
-    def _collect_files(self):
-        """遍历 local_dir 下所有文件（排除 .git），返回 {相对路径: sha256}"""
-        result = {}
-        base = self.local_dir
-        if not os.path.isdir(base):
-            return result
-        for root, dirs, files in os.walk(base):
-            # 排除 .git 目录
-            dirs[:] = [d for d in dirs if d != '.git']
-            for name in files:
-                full = os.path.join(root, name)
-                rel = os.path.relpath(full, base).replace(os.sep, '/')
-                sha = _file_sha256(full)
-                if sha:
-                    result[rel] = sha
-        return result
-
     def _scan_changes(self):
-        """对比本地文件与发布状态，返回 (added, modified, deleted)"""
-        from dulwich import porcelain
-        from dulwich.repo import Repo
-        status = porcelain.status(Repo(self.local_dir))
-        decode = lambda p: p.decode('utf-8', 'replace') if isinstance(p, bytes) else str(p)
-        added, modified, deleted = [], [], []
-        added.extend(decode(p) for p in (status.untracked or []))
-        for changes in (status.staged or {}, status.unstaged or {}):
-            if isinstance(changes, dict):
-                added.extend(decode(p) for p in changes.get('add', []))
-                modified.extend(decode(p) for p in changes.get('modify', []))
-                deleted.extend(decode(p) for p in changes.get('delete', []))
-        return added, modified, deleted, {}
+        """基于 git status 检测工作树改动，返回 (added, modified, deleted)。
+
+        兼容 dulwich 不同版本中 staged/unstaged 键为 bytes 或 str 的情况。
+        本地不是 git 仓库时返回空列表（由调用方决定后续处理）。
+        """
+        if not os.path.isdir(os.path.join(self.local_dir, '.git')):
+            return [], [], []
+        try:
+            from dulwich import porcelain
+            from dulwich.repo import Repo
+            status = porcelain.status(Repo(self.local_dir))
+            added, modified, deleted = _git_status_change_lists(status)
+            return added, modified, deleted
+        except Exception as e:
+            log_warning(f'[wiki_sync.py] _scan_changes: git status 检测失败 - {e}')
+            return [], [], []
 
     # ------------------------------------------------------------------
     # 下载（pull）
@@ -443,151 +329,54 @@ class WikiSyncManager:
     # ------------------------------------------------------------------
     # 发布（push）
     # ------------------------------------------------------------------
-    def push(self, token, message=DEFAULT_COMMIT_MESSAGE, progress_callback=None):
-        """发布本地改动（Gitee API 上传）。
+    def push(self, username, token, message=DEFAULT_COMMIT_MESSAGE, progress_callback=None):
+        """发布本地改动（git add + commit + push）。
 
         参数:
-            token: Gitee access_token（编辑者提供）
-            message: 提交说明
+            username: Gitee 账号
+            token:    Gitee 私人令牌（作为 push 密码）
+            message:  提交说明
         返回 (bool, str, dict)：是否成功、结果描述、统计信息。
         """
-        if not token:
-            return False, '未配置 Gitee access_token，无法发布', {}
+        if not username or not token:
+            return False, '未配置 Gitee 账号和令牌，无法发布', {}
 
-        added, modified, deleted, local_files = self._scan_changes()
+        added, modified, deleted = self._scan_changes()
         total = len(added) + len(modified) + len(deleted)
-        # 以 Git 工作树为最终依据，避免旧的哈希状态文件导致漏报改动。
-        if os.path.isdir(os.path.join(self.local_dir, '.git')):
-            try:
-                from dulwich import porcelain
-                from dulwich.repo import Repo
-                git_status = porcelain.status(Repo(self.local_dir))
-                decode = lambda p: p.decode('utf-8', 'replace') if isinstance(p, bytes) else str(p)
-                untracked = list(git_status.untracked or [])
-                staged = git_status.staged or {}
-                unstaged = git_status.unstaged or {}
-                # dulwich 返回 {'add'/'modify'/'delete': [路径]} 分类字典。
-                staged_add = list(staged.get('add', [])) if isinstance(staged, dict) else []
-                staged_mod = list(staged.get('modify', [])) if isinstance(staged, dict) else []
-                staged_del = list(staged.get('delete', [])) if isinstance(staged, dict) else []
-                unstaged_add = list(unstaged.get('add', [])) if isinstance(unstaged, dict) else []
-                unstaged_mod = list(unstaged.get('modify', [])) if isinstance(unstaged, dict) else []
-                unstaged_del = list(unstaged.get('delete', [])) if isinstance(unstaged, dict) else []
-                added = [decode(p) for p in untracked + staged_add + unstaged_add]
-                modified = [decode(p) for p in staged_mod + unstaged_mod]
-                deleted = [decode(p) for p in staged_del + unstaged_del]
-                total = len(added) + len(modified) + len(deleted)
-                if total:
-                    log_info(f'[wiki_sync.py] push: Git 检测到改动 added={added}, modified={modified}, deleted={deleted}', force=True)
-            except Exception as e:
-                log_warning(f'[wiki_sync.py] push: Git 状态检测失败，继续使用哈希状态: {e}')
+        if total:
+            log_info(f'[wiki_sync.py] push: 检测到改动 added={len(added)}, modified={len(modified)}, deleted={len(deleted)}', force=True)
         if total == 0:
             return True, '没有检测到改动，无需发布', {'added': 0, 'modified': 0, 'deleted': 0}
 
-        api = WikiGiteeApi(self.owner, self.repo, self.branch, token)
+        if not os.path.isdir(os.path.join(self.local_dir, '.git')):
+            return False, '本地 WIKI 不是有效的 git 仓库，请先同步最新内容。', {'added': 0, 'modified': 0, 'deleted': 0}
 
-        stat = {'added': 0, 'modified': 0, 'deleted': 0, 'failed': 0}
-        errors = []
-        done = 0
-
-        def emit(message):
-            percent = int(done * 100 / total) if total else 100
-            log_info(f'[wiki_sync.py] push: {message} ({percent}%)', force=True)
-            if progress_callback:
-                try:
-                    progress_callback(message, percent)
-                except TypeError:
-                    progress_callback(message)
-
-        # 新增
-        for path in added:
-            full = os.path.join(self.local_dir, path.replace('/', os.sep))
-            try:
-                with open(full, 'rb') as f:
-                    content = f.read()
-                emit(f'正在处理文件: {path}')
-                api.upload_file(path, content, message)
-                stat['added'] += 1
-            except Exception as e:
-                stat['failed'] += 1
-                errors.append(f'{path}: {e}')
-                log_error(f'[wiki_sync.py] push 新增失败 {path}: {e}')
-            finally:
-                done += 1
-
-        # 修改
-        for path in modified:
-            full = os.path.join(self.local_dir, path.replace('/', os.sep))
-            try:
-                with open(full, 'rb') as f:
-                    content = f.read()
-                emit(f'正在处理文件: {path}')
-                api.upload_file(path, content, message)
-                stat['modified'] += 1
-            except Exception as e:
-                stat['failed'] += 1
-                errors.append(f'{path}: {e}')
-                log_error(f'[wiki_sync.py] push 更新失败 {path}: {e}')
-            finally:
-                done += 1
-
-        # 删除
-        for path in deleted:
-            try:
-                emit(f'正在处理文件: {path}')
-                _, sha = api.get_file(path)
-                if sha:
-                    api.delete_file(path, sha, message)
-                stat['deleted'] += 1
-            except Exception as e:
-                stat['failed'] += 1
-                errors.append(f'{path}: {e}')
-                log_error(f'[wiki_sync.py] push 删除失败 {path}: {e}')
-            finally:
-                done += 1
-
-        # 无论是否全部成功，只要没有失败，就更新本地发布状态
-        if progress_callback:
-            try:
-                progress_callback('发布处理完成', 100)
-            except TypeError:
-                progress_callback('发布处理完成')
-
-        if stat['failed'] == 0:
-            # 本地 git 状态也强制同步到远程（保持 git 仓库干净）
-            self._reset_local_git()
-            try:
-                commit_info = api.latest_commit()
-                if commit_info:
-                    log_info(f'[wiki_sync.py] push: latest commit {commit_info}', force=True)
-            except Exception as e:
-                commit_info = ''
-                log_warning(f'[wiki_sync.py] push: failed to read commit log: {e}')
-
-        desc = f"新增 {stat['added']}，修改 {stat['modified']}，删除 {stat['deleted']}"
-        if stat['failed'] == 0 and commit_info:
-            desc += f'，最新提交 {commit_info}'
-        if stat['failed'] > 0:
-            desc += f"，失败 {stat['failed']}"
-            return False, desc + '\n' + '\n'.join(errors[:5]), stat
-        return True, '发布成功：' + desc, stat
-
-    def _reset_local_git(self):
-        """发布成功后，把本地 git 仓库强制同步到远程，保持状态一致。"""
         try:
-            syncer = WikiGitSyncer(self.owner, self.repo, self.branch, self.local_dir)
-            syncer.pull()
+            if progress_callback:
+                progress_callback(f'检测到 {total} 处改动，正在提交并推送...')
+            syncer = WikiGitSyncer(self.owner, self.repo, self.branch, self.local_dir, progress_callback)
+            syncer.push(username, token, message)
+        except ImportError:
+            return False, '缺少 dulwich 库，无法发布 WIKI（请安装 dulwich）', {'added': 0, 'modified': 0, 'deleted': 0}
         except Exception as e:
-            log_warning(f'[wiki_sync.py] _reset_local_git: 本地 git 同步失败（不影响发布结果）- {e}')
+            log_error(f'[wiki_sync.py] push: {e}')
+            return False, f'发布 WIKI 失败：{e}', {'added': 0, 'modified': 0, 'deleted': 0}
+
+        desc = f"新增 {len(added)}，修改 {len(modified)}，删除 {len(deleted)}"
+        return True, '发布成功：' + desc, {'added': len(added), 'modified': len(modified), 'deleted': len(deleted)}
 
     def has_token(self):
-        """是否已配置编辑者 token（优先使用 config 硬编码）"""
-        return bool(self._builtin_token or self.user_config.get('wiki_gitee_token', ''))
+        """是否已配置编辑者令牌"""
+        return bool(self.get_token())
+
+    def get_username(self):
+        """获取 Gitee 账号（写死在 config，push 认证时的用户名）"""
+        return getattr(self.paths, 'wiki_gitee_username', self.owner)
 
     def get_token(self):
-        """获取 token：优先返回 config 硬编码，其次 user_config 存储的"""
-        return self._builtin_token or self.user_config.get('wiki_gitee_token', '')
+        return self.user_config.get('wiki_gitee_token', '')
 
     def set_token(self, token):
+        """保存编辑者 Gitee 私人令牌到本地用户配置"""
         self.user_config.set('wiki_gitee_token', token)
         self.user_config.save()
