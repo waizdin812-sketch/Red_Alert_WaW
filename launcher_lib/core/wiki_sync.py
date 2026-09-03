@@ -54,9 +54,14 @@ def _git_status_change_lists(status):
     added, modified, deleted = [], [], []
 
     for changes in (getattr(status, 'staged', None), getattr(status, 'unstaged', None)):
-        added.extend(_decode(p) for p in _pick(changes, 'add', b'add'))
-        modified.extend(_decode(p) for p in _pick(changes, 'modify', b'modify'))
-        deleted.extend(_decode(p) for p in _pick(changes, 'delete', b'delete'))
+        if isinstance(changes, dict):
+            added.extend(_decode(p) for p in _pick(changes, 'add', b'add'))
+            modified.extend(_decode(p) for p in _pick(changes, 'modify', b'modify'))
+            deleted.extend(_decode(p) for p in _pick(changes, 'delete', b'delete'))
+        else:
+            # dulwich 0.24.x 返回 unstaged 为文件路径列表；这些都是
+            # 工作区修改，不能被当作空状态忽略。
+            modified.extend(_decode(p) for p in (changes or []))
 
     # 未跟踪文件视为新增
     untracked = getattr(status, 'untracked', None) or []
@@ -210,13 +215,14 @@ class WikiGitSyncer:
 
         # 3. 推送（HTTPS Basic Auth）
         _notify('正在推送到远程 (git push)...')
-        opener = _make_auth_opener(username, token)
         refspec = f'refs/heads/{self.branch}:refs/heads/{self.branch}'
+        # 通过 dulwich 自身的 HTTP 客户端传递凭据，不依赖用户安装系统 Git。
         porcelain.push(
             repo,
             remote_location=repo_url,
             refspecs=[refspec],
-            opener=opener,
+            username=username,
+            password=token,
             errstream=self._progress_stream(),
         )
         _notify('推送完成')
@@ -239,6 +245,10 @@ class WikiSyncManager:
         self.repo = getattr(paths, 'wiki_gitee_repo', 'waw_wiki')
         self.branch = getattr(paths, 'wiki_gitee_branch', 'master')
         self.local_dir = getattr(paths, 'wiki_dir', './debug/ra2waw_recursive_dump')
+        log_info(
+            f'[wiki_sync.py] WikiSyncManager初始化: cwd={os.getcwd()!r} '
+            f'local_dir={self.local_dir!r} abs_local_dir={os.path.abspath(self.local_dir)!r}',
+            force=True)
 
     # ------------------------------------------------------------------
     # 改动检测（基于 git status）
@@ -285,9 +295,27 @@ class WikiSyncManager:
                 from dulwich import porcelain
                 from dulwich.repo import Repo
                 status = porcelain.status(Repo(self.local_dir))
-                staged = list(status.staged or [])
-                unstaged = list(status.unstaged or [])
+                # dulwich 返回的 staged/unstaged 是按 add/modify/delete
+                # 分类的字典，不能直接 list(dict)，否则空状态会被误判为
+                # 3 个改动（字典键本身）。
+                def _status_files(changes):
+                    if not isinstance(changes, dict):
+                        return list(changes or [])
+                    files = []
+                    for paths in changes.values():
+                        files.extend(paths or [])
+                    return files
+                staged = _status_files(status.staged)
+                unstaged = _status_files(status.unstaged)
                 untracked = list(status.untracked or [])
+                log_info(
+                    f'[wiki_sync.py] pull: status仓库={os.path.abspath(self.local_dir)!r} '
+                    f'staged={staged!r} unstaged={unstaged!r} untracked={untracked!r}',
+                    force=True)
+            else:
+                log_warning(
+                    f'[wiki_sync.py] pull: 未找到Git仓库 '
+                    f'local_dir={self.local_dir!r} abs={os.path.abspath(self.local_dir)!r}')
             has_local_changes = bool(staged or unstaged or untracked)
             if has_local_changes:
                 detail = f'暂存 {len(staged)}，未暂存 {len(unstaged)}，未跟踪 {len(untracked)}'
