@@ -32,6 +32,15 @@ GIT_COMMITTER_NAME = 'WIKI Editor'
 GIT_COMMITTER_EMAIL = 'wiki@waw.local'
 
 
+class WikiPushConflict(Exception):
+    """Raised before creating a local commit when the remote branch moved."""
+
+    def __init__(self, remote_ref, local_ref):
+        self.remote_ref = remote_ref
+        self.local_ref = local_ref
+        super().__init__(remote_ref, local_ref)
+
+
 def _git_status_change_lists(status):
     """从 dulwich porcelain.status 的返回对象中提取 (added, modified, deleted)。
 
@@ -98,6 +107,14 @@ def _filter_line_ending_only_changes(repo, paths):
         except (OSError, KeyError, UnicodeError):
             result.append(path)
     return result
+
+
+def _get_ref(repo, ref_name):
+    """Return a ref value, supporting dulwich refs containers without get()."""
+    try:
+        return repo.refs[ref_name]
+    except KeyError:
+        return None
 
 
 def _make_auth_opener(username, token):
@@ -219,6 +236,17 @@ class WikiGitSyncer:
         repo_url = self._repo_url()
         repo = Repo(self.local_dir)
 
+        # Refresh the remote-tracking ref before touching the worktree.  Without
+        # this preflight, add/commit creates a local commit against a stale
+        # base, and a rejected push leaves that commit behind for the next pull.
+        porcelain.fetch(repo, remote_location=repo_url,
+                        errstream=self._progress_stream())
+        local_ref = repo.head()
+        remote_ref_name = f'refs/remotes/origin/{self.branch}'.encode('utf-8')
+        remote_ref = _get_ref(repo, remote_ref_name)
+        if remote_ref and local_ref and remote_ref != local_ref:
+            raise WikiPushConflict(remote_ref, local_ref)
+
         def _notify(text):
             """向进度回调发送阶段提示（兼容单参数/双参数两种回调签名）。"""
             cb = self.progress_callback
@@ -317,10 +345,12 @@ class WikiSyncManager:
             before_commit = self._local_head()
             # 检查本地是否有未发布的改动
             staged = unstaged = untracked = []
+            has_unpublished_commit = False
             if check_local_changes and os.path.isdir(os.path.join(self.local_dir, '.git')):
                 from dulwich import porcelain
                 from dulwich.repo import Repo
-                status = porcelain.status(Repo(self.local_dir))
+                repo = Repo(self.local_dir)
+                status = porcelain.status(repo)
                 # dulwich 返回的 staged/unstaged 是按 add/modify/delete
                 # 分类的字典，不能直接 list(dict)，否则空状态会被误判为
                 # 3 个改动（字典键本身）。
@@ -334,16 +364,28 @@ class WikiSyncManager:
                 staged = _status_files(status.staged)
                 unstaged = _status_files(status.unstaged)
                 untracked = list(status.untracked or [])
-                unstaged = _filter_line_ending_only_changes(Repo(self.local_dir), unstaged)
+                unstaged = _filter_line_ending_only_changes(repo, unstaged)
+                remote_ref_name = f'refs/remotes/origin/{self.branch}'.encode('utf-8')
+                remote_ref = _get_ref(repo, remote_ref_name)
+                local_ref = repo.head()
+                has_unpublished_commit = bool(
+                    remote_ref and local_ref and local_ref != remote_ref)
                 log_info(
                     f'[wiki_sync.py] pull: status仓库={os.path.abspath(self.local_dir)!r} '
-                    f'staged={staged!r} unstaged={unstaged!r} untracked={untracked!r}',
+                    f'staged={staged!r} unstaged={unstaged!r} untracked={untracked!r} '
+                    f'has_unpublished_commit={has_unpublished_commit}',
                     force=True)
             else:
                 log_warning(
                     f'[wiki_sync.py] pull: 未找到Git仓库 '
                     f'local_dir={self.local_dir!r} abs={os.path.abspath(self.local_dir)!r}')
             has_local_changes = bool(staged or unstaged or untracked)
+            if has_unpublished_commit:
+                log_warning('[wiki_sync.py] pull: 检测到未发布的本地提交，跳过同步以保护内容')
+                return False, (
+                    '检测到未发布的本地 WIKI 提交，已跳过同步以保护本地内容。\n'
+                    '请先备份本地 WIKI 目录中的修改，再同步最新版本并重新应用修改。'
+                )
             if has_local_changes:
                 detail = f'暂存 {len(staged)}，未暂存 {len(unstaged)}，未跟踪 {len(untracked)}'
                 log_warning(f'[wiki_sync.py] pull: 本地有未发布改动（{detail}），跳过同步以保护本地内容')
@@ -413,9 +455,23 @@ class WikiSyncManager:
             syncer.push(username, token, message)
         except ImportError:
             return False, '缺少 dulwich 库，无法发布 WIKI（请安装 dulwich）', {'added': 0, 'modified': 0, 'deleted': 0}
+        except WikiPushConflict as e:
+            old_ref = e.remote_ref.decode('ascii', 'replace')
+            new_ref = e.local_ref.decode('ascii', 'replace')
+            raw_error = (f'远程 WIKI 分支已发生变化，当前提交无法直接推送。'
+                         f'远程引用={old_ref[:8]}，本地引用={new_ref[:8]}。'
+                         '请先同步最新版本并重新应用本地修改后再发布。')
+            log_error(f'[wiki_sync.py] push: remote changed {old_ref} != {new_ref}')
+            return False, f'发布 WIKI 失败：{raw_error}', {'added': 0, 'modified': 0, 'deleted': 0}
         except Exception as e:
-            log_error(f'[wiki_sync.py] push: {e}')
-            return False, f'发布 WIKI 失败：{e}', {'added': 0, 'modified': 0, 'deleted': 0}
+            raw_error = str(e)
+            if len(e.args) == 2 and all(isinstance(v, bytes) for v in e.args):
+                old_ref, new_ref = (v.decode('ascii', 'replace') for v in e.args)
+                raw_error = (f'远程 WIKI 分支已发生变化，当前提交无法直接推送。'
+                             f'远程引用={old_ref[:8]}，本地引用={new_ref[:8]}。'
+                             '请先同步最新版本并重新应用本地修改后再发布。')
+            log_error(f'[wiki_sync.py] push: {e!r} -> {raw_error}')
+            return False, f'发布 WIKI 失败：{raw_error}', {'added': 0, 'modified': 0, 'deleted': 0}
 
         desc = f"新增 {len(added)}，修改 {len(modified)}，删除 {len(deleted)}"
         return True, '发布成功：' + desc, {'added': len(added), 'modified': len(modified), 'deleted': len(deleted)}

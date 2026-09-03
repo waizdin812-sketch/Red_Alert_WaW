@@ -1445,7 +1445,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                     if m:
                         percent = int(m.group(1))
                     self._wiki_sync_progress.emit(message, percent)
-                ok, msg = self.wiki_sync.pull(progress_callback=progress)
+                # Preserve editor changes if the editor is resolving a
+                # publish conflict; the manager will not reset in that case.
+                ok, msg = self.wiki_sync.pull(
+                    progress_callback=progress, check_local_changes=True)
             except Exception as e:
                 msg = str(e)
             finally:
@@ -1725,7 +1728,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         def _worker():
             ok, msg = False, ''
             try:
-                ok, msg = self.wiki_sync.pull()
+                ok, msg = self.wiki_sync.pull(check_local_changes=True)
                 if ok:
                     log_info(f'[WAWlauncher.py] _auto_wiki_pull_if_cloned: WIKI 静默更新完成 - {msg}')
                 else:
