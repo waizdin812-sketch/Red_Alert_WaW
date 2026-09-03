@@ -75,6 +75,31 @@ def _git_status_change_lists(status):
     )
 
 
+def _filter_line_ending_only_changes(repo, paths):
+    """Remove worktree paths differing from the index only by line endings."""
+    try:
+        index = repo.open_index()
+    except Exception:
+        return paths
+    result = []
+    for path in paths:
+        raw_path = path.encode('utf-8') if isinstance(path, str) else path
+        try:
+            entry = index[raw_path]
+        except KeyError:
+            result.append(path)
+            continue
+        try:
+            with open(os.path.join(repo.path, raw_path.decode('utf-8')), 'rb') as stream:
+                worktree = stream.read()
+            indexed = repo[entry.sha].data
+            if worktree.replace(b'\r\n', b'\n') != indexed.replace(b'\r\n', b'\n'):
+                result.append(path)
+        except (OSError, KeyError, UnicodeError):
+            result.append(path)
+    return result
+
+
 def _make_auth_opener(username, token):
     """构建带 HTTP Basic Auth 的 urllib opener，用于 Gitee HTTPS push 认证。
 
@@ -266,6 +291,7 @@ class WikiSyncManager:
             from dulwich.repo import Repo
             status = porcelain.status(Repo(self.local_dir))
             added, modified, deleted = _git_status_change_lists(status)
+            modified = _filter_line_ending_only_changes(Repo(self.local_dir), modified)
             return added, modified, deleted
         except Exception as e:
             log_warning(f'[wiki_sync.py] _scan_changes: git status 检测失败 - {e}')
@@ -274,7 +300,7 @@ class WikiSyncManager:
     # ------------------------------------------------------------------
     # 下载（pull）
     # ------------------------------------------------------------------
-    def pull(self, progress_callback=None):
+    def pull(self, progress_callback=None, check_local_changes=False):
         """同步最新 WIKI 内容（dulwich clone / pull）。
 
         pull 前先检查本地是否有未发布的改动：
@@ -291,7 +317,7 @@ class WikiSyncManager:
             before_commit = self._local_head()
             # 检查本地是否有未发布的改动
             staged = unstaged = untracked = []
-            if os.path.isdir(os.path.join(self.local_dir, '.git')):
+            if check_local_changes and os.path.isdir(os.path.join(self.local_dir, '.git')):
                 from dulwich import porcelain
                 from dulwich.repo import Repo
                 status = porcelain.status(Repo(self.local_dir))
@@ -308,6 +334,7 @@ class WikiSyncManager:
                 staged = _status_files(status.staged)
                 unstaged = _status_files(status.unstaged)
                 untracked = list(status.untracked or [])
+                unstaged = _filter_line_ending_only_changes(Repo(self.local_dir), unstaged)
                 log_info(
                     f'[wiki_sync.py] pull: status仓库={os.path.abspath(self.local_dir)!r} '
                     f'staged={staged!r} unstaged={unstaged!r} untracked={untracked!r}',
