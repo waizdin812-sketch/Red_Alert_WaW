@@ -254,6 +254,36 @@ class MusicMixin:
         """Extract playable MP3 files from music.mix into the launcher cache."""
         return [track['path'] for track in self._discover_today_music_tracks()]
 
+    def _discover_default_music_tracks(self):
+        """Discover bundled music under ``src/music`` as a local fallback.
+
+        The bundled directory contains the game's country themes (and a
+        ``sound`` subdirectory with short UI effects).  UI effects are not
+        suitable for the background music player, so that directory is
+        intentionally skipped.
+        """
+        music_dir = Path(self.realpath) / 'src' / 'music'
+        if not music_dir.is_dir():
+            return []
+        tracks = []
+        playable = {'.mp3', '.wav', '.ogg', '.m4a', '.flac'}
+        try:
+            files = sorted(
+                path for path in music_dir.rglob('*')
+                if path.is_file()
+                and path.suffix.lower() in playable
+                and path.parent.name.lower() != 'sound')
+            for path in files:
+                name = path.name
+                tracks.append({
+                    'name': name,
+                    'title': self._music_track_title_from_name(name),
+                    'path': str(path),
+                })
+        except OSError as exc:
+            log_warning(f'[music_mixin.py] bundled music scan failed: {exc}')
+        return tracks
+
     def _discover_today_music_tracks(self):
         """Extract playable MP3 files from music.mix into the launcher cache."""
         mix_path = os.path.join(self.realpath, 'music.mix')
@@ -304,10 +334,10 @@ class MusicMixin:
 
             with open(manifest_path, 'w', encoding='utf-8') as manifest_file:
                 json.dump({'source': source, 'tracks': tracks}, manifest_file, ensure_ascii=False)
-            return tracks
+            return tracks or self._discover_default_music_tracks()
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             log_warning(f'[music_mixin.py] music.mix load failed: {exc}')
-            return []
+            return self._discover_default_music_tracks()
 
     def _replace_today_music_playlist(self):
         tracks = self._discover_today_music_tracks()
