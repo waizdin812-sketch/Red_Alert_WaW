@@ -5,6 +5,7 @@
 """
 import os
 import filecmp
+import json
 import logging
 import threading
 import urllib.request
@@ -229,23 +230,47 @@ class MusicMixin:
         self.user_config.save_if_dirty()
 
     def _discover_today_music_files(self):
-        """Scan all music subfolders except sound for playable files."""
-        root = os.path.join(self.realpath, 'src', 'music')
-        extensions = {'.mp3', '.wav', '.ogg', '.flac', '.m4a', '.aac'}
-        files = []
+        """Extract playable MP3 files from music.mix into the launcher cache."""
+        mix_path = os.path.join(self.realpath, 'music.mix')
+        temp_dir = getattr(getattr(self, 'paths', None), 'temp_dir', '.temp')
+        cache_dir = os.path.join(self.realpath, temp_dir, 'music_mix')
+        manifest_path = os.path.join(cache_dir, 'manifest.json')
         try:
-            for folder, _dirs, names in os.walk(root):
-                rel_parts = os.path.relpath(folder, root).split(os.sep)
-                if any(part.casefold() == 'sound' for part in rel_parts):
+            stat = os.stat(mix_path)
+            source = {'size': stat.st_size, 'mtime_ns': stat.st_mtime_ns}
+            if os.path.isfile(manifest_path):
+                with open(manifest_path, 'r', encoding='utf-8') as manifest_file:
+                    manifest = json.load(manifest_file)
+                names = manifest.get('files', [])
+                if (manifest.get('source') == source and names
+                        and all(os.path.isfile(os.path.join(cache_dir, name))
+                                for name in names)):
+                    return [os.path.join(cache_dir, name) for name in names]
+
+            from launcher_lib.utils.basereader import MixReader
+
+            reader = MixReader(open(mix_path, 'rb').read())
+            os.makedirs(cache_dir, exist_ok=True)
+            names = []
+            for entry in reader.entries:
+                data = reader.read(entry)
+                # MPEG audio frames start with 0xFFE; reject non-MP3 MIX entries.
+                if len(data) < 2 or data[0] != 0xff or data[1] & 0xe0 != 0xe0:
                     continue
-                for name in sorted(names, key=str.casefold):
-                    path = os.path.join(folder, name)
-                    if os.path.splitext(name)[1].casefold() in extensions:
-                        files.append(path)
-            files.sort(key=lambda path: os.path.relpath(path, root).casefold())
-        except OSError as exc:
-            log_warning(f'[music_mixin.py] music scan failed: {exc}')
-        return files
+                name = f'{entry.hash:08X}.mp3'
+                destination = os.path.join(cache_dir, name)
+                temporary = destination + '.part'
+                with open(temporary, 'wb') as output:
+                    output.write(data)
+                os.replace(temporary, destination)
+                names.append(name)
+
+            with open(manifest_path, 'w', encoding='utf-8') as manifest_file:
+                json.dump({'source': source, 'files': names}, manifest_file)
+            return [os.path.join(cache_dir, name) for name in names]
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            log_warning(f'[music_mixin.py] music.mix load failed: {exc}')
+            return []
 
     def _replace_today_music_playlist(self):
         files = self._discover_today_music_files()
