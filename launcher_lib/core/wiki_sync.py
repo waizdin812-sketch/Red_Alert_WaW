@@ -19,6 +19,7 @@
    - 编辑者无需了解任何 git 知识，全程只需点击按钮。
 """
 import os
+import subprocess
 import time
 import urllib.request
 
@@ -115,6 +116,24 @@ def _get_ref(repo, ref_name):
         return repo.refs[ref_name]
     except KeyError:
         return None
+
+
+def _is_ancestor(repo, ancestor, descendant):
+    """Return whether ancestor is reachable from descendant."""
+    pending = [descendant]
+    visited = set()
+    while pending:
+        commit_id = pending.pop()
+        if commit_id in visited:
+            continue
+        if commit_id == ancestor:
+            return True
+        visited.add(commit_id)
+        try:
+            pending.extend(repo[commit_id].parents)
+        except KeyError:
+            return False
+    return False
 
 
 def _make_auth_opener(username, token):
@@ -224,7 +243,8 @@ class WikiGitSyncer:
         else:
             self.pull()
 
-    def push(self, username, token, message=DEFAULT_COMMIT_MESSAGE):
+    def push(self, username, token, message=DEFAULT_COMMIT_MESSAGE,
+             create_commit=True):
         """提交本地所有改动并推送到远程（add + commit + push）。
 
         参数:
@@ -244,7 +264,8 @@ class WikiGitSyncer:
         local_ref = repo.head()
         remote_ref_name = f'refs/remotes/origin/{self.branch}'.encode('utf-8')
         remote_ref = _get_ref(repo, remote_ref_name)
-        if remote_ref and local_ref and remote_ref != local_ref:
+        if (remote_ref and local_ref and remote_ref != local_ref
+                and not _is_ancestor(repo, remote_ref, local_ref)):
             raise WikiPushConflict(remote_ref, local_ref)
 
         def _notify(text):
@@ -257,14 +278,15 @@ class WikiGitSyncer:
             except TypeError:
                 cb(text)
 
-        # 1. 暂存所有改动（新增/修改/删除，等价 git add -A）
-        _notify('正在暂存改动 (git add)...')
-        porcelain.add(repo)
+        if create_commit:
+            # 1. 暂存所有改动（新增/修改/删除，等价 git add -A）
+            _notify('正在暂存改动 (git add)...')
+            porcelain.add(repo)
 
-        # 2. 提交
-        _notify('正在提交改动 (git commit)...')
-        author = f'{GIT_COMMITTER_NAME} <{GIT_COMMITTER_EMAIL}>'.encode('utf-8')
-        porcelain.commit(repo, message=message, author=author, committer=author)
+            # 2. 提交
+            _notify('正在提交改动 (git commit)...')
+            author = f'{GIT_COMMITTER_NAME} <{GIT_COMMITTER_EMAIL}>'.encode('utf-8')
+            porcelain.commit(repo, message=message, author=author, committer=author)
 
         # 3. 推送（HTTPS Basic Auth）
         _notify('正在推送到远程 (git push)...')
@@ -278,6 +300,18 @@ class WikiGitSyncer:
             password=token,
             errstream=self._progress_stream(),
         )
+        # Keep the local remote-tracking ref in sync immediately.  dulwich's
+        # push does not consistently update it (unlike command-line git).
+        pushed_ref = repo.head()
+        if pushed_ref:
+            repo.refs[remote_ref_name] = pushed_ref
+        # dulwich push does not update the local remote-tracking ref. Refresh
+        # it so a successful publish is immediately reflected by origin/<branch>.
+        try:
+            porcelain.fetch(repo, remote_location=repo_url,
+                            errstream=self._progress_stream())
+        except Exception as e:
+            log_warning(f'[wiki_sync.py] push: 刷新远端跟踪引用失败 - {e}')
         _notify('推送完成')
         log_info(f'[wiki_sync.py] 已推送 WIKI 改动到 {repo_url} 分支 {self.branch}')
 
@@ -381,11 +415,43 @@ class WikiSyncManager:
                     f'local_dir={self.local_dir!r} abs={os.path.abspath(self.local_dir)!r}')
             has_local_changes = bool(staged or unstaged or untracked)
             if has_unpublished_commit:
-                log_warning('[wiki_sync.py] pull: 检测到未发布的本地提交，跳过同步以保护内容')
-                return False, (
-                    '检测到未发布的本地 WIKI 提交，已跳过同步以保护本地内容。\n'
-                    '请先备份本地 WIKI 目录中的修改，再同步最新版本并重新应用修改。'
-                )
+                syncer = WikiGitSyncer(
+                    self.owner, self.repo, self.branch, self.local_dir,
+                    progress_callback)
+                if progress_callback:
+                    progress_callback('正在合并本地提交与远程最新版本...')
+                from dulwich import porcelain
+                porcelain.fetch(
+                    repo, remote_location=syncer._repo_url(),
+                    errstream=syncer._progress_stream())
+                remote_ref = _get_ref(repo, remote_ref_name)
+                local_ref = repo.head()
+                # The cached remote ref used above may be stale.  A fetch can
+                # reveal that the local commit was already published, so do
+                # not ask the user to publish it again in that case.
+                if remote_ref and local_ref == remote_ref and not has_local_changes:
+                    return True, 'WIKI 已是最新版本（本地提交已同步）'
+                if remote_ref and local_ref != remote_ref:
+                    env = os.environ.copy()
+                    env.update({
+                        'GIT_COMMITTER_NAME': GIT_COMMITTER_NAME,
+                        'GIT_COMMITTER_EMAIL': GIT_COMMITTER_EMAIL,
+                    })
+                    result = subprocess.run(
+                        ['git', '-C', self.local_dir, 'rebase',
+                         remote_ref_name.decode('ascii')],
+                        capture_output=True, text=True, encoding='utf-8',
+                        errors='replace', env=env)
+                    if result.returncode:
+                        detail = (result.stderr or result.stdout).strip()
+                        subprocess.run(
+                            ['git', '-C', self.local_dir, 'rebase', '--abort'],
+                            capture_output=True, text=True, encoding='utf-8',
+                            errors='replace', env=env)
+                        return False, (
+                            '本地提交与远程版本存在文件冲突，已撤销自动合并以保护内容。\n'
+                            f'{detail}\n请处理冲突后再次点击“发布更改”。')
+                return True, '已合并本地提交与远程最新版本，请点击“发布更改”完成发布。'
             if has_local_changes:
                 detail = f'暂存 {len(staged)}，未暂存 {len(unstaged)}，未跟踪 {len(untracked)}'
                 log_warning(f'[wiki_sync.py] pull: 本地有未发布改动（{detail}），跳过同步以保护本地内容')
@@ -442,17 +508,32 @@ class WikiSyncManager:
         total = len(added) + len(modified) + len(deleted)
         if total:
             log_info(f'[wiki_sync.py] push: 检测到改动 added={len(added)}, modified={len(modified)}, deleted={len(deleted)}', force=True)
-        if total == 0:
-            return True, '没有检测到改动，无需发布', {'added': 0, 'modified': 0, 'deleted': 0}
 
         if not os.path.isdir(os.path.join(self.local_dir, '.git')):
             return False, '本地 WIKI 不是有效的 git 仓库，请先同步最新内容。', {'added': 0, 'modified': 0, 'deleted': 0}
 
+        has_unpublished_commit = False
+        if total == 0:
+            try:
+                from dulwich.repo import Repo
+                repo = Repo(self.local_dir)
+                remote_ref_name = f'refs/remotes/origin/{self.branch}'.encode('utf-8')
+                remote_ref = _get_ref(repo, remote_ref_name)
+                has_unpublished_commit = bool(
+                    remote_ref and repo.head() != remote_ref)
+            except Exception as e:
+                log_warning(f'[wiki_sync.py] push: 检查本地提交失败 - {e}')
+        if total == 0 and not has_unpublished_commit:
+            return True, '没有检测到改动，无需发布', {'added': 0, 'modified': 0, 'deleted': 0}
+
         try:
             if progress_callback:
-                progress_callback(f'检测到 {total} 处改动，正在提交并推送...')
+                if total:
+                    progress_callback(f'检测到 {total} 处改动，正在提交并推送...')
+                else:
+                    progress_callback('正在推送已合并的本地提交...')
             syncer = WikiGitSyncer(self.owner, self.repo, self.branch, self.local_dir, progress_callback)
-            syncer.push(username, token, message)
+            syncer.push(username, token, message, create_commit=bool(total))
         except ImportError:
             return False, '缺少 dulwich 库，无法发布 WIKI（请安装 dulwich）', {'added': 0, 'modified': 0, 'deleted': 0}
         except WikiPushConflict as e:
