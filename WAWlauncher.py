@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 import time
 # === 启动耗时统计：记录程序入口时间 ===
 _launch_start_time = time.time()
@@ -62,7 +62,7 @@ from PyQt5.QtWebEngineWidgets import QWebEngineView
 _translate = QtCore.QCoreApplication.translate
 
 DEBUG = False
-WIKI_EXTERNAL_URL = 'https://www.baidu.com'
+WIKI_EXTERNAL_URL = 'https://wawwiki.pages.dev/'
 
 
 class _SharedBackgroundTopBar(QWidget):
@@ -98,8 +98,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
              GameUpdateMixin, VersionMixin, GameMixin, MusicMixin, BulletinMixin, QMainWindow):
     # WIKI 同步后台任务完成信号：(action, success, message)
     # action: 'pull' 同步最新 / 'push' 发布更改
-    _wiki_sync_finished = pyqtSignal(str, bool, str)
-    _wiki_sync_progress = pyqtSignal(str, int)
 
     def __init__(self, paths=None, parent=None, *args, **kwargs):
         super().__init__(parent, *args, **kwargs)
