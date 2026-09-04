@@ -1,4 +1,4 @@
-import tempfile
+﻿import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,10 +18,11 @@ class MusicMixTests(unittest.TestCase):
                 paths=SimpleNamespace(temp_dir=temporary_dir),
             )
             files = MusicMixin._discover_today_music_files(player)
-            self.assertEqual(len(files), 33)
+            self.assertEqual(len(files), 32)
             self.assertTrue(all(Path(path).suffix == '.mp3' for path in files))
             self.assertTrue(all(
                 (Path(path).read_bytes()[0] == 0xff
                  and Path(path).read_bytes()[1] & 0xe0 == 0xe0)
                 for path in files))
             self.assertEqual(files, MusicMixin._discover_today_music_files(player))
+

@@ -242,7 +242,8 @@ class MusicMixin:
                 with open(manifest_path, 'r', encoding='utf-8') as manifest_file:
                     manifest = json.load(manifest_file)
                 names = manifest.get('files', [])
-                if (manifest.get('source') == source and names
+                if (manifest.get('source') == source
+                        and names
                         and all(os.path.isfile(os.path.join(cache_dir, name))
                                 for name in names)):
                     return [os.path.join(cache_dir, name) for name in names]
@@ -254,7 +255,6 @@ class MusicMixin:
             names = []
             for entry in reader.entries:
                 data = reader.read(entry)
-                # MPEG audio frames start with 0xFFE; reject non-MP3 MIX entries.
                 if len(data) < 2 or data[0] != 0xff or data[1] & 0xe0 != 0xe0:
                     continue
                 name = f'{entry.hash:08X}.mp3'
