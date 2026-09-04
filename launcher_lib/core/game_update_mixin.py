@@ -763,7 +763,7 @@ class GameUpdateMixin:
             with open(self.paths.first_run_cc, 'w') as f:
                 f.write('0')
                 self.first_run = '0'
-            self.ui.pushButton_7.setText(_translate("MainWindow", "多人联机大厅"))
+            self.ui.pushButton_singleplayer.setText(_translate("MainWindow", "单人游戏"))
             self.ui.pushButton_singleplayer.show()
             log_info('[game_update_mixin.py] 首次下载成功，热重载 mix 数据', force=True)
             self._reload_mix_after_download()

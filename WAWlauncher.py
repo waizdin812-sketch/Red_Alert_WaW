@@ -850,6 +850,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
     def _enter_commander_center(self):
         """进入指挥中心模式，功能按钮替换主界面对应槽位。"""
+        if getattr(self, 'first_run', '0') == '1':
+            QMessageBox.information(self, '提示', '游戏数据不完整，请先安装游戏。')
+            return
         self.sound_play()
         self._commander_mode = True
 
@@ -1087,7 +1090,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         避免网络慢时界面卡顿、点击无反应。
         """
         try:
-            self.kbn_frame.hide()
+            if hasattr(self, 'kbn_frame'):
+                self.kbn_frame.hide()
             if self.record_system_window is None:
                 self._show_kbn_tip('请先完成首次安装，个人中心功能即可使用~')
                 return
@@ -1141,7 +1145,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         """嵌入成就奖励页面（从个人中心左栏扩展为独立全屏页面）"""
         self.sound_play()
         try:
-            self.kbn_frame.hide()
+            if hasattr(self, 'kbn_frame'):
+                self.kbn_frame.hide()
             win = self.record_system_window
             if win is None:
                 self._show_kbn_tip('请先完成首次安装，成就奖励功能即可使用~')
@@ -1177,7 +1182,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         """嵌入WAW数据库"""
         self.sound_play()
         try:
-            self.kbn_frame.hide()
+            if hasattr(self, 'kbn_frame'):
+                self.kbn_frame.hide()
             win = self.waw_database_window
             if win is None:
                 self._show_kbn_tip('请先完成首次安装，数据库功能即可使用~')
@@ -1191,7 +1197,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     def _embed_waw_wiki(self):
         """在内嵌浏览器中展示独立 WIKI 网页。"""
         self.sound_play()
-        self.kbn_frame.hide()
+        if hasattr(self, 'kbn_frame'):
+            self.kbn_frame.hide()
         webview = QWebEngineView()
         from PyQt5.QtCore import QUrl
         webview.setUrl(QUrl(WIKI_EXTERNAL_URL))
@@ -1204,7 +1211,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         """嵌入 WAW 总体数据页面。"""
         self.sound_play()
         try:
-            self.kbn_frame.hide()
+            if hasattr(self, 'kbn_frame'):
+                self.kbn_frame.hide()
             win = self.waw_global_data_window
             if win is None:
                 return
@@ -1331,7 +1339,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             self.resolusion_setting_window.close()
         if getattr(self, '_kanbanniang_initialized', False):
             self.kbn_label.close()
-            self.kbn_frame.close()
+            if hasattr(self, 'kbn_frame'):
+                self.kbn_frame.close()
         if hasattr(self, 'kbn_bubble') and self.kbn_bubble is not None:
             self.kbn_bubble.close()
         if self._record_system_window is not None:

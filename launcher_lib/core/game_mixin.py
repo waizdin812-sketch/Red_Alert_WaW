@@ -246,7 +246,7 @@ class GameMixin:
         try:
             logging.critical('[TRACE] start_game before _ensure_mix_data_ready')
             if not self._ensure_mix_data_ready():
-                QMessageBox.information(self, '提示', '游戏数据尚未准备完成，请稍后再试。')
+                QMessageBox.information(self, '提示', '游戏数据不完整，请先安装游戏。')
                 return
             logging.critical('[TRACE] start_game before sound_play')
             self.sound_play()
@@ -410,22 +410,22 @@ class GameMixin:
         self._singleplayer_debug_log('用户点击单人游戏按钮：进入 start_singleplayer（嵌入模式）')
         log_info('[game_mixin.py] GameMixin.start_singleplayer: 嵌入单人游戏', force=True)
         try:
+            # 首次运行时按钮实际用于“安装游戏”，应直接进入下载页面，
+            # 不应先检查尚未存在的 MIX 数据。
+            if self.first_run == '1':
+                self._singleplayer_debug_log('检测到首次运行，转入 update_game')
+                self.update_game()
+                return
             self._singleplayer_debug_log('开始检查 MIX 数据')
             if not self._ensure_mix_data_ready():
                 self._singleplayer_debug_log('MIX 数据未就绪，返回')
-                QMessageBox.information(self, '提示', '游戏数据尚未准备完成，请稍后再试。')
+                QMessageBox.information(self, '提示', '游戏数据不完整，请先安装游戏。')
                 return
             self.sound_play()
             # 检查中文路径
             if is_contain_chinese_space(self.realpath):
                 QMessageBox.critical(
                     self, "运行错误", f"请将世界战火放置在不含中文的路径下。当前路径: {self.realpath}")
-                return
-            # 检查是否第一次运行（未安装游戏）
-            if self.first_run == '1':
-                self._singleplayer_debug_log('检测到首次运行，转入 update_game')
-                logging.critical('[TRACE] start_singleplayer: first_run=1, redirecting to update_game')
-                self.update_game()
                 return
             # 首次点击时创建窗口
             self._create_singleplayer_window()
@@ -1169,9 +1169,12 @@ class GameMixin:
                 self.ui.comboBox.setCurrentIndex(
                     self.ui.comboBox.currentIndex()+1)
                 self.fixed_resolusion[-1] = final_res
-        self.resolusion_setting_window.ui.label_2.setText(_translate(
-            "Dialog", "<html><head/><body><p align=\"center\"><br/></p></body></html>"))
-        self.resolusion_setting_window.close()
+        # 启动阶段会以 from_selector=False 调用，此时分辨率对话框尚未
+        # 懒加载，不能访问 resolusion_setting_window。
+        if from_selector and self.resolusion_setting_window is not None:
+            self.resolusion_setting_window.ui.label_2.setText(_translate(
+                "Dialog", "<html><head/><body><p align=\"center\"><br/></p></body></html>"))
+            self.resolusion_setting_window.close()
         data = self.read_file(self.inifile_path)
         rw, rh, rwi, rhi, data = self.get_screen_wh(data)
         data[rwi] = f'ScreenWidth={width}\n'

@@ -407,7 +407,7 @@ class KanbanniangStyle(QDialog):
     # 关闭事件
     # =========================
     def closeEvent(self, event):
-        if window.kbn_temp_selected == window.kbn_selected:
+        if getattr(window, 'kbn_temp_selected', None) == getattr(window, 'kbn_selected', None):
             return
         # 恢复 UI 选中状态
         self._restore_selection()

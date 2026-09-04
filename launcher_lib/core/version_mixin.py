@@ -376,8 +376,8 @@ class VersionMixin:
             with open(self.paths.first_run_cc, 'w') as f:
                 f.write('0')
                 self.first_run = '0'
-            self.ui.pushButton_7.setText(_translate("MainWindow", "多人联机大厅"))
-            self.ui.pushButton_singleplayer.show()  # 下载完成后显示单人游戏按钮
+            self.ui.pushButton_singleplayer.setText(_translate("MainWindow", "单人游戏"))
+            self.ui.pushButton_singleplayer.show()
             # self.ui.label_76.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">启动游戏</p></body></html>"))
             log_info('[version_mixin.py] VersionMixin.first_runing_download: 首次下载成功', force=True)
             logging.info('下载成功')
@@ -704,13 +704,14 @@ class VersionMixin:
         data = self.read_file(self.paths.first_run_cc, single=True)
         self.first_run = data[0]
         if self.first_run == '1':
-            self.ui.pushButton_7.setText(_translate(
+            self.ui.pushButton_singleplayer.setText(_translate(
                 "MainWindow", "安装游戏"))
-            self.ui.pushButton_singleplayer.hide()  # 首次运行未安装游戏，隐藏单人游戏按钮
             log_info('[version_mixin.py] VersionMixin._init_version_and_resolution: 检测到首次运行', force=True)
             logging.info('检测到是首次运行')
         else:
-            self.ui.pushButton_singleplayer.show()  # 非首次运行，显示单人游戏按钮
+            self.ui.pushButton_singleplayer.show()
+            self.ui.pushButton_singleplayer.setText(_translate(
+                "MainWindow", "单人游戏"))
             log_info('[version_mixin.py] VersionMixin._init_version_and_resolution: 非首次运行')
             logging.info('检测到不是首次运行')
 
