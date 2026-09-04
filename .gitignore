@@ -35,7 +35,7 @@ nssm.exe
 n2n.exe
 gamemd*.exe
 RegSetMD.exe
-StartGame.exe
+StartGame*.exe
 Syringe.exe
 syringe*.log
 spawn*.ini

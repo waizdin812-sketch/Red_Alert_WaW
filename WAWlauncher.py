@@ -1399,12 +1399,24 @@ if __name__ == '__main__':
         """全局异常钩子，捕获所有未处理的异常并写入日志"""
         import traceback as _tb
         error_text = ''.join(_tb.format_exception(exc_type, exc_value, exc_tb))
-        sys.stderr.write(error_text)
-        sys.stderr.flush()
+        # PyInstaller 的 windowed 程序没有控制台，sys.stderr 可能为 None。
+        # 优先使用当前 stderr，否则使用原始 stderr；两者都不可用时仅写日志。
+        error_stream = getattr(sys, 'stderr', None) or getattr(sys, '__stderr__', None)
+        if error_stream is not None:
+            try:
+                error_stream.write(error_text)
+                error_stream.flush()
+            except Exception:
+                pass
         logging.critical(f'[全局未捕获异常] {exc_type.__name__}: {exc_value}')
         logging.critical(error_text)
         # 同时输出到 stderr（方便调试）
-        sys.__excepthook__(exc_type, exc_value, exc_tb)
+        default_hook = getattr(sys, '__excepthook__', None)
+        if callable(default_hook) and default_hook is not _global_exception_hook:
+            try:
+                default_hook(exc_type, exc_value, exc_tb)
+            except Exception:
+                pass
 
     sys.excepthook = _global_exception_hook
 
