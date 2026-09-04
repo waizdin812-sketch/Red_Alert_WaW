@@ -280,16 +280,16 @@ class WikiGitSyncer:
 
         if create_commit:
             # 1. 暂存所有改动（新增/修改/删除，等价 git add -A）
-            _notify('正在暂存改动 (git add)...')
+            _notify('正在暂存改动...')
             porcelain.add(repo)
 
             # 2. 提交
-            _notify('正在提交改动 (git commit)...')
+            _notify('正在发布...')
             author = f'{GIT_COMMITTER_NAME} <{GIT_COMMITTER_EMAIL}>'.encode('utf-8')
             porcelain.commit(repo, message=message, author=author, committer=author)
 
         # 3. 推送（HTTPS Basic Auth）
-        _notify('正在推送到远程 (git push)...')
+        _notify('正在发布...')
         refspec = f'refs/heads/{self.branch}:refs/heads/{self.branch}'
         # 通过 dulwich 自身的 HTTP 客户端传递凭据，不依赖用户安装系统 Git。
         porcelain.push(
@@ -373,7 +373,7 @@ class WikiSyncManager:
         """
         try:
             if progress_callback:
-                progress_callback('正在启动 Git 同步...')
+                progress_callback('正在同步最新内容...')
             pull_started = time.time()
             log_info('[wiki_sync.py] pull: 开始执行 Git fetch/pull', force=True)
             before_commit = self._local_head()
@@ -466,7 +466,7 @@ class WikiSyncManager:
             log_info(f'[wiki_sync.py] pull: Git 流程完成，总耗时 {time.time() - pull_started:.2f}s（未执行全量哈希扫描）', force=True)
             after_commit = self._local_head()
             if before_commit and after_commit and before_commit == after_commit:
-                result = 'WIKI 已是最新版本（没有远端更新）'
+                result = 'WIKI 已是最新版本'
             elif before_commit and after_commit:
                 result = f'WIKI 已更新到最新版本（commit {before_commit[:8]} -> {after_commit[:8]}）'
             else:
