@@ -597,8 +597,11 @@ f"    background-color: {color};\n"
 
         self.ui.pushButton_49.clicked.connect(self.style_change_ui_show)
 
-        # --- 窗口风格下拉框初始化 ---
-        self._init_window_theme_combobox()
+        # 窗口风格设置已移除，保留固定主题初始化。
+        self.ui.label_window_style.hide()
+        self.ui.comboBox_window_style.hide()
+        self.ui.label_frameless.hide()
+        self.ui.checkBox_3.hide()
         
         # 音效设置
         self.sound_player = QtMultimedia.QMediaPlayer() # 负责音效
