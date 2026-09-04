@@ -9,13 +9,19 @@ import json
 import logging
 import threading
 import urllib.request
+from pathlib import Path
 
 from PyQt5 import QtCore, QtGui, QtWidgets, QtMultimedia
 from PyQt5.QtCore import QUrl, QTimer
 from PyQt5.QtWidgets import QMessageBox, QLabel
 
 from launcher_lib.core.helpers import error_msg
+from launcher_lib.core.config import GLOBAL_MIX_DATABASE_URL
 from launcher_lib.core.logger import log_info, log_error, log_warning
+from launcher_lib.utils.mix_name_database import (
+    ensure_global_mix_database,
+    resolve_mix_names,
+)
 
 _translate = QtCore.QCoreApplication.translate
 
@@ -71,6 +77,21 @@ class _HomepageFramePlayer(QtCore.QObject):
 
 class MusicMixin:
     """音乐系统相关方法的 Mixin"""
+
+    @staticmethod
+    def _music_track_title_from_name(name):
+        base = Path(str(name or '')).stem
+        return base or '暂无音乐'
+
+    @classmethod
+    def _find_today_country_track_index(cls, tracks, country_name):
+        target = cls._music_track_title_from_name(country_name)
+        if not target:
+            return -1
+        for index, track in enumerate(tracks):
+            if cls._music_track_title_from_name(track.get('name')) == target:
+                return index
+        return -1
 
     def _is_legacy_default_homepage(self, media_path):
         """Recognize the old copied default GIF without replacing custom GIFs."""
@@ -231,58 +252,79 @@ class MusicMixin:
 
     def _discover_today_music_files(self):
         """Extract playable MP3 files from music.mix into the launcher cache."""
+        return [track['path'] for track in self._discover_today_music_tracks()]
+
+    def _discover_today_music_tracks(self):
+        """Extract playable MP3 files from music.mix into the launcher cache."""
         mix_path = os.path.join(self.realpath, 'music.mix')
         temp_dir = getattr(getattr(self, 'paths', None), 'temp_dir', '.temp')
         cache_dir = os.path.join(self.realpath, temp_dir, 'music_mix')
         manifest_path = os.path.join(cache_dir, 'manifest.json')
+        global_db_path = os.path.join(self.realpath, temp_dir, 'global mix database.dat')
         try:
             stat = os.stat(mix_path)
             source = {'size': stat.st_size, 'mtime_ns': stat.st_mtime_ns}
             if os.path.isfile(manifest_path):
                 with open(manifest_path, 'r', encoding='utf-8') as manifest_file:
                     manifest = json.load(manifest_file)
-                names = manifest.get('files', [])
+                tracks = manifest.get('tracks', [])
                 if (manifest.get('source') == source
-                        and names
-                        and all(os.path.isfile(os.path.join(cache_dir, name))
-                                for name in names)):
-                    return [os.path.join(cache_dir, name) for name in names]
+                        and tracks
+                        and all(os.path.isfile(track.get('path', '')) for track in tracks)):
+                    return tracks
 
             from launcher_lib.utils.basereader import MixReader
 
             reader = MixReader(open(mix_path, 'rb').read())
+            if not os.path.isfile(global_db_path):
+                try:
+                    ensure_global_mix_database(global_db_path, GLOBAL_MIX_DATABASE_URL)
+                except Exception as exc:
+                    log_warning(f'[music_mixin.py] global mix database unavailable: {exc}')
+            resolved_names = resolve_mix_names(reader, Path(global_db_path))
             os.makedirs(cache_dir, exist_ok=True)
-            names = []
+            tracks = []
             for entry in reader.entries:
                 data = reader.read(entry)
                 if len(data) < 2 or data[0] != 0xff or data[1] & 0xe0 != 0xe0:
                     continue
-                name = f'{entry.hash:08X}.mp3'
-                destination = os.path.join(cache_dir, name)
+                archive_name = resolved_names.get(entry.hash, f'{entry.hash:08X}.mp3')
+                cache_name = f'{entry.hash:08X}.mp3'
+                destination = os.path.join(cache_dir, cache_name)
                 temporary = destination + '.part'
                 with open(temporary, 'wb') as output:
                     output.write(data)
                 os.replace(temporary, destination)
-                names.append(name)
+                tracks.append({
+                    'hash': f'{entry.hash:08X}',
+                    'name': archive_name,
+                    'title': self._music_track_title_from_name(archive_name),
+                    'path': destination,
+                })
 
             with open(manifest_path, 'w', encoding='utf-8') as manifest_file:
-                json.dump({'source': source, 'files': names}, manifest_file)
-            return [os.path.join(cache_dir, name) for name in names]
+                json.dump({'source': source, 'tracks': tracks}, manifest_file, ensure_ascii=False)
+            return tracks
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             log_warning(f'[music_mixin.py] music.mix load failed: {exc}')
             return []
 
     def _replace_today_music_playlist(self):
-        files = self._discover_today_music_files()
+        tracks = self._discover_today_music_tracks()
+        self._today_music_tracks = tracks
         self.player.stop()
         self.playerlist.clear()
-        for path in files:
-            self.playerlist.addMedia(QtMultimedia.QMediaContent(QUrl.fromLocalFile(path)))
+        for track in tracks:
+            self.playerlist.addMedia(QtMultimedia.QMediaContent(QUrl.fromLocalFile(track['path'])))
         self.player.setPlaylist(self.playerlist)
-        if files:
-            self.playerlist.setCurrentIndex(0)
-        log_info(f'[music_mixin.py] loaded {len(files)} recommendation tracks', force=True)
-        return files
+        current_index = self._find_today_country_track_index(
+            tracks, getattr(self, 'country_name', ''))
+        if current_index < 0 and tracks:
+            current_index = 0
+        if current_index >= 0:
+            self.playerlist.setCurrentIndex(current_index)
+        log_info(f'[music_mixin.py] loaded {len(tracks)} recommendation tracks', force=True)
+        return [track['path'] for track in tracks]
 
     def _music_playlist_mode_changed(self, mode):
         """Apply the user-facing playlist mode to the shared playlist."""
@@ -296,8 +338,13 @@ class MusicMixin:
     def _music_player_track_changed(self, index):
         if not hasattr(self, '_music_track_label') or index < 0:
             return
-        media = self.playerlist.media(index)
-        title = os.path.splitext(os.path.basename(media.canonicalUrl().toLocalFile()))[0] if media else ''
+        title = ''
+        tracks = getattr(self, '_today_music_tracks', [])
+        if 0 <= index < len(tracks):
+            title = tracks[index].get('title', '')
+        if not title:
+            media = self.playerlist.media(index)
+            title = os.path.splitext(os.path.basename(media.canonicalUrl().toLocalFile()))[0] if media else ''
         self._music_marquee_text = title or '暂无音乐'
         self._music_track_label.setText(self._music_marquee_text)
         QtCore.QTimer.singleShot(0, self._reset_music_marquee)
