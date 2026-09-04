@@ -55,6 +55,16 @@ class InitMixin:
 
     def _start_deferred_mix_loading(self):
         """窗口显示后后台加载 MIX，完成后的 UI 初始化回到 Qt 主线程。"""
+        from launcher_lib.core.config import GLOBAL_MIX_DATABASE_URL
+        from launcher_lib.utils.mix_name_database import (
+            ensure_global_mix_database_in_background,
+        )
+        ensure_global_mix_database_in_background(
+            os.path.join(self.realpath, self.paths.global_mix_database),
+            GLOBAL_MIX_DATABASE_URL,
+            log_info=log_info,
+            log_warning=log_warning,
+        )
         if self._mix_ready or self._mix_loading:
             return
         self._mix_loading = True

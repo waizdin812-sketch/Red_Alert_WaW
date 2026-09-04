@@ -6,6 +6,11 @@
 """
 import os
 
+GLOBAL_MIX_DATABASE_URL = (
+    'https://gitee.com/ccworld/wawsucai/releases/download/'
+    'qiddongqidmp4/global%20mix%20database.dat'
+)
+
 
 # ================================================================
 # MIX 界面资源
@@ -138,6 +143,8 @@ class PathConfig:
         # 临时目录及临时文件（.temp/）
         # ============================================================
         self.temp_dir = '.temp'                   # 临时文件根目录
+        self.global_mix_database = os.path.join(
+            self.temp_dir, 'global mix database.dat')
         self.cache_file = os.path.join(self.temp_dir, 'mix_cache.pkl')              # MIX 解析缓存
         self.adapters_txt = os.path.join(self.temp_dir, 'adapters.txt')             # 网卡适配器缓存
         self.launcher_version_new = os.path.join(self.temp_dir, 'launcher_version_new.txt')  # 启动器最新版本（正式）
