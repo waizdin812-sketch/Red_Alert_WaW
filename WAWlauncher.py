@@ -63,6 +63,7 @@ from PyQt5.QtWebEngineWidgets import QWebEngineView
 _translate = QtCore.QCoreApplication.translate
 
 DEBUG = False
+WIKI_EXTERNAL_URL = 'https://www.baidu.com'
 
 
 class _SharedBackgroundTopBar(QWidget):
@@ -1297,7 +1298,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             wiki_dir = getattr(self.paths, 'wiki_dir', None)
             local_missing = not wiki_dir or not os.path.isdir(wiki_dir)
 
-            if local_missing:
+            if False and local_missing:
                 # 本地 wiki 目录不存在，先显示"正在下载"占位页，后台 clone
                 self._embed_waw_wiki_loading()
                 return
@@ -1336,6 +1337,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if getattr(self, 'is_inner', False):
             extra_buttons.append(('发布更改', self._wiki_sync_push_clicked))
 
+        extra_buttons = []
         self._create_embed_page(wiki_widget, self._waw_wiki_embed_layout,
                                 self._waw_wiki_embed_page, 'WAW WIKI',
                                 extra_buttons=extra_buttons)
@@ -1371,7 +1373,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         """本地 wiki 目录已就绪，启动服务器并嵌入 WebView。"""
         from PyQt5.QtCore import QUrl
 
-        wiki_url = self._ensure_wiki_server()
+        wiki_url = WIKI_EXTERNAL_URL
         if not wiki_url:
             # 服务器启动失败（极少见），此时才真正回退 fandom
             wiki_url = 'https://ra2waw.fandom.com/zh/wiki/%E4%B8%96%E7%95%8C%E6%88%98%E7%81%ABWiki_Wiki'
@@ -1391,9 +1393,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 self._wiki_webview.back()
 
         def _wiki_go_home():
-            home_url = self._ensure_wiki_server()
-            if home_url:
-                self._wiki_webview.setUrl(QUrl(home_url))
+            self._wiki_webview.setUrl(QUrl(WIKI_EXTERNAL_URL))
 
         def _wiki_edit():
             self._wiki_edit_clicked()
@@ -1407,6 +1407,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             extra_buttons.append(('✏️ 编辑', _wiki_edit))
             extra_buttons.append(('发布更改', self._wiki_sync_push_clicked))
 
+        extra_buttons = []
         self._create_embed_page(wiki_widget, self._waw_wiki_embed_layout,
                                 self._waw_wiki_embed_page, 'WAW WIKI',
                                 extra_buttons=extra_buttons)
