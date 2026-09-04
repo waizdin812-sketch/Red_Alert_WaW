@@ -39,7 +39,6 @@ from launcher_lib.core.logger import (
     log_warning,
 )
 from launcher_lib.core.bulletin_mixin import BulletinMixin
-from launcher_lib.core.wiki_sync import WikiSyncManager
 # Mixin 模块导入
 from launcher_lib.ui.kanbanniang_mixin import KanbanniangMixin
 from launcher_lib.ui.country_mixin import CountryMixin
@@ -120,11 +119,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.user_config.load()
 
         # ---- 初始化 WIKI 同步管理器（编辑者上传用 Gitee API，其他用户下载用 dulwich git）----
-        self.wiki_sync = WikiSyncManager(self.paths, self.user_config)
-        self._wiki_sync_finished.connect(self._on_wiki_sync_finished)
-        self._wiki_sync_progress.connect(self._on_wiki_sync_progress)
-        self._wiki_sync_running = False
-        self._wiki_sync_dialog = None
         
         # ---- 设置日志详细程度 ----
         logging_level = self.user_config.get('logging_level', 'simple')
@@ -195,8 +189,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._multiplayer_window = None   # 多人游戏窗口懒加载
         self.n2n_ip = None                # 连接n2n后存储完整虚拟IP（如 10.128.22.65），由 edge 日志解析，初始为None
         self.global_battle_data = []  # 初始为空，InitThread 运行后填充
-        self._wiki_server = None          # 离线 WIKI 本地 HTTP 服务器（懒加载）
-        self._wiki_server_port = None     # 离线 WIKI 服务器端口
 
         # 初始化无边框窗口设置
         frameless_enabled = self.user_config.get('enable_frameless_window', 1)
@@ -438,7 +430,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             # UI 构造任务在同一首帧事件循环中互相重入。
             QtCore.QTimer.singleShot(100, self._preload_game_update)
             # 启动后延迟 5 秒，静默后台检查 WIKI 更新（仅本地已有 clone 时触发）
-            QtCore.QTimer.singleShot(5000, self._auto_wiki_pull_if_cloned)
 
     def _apply_fixed_screen_size(self):
         """按设计宽高比固定窗口，使其面积约占可用区域的二分之一。
@@ -1848,13 +1839,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
         # 关闭离线 WIKI 本地 HTTP 服务器
         step_started_at = time.perf_counter()
-        if getattr(self, '_wiki_server', None) is not None:
-            try:
-                self._wiki_server.shutdown()
-                self._wiki_server.server_close()
-                self._wiki_server = None
-            except Exception as e:
-                log_warning(f'[WAWlauncher_1.32.py] closeEvent: 关闭 WIKI 服务器时出错 - {e}')
         log_shutdown_timing('wiki_server_shutdown', step_started_at)
 
         # 以防万一，恢复tmp文件
