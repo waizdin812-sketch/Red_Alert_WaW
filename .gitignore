@@ -26,6 +26,7 @@ Ares/small_Ares/build.log
 *.log
 *.mix.bak
 *.SYNC
+*.spec
 art*.ini
 rulesmd*.ini
 *.ddll
