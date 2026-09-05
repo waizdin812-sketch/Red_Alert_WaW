@@ -29,6 +29,7 @@ from launcher_lib.core.config import (
     PathConfig,
     LAUNCHER_BASE_WIDTH,
     LAUNCHER_BASE_HEIGHT,
+    SIDEBAR_BUTTON_BASE_HEIGHT,
 )
 from launcher_lib.core.user_config import UserConfig
 from launcher_lib.core.helpers import (
@@ -92,6 +93,32 @@ def sidebar_button_font_size_for_scale(screen_scale_percent):
     # 18pt at 150% occupies 36 physical pixels: 18 * 96 * 1.5 / 72.
     # Scale the requested point size inversely to preserve that physical size.
     return 18.0 * 150.0 / scale_percent
+
+
+def sidebar_button_font_pixel_size_for_dpr(device_pixel_ratio,
+                                           physical_pixel_height=36):
+    """Return a logical pixel font size for a fixed physical glyph target."""
+    try:
+        ratio = max(1.0, float(device_pixel_ratio))
+    except (TypeError, ValueError):
+        ratio = 1.0
+    return max(1, int(round(float(physical_pixel_height) / ratio)))
+
+
+def sidebar_visual_sizes(logical_screen_height, logical_dpi):
+    """Preserve screen-height proportions from 1600px at 150% (Qt DPR 1.5).
+
+    Baseline dimensions are 50 logical pixels and 18 points at 96 logical DPI.
+    Screen logical height already includes the current device pixel ratio.
+    """
+    height = float(logical_screen_height)
+    dpi = float(logical_dpi)
+    if not math.isfinite(height) or height <= 0:
+        height = 1600 / 1.5
+    if not math.isfinite(dpi) or dpi <= 0:
+        dpi = 96
+    factor = height / (1600 / 1.5)
+    return max(1, round(SIDEBAR_BUTTON_BASE_HEIGHT * factor)), 18 * factor * 96 / dpi
 
 
 class _SharedBackgroundTopBar(QWidget):
@@ -434,6 +461,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
     def showEvent(self, event):
         super().showEvent(event)
+        if not getattr(self, '_sidebar_screen_connected', False):
+            self.windowHandle().screenChanged.connect(self._sidebar_screen_changed)
+            self._sidebar_screen_connected = True
+            self._sidebar_screen_changed(self.screen())
         if not getattr(self, '_post_show_started', False):
             self._post_show_started = True
             # 先把首帧交给事件循环绘制，再预加载今日推荐。用户若在此之前
@@ -772,6 +803,19 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     # Event 方法（保留在主文件）
     # ============================================================
 
+    def _sidebar_screen_changed(self, screen):
+        previous = getattr(self, '_sidebar_observed_screen', None)
+        if previous is not None:
+            for signal in (previous.geometryChanged, previous.logicalDotsPerInchChanged):
+                signal.disconnect(self._sidebar_screen_metrics_changed)
+        self._sidebar_observed_screen = screen
+        for signal in (screen.geometryChanged, screen.logicalDotsPerInchChanged):
+            signal.connect(self._sidebar_screen_metrics_changed)
+        self._sidebar_screen_metrics_changed()
+
+    def _sidebar_screen_metrics_changed(self, *args):
+        QtCore.QTimer.singleShot(0, self._apply_sidebar_button_dpi_compensation)
+
     def _sidebar_buttons(self):
         """Return every native and dynamic button occupying the right sidebar."""
         buttons = [
@@ -789,10 +833,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     def _apply_sidebar_button_dpi_compensation(self):
         """Keep the sidebar's physical height and apparent font size stable."""
         dpi_ratio = max(1.0, float(self.devicePixelRatioF()))
-        button_height = logical_size_for_physical_size(50, dpi_ratio)
-        font_size = sidebar_button_font_size_for_scale(
-            self.screen_scale_percent
-        )
+        screen = self.screen()
+        button_height, font_size = sidebar_visual_sizes(
+            screen.geometry().height(), self.logicalDpiY())
 
         for button in self._sidebar_buttons():
             button.setFixedHeight(button_height)
@@ -803,13 +846,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             style = button.styleSheet()
             compensation = (
                 f'\n{marker}\n'
-                f'QPushButton#{selector} {{ font-size: {font_size}pt; }}'
+                f'QPushButton#{selector} {{ font-size: {font_size:.6f}pt; }}'
             )
             if marker in style:
                 style = style[:style.index(marker)].rstrip()
             button.setStyleSheet(style + compensation)
 
         self._sidebar_compensated_font_size = font_size
+        self._sidebar_compensated_font_unit = 'pt'
         self._sidebar_compensated_button_height = button_height
         return dpi_ratio
 
@@ -837,7 +881,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 f'dpi={dpi_ratio:.3f}, window={self.width()}x{self.height()}, '
                 f'button={self.ui.pushButton_4.width()}x{self.ui.pushButton_4.height()}, '
                 f'system_scale={self.screen_scale_percent}%, '
-                f'compensated_font={self._sidebar_compensated_font_size}pt, '
+                f'compensated_font={self._sidebar_compensated_font_size}'
+                f'{self._sidebar_compensated_font_unit}, '
                 f'font_point={today_font.pointSizeF():.3f}, '
                 f'font_pixel={today_font.pixelSize()}, '
                 f'sizeHint={self.ui.pushButton_4.sizeHint().width()}x'
@@ -845,6 +890,27 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 force=True,
             )
             self._sidebar_button_dpi_logged = True
+            button = self.ui.pushButton_4
+            screen_height = button.screen().geometry().height()
+            ratio = button.devicePixelRatioF()
+            metrics = QtGui.QFontMetricsF(today_font, button)
+            em_height = (today_font.pixelSize() if today_font.pixelSize() > 0
+                         else today_font.pointSizeF() * button.logicalDpiY() / 72)
+            glyph_height = metrics.tightBoundingRect(button.text()).height()
+            # Screen-height fractions express visual size on equal-height displays.
+            def visual_height(value):
+                return (f'{value * ratio:.2f}px, '
+                        f'占屏高={value / screen_height:.3%}, '
+                        f'1600+150%基准等效={value / screen_height * 1600:.2f}px')
+            log_info(
+                '[HighDPI视觉尺寸] 右侧栏按钮: '
+                f'屏幕像素高度={screen_height * ratio:.0f}px; '
+                f'按钮高度=[{visual_height(button.height())}]; '
+                f'字体em高度=[{visual_height(em_height)}]; '
+                f'字形包围框高度=[{visual_height(glyph_height)}]; '
+                f'文字={button.text()!r}',
+                force=True,
+            )
 
         # --- 4. tab_4 今日推荐：国旗 graphicsView 保持宽高比 ---
         # 国旗图片原始比例约 4:3，根据窗口缩放

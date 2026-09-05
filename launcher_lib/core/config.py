@@ -11,6 +11,9 @@ import os
 LAUNCHER_BASE_WIDTH = 1366
 LAUNCHER_BASE_HEIGHT = 864
 
+# 侧边按钮基准逻辑高度：2560x1600 分辨率、150% 缩放；其他环境自动换算。
+SIDEBAR_BUTTON_BASE_HEIGHT = 40
+
 GLOBAL_MIX_DATABASE_URL = (
     'https://gitee.com/ccworld/wawsucai/releases/download/'
     'qiddongqidmp4/global%20mix%20database.dat'
