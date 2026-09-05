@@ -914,9 +914,22 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             # screen height across resolutions and DPI modes.
             scale_factor = logical_h / (1600.0 / 1.5)
             def scale_label_font(widget, base_pt):
+                point_size = float(base_pt) * scale_factor
                 f = widget.font()
-                f.setPointSizeF(float(base_pt) * scale_factor)
+                f.setPointSizeF(point_size)
                 widget.setFont(f)
+                selector = widget.objectName()
+                if selector:
+                    marker = '/* runtime-label-scale */'
+                    style = widget.styleSheet()
+                    if marker in style:
+                        style = style[:style.index(marker)].rstrip()
+                    widget.setStyleSheet(
+                        style + '\n' + marker + '\n'
+                        'font: %.6fpt "%s";' %
+                        (point_size, f.family())
+                    )
+                    style = widget.styleSheet()
                 # Keep the label/button box proportional as well; the designer's
                 # 30 logical-pixel baseline otherwise dominates at 1080p.
                 if widget in (self.ui.pushButton_50, self.ui.label_78):
@@ -929,7 +942,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                          'factor=%.4f point=%.3f ink=%.2f logical=%sx%s' %
                          (widget.objectName(), int(logical_h), int(screen.geometry().width()),
                           logical_dpi, screen.devicePixelRatio(), scale_factor,
-                          f.pointSizeF(), ink_h, widget.width(), widget.height()), force=True)
+                          point_size, ink_h, widget.width(), widget.height()), force=True)
                 log_info('[HighDPI视觉物理校验] %s ink_physical=%.2fpx' %
                          (widget.objectName(), ink_h * screen.devicePixelRatio()), force=True)
                 physical_screen_h = logical_h * screen.devicePixelRatio()
@@ -943,7 +956,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             if hasattr(self, 'title_label'):
                 scale_label_font(self.title_label, 12.0)
             # scale_label_font(self.ui.pushButton_50, 10.0)
-            scale_label_font(self.ui.label_78, 12.0)
+            # scale_label_font(self.ui.label_78, 12.0)
+            version_label = getattr(self.ui, 'label_78', None)
+            scale_label_font(version_label, 13.0)
 
             # Log the final rendered size of the home button after any theme
             # stylesheet replacement, using the same physical-size metrics as
