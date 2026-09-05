@@ -84,7 +84,7 @@ def sidebar_button_font_size_for_scale(screen_scale_percent):
     # Observed visual-equivalence anchors: 100% -> 24pt, 150% -> 18pt,
     # 200% -> 12pt. Interpolate between them and retain a usable lower bound
     # for Windows scale factors above the calibrated range.
-    return max(6, int(round(18 - (scale_percent - 150) * 6 / 50)))
+    return 12 # max(6, int(round(18 - (scale_percent - 150) * 6 / 50)))
 
 
 class _SharedBackgroundTopBar(QWidget):
