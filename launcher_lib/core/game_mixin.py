@@ -1368,11 +1368,13 @@ class GameMixin:
         self.dpi_path = self.paths.dpi_lst  # 保留兼容引用
         data = self.user_config.get('dpi_hint', 1024)
         if data == 1024 and self.screen_scale_percent != 100:
-            result = QMessageBox.warning(self, "分辨率缩放提示", "您的分辨率缩放非100%，可通过'设置->屏幕->缩放与布局'修改。过高的缩放率可能导致游戏内按钮错位消失等问题。\n（永不提醒请点击忽略ignore）", QMessageBox.Ok, QMessageBox.Ignore)
-            self.user_config.set('dpi_hint', result)
-            self.user_config.save_if_dirty()
-            with open(self.dpi_path, 'w') as f:
-                f.write(str(result))
+            # Do not interrupt launcher startup with a modal DPI warning. The
+            # custom-resolution dialog is opened only from the resolution
+            # combo box handler (resolusion_indexChange).
+            log_info(
+                '[用户屏幕信息] 检测到系统缩放率非100%，跳过启动阶段DPI提示弹窗',
+                force=True,
+            )
 
     def _init_server_and_controls(self):
         """初始化服务器配置、播放器和控件状态"""

@@ -852,6 +852,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             screen.geometry().height(), self.logicalDpiY())
         screen_height = float(screen.geometry().height())
         scale_factor = screen_height / (1600.0 / 1.5)
+        # The designer-created outer layout defaults to 9 logical pixels on
+        # each side. Scale that margin with the same screen-height factor used
+        # by the home button and sidebar fonts.
+        frame5_layout = getattr(self.ui, 'verticalLayout_5', None)
+        if frame5_layout is not None:
+            frame5_margin = max(0, round(9 * scale_factor))
+            frame5_layout.setContentsMargins(
+                frame5_margin, frame5_margin, frame5_margin, frame5_margin)
         metrics_key = (round(scale_factor, 6), button_height)
         if getattr(self, '_sidebar_scale_log_key', None) != metrics_key:
             log_info(
