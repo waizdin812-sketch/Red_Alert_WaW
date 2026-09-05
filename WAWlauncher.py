@@ -432,33 +432,24 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     def _apply_fixed_screen_size(self):
         """按设计宽高比固定窗口，使其面积约占可用区域的二分之一。
 
-        在物理像素空间计算窗口尺寸（消除 DPI 缩放差异），
-        再用 setFixedSize 设置逻辑像素尺寸（AA_EnableHighDpiScaling 模式下由 Qt 自动渲染）。
+        在 Qt 的逻辑像素空间计算窗口尺寸。启用 High DPI 后，Qt 已经负责
+        逻辑像素到物理像素的换算，业务代码不能再次应用 devicePixelRatio。
         """
         screen = QApplication.primaryScreen()
         if screen is None:
             return
         available = screen.availableGeometry()
-        ratio = screen.devicePixelRatio()
-
-        # ---- 在物理像素空间计算，确保跨分辨率和 DPI 下窗口物理大小一致 ----
-        phys_avail_w = available.width() * ratio
-        phys_avail_h = available.height() * ratio
 
         aspect_ratio = self._BASE_WIDTH / self._BASE_HEIGHT
-        target_area = phys_avail_w * phys_avail_h / 2
-        phys_width = max(1, int((target_area * aspect_ratio) ** 0.5))
-        phys_height = max(1, int(phys_width / aspect_ratio))
+        target_area = available.width() * available.height() / 2
+        width = max(1, int((target_area * aspect_ratio) ** 0.5))
+        height = max(1, int(width / aspect_ratio))
 
         # 极端纵横比屏幕上优先保证窗口完全位于可用区域内。
-        if phys_width > phys_avail_w or phys_height > phys_avail_h:
-            fit_scale = min(phys_avail_w / phys_width, phys_avail_h / phys_height)
-            phys_width = max(1, int(phys_width * fit_scale))
-            phys_height = max(1, int(phys_height * fit_scale))
-
-        # ---- 转回逻辑像素，供 Qt setFixedSize 使用 ----
-        width = max(1, int(phys_width / ratio))
-        height = max(1, int(phys_height / ratio))
+        if width > available.width() or height > available.height():
+            fit_scale = min(available.width() / width, available.height() / height)
+            width = max(1, int(width * fit_scale))
+            height = max(1, int(height * fit_scale))
 
         self.setFixedSize(width, height)
         self.move(
@@ -466,10 +457,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             available.y() + (available.height() - height) // 2,
         )
         log_info(
-            '[WAWlauncher_1.32.py] 主窗口已按1366:986固定，面积约为可用区域的1/2：'
-            f'逻辑={width}x{height}，物理≈{int(phys_width)}x{int(phys_height)}，'
-            f'可用区域逻辑={available.width()}x{available.height()}，'
-            f'devicePixelRatio={ratio:.2f}'
+            f'[WAWlauncher_1.32.py] 主窗口已按{self._BASE_WIDTH}:{self._BASE_HEIGHT}固定，'
+            f'面积约为可用区域的1/2：逻辑={width}x{height}，'
+            f'可用区域逻辑={available.width()}x{available.height()}'
         )
 
     # ============================================================
@@ -767,12 +757,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         right_w = splitter_w - left_w
         self.ui.splitter.setSizes([left_w, right_w])
 
-        # --- 2. 计算缩放因子（使用物理像素，兼容 HighDPI 缩放） ---
-        ratio = self.devicePixelRatio()
-        phys_w = self.width() * ratio
-        phys_h = self.height() * ratio
-        sx = phys_w / self._BASE_WIDTH
-        sy = phys_h / self._BASE_HEIGHT
+        # --- 2. 计算业务缩放因子（Qt 已处理 High DPI，使用逻辑像素） ---
+        sx = self.width() / self._BASE_WIDTH
+        sy = self.height() / self._BASE_HEIGHT
         scale = min(sx, sy)  # 取较小值保持等比例
 
         # --- 3. 右侧菜单栏按钮等比例缩放 ---
@@ -782,19 +769,17 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                     self.ui.pushButton, self.ui.pushButton_5,
                     self.ui.pushButton_12, self.ui.pushButton_6,
                     self.ui.pushButton_singleplayer):
-            btn.setMinimumHeight(new_btn_h)
-            btn.setMaximumHeight(int(new_btn_h * 1.5))
+            # 不能同时放宽 maximumHeight；布局会把按钮拉到 1.5 倍高度，
+            # 在 High DPI 下这种误差会被进一步放大。
+            btn.setFixedHeight(new_btn_h)
         # 指挥中心按钮（如果已创建）
         if hasattr(self, '_commander_btn') and self._commander_btn:
-            self._commander_btn.setMinimumHeight(new_btn_h)
-            self._commander_btn.setMaximumHeight(int(new_btn_h * 1.5))
+            self._commander_btn.setFixedHeight(new_btn_h)
         if hasattr(self, '_commander_sub_btns'):
             for btn in self._commander_sub_btns.values():
-                btn.setMinimumHeight(new_btn_h)
-                btn.setMaximumHeight(int(new_btn_h * 1.5))
+                btn.setFixedHeight(new_btn_h)
         if hasattr(self, '_commander_return_btn') and self._commander_return_btn:
-            self._commander_return_btn.setMinimumHeight(new_btn_h)
-            self._commander_return_btn.setMaximumHeight(int(new_btn_h * 1.5))
+            self._commander_return_btn.setFixedHeight(new_btn_h)
 
         # --- 4. tab_4 今日推荐：国旗 graphicsView 保持宽高比 ---
         # 国旗图片原始比例约 4:3，根据窗口缩放
@@ -831,8 +816,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # --- 10. tab_5 多人联机：label_5 鸣谢区域 ---
         base_label5_h = 120
         new_label5_h = max(40, int(base_label5_h * sy))
-        self.ui.label_5.setMinimumHeight(new_label5_h)
-        self.ui.label_5.setMaximumHeight(int(new_label5_h * 1.5))
+        self.ui.label_5.setFixedHeight(new_label5_h)
 
         # --- 11. tab_2 首页：背景 label ---
         base_home_label_h = 220
@@ -877,15 +861,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.ui.tabWidget.setCurrentIndex(0)  # 首页
 
         # 重新刷一下侧边栏按钮高度（resize style）
-        ratio = self.devicePixelRatio()
-        sy = (self.height() * ratio) / self._BASE_HEIGHT
+        sy = self.height() / self._BASE_HEIGHT
         new_btn_h = max(20, int(50 * sy))
         for btn in self._commander_sub_btns.values():
-            btn.setMinimumHeight(new_btn_h)
-            btn.setMaximumHeight(int(new_btn_h * 1.5))
+            btn.setFixedHeight(new_btn_h)
         if self._commander_return_btn:
-            self._commander_return_btn.setMinimumHeight(new_btn_h)
-            self._commander_return_btn.setMaximumHeight(int(new_btn_h * 1.5))
+            self._commander_return_btn.setFixedHeight(new_btn_h)
 
     def _exit_commander_center(self):
         """退出指挥中心模式，恢复主菜单侧边栏"""
@@ -909,14 +890,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._main_stack.setCurrentIndex(0)
         self.ui.tabWidget.setCurrentIndex(0)
         # 刷新主按钮高度
-        ratio = self.devicePixelRatio()
-        sy = (self.height() * ratio) / self._BASE_HEIGHT
+        sy = self.height() / self._BASE_HEIGHT
         new_btn_h = max(20, int(50 * sy))
         for name in self._MAIN_BTN_NAMES:
             btn = getattr(self.ui, name, None)
             if btn:
-                btn.setMinimumHeight(new_btn_h)
-                btn.setMaximumHeight(int(new_btn_h * 1.5))
+                btn.setFixedHeight(new_btn_h)
 
     def _create_embed_page(self, widget, embed_layout, embed_page, title_text, back_text='← 返回指挥中心', extra_buttons=None):
         """通用方法：将一个独立窗口嵌入 QStackedWidget 页面。
