@@ -22,7 +22,7 @@ class Ui_MainWindow(object):
             setup_step_started = now
 
         MainWindow.setObjectName("MainWindow")
-        MainWindow.resize(1366, 986)
+        # MainWindow.resize(1366, 986)
         MainWindow.setMinimumSize(QtCore.QSize(0, 0))
         icon = QtGui.QIcon()
         icon.addPixmap(QtGui.QPixmap("logo_trans.png"), QtGui.QIcon.Normal, QtGui.QIcon.Off)
