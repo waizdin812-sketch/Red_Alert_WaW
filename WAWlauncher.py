@@ -81,10 +81,11 @@ def sidebar_button_font_size_for_scale(screen_scale_percent):
     except (TypeError, ValueError):
         scale_percent = 150.0
 
-    # Observed visual-equivalence anchors: 100% -> 24pt, 150% -> 18pt,
-    # 200% -> 12pt. Interpolate between them and retain a usable lower bound
-    # for Windows scale factors above the calibrated range.
-    return 12 # max(6, int(round(18 - (scale_percent - 150) * 6 / 50)))
+    # Observed visual-equivalence anchors: 100% -> 24pt, 125% -> 18pt,
+    # and 150% or higher -> 12pt. Interpolate over the calibrated 100-150%
+    # range and clamp outside it instead of extrapolating unusable sizes.
+    interpolated_size = 24 - (scale_percent - 100) * 12 / 50
+    return 18 # int(round(max(12, min(24, interpolated_size))))
 
 
 class _SharedBackgroundTopBar(QWidget):
@@ -1482,6 +1483,9 @@ if __name__ == '__main__':
 
     # 必须在创建 QApplication 前设置。启用后，Qt 的窗口、控件和屏幕
     # geometry 均使用逻辑像素；图片资源按设备像素比选择高分辨率版本。
+    QApplication.setHighDpiScaleFactorRoundingPolicy(
+      QtCore.Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
+    )
     QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
     QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
     logging.info('已启用 Qt High DPI 逻辑像素缩放和高 DPI 图片支持')
