@@ -703,6 +703,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 标题文字
         self.title_label = QLabel("红色警戒：世界战火 启动器", self.title_bar)
         self.title_label.setObjectName("titleLabel")
+        log_info('[HighDPI视觉校验] title_label created', force=True)
         title_layout.addWidget(self.title_label)
 
         title_layout.addStretch()
@@ -749,6 +750,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
         self.setCentralWidget(wrapper)
         self._title_bar_installed = True
+        QtCore.QTimer.singleShot(0, lambda: self.resizeEvent(
+            QtGui.QResizeEvent(self.size(), self.size())))
+        screen = self.screen() or QtWidgets.QApplication.primaryScreen()
+        if screen:
+            dpi, dpr = float(screen.logicalDotsPerInchY() or 96), float(screen.devicePixelRatio() or 1)
+            f = self.title_label.font(); f.setPointSizeF(12.0 * 144.0 / (dpi * dpr)); self.title_label.setFont(f)
+            ink = QtGui.QFontMetricsF(f, self.title_label).tightBoundingRect(self.title_label.text()).height()
+            log_info('[HighDPI视觉物理校验] title_label ink_physical=%.2fpx' % (ink * dpr), force=True)
         log_info('[WAWlauncher_1.32.py] _install_title_bar: 自定义标题栏安装完成')
 
     def mousePressEvent(self, event):
@@ -871,6 +880,46 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         sx = self.width() / LAUNCHER_BASE_WIDTH
         sy = self.height() / LAUNCHER_BASE_HEIGHT
         scale = min(sx, sy)  # 取较小值保持等比例
+
+        # --- 顶部标题、返回首页及右下角版本号：按屏幕高度保持视觉尺寸 ---
+        screen = self.screen() or QtWidgets.QApplication.primaryScreen()
+        if screen:
+            logical_h = float(screen.geometry().height())
+            logical_dpi = float(screen.logicalDotsPerInchY() or 96.0)
+            # Match sidebar behavior: preserve the baseline fraction of
+            # screen height across resolutions and DPI modes.
+            visual_factor = logical_h / (1600.0 / 1.5)
+            def scale_label_font(widget, base_pt):
+                f = widget.font()
+                f.setPointSizeF(float(base_pt) * visual_factor * 96.0 / logical_dpi)
+                widget.setFont(f)
+                # Keep the label/button box proportional as well; the designer's
+                # 30 logical-pixel baseline otherwise dominates at 1080p.
+                if widget in (self.ui.pushButton_50, self.ui.label_78):
+                    box_h = max(1, round(30 * visual_factor))
+                    widget.setMinimumHeight(box_h)
+                    widget.setMaximumHeight(box_h)
+                metrics = QtGui.QFontMetricsF(f, widget)
+                ink_h = metrics.tightBoundingRect(widget.text()).height()
+                log_info('[HighDPI视觉尺寸] label=%s screen=%sx%s dpi=%.2f dpr=%.2f '
+                         'factor=%.4f point=%.3f ink=%.2f logical=%sx%s' %
+                         (widget.objectName(), int(logical_h), int(screen.geometry().width()),
+                          logical_dpi, screen.devicePixelRatio(), visual_factor,
+                          f.pointSizeF(), ink_h, widget.width(), widget.height()), force=True)
+                log_info('[HighDPI视觉物理校验] %s ink_physical=%.2fpx' %
+                         (widget.objectName(), ink_h * screen.devicePixelRatio()), force=True)
+                physical_screen_h = logical_h * screen.devicePixelRatio()
+                physical_ink = ink_h * screen.devicePixelRatio()
+                log_info('[HighDPI视觉等效校验] %s: 字形高度=[%.2fpx, 占屏高=%.3f%%, '
+                         '1600px基准等效=%.2fpx]; 屏幕物理高度=%.0fpx' %
+                         (widget.objectName(), physical_ink,
+                          physical_ink / physical_screen_h * 100.0,
+                          physical_ink / physical_screen_h * 1600.0,
+                          physical_screen_h), force=True)
+            if hasattr(self, 'title_label'):
+                scale_label_font(self.title_label, 12.0)
+            scale_label_font(self.ui.pushButton_50, 10.0)
+            scale_label_font(self.ui.label_78, 12.0)
 
         # --- 3. 右侧菜单栏按钮统一保持非 DPI 设计稿的物理观感 ---
         dpi_ratio = self._apply_sidebar_button_dpi_compensation()

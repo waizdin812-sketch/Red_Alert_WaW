@@ -1864,6 +1864,6 @@ class Ui_MainWindow(object):
         self.pushButton_63.setText(_translate("MainWindow", "留言板"))
         self.pushButton_singleplayer.setText(_translate("MainWindow", "单人游戏"))
         # self.pushButton_7.setText(_translate("MainWindow", "多人联机大厅"))
-        self.label_78.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">1.6.5.0</p></body></html>"))
+        self.label_78.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">1.9.4.1</p></body></html>"))
 
 
