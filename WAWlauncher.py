@@ -772,6 +772,43 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             # 不能同时放宽 maximumHeight；布局会把按钮拉到 1.5 倍高度，
             # 在 High DPI 下这种误差会被进一步放大。
             btn.setFixedHeight(new_btn_h)
+
+        # “今日推荐”基准实验：目标是保持未启用 High-DPI 时约 50 个
+        # 物理像素的高度，因此只把设计物理尺寸换算为逻辑像素一次。
+        # 不能对已经按窗口比例计算出的 new_btn_h 再次除 DPI。
+        # 控件高度必须按 Qt 实际使用的设备像素比换算；本机 Qt 报告 2.0，
+        # 50 个设计物理像素对应 25 个逻辑像素。
+        dpi_ratio = max(1.0, float(self.devicePixelRatioF()))
+        self.ui.pushButton_4.setFixedHeight(
+            max(1, int(round(base_btn_h / dpi_ratio)))
+        )
+        # 字体单独按 Windows 实际缩放率换算。不能读取 font().pointSizeF()，
+        # 因为该值可能已被 Qt/QSS 缩放；设计稿字号固定为 18pt。
+        if not getattr(self, '_today_button_font_compensated', False):
+            font_scale = max(
+                1.0,
+                float(getattr(self, 'screen_scale_percent', 100)) / 100.0,
+            )
+            if font_scale > 1.0:
+                self.ui.pushButton_4.setStyleSheet(
+                    self.ui.pushButton_4.styleSheet()
+                    + f'\nQPushButton#pushButton_4 {{ font-size: {18.0 / font_scale:.3f}pt; }}'
+                )
+            self._today_button_font_compensated = True
+        if not getattr(self, '_today_button_font_logged', False):
+            today_font = self.ui.pushButton_4.font()
+            log_info(
+                '[HighDPI诊断] 今日推荐: '
+                f'dpi={dpi_ratio:.3f}, window={self.width()}x{self.height()}, '
+                f'button={self.ui.pushButton_4.width()}x{self.ui.pushButton_4.height()}, '
+                f'font_point={today_font.pointSizeF():.3f}, '
+                f'font_pixel={today_font.pixelSize()}, '
+                f'sizeHint={self.ui.pushButton_4.sizeHint().width()}x'
+                f'{self.ui.pushButton_4.sizeHint().height()}',
+                force=True,
+            )
+            self._today_button_font_logged = True
+
         # 指挥中心按钮（如果已创建）
         if hasattr(self, '_commander_btn') and self._commander_btn:
             self._commander_btn.setFixedHeight(new_btn_h)
@@ -1432,8 +1469,8 @@ if __name__ == '__main__':
 
     # 必须在创建 QApplication 前设置。启用后，Qt 的窗口、控件和屏幕
     # geometry 均使用逻辑像素；图片资源按设备像素比选择高分辨率版本。
-    # QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
-    # QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
+    QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
+    QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
     logging.info('已启用 Qt High DPI 逻辑像素缩放和高 DPI 图片支持')
 
     app = QApplication(sys.argv)
