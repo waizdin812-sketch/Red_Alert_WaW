@@ -782,18 +782,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.ui.pushButton_4.setFixedHeight(
             max(1, int(round(base_btn_h / dpi_ratio)))
         )
-        # 字体单独按 Windows 实际缩放率换算。不能读取 font().pointSizeF()，
-        # 因为该值可能已被 Qt/QSS 缩放；设计稿字号固定为 18pt。
+        # Qt 会自行处理 pt 字号的 DPI 映射。这里使用在 High-DPI 模式下
+        # 校准后的固定逻辑字号，不能再除以 Windows 缩放率，否则 200%
+        # 缩放时会从 12pt 降到 9pt。
         if not getattr(self, '_today_button_font_compensated', False):
-            font_scale = max(
-                1.0,
-                float(getattr(self, 'screen_scale_percent', 100)) / 100.0,
+            self.ui.pushButton_4.setStyleSheet(
+                self.ui.pushButton_4.styleSheet()
+                + '\nQPushButton#pushButton_4 { font-size: 12pt; }'
             )
-            if font_scale > 1.0:
-                self.ui.pushButton_4.setStyleSheet(
-                    self.ui.pushButton_4.styleSheet()
-                    + f'\nQPushButton#pushButton_4 {{ font-size: {18.0 / font_scale:.3f}pt; }}'
-                )
             self._today_button_font_compensated = True
         if not getattr(self, '_today_button_font_logged', False):
             today_font = self.ui.pushButton_4.font()
