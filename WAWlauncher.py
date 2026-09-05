@@ -913,6 +913,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             # Match sidebar behavior: preserve the baseline fraction of
             # screen height across resolutions and DPI modes.
             scale_factor = logical_h / (1600.0 / 1.5)
+            # Scale the designer's minimum splitter-pane widths with the
+            # same screen-height factor used by the rest of the UI.
+            if hasattr(self.ui, 'frame'):
+                self.ui.frame.setMinimumWidth(max(0, round(600 * scale_factor)))
+            if hasattr(self.ui, 'frame_2'):
+                self.ui.frame_2.setMinimumWidth(max(0, round(200 * scale_factor)))
             def scale_label_font(widget, base_pt):
                 point_size = float(base_pt) * scale_factor
                 f = widget.font()
