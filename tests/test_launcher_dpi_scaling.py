@@ -1,3 +1,5 @@
+import pytest
+
 from WAWlauncher import (
     logical_size_for_physical_size,
     sidebar_button_font_size_for_scale,
@@ -11,16 +13,14 @@ def test_physical_button_height_converts_to_qt_logical_pixels_once():
     assert logical_size_for_physical_size(50, None) == 50
 
 
-def test_sidebar_button_font_matches_observed_scale_anchors():
-    assert sidebar_button_font_size_for_scale(100) == 24
-    assert sidebar_button_font_size_for_scale(125) == 18
-    assert sidebar_button_font_size_for_scale(150) == 12
-    assert sidebar_button_font_size_for_scale(175) == 12
-    assert sidebar_button_font_size_for_scale(200) == 12
+def test_sidebar_button_font_preserves_150_percent_apparent_size():
+    assert sidebar_button_font_size_for_scale(100) == pytest.approx(27)
+    assert sidebar_button_font_size_for_scale(125) == pytest.approx(21.6)
+    assert sidebar_button_font_size_for_scale(150) == pytest.approx(18)
+    assert sidebar_button_font_size_for_scale(175) == pytest.approx(108 / 7)
+    assert sidebar_button_font_size_for_scale(200) == pytest.approx(13.5)
 
 
-def test_sidebar_button_font_interpolates_and_has_safe_fallbacks():
-    assert sidebar_button_font_size_for_scale(110) == 22
-    assert sidebar_button_font_size_for_scale(None) == 12
-    assert sidebar_button_font_size_for_scale(75) == 24
-    assert sidebar_button_font_size_for_scale(400) == 12
+@pytest.mark.parametrize('invalid_scale', [None, 'invalid', 0, -100, float('nan'), float('inf')])
+def test_sidebar_button_font_uses_baseline_for_invalid_scale(invalid_scale):
+    assert sidebar_button_font_size_for_scale(invalid_scale) == pytest.approx(18)

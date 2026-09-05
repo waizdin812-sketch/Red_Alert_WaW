@@ -8,6 +8,7 @@ import sys
 import subprocess
 import datetime
 import logging
+import math
 import time
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s %(levelname)s %(message)s',
@@ -75,17 +76,18 @@ def logical_size_for_physical_size(physical_size, device_pixel_ratio):
 
 
 def sidebar_button_font_size_for_scale(screen_scale_percent):
-    """Return the calibrated sidebar font size for the 150% UI baseline."""
+    """Keep the sidebar font at the apparent size of 18pt at 150% scaling."""
     try:
         scale_percent = float(screen_scale_percent)
     except (TypeError, ValueError):
         scale_percent = 150.0
 
-    # Observed visual-equivalence anchors: 100% -> 24pt, 125% -> 18pt,
-    # and 150% or higher -> 12pt. Interpolate over the calibrated 100-150%
-    # range and clamp outside it instead of extrapolating unusable sizes.
-    interpolated_size = 24 - (scale_percent - 100) * 12 / 50
-    return 18 # int(round(max(12, min(24, interpolated_size))))
+    if not math.isfinite(scale_percent) or scale_percent <= 0:
+        scale_percent = 150.0
+
+    # 18pt at 150% occupies 36 physical pixels: 18 * 96 * 1.5 / 72.
+    # Scale the requested point size inversely to preserve that physical size.
+    return 18.0 * 150.0 / scale_percent
 
 
 class _SharedBackgroundTopBar(QWidget):
