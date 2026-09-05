@@ -588,6 +588,14 @@ f"    background-color: {color};\n"
                 if ret_style:
                     self._commander_return_btn.setStyleSheet(ret_style)
 
+        # Theme changes replace complete button style sheets. Restore the
+        # physical-size/font compensation after native and cloned styles settle.
+        apply_dpi_compensation = getattr(
+            self, '_apply_sidebar_button_dpi_compensation', None
+        )
+        if apply_dpi_compensation is not None:
+            apply_dpi_compensation()
+
     def _init_style_and_sound(self):
         """初始化UI主题样式和音效"""
         log_info('[style_mixin.py] StyleMixin._init_style_and_sound: 开始初始化样式和音效')

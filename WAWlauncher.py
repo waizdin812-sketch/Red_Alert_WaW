@@ -65,6 +65,28 @@ DEBUG = False
 WIKI_EXTERNAL_URL = 'https://wawwiki.pages.dev/'
 
 
+def logical_size_for_physical_size(physical_size, device_pixel_ratio):
+    """Convert one non-DPI physical design dimension to Qt logical pixels."""
+    try:
+        ratio = max(1.0, float(device_pixel_ratio))
+    except (TypeError, ValueError):
+        ratio = 1.0
+    return max(1, int(round(float(physical_size) / ratio)))
+
+
+def sidebar_button_font_size_for_scale(screen_scale_percent):
+    """Return the calibrated sidebar font size for the 150% UI baseline."""
+    try:
+        scale_percent = float(screen_scale_percent)
+    except (TypeError, ValueError):
+        scale_percent = 150.0
+
+    # Observed visual-equivalence anchors: 100% -> 24pt, 150% -> 18pt,
+    # 200% -> 12pt. Interpolate between them and retain a usable lower bound
+    # for Windows scale factors above the calibrated range.
+    return max(6, int(round(18 - (scale_percent - 150) * 6 / 50)))
+
+
 class _SharedBackgroundTopBar(QWidget):
     """Draw an embedded page's background continuously behind its top bar."""
 
@@ -747,6 +769,47 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     _BASE_WIDTH = 1366
     _BASE_HEIGHT = 864
 
+    def _sidebar_buttons(self):
+        """Return every native and dynamic button occupying the right sidebar."""
+        buttons = [
+            getattr(self.ui, name, None) for name in (
+                'pushButton_4', 'pushButton_3', 'pushButton', 'pushButton_5',
+                'pushButton_12', 'pushButton_6', 'pushButton_63',
+                'pushButton_singleplayer',
+            )
+        ]
+        buttons.append(getattr(self, '_commander_btn', None))
+        buttons.extend(getattr(self, '_commander_sub_btns', {}).values())
+        buttons.append(getattr(self, '_commander_return_btn', None))
+        return [button for button in buttons if button is not None]
+
+    def _apply_sidebar_button_dpi_compensation(self):
+        """Keep the sidebar's physical height and apparent font size stable."""
+        dpi_ratio = max(1.0, float(self.devicePixelRatioF()))
+        button_height = logical_size_for_physical_size(50, dpi_ratio)
+        font_size = sidebar_button_font_size_for_scale(
+            self.screen_scale_percent
+        )
+
+        for button in self._sidebar_buttons():
+            button.setFixedHeight(button_height)
+            selector = button.objectName()
+            if not selector:
+                continue
+            marker = '/* sidebar-high-dpi-font */'
+            style = button.styleSheet()
+            compensation = (
+                f'\n{marker}\n'
+                f'QPushButton#{selector} {{ font-size: {font_size}pt; }}'
+            )
+            if marker in style:
+                style = style[:style.index(marker)].rstrip()
+            button.setStyleSheet(style + compensation)
+
+        self._sidebar_compensated_font_size = font_size
+        self._sidebar_compensated_button_height = button_height
+        return dpi_ratio
+
     def resizeEvent(self, event):
         """窗口大小变化时，等比例缩放所有内容"""
         super().resizeEvent(event)
@@ -762,57 +825,23 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         sy = self.height() / self._BASE_HEIGHT
         scale = min(sx, sy)  # 取较小值保持等比例
 
-        # --- 3. 右侧菜单栏按钮等比例缩放 ---
-        base_btn_h = 50  # 按钮初始高度
-        new_btn_h = max(20, int(base_btn_h * sy))
-        for btn in (self.ui.pushButton_4, self.ui.pushButton_3,
-                    self.ui.pushButton, self.ui.pushButton_5,
-                    self.ui.pushButton_12, self.ui.pushButton_6,
-                    self.ui.pushButton_singleplayer):
-            # 不能同时放宽 maximumHeight；布局会把按钮拉到 1.5 倍高度，
-            # 在 High DPI 下这种误差会被进一步放大。
-            btn.setFixedHeight(new_btn_h)
-
-        # “今日推荐”基准实验：目标是保持未启用 High-DPI 时约 50 个
-        # 物理像素的高度，因此只把设计物理尺寸换算为逻辑像素一次。
-        # 不能对已经按窗口比例计算出的 new_btn_h 再次除 DPI。
-        # 控件高度必须按 Qt 实际使用的设备像素比换算；本机 Qt 报告 2.0，
-        # 50 个设计物理像素对应 25 个逻辑像素。
-        dpi_ratio = max(1.0, float(self.devicePixelRatioF()))
-        self.ui.pushButton_4.setFixedHeight(
-            max(1, int(round(base_btn_h / dpi_ratio)))
-        )
-        # Qt 会自行处理 pt 字号的 DPI 映射。这里使用在 High-DPI 模式下
-        # 校准后的固定逻辑字号，不能再除以 Windows 缩放率，否则 200%
-        # 缩放时会从 12pt 降到 9pt。
-        if not getattr(self, '_today_button_font_compensated', False):
-            self.ui.pushButton_4.setStyleSheet(
-                self.ui.pushButton_4.styleSheet()
-                + '\nQPushButton#pushButton_4 { font-size: 12pt; }'
-            )
-            self._today_button_font_compensated = True
-        if not getattr(self, '_today_button_font_logged', False):
+        # --- 3. 右侧菜单栏按钮统一保持非 DPI 设计稿的物理观感 ---
+        dpi_ratio = self._apply_sidebar_button_dpi_compensation()
+        if not getattr(self, '_sidebar_button_dpi_logged', False):
             today_font = self.ui.pushButton_4.font()
             log_info(
-                '[HighDPI诊断] 今日推荐: '
+                '[HighDPI诊断] 右侧栏按钮: '
                 f'dpi={dpi_ratio:.3f}, window={self.width()}x{self.height()}, '
                 f'button={self.ui.pushButton_4.width()}x{self.ui.pushButton_4.height()}, '
+                f'system_scale={self.screen_scale_percent}%, '
+                f'compensated_font={self._sidebar_compensated_font_size}pt, '
                 f'font_point={today_font.pointSizeF():.3f}, '
                 f'font_pixel={today_font.pixelSize()}, '
                 f'sizeHint={self.ui.pushButton_4.sizeHint().width()}x'
                 f'{self.ui.pushButton_4.sizeHint().height()}',
                 force=True,
             )
-            self._today_button_font_logged = True
-
-        # 指挥中心按钮（如果已创建）
-        if hasattr(self, '_commander_btn') and self._commander_btn:
-            self._commander_btn.setFixedHeight(new_btn_h)
-        if hasattr(self, '_commander_sub_btns'):
-            for btn in self._commander_sub_btns.values():
-                btn.setFixedHeight(new_btn_h)
-        if hasattr(self, '_commander_return_btn') and self._commander_return_btn:
-            self._commander_return_btn.setFixedHeight(new_btn_h)
+            self._sidebar_button_dpi_logged = True
 
         # --- 4. tab_4 今日推荐：国旗 graphicsView 保持宽高比 ---
         # 国旗图片原始比例约 4:3，根据窗口缩放
@@ -893,13 +922,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._main_stack.setCurrentIndex(0)
         self.ui.tabWidget.setCurrentIndex(0)  # 首页
 
-        # 重新刷一下侧边栏按钮高度（resize style）
-        sy = self.height() / self._BASE_HEIGHT
-        new_btn_h = max(20, int(50 * sy))
-        for btn in self._commander_sub_btns.values():
-            btn.setFixedHeight(new_btn_h)
-        if self._commander_return_btn:
-            self._commander_return_btn.setFixedHeight(new_btn_h)
+        self._apply_sidebar_button_dpi_compensation()
 
     def _exit_commander_center(self):
         """退出指挥中心模式，恢复主菜单侧边栏"""
@@ -922,13 +945,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 回到主菜单
         self._main_stack.setCurrentIndex(0)
         self.ui.tabWidget.setCurrentIndex(0)
-        # 刷新主按钮高度
-        sy = self.height() / self._BASE_HEIGHT
-        new_btn_h = max(20, int(50 * sy))
-        for name in self._MAIN_BTN_NAMES:
-            btn = getattr(self.ui, name, None)
-            if btn:
-                btn.setFixedHeight(new_btn_h)
+        self._apply_sidebar_button_dpi_compensation()
 
     def _create_embed_page(self, widget, embed_layout, embed_page, title_text, back_text='← 返回指挥中心', extra_buttons=None):
         """通用方法：将一个独立窗口嵌入 QStackedWidget 页面。
