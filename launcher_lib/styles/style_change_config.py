@@ -5,6 +5,7 @@ style_change() 方法中 ui_state 3~17 的样式配置数据。
 """
 
 from launcher_lib.styles.style import SCALE_FACTOR
+from launcher_lib.core.config import UI_FONT_BASE_POINT_SIZE
 
 # ============================================================
 # 通用样式生成函数
@@ -115,7 +116,7 @@ def _pushButton_50_style(color_normal, color_hover=None, color_pressed=None):
         color_pressed = 'rgb(255, 255, 255)'
     return (
         "#pushButton_50{\n"
-        f"    font: {14*SCALE_FACTOR}pt \"微软雅黑\";\n"
+        f"    font: {UI_FONT_BASE_POINT_SIZE*SCALE_FACTOR}pt \"微软雅黑\";\n"
         f"    color: {color_normal};\n"
         "    background-color: rgba(255, 255, 255, 0);\n"
         "}\n"

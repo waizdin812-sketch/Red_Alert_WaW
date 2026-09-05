@@ -30,6 +30,7 @@ from launcher_lib.core.config import (
     LAUNCHER_BASE_WIDTH,
     LAUNCHER_BASE_HEIGHT,
     SIDEBAR_BUTTON_BASE_HEIGHT,
+    UI_FONT_BASE_POINT_SIZE,
 )
 from launcher_lib.core.user_config import UserConfig
 from launcher_lib.core.helpers import (
@@ -68,6 +69,10 @@ from PyQt5.QtWebEngineWidgets import QWebEngineView
 _translate = QtCore.QCoreApplication.translate
 
 DEBUG = False
+
+from launcher_lib.styles.style import SCALE_FACTOR
+logging.info('[UI字体诊断] SCALE_FACTOR=%s, UI_FONT_BASE_POINT_SIZE=%s',
+             SCALE_FACTOR, UI_FONT_BASE_POINT_SIZE)
 WIKI_EXTERNAL_URL = 'https://wawwiki.pages.dev/'
 
 
@@ -117,8 +122,8 @@ def sidebar_visual_sizes(logical_screen_height, logical_dpi):
         height = 1600 / 1.5
     if not math.isfinite(dpi) or dpi <= 0:
         dpi = 96
-    factor = height / (1600 / 1.5)
-    return max(1, round(SIDEBAR_BUTTON_BASE_HEIGHT * factor)), 18 * factor * 96 / dpi
+    scale_factor = height / (1600 / 1.5)
+    return max(1, round(SIDEBAR_BUTTON_BASE_HEIGHT * scale_factor)), 18 * scale_factor
 
 
 class _SharedBackgroundTopBar(QWidget):
@@ -845,6 +850,17 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         screen = self.screen()
         button_height, font_size = sidebar_visual_sizes(
             screen.geometry().height(), self.logicalDpiY())
+        screen_height = float(screen.geometry().height())
+        scale_factor = screen_height / (1600.0 / 1.5)
+        metrics_key = (round(scale_factor, 6), button_height)
+        if getattr(self, '_sidebar_scale_log_key', None) != metrics_key:
+            log_info(
+                '[边栏缩放诊断] SCALE_FACTOR=%s, scale_factor=%.6f, '
+                'button_height=%d, font_size=%.3fpt '
+                '(基准: 高度50px/字体18pt)' %
+                (SCALE_FACTOR, scale_factor, button_height, font_size),
+                force=True)
+            self._sidebar_scale_log_key = metrics_key
 
         for button in self._sidebar_buttons():
             button.setFixedHeight(button_height)
@@ -888,15 +904,15 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             logical_dpi = float(screen.logicalDotsPerInchY() or 96.0)
             # Match sidebar behavior: preserve the baseline fraction of
             # screen height across resolutions and DPI modes.
-            visual_factor = logical_h / (1600.0 / 1.5)
+            scale_factor = logical_h / (1600.0 / 1.5)
             def scale_label_font(widget, base_pt):
                 f = widget.font()
-                f.setPointSizeF(float(base_pt) * visual_factor * 96.0 / logical_dpi)
+                f.setPointSizeF(float(base_pt) * scale_factor)
                 widget.setFont(f)
                 # Keep the label/button box proportional as well; the designer's
                 # 30 logical-pixel baseline otherwise dominates at 1080p.
                 if widget in (self.ui.pushButton_50, self.ui.label_78):
-                    box_h = max(1, round(30 * visual_factor))
+                    box_h = max(1, round(30 * scale_factor))
                     widget.setMinimumHeight(box_h)
                     widget.setMaximumHeight(box_h)
                 metrics = QtGui.QFontMetricsF(f, widget)
@@ -904,7 +920,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 log_info('[HighDPI视觉尺寸] label=%s screen=%sx%s dpi=%.2f dpr=%.2f '
                          'factor=%.4f point=%.3f ink=%.2f logical=%sx%s' %
                          (widget.objectName(), int(logical_h), int(screen.geometry().width()),
-                          logical_dpi, screen.devicePixelRatio(), visual_factor,
+                          logical_dpi, screen.devicePixelRatio(), scale_factor,
                           f.pointSizeF(), ink_h, widget.width(), widget.height()), force=True)
                 log_info('[HighDPI视觉物理校验] %s ink_physical=%.2fpx' %
                          (widget.objectName(), ink_h * screen.devicePixelRatio()), force=True)
@@ -918,9 +934,36 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                           physical_screen_h), force=True)
             if hasattr(self, 'title_label'):
                 scale_label_font(self.title_label, 12.0)
-            scale_label_font(self.ui.pushButton_50, 10.0)
+            # scale_label_font(self.ui.pushButton_50, 10.0)
             scale_label_font(self.ui.label_78, 12.0)
 
+            # Log the final rendered size of the home button after any theme
+            # stylesheet replacement, using the same physical-size metrics as
+            # the other High DPI visual checks.
+            home_button = getattr(self.ui, 'pushButton_50', None)
+            if home_button is not None:
+                marker = '/* home-button-scale */'
+                home_style = home_button.styleSheet()
+                if marker in home_style:
+                    home_style = home_style[:home_style.index(marker)].rstrip()
+                home_button.setStyleSheet(
+                    home_style + '\n' + marker + '\n'
+                    'QPushButton#pushButton_50 { font-size: %.6fpt; }' %
+                    (14.0 * scale_factor)
+                )
+                home_font = home_button.font()
+                home_ink_h = QtGui.QFontMetricsF(home_font, home_button).tightBoundingRect(
+                    home_button.text()).height()
+                home_dpr = float(screen.devicePixelRatio() or 1.0)
+                home_physical_ink = home_ink_h * home_dpr
+                physical_screen_h = logical_h * home_dpr
+                log_info('[HighDPI视觉等效校验] %s: 字形高度=[%.2fpx, 占屏高=%.3f%%, '
+                         '1600px基准等效=%.2fpx]; 屏幕物理高度=%.0fpx' %
+                         (home_button.objectName(), home_physical_ink,
+                          home_physical_ink / physical_screen_h * 100.0,
+                          home_physical_ink / physical_screen_h * 1600.0,
+                          physical_screen_h), force=True)
+            
         # --- 3. 右侧菜单栏按钮统一保持非 DPI 设计稿的物理观感 ---
         dpi_ratio = self._apply_sidebar_button_dpi_compensation()
         if not getattr(self, '_sidebar_button_dpi_logged', False):

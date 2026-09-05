@@ -1,4 +1,5 @@
 from PyQt5 import QtCore
+from launcher_lib.core.config import UI_FONT_BASE_POINT_SIZE
 
 _translate = QtCore.QCoreApplication.translate
 
@@ -648,7 +649,7 @@ f"#{button_name}" + "::disabled{\n"
 
 style_change_single_button_50_style = (
     "#pushButton_50{\n"
-f"    font: {14*SCALE_FACTOR}pt \"微软雅黑\";\n"
+f"    font: {UI_FONT_BASE_POINT_SIZE*SCALE_FACTOR}pt \"微软雅黑\";\n"
 "    color: rgb(226, 166, 166);\n"
 "    background-color: rgba(255, 255, 255, 0);\n"
 "}\n"
@@ -715,7 +716,7 @@ f"    font: {12*SCALE_FACTOR}pt \"微软雅黑\";\n"
 "    color: white;\n"
 "}\n"
 "QTabBar::tab:selected{\n"
-f"    font: {14*SCALE_FACTOR}pt \"微软雅黑\";\n"
+f"    font: {UI_FONT_BASE_POINT_SIZE*SCALE_FACTOR}pt \"微软雅黑\";\n"
 "    background-color: rgba(133, 17, 19, 0);\n"
 "    border-bottom: 2px solid rgb(133, 143, 149);\n"
 "}"
@@ -793,7 +794,7 @@ f"#{button_name}" + "::disabled{\n"
 
 style_change_ui_state_0_button_50_style =(
     "#pushButton_50{\n"
-f"    font: {14*SCALE_FACTOR}pt \"微软雅黑\";\n"
+f"    font: {UI_FONT_BASE_POINT_SIZE*SCALE_FACTOR}pt \"微软雅黑\";\n"
 "    color: rgb(161, 161, 161);\n"
 "    background-color: rgba(255, 255, 255, 0);\n"
 "}\n"
@@ -847,7 +848,7 @@ f"#{button_name}" + "::disabled{\n"
 
 style_change_ui_state_1_button_50_style =(
     "#pushButton_50{\n"
-f"    font: {14*SCALE_FACTOR}pt \"微软雅黑\";\n"
+f"    font: {UI_FONT_BASE_POINT_SIZE*SCALE_FACTOR}pt \"微软雅黑\";\n"
 "    color: rgb(255, 255, 255);\n"
 "    background-color: rgba(255, 255, 255, 0);\n"
 "}\n"
