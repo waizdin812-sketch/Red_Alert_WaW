@@ -25,7 +25,11 @@ from launcher_lib.ui.dialog import (
 )
 from launcher_lib.core.threads import set_context_threads
 
-from launcher_lib.core.config import PathConfig
+from launcher_lib.core.config import (
+    PathConfig,
+    LAUNCHER_BASE_WIDTH,
+    LAUNCHER_BASE_HEIGHT,
+)
 from launcher_lib.core.user_config import UserConfig
 from launcher_lib.core.helpers import (
     set_context,
@@ -465,7 +469,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             return
         available = screen.availableGeometry()
 
-        aspect_ratio = self._BASE_WIDTH / self._BASE_HEIGHT
+        aspect_ratio = LAUNCHER_BASE_WIDTH / LAUNCHER_BASE_HEIGHT
         target_area = available.width() * available.height() / 2
         width = max(1, int((target_area * aspect_ratio) ** 0.5))
         height = max(1, int(width / aspect_ratio))
@@ -482,7 +486,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             available.y() + (available.height() - height) // 2,
         )
         log_info(
-            f'[WAWlauncher_1.32.py] 主窗口已按{self._BASE_WIDTH}:{self._BASE_HEIGHT}固定，'
+            f'[WAWlauncher_1.32.py] 主窗口已按{LAUNCHER_BASE_WIDTH}:{LAUNCHER_BASE_HEIGHT}固定，'
             f'面积约为可用区域的1/2：逻辑={width}x{height}，'
             f'可用区域逻辑={available.width()}x{available.height()}'
         )
@@ -768,10 +772,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     # Event 方法（保留在主文件）
     # ============================================================
 
-    # 初始窗口设计尺寸（与 demo128.py 中 MainWindow.resize 一致）
-    _BASE_WIDTH = 1366
-    _BASE_HEIGHT = 864
-
     def _sidebar_buttons(self):
         """Return every native and dynamic button occupying the right sidebar."""
         buttons = [
@@ -824,8 +824,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.ui.splitter.setSizes([left_w, right_w])
 
         # --- 2. 计算业务缩放因子（Qt 已处理 High DPI，使用逻辑像素） ---
-        sx = self.width() / self._BASE_WIDTH
-        sy = self.height() / self._BASE_HEIGHT
+        sx = self.width() / LAUNCHER_BASE_WIDTH
+        sy = self.height() / LAUNCHER_BASE_HEIGHT
         scale = min(sx, sy)  # 取较小值保持等比例
 
         # --- 3. 右侧菜单栏按钮统一保持非 DPI 设计稿的物理观感 ---

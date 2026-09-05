@@ -6,6 +6,11 @@
 """
 import os
 
+# Launcher design canvas.  Keep these dimensions centralized because they are
+# used for the fixed window aspect ratio and resize-based content scaling.
+LAUNCHER_BASE_WIDTH = 1366
+LAUNCHER_BASE_HEIGHT = 864
+
 GLOBAL_MIX_DATABASE_URL = (
     'https://gitee.com/ccworld/wawsucai/releases/download/'
     'qiddongqidmp4/global%20mix%20database.dat'
