@@ -385,7 +385,7 @@ class MusicMixin:
             self.player.play()
             self.music_state = 1
             self._persist_music_state()
-            self._music_play_button.setText('⏸︎')
+            self._music_play_button.setText('⏸')
 
     def _reset_music_marquee(self):
         """Size the moving label to its text and return it to the left edge."""
@@ -428,19 +428,19 @@ class MusicMixin:
             self.player.play()
             self.music_state = 1
         self._persist_music_state()
-        self._music_play_button.setText('⏸︎' if self.music_state else '▶︎')
+        self._music_play_button.setText('⏸' if self.music_state else '▶')
 
     def _music_player_previous(self):
         self.playerlist.previous()
         self.player.play()
         self.music_state = 1
-        self._music_play_button.setText('⏸︎')
+        self._music_play_button.setText('⏸')
 
     def _music_player_next(self):
         self.playerlist.next()
         self.player.play()
         self.music_state = 1
-        self._music_play_button.setText('⏸︎')
+        self._music_play_button.setText('⏸')
 
     def _init_today_music_player(self):
         """Insert the controllable player below today's quote."""
@@ -535,7 +535,7 @@ class MusicMixin:
         row.addStretch()
 
         # 上一首
-        btn_prev = QPushButton('⏮︎')
+        btn_prev = QPushButton('⏮')
         self._music_prev_button = btn_prev
         btn_prev.setStyleSheet(_BTN_BASE)
         btn_prev.setToolTip('上一首')
@@ -543,14 +543,14 @@ class MusicMixin:
         row.addWidget(btn_prev, 0, QtCore.Qt.AlignVCenter)
 
         # 播放/暂停（圆形高亮按钮）
-        self._music_play_button = QPushButton('⏸︎' if self.music_state else '▶︎')
+        self._music_play_button = QPushButton('⏸' if self.music_state else '▶')
         self._music_play_button.setStyleSheet(_BTN_BASE)
         self._music_play_button.setToolTip('播放/暂停')
         self._music_play_button.clicked.connect(self._music_player_toggle)
         row.addWidget(self._music_play_button, 0, QtCore.Qt.AlignVCenter)
 
         # 下一首
-        btn_next = QPushButton('⏭︎')
+        btn_next = QPushButton('⏭')
         self._music_next_button = btn_next
         btn_next.setStyleSheet(_BTN_BASE)
         btn_next.setToolTip('下一首')
