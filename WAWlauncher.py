@@ -1048,6 +1048,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         version_label = getattr(self.ui, 'label_78', None)
         label_states.append((version_label, *self._apply_scaled_label_font(
             version_label, 13.0, scale_factor, box_height_base=30)))
+        today_recommendation_label = getattr(self.ui, 'label_4', None)
+        if today_recommendation_label is not None:
+            label_states.append((today_recommendation_label,
+                                  *self._apply_scaled_label_font(
+                                      today_recommendation_label, 24.0,
+                                      scale_factor)))
         home_button = self._apply_home_button_visual_scaling(scale_factor)
         return music_widgets, label_states, home_button
 
