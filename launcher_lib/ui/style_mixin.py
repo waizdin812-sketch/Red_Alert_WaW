@@ -98,6 +98,10 @@ class StyleMixin:
         # 内嵌 tab 已使用默认 style，这里仅确保 tabWidget 样式正确
         self.update_game_ui.tabWidget.setStyleSheet(
             style_change_update_window_tabWidget_plain_style)
+        refresh_page_visuals = getattr(
+            self, '_refresh_screen_height_page_visual_scaling', None)
+        if refresh_page_visuals is not None:
+            refresh_page_visuals()
 
     def _sync_game_update_tab_style(self, color, color2, is_single=False):
         """同步更新页面 tab 的容器背景和 tabWidget 样式，与游戏说明页面保持一致。"""
@@ -155,6 +159,10 @@ class StyleMixin:
                 "}"
             )
         ui.tabWidget.setStyleSheet(tab_style)
+        refresh_page_visuals = getattr(
+            self, '_refresh_screen_height_page_visual_scaling', None)
+        if refresh_page_visuals is not None:
+            refresh_page_visuals()
 
     """UI主题/样式切换相关方法的 Mixin"""
 
@@ -537,6 +545,10 @@ f"    background-color: {color};\n"
             self, '_refresh_game_help_visual_scaling', None)
         if refresh_help_visuals is not None:
             refresh_help_visuals()
+        refresh_page_visuals = getattr(
+            self, '_refresh_screen_height_page_visual_scaling', None)
+        if refresh_page_visuals is not None:
+            refresh_page_visuals()
 
     def _sync_commander_button_styles(self):
         """将主界面各按钮的当前 stylesheet 同步到对应的指挥中心按钮。

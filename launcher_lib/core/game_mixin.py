@@ -129,6 +129,10 @@ class GameMixin:
         self.ui.scrollArea_3.setWidget(self.ui.scrollAreaWidgetContents_3)
         elapsed = time.perf_counter() - started_at
         self._settings_page_attached = True
+        refresh_visuals = getattr(
+            self, '_refresh_screen_height_page_visual_scaling', None)
+        if refresh_visuals is not None:
+            refresh_visuals()
         if hasattr(self, '_timings'):
             self._timings['lazy_settings_attach'] = elapsed
         log_info(
@@ -227,6 +231,10 @@ class GameMixin:
         self.ui.scrollArea_2.setWidget(self.ui.scrollAreaWidgetContents_2)
         elapsed = time.perf_counter() - started_at
         self._multiplayer_page_attached = True
+        refresh_visuals = getattr(
+            self, '_refresh_screen_height_page_visual_scaling', None)
+        if refresh_visuals is not None:
+            refresh_visuals()
         if hasattr(self, '_timings'):
             self._timings['lazy_multiplayer_attach'] = elapsed
         log_info(

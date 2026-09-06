@@ -477,6 +477,10 @@ class InitMixin:
         self._init_game_update_tab(game_update_container)
         self._apply_game_update_initial_style()
         self.update_game_ui.tabWidget.setCurrentIndex(0)
+        refresh_page_visuals = getattr(
+            self, '_refresh_screen_height_page_visual_scaling', None)
+        if refresh_page_visuals is not None:
+            refresh_page_visuals()
         log_info('[init_mixin.py] 游戏更新 tab 已创建并嵌入主窗口', force=True)
 
         log_info(
