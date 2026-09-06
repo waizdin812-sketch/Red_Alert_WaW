@@ -150,6 +150,7 @@ class _ScreenHeightVisualScaleResult:
 
     music_widgets: dict
     today_flags: list
+    today_text_browsers: list
     font_states: list
     home_button: object
 
@@ -1074,6 +1075,55 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             flag_view.setFixedSize(new_flag_w, new_flag_h)
         return flag_views
 
+    def _apply_today_text_browser_visual_scaling(self, scale_factor):
+        """Scale both today-page rich-text explanation blocks."""
+        base_width, base_height = 280, 100
+        text_browsers = (
+            getattr(self.ui, 'textBrowser', None),
+            getattr(self.ui, 'textBrowser_5', None),
+        )
+        for text_browser in text_browsers:
+            if text_browser is None:
+                continue
+            text_browser.setFixedSize(
+                self._scaled_visual_size(base_width, scale_factor),
+                self._scaled_visual_size(base_height, scale_factor))
+            browser_font = text_browser.font()
+            browser_font.setPointSizeF(9.0 * scale_factor)
+            text_browser.setFont(browser_font)
+            self._scale_today_text_browser_html(text_browser, scale_factor)
+        return [text_browser for text_browser in text_browsers
+                if text_browser is not None]
+
+    def _scale_today_text_browser_html(self, text_browser, scale_factor):
+        """Scale inline HTML point sizes from an unscaled content snapshot."""
+        font_pattern = re.compile(
+            r'(?i)(font-size\s*:\s*)([0-9]+(?:\.[0-9]+)?)(\s*pt)')
+        current_html = text_browser.toHtml()
+        structure = font_pattern.sub(r'\1\3', current_html)
+        cache = getattr(self, '_today_text_browser_html_cache', None)
+        if cache is None:
+            cache = self._today_text_browser_html_cache = {}
+        cache_key = id(text_browser)
+        entry = cache.get(cache_key)
+        if entry is None or entry['structure'] != structure:
+            entry = {
+                'structure': structure,
+                'base_html': current_html,
+            }
+            cache[cache_key] = entry
+
+        def scale_font(match):
+            return '%s%.6f%s' % (
+                match.group(1),
+                float(match.group(2)) * scale_factor,
+                match.group(3),
+            )
+
+        scaled_html = font_pattern.sub(scale_font, entry['base_html'])
+        if scaled_html != current_html:
+            text_browser.setHtml(scaled_html)
+
     def _screen_height_font_specs(self):
         """Declare all currently registered screen-height-scaled text controls.
 
@@ -1106,6 +1156,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         scale_factor = context['scale_factor']
         music_widgets = self._apply_music_player_visual_scaling(scale_factor)
         today_flags = self._apply_today_flag_visual_scaling(scale_factor)
+        today_text_browsers = self._apply_today_text_browser_visual_scaling(
+            scale_factor)
 
         if hasattr(self.ui, 'frame'):
             self.ui.frame.setMinimumWidth(max(0, round(600 * scale_factor)))
@@ -1121,6 +1173,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         return _ScreenHeightVisualScaleResult(
             music_widgets=music_widgets,
             today_flags=today_flags,
+            today_text_browsers=today_text_browsers,
             font_states=font_states,
             home_button=home_button,
         )
@@ -1231,10 +1284,39 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                  physical_height / physical_screen_height * 100.0),
                 force=True)
 
+    def _log_today_text_browser_visual_metrics(self, context, text_browsers):
+        """Log scaled dimensions and document font sizes for explanation blocks."""
+        if not text_browsers:
+            return
+        dpr = context['dpr']
+        physical_screen_height = context['logical_height'] * dpr
+        font_pattern = re.compile(
+            r'(?i)font-size\s*:\s*([0-9]+(?:\.[0-9]+)?)\s*pt')
+        for text_browser in text_browsers:
+            physical_height = text_browser.height() * dpr
+            html_sizes = [float(size) for size in font_pattern.findall(
+                text_browser.toHtml())]
+            log_info(
+                '[HighDPI视觉尺寸] 今日推荐说明=%s screen=%sx%s dpi=%.2f '
+                'dpr=%.2f factor=%.4f logical=%sx%s min=%sx%s max=%sx%s '
+                'widget_font=%.3fpt html_fonts=%s 占屏高=%.3f%%' %
+                (text_browser.objectName(), int(context['logical_height']),
+                 int(context['screen_width']), context['logical_dpi'], dpr,
+                 context['scale_factor'], text_browser.width(),
+                 text_browser.height(), text_browser.minimumWidth(),
+                 text_browser.minimumHeight(), text_browser.maximumWidth(),
+                 text_browser.maximumHeight(),
+                 text_browser.font().pointSizeF(),
+                 ','.join('%.3f' % size for size in html_sizes),
+                 physical_height / physical_screen_height * 100.0),
+                force=True)
+
     def _log_screen_height_visual_metrics(self, context, result):
         """Emit diagnostics only after every screen-height adaptation is done."""
         self._log_music_player_visual_metrics(context, result.music_widgets)
         self._log_today_flag_visual_metrics(context, result.today_flags)
+        self._log_today_text_browser_visual_metrics(
+            context, result.today_text_browsers)
         for widget, font, point_size in result.font_states:
             self._log_scaled_label_visual_metrics(
                 widget, font, context, point_size)
