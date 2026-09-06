@@ -32,6 +32,10 @@ from launcher_lib.core.config import (
     LAUNCHER_BASE_HEIGHT,
     SIDEBAR_BUTTON_BASE_HEIGHT,
     UI_FONT_BASE_POINT_SIZE,
+    GLOBAL_MUSIC_BAR_FRAME_BASE_HEIGHT,
+    MUSIC_PLAYER_FRAME_BASE_HEIGHT,
+    MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT,
+    MUSIC_ICON_BASE_HEIGHT,
 )
 from launcher_lib.core.user_config import UserConfig
 from launcher_lib.core.helpers import (
@@ -918,22 +922,22 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             # children with the same screen-height factor.
             music_bar = getattr(self, '_global_music_bar_frame', None)
             if music_bar is not None:
-                music_bar.setFixedHeight(max(1, round(40 * scale_factor)))
+                music_bar.setFixedHeight(max(1, round(GLOBAL_MUSIC_BAR_FRAME_BASE_HEIGHT * scale_factor)))
             music_player_frame = getattr(self, '_music_player_frame', None)
             if music_player_frame is not None:
-                music_player_frame.setFixedHeight(max(1, round(38 * scale_factor)))
+                music_player_frame.setFixedHeight(max(1, round(MUSIC_PLAYER_FRAME_BASE_HEIGHT * scale_factor)))
             music_icon = getattr(self, '_music_icon_label', None)
             if music_icon is not None:
-                icon_size = max(1, round(23 * scale_factor))
+                icon_size = max(1, round(MUSIC_ICON_BASE_HEIGHT * scale_factor))
                 music_icon.setFixedSize(icon_size, icon_size)
             music_viewport = getattr(self, '_music_marquee_viewport', None)
             if music_viewport is not None:
                 music_viewport.setMinimumWidth(max(1, round(100 * scale_factor)))
                 music_viewport.setMaximumWidth(max(1, round(900 * scale_factor)))
-                music_viewport.setFixedHeight(max(1, round(30 * scale_factor)))
+                music_viewport.setFixedHeight(max(1, round(MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT * scale_factor)))
             music_label = getattr(self, '_music_track_label', None)
             if music_label is not None:
-                music_label.setFixedHeight(max(1, round(30 * scale_factor)))
+                music_label.setFixedHeight(max(1, round(MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT * scale_factor)))
                 music_style = music_label.styleSheet()
                 marker = '/* runtime-music-scale */'
                 if marker in music_style:
@@ -947,6 +951,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                     music_style.rstrip() + '\n' + marker + '\n'
                     'font-size: %.6fpx;' % (12.0 * scale_factor)
                 )
+                music_style = music_label.styleSheet()
+                A = 3
             music_buttons = [
                 getattr(self, '_music_prev_button', None),
                 getattr(self, '_music_play_button', None),

@@ -16,7 +16,12 @@ from PyQt5.QtCore import QUrl, QTimer
 from PyQt5.QtWidgets import QMessageBox, QLabel
 
 from launcher_lib.core.helpers import error_msg
-from launcher_lib.core.config import GLOBAL_MIX_DATABASE_URL
+from launcher_lib.core.config import (
+    GLOBAL_MIX_DATABASE_URL,
+    GLOBAL_MUSIC_BAR_FRAME_BASE_HEIGHT,
+    MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT,
+    MUSIC_ICON_BASE_HEIGHT,
+)
 from launcher_lib.core.logger import log_info, log_error, log_warning
 from launcher_lib.utils.mix_name_database import (
     ensure_global_mix_database,
@@ -454,7 +459,7 @@ class MusicMixin:
         frame = QFrame(_bar_parent)
         self._music_player_frame = frame
         frame.setObjectName('todayMusicPlayer')
-        frame.setFixedHeight(46)
+        frame.setFixedHeight(GLOBAL_MUSIC_BAR_FRAME_BASE_HEIGHT)
         frame.setStyleSheet(
             'QFrame#todayMusicPlayer {'
             '  background: transparent;'
@@ -506,7 +511,7 @@ class MusicMixin:
         icon_lbl = QLabel('♫')
         self._music_icon_label = icon_lbl
         icon_lbl.setStyleSheet('color: #e94560; font-size: 18px; background: transparent;')
-        icon_lbl.setFixedSize(24, 32)
+        icon_lbl.setFixedSize(24, MUSIC_ICON_BASE_HEIGHT)
         icon_lbl.setAlignment(QtCore.Qt.AlignCenter)
         row.addWidget(icon_lbl, 0, QtCore.Qt.AlignVCenter)
 
@@ -514,15 +519,15 @@ class MusicMixin:
         self._music_marquee_viewport = QtWidgets.QWidget(frame)
         self._music_marquee_viewport.setMinimumWidth(100)
         self._music_marquee_viewport.setMaximumWidth(900)
-        self._music_marquee_viewport.setFixedHeight(32)
+        self._music_marquee_viewport.setFixedHeight(MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT)
         self._music_marquee_viewport.setSizePolicy(
             QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
         self._music_track_label = QLabel('暂无音乐', self._music_marquee_viewport)
         self._music_track_label.setStyleSheet(
             'color: #e0e0e0; font-family: "微软雅黑"; font-size: 18px;'
-            ' background: transparent; padding: 0 2px;'
+            ' background: transparent; padding: 0 0px;'
         )
-        self._music_track_label.setFixedHeight(32)
+        self._music_track_label.setFixedHeight(MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT)
         self._music_track_label.setAlignment(QtCore.Qt.AlignLeft | QtCore.Qt.AlignVCenter)
         row.addWidget(self._music_marquee_viewport, 1, QtCore.Qt.AlignVCenter)
 
