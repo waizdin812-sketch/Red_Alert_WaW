@@ -214,6 +214,34 @@ def test_embedded_update_tabs_scale_all_action_control_sizes(qt_app):
         assert (control.minimumWidth(), control.minimumHeight()) == (150, 12)
 
 
+def test_settings_and_multiplayer_control_corner_radius_scales_idempotently(qt_app):
+    root = QtWidgets.QWidget()
+    button = QtWidgets.QPushButton('Run', root)
+    button.setObjectName('settings_button')
+    button.setStyleSheet(
+        '#settings_button { border-radius: 15px; font: 12pt Arial; }')
+    combo = QtWidgets.QComboBox(root)
+    combo.setObjectName('multiplayer_combo')
+    combo.setStyleSheet(
+        '#multiplayer_combo { border-radius: 12px; font: 12pt Arial; }')
+    harness = _GameHelpScalingHarness(SimpleNamespace(
+        tab_5=root,
+        scrollAreaWidgetContents_2=None,
+        tab_6=None,
+        tab_7=None,
+        scrollAreaWidgetContents_3=None,
+    ))
+    harness.update_game_ui = None
+
+    harness._apply_additional_page_visual_scaling(0.5)
+    assert 'border-radius: 8px' in button.styleSheet()
+    assert 'border-radius: 6px' in combo.styleSheet()
+
+    harness._apply_additional_page_visual_scaling(0.5)
+    assert button.styleSheet().count('border-radius: 8px') == 1
+    assert combo.styleSheet().count('border-radius: 6px') == 1
+
+
 def test_update_tabs_are_four_fifths_of_install_tab_width_and_same_height(qt_app):
     help_tabs = QtWidgets.QTabWidget()
     help_tabs.setStyleSheet(

@@ -1377,6 +1377,22 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                     self._scaled_visual_size(float(match.group(2)), scale_factor),
                     match.group(3)),
                 style)
+            # Buttons and combo boxes across the settings/multiplayer pages
+            # share rounded QSS styles.  Keep the radius tied to the original
+            # stylesheet baseline so repeated resize/theme passes cannot
+            # compound the scale factor.
+            if isinstance(widget, (QtWidgets.QAbstractButton,
+                                   QtWidgets.QComboBox)):
+                radius_decl = re.compile(
+                    r'(?i)(border\s*-\s*radius\s*:\s*)'
+                    r'([0-9]+(?:\.[0-9]+)?)(\s*px)')
+                style = radius_decl.sub(
+                    lambda match: '%s%d%s' % (
+                        match.group(1),
+                        self._scaled_visual_size(float(match.group(2)),
+                                                 scale_factor),
+                        match.group(3)),
+                    style)
             font_decl = re.compile(
                 r'(?i)(font\s*:\s*(?:bold\s+|italic\s+)?'
                 r')([0-9]+(?:\.[0-9]+)?)(\s*pt)')
@@ -1750,6 +1766,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 if widget.minimumWidth() > 0 or widget.minimumHeight() > 0:
                     detail += '/min=%sx%s' % (
                         widget.minimumWidth(), widget.minimumHeight())
+                if isinstance(widget, (QtWidgets.QAbstractButton,
+                                       QtWidgets.QComboBox)):
+                    radii = re.findall(
+                        r'(?i)border\s*-\s*radius\s*:\s*'
+                        r'([0-9]+(?:\.[0-9]+)?)\s*px',
+                        widget.styleSheet() or '')
+                    if radii:
+                        detail += '/radius=' + ','.join(radii)
                 if isinstance(widget, (QtWidgets.QLabel, QtWidgets.QTextBrowser)):
                     sizes = list(dict.fromkeys(
                         float(size) for size in html_pattern.findall(
