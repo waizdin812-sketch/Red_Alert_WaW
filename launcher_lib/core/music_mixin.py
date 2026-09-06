@@ -477,8 +477,9 @@ class MusicMixin:
             '  min-height: 32px;'
             '  max-height: 32px;'
             '}'
-            'QPushButton:hover { color: #e94560; background: rgba(233,69,96,0.12); }'
-            'QPushButton:pressed { color: #ffffff; background: rgba(233,69,96,0.28); }'
+            'QPushButton:hover, QPushButton:pressed, QPushButton:focus {'
+            '  color: #e0e0e0; background: transparent; border: none;'
+            '}'
         )
         _BTN_PLAY = (
             'QPushButton {'
@@ -538,6 +539,7 @@ class MusicMixin:
         btn_prev = QPushButton('⏮')
         self._music_prev_button = btn_prev
         btn_prev.setStyleSheet(_BTN_BASE)
+        btn_prev.setFocusPolicy(QtCore.Qt.NoFocus)
         btn_prev.setToolTip('上一首')
         btn_prev.clicked.connect(self._music_player_previous)
         row.addWidget(btn_prev, 0, QtCore.Qt.AlignVCenter)
@@ -545,6 +547,7 @@ class MusicMixin:
         # 播放/暂停（圆形高亮按钮）
         self._music_play_button = QPushButton('⏸' if self.music_state else '▶️')
         self._music_play_button.setStyleSheet(_BTN_BASE)
+        self._music_play_button.setFocusPolicy(QtCore.Qt.NoFocus)
         # Force Windows' color emoji font for the play glyph.  Qt otherwise
         # commonly falls back to a monochrome symbol font for U+25B6.
         play_font = self._music_play_button.font()
@@ -559,6 +562,7 @@ class MusicMixin:
         btn_next = QPushButton('⏭')
         self._music_next_button = btn_next
         btn_next.setStyleSheet(_BTN_BASE)
+        btn_next.setFocusPolicy(QtCore.Qt.NoFocus)
         btn_next.setToolTip('下一首')
         btn_next.clicked.connect(self._music_player_next)
         row.addWidget(btn_next, 0, QtCore.Qt.AlignVCenter)
@@ -566,6 +570,7 @@ class MusicMixin:
         # 播放模式循环按钮（点击切换）
         self._music_mode_btn = QPushButton('🔁')
         self._music_mode_btn.setStyleSheet(_BTN_BASE)
+        self._music_mode_btn.setFocusPolicy(QtCore.Qt.NoFocus)
         self._music_mode_btn.setToolTip('顺序播放')
         self._music_mode_btn.setProperty('_mode_index', 0)
         self._music_mode_btn.clicked.connect(self._music_mode_cycle)
