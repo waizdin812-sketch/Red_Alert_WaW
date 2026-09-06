@@ -44,6 +44,9 @@ from launcher_lib.core.config import (
     GAME_HELP_TAB_BASE_HEIGHT,
     UPDATE_GAME_TAB_BASE_WIDTH,
     UPDATE_GAME_TAB_BASE_HEIGHT,
+    COMBO_ARROW_BASE_WIDTH,
+    COMBO_ARROW_BASE_HEIGHT,
+    COMBO_ARROW_RIGHT_INSET,
 )
 from launcher_lib.core.user_config import UserConfig
 from launcher_lib.core.helpers import (
@@ -1393,6 +1396,50 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                                                  scale_factor),
                         match.group(3)),
                     style)
+            if isinstance(widget, QtWidgets.QComboBox):
+                # The image arrow is a subcontrol, not the ComboBox itself.
+                # Give image-backed arrows an explicit, centrally aligned
+                # target size so the bitmap does not become too small or hug
+                # the top-right corner after screen-height scaling.
+                arrow_block = re.compile(
+                    r'(?P<head>(?:#[\w-]+|QComboBox)::down-arrow\s*\{)'
+                    r'(?P<body>[^}]*)\}', re.IGNORECASE)
+
+                def scale_arrow(match):
+                    body = match.group('body')
+                    if not re.search(r'(?i)\b(?:image|border-image)\s*:', body):
+                        return match.group(0)
+                    width = self._scaled_visual_size(
+                        COMBO_ARROW_BASE_WIDTH, scale_factor)
+                    height = self._scaled_visual_size(
+                        COMBO_ARROW_BASE_HEIGHT, scale_factor)
+                    body = re.sub(
+                        r'(?i)(\bwidth\s*:\s*)[0-9]+(?:\.[0-9]+)?\s*px',
+                        r'\g<1>%dpx' % width, body)
+                    body = re.sub(
+                        r'(?i)(\bheight\s*:\s*)[0-9]+(?:\.[0-9]+)?\s*px',
+                        r'\g<1>%dpx' % height, body)
+                    if not re.search(r'(?i)\bwidth\s*:', body):
+                        body += ' width: %dpx;' % width
+                    if not re.search(r'(?i)\bheight\s*:', body):
+                        body += ' height: %dpx;' % height
+                    body = re.sub(r'(?i)\bright\s*:\s*[^;]+;?', '', body)
+                    body += (
+                        ' subcontrol-position: center; right: %dpx;'
+                        % self._scaled_visual_size(
+                            COMBO_ARROW_RIGHT_INSET, scale_factor))
+                    return match.group('head') + body + '}'
+
+                style = arrow_block.sub(scale_arrow, style)
+                # Existing designer styles use ``top right`` and sometimes a
+                # negative right padding, which is what causes the arrow to
+                # appear vertically high and too close to the edge.
+                style = re.sub(
+                    r'(?i)(subcontrol-position\s*:\s*)top\s+right',
+                    r'\g<1>center right', style)
+                style = re.sub(
+                    r'(?i)(padding-right\s*:\s*)-[0-9]+(?:\.[0-9]+)?\s*px',
+                    r'\g<1>0px', style)
             font_decl = re.compile(
                 r'(?i)(font\s*:\s*(?:bold\s+|italic\s+)?'
                 r')([0-9]+(?:\.[0-9]+)?)(\s*pt)')

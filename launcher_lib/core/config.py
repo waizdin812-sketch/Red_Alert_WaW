@@ -31,6 +31,12 @@ GAME_HELP_TAB_BASE_HEIGHT = 35
 UPDATE_GAME_TAB_BASE_WIDTH = 130
 UPDATE_GAME_TAB_BASE_HEIGHT = 30
 
+# 多人联机/运行设置 ComboBox 下拉箭头图片的视觉基准（逻辑像素）。
+# 原图 30x25 在 1920x1080 缩放后偏小，因此使用 36x30 并保留缩放逻辑。
+COMBO_ARROW_BASE_WIDTH = 36
+COMBO_ARROW_BASE_HEIGHT = 30
+COMBO_ARROW_RIGHT_INSET = 2
+
 GLOBAL_MIX_DATABASE_URL = (
     'https://gitee.com/ccworld/wawsucai/releases/download/'
     'qiddongqidmp4/global%20mix%20database.dat'

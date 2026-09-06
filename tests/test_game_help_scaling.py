@@ -242,6 +242,31 @@ def test_settings_and_multiplayer_control_corner_radius_scales_idempotently(qt_a
     assert combo.styleSheet().count('border-radius: 6px') == 1
 
 
+def test_combo_dropdown_and_arrow_image_dimensions_scale(qt_app):
+    root = QtWidgets.QWidget()
+    combo = QtWidgets.QComboBox(root)
+    combo.setObjectName('comboBox_2')
+    combo.setStyleSheet(
+        '#comboBox_2 { border-radius: 12px; }\n'
+        '#comboBox_2::drop-down { width: 50px; height: 30px; }\n'
+        '#comboBox_2::down-arrow { image: url(down.png); '
+        'width: 30px; height: 25px; }')
+    harness = _GameHelpScalingHarness(SimpleNamespace(
+        tab_5=root,
+        scrollAreaWidgetContents_2=None,
+        tab_6=None,
+        tab_7=None,
+        scrollAreaWidgetContents_3=None,
+    ))
+    harness.update_game_ui = None
+
+    harness._apply_additional_page_visual_scaling(0.5)
+    style = combo.styleSheet()
+    assert '#comboBox_2::drop-down { width: 25px; height: 15px; }' in style
+    assert '#comboBox_2::down-arrow { image: url(down.png); width: 18px; height: 15px;' in style
+    assert 'subcontrol-position: center; right: 1px;' in style
+
+
 def test_update_tabs_are_four_fifths_of_install_tab_width_and_same_height(qt_app):
     help_tabs = QtWidgets.QTabWidget()
     help_tabs.setStyleSheet(
