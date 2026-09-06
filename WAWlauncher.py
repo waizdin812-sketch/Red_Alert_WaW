@@ -38,6 +38,8 @@ from launcher_lib.core.config import (
     MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT,
     MUSIC_ICON_BASE_HEIGHT,
     MUSIC_BUTTON_BASE_SIZE,
+    BASE_TODAY_FLAG_W,
+    BASE_TODAY_FLAG_H,
 )
 from launcher_lib.core.user_config import UserConfig
 from launcher_lib.core.helpers import (
@@ -147,6 +149,7 @@ class _ScreenHeightVisualScaleResult:
     """Results shared by the screen-height adapter and its logger."""
 
     music_widgets: dict
+    today_flags: list
     font_states: list
     home_button: object
 
@@ -1062,6 +1065,15 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             (14.0 * scale_factor))
         return home_button
 
+    def _apply_today_flag_visual_scaling(self, scale_factor):
+        """Scale both today-page flags with the shared screen-height factor."""
+        new_flag_w = self._scaled_visual_size(BASE_TODAY_FLAG_W, scale_factor)
+        new_flag_h = self._scaled_visual_size(BASE_TODAY_FLAG_H, scale_factor)
+        flag_views = (self.ui.graphicsView, self.ui.graphicsView_2)
+        for flag_view in flag_views:
+            flag_view.setFixedSize(new_flag_w, new_flag_h)
+        return flag_views
+
     def _screen_height_font_specs(self):
         """Declare all currently registered screen-height-scaled text controls.
 
@@ -1093,6 +1105,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         """Apply all screen-height-scaled controls without emitting diagnostics."""
         scale_factor = context['scale_factor']
         music_widgets = self._apply_music_player_visual_scaling(scale_factor)
+        today_flags = self._apply_today_flag_visual_scaling(scale_factor)
 
         if hasattr(self.ui, 'frame'):
             self.ui.frame.setMinimumWidth(max(0, round(600 * scale_factor)))
@@ -1107,6 +1120,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         home_button = self._apply_home_button_visual_scaling(scale_factor)
         return _ScreenHeightVisualScaleResult(
             music_widgets=music_widgets,
+            today_flags=today_flags,
             font_states=font_states,
             home_button=home_button,
         )
@@ -1194,9 +1208,33 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                   physical_ink / physical_screen_height * 1600.0,
                   physical_screen_height), force=True)
 
+    def _log_today_flag_visual_metrics(self, context, today_flags):
+        """Log both today-page flag boxes after their runtime scaling."""
+        if not today_flags:
+            return
+        logical_height = context['logical_height']
+        logical_width = context['screen_width']
+        dpr = context['dpr']
+        physical_screen_height = logical_height * dpr
+        for flag_view in today_flags:
+            physical_width = flag_view.width() * dpr
+            physical_height = flag_view.height() * dpr
+            log_info(
+                '[HighDPI视觉尺寸] 国旗控件=%s screen=%sx%s dpi=%.2f dpr=%.2f '
+                'factor=%.4f target=%sx%s actual=%sx%s logical '
+                'physical=%sx%s 占屏高=%.3f%%' %
+                (flag_view.objectName(), int(logical_height), int(logical_width),
+                 context['logical_dpi'], dpr, context['scale_factor'],
+                 flag_view.width(), flag_view.height(),
+                 flag_view.width(), flag_view.height(),
+                 int(round(physical_width)), int(round(physical_height)),
+                 physical_height / physical_screen_height * 100.0),
+                force=True)
+
     def _log_screen_height_visual_metrics(self, context, result):
         """Emit diagnostics only after every screen-height adaptation is done."""
         self._log_music_player_visual_metrics(context, result.music_widgets)
+        self._log_today_flag_visual_metrics(context, result.today_flags)
         for widget, font, point_size in result.font_states:
             self._log_scaled_label_visual_metrics(
                 widget, font, context, point_size)
@@ -1263,15 +1301,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 f'文字={button.text()!r}',
                 force=True,
             )
-
-        # --- 4. tab_4 今日推荐：国旗 graphicsView 保持宽高比 ---
-        # 国旗图片原始比例约 4:3，根据窗口缩放
-        base_flag_w, base_flag_h = 280, 210
-        new_flag_w = max(80, int(base_flag_w * scale))
-        new_flag_h = max(60, int(base_flag_h * scale))
-        for gv in (self.ui.graphicsView, self.ui.graphicsView_2):
-            gv.setMinimumSize(new_flag_w, new_flag_h)
-            gv.setMaximumSize(int(new_flag_w * 1.3), int(new_flag_h * 1.3))
 
         # --- 5. tab_5 多人联机：联机说明 label_8 ---
         base_label8_h = 240
