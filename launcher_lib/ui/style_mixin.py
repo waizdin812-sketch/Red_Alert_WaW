@@ -43,6 +43,7 @@ from launcher_lib.styles.window_themes import (
     get_window_qss,
 )
 from launcher_lib.core.logger import log_info, log_error, log_warning
+from launcher_lib.core.config import UPDATE_GAME_TAB_BASE_WIDTH, UPDATE_GAME_TAB_BASE_HEIGHT
 
 SCALE_FACTOR = 1
 
@@ -121,8 +122,8 @@ class StyleMixin:
                 "}\n"
                 "QTabBar::tab{\n"
                 "    font: 12pt \"微软雅黑\";\n"
-                "    min-width: 163px;\n"
-                "    min-height: 35px;\n"
+                f"    min-width: {UPDATE_GAME_TAB_BASE_WIDTH}px;\n"
+                f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
                 "    height: auto;\n"
                 "    border: 2px solid rgb(133, 143, 149);\n"
                 "    background-color: rgba(33, 17, 19, 0);\n"
@@ -145,8 +146,8 @@ class StyleMixin:
                 "}\n"
                 "QTabBar::tab{\n"
                 "    font: 12pt \"微软雅黑\";\n"
-                "    min-width: 163px;\n"
-                "    min-height: 35px;\n"
+                f"    min-width: {UPDATE_GAME_TAB_BASE_WIDTH}px;\n"
+                f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
                 "    height: auto;\n"
                 "    border: 2px solid rgb(133, 143, 149);\n"
                 "    background-color: rgb(33, 17, 19);\n"

@@ -1,5 +1,11 @@
 from PyQt5 import QtCore
-from launcher_lib.core.config import UI_FONT_BASE_POINT_SIZE
+from launcher_lib.core.config import (
+    UI_FONT_BASE_POINT_SIZE,
+    GAME_HELP_TAB_BASE_WIDTH,
+    GAME_HELP_TAB_BASE_HEIGHT,
+    UPDATE_GAME_TAB_BASE_WIDTH,
+    UPDATE_GAME_TAB_BASE_HEIGHT,
+)
 
 _translate = QtCore.QCoreApplication.translate
 
@@ -709,8 +715,8 @@ style_change_single_tabWidget_3_style = (
 "}\n"
 "QTabBar::tab{\n"
 f"    font: {12*SCALE_FACTOR}pt \"微软雅黑\";\n"
-"    min-width: 163px;\n"
-"    min-height: 35px;\n"
+f"    min-width: {GAME_HELP_TAB_BASE_WIDTH}px;\n"
+f"    min-height: {GAME_HELP_TAB_BASE_HEIGHT}px;\n"
 "    border: 2px solid rgb(133, 143, 149);\n"
 "    background-color: rgba(33, 17, 19, 0);\n"
 "    color: white;\n"
@@ -727,8 +733,8 @@ style_change_single_update_window_tabWidget_style = (
 "    border: none;\n"
 "}\n"
 "QTabBar::tab{\n"
-"    min-width: 130px;\n"
-"    min-height: 24px;\n"
+f"    min-width: {UPDATE_GAME_TAB_BASE_WIDTH}px;\n"
+f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
 "    color: rgb(255,255,255);\n"
 "    background-color: rgba(0,0,0,0);\n"
 "}\n"
@@ -959,8 +965,8 @@ f"    background-color: {color};\n"
 "}\n"
 "QTabBar::tab{\n"
 f"    font: {12*SCALE_FACTOR}pt \"微软雅黑\";\n"
-"    min-width: 163px;\n"
-"    min-height: 35px;\n"
+f"    min-width: {GAME_HELP_TAB_BASE_WIDTH}px;\n"
+f"    min-height: {GAME_HELP_TAB_BASE_HEIGHT}px;\n"
 "    border: 2px solid rgb(133, 143, 149);\n"
 "    background-color: rgb(33, 17, 19);\n"
 "    color: white;\n"
@@ -980,8 +986,8 @@ style_change_update_window_tabWidget_plain_style = (
 "    border: none;\n"
 "}\n"
 "QTabBar::tab{\n"
-"    min-width: 130px;\n"
-"    min-height: 24px;\n"
+f"    min-width: {UPDATE_GAME_TAB_BASE_WIDTH}px;\n"
+f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
 "    color: rgb(0,0,0);\n"
 "    background-color: rgba(0,0,0,0);\n"
 "}\n"

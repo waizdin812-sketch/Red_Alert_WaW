@@ -7,6 +7,7 @@
 # WARNING! All changes made in this file will be lost!
 
 from PyQt5 import QtCore, QtGui, QtWidgets
+from launcher_lib.core.config import UPDATE_GAME_TAB_BASE_WIDTH, UPDATE_GAME_TAB_BASE_HEIGHT
 
 
 class Ui_MainWindow(object):
@@ -28,8 +29,8 @@ class Ui_MainWindow(object):
 "    border: none;\n"
 "}\n"
 "QTabBar::tab{\n"
-"    min-width: 130px;\n"
-"    min-height: 24px;\n"
+f"    min-width: {UPDATE_GAME_TAB_BASE_WIDTH}px;\n"
+f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
 "}\n"
 "QTabBar::tab:selected{\n"
 "    font-size: 18px;\n"
@@ -422,7 +423,8 @@ class EmbeddedUpdateGameUI:
         # 应用样式（与原 update_game.ui 一致）
         self.tabWidget.setStyleSheet(
             "#tabWidget_update::pane{ border: none; }"
-            "QTabBar::tab{ min-width: 130px; min-height: 24px; }"
+            f"QTabBar::tab{{ min-width: {UPDATE_GAME_TAB_BASE_WIDTH}px; "
+            f"min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px; }}"
             "QTabBar::tab:selected{ font-size: 18px; }"
         )
 

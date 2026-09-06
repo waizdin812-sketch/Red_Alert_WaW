@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Lazy factory for the heavy Game Help page extracted from demo128.py."""
 from PyQt5 import QtCore, QtGui, QtWidgets
+from launcher_lib.core.config import GAME_HELP_TAB_BASE_WIDTH, GAME_HELP_TAB_BASE_HEIGHT
 
 
 def build_game_help_page(ui, MainWindow):
@@ -23,8 +24,8 @@ def build_game_help_page(ui, MainWindow):
 "}\n"
 "QTabBar::tab{\n"
 "    font: 12pt \"微软雅黑\";\n"
-"    min-width: 163px;\n"
-"    min-height: 35px;\n"
+f"    min-width: {GAME_HELP_TAB_BASE_WIDTH}px;\n"
+f"    min-height: {GAME_HELP_TAB_BASE_HEIGHT}px;\n"
 "    border: 2px solid rgb(133, 143, 149);\n"
 "    background-color: rgb(33, 17, 19);\n"
 "    color: white;\n"
@@ -37,7 +38,7 @@ def build_game_help_page(ui, MainWindow):
 "QTabBar::tab_8{\n"
 "    font: 1pt \"微软雅黑\";\n"
 "    min-width: 1px;\n"
-"    min-height: 35px;\n"
+f"    min-height: {GAME_HELP_TAB_BASE_HEIGHT}px;\n"
 "    border: 2px solid rgb(133, 143, 149);\n"
 "    background-color: rgb(33, 17, 19);\n"
 "    color: red;\n"

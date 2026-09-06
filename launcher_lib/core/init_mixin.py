@@ -31,6 +31,7 @@ from launcher_lib.core.helpers import (
 )
 from launcher_lib.core.user_config import UserConfig
 from launcher_lib.core.logger import log_info, log_error, log_warning
+from launcher_lib.core.config import UPDATE_GAME_TAB_BASE_WIDTH, UPDATE_GAME_TAB_BASE_HEIGHT
 
 _translate = QtCore.QCoreApplication.translate
 
@@ -565,8 +566,8 @@ class InitMixin:
             "}"
             "\nQTabBar::tab{"
             " font: 12pt \"微软雅黑\";"
-            " min-width: 163px;"
-            " min-height: 35px;"
+            f" min-width: {UPDATE_GAME_TAB_BASE_WIDTH}px;"
+            f" min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;"
             " height: auto;"
             " border: 2px solid rgb(133, 143, 149);"
             " background-color: rgba(33, 17, 19, 0);"
