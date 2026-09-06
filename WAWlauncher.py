@@ -11,6 +11,7 @@ import logging
 import math
 import re
 import time
+from dataclasses import dataclass
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s %(levelname)s %(message)s',
                     datefmt='%Y-%m-%d %H:%M:%S',  # 返回2016/05/26 03:12:56 PM
@@ -130,6 +131,24 @@ def sidebar_visual_sizes(logical_screen_height, logical_dpi):
         dpi = 96
     scale_factor = height / (1600 / 1.5)
     return max(1, round(SIDEBAR_BUTTON_BASE_HEIGHT * scale_factor)), 18 * scale_factor
+
+
+@dataclass(frozen=True)
+class _ScreenHeightFontSpec:
+    """One widget whose font follows the shared screen-height factor."""
+
+    widget: object
+    base_point_size: float
+    box_height_base: object = None
+
+
+@dataclass
+class _ScreenHeightVisualScaleResult:
+    """Results shared by the screen-height adapter and its logger."""
+
+    music_widgets: dict
+    font_states: list
+    home_button: object
 
 
 class _SharedBackgroundTopBar(QWidget):
@@ -998,9 +1017,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
         return widgets
 
-    def _apply_scaled_label_font(self, widget, base_point_size, scale_factor,
-                                 box_height_base=None):
-        """Apply one runtime label font and optional fixed-height box."""
+    def _apply_scaled_font(self, widget, base_point_size, scale_factor,
+                           box_height_base=None):
+        """Apply one runtime font and optional fixed-height box."""
         point_size = float(base_point_size) * scale_factor
         font = widget.font()
         font.setPointSizeF(point_size)
@@ -1009,14 +1028,26 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if selector:
             style = self._runtime_stylesheet_base(
                 widget, '/* runtime-label-scale */')
+            if isinstance(widget, QPushButton):
+                font_rule = 'QPushButton#%s { font: %.6fpt "%s"; }' % (
+                    selector, point_size, font.family())
+            else:
+                font_rule = 'font: %.6fpt "%s";' % (
+                    point_size, font.family())
             widget.setStyleSheet(
                 style + '\n/* runtime-label-scale */\n'
-                'font: %.6fpt "%s";' % (point_size, font.family()))
+                + font_rule)
         if box_height_base is not None:
             box_height = self._scaled_visual_size(box_height_base, scale_factor)
             widget.setMinimumHeight(box_height)
             widget.setMaximumHeight(box_height)
         return font, point_size
+
+    def _apply_scaled_label_font(self, widget, base_point_size, scale_factor,
+                                 box_height_base=None):
+        """Backward-compatible label-specific alias for the generic adapter."""
+        return self._apply_scaled_font(
+            widget, base_point_size, scale_factor, box_height_base)
 
     def _apply_home_button_visual_scaling(self, scale_factor):
         """Apply the existing selector-specific home-button override."""
@@ -1031,6 +1062,33 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             (14.0 * scale_factor))
         return home_button
 
+    def _screen_height_font_specs(self):
+        """Declare all currently registered screen-height-scaled text controls.
+
+        Add a ``_ScreenHeightFontSpec`` here for a new label or text button.
+        The shared adapter and diagnostics will process it automatically.
+        """
+        specs = []
+        if hasattr(self, 'title_label'):
+            specs.append(_ScreenHeightFontSpec(self.title_label, 12.0))
+        # Keep the existing version-label behavior and its 30px box baseline.
+        specs.append(_ScreenHeightFontSpec(
+            getattr(self.ui, 'label_78', None), 13.0, box_height_base=30))
+        # tab_4: 今日推荐页文字控件。新增同页文字控件时只需在此登记。
+        today_page_font_specs = (
+            ('label_4', 24.0),
+            ('label_19', 18.0),
+            ('label_20', 24.0),
+            ('label_21', 18.0),
+            ('label_24', 24.0),
+            ('pushButton_54', 14.0),
+        )
+        for object_name, base_point_size in today_page_font_specs:
+            widget = getattr(self.ui, object_name, None)
+            if widget is not None:
+                specs.append(_ScreenHeightFontSpec(widget, base_point_size))
+        return specs
+
     def _apply_screen_height_visual_scaling(self, context):
         """Apply all screen-height-scaled controls without emitting diagnostics."""
         scale_factor = context['scale_factor']
@@ -1041,21 +1099,17 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if hasattr(self.ui, 'frame_2'):
             self.ui.frame_2.setMinimumWidth(max(0, round(200 * scale_factor)))
 
-        label_states = []
-        if hasattr(self, 'title_label'):
-            label_states.append((self.title_label, *self._apply_scaled_label_font(
-                self.title_label, 12.0, scale_factor)))
-        version_label = getattr(self.ui, 'label_78', None)
-        label_states.append((version_label, *self._apply_scaled_label_font(
-            version_label, 13.0, scale_factor, box_height_base=30)))
-        today_recommendation_label = getattr(self.ui, 'label_4', None)
-        if today_recommendation_label is not None:
-            label_states.append((today_recommendation_label,
-                                  *self._apply_scaled_label_font(
-                                      today_recommendation_label, 24.0,
-                                      scale_factor)))
+        font_states = []
+        for spec in self._screen_height_font_specs():
+            font_states.append((spec.widget, *self._apply_scaled_font(
+                spec.widget, spec.base_point_size, scale_factor,
+                spec.box_height_base)))
         home_button = self._apply_home_button_visual_scaling(scale_factor)
-        return music_widgets, label_states, home_button
+        return _ScreenHeightVisualScaleResult(
+            music_widgets=music_widgets,
+            font_states=font_states,
+            home_button=home_button,
+        )
 
     def _log_scaled_label_visual_metrics(self, widget, font, context, point_size):
         """Log the existing logical, physical, and equivalent label metrics."""
@@ -1140,14 +1194,13 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                   physical_ink / physical_screen_height * 1600.0,
                   physical_screen_height), force=True)
 
-    def _log_screen_height_visual_metrics(self, context, music_widgets,
-                                          label_states, home_button):
+    def _log_screen_height_visual_metrics(self, context, result):
         """Emit diagnostics only after every screen-height adaptation is done."""
-        self._log_music_player_visual_metrics(context, music_widgets)
-        for widget, font, point_size in label_states:
+        self._log_music_player_visual_metrics(context, result.music_widgets)
+        for widget, font, point_size in result.font_states:
             self._log_scaled_label_visual_metrics(
                 widget, font, context, point_size)
-        self._log_home_button_visual_metrics(context, home_button)
+        self._log_home_button_visual_metrics(context, result.home_button)
 
     def resizeEvent(self, event):
         """窗口大小变化时，等比例缩放所有内容"""
@@ -1168,10 +1221,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         screen = self.screen() or QApplication.primaryScreen()
         if screen:
             context = self._screen_height_visual_context(screen)
-            music_widgets, label_states, home_button = (
-                self._apply_screen_height_visual_scaling(context))
-            self._log_screen_height_visual_metrics(
-                context, music_widgets, label_states, home_button)
+            visual_scale_result = self._apply_screen_height_visual_scaling(context)
+            self._log_screen_height_visual_metrics(context, visual_scale_result)
 
         # --- 3. 右侧菜单栏按钮统一保持非 DPI 设计稿的物理观感 ---
         dpi_ratio = self._apply_sidebar_button_dpi_compensation()
