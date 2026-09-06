@@ -209,7 +209,7 @@ class MusicMixin:
             if hasattr(self, 'ui') and hasattr(self.ui, 'pushButton_52'):
                 self.ui.pushButton_52.setText(_translate("MainWindow", '播放音乐'))
             if hasattr(self, '_music_play_button'):
-                self._music_play_button.setText('\u25b6')
+                self._music_play_button.setText('\u25b6\ufe0f')
             self._persist_music_state()
             log_info('[music_mixin.py] launcher music paused for game start', force=True)
         except Exception as exc:
@@ -238,7 +238,7 @@ class MusicMixin:
             self.user_config.save_if_dirty()
             self.ui.pushButton_52.setText(_translate("MainWindow", new_text))
             if hasattr(self, '_music_play_button'):
-                self._music_play_button.setText('\u23f8' if self.music_state else '\u25b6')
+                self._music_play_button.setText('\u23f8' if self.music_state else '\u25b6\ufe0f')
         except Exception as e:
             log_error('[music_mixin.py] MusicMixin.music_pause: 音乐播放/暂停出错')
             logging.error('music_pause error')
@@ -428,7 +428,7 @@ class MusicMixin:
             self.player.play()
             self.music_state = 1
         self._persist_music_state()
-        self._music_play_button.setText('⏸' if self.music_state else '▶')
+        self._music_play_button.setText('⏸' if self.music_state else '▶️')
 
     def _music_player_previous(self):
         self.playerlist.previous()
@@ -543,8 +543,14 @@ class MusicMixin:
         row.addWidget(btn_prev, 0, QtCore.Qt.AlignVCenter)
 
         # 播放/暂停（圆形高亮按钮）
-        self._music_play_button = QPushButton('⏸' if self.music_state else '▶')
+        self._music_play_button = QPushButton('⏸' if self.music_state else '▶️')
         self._music_play_button.setStyleSheet(_BTN_BASE)
+        # Force Windows' color emoji font for the play glyph.  Qt otherwise
+        # commonly falls back to a monochrome symbol font for U+25B6.
+        play_font = self._music_play_button.font()
+        play_font.setFamily('Segoe UI Emoji')
+        play_font.setPointSize(19)
+        self._music_play_button.setFont(play_font)
         self._music_play_button.setToolTip('播放/暂停')
         self._music_play_button.clicked.connect(self._music_player_toggle)
         row.addWidget(self._music_play_button, 0, QtCore.Qt.AlignVCenter)
