@@ -374,6 +374,10 @@ class GameMixin:
         self._embedded_multiplayer = True
         self._main_stack.setCurrentIndex(0)
         self.ui.tabWidget.setCurrentIndex(3)
+        refresh_visuals = getattr(
+            self, '_refresh_screen_height_page_visual_scaling', None)
+        if refresh_visuals is not None:
+            refresh_visuals()
 
     def _embed_multiplayer_room(self):
         mp = self._multiplayer_window
@@ -396,6 +400,10 @@ class GameMixin:
                      mp._room_page.isVisible(), mp._room_page.size())
         mp._embedded_back_target = self._show_multiplayer_lobby
         self._main_stack.setCurrentIndex(8)
+        refresh_visuals = getattr(
+            self, '_refresh_screen_height_page_visual_scaling', None)
+        if refresh_visuals is not None:
+            refresh_visuals()
 
     def _show_multiplayer_lobby(self):
         self._main_stack.setCurrentIndex(0)

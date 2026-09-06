@@ -1227,6 +1227,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             'multiplayer': [
                 getattr(ui, 'tab_5', None),
                 getattr(ui, 'scrollAreaWidgetContents_2', None),
+                # The lobby/room widgets are created lazily and may be
+                # temporarily reparented out of the scroll-area contents.
+                # Keep an explicit reference here so room controls are also
+                # covered whenever they are attached.
+                getattr(self, '_multiplayer_embedded_lobby_widget', None),
+                getattr(getattr(self, '_multiplayer_window', None), '_room_page', None),
             ],
             'sponsor': [getattr(ui, 'tab_6', None)],
             'settings': [

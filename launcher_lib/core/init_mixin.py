@@ -735,13 +735,19 @@ class InitMixin:
             return
         button = QtWidgets.QPushButton(self.ui.scrollAreaWidgetContents_2)
         button.setObjectName('pushButton_release_network')
-        button.setMinimumSize(self.ui.pushButton_59.minimumSize())
-        button.setMaximumSize(self.ui.pushButton_59.maximumSize())
-        button.setSizePolicy(self.ui.pushButton_59.sizePolicy())
-        serial_button_style = self.ui.pushButton_59.styleSheet()
+        # Keep this action visually identical to the adjacent virtual-network
+        # reinstall action.  In particular, do not use pushButton_59 (the
+        # serial-number action) as its baseline: its layout/font constraints
+        # differ and produced a visibly smaller button after scaling.
+        network_button = self.ui.pushButton_9
+        button.setMinimumSize(network_button.minimumSize())
+        button.setMaximumSize(network_button.maximumSize())
+        button.setSizePolicy(network_button.sizePolicy())
+        button.setBaseSize(network_button.baseSize())
+        network_button_style = network_button.styleSheet()
         button.setStyleSheet(
-            serial_button_style.replace(
-                '#pushButton_59',
+            network_button_style.replace(
+                '#pushButton_9',
                 '#pushButton_release_network',
             )
         )
