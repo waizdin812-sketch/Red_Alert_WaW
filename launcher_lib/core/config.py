@@ -14,12 +14,12 @@ LAUNCHER_BASE_HEIGHT = 864
 # 侧边按钮基准逻辑高度：2560x1600 分辨率、150% 缩放；其他环境自动换算。
 SIDEBAR_BUTTON_BASE_HEIGHT = 40
 
-# Base point size used by UI theme styles before SCALE_FACTOR is applied.
-UI_FONT_BASE_POINT_SIZE = 14
-GLOBAL_MUSIC_BAR_FRAME_BASE_HEIGHT = 35  # Base height of the global music bar frame before scaling.
-MUSIC_PLAYER_FRAME_BASE_HEIGHT = 35  # Base height of the music player frame before scaling.
-MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT = 30  # Base height of the music marquee viewport before scaling.
-MUSIC_ICON_BASE_HEIGHT = 23  # Base height of the music icon label before scaling.
+UI_FONT_BASE_POINT_SIZE = 14 # UI 主题样式在应用缩放因子前使用的基础字号，目前只应用于回到首页按钮。
+GLOBAL_MUSIC_BAR_FRAME_BASE_HEIGHT = 35  # 全局音乐栏 frame 在缩放前的基础高度。
+MUSIC_PLAYER_FRAME_BASE_HEIGHT = 35  # 音乐播放器 frame 在缩放前的基础高度。
+MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT = 30  # 音乐歌曲名滚动区域在缩放前的基础高度。
+MUSIC_ICON_BASE_HEIGHT = 23  # 音乐图标标签在缩放前的基础高度。
+MUSIC_BUTTON_BASE_SIZE = 32  # 音乐控制按钮在缩放前的基础大小。
 
 GLOBAL_MIX_DATABASE_URL = (
     'https://gitee.com/ccworld/wawsucai/releases/download/'

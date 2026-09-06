@@ -36,6 +36,7 @@ from launcher_lib.core.config import (
     MUSIC_PLAYER_FRAME_BASE_HEIGHT,
     MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT,
     MUSIC_ICON_BASE_HEIGHT,
+    MUSIC_BUTTON_BASE_SIZE,
 )
 from launcher_lib.core.user_config import UserConfig
 from launcher_lib.core.helpers import (
@@ -962,7 +963,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             for music_button in music_buttons:
                 if music_button is None:
                     continue
-                button_size = max(1, round(30 * scale_factor))
+                button_size = max(1, round(MUSIC_BUTTON_BASE_SIZE * scale_factor))
                 # Keep glyphs optically balanced inside the same fixed button.
                 # The play/pause glyph is slightly smaller because it has a
                 # denser shape than the transport symbols.

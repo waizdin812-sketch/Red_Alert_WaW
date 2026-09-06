@@ -22,6 +22,7 @@ from launcher_lib.core.config import (
     MUSIC_PLAYER_FRAME_BASE_HEIGHT,
     MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT,
     MUSIC_ICON_BASE_HEIGHT,
+    MUSIC_BUTTON_BASE_SIZE,
 )
 from launcher_lib.core.logger import log_info, log_error, log_warning
 from launcher_lib.utils.mix_name_database import (
@@ -478,10 +479,10 @@ class MusicMixin:
             '  border-radius: 5px;'
             '  font-size: 20px;'
             '  padding: 0 0px;'
-            '  min-width: 32px;'
-            '  max-width: 32px;'
-            '  min-height: 32px;'
-            '  max-height: 32px;'
+            f'  min-width: {MUSIC_BUTTON_BASE_SIZE}px;'
+            f'  max-width: {MUSIC_BUTTON_BASE_SIZE}px;'
+            f'  min-height: {MUSIC_BUTTON_BASE_SIZE}px;'
+            f'  max-height: {MUSIC_BUTTON_BASE_SIZE}px;'
             '}'
             'QPushButton:hover, QPushButton:pressed, QPushButton:focus {'
             '  color: #e0e0e0; background: transparent; border: none;'
@@ -495,10 +496,10 @@ class MusicMixin:
             '  border-radius: 5px;'
             '  font-size: 19px;'
             '  padding: 0 0px;'
-            '  min-width: 32px;'
-            '  max-width: 32px;'
-            '  min-height: 32px;'
-            '  max-height: 32px;'
+            f'  min-width: {MUSIC_BUTTON_BASE_SIZE}px;'
+            f'  max-width: {MUSIC_BUTTON_BASE_SIZE}px;'
+            f'  min-height: {MUSIC_BUTTON_BASE_SIZE}px;'
+            f'  max-height: {MUSIC_BUTTON_BASE_SIZE}px;'
             '}'
             'QPushButton:hover { background: #ff6b81; }'
             'QPushButton:pressed { background: #c0392b; }'
