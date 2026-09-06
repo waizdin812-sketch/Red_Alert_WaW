@@ -19,6 +19,7 @@ from launcher_lib.core.helpers import error_msg
 from launcher_lib.core.config import (
     GLOBAL_MIX_DATABASE_URL,
     GLOBAL_MUSIC_BAR_FRAME_BASE_HEIGHT,
+    MUSIC_PLAYER_FRAME_BASE_HEIGHT,
     MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT,
     MUSIC_ICON_BASE_HEIGHT,
 )
@@ -459,7 +460,7 @@ class MusicMixin:
         frame = QFrame(_bar_parent)
         self._music_player_frame = frame
         frame.setObjectName('todayMusicPlayer')
-        frame.setFixedHeight(GLOBAL_MUSIC_BAR_FRAME_BASE_HEIGHT)
+        frame.setFixedHeight(MUSIC_PLAYER_FRAME_BASE_HEIGHT)
         frame.setStyleSheet(
             'QFrame#todayMusicPlayer {'
             '  background: transparent;'
@@ -504,7 +505,7 @@ class MusicMixin:
         )
 
         row = QHBoxLayout(frame)
-        row.setContentsMargins(8, 6, 8, 6)
+        row.setContentsMargins(8, 0, 8, 0)
         row.setSpacing(8)
 
         # 音符图标

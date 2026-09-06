@@ -17,7 +17,7 @@ SIDEBAR_BUTTON_BASE_HEIGHT = 40
 # Base point size used by UI theme styles before SCALE_FACTOR is applied.
 UI_FONT_BASE_POINT_SIZE = 14
 GLOBAL_MUSIC_BAR_FRAME_BASE_HEIGHT = 35  # Base height of the global music bar frame before scaling.
-MUSIC_PLAYER_FRAME_BASE_HEIGHT = 30  # Base height of the music player frame before scaling.
+MUSIC_PLAYER_FRAME_BASE_HEIGHT = 35  # Base height of the music player frame before scaling.
 MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT = 30  # Base height of the music marquee viewport before scaling.
 MUSIC_ICON_BASE_HEIGHT = 23  # Base height of the music icon label before scaling.
 
