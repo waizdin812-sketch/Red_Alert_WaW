@@ -896,6 +896,253 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._sidebar_compensated_button_height = button_height
         return dpi_ratio
 
+    @staticmethod
+    def _scaled_visual_size(base_size, scale_factor):
+        """Return one resolution-scaled logical dimension."""
+        return max(1, round(base_size * scale_factor))
+
+    @staticmethod
+    def _runtime_stylesheet_base(widget, marker, remove_font_size=False):
+        """Strip a runtime block before writing the next idempotent block."""
+        style = widget.styleSheet()
+        if marker in style:
+            style = style[:style.index(marker)].rstrip()
+        if remove_font_size:
+            style = re.sub(r'(?i)font-size\s*:\s*[^;]+;\s*', '', style)
+        return style
+
+    @staticmethod
+    def _screen_height_visual_context(screen):
+        """Build the shared screen-height scaling context used by UI controls."""
+        logical_height = float(screen.geometry().height())
+        logical_dpi = float(screen.logicalDotsPerInchY() or 96.0)
+        dpr = float(screen.devicePixelRatio())
+        return {
+            'logical_height': logical_height,
+            'logical_dpi': logical_dpi,
+            'dpr': dpr,
+            'scale_factor': logical_height / (1600.0 / 1.5),
+            'screen_width': int(screen.geometry().width()),
+        }
+
+    def _music_player_widgets(self):
+        """Return the music bar and all of its runtime-scaled child controls."""
+        return {
+            'bar': getattr(self, '_global_music_bar_frame', None),
+            'player_frame': getattr(self, '_music_player_frame', None),
+            'icon': getattr(self, '_music_icon_label', None),
+            'viewport': getattr(self, '_music_marquee_viewport', None),
+            'label': getattr(self, '_music_track_label', None),
+            'buttons': [
+                getattr(self, '_music_prev_button', None),
+                getattr(self, '_music_play_button', None),
+                getattr(self, '_music_next_button', None),
+                getattr(self, '_music_mode_btn', None),
+            ],
+        }
+
+    def _apply_music_player_visual_scaling(self, scale_factor):
+        """Apply screen-height scaling to the player controls only."""
+        widgets = self._music_player_widgets()
+        music_bar = widgets['bar']
+        if music_bar is not None:
+            music_bar.setFixedHeight(self._scaled_visual_size(
+                GLOBAL_MUSIC_BAR_FRAME_BASE_HEIGHT, scale_factor))
+
+        music_player_frame = widgets['player_frame']
+        if music_player_frame is not None:
+            music_player_frame.setFixedHeight(self._scaled_visual_size(
+                MUSIC_PLAYER_FRAME_BASE_HEIGHT, scale_factor))
+
+        music_icon = widgets['icon']
+        if music_icon is not None:
+            icon_size = self._scaled_visual_size(MUSIC_ICON_BASE_HEIGHT, scale_factor)
+            music_icon.setFixedSize(icon_size, icon_size)
+
+        music_viewport = widgets['viewport']
+        if music_viewport is not None:
+            music_viewport.setMinimumWidth(self._scaled_visual_size(100, scale_factor))
+            music_viewport.setMaximumWidth(self._scaled_visual_size(900, scale_factor))
+            music_viewport.setFixedHeight(self._scaled_visual_size(
+                MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT, scale_factor))
+
+        music_label = widgets['label']
+        if music_label is not None:
+            music_label.setFixedHeight(self._scaled_visual_size(
+                MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT, scale_factor))
+            music_style = self._runtime_stylesheet_base(
+                music_label, '/* runtime-music-scale */', remove_font_size=True)
+            music_label.setStyleSheet(
+                music_style.rstrip() + '\n/* runtime-music-scale */\n'
+                'font-size: %.6fpx;' % (12.0 * scale_factor))
+
+        play_button = getattr(self, '_music_play_button', None)
+        for music_button in widgets['buttons']:
+            if music_button is None:
+                continue
+            button_size = self._scaled_visual_size(MUSIC_BUTTON_BASE_SIZE, scale_factor)
+            icon_pt = 19.0 if music_button is play_button else 20.0
+            button_style = self._runtime_stylesheet_base(
+                music_button, '/* runtime-music-button-scale */',
+                remove_font_size=True)
+            music_button.setFixedSize(button_size, button_size)
+            button_font = music_button.font()
+            button_font.setPixelSize(max(1, round(icon_pt * scale_factor)))
+            music_button.setFont(button_font)
+            music_button.setStyleSheet(
+                button_style + '\n/* runtime-music-button-scale */\n'
+                'QPushButton { min-width: %dpx; max-width: %dpx; '
+                'min-height: %dpx; max-height: %dpx; font-size: %.6fpx; }' %
+                (button_size, button_size, button_size, button_size,
+                 icon_pt * scale_factor))
+
+        return widgets
+
+    def _apply_scaled_label_font(self, widget, base_point_size, scale_factor,
+                                 box_height_base=None):
+        """Apply one runtime label font and optional fixed-height box."""
+        point_size = float(base_point_size) * scale_factor
+        font = widget.font()
+        font.setPointSizeF(point_size)
+        widget.setFont(font)
+        selector = widget.objectName()
+        if selector:
+            style = self._runtime_stylesheet_base(
+                widget, '/* runtime-label-scale */')
+            widget.setStyleSheet(
+                style + '\n/* runtime-label-scale */\n'
+                'font: %.6fpt "%s";' % (point_size, font.family()))
+        if box_height_base is not None:
+            box_height = self._scaled_visual_size(box_height_base, scale_factor)
+            widget.setMinimumHeight(box_height)
+            widget.setMaximumHeight(box_height)
+        return font, point_size
+
+    def _apply_home_button_visual_scaling(self, scale_factor):
+        """Apply the existing selector-specific home-button override."""
+        home_button = getattr(self.ui, 'pushButton_50', None)
+        if home_button is None:
+            return None
+        home_style = self._runtime_stylesheet_base(
+            home_button, '/* home-button-scale */')
+        home_button.setStyleSheet(
+            home_style + '\n/* home-button-scale */\n'
+            'QPushButton#pushButton_50 { font-size: %.6fpt; }' %
+            (14.0 * scale_factor))
+        return home_button
+
+    def _apply_screen_height_visual_scaling(self, context):
+        """Apply all screen-height-scaled controls without emitting diagnostics."""
+        scale_factor = context['scale_factor']
+        music_widgets = self._apply_music_player_visual_scaling(scale_factor)
+
+        if hasattr(self.ui, 'frame'):
+            self.ui.frame.setMinimumWidth(max(0, round(600 * scale_factor)))
+        if hasattr(self.ui, 'frame_2'):
+            self.ui.frame_2.setMinimumWidth(max(0, round(200 * scale_factor)))
+
+        label_states = []
+        if hasattr(self, 'title_label'):
+            label_states.append((self.title_label, *self._apply_scaled_label_font(
+                self.title_label, 12.0, scale_factor)))
+        version_label = getattr(self.ui, 'label_78', None)
+        label_states.append((version_label, *self._apply_scaled_label_font(
+            version_label, 13.0, scale_factor, box_height_base=30)))
+        home_button = self._apply_home_button_visual_scaling(scale_factor)
+        return music_widgets, label_states, home_button
+
+    def _log_scaled_label_visual_metrics(self, widget, font, context, point_size):
+        """Log the existing logical, physical, and equivalent label metrics."""
+        logical_height = context['logical_height']
+        screen_width = context['screen_width']
+        logical_dpi = context['logical_dpi']
+        dpr = context['dpr']
+        ink_height = QtGui.QFontMetricsF(font, widget).tightBoundingRect(
+            widget.text()).height()
+        log_info('[HighDPI视觉尺寸] label=%s screen=%sx%s dpi=%.2f dpr=%.2f '
+                 'factor=%.4f point=%.3f ink=%.2f logical=%sx%s' %
+                 (widget.objectName(), int(logical_height), screen_width,
+                  logical_dpi, dpr, context['scale_factor'], point_size,
+                  ink_height, widget.width(), widget.height()), force=True)
+        log_info('[HighDPI视觉物理校验] %s ink_physical=%.2fpx' %
+                 (widget.objectName(), ink_height * dpr), force=True)
+        physical_screen_height = logical_height * dpr
+        physical_ink = ink_height * dpr
+        log_info('[HighDPI视觉等效校验] %s: 字形高度=[%.2fpx, 占屏高=%.3f%%, '
+                 '1600px基准等效=%.2fpx]; 屏幕物理高度=%.0fpx' %
+                 (widget.objectName(), physical_ink,
+                  physical_ink / physical_screen_height * 100.0,
+                  physical_ink / physical_screen_height * 1600.0,
+                  physical_screen_height), force=True)
+
+    def _log_music_player_visual_metrics(self, context, music_widgets):
+        """Log the rendered music controls after all player sizing is applied."""
+        logical_height = context['logical_height']
+        screen_width = context['screen_width']
+        logical_dpi = context['logical_dpi']
+        dpr = context['dpr'] or 1.0
+        next_button = getattr(self, '_music_next_button', None)
+        if next_button is not None:
+            next_font = next_button.font()
+            next_ink_height = QtGui.QFontMetricsF(
+                next_font, next_button).tightBoundingRect(
+                    next_button.text()).height()
+            physical_screen_height = logical_height * dpr
+            next_physical_ink = next_ink_height * dpr
+            log_info(
+                '[HighDPI视觉尺寸] 下一首按钮: '
+                'screen=%sx%s dpi=%.2f dpr=%.2f factor=%.4f '
+                'button=%sx%s font=%.3fpt glyph=%.2f logicalpx '
+                'glyph_physical=%.2fpx 占屏高=%.3f%% 1600px基准等效=%.2fpx '
+                '文字=%r' %
+                (int(logical_height), screen_width, logical_dpi, dpr,
+                 context['scale_factor'], next_button.width(), next_button.height(),
+                 next_font.pointSizeF(), next_ink_height, next_physical_ink,
+                 next_physical_ink / physical_screen_height * 100.0,
+                 next_physical_ink / physical_screen_height * 1600.0,
+                 next_button.text()), force=True)
+        widgets = [music_widgets['bar'], music_widgets['player_frame'],
+                   music_widgets['icon'], music_widgets['viewport'],
+                   music_widgets['label']] + music_widgets['buttons']
+        if any(widget is not None for widget in widgets):
+            log_info(
+                '[音乐播放器缩放] scale_factor=%.6f ' % context['scale_factor'] +
+                ', '.join(
+                    '%s=%sx%s min=%sx%s max=%sx%s font=%.3fpt' %
+                    (widget.objectName() or type(widget).__name__,
+                     widget.width(), widget.height(),
+                     widget.minimumWidth(), widget.minimumHeight(),
+                     widget.maximumWidth(), widget.maximumHeight(),
+                     widget.font().pointSizeF())
+                    for widget in widgets if widget is not None
+                ), force=True)
+
+    def _log_home_button_visual_metrics(self, context, home_button):
+        """Log the final rendered size of the themed home button."""
+        if home_button is None:
+            return
+        dpr = context['dpr'] or 1.0
+        ink_height = QtGui.QFontMetricsF(
+            home_button.font(), home_button).tightBoundingRect(
+                home_button.text()).height()
+        physical_screen_height = context['logical_height'] * dpr
+        physical_ink = ink_height * dpr
+        log_info('[HighDPI视觉等效校验] %s: 字形高度=[%.2fpx, 占屏高=%.3f%%, '
+                 '1600px基准等效=%.2fpx]; 屏幕物理高度=%.0fpx' %
+                 (home_button.objectName(), physical_ink,
+                  physical_ink / physical_screen_height * 100.0,
+                  physical_ink / physical_screen_height * 1600.0,
+                  physical_screen_height), force=True)
+
+    def _log_screen_height_visual_metrics(self, context, music_widgets,
+                                          label_states, home_button):
+        """Emit diagnostics only after every screen-height adaptation is done."""
+        self._log_music_player_visual_metrics(context, music_widgets)
+        for widget, font, point_size in label_states:
+            self._log_scaled_label_visual_metrics(
+                widget, font, context, point_size)
+        self._log_home_button_visual_metrics(context, home_button)
+
     def resizeEvent(self, event):
         """窗口大小变化时，等比例缩放所有内容"""
         super().resizeEvent(event)
@@ -914,197 +1161,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # --- 顶部标题、返回首页及右下角版本号：按屏幕高度保持视觉尺寸 ---
         screen = self.screen() or QApplication.primaryScreen()
         if screen:
-            logical_h = float(screen.geometry().height())
-            logical_dpi = float(screen.logicalDotsPerInchY() or 96.0)
-            # Match sidebar behavior: preserve the baseline fraction of
-            # screen height across resolutions and DPI modes.
-            scale_factor = logical_h / (1600.0 / 1.5)
-            # Scale the dynamically-created music bar and its fixed-size
-            # children with the same screen-height factor.
-            music_bar = getattr(self, '_global_music_bar_frame', None)
-            if music_bar is not None:
-                music_bar.setFixedHeight(max(1, round(GLOBAL_MUSIC_BAR_FRAME_BASE_HEIGHT * scale_factor)))
-            music_player_frame = getattr(self, '_music_player_frame', None)
-            if music_player_frame is not None:
-                music_player_frame.setFixedHeight(max(1, round(MUSIC_PLAYER_FRAME_BASE_HEIGHT * scale_factor)))
-            music_icon = getattr(self, '_music_icon_label', None)
-            if music_icon is not None:
-                icon_size = max(1, round(MUSIC_ICON_BASE_HEIGHT * scale_factor))
-                music_icon.setFixedSize(icon_size, icon_size)
-            music_viewport = getattr(self, '_music_marquee_viewport', None)
-            if music_viewport is not None:
-                music_viewport.setMinimumWidth(max(1, round(100 * scale_factor)))
-                music_viewport.setMaximumWidth(max(1, round(900 * scale_factor)))
-                music_viewport.setFixedHeight(max(1, round(MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT * scale_factor)))
-            music_label = getattr(self, '_music_track_label', None)
-            if music_label is not None:
-                music_label.setFixedHeight(max(1, round(MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT * scale_factor)))
-                music_style = music_label.styleSheet()
-                marker = '/* runtime-music-scale */'
-                if marker in music_style:
-                    music_style = music_style[:music_style.index(marker)].rstrip()
-                # Keep exactly one font-size declaration in the inline QSS;
-                # remove the designer/theme value before inserting the scaled
-                # value so the resulting stylesheet is unambiguous.
-                music_style = re.sub(
-                    r'(?i)font-size\s*:\s*[^;]+;\s*', '', music_style)
-                music_label.setStyleSheet(
-                    music_style.rstrip() + '\n' + marker + '\n'
-                    'font-size: %.6fpx;' % (12.0 * scale_factor)
-                )
-                music_style = music_label.styleSheet()
-                A = 3
-            music_buttons = [
-                getattr(self, '_music_prev_button', None),
-                getattr(self, '_music_play_button', None),
-                getattr(self, '_music_next_button', None),
-                getattr(self, '_music_mode_btn', None),
-            ]
-            for music_button in music_buttons:
-                if music_button is None:
-                    continue
-                button_size = max(1, round(MUSIC_BUTTON_BASE_SIZE * scale_factor))
-                # Keep glyphs optically balanced inside the same fixed button.
-                # The play/pause glyph is slightly smaller because it has a
-                # denser shape than the transport symbols.
-                icon_pt = 19.0 if music_button is self._music_play_button else 20.0
-                button_style = music_button.styleSheet()
-                marker = '/* runtime-music-button-scale */'
-                if marker in button_style:
-                    button_style = button_style[:button_style.index(marker)].rstrip()
-                # Remove the base stylesheet font size before applying the
-                # resolution-specific value below.
-                button_style = re.sub(
-                    r'(?i)font-size\s*:\s*[^;]+;\s*', '', button_style)
-                music_button.setFixedSize(button_size, button_size)
-                button_font = music_button.font()
-                button_font.setPixelSize(max(1, round(icon_pt * scale_factor)))
-                music_button.setFont(button_font)
-                music_button.setStyleSheet(
-                    button_style + '\n' + marker + '\n'
-                    'QPushButton { min-width: %dpx; max-width: %dpx; '
-                    'min-height: %dpx; max-height: %dpx; font-size: %.6fpx; }' %
-                    (button_size, button_size, button_size, button_size,
-                     icon_pt * scale_factor)
-                )
-            # Record the rendered glyph size of the next-track emoji after
-            # runtime scaling, rather than only the button's fixed box size.
-            next_button = getattr(self, '_music_next_button', None)
-            if next_button is not None:
-                next_font = next_button.font()
-                next_ink_h = QtGui.QFontMetricsF(
-                    next_font, next_button).tightBoundingRect(
-                        next_button.text()).height()
-                next_dpr = float(screen.devicePixelRatio() or 1.0)
-                physical_screen_h = logical_h * next_dpr
-                next_physical_ink = next_ink_h * next_dpr
-                log_info(
-                    '[HighDPI视觉尺寸] 下一首按钮: '
-                    'screen=%sx%s dpi=%.2f dpr=%.2f factor=%.4f '
-                    'button=%sx%s font=%.3fpt glyph=%.2f logicalpx '
-                    'glyph_physical=%.2fpx 占屏高=%.3f%% 1600px基准等效=%.2fpx '
-                    '文字=%r' %
-                    (int(logical_h), int(screen.geometry().width()),
-                     logical_dpi, next_dpr, scale_factor,
-                     next_button.width(), next_button.height(),
-                     next_font.pointSizeF(), next_ink_h, next_physical_ink,
-                     next_physical_ink / physical_screen_h * 100.0,
-                     next_physical_ink / physical_screen_h * 1600.0,
-                     next_button.text()), force=True)
-            music_widgets = [music_bar, music_player_frame, music_icon,
-                             music_viewport, music_label] + music_buttons
-            if any(widget is not None for widget in music_widgets):
-                log_info(
-                    '[音乐播放器缩放] scale_factor=%.6f ' % scale_factor +
-                    ', '.join(
-                        '%s=%sx%s min=%sx%s max=%sx%s font=%.3fpt' %
-                        (widget.objectName() or type(widget).__name__,
-                         widget.width(), widget.height(),
-                         widget.minimumWidth(), widget.minimumHeight(),
-                         widget.maximumWidth(), widget.maximumHeight(),
-                         widget.font().pointSizeF())
-                        for widget in music_widgets if widget is not None
-                    ), force=True)
-            # Scale the designer's minimum splitter-pane widths with the
-            # same screen-height factor used by the rest of the UI.
-            if hasattr(self.ui, 'frame'):
-                self.ui.frame.setMinimumWidth(max(0, round(600 * scale_factor)))
-            if hasattr(self.ui, 'frame_2'):
-                self.ui.frame_2.setMinimumWidth(max(0, round(200 * scale_factor)))
-            def scale_label_font(widget, base_pt):
-                point_size = float(base_pt) * scale_factor
-                f = widget.font()
-                f.setPointSizeF(point_size)
-                widget.setFont(f)
-                selector = widget.objectName()
-                if selector:
-                    marker = '/* runtime-label-scale */'
-                    style = widget.styleSheet()
-                    if marker in style:
-                        style = style[:style.index(marker)].rstrip()
-                    widget.setStyleSheet(
-                        style + '\n' + marker + '\n'
-                        'font: %.6fpt "%s";' %
-                        (point_size, f.family())
-                    )
-                    style = widget.styleSheet()
-                # Keep the label/button box proportional as well; the designer's
-                # 30 logical-pixel baseline otherwise dominates at 1080p.
-                if widget in (self.ui.pushButton_50, self.ui.label_78):
-                    box_h = max(1, round(30 * scale_factor))
-                    widget.setMinimumHeight(box_h)
-                    widget.setMaximumHeight(box_h)
-                metrics = QtGui.QFontMetricsF(f, widget)
-                ink_h = metrics.tightBoundingRect(widget.text()).height()
-                log_info('[HighDPI视觉尺寸] label=%s screen=%sx%s dpi=%.2f dpr=%.2f '
-                         'factor=%.4f point=%.3f ink=%.2f logical=%sx%s' %
-                         (widget.objectName(), int(logical_h), int(screen.geometry().width()),
-                          logical_dpi, screen.devicePixelRatio(), scale_factor,
-                          point_size, ink_h, widget.width(), widget.height()), force=True)
-                log_info('[HighDPI视觉物理校验] %s ink_physical=%.2fpx' %
-                         (widget.objectName(), ink_h * screen.devicePixelRatio()), force=True)
-                physical_screen_h = logical_h * screen.devicePixelRatio()
-                physical_ink = ink_h * screen.devicePixelRatio()
-                log_info('[HighDPI视觉等效校验] %s: 字形高度=[%.2fpx, 占屏高=%.3f%%, '
-                         '1600px基准等效=%.2fpx]; 屏幕物理高度=%.0fpx' %
-                         (widget.objectName(), physical_ink,
-                          physical_ink / physical_screen_h * 100.0,
-                          physical_ink / physical_screen_h * 1600.0,
-                          physical_screen_h), force=True)
-            if hasattr(self, 'title_label'):
-                scale_label_font(self.title_label, 12.0)
-            # scale_label_font(self.ui.pushButton_50, 10.0)
-            # scale_label_font(self.ui.label_78, 12.0)
-            version_label = getattr(self.ui, 'label_78', None)
-            scale_label_font(version_label, 13.0)
+            context = self._screen_height_visual_context(screen)
+            music_widgets, label_states, home_button = (
+                self._apply_screen_height_visual_scaling(context))
+            self._log_screen_height_visual_metrics(
+                context, music_widgets, label_states, home_button)
 
-            # Log the final rendered size of the home button after any theme
-            # stylesheet replacement, using the same physical-size metrics as
-            # the other High DPI visual checks.
-            home_button = getattr(self.ui, 'pushButton_50', None)
-            if home_button is not None:
-                marker = '/* home-button-scale */'
-                home_style = home_button.styleSheet()
-                if marker in home_style:
-                    home_style = home_style[:home_style.index(marker)].rstrip()
-                home_button.setStyleSheet(
-                    home_style + '\n' + marker + '\n'
-                    'QPushButton#pushButton_50 { font-size: %.6fpt; }' %
-                    (14.0 * scale_factor)
-                )
-                home_font = home_button.font()
-                home_ink_h = QtGui.QFontMetricsF(home_font, home_button).tightBoundingRect(
-                    home_button.text()).height()
-                home_dpr = float(screen.devicePixelRatio() or 1.0)
-                home_physical_ink = home_ink_h * home_dpr
-                physical_screen_h = logical_h * home_dpr
-                log_info('[HighDPI视觉等效校验] %s: 字形高度=[%.2fpx, 占屏高=%.3f%%, '
-                         '1600px基准等效=%.2fpx]; 屏幕物理高度=%.0fpx' %
-                         (home_button.objectName(), home_physical_ink,
-                          home_physical_ink / physical_screen_h * 100.0,
-                          home_physical_ink / physical_screen_h * 1600.0,
-                          physical_screen_h), force=True)
-            
         # --- 3. 右侧菜单栏按钮统一保持非 DPI 设计稿的物理观感 ---
         dpi_ratio = self._apply_sidebar_button_dpi_compensation()
         if not getattr(self, '_sidebar_button_dpi_logged', False):
