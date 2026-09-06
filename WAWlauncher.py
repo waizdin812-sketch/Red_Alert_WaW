@@ -9,6 +9,7 @@ import subprocess
 import datetime
 import logging
 import math
+import re
 import time
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s %(levelname)s %(message)s',
@@ -331,7 +332,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         _left_vbox.addWidget(self.ui.tabWidget, stretch=1)
         # 创建全局播放器条占位 frame（高度固定 58px，给放大的控件留出空间）
         self._global_music_bar_frame = QWidget(_left_container)
-        self._global_music_bar_frame.setFixedHeight(58)
+        self._global_music_bar_frame.setFixedHeight(40)
         self._global_music_bar_frame.setObjectName('globalMusicBarFrame')
         _bar_layout = QVBoxLayout(self._global_music_bar_frame)
         # 外框左右各留 5px，宽度只比播放器区域略窄。
@@ -757,7 +758,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._title_bar_installed = True
         QtCore.QTimer.singleShot(0, lambda: self.resizeEvent(
             QtGui.QResizeEvent(self.size(), self.size())))
-        screen = self.screen() or QtWidgets.QApplication.primaryScreen()
+        screen = self.screen() or QApplication.primaryScreen()
         if screen:
             dpi, dpr = float(screen.logicalDotsPerInchY() or 96), float(screen.devicePixelRatio() or 1)
             f = self.title_label.font(); f.setPointSizeF(12.0 * 144.0 / (dpi * dpr)); self.title_label.setFont(f)
@@ -906,13 +907,86 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         scale = min(sx, sy)  # 取较小值保持等比例
 
         # --- 顶部标题、返回首页及右下角版本号：按屏幕高度保持视觉尺寸 ---
-        screen = self.screen() or QtWidgets.QApplication.primaryScreen()
+        screen = self.screen() or QApplication.primaryScreen()
         if screen:
             logical_h = float(screen.geometry().height())
             logical_dpi = float(screen.logicalDotsPerInchY() or 96.0)
             # Match sidebar behavior: preserve the baseline fraction of
             # screen height across resolutions and DPI modes.
             scale_factor = logical_h / (1600.0 / 1.5)
+            # Scale the dynamically-created music bar and its fixed-size
+            # children with the same screen-height factor.
+            music_bar = getattr(self, '_global_music_bar_frame', None)
+            if music_bar is not None:
+                music_bar.setFixedHeight(max(1, round(40 * scale_factor)))
+            music_player_frame = getattr(self, '_music_player_frame', None)
+            if music_player_frame is not None:
+                music_player_frame.setFixedHeight(max(1, round(38 * scale_factor)))
+            music_icon = getattr(self, '_music_icon_label', None)
+            if music_icon is not None:
+                icon_size = max(1, round(23 * scale_factor))
+                music_icon.setFixedSize(icon_size, icon_size)
+            music_viewport = getattr(self, '_music_marquee_viewport', None)
+            if music_viewport is not None:
+                music_viewport.setMinimumWidth(max(1, round(100 * scale_factor)))
+                music_viewport.setMaximumWidth(max(1, round(900 * scale_factor)))
+                music_viewport.setFixedHeight(max(1, round(30 * scale_factor)))
+            music_label = getattr(self, '_music_track_label', None)
+            if music_label is not None:
+                music_label.setFixedHeight(max(1, round(30 * scale_factor)))
+                music_style = music_label.styleSheet()
+                marker = '/* runtime-music-scale */'
+                if marker in music_style:
+                    music_style = music_style[:music_style.index(marker)].rstrip()
+                # Keep exactly one font-size declaration in the inline QSS;
+                # remove the designer/theme value before inserting the scaled
+                # value so the resulting stylesheet is unambiguous.
+                music_style = re.sub(
+                    r'(?i)font-size\s*:\s*[^;]+;\s*', '', music_style)
+                music_label.setStyleSheet(
+                    music_style.rstrip() + '\n' + marker + '\n'
+                    'font-size: %.6fpx;' % (12.0 * scale_factor)
+                )
+            music_buttons = [
+                getattr(self, '_music_prev_button', None),
+                getattr(self, '_music_play_button', None),
+                getattr(self, '_music_next_button', None),
+                getattr(self, '_music_mode_btn', None),
+            ]
+            for music_button in music_buttons:
+                if music_button is None:
+                    continue
+                button_size = max(1, round(30 * scale_factor))
+                # Keep glyphs optically balanced inside the same fixed button.
+                # The play/pause glyph is slightly smaller because it has a
+                # denser shape than the transport symbols.
+                icon_pt = 19.0 if music_button is self._music_play_button else 20.0
+                button_style = music_button.styleSheet()
+                marker = '/* runtime-music-button-scale */'
+                if marker in button_style:
+                    button_style = button_style[:button_style.index(marker)].rstrip()
+                music_button.setFixedSize(button_size, button_size)
+                music_button.setStyleSheet(
+                    button_style + '\n' + marker + '\n'
+                    'QPushButton { min-width: %dpx; max-width: %dpx; '
+                    'min-height: %dpx; max-height: %dpx; font-size: %.6fpx; }' %
+                    (button_size, button_size, button_size, button_size,
+                     icon_pt * scale_factor)
+                )
+            music_widgets = [music_bar, music_player_frame, music_icon,
+                             music_viewport, music_label] + music_buttons
+            if any(widget is not None for widget in music_widgets):
+                log_info(
+                    '[音乐播放器缩放] scale_factor=%.6f ' % scale_factor +
+                    ', '.join(
+                        '%s=%sx%s min=%sx%s max=%sx%s font=%.3fpt' %
+                        (widget.objectName() or type(widget).__name__,
+                         widget.width(), widget.height(),
+                         widget.minimumWidth(), widget.minimumHeight(),
+                         widget.maximumWidth(), widget.maximumHeight(),
+                         widget.font().pointSizeF())
+                        for widget in music_widgets if widget is not None
+                    ), force=True)
             # Scale the designer's minimum splitter-pane widths with the
             # same screen-height factor used by the rest of the UI.
             if hasattr(self.ui, 'frame'):
@@ -1082,7 +1156,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     _MAIN_BTN_NAMES = [
         'pushButton_4', 'pushButton_3', 'pushButton', 'pushButton_5',
         'pushButton_12', 'pushButton_6', 'pushButton_singleplayer',
-    ]
+                ]
 
     def _enter_commander_center(self):
         """进入指挥中心模式，功能按钮替换主界面对应槽位。"""

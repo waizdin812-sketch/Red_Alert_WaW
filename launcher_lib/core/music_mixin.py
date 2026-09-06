@@ -385,7 +385,7 @@ class MusicMixin:
             self.player.play()
             self.music_state = 1
             self._persist_music_state()
-            self._music_play_button.setText('⏸')
+            self._music_play_button.setText('⏸︎')
 
     def _reset_music_marquee(self):
         """Size the moving label to its text and return it to the left edge."""
@@ -428,19 +428,19 @@ class MusicMixin:
             self.player.play()
             self.music_state = 1
         self._persist_music_state()
-        self._music_play_button.setText('⏸' if self.music_state else '▶')
+        self._music_play_button.setText('⏸︎' if self.music_state else '▶︎')
 
     def _music_player_previous(self):
         self.playerlist.previous()
         self.player.play()
         self.music_state = 1
-        self._music_play_button.setText('⏸')
+        self._music_play_button.setText('⏸︎')
 
     def _music_player_next(self):
         self.playerlist.next()
         self.player.play()
         self.music_state = 1
-        self._music_play_button.setText('⏸')
+        self._music_play_button.setText('⏸︎')
 
     def _init_today_music_player(self):
         """Insert the controllable player below today's quote."""
@@ -452,6 +452,7 @@ class MusicMixin:
         # ── 外框 ──
         _bar_parent = getattr(self, '_global_music_bar_frame', self.ui.tab_4)
         frame = QFrame(_bar_parent)
+        self._music_player_frame = frame
         frame.setObjectName('todayMusicPlayer')
         frame.setFixedHeight(46)
         frame.setStyleSheet(
@@ -502,6 +503,7 @@ class MusicMixin:
 
         # 音符图标
         icon_lbl = QLabel('♫')
+        self._music_icon_label = icon_lbl
         icon_lbl.setStyleSheet('color: #e94560; font-size: 18px; background: transparent;')
         icon_lbl.setFixedSize(24, 32)
         icon_lbl.setAlignment(QtCore.Qt.AlignCenter)
@@ -523,24 +525,33 @@ class MusicMixin:
         self._music_track_label.setAlignment(QtCore.Qt.AlignLeft | QtCore.Qt.AlignVCenter)
         row.addWidget(self._music_marquee_viewport, 1, QtCore.Qt.AlignVCenter)
 
+        # The player can be created after the first resizeEvent; request a
+        # second pass so its fixed dimensions are scaled immediately.
+        if hasattr(self, 'resizeEvent'):
+            QtCore.QTimer.singleShot(
+                0, lambda: self.resizeEvent(
+                    QtGui.QResizeEvent(self.size(), self.size())))
+
         row.addStretch()
 
         # 上一首
-        btn_prev = QPushButton('⏮')
+        btn_prev = QPushButton('⏮︎')
+        self._music_prev_button = btn_prev
         btn_prev.setStyleSheet(_BTN_BASE)
         btn_prev.setToolTip('上一首')
         btn_prev.clicked.connect(self._music_player_previous)
         row.addWidget(btn_prev, 0, QtCore.Qt.AlignVCenter)
 
         # 播放/暂停（圆形高亮按钮）
-        self._music_play_button = QPushButton('⏸' if self.music_state else '▶')
-        self._music_play_button.setStyleSheet(_BTN_PLAY)
+        self._music_play_button = QPushButton('⏸︎' if self.music_state else '▶︎')
+        self._music_play_button.setStyleSheet(_BTN_BASE)
         self._music_play_button.setToolTip('播放/暂停')
         self._music_play_button.clicked.connect(self._music_player_toggle)
         row.addWidget(self._music_play_button, 0, QtCore.Qt.AlignVCenter)
 
         # 下一首
-        btn_next = QPushButton('⏭')
+        btn_next = QPushButton('⏭︎')
+        self._music_next_button = btn_next
         btn_next.setStyleSheet(_BTN_BASE)
         btn_next.setToolTip('下一首')
         btn_next.clicked.connect(self._music_player_next)
