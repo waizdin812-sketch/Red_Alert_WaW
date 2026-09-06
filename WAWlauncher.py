@@ -972,7 +972,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 marker = '/* runtime-music-button-scale */'
                 if marker in button_style:
                     button_style = button_style[:button_style.index(marker)].rstrip()
+                # Remove the base stylesheet font size before applying the
+                # resolution-specific value below.
+                button_style = re.sub(
+                    r'(?i)font-size\s*:\s*[^;]+;\s*', '', button_style)
                 music_button.setFixedSize(button_size, button_size)
+                button_font = music_button.font()
+                button_font.setPixelSize(max(1, round(icon_pt * scale_factor)))
+                music_button.setFont(button_font)
                 music_button.setStyleSheet(
                     button_style + '\n' + marker + '\n'
                     'QPushButton { min-width: %dpx; max-width: %dpx; '
@@ -980,6 +987,30 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                     (button_size, button_size, button_size, button_size,
                      icon_pt * scale_factor)
                 )
+            # Record the rendered glyph size of the next-track emoji after
+            # runtime scaling, rather than only the button's fixed box size.
+            next_button = getattr(self, '_music_next_button', None)
+            if next_button is not None:
+                next_font = next_button.font()
+                next_ink_h = QtGui.QFontMetricsF(
+                    next_font, next_button).tightBoundingRect(
+                        next_button.text()).height()
+                next_dpr = float(screen.devicePixelRatio() or 1.0)
+                physical_screen_h = logical_h * next_dpr
+                next_physical_ink = next_ink_h * next_dpr
+                log_info(
+                    '[HighDPI视觉尺寸] 下一首按钮: '
+                    'screen=%sx%s dpi=%.2f dpr=%.2f factor=%.4f '
+                    'button=%sx%s font=%.3fpt glyph=%.2f logicalpx '
+                    'glyph_physical=%.2fpx 占屏高=%.3f%% 1600px基准等效=%.2fpx '
+                    '文字=%r' %
+                    (int(logical_h), int(screen.geometry().width()),
+                     logical_dpi, next_dpr, scale_factor,
+                     next_button.width(), next_button.height(),
+                     next_font.pointSizeF(), next_ink_h, next_physical_ink,
+                     next_physical_ink / physical_screen_h * 100.0,
+                     next_physical_ink / physical_screen_h * 1600.0,
+                     next_button.text()), force=True)
             music_widgets = [music_bar, music_player_frame, music_icon,
                              music_viewport, music_label] + music_buttons
             if any(widget is not None for widget in music_widgets):
