@@ -151,6 +151,7 @@ class _ScreenHeightVisualScaleResult:
     music_widgets: dict
     today_flags: list
     today_text_browsers: list
+    game_help_widgets: dict
     font_states: list
     home_button: object
 
@@ -1097,13 +1098,20 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
     def _scale_today_text_browser_html(self, text_browser, scale_factor):
         """Scale inline HTML point sizes from an unscaled content snapshot."""
+        self._scale_rich_text_html(
+            text_browser, scale_factor, '_today_text_browser_html_cache')
+
+    def _scale_rich_text_html(self, text_browser, scale_factor,
+                              cache_attribute):
+        """Scale inline point sizes using a stable, unscaled HTML snapshot."""
         font_pattern = re.compile(
             r'(?i)(font-size\s*:\s*)([0-9]+(?:\.[0-9]+)?)(\s*pt)')
         current_html = text_browser.toHtml()
         structure = font_pattern.sub(r'\1\3', current_html)
-        cache = getattr(self, '_today_text_browser_html_cache', None)
+        cache = getattr(self, cache_attribute, None)
         if cache is None:
-            cache = self._today_text_browser_html_cache = {}
+            cache = {}
+            setattr(self, cache_attribute, cache)
         cache_key = id(text_browser)
         entry = cache.get(cache_key)
         if entry is None or entry['structure'] != structure:
@@ -1123,6 +1131,68 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         scaled_html = font_pattern.sub(scale_font, entry['base_html'])
         if scaled_html != current_html:
             text_browser.setHtml(scaled_html)
+
+    def _scale_game_help_html(self, text_browser, scale_factor):
+        """Scale game-help inline HTML point sizes from an unscaled snapshot."""
+        self._scale_rich_text_html(
+            text_browser, scale_factor, '_game_help_html_cache')
+
+    def _apply_game_help_visual_scaling(self, scale_factor):
+        """Scale game-help tabs and rich text without changing page behavior."""
+        tab_widget = getattr(self.ui, 'tabWidget_3', None)
+        text_browsers = tuple(
+            text_browser for text_browser in (
+                getattr(self.ui, 'textBrowser_11', None),
+                getattr(self.ui, 'textBrowser_13', None),
+            ) if text_browser is not None
+        )
+        if tab_widget is not None:
+            tab_style = self._runtime_stylesheet_base(
+                tab_widget, '/* runtime-game-help-tab-scale */')
+            tab_style += '\n/* runtime-game-help-tab-scale */\n'
+            tab_style += (
+                'QTabBar::tab { min-width: %dpx; min-height: %dpx; '
+                'font-size: %.6fpt; }\n'
+                'QTabBar::tab:selected { font-size: %.6fpt; }\n'
+                'QTabBar::tab_8 { min-width: %dpx; min-height: %dpx; '
+                'font-size: %.6fpt; }\n'
+                'QTabBar::tab_8:selected { font-size: %.6fpt; }\n' %
+                (
+                    self._scaled_visual_size(163, scale_factor),
+                    self._scaled_visual_size(35, scale_factor),
+                    12.0 * scale_factor,
+                    14.0 * scale_factor,
+                    self._scaled_visual_size(1, scale_factor),
+                    self._scaled_visual_size(35, scale_factor),
+                    1.0 * scale_factor,
+                    1.0 * scale_factor,
+                ))
+            tab_widget.setStyleSheet(tab_style)
+
+        for text_browser in text_browsers:
+            browser_font = text_browser.font()
+            browser_font.setPointSizeF(9.0 * scale_factor)
+            text_browser.setFont(browser_font)
+            self._scale_game_help_html(text_browser, scale_factor)
+
+        return {
+            'tab_widget': tab_widget,
+            'tab_bar': tab_widget.tabBar() if tab_widget is not None else None,
+            'text_browsers': list(text_browsers),
+        }
+
+    def _refresh_game_help_visual_scaling(self):
+        """Refresh game-help visuals after lazy construction or theme changes."""
+        if not getattr(self, '_game_help_loaded', False):
+            return None
+        screen = self.screen() or QApplication.primaryScreen()
+        if screen is None:
+            return None
+        context = self._screen_height_visual_context(screen)
+        game_help_widgets = self._apply_game_help_visual_scaling(
+            context['scale_factor'])
+        self._log_game_help_visual_metrics(context, game_help_widgets)
+        return game_help_widgets
 
     def _screen_height_font_specs(self):
         """Declare all currently registered screen-height-scaled text controls.
@@ -1158,6 +1228,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         today_flags = self._apply_today_flag_visual_scaling(scale_factor)
         today_text_browsers = self._apply_today_text_browser_visual_scaling(
             scale_factor)
+        game_help_widgets = self._apply_game_help_visual_scaling(scale_factor)
 
         if hasattr(self.ui, 'frame'):
             self.ui.frame.setMinimumWidth(max(0, round(600 * scale_factor)))
@@ -1174,6 +1245,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             music_widgets=music_widgets,
             today_flags=today_flags,
             today_text_browsers=today_text_browsers,
+            game_help_widgets=game_help_widgets,
             font_states=font_states,
             home_button=home_button,
         )
@@ -1294,8 +1366,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             r'(?i)font-size\s*:\s*([0-9]+(?:\.[0-9]+)?)\s*pt')
         for text_browser in text_browsers:
             physical_height = text_browser.height() * dpr
-            html_sizes = [float(size) for size in font_pattern.findall(
-                text_browser.toHtml())]
+            html_sizes = list(dict.fromkeys(
+                float(size) for size in font_pattern.findall(
+                    text_browser.toHtml())))
             log_info(
                 '[HighDPI视觉尺寸] 今日推荐说明=%s screen=%sx%s dpi=%.2f '
                 'dpr=%.2f factor=%.4f logical=%sx%s min=%sx%s max=%sx%s '
@@ -1311,12 +1384,53 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                  physical_height / physical_screen_height * 100.0),
                 force=True)
 
+    def _log_game_help_visual_metrics(self, context, game_help_widgets):
+        """Log game-help tab geometry and rich-text document font sizes."""
+        if not game_help_widgets:
+            return
+        dpr = context['dpr'] or 1.0
+        physical_screen_height = context['logical_height'] * dpr
+        tab_widget = game_help_widgets.get('tab_widget')
+        tab_bar = game_help_widgets.get('tab_bar')
+        if tab_widget is not None and tab_bar is not None:
+            tab_sizes = []
+            for index in range(tab_bar.count()):
+                rect = tab_bar.tabRect(index)
+                tab_sizes.append('%sx%s' % (rect.width(), rect.height()))
+            log_info(
+                '[HighDPI视觉尺寸] 游戏说明Tab=%s screen=%sx%s dpi=%.2f '
+                'dpr=%.2f factor=%.4f tabbar=%sx%s tabs=%s' %
+                (tab_widget.objectName(), int(context['logical_height']),
+                 int(context['screen_width']), context['logical_dpi'], dpr,
+                 context['scale_factor'], tab_bar.width(), tab_bar.height(),
+                 ','.join(tab_sizes)), force=True)
+
+        font_pattern = re.compile(
+            r'(?i)font-size\s*:\s*([0-9]+(?:\.[0-9]+)?)\s*pt')
+        for text_browser in game_help_widgets.get('text_browsers', ()):
+            physical_height = text_browser.height() * dpr
+            html_sizes = list(dict.fromkeys(
+                float(size) for size in font_pattern.findall(
+                    text_browser.toHtml())))
+            log_info(
+                '[HighDPI视觉尺寸] 游戏说明富文本=%s screen=%sx%s dpi=%.2f '
+                'dpr=%.2f factor=%.4f logical=%sx%s widget_font=%.3fpt '
+                'html_fonts=%s 占屏高=%.3f%%' %
+                (text_browser.objectName(), int(context['logical_height']),
+                 int(context['screen_width']), context['logical_dpi'], dpr,
+                 context['scale_factor'], text_browser.width(),
+                 text_browser.height(), text_browser.font().pointSizeF(),
+                 ','.join('%.3f' % size for size in html_sizes),
+                 physical_height / physical_screen_height * 100.0),
+                force=True)
+
     def _log_screen_height_visual_metrics(self, context, result):
         """Emit diagnostics only after every screen-height adaptation is done."""
         self._log_music_player_visual_metrics(context, result.music_widgets)
         self._log_today_flag_visual_metrics(context, result.today_flags)
         self._log_today_text_browser_visual_metrics(
             context, result.today_text_browsers)
+        self._log_game_help_visual_metrics(context, result.game_help_widgets)
         for widget, font, point_size in result.font_states:
             self._log_scaled_label_visual_metrics(
                 widget, font, context, point_size)

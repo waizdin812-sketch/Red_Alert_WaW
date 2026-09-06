@@ -78,6 +78,12 @@ class StyleMixin:
                 getattr(self.ui, name).setStyleSheet(transparent)
             self._sync_game_update_tab_style(transparent, "", is_single=True)
 
+        # Theme QSS replaces the tab widget stylesheet, so restore the
+        # screen-height override after the base theme has been applied.
+        refresh_visuals = getattr(self, '_refresh_game_help_visual_scaling', None)
+        if refresh_visuals is not None:
+            refresh_visuals()
+
     def _apply_update_window_style(self):
         """Apply the update window's fixed default (ui_state=0) style.
 
@@ -524,6 +530,13 @@ f"    background-color: {color};\n"
         con = QtMultimedia.QMediaContent(QUrl.fromLocalFile(self.sound_name))
         self.sound_player.setMedia(con)
         self.sound_player.setVolume(50.0)
+
+        # Theme branches above replace the full game-help tab stylesheet.
+        # Restore its runtime scaling after all theme rules have settled.
+        refresh_help_visuals = getattr(
+            self, '_refresh_game_help_visual_scaling', None)
+        if refresh_help_visuals is not None:
+            refresh_help_visuals()
 
     def _sync_commander_button_styles(self):
         """将主界面各按钮的当前 stylesheet 同步到对应的指挥中心按钮。
