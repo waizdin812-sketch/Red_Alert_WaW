@@ -20,6 +20,8 @@ from PyQt5.QtWidgets import QMenu, QWidgetAction, QListWidget
 from PyQt5.QtGui import QColor
 from datetime import datetime
 from launcher_lib.ui.battle_timeline import BattleTimelinePage
+from launcher_lib.ui.metrics_widgets import apply_control_metrics
+from launcher_lib.ui.wrapping_layout import WrappingLayout
 from launcher_lib.utils.mix_resources import (
     get_achievement_rewards_background_path,
     get_record_system_commander_background_path,
@@ -844,6 +846,44 @@ class PlayinfoSystem(QMainWindow):
     signin_signal = pyqtSignal()  # 签到信号，通知主窗口执行签到逻辑
     show_user_code_dialog_signal = pyqtSignal()  # 请求主窗口弹出用户码界面
 
+    def set_embedded_mode(self, enabled=True):
+        self._embedded_mode = bool(enabled)
+        if self._embedded_mode:
+            self.setMinimumSize(0, 0)
+            self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+            for child in (getattr(self, '_page_stack', None),
+                          getattr(self, '_record_page', None),
+                          getattr(self, '_record_left_scroll', None),
+                          getattr(self, '_record_right_panel', None)):
+                if child is not None:
+                    child.setMinimumSize(0, 0)
+                    child.setSizePolicy(QSizePolicy.Expanding,
+                                        QSizePolicy.Expanding)
+
+    def apply_visual_metrics(self, metrics):
+        self._theme_metrics = metrics
+        for name, height in (('btn', 44), ('_signin_btn', 42),
+                             ('_refresh_btn', 42), ('timeline_btn', 45)):
+            button = getattr(self, name, None)
+            if button is not None:
+                apply_control_metrics(button, metrics, base_height=height,
+                                      base_font=10)
+        self.updateGeometry()
+
+    def relayout_for_size(self, size):
+        self.setMinimumSize(0, 0)
+        splitter = getattr(self, '_record_page', None)
+        if splitter is None:
+            return
+        narrow = size.width() < 900
+        orientation = Qt.Vertical if narrow else Qt.Horizontal
+        if splitter.orientation() != orientation:
+            splitter.setOrientation(orientation)
+        extent = size.height() if narrow else size.width()
+        if extent > 0:
+            first = int(extent * (0.42 if narrow else 0.30))
+            splitter.setSizes([first, max(1, extent - first)])
+
     def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
         """Draw the record-system background in embedded-page coordinates."""
         if not hasattr(self, '_record_background_pixmap'):
@@ -1124,8 +1164,11 @@ class PlayinfoSystem(QMainWindow):
         left_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         left_scroll.setWidget(left_scroll_content)
         left_scroll.setObjectName("leftScroll")
-        left_scroll.setFixedWidth(600)  # 固定左栏宽度，防止内容撑宽
-        left_scroll_content.setMaximumWidth(600)
+        left_scroll.setMinimumWidth(0)
+        left_scroll.setMaximumWidth(16777215)
+        left_scroll_content.setMinimumWidth(0)
+        left_scroll_content.setMaximumWidth(16777215)
+        left_scroll.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
         # ============================================================
         # 右栏内容构建
@@ -1142,6 +1185,7 @@ class PlayinfoSystem(QMainWindow):
         self.title = QLabel("详细战绩数据（仅保存最新10条）")
         self.title.setFont(QFont("Microsoft YaHei", 17, QFont.Bold))
         self.title.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)
+        self.title.setWordWrap(True)
         top_bar_layout.addWidget(self.title)
         top_bar_layout.addStretch()
         # 加载按钮 + 提示文字（垂直排列）
@@ -1258,6 +1302,8 @@ class PlayinfoSystem(QMainWindow):
 
         right_panel = QWidget()
         right_panel.setLayout(right_panel_layout)
+        right_panel.setMinimumSize(0, 0)
+        right_panel.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
         # ============================================================
         # 主 Splitter：左右分栏
@@ -1270,8 +1316,11 @@ class PlayinfoSystem(QMainWindow):
         main_splitter.setStretchFactor(1, 1)
         main_splitter.setSizes([430, 1250])
         main_splitter.setHandleWidth(4)
+        main_splitter.setChildrenCollapsible(False)
 
         self._record_page = main_splitter
+        self._record_left_scroll = left_scroll
+        self._record_right_panel = right_panel
         self._timeline_page = BattleTimelinePage(
             self._get_unit_icon_pixmap,
             rulesmd_value=self.rulesmd_value,
@@ -4011,9 +4060,8 @@ class PlayinfoSystem(QMainWindow):
             desc_lbl.setWordWrap(True)
             sec_layout.addWidget(desc_lbl)
 
-        # 奖励卡片：使用 QGridLayout，每行3列
-        cards_grid = QGridLayout()
-        cards_grid.setSpacing(12)
+        # 奖励卡片根据可用宽度自然换行；窄屏不再被固定三列撑宽。
+        cards_layout = WrappingLayout(spacing=12)
 
         # 从原 rewards_layout 中提取卡片widget
         card_widgets = []
@@ -4023,9 +4071,11 @@ class PlayinfoSystem(QMainWindow):
                 card_widgets.append(item.widget())
 
         # 重新设置卡片尺寸为适配全屏的大卡片
-        cards_per_row = 3
-        for idx, card in enumerate(card_widgets):
+        for card in card_widgets:
             card.setMinimumHeight(80)
+            card.setMinimumWidth(0)
+            card.setMaximumWidth(16777215)
+            card.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Minimum)
             card.setStyleSheet(card.styleSheet() + (
                 'QFrame { border: 1px solid rgba(255,100,100,0.18);'
                 ' border-radius: 10px; padding: 12px;'
@@ -4033,11 +4083,9 @@ class PlayinfoSystem(QMainWindow):
                 'QFrame#rewardCardUnlocked { border-color: rgba(0,230,118,0.40);'
                 ' background: rgba(10,30,10,0.45); }'
             ))
-            row = idx // cards_per_row
-            col = idx % cards_per_row
-            cards_grid.addWidget(card, row, col)
+            cards_layout.addWidget(card)
 
-        sec_layout.addLayout(cards_grid)
+        sec_layout.addLayout(cards_layout)
         return section
 
     def _on_music_download_clicked(self, pack_name: str, pack_url: str,

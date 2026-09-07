@@ -99,6 +99,7 @@ DEBUG = False
 
 from launcher_lib.styles.style import SCALE_FACTOR
 from launcher_lib.ui.ui_scaling import VisualScale, scaled_size
+from launcher_lib.ui.page_contract import PageHostDispatcher
 logging.info('[UI字体诊断] SCALE_FACTOR=%s, UI_FONT_BASE_POINT_SIZE=%s',
              SCALE_FACTOR, UI_FONT_BASE_POINT_SIZE)
 WIKI_EXTERNAL_URL = 'https://wawwiki.pages.dev/'
@@ -549,12 +550,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             # 启动后延迟 5 秒，静默后台检查 WIKI 更新（仅本地已有 clone 时触发）
 
     def _apply_fixed_screen_size(self):
-        """按设计宽高比固定窗口，使其面积约占可用区域的二分之一。
+        """按设计宽高比初始化窗口，使其面积约占可用区域的二分之一。
 
         在 Qt 的逻辑像素空间计算窗口尺寸。启用 High DPI 后，Qt 已经负责
         逻辑像素到物理像素的换算，业务代码不能再次应用 devicePixelRatio。
         """
-        screen = QApplication.primaryScreen()
+        screen = self.screen() or QApplication.primaryScreen()
         if screen is None:
             return
         available = screen.availableGeometry()
@@ -570,13 +571,13 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             width = max(1, int(width * fit_scale))
             height = max(1, int(height * fit_scale))
 
-        self.setFixedSize(width, height)
+        self.resize(width, height)
         self.move(
             available.x() + (available.width() - width) // 2,
             available.y() + (available.height() - height) // 2,
         )
         log_info(
-            f'[WAWlauncher_1.32.py] 主窗口已按{LAUNCHER_BASE_WIDTH}:{LAUNCHER_BASE_HEIGHT}固定，'
+            f'[WAWlauncher_1.32.py] 主窗口已按{LAUNCHER_BASE_WIDTH}:{LAUNCHER_BASE_HEIGHT}初始化，'
             f'面积约为可用区域的1/2：逻辑={width}x{height}，'
             f'可用区域逻辑={available.width()}x{available.height()}'
         )
@@ -1333,6 +1334,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
     def _apply_screen_height_page_widget(self, widget, scale_factor):
         """Scale one page widget's font and explicit dimensions idempotently."""
+        if widget.property('visualMetricsManaged'):
+            return
         state = self._screen_height_page_widget_state(widget)
         min_width, min_height = state['minimum']
         max_width, max_height = state['maximum']
@@ -1568,6 +1571,27 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         context = self._screen_height_visual_context(screen)
         page_widgets = self._apply_additional_page_visual_scaling(
             context['scale_factor'])
+        from launcher_lib.ui.ui_scaling import ThemeMetrics
+        metrics = self._theme_metrics = ThemeMetrics.from_scale(
+            VisualScale.from_screen(screen))
+        stack = getattr(self, '_main_stack', None)
+        multiplayer = getattr(self, '_multiplayer_window', None)
+        if multiplayer is not None:
+            hook = getattr(multiplayer, 'apply_visual_metrics', None)
+            if callable(hook):
+                hook(metrics)
+        if stack is not None:
+            for dispatcher in stack.findChildren(PageHostDispatcher):
+                dispatcher.set_metrics(metrics)
+            for index in range(stack.count()):
+                page = stack.widget(index)
+                hook = getattr(page, 'apply_visual_metrics', None)
+                if callable(hook):
+                    dispatcher = getattr(page, 'visual_dispatcher', None)
+                    if dispatcher is None:
+                        dispatcher = PageHostDispatcher(page)
+                        page.visual_dispatcher = dispatcher
+                    dispatcher.set_metrics(metrics)
         self._log_additional_page_visual_metrics(context, page_widgets)
         return page_widgets
 
@@ -1947,11 +1971,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 force=True,
             )
 
-        # --- 5. tab_5 多人联机：联机说明 label_8 ---
-        base_label8_h = 240
-        new_label8_h = max(80, int(base_label8_h * sy))
-        self.ui.label_8.setMinimumHeight(new_label8_h)
-
         # --- 6. tab_6 赞助作者：二维码图片 label_18 ---
         base_qr_size = 350
         new_qr_size = max(100, int(base_qr_size * scale))
@@ -1969,11 +1988,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         for btn in (self.ui.pushButton_52, self.ui.pushButton_11,
                     self.ui.pushButton_51, self.ui.pushButton_53):
             btn.setMinimumWidth(100)
-
-        # --- 10. tab_5 多人联机：label_5 鸣谢区域 ---
-        base_label5_h = 120
-        new_label5_h = max(40, int(base_label5_h * sy))
-        self.ui.label_5.setFixedHeight(new_label5_h)
 
         # --- 11. tab_2 首页：背景 label ---
         base_home_label_h = 220
@@ -2181,6 +2195,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 content.setObjectName('embedContent')
             container_layout.addWidget(content, 1)
         else:
+            content = widget
             widget.setWindowFlags(Qt.Widget)
             widget.setParent(container)
             # setWindowFlags 可能触发 Qt 内部重建，强制重新应用样式表
@@ -2191,6 +2206,16 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             container_layout.addWidget(widget, 1)
 
         embed_layout.addWidget(container)
+
+        if (callable(getattr(widget, 'apply_visual_metrics', None))
+                and callable(getattr(widget, 'relayout_for_size', None))):
+            dispatcher = getattr(content, 'visual_dispatcher', None)
+            if dispatcher is None:
+                dispatcher = PageHostDispatcher(content, widget)
+                content.visual_dispatcher = dispatcher
+            metrics = getattr(self, '_theme_metrics', None)
+            if metrics is not None:
+                dispatcher.set_metrics(metrics)
 
         # The record window owns the page stack but the launcher owns the
         # actual top-left button. Reset it to the normal record destination

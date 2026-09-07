@@ -89,6 +89,16 @@ from launcher_lib.styles.style import (
     SKIRMISH_COLOR_LIST as color_list,
     SKIRMISH_COLOR_LIST_TO_TEXT as color_list_to_text,
 )
+from launcher_lib.ui.metrics_widgets import apply_control_metrics, apply_page_layout_metrics
+from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale
+from launcher_lib.ui.lobby_styles import lobby_button_style
+from launcher_lib.ui.wrapping_layout import WrappingLayout
+
+
+def _default_metrics(owner):
+    parent = owner.parentWidget() if hasattr(owner, 'parentWidget') else None
+    metrics = getattr(parent, '_theme_metrics', None)
+    return metrics or ThemeMetrics.from_scale(VisualScale(1600 / 1.5))
 
 
 # 与主界面“请选择服务器”保持相同的字体族和文字颜色。各标题保留原有
@@ -600,6 +610,7 @@ class MultiPlayerWindow(QDialog):
         self._preview_cache = {}  # 地图预览缓存
         self._mix_maps = None  # expandmd96.mix 的 MixReader 实例
         self._player_grid_widths_locked = False
+        self._embedded_mode = False
 
         # 加载游戏模式
         self.battle_modes = {}
@@ -677,6 +688,88 @@ class MultiPlayerWindow(QDialog):
             player.play()
         except Exception:
             pass
+
+    def set_embedded_mode(self, enabled=True):
+        """Detach page layout from the standalone dialog geometry contract."""
+        self._embedded_mode = bool(enabled)
+        if self._embedded_mode:
+            self.setMinimumSize(0, 0)
+            self.setMaximumSize(16777215, 16777215)
+            self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+            for page in (getattr(self, '_lobby_page', None),
+                         getattr(self, '_room_page', None)):
+                if page is not None:
+                    page.setMinimumSize(0, 0)
+                    page.setSizePolicy(QSizePolicy.Expanding,
+                                       QSizePolicy.Expanding)
+
+    def apply_visual_metrics(self, metrics):
+        """Apply shared baseline metrics to both multiplayer page surfaces."""
+        self._theme_metrics = metrics
+        for button in (getattr(self, '_btn_create_room', None),
+                       getattr(self, '_btn_refresh', None),
+                       getattr(self, '_btn_join_room', None),
+                       getattr(self, '_btn_lobby_send', None)):
+            if button is not None:
+                apply_control_metrics(button, metrics, min_width=100,
+                                      style_factory=lobby_button_style)
+        for name in ('_btn_ready', '_btn_start_game', '_btn_leave_room'):
+            button = getattr(self, name, None)
+            if button is not None:
+                base_font = 13 if name == '_btn_ready' else (14 if name == '_btn_start_game' else 12)
+                base_style = (READY_BUTTON_STYLE if name == '_btn_ready' else
+                              START_BUTTON_STYLE if name == '_btn_start_game' else RA_BUTTON_STYLE)
+                padding = (10, 20) if name == '_btn_start_game' else (8, 16)
+                apply_control_metrics(button, metrics, min_width=100,
+                                      base_font=base_font,
+                                      style_factory=(lambda m, b=base_font, s=base_style, p=padding:
+                                          s + '\nQPushButton { font-size: %.6fpt; '
+                                          'padding: %dpx %dpx; border-width: %dpx; '
+                                          'border-radius: %dpx; }' %
+                                          (m.scaled_font(b), m.scaled_spacing(p[0]),
+                                           m.scaled_spacing(p[1]), m.scaled_spacing(2),
+                                           m.scaled_spacing(4))))
+        mic = getattr(self, '_btn_mic', None)
+        if mic is not None:
+            side = metrics.scaled_size(40)
+            mic.setFixedSize(side, side)
+        preview = getattr(self, '_room_map_preview_label', None)
+        if preview is not None:
+            preview.setMinimumSize(metrics.scaled_size(200), metrics.scaled_size(150))
+        if hasattr(self, '_lobby_page') and self._lobby_page.layout() is not None:
+            apply_page_layout_metrics(self._lobby_page.layout(), metrics)
+        if hasattr(self, '_room_page') and self._room_page.layout() is not None:
+            apply_page_layout_metrics(self._room_page.layout(), metrics)
+        self.updateGeometry()
+        self._set_ready_button_style(getattr(self, '_my_ready', False))
+
+    def _set_ready_button_style(self, ready):
+        button = getattr(self, '_btn_ready', None)
+        if button is None:
+            return
+        base = UNREADY_BUTTON_STYLE if ready else READY_BUTTON_STYLE
+        metrics = getattr(self, '_theme_metrics', None)
+        if metrics is not None:
+            gap = metrics.scaled_spacing
+            base += ('\nQPushButton { font-size: %.6fpt; padding: %dpx %dpx; '
+                     'border-width: %dpx; border-radius: %dpx; }' %
+                     (metrics.scaled_font(13), gap(8), gap(16), gap(2), gap(4)))
+        button.setStyleSheet(base)
+        if metrics is not None:
+            button.setMaximumHeight(16777215)
+            button.setMinimumWidth(metrics.scaled_size(100))
+            button.ensurePolished()
+            button.setMinimumHeight(max(metrics.scaled_size(36),
+                                        button.minimumSizeHint().height()))
+            button.setSizePolicy(QSizePolicy.MinimumExpanding, QSizePolicy.Fixed)
+
+    def relayout_for_size(self, size):
+        """Keep stacked pages expanding after host layout changes."""
+        for page in (getattr(self, '_lobby_page', None),
+                     getattr(self, '_room_page', None)):
+            if page is not None:
+                page.setMinimumSize(0, 0)
+                page.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
     def _check_n2n_connection(self):
         """定时检查 n2n 虚拟网络是否仍然连接，断开则提示并关闭大厅"""
@@ -864,18 +957,17 @@ class MultiPlayerWindow(QDialog):
         """创建大厅页面 - 上方玩家列表+房间列表并排，下方大厅聊天"""
         page = QWidget()
         page_layout = QVBoxLayout(page)
-        page_layout.setContentsMargins(20, 15, 20, 15)
-        page_layout.setSpacing(10)
+        page_layout.setContentsMargins(12, 10, 12, 10)
+        page_layout.setSpacing(6)
 
         # ========== 顶部操作栏 ==========
-        top_row = QHBoxLayout()
+        top_row = WrappingLayout()
 
         # 标题
         title = QLabel("游戏大厅")
         title.setFont(QFont(LAUNCHER_LABEL_FONT, 16, QFont.Bold))
         title.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
         top_row.addWidget(title)
-        top_row.addSpacing(20)
 
         # 房间名输入
         name_label = QLabel("房间名")
@@ -887,27 +979,28 @@ class MultiPlayerWindow(QDialog):
         self._room_name_input.setText(f"{self.display_name}的房间" if self.display_name else f"{self.player_name}的房间")
         self._room_name_input.setStyleSheet(LOBBY_ROOM_NAME_INPUT_STYLE)
         self._room_name_input.setMaximumWidth(300)
+        self._room_name_input.setSizePolicy(QSizePolicy.Preferred,
+                                            QSizePolicy.Fixed)
         top_row.addWidget(self._room_name_input)
-        top_row.addSpacing(10)
 
         self._btn_create_room = QPushButton("创建房间")
         self._btn_create_room.setStyleSheet(LOBBY_BUTTON_STYLE)
-        self._btn_create_room.setMinimumWidth(100)
+        apply_control_metrics(self._btn_create_room, _default_metrics(self), min_width=100)
         self._btn_create_room.clicked.connect(lambda: self._play_sound(5))
         self._btn_create_room.clicked.connect(self._on_create_room)
         top_row.addWidget(self._btn_create_room)
 
         self._btn_refresh = QPushButton("刷新列表")
         self._btn_refresh.setStyleSheet(LOBBY_BUTTON_STYLE)
-        self._btn_refresh.setMinimumWidth(100)
+        apply_control_metrics(self._btn_refresh, _default_metrics(self), min_width=100)
         self._btn_refresh.clicked.connect(lambda: self._play_sound(5))
         self._btn_refresh.clicked.connect(self._on_refresh_rooms)
         top_row.addWidget(self._btn_refresh)
 
-        top_row.addStretch()
 
         # 状态栏（右侧）
         self._lobby_status = QLabel("正在搜索可用房间...")
+        self._lobby_status.setWordWrap(True)
         self._lobby_status.setStyleSheet("color: #aaaaaa; font-size: 10pt;")
         page_layout.addLayout(top_row)
         # Keep the potentially long status message out of the horizontal
@@ -979,7 +1072,7 @@ class MultiPlayerWindow(QDialog):
         join_btn_row.addStretch()
         self._btn_join_room = QPushButton("加入房间")
         self._btn_join_room.setStyleSheet(LOBBY_BUTTON_STYLE)
-        self._btn_join_room.setMinimumWidth(100)
+        apply_control_metrics(self._btn_join_room, _default_metrics(self), min_width=100)
         self._btn_join_room.setEnabled(False)   # 默认禁用，选中房间后才启用
         self._btn_join_room.clicked.connect(lambda: self._play_sound(5))
         self._btn_join_room.clicked.connect(self._on_join_room)
@@ -1003,7 +1096,10 @@ class MultiPlayerWindow(QDialog):
         self._lobby_chat_display = QTextEdit()
         self._lobby_chat_display.setReadOnly(True)
         self._lobby_chat_display.setStyleSheet(LOBBY_CHAT_STYLE)
-        self._lobby_chat_display.setMinimumHeight(240)
+        self._lobby_chat_display.ensurePolished()
+        self._lobby_chat_display.setMinimumHeight(
+            self._lobby_chat_display.fontMetrics().lineSpacing() * 3
+            + self._lobby_chat_display.frameWidth() * 2)
         chat_widget_layout.addWidget(self._lobby_chat_display, stretch=1)
 
         chat_input_row = QHBoxLayout()
@@ -1508,7 +1604,7 @@ class MultiPlayerWindow(QDialog):
         bottom_row.addSpacing(10)
 
         self._btn_ready = QPushButton("准备")
-        self._btn_ready.setStyleSheet(READY_BUTTON_STYLE)
+        self._set_ready_button_style(False)
         self._btn_ready.clicked.connect(lambda: self._play_sound(5))
         self._btn_ready.clicked.connect(self._on_toggle_ready)
         bottom_row.addWidget(self._btn_ready)
@@ -2190,7 +2286,7 @@ class MultiPlayerWindow(QDialog):
                 observer_box.setChecked(bool(self._room_players[self._my_player_id].get('config', {}).get('is_spectator', False)))
                 observer_box.blockSignals(False)
             self._btn_ready.setText("取消准备" if self._my_ready else "准备")
-            self._btn_ready.setStyleSheet(UNREADY_BUTTON_STYLE if self._my_ready else READY_BUTTON_STYLE)
+            self._set_ready_button_style(self._my_ready)
             self._set_room_controls_readonly(not self._is_host)
         # 按广播中携带的 slot_index 还原槽位分配，保持与房主一致
         self._slot_assignments = [None] * 8
@@ -3799,10 +3895,10 @@ class MultiPlayerWindow(QDialog):
         logging.info(f'[MultiPlayerWindow] 切换准备状态: ready={self._my_ready}')
         if self._my_ready:
             self._btn_ready.setText("取消准备")
-            self._btn_ready.setStyleSheet(UNREADY_BUTTON_STYLE)
+            self._set_ready_button_style(True)
         else:
             self._btn_ready.setText("准备")
-            self._btn_ready.setStyleSheet(READY_BUTTON_STYLE)
+            self._set_ready_button_style(False)
 
         # 更新本地状态
         if self._my_player_id in self._room_players:
@@ -4621,7 +4717,7 @@ class MultiPlayerWindow(QDialog):
         # 重置准备状态
         self._my_ready = False
         self._btn_ready.setText("准备")
-        self._btn_ready.setStyleSheet(READY_BUTTON_STYLE)
+        self._set_ready_button_style(False)
 
         # 更新 UI 显示（阻塞信号避免触发回调）
         self._room_mode_combo.blockSignals(True)
@@ -4782,7 +4878,7 @@ class MultiPlayerWindow(QDialog):
 
         # 重置 UI
         self._btn_ready.setText("准备")
-        self._btn_ready.setStyleSheet(READY_BUTTON_STYLE)
+        self._set_ready_button_style(False)
         self._update_mic_button_icon(muted=True)
         self._chat_display.clear()
         # 清理AI槽位状态

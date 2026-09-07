@@ -1,0 +1,30 @@
+"""Small helpers that apply ThemeMetrics without owning page layout."""
+
+from PyQt5 import QtCore, QtWidgets
+
+
+def apply_control_metrics(widget, metrics, *, base_height=36,
+                          base_font=10.0, min_width=0, style_factory=None):
+    """Apply a control's baseline and lower bound, leaving width to layouts."""
+    height = metrics.scaled_size(base_height)
+    if style_factory is not None:
+        widget.setStyleSheet(style_factory(metrics))
+    widget.setMaximumWidth(16777215)
+    widget.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding,
+                         QtWidgets.QSizePolicy.Fixed)
+    widget.setMinimumWidth(metrics.scaled_size(min_width) if min_width else 0)
+    font = widget.font()
+    font.setPointSizeF(metrics.scaled_font(base_font))
+    widget.setFont(font)
+    widget.ensurePolished()
+    # Measure styled contents before locking the row height. The previous
+    # fixed height must not dictate the next font's available space.
+    widget.setFixedHeight(max(height, widget.minimumSizeHint().height()))
+    widget.setProperty('visualMetricsManaged', style_factory is not None)
+
+
+def apply_page_layout_metrics(layout, metrics, *, margin=12, spacing=6):
+    """Scale layout rhythm from design values; margins remain layout-owned."""
+    value = metrics.scaled_spacing
+    layout.setContentsMargins(value(margin), value(margin), value(margin), value(margin))
+    layout.setSpacing(value(spacing))

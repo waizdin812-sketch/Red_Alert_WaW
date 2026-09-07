@@ -349,6 +349,8 @@ class GameMixin:
         mp = self._multiplayer_window
         if mp is None:
             return
+        if hasattr(mp, 'set_embedded_mode'):
+            mp.set_embedded_mode(True)
         self._ensure_multiplayer_page_attached()
         lobby = mp._lobby_page
         lobby_layout = self.ui.verticalLayout_14
@@ -390,6 +392,8 @@ class GameMixin:
         mp = self._multiplayer_window
         if mp is None:
             return
+        if hasattr(mp, 'set_embedded_mode'):
+            mp.set_embedded_mode(True)
         self._create_embed_page(
             widget=mp._room_page,
             embed_layout=self._multiplayer_embed_layout,
@@ -476,6 +480,8 @@ class GameMixin:
         self._singleplayer_debug_log('开始嵌入单人游戏窗口')
 
         # 1. 移除 QDialog 窗口标志，转为普通 widget
+        if hasattr(sp, 'set_embedded_mode'):
+            sp.set_embedded_mode(True)
         sp.setWindowFlags(QtCore.Qt.Widget)
         sp.setParent(self._singleplayer_embed_page)
         # setWindowFlags 可能触发 Qt 内部重建，强制重新应用样式表

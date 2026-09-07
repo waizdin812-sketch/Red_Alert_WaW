@@ -28,6 +28,7 @@ from PyQt5.QtWidgets import (
     QToolTip, QMenu, QAction, QRadioButton, QStackedWidget
 )
 from PyQt5.QtGui import QPixmap, QImage, QFont, QColor, QPainter, QIcon, QPen, QBrush
+from launcher_lib.ui.metrics_widgets import apply_control_metrics
 import subprocess
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, decode_format5, draw_waypoints_on_full_map
@@ -658,6 +659,35 @@ class SinglePlayerWindow(QDialog):
 
     # 信号：用户点击"开始游戏"时发射，携带配置字典
     game_start_requested = pyqtSignal(dict)
+
+    def set_embedded_mode(self, enabled=True):
+        self._embedded_mode = bool(enabled)
+        if self._embedded_mode:
+            self.setMinimumSize(0, 0)
+            self.setMaximumSize(16777215, 16777215)
+            self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+            for child in (getattr(self, '_root_stack', None),
+                          getattr(self, '_configuration_scroll', None),
+                          getattr(self, '_configuration_page', None)):
+                if child is not None:
+                    child.setMinimumSize(0, 0)
+                    child.setSizePolicy(QSizePolicy.Expanding,
+                                        QSizePolicy.Expanding)
+
+    def apply_visual_metrics(self, metrics):
+        self._theme_metrics = metrics
+        for button in (getattr(self, '_load_save_btn', None),
+                       getattr(self, 'start_btn', None)):
+            if button is not None:
+                apply_control_metrics(button, metrics, min_width=150,
+                                      base_height=45, base_font=11)
+        self.updateGeometry()
+
+    def relayout_for_size(self, size):
+        self.setMinimumSize(0, 0)
+        scroll = getattr(self, '_configuration_scroll', None)
+        if scroll is not None:
+            scroll.setMinimumSize(0, 0)
 
     def _background_pixmap(self):
         """Load the MIX lobby background once, retaining the local fallback."""
@@ -1462,6 +1492,9 @@ class SinglePlayerWindow(QDialog):
 
         # ====== Page 0: 正常单人游戏配置界面 ======
         page0 = QWidget()
+        page0.setObjectName('singlePlayerConfigurationPage')
+        page0.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        page0.setMinimumSize(0, 0)
         main_layout = QHBoxLayout(page0)
         main_layout.setContentsMargins(10, 10, 10, 10)
         main_layout.setSpacing(10)
@@ -2072,13 +2105,34 @@ class SinglePlayerWindow(QDialog):
         # 将左侧地图栏适当调宽：使其更宽以便显示更多内容
         splitter.setStretchFactor(0, 3)
         splitter.setStretchFactor(1, 7)
-        # 额外确保左侧有合理的最小宽度（在固定窗口宽度下更稳定）
-        left_widget.setMinimumWidth(350)
+        left_widget.setMinimumWidth(0)
+        left_widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        right_widget.setMinimumWidth(0)
+        right_widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        splitter.setChildrenCollapsible(False)
+        splitter.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
         main_layout.addWidget(splitter)
 
-        # 将 page0 加入 QStackedWidget
-        self._root_stack.addWidget(page0)  # index 0
+        # 宽度不足时保持配置控件原有可读尺寸，通过滚动访问剩余内容；
+        # 页面本身不再反向撑大嵌入宿主。
+        self._configuration_scroll = QScrollArea()
+        self._configuration_scroll.setWidgetResizable(True)
+        self._configuration_scroll.setFrameShape(QFrame.NoFrame)
+        self._configuration_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self._configuration_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self._configuration_scroll.setMinimumSize(0, 0)
+        self._configuration_scroll.setSizePolicy(
+            QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self._configuration_scroll.setAutoFillBackground(False)
+        self._configuration_scroll.viewport().setAutoFillBackground(False)
+        self._configuration_scroll.viewport().setAttribute(Qt.WA_TranslucentBackground)
+        self._configuration_scroll.setWidget(page0)
+        self._configuration_page = page0
+        self._configuration_splitter = splitter
+
+        # 将可滚动的配置内容加入 QStackedWidget
+        self._root_stack.addWidget(self._configuration_scroll)  # index 0
 
         # ====== Page 1: 随机设置页面 ======
         self._random_settings = SinglePlayerSettings(

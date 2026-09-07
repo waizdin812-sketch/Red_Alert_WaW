@@ -22,9 +22,9 @@ from PyQt5.QtWidgets import (
     QPushButton, QListWidget, QListWidgetItem, QScrollArea,
     QFrame, QGridLayout, QSizePolicy, QSpacerItem, QApplication,
     QGraphicsDropShadowEffect, QCompleter, QProgressBar, QTableWidget,
-    QTableWidgetItem, QHeaderView
+    QTableWidgetItem, QHeaderView, QBoxLayout
 )
-from PyQt5.QtCore import Qt, QTimer, pyqtSignal, QStringListModel, QSize, QRect
+from PyQt5.QtCore import Qt, QTimer, pyqtSignal, QStringListModel, QSize, QRect, QEvent
 from PyQt5.QtGui import (
     QPixmap, QImage, QFont, QColor, QPainter, QIcon,
     QLinearGradient, QPalette, QBrush
@@ -2006,6 +2006,21 @@ class UnitAttributeCard(QFrame):
             self.model_label.setMaximumHeight(400)
             self.icon_label.setFixedSize(80, 80)
 
+    def reflow_for_width(self, width):
+        columns = [self._attrs_container, self._weapons_container,
+                   self._armor_container]
+        visible = [column for column in columns if not column.isHidden()]
+        margins = self.main_layout.contentsMargins()
+        required = sum(max(column.minimumWidth(), column.minimumSizeHint().width())
+                       for column in visible)
+        required += max(0, len(visible) - 1) * self._body_layout.spacing()
+        required += margins.left() + margins.right() + 2 * self.frameWidth()
+        direction = (QBoxLayout.TopToBottom if width < required
+                     else QBoxLayout.LeftToRight)
+        if self._body_layout.direction() != direction:
+            self._body_layout.setDirection(direction)
+            self.updateGeometry()
+
     def clear(self):
         """清空所有属性显示"""
         self.icon_label.clear()
@@ -2523,8 +2538,10 @@ class WAWDatabaseWindow(QWidget):
         self.setWindowTitle('WAW 数据库')
         icon = QIcon("logo_trans.png")
         self.setWindowIcon(icon)
-        self.setMinimumSize(1600, 1300)
-        self.resize(1000, 700)
+        # Page geometry is owned by the embedding host; keep only content
+        # layouts/scroll areas responsible for their own minimum sizes.
+        self.setMinimumSize(0, 0)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
         self.rulesmd_value = rulesmd_value
         self.csf_value = csf_value
@@ -2556,6 +2573,21 @@ class WAWDatabaseWindow(QWidget):
 
         self._setup_ui()
         self.setStyleSheet(STYLESHEET)
+        self._unit_scroll.viewport().installEventFilter(self)
+        self.content_widget.installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if event.type() in (QEvent.Resize, QEvent.LayoutRequest, QEvent.Show):
+            if watched in (self._unit_scroll.viewport(), self.content_widget):
+                cards = [card for card in (self.left_card, self.right_card)
+                         if not card.isHidden()]
+                margins = self.content_layout.contentsMargins()
+                width = self._unit_scroll.viewport().width()
+                width -= margins.left() + margins.right()
+                width -= max(0, len(cards) - 1) * self.content_layout.spacing()
+                for card in cards:
+                    card.reflow_for_width(max(0, width // len(cards)))
+        return super().eventFilter(watched, event)
 
     def _build_country_map(self):
         """构建国家ID到中文名称的映射表
@@ -3013,7 +3045,7 @@ class WAWDatabaseWindow(QWidget):
         # ---- 内容区域（滚动） ----
         self._unit_scroll = QScrollArea()
         self._unit_scroll.setWidgetResizable(True)
-        self._unit_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self._unit_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         self._unit_scroll.setAutoFillBackground(False)
         self._unit_scroll.viewport().setAutoFillBackground(False)
         self._unit_scroll.viewport().setAttribute(Qt.WA_TranslucentBackground)

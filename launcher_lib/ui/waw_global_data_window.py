@@ -17,6 +17,7 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtGui import QFont, QColor, QPixmap
 from launcher_lib.utils.mix_resources import get_global_data_background_path
+from launcher_lib.ui.wrapping_layout import WrappingLayout
 
 # ============================================================
 # 样式常量（与主界面 ui_state=0 保持一致）
@@ -188,8 +189,8 @@ class WawGlobalDataWindow(QDialog):
     def __init__(self, parent=None, rulesmd_value=None, csf_value=None, map_value=None):
         super().__init__(parent)
         self.setWindowTitle("WAW 总体数据")
-        self.setMinimumSize(860, 620)
-        self.resize(1020, 720)
+        self.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
+                           QtWidgets.QSizePolicy.Expanding)
 
         # 设置窗口图标
         try:
@@ -287,11 +288,10 @@ class WawGlobalDataWindow(QDialog):
         main_layout.setSpacing(8)
 
         # ---- 标题行 ----
-        title_row = QHBoxLayout()
+        title_row = WrappingLayout()
         title_label = QLabel("WAW 总体数据", self)
         title_label.setObjectName("titleLabel")
         title_row.addWidget(title_label)
-        title_row.addStretch()
 
         self.total_label = QLabel("共 0 条记录", self)
         self.total_label.setObjectName("subLabel")
@@ -311,52 +311,54 @@ class WawGlobalDataWindow(QDialog):
         main_layout.addWidget(line)
 
         # ---- 筛选区（两行 Grid） ----
-        filter_grid = QGridLayout()
-        filter_grid.setSpacing(10)
-        filter_grid.setContentsMargins(0, 0, 0, 0)
+        filter_layout = WrappingLayout(spacing=10)
+
+        def add_filter(text, control):
+            group = QtWidgets.QWidget(self)
+            row = QHBoxLayout(group)
+            row.setContentsMargins(0, 0, 0, 0)
+            row.addWidget(self._make_filter_label(text))
+            row.addWidget(control)
+            filter_layout.addWidget(group)
 
         # 第一行：地图筛选 | 地图难度 | AI难度
-        filter_grid.addWidget(self._make_filter_label("地图："), 0, 0)
         self.map_combo = QComboBox(self)
         self.map_combo.addItem("全部地图", userData=None)
         self.map_combo.currentIndexChanged.connect(self._on_filter_changed)
-        filter_grid.addWidget(self.map_combo, 0, 1)
+        add_filter("地图：", self.map_combo)
 
-        filter_grid.addWidget(self._make_filter_label("地图难度："), 0, 2)
         self.map_diff_combo = QComboBox(self)
         for k, v in _MAP_DIFF_MAP.items():
             self.map_diff_combo.addItem(v, userData=k)
         self.map_diff_combo.currentIndexChanged.connect(self._on_filter_changed)
-        filter_grid.addWidget(self.map_diff_combo, 0, 3)
+        add_filter("地图难度：", self.map_diff_combo)
 
-        filter_grid.addWidget(self._make_filter_label("AI难度："), 0, 4)
         self.diff_combo = QComboBox(self)
         for k, v in _DIFF_MAP.items():
             self.diff_combo.addItem(v, userData=k)
         self.diff_combo.currentIndexChanged.connect(self._on_filter_changed)
-        filter_grid.addWidget(self.diff_combo, 0, 5)
+        add_filter("AI难度：", self.diff_combo)
 
         # 第二行：单机/联机 | 排序方式 | 状态
-        filter_grid.addWidget(self._make_filter_label("模式："), 1, 0)
         self.lan_combo = QComboBox(self)
         for k, v in _LAN_MAP.items():
             self.lan_combo.addItem(v, userData=k)
         self.lan_combo.currentIndexChanged.connect(self._on_filter_changed)
-        filter_grid.addWidget(self.lan_combo, 1, 1)
+        add_filter("模式：", self.lan_combo)
 
-        filter_grid.addWidget(self._make_filter_label("排序："), 1, 2)
         self.sort_combo = QComboBox(self)
         self.sort_combo.addItem("按出场率排序", userData='appearance')
         self.sort_combo.addItem("按胜率排序",   userData='winrate')
         self.sort_combo.addItem("按出场次数排序", userData='count')
         self.sort_combo.currentIndexChanged.connect(self._on_filter_changed)
-        filter_grid.addWidget(self.sort_combo, 1, 3)
+        add_filter("排序：", self.sort_combo)
 
         self.status_label = QLabel("", self)
         self.status_label.setObjectName("subLabel")
-        filter_grid.addWidget(self.status_label, 1, 4, 1, 2)
+        self.status_label.setWordWrap(True)
+        filter_layout.addWidget(self.status_label)
 
-        main_layout.addLayout(filter_grid)
+        main_layout.addLayout(filter_layout)
 
         # ---- 统计摘要 ----
         self.summary_label = QLabel("", self)

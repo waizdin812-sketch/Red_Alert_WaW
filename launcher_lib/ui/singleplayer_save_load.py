@@ -16,7 +16,7 @@ try:
 except ImportError:  # Keep the bundled/manual parser as a fallback.
     olefile = None
 
-from PyQt5 import QtCore
+from PyQt5 import QtCore, QtWidgets
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QListWidget, QListWidgetItem,
@@ -85,10 +85,17 @@ class SaveLoadPage(QWidget):
                 background-color: #441010;
             }
         """)
-        self._save_list_widget.setMinimumHeight(300)
-        self._save_list_widget.setFixedWidth(820)
+        self._save_list_widget.setMinimumHeight(0)
+        self._save_list_widget.setMinimumWidth(0)
+        self._save_list_widget.setMaximumWidth(820)
+        self._save_list_widget.setSizePolicy(
+            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
         self._save_list_widget.currentRowChanged.connect(self._on_selection_changed)
-        page_layout.addWidget(self._save_list_widget, stretch=1, alignment=Qt.AlignHCenter)
+        list_row = QHBoxLayout()
+        list_row.addStretch()
+        list_row.addWidget(self._save_list_widget, 1)
+        list_row.addStretch()
+        page_layout.addLayout(list_row, stretch=1)
 
         # 底部按钮栏
         btn_layout = QHBoxLayout()
