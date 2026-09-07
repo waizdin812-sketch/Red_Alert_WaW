@@ -8,7 +8,11 @@ import os
 import random
 import logging
 
-from PyQt5 import QtCore, QtMultimedia
+from PyQt5 import QtCore
+try:
+    from PyQt5 import QtMultimedia
+except ImportError:
+    QtMultimedia = None
 from PyQt5.QtCore import QUrl
 
 from launcher_lib.styles.style import (

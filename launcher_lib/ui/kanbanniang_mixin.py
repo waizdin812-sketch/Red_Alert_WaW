@@ -13,7 +13,11 @@ import traceback
 import threading
 import urllib.request
 
-from PyQt5 import QtCore, QtWidgets, QtGui, QtMultimedia
+from PyQt5 import QtCore, QtWidgets, QtGui
+try:
+    from PyQt5 import QtMultimedia
+except ImportError:  # Optional multimedia backend is unavailable in headless CI.
+    QtMultimedia = None
 from PyQt5.QtCore import Qt, QUrl
 
 from launcher_lib.ui.dialog import BubbleWidget

@@ -28,7 +28,12 @@ except ImportError:  # Windows-only API; keep UI/test imports portable.
 from launcher_lib.ui.dialog import (
     set_context_dialog,
 )
-from launcher_lib.core.threads import set_context_threads
+if windll is not None:
+    from launcher_lib.core.threads import set_context_threads
+else:
+    def set_context_threads(window_obj=None, scale_factor=None):
+        """No-op context hook for portable UI and offscreen test imports."""
+        return None
 
 from launcher_lib.core.config import (
     PathConfig,
@@ -84,7 +89,10 @@ from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QMessageBox, QWidget,
                              QHBoxLayout, QVBoxLayout, QPushButton, QLabel,
                              QStackedWidget, QDialog, QProgressBar)
-from PyQt5.QtWebEngineWidgets import QWebEngineView
+try:
+    from PyQt5.QtWebEngineWidgets import QWebEngineView
+except ImportError:  # Optional dependency; UI scaling tests do not need WebEngine.
+    QWebEngineView = None
 _translate = QtCore.QCoreApplication.translate
 
 DEBUG = False

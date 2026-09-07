@@ -10,7 +10,11 @@ import datetime
 import logging
 import time
 
-from PyQt5 import QtCore, QtWidgets, QtGui, QtMultimedia
+from PyQt5 import QtCore, QtWidgets, QtGui
+try:
+    from PyQt5 import QtMultimedia
+except ImportError:
+    QtMultimedia = None
 from PyQt5.QtCore import QUrl
 from webbrowser import open as webopen
 from launcher_lib.core.logger import log_info, log_error, log_warning

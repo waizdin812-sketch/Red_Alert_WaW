@@ -11,7 +11,11 @@ import threading
 import urllib.request
 from pathlib import Path
 
-from PyQt5 import QtCore, QtGui, QtWidgets, QtMultimedia
+from PyQt5 import QtCore, QtGui, QtWidgets
+try:
+    from PyQt5 import QtMultimedia
+except ImportError:
+    QtMultimedia = None
 from PyQt5.QtCore import QUrl, QTimer
 from PyQt5.QtWidgets import QMessageBox, QLabel
 
