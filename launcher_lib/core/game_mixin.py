@@ -12,7 +12,10 @@ import logging
 import traceback
 
 from shutil import rmtree
-from ctypes import windll
+try:
+    from ctypes import windll
+except ImportError:  # Windows-only API; Qt DPI values are used as fallback.
+    windll = None
 from functools import partial
 
 from PyQt5 import QtCore, QtGui, QtWidgets, QtMultimedia
@@ -1353,14 +1356,16 @@ class GameMixin:
         self.logical_dpi = self.desktop.logicalDotsPerInch()
         self.device_pixel_ratio = self.desktop.devicePixelRatio()
         try:
-            self.screen_scale_percent = int(
-                windll.shcore.GetScaleFactorForDevice(0)
-            )
+            if windll is None:
+                raise RuntimeError('Windows DPI API unavailable')
+            self.screen_scale_percent = int(windll.shcore.GetScaleFactorForDevice(0))
         except Exception:
             log_warning('Windows API 获取屏幕缩放率失败，正在尝试 GDI')
             try:
                 HORZRES = 8
                 LOGPIXELSX = 118
+                if windll is None:
+                    raise RuntimeError('Windows GDI API unavailable')
                 hdc = windll.user32.GetDC(0)
                 try:
                     logical_dpi = windll.gdi32.GetDeviceCaps(hdc, LOGPIXELSX)

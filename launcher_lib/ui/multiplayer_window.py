@@ -758,6 +758,15 @@ class MultiPlayerWindow(QDialog):
             if self._game_lobby_discovery is None:
                 self._start_room_discovery()
 
+        # setEnabled()/list refresh trigger a fresh Qt size-hint/layout pass.
+        # Re-apply the host's idempotent visual scale after that pass; without
+        # this, an embedded lobby can visibly fall back to its baseline QSS
+        # dimensions immediately after the connection state changes.
+        parent = self.parent()
+        refresh_visuals = getattr(parent, '_refresh_screen_height_page_visual_scaling', None)
+        if callable(refresh_visuals):
+            QTimer.singleShot(0, refresh_visuals)
+
     def handle_server_disconnected(self):
         """Reset embedded lobby state after the launcher loses its server link."""
         logging.info('[MultiPlayerWindow] 联机服务器已断开，清空大厅和房间状态')

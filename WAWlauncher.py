@@ -21,7 +21,10 @@ logging.basicConfig(level=logging.INFO,
 
 import traceback
 import threading
-from ctypes import windll   
+try:
+    from ctypes import windll
+except ImportError:  # Windows-only API; keep UI/test imports portable.
+    windll = None
 from launcher_lib.ui.dialog import (
     set_context_dialog,
 )
@@ -2566,7 +2569,7 @@ if __name__ == '__main__':
 
     QtCore.qInstallMessageHandler(_qt_message_handler)
 
-    if not is_admin():
+    if windll is not None and not is_admin():
         windll.shell32.ShellExecuteW(
             None, "runas", sys.executable, " ".join(sys.argv), None, 1)
         sys.exit(0)
