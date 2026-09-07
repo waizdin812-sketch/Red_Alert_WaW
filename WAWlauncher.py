@@ -98,6 +98,7 @@ _translate = QtCore.QCoreApplication.translate
 DEBUG = False
 
 from launcher_lib.styles.style import SCALE_FACTOR
+from launcher_lib.ui.ui_scaling import VisualScale, scaled_size
 logging.info('[UI字体诊断] SCALE_FACTOR=%s, UI_FONT_BASE_POINT_SIZE=%s',
              SCALE_FACTOR, UI_FONT_BASE_POINT_SIZE)
 WIKI_EXTERNAL_URL = 'https://wawwiki.pages.dev/'
@@ -946,7 +947,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     @staticmethod
     def _scaled_visual_size(base_size, scale_factor):
         """Return one resolution-scaled logical dimension."""
-        return max(1, round(base_size * scale_factor))
+        return scaled_size(base_size, scale_factor)
 
     @staticmethod
     def _runtime_stylesheet_base(widget, marker, remove_font_size=False):
@@ -966,16 +967,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     @staticmethod
     def _screen_height_visual_context(screen):
         """Build the shared screen-height scaling context used by UI controls."""
-        logical_height = float(screen.geometry().height())
-        logical_dpi = float(screen.logicalDotsPerInchY() or 96.0)
-        dpr = float(screen.devicePixelRatio())
-        return {
-            'logical_height': logical_height,
-            'logical_dpi': logical_dpi,
-            'dpr': dpr,
-            'scale_factor': logical_height / (1600.0 / 1.5),
-            'screen_width': int(screen.geometry().width()),
-        }
+        return VisualScale.from_screen(screen).as_legacy_context()
 
     def _music_player_widgets(self):
         """Return the music bar and all of its runtime-scaled child controls."""
