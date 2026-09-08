@@ -14,6 +14,16 @@ class WrappingLayout(QtWidgets.QLayout):
         self._items.append(item)
         self.invalidate()
 
+    def insertItem(self, index, item):
+        index = max(0, min(index, self.count()))
+        self._items.insert(index, item)
+        self.invalidate()
+
+    def insertWidget(self, index, widget):
+        """Insert a widget at an arbitrary position in the wrapping layout."""
+        if widget is not None:
+            self.insertItem(index, QtWidgets.QWidgetItem(widget))
+
     def count(self):
         return len(self._items)
 
