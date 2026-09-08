@@ -26,12 +26,12 @@ class BubbleWidget(QtWidgets.QWidget):
             self.setAttribute(Qt.WA_TranslucentBackground)
 
         # ---------- 外观参数 ----------
-        self._bg_color = QtGui.QColor('#f5f6fa')
+        self._bg_color = QtGui.QColor('#fcfcfd')
         self._text_color = QtGui.QColor('#2f3640')
-        self._border_color = QtGui.QColor('#2f3640')
-        self._border_width = 3
-        self._radius = 15
-        self._padding = 12
+        self._border_color = QtGui.QColor('#aeb5bf')
+        self._border_width = 1
+        self._radius = 16
+        self._padding = 14
         self._tail_size = 16          # 三角尾巴的宽度
         self._tail_on_right = False   # 尾巴朝向：False=朝左（看板娘在左边），True=朝右
 
@@ -176,8 +176,8 @@ class BubbleWidget(QtWidgets.QWidget):
         if self._metrics == metrics and self._cached_doc is not None:
             return
         self._metrics = metrics
-        for name, baseline in (('_border_width', 3), ('_radius', 15),
-                               ('_padding', 12), ('_tail_size', 16)):
+        for name, baseline in (('_border_width', 1), ('_radius', 16),
+                               ('_padding', 14), ('_tail_size', 16)):
             setattr(self, name, metrics.scaled_size(baseline))
         self._font.setPointSizeF(metrics.scaled_font(15))
         self._cached_doc = None
@@ -248,7 +248,7 @@ class BubbleWidget(QtWidgets.QWidget):
         self.setFixedSize(int(total_w), int(total_h))
 
     def _build_bubble_path(self, w, h):
-        """构建气泡绘制路径（圆角矩形 + 三角尾巴），结果会被缓存"""
+        """Draw the body and curved tail as one continuous outline."""
         tail = self._tail_size
         bw = self._border_width
 
@@ -258,28 +258,32 @@ class BubbleWidget(QtWidgets.QWidget):
         else:
             rect = QtCore.QRectF(tail + bw, bw, w - tail - bw * 2, h - bw * 2)
 
+        # Build the left-facing outline once, then mirror it for the other side.
+        left, right, top, bottom = tail + bw, w - bw, bw, h - bw
+        r = min(self._radius, (right - left) / 2, (bottom - top) / 4)
+        cy = (top + bottom) / 2
+        half_tail = min(tail * 0.7, (bottom - top - 2 * r) / 2)
         path = QtGui.QPainterPath()
-        r = self._radius
-        path.addRoundedRect(rect, r, r)
-
-        # 三角尾巴
-        tail_path = QtGui.QPainterPath()
-        cy = h * 0.5
-        tail_h = min(h * 0.3, self._metrics.scaled_size(30) if self._metrics else 30)
-
+        path.moveTo(left + r, top)
+        path.lineTo(right - r, top)
+        path.quadTo(right, top, right, top + r)
+        path.lineTo(right, bottom - r)
+        path.quadTo(right, bottom, right - r, bottom)
+        path.lineTo(left + r, bottom)
+        path.quadTo(left, bottom, left, bottom - r)
+        path.lineTo(left, cy + half_tail)
+        path.cubicTo(left, cy + half_tail * 0.35,
+                     left - tail * 0.55, cy + half_tail * 0.5,
+                     left - tail, cy + half_tail * 0.25)
+        path.cubicTo(left - tail * 0.4, cy,
+                     left, cy - half_tail * 0.35, left, cy - half_tail)
+        path.lineTo(left, top + r)
+        path.quadTo(left, top, left + r, top)
+        path.closeSubpath()
         if self._tail_on_right:
-            tx = rect.right()
-            tail_path.moveTo(tx, cy - tail_h / 2)
-            tail_path.lineTo(tx + tail, cy)
-            tail_path.lineTo(tx, cy + tail_h / 2)
-        else:
-            tx = rect.left()
-            tail_path.moveTo(tx, cy - tail_h / 2)
-            tail_path.lineTo(tx - tail, cy)
-            tail_path.lineTo(tx, cy + tail_h / 2)
-
-        tail_path.closeSubpath()
-        combined = path.united(tail_path)
+            transform = QtGui.QTransform(-1, 0, 0, 1, w, 0)
+            path = transform.map(path)
+        combined = path
 
         self._cached_path = combined
         self._cached_path_rect = rect
@@ -307,7 +311,9 @@ class BubbleWidget(QtWidgets.QWidget):
 
         # 填充背景
         painter.setBrush(QtGui.QBrush(self._bg_color))
-        painter.setPen(QtGui.QPen(self._border_color, self._border_width))
+        pen = QtGui.QPen(self._border_color, self._border_width)
+        pen.setJoinStyle(Qt.RoundJoin)
+        painter.setPen(pen)
         painter.drawPath(path)
 
         # ---------- 绘制文字（使用缓存的 QTextDocument）----------
