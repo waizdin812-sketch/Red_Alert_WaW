@@ -1,4 +1,9 @@
-"""Helpers for resolving Westwood MIX hashes to original filenames."""
+# -*- coding: utf-8 -*-
+"""Westwood MIX 文件名解析工具。
+
+原 mix_name_database.py 的真实实现已迁移至此处。
+mix_name_database.py 保留为向后兼容的 re-export 入口。
+"""
 
 from __future__ import annotations
 
@@ -116,7 +121,7 @@ def ensure_global_mix_database_in_background(path: str, url: str, log_info=None,
             ensure_global_mix_database(path, url, logger=log_info)
         except Exception as exc:
             if log_warning is not None:
-                log_warning(f'[mix_name_database.py] global mix database download failed: {exc}')
+                log_warning(f'[mix/names.py] global mix database download failed: {exc}')
 
     threading.Thread(target=_worker, name='GlobalMixDatabaseDownload', daemon=True).start()
 
@@ -142,3 +147,15 @@ def resolve_mix_names(reader, global_db_path: Optional[Path] = None) -> Dict[int
         for key, value in parse_global_mix_database(global_db_path.read_bytes()).items():
             names.setdefault(key, value)
     return names
+
+
+__all__ = [
+    'filename_to_key',
+    'filename_bytes_to_key',
+    'parse_local_mix_database',
+    'parse_global_mix_database',
+    'ensure_global_mix_database',
+    'ensure_global_mix_database_in_background',
+    'load_name_map',
+    'resolve_mix_names',
+]
