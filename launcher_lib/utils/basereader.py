@@ -2364,45 +2364,7 @@ def load_vpl(path):
     }
 
 
-def read_multilevel_pointer(pm, start_address, depth=1):
-    """
-    pm: Pymem 实例
-    start_address: 初始地址 (可以是基址+偏移后的地址)
-    depth: 追踪深度。
-           depth=0: 直接读 start_address 的值
-           depth=1: 读 start_address 指向的地址里的值 (你当前的需求)
-           depth=2: 读 A 指向 B, B 指向 C 的值
-    """
-    current_addr = start_address
-    
-    try:
-        for i in range(depth + 1):
-            # 最后一次循环时，我们读出的是最终数值，而不是下一个地址
-            if i == depth:
-                return pm.read_int(current_addr)
-            
-            # 否则，把读到的值当作下一个地址
-            current_addr = pm.read_int(current_addr)
-            
-            # 安全检查：如果读到地址为 0，说明指针断了
-            if current_addr == 0:
-                return None
-    except Exception as e:
-        return None
 
-
-def get_unit_number(name, offset, index, edi_address, pm):
-    
-    offset = int(offset, 16)
-    index = int(index)
-    esi_address = edi_address + offset
-    weizhi_address = esi_address + 0x4
-    val = read_multilevel_pointer(pm, weizhi_address, depth=0)
-    finalval = read_multilevel_pointer(pm, val + index, depth=0)
-    if finalval is None or finalval == 0:
-        return finalval
-    print(f"{name} 数值: {finalval}")
-    return finalval
 
 
 if __name__ == '__main__':
