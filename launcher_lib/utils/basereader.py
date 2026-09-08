@@ -494,16 +494,53 @@ class MixReader:
 
         return self.data[entry.offset:entry.offset + entry.size]
 
-    def extract_all(self, outdir):
+    def extract_all(self, outdir, names=None, global_db_path=None):
+        """解压 MIX 中全部条目到 outdir，优先使用真实文件名。
 
-        Path(outdir).mkdir(exist_ok=True)
+        参数
+        ----
+        outdir : str | Path
+            输出目录，会自动创建。
+        names : dict | None
+            可选的 {hash: 文件名} 映射，优先级最高。
+        global_db_path : str | Path | None
+            全局 MIX 名称数据库路径（可选），存在时用于补充解析。
+
+        解析策略（按优先级）：
+          1. 调用方传入的 ``names`` 映射；
+          2. mix 内嵌的 ``local mix database.dat``；
+          3. 若 ``global_db_path`` 指向的文件存在，则用全局名称数据库；
+        以上都无法解析的条目，回退为 ``{hash:08X}.bin``。
+
+        返回
+        ----
+        int
+            解压的条目数量。
+        """
+        out = Path(outdir)
+        out.mkdir(parents=True, exist_ok=True)
+
+        name_map = dict(names) if names else {}
+        if not name_map:
+            try:
+                from launcher_lib.utils.mix_name_database import resolve_mix_names
+                _gdb = Path(global_db_path) if global_db_path else None
+                name_map = resolve_mix_names(self, _gdb)
+            except Exception:
+                name_map = {}
 
         for e in self.entries:
-
-            name = f"{e.hash:08X}.bin"
-
-            with open(Path(outdir) / name, "wb") as f:
+            raw = name_map.get(e.hash)
+            if raw:
+                # 名字可能含子目录（如 xxx/yyy.shp），转成系统路径并去掉绝对前缀
+                rel = raw.replace('\\', '/').strip('/')
+                dest = out / rel
+            else:
+                dest = out / f'{e.hash:08X}.bin'
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            with open(dest, 'wb') as f:
                 f.write(self.read(e))
+        return len(self.entries)
     
     def search_someone(self, outdir):
 
