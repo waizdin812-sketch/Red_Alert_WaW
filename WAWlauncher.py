@@ -567,6 +567,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             width = max(1, int(width * fit_scale))
             height = max(1, int(height * fit_scale))
 
+        self.setMinimumSize(width, height)
         self.resize(width, height)
         self.move(
             available.x() + (available.width() - width) // 2,
