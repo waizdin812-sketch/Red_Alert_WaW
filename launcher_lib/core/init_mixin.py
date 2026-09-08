@@ -57,7 +57,7 @@ class InitMixin:
     def _start_deferred_mix_loading(self):
         """窗口显示后后台加载 MIX，完成后的 UI 初始化回到 Qt 主线程。"""
         from launcher_lib.core.config import GLOBAL_MIX_DATABASE_URL
-        from launcher_lib.utils.mix_name_database import (
+        from launcher_lib.utils.mix.names import (
             ensure_global_mix_database_in_background,
         )
         ensure_global_mix_database_in_background(
@@ -455,6 +455,50 @@ class InitMixin:
         self._fix_layout_scaling()
         record('5e_layout_scaling', step_started_at)
 
+        from launcher_lib.ui.page_contract import PageHostDispatcher
+        from launcher_lib.ui.settings_page import SettingsPageController
+        self._settings_page_controller = SettingsPageController(self)
+        self._settings_page_dispatcher = PageHostDispatcher(
+            self.ui.scrollAreaWidgetContents_3,
+            self._settings_page_controller)
+        self.ui.scrollAreaWidgetContents_3.visual_dispatcher = (
+            self._settings_page_dispatcher)
+        metrics = getattr(self, '_theme_metrics', None)
+        if metrics is not None:
+            self._settings_page_dispatcher.set_metrics(metrics)
+
+        from launcher_lib.ui.today_page import TodayPageController
+        self._today_page_controller = TodayPageController(self.ui)
+        self._today_page_dispatcher = PageHostDispatcher(
+            self.ui.tab_4, self._today_page_controller)
+        self.ui.tab_4.visual_dispatcher = self._today_page_dispatcher
+        if metrics is not None:
+            self._today_page_dispatcher.set_metrics(metrics)
+
+        from launcher_lib.ui.multiplayer_landing_page import (
+            MultiplayerLandingPageController,
+        )
+        self._multiplayer_landing_controller = (
+            MultiplayerLandingPageController(self.ui))
+        self._multiplayer_landing_dispatcher = PageHostDispatcher(
+            self.ui.scrollAreaWidgetContents_2,
+            self._multiplayer_landing_controller)
+        self.ui.scrollAreaWidgetContents_2.visual_dispatcher = (
+            self._multiplayer_landing_dispatcher)
+        for control in (self.ui.comboBox_2, self.ui.pushButton_8,
+                        self.ui.pushButton_9, self.ui.pushButton_59):
+            self._multiplayer_landing_dispatcher.watch(control)
+        if metrics is not None:
+            self._multiplayer_landing_dispatcher.set_metrics(metrics)
+
+        from launcher_lib.ui.sponsor_page import SponsorPageController
+        self._sponsor_page_controller = SponsorPageController(self.ui)
+        self._sponsor_page_dispatcher = PageHostDispatcher(
+            self.ui.tab_6, self._sponsor_page_controller)
+        self.ui.tab_6.visual_dispatcher = self._sponsor_page_dispatcher
+        if metrics is not None:
+            self._sponsor_page_dispatcher.set_metrics(metrics)
+
         step_started_at = time.perf_counter()
         self.update_window = None  # 保留兼容（独立窗口方式已弃用，嵌入主窗口tab）
         self._update_window_state = []
@@ -474,14 +518,18 @@ class InitMixin:
         )
         self._game_update_tab_index = self.ui.tabWidget.count()
         self.ui.tabWidget.addTab(game_update_container, "游戏更新")
+        self.update_game_ui.set_embedded_mode(True)
+        game_update_container.setProperty('responsivePageManaged', True)
+        self._game_update_dispatcher = PageHostDispatcher(
+            game_update_container, self.update_game_ui)
+        game_update_container.visual_dispatcher = self._game_update_dispatcher
+        metrics = getattr(self, '_theme_metrics', None)
+        if metrics is not None:
+            self._game_update_dispatcher.set_metrics(metrics)
         # 初始化 Mixin 中的状态变量和信号绑定
         self._init_game_update_tab(game_update_container)
         self._apply_game_update_initial_style()
         self.update_game_ui.tabWidget.setCurrentIndex(0)
-        refresh_page_visuals = getattr(
-            self, '_refresh_screen_height_page_visual_scaling', None)
-        if refresh_page_visuals is not None:
-            refresh_page_visuals()
         log_info('[init_mixin.py] 游戏更新 tab 已创建并嵌入主窗口', force=True)
 
         log_info(
@@ -755,6 +803,10 @@ class InitMixin:
         button.setToolTip('停止本机 WAW 联机服务并重置全部虚拟网卡')
         button.clicked.connect(self.release_all_virtual_network_adapters)
         self.ui.pushButton_release_network = button
+        dispatcher = getattr(self, '_multiplayer_landing_dispatcher', None)
+        if dispatcher is not None:
+            dispatcher.watch(button)
+            dispatcher.request_refresh()
         serial_button_index = self.ui.horizontalLayout_35.indexOf(self.ui.pushButton_59)
         self.ui.horizontalLayout_35.insertWidget(serial_button_index + 1, button)
 

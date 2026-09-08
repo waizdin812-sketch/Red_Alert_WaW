@@ -6,6 +6,7 @@ from PyQt5 import QtCore, QtWidgets
 class ResponsivePage(QtWidgets.QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
+        self.setProperty('responsivePageManaged', True)
         self.visual_metrics = None
         self.available_size = QtCore.QSize()
         self.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
@@ -33,6 +34,12 @@ class PageHostDispatcher(QtCore.QObject):
         self._timer.timeout.connect(self._refresh)
         page.installEventFilter(self)
 
+    def watch(self, widget):
+        """Refresh when a business-owned child replaces style or state."""
+        if widget is not None:
+            widget.installEventFilter(self)
+        return widget
+
     def set_metrics(self, metrics):
         self._metrics = metrics
         self.request_refresh()
@@ -44,7 +51,8 @@ class PageHostDispatcher(QtCore.QObject):
     def eventFilter(self, watched, event):
         if event.type() in (QtCore.QEvent.Resize, QtCore.QEvent.Show,
                             QtCore.QEvent.ParentChange, QtCore.QEvent.StyleChange,
-                            QtCore.QEvent.FontChange, QtCore.QEvent.PaletteChange):
+                            QtCore.QEvent.FontChange, QtCore.QEvent.PaletteChange,
+                            QtCore.QEvent.EnabledChange):
             self.request_refresh()
         return super().eventFilter(watched, event)
 

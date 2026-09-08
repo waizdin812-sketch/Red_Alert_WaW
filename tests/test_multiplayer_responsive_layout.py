@@ -16,7 +16,7 @@ def app():
 def test_lobby_fits_content_viewport(app, width, height):
     class LobbyHarness(MultiPlayerWindow):
         def __init__(self):
-            QtWidgets.QDialog.__init__(self)
+            QtWidgets.QWidget.__init__(self)
             self.display_name = 'Test'
             self.player_name = 'Player'
             self._my_n2n_ip = None

@@ -7,6 +7,7 @@
 # WARNING! All changes made in this file will be lost!
 
 from PyQt5 import QtCore, QtGui, QtWidgets
+from launcher_lib.ui.wrapping_layout import WrappingLayout
 import time
 
 
@@ -415,7 +416,7 @@ class Ui_MainWindow(object):
         mark_multiplayer_step('5c4a_server_selector')
         self.horizontalLayout_32 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_32.setObjectName("horizontalLayout_32")
-        self.horizontalLayout_35 = QtWidgets.QHBoxLayout()
+        self.horizontalLayout_35 = WrappingLayout(spacing=6)
         self.horizontalLayout_35.setObjectName("horizontalLayout_35")
         self.pushButton_9 = QtWidgets.QPushButton(self.scrollAreaWidgetContents_2)
         self.pushButton_9.setStyleSheet("#pushButton_9{\n"
@@ -1865,5 +1866,4 @@ class Ui_MainWindow(object):
         self.pushButton_singleplayer.setText(_translate("MainWindow", "单人游戏"))
         # self.pushButton_7.setText(_translate("MainWindow", "多人联机大厅"))
         self.label_78.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">1.9.4.1</p></body></html>"))
-
 

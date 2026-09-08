@@ -3,8 +3,6 @@ import time
 import ctypes
 import struct
 
-from launcher_lib.utils.direct_kill_hook import DirectKillHook
-
 '''
 可能有用的地址：
 玩家实时得分：[[0xA8022C]]+54e8

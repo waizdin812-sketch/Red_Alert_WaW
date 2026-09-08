@@ -28,7 +28,7 @@ from PyQt5.QtWidgets import (
     QToolTip, QMenu, QAction, QRadioButton, QStackedWidget
 )
 from PyQt5.QtGui import QPixmap, QImage, QFont, QColor, QPainter, QIcon, QPen, QBrush
-from launcher_lib.ui.metrics_widgets import apply_control_metrics
+from launcher_lib.ui.metrics_widgets import append_metric_stylesheet, apply_control_metrics
 import subprocess
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, decode_format5, draw_waypoints_on_full_map
@@ -654,7 +654,7 @@ class ClickableSlider(QSlider):
             event.accept()
         super().mouseMoveEvent(event)
 
-class SinglePlayerWindow(QDialog):
+class SinglePlayerWindow(QWidget):
     """单人遭遇战配置窗口"""
 
     # 信号：用户点击"开始游戏"时发射，携带配置字典
@@ -681,13 +681,94 @@ class SinglePlayerWindow(QDialog):
             if button is not None:
                 apply_control_metrics(button, metrics, min_width=150,
                                       base_height=45, base_font=11)
+        settings = getattr(self, '_settings_btn', None)
+        if settings is not None:
+            apply_control_metrics(settings, metrics, min_width=90,
+                                  base_height=34, base_font=11)
+        for combo in (getattr(self, 'mode_filter_combo', None),
+                      getattr(self, 'player_filter_combo', None)):
+            if combo is not None:
+                apply_control_metrics(
+                    combo, metrics, base_font=10,
+                    style_factory=lambda _m, style=self._combo_style: style)
+        map_list = getattr(self, 'map_list_widget', None)
+        if map_list is not None:
+            self._set_metric_font(map_list, metrics, 10)
+            append_metric_stylesheet(
+                map_list, 'singleplayer-list-metrics',
+                'QListWidget { font-size: %.6fpt; padding: %dpx; }' % (
+                    metrics.scaled_font(10), metrics.scaled_spacing(4)))
+        for checkbox in list(getattr(self, 'option_checkboxes', {}).values()) + [
+                getattr(self, '_map_random_cb', None)]:
+            if checkbox is not None:
+                self._set_metric_font(checkbox, metrics, 13 if checkbox is not getattr(self, '_map_random_cb', None) else 11)
+        row_height = metrics.scaled_size(COMBO_HEIGHT)
+        participant = getattr(self, 'participant_container', None)
+        if participant is not None:
+            for combo in participant.findChildren(QComboBox):
+                self._set_metric_font(combo, metrics, 10)
+                combo.setFixedHeight(max(row_height, combo.minimumSizeHint().height()))
+            total_rows = 2 + self.MAX_AI_COUNT
+            self._participant_base_height = total_rows * row_height
+            for row_index in range(total_rows):
+                self.participant_grid.setRowMinimumHeight(
+                    row_index, metrics.scaled_size(COMBO_HEIGHT - 5))
+            participant.setMinimumWidth(metrics.scaled_size(760))
+        observer = getattr(self, 'observer_name_label', None)
+        if observer is not None:
+            self._set_metric_font(observer, metrics, 11)
+            observer.setFixedHeight(metrics.scaled_size(COMBO_HEIGHT - 10))
+            self._observer_row.setFixedHeight(observer.height())
+        for value_label in (getattr(self, 'speed_value_label', None),
+                            getattr(self, 'funds_value_label', None),
+                            getattr(self, 'troops_value_label', None)):
+            if value_label is not None:
+                self._set_metric_font(value_label, metrics, 11)
+                value_label.setFixedWidth(metrics.scaled_size(60))
+        for label, base_font in ((getattr(self, '_preview_hint_label', None), 8),
+                                 (getattr(self, '_random_map_label', None), 36)):
+            if label is not None:
+                self._set_metric_font(label, metrics, base_font)
+                label.adjustSize()
+        self._sync_participant_area_height()
+        for page in (getattr(self, '_random_settings', None),
+                     getattr(self, '_save_load_page', None)):
+            hook = getattr(page, 'apply_visual_metrics', None)
+            if callable(hook):
+                hook(metrics)
         self.updateGeometry()
+
+    @staticmethod
+    def _set_metric_font(widget, metrics, base_font):
+        font = widget.font()
+        font.setPointSizeF(metrics.scaled_font(base_font))
+        widget.setFont(font)
+        widget.setProperty('visualMetricsManaged', True)
 
     def relayout_for_size(self, size):
         self.setMinimumSize(0, 0)
         scroll = getattr(self, '_configuration_scroll', None)
         if scroll is not None:
             scroll.setMinimumSize(0, 0)
+        for page in (getattr(self, '_random_settings', None),
+                     getattr(self, '_save_load_page', None)):
+            hook = getattr(page, 'relayout_for_size', None)
+            if callable(hook):
+                hook(size)
+        splitter = getattr(self, '_configuration_splitter', None)
+        if splitter is not None:
+            narrow = size.width() < 900
+            splitter.setOrientation(Qt.Vertical if narrow else Qt.Horizontal)
+            if size.height() > 0:
+                first = int(size.height() * (0.48 if narrow else 0.62))
+                splitter.setSizes([first, max(1, size.height() - first)])
+        trailing_margin = 0 if size.width() < 900 else 300
+        observer_layout = getattr(self, '_observer_layout', None)
+        if observer_layout is not None:
+            observer_layout.setContentsMargins(0, 0, trailing_margin, 0)
+        sliders_layout = getattr(self, '_singleplayer_sliders_layout', None)
+        if sliders_layout is not None:
+            sliders_layout.setContentsMargins(0, 0, trailing_margin, 0)
 
     def _background_pixmap(self):
         """Load the MIX lobby background once, retaining the local fallback."""
@@ -803,6 +884,7 @@ class SinglePlayerWindow(QDialog):
     def __init__(self, parent=None, map_value=None, csf_value=None, country_mapping=None, mix_lang=None, mix99=None,
                  mix_localmd=None, preloading=False):
         super().__init__(parent)
+        self.setProperty('responsivePageManaged', True)
         self._debug_log(f'开始构造 SinglePlayerWindow，preloading={preloading}')
         self._preloading = preloading
         self._has_been_shown = False  # 用于区分首次 show 和重新打开，重新打开时需重置 UI
@@ -866,17 +948,11 @@ class SinglePlayerWindow(QDialog):
             except Exception as e:
                 logging.error(f'[SinglePlayerWindow] 读取 mpmodesmd.ini 失败: {e}')
 
+        # Standalone window geometry belongs to PageDialogShell. Keeping this
+        # root size-neutral prevents an embedded page from expanding its host.
         self.setWindowTitle("单人游戏 - 遭遇战配置")
-        # 根据屏幕可用区域自适应窗口大小
-        _screen = QApplication.primaryScreen()
-        _avail = _screen.availableGeometry()
-        _w = max(1080, int(_avail.width() * 0.82))
-        _h = max(800, int(_avail.height() * 0.82))
-        self.setMinimumSize(1080, 800)
-        self.resize(_w, _h)
-        # 居中显示
-        self.move(_avail.x() + (_avail.width() - _w) // 2,
-                  _avail.y() + (_avail.height() - _h) // 2)
+        self.setMinimumSize(0, 0)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
         # 音效播放器池（每个音效4个播放器轮换，避免mp3解码延迟导致音效丢失）
         # 音效1=下拉框, 2=地图列表, 3=单选框, 4=slider, 5=按钮
@@ -1863,7 +1939,18 @@ class SinglePlayerWindow(QDialog):
         hlayout = QHBoxLayout(horiz)
         hlayout.setContentsMargins(0, 0, 0, 0)
         hlayout.setSpacing(8)
-        hlayout.addWidget(self.participant_container, stretch=3)
+        participant_scroll = QScrollArea()
+        participant_scroll.setObjectName('participantTableScroll')
+        participant_scroll.setWidgetResizable(False)
+        participant_scroll.setFrameShape(QFrame.NoFrame)
+        participant_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        participant_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        participant_scroll.setMinimumSize(0, 0)
+        participant_scroll.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.participant_container.setMinimumWidth(760)
+        participant_scroll.setWidget(self.participant_container)
+        self._participant_scroll = participant_scroll
+        hlayout.addWidget(participant_scroll, stretch=3)
         hlayout.addWidget(options_widget, stretch=1)
         self._participant_horiz = horiz
         self._participant_options_widget = options_widget
@@ -1873,6 +1960,7 @@ class SinglePlayerWindow(QDialog):
         observer_row = QWidget()
         observer_row.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         observer_layout = QHBoxLayout(observer_row)
+        self._observer_layout = observer_layout
         observer_layout.setContentsMargins(0, 0, 300, 0)
         observer_layout.setSpacing(8)
         observer_title = QLabel('观察者:')
@@ -1895,6 +1983,7 @@ class SinglePlayerWindow(QDialog):
         # 在配置区下方（但在统一难度上方）添加三个滑动条：游戏速度、资金、部队数（放在同一行）
         sliders_row = QWidget()
         row_layout = QHBoxLayout(sliders_row)
+        self._singleplayer_sliders_layout = row_layout
         row_layout.setContentsMargins(0, 0, 300, 0)
         row_layout.setSpacing(12)
 
@@ -2460,6 +2549,9 @@ class SinglePlayerWindow(QDialog):
             return
         if horiz.height() != required_height:
             horiz.setFixedHeight(required_height)
+        participant_scroll = getattr(self, '_participant_scroll', None)
+        if participant_scroll is not None:
+            participant_scroll.setFixedHeight(required_height)
         parent = horiz.parentWidget()
         if parent is not None:
             layout = parent.layout()

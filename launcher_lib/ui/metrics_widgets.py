@@ -3,6 +3,19 @@
 from PyQt5 import QtCore, QtWidgets
 
 
+def append_metric_stylesheet(widget, marker, rule):
+    """Append an idempotent metrics rule to the latest business/theme style."""
+    current = widget.styleSheet() or ''
+    base_property = 'visualMetricsBaseStyle_' + marker.replace('-', '_')
+    base = widget.property(base_property)
+    marker_comment = '/* %s */' % marker
+    if base is None or marker_comment not in current:
+        base = current
+        widget.setProperty(base_property, base)
+    widget.setStyleSheet(base + '\n' + marker_comment + '\n' + rule)
+    widget.setProperty('visualMetricsManaged', True)
+
+
 def apply_control_metrics(widget, metrics, *, base_height=36,
                           base_font=10.0, min_width=0, style_factory=None):
     """Apply a control's baseline and lower bound, leaving width to layouts."""

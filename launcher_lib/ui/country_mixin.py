@@ -573,3 +573,6 @@ class CountryMixin:
         self._init_today_music_player()
         self.ui.label_24.setWordWrap(True)
         self.ui.label_24.setAlignment(QtCore.Qt.AlignTop)
+        dispatcher = getattr(self, '_today_page_dispatcher', None)
+        if dispatcher is not None:
+            dispatcher.request_refresh()

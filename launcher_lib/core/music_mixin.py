@@ -29,7 +29,7 @@ from launcher_lib.core.config import (
     MUSIC_BUTTON_BASE_SIZE,
 )
 from launcher_lib.core.logger import log_info, log_error, log_warning
-from launcher_lib.utils.mix_name_database import (
+from launcher_lib.utils.mix.names import (
     ensure_global_mix_database,
     resolve_mix_names,
 )
@@ -263,7 +263,10 @@ class MusicMixin:
 
     def _discover_today_music_files(self):
         """Extract playable MP3 files from music.mix into the launcher cache."""
-        return [track['path'] for track in self._discover_today_music_tracks()]
+        # Call through the mixin for lightweight compatibility harnesses that
+        # provide only the data attributes used by the extractor.
+        tracks = MusicMixin._discover_today_music_tracks(self)
+        return [track['path'] for track in tracks]
 
     def _discover_default_music_tracks(self):
         """Discover bundled music under ``src/music`` as a local fallback.
@@ -339,7 +342,7 @@ class MusicMixin:
                 tracks.append({
                     'hash': f'{entry.hash:08X}',
                     'name': archive_name,
-                    'title': self._music_track_title_from_name(archive_name),
+                    'title': MusicMixin._music_track_title_from_name(archive_name),
                     'path': destination,
                 })
 
@@ -763,6 +766,7 @@ class MusicMixin:
         """在设置页面（tab_7 / frame_4 / verticalLayout_17）动态插入音乐包选择行"""
         from PyQt5.QtGui import QFont
         from PyQt5.QtCore import Qt
+        from launcher_lib.ui.wrapping_layout import WrappingLayout
 
         # 找到 verticalLayout_17（frame_4 的主布局）
         vl = self.ui.frame_4.layout()
@@ -778,8 +782,7 @@ class MusicMixin:
         self._music_pack_title_lbl.setStyleSheet("color: rgb(255, 255, 255);\nfont: 16pt \"微软雅黑\";")
 
         # ── 控件行 ──
-        self._music_pack_row = QHBoxLayout()
-        self._music_pack_row.setSpacing(10)
+        self._music_pack_row = WrappingLayout(spacing=10)
 
         # 下拉框
         self._music_pack_combo = QComboBox()
@@ -831,8 +834,6 @@ class MusicMixin:
         self._music_pack_row.addWidget(self._music_pack_dl_btn)
         self._music_pack_row.addWidget(self._music_pack_progress)
         self._music_pack_row.addWidget(self._music_pack_current_lbl)
-        spacer = QtWidgets.QSpacerItem(20, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
-        self._music_pack_row.addItem(spacer)
 
         # 找到 horizontalLayout_26（播放/自定义音乐行）在 verticalLayout_17 中的位置，插在其后
         # horizontalLayout_26 包含 pushButton_52 和 pushButton_11
@@ -864,6 +865,9 @@ class MusicMixin:
 
         # 用当前已有的 extra_info 填充（如果已加载）
         self._refresh_music_pack_combo(getattr(self, 'extra_info', {}))
+        dispatcher = getattr(self, '_settings_page_dispatcher', None)
+        if dispatcher is not None:
+            dispatcher.request_refresh()
         log_info('[music_mixin.py] _init_music_pack_selector: 音乐包选择器初始化完成')
 
     def refresh_music_pack_selector(self, info_data: dict):

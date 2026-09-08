@@ -50,11 +50,6 @@ from launcher_lib.core.config import (
     BASE_TODAY_FLAG_H,
     GAME_HELP_TAB_BASE_WIDTH,
     GAME_HELP_TAB_BASE_HEIGHT,
-    UPDATE_GAME_TAB_BASE_WIDTH,
-    UPDATE_GAME_TAB_BASE_HEIGHT,
-    COMBO_ARROW_BASE_WIDTH,
-    COMBO_ARROW_BASE_HEIGHT,
-    COMBO_ARROW_RIGHT_INSET,
 )
 from launcher_lib.core.user_config import UserConfig
 from launcher_lib.core.helpers import (
@@ -98,7 +93,7 @@ _translate = QtCore.QCoreApplication.translate
 DEBUG = False
 
 from launcher_lib.styles.style import SCALE_FACTOR
-from launcher_lib.ui.ui_scaling import VisualScale, scaled_size
+from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale, scaled_size
 from launcher_lib.ui.page_contract import PageHostDispatcher
 logging.info('[UI字体诊断] SCALE_FACTOR=%s, UI_FONT_BASE_POINT_SIZE=%s',
              SCALE_FACTOR, UI_FONT_BASE_POINT_SIZE)
@@ -884,6 +879,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
     def _sidebar_screen_metrics_changed(self, *args):
         QtCore.QTimer.singleShot(0, self._apply_sidebar_button_dpi_compensation)
+        QtCore.QTimer.singleShot(0, self._refresh_screen_height_page_visual_scaling)
 
     def _sidebar_buttons(self):
         """Return every native and dynamic button occupying the right sidebar."""
@@ -902,11 +898,15 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     def _apply_sidebar_button_dpi_compensation(self):
         """Keep the sidebar's physical height and apparent font size stable."""
         dpi_ratio = max(1.0, float(self.devicePixelRatioF()))
-        screen = self.screen()
-        button_height, font_size = sidebar_visual_sizes(
-            screen.geometry().height(), self.logicalDpiY())
-        screen_height = float(screen.geometry().height())
-        scale_factor = screen_height / (1600.0 / 1.5)
+        screen = self.screen() or QApplication.primaryScreen()
+        if screen is None:
+            return dpi_ratio
+        metrics_factory = getattr(self, '_theme_metrics_for_screen', None)
+        metrics = (metrics_factory(screen) if callable(metrics_factory)
+                   else Window._theme_metrics_for_screen(self, screen))
+        button_height = metrics.scaled_size(SIDEBAR_BUTTON_BASE_HEIGHT)
+        font_size = metrics.scaled_font(18)
+        scale_factor = metrics.scale.scale_factor
         # The designer-created outer layout defaults to 9 logical pixels on
         # each side. Scale that margin with the same screen-height factor used
         # by the home button and sidebar fonts.
@@ -969,6 +969,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     def _screen_height_visual_context(screen):
         """Build the shared screen-height scaling context used by UI controls."""
         return VisualScale.from_screen(screen).as_legacy_context()
+
+    def _theme_metrics_for_screen(self, screen):
+        """Return the one immutable metrics snapshot shared by this host."""
+        snapshot = VisualScale.from_screen(screen)
+        metrics = getattr(self, '_theme_metrics', None)
+        if metrics is None or metrics.scale != snapshot:
+            metrics = self._theme_metrics = ThemeMetrics.from_scale(snapshot)
+        return metrics
 
     def _music_player_widgets(self):
         """Return the music bar and all of its runtime-scaled child controls."""
@@ -1094,7 +1102,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         new_flag_h = self._scaled_visual_size(BASE_TODAY_FLAG_H, scale_factor)
         flag_views = (self.ui.graphicsView, self.ui.graphicsView_2)
         for flag_view in flag_views:
-            flag_view.setFixedSize(new_flag_w, new_flag_h)
+            flag_view.setMinimumSize(0, new_flag_h)
+            flag_view.setMaximumSize(new_flag_w, new_flag_h)
+            flag_view.setSizePolicy(QtWidgets.QSizePolicy.Preferred,
+                                    QtWidgets.QSizePolicy.Fixed)
         return flag_views
 
     def _apply_today_text_browser_visual_scaling(self, scale_factor):
@@ -1107,9 +1118,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         for text_browser in text_browsers:
             if text_browser is None:
                 continue
-            text_browser.setFixedSize(
-                self._scaled_visual_size(base_width, scale_factor),
-                self._scaled_visual_size(base_height, scale_factor))
+            width = self._scaled_visual_size(base_width, scale_factor)
+            height = self._scaled_visual_size(base_height, scale_factor)
+            text_browser.setMinimumSize(0, height)
+            text_browser.setMaximumSize(width, height)
+            text_browser.setSizePolicy(QtWidgets.QSizePolicy.Preferred,
+                                       QtWidgets.QSizePolicy.Fixed)
             browser_font = text_browser.font()
             browser_font.setPointSizeF(9.0 * scale_factor)
             text_browser.setFont(browser_font)
@@ -1170,6 +1184,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     def _apply_game_help_visual_scaling(self, scale_factor):
         """Scale game-help tabs and rich text without changing page behavior."""
         tab_widget = getattr(self.ui, 'tabWidget_3', None)
+        page = getattr(self.ui, 'tab_3', None)
+        if page is not None and page.property('responsivePageManaged'):
+            return {}
         text_browsers = tuple(
             text_browser for text_browser in (
                 getattr(self.ui, 'textBrowser_11', None),
@@ -1177,6 +1194,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             ) if text_browser is not None
         )
         if tab_widget is not None:
+            tab_widget.tabBar().setUsesScrollButtons(True)
+            tab_widget.tabBar().setExpanding(False)
             tab_style = self._runtime_stylesheet_base(
                 tab_widget, '/* runtime-game-help-tab-scale */')
             tab_style += '\n/* runtime-game-help-tab-scale */\n'
@@ -1215,6 +1234,15 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         """Refresh game-help visuals after lazy construction or theme changes."""
         if not getattr(self, '_game_help_loaded', False):
             return None
+        page = getattr(self.ui, 'tab_3', None)
+        dispatcher = getattr(page, 'visual_dispatcher', None)
+        if dispatcher is not None:
+            metrics = getattr(self, '_theme_metrics', None)
+            if metrics is not None:
+                dispatcher.set_metrics(metrics)
+            else:
+                dispatcher.request_refresh()
+            return {}
         screen = self.screen() or QApplication.primaryScreen()
         if screen is None:
             return None
@@ -1224,356 +1252,19 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._log_game_help_visual_metrics(context, game_help_widgets)
         return game_help_widgets
 
-    def _screen_height_page_roots(self):
-        """Return root widgets for pages covered by the generic adapter."""
-        ui = self.ui
-        roots = {
-            'multiplayer': [
-                getattr(ui, 'tab_5', None),
-                getattr(ui, 'scrollAreaWidgetContents_2', None),
-                # The lobby/room widgets are created lazily and may be
-                # temporarily reparented out of the scroll-area contents.
-                # Keep an explicit reference here so room controls are also
-                # covered whenever they are attached.
-                getattr(self, '_multiplayer_embedded_lobby_widget', None),
-                getattr(getattr(self, '_multiplayer_window', None), '_room_page', None),
-            ],
-            'sponsor': [getattr(ui, 'tab_6', None)],
-            'settings': [
-                getattr(ui, 'tab_7', None),
-                getattr(ui, 'scrollAreaWidgetContents_3', None),
-            ],
-        }
-        update_ui = getattr(self, 'update_game_ui', None)
-        if update_ui is not None:
-            roots['game_update'] = [
-                # The launcher uses EmbeddedUpdateGameUI, whose top-level
-                # control is tabWidget (it intentionally has no centralwidget).
-                getattr(update_ui, 'tabWidget', None),
-            ]
-        return roots
-
-    @staticmethod
-    def _screen_height_page_text_widget(widget):
-        """Whether a widget has a user-visible font that should be scaled."""
-        return isinstance(widget, (
-            QtWidgets.QLabel,
-            QtWidgets.QAbstractButton,
-            QtWidgets.QComboBox,
-            QtWidgets.QLineEdit,
-            QtWidgets.QTextEdit,
-            QtWidgets.QPlainTextEdit,
-            QtWidgets.QProgressBar,
-            QtWidgets.QGroupBox,
-            QtWidgets.QAbstractSpinBox,
-            QtWidgets.QSlider,
-        ))
-
-    def _screen_height_page_widget_state(self, widget):
-        """Cache unscaled widget values so repeated resize starts at baseline."""
-        cache = getattr(self, '_screen_height_page_widget_cache', None)
-        if cache is None:
-            cache = self._screen_height_page_widget_cache = {}
-        # Keep the QWidget itself as the key.  Qt wrapper ids can be reused
-        # after lazy-page rebuilds, which would otherwise mix baselines.
-        key = widget
-        state = cache.get(key)
-        runtime_marker = '/* runtime-page-widget-scale */'
-        current_style = widget.styleSheet() or ''
-        # Business code may legitimately replace a widget stylesheet (for
-        # example, the multiplayer connection indicator changes color).  When
-        # no runtime marker is present, treat that replacement as the new
-        # baseline instead of restoring the stale cached stylesheet.
-        if (state is not None and runtime_marker not in current_style
-                and current_style != state.get('stylesheet', '')):
-            font_match = re.search(
-                r'(?i)font\s*:\s*(?:bold\s+|italic\s+)?'
-                r'([0-9]+(?:\.[0-9]+)?)\s*pt(?:\s+"([^"]+)")?',
-                current_style)
-            if font_match:
-                state['font_point_size'] = float(font_match.group(1))
-                if font_match.group(2):
-                    state['font_family'] = font_match.group(2)
-            state['stylesheet'] = current_style
-        if state is None:
-            point_size = widget.font().pointSizeF()
-            style = widget.styleSheet() or ''
-            font_match = re.search(
-                r'(?i)font\s*:\s*(?:bold\s+|italic\s+)?'
-                r'([0-9]+(?:\.[0-9]+)?)\s*pt(?:\s+"([^"]+)")?',
-                style)
-            if font_match:
-                point_size = float(font_match.group(1))
-            family = (font_match.group(2) if font_match and font_match.group(2)
-                      else widget.font().family())
-            color_match = re.search(r'(?i)(?:^|[;{])\s*color\s*:\s*([^;}]+)', style)
-            if point_size <= 0:
-                point_size = 9.0
-            state = {
-                'font_point_size': float(point_size),
-                'font_family': family,
-                'font_bold': widget.font().bold(),
-                'font_italic': widget.font().italic(),
-                'color': color_match.group(1).strip() if color_match else None,
-                # Keep the unmodified stylesheet as the sole source for
-                # subsequent scale passes.  Reading widget.styleSheet() after
-                # applying a runtime block would otherwise multiply the
-                # already-scaled font on every resize/theme refresh.
-                'stylesheet': style,
-                'base_size': (widget.baseSize().width(),
-                              widget.baseSize().height()),
-                'icon_size': (widget.iconSize().width(),
-                              widget.iconSize().height())
-                if (hasattr(widget, 'iconSize')
-                    and hasattr(widget, 'setIconSize')) else (0, 0),
-                'minimum': (widget.minimumWidth(), widget.minimumHeight()),
-                'maximum': (widget.maximumWidth(), widget.maximumHeight()),
-            }
-            cache[key] = state
-        return state
-
-    def _apply_screen_height_page_widget(self, widget, scale_factor):
-        """Scale one page widget's font and explicit dimensions idempotently."""
-        if widget.property('visualMetricsManaged'):
-            return
-        state = self._screen_height_page_widget_state(widget)
-        min_width, min_height = state['minimum']
-        max_width, max_height = state['maximum']
-        if min_width > 0:
-            widget.setMinimumWidth(self._scaled_visual_size(
-                min_width, scale_factor))
-        if min_height > 0:
-            widget.setMinimumHeight(self._scaled_visual_size(
-                min_height, scale_factor))
-        if 0 < max_width < 16777215:
-            widget.setMaximumWidth(self._scaled_visual_size(
-                max_width, scale_factor))
-        if 0 < max_height < 16777215:
-            widget.setMaximumHeight(self._scaled_visual_size(
-                max_height, scale_factor))
-        base_width, base_height = state['base_size']
-        if base_width > 0 or base_height > 0:
-            widget.setBaseSize(
-                self._scaled_visual_size(base_width, scale_factor)
-                if base_width > 0 else 0,
-                self._scaled_visual_size(base_height, scale_factor)
-                if base_height > 0 else 0)
-        icon_width, icon_height = state['icon_size']
-        if ((icon_width > 0 or icon_height > 0)
-                and hasattr(widget, 'setIconSize')):
-            widget.setIconSize(QtCore.QSize(
-                self._scaled_visual_size(icon_width, scale_factor)
-                if icon_width > 0 else 0,
-                self._scaled_visual_size(icon_height, scale_factor)
-                if icon_height > 0 else 0))
-
-        if not self._screen_height_page_text_widget(widget):
-            return
-        point_size = state['font_point_size'] * scale_factor
-        font = widget.font()
-        font.setPointSizeF(point_size)
-        widget.setFont(font)
-        selector = widget.objectName()
-        if selector:
-            style = state.get('stylesheet', '')
-            if style and not style.rstrip().endswith((';', '}')):
-                style = style.rstrip() + ';'
-            # Qt Designer/theme styles occasionally carry the control size in
-            # QSS instead of QWidget minimum/maximum properties.  Keep those
-            # declarations tied to the same unscaled stylesheet baseline so
-            # repeated resize/theme passes never compound the factor.
-            dimension_decl = re.compile(
-                r'(?i)((?<![-\w])(?:min\s*-\s*|max\s*-\s*)?'
-                r'(?:width|height)\s*:\s*)'
-                r'([0-9]+(?:\.[0-9]+)?)(\s*px)')
-            style = dimension_decl.sub(
-                lambda match: '%s%d%s' % (
-                    match.group(1),
-                    self._scaled_visual_size(float(match.group(2)), scale_factor),
-                    match.group(3)),
-                style)
-            # Buttons and combo boxes across the settings/multiplayer pages
-            # share rounded QSS styles.  Keep the radius tied to the original
-            # stylesheet baseline so repeated resize/theme passes cannot
-            # compound the scale factor.
-            if isinstance(widget, (QtWidgets.QAbstractButton,
-                                   QtWidgets.QComboBox)):
-                radius_decl = re.compile(
-                    r'(?i)(border\s*-\s*radius\s*:\s*)'
-                    r'([0-9]+(?:\.[0-9]+)?)(\s*px)')
-                style = radius_decl.sub(
-                    lambda match: '%s%d%s' % (
-                        match.group(1),
-                        self._scaled_visual_size(float(match.group(2)),
-                                                 scale_factor),
-                        match.group(3)),
-                    style)
-            if isinstance(widget, QtWidgets.QComboBox):
-                # The image arrow is a subcontrol, not the ComboBox itself.
-                # Give image-backed arrows an explicit, centrally aligned
-                # target size so the bitmap does not become too small or hug
-                # the top-right corner after screen-height scaling.
-                arrow_block = re.compile(
-                    r'(?P<head>(?:#[\w-]+|QComboBox)::down-arrow\s*\{)'
-                    r'(?P<body>[^}]*)\}', re.IGNORECASE)
-
-                def scale_arrow(match):
-                    body = match.group('body')
-                    if not re.search(r'(?i)\b(?:image|border-image)\s*:', body):
-                        return match.group(0)
-                    width = self._scaled_visual_size(
-                        COMBO_ARROW_BASE_WIDTH, scale_factor)
-                    height = self._scaled_visual_size(
-                        COMBO_ARROW_BASE_HEIGHT, scale_factor)
-                    body = re.sub(
-                        r'(?i)(\bwidth\s*:\s*)[0-9]+(?:\.[0-9]+)?\s*px',
-                        r'\g<1>%dpx' % width, body)
-                    body = re.sub(
-                        r'(?i)(\bheight\s*:\s*)[0-9]+(?:\.[0-9]+)?\s*px',
-                        r'\g<1>%dpx' % height, body)
-                    if not re.search(r'(?i)\bwidth\s*:', body):
-                        body += ' width: %dpx;' % width
-                    if not re.search(r'(?i)\bheight\s*:', body):
-                        body += ' height: %dpx;' % height
-                    body = re.sub(r'(?i)\bright\s*:\s*[^;]+;?', '', body)
-                    body += (
-                        ' subcontrol-position: center; right: %dpx;'
-                        % self._scaled_visual_size(
-                            COMBO_ARROW_RIGHT_INSET, scale_factor))
-                    return match.group('head') + body + '}'
-
-                style = arrow_block.sub(scale_arrow, style)
-                # Existing designer styles use ``top right`` and sometimes a
-                # negative right padding, which is what causes the arrow to
-                # appear vertically high and too close to the edge.
-                style = re.sub(
-                    r'(?i)(subcontrol-position\s*:\s*)top\s+right',
-                    r'\g<1>center right', style)
-                style = re.sub(
-                    r'(?i)(padding-right\s*:\s*)-[0-9]+(?:\.[0-9]+)?\s*px',
-                    r'\g<1>0px', style)
-            font_decl = re.compile(
-                r'(?i)(font\s*:\s*(?:bold\s+|italic\s+)?'
-                r')([0-9]+(?:\.[0-9]+)?)(\s*pt)')
-            scaled_style, replacements = font_decl.subn(
-                lambda match: '%s%.6f%s' % (
-                    match.group(1),
-                    float(match.group(2)) * scale_factor,
-                    match.group(3)), style)
-            if replacements == 0:
-                # Image-only labels (QR/flag surfaces) have no text to scale;
-                # avoid injecting a selector into their ``image: url(...)``
-                # stylesheet, which is needlessly fragile across Qt versions.
-                image_only = (isinstance(widget, QtWidgets.QLabel)
-                              and not widget.text()
-                              and re.search(r'(?i)\bimage\s*:', style))
-                if not image_only:
-                    scaled_style += (
-                        '\n#%s { font-size: %.6fpt; font-family: "%s"; }' %
-                        (selector, point_size, state['font_family']))
-            widget.setStyleSheet(
-                scaled_style + '\n/* runtime-page-widget-scale */')
-        if isinstance(widget, (QtWidgets.QLabel, QtWidgets.QTextBrowser)):
-            self._scale_rich_text_widget(
-                widget, scale_factor, '_screen_height_page_html_cache')
-
-    def _apply_screen_height_page_tab_widget(self, widget, scale_factor):
-        """Scale nested page tabs while preserving their theme stylesheet."""
-        tab_width = self._scaled_visual_size(
-            UPDATE_GAME_TAB_BASE_WIDTH, scale_factor)
-        tab_height = self._scaled_visual_size(
-            UPDATE_GAME_TAB_BASE_HEIGHT, scale_factor)
-        normal_font = 12.0 * scale_factor
-        selected_font = 14.0 * scale_factor
-        style = self._runtime_stylesheet_base(
-            widget, '/* runtime-page-tab-scale */')
-        widget.setStyleSheet(
-            style + '\n/* runtime-page-tab-scale */\n'
-            'QTabBar::tab { width: %dpx; min-width: %dpx; max-width: %dpx; '
-            'height: %dpx; min-height: %dpx; max-height: %dpx; '
-            'font-size: %.6fpt; }\n'
-            'QTabBar::tab:selected { font-size: %.6fpt; }' %
-            (
-                tab_width, tab_width, tab_width,
-                tab_height, tab_height, tab_height,
-                normal_font, selected_font,
-            ))
-        # A theme can install another QTabBar rule on the parent QTabWidget.
-        # Keep a selector-specific override on the actual bar as well; this
-        # guarantees that the five update-page tabs use the scaled geometry
-        # even after a theme stylesheet replacement.
-        tab_bar = widget.tabBar()
-        bar_marker = '/* runtime-page-tab-bar-scale */'
-        bar_style = self._runtime_stylesheet_base(tab_bar, bar_marker)
-        tab_bar.setStyleSheet(
-            bar_style + '\n' + bar_marker + '\n'
-            'QTabBar::tab { width: %dpx; min-width: %dpx; max-width: %dpx; '
-            'height: %dpx; min-height: %dpx; max-height: %dpx; '
-            'font-size: %.6fpt; }\n'
-            'QTabBar::tab:selected { font-size: %.6fpt; }' %
-            (tab_width, tab_width, tab_width,
-             tab_height, tab_height, tab_height,
-             normal_font, selected_font))
-        tab_bar.updateGeometry()
-        widget.updateGeometry()
-
-    @staticmethod
-    def _update_tab_base_dimensions():
-        """Return the configured update-page Tab baseline dimensions."""
-        return UPDATE_GAME_TAB_BASE_WIDTH, UPDATE_GAME_TAB_BASE_HEIGHT
-
-    def _apply_additional_page_visual_scaling(self, scale_factor):
-        """Scale all controls below the registered non-home page roots."""
-        page_widgets = {}
-        seen = set()
-        for page_name, roots in self._screen_height_page_roots().items():
-            widgets = []
-            for root in roots:
-                if root is None:
-                    continue
-                candidates = [root] + root.findChildren(QtWidgets.QWidget)
-                for widget in candidates:
-                    key = id(widget)
-                    if key in seen:
-                        continue
-                    seen.add(key)
-                    self._apply_screen_height_page_widget(widget, scale_factor)
-                    if isinstance(widget, QtWidgets.QTabWidget):
-                        self._apply_screen_height_page_tab_widget(
-                            widget, scale_factor)
-                    widgets.append(widget)
-            # Changing a widget's minimum/maximum size invalidates its size
-            # hint, but Qt may defer the parent layout pass until the next
-            # event loop turn.  Activate page layouts now so the visible
-            # geometry follows the newly scaled constraints in this resize.
-            for root in roots:
-                if root is None:
-                    continue
-                layouts = []
-                root_layout = root.layout()
-                if root_layout is not None:
-                    layouts.append(root_layout)
-                for child in root.findChildren(QtWidgets.QWidget):
-                    child_layout = child.layout()
-                    if child_layout is not None:
-                        layouts.append(child_layout)
-                for layout in layouts:
-                    layout.invalidate()
-                    layout.activate()
-            page_widgets[page_name] = widgets
-        return page_widgets
 
     def _refresh_screen_height_page_visual_scaling(self):
-        """Refresh registered page controls after lazy attachment/theme changes."""
+        """Dispatch one metrics snapshot to responsive embedded pages."""
         screen = self.screen() or QApplication.primaryScreen()
         if screen is None:
             return {}
         context = self._screen_height_visual_context(screen)
-        page_widgets = self._apply_additional_page_visual_scaling(
-            context['scale_factor'])
-        from launcher_lib.ui.ui_scaling import ThemeMetrics
-        metrics = self._theme_metrics = ThemeMetrics.from_scale(
-            VisualScale.from_screen(screen))
+        # All content pages own their metrics. A newly added page must opt into
+        # the responsive contract instead of being silently QSS-scaled.
+        page_widgets = {}
+        metrics_factory = getattr(self, '_theme_metrics_for_screen', None)
+        metrics = (metrics_factory(screen) if callable(metrics_factory)
+                   else Window._theme_metrics_for_screen(self, screen))
         stack = getattr(self, '_main_stack', None)
         multiplayer = getattr(self, '_multiplayer_window', None)
         if multiplayer is not None:
@@ -1607,15 +1298,18 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # Keep the existing version-label behavior and its 30px box baseline.
         specs.append(_ScreenHeightFontSpec(
             getattr(self.ui, 'label_78', None), 13.0, box_height_base=30))
-        # tab_4: 今日推荐页文字控件。新增同页文字控件时只需在此登记。
-        today_page_font_specs = (
-            ('label_4', 24.0),
-            ('label_19', 18.0),
-            ('label_20', 24.0),
-            ('label_21', 18.0),
-            ('label_24', 24.0),
-            ('pushButton_54', 14.0),
-        )
+        # Migrated TodayPageController owns these controls in production.
+        today_page = getattr(self.ui, 'tab_4', None)
+        today_page_font_specs = () if (
+            today_page is not None
+            and today_page.property('responsivePageManaged')) else (
+                ('label_4', 24.0),
+                ('label_19', 18.0),
+                ('label_20', 24.0),
+                ('label_21', 18.0),
+                ('label_24', 24.0),
+                ('pushButton_54', 14.0),
+            )
         for object_name, base_point_size in today_page_font_specs:
             widget = getattr(self.ui, object_name, None)
             if widget is not None:
@@ -1626,17 +1320,18 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         """Apply all screen-height-scaled controls without emitting diagnostics."""
         scale_factor = context['scale_factor']
         music_widgets = self._apply_music_player_visual_scaling(scale_factor)
-        today_flags = self._apply_today_flag_visual_scaling(scale_factor)
-        today_text_browsers = self._apply_today_text_browser_visual_scaling(
-            scale_factor)
+        today_page = getattr(self.ui, 'tab_4', None)
+        if today_page is not None and today_page.property('responsivePageManaged'):
+            today_flags = []
+            today_text_browsers = []
+        else:
+            today_flags = self._apply_today_flag_visual_scaling(scale_factor)
+            today_text_browsers = self._apply_today_text_browser_visual_scaling(
+                scale_factor)
         game_help_widgets = self._apply_game_help_visual_scaling(scale_factor)
-        additional_page_widgets = self._apply_additional_page_visual_scaling(
-            scale_factor)
-
-        if hasattr(self.ui, 'frame'):
-            self.ui.frame.setMinimumWidth(max(0, round(600 * scale_factor)))
-        if hasattr(self.ui, 'frame_2'):
-            self.ui.frame_2.setMinimumWidth(max(0, round(200 * scale_factor)))
+        # Embedded/content pages are refreshed through the dispatcher below;
+        # keep this method limited to the launcher's own visual surfaces.
+        additional_page_widgets = {}
 
         font_states = []
         for spec in self._screen_height_font_specs():
@@ -1919,17 +1614,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         right_w = splitter_w - left_w
         self.ui.splitter.setSizes([left_w, right_w])
 
-        # --- 2. 计算业务缩放因子（Qt 已处理 High DPI，使用逻辑像素） ---
-        sx = self.width() / LAUNCHER_BASE_WIDTH
-        sy = self.height() / LAUNCHER_BASE_HEIGHT
-        scale = min(sx, sy)  # 取较小值保持等比例
-
         # --- 顶部标题、返回首页及右下角版本号：按屏幕高度保持视觉尺寸 ---
         screen = self.screen() or QApplication.primaryScreen()
         if screen:
-            context = self._screen_height_visual_context(screen)
+            metrics = self._theme_metrics_for_screen(screen)
+            context = metrics.scale.as_legacy_context()
             visual_scale_result = self._apply_screen_height_visual_scaling(context)
             self._log_screen_height_visual_metrics(context, visual_scale_result)
+            self._refresh_screen_height_page_visual_scaling()
 
         # --- 3. 右侧菜单栏按钮统一保持非 DPI 设计稿的物理观感 ---
         dpi_ratio = self._apply_sidebar_button_dpi_compensation()
@@ -1971,28 +1663,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 force=True,
             )
 
-        # --- 6. tab_6 赞助作者：二维码图片 label_18 ---
-        base_qr_size = 350
-        new_qr_size = max(100, int(base_qr_size * scale))
-        self.ui.label_18.setMinimumSize(new_qr_size, new_qr_size)
-        self.ui.label_18.setMaximumSize(int(new_qr_size * 1.4), int(new_qr_size * 1.4))
-
-        # --- 9. tab_7 运行设置：frame_4 设置面板 ---
-        # frame_4 保持固定最小高度 500px，不随窗口缩小而压缩
-        # scrollArea_3 会自动提供滚动条，让用户滚动查看被遮挡的内容
-        self.ui.frame_4.setMinimumHeight(500)
-        # scrollAreaWidgetContents_3 也保持足够高度，防止内容被压缩
-        self.ui.scrollAreaWidgetContents_3.setMinimumHeight(500)
-        # 播放音乐/自定义音乐/自定义首页/默认首页 4个按钮设置最小宽度，
-        # 防止窗口宽度压缩时按钮互相重叠
-        for btn in (self.ui.pushButton_52, self.ui.pushButton_11,
-                    self.ui.pushButton_51, self.ui.pushButton_53):
-            btn.setMinimumWidth(100)
-
-        # --- 11. tab_2 首页：背景 label ---
-        base_home_label_h = 220
-        new_home_label_h = max(60, int(base_home_label_h * sy))
-        self.ui.label.setMinimumHeight(new_home_label_h)
+        # Settings and home pages own their scroll/layout geometry.  The host
+        # no longer rewrites their minimum heights on every resize.
 
     # ============================================================
     # 指挥中心模式
@@ -2061,6 +1733,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         对 QMainWindow 会自动提取其 centralWidget 嵌入。
         extra_buttons: 可选，[(按钮文字, 点击回调), ...]，追加到返回按钮右侧。"""
         from PyQt5.QtWidgets import QMainWindow
+
+        embedded_mode = getattr(widget, 'set_embedded_mode', None)
+        if callable(embedded_mode):
+            embedded_mode(True)
 
         # 在清除布局前，先把上次嵌入的内容抢救出来，防止被 Qt 一同销毁
         saved_content = None

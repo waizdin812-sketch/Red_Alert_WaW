@@ -27,7 +27,6 @@ def test_host_refresh_replaces_metrics_after_screen_change():
     host = SimpleNamespace(
         screen=lambda: screen,
         _screen_height_visual_context=Window._screen_height_visual_context,
-        _apply_additional_page_visual_scaling=lambda factor: {},
         _log_additional_page_visual_metrics=lambda *args: None,
         _multiplayer_window=SimpleNamespace(apply_visual_metrics=applied.append),
     )
@@ -50,7 +49,6 @@ def test_host_refresh_reaches_registered_content_inside_stack_wrapper():
     host = SimpleNamespace(
         screen=app.primaryScreen,
         _screen_height_visual_context=Window._screen_height_visual_context,
-        _apply_additional_page_visual_scaling=lambda factor: {},
         _log_additional_page_visual_metrics=lambda *args: None,
         _main_stack=stack,
     )

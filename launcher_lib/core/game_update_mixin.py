@@ -1102,13 +1102,18 @@ class GameUpdateMixin:
     # UI 状态修改方法（供 version_mixin 调用）
     # ------------------------------------------------------------------
 
+    def _request_game_update_visual_refresh(self):
+        dispatcher = getattr(self, '_game_update_dispatcher', None)
+        if dispatcher is not None:
+            dispatcher.request_refresh()
+
     def modify_update_game(self, state, newest_version, current_version,
                            test_version_history=None, release_verion_history=None):
         """state == 0 不需要更新"""
         ui = self.update_game_ui
         ui.label.setWordWrap(True)
-        ui.label.setMinimumWidth(1000)
-        ui.label.setMaximumWidth(max(1000, ui.tab.width() - 80))
+        ui.label.setMinimumWidth(0)
+        ui.label.setMaximumWidth(16777215)
         inner = getattr(self, 'is_inner', False)
         if inner:
             ui.label_2.close()
@@ -1161,6 +1166,7 @@ class GameUpdateMixin:
                 ui.label.setText(_translate(
                     "MainWindow",
                     f"<html><head/><body><p>您的版本落后于最新版本{newest_version}，请及时更新。（当前版本{current_version}）</p></body></html>"))
+        self._request_game_update_visual_refresh()
 
     def modify_first_run(self, state):
         ui = self.update_game_ui
@@ -1175,12 +1181,13 @@ class GameUpdateMixin:
             ui.lineEdit_3.close()
             ui.pushButton_3.close()
         else:
-            ui.label_6.setMinimumWidth(1000)
+            ui.label_6.setMinimumWidth(0)
             ui.label_6.setWordWrap(True)
             ui.label_6.setAlignment(Qt.AlignCenter)
             ui.tab.setDisabled(True)
             ui.tab_2.setDisabled(True)
             ui.tab_4.setDisabled(True)
+        self._request_game_update_visual_refresh()
 
     def modify_switch_version(self, cv):
         ui = self.update_game_ui

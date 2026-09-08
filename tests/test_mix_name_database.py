@@ -1,7 +1,7 @@
 import struct
 import unittest
 
-from launcher_lib.utils.mix_name_database import (
+from launcher_lib.utils.mix.names import (
     filename_to_key,
     parse_global_mix_database,
     parse_local_mix_database,

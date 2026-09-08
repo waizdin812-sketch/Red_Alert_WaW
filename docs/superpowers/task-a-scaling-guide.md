@@ -2,7 +2,7 @@
 
 ## 当前状态
 
-本文描述正在迁移的页面合同，不代表任务 A 已完成。主界面、房间和部分数据页仍保留旧适配器；完整 Windows 多屏验收尚未进行。
+本文描述任务 A 完成后的页面合同。主窗口只负责创建一次 `VisualScale/ThemeMetrics` 并通过 dispatcher 分发；内容页面不再进入主窗口递归缩放器。完整 Windows 多屏验收仍需在目标机器执行。
 
 ## 页面与窗口
 
@@ -14,10 +14,10 @@
 ## Metrics 与样式
 
 - 只有宿主读取屏幕并创建 VisualScale/ThemeMetrics；页面消费不可变快照。
-- 当前 VisualScale 保留屏幕高度比例兼容公式，不代表真实毫米大小恒定，也不是已经完成的新 token 系统。
+- `VisualScale` 保留既有屏幕高度比例基线，`ThemeMetrics` 将其转换为页面 token；这保证视觉基线稳定，但不承诺不同屏幕上的逻辑像素数相同。
 - 样式从基准和 metrics 重新生成，禁止读取上一次生成的字号后再乘缩放率。
 - apply_control_metrics 的 style_factory 必须返回完整状态样式，包括普通、悬停、按下和禁用状态。工厂接管的控件标记 visualMetricsManaged，旧单控件适配器不再修改它。
-- 仅传入字体而没有完整工厂的控件仍属于部分迁移，不能据此宣布页面已退出旧适配器。
+- 动态控件必须在创建后使用当前 metrics，或请求所属 dispatcher 刷新；不能只在页面构造期设置一次字号。
 - 状态变化应调用同一个样式生成入口；不要重新赋值旧常量 QSS，使当前 metrics 丢失。
 
 ## 布局与溢出
@@ -44,4 +44,4 @@
 4. 检查重复 metrics 不累乘 QSS，已迁移控件不被旧适配器二次缩放。
 5. offscreen 几何测试只是自动化部分；还需在 Windows 的分辨率/DPI 矩阵中检查字体、资源图片、鼠标点击、切页和跨屏移动。
 
-测试环境：`QT_QPA_PLATFORM=offscreen /data/miniconda3/envs/wa2/bin/python -m pytest -q tests/test_page_contract.py tests/test_metrics_widgets.py tests/test_wrapping_layout.py`
+测试环境：`QT_QPA_PLATFORM=offscreen /data/miniconda3/envs/wa2/bin/python -m pytest -q tests/test_task_a_scaling_inventory.py tests/test_scaling_regression_matrix.py tests/test_page_contract.py tests/test_ui_scaling.py`

@@ -8,6 +8,7 @@
 
 from PyQt5 import QtCore, QtGui, QtWidgets
 from launcher_lib.core.config import UPDATE_GAME_TAB_BASE_WIDTH, UPDATE_GAME_TAB_BASE_HEIGHT
+from launcher_lib.ui.metrics_widgets import apply_control_metrics
 
 
 class Ui_MainWindow(object):
@@ -371,7 +372,104 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
         self.label_12.setText(_translate("MainWindow", "<html><head/><body><p>下载时如长时间卡条或者下载失败，请<span style=\" color:#ff0000;\">重启启动器</span>重新下载，如果多次重新下载依然失败，请更换网络（比如手机热点）尝试。</p></body></html>"))
         self.label_13.setText(_translate("MainWindow", "正在下载"))
         self.pushButton_5.setText(_translate("MainWindow", "点击更新"))
-        self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_5), _translate("MainWindow", "更新启动器"))
+        self.tabWidget.setTabText(
+            self.tabWidget.indexOf(self.tab_5),
+            _translate("MainWindow", "更新启动器"))
+        self._init_responsive_contract()
+
+    def _init_responsive_contract(self):
+        self._responsive_pages = (
+            self.tab_3, self.tab, self.tab_2, self.tab_4, self.tab_5)
+        self._metric_labels = {
+            16: (self.label_6, self.label, self.label_4,
+                 self.label_9, self.label_11),
+            12: (self.label_7, self.label_8, self.label_2,
+                 self.label_5, self.label_3, self.label_14,
+                 self.label_12),
+            11: (self.label_10, self.label_13),
+        }
+        self._metric_inputs = (self.lineEdit_3, self.lineEdit_2, self.lineEdit)
+        self._metric_progress = (
+            self.progressBar_2, self.progressBar, self.progressBar_3)
+        self._metric_buttons = (
+            self.pushButton_3, self.pushButton, self.pushButton_2,
+            self.pushButton_4, self.pushButton_5)
+        self.set_embedded_mode(True)
+
+    def set_embedded_mode(self, enabled=True):
+        self._embedded_mode = bool(enabled)
+        if not self._embedded_mode:
+            return
+        self.tabWidget.setMinimumSize(0, 0)
+        self.tabWidget.setMaximumSize(16777215, 16777215)
+        self.tabWidget.setSizePolicy(
+            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        self.tabWidget.tabBar().setUsesScrollButtons(True)
+        self.tabWidget.tabBar().setExpanding(False)
+        for page in getattr(self, '_responsive_pages', ()):
+            page.setMinimumSize(0, 0)
+            page.setSizePolicy(
+                QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+
+    @staticmethod
+    def _append_metric_style(widget, rule):
+        marker = '/* task-a-metrics */'
+        current = widget.styleSheet() or ''
+        base = widget.property('taskABaseStyle')
+        if base is None or marker not in current:
+            base = current
+            widget.setProperty('taskABaseStyle', base)
+        widget.setStyleSheet(base + '\n' + marker + '\n' + rule)
+        widget.setProperty('visualMetricsManaged', True)
+
+    def apply_visual_metrics(self, metrics):
+        self._theme_metrics = metrics
+        tab_width = metrics.scaled_size(UPDATE_GAME_TAB_BASE_WIDTH)
+        tab_height = metrics.scaled_size(UPDATE_GAME_TAB_BASE_HEIGHT)
+        self._append_metric_style(
+            self.tabWidget,
+            'QTabBar::tab { min-width: %dpx; min-height: %dpx; '
+            'font-size: %.6fpt; }\n'
+            'QTabBar::tab:selected { font-size: %.6fpt; }' % (
+                tab_width, tab_height, metrics.scaled_font(12),
+                metrics.scaled_font(14)))
+
+        for base_size, labels in self._metric_labels.items():
+            for label in labels:
+                self._append_metric_style(
+                    label,
+                    '#%s { font-size: %.6fpt; }' % (
+                        label.objectName(), metrics.scaled_font(base_size)))
+        for line_edit in self._metric_inputs:
+            apply_control_metrics(line_edit, metrics, base_height=30,
+                                  base_font=11)
+        for progress in self._metric_progress:
+            apply_control_metrics(progress, metrics, base_height=25,
+                                  base_font=10)
+            progress.setMinimumWidth(0)
+            progress.setSizePolicy(
+                QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
+        for button in self._metric_buttons:
+            name = button.objectName()
+            apply_control_metrics(
+                button, metrics, base_height=40, base_font=12,
+                min_width=100,
+                style_factory=lambda current, object_name=name: (
+                    _settings_button_style(object_name) +
+                    '\n#%s { font-size: %.6fpt; }' % (
+                        object_name, current.scaled_font(12))))
+        self.tabWidget.updateGeometry()
+
+    def relayout_for_size(self, size):
+        self.set_embedded_mode(True)
+        self.label_6.setMinimumWidth(0)
+        for progress in self._metric_progress:
+            progress.setMinimumWidth(0)
+        for page in self._responsive_pages:
+            layout = page.layout()
+            if layout is not None:
+                layout.invalidate()
+                layout.activate()
 
 
 
@@ -409,7 +507,7 @@ def _settings_button_style(name):
     )
 
 
-class EmbeddedUpdateGameUI:
+class EmbeddedUpdateGameUI(Ui_MainWindow):
     """可嵌入主窗口 tab 的游戏更新 UI 对象。
     包含与原 Ui_MainWindow 相同的所有属性（tabWidget, tab, tab_3 等），
     但不包含窗口级别的组件（centralwidget, 窗口图标等）。
@@ -419,6 +517,7 @@ class EmbeddedUpdateGameUI:
         # --- 直接构建 tabWidget ---
         self.tabWidget = QtWidgets.QTabWidget(parent_widget)
         self.tabWidget.setObjectName("tabWidget_update")
+        self.tabWidget.setProperty('responsivePageManaged', True)
 
         # 应用样式（与原 update_game.ui 一致）
         self.tabWidget.setStyleSheet(
@@ -442,7 +541,7 @@ class EmbeddedUpdateGameUI:
         self.label_6 = QtWidgets.QLabel(self.tab_3)
         self.label_6.setStyleSheet('font: 16pt "微软雅黑"; color: white;')
         self.label_6.setWordWrap(True)  # 安装说明文字较长，保留自动换行
-        self.label_6.setMinimumWidth(1000)
+        self.label_6.setMinimumWidth(0)
         self.label_6.setObjectName("label_6")
         _hl12.addWidget(self.label_6)
         _hl12.addItem(
@@ -741,6 +840,8 @@ class EmbeddedUpdateGameUI:
             '<html><head/><body><p>下载时如长时间卡条或者下载失败，请<span style=" color:#ff0000;">重启启动器</span>重新下载，如果多次重新下载依然失败，请更换网络（比如手机热点）尝试。</p></body></html>'))
         self.label_13.setText(_translate("MainWindow", "正在下载"))
         self.pushButton_5.setText(_translate("MainWindow", "点击更新"))
+
+        self._init_responsive_contract()
 
 
 def create_embeddable_widget(parent=None):

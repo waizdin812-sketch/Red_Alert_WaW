@@ -26,7 +26,7 @@ import threading
 from PyQt5 import QtCore, QtGui
 from PyQt5.QtCore import Qt, pyqtSignal, QSize, QTimer, QObject, QEvent
 from PyQt5.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QSplitter, QListWidget,
+    QDialog, QVBoxLayout, QHBoxLayout, QBoxLayout, QSplitter, QListWidget,
     QLabel, QComboBox, QPushButton, QGroupBox, QGridLayout,
     QWidget, QScrollArea, QFrame, QSpacerItem, QSizePolicy,
     QListWidgetItem, QMessageBox, QCheckBox, QSlider,
@@ -89,7 +89,9 @@ from launcher_lib.styles.style import (
     SKIRMISH_COLOR_LIST as color_list,
     SKIRMISH_COLOR_LIST_TO_TEXT as color_list_to_text,
 )
-from launcher_lib.ui.metrics_widgets import apply_control_metrics, apply_page_layout_metrics
+from launcher_lib.ui.metrics_widgets import (
+    append_metric_stylesheet, apply_control_metrics, apply_page_layout_metrics,
+)
 from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale
 from launcher_lib.ui.lobby_styles import lobby_button_style
 from launcher_lib.ui.wrapping_layout import WrappingLayout
@@ -404,6 +406,7 @@ class CountryDelegate(QStyledItemDelegate):
     """Delegate that paints a flag thumbnail and country name in combo dropdown."""
     def __init__(self, parent=None, icon_size=QSize(48, 30)):
         super().__init__(parent)
+        self.setProperty('responsivePageManaged', True)
         self.icon_size = icon_size
 
     def paint(self, painter, option, index):
@@ -534,7 +537,7 @@ def _set_combo_readonly(combo, readonly: bool):
         combo.setFocusPolicy(Qt.StrongFocus)
 
 
-class MultiPlayerWindow(QDialog):
+class MultiPlayerWindow(QWidget):
     _ping_result_signal = pyqtSignal(str, int)
     _cpu_result_signal = pyqtSignal(int)
     """多人游戏窗口 - 包含大厅和房间两层"""
@@ -640,18 +643,11 @@ class MultiPlayerWindow(QDialog):
         except Exception as _e:
             logging.warning(f'[MultiPlayerWindow] 音效初始化失败: {_e}')
 
-        # UI
+        # UI. Standalone window geometry belongs to PageDialogShell; this
+        # object remains a size-neutral page when embedded in the launcher.
         self.setWindowTitle("多人游戏")
-        # 根据屏幕可用区域自适应窗口大小
-        _screen = QApplication.primaryScreen()
-        _avail = _screen.availableGeometry()
-        _w = max(1080, int(_avail.width() * 0.82))
-        _h = max(800, int(_avail.height() * 0.82))
         self.setMinimumSize(0, 0)
-        self.resize(_w, _h)
-        # 居中显示
-        self.move(_avail.x() + (_avail.width() - _w) // 2,
-                  _avail.y() + (_avail.height() - _h) // 2)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
 
         self._init_ui()
@@ -713,6 +709,64 @@ class MultiPlayerWindow(QDialog):
             if button is not None:
                 apply_control_metrics(button, metrics, min_width=100,
                                       style_factory=lobby_button_style)
+        for line_edit, base_style in (
+                (getattr(self, '_room_name_input', None), LOBBY_ROOM_NAME_INPUT_STYLE),
+                (getattr(self, '_lobby_chat_input', None), LOBBY_CHAT_INPUT_STYLE),
+                (getattr(self, '_chat_input', None), INPUT_STYLE)):
+            if line_edit is not None:
+                apply_control_metrics(
+                    line_edit, metrics, base_font=10,
+                    style_factory=lambda m, style=base_style: style + (
+                        '\nQLineEdit { font-size: %.6fpt; padding: %dpx %dpx; '
+                        'border-width: %dpx; border-radius: %dpx; }' % (
+                            m.scaled_font(10), m.scaled_spacing(4),
+                            m.scaled_spacing(8), m.scaled_spacing(2),
+                            m.scaled_spacing(6))))
+        for widget, base_style, selector in (
+                (getattr(self, '_lobby_player_list', None), LOBBY_LIST_STYLE, 'QListWidget'),
+                (getattr(self, '_room_list_widget', None), LOBBY_LIST_STYLE, 'QListWidget'),
+                (getattr(self, '_lobby_chat_display', None), LOBBY_CHAT_STYLE, 'QTextEdit'),
+                (getattr(self, '_room_map_list', None), ROOM_MAP_LIST_STYLE, 'QListWidget'),
+                (getattr(self, '_chat_display', None), ROOM_CHAT_STYLE, 'QTextEdit')):
+            if widget is None:
+                continue
+            widget.setFont(QFont(LAUNCHER_LABEL_FONT, 10))
+            font = widget.font()
+            font.setPointSizeF(metrics.scaled_font(10))
+            widget.setFont(font)
+            append_metric_stylesheet(
+                widget, 'multiplayer-content-metrics',
+                '%s { font-size: %.6fpt; padding: %dpx; border-width: %dpx; }' % (
+                    selector, metrics.scaled_font(10), metrics.scaled_spacing(4),
+                    metrics.scaled_spacing(2)))
+        lobby_chat = getattr(self, '_lobby_chat_display', None)
+        if lobby_chat is not None:
+            lobby_chat.setMinimumHeight(
+                lobby_chat.fontMetrics().lineSpacing() * 3
+                + lobby_chat.frameWidth() * 2 + metrics.scaled_spacing(8))
+        for label, base_font in getattr(self, '_multiplayer_metric_labels', ()):
+            font = label.font()
+            font.setPointSizeF(metrics.scaled_font(base_font))
+            label.setFont(font)
+            label.setProperty('visualMetricsManaged', True)
+        for label, color, base_font in (
+                (getattr(self, '_lobby_status', None),
+                 '#aaaaaa' if getattr(self, '_lobby_connected', False) else '#FF6666', 10),
+                (getattr(self, '_player_list_hint', None), '#888888', 9)):
+            if label is not None:
+                append_metric_stylesheet(
+                    label, 'multiplayer-label-metrics',
+                    'QLabel { color: %s; font-size: %.6fpt; }' % (
+                        color, metrics.scaled_font(base_font)))
+        for combo in (getattr(self, '_room_mode_combo', None),
+                      getattr(self, '_room_player_filter', None)):
+            if combo is not None:
+                apply_control_metrics(combo, metrics, base_font=10,
+                                      style_factory=lambda _m, style=self._room_combo_style: style)
+        room_send = getattr(self, '_btn_room_send', None)
+        if room_send is not None:
+            apply_control_metrics(room_send, metrics, min_width=70,
+                                  style_factory=lambda _m: RA_BUTTON_STYLE)
         for name in ('_btn_ready', '_btn_start_game', '_btn_leave_room'):
             button = getattr(self, name, None)
             if button is not None:
@@ -741,7 +795,25 @@ class MultiPlayerWindow(QDialog):
         if hasattr(self, '_room_page') and self._room_page.layout() is not None:
             apply_page_layout_metrics(self._room_page.layout(), metrics)
         self.updateGeometry()
+        self._apply_player_grid_metrics(metrics)
         self._set_ready_button_style(getattr(self, '_my_ready', False))
+
+    def _apply_player_grid_metrics(self, metrics):
+        """Refresh fixed multiplayer slot rows from the shared visual baseline."""
+        row_height = metrics.scaled_size(36)
+        for row in getattr(self, '_slot_rows', ()):
+            for key in ('slot_combo', 'country', 'color', 'team', 'position'):
+                widget = row.get(key)
+                if widget is not None:
+                    font = widget.font()
+                    font.setPointSizeF(metrics.scaled_font(10))
+                    widget.setFont(font)
+                    widget.setFixedHeight(max(row_height, widget.minimumSizeHint().height()))
+            for key, width in (('color', 64), ('status', 30), ('cpu', 44), ('ping', 56)):
+                widget = row.get(key)
+                if widget is not None:
+                    widget.setFixedWidth(metrics.scaled_size(width))
+        self._sync_player_area_height()
 
     def _set_ready_button_style(self, ready):
         button = getattr(self, '_btn_ready', None)
@@ -770,6 +842,29 @@ class MultiPlayerWindow(QDialog):
             if page is not None:
                 page.setMinimumSize(0, 0)
                 page.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        room_splitter = getattr(self, '_room_splitter', None)
+        if room_splitter is not None:
+            narrow = size.width() < 900
+            room_splitter.setOrientation(Qt.Vertical if narrow else Qt.Horizontal)
+            # Give the configuration side enough height on narrow pages;
+            # the map/chat side remains independently scrollable.
+            if size.height() > 0:
+                first = int(size.height() * (0.58 if narrow else 0.68))
+                room_splitter.setSizes([first, max(1, size.height() - first)])
+        player_layout = getattr(self, '_player_area_layout', None)
+        if player_layout is not None:
+            player_layout.setDirection(QBoxLayout.TopToBottom if size.width() < 900
+                                       else QBoxLayout.LeftToRight)
+        sliders_layout = getattr(self, '_room_sliders_layout', None)
+        if sliders_layout is not None:
+            sliders_layout.setDirection(QBoxLayout.TopToBottom if size.width() < 900
+                                        else QBoxLayout.LeftToRight)
+            trailing = 0 if size.width() < 900 else 300
+            sliders_layout.setContentsMargins(0, 0, trailing, 0)
+        observer_layout = getattr(self, '_room_observer_layout', None)
+        if observer_layout is not None:
+            observer_layout.setContentsMargins(22, 0,
+                                               0 if size.width() < 900 else 300, 0)
 
     def _check_n2n_connection(self):
         """定时检查 n2n 虚拟网络是否仍然连接，断开则提示并关闭大厅"""
@@ -851,14 +946,28 @@ class MultiPlayerWindow(QDialog):
             if self._game_lobby_discovery is None:
                 self._start_room_discovery()
 
-        # setEnabled()/list refresh trigger a fresh Qt size-hint/layout pass.
-        # Re-apply the host's idempotent visual scale after that pass; without
-        # this, an embedded lobby can visibly fall back to its baseline QSS
-        # dimensions immediately after the connection state changes.
+        # State changes invalidate size hints. Refresh the page-owned
+        # dispatcher after Qt has processed them so controls keep the same
+        # metrics without calling back into the launcher's legacy scaler.
+        QTimer.singleShot(0, self.request_visual_refresh)
+
+    def request_visual_refresh(self):
+        requested = False
+        for page in (getattr(self, '_lobby_page', None),
+                     getattr(self, '_room_page', None)):
+            dispatcher = getattr(page, 'visual_dispatcher', None)
+            if dispatcher is not None:
+                dispatcher.request_refresh()
+                requested = True
+        if requested:
+            return
+        # Construction can update connection state before either content page
+        # has been attached. Keep the compatibility path only for that phase.
         parent = self.parent()
-        refresh_visuals = getattr(parent, '_refresh_screen_height_page_visual_scaling', None)
+        refresh_visuals = getattr(
+            parent, '_refresh_screen_height_page_visual_scaling', None)
         if callable(refresh_visuals):
-            QTimer.singleShot(0, refresh_visuals)
+            refresh_visuals()
 
     def handle_server_disconnected(self):
         """Reset embedded lobby state after the launcher loses its server link."""
@@ -944,10 +1053,12 @@ class MultiPlayerWindow(QDialog):
 
         # 页面0：大厅
         self._lobby_page = self._create_lobby_page()
+        self._lobby_page.setProperty('responsivePageManaged', True)
         self._stacked.addWidget(self._lobby_page)
 
         # 页面1：房间
         self._room_page = self._create_room_page()
+        self._room_page.setProperty('responsivePageManaged', True)
         self._stacked.addWidget(self._room_page)
 
         # 默认显示大厅
@@ -964,16 +1075,19 @@ class MultiPlayerWindow(QDialog):
         top_row = WrappingLayout()
 
         # 标题
+        self._multiplayer_metric_labels = []
         title = QLabel("游戏大厅")
         title.setFont(QFont(LAUNCHER_LABEL_FONT, 16, QFont.Bold))
         title.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
         top_row.addWidget(title)
+        self._multiplayer_metric_labels.append((title, 16))
 
         # 房间名输入
         name_label = QLabel("房间名")
         name_label.setStyleSheet(
             f'color: {LAUNCHER_LABEL_COLOR}; font: 11pt "{LAUNCHER_LABEL_FONT}";')
         top_row.addWidget(name_label)
+        self._multiplayer_metric_labels.append((name_label, 11))
         self._room_name_input = QLineEdit()
         self._room_name_input.setPlaceholderText("输入房间名称...")
         self._room_name_input.setText(f"{self.display_name}的房间" if self.display_name else f"{self.player_name}的房间")
@@ -1034,6 +1148,7 @@ class MultiPlayerWindow(QDialog):
         player_title.setFont(QFont(LAUNCHER_LABEL_FONT, 12, QFont.Bold))
         player_title.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
         player_header.addWidget(player_title)
+        self._multiplayer_metric_labels.append((player_title, 12))
         player_header.addStretch()
         player_panel_layout.addLayout(player_header)
 
@@ -1058,6 +1173,7 @@ class MultiPlayerWindow(QDialog):
         rooms_title.setFont(QFont(LAUNCHER_LABEL_FONT, 12, QFont.Bold))
         rooms_title.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
         room_header.addWidget(rooms_title)
+        self._multiplayer_metric_labels.append((rooms_title, 12))
         room_header.addStretch()
         room_panel_layout.addLayout(room_header)
 
@@ -1092,6 +1208,7 @@ class MultiPlayerWindow(QDialog):
         chat_title.setFont(QFont(LAUNCHER_LABEL_FONT, 11, QFont.Bold))
         chat_title.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
         chat_widget_layout.addWidget(chat_title)
+        self._multiplayer_metric_labels.append((chat_title, 11))
 
         self._lobby_chat_display = QTextEdit()
         self._lobby_chat_display.setReadOnly(True)
@@ -1328,12 +1445,11 @@ class MultiPlayerWindow(QDialog):
         self._chat_input.setStyleSheet(INPUT_STYLE)
         self._chat_input.returnPressed.connect(self._on_send_chat)
         chat_input_row.addWidget(self._chat_input)
-        btn_send = QPushButton("发送")
-        btn_send.setStyleSheet(RA_BUTTON_STYLE)
-        btn_send.setMaximumWidth(80)
-        btn_send.clicked.connect(lambda: self._play_sound(5))
-        btn_send.clicked.connect(self._on_send_chat)
-        chat_input_row.addWidget(btn_send)
+        self._btn_room_send = QPushButton("发送")
+        self._btn_room_send.setStyleSheet(RA_BUTTON_STYLE)
+        self._btn_room_send.clicked.connect(lambda: self._play_sound(5))
+        self._btn_room_send.clicked.connect(self._on_send_chat)
+        chat_input_row.addWidget(self._btn_room_send)
         chat_layout.addLayout(chat_input_row)
 
         left_layout.addWidget(chat_group, stretch=1)
@@ -1452,6 +1568,7 @@ class MultiPlayerWindow(QDialog):
         horiz_layout.addWidget(self._player_grid_container, stretch=3)
         horiz_layout.addWidget(checks_widget, stretch=1)
         self._player_area_widget = horiz_widget
+        self._player_area_layout = horiz_layout
         self._room_checks_widget = checks_widget
         self._sync_player_area_height()
         config_layout.addWidget(horiz_widget)
@@ -1459,6 +1576,7 @@ class MultiPlayerWindow(QDialog):
         observer_row = QWidget()
         observer_row.setStyleSheet("background: transparent;")
         observer_layout = QHBoxLayout(observer_row)
+        self._room_observer_layout = observer_layout
         observer_layout.setContentsMargins(22, 0, 300, 0)
         observer_layout.setSpacing(8)
         observer_title = QLabel('观察者:')
@@ -1484,6 +1602,7 @@ class MultiPlayerWindow(QDialog):
         sliders_row_layout = QHBoxLayout(sliders_row)
         sliders_row_layout.setContentsMargins(0, 0, 300, 0)
         sliders_row_layout.setSpacing(12)
+        self._room_sliders_layout = sliders_row_layout
 
         def _make_mp_slider_item(label_text, min_v, max_v, init_v, value_formatter=None):
             lbl = QLabel(label_text)
@@ -1624,6 +1743,7 @@ class MultiPlayerWindow(QDialog):
         splitter.addWidget(right_widget)
         splitter.setStretchFactor(0, 3)
         splitter.setStretchFactor(1, 7)
+        self._room_splitter = splitter
         left_widget.setMinimumWidth(350)
         splitter.setStyleSheet("QSplitter::handle { background-color: #440000; width: 2px; }")
         main_layout.addWidget(splitter)

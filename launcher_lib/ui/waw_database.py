@@ -45,6 +45,7 @@ except ImportError:
     def log_warning(msg): logging.warning(msg)
 
 from launcher_lib.utils.mix_resources import get_database_background_path
+from launcher_lib.ui.metrics_widgets import apply_control_metrics, apply_page_layout_metrics
 
 
 # ============================================================
@@ -1291,6 +1292,24 @@ class BattleResultPanel(QFrame):
         super().__init__(parent)
         self.setObjectName('BattleResultCard')
         self._setup_ui()
+
+    def apply_visual_metrics(self, metrics):
+        apply_page_layout_metrics(self.main_layout, metrics, margin=16, spacing=10)
+        apply_control_metrics(self.log_toggle_btn, metrics, base_height=36,
+                              base_font=10, min_width=140)
+        for label in self.findChildren(QLabel):
+            base_font = label.property('databaseBaseFont')
+            if base_font is None:
+                base_font = label.font().pointSizeF()
+                if base_font <= 0:
+                    base_font = 10.0
+                label.setProperty('databaseBaseFont', float(base_font))
+            font = label.font()
+            font.setPointSizeF(metrics.scaled_font(float(base_font)))
+            label.setFont(font)
+        for progress in self.findChildren(QProgressBar):
+            progress.setMinimumHeight(metrics.scaled_size(16))
+        self.updateGeometry()
     
     def _setup_ui(self):
         self.main_layout = QVBoxLayout(self)
@@ -1658,6 +1677,20 @@ class UnitSearchPanel(QWidget):
         self._suggestion_host = host
         host.installEventFilter(self)
 
+    def apply_visual_metrics(self, metrics):
+        self._theme_metrics = metrics
+        apply_control_metrics(
+            self.search_input, metrics, base_height=38, base_font=12,
+            style_factory=lambda current: (
+                'QLineEdit { font-size: %.6fpt; }'
+                % current.scaled_font(12)))
+        suggestion_font = self.suggestion_list.font()
+        suggestion_font.setPointSizeF(metrics.scaled_font(12))
+        self.suggestion_list.setFont(suggestion_font)
+        self.suggestion_list.setMaximumHeight(metrics.scaled_size(520))
+        self.suggestion_list.setSpacing(metrics.scaled_spacing(2))
+        self.updateGeometry()
+
     def _hide_suggestions(self):
         self._debounce_timer.stop()
         self.suggestion_list.hide()
@@ -1871,6 +1904,24 @@ class UnitAttributeCard(QFrame):
         super().__init__(parent)
         self.setObjectName('UnitCard')
         self._setup_ui()
+
+    def apply_visual_metrics(self, metrics):
+        gap = metrics.scaled_spacing
+        self.main_layout.setContentsMargins(gap(16), gap(16), gap(16), gap(16))
+        self.main_layout.setSpacing(gap(8))
+        compact = self.name_label.styleSheet() == ''
+        icon_side = metrics.scaled_size(60 if compact else 80)
+        self.icon_label.setFixedSize(icon_side, icon_side)
+        self.model_label.setMaximumWidth(metrics.scaled_size(240 if compact else 400))
+        self._attrs_container.setMinimumWidth(metrics.scaled_size(220))
+        self._weapons_container.setMinimumWidth(metrics.scaled_size(440))
+        for table in self.findChildren(QTableWidget):
+            font = table.font()
+            font.setPointSizeF(metrics.scaled_font(10))
+            table.setFont(font)
+            table.verticalHeader().setDefaultSectionSize(
+                max(metrics.scaled_size(28), table.fontMetrics().height() + gap(8)))
+        self.updateGeometry()
 
     def _setup_ui(self):
         self.main_layout = QVBoxLayout(self)
@@ -2508,6 +2559,47 @@ class UnitAttributeCard(QFrame):
 class WAWDatabaseWindow(QWidget):
     """WAW 数据库主窗口"""
 
+    def set_embedded_mode(self, enabled=True):
+        self._embedded_mode = bool(enabled)
+        if self._embedded_mode:
+            self.setMinimumSize(0, 0)
+            self.setMaximumSize(16777215, 16777215)
+            self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+
+    def apply_visual_metrics(self, metrics):
+        self._theme_metrics = metrics
+        if hasattr(self, '_root_layout'):
+            apply_page_layout_metrics(self._root_layout, metrics,
+                                      margin=16, spacing=10)
+        for button in (getattr(self, 'compare_btn', None),
+                       getattr(self, 'battle_btn', None)):
+            if button is not None:
+                apply_control_metrics(button, metrics, base_height=36,
+                                      base_font=10, min_width=90)
+        for search in (getattr(self, 'left_search', None),
+                       getattr(self, 'right_search', None)):
+            if search is not None:
+                search.apply_visual_metrics(metrics)
+        for content in (getattr(self, 'left_card', None),
+                        getattr(self, 'right_card', None),
+                        getattr(self, 'battle_result_panel', None)):
+            hook = getattr(content, 'apply_visual_metrics', None)
+            if callable(hook):
+                hook(metrics)
+        hint = getattr(self, 'empty_hint', None)
+        if hint is not None:
+            font = hint.font()
+            font.setPointSizeF(metrics.scaled_font(13))
+            hint.setFont(font)
+        self.updateGeometry()
+
+    def relayout_for_size(self, size):
+        self.setMinimumSize(0, 0)
+        for card in (getattr(self, 'left_card', None),
+                     getattr(self, 'right_card', None)):
+            if card is not None and not card.isHidden():
+                card.reflow_for_width(max(0, size.width() // 2))
+
     def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
         """Draw the database MIX background in embedded-page coordinates."""
         if not hasattr(self, '_options_bg_pixmap'):
@@ -2534,6 +2626,7 @@ class WAWDatabaseWindow(QWidget):
                  mix95=None, mix_cameo=None, mix_cameomd=None,
                  mix_sequence_list=None, unittem_pal=None, voxels_vpl=None, parent=None):
         super().__init__(parent)
+        self.setProperty('responsivePageManaged', True)
         self.setObjectName('WAWDatabase')
         self.setWindowTitle('WAW 数据库')
         icon = QIcon("logo_trans.png")
@@ -2906,6 +2999,7 @@ class WAWDatabaseWindow(QWidget):
 
     def _setup_ui(self):
         root_layout = QVBoxLayout(self)
+        self._root_layout = root_layout
         root_layout.setContentsMargins(20, 16, 20, 16)
         root_layout.setSpacing(12)
 
@@ -3350,6 +3444,9 @@ class WAWDatabaseWindow(QWidget):
         # content after Qt has completed its layout pass so the final weapon
         # section is always reachable.
         QTimer.singleShot(0, self._refresh_unit_scroll_range)
+        dispatcher = getattr(self, 'visual_dispatcher', None)
+        if dispatcher is not None:
+            QTimer.singleShot(0, dispatcher.request_refresh)
         QTimer.singleShot(100, self._refresh_unit_scroll_range)
         QTimer.singleShot(250, self._refresh_unit_scroll_range)
 

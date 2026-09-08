@@ -10,7 +10,7 @@ import traceback
 
 from PyQt5 import QtCore, QtGui, QtWidgets
 from PyQt5.QtWidgets import (
-    QDialog, QVBoxLayout, QHBoxLayout, QLabel,
+    QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QPushButton, QTableWidget, QTableWidgetItem,
     QHeaderView, QAbstractItemView, QFrame, QComboBox, QGridLayout
 )
@@ -18,12 +18,13 @@ from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtGui import QFont, QColor, QPixmap
 from launcher_lib.utils.mix_resources import get_global_data_background_path
 from launcher_lib.ui.wrapping_layout import WrappingLayout
+from launcher_lib.ui.metrics_widgets import apply_control_metrics, apply_page_layout_metrics
 
 # ============================================================
 # 样式常量（与主界面 ui_state=0 保持一致）
 # ============================================================
 _WINDOW_STYLE = """
-QDialog {
+WawGlobalDataWindow {
     background-color: transparent;
 }
 QLabel#titleLabel {
@@ -161,8 +162,68 @@ def _win_rate_color(rate_float):
         return QColor(255, 120, 120)   # 红色：弱势
 
 
-class WawGlobalDataWindow(QDialog):
+class WawGlobalDataWindow(QWidget):
     """WAW 总体数据展示窗口 — 按多维度筛选，统计出场率与胜率"""
+
+    def set_embedded_mode(self, enabled=True):
+        self._embedded_mode = bool(enabled)
+        if self._embedded_mode:
+            self.setMinimumSize(0, 0)
+            self.setMaximumSize(16777215, 16777215)
+            self.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
+                               QtWidgets.QSizePolicy.Expanding)
+
+    def apply_visual_metrics(self, metrics):
+        self._theme_metrics = metrics
+        if hasattr(self, '_main_layout'):
+            apply_page_layout_metrics(self._main_layout, metrics,
+                                      margin=12, spacing=8)
+        if hasattr(self, 'refresh_btn'):
+            apply_control_metrics(
+                self.refresh_btn, metrics, base_height=36, base_font=10,
+                min_width=90,
+                style_factory=lambda current: (
+                    'QPushButton { font-size: %.6fpt; }'
+                    % current.scaled_font(10)))
+        combo_style = lambda current: (
+            'QComboBox { font-size: %.6fpt; }' % current.scaled_font(11))
+        for combo in (getattr(self, 'map_combo', None),
+                      getattr(self, 'map_diff_combo', None),
+                      getattr(self, 'diff_combo', None),
+                      getattr(self, 'lan_combo', None),
+                      getattr(self, 'sort_combo', None)):
+            if combo is not None:
+                apply_control_metrics(combo, metrics, base_height=36,
+                                      base_font=11, min_width=110,
+                                      style_factory=combo_style)
+        label_specs = (
+            (getattr(self, '_title_label', None), 18, True),
+            (getattr(self, 'total_label', None), 11, False),
+            (getattr(self, 'status_label', None), 11, False),
+            (getattr(self, 'summary_label', None), 11, False),
+        )
+        label_specs += tuple((label, 11, True)
+                             for label in getattr(self, '_filter_labels', ()))
+        for label, base_font, bold in label_specs:
+            if label is None:
+                continue
+            font = label.font()
+            font.setPointSizeF(metrics.scaled_font(base_font))
+            font.setBold(bold)
+            label.setFont(font)
+        table = getattr(self, 'table', None)
+        if table is not None:
+            font = table.font()
+            font.setPointSizeF(metrics.scaled_font(10))
+            table.setFont(font)
+            table.verticalHeader().setDefaultSectionSize(
+                max(metrics.scaled_size(30), table.fontMetrics().height() + 10))
+            QTimer.singleShot(0, self._set_equal_table_column_widths)
+        self.updateGeometry()
+
+    def relayout_for_size(self, size):
+        self.setMinimumSize(0, 0)
+        QTimer.singleShot(0, self._set_equal_table_column_widths)
 
     def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
         """Draw the global-data MIX background in embedded-page coordinates."""
@@ -188,6 +249,7 @@ class WawGlobalDataWindow(QDialog):
 
     def __init__(self, parent=None, rulesmd_value=None, csf_value=None, map_value=None):
         super().__init__(parent)
+        self.setProperty('responsivePageManaged', True)
         self.setWindowTitle("WAW 总体数据")
         self.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
                            QtWidgets.QSizePolicy.Expanding)
@@ -280,16 +342,20 @@ class WawGlobalDataWindow(QDialog):
     def _make_filter_label(self, text):
         lbl = QLabel(text, self)
         lbl.setObjectName("filterLabel")
+        self._filter_labels.append(lbl)
         return lbl
 
     def _setup_ui(self):
+        self._filter_labels = []
         main_layout = QVBoxLayout(self)
+        self._main_layout = main_layout
         main_layout.setContentsMargins(16, 12, 16, 12)
         main_layout.setSpacing(8)
 
         # ---- 标题行 ----
         title_row = WrappingLayout()
         title_label = QLabel("WAW 总体数据", self)
+        self._title_label = title_label
         title_label.setObjectName("titleLabel")
         title_row.addWidget(title_label)
 

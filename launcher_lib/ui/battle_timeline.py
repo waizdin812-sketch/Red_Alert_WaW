@@ -16,6 +16,8 @@ from PyQt5.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from launcher_lib.ui.metrics_widgets import apply_control_metrics
+from launcher_lib.ui.wrapping_layout import WrappingLayout
 
 
 GAME_FPS = 60.0
@@ -1278,6 +1280,44 @@ class TimelineScrollArea(QScrollArea):
 
 
 class BattleTimelinePage(QWidget):
+    def apply_visual_metrics(self, metrics):
+        self._theme_metrics = metrics
+        for widget, height, width in (
+            (getattr(self, 'player_combo', None), 34, 160),
+            (getattr(self, 'view_combo', None), 34, 120),
+        ):
+            if widget is not None:
+                apply_control_metrics(widget, metrics, base_height=height,
+                                      base_font=10, min_width=width)
+        for button in (getattr(self, 'zoom_out_btn', None),
+                       getattr(self, 'zoom_in_btn', None),
+                       getattr(self, 'fit_btn', None)):
+            if button is not None:
+                apply_control_metrics(button, metrics, base_height=34,
+                                      base_font=10, min_width=34)
+        for label, base_font in (
+                (getattr(self, '_title_label', None), 16),
+                (getattr(self, 'subtitle', None), 9),
+                (getattr(self, '_player_label', None), 10),
+                (getattr(self, '_view_label', None), 10),
+                (getattr(self, 'zoom_label', None), 10)):
+            if label is not None:
+                font = label.font()
+                font.setPointSizeF(metrics.scaled_font(base_font))
+                label.setFont(font)
+                label.setProperty('visualMetricsManaged', True)
+        if hasattr(self, 'zoom_label'):
+            self.zoom_label.setFixedWidth(metrics.scaled_size(52))
+        self.updateGeometry()
+
+    def relayout_for_size(self, size):
+        self.setMinimumSize(0, 0)
+        if not hasattr(self, 'player_combo'):
+            return
+        toolbar = getattr(self, '_timeline_toolbar', None)
+        if toolbar is not None:
+            toolbar.setSpacing(4 if size.width() < 900 else 10)
+
     def __init__(self, icon_provider, parent=None, rulesmd_value=None):
         super().__init__(parent)
         self.setAutoFillBackground(False)
@@ -1292,32 +1332,34 @@ class BattleTimelinePage(QWidget):
         root.setContentsMargins(16, 14, 16, 14)
         root.setSpacing(10)
 
-        toolbar = QHBoxLayout()
+        toolbar = QVBoxLayout()
+        toolbar.setContentsMargins(0, 0, 0, 0)
         title_box = QVBoxLayout()
         title_box.setSpacing(1)
-        title = QLabel('对局时间线')
-        title.setFont(QFont('Microsoft YaHei', 16, QFont.Bold))
-        title.setStyleSheet('color: #f1f3f8;')
+        self._title_label = QLabel('对局时间线')
+        self._title_label.setFont(QFont('Microsoft YaHei', 16, QFont.Bold))
+        self._title_label.setStyleSheet('color: #f1f3f8;')
         self.subtitle = QLabel('')
         self.subtitle.setStyleSheet("color: #8f96a8; font: 9pt 'Microsoft YaHei';")
-        title_box.addWidget(title)
+        title_box.addWidget(self._title_label)
         title_box.addWidget(self.subtitle)
         toolbar.addLayout(title_box)
-        toolbar.addStretch()
 
-        player_label = QLabel('查看玩家')
-        player_label.setStyleSheet("color: #c7ccda; font: 10pt 'Microsoft YaHei';")
-        toolbar.addWidget(player_label)
+        controls = WrappingLayout(spacing=10)
+
+        self._player_label = QLabel('查看玩家')
+        self._player_label.setStyleSheet("color: #c7ccda; font: 10pt 'Microsoft YaHei';")
+        controls.addWidget(self._player_label)
         self.player_combo = QComboBox()
         self.player_combo.setMinimumWidth(190)
         self.player_combo.setFixedHeight(34)
         self.player_combo.setToolTip('选择要显示的玩家时间线')
         self.player_combo.currentIndexChanged.connect(self._on_player_changed)
-        toolbar.addWidget(self.player_combo)
+        controls.addWidget(self.player_combo)
 
-        view_label = QLabel('时间线')
-        view_label.setStyleSheet("color: #c7ccda; font: 10pt 'Microsoft YaHei';")
-        toolbar.addWidget(view_label)
+        self._view_label = QLabel('时间线')
+        self._view_label.setStyleSheet("color: #c7ccda; font: 10pt 'Microsoft YaHei';")
+        controls.addWidget(self._view_label)
         self.view_combo = QComboBox()
         self.view_combo.setMinimumWidth(140)
         self.view_combo.setFixedHeight(34)
@@ -1325,7 +1367,7 @@ class BattleTimelinePage(QWidget):
         self.view_combo.addItem('击杀', 'kills')
         self.view_combo.setToolTip('选择时间线内容')
         self.view_combo.currentIndexChanged.connect(self._on_view_changed)
-        toolbar.addWidget(self.view_combo)
+        controls.addWidget(self.view_combo)
 
         self.zoom_out_btn = QToolButton()
         self.zoom_out_btn.setText('-')
@@ -1341,8 +1383,10 @@ class BattleTimelinePage(QWidget):
         self.zoom_label.setAlignment(Qt.AlignCenter)
         for button in (self.zoom_out_btn, self.zoom_in_btn, self.fit_btn):
             button.setFixedSize(34, 34)
-            toolbar.addWidget(button)
-        toolbar.addWidget(self.zoom_label)
+            controls.addWidget(button)
+        controls.addWidget(self.zoom_label)
+        toolbar.addLayout(controls)
+        self._timeline_toolbar = controls
         root.addLayout(toolbar)
 
         self.canvas = TimelineCanvas(icon_provider)

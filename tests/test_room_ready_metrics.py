@@ -11,7 +11,7 @@ def test_ready_state_changes_preserve_metrics_without_stylesheet_growth():
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     class Room(MultiPlayerWindow):
         def __init__(self):
-            QtWidgets.QDialog.__init__(self)
+            QtWidgets.QWidget.__init__(self)
             self._btn_ready = QtWidgets.QPushButton('Ready', self)
     room = Room()
     room._theme_metrics = ThemeMetrics.from_scale(VisualScale(800))
@@ -32,7 +32,7 @@ def test_metrics_refresh_leaves_enough_height_for_ready_button_text():
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     class Room(MultiPlayerWindow):
         def __init__(self):
-            QtWidgets.QDialog.__init__(self)
+            QtWidgets.QWidget.__init__(self)
             self._btn_ready = QtWidgets.QPushButton('Cancel readiness', self)
     room = Room()
     host = QtWidgets.QWidget()
@@ -52,7 +52,7 @@ def test_room_action_styles_follow_each_metrics_snapshot():
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     class Room(MultiPlayerWindow):
         def __init__(self):
-            QtWidgets.QDialog.__init__(self)
+            QtWidgets.QWidget.__init__(self)
             self._btn_start_game = QtWidgets.QPushButton('Start', self)
             self._btn_start_game.setStyleSheet(SKIRMISH_START_BUTTON_STYLE)
             self._btn_leave_room = QtWidgets.QPushButton('Leave', self)

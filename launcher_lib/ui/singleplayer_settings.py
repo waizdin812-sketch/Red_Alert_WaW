@@ -13,12 +13,35 @@ from PyQt5.QtWidgets import (
     QScrollArea, QFrame, QSpacerItem, QSizePolicy
 )
 from PyQt5.QtGui import QFont
+from launcher_lib.ui.metrics_widgets import apply_control_metrics, apply_page_layout_metrics
+from launcher_lib.ui.page_contract import ResponsivePage
 
 
-class SinglePlayerSettings(QWidget):
+class SinglePlayerSettings(ResponsivePage):
     """抽离的随机设置页面 — 自己管状态，通知父窗口关闭。"""
 
     close_requested = pyqtSignal()
+
+    def apply_visual_metrics(self, metrics):
+        self._theme_metrics = metrics
+        for button in (getattr(self, '_cancel_btn', None),
+                       getattr(self, '_confirm_btn', None)):
+            if button is not None:
+                apply_control_metrics(button, metrics, base_height=45,
+                                      base_font=13, min_width=120)
+        if hasattr(self, '_page_layout'):
+            apply_page_layout_metrics(self._page_layout, metrics, margin=20,
+                                      spacing=12)
+        self.updateGeometry()
+
+    def relayout_for_size(self, size):
+        self.setMinimumSize(0, 0)
+        if size.width() < 700:
+            for grid in getattr(self, '_option_grids', []):
+                grid.setHorizontalSpacing(4)
+        else:
+            for grid in getattr(self, '_option_grids', []):
+                grid.setHorizontalSpacing(10)
 
     def __init__(self, country_mapping, country_side_map,
                  country_id_to_name, max_country_id, parent=None):
@@ -56,6 +79,8 @@ class SinglePlayerSettings(QWidget):
     # ---------- UI ----------
     def _init_ui(self):
         vbox = QVBoxLayout(self)
+        self._page_layout = vbox
+        self._option_grids = []
         vbox.setContentsMargins(40, 30, 40, 30)
         vbox.setSpacing(20)
 
@@ -106,6 +131,7 @@ class SinglePlayerSettings(QWidget):
             ('8',   '随机8人图'),
         ]
         grid = QGridLayout()
+        self._option_grids.append(grid)
         grid.setSpacing(10)
         for i, (mode, label) in enumerate(map_opts):
             rb = QRadioButton(label)
@@ -137,6 +163,7 @@ class SinglePlayerSettings(QWidget):
             ('custom',      '自定义随机池'),
         ]
         grid = QGridLayout()
+        self._option_grids.append(grid)
         grid.setSpacing(10)
         for i, (mode, label) in enumerate(country_opts):
             rb = QRadioButton(label)
@@ -194,6 +221,7 @@ class SinglePlayerSettings(QWidget):
             side_fl.addWidget(side_title)
 
             cb_grid = QGridLayout()
+            self._option_grids.append(cb_grid)
             cb_grid.setSpacing(4)
             for j, cname in enumerate(
                 sorted(side_countries,
@@ -226,8 +254,9 @@ class SinglePlayerSettings(QWidget):
         btn_row.addStretch()
 
         cancel_btn = QPushButton("取消")
+        self._cancel_btn = cancel_btn
         cancel_btn.setFont(QFont("SimSun", 13, QFont.Bold))
-        cancel_btn.setFixedSize(140, 45)
+        cancel_btn.setMinimumSize(120, 45)
         cancel_btn.setStyleSheet("""
             QPushButton {
                 background: rgba(60,60,60,0.80); color: #ccc;
@@ -239,8 +268,9 @@ class SinglePlayerSettings(QWidget):
         btn_row.addWidget(cancel_btn)
 
         confirm_btn = QPushButton("确定")
+        self._confirm_btn = confirm_btn
         confirm_btn.setFont(QFont("SimSun", 13, QFont.Bold))
-        confirm_btn.setFixedSize(140, 45)
+        confirm_btn.setMinimumSize(120, 45)
         confirm_btn.setStyleSheet("""
             QPushButton {
                 background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,

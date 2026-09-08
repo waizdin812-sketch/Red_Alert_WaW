@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 from launcher_lib.core.config import GLOBAL_MIX_DATABASE_URL  # noqa: E402
 from launcher_lib.utils.basereader import MixReader  # noqa: E402
-from launcher_lib.utils.mix_name_database import (  # noqa: E402
+from launcher_lib.utils.mix.names import (  # noqa: E402
     ensure_global_mix_database,
     resolve_mix_names,
 )

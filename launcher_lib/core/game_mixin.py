@@ -136,10 +136,9 @@ class GameMixin:
         self.ui.scrollArea_3.setWidget(self.ui.scrollAreaWidgetContents_3)
         elapsed = time.perf_counter() - started_at
         self._settings_page_attached = True
-        refresh_visuals = getattr(
-            self, '_refresh_screen_height_page_visual_scaling', None)
-        if refresh_visuals is not None:
-            refresh_visuals()
+        dispatcher = getattr(self, '_settings_page_dispatcher', None)
+        if dispatcher is not None:
+            dispatcher.request_refresh()
         if hasattr(self, '_timings'):
             self._timings['lazy_settings_attach'] = elapsed
         log_info(
@@ -177,6 +176,9 @@ class GameMixin:
             index = self._game_help_tab_index
             self.ui.tabWidget.removeTab(index)
             self.ui.tabWidget.insertTab(index, new_page, '')
+            metrics = getattr(self, '_theme_metrics', None)
+            if metrics is not None:
+                new_page.visual_dispatcher.set_metrics(metrics)
             old_page.deleteLater()
             log_info(f'[game_mixin.py] Game Help lazy load success source={source}', force=True)
             return True
@@ -238,10 +240,9 @@ class GameMixin:
         self.ui.scrollArea_2.setWidget(self.ui.scrollAreaWidgetContents_2)
         elapsed = time.perf_counter() - started_at
         self._multiplayer_page_attached = True
-        refresh_visuals = getattr(
-            self, '_refresh_screen_height_page_visual_scaling', None)
-        if refresh_visuals is not None:
-            refresh_visuals()
+        dispatcher = getattr(self, '_multiplayer_landing_dispatcher', None)
+        if dispatcher is not None:
+            dispatcher.request_refresh()
         if hasattr(self, '_timings'):
             self._timings['lazy_multiplayer_attach'] = elapsed
         log_info(
@@ -366,7 +367,7 @@ class GameMixin:
             if old_lobby is not None and old_lobby is not lobby:
                 lobby_layout.removeWidget(old_lobby)
                 old_lobby.setParent(None)
-            lobby.setMinimumSize(0, 280)
+            lobby.setMinimumSize(0, 0)
             lobby.setParent(self.ui.scrollAreaWidgetContents_2)
             lobby_layout.insertWidget(4, lobby, 0)
             # Widgets created off-screen stay hidden after reparenting; make
@@ -380,13 +381,10 @@ class GameMixin:
         else:
             lobby.setVisible(True)
             lobby.show()
+        self._bind_multiplayer_page_dispatcher(lobby, mp)
         self._embedded_multiplayer = True
         self._main_stack.setCurrentIndex(0)
         self.ui.tabWidget.setCurrentIndex(3)
-        refresh_visuals = getattr(
-            self, '_refresh_screen_height_page_visual_scaling', None)
-        if refresh_visuals is not None:
-            refresh_visuals()
 
     def _embed_multiplayer_room(self):
         mp = self._multiplayer_window
@@ -406,15 +404,25 @@ class GameMixin:
         mp._room_page.setMinimumSize(0, 0)
         mp._room_page.setVisible(True)
         mp._room_page.show()
+        self._bind_multiplayer_page_dispatcher(mp._room_page, mp)
         QtCore.QTimer.singleShot(0, mp._sync_player_area_height)
         logging.info('[game_mixin.py] 房间页面已嵌入: visible=%s size=%s',
                      mp._room_page.isVisible(), mp._room_page.size())
         mp._embedded_back_target = self._show_multiplayer_lobby
         self._main_stack.setCurrentIndex(8)
-        refresh_visuals = getattr(
-            self, '_refresh_screen_height_page_visual_scaling', None)
-        if refresh_visuals is not None:
-            refresh_visuals()
+
+    def _bind_multiplayer_page_dispatcher(self, page, controller):
+        """Bind a reparented multiplayer content page to its owning hooks."""
+        from launcher_lib.ui.page_contract import PageHostDispatcher
+
+        dispatcher = getattr(page, 'visual_dispatcher', None)
+        if dispatcher is None:
+            dispatcher = PageHostDispatcher(page, controller)
+            page.visual_dispatcher = dispatcher
+        metrics = getattr(self, '_theme_metrics', None)
+        if metrics is not None:
+            dispatcher.set_metrics(metrics)
+        return dispatcher
 
     def _show_multiplayer_lobby(self):
         self._main_stack.setCurrentIndex(0)

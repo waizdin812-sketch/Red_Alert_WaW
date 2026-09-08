@@ -10,7 +10,7 @@ from PyQt5.QtWidgets import (
     QHBoxLayout, QComboBox, QToolButton, QProgressBar,
     QGridLayout, QSizePolicy, QSpacerItem, QStackedWidget
 )
-from PyQt5.QtCore import Qt, pyqtSignal, pyqtSlot, QThread
+from PyQt5.QtCore import Qt, pyqtSignal, pyqtSlot, QThread, QTimer
 from PyQt5.QtWidgets import QMessageBox, QDialog
 import urllib.request
 from PyQt5.QtGui import QPainter, QFont, QPixmap, QFont, QIcon, QPen, QImage
@@ -20,8 +20,9 @@ from PyQt5.QtWidgets import QMenu, QWidgetAction, QListWidget
 from PyQt5.QtGui import QColor
 from datetime import datetime
 from launcher_lib.ui.battle_timeline import BattleTimelinePage
-from launcher_lib.ui.metrics_widgets import apply_control_metrics
+from launcher_lib.ui.metrics_widgets import append_metric_stylesheet, apply_control_metrics
 from launcher_lib.ui.wrapping_layout import WrappingLayout
+from launcher_lib.ui.page_contract import ResponsivePage
 from launcher_lib.utils.mix_resources import (
     get_achievement_rewards_background_path,
     get_record_system_commander_background_path,
@@ -811,13 +812,65 @@ class _AvatarLabel(QLabel):
             super().mousePressEvent(event)
 
 
-class _AchievementBackgroundPage(QWidget):
+class _AchievementBackgroundPage(ResponsivePage):
     """Achievement page whose MIX background also extends into the embed bar."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setAutoFillBackground(False)
         self._background_pixmap = None
+
+    def apply_visual_metrics(self, metrics):
+        super().apply_visual_metrics(metrics)
+        layout = getattr(self, '_achievement_layout', None)
+        if layout is not None:
+            value = metrics.scaled_spacing
+            layout.setContentsMargins(value(24), value(16), value(24), value(16))
+            layout.setSpacing(value(16))
+        scroll = getattr(self, '_achievement_scroll', None)
+        if scroll is not None:
+            scroll.setMinimumSize(0, 0)
+            scroll.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        for label in self.findChildren(QLabel):
+            base_font = label.property('achievementBaseFont')
+            if base_font is None:
+                base_font = label.font().pointSizeF()
+                if base_font <= 0:
+                    base_font = 10.0
+                label.setProperty('achievementBaseFont', float(base_font))
+            font = label.font()
+            font.setPointSizeF(metrics.scaled_font(float(base_font)))
+            label.setFont(font)
+            label.setProperty('visualMetricsManaged', True)
+        for button in self.findChildren(QPushButton):
+            apply_control_metrics(button, metrics, base_height=40,
+                                  base_font=9, min_width=120)
+        for progress in self.findChildren(QProgressBar):
+            progress.setMinimumWidth(metrics.scaled_size(100))
+            progress.setMaximumWidth(metrics.scaled_size(150))
+            progress.setFixedHeight(metrics.scaled_size(14))
+            progress.setProperty('visualMetricsManaged', True)
+        for card in self.findChildren(QFrame):
+            if card.objectName() not in ('rewardCard', 'rewardCardUnlocked'):
+                continue
+            card.setMinimumHeight(metrics.scaled_size(80))
+            card_layout = card.layout()
+            if card_layout is not None:
+                gap = metrics.scaled_spacing
+                card_layout.setContentsMargins(gap(12), gap(6), gap(12), gap(6))
+                card_layout.setSpacing(gap(10))
+            append_metric_stylesheet(
+                card, 'achievement-card-metrics',
+                'QFrame#rewardCard, QFrame#rewardCardUnlocked {'
+                ' border-radius: %dpx; padding: %dpx; }' % (
+                    metrics.scaled_spacing(10), metrics.scaled_spacing(12)))
+        self.updateGeometry()
+
+    def relayout_for_size(self, size):
+        self.setMinimumSize(0, 0)
+        scroll = getattr(self, '_achievement_scroll', None)
+        if scroll is not None:
+            scroll.setMinimumSize(0, 0)
 
     def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
         if self._background_pixmap is None:
@@ -841,7 +894,7 @@ class _AchievementBackgroundPage(QWidget):
         painter.end()
 
 
-class PlayinfoSystem(QMainWindow):
+class PlayinfoSystem(QWidget):
     """战绩系统：签到/等级/奖励 + 战绩数据可视化"""
     signin_signal = pyqtSignal()  # 签到信号，通知主窗口执行签到逻辑
     show_user_code_dialog_signal = pyqtSignal()  # 请求主窗口弹出用户码界面
@@ -850,6 +903,7 @@ class PlayinfoSystem(QMainWindow):
         self._embedded_mode = bool(enabled)
         if self._embedded_mode:
             self.setMinimumSize(0, 0)
+            self.setMaximumSize(16777215, 16777215)
             self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
             for child in (getattr(self, '_page_stack', None),
                           getattr(self, '_record_page', None),
@@ -862,12 +916,27 @@ class PlayinfoSystem(QMainWindow):
 
     def apply_visual_metrics(self, metrics):
         self._theme_metrics = metrics
-        for name, height in (('btn', 44), ('_signin_btn', 42),
-                             ('_refresh_btn', 42), ('timeline_btn', 45)):
+        button_specs = (
+            ('btn', 44, 100),
+            ('_signin_btn', 42, 130),
+            ('_refresh_btn', 42, 90),
+            ('timeline_btn', 45, 96),
+            ('_expand_btn', 30, 80),
+        )
+        for name, height, min_width in button_specs:
             button = getattr(self, name, None)
             if button is not None:
                 apply_control_metrics(button, metrics, base_height=height,
-                                      base_font=10)
+                                      base_font=10, min_width=min_width)
+        combo = getattr(self, 'combo', None)
+        if combo is not None:
+            apply_control_metrics(combo, metrics, base_height=36,
+                                  base_font=10, min_width=120)
+        timeline = getattr(self, '_timeline_page', None)
+        if timeline is not None:
+            hook = getattr(timeline, 'apply_visual_metrics', None)
+            if callable(hook):
+                hook(metrics)
         self.updateGeometry()
 
     def relayout_for_size(self, size):
@@ -883,6 +952,11 @@ class PlayinfoSystem(QMainWindow):
         if extent > 0:
             first = int(extent * (0.42 if narrow else 0.30))
             splitter.setSizes([first, max(1, extent - first)])
+        timeline = getattr(self, '_timeline_page', None)
+        if timeline is not None:
+            hook = getattr(timeline, 'relayout_for_size', None)
+            if callable(hook):
+                hook(size)
 
     def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
         """Draw the record-system background in embedded-page coordinates."""
@@ -912,6 +986,7 @@ class PlayinfoSystem(QMainWindow):
                  info_data=None, user_config=None, user_code=None,
                  commander_window=None):
         super().__init__()
+        self.setProperty('responsivePageManaged', True)
 
         # The record window is normally opened as a standalone top-level
         # window. Keep an explicit owner so its shared navigation button can
@@ -948,7 +1023,8 @@ class PlayinfoSystem(QMainWindow):
         icon = QIcon()
         icon.addPixmap(QPixmap("./logo_trans.png"), QIcon.Normal, QIcon.Off)
         self.setWindowIcon(icon)
-        self.resize(1680, 1080)
+        self.setMinimumSize(0, 0)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
         self.all_data = []  # 存所有对局
         self.data_list = [] # 存筛选后的所有对局
@@ -958,12 +1034,12 @@ class PlayinfoSystem(QMainWindow):
 
         # ===== 控件 =====
         self.btn = QPushButton("加载战绩")
-        self.btn.setFixedHeight(44)
+        self.btn.setMinimumHeight(44)
         self.btn.setObjectName("signinBtn")
         self.btn.clicked.connect(self.load_dat)
 
         self.combo = NoWheelComboBox()
-        self.combo.setFixedHeight(36)
+        self.combo.setMinimumHeight(36)
         self.combo.setSizeAdjustPolicy(
             NoWheelComboBox.AdjustToContents
         )
@@ -1036,13 +1112,17 @@ class PlayinfoSystem(QMainWindow):
         level_row.addWidget(self._days_label)
         level_row.addStretch()
         self._signin_btn = QPushButton("打卡签到")
-        self._signin_btn.setFixedSize(180, 42)
+        self._signin_btn.setMinimumSize(130, 42)
+        self._signin_btn.setSizePolicy(QSizePolicy.MinimumExpanding,
+                                       QSizePolicy.Fixed)
         self._signin_btn.setObjectName("signinBtn")
         self._signin_btn.clicked.connect(self._on_signin_clicked)
         level_row.addWidget(self._signin_btn)
         # 刷新按钮（刷新战绩+奖励，放在签到旁边）
         self._refresh_btn = QPushButton("刷新")
-        self._refresh_btn.setFixedSize(110, 42)
+        self._refresh_btn.setMinimumSize(90, 42)
+        self._refresh_btn.setSizePolicy(QSizePolicy.MinimumExpanding,
+                                        QSizePolicy.Fixed)
         self._refresh_btn.setToolTip("重新从本地和云端加载最新战绩及奖励状态")
         self._refresh_btn.setStyleSheet(
             "QPushButton { background: rgba(40,80,140,0.7); color: #aaddff; "
@@ -1218,10 +1298,10 @@ class PlayinfoSystem(QMainWindow):
         game_label = QLabel("选择对局：")
         game_label.setFont(QFont("Microsoft YaHei", 11))
         ctrl_row1.addWidget(game_label)
-        self.combo.setFixedHeight(34)
+        self.combo.setMinimumHeight(34)
         ctrl_row1.addWidget(self.combo, 1)
         self.timeline_btn = QPushButton('时间线')
-        self.timeline_btn.setFixedHeight(45)
+        self.timeline_btn.setMinimumHeight(45)
         self.timeline_btn.setMinimumWidth(96)
         self.timeline_btn.setToolTip('查看当前对局时间线')
         self.timeline_btn.clicked.connect(self._show_timeline)
@@ -1236,7 +1316,7 @@ class PlayinfoSystem(QMainWindow):
 
         # 展开/收起按钮（居中，倒三角）
         self._expand_btn = QPushButton("▼ 展开更多")
-        self._expand_btn.setFixedHeight(26)
+        self._expand_btn.setMinimumHeight(26)
         self._expand_btn.setStyleSheet("""
             QPushButton {
                 background: rgba(255,255,255,0.06);
@@ -1329,7 +1409,11 @@ class PlayinfoSystem(QMainWindow):
         self._page_stack.addWidget(self._record_page)
         self._page_stack.addWidget(self._timeline_page)
 
-        self.setCentralWidget(self._page_stack)
+        root_layout = QVBoxLayout(self)
+        root_layout.setContentsMargins(0, 0, 0, 0)
+        root_layout.setSpacing(0)
+        root_layout.addWidget(self._page_stack)
+        self._root_layout = root_layout
         self._set_record_navigation()
 
         # 填充奖励数据
@@ -2487,7 +2571,7 @@ class PlayinfoSystem(QMainWindow):
     /* ============================================================
        全局背景：深邃宇宙黑 + 微红渐变，科技感底色
     ============================================================ */
-    QMainWindow { background: transparent; }
+    PlayinfoSystem { background: transparent; }
 
     QLabel {
         color: #e8e8f0;
@@ -3768,6 +3852,7 @@ class PlayinfoSystem(QMainWindow):
                 unlocked=unlocked,
             )
             self._kbn_rewards_layout.addWidget(card)
+        self._request_achievement_metrics()
 
     def _fill_placeholder_rewards(self):
         """填充单位成就占位数据，并填充音乐包成就"""
@@ -3786,6 +3871,13 @@ class PlayinfoSystem(QMainWindow):
 
         # 音乐包成就（从 info_data 读取）
         self._fill_music_rewards()
+        self._request_achievement_metrics()
+
+    def _request_achievement_metrics(self):
+        page = getattr(self, '_achievement_page', None)
+        dispatcher = getattr(page, 'visual_dispatcher', None)
+        if dispatcher is not None:
+            QTimer.singleShot(0, dispatcher.request_refresh)
 
     def _fill_music_rewards(self):
         """从 info_data['97mix'] 填充音乐包成就区域"""
@@ -3951,8 +4043,10 @@ class PlayinfoSystem(QMainWindow):
         适合全页显示。
         """
         page = _AchievementBackgroundPage()
+        self._achievement_page = page
         page.setStyleSheet('background: transparent;')
         main_layout = QVBoxLayout(page)
+        page._achievement_layout = main_layout
         main_layout.setContentsMargins(24, 16, 24, 16)
         main_layout.setSpacing(16)
 
@@ -3970,6 +4064,7 @@ class PlayinfoSystem(QMainWindow):
 
         # ── 可滚动区域 ──
         scroll = QScrollArea()
+        page._achievement_scroll = scroll
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame)
         scroll.setAutoFillBackground(False)
