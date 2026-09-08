@@ -82,26 +82,36 @@ def test_real_game_icons_countries_and_database_details(tmp_path, caplog):
     app.processEvents()
     media = window.detail.media
     assert 'walk' in media.actions
-    media.action.setCurrentText('walk')
-    assert len(media.frames) == 6
-    first = media.frames[0]
-    media.direction.setCurrentIndex(1)
-    assert media.frames[0] == first + 6
+    from launcher_lib.ui.tech_tree_media import EXCLUDED_ACTIONS
+    assert not EXCLUDED_ACTIONS.intersection(media.actions)
+    assert len(media.action_buttons) == len(media.actions)
+    assert not media.findChildren(QtWidgets.QComboBox)
+    media.action_buttons['walk'].click()
+    assert len(media.frames) == 8
+    assert all(len(frames) == 6 for frames in media.frames)
+    assert media.frames[1][0] == media.frames[0][0] + 6
     media.advance()
-    assert media.position.value() == 1
+    assert media.frame_number == 1
+    for _ in range(5):
+        media.advance()
+    assert media.frame_number == 0
     assert not media.preview.pixmap().isNull()
-    assert media.sounds.count() > 1
-    sample = media.sounds.currentData()
+    assert not media.static_preview.pixmap().isNull()
+    assert len(media.sound_buttons) > 1
+    sample, sound_button = media.sound_buttons[0]
     assert context.audio_library.wav_bytes(sample).startswith(b'RIFF')
-    media.play_sound()
+    sound_button.click()
     assert Path(media.buffer.fileName()).read_bytes().startswith(b'RIFF')
     from PyQt5.QtTest import QTest
     from PyQt5.QtMultimedia import QMediaPlayer
     QTest.qWait(400)
     assert media.player.error() == QMediaPlayer.NoError, media.player.errorString()
     assert media.player.duration() > 0
-    media.toggle()
     assert media.timer.isActive()
+    media.action_buttons['fireup'].click()
+    assert media.action_buttons['fireup'].isChecked()
+    assert not media.action_buttons['walk'].isChecked()
+    assert media.frame_number == 0
     assert window.detail.card.findChildren(QtWidgets.QTableWidget)
     window.grab().save(str(tmp_path / 'infantry.png'))
     window.resize(760, 600)
@@ -116,7 +126,6 @@ def test_real_game_icons_countries_and_database_details(tmp_path, caplog):
     viewer = media.vxl_view
     assert media.has_vxl
     assert not media.animation_controls.isVisible()
-    assert not media.position.isVisible()
     assert not viewer.pixmap.isNull()
     original = viewer.pixmap.toImage()
     QTest.mousePress(viewer, QtCore.Qt.LeftButton, pos=QtCore.QPoint(100, 100))
