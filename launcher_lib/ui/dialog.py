@@ -1,9 +1,9 @@
 from PyQt5.QtCore import Qt
 from PyQt5 import QtCore, QtGui, QtWidgets
 from PyQt5.QtWidgets import QDialog
-from launcher_lib.styles.style import (
-    SCALE_FACTOR as STYLE_SCALE_FACTOR,
-)
+import math
+
+from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale
 
 def set_context_dialog(window_obj=None, scale_factor=None):
     """Set module-level context objects used by helper functions."""
@@ -37,7 +37,8 @@ class BubbleWidget(QtWidgets.QWidget):
 
         # ---------- 文字 ----------
         self._text = ''
-        self._font = QtGui.QFont('微软雅黑', int(15 * STYLE_SCALE_FACTOR))
+        self._font = QtGui.QFont('微软雅黑', 15)
+        self._metrics = None
         self._image_path = None       # 可选的图片路径
         self._cached_doc = None       # 缓存的 QTextDocument，避免 paintEvent 中重复创建
         self._cached_path = None      # 缓存的气泡绘制路径，避免 paintEvent 中重复计算
@@ -61,6 +62,17 @@ class BubbleWidget(QtWidgets.QWidget):
         self._fade_out_anim.finished.connect(self._on_fade_out_done)
 
         self._visible_flag = False  # 逻辑可见状态
+        if parent is not None:
+            parent.installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if (watched is self.parentWidget() and self.isVisible()
+                and event.type() in (QtCore.QEvent.Move, QtCore.QEvent.Resize)):
+            self._refresh_visual_metrics()
+            if self._windowset:
+                self.move(max(0, min(self.x(), watched.width() - self.width())),
+                          max(0, min(self.y(), watched.height() - self.height())))
+        return super().eventFilter(watched, event)
 
     # ---- Qt 自定义属性，用于 QPropertyAnimation ----
     def _get_bubble_opacity(self):
@@ -80,12 +92,8 @@ class BubbleWidget(QtWidgets.QWidget):
         """设置气泡文字（支持富文本），可选附带图片"""
         self._text = text
         self._image_path = image_path
-        # 预构建 QTextDocument 缓存
-        doc = QtGui.QTextDocument()
-        doc.setDefaultFont(self._font)
-        doc.setTextWidth(300)
-        doc.setHtml(self._text)
-        self._cached_doc = doc
+        self._cached_doc = None
+        self._refresh_visual_metrics()
         self._recalc_size()
         self.update()
 
@@ -97,6 +105,7 @@ class BubbleWidget(QtWidgets.QWidget):
             kbn_width, kbn_height: 看板娘尺寸
             container_width, container_height: 容器（窗口或屏幕）尺寸
         """
+        self._refresh_visual_metrics()
         self._recalc_size()
         bw, bh = self.width(), self.height()
 
@@ -115,6 +124,8 @@ class BubbleWidget(QtWidgets.QWidget):
         if by + bh > container_height:
             by = int(container_height - bh - 10)
 
+        bx = max(0, min(bx, container_width - bw))
+        by = max(0, min(by, container_height - bh))
         self.move(int(bx), int(by))
         self._visible_flag = True
 
@@ -153,18 +164,82 @@ class BubbleWidget(QtWidgets.QWidget):
 
     # ---- 内部方法 ----
 
+    def _refresh_visual_metrics(self):
+        owner = self.parentWidget() if self._windowset else self
+        screen = owner.screen() if owner is not None else self.screen()
+        if screen is not None:
+            self.apply_visual_metrics(ThemeMetrics(VisualScale(
+                screen.geometry().height(), self.logicalDpiY(),
+                screen.devicePixelRatio())))
+
+    def apply_visual_metrics(self, metrics):
+        if self._metrics == metrics and self._cached_doc is not None:
+            return
+        self._metrics = metrics
+        for name, baseline in (('_border_width', 3), ('_radius', 15),
+                               ('_padding', 12), ('_tail_size', 16)):
+            setattr(self, name, metrics.scaled_size(baseline))
+        self._font.setPointSizeF(metrics.scaled_font(15))
+        self._cached_doc = None
+        self._cached_path = None
+        self._recalc_size()
+        self.update()
+
+    def _build_document(self):
+        metrics = self._metrics or ThemeMetrics(VisualScale(1600 / 1.5))
+        doc = QtGui.QTextDocument()
+        doc.setDefaultFont(self._font)
+        doc.setHtml(self._text)
+        # Always transform the original HTML, including explicit rich-text sizes.
+        block = doc.begin()
+        while block.isValid():
+            iterator = block.begin()
+            while not iterator.atEnd():
+                fragment = iterator.fragment()
+                if fragment.isValid():
+                    fmt = fragment.charFormat()
+                    if fmt.isImageFormat():
+                        fmt = fmt.toImageFormat()
+                        image = doc.resource(QtGui.QTextDocument.ImageResource,
+                                             QtCore.QUrl(fmt.name()))
+                        if image is None or not hasattr(image, 'width'):
+                            url = QtCore.QUrl(fmt.name())
+                            image = QtGui.QImage(url.toLocalFile() if url.isLocalFile()
+                                                 else fmt.name())
+                            if not image.isNull():
+                                doc.addResource(QtGui.QTextDocument.ImageResource,
+                                                url, image)
+                        width, height = fmt.width(), fmt.height()
+                        if image is not None and hasattr(image, 'width'):
+                            width = width or image.width()
+                            height = height or image.height()
+                        if width > 0 and height > 0:
+                            factor = min(metrics.scale.scale_factor,
+                                         metrics.scaled_size(300) / width)
+                            fmt.setWidth(width * factor)
+                            fmt.setHeight(height * factor)
+                    elif fmt.fontPointSize() > 0:
+                        fmt.setFontPointSize(metrics.scaled_font(fmt.fontPointSize()))
+                    cursor = QtGui.QTextCursor(doc)
+                    cursor.setPosition(fragment.position())
+                    cursor.setPosition(fragment.position() + fragment.length(),
+                                       QtGui.QTextCursor.KeepAnchor)
+                    cursor.setCharFormat(fmt)
+                iterator += 1
+            block = block.next()
+        doc.setDocumentMargin(metrics.scaled_spacing(4))
+        doc.setTextWidth(metrics.scaled_size(300))
+        return doc
+
     def _recalc_size(self):
         """根据文字内容重新计算控件大小"""
         doc = self._cached_doc
         if doc is None:
-            doc = QtGui.QTextDocument()
-            doc.setDefaultFont(self._font)
-            doc.setTextWidth(300)
-            doc.setHtml(self._text)
+            doc = self._build_document()
             self._cached_doc = doc
 
-        text_w = int(doc.idealWidth())
-        text_h = int(doc.size().height())
+        text_w = math.ceil(doc.idealWidth())
+        text_h = math.ceil(doc.size().height())
 
         # 加上内边距和尾巴空间
         total_w = text_w + self._padding * 2 + self._tail_size + self._border_width * 2
@@ -190,7 +265,7 @@ class BubbleWidget(QtWidgets.QWidget):
         # 三角尾巴
         tail_path = QtGui.QPainterPath()
         cy = h * 0.5
-        tail_h = min(h * 0.3, 30)
+        tail_h = min(h * 0.3, self._metrics.scaled_size(30) if self._metrics else 30)
 
         if self._tail_on_right:
             tx = rect.right()
