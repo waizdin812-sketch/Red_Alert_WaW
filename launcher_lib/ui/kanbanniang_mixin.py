@@ -226,7 +226,7 @@ class KanbanniangMixin:
             self.sound_play()
         elif M == 2: # 鼠标右键
             log_info(f'[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_start_position: 鼠标右键点击，显示菜单 - 位置({x},{y})')
-            self.kbn_frame.setGeometry(QtCore.QRect(x, y, 160, 100))
+            self.kbn_frame.setGeometry(QtCore.QRect(x, y, 160, 148))
             self.kbn_frame.show()
             log_info('[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_start_position: 右键菜单已显示')
 
@@ -234,60 +234,7 @@ class KanbanniangMixin:
     #     """双击看板娘：弹出 AI 对话框（定位在看板娘旁边）—— 暂时注释"""
     #     pass
 
-    def _kbn_hover_enter(self, event):
-        """鼠标进入看板娘区域，启动悬停计时器"""
-        self._kbn_hover_timer.start()
-
-    def _kbn_hover_leave(self, event):
-        """鼠标离开看板娘区域，停止计时器并隐藏提示框"""
-        self._kbn_hover_timer.stop()
-        self._kbn_hover_tooltip.hide()
-
-    def _kbn_hover_tooltip_show(self):
-        """悬停3秒后显示操作提示框，定位在看板娘旁边"""
-        tooltip = self._kbn_hover_tooltip
-        tooltip.adjustSize()
-        w, h = tooltip.width(), tooltip.height()
-        cursor = QtGui.QCursor.pos()
-        if self.kbn_windowset:
-            # 嵌入模式：相对于主窗口定位
-            cw, ch = self.size().width(), self.size().height()
-            # 优先靠近鼠标，右侧放不下则显示在左侧
-            tx = max(0, min(cursor.x() - self.geometry().x() + 18, cw - w))
-            if tx + w > cw:
-                tx = self.kbnx - w - 6
-            tx = max(0, tx)
-            ty = max(0, min(cursor.y() - self.geometry().y() + 20, ch - h))
-            tooltip.setParent(self)
-            tooltip.move(tx, ty)
-        else:
-            # 桌面悬浮模式：使用全局坐标
-            import ctypes
-            try:
-                user32 = ctypes.windll.user32
-                sw = user32.GetSystemMetrics(0)
-                sh = user32.GetSystemMetrics(1)
-            except Exception:
-                sw = 1920
-                sh = 1080
-            tx = cursor.x() + 18
-            if tx + w > sw:
-                tx = cursor.x() - w - 6
-            tx = max(0, tx)
-            ty = cursor.y() + 20
-            if ty + h > sh:
-                ty = cursor.y() - h - 6
-            ty = max(0, ty)
-            tooltip.move(tx, ty)
-        tooltip.raise_()
-        tooltip.show()
-
     def kanbanniang_function(self, event):
-        # 鼠标移动时重置悬停计时器并隐藏提示框
-        if getattr(self, '_kbn_hover_timer', None):
-            self._kbn_hover_timer.start()  # 重新开始3秒倒计时
-        if getattr(self, '_kbn_hover_tooltip', None) and self._kbn_hover_tooltip.isVisible():
-            self._kbn_hover_tooltip.hide()
         if self.mouse_start_type == 4: # 鼠标滚轮, 窗口内部拖动
             if self.kbn_windowset:
                 x = event.windowPos().x()
@@ -2155,13 +2102,41 @@ class KanbanniangMixin:
     def kanbanniang_start_timer(self):
         self.timer2.start()
 
+    def _show_kbn_operation_help(self):
+        """Show a compact mouse-operation guide from the context menu."""
+        dialog = QtWidgets.QDialog(self if self.kbn_windowset else None)
+        dialog.setWindowTitle('看板娘操作说明')
+        dialog.setWindowFlags(
+            Qt.Dialog | Qt.WindowTitleHint | Qt.WindowCloseButtonHint)
+        dialog.setModal(False)
+        dialog.setAttribute(Qt.WA_DeleteOnClose)
+        layout = QtWidgets.QVBoxLayout(dialog)
+        layout.setContentsMargins(18, 14, 18, 14)
+        layout.setSpacing(8)
+        title = QtWidgets.QLabel('看板娘操作说明')
+        title.setStyleSheet(
+            'font-weight: bold; font-size: 12pt; color: #FFD700;')
+        layout.addWidget(title)
+        guide = QtWidgets.QLabel(
+            '鼠标左键：触发互动\n'
+            '鼠标右键：打开操作菜单\n'
+            '按住鼠标滚轮拖动：移动看板娘\n'
+            '滚动鼠标滚轮：缩放看板娘大小')
+        guide.setWordWrap(True)
+        guide.setStyleSheet('font-size: 10pt; color: #e8e8f0;')
+        layout.addWidget(guide)
+        dialog.setMinimumWidth(270)
+        dialog.adjustSize()
+        dialog.show()
+        self._kbn_operation_help_dialog = dialog
+
     def kanbanniang_rightkey_list_init(self):
         log_info('[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_rightkey_list_init: 开始初始化看板娘右键菜单')
         button_style = kanbanniang_rightkey_button_style
         self.kbn_frame = QtWidgets.QFrame(self)
         if not self.kbn_windowset:
             self.kbn_frame.setWindowFlags(QtCore.Qt.FramelessWindowHint | QtCore.Qt.Tool)
-        self.kbn_frame.setGeometry(QtCore.QRect(400, 470, 160, 100))
+        self.kbn_frame.setGeometry(QtCore.QRect(400, 470, 160, 148))
         self.kbn_frame.setStyleSheet(kanbanniang_rightkey_frame_style)
         self.kbn_frame.setFrameShape(QtWidgets.QFrame.StyledPanel)
         self.kbn_frame.setFrameShadow(QtWidgets.QFrame.Raised)
@@ -2172,6 +2147,13 @@ class KanbanniangMixin:
         self.kbn_verticalLayout = QtWidgets.QVBoxLayout()
         self.kbn_verticalLayout.setSpacing(4)
         self.kbn_verticalLayout.setObjectName("kbn_verticalLayout")
+        self.kbn_help_button = QtWidgets.QPushButton(self.kbn_frame)
+        self.kbn_help_button.setStyleSheet(button_style)
+        self.kbn_help_button.setObjectName("customButton")
+        self.kbn_help_button.setMinimumHeight(40)
+        self.kbn_help_button.setText(_translate("MainWindow", "操作说明"))
+        self.kbn_help_button.clicked.connect(self._show_kbn_operation_help)
+        self.kbn_verticalLayout.addWidget(self.kbn_help_button)
         self.kbn_pushButton_2 = QtWidgets.QPushButton(self.kbn_frame)
         self.kbn_pushButton_2.setStyleSheet(button_style)
         self.kbn_pushButton_2.setObjectName("customButton")
@@ -3061,45 +3043,8 @@ class KanbanniangMixin:
         self.kbn_label.mouseMoveEvent = self.kanbanniang_function
         self.kbn_label.wheelEvent = self.kanbanniang_wheel
         # self.kbn_label.mouseDoubleClickEvent = self._on_kbn_double_click  # 暂时注释
-        self.kbn_label.enterEvent = self._kbn_hover_enter
-        self.kbn_label.leaveEvent = self._kbn_hover_leave
         if not self.kbn_windowset:
             self.kbn_label.show()
-
-        # 悬停提示计时器（3秒后显示操作提示框）
-        self._kbn_hover_timer = QtCore.QTimer(self)
-        self._kbn_hover_timer.setSingleShot(True)
-        self._kbn_hover_timer.setInterval(3000)
-        self._kbn_hover_timer.timeout.connect(self._kbn_hover_tooltip_show)
-
-        # 悬停提示框
-        self._kbn_hover_tooltip = QtWidgets.QLabel(self if self.kbn_windowset else None)
-        self._kbn_hover_tooltip.setWordWrap(True)
-        self._kbn_hover_tooltip.setText(
-            '💡 看板娘使用提示\n\n'
-            '🖱 左键点击  —  触发互动\n'
-            '🖱 滚轮按住拖动  —  移动位置\n'
-            '🖱 滚轮滚动  —  缩放大小\n'
-            '🖱 右键点击  —  更换角色 / 关闭'
-        )
-        self._kbn_hover_tooltip.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        self._kbn_hover_tooltip.setStyleSheet(
-            'QLabel {'
-            '  background: rgba(20, 20, 35, 220);'
-            '  color: #e8e8f0;'
-            '  border: 1px solid rgba(150, 180, 255, 120);'
-            '  border-radius: 10px;'
-            '  padding: 14px 18px;'
-            '  font-size: 15px;'
-            '  line-height: 1.7;'
-            '}'
-        )
-        if not self.kbn_windowset:
-            self._kbn_hover_tooltip.setWindowFlags(
-                Qt.FramelessWindowHint | Qt.Tool | Qt.WindowStaysOnTopHint
-            )
-            self._kbn_hover_tooltip.setAttribute(Qt.WA_TranslucentBackground)
-        self._kbn_hover_tooltip.hide()
 
         self.kbn_timer = QtCore.QTimer(self)
         self.kbn_timer.timeout.connect(self.change_kbn_image)
