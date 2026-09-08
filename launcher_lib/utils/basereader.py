@@ -1,5 +1,4 @@
 import struct
-import io
 import os
 import time
 from pathlib import Path
@@ -10,6 +9,9 @@ from PIL import Image
 import ctypes
 import psutil
 # import win32api
+
+# 调色板加载函数已拆分到 formats/palette.py，此处 re-export 以保持向后兼容
+from launcher_lib.utils.formats.palette import load_pal, load_vpl_from_bytes, load_vpl
 
 # from pymem import Pymem
 
@@ -366,120 +368,16 @@ class MixReader:
         # return info
     
     def findini(self, name):
+        from launcher_lib.utils.formats.ini import parse_ini
         key = self.filename_to_key(name)
         entry = self.hash_map[key]
-
-        info = self.read(entry).decode("utf-8", errors="ignore")
-
-        result = {}
-        current_section = None
-
-        for line in info.splitlines():
-            line = line.strip()
-
-            if not line:
-                continue
-
-            if line.startswith(";"):
-                continue
-            
-            if ";" in line:
-                line = line.split(";", 1)[0].strip()
-
-            if not line:
-                continue
-
-            if line.startswith("[") and line.endswith("]"):
-                section = line[1:-1].strip()
-                section = section.lower()
-                result[section] = {}
-                current_section = result[section]
-                continue
-
-            if "=" in line and current_section is not None:
-                k, v = line.split("=", 1)
-                k = k.strip()
-                v = v.strip()
-                k = k.lower()
-                v = v.lower()
-                current_section[k] = v
-
-        return result
+        return parse_ini(self.read(entry))
 
     def findcsf(self, name):
-    # 定义小端序下的标识符（Bytes类型，直接比对原始二进制）
-        
-        CSF_LABEL = 0x4C42414C
-        CSF_STRING = 0x53545220
-        CSF_STRING_W = 0x53545257
-
-        ID_CSF_TAG   = b' FSC'  # 对应 0x43534620 的小端序排列
-        ID_LABEL_TAG = b' LBL'  # 对应 'LBL '
-        ID_STR_TAG   = b' RTS'  # 对应 'STR '
-        ID_STRW_TAG  = b'WRTS'  # 对应 'STRW'
-
+        from launcher_lib.utils.formats.csf import parse_csf
         key = self.filename_to_key(name)
         entry = self.hash_map[key]
-        info = self.data[entry.offset: entry.offset + entry.size]
-
-        labels = {}
-
-        f = io.BytesIO(info)
-            # 1. 读取 Header (24 字节)
-        header_data = f.read(24)
-        if len(header_data) < 24:
-            return None
-        
-        # 使用 < (小端序) 解析
-        # 格式: 4s (标识符), I (flags1), I (count1), I (count2), I (zero), I (flags2)
-        header = struct.unpack('<4sIIIII', header_data)
-        
-        # 校验 ID
-        if header[0] != ID_CSF_TAG: 
-            raise ValueError(f"无效的 CSF 标识符: {header[0]}")
-
-        label_count = header[2]
-        for k in range(label_count):
-            # 2. 读取 Label 标识
-            lbl_tag = f.read(4)
-            if lbl_tag != ID_LABEL_TAG:
-                continue
-            
-            # 3. 读取 Label 属性
-            label_flags = struct.unpack('<I', f.read(4))[0]
-            
-            # 读取 Label 名称 (长度 + 内容)
-            name_len = struct.unpack('<I', f.read(4))[0]
-            # 根据 C++ 逻辑：to_lower_copy，这里转为小写
-            label_name = f.read(name_len).decode('ascii') # .lower()
-            label_name = label_name.lower()
-            if label_flags & 1:
-                # 4. 读取 String 标识 (STR 或 STRW)
-                str_tag = f.read(4)
-                
-                # 读取 Value (WString 类型: 长度 + 内容)
-                val_len = struct.unpack('<I', f.read(4))[0]
-                val_data = f.read(val_len * 2)
-                
-                # 解密：逐字节取反 (NOT)
-                # 在 Python 中对 0-255 的字节取反等同于与 0xFF 异或
-                decrypted_val = bytearray(b ^ 0xFF for b in val_data)
-                value = decrypted_val.decode('utf-16-le')
-                
-                extra_value = ""
-                # 如果是 STRW，则后面还有一个额外的 String
-                if str_tag == ID_STRW_TAG:
-                    ex_len = struct.unpack('<I', f.read(4))[0]
-                    extra_value = f.read(ex_len)
-                
-                labels[label_name] = {
-                    "text": value,
-                    "extra": extra_value
-                }
-            else:
-                # 对应 C++: set_value(name, wstring(), string())
-                labels[label_name] = {"text": "", "extra": ""}
-        return labels
+        return parse_csf(self.read(entry))
 
     def findmix(self, name: str):
         """从当前 mix 中提取嵌套的子 mix 文件，返回一个新的 MixReader 实例"""
@@ -2241,127 +2139,6 @@ class MixReader:
                 d += count
 
 
-
-def load_pal(path):
-    """加载 PAL 调色板文件，返回长度 768 的扁平列表 [r,g,b,r,g,b,...]。
-    
-    PAL 文件格式：256 色 RGB，每色 3 字节，6-bit 深度（只使用低 6 位）。
-    根据 ra2ff.txt 文档：转换为 8-bit 时应左移 2 位（<< 2）。
-    """
-    with open(path, "rb") as f:
-        data = f.read()
-
-    if len(data) != 768:
-        raise ValueError("Invalid palette")
-
-    pal = []
-
-    for v in data:
-        pal.append((v & 63) << 2)
-
-    return pal
-
-
-def load_vpl_from_bytes(data):
-    """从字节数据解析 VPL 文件（与 load_vpl 逻辑相同，但接受 bytes 而非路径）"""
-    import struct
-    if len(data) < 784:
-        raise ValueError(f'Invalid VPL data: expected at least 784 bytes, got {len(data)}')
-    remap_start, remap_end, num_sections, _unknown = struct.unpack_from('<4I', data, 0)
-    pal_offset = 16
-    palette = []
-    for i in range(256):
-        r = data[pal_offset + i * 3]
-        g = data[pal_offset + i * 3 + 1]
-        b = data[pal_offset + i * 3 + 2]
-        palette.append((r, g, b))
-    normal_table = []
-    table_offset = pal_offset + 768
-    for s in range(num_sections):
-        section = []
-        for c in range(256):
-            idx = table_offset + s * 256 + c
-            section.append(data[idx] if idx < len(data) else c)
-        normal_table.append(section)
-    return {
-        'palette': palette,
-        'normal_table': normal_table,
-        'num_sections': num_sections,
-        'remap_start': remap_start,
-        'remap_end': remap_end,
-    }
-
-
-def load_vpl(path):
-    """加载 VPL (Voxel Palette Light) 文件，返回调色板和法线查找表。
-    
-    VPL 文件格式（总计 8976 字节）：
-    - 头部 16 字节：
-        - uint32 remap_start (通常 16)
-        - uint32 remap_end   (通常 31)
-        - uint32 num_sections (通常 32，法线查找表的 section 数量)
-        - uint32 unknown     (填充/保留字段)
-    - 调色板 768 字节：256 色 RGB（每色 3 字节，8-bit 直接值 0-255）
-      注意：与 .pal 文件不同，VPL 的调色板是 8-bit 格式，无需转换
-    - 法线查找表 8192 字节：32 sections × 256 bytes
-      normal_table[section][color_index] → new_color_index
-      用于根据光照方向调整体素颜色（模拟光照明暗）
-    
-    RA2 VXL 渲染的正确流程：
-    1. 用 VPL 调色板（8-bit）作为基础调色板：color_index → RGB
-    2. VPL 的法线查找表用于光照：根据体素的 normal_index 和光照方向，
-       选择 section，将 color_index 映射到同色系但不同亮度的 new_color_index
-    3. 最终用调色板查找 new_color_index 得到光照后的 RGB
-    
-    返回:
-      dict: {
-          'palette': [(r,g,b), ...],  # 256 色，8-bit (0-255)
-          'normal_table': [[int*256]*32],  # 32 个 section，每个 256 字节的查找表
-          'num_sections': int,  # section 数量（通常为 32）
-          'remap_start': int,   # 阵营色起始索引
-          'remap_end': int,     # 阵营色结束索引
-      }
-    """
-    import struct
-
-    with open(path, "rb") as f:
-        data = f.read()
-
-    if len(data) < 784:  # 16 头部 + 768 调色板
-        raise ValueError(f"Invalid VPL file: expected at least 784 bytes, got {len(data)}")
-
-    # 解析 16 字节头部
-    remap_start, remap_end, num_sections, _unknown = struct.unpack_from('<4I', data, 0)
-
-    # 调色板从偏移 16 开始，8-bit RGB 直接值（不需要 6-bit 转换）
-    pal_offset = 16
-    palette = []
-    for i in range(256):
-        r = data[pal_offset + i * 3]
-        g = data[pal_offset + i * 3 + 1]
-        b = data[pal_offset + i * 3 + 2]
-        palette.append((r, g, b))
-
-    # 法线查找表从偏移 784 开始（16 + 768 = 784）
-    normal_table = []
-    table_offset = pal_offset + 768  # 784
-    for s in range(num_sections):
-        section = []
-        for c in range(256):
-            idx = table_offset + s * 256 + c
-            if idx < len(data):
-                section.append(data[idx])
-            else:
-                section.append(c)  # 兜底：不变
-        normal_table.append(section)
-
-    return {
-        'palette': palette,
-        'normal_table': normal_table,
-        'num_sections': num_sections,
-        'remap_start': remap_start,
-        'remap_end': remap_end,
-    }
 
 
 
