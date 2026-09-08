@@ -2595,6 +2595,111 @@ class KanbanniangMixin:
                 h.update(chunk)
         return h.hexdigest()
 
+    @staticmethod
+    def _download_file(url, local_path, timeout=60):
+        """下载 url 到 local_path，成功返回 True；失败删除残留文件并返回 False。"""
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'WAWLauncher/1.0'})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                with open(local_path, 'wb') as f:
+                    while True:
+                        chunk = resp.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        f.write(chunk)
+            return True
+        except Exception as e:
+            log_warning(f'[kanbanniang_mixin.py] _download_file: 下载失败 {url} - {e}')
+            if os.path.exists(local_path):
+                try:
+                    os.remove(local_path)
+                except Exception:
+                    pass
+            return False
+
+    def _start_kbn_tips_downloader(self):
+        """启动后台线程，下载看板娘小贴士文字文件及其中引用的图片。
+
+        首次启动时 ./src/country/kanbanniang.txt 不存在，需从云端下载；
+        txt 每行以 `#` 分隔小贴士文本与图片相对路径（如 ./image/kbn/tips/xxx.jpeg），
+        图片同样需要下载，否则小贴士气泡无法正常展示。
+        下载完成后在主线程重载文字数据，并视看板娘是否已显示决定是否立即弹出一条小贴士。
+        """
+        def _worker():
+            try:
+                tips_txt = self.paths.kbn_text
+                txt_dir = os.path.dirname(tips_txt)
+                if txt_dir:
+                    os.makedirs(txt_dir, exist_ok=True)
+
+                # 1. 文字文件不存在时下载
+                if not os.path.exists(tips_txt):
+                    url = self.paths.kbn_tips_url
+                    log_info(f'[kanbanniang_mixin.py] KbnTipsDownloader: 小贴士文字文件不存在，开始下载: {url}')
+                    if not self._download_file(url, tips_txt):
+                        log_warning('[kanbanniang_mixin.py] KbnTipsDownloader: 小贴士文字文件下载失败')
+                        return
+                    log_info(f'[kanbanniang_mixin.py] KbnTipsDownloader: 小贴士文字文件下载完成: {tips_txt}')
+
+                # 2. 解析文字文件，收集图片相对路径
+                raw = self.read_file(tips_txt, single=False) or []
+                image_paths = []
+                for line in raw:
+                    if '#' in line:
+                        _img = line.split('#', 1)[1].strip()
+                        if _img:
+                            image_paths.append(_img)
+
+                # 3. 下载缺失的图片
+                base_url = self.paths.kbn_tips_image_base_url
+                for img_path in image_paths:
+                    local_path = os.path.normpath(img_path)
+                    if os.path.exists(local_path):
+                        continue
+                    img_dir = os.path.dirname(local_path)
+                    if img_dir:
+                        os.makedirs(img_dir, exist_ok=True)
+                    img_name = os.path.basename(local_path)
+                    img_url = base_url + img_name
+                    log_info(f'[kanbanniang_mixin.py] KbnTipsDownloader: 小贴士图片不存在，开始下载: {img_url}')
+                    self._download_file(img_url, local_path)
+
+                log_info('[kanbanniang_mixin.py] KbnTipsDownloader: 小贴士素材下载检查完成')
+                # 4. 主线程重载文字并视情况显示小贴士
+                QtCore.QTimer.singleShot(0, self._on_kbn_tips_downloaded)
+            except Exception as e:
+                log_error(f'[kanbanniang_mixin.py] KbnTipsDownloader: 下载线程异常 - {e}')
+
+        t = threading.Thread(target=_worker, name='KbnTipsDownloader', daemon=True)
+        t.start()
+        log_info('[kanbanniang_mixin.py] _start_kbn_tips_downloader: 后台下载线程已启动')
+
+    def _on_kbn_tips_downloaded(self):
+        """小贴士素材下载完成后，在主线程重载文字数据并视情况弹出一条。"""
+        try:
+            raw = self.read_file(self.kbn_text_path, single=False)
+            if raw:
+                self.kbn_txt_data = [d.strip('\n') for d in raw if d.strip()]
+                log_info(f'[kanbanniang_mixin.py] _on_kbn_tips_downloaded: 已加载看板娘文字数据，共 {len(self.kbn_txt_data)} 条')
+            self._maybe_show_tips_after_ready()
+        except Exception as e:
+            log_error(f'[kanbanniang_mixin.py] _on_kbn_tips_downloaded: 回调异常 - {e}')
+
+    def _maybe_show_tips_after_ready(self):
+        """看板娘已显示且小贴士文字就绪时，若用户开启小贴士则立即弹出一条。"""
+        if not self.tips_show:
+            return
+        if not self.kbn_txt_data:
+            return
+        if not getattr(self, '_kbn_ready', False):
+            return
+        label = getattr(self, 'kbn_label', None)
+        if label is None or not label.isVisible():
+            return
+        if getattr(self, 'kbn_bubble', None) is None:
+            return
+        self._show_bubble()
+
     def _reinit_kbn_after_download(self):
         """kbn 视频首次下载完成后，在主线程中重新初始化看板娘动画（仅当之前未就绪时触发）"""
         log_info('[kanbanniang_mixin.py] _reinit_kbn_after_download: 开始重新初始化看板娘动画', force=True)
@@ -2663,6 +2768,11 @@ class KanbanniangMixin:
                 if _raw:
                     self.kbn_txt_data = [d.strip('\n') for d in _raw]
                     log_info(f'[kanbanniang_mixin.py] _reinit_kbn_after_download: 已加载看板娘文字数据，共 {len(self.kbn_txt_data)} 条')
+            # 看板娘已显示，若小贴士素材也已就绪，则立即弹出一条（下载完成后无需重启即可看到）
+            try:
+                self._maybe_show_tips_after_ready()
+            except Exception as _te:
+                log_error(f'[kanbanniang_mixin.py] _reinit_kbn_after_download: 弹出小贴士失败 - {_te}')
             # 若风格选择卡片尚未建立（kbn_json 首次下载完成），现在补充创建
             if not getattr(self, '_kbn_style_cards_built', False):
                 log_info('[kanbanniang_mixin.py] _reinit_kbn_after_download: 补充创建风格选择卡片')
@@ -3064,6 +3174,9 @@ class KanbanniangMixin:
 
         # 启动后台线程，检查并下载缺失/损坏的看板娘视频文件
         self._start_kbn_video_downloader()
+
+        # 启动后台线程，检查并下载小贴士文字文件及图片（首次启动时不存在）
+        self._start_kbn_tips_downloader()
 
     def update_basefile(self):
         # 只保存今日签到状态到 user_config（签到天数由云端管理，不再写本地）
