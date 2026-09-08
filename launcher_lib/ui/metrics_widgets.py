@@ -12,6 +12,10 @@ def append_metric_stylesheet(widget, marker, rule):
     if base is None or marker_comment not in current:
         base = current
         widget.setProperty(base_property, base)
+    # Qt accepts bare declarations only when they are the entire stylesheet.
+    # Preserve their implicit universal selector before adding qualified rules.
+    if base.strip() and '{' not in base:
+        base = '* {\n' + base + '\n}'
     widget.setStyleSheet(base + '\n' + marker_comment + '\n' + rule)
     widget.setProperty('visualMetricsManaged', True)
 

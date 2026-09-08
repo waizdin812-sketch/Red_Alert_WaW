@@ -25,7 +25,7 @@ MUSIC_BUTTON_BASE_SIZE = 32  # 音乐控制按钮在缩放前的基础大小。
 # 多人房间延迟探测周期（毫秒）。
 MULTIPLAYER_PING_INTERVAL_MS = 5000
 
-BASE_TODAY_FLAG_W, BASE_TODAY_FLAG_H = 240, 160  # 首页今日旗帜在缩放前的基础大小。
+BASE_TODAY_FLAG_W, BASE_TODAY_FLAG_H = 240, 150  # 首页今日旗帜在缩放前的基础大小。
 
 # Tab 控件的未缩放基准尺寸（逻辑像素）。游戏说明页与检查更新页
 # 使用不同的高度，避免字体、边框和主题 QSS 造成实际显示高度不一致。

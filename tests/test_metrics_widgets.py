@@ -2,9 +2,9 @@ import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 import pytest
-from PyQt5 import QtWidgets
+from PyQt5 import QtCore, QtGui, QtWidgets
 
-from launcher_lib.ui.metrics_widgets import apply_control_metrics
+from launcher_lib.ui.metrics_widgets import append_metric_stylesheet, apply_control_metrics
 from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale
 
 
@@ -47,3 +47,70 @@ def test_control_height_accounts_for_font_and_padding_after_refresh(app):
         button.ensurePolished()
         assert button.height() >= button.minimumSizeHint().height()
         assert button.height() >= metrics.scaled_size(20)
+
+
+@pytest.mark.parametrize('qualified', [False, True])
+def test_metric_style_preserves_theme_replacement_and_rendered_font(app, qualified):
+    label = QtWidgets.QLabel('Sample')
+    label.setObjectName('sample')
+    for color in ('#ff0000', '#5e5e5e'):
+        base = 'font: bold 12pt "Arial"; color: %s;' % color
+        label.setStyleSheet('QLabel { %s }' % base if qualified else base)
+        for size in (6, 18, 12, 12):
+            append_metric_stylesheet(label, 'test-metrics',
+                                     '#sample { font-size: %spt; }' % size)
+            label.ensurePolished()
+            assert label.font().pointSizeF() == pytest.approx(size)
+            assert label.font().bold()
+            assert label.font().family() == 'Arial'
+            assert label.palette().color(QtGui.QPalette.WindowText).name() == color
+            assert label.styleSheet().count('/* test-metrics */') == 1
+
+
+def test_all_twenty_page_labels_keep_original_styles_when_scaled(app):
+    from launcher_lib.ui.demo128 import Ui_MainWindow
+    from launcher_lib.ui.sponsor_page import SponsorPageController
+    from launcher_lib.ui.today_page import TodayPageController
+    from launcher_lib.ui.update_game import create_embeddable_widget
+
+    window = QtWidgets.QMainWindow()
+    ui = Ui_MainWindow()
+    ui.setupUi(window)
+    container, update = create_embeddable_widget()
+    today = TodayPageController(ui)
+    sponsor = SponsorPageController(ui)
+    groups = [
+        (update, [(label, size) for size, labels in update._metric_labels.items()
+                  for label in labels]),
+        (today, [(getattr(ui, name), size)
+                 for size, names in today.LABEL_SPECS.items() for name in names]),
+        (sponsor, [(ui.label_17, 24)]),
+    ]
+    originals = {}
+    for _, labels in groups:
+        for label, _ in labels:
+            label.ensurePolished()
+            originals[label] = (QtGui.QFont(label.font()),
+                                label.palette().color(QtGui.QPalette.WindowText),
+                                label.text())
+    assert len(originals) == 20
+    warnings = []
+    previous = QtCore.qInstallMessageHandler(lambda kind, context, message: warnings.append(message))
+    try:
+        for factor in (1, 0.5, 1.5, 1, 1):
+            metrics = ThemeMetrics(VisualScale(1600 / 1.5 * factor))
+            for controller, labels in groups:
+                controller.apply_visual_metrics(metrics)
+                for label, size in labels:
+                    label.ensurePolished()
+                    font, color, text = originals[label]
+                    assert label.font().pointSizeF() == pytest.approx(size * factor)
+                    assert label.font().family() == font.family()
+                    assert label.font().weight() == font.weight()
+                    assert label.palette().color(QtGui.QPalette.WindowText) == color
+                    assert label.text() == text
+        assert not [message for message in warnings if 'Could not parse stylesheet' in message]
+    finally:
+        QtCore.qInstallMessageHandler(previous)
+        window.close()
+        container.close()

@@ -16,7 +16,8 @@ logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s %(levelname)s %(message)s',
                     datefmt='%Y-%m-%d %H:%M:%S',  # 返回2016/05/26 03:12:56 PM
                     filename='报错文档.txt',
-                    filemode='w' #默认为a
+                    filemode='w',  # 默认为 a
+                    encoding='utf-8'
                     )
 
 import traceback

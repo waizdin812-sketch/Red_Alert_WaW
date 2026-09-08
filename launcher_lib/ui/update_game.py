@@ -8,7 +8,7 @@
 
 from PyQt5 import QtCore, QtGui, QtWidgets
 from launcher_lib.core.config import UPDATE_GAME_TAB_BASE_WIDTH, UPDATE_GAME_TAB_BASE_HEIGHT
-from launcher_lib.ui.metrics_widgets import apply_control_metrics
+from launcher_lib.ui.metrics_widgets import append_metric_stylesheet, apply_control_metrics
 
 
 class Ui_MainWindow(object):
@@ -413,14 +413,7 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
 
     @staticmethod
     def _append_metric_style(widget, rule):
-        marker = '/* task-a-metrics */'
-        current = widget.styleSheet() or ''
-        base = widget.property('taskABaseStyle')
-        if base is None or marker not in current:
-            base = current
-            widget.setProperty('taskABaseStyle', base)
-        widget.setStyleSheet(base + '\n' + marker + '\n' + rule)
-        widget.setProperty('visualMetricsManaged', True)
+        append_metric_stylesheet(widget, 'task-a-metrics', rule)
 
     def apply_visual_metrics(self, metrics):
         self._theme_metrics = metrics
