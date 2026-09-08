@@ -114,3 +114,22 @@ def test_all_twenty_page_labels_keep_original_styles_when_scaled(app):
         QtCore.qInstallMessageHandler(previous)
         window.close()
         container.close()
+
+
+@pytest.mark.parametrize('factor', [0.5, 1.0, 1.5])
+def test_today_flags_use_configured_base_dimensions(app, factor):
+    from launcher_lib.core.config import BASE_TODAY_FLAG_H, BASE_TODAY_FLAG_W
+    from launcher_lib.ui.demo128 import Ui_MainWindow
+    from launcher_lib.ui.today_page import TodayPageController
+
+    window = QtWidgets.QMainWindow()
+    ui = Ui_MainWindow()
+    ui.setupUi(window)
+    metrics = ThemeMetrics(VisualScale(1600 / 1.5 * factor))
+    TodayPageController(ui).apply_visual_metrics(metrics)
+
+    for flag in (ui.graphicsView, ui.graphicsView_2):
+        assert flag.minimumHeight() == metrics.scaled_size(BASE_TODAY_FLAG_H)
+        assert flag.maximumHeight() == metrics.scaled_size(BASE_TODAY_FLAG_H)
+        assert flag.maximumWidth() == metrics.scaled_size(BASE_TODAY_FLAG_W)
+    window.close()

@@ -4,6 +4,7 @@ import re
 
 from PyQt5 import QtWidgets
 
+from launcher_lib.core.config import BASE_TODAY_FLAG_H, BASE_TODAY_FLAG_W
 from launcher_lib.ui.metrics_widgets import (
     append_metric_stylesheet,
     apply_control_metrics,
@@ -48,8 +49,8 @@ class TodayPageController:
             if layout is not None:
                 apply_page_layout_metrics(layout, metrics, margin=6, spacing=6)
 
-        flag_width = metrics.scaled_size(280)
-        flag_height = metrics.scaled_size(210)
+        flag_width = metrics.scaled_size(BASE_TODAY_FLAG_W)
+        flag_height = metrics.scaled_size(BASE_TODAY_FLAG_H)
         for flag in (self.ui.graphicsView, self.ui.graphicsView_2):
             flag.setMinimumSize(0, flag_height)
             flag.setMaximumSize(flag_width, flag_height)
