@@ -431,6 +431,11 @@ def render_vxl(vxl_result, limb_index='all',
         c, s = math.cos(rad), math.sin(rad)
         return [[c,s,0,0],[-s,c,0,0],[0,0,1,0],[0,0,0,1]]
 
+    def _build_rotation_x(angle_deg):
+        rad = math.radians(angle_deg)
+        c, s = math.cos(rad), math.sin(rad)
+        return [[1,0,0,0],[0,c,s,0],[0,-s,c,0],[0,0,0,1]]
+
     def _build_base_matrix(hva_matrix, scale_vec, tailer_scale):
         """构建 base 矩阵（来自 gdi.cpp）
         base.m[row][col] = matrix._data[col][row] (前3x3)
@@ -643,8 +648,14 @@ def render_vxl(vxl_result, limb_index='all',
     W = canvas_size
     H = canvas_size
 
-    # 世界矩阵 = 旋转矩阵
+    # Keep the historical isometric view when elevation is omitted.  The
+    # interactive model viewer supplies elevation to orbit above/below the
+    # model; rotating the model around its origin is equivalent to orbiting
+    # an orthographic camera around the same center.
     world = _build_rotation_z(rotation_deg)
+    if elevation is not None:
+        pitch = max(-75.0, min(75.0, float(elevation)))
+        world = _mat4x4_multiply(world, _build_rotation_x(pitch))
     # RA2's voxel renderer gives the barrel a small local elevation.  The
     # barrel is the final attached part (body -> turret -> barrel); keep
     # this rotation local so its HVA placement remains unchanged.
@@ -894,4 +905,3 @@ def render_vxl(vxl_result, limb_index='all',
     cropped[bg_mask, 3] = 0
 
     return Image.fromarray(cropped, 'RGBA')
-
