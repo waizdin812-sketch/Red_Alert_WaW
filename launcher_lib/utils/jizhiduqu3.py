@@ -1378,9 +1378,9 @@ class GameMemoryReader:
         time_address = self.pm.base_address + 0x68ED84
         return self.pm.read_int(time_address)
 
-    def get_current_game_info_v2(self, name_mapping=None, kill_monitor=None, death_hook=None,
+    def get_current_game_info_v2(self, name_mapping=None,
                                  rulesmd_value=None, artmd_value=None,
-                                 death_hook_all_units=False, direct_kill_hook=None):
+                                 direct_kill_hook=None):
         """获取当前时刻的游戏快照
         
         返回当前时间点下场上所有单位的实时状态，包括血量、星级、击杀价值等。
@@ -1388,7 +1388,6 @@ class GameMemoryReader:
         
         参数:
             name_mapping: 单位ID到中文名称的映射表（由 helpers.get_unit_name_mapping 生成）
-            kill_monitor: KillValueMonitor 实例（可选，用于注册新单位和轮询击杀事件）
             rulesmd_value: 已解析的 rulesmd 字典（可选，传入后会从文件读取武器信息，更准确且不依赖内存地址）
         
         返回:
@@ -1418,11 +1417,6 @@ class GameMemoryReader:
         all_players_address = self.get_player_AI_address()
         if all_players_address is None:
             return None
-
-        # ── 轮询击杀事件（如果有监控器的话） ──
-        new_kill_events = []
-        if kill_monitor is not None:
-            new_kill_events = kill_monitor.poll_events()
 
         # 判断是否联机模式
         is_lan = self.is_lan_game()
@@ -1494,36 +1488,9 @@ class GameMemoryReader:
                 })
 
         death_events = []
-        if death_hook is not None and getattr(death_hook, 'installed', False):
-            # Keep the shellcode's proximity fallback limited to units that can
-            # actually cause unattributed damage. Direct kills are recorded by
-            # address regardless of this table.
-            hook_units = []
-            for unit in infantry_list + vehicle_list + aircraft_list + building_list:
-                if not death_hook_all_units and not (
-                        unit.get('has_radiation_weapon') or unit.get('has_anim_damage_weapon')):
-                    continue
-                try:
-                    x = self.pm.read_int(unit['address'] + 0x9C)
-                    y = self.pm.read_int(unit['address'] + 0xA0)
-                    hook_units.append((unit['address'], x, y))
-                except Exception:
-                    continue
-            death_hook.update_units(hook_units)
-            death_events = death_hook.poll_events()
 
-        # The veterancy hook and death hook run at different game call sites.
-        # A kill-value event can therefore arrive one snapshot before its
-        # victim-address event. Keep both sides briefly so ordering does not
-        # permanently turn a resolvable kill into "unknown".
+        # The direct kill hook runs at a different game call site.
         kill_events = list(self._timeline_pending_kills)
-        kill_events.extend((event, current_time, 0) for event in new_kill_events)
-        # The two hooks run from different game call sites.  In practice the
-        # death hook can lag the veterancy event by several polling cycles
-        # (especially when the game processes a burst of deaths), so a two
-        # cycle cache is too short and permanently turns valid victims into
-        # "unknown".  Keep entries for roughly five seconds at the normal
-        # 0.2s polling interval; stale entries are still bounded and dropped.
         timeline_event_cache_cycles = 25
         pending_deaths = [
             (event, age + 1)
@@ -1550,11 +1517,6 @@ class GameMemoryReader:
         }
         previous_units = self._timeline_unit_registry
         registered_by_address = {}
-        if kill_monitor is not None:
-            registered_by_address = {
-                stats.get('unit_address'): stats
-                for stats in kill_monitor.get_all_stats().values()
-            }
         last_attacker_index = {}
         if kill_events and self.pm is not None:
             for unit in unit_by_address.values():
@@ -1687,32 +1649,16 @@ class GameMemoryReader:
             for address, unit in unit_by_address.items()
         })
 
-        # ── 注册新单位到击杀监控器 ──
-        if kill_monitor is not None:
-            registered = kill_monitor.get_registered_addresses()
-            for unit in infantry_list + vehicle_list:
-                if unit['address'] not in registered:
-                    kill_monitor.register_unit(
-                        unit['address'], unit['cost'],
-                        unit_name=unit['name'], unit_type=unit['type']
-                    )
-
         # ── 辅助函数：获取单个单位的击杀价值 ──
         VETERANCY_OFFSET = 0x150
         def get_kill_value(unit):
             """获取单位的真实击杀价值
             
-            优先从 KillValueMonitor 中获取（Hook 记录的真实累计值，不受3星截断影响），
-            如果没有 monitor 则 fallback 到从内存读取经验值计算（会受截断影响）。
+            如果没有 direct_kill_hook 则 fallback 到从内存读取经验值计算（会受截断影响）。
             """
-            # 优先从 KillValueMonitor 获取真实击杀价值
             if direct_kill_hook is not None and getattr(direct_kill_hook, 'installed', False):
                 return round(self._direct_kill_totals.get(unit.get('address'), 0))
-            if kill_monitor is not None:
-                unit_stats = kill_monitor.get_unit_stats(unit['address'])
-                if unit_stats is not None:
-                    return round(unit_stats['total_kill_value'])
-            
+
             # fallback：从内存读取经验值（注意：3星后会被截断为2.0）
             VETERAN_RATIO = 3
             try:
