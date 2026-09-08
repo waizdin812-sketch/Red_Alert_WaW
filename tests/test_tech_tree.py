@@ -1,0 +1,167 @@
+import os
+from pathlib import Path
+from types import SimpleNamespace
+
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+
+from PyQt5 import QtWidgets
+import pytest
+
+from launcher_lib.ui.tech_tree_model import country_tree
+
+
+def test_country_limits_and_prerequisite_reachability():
+    rules = {'countries': {'0': 'usa', '1': 'russia'},
+             'sides': {'gdi': 'usa', 'nod': 'russia'},
+             'general': {'prerequisitefactory': 'afactory,sfactory'},
+             'buildingtypes': {str(i): uid for i, uid in enumerate(
+                 ('ayard', 'syard', 'afactory', 'sfactory', 'cycle1', 'cycle2'))},
+             'vehicletypes': {str(i): uid for i, uid in enumerate(
+                 ('common', 'exclusive', 'forbidden', 'enemy', 'locked'))}}
+    rules.update({uid: {'owner': 'usa,russia', 'techlevel': '1'}
+                  for kind in ('buildingtypes', 'vehicletypes') for uid in rules[kind].values()})
+    rules['ayard'].update(owner='usa', techlevel='-1', constructionyard='yes')
+    rules['syard'].update(owner='russia', techlevel='-1', constructionyard='yes')
+    rules['afactory']['prerequisite'] = 'ayard'
+    rules['sfactory']['prerequisite'] = 'syard'
+    rules['common']['prerequisite'] = 'factory'
+    rules['exclusive']['requiredhouses'] = 'russia'
+    rules['forbidden']['forbiddenhouses'] = 'usa'
+    rules['enemy']['prerequisite'] = 'sfactory'
+    rules['locked']['prerequisite'] = 'unitlock'
+    rules['cycle1']['prerequisite'] = 'cycle2'
+    rules['cycle2']['prerequisite'] = 'cycle1'
+    ids = {uid for uid, _, _ in country_tree(rules, 'usa')}
+    assert ids == {'afactory', 'common'}
+    rules['common']['deploysinto'] = 'sfactory'
+    assert 'enemy' in {uid for uid, _, _ in country_tree(rules, 'usa')}
+
+
+def test_real_game_icons_countries_and_database_details(tmp_path, caplog):
+    from tools.tech_tree_viewer import load_game_resources, build_tree, TechTreeWindow
+    from launcher_lib.ui.waw_database import WAWDatabaseWindow, UnitAttributeCard
+    root = Path(__file__).resolve().parents[1]
+    if not (root / 'expandmd99.mix').exists():
+        pytest.skip('Game MIX assets not installed')
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    rules, csf, art, mix95, cameo, cameomd, lang, sequence, pal, vpl = load_game_resources(root)
+    context = SimpleNamespace(rulesmd_value=rules, csf_value=csf, artmd_value=art,
+        mix95=mix95, mix_cameo=cameo, mix_cameomd=cameomd, mix_sequence_list=sequence,
+        unittem_pal=pal, voxels_vpl=vpl, _icon_cache={}, _model_cache={})
+    from launcher_lib.utils.basereader import MixReader
+    from launcher_lib.utils.mix_resources import MixAudioLibrary
+    context.sound_rules = MixReader((root / 'expandmd99.mix').read_bytes()).findini('soundmd.ini')
+    context.audio_library = MixAudioLibrary(lang)
+    loader = lambda uid: WAWDatabaseWindow._get_unit_icon(context, uid)
+    countries = {}
+    for country in rules['countries'].values():
+        if country in ('neutral', 'special'):
+            continue
+        tree = build_tree(rules, country, csf)
+        countries[country] = {uid for row in tree.values() for cell in row for uid, _, _ in cell}
+        assert countries[country], country
+        for uid in countries[country]:
+            info = rules[uid]
+            assert country not in info.get('forbiddenhouses', '').split(',')
+            assert not info.get('requiredhouses') or country in info['requiredhouses'].split(',')
+    assert countries['americans'] != countries['russians']
+    assert 'gapowr' in countries['americans']
+    assert 'napowr' not in countries['americans']
+    assert loader('gapowr') is not None
+    window = TechTreeWindow(rules, csf, flags=str(root / 'image/flag'),
+                            icon_loader=loader, database_context=context)
+    window.show()
+    app.processEvents()
+    window.grab().save(str(tmp_path / 'tree.png'))
+    window.open_detail('gapowr')
+    app.processEvents()
+    assert isinstance(window.detail.card, UnitAttributeCard)
+    assert window.pages.currentWidget() is window.detail
+    window.grab().save(str(tmp_path / 'detail.png'))
+    window.open_detail('ae1')
+    app.processEvents()
+    media = window.detail.media
+    assert 'walk' in media.actions
+    media.action.setCurrentText('walk')
+    assert len(media.frames) == 6
+    first = media.frames[0]
+    media.direction.setCurrentIndex(1)
+    assert media.frames[0] == first + 6
+    media.advance()
+    assert media.position.value() == 1
+    assert not media.preview.pixmap().isNull()
+    assert media.sounds.count() > 1
+    sample = media.sounds.currentData()
+    assert context.audio_library.wav_bytes(sample).startswith(b'RIFF')
+    media.play_sound()
+    assert Path(media.buffer.fileName()).read_bytes().startswith(b'RIFF')
+    from PyQt5.QtTest import QTest
+    from PyQt5.QtMultimedia import QMediaPlayer
+    QTest.qWait(400)
+    assert media.player.error() == QMediaPlayer.NoError, media.player.errorString()
+    assert media.player.duration() > 0
+    media.toggle()
+    assert media.timer.isActive()
+    assert window.detail.card.findChildren(QtWidgets.QTableWidget)
+    window.grab().save(str(tmp_path / 'infantry.png'))
+    window.resize(760, 600)
+    app.processEvents()
+    window.grab().save(str(tmp_path / 'narrow.png'))
+    window.country.setCurrentIndex(8)
+    assert window.pages.currentWidget() is window.tree_page
+    assert not media.timer.isActive()
+    window.open_detail('atg')
+    app.processEvents()
+    from PyQt5 import QtCore, QtGui
+    viewer = media.vxl_view
+    assert media.has_vxl
+    assert not media.animation_controls.isVisible()
+    assert not media.position.isVisible()
+    assert not viewer.pixmap.isNull()
+    original = viewer.pixmap.toImage()
+    QTest.mousePress(viewer, QtCore.Qt.LeftButton, pos=QtCore.QPoint(100, 100))
+    event = QtGui.QMouseEvent(QtCore.QEvent.MouseMove, QtCore.QPointF(170, 130),
+                             QtCore.Qt.NoButton, QtCore.Qt.LeftButton, QtCore.Qt.NoModifier)
+    app.sendEvent(viewer, event)
+    QTest.mouseRelease(viewer, QtCore.Qt.LeftButton, pos=QtCore.QPoint(170, 130))
+    QTest.qWait(100)
+    assert viewer.yaw == 49
+    assert viewer.pitch == 15
+    assert viewer.pixmap.toImage() != original
+    wheel = QtGui.QWheelEvent(QtCore.QPointF(100, 100), QtCore.QPointF(100, 100),
+        QtCore.QPoint(), QtCore.QPoint(0, 120), QtCore.Qt.NoButton,
+        QtCore.Qt.NoModifier, QtCore.Qt.NoScrollPhase, False)
+    app.sendEvent(viewer, wheel)
+    assert viewer.zoom > 1
+    window.grab().save(str(tmp_path / 'vxl-narrow.png'))
+    window.resize(1180, 760)
+    app.processEvents()
+    window.grab().save(str(tmp_path / 'vxl.png'))
+    QTest.mouseDClick(viewer, QtCore.Qt.LeftButton)
+    assert viewer.yaw == viewer.pitch == 0
+    assert viewer.zoom == 1
+    window.open_detail('ae1')
+    assert not viewer.isVisible()
+    assert media.animation_controls.isVisible()
+    window.close()
+    assert 'cameo.pal 未加载' not in caplog.text
+    assert "has no attribute 'render_vxl'" not in caplog.text
+
+
+def test_vxl_facade_delegates_to_renderer(monkeypatch):
+    from launcher_lib.utils.basereader import MixReader
+    from launcher_lib.utils.render.vxl_render import VxlRenderer
+    assert callable(VxlRenderer.render_vxl)
+    assert callable(VxlRenderer.render_vxl_fast)
+    assert callable(VxlRenderer.preload_vxl_files)
+    sentinel = object()
+    monkeypatch.setattr(VxlRenderer, 'render_vxl', staticmethod(lambda *a, **k: sentinel))
+    assert MixReader.render_vxl({}) is sentinel
+
+
+def test_shp_sequence_bounds():
+    from launcher_lib.ui.tech_tree_media import sequence_frames
+    assert sequence_frames('8,6,6', 2, 100) == list(range(20, 26))
+    assert sequence_frames('8,6,6', 2, 22) == []
+    assert sequence_frames('0,0,0', 0, 100) == []
+    assert sequence_frames('bad', 0, 100) == []
