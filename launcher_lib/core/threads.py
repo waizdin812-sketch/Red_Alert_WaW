@@ -30,9 +30,6 @@ from launcher_lib.core.logger import log_info, log_error, log_warning
 from launcher_lib.utils.jizhiduqu3 import (
     GameMemoryReader
 )
-from launcher_lib.utils.track_kill_value_hook3 import (
-    get_process_id, PROCESS_ALL_ACCESS
-)
 from launcher_lib.utils.direct_kill_hook import DirectKillHook
 from launcher_lib.utils.score_breakdown_monitor import ScoreLedgerHook
 import ctypes
@@ -585,7 +582,8 @@ class GameDetectThread(QThread):
         log_info('[threads.py] initializing DirectKillHook')
         try:
             exe_name = window.paths.gamemd_exe if window else 'gamemd.exe'
-            pid = get_process_id(exe_name)
+            PROCESS_ALL_ACCESS = 0x1F0FFF
+            pid = self.gamemory_reader.get_process_id(exe_name)
             if pid is None:
                 logging.error(f'[DirectKillHook] process not found: {exe_name}')
                 return False

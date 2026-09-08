@@ -171,6 +171,47 @@ class GameMemoryReader:
 
         return [p.pid for p in killed_procs]
 
+    @staticmethod
+    def get_process_id(process_name):
+        """通过进程名获取 PID（使用 CreateToolhelp32Snapshot 快照遍历）。
+
+        返回找到的第一个匹配进程的 PID（int），未找到返回 None。
+        """
+        PROCESS_ALL_ACCESS = 0x1F0FFF  # noqa: F841（供调用方参考）
+        TH32CS_SNAPPROCESS = 0x00000002
+
+        class _PROCESSENTRY32(ctypes.Structure):
+            _fields_ = [
+                ('dwSize',             ctypes.c_ulong),
+                ('cntUsage',           ctypes.c_ulong),
+                ('th32ProcessID',      ctypes.c_ulong),
+                ('th32DefaultHeapID',  ctypes.POINTER(ctypes.c_ulong)),
+                ('th32ModuleID',       ctypes.c_ulong),
+                ('cntThreads',         ctypes.c_ulong),
+                ('th32ParentProcessID',ctypes.c_ulong),
+                ('pcPriClassBase',     ctypes.c_long),
+                ('dwFlags',            ctypes.c_ulong),
+                ('szExeFile',          ctypes.c_char * 260),
+            ]
+
+        kernel32 = ctypes.windll.kernel32
+        snapshot = kernel32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
+        if snapshot == -1:
+            return None
+        try:
+            pe = _PROCESSENTRY32()
+            pe.dwSize = ctypes.sizeof(_PROCESSENTRY32)
+            if kernel32.Process32First(snapshot, ctypes.byref(pe)):
+                while True:
+                    name = pe.szExeFile.decode('utf-8', errors='ignore').lower()
+                    if name == process_name.lower():
+                        return pe.th32ProcessID
+                    if not kernel32.Process32Next(snapshot, ctypes.byref(pe)):
+                        break
+        finally:
+            kernel32.CloseHandle(snapshot)
+        return None
+
     def _attach_process(self):
         """连接游戏进程，先用 psutil 筛出状态正常的 PID，再用 PID 直接连接。
         

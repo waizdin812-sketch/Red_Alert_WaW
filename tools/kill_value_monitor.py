@@ -13,7 +13,7 @@ import time
 # 将项目根目录加入 sys.path，使 launcher_lib 可被导入
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-from launcher_lib.utils.track_kill_value_hook3 import (
+from track_kill_value_hook3 import (
     KillValueMonitor, DeathHook, get_process_id, read_mem, read_float,
     get_rank_name, VETERANCY_OFFSET, PROCESS_ALL_ACCESS,
 )
