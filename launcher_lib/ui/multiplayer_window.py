@@ -622,7 +622,13 @@ class MultiPlayerWindow(QWidget):
 
         # 构建地图列表
         self.map_list = self._build_map_list()
-        self.country_list = ['随机'] + list(self.country_mapping.keys())
+        # Communist International is a hidden/random-only faction, matching
+        # the single-player country selector. Keep it in the random pool but
+        # omit it from manually editable room combo boxes.
+        self._random_country_names = list(self.country_mapping.keys())
+        self.country_list = ['随机'] + [
+            name for name in self._random_country_names if name != '共产国际'
+        ]
 
         # 音效播放器池（每个音效4个播放器轮换，避免mp3解码延迟导致音效丢失）
         # 音效1=下拉框, 2=地图列表, 3=单选框, 4=slider, 5=按钮
@@ -4356,7 +4362,8 @@ class MultiPlayerWindow(QWidget):
             for idx, config in enumerate(participant_configs):
                 country_name = config.get('country', '随机')
                 if country_name == '随机':
-                    cid = random.randint(0, len(self.country_list) - 2)
+                    random_name = random.choice(self._random_country_names)
+                    cid = int(self.country_mapping.get(random_name, {}).get('id', 0))
                 else:
                     try:
                         cid = int(self.country_mapping.get(country_name, {}).get('id', 0))
