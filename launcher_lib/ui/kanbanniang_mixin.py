@@ -1146,7 +1146,7 @@ class KanbanniangMixin:
 
         layout_create.addWidget(QLabel('您的昵称：'))
         nickname_input = QLineEdit()
-        nickname_input.setPlaceholderText('请输入昵称（英文字母+数字+下划线，2~16位）')
+        nickname_input.setPlaceholderText('请输入昵称（英文字母+数字+下划线+中划线，1~16位）')
         layout_create.addWidget(nickname_input)
         nickname_hint = QLabel('⚠️ 昵称只能包含英文字母、数字和下划线，注册后暂不可修改')
         nickname_hint.setObjectName('hint')
@@ -1192,7 +1192,7 @@ class KanbanniangMixin:
         def _check_create_inputs():
             qq_ok = qq_input.text().strip().isdigit() and len(qq_input.text().strip()) >= 5
             nick = nickname_input.text().strip()
-            nick_ok = bool(_re.match(r'^[A-Za-z0-9_]{2,16}$', nick))
+            nick_ok = bool(_re.match(r'^[A-Za-z0-9_-]{1,16}$', nick))
             code_ok = bool(_re.match(r'^\d{6}$', verify_code_input.text().strip()))
             btn_create.setEnabled(qq_ok and nick_ok and code_ok)
             # 获取验证码按钮：QQ号合法且当前没在倒计时中才启用
@@ -1414,9 +1414,9 @@ class KanbanniangMixin:
                 return
             import re as _re2
             nickname = nickname_input.text().strip()
-            if not _re2.match(r'^[A-Za-z0-9_]{2,16}$', nickname):
+            if not _re2.match(r'^[A-Za-z0-9_-]{1,16}$', nickname):
                 result_label.setStyleSheet('color: #ff8888;')
-                result_label.setText('❌ 昵称格式不正确，只能包含英文字母、数字和下划线（2~16位）')
+                result_label.setText('❌ 昵称格式不正确，只能包含英文字母、数字、下划线和中划线（1~16位）')
                 return
 
             # 邮箱验证码校验

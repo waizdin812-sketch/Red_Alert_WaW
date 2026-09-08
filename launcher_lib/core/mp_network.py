@@ -595,7 +595,7 @@ class RoomServer(QThread):
         if not isinstance(player_id, str) or not re.fullmatch(r'client_[0-9a-f]{32}', player_id):
             return '玩家身份无效'
         name = message.get('player_name', '')
-        if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9_]{2,16}', name):
+        if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,16}', name):
             return '玩家昵称无效，请先完成注册'
         return None
 

@@ -55,6 +55,16 @@ class RoomAdmissionTests(unittest.TestCase):
             'player_id': 'client_' + 'a' * 32,
             'player_name': 'Player_01',
         }))
+        self.assertIsNone(RoomServer._join_request_error({
+            'protocol_version': 2,
+            'player_id': 'client_' + 'b' * 32,
+            'player_name': 'Player-01',
+        }))
+        self.assertIsNone(RoomServer._join_request_error({
+            'protocol_version': 2,
+            'player_id': 'client_' + 'c' * 32,
+            'player_name': 'X',
+        }))
         self.assertIn('版本', RoomServer._join_request_error({
             'protocol_version': 1,
             'player_id': 'client_' + 'a' * 32,
