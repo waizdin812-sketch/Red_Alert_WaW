@@ -54,6 +54,7 @@ from launcher_lib.core.config import (
     MIX_UI_SLIDER_GRIP_PCX,
     MIX_UI_SOUND_FALLBACK_FILES,
     MIX_UI_SOUND_NAMES,
+    MULTIPLAYER_PING_INTERVAL_MS,
 )
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, draw_waypoints_on_full_map
@@ -1520,7 +1521,7 @@ class MultiPlayerWindow(QWidget):
         self._init_player_grid_rows()
 
         self._ping_timer = QTimer(self)
-        self._ping_timer.setInterval(3000)
+        self._ping_timer.setInterval(MULTIPLAYER_PING_INTERVAL_MS)
         self._ping_timer.timeout.connect(self._update_all_pings)
         self._ping_result_signal.connect(self._on_ping_result)
         self._cpu_result_signal.connect(self._on_cpu_score)
@@ -3069,9 +3070,21 @@ class MultiPlayerWindow(QWidget):
             if not ip:
                 return -1
             import platform
-            cmd = (['ping', '-n', '1', '-w', '1000', ip] if platform.system() == 'Windows'
+            is_windows = platform.system() == 'Windows'
+            cmd = (['ping', '-n', '1', '-w', '1000', ip] if is_windows
                    else ['ping', '-c', '1', '-W', '1', ip])
-            result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=3)
+            run_kwargs = {
+                'stdout': subprocess.PIPE,
+                'stderr': subprocess.PIPE,
+                'timeout': 3,
+            }
+            if is_windows:
+                # The ping timer runs while the room is open. Without this
+                # flag each probe briefly creates a visible black console
+                # window on Windows.
+                run_kwargs['creationflags'] = getattr(
+                    subprocess, 'CREATE_NO_WINDOW', 0x08000000)
+            result = subprocess.run(cmd, **run_kwargs)
             if result.returncode != 0:
                 return -1
             output = result.stdout.decode('gbk' if platform.system() == 'Windows' else 'utf-8', errors='replace')
