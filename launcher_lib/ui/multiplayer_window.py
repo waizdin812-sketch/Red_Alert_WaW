@@ -1302,8 +1302,10 @@ class MultiPlayerWindow(QWidget):
         数据格式：{ip: {'name': str, 'last_seen': float}}
         """
         self._lobby_players = players_dict
-        logging.info('[MultiPlayerWindow] 在线玩家刷新: connected=%s count=%d my_ip=%s',
-                     self._lobby_connected, len(players_dict), self._my_n2n_ip)
+        state = (bool(self._lobby_connected), len(players_dict), self._my_n2n_ip)
+        if state != getattr(self, '_last_lobby_players_log_state', None):
+            logging.info('[MultiPlayerWindow] 在线玩家状态变化: connected=%s count=%d my_ip=%s', *state)
+            self._last_lobby_players_log_state = state
         # logging.info(f'[MultiPlayerWindow] 大厅玩家更新: {len(players_dict)} 人在线')
         # 只在显示空闲玩家时刷新（选中房间时不刷新）
         current_row = self._room_list_widget.currentRow()
@@ -1798,8 +1800,10 @@ class MultiPlayerWindow(QWidget):
         {host_ip: {'room_name', 'host_name', 'map_name', 'current_players',
                     'max_players', 'host_ip', 'host_port', 'game_status', ...}}
         """
-        logging.info('[MultiPlayerWindow] 房间列表刷新: connected=%s count=%d',
-                     self._lobby_connected, len(rooms_dict or {}))
+        state = (bool(self._lobby_connected), len(rooms_dict or {}))
+        if state != getattr(self, '_last_room_list_log_state', None):
+            logging.info('[MultiPlayerWindow] 房间列表状态变化: connected=%s count=%d', *state)
+            self._last_room_list_log_state = state
         if not self._lobby_connected:
             self._available_rooms.clear()
             self._room_list_widget.clear()
@@ -2086,6 +2090,7 @@ class MultiPlayerWindow(QWidget):
         self._room_client.chat_received.connect(self._on_chat_received)
         self._room_client.kicked.connect(self._on_kicked)
         self._room_client.ready_state_updated.connect(self._on_remote_ready_changed)
+        self._room_client.ready_prompt_received.connect(self._on_ready_prompt_received)
         self._room_client.start()
 
         # 切换到房间页面
@@ -2223,6 +2228,11 @@ class MultiPlayerWindow(QWidget):
             self._room_players[player_id]['ready'] = ready
             self._refresh_player_grid()
             self._update_start_button_state()
+            logging.info('[MP][READY][HOST_UI] player_id=%s ready=%s all_ready=%s start_enabled=%s',
+                         player_id, ready,
+                         all(info.get('ready', False) for pid, info in self._room_players.items()
+                             if pid != self._my_player_id),
+                         self._btn_start_game.isEnabled())
             # 广播准备状态
             if self._room_server:
                 self._room_server.broadcast_to_all({
@@ -2247,12 +2257,10 @@ class MultiPlayerWindow(QWidget):
             self._btn_start_game.setEnabled(False)
             self._btn_start_game.setToolTip("至少需要2名玩家")
             return
-        # 检查所有非房主玩家是否都准备了
-        all_ready = all(
-            info['ready'] for pid, info in self._room_players.items()
-            if pid != self._my_player_id
-        )
-        self._btn_start_game.setEnabled(all_ready)
+        # 房主始终可以点击；真正启动前再检查未准备玩家并提醒他们。
+        all_ready = all(info['ready'] for pid, info in self._room_players.items()
+                        if pid != self._my_player_id)
+        self._btn_start_game.setEnabled(True)
         logging.info(f'[MultiPlayerWindow] 开始按钮状态更新: '
                      f'{len(self._room_players)} 人, all_ready={all_ready}')
         if all_ready:
@@ -2281,8 +2289,20 @@ class MultiPlayerWindow(QWidget):
                 'ip': info.get('ip', ''),  # spawn.ini 直连和语音目标需要虚拟 IP
                 'cpu_score': int(info.get('cpu_score', 0) or 0),
             })
-        self._room_server.broadcast_to_all({'type': 'player_list', 'players': players})
-        logging.info(f'[MultiPlayerWindow] 广播玩家列表: {len(players)} 人')
+        # player_list is the authoritative room snapshot.  Carry the current
+        # slot configuration as well so a client cannot render an older/local
+        # AI layout when settings_sync and player_list arrive in either order.
+        self._room_server.broadcast_to_all({
+            'type': 'player_list',
+            'players': players,
+            'maxplayers': getattr(self, '_current_room_maxplayers', 8),
+            'ai_slots': self._collect_ai_slot_configs(),
+        })
+        logging.info(
+            '[MultiPlayerWindow] 广播玩家列表: %s 人, maxplayers=%s, ai_slots=%s',
+            len(players), getattr(self, '_current_room_maxplayers', 8),
+            len(self._collect_ai_slot_configs()),
+        )
 
     def _on_options_changed(self):
         """房主修改游戏选项（复选框/slider）时广播设置"""
@@ -2389,6 +2409,13 @@ class MultiPlayerWindow(QWidget):
 
     def _on_player_list_received(self, players):
         """收到玩家列表更新"""
+        snapshot = players if isinstance(players, dict) else {}
+        if snapshot:
+            players = snapshot.get('players', [])
+            if snapshot.get('maxplayers') is not None:
+                self._current_room_maxplayers = int(snapshot['maxplayers'])
+            if 'ai_slots' in snapshot:
+                self._ai_slot_configs = snapshot.get('ai_slots') or []
         logging.info(f'[MultiPlayerWindow] 收到玩家列表: {len(players)} 人')
         self._room_players = {}
         for p in players:
@@ -2432,6 +2459,9 @@ class MultiPlayerWindow(QWidget):
             if synced_maxp is not None:
                 self._current_room_maxplayers = synced_maxp
         self._refresh_player_grid()
+        # A complete player snapshot may supersede an earlier ready delta.
+        # Recompute here so the host button always reflects authoritative state.
+        self._update_start_button_state()
 
     def _on_game_starting(self, game_id, spawn_ini_content, map_directives=None):
         """收到游戏准备指令；此阶段不启动游戏进程。"""
@@ -2546,6 +2576,17 @@ class MultiPlayerWindow(QWidget):
                 self._my_ready = bool(ready)
                 self._set_room_controls_readonly(not self._is_host)
             self._refresh_player_grid()
+
+    def _on_ready_prompt_received(self, message):
+        """房主尝试开始但仍有人未准备时，提醒当前客户端。"""
+        if self._is_host or self._my_ready:
+            return
+        self._btn_ready.setStyleSheet(
+            READY_BUTTON_STYLE + ' QPushButton { border: 2px solid #FF5555; }')
+        self._btn_ready.setToolTip(message or '房主提醒您准备')
+        self._add_chat_system_msg(message or '房主提醒您准备')
+        QTimer.singleShot(1500, lambda: self._set_ready_button_style(False)
+                          if not self._my_ready else None)
 
     # ============================================================
     # 房间 UI 操作
@@ -4041,6 +4082,9 @@ class MultiPlayerWindow(QWidget):
 
         # 发送给房主
         if self._room_client:
+            logging.info('[MP][READY][CLIENT_SEND] player_id=%s ready=%s connected=%s',
+                         self._my_player_id, self._my_ready,
+                         self._room_client.isRunning())
             self._room_client.send_ready_state(self._my_ready)
 
     def _on_start_game(self):
@@ -4050,6 +4094,19 @@ class MultiPlayerWindow(QWidget):
 
         logging.info(f'[MultiPlayerWindow] 房主点击开始游戏: '
                      f'共 {len(self._room_players)} 名玩家')
+
+        unready = [info['name'] for pid, info in self._room_players.items()
+                   if pid != self._my_player_id and not info.get('ready', False)]
+        if unready:
+            message = '房主提醒：请先准备后才能开始游戏'
+            if self._room_server:
+                for pid, info in self._room_players.items():
+                    if pid != self._my_player_id and not info.get('ready', False):
+                        self._room_server.send_to_player(pid, {
+                            'type': 'ready_prompt', 'message': message})
+            self._add_chat_system_msg(f"等待准备：{', '.join(unready)}")
+            logging.info('[MP][READY][HOST_PROMPT] unready=%s', unready)
+            return
 
         # 检查地图
         row = self._room_map_list.currentRow()

@@ -505,13 +505,24 @@ class RoomServer(QThread):
                     self.player_config_updated.emit(player_id, config)
                 elif msg_type == 'ready_state':
                     if not self.accepts_room_updates():
+                        logging.warning('[MP][READY][SERVER_DROP] player_id=%s reason=room_not_waiting', player_id)
                         continue
                     ready = msg.get('ready', False)
                     if not self._valid_ready_state(ready):
+                        logging.warning('[MP][READY][SERVER_DROP] player_id=%s reason=invalid_value value=%r', player_id, ready)
                         continue
                     with self._lock:
                         if player_id in self._clients:
                             self._clients[player_id]['ready'] = ready
+                        else:
+                            logging.warning('[MP][READY][SERVER_DROP] player_id=%s reason=unknown_client', player_id)
+                            continue
+                        ready_snapshot = {
+                            pid: info.get('ready', False)
+                            for pid, info in self._clients.items()
+                        }
+                    logging.info('[MP][READY][SERVER_RECEIVE] player_id=%s ready=%s clients=%s',
+                                 player_id, ready, ready_snapshot)
                     self.player_ready_changed.emit(player_id, ready)
                 elif msg_type == 'chat_message':
                     text = msg.get('text', '')
@@ -650,7 +661,9 @@ class RoomClient(QThread):
     connection_failed = pyqtSignal(str)    # 连接失败 (原因)
     disconnected = pyqtSignal()            # 断开连接
     settings_received = pyqtSignal(dict)   # 收到房主设置同步
-    player_list_updated = pyqtSignal(list) # 收到玩家列表更新
+    # Payload is normally the legacy player list; newer servers send a
+    # snapshot dict containing players plus authoritative room slot settings.
+    player_list_updated = pyqtSignal(object) # 收到玩家列表更新
     game_preparing = pyqtSignal(str, str, dict)
     game_launching = pyqtSignal(str)
     game_cancelled = pyqtSignal(str, str)
@@ -658,6 +671,7 @@ class RoomClient(QThread):
     chat_received = pyqtSignal(str, str)   # 聊天消息 (player_name, message)
     kicked = pyqtSignal(str)               # 被踢出 (原因)
     ready_state_updated = pyqtSignal(str, bool)  # 其他玩家准备状态变更
+    ready_prompt_received = pyqtSignal(str)      # 房主提醒客户端准备
 
     def __init__(self, host_ip, host_port=TCP_ROOM_PORT, player_id='', player_name='', my_ip='', parent=None):
         super().__init__(parent)
@@ -727,7 +741,14 @@ class RoomClient(QThread):
                 if msg_type == 'settings_sync':
                     self.settings_received.emit(msg.get('settings', {}))
                 elif msg_type == 'player_list':
-                    self.player_list_updated.emit(msg.get('players', []))
+                    if 'ai_slots' in msg or 'maxplayers' in msg:
+                        self.player_list_updated.emit({
+                            'players': msg.get('players', []),
+                            'ai_slots': msg.get('ai_slots', []),
+                            'maxplayers': msg.get('maxplayers'),
+                        })
+                    else:
+                        self.player_list_updated.emit(msg.get('players', []))
                 elif msg_type == 'game_prepare':
                     self._dispatch_message(msg)
                 elif msg_type == 'game_launch':
@@ -743,6 +764,8 @@ class RoomClient(QThread):
                     break
                 elif msg_type == 'ready_broadcast':
                     self.ready_state_updated.emit(msg.get('player_id', ''), msg.get('ready', False))
+                elif msg_type == 'ready_prompt':
+                    self.ready_prompt_received.emit(msg.get('message', '房主提醒您准备'))
                 elif msg_type == 'heartbeat_ack':
                     pass
 
@@ -790,7 +813,12 @@ class RoomClient(QThread):
     def send_ready_state(self, ready):
         """发送准备状态"""
         if self._sock:
-            self._send({'type': 'ready_state', 'ready': ready})
+            sent = self._send({'type': 'ready_state', 'ready': ready})
+            logging.info('[MP][READY][CLIENT_RESULT] player_id=%s ready=%s sent=%s',
+                         self.player_id, ready, sent)
+        else:
+            logging.warning('[MP][READY][CLIENT_DROP] player_id=%s reason=no_socket ready=%s',
+                            self.player_id, ready)
 
     def send_chat(self, text):
         """发送聊天消息"""
