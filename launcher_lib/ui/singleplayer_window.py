@@ -17,7 +17,7 @@ import zipfile
 from collections import OrderedDict
 from urllib.request import urlretrieve
 
-from PyQt5 import QtCore, QtGui
+from PyQt5 import QtCore, QtGui, QtWidgets
 from PyQt5.QtCore import Qt, pyqtSignal, QSize, QThread, QTimer
 from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QSplitter, QListWidget,
@@ -28,7 +28,6 @@ from PyQt5.QtWidgets import (
     QToolTip, QMenu, QAction, QRadioButton, QStackedWidget
 )
 from PyQt5.QtGui import QPixmap, QImage, QFont, QColor, QPainter, QIcon, QPen, QBrush
-from launcher_lib.ui.metrics_widgets import append_metric_stylesheet, apply_control_metrics
 import subprocess
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, decode_format5, draw_waypoints_on_full_map
@@ -52,16 +51,12 @@ from launcher_lib.core.singleplayer_slots import (
     _singleplayer_ai_capacity,
 )
 from launcher_lib.ui.singleplayer_settings import SinglePlayerSettings
+from launcher_lib.ui.singleplayer_layout import layout_singleplayer
 from launcher_lib.utils.spawn_history import load_spawn_cache, parse_spawn_cache, save_spawn_cache
 
 _translate = QtCore.QCoreApplication.translate
 
 MAIN_BG = "#2b0b0b"
-
-# Default height for participant table combo boxes.  Keep the configuration
-# panel compact so the map preview remains visible below it.
-COMBO_HEIGHT = 34
-
 
 def _map_supports_player_count(entry, player_count):
     """Return whether a map supports the requested player count.
@@ -507,6 +502,7 @@ class CountryDelegate(QStyledItemDelegate):
 
     def paint(self, painter, option, index):
         painter.save()
+        painter.setFont(option.font)
         rect = option.rect
         # background: use highlight for selected/hover states
         try:
@@ -522,7 +518,7 @@ class CountryDelegate(QStyledItemDelegate):
             painter.fillRect(rect, option.palette.base())
 
         # icon (flag)
-        margin = 6
+        margin = max(1, self.icon_size.height() // 5)
         icon_w = self.icon_size.width()
         icon_h = self.icon_size.height()
         icon_x = rect.left() + margin
@@ -553,7 +549,7 @@ class CountryDelegate(QStyledItemDelegate):
 
         # text
         text = index.data(Qt.DisplayRole) or ''
-        text_x = icon_rect.right() + 8
+        text_x = icon_rect.right() + margin
         text_rect = QtCore.QRect(text_x, rect.top(), rect.width() - (text_x - rect.left()) - margin, rect.height())
         # choose text color depending on selection
         if option.state & QStyle.State_Selected:
@@ -567,8 +563,10 @@ class CountryDelegate(QStyledItemDelegate):
 
     def sizeHint(self, option, index):
         fm = option.fontMetrics
-        height = max(self.icon_size.height() + 6, fm.height() + 8)
-        return QSize(150, height)
+        margin = max(1, self.icon_size.height() // 5)
+        height = max(self.icon_size.height(), fm.height()) + 2 * margin
+        width = self.icon_size.width() + fm.horizontalAdvance(str(index.data() or '')) + 4 * margin
+        return QSize(width, height)
 
 
 class StretchBackgroundLabel(QLabel):
@@ -678,101 +676,21 @@ class SinglePlayerWindow(QWidget):
 
     def apply_visual_metrics(self, metrics):
         self._theme_metrics = metrics
-        for button in (getattr(self, '_load_save_btn', None),
-                       getattr(self, 'start_btn', None)):
-            if button is not None:
-                apply_control_metrics(button, metrics, min_width=150,
-                                      base_height=45, base_font=11)
-        settings = getattr(self, '_settings_btn', None)
-        if settings is not None:
-            apply_control_metrics(settings, metrics, min_width=90,
-                                  base_height=34, base_font=11)
-        for combo in (getattr(self, 'mode_filter_combo', None),
-                      getattr(self, 'player_filter_combo', None)):
-            if combo is not None:
-                apply_control_metrics(
-                    combo, metrics, base_font=10,
-                    style_factory=lambda _m, style=self._combo_style: style)
-        map_list = getattr(self, 'map_list_widget', None)
-        if map_list is not None:
-            self._set_metric_font(map_list, metrics, 10)
-            append_metric_stylesheet(
-                map_list, 'singleplayer-list-metrics',
-                'QListWidget { font-size: %.6fpt; padding: %dpx; }' % (
-                    metrics.scaled_font(10), metrics.scaled_spacing(4)))
-        for checkbox in list(getattr(self, 'option_checkboxes', {}).values()) + [
-                getattr(self, '_map_random_cb', None)]:
-            if checkbox is not None:
-                self._set_metric_font(checkbox, metrics, 13 if checkbox is not getattr(self, '_map_random_cb', None) else 11)
-        row_height = metrics.scaled_size(COMBO_HEIGHT)
-        participant = getattr(self, 'participant_container', None)
-        if participant is not None:
-            for combo in participant.findChildren(QComboBox):
-                self._set_metric_font(combo, metrics, 10)
-                combo.setMinimumWidth(0)
-                combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-                combo.setFixedHeight(max(row_height, combo.minimumSizeHint().height()))
-            total_rows = 2 + self.MAX_AI_COUNT
-            self._participant_base_height = total_rows * row_height
-            for row_index in range(total_rows):
-                self.participant_grid.setRowMinimumHeight(
-                    row_index, metrics.scaled_size(COMBO_HEIGHT - 5))
-            participant.setMinimumWidth(0)
-        observer = getattr(self, 'observer_name_label', None)
-        if observer is not None:
-            self._set_metric_font(observer, metrics, 11)
-            observer.setFixedHeight(metrics.scaled_size(COMBO_HEIGHT - 10))
-            self._observer_row.setFixedHeight(observer.height())
-        for value_label in (getattr(self, 'speed_value_label', None),
-                            getattr(self, 'funds_value_label', None),
-                            getattr(self, 'troops_value_label', None)):
-            if value_label is not None:
-                self._set_metric_font(value_label, metrics, 11)
-                value_label.setFixedWidth(metrics.scaled_size(60))
-        for label, base_font in ((getattr(self, '_preview_hint_label', None), 8),
-                                 (getattr(self, '_random_map_label', None), 36)):
-            if label is not None:
-                self._set_metric_font(label, metrics, base_font)
-                label.adjustSize()
-        self._sync_participant_area_height()
+        layout_singleplayer(self, self.size())
         for page in (getattr(self, '_random_settings', None),
                      getattr(self, '_save_load_page', None)):
             hook = getattr(page, 'apply_visual_metrics', None)
             if callable(hook):
                 hook(metrics)
-        self.updateGeometry()
-
-    @staticmethod
-    def _set_metric_font(widget, metrics, base_font):
-        font = widget.font()
-        font.setPointSizeF(metrics.scaled_font(base_font))
-        widget.setFont(font)
-        widget.setProperty('visualMetricsManaged', True)
 
     def relayout_for_size(self, size):
         self.setMinimumSize(0, 0)
-        scroll = getattr(self, '_configuration_scroll', None)
-        if scroll is not None:
-            scroll.setMinimumSize(0, 0)
+        layout_singleplayer(self, size)
         for page in (getattr(self, '_random_settings', None),
                      getattr(self, '_save_load_page', None)):
             hook = getattr(page, 'relayout_for_size', None)
             if callable(hook):
                 hook(size)
-        splitter = getattr(self, '_configuration_splitter', None)
-        if splitter is not None:
-            narrow = size.width() < 900
-            splitter.setOrientation(Qt.Vertical if narrow else Qt.Horizontal)
-            if size.height() > 0:
-                first = int(size.height() * (0.48 if narrow else 0.62))
-                splitter.setSizes([first, max(1, size.height() - first)])
-        trailing_margin = 0 if size.width() < 900 else 300
-        observer_layout = getattr(self, '_observer_layout', None)
-        if observer_layout is not None:
-            observer_layout.setContentsMargins(0, 0, trailing_margin, 0)
-        sliders_layout = getattr(self, '_singleplayer_sliders_layout', None)
-        if sliders_layout is not None:
-            sliders_layout.setContentsMargins(0, 0, trailing_margin, 0)
 
     def _background_pixmap(self):
         """Load the MIX lobby background once, retaining the local fallback."""
@@ -1358,6 +1276,7 @@ class SinglePlayerWindow(QWidget):
     def resizeEvent(self, event):
         """窗口尺寸变化时重新按预览控件尺寸缩放地图图片。"""
         super().resizeEvent(event)
+        layout_singleplayer(self, event.size())
         self._rescale_current_preview()
         # 同步随机地图标签大小
         if (hasattr(self, '_random_map_label') and self._random_map_label
@@ -1584,6 +1503,7 @@ class SinglePlayerWindow(QWidget):
 
         # ========== 左侧：地图选择列表 ==========
         left_widget = QWidget()
+        self._map_column = left_widget
         left_widget.setAttribute(Qt.WA_TranslucentBackground)
         left_layout = QVBoxLayout(left_widget)
         left_layout.setContentsMargins(0, 0, 0, 0)
@@ -1697,6 +1617,7 @@ class SinglePlayerWindow(QWidget):
         right_widget = QWidget()
         right_widget.setAttribute(Qt.WA_TranslucentBackground)
         right_layout = QVBoxLayout(right_widget)
+        self._right_layout = right_layout
         right_layout.setContentsMargins(0, 0, 0, 0)
         right_layout.setSpacing(10)
 
@@ -1799,12 +1720,10 @@ class SinglePlayerWindow(QWidget):
         # 使用只读 combo 保留框体外观，同时禁止下拉和隐藏箭头
         self.player_name_combo = ReadOnlyCombo()
         self.player_name_combo.addItem(player_name)
-        self.player_name_combo.setFixedHeight(COMBO_HEIGHT-3)
         combo_style = self._combo_style + "QComboBox::down-arrow{image: none; width:0; height:0;} QComboBox::drop-down{width:0; border:none;}"
         self.player_name_combo.setStyleSheet(combo_style)
         self.first_slot_stack = QStackedWidget()
         self.first_slot_stack.setFrameShape(QFrame.NoFrame)
-        self.first_slot_stack.setFixedHeight(COMBO_HEIGHT)
         self.first_slot_stack.addWidget(self.player_name_combo)
         self.first_ai_slot_combo = SoundComboBox()
         self.first_ai_slot_combo.set_sound_func(self._play_sound)
@@ -1876,17 +1795,6 @@ class SinglePlayerWindow(QWidget):
             row_widgets = self._create_ai_row(i)
             self.ai_rows.append(row_widgets)
 
-        # 固定高度以显示头部 + 玩家 + MAX_AI_COUNT 行（不出现滚动条）
-        row_height = COMBO_HEIGHT
-        total_rows = 1 + 1 + self.MAX_AI_COUNT  # header + player + ai rows
-        self._participant_base_height = total_rows * row_height
-        self.participant_container.setFixedHeight(self._participant_base_height)
-        # Keep every table row reserved even when a map disables an AI slot.
-        # Otherwise Qt can under-report the table's height after a relayout.
-        for row_index in range(total_rows):
-            self.participant_grid.setRowMinimumHeight(
-                row_index, COMBO_HEIGHT - 5)
-
         # 设置每列的伸缩比例（通过调整这些数字可以改变各列的宽度占比）
         # 默认示例：左侧玩家列较窄，国家列稍宽，其余列为默认
         try:
@@ -1903,8 +1811,7 @@ class SinglePlayerWindow(QWidget):
         options_widget = QWidget()
         options_layout = QVBoxLayout(options_widget)
         # 与左侧 combo 视觉对齐，减小上边距使整体高度降低
-        options_layout.setContentsMargins(6, 50, 6, 4)
-        options_layout.setSpacing(12)
+        options_layout.setContentsMargins(0, 0, 0, 0)
 
         # 选项：采用复选框（多选），默认按要求设置
         # 字体样式与左侧combo保持一致（Microsoft YaHei, 11pt, 黄色）
@@ -1967,13 +1874,12 @@ class SinglePlayerWindow(QWidget):
         observer_row.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         observer_layout = QHBoxLayout(observer_row)
         self._observer_layout = observer_layout
-        observer_layout.setContentsMargins(0, 0, 300, 0)
+        observer_layout.setContentsMargins(0, 0, 0, 0)
         observer_layout.setSpacing(8)
         observer_title = QLabel('观察者:')
         observer_title.setStyleSheet('color: #FFD400;')
         observer_title.setFont(QFont('SimSun', 11))
         self.observer_name_label = QLabel('')
-        self.observer_name_label.setFixedHeight(COMBO_HEIGHT - 10)
         self.observer_name_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.observer_name_label.setStyleSheet(
             'QLabel {color: #FFD400; border: 2px solid #550000; '
@@ -1982,7 +1888,6 @@ class SinglePlayerWindow(QWidget):
         self.observer_name_label.setFont(QFont('SimSun', 11))
         observer_layout.addWidget(observer_title)
         observer_layout.addWidget(self.observer_name_label, stretch=1)
-        observer_row.setFixedHeight(self.observer_name_label.height())
         self._observer_row = observer_row
         config_layout.addWidget(observer_row, 0)
 
@@ -1990,7 +1895,7 @@ class SinglePlayerWindow(QWidget):
         sliders_row = QWidget()
         row_layout = QHBoxLayout(sliders_row)
         self._singleplayer_sliders_layout = row_layout
-        row_layout.setContentsMargins(0, 0, 300, 0)
+        row_layout.setContentsMargins(0, 0, 0, 0)
         row_layout.setSpacing(12)
 
         def _make_slider_item(label_text, min_v, max_v, init_v, value_formatter=None):
@@ -2061,12 +1966,13 @@ class SinglePlayerWindow(QWidget):
         # 将统一难度下拉放在玩家选择区下方
         # config_layout.addLayout(ai_header_layout)
 
-        # let the config group size be driven by its contents (no vertical stretch)
+        # Height is assigned from the right-column budget during layout.
         config_group.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         right_layout.addWidget(config_group, 0)
 
         # ------ 右下：地图预览 ------
         preview_group = QGroupBox("地图预览")
+        self._preview_group = preview_group
         preview_group.setFont(QFont("SimSun", 12, QFont.Bold))
         preview_group.setStyleSheet("""
             QGroupBox {
@@ -2197,25 +2103,29 @@ class SinglePlayerWindow(QWidget):
         splitter = QSplitter(Qt.Horizontal)
         splitter.addWidget(left_widget)
         splitter.addWidget(right_widget)
-        # 将左侧地图栏适当调宽：使其更宽以便显示更多内容
-        splitter.setStretchFactor(0, 3)
-        splitter.setStretchFactor(1, 7)
+        splitter.handle(1).setEnabled(False)
+        # The configured ratio is applied on every resize.
+        splitter.setStretchFactor(0, 1)
+        splitter.setStretchFactor(1, 3)
         left_widget.setMinimumWidth(0)
         left_widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         right_widget.setMinimumWidth(0)
         right_widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         splitter.setChildrenCollapsible(False)
         splitter.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        # Region budgets own geometry; content hints must not enlarge columns.
+        left_widget.layout().setSizeConstraint(QtWidgets.QLayout.SetNoConstraint)
+        right_layout.setSizeConstraint(QtWidgets.QLayout.SetNoConstraint)
+        main_layout.setSizeConstraint(QtWidgets.QLayout.SetNoConstraint)
 
         main_layout.addWidget(splitter)
 
-        # 宽度不足时保持配置控件原有可读尺寸，通过滚动访问剩余内容；
-        # 页面本身不再反向撑大嵌入宿主。
+        # Keep the existing viewport wrapper; its content fits without scrolling.
         self._configuration_scroll = QScrollArea()
         self._configuration_scroll.setWidgetResizable(True)
         self._configuration_scroll.setFrameShape(QFrame.NoFrame)
-        self._configuration_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
-        self._configuration_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self._configuration_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self._configuration_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self._configuration_scroll.setMinimumSize(0, 0)
         self._configuration_scroll.setSizePolicy(
             QSizePolicy.Expanding, QSizePolicy.Expanding)
@@ -2226,7 +2136,7 @@ class SinglePlayerWindow(QWidget):
         self._configuration_page = page0
         self._configuration_splitter = splitter
 
-        # 将可滚动的配置内容加入 QStackedWidget
+        # Configuration is the default page.
         self._root_stack.addWidget(self._configuration_scroll)  # index 0
 
         # ====== Page 1: 随机设置页面 ======
@@ -2245,6 +2155,12 @@ class SinglePlayerWindow(QWidget):
         self._save_load_page.game_start_requested.connect(self.game_start_requested.emit)
         self._root_stack.addWidget(self._save_load_page)  # index 2
         self._root_stack.setCurrentIndex(0)
+        self._layout_timer = QTimer(self)
+        self._layout_timer.setSingleShot(True)
+        self._layout_timer.timeout.connect(lambda: layout_singleplayer(self, self.size()))
+        for combo in self.participant_container.findChildren(QComboBox):
+            combo.currentTextChanged.connect(lambda _text: self._layout_timer.start(0))
+        layout_singleplayer(self, self.size())
 
     def _show_save_load_page(self):
         """点击"载入储存游戏"按钮：切换到存档读取页面并刷新列表"""
@@ -2527,56 +2443,8 @@ class SinglePlayerWindow(QWidget):
                 last_bottom > observer_top, preview_height))
 
     def _sync_participant_area_height(self):
-        """Keep the eight-row table tall enough after Qt reapplies styles."""
-        container = getattr(self, 'participant_container', None)
-        grid = getattr(self, 'participant_grid', None)
-        options = getattr(self, '_participant_options_widget', None)
-        horiz = getattr(self, '_participant_horiz', None)
-        if container is None or grid is None or options is None or horiz is None:
-            return
-        for widget in container.findChildren(QWidget):
-            widget.ensurePolished()
-        grid.invalidate()
-        grid.activate()
-        table_height = max(
-            getattr(self, '_participant_base_height', 0),
-            grid.minimumSize().height(),
-            grid.sizeHint().height(),
-        )
-        if table_height <= 0:
-            return
-        if container.height() != table_height:
-            container.setFixedHeight(table_height)
-        required_height = max(
-            table_height,
-            options.minimumSizeHint().height(),
-        )
-        if required_height <= 0:
-            return
-        if horiz.height() != required_height:
-            horiz.setFixedHeight(required_height)
-        participant_scroll = getattr(self, '_participant_scroll', None)
-        if participant_scroll is not None:
-            participant_scroll.setFixedHeight(required_height)
-        parent = horiz.parentWidget()
-        if parent is not None:
-            layout = parent.layout()
-            if layout is not None:
-                layout.invalidate()
-                layout.activate()
-                # Let the right-side layout negotiate the compact config
-                # height with the map preview instead of forcing the parent
-                # widget to its historical (oversized) size hint.
-                layout.setGeometry(parent.rect())
-            parent.updateGeometry()
-            outer_parent = parent.parentWidget()
-            outer_layout = (outer_parent.layout()
-                            if outer_parent is not None else None)
-            if outer_layout is not None:
-                outer_layout.invalidate()
-                outer_layout.activate()
-            QtCore.QCoreApplication.sendPostedEvents(
-                parent, QtCore.QEvent.LayoutRequest)
+        """Reapply the region budget after participant state changes."""
+        layout_singleplayer(self, self.size())
         self._log_participant_geometry('sync')
 
     def _set_ai_count(self, ai_count):
