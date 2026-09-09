@@ -908,6 +908,7 @@ class PlayinfoSystem(QWidget):
             for child in (getattr(self, '_page_stack', None),
                           getattr(self, '_record_page', None),
                           getattr(self, '_record_left_scroll', None),
+                          getattr(self, '_record_left_scroll_content', None),
                           getattr(self, '_record_right_panel', None)):
                 if child is not None:
                     child.setMinimumSize(0, 0)
@@ -944,14 +945,23 @@ class PlayinfoSystem(QWidget):
         splitter = getattr(self, '_record_page', None)
         if splitter is None:
             return
-        narrow = size.width() < 900
-        orientation = Qt.Vertical if narrow else Qt.Horizontal
-        if splitter.orientation() != orientation:
-            splitter.setOrientation(orientation)
-        extent = size.height() if narrow else size.width()
+        # The launcher has a minimum safe desktop size. Keep the dashboard's
+        # overview/detail columns at 1:3 instead of switching their meaning.
+        if splitter.orientation() != Qt.Horizontal:
+            splitter.setOrientation(Qt.Horizontal)
+        extent = splitter.width()
         if extent > 0:
-            first = int(extent * (0.42 if narrow else 0.30))
+            first = int(extent * 0.25)
             splitter.setSizes([first, max(1, extent - first)])
+        left_scroll = getattr(self, '_record_left_scroll', None)
+        left_content = getattr(self, '_record_left_scroll_content', None)
+        if left_scroll is not None and left_content is not None:
+            # Prevent long combo-box entries from contributing a horizontal
+            # minimum larger than the 25% overview column.
+            left_content.setMinimumWidth(0)
+            viewport_width = left_scroll.viewport().width()
+            if viewport_width > 0:
+                left_content.setMaximumWidth(viewport_width)
         timeline = getattr(self, '_timeline_page', None)
         if timeline is not None:
             hook = getattr(timeline, 'relayout_for_size', None)
@@ -1232,6 +1242,7 @@ class PlayinfoSystem(QWidget):
         info_panel = self.create_info_panel()
         stats_layout.addLayout(info_panel)
         stats_widget.setLayout(stats_layout)
+        stats_widget.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Minimum)
         left_panel_layout.addWidget(stats_widget)
         left_panel_layout.addStretch()
 
@@ -1248,6 +1259,9 @@ class PlayinfoSystem(QWidget):
         left_scroll.setMaximumWidth(16777215)
         left_scroll_content.setMinimumWidth(0)
         left_scroll_content.setMaximumWidth(16777215)
+        left_scroll_content.setSizePolicy(QSizePolicy.Ignored,
+                                          QSizePolicy.Expanding)
+        self._record_left_scroll_content = left_scroll_content
         left_scroll.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
         # ============================================================
@@ -1392,9 +1406,9 @@ class PlayinfoSystem(QWidget):
         main_splitter.setObjectName("mainSplitter")
         main_splitter.addWidget(left_scroll)
         main_splitter.addWidget(right_panel)
-        main_splitter.setStretchFactor(0, 0)
-        main_splitter.setStretchFactor(1, 1)
-        main_splitter.setSizes([430, 1250])
+        main_splitter.setStretchFactor(0, 1)
+        main_splitter.setStretchFactor(1, 3)
+        main_splitter.setSizes([1, 3])
         main_splitter.setHandleWidth(4)
         main_splitter.setChildrenCollapsible(False)
 
@@ -1730,6 +1744,7 @@ class PlayinfoSystem(QWidget):
             label.setFixedWidth(72)
             label.setStyleSheet("color: #a0c8ff;")
             combo.setFixedHeight(34)
+            combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
             row_layout.addWidget(label)
             row_layout.addWidget(combo, 1)
             panel.addWidget(row)

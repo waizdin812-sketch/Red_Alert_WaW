@@ -851,27 +851,31 @@ class MultiPlayerWindow(QWidget):
                 page.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         room_splitter = getattr(self, '_room_splitter', None)
         if room_splitter is not None:
-            narrow = size.width() < 900
-            room_splitter.setOrientation(Qt.Vertical if narrow else Qt.Horizontal)
-            # Give the configuration side enough height on narrow pages;
-            # the map/chat side remains independently scrollable.
-            if size.height() > 0:
-                first = int(size.height() * (0.58 if narrow else 0.68))
-                room_splitter.setSizes([first, max(1, size.height() - first)])
+            # The launcher prevents resizing below its safe default size, so
+            # this page always retains its desktop 1:3 column design.
+            if room_splitter.orientation() != Qt.Horizontal:
+                room_splitter.setOrientation(Qt.Horizontal)
+            if room_splitter.width() > 0 and room_splitter.height() > 0:
+                extent = room_splitter.width()
+                first = max(1, int(extent * 0.25))
+                room_splitter.setSizes([first, max(1, extent - first)])
+        # Keep map/chat and configuration/preview halves balanced after the
+        # outer splitter or host widget changes size.
+        for nested in (getattr(self, '_room_left_splitter', None),
+                       getattr(self, '_room_right_splitter', None)):
+            if nested is not None and nested.height() > 0:
+                half = max(1, nested.height() // 2)
+                nested.setSizes([half, max(1, nested.height() - half)])
         player_layout = getattr(self, '_player_area_layout', None)
         if player_layout is not None:
-            player_layout.setDirection(QBoxLayout.TopToBottom if size.width() < 900
-                                       else QBoxLayout.LeftToRight)
+            player_layout.setDirection(QBoxLayout.LeftToRight)
         sliders_layout = getattr(self, '_room_sliders_layout', None)
         if sliders_layout is not None:
-            sliders_layout.setDirection(QBoxLayout.TopToBottom if size.width() < 900
-                                        else QBoxLayout.LeftToRight)
-            trailing = 0 if size.width() < 900 else 300
-            sliders_layout.setContentsMargins(0, 0, trailing, 0)
+            sliders_layout.setDirection(QBoxLayout.LeftToRight)
+            sliders_layout.setContentsMargins(0, 0, 0, 0)
         observer_layout = getattr(self, '_room_observer_layout', None)
         if observer_layout is not None:
-            observer_layout.setContentsMargins(22, 0,
-                                               0 if size.width() < 900 else 300, 0)
+            observer_layout.setContentsMargins(22, 0, 0, 0)
 
     def _check_n2n_connection(self):
         """定时检查 n2n 虚拟网络是否仍然连接，断开则提示并关闭大厅"""
@@ -1461,7 +1465,30 @@ class MultiPlayerWindow(QWidget):
         chat_input_row.addWidget(self._btn_room_send)
         chat_layout.addLayout(chat_input_row)
 
-        left_layout.addWidget(chat_group, stretch=1)
+        # Keep map/filter controls and chat in independent vertical panes so
+        # the chat editor can never consume the map list's geometry.
+        map_widget = QWidget()
+        map_widget.setStyleSheet("background: transparent;")
+        map_layout = QVBoxLayout(map_widget)
+        map_layout.setContentsMargins(0, 0, 0, 0)
+        map_layout.setSpacing(0)
+        while left_layout.count():
+            item = left_layout.takeAt(0)
+            if item.widget() is not None:
+                stretch = 1 if item.widget() is self._room_map_list else 0
+                map_layout.addWidget(item.widget(), stretch=stretch)
+            elif item.layout() is not None:
+                map_layout.addLayout(item.layout(), stretch=0)
+        left_splitter = QSplitter(Qt.Vertical)
+        left_splitter.addWidget(map_widget)
+        left_splitter.addWidget(chat_group)
+        left_splitter.setStretchFactor(0, 1)
+        left_splitter.setStretchFactor(1, 1)
+        left_splitter.setChildrenCollapsible(False)
+        left_splitter.setSizes([1, 1])
+        self._room_left_splitter = left_splitter
+        left_splitter.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        left_layout.addWidget(left_splitter, stretch=1)
 
         # ========== 右侧：配置 + 玩家列表 + 地图预览 ==========
         right_widget = QWidget()
@@ -1586,7 +1613,7 @@ class MultiPlayerWindow(QWidget):
         observer_row.setStyleSheet("background: transparent;")
         observer_layout = QHBoxLayout(observer_row)
         self._room_observer_layout = observer_layout
-        observer_layout.setContentsMargins(22, 0, 300, 0)
+        observer_layout.setContentsMargins(22, 0, 0, 0)
         observer_layout.setSpacing(8)
         observer_title = QLabel('观察者:')
         observer_title.setStyleSheet(f'color: {LAUNCHER_LABEL_COLOR};')
@@ -1609,7 +1636,7 @@ class MultiPlayerWindow(QWidget):
         sliders_row = QWidget()
         sliders_row.setStyleSheet("background: transparent;")
         sliders_row_layout = QHBoxLayout(sliders_row)
-        sliders_row_layout.setContentsMargins(0, 0, 300, 0)
+        sliders_row_layout.setContentsMargins(0, 0, 0, 0)
         sliders_row_layout.setSpacing(12)
         self._room_sliders_layout = sliders_row_layout
 
@@ -1678,8 +1705,6 @@ class MultiPlayerWindow(QWidget):
 
         config_layout.addWidget(sliders_row)
 
-        right_layout.addWidget(config_group)
-
         # ------ 地图预览（独占右下角）------
         preview_group = QGroupBox("地图预览")
         preview_group.setFont(QFont(LAUNCHER_LABEL_FONT, 12, QFont.Bold))
@@ -1713,7 +1738,24 @@ class MultiPlayerWindow(QWidget):
 
         preview_layout.addWidget(room_preview_container)
 
-        right_layout.addWidget(preview_group, stretch=1)
+        config_scroll = QScrollArea()
+        config_scroll.setWidgetResizable(True)
+        config_scroll.setFrameShape(QFrame.NoFrame)
+        config_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        config_scroll.setWidget(config_group)
+        config_scroll.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self._room_config_scroll = config_scroll
+
+        right_splitter = QSplitter(Qt.Vertical)
+        right_splitter.addWidget(config_scroll)
+        right_splitter.addWidget(preview_group)
+        right_splitter.setStretchFactor(0, 1)
+        right_splitter.setStretchFactor(1, 1)
+        right_splitter.setChildrenCollapsible(False)
+        right_splitter.setSizes([1, 1])
+        self._room_right_splitter = right_splitter
+        right_splitter.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        right_layout.addWidget(right_splitter, stretch=1)
 
         # ------ 底部按钮栏 ------
         bottom_row = QHBoxLayout()
@@ -1750,10 +1792,10 @@ class MultiPlayerWindow(QWidget):
         splitter = QSplitter(Qt.Horizontal)
         splitter.addWidget(left_widget)
         splitter.addWidget(right_widget)
-        splitter.setStretchFactor(0, 3)
-        splitter.setStretchFactor(1, 7)
+        splitter.setStretchFactor(0, 1)
+        splitter.setStretchFactor(1, 3)
         self._room_splitter = splitter
-        left_widget.setMinimumWidth(350)
+        left_widget.setMinimumWidth(0)
         splitter.setStyleSheet("QSplitter::handle { background-color: #440000; width: 2px; }")
         main_layout.addWidget(splitter)
 

@@ -39,6 +39,100 @@ except ImportError:  # running from another working directory
 COLS = (('建筑', 'buildingtypes'), ('防御塔', 'defense'),
         ('步兵', 'infantrytypes'), ('载具/战机', 'mobile'), ('海军', 'naval'))
 LEVELS = ('T1', 'T2', 'T3', 'T4', 'T5')
+NODE_MIN_W = 150
+NODE_SPACING = 5
+LABEL_COL_W = 60
+
+# 与 WAW 数据库页同主题的补充样式：覆盖 STYLESHEET 未覆盖的
+# QToolButton（科技树节点）、QLineEdit（搜索框）、QComboBox（国家选择）。
+TREE_STYLESHEET = """
+QLineEdit {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(50,15,15,0.92), stop:1 rgba(30,8,8,0.92));
+    border: 1.5px solid rgba(180,50,50,0.55);
+    border-radius: 12px;
+    padding: 10px 18px;
+    color: #f0e8e0;
+    font: 13pt "Microsoft YaHei";
+    selection-background-color: rgba(180,30,30,0.70);
+}
+QLineEdit:focus {
+    border: 1.5px solid rgba(255,100,100,0.80);
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(60,18,18,0.96), stop:1 rgba(35,10,10,0.96));
+}
+QComboBox {
+    border: 1px solid rgba(255,255,255,0.20);
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(45,18,18,0.92), stop:1 rgba(28,10,10,0.92));
+    font: 12pt "Microsoft YaHei";
+    color: #e0d8d0;
+    border-radius: 10px;
+    padding: 5px 14px;
+    min-height: 30px;
+}
+QComboBox:hover {
+    border: 1px solid rgba(255,150,100,0.50);
+}
+QComboBox QAbstractItemView {
+    border: 1px solid rgba(255,100,100,0.28);
+    background: rgba(20,8,8,0.97);
+    border-radius: 8px;
+    padding: 4px;
+    outline: none;
+    selection-background-color: rgba(180,30,30,0.70);
+    selection-color: #FFFFFF;
+}
+QComboBox QAbstractItemView::item {
+    height: 30px;
+    border-radius: 5px;
+    padding-left: 10px;
+    color: #e0d8d0;
+    font: 11pt "Microsoft YaHei";
+}
+QComboBox QAbstractItemView::item:hover {
+    background: rgba(180,30,30,0.45);
+    color: #FFFFFF;
+}
+QComboBox QAbstractItemView::item:selected {
+    background: rgba(200,40,40,0.70);
+    color: #FFFFFF;
+}
+QToolButton {
+    font: 11pt "Microsoft YaHei";
+    color: #e8e0d8;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(255,255,255,0.10), stop:1 rgba(255,255,255,0.04));
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 9px;
+    padding: 5px;
+}
+QToolButton:hover {
+    color: #FFFFFF;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(220,50,50,0.75), stop:1 rgba(160,20,20,0.75));
+    border: 1px solid rgba(255,100,100,0.55);
+}
+QToolButton:pressed {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 rgba(180,20,20,0.9), stop:1 rgba(120,10,10,0.9));
+    border: 1px solid rgba(255,80,80,0.7);
+}
+"""
+
+
+def _database_background_path(root):
+    """在游戏根目录下解析数据库背景图路径（临时切换工作目录）。"""
+    import os
+    from launcher_lib.utils.mix_resources import get_database_background_path
+    previous = os.getcwd()
+    try:
+        os.chdir(root)
+        return get_database_background_path()
+    except Exception:
+        return None
+    finally:
+        os.chdir(previous)
 
 
 def _tokens(value):
@@ -125,17 +219,38 @@ def build_tree(rules, country, csf):
 
 
 class Backdrop(QWidget):
-    def __init__(self, flag_path=None, parent=None):
+    def __init__(self, flag_path=None, background_path=None, parent=None):
         super().__init__(parent)
         self.flag_path = flag_path
+        self.background_path = background_path
+        self._bg = None
+        self._bg_loaded = False
         self.setAttribute(Qt.WA_StyledBackground, True)
+
+    def _background(self):
+        if not self._bg_loaded:
+            self._bg_loaded = True
+            path = self.background_path
+            if path is None:
+                try:
+                    from launcher_lib.utils.mix_resources import get_database_background_path
+                    path = get_database_background_path()
+                except Exception:
+                    path = None
+            self._bg = QPixmap(path) if path and Path(path).exists() else QPixmap()
+        return self._bg
 
     def paintEvent(self, event):
         p = QPainter(self)
-        grad = QLinearGradient(0, 0, self.width(), self.height())
-        grad.setColorAt(0.0, QColor(38, 42, 48, 230))
-        grad.setColorAt(1.0, QColor(0, 0, 0, 245))
-        p.fillRect(self.rect(), QBrush(grad))
+        bg = self._background()
+        if not bg.isNull():
+            p.setRenderHint(QPainter.SmoothPixmapTransform)
+            p.drawPixmap(self.rect(), bg)
+        else:
+            grad = QLinearGradient(0, 0, self.width(), self.height())
+            grad.setColorAt(0.0, QColor(20, 8, 8, 245))
+            grad.setColorAt(1.0, QColor(0, 0, 0, 245))
+            p.fillRect(self.rect(), QBrush(grad))
         if self.flag_path and Path(self.flag_path).exists():
             flag = QPixmap(self.flag_path)
             flag = flag.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
@@ -209,21 +324,15 @@ class DatabaseDetailPage(QWidget):
 
 class TechTreeWindow(QMainWindow):
     def __init__(self, rules, csf, icons=None, flags=None, icon_loader=None,
-                 database_context=None):
+                 database_context=None, background_path=None):
         super().__init__()
+        from launcher_lib.ui.waw_database import STYLESHEET
         self.rules, self.csf, self.icons, self.flags = rules, csf, icons, flags
         self.icon_loader = icon_loader
         self.setWindowTitle('国家科技树')
-        self.setStyleSheet('''
-            QScrollArea, QScrollArea > QWidget > QWidget { background: #202326; border: 0; }
-            QLabel { color: #edf0f2; }
-            QLineEdit { background: #30353a; color: #edf0f2; padding: 7px; border: 1px solid #626870; }
-            QToolButton { background: #30353a; color: #edf0f2; border: 1px solid #535a63; border-radius: 5px; padding: 5px; }
-            QToolButton:hover { background: #414951; border-color: #d8b65b; }
-            QToolButton:pressed { background: #535a63; }
-        ''')
+        self.setStyleSheet(STYLESHEET + TREE_STYLESHEET)
         self.resize(1180, 760)
-        self.backdrop = Backdrop(parent=self)
+        self.backdrop = Backdrop(background_path=background_path, parent=self)
         self.setCentralWidget(self.backdrop)
         root = QVBoxLayout(self.backdrop)
         root.setContentsMargins(18, 14, 18, 18)
@@ -231,12 +340,11 @@ class TechTreeWindow(QMainWindow):
         self.tree_page = QWidget(); tree_root = QVBoxLayout(self.tree_page)
         top = QHBoxLayout()
         title = QLabel('国家科技树')
-        title.setStyleSheet('color:#f4f6f8; font-size:20px; font-weight:bold;')
+        title.setObjectName('PageTitle')
         top.addWidget(title)
         top.addStretch()
         self.country = QComboBox()
         self.country.setMinimumWidth(190)
-        self.country.setStyleSheet('QComboBox { color:#fff; background:#252b32; padding:6px; }')
         countries = [str(v) for v in rules.get('countries', {}).values()]
         countries = [c for c in countries if c.lower() not in ('neutral', 'special')]
         for cid in countries or ['allied']:
@@ -254,6 +362,9 @@ class TechTreeWindow(QMainWindow):
         self.scroll = QScrollArea(); self.scroll.setWidgetResizable(True); self.scroll.setFrameShape(QScrollArea.NoFrame)
         self.canvas = QWidget(); self.grid = QGridLayout(self.canvas); self.grid.setSpacing(8)
         self.scroll.setWidget(self.canvas); tree_root.addWidget(self.scroll)
+        self._tree = None
+        self._query = ''
+        self._per_row = 0
         self.detail = DatabaseDetailPage(rules, csf, icon_loader, database_context)
         self.detail.back_requested.connect(lambda: self.pages.setCurrentWidget(self.tree_page))
         self.detail.unit_requested.connect(self.open_detail)
@@ -264,44 +375,81 @@ class TechTreeWindow(QMainWindow):
         country = self.country.currentData() or country
         if hasattr(self, 'tree_page'):
             self.pages.setCurrentWidget(self.tree_page)
-        while self.grid.count():
-            item = self.grid.takeAt(0); item.widget() and item.widget().deleteLater()
         flag = Path(self.flags or '') / f'{self.country.currentText()}_large.png'
         self.backdrop.flag_path = str(flag) if flag.exists() else None; self.backdrop.update()
+        self._tree = build_tree(self.rules, country, self.csf)
+        self._query = self.search.text().strip().casefold()
+        self._per_row = self._compute_per_row()
+        self._build_grid()
+
+    def _viewport_width(self):
+        width = self.scroll.viewport().width()
+        if width <= 0:
+            width = max(0, self.width() - 40)
+        return width
+
+    def _compute_per_row(self):
+        spacing = self.grid.horizontalSpacing()
+        col_w = (self._viewport_width() - LABEL_COL_W - 5 * spacing) / 5.0
+        return max(1, int((col_w + NODE_SPACING) / (NODE_MIN_W + NODE_SPACING)))
+
+    def _make_node(self, uid, name):
+        node = QToolButton()
+        node.setText(name)
+        node.setToolTip('%s [%s]' % (name, uid))
+        node.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
+        node.setMinimumSize(NODE_MIN_W, 86)
+        node.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        node.setIconSize(QSize(60, 48))
+        pix = self.icon_loader(uid) if self.icon_loader else None
+        if self.icons:
+            for suffix in ('.png', '.jpg', '.webp'):
+                path = Path(self.icons) / (uid + suffix)
+                if path.exists():
+                    pix = QPixmap(str(path))
+                    break
+        if pix is not None and not pix.isNull():
+            node.setIcon(QIcon(pix))
+        node.clicked.connect(lambda checked=False, unit=uid: self.open_detail(unit))
+        return node
+
+    def _build_panel(self, units):
+        per_row = self._per_row
+        panel = QWidget()
+        outer = QVBoxLayout(panel)
+        outer.setContentsMargins(2, 2, 2, 2)
+        outer.setSpacing(5)
+        for start in range(0, len(units), per_row):
+            row_items = units[start:start + per_row]
+            row_layout = QHBoxLayout()
+            row_layout.setSpacing(NODE_SPACING)
+            for uid, name, _ in row_items:
+                row_layout.addWidget(self._make_node(uid, name))
+            if len(row_items) < per_row:
+                row_layout.addStretch()
+            outer.addLayout(row_layout)
+        outer.addStretch()
+        return panel
+
+    def _build_grid(self):
+        while self.grid.count():
+            item = self.grid.takeAt(0); item.widget() and item.widget().deleteLater()
         for col, (label, _) in enumerate(COLS, 1):
-            h = QLabel(label); h.setAlignment(Qt.AlignCenter); h.setStyleSheet('color:#ffd45a; font-weight:bold; font-size:14px;')
+            h = QLabel(label); h.setAlignment(Qt.AlignCenter); h.setStyleSheet('color:#FFB347; font-weight:bold; font-size:14px;')
             self.grid.addWidget(h, 0, col)
-        tree = build_tree(self.rules, country, self.csf)
+        self.grid.setColumnStretch(0, 0)
+        for col in range(1, 6):
+            self.grid.setColumnStretch(col, 1)
         count = 0
-        query = self.search.text().strip().casefold()
         for row, level in enumerate(LEVELS, 1):
-            lab = QLabel(level); lab.setAlignment(Qt.AlignCenter); lab.setStyleSheet('color:#9ba8b5; font-weight:bold;')
+            lab = QLabel(level); lab.setAlignment(Qt.AlignCenter); lab.setStyleSheet('color:#a09080; font-weight:bold;')
             self.grid.addWidget(lab, row, 0, Qt.AlignTop)
             for col in range(5):
-                panel = QWidget(); layout = QVBoxLayout(panel); layout.setContentsMargins(2, 2, 2, 2); layout.setSpacing(5)
-                for uid, name, _ in tree[level][col]:
-                    if query and query not in (uid + ' ' + name).casefold():
-                        continue
-                    node = QToolButton()
-                    node.setText(name)
-                    node.setToolTip('%s [%s]' % (name, uid))
-                    node.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
-                    node.setMinimumSize(150, 86)
-                    node.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-                    node.setIconSize(QSize(60, 48))
-                    pix = self.icon_loader(uid) if self.icon_loader else None
-                    if self.icons:
-                        for suffix in ('.png', '.jpg', '.webp'):
-                            path = Path(self.icons) / (uid + suffix)
-                            if path.exists():
-                                pix = QPixmap(str(path))
-                                break
-                    if pix is not None and not pix.isNull():
-                        node.setIcon(QIcon(pix))
-                    node.clicked.connect(lambda checked=False, unit=uid: self.open_detail(unit))
-                    layout.addWidget(node)
-                    count += 1
-                layout.addStretch(); self.grid.addWidget(panel, row, col + 1, Qt.AlignTop)
+                units = [(uid, name, _) for uid, name, _ in self._tree[level][col]
+                         if not self._query or self._query in (uid + ' ' + name).casefold()]
+                panel = self._build_panel(units)
+                self.grid.addWidget(panel, row, col + 1, Qt.AlignTop)
+                count += len(units)
         self.unit_count.setText('%d 个单位 / 建筑' % count)
 
     def open_detail(self, uid):
@@ -324,6 +472,15 @@ class TechTreeWindow(QMainWindow):
         """Embedding hook: layout changes, dimensions never get recursively scaled."""
         self.detail.body.setDirection(
             QBoxLayout.TopToBottom if size.width() < 760 else QBoxLayout.LeftToRight)
+        QTimer.singleShot(0, self._maybe_relayout_tree)
+
+    def _maybe_relayout_tree(self):
+        if self._tree is None:
+            return
+        per_row = self._compute_per_row()
+        if per_row != self._per_row:
+            self._per_row = per_row
+            self._build_grid()
 
     def resizeEvent(self, event):
         self.relayout_for_size(event.size())
@@ -360,8 +517,10 @@ def main():
             audio_library=MixAudioLibrary(lang))
         icon_loader = lambda uid: WAWDatabaseWindow._get_unit_icon(database_context, uid)
     flags = args.flags or str(root / 'image' / 'flag')
+    background_path = _database_background_path(root)
     win = TechTreeWindow(rules, csf, args.icons, flags, icon_loader,
-                         database_context=database_context)
+                         database_context=database_context,
+                         background_path=background_path)
     from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale
     screen = app.primaryScreen()
     if screen:
