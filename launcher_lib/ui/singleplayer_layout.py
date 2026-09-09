@@ -28,20 +28,22 @@ def _rule(widget, rule):
 
 
 def _combo(combo, height, pixels):
-    arrow = max(4, height - 4)
+    arrow = max(config.SINGLEPLAYER_COMBO_ARROW_INSET,
+                height - config.SINGLEPLAYER_COMBO_ARROW_INSET)
     _font(combo, pixels)
     combo.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon)
     combo.setMinimumContentsLength(0)
     combo.setMinimumWidth(0)
     combo.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Fixed)
-    combo.setIconSize(QtCore.QSize(max(1, int(arrow * 1.6)), arrow))
+    combo.setIconSize(QtCore.QSize(
+        max(1, int(arrow * config.SINGLEPLAYER_COMBO_ICON_WIDTH_FACTOR)), arrow))
     _rule(combo, f'''
         QComboBox {{ min-height: 0px; padding: 0px; border-width: 1px;
                      font-size: {pixels}px; }}
         QComboBox::drop-down {{ width: {arrow}px; }}
         QComboBox::down-arrow {{ width: {arrow}px; height: {arrow}px; }}
         QComboBox QAbstractItemView {{ font-size: {pixels}px; }}
-        QComboBox QAbstractItemView::item {{ min-height: 0px; padding: 1px; }}
+        QComboBox QAbstractItemView::item {{ min-height: 0px; padding: {config.SINGLEPLAYER_COMBO_ITEM_PADDING}px; }}
     ''')
     combo.setFixedHeight(height)
     _font(combo.view(), pixels)
@@ -64,9 +66,13 @@ def _layout(page, size):
     width, height = max(1, size.width()), max(1, size.height())
     map_ratio = _ratio(config.SINGLEPLAYER_MAP_WIDTH_RATIO, .25)
     settings_ratio = _ratio(config.SINGLEPLAYER_SETTINGS_HEIGHT_RATIO, .5)
-    margin = max(2, round(min(width / 120, height / 90)))
-    gap = max(1, margin // 2)
-    action_height = max(12, round(min(height / 17, width / 30)))
+    margin = max(2, round(min(
+        width / config.SINGLEPLAYER_LAYOUT_MARGIN_WIDTH_DIVISOR,
+        height / config.SINGLEPLAYER_LAYOUT_MARGIN_HEIGHT_DIVISOR)))
+    gap = max(1, margin // config.SINGLEPLAYER_LAYOUT_GAP_DIVISOR)
+    action_height = max(config.SINGLEPLAYER_ACTION_HEIGHT_MIN, round(min(
+        height / config.SINGLEPLAYER_ACTION_HEIGHT_HEIGHT_DIVISOR,
+        width / config.SINGLEPLAYER_ACTION_HEIGHT_WIDTH_DIVISOR)))
     content_height = max(1, height - 2 * margin)
     region_height = max(1, content_height - action_height - 2 * gap)
     settings_height = max(1, round(region_height * settings_ratio))
@@ -75,9 +81,13 @@ def _layout(page, size):
     left_width = round(available_width * map_ratio)
     right_width = available_width - left_width
     # Reserve title, table spacing, observer and slider rows before sizing text.
-    row = max(3, int((settings_height - 20 - 14 * gap) / 11))
-    pixels = max(1, int(min(row * .65, right_width / 56)))
-    title = max(1, pixels + 1)
+    row = max(3, int((settings_height - config.SINGLEPLAYER_ROW_RESERVED_HEIGHT
+                      - config.SINGLEPLAYER_ROW_RESERVED_GAPS * gap)
+                     / config.SINGLEPLAYER_ROW_COUNT))
+    pixels = max(1, int(min(
+        row * config.SINGLEPLAYER_FONT_ROW_FACTOR,
+        right_width / config.SINGLEPLAYER_FONT_WIDTH_DIVISOR)))
+    title = max(1, pixels + config.SINGLEPLAYER_GROUP_TITLE_OFFSET)
 
     page._configuration_page.layout().setContentsMargins(margin, margin, margin, margin)
     for layout in page._config_group.findChildren(QtWidgets.QLayout):
