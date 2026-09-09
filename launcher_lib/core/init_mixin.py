@@ -466,6 +466,9 @@ class InitMixin:
         metrics = getattr(self, '_theme_metrics', None)
         if metrics is not None:
             self._settings_page_dispatcher.set_metrics(metrics)
+        # Mount the native run-settings page during startup so its controls
+        # receive the initial splitter geometry and responsive metrics.
+        self._ensure_settings_page_attached()
 
         from launcher_lib.ui.today_page import TodayPageController
         self._today_page_controller = TodayPageController(self.ui)
