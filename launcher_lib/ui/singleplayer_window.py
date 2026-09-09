@@ -58,7 +58,9 @@ _translate = QtCore.QCoreApplication.translate
 
 MAIN_BG = "#2b0b0b"
 
-COMBO_HEIGHT = 48
+# Default height for participant table combo boxes.  Keep the configuration
+# panel compact so the map preview remains visible below it.
+COMBO_HEIGHT = 34
 
 
 def _map_supports_player_count(entry, player_count):
@@ -707,13 +709,15 @@ class SinglePlayerWindow(QWidget):
         if participant is not None:
             for combo in participant.findChildren(QComboBox):
                 self._set_metric_font(combo, metrics, 10)
+                combo.setMinimumWidth(0)
+                combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
                 combo.setFixedHeight(max(row_height, combo.minimumSizeHint().height()))
             total_rows = 2 + self.MAX_AI_COUNT
             self._participant_base_height = total_rows * row_height
             for row_index in range(total_rows):
                 self.participant_grid.setRowMinimumHeight(
                     row_index, metrics.scaled_size(COMBO_HEIGHT - 5))
-            participant.setMinimumWidth(metrics.scaled_size(760))
+            participant.setMinimumWidth(0)
         observer = getattr(self, 'observer_name_label', None)
         if observer is not None:
             self._set_metric_font(observer, metrics, 11)
@@ -1892,6 +1896,7 @@ class SinglePlayerWindow(QWidget):
             stretches = [10, 14, 4, 7, 7]
             for i, s in enumerate(stretches):
                 self.participant_grid.setColumnStretch(i, s)
+                self.participant_grid.setColumnMinimumWidth(i, 0)
         except Exception:
             pass
         # 将参与者区与右侧选项分为左右两部分
@@ -1941,13 +1946,14 @@ class SinglePlayerWindow(QWidget):
         hlayout.setSpacing(8)
         participant_scroll = QScrollArea()
         participant_scroll.setObjectName('participantTableScroll')
-        participant_scroll.setWidgetResizable(False)
+        participant_scroll.setWidgetResizable(True)
         participant_scroll.setFrameShape(QFrame.NoFrame)
-        participant_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        participant_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         participant_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         participant_scroll.setMinimumSize(0, 0)
         participant_scroll.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self.participant_container.setMinimumWidth(760)
+        self.participant_container.setMinimumWidth(0)
+        self.participant_container.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         participant_scroll.setWidget(self.participant_container)
         self._participant_scroll = participant_scroll
         hlayout.addWidget(participant_scroll, stretch=3)
@@ -2558,13 +2564,9 @@ class SinglePlayerWindow(QWidget):
             if layout is not None:
                 layout.invalidate()
                 layout.activate()
-                config_height = max(
-                    layout.minimumSize().height(),
-                    layout.sizeHint().height(),
-                    parent.minimumSizeHint().height(),
-                )
-                if parent.height() != config_height:
-                    parent.setFixedHeight(config_height)
+                # Let the right-side layout negotiate the compact config
+                # height with the map preview instead of forcing the parent
+                # widget to its historical (oversized) size hint.
                 layout.setGeometry(parent.rect())
             parent.updateGeometry()
             outer_parent = parent.parentWidget()

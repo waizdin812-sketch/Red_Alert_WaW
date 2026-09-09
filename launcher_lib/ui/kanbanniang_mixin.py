@@ -2106,6 +2106,7 @@ class KanbanniangMixin:
         """Show a compact mouse-operation guide from the context menu."""
         dialog = QtWidgets.QDialog(self if self.kbn_windowset else None)
         dialog.setWindowTitle('看板娘操作说明')
+        dialog.setWindowIcon(QtGui.QIcon('logo_trans.png'))
         dialog.setWindowFlags(
             Qt.Dialog | Qt.WindowTitleHint | Qt.WindowCloseButtonHint)
         dialog.setModal(False)
@@ -2113,17 +2114,13 @@ class KanbanniangMixin:
         layout = QtWidgets.QVBoxLayout(dialog)
         layout.setContentsMargins(18, 14, 18, 14)
         layout.setSpacing(8)
-        title = QtWidgets.QLabel('看板娘操作说明')
-        title.setStyleSheet(
-            'font-weight: bold; font-size: 12pt; color: #FFD700;')
-        layout.addWidget(title)
         guide = QtWidgets.QLabel(
             '鼠标左键：触发互动\n'
             '鼠标右键：打开操作菜单\n'
             '按住鼠标滚轮拖动：移动看板娘\n'
             '滚动鼠标滚轮：缩放看板娘大小')
         guide.setWordWrap(True)
-        guide.setStyleSheet('font-size: 10pt; color: #e8e8f0;')
+        guide.setStyleSheet('font-size: 10pt; color: #000000;')
         layout.addWidget(guide)
         dialog.setMinimumWidth(270)
         dialog.adjustSize()
