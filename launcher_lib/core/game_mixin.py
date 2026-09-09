@@ -405,25 +405,18 @@ class GameMixin:
             if old_layout is not None:
                 old_layout.setEnabled(True)
 
-            # The generated UI uses a horizontal root layout.  Wrap both
-            # surfaces in a vertical container so the connection/help form
-            # remains readable above the live lobby at every width.
-            page_container = QtWidgets.QWidget(self.ui.scrollAreaWidgetContents_2)
-            page_layout = QtWidgets.QVBoxLayout(page_container)
-            page_layout.setContentsMargins(0, 0, 0, 0)
-            page_layout.setSpacing(12)
             if old_layout is not None:
-                page_layout.addLayout(old_layout)
-            self.ui.horizontalLayout_17.addWidget(page_container, 1)
-            self._multiplayer_page_container = page_container
-            host = QtWidgets.QWidget(page_container)
+                self.ui.horizontalLayout_17.addLayout(old_layout, 1)
+            # Insert the lobby between the native action buttons and the
+            # connection instructions/QR section.
+            host = QtWidgets.QWidget(self.ui.scrollAreaWidgetContents_2)
             host.setMinimumSize(0, 0)
             host.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
                                QtWidgets.QSizePolicy.Expanding)
             host_layout = QtWidgets.QVBoxLayout(host)
             host_layout.setContentsMargins(0, 0, 0, 0)
             host_layout.setSpacing(0)
-            page_layout.addWidget(host, 1)
+            self.ui.verticalLayout_14.insertWidget(4, host, 1)
             self._multiplayer_lobby_host = host
 
         host_layout = host.layout()
