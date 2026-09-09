@@ -496,6 +496,11 @@ class InitMixin:
             self.ui.scrollArea_2.viewport())
         if metrics is not None:
             self._multiplayer_landing_dispatcher.set_metrics(metrics)
+        # Mount the native multiplayer settings page during startup so its
+        # server selector, connection controls and help section participate
+        # in the initial splitter/layout pass. Only the live lobby remains
+        # lazy and is created when the user opens multiplayer.
+        self._ensure_multiplayer_page_attached()
 
         from launcher_lib.ui.sponsor_page import SponsorPageController
         self._sponsor_page_controller = SponsorPageController(self.ui)

@@ -85,7 +85,9 @@ class MultiplayerLandingPageController:
                     button.objectName(), metrics.scaled_font(base_font),
                     metrics.scaled_spacing(5), metrics.scaled_spacing(15)))
 
-        for label, base_font in ((self.ui.label_16, 10),
+        for label, base_font in ((self.ui.label_7, 20),
+                                 (self.ui.label_6, 20),
+                                 (self.ui.label_16, 10),
                                  (self.ui.label_8, 20),
                                  (self.ui.label_5, 24)):
             append_metric_stylesheet(
