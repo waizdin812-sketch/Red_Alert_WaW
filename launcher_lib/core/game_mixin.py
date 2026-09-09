@@ -222,6 +222,15 @@ class GameMixin:
         if getattr(self, '_multiplayer_window', None) is None:
             self.start_game()
         self.ui.tabWidget.setCurrentIndex(3)
+        # The page is often constructed while its tab is still hidden.  In
+        # that state the scroll area's viewport has a stale/zero width, so
+        # the server combo and connect button can overlap until a later
+        # maximize/restore resize.  Re-run the page-owned metrics after the
+        # tab has become visible and Qt has delivered its first geometry pass.
+        dispatcher = getattr(self, '_multiplayer_landing_dispatcher', None)
+        if dispatcher is not None:
+            dispatcher.request_refresh()
+            QtCore.QTimer.singleShot(0, dispatcher.request_refresh)
 
     def _ensure_multiplayer_page_attached(self):
         """首次打开多人联机页时挂载滚动内容，避免阻塞启动首屏。"""
@@ -370,27 +379,35 @@ class GameMixin:
         # the old boolean flag may then refer to a different lobby widget.
         host = getattr(self, '_multiplayer_lobby_host', None)
         if host is None:
-            # Detach the legacy static form from the scroll contents.  Those
-            # controls remain owned by Ui_MainWindow for compatibility with
-            # existing signal wiring, but they are hidden and no longer
-            # contribute their 400px QR image / long labels to the page size.
+            # Keep the legacy connection/help form in the page.  It contains
+            # the server selector, connect/disconnect action and the original
+            # multiplayer instructions.  The live lobby is appended below it
+            # so opening the multiplayer page does not silently remove those
+            # controls.
             old_item = self.ui.horizontalLayout_17.takeAt(0)
-            if old_item is not None:
-                old_layout = old_item.layout()
-                if old_layout is not None:
-                    for child in self.ui.scrollAreaWidgetContents_2.findChildren(
-                            QtWidgets.QWidget):
-                        if child is not lobby:
-                            child.hide()
-                    old_layout.setEnabled(False)
-            host = QtWidgets.QWidget(self.ui.scrollAreaWidgetContents_2)
+            old_layout = old_item.layout() if old_item is not None else None
+            if old_layout is not None:
+                old_layout.setEnabled(True)
+
+            # The generated UI uses a horizontal root layout.  Wrap both
+            # surfaces in a vertical container so the connection/help form
+            # remains readable above the live lobby at every width.
+            page_container = QtWidgets.QWidget(self.ui.scrollAreaWidgetContents_2)
+            page_layout = QtWidgets.QVBoxLayout(page_container)
+            page_layout.setContentsMargins(0, 0, 0, 0)
+            page_layout.setSpacing(12)
+            if old_layout is not None:
+                page_layout.addLayout(old_layout)
+            self.ui.horizontalLayout_17.addWidget(page_container, 1)
+            self._multiplayer_page_container = page_container
+            host = QtWidgets.QWidget(page_container)
             host.setMinimumSize(0, 0)
             host.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
                                QtWidgets.QSizePolicy.Expanding)
             host_layout = QtWidgets.QVBoxLayout(host)
             host_layout.setContentsMargins(0, 0, 0, 0)
             host_layout.setSpacing(0)
-            self.ui.horizontalLayout_17.addWidget(host, 1)
+            page_layout.addWidget(host, 1)
             self._multiplayer_lobby_host = host
 
         host_layout = host.layout()
