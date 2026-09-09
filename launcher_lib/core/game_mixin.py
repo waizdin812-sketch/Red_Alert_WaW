@@ -231,6 +231,17 @@ class GameMixin:
         if dispatcher is not None:
             dispatcher.request_refresh()
             QtCore.QTimer.singleShot(0, dispatcher.request_refresh)
+        # The native multiplayer page is lazy-mounted after the launcher's
+        # initial resize pass. Re-run that pass after the tab is visible so
+        # its original controls receive the final splitter geometry and font
+        # metrics on first navigation.
+        QtCore.QTimer.singleShot(0, self._resize_after_multiplayer_mount)
+
+    def _resize_after_multiplayer_mount(self):
+        size = self.size()
+        if size.width() <= 0 or size.height() <= 0:
+            return
+        self.resizeEvent(QtGui.QResizeEvent(size, size))
 
     def _ensure_multiplayer_page_attached(self):
         """首次打开多人联机页时挂载滚动内容，避免阻塞启动首屏。"""
@@ -245,14 +256,19 @@ class GameMixin:
         self.ui.scrollArea_2.setWidgetResizable(True)
         contents = self.ui.scrollAreaWidgetContents_2
         contents.setMinimumWidth(0)
-        # The generated tab originally contained a wide, static server-help
-        # form.  Its sizeHint must never determine the multiplayer viewport
-        # width once the live lobby is mounted.
-        contents.setSizePolicy(QtWidgets.QSizePolicy.Ignored,
+        # Keep the native multiplayer form in the size negotiation.  Ignored
+        # made the hidden page receive a zero/stale width on first navigation,
+        # so its server row, action buttons and help section overlapped until
+        # a later maximize/restore resize.
+        contents.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
                                QtWidgets.QSizePolicy.Expanding)
         self.ui.horizontalLayout_17.setContentsMargins(0, 0, 0, 0)
         self.ui.horizontalLayout_17.setSpacing(0)
         self.ui.scrollArea_2.setWidget(self.ui.scrollAreaWidgetContents_2)
+        contents.updateGeometry()
+        self.ui.scrollArea_2.updateGeometry()
+        self.ui.horizontalLayout_17.invalidate()
+        self.ui.horizontalLayout_17.activate()
         elapsed = time.perf_counter() - started_at
         self._multiplayer_page_attached = True
         dispatcher = getattr(self, '_multiplayer_landing_dispatcher', None)

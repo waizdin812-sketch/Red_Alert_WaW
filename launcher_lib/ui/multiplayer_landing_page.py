@@ -100,6 +100,15 @@ class MultiplayerLandingPageController:
         metrics = self._metrics
         if metrics is None:
             return
+        # QScrollArea keeps the generated contents widget's design-time width
+        # (866px) until a real resize event arrives.  On first navigation that
+        # width is larger than the launcher's left pane, creating a horizontal
+        # overflow that becomes visible only after dragging the scrollbar.
+        viewport_width = self.ui.scrollArea_2.viewport().width()
+        if viewport_width > 0:
+            self.root.setMinimumWidth(0)
+            self.root.setMaximumWidth(16777215)
+            self.root.setFixedWidth(viewport_width)
         available_width = max(0, size.width())
         maximum = metrics.scaled_size(400)
         side = min(maximum, max(1, int(available_width * 0.36)))

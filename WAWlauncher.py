@@ -517,6 +517,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
     def showEvent(self, event):
         super().showEvent(event)
+        # The initial window size is assigned before the first show, while
+        # splitter sizing was previously performed only from resizeEvent.
+        # Apply the same 7.5:2.5 allocation after the real window geometry is
+        # available so embedded pages receive the correct left-pane width on
+        # their first navigation.
+        QtCore.QTimer.singleShot(0, self._initialize_first_show_geometry)
         if not getattr(self, '_sidebar_screen_connected', False):
             self.windowHandle().screenChanged.connect(self._sidebar_screen_changed)
             self._sidebar_screen_connected = True
@@ -544,6 +550,13 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             # UI 构造任务在同一首帧事件循环中互相重入。
             QtCore.QTimer.singleShot(100, self._preload_game_update)
             # 启动后延迟 5 秒，静默后台检查 WIKI 更新（仅本地已有 clone 时触发）
+
+    def _initialize_first_show_geometry(self):
+        """Run the complete resize pipeline once after the first real show."""
+        if self.width() <= 0 or self.height() <= 0:
+            return
+        size = self.size()
+        self.resizeEvent(QtGui.QResizeEvent(size, size))
 
     def _apply_fixed_screen_size(self):
         """按设计宽高比初始化窗口，使其面积约占可用区域的二分之一。

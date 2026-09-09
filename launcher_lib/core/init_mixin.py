@@ -488,6 +488,12 @@ class InitMixin:
         for control in (self.ui.comboBox_2, self.ui.pushButton_8,
                         self.ui.pushButton_9, self.ui.pushButton_59):
             self._multiplayer_landing_dispatcher.watch(control)
+        # The native multiplayer form lives inside a QScrollArea.  Its
+        # contents can receive the design-time width before the splitter has
+        # assigned the final left-pane width, so watch the actual viewport and
+        # refresh when that width changes.
+        self._multiplayer_landing_dispatcher.watch(
+            self.ui.scrollArea_2.viewport())
         if metrics is not None:
             self._multiplayer_landing_dispatcher.set_metrics(metrics)
 
