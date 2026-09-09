@@ -23,7 +23,7 @@ from PyQt5.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPixmap, QBrus
 from PyQt5.QtWidgets import (
     QApplication, QBoxLayout, QComboBox, QGridLayout, QHBoxLayout, QLabel,
     QMainWindow, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
-    QVBoxLayout, QWidget, QLineEdit, QToolButton,
+    QVBoxLayout, QWidget, QToolButton,
 )
 
 try:
@@ -44,23 +44,9 @@ NODE_SPACING = 5
 LABEL_COL_W = 60
 
 # 与 WAW 数据库页同主题的补充样式：覆盖 STYLESHEET 未覆盖的
-# QToolButton（科技树节点）、QLineEdit（搜索框）、QComboBox（国家选择）。
+# QToolButton（科技树节点）、QComboBox（国家选择）。
+# 搜索框改用数据库的 UnitSearchPanel，样式由 STYLESHEET 的 #SearchInput 提供。
 TREE_STYLESHEET = """
-QLineEdit {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 rgba(50,15,15,0.92), stop:1 rgba(30,8,8,0.92));
-    border: 1.5px solid rgba(180,50,50,0.55);
-    border-radius: 12px;
-    padding: 10px 18px;
-    color: #f0e8e0;
-    font: 13pt "Microsoft YaHei";
-    selection-background-color: rgba(180,30,30,0.70);
-}
-QLineEdit:focus {
-    border: 1.5px solid rgba(255,100,100,0.80);
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 rgba(60,18,18,0.96), stop:1 rgba(35,10,10,0.96));
-}
 QComboBox {
     border: 1px solid rgba(255,255,255,0.20);
     background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
@@ -219,6 +205,17 @@ def build_tree(rules, country, csf):
     return result
 
 
+def build_unit_index(rules, csf):
+    """构建搜索用单位索引 [(uid, 中文名, 类型), ...]，供 UnitSearchPanel 使用。"""
+    index = []
+    for kind in ('infantrytypes', 'vehicletypes', 'aircrafttypes', 'buildingtypes'):
+        for uid in rules.get(kind, {}).values():
+            info = rules.get(uid)
+            if info and info.get('uiname'):
+                index.append((uid, display_name(uid, info, csf), kind))
+    return index
+
+
 class Backdrop(QWidget):
     def __init__(self, flag_path=None, background_path=None, parent=None):
         super().__init__(parent)
@@ -332,12 +329,12 @@ class TechTreeWindow(QMainWindow):
     def __init__(self, rules, csf, icons=None, flags=None, icon_loader=None,
                  database_context=None, background_path=None):
         super().__init__()
-        from launcher_lib.ui.waw_database import STYLESHEET
+        from launcher_lib.ui.waw_database import STYLESHEET, UnitSearchPanel
         self.rules, self.csf, self.icons, self.flags = rules, csf, icons, flags
+        self.unit_index = build_unit_index(rules, csf)
         self.icon_loader = icon_loader
         self.setWindowTitle('国家科技树')
         self.setStyleSheet(STYLESHEET + TREE_STYLESHEET)
-        self.resize(1180, 760)
         self.backdrop = Backdrop(background_path=background_path, parent=self)
         self.setCentralWidget(self.backdrop)
         root = QVBoxLayout(self.backdrop)
@@ -358,9 +355,9 @@ class TechTreeWindow(QMainWindow):
             self.country.addItem(display_name(cid, info, csf), cid)
         self.country.currentTextChanged.connect(self.render)
         top.addWidget(self.country)
-        self.search = QLineEdit()
-        self.search.setPlaceholderText('搜索单位名称或 ID')
-        self.search.textChanged.connect(lambda: self.render(self.country.currentData()))
+        self.search = UnitSearchPanel(self.unit_index, '搜索单位名称或 ID')
+        self.search.setMinimumWidth(260)
+        self.search.unitSelected.connect(self.open_detail)
         top.addWidget(self.search)
         self.unit_count = QLabel()
         top.addWidget(self.unit_count)
@@ -369,7 +366,6 @@ class TechTreeWindow(QMainWindow):
         self.canvas = QWidget(); self.grid = QGridLayout(self.canvas); self.grid.setSpacing(8)
         self.scroll.setWidget(self.canvas); tree_root.addWidget(self.scroll)
         self._tree = None
-        self._query = ''
         self._per_row = 0
         self.detail = DatabaseDetailPage(rules, csf, icon_loader, database_context)
         self.detail.back_requested.connect(lambda: self.pages.setCurrentWidget(self.tree_page))
@@ -384,7 +380,6 @@ class TechTreeWindow(QMainWindow):
         flag = Path(self.flags or '') / f'{self.country.currentText()}_large.png'
         self.backdrop.flag_path = str(flag) if flag.exists() else None; self.backdrop.update()
         self._tree = build_tree(self.rules, country, self.csf)
-        self._query = self.search.text().strip().casefold()
         self._per_row = self._compute_per_row()
         self._build_grid()
 
@@ -451,8 +446,7 @@ class TechTreeWindow(QMainWindow):
             lab = QLabel(level); lab.setAlignment(Qt.AlignCenter); lab.setStyleSheet('color:#a09080; font-weight:bold;')
             self.grid.addWidget(lab, row, 0, Qt.AlignTop)
             for col in range(5):
-                units = [(uid, name, _) for uid, name, _ in self._tree[level][col]
-                         if not self._query or self._query in (uid + ' ' + name).casefold()]
+                units = self._tree[level][col]
                 panel = self._build_panel(units)
                 self.grid.addWidget(panel, row, col + 1, Qt.AlignTop)
                 count += len(units)
@@ -472,6 +466,7 @@ class TechTreeWindow(QMainWindow):
         self.country.setMinimumHeight(metrics.scaled_size(34))
         self.grid.setHorizontalSpacing(metrics.scaled_spacing(8))
         self.grid.setVerticalSpacing(metrics.scaled_spacing(8))
+        self.search.apply_visual_metrics(metrics)
         self.detail.card.apply_visual_metrics(metrics)
 
     def relayout_for_size(self, size):
@@ -531,6 +526,16 @@ def main():
     screen = app.primaryScreen()
     if screen:
         win.apply_visual_metrics(ThemeMetrics.from_scale(VisualScale.from_screen(screen)))
+        # 依据当前屏幕可用区域确定启动尺寸并居中，避免写死分辨率。
+        available = screen.availableGeometry()
+        width = max(960, min(int(available.width() * 0.82), 1600))
+        height = max(640, min(int(available.height() * 0.82), 1000))
+        width = min(width, available.width())
+        height = min(height, available.height())
+        win.resize(width, height)
+        win.setMinimumSize(min(900, available.width()), min(600, available.height()))
+        win.move(available.x() + (available.width() - width) // 2,
+                 available.y() + (available.height() - height) // 2)
     win.show(); return app.exec_()
 
 

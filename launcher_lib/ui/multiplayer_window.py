@@ -613,7 +613,6 @@ class MultiPlayerWindow(QWidget):
         self._available_rooms = {}  # 大厅中发现的可用房间
         self._preview_cache = {}  # 地图预览缓存
         self._mix_maps = None  # expandmd96.mix 的 MixReader 实例
-        self._player_grid_widths_locked = False
         self._embedded_mode = False
 
         # 加载游戏模式
@@ -770,6 +769,7 @@ class MultiPlayerWindow(QWidget):
             if combo is not None:
                 apply_control_metrics(combo, metrics, base_font=10,
                                       style_factory=lambda _m, style=self._room_combo_style: style)
+                self._apply_room_combo_metrics(combo, metrics)
         room_send = getattr(self, '_btn_room_send', None)
         if room_send is not None:
             apply_control_metrics(room_send, metrics, min_width=70,
@@ -796,7 +796,12 @@ class MultiPlayerWindow(QWidget):
             mic.setFixedSize(side, side)
         preview = getattr(self, '_room_map_preview_label', None)
         if preview is not None:
-            preview.setMinimumSize(metrics.scaled_size(200), metrics.scaled_size(150))
+            # The preview must consume the space allocated by its splitter;
+            # a fixed minimum would force the room column wider than its
+            # target ratio on smaller logical windows.
+            preview.setMinimumSize(0, 0)
+            preview.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Ignored)
+            self._rescale_room_preview()
         if hasattr(self, '_lobby_page') and self._lobby_page.layout() is not None:
             apply_page_layout_metrics(self._lobby_page.layout(), metrics)
         if hasattr(self, '_room_page') and self._room_page.layout() is not None:
@@ -807,20 +812,64 @@ class MultiPlayerWindow(QWidget):
 
     def _apply_player_grid_metrics(self, metrics):
         """Refresh fixed multiplayer slot rows from the shared visual baseline."""
-        row_height = metrics.scaled_size(36)
+        row_height = max(22, metrics.scaled_size(36))
+        grid = getattr(self, '_player_grid', None)
+        if grid is not None:
+            for row_index in range(1, len(getattr(self, '_slot_rows', ())) + 1):
+                grid.setRowMinimumHeight(row_index, row_height)
         for row in getattr(self, '_slot_rows', ()):
-            for key in ('slot_combo', 'country', 'color', 'team', 'position'):
+            for key in ('slot_combo', 'country_combo', 'color_combo', 'team', 'position'):
                 widget = row.get(key)
                 if widget is not None:
                     font = widget.font()
                     font.setPointSizeF(metrics.scaled_font(10))
                     widget.setFont(font)
+                    self._apply_room_combo_metrics(widget, metrics)
                     widget.setFixedHeight(max(row_height, widget.minimumSizeHint().height()))
             for key, width in (('color', 64), ('status', 30), ('cpu', 44), ('ping', 56)):
                 widget = row.get(key)
                 if widget is not None:
                     widget.setFixedWidth(metrics.scaled_size(width))
+        checks = getattr(self, '_room_checks_widget', None)
+        if checks is not None:
+            for checkbox in checks.findChildren(QCheckBox):
+                font = checkbox.font()
+                font.setPointSizeF(metrics.scaled_font(11))
+                checkbox.setFont(font)
+                checkbox.setMinimumHeight(max(1, metrics.scaled_size(28)))
+        for label in (getattr(self, '_observer_names_label', None),
+                      getattr(self, '_room_title_label', None)):
+            if label is not None:
+                label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        header = getattr(self, '_room_config_header_widget', None)
+        observer_row = getattr(self, '_room_observer_row', None)
+        sliders_widget = getattr(self, '_room_sliders_widget', None)
+        if header is not None:
+            header.setMinimumHeight(row_height)
+            header.setFixedHeight(row_height)
+        if observer_row is not None:
+            observer_row.setMinimumHeight(row_height)
+            observer_row.setFixedHeight(row_height)
+        if sliders_widget is not None:
+            sliders_widget.setMinimumHeight(row_height)
+            sliders_widget.setFixedHeight(row_height)
         self._sync_player_area_height()
+
+    @staticmethod
+    def _apply_room_combo_metrics(combo, metrics):
+        """Make room combo boxes obey their grid cell instead of stock QSS."""
+        if combo is None:
+            return
+        font_size = metrics.scaled_font(10)
+        icon_h = max(14, metrics.scaled_size(30))
+        icon_w = max(18, metrics.scaled_size(48))
+        combo.setIconSize(QSize(icon_w, icon_h))
+        append_metric_stylesheet(
+            combo, 'multiplayer-combo-metrics',
+            'QComboBox { min-height: 0px; padding: 0px; font-size: %.6fpt; }'
+            ' QComboBox QAbstractItemView { font-size: %.6fpt; }' %
+            (font_size, font_size))
+        combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
 
     def _set_ready_button_style(self, ready):
         button = getattr(self, '_btn_ready', None)
@@ -876,6 +925,7 @@ class MultiPlayerWindow(QWidget):
         observer_layout = getattr(self, '_room_observer_layout', None)
         if observer_layout is not None:
             observer_layout.setContentsMargins(22, 0, 0, 0)
+        self._rescale_room_preview()
 
     def _check_n2n_connection(self):
         """定时检查 n2n 虚拟网络是否仍然连接，断开则提示并关闭大厅"""
@@ -1138,18 +1188,21 @@ class MultiPlayerWindow(QWidget):
 
         # ========== 主体区域：固定比例的列表区 + 聊天区 ==========
         main_content = QWidget()
+        main_content.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         main_layout = QVBoxLayout(main_content)
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(4)
 
         # ------ 上半部分：玩家列表 + 房间列表 左右并排 ------
         upper_widget = QWidget()
+        upper_widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         upper_layout = QHBoxLayout(upper_widget)
         upper_layout.setContentsMargins(0, 0, 0, 0)
         upper_layout.setSpacing(0)
 
         # 玩家列表面板
         player_panel = QWidget()
+        player_panel.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         player_panel_layout = QVBoxLayout(player_panel)
         player_panel_layout.setContentsMargins(0, 0, 4, 0)
         player_panel_layout.setSpacing(4)
@@ -1175,6 +1228,7 @@ class MultiPlayerWindow(QWidget):
 
         # 房间列表面板
         room_panel = QWidget()
+        room_panel.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         room_panel_layout = QVBoxLayout(room_panel)
         room_panel_layout.setContentsMargins(4, 0, 0, 0)
         room_panel_layout.setSpacing(4)
@@ -1211,6 +1265,7 @@ class MultiPlayerWindow(QWidget):
 
         # ------ 下半部分：大厅聊天 ------
         chat_widget = QWidget()
+        chat_widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         chat_widget_layout = QVBoxLayout(chat_widget)
         chat_widget_layout.setContentsMargins(0, 4, 0, 0)
         chat_widget_layout.setSpacing(4)
@@ -1513,6 +1568,8 @@ class MultiPlayerWindow(QWidget):
 
         # ------ 玩家与AI配置 + 游戏选项（合并为一个GroupBox，与单人游戏布局一致）------
         config_group = QGroupBox()
+        config_group.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Ignored)
+        config_group.setMinimumSize(0, 0)
         config_group.setFont(QFont(LAUNCHER_LABEL_FONT, 12, QFont.Bold))
         config_group.setStyleSheet(
             ROOM_TRANSPARENT_GROUPBOX_STYLE + "\nQGroupBox { margin-top: 0px; padding-top: 0px; }")
@@ -1520,6 +1577,7 @@ class MultiPlayerWindow(QWidget):
         config_layout.setContentsMargins(0, 0, 0, 0)
         config_layout.setSpacing(0)
         config_header_widget = QWidget()
+        self._room_config_header_widget = config_header_widget
         config_header_widget.setStyleSheet("background: transparent;")
         config_header = QHBoxLayout(config_header_widget)
         config_header.setContentsMargins(0, 0, 0, 0)
@@ -1610,6 +1668,7 @@ class MultiPlayerWindow(QWidget):
         config_layout.addWidget(horiz_widget)
 
         observer_row = QWidget()
+        self._room_observer_row = observer_row
         observer_row.setStyleSheet("background: transparent;")
         observer_layout = QHBoxLayout(observer_row)
         self._room_observer_layout = observer_layout
@@ -1634,6 +1693,7 @@ class MultiPlayerWindow(QWidget):
 
         # 下半部分：三个 slider 同一行（与单人游戏一致）
         sliders_row = QWidget()
+        self._room_sliders_widget = sliders_row
         sliders_row.setStyleSheet("background: transparent;")
         sliders_row_layout = QHBoxLayout(sliders_row)
         sliders_row_layout.setContentsMargins(0, 0, 0, 0)
@@ -1720,7 +1780,9 @@ class MultiPlayerWindow(QWidget):
 
         self._room_map_preview_label = QLabel(room_preview_container)
         self._room_map_preview_label.setAlignment(Qt.AlignCenter)
-        self._room_map_preview_label.setMinimumSize(200, 150)
+        self._room_map_preview_label.setMinimumSize(0, 0)
+        self._room_map_preview_label.setSizePolicy(QSizePolicy.Ignored,
+                                                   QSizePolicy.Ignored)
         self._room_map_preview_label.setStyleSheet(ROOM_MAP_PREVIEW_STYLE)
         self._room_map_preview_label.setText("选择地图后显示预览")
         self._room_map_preview_label.setCursor(Qt.ArrowCursor)
@@ -2070,7 +2132,6 @@ class MultiPlayerWindow(QWidget):
         self._connect_settings_signals()
 
         self._stacked.setCurrentIndex(1)
-        QTimer.singleShot(0, self._lock_player_grid_widths)
         if callable(self._show_room_callback):
             self._show_room_callback()
         self._add_chat_system_msg("您创建了房间，等待其他玩家加入...")
@@ -2152,7 +2213,6 @@ class MultiPlayerWindow(QWidget):
 
         self._populate_room_map_list()
         self._stacked.setCurrentIndex(1)
-        QTimer.singleShot(0, self._lock_player_grid_widths)
         self._add_chat_system_msg("正在连接到房间...")
 
     def _on_leave_room(self):
@@ -2739,24 +2799,27 @@ class MultiPlayerWindow(QWidget):
         # 尝试从 SinglePlayerWindow 的预览加载逻辑获取预览图
         preview_pixmap = self._get_map_preview(section_name)
         if preview_pixmap:
-            def _do_scale(pixmap=preview_pixmap):
-                target_size = self._room_map_preview_label.size()
-                # 若布局尚未完成（size 仍为初始值），再延迟一帧
-                if target_size.width() < 32 or target_size.height() < 32:
-                    target_size = self._room_map_preview_label.minimumSize()
-                scaled = pixmap.scaled(
-                    target_size,
-                    Qt.KeepAspectRatio,
-                    Qt.SmoothTransformation
-                )
-                self._room_map_preview_label.setPixmap(scaled)
-                self._room_map_preview_label.setStyleSheet(ROOM_MAP_PREVIEW_IMAGE_STYLE)
+            self._room_preview_source_pixmap = preview_pixmap
             # 延迟一帧执行，确保布局已完成渲染，size() 返回真实尺寸
-            QTimer.singleShot(0, _do_scale)
+            QTimer.singleShot(0, self._rescale_room_preview)
         else:
+            self._room_preview_source_pixmap = None
             self._room_map_preview_label.setPixmap(QPixmap())
             self._room_map_preview_label.setText(f"暂无预览\n{map_name}")
             self._room_map_preview_label.setStyleSheet(ROOM_MAP_PREVIEW_STYLE)
+
+    def _rescale_room_preview(self):
+        """Fit the cached map image to the preview pane's current size."""
+        label = getattr(self, '_room_map_preview_label', None)
+        pixmap = getattr(self, '_room_preview_source_pixmap', None)
+        if label is None or pixmap is None or pixmap.isNull():
+            return
+        target_size = label.contentsRect().size()
+        if target_size.width() < 1 or target_size.height() < 1:
+            return
+        label.setPixmap(pixmap.scaled(target_size, Qt.KeepAspectRatio,
+                                      Qt.SmoothTransformation))
+        label.setStyleSheet(ROOM_MAP_PREVIEW_IMAGE_STYLE)
 
     def _get_map_preview(self, section_name):
         """
@@ -3241,6 +3304,7 @@ class MultiPlayerWindow(QWidget):
 
             # AI难度 combo（AI槽位时显示，房主专用）
             slot_combo = SoundComboBox(_p)
+            slot_combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
             slot_combo.set_sound_func(self._play_sound)
             slot_combo.setStyleSheet(self._room_combo_style)
             slot_combo.addItems(['无', '士官：初出茅庐', '中等：久经沙场', '困难：冷酷凶残'])
@@ -3251,6 +3315,7 @@ class MultiPlayerWindow(QWidget):
 
             # ---- 第1列：国家 combo（自己用）+ label（他人/AI用） ----
             country_combo = SoundComboBox(_p)
+            country_combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
             country_combo.set_sound_func(self._play_sound)
             country_combo.setStyleSheet(self._room_combo_style)
             country_combo.setIconSize(QSize(48, 30))
@@ -3273,6 +3338,7 @@ class MultiPlayerWindow(QWidget):
 
             # ---- 第2列：颜色 combo（自己用）+ label（他人/AI用） ----
             color_combo = SoundComboBox(_p)
+            color_combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
             color_combo.set_sound_func(self._play_sound)
             color_combo.setStyleSheet(self._room_combo_style)
             try:
@@ -3304,6 +3370,7 @@ class MultiPlayerWindow(QWidget):
 
             # ---- 第3列：小队 ----
             team_combo = SoundComboBox(_p)
+            team_combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
             team_combo.set_sound_func(self._play_sound)
             team_combo.setStyleSheet(self._room_combo_style)
             team_combo.addItems(['无', 'A', 'B', 'C', 'D'])
@@ -3315,6 +3382,7 @@ class MultiPlayerWindow(QWidget):
 
             # ---- 第4列：位置 ----
             pos_combo = SoundComboBox(_p)
+            pos_combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
             pos_combo.set_sound_func(self._play_sound)
             pos_combo.setStyleSheet(self._room_combo_style)
             pos_combo.addItem('随机')
@@ -3383,29 +3451,6 @@ class MultiPlayerWindow(QWidget):
             parent.updateGeometry()
             QtCore.QCoreApplication.sendPostedEvents(
                 parent, QtCore.QEvent.LayoutRequest)
-
-    def _lock_player_grid_widths(self):
-        """Freeze the initially rendered slot widths across row state changes."""
-        if self._player_grid_widths_locked:
-            return
-        if not self._player_grid_container.isVisible():
-            QTimer.singleShot(20, self._lock_player_grid_widths)
-            return
-        widths = [self._player_grid.cellRect(1, column).width() for column in range(5)]
-        if any(width <= 0 for width in widths):
-            QTimer.singleShot(20, self._lock_player_grid_widths)
-            return
-        for row_widgets in self._slot_rows:
-            for keys, width in (
-                (('name', 'slot_combo'), widths[0]),
-                (('country_combo', 'country_label'), widths[1]),
-                (('color_combo', 'color_label'), widths[2]),
-                (('team',), widths[3]),
-                (('position',), widths[4]),
-            ):
-                for key in keys:
-                    row_widgets[key].setFixedWidth(width)
-        self._player_grid_widths_locked = True
 
     _STATUS_ICON_PIXMAPS = {}
 

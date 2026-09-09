@@ -105,8 +105,9 @@ class UnitMediaPanel(QtWidgets.QWidget):
         layout = QtWidgets.QVBoxLayout(self)
         layout.setContentsMargins(0, 8, 0, 8)
         self.display_row = QtWidgets.QWidget()
-        self.display_row.setFixedHeight(300)
-        self.columns = QtWidgets.QHBoxLayout(self.display_row)
+        self.display_row.setMinimumHeight(300)
+        self.columns = QtWidgets.QBoxLayout(
+            QtWidgets.QBoxLayout.LeftToRight, self.display_row)
         self.columns.setContentsMargins(0, 0, 0, 0)
         self.columns.setSpacing(12)
         self.static_preview = FitImageLabel()
@@ -141,6 +142,42 @@ class UnitMediaPanel(QtWidgets.QWidget):
             QToolButton:hover { background:#414951; }
             QToolButton:checked { border-color:#edb36a; background:#62472c; }
         """)
+        self._media_breakpoint = 760
+
+    def _apply_media_orientation(self):
+        """根据面板实际宽度在横排四列与竖排堆叠之间切换，避免水平溢出。"""
+        wide = self.width() >= self._media_breakpoint
+        horizontal = self.columns.direction() == QtWidgets.QBoxLayout.LeftToRight
+        if wide == horizontal:
+            return
+        if wide:
+            self.columns.setDirection(QtWidgets.QBoxLayout.LeftToRight)
+            self.columns.setStretch(0, 3)
+            self.columns.setStretch(1, 5)
+            self.columns.setStretch(2, 8)
+            self.columns.setStretch(3, 3)
+            self.display_row.setMinimumHeight(300)
+            self.static_preview.setMinimumHeight(0)
+            self.static_preview.setSizePolicy(
+                QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Expanding)
+            self.animation_controls.setMinimumHeight(0)
+            self.vxl_view.setMinimumHeight(0)
+            self.audio_controls.setMinimumHeight(0)
+        else:
+            self.columns.setDirection(QtWidgets.QBoxLayout.TopToBottom)
+            for index in range(4):
+                self.columns.setStretch(index, 0)
+            self.display_row.setMinimumHeight(0)
+            self.static_preview.setMinimumHeight(160)
+            self.static_preview.setSizePolicy(
+                QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
+            self.animation_controls.setMinimumHeight(200)
+            self.vxl_view.setMinimumHeight(240)
+            self.audio_controls.setMinimumHeight(120)
+
+    def resizeEvent(self, event):
+        self._apply_media_orientation()
+        super().resizeEvent(event)
 
     def make_scroll(self, grid):
         scroll = QtWidgets.QScrollArea()
@@ -219,9 +256,7 @@ class UnitMediaPanel(QtWidgets.QWidget):
         self.vxl_view.setVisible(self.has_vxl)
         self.audio_controls.setVisible(bool(self.sound_buttons))
         self.display_row.setVisible(bool(self.shp or self.has_vxl or self.sound_buttons))
-        # Preserve the requested three columns; the surrounding detail scroll
-        # area handles narrow windows without squeezing labels or model cells.
-        self.display_row.setMinimumWidth(900 if self.shp else 0)
+        self._apply_media_orientation()
         self.action_scroll.verticalScrollBar().setValue(0)
         self.audio_controls.verticalScrollBar().setValue(0)
         if self.actions:
