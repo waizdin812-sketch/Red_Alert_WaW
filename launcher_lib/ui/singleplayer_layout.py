@@ -133,18 +133,21 @@ def _layout(page, size):
         label.setFixedWidth(label.fontMetrics().horizontalAdvance('50000') + 4)
         _rule(label, f'QLabel {{min-width: 0px; padding: 0px; border-width: 1px; font-size: {pixels}px;}}')
 
-    # The map list and footer have their own, less crowded size budget.
-    outer_font = max(1, int(min(action_height * .55, left_width / 16)))
+    # Use the same adaptive font baseline as the participant/country controls
+    # so the map labels, filters and random toggle do not appear oversized.
+    outer_font = pixels
     for label in page._map_column.findChildren(QtWidgets.QLabel):
         _font(label, outer_font)
     for layout in page._map_column.findChildren(QtWidgets.QLayout):
         layout.setSpacing(gap)
+    # Match the country configuration combo height and icon scale. Using the
+    # larger action-bar height made these two map filters visibly oversized.
     for combo in (page.mode_filter_combo, page.player_filter_combo):
-        _combo(combo, action_height, outer_font)
+        _combo(combo, row, pixels)
     _font(page._map_random_cb, outer_font)
     _rule(page._map_random_cb, f'QCheckBox {{font-size: {outer_font}px; spacing: {gap}px;}} QCheckBox::indicator {{width: {outer_font}px; height: {outer_font}px;}}')
-    _font(page.map_list_widget, outer_font)
-    _rule(page.map_list_widget, f'QListWidget {{font-size: {outer_font}px;}} QListWidget::item {{padding: {gap}px;}}')
+    _font(page.map_list_widget, pixels)
+    _rule(page.map_list_widget, f'QListWidget {{font-size: {pixels}px;}} QListWidget::item {{padding: {gap}px;}}')
     page.map_list_widget.setMinimumSize(0, 0)
     page.map_list_widget.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
     for button in (page._settings_btn, page._load_save_btn, page.start_btn):
