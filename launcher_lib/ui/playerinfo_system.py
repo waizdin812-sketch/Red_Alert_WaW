@@ -961,12 +961,51 @@ class PlayinfoSystem(QWidget):
             left_content.setMinimumWidth(0)
             viewport_width = left_scroll.viewport().width()
             if viewport_width > 0:
+                left_content.setMinimumWidth(viewport_width)
                 left_content.setMaximumWidth(viewport_width)
+                left_content.resize(viewport_width, max(
+                    left_content.sizeHint().height(), viewport_width))
         timeline = getattr(self, '_timeline_page', None)
         if timeline is not None:
             hook = getattr(timeline, 'relayout_for_size', None)
             if callable(hook):
                 hook(size)
+
+    def resizeEvent(self, event):
+        """Keep the record columns at a deterministic 1:3 ratio."""
+        super().resizeEvent(event)
+        splitter = getattr(self, '_record_page', None)
+        if splitter is None:
+            return
+        extent = splitter.width()
+        if extent > 0:
+            first = max(1, int(extent * 0.25))
+            splitter.setSizes([first, max(1, extent - first)])
+        left_scroll = getattr(self, '_record_left_scroll', None)
+        left_content = getattr(self, '_record_left_scroll_content', None)
+        if left_scroll is not None and left_content is not None:
+            viewport_width = left_scroll.viewport().width()
+            if viewport_width > 0:
+                left_content.setMinimumWidth(viewport_width)
+                left_content.setMaximumWidth(viewport_width)
+                left_content.resize(viewport_width, max(
+                    left_content.sizeHint().height(), viewport_width))
+        # QSplitter applies child geometries after the parent resize event;
+        # refresh once more against the final viewport width.
+        QTimer.singleShot(0, self._sync_record_left_content_width)
+
+    def _sync_record_left_content_width(self):
+        left_scroll = getattr(self, '_record_left_scroll', None)
+        left_content = getattr(self, '_record_left_scroll_content', None)
+        if left_scroll is None or left_content is None:
+            return
+        viewport_width = left_scroll.viewport().width()
+        if viewport_width <= 0:
+            return
+        left_content.setMinimumWidth(viewport_width)
+        left_content.setMaximumWidth(viewport_width)
+        left_content.resize(viewport_width, max(
+            left_content.sizeHint().height(), viewport_width))
 
     def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
         """Draw the record-system background in embedded-page coordinates."""
@@ -1119,15 +1158,13 @@ class PlayinfoSystem(QWidget):
         self._days_label = QLabel(f"累计签到 {self._sign_in_days} 天")
         self._days_label.setFont(QFont("Microsoft YaHei", 14))
         self._days_label.setStyleSheet("color: #FFD700;")
-        level_row.addWidget(self._days_label)
-        level_row.addStretch()
+        level_row.addWidget(self._days_label, 1)
         self._signin_btn = QPushButton("打卡签到")
         self._signin_btn.setMinimumSize(130, 42)
         self._signin_btn.setSizePolicy(QSizePolicy.MinimumExpanding,
                                        QSizePolicy.Fixed)
         self._signin_btn.setObjectName("signinBtn")
         self._signin_btn.clicked.connect(self._on_signin_clicked)
-        level_row.addWidget(self._signin_btn)
         # 刷新按钮（刷新战绩+奖励，放在签到旁边）
         self._refresh_btn = QPushButton("刷新")
         self._refresh_btn.setMinimumSize(90, 42)
@@ -1143,8 +1180,17 @@ class PlayinfoSystem(QWidget):
             "QPushButton:disabled { background: rgba(40,40,40,0.5); color: #555555; border-color: rgba(80,80,80,0.3); }"
         )
         self._refresh_btn.clicked.connect(self._on_refresh_clicked)
-        level_row.addWidget(self._refresh_btn)
         profile_layout.addLayout(level_row)
+
+        # Keep the identity row narrow enough for the fixed 25% overview
+        # column. Actions use a separate row so their buttons cannot force
+        # the profile panel wider than its splitter pane.
+        actions_row = QHBoxLayout()
+        actions_row.setContentsMargins(0, 0, 0, 0)
+        actions_row.setSpacing(8)
+        actions_row.addWidget(self._signin_btn, 1)
+        actions_row.addWidget(self._refresh_btn, 1)
+        profile_layout.addLayout(actions_row)
 
         # 奖励成就（可折叠）
         self._rewards_collapsible = CollapsibleBox("🏆 奖励成就")

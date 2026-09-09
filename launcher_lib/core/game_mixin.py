@@ -236,7 +236,13 @@ class GameMixin:
         self.ui.scrollArea_2.setWidgetResizable(True)
         contents = self.ui.scrollAreaWidgetContents_2
         contents.setMinimumWidth(0)
-        contents.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Preferred)
+        # The generated tab originally contained a wide, static server-help
+        # form.  Its sizeHint must never determine the multiplayer viewport
+        # width once the live lobby is mounted.
+        contents.setSizePolicy(QtWidgets.QSizePolicy.Ignored,
+                               QtWidgets.QSizePolicy.Expanding)
+        self.ui.horizontalLayout_17.setContentsMargins(0, 0, 0, 0)
+        self.ui.horizontalLayout_17.setSpacing(0)
         self.ui.scrollArea_2.setWidget(self.ui.scrollAreaWidgetContents_2)
         elapsed = time.perf_counter() - started_at
         self._multiplayer_page_attached = True
@@ -354,22 +360,48 @@ class GameMixin:
             mp.set_embedded_mode(True)
         self._ensure_multiplayer_page_attached()
         lobby = mp._lobby_page
-        lobby_layout = self.ui.verticalLayout_14
         lobby.setMinimumWidth(0)
         # Ignored horizontal policy lets the page shrink below its dialog-sized
         # sizeHint (the top row contains long labels), preventing the parent
         # scroll area from requesting a wider viewport before connection.
-        lobby.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
+        lobby.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
+                            QtWidgets.QSizePolicy.Expanding)
         # The multiplayer window is recreated when n2n finishes connecting;
         # the old boolean flag may then refer to a different lobby widget.
-        if lobby_layout.indexOf(lobby) < 0:
+        host = getattr(self, '_multiplayer_lobby_host', None)
+        if host is None:
+            # Detach the legacy static form from the scroll contents.  Those
+            # controls remain owned by Ui_MainWindow for compatibility with
+            # existing signal wiring, but they are hidden and no longer
+            # contribute their 400px QR image / long labels to the page size.
+            old_item = self.ui.horizontalLayout_17.takeAt(0)
+            if old_item is not None:
+                old_layout = old_item.layout()
+                if old_layout is not None:
+                    for child in self.ui.scrollAreaWidgetContents_2.findChildren(
+                            QtWidgets.QWidget):
+                        if child is not lobby:
+                            child.hide()
+                    old_layout.setEnabled(False)
+            host = QtWidgets.QWidget(self.ui.scrollAreaWidgetContents_2)
+            host.setMinimumSize(0, 0)
+            host.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
+                               QtWidgets.QSizePolicy.Expanding)
+            host_layout = QtWidgets.QVBoxLayout(host)
+            host_layout.setContentsMargins(0, 0, 0, 0)
+            host_layout.setSpacing(0)
+            self.ui.horizontalLayout_17.addWidget(host, 1)
+            self._multiplayer_lobby_host = host
+
+        host_layout = host.layout()
+        if host_layout.indexOf(lobby) < 0:
             old_lobby = getattr(self, '_multiplayer_embedded_lobby_widget', None)
             if old_lobby is not None and old_lobby is not lobby:
-                lobby_layout.removeWidget(old_lobby)
+                host_layout.removeWidget(old_lobby)
                 old_lobby.setParent(None)
             lobby.setMinimumSize(0, 0)
-            lobby.setParent(self.ui.scrollAreaWidgetContents_2)
-            lobby_layout.insertWidget(4, lobby, 0)
+            lobby.setParent(host)
+            host_layout.addWidget(lobby, 1)
             # Widgets created off-screen stay hidden after reparenting; make
             # the embedded lobby visible once it is inserted into the tab.
             lobby.setVisible(True)
@@ -377,7 +409,7 @@ class GameMixin:
             self._multiplayer_embedded_lobby_widget = lobby
             self._multiplayer_lobby_attached = True
             logging.info('[game_mixin.py] 多人大厅已重新挂载到多人联机页，layout_index=%s visible=%s',
-                         lobby_layout.indexOf(lobby), lobby.isVisible())
+                         host_layout.indexOf(lobby), lobby.isVisible())
         else:
             lobby.setVisible(True)
             lobby.show()
