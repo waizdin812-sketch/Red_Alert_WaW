@@ -654,7 +654,8 @@ class VxlRenderer:
         # an orthographic camera around the same center.
         world = _build_rotation_z(rotation_deg)
         if elevation is not None:
-            pitch = max(-75.0, min(75.0, float(elevation)))
+            # 交互式查看器可自由环绕，不再把俯仰角限制在 ±75°。
+            pitch = float(elevation)
             world = _mat4x4_multiply(world, _build_rotation_x(pitch))
         # RA2's voxel renderer gives the barrel a small local elevation.  The
         # barrel is the final attached part (body -> turret -> barrel); keep

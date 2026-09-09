@@ -24,9 +24,31 @@ class VxlModelView(QtWidgets.QWidget):
         self.render_timer.setSingleShot(True)
         self.render_timer.setInterval(25)
         self.render_timer.timeout.connect(self.render_model)
+        # 默认缓慢自动旋转；用户拖动时暂停，松手后短暂延时再恢复。
+        self.auto_rotate_timer = QtCore.QTimer(self)
+        self.auto_rotate_timer.setInterval(33)
+        self.auto_rotate_timer.timeout.connect(self._auto_rotate)
+        self.resume_timer = QtCore.QTimer(self)
+        self.resume_timer.setSingleShot(True)
+        self.resume_timer.setInterval(1500)
+        self.resume_timer.timeout.connect(self._resume_auto_rotate)
+
+    def _auto_rotate(self):
+        # 与拖拽方向一致：yaw 递减 = 模型向右转，缓慢环绕。
+        self.yaw = (self.yaw - 0.4) % 360
+        self.render_model()
+
+    def _pause_auto_rotate(self):
+        self.auto_rotate_timer.stop()
+        self.resume_timer.stop()
+
+    def _resume_auto_rotate(self):
+        if self.body is not None:
+            self.auto_rotate_timer.start()
 
     def set_unit(self, uid, context):
         self.render_timer.stop()
+        self._pause_auto_rotate()
         self.body = None
         self.pixmap = QtGui.QPixmap()
         self.error = ''
@@ -60,6 +82,7 @@ class VxlModelView(QtWidgets.QWidget):
             if part is not None:
                 self.parts.append((part, find('findhva', name + suffix + '.hva')))
         self.render_model()
+        self.auto_rotate_timer.start()
         return True
 
     def render_model(self):
@@ -107,6 +130,7 @@ class VxlModelView(QtWidgets.QWidget):
         if event.button() in (QtCore.Qt.LeftButton, QtCore.Qt.RightButton):
             self.drag_position = event.pos()
             self.setCursor(QtCore.Qt.ClosedHandCursor)
+            self._pause_auto_rotate()
             event.accept()
 
     def mouseMoveEvent(self, event):
@@ -115,8 +139,13 @@ class VxlModelView(QtWidgets.QWidget):
         delta = event.pos() - self.drag_position
         self.drag_position = event.pos()
         if event.buttons() & QtCore.Qt.LeftButton:
-            self.yaw = (self.yaw + delta.x() * 0.7) % 360
-            self.pitch = max(-70, min(70, self.pitch + delta.y() * 0.5))
+            # 拖拽方向与模型转向一致（抓住模型的手感）：
+            #   向右拖 → 模型向右转；向上拖 → 模型顶面向后仰（看到底部）。
+            # 俯仰角不设上限，连续拖拽可环绕整周。
+            self.yaw = (self.yaw - delta.x() * 0.7) % 360
+            self.pitch = (self.pitch - delta.y() * 0.5) % 360
+            if self.pitch > 180.0:
+                self.pitch -= 360.0
             if not self.render_timer.isActive():
                 self.render_timer.start()
         elif event.buttons() & QtCore.Qt.RightButton:
@@ -126,6 +155,7 @@ class VxlModelView(QtWidgets.QWidget):
     def mouseReleaseEvent(self, event):
         self.drag_position = None
         self.setCursor(QtCore.Qt.OpenHandCursor)
+        self.resume_timer.start()
 
     def wheelEvent(self, event):
         self.zoom = max(0.25, min(4.0, self.zoom * 1.15 ** (event.angleDelta().y() / 120)))
@@ -137,8 +167,10 @@ class VxlModelView(QtWidgets.QWidget):
         self.zoom = 1.0
         self.pan = QtCore.QPointF()
         self.render_timer.start()
+        self.auto_rotate_timer.start()
 
     def hideEvent(self, event):
         self.render_timer.stop()
+        self._pause_auto_rotate()
         self.drag_position = None
         super().hideEvent(event)

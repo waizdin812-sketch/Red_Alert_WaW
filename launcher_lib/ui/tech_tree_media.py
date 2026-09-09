@@ -21,6 +21,15 @@ def sequence_frames(value, direction, frame_count):
     return list(range(start, start + count))
 
 
+def sequence_facings(value):
+    """返回序列值中编码的朝向数量（第三个字段，通常 8 或 1）。"""
+    try:
+        facings = int((value or '').split(',')[2].strip())
+    except (ValueError, IndexError, AttributeError):
+        return 1
+    return max(1, min(8, facings))
+
+
 def unit_sounds(info, sound_rules, library):
     labels = {'voiceselect': '选中', 'voicemove': '移动', 'voiceattack': '攻击',
               'voicefeedback': '受伤', 'voicespecialattack': '特殊攻击',
@@ -78,6 +87,7 @@ class UnitMediaPanel(QtWidgets.QWidget):
         self.context = None
         self.shp = None
         self.frames = []
+        self.facings = 0
         self.frame_cache = {}
         self.actions = {}
         self.action_buttons = {}
@@ -220,8 +230,13 @@ class UnitMediaPanel(QtWidgets.QWidget):
     def select_action(self, action):
         self.timer.stop()
         value = self.actions.get(action)
-        self.frames = [sequence_frames(value, direction, len(self.shp['frames']))
-                       for direction in range(8)] if value else []
+        if value:
+            self.facings = sequence_facings(value)
+            self.frames = [sequence_frames(value, direction, len(self.shp['frames']))
+                           for direction in range(self.facings)]
+        else:
+            self.facings = 0
+            self.frames = []
         self.frame_bounds = QtCore.QRect()
         # Use one crop for the complete action so animation frames never jump
         # in size or alignment, while removing unused SHP canvas margins.
@@ -270,6 +285,19 @@ class UnitMediaPanel(QtWidgets.QWidget):
         if not self.frames:
             return
         w, h = self.frame_bounds.width(), self.frame_bounds.height()
+        # 单朝向动画（如 idle）只播放一个，不铺 3×3 八方向。
+        if self.facings == 1:
+            frames = self.frames[0]
+            if not frames:
+                return
+            sheet = QtGui.QPixmap(w, h)
+            sheet.fill(QtCore.Qt.transparent)
+            painter = QtGui.QPainter(sheet)
+            painter.drawPixmap(0, 0,
+                               self.frame_pixmap(frames[self.frame_number % len(frames)]).copy(self.frame_bounds))
+            painter.end()
+            self.preview.set_image(sheet)
+            return
         sheet = QtGui.QPixmap(w * 3, h * 3)
         sheet.fill(QtCore.Qt.transparent)
         painter = QtGui.QPainter(sheet)

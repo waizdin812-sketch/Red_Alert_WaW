@@ -161,11 +161,12 @@ def load_game_resources(root):
         cameo = MixReader((root / 'language.mix').read_bytes()).findmix('cameo.mix')
     cameomd = lang.findmix('cameomd.mix')
     sequence = [mix95, cameo, cameomd]
-    unittem_pal = None; voxels_vpl = None
+    unittem_pal = None; voxels_vpl = None; conquer = None
     if (root / 'ra2.mix').exists():
         ra2 = MixReader((root / 'ra2.mix').read_bytes())
         local = ra2.findmix('local.mix'); cache = ra2.findmix('cache.mix')
-        sequence.extend([local, cache])
+        conquer = ra2.findmix('conquer.mix')
+        sequence.append(local)
         if cache:
             entry = cache.hash_map.get(cache.filename_to_key('cameo.pal'))
             if entry is None or entry.size != 768:
@@ -184,7 +185,7 @@ def load_game_resources(root):
                 voxels_vpl = load_vpl_from_bytes(bytes(local.data[entry.offset:entry.offset + entry.size]))
     if (root / 'ra2md.mix').exists():
         ra2md = MixReader((root / 'ra2md.mix').read_bytes())
-        sequence.extend([ra2md.findmix('localmd.mix'), ra2md.findmix('conqmd.mix')])
+        sequence.extend([ra2md.findmix('localmd.mix'), conquer, ra2md.findmix('conqmd.mix')])
     if unittem_pal is None:
         raise ValueError('ra2.mix/cache.mix palettes are required to render game assets')
     return rules, csf, art, mix95, cameo, cameomd, lang, sequence, unittem_pal, voxels_vpl
@@ -301,10 +302,15 @@ class DatabaseDetailPage(QWidget):
         kind = next((kind for kind in ('buildingtypes', 'infantrytypes', 'vehicletypes', 'aircrafttypes')
                      if uid in self.rules.get(kind, {}).values()), '')
         self.media.set_unit(uid, self.context)
+        # 载具/坦克（vehicletypes）的蓝底八面图由卡片 model_label 渲染，
+        # 步兵则已由媒体面板 static_preview 展示，避免重复。
+        model_pixmap = None
+        if self.context and kind == 'vehicletypes':
+            model_pixmap = WAWDatabaseWindow._get_unit_model(self.context, uid, kind)
         self.card.display_unit(uid, display_name(uid, info, self.csf), kind, info,
             self.rules, self.context.artmd_value if self.context else {}, self.csf,
             icon_pixmap=self.icon_loader(uid) if self.icon_loader else None,
-            model_pixmap=None, country_map=self.country_map, tech_level_map=self.tiers)
+            model_pixmap=model_pixmap, country_map=self.country_map, tech_level_map=self.tiers)
         names = []
         for prerequisite in _tokens(info.get('prerequisite')):
             options = _tokens(self.rules.get('general', {}).get('prerequisite' + prerequisite))
