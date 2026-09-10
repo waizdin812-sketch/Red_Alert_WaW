@@ -24,6 +24,24 @@ class SinglePlayerSettings(ResponsivePage):
 
     close_requested = pyqtSignal()
 
+    def _apply_subpage_font_scale(self):
+        reduction = int(config.SINGLEPLAYER_SUBPAGE_FONT_REDUCTION)
+        for widget in self.findChildren(QWidget):
+            # Action buttons use the shared launcher button font calculation;
+            # the subpage content reduction must not shrink them again.
+            if isinstance(widget, QPushButton):
+                continue
+            base_font = getattr(widget, '_subpage_base_font', None)
+            if base_font is None:
+                base_font = QFont(widget.font())
+                widget._subpage_base_font = base_font
+            font = QFont(base_font)
+            if font.pixelSize() > 0:
+                font.setPixelSize(max(1, font.pixelSize() - reduction))
+            elif font.pointSize() > 0:
+                font.setPointSize(max(1, font.pointSize() - reduction))
+            widget.setFont(font)
+
     def apply_visual_metrics(self, metrics):
         self._theme_metrics = metrics
         for button in (getattr(self, '_cancel_btn', None),
@@ -70,6 +88,7 @@ class SinglePlayerSettings(ResponsivePage):
                                         button.styleSheet()))
         if hasattr(self, '_button_layout'):
             self._button_layout.setSpacing(int(config.SINGLEPLAYER_ACTION_BUTTON_SPACING))
+        self._apply_subpage_font_scale()
         if size.width() < 700:
             for grid in getattr(self, '_option_grids', []):
                 grid.setHorizontalSpacing(4)

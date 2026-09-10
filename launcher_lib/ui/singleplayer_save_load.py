@@ -40,6 +40,23 @@ class SaveLoadPage(QWidget):
     game_start_requested = pyqtSignal(dict)
     back_requested = pyqtSignal()
 
+    def _apply_subpage_font_scale(self):
+        reduction = int(config.SINGLEPLAYER_SUBPAGE_FONT_REDUCTION)
+        for widget in self.findChildren(QWidget):
+            # Keep action-button typography aligned with the main page.
+            if isinstance(widget, QPushButton):
+                continue
+            base_font = getattr(widget, '_subpage_base_font', None)
+            if base_font is None:
+                base_font = QFont(widget.font())
+                widget._subpage_base_font = base_font
+            font = QFont(base_font)
+            if font.pixelSize() > 0:
+                font.setPixelSize(max(1, font.pixelSize() - reduction))
+            elif font.pointSize() > 0:
+                font.setPointSize(max(1, font.pointSize() - reduction))
+            widget.setFont(font)
+
     def apply_visual_metrics(self, metrics):
         self.relayout_for_size(self.size())
 
@@ -78,6 +95,7 @@ class SaveLoadPage(QWidget):
                                         f'border-radius: {int(config.SINGLEPLAYER_ACTION_BUTTON_BORDER_RADIUS)}px',
                                         button.styleSheet()))
         self._button_layout.setSpacing(int(config.SINGLEPLAYER_ACTION_BUTTON_SPACING))
+        self._apply_subpage_font_scale()
 
     def _init_ui(self):
         """初始化界面布局"""
