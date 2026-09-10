@@ -50,6 +50,9 @@ from launcher_lib.core.config import (
     SINGLEPLAYER_OPTIONS_CONTENT_MARGINS,
     SINGLEPLAYER_SLIDERS_CONTENT_MARGINS,
     SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH,
+    SINGLEPLAYER_ACTION_BUTTON_WIDTH,
+    SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN,
+    SINGLEPLAYER_ACTION_BUTTON_SPACING,
 )
 from launcher_lib.core.singleplayer_slots import (
     _ai_house_numbers,
@@ -1632,7 +1635,10 @@ class SinglePlayerWindow(QWidget):
 
         self._settings_btn = QPushButton("⚙ 设置")
         self._settings_btn.setFont(QFont("SimSun", 11))
-        self._settings_btn.setFixedHeight(34)
+        self._settings_btn.setFixedSize(
+            SINGLEPLAYER_ACTION_BUTTON_WIDTH,
+            SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN,
+        )
         self._settings_btn.setStyleSheet("""
             QPushButton {
                 background: rgba(80,20,20,0.85);
@@ -2073,11 +2079,16 @@ class SinglePlayerWindow(QWidget):
 
         # ------ 右下角：开始游戏按钮 ------
         btn_layout = QHBoxLayout()
+        btn_layout.setSpacing(SINGLEPLAYER_ACTION_BUTTON_SPACING)
+        self._singleplayer_button_layout = btn_layout
         btn_layout.addWidget(self._settings_btn)
         btn_layout.addStretch()
 
         self._load_save_btn = QPushButton("载入储存游戏")
-        self._load_save_btn.setMinimumSize(150, 45)
+        self._load_save_btn.setFixedSize(
+            SINGLEPLAYER_ACTION_BUTTON_WIDTH,
+            SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN,
+        )
         self._load_save_btn.setFont(QFont("SimSun", 13, QFont.Bold))
         self._load_save_btn.setStyleSheet("""
             QPushButton {
@@ -2104,7 +2115,10 @@ class SinglePlayerWindow(QWidget):
         btn_layout.addWidget(self._load_save_btn)
 
         self.start_btn = QPushButton("开始游戏")
-        self.start_btn.setMinimumSize(150, 45)
+        self.start_btn.setFixedSize(
+            SINGLEPLAYER_ACTION_BUTTON_WIDTH,
+            SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN,
+        )
         self.start_btn.setFont(QFont("SimSun", 13, QFont.Bold))
         self.start_btn.setStyleSheet("""
             QPushButton {

@@ -70,9 +70,14 @@ def _layout(page, size):
         width / config.SINGLEPLAYER_LAYOUT_MARGIN_WIDTH_DIVISOR,
         height / config.SINGLEPLAYER_LAYOUT_MARGIN_HEIGHT_DIVISOR)))
     gap = max(1, margin // config.SINGLEPLAYER_LAYOUT_GAP_DIVISOR)
-    action_height = max(config.SINGLEPLAYER_ACTION_HEIGHT_MIN, round(min(
-        height / config.SINGLEPLAYER_ACTION_HEIGHT_HEIGHT_DIVISOR,
-        width / config.SINGLEPLAYER_ACTION_HEIGHT_WIDTH_DIVISOR)))
+    action_height = max(
+        config.SINGLEPLAYER_ACTION_HEIGHT_MIN,
+        config.SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN,
+        round(min(
+            height / config.SINGLEPLAYER_ACTION_HEIGHT_HEIGHT_DIVISOR,
+            width / config.SINGLEPLAYER_ACTION_HEIGHT_WIDTH_DIVISOR,
+        ) * config.SINGLEPLAYER_ACTION_HEIGHT_FACTOR),
+    )
     content_height = max(1, height - 2 * margin)
     region_height = max(1, content_height - action_height - 2 * gap)
     settings_height = max(1, round(region_height * settings_ratio))
@@ -186,9 +191,19 @@ def _layout(page, size):
     page.map_list_widget.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
     for button in (page._settings_btn, page._load_save_btn, page.start_btn):
         _font(button, outer_font)
-        button.setMinimumWidth(0)
+        button_width = max(
+            int(config.SINGLEPLAYER_ACTION_BUTTON_WIDTH),
+            round(right_width * float(config.SINGLEPLAYER_ACTION_BUTTON_WIDTH_FACTOR)),
+        )
+        button.setMinimumWidth(button_width)
+        button.setMaximumWidth(button_width)
+        button.setSizePolicy(QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Fixed)
+        button.setFixedWidth(button_width)
         button.setFixedHeight(action_height)
-        _rule(button, f'QPushButton {{font-size: {outer_font}px; padding: 0px;}}')
+        _rule(button, f'QPushButton {{font-size: {outer_font}px; padding: 0px; border-radius: {int(config.SINGLEPLAYER_ACTION_BUTTON_BORDER_RADIUS)}px;}}')
+    button_layout = getattr(page, '_singleplayer_button_layout', None)
+    if button_layout is not None:
+        button_layout.setSpacing(int(config.SINGLEPLAYER_ACTION_BUTTON_SPACING))
     _font(page._preview_hint_label, outer_font)
     _rule(page._preview_hint_label, f'QLabel {{font-size: {outer_font}px;}}')
     page._preview_hint_label.adjustSize()
