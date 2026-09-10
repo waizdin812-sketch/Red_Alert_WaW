@@ -120,8 +120,12 @@ def _layout(page, size):
     for column in range(grid.columnCount()):
         grid.itemAtPosition(0, column).widget().setFixedHeight(row)
     table_height = (2 + page.MAX_AI_COUNT) * row + (1 + page.MAX_AI_COUNT) * gap
-    for widget in (page.participant_container, page._participant_scroll, page._participant_horiz):
+    for widget in (page.participant_container, page._participant_scroll):
         widget.setFixedHeight(table_height)
+    left_panel = getattr(page, '_participant_left_panel', None)
+    if left_panel is not None:
+        left_panel.setFixedHeight(table_height + gap + row)
+    page._participant_horiz.setFixedHeight(table_height + gap + row)
     page._participant_base_height = table_height
     options_layout = page._participant_options_widget.layout()
     options_layout.setContentsMargins(*config.SINGLEPLAYER_OPTIONS_CONTENT_MARGINS)

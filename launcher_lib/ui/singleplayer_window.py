@@ -1879,8 +1879,6 @@ class SinglePlayerWindow(QWidget):
         self._participant_horiz = horiz
         self._participant_options_widget = options_widget
 
-        config_layout.addWidget(horiz)
-
         observer_row = QWidget()
         observer_row.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         observer_layout = QHBoxLayout(observer_row)
@@ -1900,7 +1898,18 @@ class SinglePlayerWindow(QWidget):
         observer_layout.addWidget(observer_title)
         observer_layout.addWidget(self.observer_name_label, stretch=1)
         self._observer_row = observer_row
-        config_layout.addWidget(observer_row, 0)
+
+        # 左侧将玩家表格与观察者信息上下排列，右侧保留选项栏。
+        left_panel = QWidget()
+        left_layout = QVBoxLayout(left_panel)
+        left_layout.setContentsMargins(0, 0, 0, 0)
+        left_layout.setSpacing(8)
+        hlayout.removeWidget(participant_scroll)
+        left_layout.addWidget(participant_scroll, 1)
+        left_layout.addWidget(observer_row, 0)
+        hlayout.insertWidget(0, left_panel, stretch=int(table_stretch))
+        self._participant_left_panel = left_panel
+        config_layout.addWidget(horiz)
 
         # 在配置区下方（但在统一难度上方）添加三个滑动条：游戏速度、资金、部队数（放在同一行）
         sliders_row = QWidget()
