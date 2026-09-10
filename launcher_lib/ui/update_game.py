@@ -8,7 +8,6 @@
 
 from PyQt5 import QtCore, QtGui, QtWidgets
 from launcher_lib.core.config import (
-    UPDATE_GAME_STATUS_LABEL_BASE_MIN_WIDTH,
     UPDATE_GAME_TAB_BASE_WIDTH, UPDATE_GAME_TAB_BASE_HEIGHT,
 )
 from launcher_lib.ui.metrics_widgets import append_metric_stylesheet, apply_control_metrics
@@ -122,8 +121,6 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
         self.verticalLayout_4.setObjectName("verticalLayout_4")
         self.horizontalLayout_8 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_8.setObjectName("horizontalLayout_8")
-        spacerItem8 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
-        self.horizontalLayout_8.addItem(spacerItem8)
         self.label = QtWidgets.QLabel(self.tab)
         self.label.setStyleSheet("font: 16pt \"微软雅黑\";")
         self.label.setWordWrap(True)
@@ -131,11 +128,9 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         self.label.setSizePolicy(sizePolicy)
-        self.label.setMinimumWidth(UPDATE_GAME_STATUS_LABEL_BASE_MIN_WIDTH)
+        self.label.setMinimumWidth(0)
         self.label.setObjectName("label")
         self.horizontalLayout_8.addWidget(self.label)
-        spacerItem9 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
-        self.horizontalLayout_8.addItem(spacerItem9)
         self.verticalLayout_4.addLayout(self.horizontalLayout_8)
         self.horizontalLayout_9 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_9.setObjectName("horizontalLayout_9")
@@ -432,8 +427,7 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
             self.tabWidget,
             tab_rule(metrics, UPDATE_GAME_TAB_BASE_WIDTH))
         apply_tab_bar_height(self.tabWidget, metrics)
-        self.label.setMinimumWidth(
-            metrics.scaled_size(UPDATE_GAME_STATUS_LABEL_BASE_MIN_WIDTH))
+        self.label.setMinimumWidth(0)
 
         for base_size, labels in self._metric_labels.items():
             for label in labels:
@@ -606,20 +600,18 @@ class EmbeddedUpdateGameUI(Ui_MainWindow):
         _l2.setContentsMargins(9, 9, 9, 9)
         _vl4 = QtWidgets.QVBoxLayout()
         _hl8 = QtWidgets.QHBoxLayout()
-        _hl8.addItem(
-            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         self.label = QtWidgets.QLabel(self.tab)
-        self.label.setStyleSheet('font: 16pt "微软雅黑"; color: white;')
+        self.label.setStyleSheet(
+            'font: 16pt "微软雅黑"; color: white; background-color: transparent;')
+        self.label.setAlignment(QtCore.Qt.AlignCenter)
         self.label.setWordWrap(True)
         sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         self.label.setSizePolicy(sizePolicy)
-        self.label.setMinimumWidth(UPDATE_GAME_STATUS_LABEL_BASE_MIN_WIDTH)
+        self.label.setMinimumWidth(0)
         self.label.setObjectName("label")
         _hl8.addWidget(self.label)
-        _hl8.addItem(
-            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         _vl4.addLayout(_hl8)
         _hl9 = QtWidgets.QHBoxLayout()
         _hl9.addItem(
@@ -820,7 +812,7 @@ class EmbeddedUpdateGameUI(Ui_MainWindow):
             '<html><head/><body><p>下载时如长时间卡条或者下载失败，请<font color=red>重启启动器</font>重新下载，如果多次重新下载依然失败，请更换网络（比如手机热点）尝试。</p></body></html>'))
         self.pushButton_3.setText(_translate("MainWindow", "点击下载"))
         self.label.setText(_translate("MainWindow",
-            '<html><head/><body><p>您的版本落后于最新版本1.6.5.1，请及时更新。（当前版本1.6.5.0）</p></body></html>'))
+            '<html><head/><body><p align="center">您的版本落后于最新版本1.6.5.1，请及时更新。（当前版本1.6.5.0）</p></body></html>'))
         self.label_2.setText(_translate("MainWindow", '<html><head/><body><p>请输入您所在的世界战火群号：</p></body></html>'))
         self.label_5.setText(_translate("MainWindow",
             '<html><head/><body><p>下载时如长时间卡条或者下载失败，请<span style=" color:#ff0000;">重启启动器</span>重新下载，如果多次重新下载依然失败，请更换网络（比如手机热点）尝试。</p></body></html>'))

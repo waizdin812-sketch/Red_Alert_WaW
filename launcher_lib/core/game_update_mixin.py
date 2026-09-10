@@ -819,7 +819,7 @@ class GameUpdateMixin:
                 pass
             QMessageBox.information(self, "更新成功", "您已经更新为最新版了")
             log_info(f'[game_update_mixin.py] 正式版更新成功 version={version}', force=True)
-            ui.label.setText(_translate("MainWindow", f"<html><head/><body><p>您的版本已是最新版本</p></body></html>"))
+            ui.label.setText(_translate("MainWindow", f"<html><head/><body><p align='center'>您的版本已是最新版本</p></body></html>"))
             ui.label_2.close()
             ui.label_5.close()
             ui.lineEdit_2.close()
@@ -935,7 +935,7 @@ class GameUpdateMixin:
             )
             QMessageBox.information(self, "更新成功", "您已经更新为最新版了")
             log_info(f'[game_update_mixin.py] 更新成功 version={self.newest_version}', force=True)
-            ui.label.setText(_translate("MainWindow", f"<html><head/><body><p>您的版本已是最新版本</p></body></html>"))
+            ui.label.setText(_translate("MainWindow", f"<html><head/><body><p align='center'>您的版本已是最新版本</p></body></html>"))
             ui.label_2.close()
             ui.label_5.close()
             ui.lineEdit_2.close()
@@ -1119,7 +1119,7 @@ class GameUpdateMixin:
             ui.lineEdit_2.close()
             if not state:
                 ui.label.setText(_translate(
-                    "MainWindow", f"<html><head/><body><p>您的版本已是最新版本{current_version}</p></body></html>"))
+                    "MainWindow", f"<html><head/><body><p align='center'>您的版本已是最新版本{current_version}</p></body></html>"))
                 ui.label_2.close()
                 ui.lineEdit_2.close()
                 ui.pushButton.close()
@@ -1131,31 +1131,31 @@ class GameUpdateMixin:
                         ui.tab_4.setDisabled(True)
                         ui.label.setText(_translate(
                             "MainWindow",
-                            f"<html><head/><body><p>您的版本落后于最新版本{newest_version}，请及时更新。（当前版本{current_version}）</p></body></html>"))
+                            f"<html><head/><body><p align='center'>您的版本落后于最新版本{newest_version}，请及时更新。（当前版本{current_version}）</p></body></html>"))
                         ui.pushButton.show()
                     elif test_version_history == newest_version:
                         ui.label.setText(_translate(
-                            "MainWindow", f"您已下载最新版本{newest_version}，当前版本{current_version}"))
+                            "MainWindow", f"<p align='center'>您已下载最新版本{newest_version}，当前版本{current_version}</p>"))
                         ui.pushButton.close()
                     else:
                         ui.label.setText(_translate(
                             "MainWindow",
-                            f"<html><head/><body><p>您的版本落后于最新版本{newest_version}，请及时更新。（当前已有测试版本{test_version_history}， 当前版本{current_version}）</p></body></html>"))
+                            f"<html><head/><body><p align='center'>您的版本落后于最新版本{newest_version}，请及时更新。（当前已有测试版本{test_version_history}， 当前版本{current_version}）</p></body></html>"))
                         ui.pushButton.show()
                 else:
                     if release_verion_history == newest_version:
                         ui.label.setText(_translate(
-                            "MainWindow", f"您已下载最新版本{newest_version}，当前版本{current_version}"))
+                            "MainWindow", f"<p align='center'>您已下载最新版本{newest_version}，当前版本{current_version}</p>"))
                         ui.pushButton.close()
                     else:
                         ui.label.setText(_translate(
                             "MainWindow",
-                            f"<html><head/><body><p>您的版本落后于最新正式版{newest_version}，请及时更新。（当前已有测试版本{test_version_history}， 当前版本{current_version}）</p></body></html>"))
+                            f"<html><head/><body><p align='center'>您的版本落后于最新正式版{newest_version}，请及时更新。（当前已有测试版本{test_version_history}， 当前版本{current_version}）</p></body></html>"))
                         ui.pushButton.show()
         else:
             if not state:
                 ui.label.setText(_translate(
-                    "MainWindow", f"<html><head/><body><p>您的版本已是最新版本{current_version}</p></body></html>"))
+                    "MainWindow", f"<html><head/><body><p align='center'>您的版本已是最新版本{current_version}</p></body></html>"))
                 ui.label_2.close()
                 ui.lineEdit_2.close()
                 ui.pushButton.close()
@@ -1164,7 +1164,7 @@ class GameUpdateMixin:
                 ui.tab_4.setDisabled(True)
                 ui.label.setText(_translate(
                     "MainWindow",
-                    f"<html><head/><body><p>您的版本落后于最新版本{newest_version}，请及时更新。（当前版本{current_version}）</p></body></html>"))
+                    f"<html><head/><body><p align='center'>您的版本落后于最新版本{newest_version}，请及时更新。（当前版本{current_version}）</p></body></html>"))
         self._request_game_update_visual_refresh()
 
     def modify_first_run(self, state):

@@ -78,7 +78,6 @@ UPDATE_GAME_TAB_BASE_HEIGHT = GAME_HELP_TAB_BASE_HEIGHT
 
 # 检查更新
 # 更新游戏页
-UPDATE_GAME_STATUS_LABEL_BASE_MIN_WIDTH = 1140 # 中间的版本状态提示的label未缩放最小宽度（逻辑像素）。
 
 
 # 多人联机/运行设置 ComboBox 下拉箭头图片的视觉基准（逻辑像素）。

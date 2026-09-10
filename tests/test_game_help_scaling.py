@@ -10,7 +10,6 @@ from PyQt5 import QtCore, QtWidgets
 from launcher_lib.ui.game_help_page import build_game_help_page
 from launcher_lib.ui.update_game import create_embeddable_widget
 from launcher_lib.ui.ui_scaling import BASE_LOGICAL_HEIGHT, ThemeMetrics, VisualScale
-from launcher_lib.core.config import UPDATE_GAME_STATUS_LABEL_BASE_MIN_WIDTH
 
 
 @pytest.fixture(scope='module')
@@ -59,8 +58,7 @@ def test_embedded_update_controls_use_explicit_metrics(qt_app):
         control = getattr(update_ui, name)
         assert control.minimumWidth() == 0
         assert control.height() >= metrics.scaled_size(25)
-    assert update_ui.label.minimumWidth() == metrics.scaled_size(
-        UPDATE_GAME_STATUS_LABEL_BASE_MIN_WIDTH)
+    assert update_ui.label.minimumWidth() == 0
 
 
 def test_update_tabs_remain_scrollable_at_narrow_width(qt_app):
@@ -71,6 +69,30 @@ def test_update_tabs_remain_scrollable_at_narrow_width(qt_app):
     qt_app.processEvents()
     assert update_ui.tabWidget.tabBar().usesScrollButtons()
     assert not update_ui.tabWidget.tabBar().expanding()
+
+
+def test_version_text_is_painted_in_label_center(qt_app):
+    if qt_app.platformName() != 'windows':
+        pytest.skip('Native Windows font rendering check')
+    container, ui = create_embeddable_widget()
+    ui.apply_visual_metrics(ThemeMetrics(VisualScale(BASE_LOGICAL_HEIGHT)))
+    ui.tabWidget.setCurrentWidget(ui.tab)
+    container.resize(1600, 700)
+    container.show()
+    try:
+        for text in ('Version 1.7', '<p align="center">Version 1.7</p>'):
+            ui.label.setText(text)
+            qt_app.processEvents()
+            rendered = ui.label.grab().toImage()
+            columns = [x for x in range(rendered.width())
+                       if any(min(rendered.pixelColor(x, y).getRgb()[:3]) > 180
+                              for y in range(rendered.height()))]
+            assert columns, 'No text pixels rendered'
+            left = min(columns)
+            right = rendered.width() - 1 - max(columns)
+            assert abs(left - right) <= 6, (left, right)
+    finally:
+        container.close()
 
 
 @pytest.mark.parametrize('factor', [0.5, 1.0, 1.5])
