@@ -45,6 +45,7 @@ from launcher_lib.core.config import (
     MIX_UI_SLIDER_GRIP_PCX,
     MIX_UI_SOUND_FALLBACK_FILES,
     MIX_UI_SOUND_NAMES,
+    SINGLEPLAYER_COMBO_LIST_WIDTH_FACTOR,
 )
 from launcher_lib.core.singleplayer_slots import (
     _ai_house_numbers,
@@ -1801,7 +1802,9 @@ class SinglePlayerWindow(QWidget):
             # 列索引: 0=玩家,1=国家,2=颜色,3=小队,4=位置
             # QGridLayout.setColumnStretch 接受整数权重，浮点会被转换为 int 导致相等或为 0。
             # 把比例放大为整数权重来保持近似比例（例如原始 [1.0,1.4,0.7,0.7,0.7]）
-            stretches = [10, 14, 4, 7, 7]
+            stretches = SINGLEPLAYER_COMBO_LIST_WIDTH_FACTOR
+            if len(stretches) != self.participant_grid.columnCount():
+                stretches = [10, 14, 4, 7, 7]
             for i, s in enumerate(stretches):
                 self.participant_grid.setColumnStretch(i, s)
                 self.participant_grid.setColumnMinimumWidth(i, 0)
