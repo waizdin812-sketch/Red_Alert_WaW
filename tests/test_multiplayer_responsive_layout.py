@@ -34,6 +34,12 @@ def test_lobby_fits_content_viewport(app, width, height):
         rect = button.rect()
         rect.moveTopLeft(button.mapTo(page, rect.topLeft()))
         assert page.rect().contains(rect), (button.text(), rect, page.rect())
+    action_widths = (owner._btn_join_room.width(), owner._btn_lobby_send.width())
+    input_width = owner._lobby_chat_input.width()
+    page.resize(1800, 1000)
+    app.processEvents()
+    assert (owner._btn_join_room.width(), owner._btn_lobby_send.width()) == action_widths
+    assert owner._lobby_chat_input.width() > input_width
     page.hide()
     page.deleteLater()
     owner.deleteLater()

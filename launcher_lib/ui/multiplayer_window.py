@@ -715,6 +715,10 @@ class MultiPlayerWindow(QWidget):
             if button is not None:
                 apply_control_metrics(button, metrics, min_width=100,
                                       style_factory=lobby_button_style)
+        for name in ('_btn_join_room', '_btn_lobby_send'):
+            button = getattr(self, name, None)
+            if button is not None:
+                self._size_lobby_action(button, metrics)
         for line_edit, base_style in (
                 (getattr(self, '_room_name_input', None), LOBBY_ROOM_NAME_INPUT_STYLE),
                 (getattr(self, '_lobby_chat_input', None), LOBBY_CHAT_INPUT_STYLE),
@@ -809,6 +813,12 @@ class MultiPlayerWindow(QWidget):
         self.updateGeometry()
         self._apply_player_grid_metrics(metrics)
         self._set_ready_button_style(getattr(self, '_my_ready', False))
+
+    @staticmethod
+    def _size_lobby_action(button, metrics):
+        button.ensurePolished()
+        button.setFixedWidth(max(metrics.scaled_size(100), button.sizeHint().width()))
+        button.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
 
     def _apply_player_grid_metrics(self, metrics):
         """Refresh fixed multiplayer slot rows from the shared visual baseline."""
@@ -1254,6 +1264,7 @@ class MultiPlayerWindow(QWidget):
         self._btn_join_room = QPushButton("加入房间")
         self._btn_join_room.setStyleSheet(LOBBY_BUTTON_STYLE)
         apply_control_metrics(self._btn_join_room, _default_metrics(self), min_width=100)
+        self._size_lobby_action(self._btn_join_room, _default_metrics(self))
         self._btn_join_room.setEnabled(False)   # 默认禁用，选中房间后才启用
         self._btn_join_room.clicked.connect(lambda: self._play_sound(5))
         self._btn_join_room.clicked.connect(self._on_join_room)
@@ -1290,10 +1301,13 @@ class MultiPlayerWindow(QWidget):
         self._lobby_chat_input.setPlaceholderText("输入消息，回车发送...")
         self._lobby_chat_input.setStyleSheet(LOBBY_CHAT_INPUT_STYLE)
         self._lobby_chat_input.returnPressed.connect(self._on_send_lobby_chat)
-        chat_input_row.addWidget(self._lobby_chat_input)
+        chat_input_row.addWidget(self._lobby_chat_input, 1)
         self._btn_lobby_send = QPushButton("发送")
         self._btn_lobby_send.setStyleSheet(LOBBY_BUTTON_STYLE)
         self._btn_lobby_send.setMinimumWidth(100)
+        apply_control_metrics(self._btn_lobby_send, _default_metrics(self),
+                              min_width=100, style_factory=lobby_button_style)
+        self._size_lobby_action(self._btn_lobby_send, _default_metrics(self))
         self._btn_lobby_send.clicked.connect(lambda: self._play_sound(5))
         self._btn_lobby_send.clicked.connect(self._on_send_lobby_chat)
         chat_input_row.addWidget(self._btn_lobby_send)
