@@ -1271,7 +1271,11 @@ class SinglePlayerWindow(QWidget):
         self._has_been_shown = True
         self._preloading = False
         self._sound_enabled = True
-        self._center_on_screen()
+        # Embedded pages are positioned by the host layout. Moving them to the
+        # screen center here causes a visible geometry jump before the host
+        # layout restores the correct position.
+        if not getattr(self, '_embedded_mode', False):
+            self._center_on_screen()
         if was_first_show:
             # 首次 show 触发初始预览；重新打开时 _reset_ui_to_defaults 已处理预览
             QtCore.QTimer.singleShot(0, self._refresh_initial_preview)

@@ -104,14 +104,6 @@ class GameMixin:
         try:
             self._singleplayer_debug_log('开始预加载窗口')
             self._create_singleplayer_window(preloading=True)
-            sp = self._singleplayer_window
-            for delay in (0, 100, 500):
-                QtCore.QTimer.singleShot(
-                    delay, sp._sync_participant_area_height)
-                QtCore.QTimer.singleShot(
-                    delay,
-                    lambda d=delay, window=sp: window._log_participant_geometry(
-                        f'preload+{d}ms'))
             self._singleplayer_debug_log('预加载窗口完成')
             log_info('[game_mixin.py] 单人游戏窗口预加载完成')
         except Exception as exc:
