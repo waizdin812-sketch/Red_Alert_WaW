@@ -3,7 +3,7 @@
 import re
 
 from PyQt5 import QtWidgets
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QObject, QEvent
 
 from launcher_lib.ui.metrics_widgets import (
     append_metric_stylesheet,
@@ -12,14 +12,44 @@ from launcher_lib.ui.metrics_widgets import (
 )
 
 
-class MultiplayerLandingPageController:
+class MultiplayerLandingPageController(QObject):
     def __init__(self, ui):
+        super().__init__(ui.scrollAreaWidgetContents_2)
         self.ui = ui
         self.root = ui.scrollAreaWidgetContents_2
         self.root.setProperty('responsivePageManaged', True)
         ui.tab_5.setProperty('responsivePageManaged', True)
         self._html_baselines = {}
         self._metrics = None
+        self._applying_connection_metrics = False
+        for widget in (ui.pushButton_8, ui.comboBox_2):
+            widget.installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if (event.type() == QEvent.StyleChange and self._metrics is not None
+                and not self._applying_connection_metrics):
+            self._apply_connection_metrics()
+        return super().eventFilter(watched, event)
+
+    def _apply_connection_metrics(self):
+        # State styles replace the complete QSS. Restore metrics synchronously,
+        # before the next layout/paint, and measure only the final styled font.
+        self._applying_connection_metrics = True
+        try:
+            metrics = self._metrics
+            for widget, font, width, radius, padding in (
+                    (self.ui.comboBox_2, 14, 180, 12, ''),
+                    (self.ui.pushButton_8, 13, 100, 15,
+                     'padding: %dpx;' % metrics.scaled_spacing(5))):
+                append_metric_stylesheet(
+                    widget, 'task-a-multiplayer-landing',
+                    '#%s { font-size: %.6fpt; border-radius: %dpx; %s }' % (
+                        widget.objectName(), metrics.scaled_font(font),
+                        metrics.scaled_spacing(radius), padding))
+                apply_control_metrics(widget, metrics, base_height=40,
+                                      base_font=font, min_width=width)
+        finally:
+            self._applying_connection_metrics = False
 
     def _scale_html(self, label, factor):
         pattern = re.compile(
@@ -60,16 +90,9 @@ class MultiplayerLandingPageController:
             if layout is not None:
                 apply_page_layout_metrics(layout, metrics, margin=6, spacing=6)
 
-        combo = self.ui.comboBox_2
-        apply_control_metrics(combo, metrics, base_height=40,
-                              base_font=14, min_width=180)
-        append_metric_stylesheet(
-            combo, 'task-a-multiplayer-landing',
-            '#comboBox_2 { font-size: %.6fpt; border-radius: %dpx; }' % (
-                metrics.scaled_font(14), metrics.scaled_spacing(12)))
+        self._apply_connection_metrics()
 
         button_specs = (
-            (self.ui.pushButton_8, 13, 100),
             (self.ui.pushButton_9, 10, 110),
             (self.ui.pushButton_59, 10, 110),
             (getattr(self.ui, 'pushButton_release_network', None), 10, 110),
