@@ -3,6 +3,7 @@
 from PyQt5 import QtWidgets
 from PyQt5.QtCore import Qt
 
+from launcher_lib.core import config
 from launcher_lib.ui.metrics_widgets import (
     append_metric_stylesheet,
     apply_control_metrics,
@@ -18,6 +19,7 @@ class SettingsPageController:
             'label_kbn_mode', 'label_15', 'label_23', 'label_25',
             'label_window_style', 'label_frameless',
         ),
+        10: ('label_94',),
     }
     BUTTONS = (
         'pushButton_13', 'pushButton_2', 'pushButton_55', 'pushButton_57',
@@ -25,14 +27,21 @@ class SettingsPageController:
         'pushButton_49', 'pushButton_60', 'pushButton_61', 'pushButton_62',
         'pushButton_58',
     )
+    WIDE_BUTTONS = ('pushButton_49', 'pushButton_62', 'pushButton_58')
     COMBOS = ('comboBox', 'comboBox_window_style')
     CHECKBOXES = ('checkBox_2', 'checkBox', 'checkBox_3')
+    ROW_LABELS = (
+        'label_80', 'label_82', 'label_83', 'label_12', 'label_87',
+        'label_91', 'label_13', 'label_11', 'label_kbn_mode', 'label_15',
+        'label_23', 'label_window_style', 'label_frameless',
+    )
 
     def __init__(self, host):
         self.host = host
         self.ui = host.ui
         ui = self.ui
         self.root = ui.scrollAreaWidgetContents_3
+        self._available_size = ui.tab_7.size()
         self.root.setProperty('responsivePageManaged', True)
         ui.tab_7.setProperty('responsivePageManaged', True)
 
@@ -49,6 +58,17 @@ class SettingsPageController:
         self.ui.scrollArea_3.setWidgetResizable(True)
         self.ui.scrollArea_3.setHorizontalScrollBarPolicy(
             Qt.ScrollBarAlwaysOff)
+        self.root.setMinimumWidth(0)
+
+        outer = self.ui.horizontalLayout_30
+        for index in range(outer.count()):
+            item = outer.itemAt(index)
+            if item.widget() is self.ui.frame_4:
+                outer.setStretch(index, 1)
+            elif item.spacerItem() is not None:
+                item.spacerItem().changeSize(
+                    0, 0, QtWidgets.QSizePolicy.Fixed,
+                    QtWidgets.QSizePolicy.Minimum)
 
     def apply_visual_metrics(self, metrics):
         self._theme_metrics = metrics
@@ -67,6 +87,11 @@ class SettingsPageController:
                 font = label.font()
                 font.setPointSizeF(metrics.scaled_font(base_font))
                 label.setFont(font)
+                label.setMinimumWidth(0)
+                label.setMaximumWidth(16777215)
+                label.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
+                                    QtWidgets.QSizePolicy.Preferred)
+                label.setWordWrap(True)
                 append_metric_stylesheet(
                     label, 'task-a-settings-metrics',
                     '#%s { font-size: %.6fpt; }' % (
@@ -141,10 +166,98 @@ class SettingsPageController:
                 current, 'task-a-settings-metrics',
                 'QLabel { font-size: %.6fpt; }' % metrics.scaled_font(11))
 
+        self.ui.label_25.setMinimumHeight(metrics.scaled_size(100))
+        self._apply_width_metrics(self._available_size)
         self.root.updateGeometry()
+
+    def _apply_width_metrics(self, size):
+        metrics = getattr(self, '_theme_metrics', None)
+        if metrics is None:
+            return
+        available = max(
+            1, size.width() - metrics.scaled_spacing(
+                config.SETTINGS_CONTENT_HORIZONTAL_RESERVE))
+        button_width = max(
+            metrics.scaled_size(config.SETTINGS_BUTTON_BASE_WIDTH),
+            round(available * config.SETTINGS_BUTTON_WIDTH_FACTOR),
+            max(button.minimumSizeHint().width()
+                for button in (getattr(self.ui, name) for name in self.BUTTONS)
+                if button is not None),
+        )
+        for name in self.BUTTONS:
+            button = getattr(self.ui, name, None)
+            if button is None:
+                continue
+            button.setFixedWidth(button_width)
+            button.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
+                                 QtWidgets.QSizePolicy.Fixed)
+
+        control_gap = metrics.scaled_spacing(config.SETTINGS_CONTROL_COLUMN_GAP)
+        wide_control_width = button_width * 2 + control_gap
+        for name in self.WIDE_BUTTONS:
+            button = getattr(self.ui, name, None)
+            if button is not None:
+                button.setFixedWidth(wide_control_width)
+
+        combo_width = max(
+            metrics.scaled_size(config.SETTINGS_COMBO_BASE_WIDTH),
+            round(available * config.SETTINGS_COMBO_WIDTH_FACTOR))
+        for name in self.COMBOS:
+            combo = getattr(self.ui, name, None)
+            if combo is None:
+                continue
+            combo.setFixedWidth(wide_control_width)
+            combo.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
+                                QtWidgets.QSizePolicy.Fixed)
+
+        music_combo = getattr(self.host, '_music_pack_combo', None)
+        if music_combo is not None:
+            music_combo.setFixedWidth(combo_width)
+        music_button = getattr(self.host, '_music_pack_dl_btn', None)
+        if music_button is not None:
+            music_button.setFixedWidth(button_width)
+
+        label_width = max(
+            1, round(available * config.SETTINGS_LABEL_COLUMN_WIDTH_FACTOR))
+        label_padding = max(
+            0, round(available * config.SETTINGS_LABEL_LEFT_PADDING_FACTOR))
+        for names in self.LABEL_SPECS.values():
+            for name in names:
+                label = getattr(self.ui, name, None)
+                if label is not None:
+                    append_metric_stylesheet(
+                        label, 'task-a-settings-width',
+                        '#%s { padding-left: %dpx; }' % (
+                            label.objectName(), label_padding))
+        gap = control_gap
+        for name in self.ROW_LABELS:
+            label = getattr(self.ui, name, None)
+            if label is None:
+                continue
+            label.setFixedWidth(label_width)
+            label.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
+                                QtWidgets.QSizePolicy.Preferred)
+            parent_layout = self._containing_layout(label)
+            if parent_layout is None:
+                continue
+            for index in range(parent_layout.count()):
+                spacer = parent_layout.itemAt(index).spacerItem()
+                if spacer is not None:
+                    spacer.changeSize(
+                        gap, 0, QtWidgets.QSizePolicy.Fixed,
+                        QtWidgets.QSizePolicy.Minimum)
+            parent_layout.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+
+    def _containing_layout(self, widget):
+        for layout in self.ui.frame_4.findChildren(QtWidgets.QHBoxLayout):
+            if layout.indexOf(widget) >= 0:
+                return layout
+        return None
 
     def relayout_for_size(self, size):
         self.set_embedded_mode(True)
+        self._available_size = size
+        self._apply_width_metrics(size)
         for layout_name in ('horizontalLayout_23', 'horizontalLayout_24',
                             'horizontalLayout_25', 'horizontalLayout_18',
                             'horizontalLayout_26', 'horizontalLayout_27',
