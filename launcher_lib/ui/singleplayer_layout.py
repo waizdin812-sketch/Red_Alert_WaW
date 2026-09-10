@@ -140,9 +140,16 @@ def _layout(page, size):
     page._singleplayer_sliders_layout.setContentsMargins(
         *config.SINGLEPLAYER_SLIDERS_CONTENT_MARGINS
     )
-    for slider, label in ((page.speed_slider, page.speed_value_label),
-                          (page.funds_slider, page.funds_value_label),
-                          (page.troops_slider, page.troops_value_label)):
+    slider_fields = ((page.speed_slider, page.speed_value_label),
+                     (page.funds_slider, page.funds_value_label),
+                     (page.troops_slider, page.troops_value_label))
+    for slider, label in slider_fields:
+        # The generic responsive pass applies ``gap`` to every nested layout.
+        # A slider item is different: its track frame and value frame must
+        # touch so the value frame supplies the shared center border.
+        item_layout = label.parentWidget().layout()
+        if item_layout is not None:
+            item_layout.setSpacing(0)
         _font(slider, pixels)
         _rule(slider, f'QSlider {{min-height: 0px;}} QSlider::groove:horizontal {{height: {row}px;}} QSlider::handle:horizontal {{width: {max(3, row // 2)}px; height: {row}px;}}')
         slider.setFixedHeight(row)
