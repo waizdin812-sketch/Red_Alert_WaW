@@ -39,6 +39,9 @@ class SinglePlayerSettings(ResponsivePage):
 
     def relayout_for_size(self, size):
         self.setMinimumSize(0, 0)
+        title_font = self._title_label.font()
+        title_font.setPointSize(int(config.SINGLEPLAYER_SUBPAGE_TITLE_FONT_SIZE))
+        self._title_label.setFont(title_font)
         action_height = max(config.SINGLEPLAYER_ACTION_HEIGHT_MIN,
                             config.SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN,
                             round(min(size.height() / config.SINGLEPLAYER_ACTION_HEIGHT_HEIGHT_DIVISOR,
@@ -117,7 +120,8 @@ class SinglePlayerSettings(ResponsivePage):
 
         # 标题
         title = QLabel("随机设置")
-        title.setFont(QFont("SimSun", 22, QFont.Bold))
+        self._title_label = title
+        title.setFont(QFont("SimSun", config.SINGLEPLAYER_SUBPAGE_TITLE_FONT_SIZE, QFont.Bold))
         title.setStyleSheet("color: #FFD400; background: transparent;")
         title.setAlignment(Qt.AlignCenter)
         vbox.addWidget(title)

@@ -50,6 +50,9 @@ class SaveLoadPage(QWidget):
 
     def relayout_for_size(self, size):
         self.setMinimumSize(0, 0)
+        title_font = self._title_label.font()
+        title_font.setPointSize(int(config.SINGLEPLAYER_SUBPAGE_TITLE_FONT_SIZE))
+        self._title_label.setFont(title_font)
         action_height = max(config.SINGLEPLAYER_ACTION_HEIGHT_MIN,
                             config.SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN,
                             round(min(size.height() / config.SINGLEPLAYER_ACTION_HEIGHT_HEIGHT_DIVISOR,
@@ -84,7 +87,8 @@ class SaveLoadPage(QWidget):
 
         # 标题
         title_label = QLabel("载入储存游戏")
-        title_label.setFont(QFont("SimSun", 20, QFont.Bold))
+        self._title_label = title_label
+        title_label.setFont(QFont("SimSun", config.SINGLEPLAYER_SUBPAGE_TITLE_FONT_SIZE, QFont.Bold))
         title_label.setStyleSheet("color: #FFD400;")
         title_label.setAlignment(Qt.AlignCenter)
         page_layout.addWidget(title_label)
