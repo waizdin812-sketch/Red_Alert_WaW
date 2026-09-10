@@ -10,6 +10,7 @@ from PyQt5 import QtCore, QtWidgets
 from launcher_lib.ui.game_help_page import build_game_help_page
 from launcher_lib.ui.update_game import create_embeddable_widget
 from launcher_lib.ui.ui_scaling import BASE_LOGICAL_HEIGHT, ThemeMetrics, VisualScale
+from launcher_lib.core.config import UPDATE_GAME_STATUS_LABEL_BASE_MIN_WIDTH
 
 
 @pytest.fixture(scope='module')
@@ -58,6 +59,8 @@ def test_embedded_update_controls_use_explicit_metrics(qt_app):
         control = getattr(update_ui, name)
         assert control.minimumWidth() == 0
         assert control.height() >= metrics.scaled_size(25)
+    assert update_ui.label.minimumWidth() == metrics.scaled_size(
+        UPDATE_GAME_STATUS_LABEL_BASE_MIN_WIDTH)
 
 
 def test_update_tabs_remain_scrollable_at_narrow_width(qt_app):

@@ -7,7 +7,10 @@
 # WARNING! All changes made in this file will be lost!
 
 from PyQt5 import QtCore, QtGui, QtWidgets
-from launcher_lib.core.config import UPDATE_GAME_TAB_BASE_WIDTH, UPDATE_GAME_TAB_BASE_HEIGHT
+from launcher_lib.core.config import (
+    UPDATE_GAME_STATUS_LABEL_BASE_MIN_WIDTH,
+    UPDATE_GAME_TAB_BASE_WIDTH, UPDATE_GAME_TAB_BASE_HEIGHT,
+)
 from launcher_lib.ui.metrics_widgets import append_metric_stylesheet, apply_control_metrics
 from launcher_lib.ui.content_page_metrics import (
     apply_layout_metrics, apply_tab_bar_height, content_metrics, tab_rule,
@@ -128,7 +131,7 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         self.label.setSizePolicy(sizePolicy)
-        self.label.setMinimumWidth(300)
+        self.label.setMinimumWidth(UPDATE_GAME_STATUS_LABEL_BASE_MIN_WIDTH)
         self.label.setObjectName("label")
         self.horizontalLayout_8.addWidget(self.label)
         spacerItem9 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
@@ -429,6 +432,8 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
             self.tabWidget,
             tab_rule(metrics, UPDATE_GAME_TAB_BASE_WIDTH))
         apply_tab_bar_height(self.tabWidget, metrics)
+        self.label.setMinimumWidth(
+            metrics.scaled_size(UPDATE_GAME_STATUS_LABEL_BASE_MIN_WIDTH))
 
         for base_size, labels in self._metric_labels.items():
             for label in labels:
@@ -462,7 +467,6 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
         self.apply_visual_metrics(
             getattr(self, '_theme_metrics', None) or content_metrics(size, self.tabWidget))
         self.label_6.setMinimumWidth(0)
-        self.label.setMinimumWidth(0)
         for progress in self._metric_progress:
             progress.setMinimumWidth(0)
         for page in self._responsive_pages:
@@ -611,7 +615,7 @@ class EmbeddedUpdateGameUI(Ui_MainWindow):
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         self.label.setSizePolicy(sizePolicy)
-        self.label.setMinimumWidth(300)
+        self.label.setMinimumWidth(UPDATE_GAME_STATUS_LABEL_BASE_MIN_WIDTH)
         self.label.setObjectName("label")
         _hl8.addWidget(self.label)
         _hl8.addItem(
