@@ -68,3 +68,23 @@ def test_update_tabs_remain_scrollable_at_narrow_width(qt_app):
     qt_app.processEvents()
     assert update_ui.tabWidget.tabBar().usesScrollButtons()
     assert not update_ui.tabWidget.tabBar().expanding()
+
+
+@pytest.mark.parametrize('factor', [0.5, 1.0, 1.5])
+def test_help_and_update_tabs_have_the_same_rendered_height(qt_app, factor):
+    help_ui = SimpleNamespace()
+    help_page = build_game_help_page(help_ui, QtWidgets.QWidget())
+    update_container, update_ui = create_embeddable_widget()
+    metrics = ThemeMetrics.from_scale(VisualScale(BASE_LOGICAL_HEIGHT * factor))
+
+    help_page.apply_visual_metrics(metrics)
+    update_ui.apply_visual_metrics(metrics)
+    help_page.resize(1000, 700)
+    update_container.resize(1000, 700)
+    help_page.show()
+    update_container.show()
+    qt_app.processEvents()
+
+    assert help_ui.tabWidget_3.tabBar().height() == update_ui.tabWidget.tabBar().height()
+    help_page.close()
+    update_container.close()

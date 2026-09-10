@@ -9,6 +9,9 @@
 from PyQt5 import QtCore, QtGui, QtWidgets
 from launcher_lib.core.config import UPDATE_GAME_TAB_BASE_WIDTH, UPDATE_GAME_TAB_BASE_HEIGHT
 from launcher_lib.ui.metrics_widgets import append_metric_stylesheet, apply_control_metrics
+from launcher_lib.ui.content_page_metrics import (
+    apply_layout_metrics, apply_tab_bar_height, content_metrics, tab_rule,
+)
 
 
 class Ui_MainWindow(object):
@@ -394,7 +397,12 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
         self._metric_buttons = (
             self.pushButton_3, self.pushButton, self.pushButton_2,
             self.pushButton_4, self.pushButton_5)
+        self._layout_baselines = {}
         self.set_embedded_mode(True)
+
+    def _apply_layout_metrics(self, metrics):
+        for page in self._responsive_pages:
+            apply_layout_metrics(page, metrics, self._layout_baselines)
 
     def set_embedded_mode(self, enabled=True):
         self._embedded_mode = bool(enabled)
@@ -417,15 +425,10 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
 
     def apply_visual_metrics(self, metrics):
         self._theme_metrics = metrics
-        tab_width = metrics.scaled_size(UPDATE_GAME_TAB_BASE_WIDTH)
-        tab_height = metrics.scaled_size(UPDATE_GAME_TAB_BASE_HEIGHT)
         self._append_metric_style(
             self.tabWidget,
-            'QTabBar::tab { min-width: %dpx; min-height: %dpx; '
-            'font-size: %.6fpt; }\n'
-            'QTabBar::tab:selected { font-size: %.6fpt; }' % (
-                tab_width, tab_height, metrics.scaled_font(12),
-                metrics.scaled_font(14)))
+            tab_rule(metrics, UPDATE_GAME_TAB_BASE_WIDTH))
+        apply_tab_bar_height(self.tabWidget, metrics)
 
         for base_size, labels in self._metric_labels.items():
             for label in labels:
@@ -451,11 +454,15 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
                     _settings_button_style(object_name) +
                     '\n#%s { font-size: %.6fpt; }' % (
                         object_name, current.scaled_font(12))))
+        self._apply_layout_metrics(metrics)
         self.tabWidget.updateGeometry()
 
     def relayout_for_size(self, size):
         self.set_embedded_mode(True)
+        self.apply_visual_metrics(
+            getattr(self, '_theme_metrics', None) or content_metrics(size, self.tabWidget))
         self.label_6.setMinimumWidth(0)
+        self.label.setMinimumWidth(0)
         for progress in self._metric_progress:
             progress.setMinimumWidth(0)
         for page in self._responsive_pages:

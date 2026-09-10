@@ -5,6 +5,9 @@ import re
 from PyQt5 import QtCore, QtGui, QtWidgets
 from launcher_lib.core.config import GAME_HELP_TAB_BASE_WIDTH, GAME_HELP_TAB_BASE_HEIGHT
 from launcher_lib.ui.page_contract import ResponsivePage
+from launcher_lib.ui.content_page_metrics import (
+    apply_layout_metrics, apply_tab_bar_height, content_metrics, tab_rule,
+)
 
 
 class GameHelpPage(ResponsivePage):
@@ -13,6 +16,7 @@ class GameHelpPage(ResponsivePage):
     def __init__(self, ui):
         self._ui = ui
         self._html_baselines = {}
+        self._layout_baselines = {}
         super().__init__()
 
     @staticmethod
@@ -37,6 +41,14 @@ class GameHelpPage(ResponsivePage):
                 match.group(1), float(match.group(2)) * factor,
                 match.group(3)),
             base)
+        pixel_pattern = re.compile(
+            r'(?i)((?:margin-(?:top|bottom|left|right)|text-indent)\s*:\s*)'
+            r'([0-9]+(?:\.[0-9]+)?)(px)')
+        scaled = pixel_pattern.sub(
+            lambda match: '%s%.6f%s' % (
+                match.group(1), float(match.group(2)) * factor,
+                match.group(3)),
+            scaled)
         if scaled != browser.toHtml():
             browser.setHtml(scaled)
 
@@ -48,24 +60,21 @@ class GameHelpPage(ResponsivePage):
             return
         tab.tabBar().setUsesScrollButtons(True)
         tab.tabBar().setExpanding(False)
-        self._metric_style(
-            tab,
-            'QTabBar::tab { min-width: %dpx; min-height: %dpx; '
-            'font-size: %.6fpt; }\n'
-            'QTabBar::tab:selected { font-size: %.6fpt; }' % (
-                metrics.scaled_size(GAME_HELP_TAB_BASE_WIDTH),
-                metrics.scaled_size(GAME_HELP_TAB_BASE_HEIGHT),
-                metrics.scaled_font(12), metrics.scaled_font(14)))
         for browser in (ui.textBrowser_11, ui.textBrowser_13):
             font = browser.font()
             font.setPointSizeF(metrics.scaled_font(9))
             browser.setFont(font)
             self._scale_html(browser, metrics.scale.scale_factor)
+        self._metric_style(tab, tab_rule(metrics, GAME_HELP_TAB_BASE_WIDTH))
+        apply_tab_bar_height(tab, metrics)
+        apply_layout_metrics(self, metrics, self._layout_baselines)
 
     def relayout_for_size(self, size):
         super().relayout_for_size(size)
         self.setMinimumSize(0, 0)
         self._ui.tabWidget_3.setMinimumSize(0, 0)
+        metrics = self.visual_metrics or content_metrics(size, self)
+        self.apply_visual_metrics(metrics)
 
 
 def build_game_help_page(ui, MainWindow):
