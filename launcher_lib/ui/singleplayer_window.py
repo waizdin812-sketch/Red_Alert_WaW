@@ -53,6 +53,7 @@ from launcher_lib.core.config import (
     SINGLEPLAYER_ACTION_BUTTON_WIDTH,
     SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN,
     SINGLEPLAYER_ACTION_BUTTON_SPACING,
+    SINGLEPLAYER_ACTION_BUTTON_RIGHT_MARGIN,
 )
 from launcher_lib.core.singleplayer_slots import (
     _ai_house_numbers,
@@ -2079,6 +2080,7 @@ class SinglePlayerWindow(QWidget):
 
         # ------ 右下角：开始游戏按钮 ------
         btn_layout = QHBoxLayout()
+        btn_layout.setContentsMargins(0, 0, SINGLEPLAYER_ACTION_BUTTON_RIGHT_MARGIN, 0)
         btn_layout.setSpacing(SINGLEPLAYER_ACTION_BUTTON_SPACING)
         self._singleplayer_button_layout = btn_layout
         btn_layout.addWidget(self._settings_btn)

@@ -203,7 +203,18 @@ def _layout(page, size):
         _rule(button, f'QPushButton {{font-size: {outer_font}px; padding: 0px; border-radius: {int(config.SINGLEPLAYER_ACTION_BUTTON_BORDER_RADIUS)}px;}}')
     button_layout = getattr(page, '_singleplayer_button_layout', None)
     if button_layout is not None:
-        button_layout.setSpacing(int(config.SINGLEPLAYER_ACTION_BUTTON_SPACING))
+        button_margin = max(
+            int(config.SINGLEPLAYER_ACTION_BUTTON_RIGHT_MARGIN),
+            round(row * float(config.SINGLEPLAYER_ACTION_BUTTON_RIGHT_MARGIN_FACTOR)),
+        )
+        button_spacing = max(
+            int(config.SINGLEPLAYER_ACTION_BUTTON_SPACING),
+            round(row * float(config.SINGLEPLAYER_ACTION_BUTTON_SPACING_FACTOR)),
+        )
+        button_layout.setContentsMargins(
+            0, 0, button_margin, 0
+        )
+        button_layout.setSpacing(button_spacing)
     _font(page._preview_hint_label, outer_font)
     _rule(page._preview_hint_label, f'QLabel {{font-size: {outer_font}px;}}')
     page._preview_hint_label.adjustSize()
