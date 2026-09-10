@@ -2259,6 +2259,9 @@ class KanbanniangMixin:
         self.kbn_frame.close()
         self.kbn_label.close()
         self.kbn_bubble.closeBubble()
+        # 小贴士依附于看板娘显示；关闭看板娘时同步关闭气泡并持久化状态。
+        self.tips_show = 0
+        self.user_config.set('tips_show', self.tips_show)
         self.timer.stop()
         self.timer2.stop()
         self.kbn_timer.stop()  # 停止动画定时器，节省CPU
@@ -2270,6 +2273,7 @@ class KanbanniangMixin:
             from PyQt5.QtCore import QCoreApplication
             _translate = QCoreApplication.translate
             self.ui.pushButton_60.setText(_translate("MainWindow", "开启看板娘"))
+            self.ui.pushButton_61.setText(_translate("MainWindow", "打开小贴士"))
         except Exception:
             pass
 
@@ -2293,11 +2297,16 @@ class KanbanniangMixin:
                 self.player.pause()
                 self.kbn_show = 0
                 self.kbn_label.close()
+                self.tips_show = 0
+                self.kbn_bubble.closeBubble()
                 self.kbn_timer.stop()  # 停止动画定时器，节省CPU
                 logging.info('关闭看板娘')
             self.user_config.set('kbn_show', self.kbn_show)
+            self.user_config.set('tips_show', self.tips_show)
             self.user_config.save()
             self.ui.pushButton_60.setText(_translate("MainWindow", new_text))
+            if not self.kbn_show:
+                self.ui.pushButton_61.setText(_translate("MainWindow", "打开小贴士"))
         except Exception as e:
             logging.error('kbn state error')
             logging.critical(repr(e))
@@ -2315,6 +2324,9 @@ class KanbanniangMixin:
             text = self.ui.pushButton_61.text()
             if text == '打开小贴士':
                 new_text = '关闭小贴士'
+                # 小贴士依附于看板娘显示；若看板娘已关闭，先自动开启。
+                if not self.kbn_show:
+                    self.button60()
                 self.tips_show = 1
                 self._show_bubble()
                 logging.info('开启小贴士')
