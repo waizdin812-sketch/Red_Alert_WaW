@@ -149,8 +149,13 @@ def _layout(page, size):
         slider.parentWidget().setFixedHeight(row)
         _rule(slider.parentWidget(), 'QWidget {border-width: 1px; padding: 0px;}')
         label.setFixedHeight(row)
-        label.setFixedWidth(config.SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH)
-        _rule(label, f'QLabel {{min-width: 0px; padding: 0px; border-width: 1px; font-size: {pixels}px;}}')
+        value_width = int(config.SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH)
+        label.setSizePolicy(QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Fixed)
+        label.setAlignment(QtCore.Qt.AlignCenter)
+        _rule(label, f'QLabel {{min-width: 0px; max-width: 16777215px; padding: 0px; border-width: 1px; font-size: {pixels}px;}}')
+        # Apply the fixed width after the stylesheet so QSS content margins
+        # cannot turn the configured outer width into a text-sized minimum.
+        label.setFixedWidth(value_width)
 
     # Use the same adaptive font baseline as the participant/country controls
     # so the map labels, filters and random toggle do not appear oversized.

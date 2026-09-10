@@ -1949,7 +1949,17 @@ class SinglePlayerWindow(QWidget):
             val_lbl = StretchBackgroundLabel(self._track_value_background_path)
             val_lbl.setStyleSheet(self._track_value_style)
             val_lbl.setFont(QFont('SimSun', 11))
-            val_lbl.setFixedWidth(SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH)
+            # The value field is a column, not an auto-sized text label.  Lock
+            # all width constraints so long values cannot change the row
+            # geometry and short values cannot collapse it.
+            value_width = int(SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH)
+            val_lbl.setStyleSheet(
+                self._track_value_style
+                + '\nQLabel { min-width: 0px; max-width: 16777215px; }'
+            )
+            val_lbl.setFixedWidth(value_width)
+            val_lbl.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+            val_lbl.setAlignment(Qt.AlignCenter)
             # 初始文本
             if value_formatter:
                 val_lbl.setText(value_formatter(init_v))
