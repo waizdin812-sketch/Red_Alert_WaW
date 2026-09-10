@@ -46,6 +46,7 @@ from launcher_lib.core.config import (
     MIX_UI_SOUND_FALLBACK_FILES,
     MIX_UI_SOUND_NAMES,
     SINGLEPLAYER_COMBO_LIST_WIDTH_FACTOR,
+    SINGLEPLAYER_PARTICIPANT_OPTIONS_WIDTH_FACTOR,
 )
 from launcher_lib.core.singleplayer_slots import (
     _ai_house_numbers,
@@ -1866,8 +1867,14 @@ class SinglePlayerWindow(QWidget):
         self.participant_container.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         participant_scroll.setWidget(self.participant_container)
         self._participant_scroll = participant_scroll
-        hlayout.addWidget(participant_scroll, stretch=3)
-        hlayout.addWidget(options_widget, stretch=1)
+        try:
+            table_stretch, options_stretch = SINGLEPLAYER_PARTICIPANT_OPTIONS_WIDTH_FACTOR
+            if int(table_stretch) <= 0 or int(options_stretch) <= 0:
+                raise ValueError
+        except (TypeError, ValueError):
+            table_stretch, options_stretch = 2, 1
+        hlayout.addWidget(participant_scroll, stretch=int(table_stretch))
+        hlayout.addWidget(options_widget, stretch=int(options_stretch))
         self._participant_horiz = horiz
         self._participant_options_widget = options_widget
 
