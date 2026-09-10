@@ -149,7 +149,10 @@ def _layout(page, size):
         slider.parentWidget().setFixedHeight(row)
         _rule(slider.parentWidget(), 'QWidget {border-width: 1px; padding: 0px;}')
         label.setFixedHeight(row)
-        value_width = int(config.SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH)
+        value_width = max(
+            int(config.SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH),
+            round(row * float(config.SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH_FACTOR)),
+        )
         label.setSizePolicy(QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Fixed)
         label.setAlignment(QtCore.Qt.AlignCenter)
         _rule(label, f'QLabel {{min-width: 0px; max-width: 16777215px; padding: 0px; border-width: 1px; font-size: {pixels}px;}}')
