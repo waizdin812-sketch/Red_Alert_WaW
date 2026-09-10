@@ -4,6 +4,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 import pytest
 from PyQt5 import QtWidgets, QtGui
 
+from launcher_lib.core import config as launcher_config
 from launcher_lib.ui.multiplayer_window import MultiPlayerWindow
 from launcher_lib.ui.playerinfo_system import PlayinfoSystem
 from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale
@@ -184,6 +185,46 @@ def test_room_combo_height_and_right_split_follow_room_allocation(app, room):
         assert actual[0] / sum(actual) == pytest.approx(.55, abs=.015)
     assert heights[1] > heights[0]
     assert heights[2] == heights[0]
+
+
+@pytest.mark.parametrize('size', [(1000, 600), (1400, 900)])
+def test_room_selection_refresh_preserves_allocated_geometry(app, room, size):
+    room.resize(*size)
+    room.show()
+    room.apply_visual_metrics(ThemeMetrics(VisualScale(900, room.logicalDpiY())))
+    for _ in range(4):
+        room.relayout_for_size(room.size())
+        app.processEvents()
+
+    def geometry():
+        return (room._slot_rows[0]['country_combo'].height(),
+                room._player_area_widget.height(),
+                room._room_right_splitter._splitter.sizes())
+
+    before = geometry()
+    for _ in range(3):
+        room._on_my_config_changed()
+        assert geometry() == before
+        app.processEvents()
+        assert geometry() == before
+
+
+def test_room_page_uses_independent_column_top_margins(app, room):
+    page = room
+    page.resize(1000, 600)
+    app.processEvents()
+
+    panes = page._room_splitter._panes
+    assert page._room_page.layout().contentsMargins().top() == 0
+    assert panes[0].layout().contentsMargins().top() == (
+        launcher_config.MULTIPLAYER_ROOM_LEFT_TOP_MARGIN)
+    assert panes[1].layout().contentsMargins().top() == (
+        launcher_config.MULTIPLAYER_ROOM_RIGHT_TOP_MARGIN)
+    assert launcher_config.MULTIPLAYER_ROOM_RIGHT_TOP_MARGIN < (
+        launcher_config.MULTIPLAYER_ROOM_LEFT_TOP_MARGIN)
+    assert panes[1].layout().contentsMargins().bottom() == (
+        launcher_config.MULTIPLAYER_ROOM_LEFT_TOP_MARGIN
+        - launcher_config.MULTIPLAYER_ROOM_RIGHT_TOP_MARGIN)
 
 
 def test_record_baselines_recover_after_theme_and_scale_changes(app, records):

@@ -813,6 +813,16 @@ class MultiPlayerWindow(QWidget):
             apply_page_layout_metrics(self._lobby_page.layout(), metrics)
         if hasattr(self, '_room_page') and self._room_page.layout() is not None:
             apply_page_layout_metrics(self._room_page.layout(), metrics)
+            edge = metrics.scaled_spacing(10)
+            self._room_page.layout().setContentsMargins(edge, 0, edge, edge)
+            left_top = metrics.scaled_spacing(
+                launcher_config.MULTIPLAYER_ROOM_LEFT_TOP_MARGIN)
+            right_top = metrics.scaled_spacing(
+                launcher_config.MULTIPLAYER_ROOM_RIGHT_TOP_MARGIN)
+            panes = self._room_splitter._panes
+            panes[0].layout().setContentsMargins(0, left_top, 0, 0)
+            panes[1].layout().setContentsMargins(
+                0, right_top, 0, max(0, left_top - right_top))
         self.updateGeometry()
         self._apply_player_grid_metrics(metrics)
         self._set_ready_button_style(getattr(self, '_my_ready', False))
@@ -1561,14 +1571,15 @@ class MultiPlayerWindow(QWidget):
         """创建房间页面（复用 SinglePlayerWindow 的布局风格）"""
         page = RoomBackgroundPage()
         main_layout = QHBoxLayout(page)
-        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setContentsMargins(10, 0, 10, 10)
         main_layout.setSpacing(10)
 
         # ========== 左侧：地图选择 ==========
         left_widget = QWidget()
         left_widget.setStyleSheet("background: transparent;")
         left_layout = QVBoxLayout(left_widget)
-        left_layout.setContentsMargins(0, 0, 0, 0)
+        left_layout.setContentsMargins(
+            0, launcher_config.MULTIPLAYER_ROOM_LEFT_TOP_MARGIN, 0, 0)
 
         map_label = QLabel("选择地图")
         map_label.setFont(QFont(LAUNCHER_LABEL_FONT, 13, QFont.Bold))
@@ -1685,7 +1696,13 @@ class MultiPlayerWindow(QWidget):
         right_widget = QWidget()
         right_widget.setStyleSheet("background: transparent;")
         right_layout = QVBoxLayout(right_widget)
-        right_layout.setContentsMargins(0, 0, 0, 0)
+        right_layout.setContentsMargins(
+            0,
+            launcher_config.MULTIPLAYER_ROOM_RIGHT_TOP_MARGIN,
+            0,
+            max(0, launcher_config.MULTIPLAYER_ROOM_LEFT_TOP_MARGIN
+                - launcher_config.MULTIPLAYER_ROOM_RIGHT_TOP_MARGIN),
+        )
         right_layout.setSpacing(8)
 
         # ------ 房间标题栏 ------
@@ -3993,7 +4010,9 @@ class MultiPlayerWindow(QWidget):
         self._refresh_observer_statuses()
         metrics = getattr(self, '_theme_metrics', None)
         if metrics is not None:
-            self._apply_player_grid_metrics(metrics)
+            # A selection refresh must use the allocated configuration height;
+            # the baseline row height would enlarge the entire configuration.
+            self.relayout_for_size(self._room_page.size())
         # Visibility and style changes alter the grid's true minimum height.
         # Measure on the next event-loop turn, after embedding/repolishing.
         QTimer.singleShot(0, self._sync_player_area_height)

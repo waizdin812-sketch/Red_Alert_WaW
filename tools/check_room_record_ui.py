@@ -63,9 +63,22 @@ def main():
                 result['captures'].append(name)
                 if name.startswith('room'):
                     mp = window._multiplayer_window
+                    def geometry(widget):
+                        rect = widget.geometry()
+                        return [rect.x(), rect.y(), rect.width(), rect.height()]
+
                     result[name] = [dict(width=w.width(), minimum=w.minimumWidth(),
                                          maximum=w.maximumWidth(), height=w.height())
                                     for w in (mp._speed_label, mp._funds_label, mp._troops_label)]
+                    result[name + '-geometry'] = {
+                        'page': geometry(mp._room_page),
+                        'columns': geometry(mp._room_splitter),
+                        'left-pane': geometry(mp._room_splitter._panes[0]),
+                        'right-pane': geometry(mp._room_splitter._panes[1]),
+                        'right-sections': geometry(mp._room_right_splitter),
+                        'config': geometry(mp._room_config_scroll),
+                        'config-header': geometry(mp._room_config_header_widget),
+                    }
                     split_sizes = mp._room_right_splitter._splitter.sizes()
                     result[name + '-config-preview'] = split_sizes
                     result[name + '-combo-height'] = (

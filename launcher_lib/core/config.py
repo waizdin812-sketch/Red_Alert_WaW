@@ -19,6 +19,10 @@ SINGLEPLAYER_SETTINGS_HEIGHT_RATIO = 0.55 #国家配置栏的总体分配高度�
 MULTIPLAYER_ROOM_CONFIG_HEIGHT_RATIO = 0.55
 MULTIPLAYER_ROOM_CONFIG_ROW_COUNT = 11
 MULTIPLAYER_ROOM_CONFIG_FIXED_SPACING = 10
+# Room columns use independent top margins so the configuration column can
+# sit closer to the embedded navigation bar without moving the map column.
+MULTIPLAYER_ROOM_LEFT_TOP_MARGIN = 10
+MULTIPLAYER_ROOM_RIGHT_TOP_MARGIN = 4
 
 # 单人游戏页面视觉调试参数（逻辑像素/比例）。修改这些值即可快速调整布局。
 SINGLEPLAYER_LAYOUT_MARGIN_WIDTH_DIVISOR = 120  # 页面宽度换算外边距
