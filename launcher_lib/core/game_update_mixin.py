@@ -748,9 +748,8 @@ class GameUpdateMixin:
             ui.label_6.setText(_translate(
                 "MainWindow", "<html><head/><body><p align=\"center\">您已完成首次下载</p></body></html>"))
             ui.label_6.setMinimumWidth(0)
-            ui.label_6.setWordWrap(False)
+            ui.label_6.setWordWrap(True)
             ui.label_6.setAlignment(Qt.AlignCenter)
-            ui.label_6.adjustSize()
             ui.label_7.close()
             ui.label_8.close()
             ui.lineEdit_3.close()
@@ -1173,9 +1172,8 @@ class GameUpdateMixin:
             ui.label_6.setText(_translate(
                 "MainWindow", "<html><head/><body><p align=\"center\">您已完成首次下载</p></body></html>"))
             ui.label_6.setMinimumWidth(0)
-            ui.label_6.setWordWrap(False)
+            ui.label_6.setWordWrap(True)
             ui.label_6.setAlignment(Qt.AlignCenter)
-            ui.label_6.adjustSize()
             ui.label_7.close()
             ui.lineEdit_3.close()
             ui.pushButton_3.close()

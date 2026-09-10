@@ -71,6 +71,47 @@ def test_update_tabs_remain_scrollable_at_narrow_width(qt_app):
     assert not update_ui.tabWidget.tabBar().expanding()
 
 
+def test_update_buttons_do_not_stretch_across_large_pages(qt_app):
+    container, ui = create_embeddable_widget()
+    container.show()
+    try:
+        for factor in (0.5, 1.0, 0.5):
+            metrics = ThemeMetrics(VisualScale(BASE_LOGICAL_HEIGHT * factor))
+            ui.apply_visual_metrics(metrics)
+            for button in ui._metric_buttons:
+                ui.tabWidget.setCurrentWidget(button.parentWidget())
+                widths = []
+                for width in (1000, 2000):
+                    container.resize(width, 900)
+                    qt_app.processEvents()
+                    widths.append(button.width())
+                    assert button.width() <= max(metrics.scaled_size(120),
+                                                 button.sizeHint().width())
+                    assert button.font().pointSizeF() == pytest.approx(metrics.scaled_font(13))
+                assert widths[0] == widths[1]
+    finally:
+        container.close()
+
+
+def test_all_update_headings_fill_their_page_width(qt_app):
+    container, ui = create_embeddable_widget()
+    ui.apply_visual_metrics(ThemeMetrics(VisualScale(BASE_LOGICAL_HEIGHT * 0.5)))
+    container.show()
+    try:
+        for page, label in zip(ui._responsive_pages, ui._metric_labels[16]):
+            ui.tabWidget.setCurrentWidget(page)
+            for width in (900, 1400, 900):
+                container.resize(width, 700)
+                qt_app.processEvents()
+                content = page.contentsRect().marginsRemoved(page.layout().contentsMargins())
+                assert abs(label.x() - content.x()) <= 1
+                assert abs(label.width() - content.width()) <= 1
+                assert label.alignment() == QtCore.Qt.AlignCenter
+                assert label.wordWrap()
+    finally:
+        container.close()
+
+
 def test_version_text_is_painted_in_label_center(qt_app):
     if qt_app.platformName() != 'windows':
         pytest.skip('Native Windows font rendering check')

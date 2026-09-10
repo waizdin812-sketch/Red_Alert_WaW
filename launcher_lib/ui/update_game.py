@@ -66,11 +66,12 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
         self.horizontalLayout_13.addItem(spacerItem2)
         self.label_7 = QtWidgets.QLabel(self.tab_3)
         self.label_7.setStyleSheet("font: 12pt \"微软雅黑\";\n"
-"color: rgb(255, 0, 0);")
+"color: rgb(255, 255, 255);")
         self.label_7.setObjectName("label_7")
         self.horizontalLayout_13.addWidget(self.label_7)
         self.lineEdit_3 = QtWidgets.QLineEdit(self.tab_3)
         self.lineEdit_3.setMinimumSize(QtCore.QSize(0, 30))
+        self.lineEdit_3.setStyleSheet("color: rgb(255, 255, 255);")
         self.lineEdit_3.setObjectName("lineEdit_3")
         self.horizontalLayout_13.addWidget(self.lineEdit_3)
         spacerItem3 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
@@ -345,7 +346,7 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
     def retranslateUi(self, MainWindow):
         _translate = QtCore.QCoreApplication.translate
         MainWindow.setWindowTitle(_translate("MainWindow", "游戏更新"))
-        self.label_6.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">请阅读【启动器右侧】菜单“游戏说明”中的“安装说明”部分，获得首次安装密码</p><p align=\"center\"><span style=\" font-size:14pt; font-weight:600; color:#ff0000;\">请自己找密码，不要在群里问密码！作者没时间当客服，有问题请读说明！ </span></p></body></html>"))
+        self.label_6.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">请阅读【右侧】菜单“游戏说明”中的“安装说明”部分，获得首次安装密码</p><p align=\"center\"><span style=\" font-size:14pt; font-weight:600; color:#ffff00;\">请自己找密码，不要在群里问密码！作者没时间当客服，有问题请读说明！ </span></p></body></html>"))
         self.label_7.setText(_translate("MainWindow", "<html><head/><body><p>请输入密码：</p></body></html>"))
         self.label_8.setText(_translate("MainWindow", "<html><head/><body><p>下载时如长时间卡条或者下载失败，请<font color=red>重启启动器</font>重新下载，如果多次重新下载依然失败，请更换网络（比如手机热点）尝试。</p></body></html>"))
         self.pushButton_3.setText(_translate("MainWindow", "点击下载"))
@@ -390,6 +391,14 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
             11: (self.label_10, self.label_13),
         }
         self._metric_inputs = (self.lineEdit_3, self.lineEdit_2, self.lineEdit)
+        for label in self._metric_labels[16]:
+            label.setMinimumWidth(0)
+            label.setMaximumWidth(16777215)
+            label.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
+                                QtWidgets.QSizePolicy.Preferred)
+            label.setWordWrap(True)
+            label.setAlignment(QtCore.Qt.AlignCenter)
+            label.setStyleSheet(label.styleSheet() + '\nbackground-color: transparent;')
         self._metric_progress = (
             self.progressBar_2, self.progressBar, self.progressBar_3)
         self._metric_buttons = (
@@ -447,12 +456,18 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
         for button in self._metric_buttons:
             name = button.objectName()
             apply_control_metrics(
-                button, metrics, base_height=40, base_font=12,
+                button, metrics, base_height=40, base_font=13,
                 min_width=100,
                 style_factory=lambda current, object_name=name: (
                     _settings_button_style(object_name) +
-                    '\n#%s { font-size: %.6fpt; }' % (
-                        object_name, current.scaled_font(12))))
+                    '\n#%s { font-size: %.6fpt; padding: %dpx; '
+                    'border-radius: %dpx; }' % (
+                        object_name, current.scaled_font(13),
+                        current.scaled_spacing(5), current.scaled_spacing(15))))
+            button.setSizePolicy(QtWidgets.QSizePolicy.Preferred,
+                                 QtWidgets.QSizePolicy.Fixed)
+            button.setMaximumWidth(max(metrics.scaled_size(120),
+                                       button.sizeHint().width()))
         self._apply_layout_metrics(metrics)
         self.tabWidget.updateGeometry()
 
@@ -534,26 +549,23 @@ class EmbeddedUpdateGameUI(Ui_MainWindow):
         _l.setContentsMargins(9, 9, 9, 9)
         _vl6 = QtWidgets.QVBoxLayout()
         _hl12 = QtWidgets.QHBoxLayout()
-        _hl12.addItem(
-            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         self.label_6 = QtWidgets.QLabel(self.tab_3)
         self.label_6.setStyleSheet('font: 16pt "微软雅黑"; color: white;')
         self.label_6.setWordWrap(True)  # 安装说明文字较长，保留自动换行
         self.label_6.setMinimumWidth(0)
         self.label_6.setObjectName("label_6")
         _hl12.addWidget(self.label_6)
-        _hl12.addItem(
-            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         _vl6.addLayout(_hl12)
         _hl13 = QtWidgets.QHBoxLayout()
         _hl13.addItem(
             QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         self.label_7 = QtWidgets.QLabel(self.tab_3)
-        self.label_7.setStyleSheet('font: 12pt "微软雅黑"; color: rgb(255, 0, 0);')
+        self.label_7.setStyleSheet('font: 12pt "微软雅黑"; color: rgb(255, 255, 255);')
         self.label_7.setObjectName("label_7")
         _hl13.addWidget(self.label_7)
         self.lineEdit_3 = QtWidgets.QLineEdit(self.tab_3)
         self.lineEdit_3.setMinimumSize(QtCore.QSize(0, 30))
+        self.lineEdit_3.setStyleSheet('color: rgb(255, 255, 255);')
         self.lineEdit_3.setObjectName("lineEdit_3")
         _hl13.addWidget(self.lineEdit_3)
         _hl13.addItem(
@@ -671,14 +683,10 @@ class EmbeddedUpdateGameUI(Ui_MainWindow):
         _l3.setContentsMargins(9, 9, 9, 9)
         _vl2 = QtWidgets.QVBoxLayout()
         _hl4 = QtWidgets.QHBoxLayout()
-        _hl4.addItem(
-            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         self.label_4 = QtWidgets.QLabel(self.tab_2)
         self.label_4.setStyleSheet('font: 16pt "微软雅黑"; color: white;')
         self.label_4.setObjectName("label_4")
         _hl4.addWidget(self.label_4)
-        _hl4.addItem(
-            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         _vl2.addLayout(_hl4)
         _vl2.addItem(
             QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
@@ -724,14 +732,10 @@ class EmbeddedUpdateGameUI(Ui_MainWindow):
         _l4.setContentsMargins(9, 9, 9, 9)
         _vl = QtWidgets.QVBoxLayout()
         _hl = QtWidgets.QHBoxLayout()
-        _hl.addItem(
-            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         self.label_9 = QtWidgets.QLabel(self.tab_4)
         self.label_9.setStyleSheet('font: 16pt "微软雅黑"; color: white;')
         self.label_9.setObjectName("label_9")
         _hl.addWidget(self.label_9)
-        _hl.addItem(
-            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         _vl.addLayout(_hl)
         _hl2 = QtWidgets.QHBoxLayout()
         _hl2.addItem(
@@ -756,14 +760,10 @@ class EmbeddedUpdateGameUI(Ui_MainWindow):
         _l5.setContentsMargins(9, 9, 9, 9)
         _vl11 = QtWidgets.QVBoxLayout()
         _hl7 = QtWidgets.QHBoxLayout()
-        _hl7.addItem(
-            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         self.label_11 = QtWidgets.QLabel(self.tab_5)
         self.label_11.setStyleSheet('font: 16pt "微软雅黑"; color: white;')
         self.label_11.setObjectName("label_11")
         _hl7.addWidget(self.label_11)
-        _hl7.addItem(
-            QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         _vl11.addLayout(_hl7)
         _hl19 = QtWidgets.QHBoxLayout()
         _vl12 = QtWidgets.QVBoxLayout()
@@ -804,8 +804,8 @@ class EmbeddedUpdateGameUI(Ui_MainWindow):
         # 设置 Tab 文本
         _translate = QtCore.QCoreApplication.translate
         self.label_6.setText(_translate("MainWindow",
-            '<html><head/><body><p align="center">请阅读【启动器右侧】菜单"游戏说明"中的"安装说明"部分，获得首次安装密码</p>'
-            '<p align="center"><span style=" font-size:14pt; font-weight:600; color:#ff0000;">请自己找密码，不要在群里问密码！作者没时间当客服，有问题请读说明！ </span></p></body></html>'))
+            '<html><head/><body><p align="center">请阅读【右侧】菜单"游戏说明"中的"安装说明"部分，获得首次安装密码</p>'
+            '<p align="center"><span style=" font-size:14pt; font-weight:600; color:#ffff00;">请自己找密码，不要在群里问密码！作者没时间当客服，有问题请读说明！ </span></p></body></html>'))
         self.label_7.setText(_translate("MainWindow", '<html><head/><body><p>请输入密码：</p></body></html>'))
         self.label_8.setText(_translate(
             "MainWindow",
