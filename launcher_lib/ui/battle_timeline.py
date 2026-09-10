@@ -16,7 +16,7 @@ from PyQt5.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from launcher_lib.ui.metrics_widgets import apply_control_metrics
+from launcher_lib.ui.metrics_widgets import apply_control_metrics, append_metric_stylesheet
 from launcher_lib.ui.wrapping_layout import WrappingLayout
 
 
@@ -1282,19 +1282,31 @@ class TimelineScrollArea(QScrollArea):
 class BattleTimelinePage(QWidget):
     def apply_visual_metrics(self, metrics):
         self._theme_metrics = metrics
+        self.layout().setContentsMargins(*(metrics.scaled_spacing(v) for v in (16, 14, 16, 14)))
+        self.layout().setSpacing(metrics.scaled_spacing(10))
         for widget, height, width in (
             (getattr(self, 'player_combo', None), 34, 160),
             (getattr(self, 'view_combo', None), 34, 120),
         ):
             if widget is not None:
+                append_metric_stylesheet(widget, 'timeline-control-metrics',
+                    'QComboBox { font-size: %.6fpt; padding: %dpx; }' % (
+                        metrics.scaled_font(10), metrics.scaled_spacing(4)))
                 apply_control_metrics(widget, metrics, base_height=height,
                                       base_font=10, min_width=width)
+                widget.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+                widget.setMinimumContentsLength(0)
+                widget.setMaximumWidth(metrics.scaled_size(width + 80))
         for button in (getattr(self, 'zoom_out_btn', None),
                        getattr(self, 'zoom_in_btn', None),
                        getattr(self, 'fit_btn', None)):
             if button is not None:
+                append_metric_stylesheet(button, 'timeline-control-metrics',
+                    'QToolButton { font-size: %.6fpt; padding: %dpx; }' % (
+                        metrics.scaled_font(10), metrics.scaled_spacing(3)))
                 apply_control_metrics(button, metrics, base_height=34,
                                       base_font=10, min_width=34)
+                button.setFixedWidth(max(metrics.scaled_size(34), button.sizeHint().width()))
         for label, base_font in (
                 (getattr(self, '_title_label', None), 16),
                 (getattr(self, 'subtitle', None), 9),
@@ -1306,6 +1318,9 @@ class BattleTimelinePage(QWidget):
                 font.setPointSizeF(metrics.scaled_font(base_font))
                 label.setFont(font)
                 label.setProperty('visualMetricsManaged', True)
+                append_metric_stylesheet(label, 'timeline-label-metrics',
+                    'QLabel { font-size: %.6fpt; }' % metrics.scaled_font(base_font))
+                label.setWordWrap(True)
         if hasattr(self, 'zoom_label'):
             self.zoom_label.setFixedWidth(metrics.scaled_size(52))
         self.updateGeometry()
@@ -1316,7 +1331,8 @@ class BattleTimelinePage(QWidget):
             return
         toolbar = getattr(self, '_timeline_toolbar', None)
         if toolbar is not None:
-            toolbar.setSpacing(4 if size.width() < 900 else 10)
+            metrics = getattr(self, '_theme_metrics', None)
+            toolbar.setSpacing(metrics.scaled_spacing(6) if metrics else 6)
 
     def __init__(self, icon_provider, parent=None, rulesmd_value=None):
         super().__init__(parent)

@@ -30,7 +30,7 @@ from PyQt5.QtWidgets import (
     QLabel, QComboBox, QPushButton, QGroupBox, QGridLayout,
     QWidget, QScrollArea, QFrame, QSpacerItem, QSizePolicy,
     QListWidgetItem, QMessageBox, QCheckBox, QSlider,
-    QStackedWidget, QLineEdit, QTextEdit, QTableWidget,
+    QStackedWidget, QLineEdit, QTextEdit, QTableWidget, QLayout,
     QTableWidgetItem, QHeaderView, QAbstractItemView,
     QStyle, QStyledItemDelegate, QApplication,
     QToolTip, QMenu, QAction
@@ -96,6 +96,7 @@ from launcher_lib.ui.metrics_widgets import (
 from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale
 from launcher_lib.ui.lobby_styles import lobby_button_style
 from launcher_lib.ui.wrapping_layout import WrappingLayout
+from launcher_lib.ui.responsive_sections import ResponsiveSections
 
 
 def _default_metrics(owner):
@@ -813,6 +814,28 @@ class MultiPlayerWindow(QWidget):
         self.updateGeometry()
         self._apply_player_grid_metrics(metrics)
         self._set_ready_button_style(getattr(self, '_my_ready', False))
+        room_page = getattr(self, '_room_page', None)
+        if room_page is not None:
+            self._room_splitter._panes[0].setMinimumWidth(metrics.scaled_size(300))
+            self._room_splitter._panes[1].setMinimumWidth(
+                self._player_grid.minimumSize().width() + metrics.scaled_spacing(16))
+            for sections in room_page.findChildren(ResponsiveSections):
+                sections.apply_visual_metrics(metrics)
+                sections.reflow()
+            for label in room_page.findChildren(QLabel):
+                if label in (self._speed_label, self._funds_label, self._troops_label):
+                    continue
+                append_metric_stylesheet(label, 'room-label-metrics',
+                    'QLabel { font-size: %.6fpt; }' % metrics.scaled_font(10))
+            for name in ('_btn_room_send', '_btn_ready', '_btn_start_game', '_btn_leave_room'):
+                button = getattr(self, name, None)
+                if button is not None:
+                    self._size_lobby_action(button, metrics)
+            apply_control_metrics(self._btn_room_send, metrics, base_font=10,
+                style_factory=lambda m: RA_BUTTON_STYLE +
+                '\nQPushButton { font-size: %.6fpt; padding: %dpx; }' %
+                (m.scaled_font(10), m.scaled_spacing(4)))
+            self._size_lobby_action(self._btn_room_send, metrics)
 
     @staticmethod
     def _size_lobby_action(button, metrics):
@@ -822,9 +845,15 @@ class MultiPlayerWindow(QWidget):
 
     def _apply_player_grid_metrics(self, metrics):
         """Refresh fixed multiplayer slot rows from the shared visual baseline."""
-        row_height = max(22, metrics.scaled_size(36))
+        row_height = metrics.scaled_size(36)
         grid = getattr(self, '_player_grid', None)
         if grid is not None:
+            grid.setContentsMargins(0, 0, 0, 0)
+            grid.setHorizontalSpacing(metrics.scaled_spacing(4))
+            grid.setVerticalSpacing(metrics.scaled_spacing(2))
+            for col, width in enumerate((150, 160, 60, 48, 55, 30, 44, 56)):
+                grid.setColumnMinimumWidth(col, metrics.scaled_size(width))
+            grid.setRowMinimumHeight(0, row_height)
             for row_index in range(1, len(getattr(self, '_slot_rows', ())) + 1):
                 grid.setRowMinimumHeight(row_index, row_height)
         for row in getattr(self, '_slot_rows', ()):
@@ -836,10 +865,14 @@ class MultiPlayerWindow(QWidget):
                     widget.setFont(font)
                     self._apply_room_combo_metrics(widget, metrics)
                     widget.setFixedHeight(max(row_height, widget.minimumSizeHint().height()))
-            for key, width in (('color', 64), ('status', 30), ('cpu', 44), ('ping', 56)):
+            for key, width in (('color_label', 48), ('status', 30), ('cpu', 44), ('ping', 56)):
                 widget = row.get(key)
                 if widget is not None:
                     widget.setFixedWidth(metrics.scaled_size(width))
+            for key in ('country_label', 'color_label'):
+                widget = row.get(key)
+                if widget is not None:
+                    widget.setFixedHeight(row_height)
         checks = getattr(self, '_room_checks_widget', None)
         if checks is not None:
             for checkbox in checks.findChildren(QCheckBox):
@@ -847,6 +880,11 @@ class MultiPlayerWindow(QWidget):
                 font.setPointSizeF(metrics.scaled_font(11))
                 checkbox.setFont(font)
                 checkbox.setMinimumHeight(max(1, metrics.scaled_size(28)))
+                append_metric_stylesheet(checkbox, 'room-check-metrics',
+                    'QCheckBox { font-size: %.6fpt; spacing: %dpx; } '
+                    'QCheckBox::indicator { width: %dpx; height: %dpx; }' % (
+                        metrics.scaled_font(11), metrics.scaled_spacing(4),
+                        metrics.scaled_size(18), metrics.scaled_size(18)))
         for label in (getattr(self, '_observer_names_label', None),
                       getattr(self, '_room_title_label', None)):
             if label is not None:
@@ -855,14 +893,40 @@ class MultiPlayerWindow(QWidget):
         observer_row = getattr(self, '_room_observer_row', None)
         sliders_widget = getattr(self, '_room_sliders_widget', None)
         if header is not None:
-            header.setMinimumHeight(row_height)
-            header.setFixedHeight(row_height)
+            header.setMinimumHeight(0)
+            header.setMaximumHeight(16777215)
         if observer_row is not None:
             observer_row.setMinimumHeight(row_height)
             observer_row.setFixedHeight(row_height)
+            self._observer_names_label.setMinimumHeight(0)
         if sliders_widget is not None:
-            sliders_widget.setMinimumHeight(row_height)
-            sliders_widget.setFixedHeight(row_height)
+            sliders_widget.setMinimumHeight(0)
+            sliders_widget.setMaximumHeight(16777215)
+            sliders_widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+            for slider_name, label_name in (
+                    ('_speed_slider', '_speed_label'),
+                    ('_funds_slider', '_funds_label'),
+                    ('_troops_slider', '_troops_label')):
+                slider = getattr(self, slider_name, None)
+                label = getattr(self, label_name, None)
+                if slider is None or label is None:
+                    continue
+                append_metric_stylesheet(
+                    label, 'room-slider-value-metrics',
+                    'QLabel { font-size: %.6fpt; padding: 0px; border: 2px solid white; '
+                    'min-width: %dpx; max-width: %dpx; }' % (
+                        metrics.scaled_font(11), max(0, metrics.scaled_size(60) - 4),
+                        max(0, metrics.scaled_size(60) - 4)))
+                label.setAlignment(Qt.AlignCenter)
+                label.setFixedSize(metrics.scaled_size(60), row_height)
+                slider.setMinimumWidth(metrics.scaled_size(50))
+                append_metric_stylesheet(slider, 'room-slider-metrics',
+                    'QSlider { min-height: 0px; } '
+                    'QSlider::groove:horizontal { height: %dpx; } '
+                    'QSlider::handle:horizontal { width: %dpx; height: %dpx; }' %
+                    (row_height, metrics.scaled_size(12), row_height))
+                slider.setFixedHeight(row_height)
+                slider.parentWidget().setFixedHeight(row_height)
         self._sync_player_area_height()
 
     @staticmethod
@@ -871,14 +935,17 @@ class MultiPlayerWindow(QWidget):
         if combo is None:
             return
         font_size = metrics.scaled_font(10)
-        icon_h = max(14, metrics.scaled_size(30))
-        icon_w = max(18, metrics.scaled_size(48))
+        icon_h = metrics.scaled_size(30)
+        icon_w = metrics.scaled_size(48)
         combo.setIconSize(QSize(icon_w, icon_h))
         append_metric_stylesheet(
             combo, 'multiplayer-combo-metrics',
             'QComboBox { min-height: 0px; padding: 0px; font-size: %.6fpt; }'
+            ' QComboBox::drop-down { width: %dpx; }'
+            ' QComboBox::down-arrow { width: %dpx; height: %dpx; }'
             ' QComboBox QAbstractItemView { font-size: %.6fpt; }' %
-            (font_size, font_size))
+            (font_size, metrics.scaled_size(16), metrics.scaled_size(12),
+             metrics.scaled_size(12), font_size))
         combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
 
     def _set_ready_button_style(self, ready):
@@ -900,6 +967,7 @@ class MultiPlayerWindow(QWidget):
             button.setMinimumHeight(max(metrics.scaled_size(36),
                                         button.minimumSizeHint().height()))
             button.setSizePolicy(QSizePolicy.MinimumExpanding, QSizePolicy.Fixed)
+            self._size_lobby_action(button, metrics)
 
     def relayout_for_size(self, size):
         """Keep stacked pages expanding after host layout changes."""
@@ -910,8 +978,9 @@ class MultiPlayerWindow(QWidget):
                 page.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         room_splitter = getattr(self, '_room_splitter', None)
         if room_splitter is not None:
-            # The launcher prevents resizing below its safe default size, so
-            # this page always retains its desktop 1:3 column design.
+            room_splitter.reflow()
+            # Desktop targets remain 1:3; sections page their original panes
+            # when the measured minima cannot coexist in the allocation.
             if room_splitter.orientation() != Qt.Horizontal:
                 room_splitter.setOrientation(Qt.Horizontal)
             if room_splitter.width() > 0 and room_splitter.height() > 0:
@@ -923,14 +992,27 @@ class MultiPlayerWindow(QWidget):
         for nested in (getattr(self, '_room_left_splitter', None),
                        getattr(self, '_room_right_splitter', None)):
             if nested is not None and nested.height() > 0:
+                nested.reflow()
                 half = max(1, nested.height() // 2)
                 nested.setSizes([half, max(1, nested.height() - half)])
         player_layout = getattr(self, '_player_area_layout', None)
         if player_layout is not None:
             player_layout.setDirection(QBoxLayout.LeftToRight)
+        sections = getattr(self, '_room_player_sections', None)
+        if sections is not None:
+            sections.reflow()
         sliders_layout = getattr(self, '_room_sliders_layout', None)
         if sliders_layout is not None:
-            sliders_layout.setDirection(QBoxLayout.LeftToRight)
+            slider_items = [sliders_layout.itemAt(i).widget()
+                            for i in range(sliders_layout.count())
+                            if sliders_layout.itemAt(i).widget() is not None]
+            required = sum(w.minimumSizeHint().width() for w in slider_items)
+            required += sliders_layout.spacing() * max(0, len(slider_items) - 1)
+            direction = (QBoxLayout.LeftToRight
+                         if self._room_sliders_widget.width() >= required
+                         else QBoxLayout.TopToBottom)
+            if sliders_layout.direction() != direction:
+                sliders_layout.setDirection(direction)
             sliders_layout.setContentsMargins(0, 0, 0, 0)
         observer_layout = getattr(self, '_room_observer_layout', None)
         if observer_layout is not None:
@@ -1115,6 +1197,7 @@ class MultiPlayerWindow(QWidget):
     def _init_ui(self):
         """初始化 UI - 使用 QStackedWidget 切换大厅/房间"""
         main_layout = QVBoxLayout(self)
+        main_layout.setSizeConstraint(QLayout.SetNoConstraint)
         main_layout.setContentsMargins(0, 0, 0, 0)
 
         self._stacked = QStackedWidget()
@@ -1548,7 +1631,7 @@ class MultiPlayerWindow(QWidget):
                 map_layout.addWidget(item.widget(), stretch=stretch)
             elif item.layout() is not None:
                 map_layout.addLayout(item.layout(), stretch=0)
-        left_splitter = QSplitter(Qt.Vertical)
+        left_splitter = ResponsiveSections(Qt.Vertical, ['地图', '聊天'])
         left_splitter.addWidget(map_widget)
         left_splitter.addWidget(chat_group)
         left_splitter.setStretchFactor(0, 1)
@@ -1673,8 +1756,12 @@ class MultiPlayerWindow(QWidget):
         horiz_layout = QHBoxLayout(horiz_widget)
         horiz_layout.setContentsMargins(0, 0, 0, 0)
         horiz_layout.setSpacing(8)
-        horiz_layout.addWidget(self._player_grid_container, stretch=3)
-        horiz_layout.addWidget(checks_widget, stretch=1)
+        self._room_player_sections = ResponsiveSections(Qt.Horizontal, ['玩家', '游戏选项'])
+        self._room_player_sections.addWidget(self._player_grid_container)
+        self._room_player_sections.addWidget(checks_widget)
+        self._room_player_sections.setStretchFactor(0, 3)
+        self._room_player_sections.setStretchFactor(1, 1)
+        horiz_layout.addWidget(self._room_player_sections)
         self._player_area_widget = horiz_widget
         self._player_area_layout = horiz_layout
         self._room_checks_widget = checks_widget
@@ -1814,15 +1901,11 @@ class MultiPlayerWindow(QWidget):
 
         preview_layout.addWidget(room_preview_container)
 
-        config_scroll = QScrollArea()
-        config_scroll.setWidgetResizable(True)
-        config_scroll.setFrameShape(QFrame.NoFrame)
-        config_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        config_scroll.setWidget(config_group)
+        config_scroll = config_group
         config_scroll.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self._room_config_scroll = config_scroll
 
-        right_splitter = QSplitter(Qt.Vertical)
+        right_splitter = ResponsiveSections(Qt.Vertical, ['房间配置', '地图预览'])
         right_splitter.addWidget(config_scroll)
         right_splitter.addWidget(preview_group)
         right_splitter.setStretchFactor(0, 1)
@@ -1865,7 +1948,8 @@ class MultiPlayerWindow(QWidget):
         right_layout.addLayout(bottom_row)
 
         # 使用 QSplitter 分割左右
-        splitter = QSplitter(Qt.Horizontal)
+        splitter = ResponsiveSections(Qt.Horizontal, ['地图与聊天', '玩家与设置'])
+        splitter._selected = 1
         splitter.addWidget(left_widget)
         splitter.addWidget(right_widget)
         splitter.setStretchFactor(0, 1)
@@ -3451,7 +3535,13 @@ class MultiPlayerWindow(QWidget):
         required_height = max(
             grid.minimumSizeHint().height(),
             checks.minimumSizeHint().height(),
+            sum(self._player_grid.rowMinimumHeight(r)
+                for r in range(len(getattr(self, '_slot_rows', ())) + 1))
+            + self._player_grid.verticalSpacing() * len(getattr(self, '_slot_rows', ())),
         )
+        sections = getattr(self, '_room_player_sections', None)
+        if sections is not None:
+            required_height += sections._tabs.tabBar().sizeHint().height()
         if required_height > 0 and area.height() != required_height:
             area.setFixedHeight(required_height)
             area.updateGeometry()
@@ -3460,11 +3550,14 @@ class MultiPlayerWindow(QWidget):
         if parent_layout is not None:
             parent_layout.invalidate()
             parent_layout.activate()
-            parent_layout.setGeometry(parent.rect())
         if parent is not None:
+            header = getattr(self, '_room_config_header_widget', None)
+            observer = getattr(self, '_room_observer_row', None)
+            sliders = getattr(self, '_room_sliders_widget', None)
+            if header is not None and observer is not None and sliders is not None:
+                parent.setMinimumHeight(required_height + header.sizeHint().height()
+                                        + observer.height() + sliders.sizeHint().height() + 20)
             parent.updateGeometry()
-            QtCore.QCoreApplication.sendPostedEvents(
-                parent, QtCore.QEvent.LayoutRequest)
 
     _STATUS_ICON_PIXMAPS = {}
 
@@ -3858,6 +3951,9 @@ class MultiPlayerWindow(QWidget):
         except Exception:
             pass
         self._refresh_observer_statuses()
+        metrics = getattr(self, '_theme_metrics', None)
+        if metrics is not None:
+            self._apply_player_grid_metrics(metrics)
         # Visibility and style changes alter the grid's true minimum height.
         # Measure on the next event-loop turn, after embedding/repolishing.
         QTimer.singleShot(0, self._sync_player_area_height)
@@ -5009,6 +5105,9 @@ class MultiPlayerWindow(QWidget):
         val_color = '#888888' if readonly else '#FFD400'
         for val_lbl in (self._speed_label, self._funds_label, self._troops_label):
             val_lbl.setStyleSheet(self._track_value_style.replace('color: #FFD400', f'color: {val_color}'))
+        metrics = getattr(self, '_theme_metrics', None)
+        if metrics is not None:
+            self.apply_visual_metrics(metrics)
 
     def _apply_received_settings(self, settings):
         """应用从房主收到的设置（客户端）"""

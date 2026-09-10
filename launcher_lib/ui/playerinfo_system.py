@@ -22,6 +22,8 @@ from datetime import datetime
 from launcher_lib.ui.battle_timeline import BattleTimelinePage
 from launcher_lib.ui.metrics_widgets import append_metric_stylesheet, apply_control_metrics
 from launcher_lib.ui.wrapping_layout import WrappingLayout
+from launcher_lib.ui.responsive_sections import ResponsiveSections
+from launcher_lib.ui.record_layout import apply_record_metrics, ResponsiveScoreTable, RecordMetricsWatcher
 from launcher_lib.ui.page_contract import ResponsivePage
 from launcher_lib.utils.mix_resources import (
     get_achievement_rewards_background_path,
@@ -938,6 +940,7 @@ class PlayinfoSystem(QWidget):
             hook = getattr(timeline, 'apply_visual_metrics', None)
             if callable(hook):
                 hook(metrics)
+        apply_record_metrics(self, metrics)
         self.updateGeometry()
 
     def relayout_for_size(self, size):
@@ -945,67 +948,36 @@ class PlayinfoSystem(QWidget):
         splitter = getattr(self, '_record_page', None)
         if splitter is None:
             return
-        # The launcher has a minimum safe desktop size. Keep the dashboard's
-        # overview/detail columns at 1:3 instead of switching their meaning.
+        splitter.reflow()
+        # Retain the desktop target while the section owner handles compact
+        # paging and enforces each pane's readable minimum.
         if splitter.orientation() != Qt.Horizontal:
             splitter.setOrientation(Qt.Horizontal)
         extent = splitter.width()
         if extent > 0:
             first = int(extent * 0.25)
             splitter.setSizes([first, max(1, extent - first)])
-        left_scroll = getattr(self, '_record_left_scroll', None)
-        left_content = getattr(self, '_record_left_scroll_content', None)
-        if left_scroll is not None and left_content is not None:
-            # Prevent long combo-box entries from contributing a horizontal
-            # minimum larger than the 25% overview column.
-            left_content.setMinimumWidth(0)
-            viewport_width = left_scroll.viewport().width()
-            if viewport_width > 0:
-                left_content.setMinimumWidth(viewport_width)
-                left_content.setMaximumWidth(viewport_width)
-                left_content.resize(viewport_width, max(
-                    left_content.sizeHint().height(), viewport_width))
         timeline = getattr(self, '_timeline_page', None)
         if timeline is not None:
             hook = getattr(timeline, 'relayout_for_size', None)
             if callable(hook):
-                hook(size)
+                hook(timeline.contentsRect().size())
 
     def resizeEvent(self, event):
-        """Keep the record columns at a deterministic 1:3 ratio."""
+        """Use the same layout owner for standalone and embedded resizes."""
         super().resizeEvent(event)
-        splitter = getattr(self, '_record_page', None)
-        if splitter is None:
-            return
-        extent = splitter.width()
-        if extent > 0:
-            first = max(1, int(extent * 0.25))
-            splitter.setSizes([first, max(1, extent - first)])
-        left_scroll = getattr(self, '_record_left_scroll', None)
-        left_content = getattr(self, '_record_left_scroll_content', None)
-        if left_scroll is not None and left_content is not None:
-            viewport_width = left_scroll.viewport().width()
-            if viewport_width > 0:
-                left_content.setMinimumWidth(viewport_width)
-                left_content.setMaximumWidth(viewport_width)
-                left_content.resize(viewport_width, max(
-                    left_content.sizeHint().height(), viewport_width))
-        # QSplitter applies child geometries after the parent resize event;
-        # refresh once more against the final viewport width.
-        QTimer.singleShot(0, self._sync_record_left_content_width)
+        self.relayout_for_size(event.size())
 
     def _sync_record_left_content_width(self):
         left_scroll = getattr(self, '_record_left_scroll', None)
         left_content = getattr(self, '_record_left_scroll_content', None)
         if left_scroll is None or left_content is None:
             return
-        viewport_width = left_scroll.viewport().width()
+        viewport_width = left_scroll.contentsRect().width()
         if viewport_width <= 0:
             return
-        left_content.setMinimumWidth(viewport_width)
-        left_content.setMaximumWidth(viewport_width)
-        left_content.resize(viewport_width, max(
-            left_content.sizeHint().height(), viewport_width))
+        left_content.setMinimumWidth(0)
+        left_content.setMaximumWidth(16777215)
 
     def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
         """Draw the record-system background in embedded-page coordinates."""
@@ -1288,18 +1260,16 @@ class PlayinfoSystem(QWidget):
         info_panel = self.create_info_panel()
         stats_layout.addLayout(info_panel)
         stats_widget.setLayout(stats_layout)
-        stats_widget.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Minimum)
-        left_panel_layout.addWidget(stats_widget)
-        left_panel_layout.addStretch()
+        stats_widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        left_panel_layout.addWidget(stats_widget, 1)
 
         # 左栏滚动容器
         left_scroll_content = QWidget()
         left_scroll_content.setLayout(left_panel_layout)
-        left_scroll = QScrollArea()
-        left_scroll.setWidgetResizable(True)
-        left_scroll.setFrameShape(QFrame.NoFrame)
-        left_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        left_scroll.setWidget(left_scroll_content)
+        left_scroll = QWidget()
+        left_shell_layout = QVBoxLayout(left_scroll)
+        left_shell_layout.setContentsMargins(0, 0, 0, 0)
+        left_shell_layout.addWidget(left_scroll_content)
         left_scroll.setObjectName("leftScroll")
         left_scroll.setMinimumWidth(0)
         left_scroll.setMaximumWidth(16777215)
@@ -1320,7 +1290,7 @@ class PlayinfoSystem(QWidget):
         # ── 顶部工具栏：标题 + 加载按钮 ──
         top_bar = QWidget()
         top_bar.setObjectName("topBar")
-        top_bar_layout = QHBoxLayout()
+        top_bar_layout = QVBoxLayout()
         top_bar_layout.setContentsMargins(20, 12, 20, 12)
         self.title = QLabel("详细战绩数据（仅保存最新10条）")
         self.title.setFont(QFont("Microsoft YaHei", 17, QFont.Bold))
@@ -1335,6 +1305,9 @@ class PlayinfoSystem(QWidget):
         _hint_label = QLabel("战绩文件：游戏根目录game_info.dat，卸载前请自行备份")
         _hint_label.setStyleSheet("color: #a0a0c0; font: 9pt 'Microsoft YaHei';")
         _hint_label.setAlignment(Qt.AlignRight)
+        _hint_label.setWordWrap(True)
+        _hint_label.setMinimumWidth(0)
+        _hint_label.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         btn_hint_layout.addWidget(_hint_label)
         top_bar_layout.addLayout(btn_hint_layout)
         top_bar.setLayout(top_bar_layout)
@@ -1348,18 +1321,18 @@ class PlayinfoSystem(QWidget):
         chart_layout.setSpacing(10)
 
         # 第一行：标题 + 对局选择
-        ctrl_row1 = QHBoxLayout()
+        ctrl_row1 = WrappingLayout()
         self.title2 = QLabel("对局详情")
         self.title2.setFont(QFont("Microsoft YaHei", 14, QFont.Bold))
         self.title2.setStyleSheet("color: #FFD700;")
         ctrl_row1.addWidget(self.title2)
-        ctrl_row1.addSpacing(20)
 
         game_label = QLabel("选择对局：")
         game_label.setFont(QFont("Microsoft YaHei", 11))
         ctrl_row1.addWidget(game_label)
         self.combo.setMinimumHeight(34)
-        ctrl_row1.addWidget(self.combo, 1)
+        ctrl_row1.addWidget(self.combo)
+        self.combo.setMinimumWidth(160)
         self.timeline_btn = QPushButton('时间线')
         self.timeline_btn.setMinimumHeight(45)
         self.timeline_btn.setMinimumWidth(96)
@@ -1448,7 +1421,7 @@ class PlayinfoSystem(QWidget):
         # ============================================================
         # 主 Splitter：左右分栏
         # ============================================================
-        main_splitter = QSplitter(Qt.Horizontal)
+        main_splitter = ResponsiveSections(Qt.Horizontal, ['总体战绩', '对局详情'])
         main_splitter.setObjectName("mainSplitter")
         main_splitter.addWidget(left_scroll)
         main_splitter.addWidget(right_panel)
@@ -1481,6 +1454,7 @@ class PlayinfoSystem(QWidget):
         self._fill_placeholder_rewards()
 
         self.apply_style()
+        self._record_metrics_watcher = RecordMetricsWatcher(self)
         self.update_stats()
         self.update_score_display()
         # 延迟调整 combat/chart Splitter 比例（等窗口渲染完成后再计算实际高度）
@@ -1753,6 +1727,8 @@ class PlayinfoSystem(QWidget):
     def create_info_panel(self):
         """左栏总体数据面板：筛选条件竖排 + 统计数据 2×3 网格"""
         panel = QVBoxLayout()
+        filter_widget = QWidget()
+        filter_widget.setLayout(panel)
         panel.setSpacing(10)
 
         # ===== 筛选条件标题 =====
@@ -1781,12 +1757,14 @@ class PlayinfoSystem(QWidget):
             ("难度：", self.diff_combo),
             ("条件：", self.money_combo),
         ]
+        self._record_filter_labels = []
         for label_text, combo in filter_rows:
             row = QWidget()
             row_layout = QHBoxLayout(row)
             row_layout.setContentsMargins(0, 0, 0, 0)
             row_layout.setSpacing(6)
             label = QLabel(label_text)
+            self._record_filter_labels.append(label)
             label.setFixedWidth(72)
             label.setStyleSheet("color: #a0c8ff;")
             combo.setFixedHeight(34)
@@ -1838,7 +1816,14 @@ class PlayinfoSystem(QWidget):
             """)
             stats_grid.addWidget(s, i // 2, i % 2)
 
-        panel.addLayout(stats_grid)
+        stats_widget = QWidget()
+        stats_widget.setLayout(stats_grid)
+        sections = ResponsiveSections(Qt.Vertical, ['筛选条件', '统计结果'])
+        sections.addWidget(filter_widget)
+        sections.addWidget(stats_widget)
+        sections.setStretchFactor(0, 1)
+        sections.setStretchFactor(1, 1)
+        self._record_stats_sections = sections
 
         for cb in [self.country_combo, self.map_combo, self.diff_combo,
                    self.map_diff_combo, self.money_combo]:
@@ -1848,7 +1833,9 @@ class PlayinfoSystem(QWidget):
         # Apply the default mode's map set immediately (before the user opens
         # the filter), matching the single-player map selector behavior.
         self._on_stats_mode_changed(self.map_diff_combo.currentIndex())
-        return panel
+        result = QVBoxLayout()
+        result.addWidget(sections)
+        return result
 
     def _map_matches_stats_mode(self, map_key, mode_key):
         """Match missionsmd.pkt gamemode values like single-player does."""
@@ -2385,6 +2372,7 @@ class PlayinfoSystem(QWidget):
         while self._score_display_layout.count():
             item = self._score_display_layout.takeAt(0)
             if item.widget():
+                item.widget().hide()
                 item.widget().deleteLater()
 
     def _add_score_placeholder(self, text):
@@ -2440,7 +2428,7 @@ class PlayinfoSystem(QWidget):
     def _create_score_table(self, rows):
         """Render one header row followed by exactly one row per player."""
         role_colors = {'玩家自己': '#4fc3f7', '队友': '#81c784', 'AI': '#ffb74d'}
-        table = QFrame()
+        table = ResponsiveScoreTable()
         table.setObjectName('scoreTable')
         table.setStyleSheet("""
             QFrame#scoreTable { background: rgba(40, 18, 18, 0.78); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; }
@@ -2474,6 +2462,7 @@ class PlayinfoSystem(QWidget):
         grid.setColumnStretch(0, 3)
         for col in range(1, len(headers)):
             grid.setColumnStretch(col, 1)
+        table.capture_cells()
         return table
 
     @staticmethod
@@ -2929,6 +2918,10 @@ class PlayinfoSystem(QWidget):
     }
 """)
 
+        metrics = getattr(self, '_theme_metrics', None)
+        if metrics is not None:
+            apply_record_metrics(self, metrics)
+
     def _toggle_combat_expand(self):
         """切换损失率/击杀率的展开/收起状态"""
         self._combat_expanded = not self._combat_expanded
@@ -2945,10 +2938,12 @@ class PlayinfoSystem(QWidget):
         if not hasattr(self, '_combat_chart_splitter'):
             return
         # 每行高度（图标48px + spacing6px + 上下边距约6px）
-        ROW_H = 56
-        TITLE_H = 32   # 标题高度
-        MARGIN_H = 20  # 内边距
-        BTN_H = 30     # 展开按钮高度
+        metrics = getattr(self, '_theme_metrics', None)
+        scale = metrics.scaled_size if metrics is not None else int
+        ROW_H = scale(56)
+        TITLE_H = scale(32)
+        MARGIN_H = scale(20)
+        BTN_H = scale(30)
 
         count = 10 if self._combat_expanded else 5
         # 取 loss 和 kill 两侧实际行数的最大值
