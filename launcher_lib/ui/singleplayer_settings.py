@@ -13,6 +13,8 @@ from PyQt5.QtWidgets import (
     QScrollArea, QFrame, QSpacerItem, QSizePolicy
 )
 from PyQt5.QtGui import QFont
+import re
+from launcher_lib.core import config
 from launcher_lib.ui.metrics_widgets import apply_control_metrics, apply_page_layout_metrics
 from launcher_lib.ui.page_contract import ResponsivePage
 
@@ -32,10 +34,39 @@ class SinglePlayerSettings(ResponsivePage):
         if hasattr(self, '_page_layout'):
             apply_page_layout_metrics(self._page_layout, metrics, margin=20,
                                       spacing=12)
+        self.relayout_for_size(self.size())
         self.updateGeometry()
 
     def relayout_for_size(self, size):
         self.setMinimumSize(0, 0)
+        action_height = max(config.SINGLEPLAYER_ACTION_HEIGHT_MIN,
+                            config.SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN,
+                            round(min(size.height() / config.SINGLEPLAYER_ACTION_HEIGHT_HEIGHT_DIVISOR,
+                                      size.width() / config.SINGLEPLAYER_ACTION_HEIGHT_WIDTH_DIVISOR)
+                                  * config.SINGLEPLAYER_ACTION_HEIGHT_FACTOR))
+        button_width = max(int(config.SINGLEPLAYER_ACTION_BUTTON_WIDTH),
+                           round(size.width() * float(config.SINGLEPLAYER_ACTION_BUTTON_WIDTH_FACTOR)))
+        gap = max(1, round(min(size.width() / config.SINGLEPLAYER_LAYOUT_MARGIN_WIDTH_DIVISOR,
+                               size.height() / config.SINGLEPLAYER_LAYOUT_MARGIN_HEIGHT_DIVISOR)
+                           / config.SINGLEPLAYER_LAYOUT_GAP_DIVISOR))
+        row = max(3, int((size.height() - config.SINGLEPLAYER_ROW_RESERVED_HEIGHT
+                          - config.SINGLEPLAYER_ROW_RESERVED_GAPS * gap) / config.SINGLEPLAYER_ROW_COUNT))
+        pixels = max(1, int(min(row * config.SINGLEPLAYER_FONT_ROW_FACTOR,
+                                size.width() * (1 - config.SINGLEPLAYER_MAP_WIDTH_RATIO)
+                                / config.SINGLEPLAYER_FONT_WIDTH_DIVISOR)))
+        for button in (getattr(self, '_cancel_btn', None), getattr(self, '_confirm_btn', None)):
+            if button is None:
+                continue
+            button.setFixedSize(button_width, action_height)
+            button.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+            font = button.font()
+            font.setPixelSize(pixels)
+            button.setFont(font)
+            button.setStyleSheet(re.sub(r'border-radius:\s*\d+px',
+                                        f'border-radius: {int(config.SINGLEPLAYER_ACTION_BUTTON_BORDER_RADIUS)}px',
+                                        button.styleSheet()))
+        if hasattr(self, '_button_layout'):
+            self._button_layout.setSpacing(int(config.SINGLEPLAYER_ACTION_BUTTON_SPACING))
         if size.width() < 700:
             for grid in getattr(self, '_option_grids', []):
                 grid.setHorizontalSpacing(4)
@@ -85,7 +116,7 @@ class SinglePlayerSettings(ResponsivePage):
         vbox.setSpacing(20)
 
         # 标题
-        title = QLabel("🎲 随机设置")
+        title = QLabel("随机设置")
         title.setFont(QFont("SimSun", 22, QFont.Bold))
         title.setStyleSheet("color: #FFD400; background: transparent;")
         title.setAlignment(Qt.AlignCenter)
@@ -117,7 +148,7 @@ class SinglePlayerSettings(ResponsivePage):
 
     def _build_map_random_section(self):
         group = self.build_option_group(
-            "🗺️ 地图随机设置",
+            "地图随机设置",
             "选择地图随机的范围，开启地图随机后程序将自动从符合条件的池中抽取一张地图。")
         self._map_radios = {}
         map_opts = [
@@ -150,7 +181,7 @@ class SinglePlayerSettings(ResponsivePage):
 
     def _build_country_random_section(self):
         group = self.build_option_group(
-            "🏳️ 国家随机设置",
+            "国家随机设置",
             "选择玩家国家的随机范围。自定义模式下可以自己挑选加入随机池的国家。")
         self._country_radios = {}
         country_opts = [
@@ -250,17 +281,19 @@ class SinglePlayerSettings(ResponsivePage):
 
     def _build_button_row(self):
         btn_row = QHBoxLayout()
-        btn_row.setSpacing(20)
+        btn_row.setSpacing(config.SINGLEPLAYER_ACTION_BUTTON_SPACING)
+        self._button_layout = btn_row
         btn_row.addStretch()
 
         cancel_btn = QPushButton("取消")
         self._cancel_btn = cancel_btn
         cancel_btn.setFont(QFont("SimSun", 13, QFont.Bold))
-        cancel_btn.setMinimumSize(120, 45)
+        cancel_btn.setFixedSize(config.SINGLEPLAYER_ACTION_BUTTON_WIDTH,
+                                config.SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN)
         cancel_btn.setStyleSheet("""
             QPushButton {
                 background: rgba(60,60,60,0.80); color: #ccc;
-                border: 1px solid #666; border-radius: 8px;
+                border: 1px solid #666; border-radius: 0px;
             }
             QPushButton:hover { background: rgba(80,80,80,0.90); color: #fff; }
         """)
@@ -270,13 +303,14 @@ class SinglePlayerSettings(ResponsivePage):
         confirm_btn = QPushButton("确定")
         self._confirm_btn = confirm_btn
         confirm_btn.setFont(QFont("SimSun", 13, QFont.Bold))
-        confirm_btn.setMinimumSize(120, 45)
+        confirm_btn.setFixedSize(config.SINGLEPLAYER_ACTION_BUTTON_WIDTH,
+                                 config.SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN)
         confirm_btn.setStyleSheet("""
             QPushButton {
                 background-color: qradialgradient(spread:pad, cx:0.5, cy:0.5, radius:0.5,
                     fx:0.5, fy:0.5, stop:0 rgba(255, 0, 0, 255),
                     stop:0.5 rgba(150, 0, 0, 255), stop:1 rgba(80, 0, 0, 255));
-                color: rgb(255, 255, 0); border-radius: 8px;
+                color: rgb(255, 255, 0); border-radius: 0px;
                 border: 2px solid #800000;
             }
             QPushButton:hover {

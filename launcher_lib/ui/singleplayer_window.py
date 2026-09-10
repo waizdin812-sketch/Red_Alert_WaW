@@ -1290,6 +1290,14 @@ class SinglePlayerWindow(QWidget):
         """窗口尺寸变化时重新按预览控件尺寸缩放地图图片。"""
         super().resizeEvent(event)
         layout_singleplayer(self, event.size())
+        # Keep stacked subpages in sync as well; they do not participate in
+        # the native page layout while hidden, so their buttons otherwise keep
+        # their construction-time font and corner radius.
+        for page in (getattr(self, '_random_settings', None),
+                     getattr(self, '_save_load_page', None)):
+            hook = getattr(page, 'relayout_for_size', None)
+            if callable(hook):
+                hook(event.size())
         self._rescale_current_preview()
         # 同步随机地图标签大小
         if (hasattr(self, '_random_map_label') and self._random_map_label
@@ -1645,7 +1653,7 @@ class SinglePlayerWindow(QWidget):
                 background: rgba(80,20,20,0.85);
                 color: #FFD400;
                 border: 1px solid #800000;
-                border-radius: 6px;
+                border-radius: 0px;
                 padding: 4px 16px;
             }
             QPushButton:hover {
@@ -2098,7 +2106,7 @@ class SinglePlayerWindow(QWidget):
                     fx:0.5, fy:0.5, stop:0 rgba(180, 140, 0, 255),
                     stop:0.5 rgba(120, 80, 0, 255), stop:1 rgba(60, 30, 0, 255));
                 color: rgb(255, 255, 0);
-                border-radius: 6px;
+                border-radius: 0px;
                 border: 2px solid #806000;
             }
             QPushButton:hover {
@@ -2128,7 +2136,7 @@ class SinglePlayerWindow(QWidget):
                     fx:0.5, fy:0.5, stop:0 rgba(255, 0, 0, 255),
                     stop:0.5 rgba(150, 0, 0, 255), stop:1 rgba(80, 0, 0, 255));
                 color: rgb(255, 255, 0);
-                border-radius: 6px;
+                border-radius: 0px;
                 border: 2px solid #800000;
             }
             QPushButton:hover {

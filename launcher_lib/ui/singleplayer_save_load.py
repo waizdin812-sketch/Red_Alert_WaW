@@ -11,6 +11,7 @@ import os
 import logging
 import struct
 import shutil
+import re
 try:
     import olefile
 except ImportError:  # Keep the bundled/manual parser as a fallback.
@@ -23,6 +24,7 @@ from PyQt5.QtWidgets import (
     QLabel, QPushButton, QMessageBox,
 )
 from PyQt5.QtGui import QFont, QColor
+from launcher_lib.core import config
 
 _translate = QtCore.QCoreApplication.translate
 
@@ -38,10 +40,41 @@ class SaveLoadPage(QWidget):
     game_start_requested = pyqtSignal(dict)
     back_requested = pyqtSignal()
 
+    def apply_visual_metrics(self, metrics):
+        self.relayout_for_size(self.size())
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self._save_data = []
         self._init_ui()
+
+    def relayout_for_size(self, size):
+        self.setMinimumSize(0, 0)
+        action_height = max(config.SINGLEPLAYER_ACTION_HEIGHT_MIN,
+                            config.SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN,
+                            round(min(size.height() / config.SINGLEPLAYER_ACTION_HEIGHT_HEIGHT_DIVISOR,
+                                      size.width() / config.SINGLEPLAYER_ACTION_HEIGHT_WIDTH_DIVISOR)
+                                  * config.SINGLEPLAYER_ACTION_HEIGHT_FACTOR))
+        button_width = max(int(config.SINGLEPLAYER_ACTION_BUTTON_WIDTH),
+                           round(size.width() * float(config.SINGLEPLAYER_ACTION_BUTTON_WIDTH_FACTOR)))
+        gap = max(1, round(min(size.width() / config.SINGLEPLAYER_LAYOUT_MARGIN_WIDTH_DIVISOR,
+                               size.height() / config.SINGLEPLAYER_LAYOUT_MARGIN_HEIGHT_DIVISOR)
+                           / config.SINGLEPLAYER_LAYOUT_GAP_DIVISOR))
+        row = max(3, int((size.height() - config.SINGLEPLAYER_ROW_RESERVED_HEIGHT
+                          - config.SINGLEPLAYER_ROW_RESERVED_GAPS * gap) / config.SINGLEPLAYER_ROW_COUNT))
+        pixels = max(1, int(min(row * config.SINGLEPLAYER_FONT_ROW_FACTOR,
+                                size.width() * (1 - config.SINGLEPLAYER_MAP_WIDTH_RATIO)
+                                / config.SINGLEPLAYER_FONT_WIDTH_DIVISOR)))
+        for button in (self._back_btn, self._load_game_btn):
+            button.setFixedSize(button_width, action_height)
+            button.setSizePolicy(QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Fixed)
+            font = button.font()
+            font.setPixelSize(pixels)
+            button.setFont(font)
+            button.setStyleSheet(re.sub(r'border-radius:\s*\d+px',
+                                        f'border-radius: {int(config.SINGLEPLAYER_ACTION_BUTTON_BORDER_RADIUS)}px',
+                                        button.styleSheet()))
+        self._button_layout.setSpacing(int(config.SINGLEPLAYER_ACTION_BUTTON_SPACING))
 
     def _init_ui(self):
         """初始化界面布局"""
@@ -70,7 +103,7 @@ class SaveLoadPage(QWidget):
                 background-color: rgba(43, 11, 11, 200);
                 color: #FFD400;
                 border: 1px solid #550000;
-                border-radius: 6px;
+                border-radius: 0px;
                 font-size: 13pt;
             }
             QListWidget::item {
@@ -99,17 +132,20 @@ class SaveLoadPage(QWidget):
 
         # 底部按钮栏
         btn_layout = QHBoxLayout()
+        self._button_layout = btn_layout
         btn_layout.addStretch()
 
         # 返回按钮
         back_btn = QPushButton("返回")
-        back_btn.setMinimumSize(120, 45)
+        self._back_btn = back_btn
+        back_btn.setFixedSize(config.SINGLEPLAYER_ACTION_BUTTON_WIDTH,
+                              config.SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN)
         back_btn.setFont(QFont("SimSun", 13, QFont.Bold))
         back_btn.setStyleSheet("""
             QPushButton {
                 background-color: rgba(60, 60, 60, 200);
                 color: #FFD400;
-                border-radius: 6px;
+                border-radius: 0px;
                 border: 2px solid #555555;
             }
             QPushButton:hover {
@@ -124,7 +160,8 @@ class SaveLoadPage(QWidget):
 
         # 载入游戏按钮
         self._load_game_btn = QPushButton("载入游戏")
-        self._load_game_btn.setMinimumSize(150, 45)
+        self._load_game_btn.setFixedSize(config.SINGLEPLAYER_ACTION_BUTTON_WIDTH,
+                                         config.SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN)
         self._load_game_btn.setFont(QFont("SimSun", 13, QFont.Bold))
         self._load_game_btn.setStyleSheet("""
             QPushButton {
