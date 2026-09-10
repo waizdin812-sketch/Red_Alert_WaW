@@ -44,8 +44,6 @@ from launcher_lib.styles.style import (
     break_connection_combo_box_style,
     break_connection_combo_box_style_reset,
     break_connection_button_style_reset,
-    label_status_style_red,
-    label_status_style_black,
 )
 from launcher_lib.core.logger import log_info, log_error, log_warning
 
@@ -717,7 +715,7 @@ class GameMixin:
         log_info('[game_mixin.py] _on_multiplayer_start: 一次性游戏检测线程已启动', force=True)
 
     def break_connection(self):
-        self.ui.label_2.setStyleSheet(label_status_style_red)
+        self.ui.label_2.set_state('busy')
         self.ui.pushButton_8.setDisabled(True)
         self.ui.pushButton_8.setStyleSheet(break_connection_button_style)
         self.ui.comboBox_2.setDisabled(True)
@@ -737,7 +735,7 @@ class GameMixin:
         self.ui.pushButton_8.setDisabled(False)
         self.ui.comboBox_2.setDisabled(False)
         self.ui.comboBox_2.setStyleSheet(break_connection_combo_box_style_reset)
-        self.ui.label_2.setStyleSheet(label_status_style_black)
+        self.ui.label_2.set_state('disconnected')
         # 清空虚拟IP相关状态
         self.n2n_ip = None
         self.online_server = None
@@ -795,7 +793,7 @@ class GameMixin:
                 self.detect_online_thread.terminate()  # 结束监视进程
                 if getattr(self, '_multiplayer_window', None) is not None:
                     self._multiplayer_window.handle_server_disconnected()
-                self.ui.label_2.setStyleSheet(label_status_style_red)
+                self.ui.label_2.set_state('busy')
                 self.ui.pushButton_8.setDisabled(True)
                 self.ui.pushButton_8.setStyleSheet(break_connection_button_style)
                 self.ui.comboBox_2.setDisabled(True)
@@ -813,10 +811,7 @@ class GameMixin:
                 self.ui.pushButton_8.setStyleSheet(break_connection_button_style_reset)
                 self.ui.comboBox_2.setDisabled(False)
                 self.ui.comboBox_2.setStyleSheet(break_connection_combo_box_style_reset)
-                self.ui.label_2.setStyleSheet(f"border-radius: {10*SCALE_FACTOR}px; \n"
-                                          f"border:{3*SCALE_FACTOR}px groove gray;\n"
-                                          "border-style: outset;\n"
-                                          "background-color: rgb(0, 0, 0)")
+                self.ui.label_2.set_state('disconnected')
                 # 清空虚拟IP相关状态
                 self.n2n_ip = None
                 self.online_server = None
@@ -1219,7 +1214,7 @@ class GameMixin:
             self.ui.pushButton_8.setStyleSheet(break_connection_button_style_reset)
             self.ui.comboBox_2.setDisabled(False)
             self.ui.comboBox_2.setStyleSheet(break_connection_combo_box_style_reset)
-            self.ui.label_2.setStyleSheet(label_status_style_black)
+            self.ui.label_2.set_state('disconnected')
             log_info('[game_mixin.py] 已解除所有 WAW 虚拟网卡占用', force=True)
             QMessageBox.information(self, '解除占用网卡', '已重置全部虚拟网卡，请重新连接服务器。')
         except Exception as exc:

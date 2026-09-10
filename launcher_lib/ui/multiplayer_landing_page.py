@@ -52,6 +52,7 @@ class MultiplayerLandingPageController:
 
     def apply_visual_metrics(self, metrics):
         self._metrics = metrics
+        self.ui.label_2.apply_visual_metrics(metrics)
         self.set_embedded_mode(True)
         for layout_name in ('verticalLayout_14', 'horizontalLayout_7',
                             'horizontalLayout_8', 'horizontalLayout_9'):

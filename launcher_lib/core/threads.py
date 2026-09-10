@@ -209,13 +209,13 @@ class OnlineDetectThread(QThread):
             window.ui.comboBox_2.setStyleSheet(OnlineDetectThread_style['combo_box_style'])
             window.ui.pushButton_8.setDisabled(True)
             window.ui.pushButton_8.setText(_translate("MainWindow", "正在重连..."))
-            window.ui.label_2.setStyleSheet(OnlineDetectThread_style['label_status_style_red'])
+            window.ui.label_2.set_state('busy')
         elif state == 'connected':
             window.ui.pushButton_8.setDisabled(False)
             window.ui.pushButton_8.setStyleSheet(OnlineDetectThread_style['button_style'])
             window.ui.pushButton_8.setText(_translate("MainWindow", "断开连接"))
             window.ui.comboBox_2.setStyleSheet(OnlineDetectThread_style['combo_box_style_connected'])
-            window.ui.label_2.setStyleSheet(OnlineDetectThread_style['label_status_style_green'])
+            window.ui.label_2.set_state('connected')
 
     def run(self):
         window = helpers.window
@@ -371,7 +371,7 @@ class OnlineThread(QThread):
         if not window:
             return
         if state == 'connecting':
-            window.ui.label_2.setStyleSheet(OnlineThread_style['label_status_style_red'])
+            window.ui.label_2.set_state('busy')
             window.ui.pushButton_8.setDisabled(True)
             window.ui.pushButton_8.setText(_translate("MainWindow", "正在连接..."))
             window.ui.pushButton_8.setStyleSheet(OnlineThread_style['button_style'])
@@ -382,13 +382,13 @@ class OnlineThread(QThread):
             window.ui.pushButton_8.setText(_translate("MainWindow", "断开连接"))
             window.ui.comboBox_2.setDisabled(True)
             window.ui.comboBox_2.setStyleSheet(OnlineThread_style['combo_box_style_2'])
-            window.ui.label_2.setStyleSheet(OnlineThread_style['label_status_style_green'])
+            window.ui.label_2.set_state('connected')
         elif state == 'failed':
             window.ui.pushButton_8.setDisabled(False)
             window.ui.pushButton_8.setText(_translate("MainWindow", "连接"))
             window.ui.comboBox_2.setDisabled(False)
             window.ui.comboBox_2.setStyleSheet(OnlineThread_style['combo_box_style_3'])
-            window.ui.label_2.setStyleSheet(OnlineThread_style['label_status_style_black'])
+            window.ui.label_2.set_state('disconnected')
 
     def run(self):
         log_info('[threads.py] OnlineThread.run: 联机线程开始运行', force=True)

@@ -8,6 +8,7 @@
 
 from PyQt5 import QtCore, QtGui, QtWidgets
 from launcher_lib.ui.wrapping_layout import WrappingLayout
+from launcher_lib.ui.connection_indicator import ConnectionIndicator
 import time
 
 
@@ -398,13 +399,7 @@ class Ui_MainWindow(object):
         self.label_10.setText("")
         self.label_10.setObjectName("label_10")
         self.verticalLayout_13.addWidget(self.label_10)
-        self.label_2 = QtWidgets.QLabel(self.scrollAreaWidgetContents_2)
-        self.label_2.setMaximumSize(QtCore.QSize(20, 20))
-        self.label_2.setStyleSheet("border-radius: 10px; \n"
-"border:3px groove gray;\n"
-"border-style: outset;\n"
-"background-color: rgb(0, 0, 0)")
-        self.label_2.setText("")
+        self.label_2 = ConnectionIndicator(self.scrollAreaWidgetContents_2)
         self.label_2.setObjectName("label_2")
         self.verticalLayout_13.addWidget(self.label_2)
         self.label_9 = QtWidgets.QLabel(self.scrollAreaWidgetContents_2)
