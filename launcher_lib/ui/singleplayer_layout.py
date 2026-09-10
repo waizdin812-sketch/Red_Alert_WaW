@@ -112,7 +112,7 @@ def _layout(page, size):
     _rule(page.player_name_combo, f'QComboBox {{ min-height: 0px; font-size: {pixels}px; border-width: 1px; }} QComboBox::drop-down {{width: 0px;}} QComboBox::down-arrow {{width: 0px; height: 0px;}}')
     page.first_slot_stack.setFixedHeight(row)
     grid = page.participant_grid
-    grid.setHorizontalSpacing(gap)
+    grid.setHorizontalSpacing(gap+config.SINGLEPLAYER_COMBO_HORIZONTAL_SPACING)
     grid.setVerticalSpacing(gap)
     for index in range(2 + page.MAX_AI_COUNT):
         grid.setRowMinimumHeight(index, 0)
