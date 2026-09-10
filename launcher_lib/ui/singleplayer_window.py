@@ -49,6 +49,7 @@ from launcher_lib.core.config import (
     SINGLEPLAYER_PARTICIPANT_OPTIONS_WIDTH_FACTOR,
     SINGLEPLAYER_OPTIONS_CONTENT_MARGINS,
     SINGLEPLAYER_SLIDERS_CONTENT_MARGINS,
+    SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH,
 )
 from launcher_lib.core.singleplayer_slots import (
     _ai_house_numbers,
@@ -1948,7 +1949,7 @@ class SinglePlayerWindow(QWidget):
             val_lbl = StretchBackgroundLabel(self._track_value_background_path)
             val_lbl.setStyleSheet(self._track_value_style)
             val_lbl.setFont(QFont('SimSun', 11))
-            val_lbl.setFixedWidth(60)
+            val_lbl.setFixedWidth(SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH)
             # 初始文本
             if value_formatter:
                 val_lbl.setText(value_formatter(init_v))

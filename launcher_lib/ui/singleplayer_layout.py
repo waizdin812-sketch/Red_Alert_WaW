@@ -149,7 +149,7 @@ def _layout(page, size):
         slider.parentWidget().setFixedHeight(row)
         _rule(slider.parentWidget(), 'QWidget {border-width: 1px; padding: 0px;}')
         label.setFixedHeight(row)
-        label.setFixedWidth(label.fontMetrics().horizontalAdvance('50000') + 4)
+        label.setFixedWidth(config.SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH)
         _rule(label, f'QLabel {{min-width: 0px; padding: 0px; border-width: 1px; font-size: {pixels}px;}}')
 
     # Use the same adaptive font baseline as the participant/country controls

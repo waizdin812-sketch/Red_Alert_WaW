@@ -37,6 +37,8 @@ SINGLEPLAYER_PARTICIPANT_OPTIONS_WIDTH_FACTOR = [2, 1] # 国家配置栏：玩�
 SINGLEPLAYER_OPTIONS_CONTENT_MARGINS = (12, 8, 8, 8) # 右侧单选框栏内部边距，顺序为：左、上、右、下。
 # 底部滑动条栏内部边距，顺序为：左、上、右、下。
 SINGLEPLAYER_SLIDERS_CONTENT_MARGINS = (0, 0, 30, 0)
+# 三个滑动条右侧数值标签的统一宽度（逻辑像素）。
+SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH = 72
 
 
 SIDEBAR_BUTTON_BASE_HEIGHT = 40 # 侧边按钮基准逻辑高度：2560x1600 分辨率、150% 缩放；其他环境自动换算。
