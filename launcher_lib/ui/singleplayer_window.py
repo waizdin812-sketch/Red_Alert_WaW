@@ -1893,7 +1893,7 @@ class SinglePlayerWindow(QWidget):
         self.observer_name_label = QLabel('')
         self.observer_name_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.observer_name_label.setStyleSheet(
-            'QLabel {color: #FFD400; border: 2px solid #550000; '
+            'QLabel {color: #FFD400; border: 1px solid #FFFFFF; '
             'border-radius: 4px; padding: 0 0px; }'
         )
         self.observer_name_label.setFont(QFont('SimSun', 11))
