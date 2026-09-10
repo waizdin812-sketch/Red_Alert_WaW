@@ -123,7 +123,9 @@ def _layout(page, size):
     for widget in (page.participant_container, page._participant_scroll, page._participant_horiz):
         widget.setFixedHeight(table_height)
     page._participant_base_height = table_height
-    page._participant_options_widget.layout().setSpacing(gap)
+    options_layout = page._participant_options_widget.layout()
+    options_layout.setContentsMargins(*config.SINGLEPLAYER_OPTIONS_CONTENT_MARGINS)
+    options_layout.setSpacing(gap)
     for checkbox in page.option_checkboxes.values():
         _font(checkbox, pixels)
         indicator = max(1, row - 3)

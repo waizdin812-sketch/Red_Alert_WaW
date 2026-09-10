@@ -47,6 +47,7 @@ from launcher_lib.core.config import (
     MIX_UI_SOUND_NAMES,
     SINGLEPLAYER_COMBO_LIST_WIDTH_FACTOR,
     SINGLEPLAYER_PARTICIPANT_OPTIONS_WIDTH_FACTOR,
+    SINGLEPLAYER_OPTIONS_CONTENT_MARGINS,
 )
 from launcher_lib.core.singleplayer_slots import (
     _ai_house_numbers,
@@ -1815,7 +1816,7 @@ class SinglePlayerWindow(QWidget):
         options_widget = QWidget()
         options_layout = QVBoxLayout(options_widget)
         # 与左侧 combo 视觉对齐，减小上边距使整体高度降低
-        options_layout.setContentsMargins(0, 0, 0, 0)
+        options_layout.setContentsMargins(*SINGLEPLAYER_OPTIONS_CONTENT_MARGINS)
 
         # 选项：采用复选框（多选），默认按要求设置
         # 字体样式与左侧combo保持一致（Microsoft YaHei, 11pt, 黄色）
