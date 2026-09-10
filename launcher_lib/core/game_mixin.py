@@ -612,15 +612,13 @@ class GameMixin:
         # 4. 切换到嵌入页面
         self._main_stack.setCurrentIndex(1)
         self._embedded_singleplayer = True
-        QtCore.QTimer.singleShot(0, sp._sync_participant_area_height)
-        for delay in (0, 100, 500, 1500):
-            if delay:
-                QtCore.QTimer.singleShot(
-                    delay, sp._sync_participant_area_height)
-            QtCore.QTimer.singleShot(
-                delay,
-                lambda d=delay, window=sp: window._log_participant_geometry(
-                    f'embed+{d}ms'))
+        # The page was preloaded off-screen and may still have its preload
+        # geometry. Activate the host layout and apply the current geometry
+        # before the embedded page paints its first visible frame.
+        self._singleplayer_embed_layout.activate()
+        embed_layout.activate()
+        sp._sync_participant_area_height()
+        sp._log_participant_geometry('embed-sync')
 
         # 5. 手动触发首次显示逻辑（原 QDialog.showEvent 中的内容）
         if not getattr(sp, '_has_been_shown', False):
