@@ -166,6 +166,26 @@ def test_room_style_transitions_preserve_inputs_and_metrics(app, room):
             assert [id(row['slot_combo']) for row in page._slot_rows] == original_ids
 
 
+def test_room_combo_height_and_right_split_follow_room_allocation(app, room):
+    page = room
+    page._stacked.setCurrentWidget(page._room_page)
+    page.show()
+    app.processEvents()
+    metrics = ThemeMetrics(VisualScale(900, page.logicalDpiY()))
+    heights = []
+    for size in ((1000, 600), (1400, 900), (1000, 600)):
+        page.resize(*size)
+        page.apply_visual_metrics(metrics)
+        for _ in range(4):
+            page.relayout_for_size(page.size())
+            app.processEvents()
+        heights.append(page._slot_rows[0]['country_combo'].height())
+        actual = page._room_right_splitter._splitter.sizes()
+        assert actual[0] / sum(actual) == pytest.approx(.55, abs=.015)
+    assert heights[1] > heights[0]
+    assert heights[2] == heights[0]
+
+
 def test_record_baselines_recover_after_theme_and_scale_changes(app, records):
     page = records
     label = QtWidgets.QLabel('<span style="font-size:14pt">75%</span>')

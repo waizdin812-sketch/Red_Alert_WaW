@@ -64,8 +64,12 @@ def main():
                 if name.startswith('room'):
                     mp = window._multiplayer_window
                     result[name] = [dict(width=w.width(), minimum=w.minimumWidth(),
-                                         maximum=w.maximumWidth())
+                                         maximum=w.maximumWidth(), height=w.height())
                                     for w in (mp._speed_label, mp._funds_label, mp._troops_label)]
+                    split_sizes = mp._room_right_splitter._splitter.sizes()
+                    result[name + '-config-preview'] = split_sizes
+                    result[name + '-combo-height'] = (
+                        mp._slot_rows[0]['country_combo'].height())
                 logging.info('[ResponsiveSmoke] %s window=%s', name, window.size())
             elif index == 2 or index == 6:
                 window.showMaximized()
