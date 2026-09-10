@@ -48,6 +48,7 @@ from launcher_lib.core.config import (
     SINGLEPLAYER_COMBO_LIST_WIDTH_FACTOR,
     SINGLEPLAYER_PARTICIPANT_OPTIONS_WIDTH_FACTOR,
     SINGLEPLAYER_OPTIONS_CONTENT_MARGINS,
+    SINGLEPLAYER_SLIDERS_CONTENT_MARGINS,
 )
 from launcher_lib.core.singleplayer_slots import (
     _ai_house_numbers,
@@ -1915,7 +1916,7 @@ class SinglePlayerWindow(QWidget):
         sliders_row = QWidget()
         row_layout = QHBoxLayout(sliders_row)
         self._singleplayer_sliders_layout = row_layout
-        row_layout.setContentsMargins(0, 0, 0, 0)
+        row_layout.setContentsMargins(*SINGLEPLAYER_SLIDERS_CONTENT_MARGINS)
         row_layout.setSpacing(12)
 
         def _make_slider_item(label_text, min_v, max_v, init_v, value_formatter=None):

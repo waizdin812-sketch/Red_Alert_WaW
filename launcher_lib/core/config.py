@@ -35,6 +35,8 @@ SINGLEPLAYER_COMBO_ITEM_PADDING = 1  # Combo 下拉项内边距
 SINGLEPLAYER_COMBO_LIST_WIDTH_FACTOR = [8, 12, 4, 4, 4]  # 国家配置栏各combo列的宽度比例
 SINGLEPLAYER_PARTICIPANT_OPTIONS_WIDTH_FACTOR = [2, 1] # 国家配置栏：玩家表格与右侧选项栏的宽度比例。
 SINGLEPLAYER_OPTIONS_CONTENT_MARGINS = (12, 8, 8, 8) # 右侧单选框栏内部边距，顺序为：左、上、右、下。
+# 底部滑动条栏内部边距，顺序为：左、上、右、下。
+SINGLEPLAYER_SLIDERS_CONTENT_MARGINS = (0, 0, 30, 0)
 
 
 SIDEBAR_BUTTON_BASE_HEIGHT = 40 # 侧边按钮基准逻辑高度：2560x1600 分辨率、150% 缩放；其他环境自动换算。

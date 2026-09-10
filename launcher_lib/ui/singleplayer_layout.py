@@ -137,6 +137,9 @@ def _layout(page, size):
     page.observer_name_label.setFixedHeight(row)
     page._observer_row.setFixedHeight(row)
     page._singleplayer_sliders_layout.parentWidget().setFixedHeight(row)
+    page._singleplayer_sliders_layout.setContentsMargins(
+        *config.SINGLEPLAYER_SLIDERS_CONTENT_MARGINS
+    )
     for slider, label in ((page.speed_slider, page.speed_value_label),
                           (page.funds_slider, page.funds_value_label),
                           (page.troops_slider, page.troops_value_label)):
