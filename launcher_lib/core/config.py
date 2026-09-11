@@ -6,6 +6,10 @@
 """
 import os
 
+# Timeline design viewport in logical pixels at 2560x1600 / 150%.
+TIMELINE_PAGE_BASE_WIDTH = 1000
+TIMELINE_PAGE_BASE_HEIGHT = 700
+
 # Launcher design canvas.  Keep these dimensions centralized because they are
 # used for the fixed window aspect ratio and resize-based content scaling.
 LAUNCHER_BASE_WIDTH = 1366

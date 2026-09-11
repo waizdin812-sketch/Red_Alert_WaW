@@ -153,6 +153,32 @@ def test_screen_matrix(app, request, kind, resolution, dpr):
     host.close()
 
 
+def test_timeline_scales_canvas_and_restores_geometry(app, records):
+    page = records._timeline_page
+    page.setParent(None)
+    page.apply_visual_metrics(ThemeMetrics(VisualScale(1600 / 1.5, page.logicalDpiY())))
+    page.set_battle({'start_time': 0, 'end_time': 600,
+                     'vehicle': {'tank': {'name': 'Tank', 'all_keys': {
+                         'a': {'health_trend': [[60, 100]], 'kill_trend': [[60, 0]]}}}}})
+    page.show()
+    snapshots = []
+    for width, height in ((1000, 700), (1500, 1050), (675, 473), (1000, 700)):
+        page.resize(width, height)
+        app.processEvents()
+        page.relayout_for_size(page.size())
+        app.processEvents()
+        assert not page.canvas.grab().isNull()
+        assert_content_contained(page)
+        snapshots.append((page.canvas.size(), page.player_combo.height()))
+        canvas = page.canvas
+        assert canvas._frame_at_x(canvas._time_x(300)) == pytest.approx(300)
+    assert snapshots[1][0].height() > snapshots[0][0].height()
+    assert snapshots[1][1] > snapshots[0][1]
+    assert snapshots[2][0].height() < snapshots[0][0].height()
+    assert snapshots[3] == snapshots[0]
+    page.close()
+
+
 def test_dynamic_scores_and_timeline(app, records):
     page = records
     page.resize(700, 550)

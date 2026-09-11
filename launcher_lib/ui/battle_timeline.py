@@ -1,7 +1,7 @@
 import hashlib
 from collections import Counter, defaultdict
 
-from PyQt5.QtCore import QPoint, QRectF, QTimer, Qt, pyqtSignal
+from PyQt5.QtCore import QPoint, QPointF, QRectF, QTimer, Qt, pyqtSignal
 from PyQt5.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter, QPen
 from PyQt5.QtWidgets import (
     QFrame,
@@ -18,6 +18,8 @@ from PyQt5.QtWidgets import (
 )
 from launcher_lib.ui.metrics_widgets import apply_control_metrics, append_metric_stylesheet
 from launcher_lib.ui.wrapping_layout import WrappingLayout
+from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale
+from launcher_lib.core.config import TIMELINE_PAGE_BASE_WIDTH, TIMELINE_PAGE_BASE_HEIGHT
 
 
 GAME_FPS = 60.0
@@ -606,6 +608,7 @@ class TimelineCanvas(QWidget):
         self._score_breakdown = {}
         self._icon_group_keys = {}
         self._zoom = TIMELINE_DEFAULT_ZOOM
+        self._ui_scale = 1.0
         self._base_width = 1400
         self._event_hits = []
         self._hover_x = None
@@ -619,6 +622,16 @@ class TimelineCanvas(QWidget):
 
     def set_scroll_area(self, scroll_area):
         self._scroll_area = scroll_area
+
+    def set_ui_scale(self, factor):
+        if abs(self._ui_scale - factor) < 0.0001:
+            return
+        self._ui_scale = factor
+        self._resize_for_zoom()
+        self.update()
+
+    def _design_width(self):
+        return self.width() / self._ui_scale
 
     def set_model(self, model):
         self._model = model
@@ -663,19 +676,19 @@ class TimelineCanvas(QWidget):
 
     def _axis_y(self, top_lanes=0):
         """所有视图共用一条位于画布中部的时间轴。"""
-        return float(self.height()) / 2.0
+        return float(self.height()) / self._ui_scale / 2.0
 
     def _resize_for_zoom(self):
-        self.setFixedWidth(max(600, int(self._base_width * self._zoom)))
+        self.setFixedWidth(round(max(600, self._base_width * self._zoom) * self._ui_scale))
         mode = (self._model or {}).get('view_mode', 'build_loss')
         if mode in ('economy', 'score'):
-            self.setFixedHeight(int(TIMELINE_CANVAS_MIN_HEIGHT))
+            self.setFixedHeight(round(TIMELINE_CANVAS_MIN_HEIGHT * self._ui_scale))
             return
         _, top_lanes, lower_lanes = self._placed_events()
         # Keep the axis centered while allowing arbitrarily many event lanes.
         lane_count = max(1, top_lanes, lower_lanes)
         half_height = max(180.0, lane_count * TIMELINE_LANE_PITCH + 105.0)
-        self.setFixedHeight(int(half_height * 2.0))
+        self.setFixedHeight(round(half_height * 2.0 * self._ui_scale))
 
     def _block_frames_for_zoom(self):
         """Use wider aggregation windows as the timeline is compressed."""
@@ -766,7 +779,7 @@ class TimelineCanvas(QWidget):
         """
         if not bars or not self._model:
             return
-        left, right = 90.0, float(self.width() - 70)
+        left, right = 90.0, self._design_width() - 70
         max_value = max((float(bar.get('value', 0) or 0) for bar in bars), default=0.0)
         baseline = top + height if baseline is None else float(baseline)
         painter.setFont(QFont('Microsoft YaHei', 8, QFont.Bold))
@@ -796,7 +809,7 @@ class TimelineCanvas(QWidget):
         """绘制按来源堆叠的分数条形图，始终显示总分高度。"""
         if not bars or not self._model:
             return
-        left, right = 90.0, float(self.width() - 70)
+        left, right = 90.0, self._design_width() - 70
         max_total = max((float(bar.get('total', 0) or 0) for bar in bars), default=0.0)
         baseline = top + height if baseline is None else float(baseline)
         kill_color = QColor('#ff5c6c')
@@ -973,16 +986,17 @@ class TimelineCanvas(QWidget):
             QToolTip.hideText()
             event.accept()
             return
+        position = QPointF(event.pos()) / self._ui_scale
         tooltip = next(
-            (text for rect, text in reversed(self._event_hits) if rect.contains(event.pos())),
+            (text for rect, text in reversed(self._event_hits) if rect.contains(position)),
             '',
         )
-        if not tooltip and self._model and 90 <= event.pos().x() <= self.width() - 70:
-            frame_time = self._frame_at_x(event.pos().x())
+        if not tooltip and self._model and 90 <= position.x() <= self._design_width() - 70:
+            frame_time = self._frame_at_x(position.x())
             elapsed = (frame_time - self._model['start_time']) / GAME_FPS
             values = [self._format_time(elapsed)]
             tooltip = '\n'.join(values)
-            self._hover_x = event.pos().x()
+            self._hover_x = position.x()
             self.update()
         elif tooltip and self._hover_x is not None:
             self._hover_x = None
@@ -1018,13 +1032,13 @@ class TimelineCanvas(QWidget):
         return f'{seconds // 60:02d}:{seconds % 60:02d}'
 
     def _time_x(self, frame_time):
-        left, right = 90.0, float(self.width() - 70)
+        left, right = 90.0, self._design_width() - 70
         duration = max(1, self._model['end_time'] - self._model['start_time'])
         ratio = (float(frame_time) - self._model['start_time']) / duration
         return left + max(0.0, min(1.0, ratio)) * (right - left)
 
     def _frame_at_x(self, x):
-        left, right = 90.0, float(self.width() - 70)
+        left, right = 90.0, self._design_width() - 70
         ratio = max(0.0, min(1.0, (float(x) - left) / max(1.0, right - left)))
         return self._model['start_time'] + ratio * (self._model['end_time'] - self._model['start_time'])
 
@@ -1037,12 +1051,15 @@ class TimelineCanvas(QWidget):
         self._event_hits = []
         if not self._model:
             painter.setPen(QColor('#aeb4c2'))
-            painter.setFont(QFont('Microsoft YaHei', 14))
+            font = QFont('Microsoft YaHei')
+            font.setPointSizeF(14 * self._ui_scale)
+            painter.setFont(font)
             painter.drawText(self.rect(), Qt.AlignCenter, '当前对局没有可显示的时间线数据')
             return
 
+        painter.scale(self._ui_scale, self._ui_scale)
         model = self._model
-        left, right = 90, self.width() - 70
+        left, right = 90, int(self._design_width() - 70)
         painter.setPen(QColor('#8f96a8'))
         painter.setFont(QFont('Microsoft YaHei', 9))
         view_mode = model.get('view_mode', 'build_loss')
@@ -1223,7 +1240,7 @@ class TimelineCanvas(QWidget):
 
         if self._hover_x is not None:
             painter.setPen(QPen(QColor(210, 218, 235, 100), 1, Qt.DashLine))
-            painter.drawLine(int(self._hover_x), 46, int(self._hover_x), self.height() - 24)
+            painter.drawLine(int(self._hover_x), 46, int(self._hover_x), int(self.height() / self._ui_scale) - 24)
 
 
 
@@ -1264,7 +1281,7 @@ class TimelineScrollArea(QScrollArea):
 
     def fit_width(self):
         viewport_width = max(1, self.viewport().width() - 8)
-        self._canvas.set_zoom(viewport_width / max(1, self._canvas._base_width))
+        self._canvas.set_zoom(viewport_width / max(1, self._canvas._base_width * self._canvas._ui_scale))
         self.horizontalScrollBar().setValue(0)
 
     def center_on_axis(self):
@@ -1273,7 +1290,7 @@ class TimelineScrollArea(QScrollArea):
         if viewport_height <= 0:
             QTimer.singleShot(0, self.center_on_axis)
             return
-        axis_y = self._canvas._axis_y()
+        axis_y = self._canvas._axis_y() * self._canvas._ui_scale
         target = int(round(axis_y - viewport_height / 2.0))
         bar = self.verticalScrollBar()
         bar.setValue(max(bar.minimum(), min(bar.maximum(), target)))
@@ -1281,6 +1298,10 @@ class TimelineScrollArea(QScrollArea):
 
 class BattleTimelinePage(QWidget):
     def apply_visual_metrics(self, metrics):
+        self._screen_metrics = metrics
+        self.relayout_for_size(self.size())
+
+    def _apply_local_metrics(self, metrics):
         self._theme_metrics = metrics
         self.layout().setContentsMargins(*(metrics.scaled_spacing(v) for v in (16, 14, 16, 14)))
         self.layout().setSpacing(metrics.scaled_spacing(10))
@@ -1329,10 +1350,25 @@ class BattleTimelinePage(QWidget):
         self.setMinimumSize(0, 0)
         if not hasattr(self, 'player_combo'):
             return
+        screen_metrics = getattr(self, '_screen_metrics', None)
+        if screen_metrics is None:
+            return
+        # Available page geometry already reflects the screen's logical size.
+        factor = max(0.2, min(size.width() / TIMELINE_PAGE_BASE_WIDTH,
+                              size.height() / TIMELINE_PAGE_BASE_HEIGHT))
+        metrics = ThemeMetrics(VisualScale(
+            1600 / 1.5 * factor, screen_metrics.scale.logical_dpi,
+            screen_metrics.scale.dpr))
+        self._apply_local_metrics(metrics)
+        self.canvas.set_ui_scale(factor)
         toolbar = getattr(self, '_timeline_toolbar', None)
         if toolbar is not None:
             metrics = getattr(self, '_theme_metrics', None)
             toolbar.setSpacing(metrics.scaled_spacing(6) if metrics else 6)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.relayout_for_size(event.size())
 
     def __init__(self, icon_provider, parent=None, rulesmd_value=None):
         super().__init__(parent)
