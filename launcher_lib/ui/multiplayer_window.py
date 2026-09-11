@@ -929,6 +929,15 @@ class MultiPlayerWindow(QWidget):
                 '\nQPushButton { font-size: %.6fpt; padding: %dpx; }' %
                 (m.scaled_font(10), m.scaled_spacing(4)))
             self._size_lobby_action(self._btn_room_send, metrics)
+            # 发送按钮只保留“发送”文本的宽度下限，不做固定 100 逻辑px：
+            # 低 MULTIPLAYER_ROOM_LEFT_SPLIT_WIDTH_RATIO 下左列会被按钮的
+            # 固定宽度撑破。Minimum 策略让布局在空间充裕时按 sizeHint 扩展、
+            # 空间不足时压缩到文本下限，把余宽让给聊天输入框。
+            send_btn = self._btn_room_send
+            if send_btn is not None:
+                send_btn.setMinimumWidth(metrics.scaled_size(36))
+                send_btn.setMaximumWidth(16777215)
+                send_btn.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Fixed)
 
     @staticmethod
     def _size_lobby_action(button, metrics):

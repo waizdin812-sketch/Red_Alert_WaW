@@ -169,16 +169,24 @@ def layout_record_dashboard(page, size):
             widget, 'record-local-layout',
             '%s { font-size: %.6fpt; }' % (selector, point_size))
     page.setProperty('recordLocalScale', local_scale)
-    icon_width = gap(RECORD_COMBAT_ICON_WIDTH)
-    icon_height = gap(RECORD_COMBAT_ICON_HEIGHT)
+    icon_bound = QtCore.QSize(
+        gap(RECORD_COMBAT_ICON_WIDTH), gap(RECORD_COMBAT_ICON_HEIGHT))
     for icon in root.findChildren(QtWidgets.QLabel):
         original = icon.property('recordOriginalPixmap')
         if original is None or icon.property('recordIconBaseline') is None:
             continue
-        target = QtCore.QSize(icon_width, icon_height)
-        icon.setPixmap(original.scaled(target, QtCore.Qt.KeepAspectRatio,
-                                       QtCore.Qt.FastTransformation))
-        icon.setFixedSize(target)
+        source_size = original.size()
+        target_bound = QtCore.QSize(
+            min(icon_bound.width(), source_size.width()),
+            min(icon_bound.height(), source_size.height()))
+        target_size = source_size.scaled(
+            target_bound, QtCore.Qt.KeepAspectRatio)
+        displayed = (original if target_size == source_size else
+                     original.scaled(target_size, QtCore.Qt.KeepAspectRatio,
+                                     QtCore.Qt.FastTransformation))
+        icon.setPixmap(displayed)
+        icon.setFixedSize(displayed.size())
+        icon.setAlignment(QtCore.Qt.AlignCenter)
     if profile is not None and profile.layout() is not None:
         profile.layout().activate()
     combat_splitter = getattr(page, '_combat_chart_splitter', None)

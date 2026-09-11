@@ -21,6 +21,7 @@ from launcher_lib.core.config import (
     RECORD_COMBAT_ROW_HEIGHT, RECORD_COMBAT_TITLE_HEIGHT,
     RECORD_COMBAT_VERTICAL_MARGINS,
     RECORD_FONT_SCREEN_SCALE_MIN, RECORD_FONT_LOCAL_SCALE_MIN,
+    RECORD_COMBAT_ICON_WIDTH, RECORD_COMBAT_ICON_HEIGHT,
 )
 
 
@@ -386,12 +387,38 @@ def test_combat_panels_scroll_at_five_rows_and_leave_score_space(app, records):
     assert records._expand_btn is None
     assert all(box.scroll.verticalScrollBar().maximum() > 0
                for box in (records.loss_box, records.kill_box))
-    expected_combat = metrics.scaled_size(
-        RECORD_COMBAT_TITLE_HEIGHT + RECORD_COMBAT_VERTICAL_MARGINS
-        + RECORD_COMBAT_VISIBLE_ROWS * RECORD_COMBAT_ROW_HEIGHT)
     combat_height = records._combat_chart_splitter.widget(0).height()
-    assert abs(combat_height - expected_combat) <= 2
-    assert records._combat_chart_splitter.widget(1).height() >= metrics.scaled_size(80)
+    score_height = records._combat_chart_splitter.widget(1).height()
+    assert abs(combat_height - score_height) <= 2
+
+
+def test_combat_icon_uses_native_source_bitmap_without_resampling(app, records):
+    source = QtGui.QPixmap(RECORD_COMBAT_ICON_WIDTH, RECORD_COMBAT_ICON_HEIGHT)
+    source.fill(QtGui.QColor('red'))
+    icon = QtWidgets.QLabel(records._record_chart_widget)
+    icon.setProperty('recordIconBaseline', (
+        RECORD_COMBAT_ICON_WIDTH, RECORD_COMBAT_ICON_HEIGHT))
+    icon.setProperty('recordOriginalPixmap', source)
+    icon.setPixmap(source)
+    icon.show()
+    metrics = ThemeMetrics(VisualScale(1600 / 1.5, records.logicalDpiY()))
+
+    records.resize(1000, 700)
+    records.apply_visual_metrics(metrics)
+    app.processEvents()
+    base_pixmap_size = icon.pixmap().size()
+
+    records.resize(1500, 900)
+    records.relayout_for_size(records.size())
+    app.processEvents()
+    assert icon.size() == source.size()
+    assert icon.pixmap().width() == RECORD_COMBAT_ICON_WIDTH
+    assert icon.pixmap().height() == RECORD_COMBAT_ICON_HEIGHT
+
+    records.resize(1000, 700)
+    records.relayout_for_size(records.size())
+    app.processEvents()
+    assert icon.pixmap().size() == base_pixmap_size
 
 
 def test_room_style_transitions_preserve_inputs_and_metrics(app, room):

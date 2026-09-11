@@ -247,7 +247,7 @@ def clear_layout(layout):
 def create_loss_item(name, dead, total, pixmap=None):
     row = QHBoxLayout()
     row.setSpacing(10)
-    row.setContentsMargins(6, 3, 6, 3)
+    row.setContentsMargins(6, 0, 6, 0)
 
     # 左边图标（优先使用图标，没有则用文字）
     if pixmap is not None:
@@ -302,7 +302,7 @@ def create_kill_item(name, kill_value, total_kill_value, pixmap=None):
     """创建击杀率条目：展示某类单位击杀价值占总击杀价值的比重"""
     row = QHBoxLayout()
     row.setSpacing(10)
-    row.setContentsMargins(6, 3, 6, 3)
+    row.setContentsMargins(6, 0, 6, 0)
 
     # 左边图标（优先使用图标，没有则用文字）
     if pixmap is not None:
@@ -449,8 +449,8 @@ class _CombatBox(QWidget):
         self._content_widget = QWidget()
         self._content_widget.setStyleSheet("background: transparent;")
         self.content_layout = QVBoxLayout()
-        self.content_layout.setContentsMargins(4, 4, 4, 4)
-        self.content_layout.setSpacing(6)
+        self.content_layout.setContentsMargins(4, 0, 4, 0)
+        self.content_layout.setSpacing(0)
         # 注意：不在此处 addStretch，由 update_*_box 方法控制
         self._content_widget.setLayout(self.content_layout)
 
@@ -3121,8 +3121,15 @@ class PlayinfoSystem(QWidget):
         scale = metrics.scaled_size if metrics is not None else int
         margins = box.content_layout.contentsMargins()
         spacing = max(0, box.content_layout.spacing())
+        local_scale = float(self.property('recordLocalScale') or 1.0)
+        icon_height = min(
+            RECORD_COMBAT_ICON_HEIGHT,
+            round(RECORD_COMBAT_ICON_HEIGHT
+                  * (metrics.scale.scale_factor if metrics is not None else 1.0)
+                  * local_scale))
+        row_height = max(1, icon_height)
         content_height = (
-            scale(RECORD_COMBAT_ROW_HEIGHT) * row_count
+            row_height * row_count
             + spacing * max(0, row_count - 1)
             + margins.top() + margins.bottom()
         )
