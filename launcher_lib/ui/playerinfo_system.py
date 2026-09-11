@@ -23,7 +23,12 @@ from launcher_lib.ui.battle_timeline import BattleTimelinePage
 from launcher_lib.ui.metrics_widgets import append_metric_stylesheet, apply_control_metrics
 from launcher_lib.ui.wrapping_layout import WrappingLayout
 from launcher_lib.ui.responsive_sections import ResponsiveSections
-from launcher_lib.ui.record_layout import apply_record_metrics, ResponsiveScoreTable, RecordMetricsWatcher
+from launcher_lib.ui.record_layout import (
+    apply_record_metrics,
+    layout_record_dashboard,
+    ResponsiveScoreTable,
+    RecordMetricsWatcher,
+)
 from launcher_lib.ui.page_contract import ResponsivePage
 from launcher_lib.utils.mix_resources import (
     get_achievement_rewards_background_path,
@@ -742,39 +747,20 @@ class _AvatarLabel(QLabel):
         self.setFixedSize(64, 64)
         self.setCursor(Qt.ArrowCursor)  # 默认箭头，右键才有效
         self.setAlignment(Qt.AlignCenter)
-        self.setStyleSheet("""
-            _AvatarLabel {
-                border: 2px solid #e94560;
-                border-radius: 32px;
-                background: #16213e;
-            }
-        """)
+        self.setStyleSheet(
+            '_AvatarLabel { border: none; background: transparent; }')
         self._base_size = 64
         self._hovered = False
 
     def enterEvent(self, event):
-        """鼠标进入：保持尺寸，仅高亮边框。"""
+        """鼠标进入：保持纯圆形头像，不添加方形背景或边框。"""
         self._hovered = True
-        self.setStyleSheet("""
-            _AvatarLabel {
-                border: 2px solid #FFD700;
-                border-radius: 32px;
-                background: #16213e;
-            }
-        """)
         self.setCursor(Qt.PointingHandCursor)
         super().enterEvent(event)
 
     def leaveEvent(self, event):
         """鼠标离开：恢复默认边框。"""
         self._hovered = False
-        self.setStyleSheet("""
-            _AvatarLabel {
-                border: 2px solid #e94560;
-                border-radius: 32px;
-                background: #16213e;
-            }
-        """)
         self.setCursor(Qt.ArrowCursor)
         super().leaveEvent(event)
 
@@ -944,6 +930,10 @@ class PlayinfoSystem(QWidget):
         combo = getattr(self, 'combo', None)
         if combo is not None:
             combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        # Theme/DPI metrics reset control sizes to their screen baseline.
+        # Re-apply the module-local layout afterwards so resize and theme
+        # refresh follow the same idempotent calculation order.
+        self.relayout_for_size(self.size())
         self.updateGeometry()
 
     def relayout_for_size(self, size):
@@ -951,15 +941,7 @@ class PlayinfoSystem(QWidget):
         splitter = getattr(self, '_record_page', None)
         if splitter is None:
             return
-        splitter.reflow()
-        # Retain the desktop target while the section owner handles compact
-        # paging and enforces each pane's readable minimum.
-        if splitter.orientation() != Qt.Horizontal:
-            splitter.setOrientation(Qt.Horizontal)
-        extent = splitter.width()
-        if extent > 0:
-            first = int(extent * 0.25)
-            splitter.setSizes([first, max(1, extent - first)])
+        layout_record_dashboard(self, size)
         timeline = getattr(self, '_timeline_page', None)
         if timeline is not None:
             hook = getattr(timeline, 'relayout_for_size', None)
@@ -1093,6 +1075,7 @@ class PlayinfoSystem(QWidget):
         left_panel_layout = QVBoxLayout()
         left_panel_layout.setContentsMargins(12, 12, 8, 12)
         left_panel_layout.setSpacing(12)
+        self._record_left_layout = left_panel_layout
 
         # ── 签到 / 奖励面板 ──
         profile_widget = QWidget()
@@ -1100,10 +1083,14 @@ class PlayinfoSystem(QWidget):
         profile_layout = QVBoxLayout()
         profile_layout.setContentsMargins(18, 14, 18, 14)
         profile_layout.setSpacing(12)
+        self._profile_layout = profile_layout
+        self._profile_widget = profile_widget
 
-        # 签到行
+        # 紧凑签到行：头像在左，状态与操作在右。
         level_row = QHBoxLayout()
-        level_row.setSpacing(12)
+        level_row.setSpacing(10)
+        level_row.setAlignment(Qt.AlignTop)
+        self._profile_level_layout = level_row
 
         # ── 用户头像（最左边，右键菜单）+ 昵称 ──
         avatar_col = QVBoxLayout()
@@ -1128,12 +1115,15 @@ class PlayinfoSystem(QWidget):
         )
         avatar_col.addWidget(self._display_name_label, 0, Qt.AlignHCenter)
 
-        level_row.addLayout(avatar_col)
+        level_row.addLayout(avatar_col, 0)
 
         self._days_label = QLabel(f"累计签到 {self._sign_in_days} 天")
         self._days_label.setFont(QFont("Microsoft YaHei", 14))
         self._days_label.setStyleSheet("color: #FFD700;")
-        level_row.addWidget(self._days_label, 1)
+        signin_controls = QVBoxLayout()
+        signin_controls.setContentsMargins(0, 0, 0, 0)
+        signin_controls.setSpacing(5)
+        signin_controls.addWidget(self._days_label, 0, Qt.AlignTop)
         self._signin_btn = QPushButton("打卡签到")
         self._signin_btn.setMinimumSize(130, 42)
         self._signin_btn.setSizePolicy(QSizePolicy.MinimumExpanding,
@@ -1155,17 +1145,12 @@ class PlayinfoSystem(QWidget):
             "QPushButton:disabled { background: rgba(40,40,40,0.5); color: #555555; border-color: rgba(80,80,80,0.3); }"
         )
         self._refresh_btn.clicked.connect(self._on_refresh_clicked)
+        signin_controls.addWidget(self._signin_btn, 0, Qt.AlignLeft)
+        signin_controls.addWidget(self._refresh_btn, 0, Qt.AlignLeft)
+        signin_controls.addStretch()
+        level_row.addLayout(signin_controls, 1)
         profile_layout.addLayout(level_row)
-
-        # Keep the identity row narrow enough for the fixed 25% overview
-        # column. Actions use a separate row so their buttons cannot force
-        # the profile panel wider than its splitter pane.
-        actions_row = QHBoxLayout()
-        actions_row.setContentsMargins(0, 0, 0, 0)
-        actions_row.setSpacing(8)
-        actions_row.addWidget(self._signin_btn, 1)
-        actions_row.addWidget(self._refresh_btn, 1)
-        profile_layout.addLayout(actions_row)
+        self._signin_controls_layout = signin_controls
 
         # 奖励成就（可折叠）
         self._rewards_collapsible = CollapsibleBox("🏆 奖励成就")
@@ -1242,7 +1227,7 @@ class PlayinfoSystem(QWidget):
         self._rewards_collapsible.toggle_button.click()
 
         profile_widget.setLayout(profile_layout)
-        left_panel_layout.addWidget(profile_widget)
+        left_panel_layout.addWidget(profile_widget, 1)
 
         # ── 总体统计面板 ──
         stats_widget = QWidget()
@@ -1264,7 +1249,7 @@ class PlayinfoSystem(QWidget):
         stats_layout.addLayout(info_panel)
         stats_widget.setLayout(stats_layout)
         stats_widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        left_panel_layout.addWidget(stats_widget, 1)
+        left_panel_layout.addWidget(stats_widget, 5)
 
         # 左栏滚动容器
         left_scroll_content = QWidget()
@@ -1289,12 +1274,14 @@ class PlayinfoSystem(QWidget):
         right_panel_layout = QVBoxLayout()
         right_panel_layout.setContentsMargins(8, 12, 12, 12)
         right_panel_layout.setSpacing(10)
+        self._record_right_layout = right_panel_layout
 
         # ── 顶部工具栏：标题 + 加载按钮 ──
         top_bar = QWidget()
         top_bar.setObjectName("topBar")
         top_bar_layout = QVBoxLayout()
         top_bar_layout.setContentsMargins(20, 12, 20, 12)
+        self._record_top_layout = top_bar_layout
         self.title = QLabel("详细战绩数据（仅保存最新10条）")
         self.title.setFont(QFont("Microsoft YaHei", 17, QFont.Bold))
         self.title.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)
@@ -1319,7 +1306,7 @@ class PlayinfoSystem(QWidget):
         self._record_header_layout = header_layout
         self._record_hint_label = _hint_label
         top_bar.setLayout(top_bar_layout)
-        right_panel_layout.addWidget(top_bar)
+        right_panel_layout.addWidget(top_bar, 1)
 
         # ── 图表区域 ──
         chart_container = QWidget()
@@ -1327,6 +1314,7 @@ class PlayinfoSystem(QWidget):
         chart_layout = QVBoxLayout()
         chart_layout.setContentsMargins(14, 12, 14, 12)
         chart_layout.setSpacing(10)
+        self._record_chart_layout = chart_layout
 
         # 第一行：标题 + 对局选择
         ctrl_row1 = QHBoxLayout()
@@ -1424,7 +1412,7 @@ class PlayinfoSystem(QWidget):
         chart_layout.addWidget(self._combat_chart_splitter, 1)
 
         chart_container.setLayout(chart_layout)
-        right_panel_layout.addWidget(chart_container, 1)
+        right_panel_layout.addWidget(chart_container, 6)
 
         right_panel = QWidget()
         right_panel.setLayout(right_panel_layout)
@@ -1439,8 +1427,8 @@ class PlayinfoSystem(QWidget):
         main_splitter.addWidget(left_scroll)
         main_splitter.addWidget(right_panel)
         main_splitter.setStretchFactor(0, 1)
-        main_splitter.setStretchFactor(1, 3)
-        main_splitter.setSizes([1, 3])
+        main_splitter.setStretchFactor(1, 4)
+        main_splitter.setSizes([1, 4])
         main_splitter.setHandleWidth(4)
         main_splitter.setChildrenCollapsible(False)
 
@@ -2764,7 +2752,7 @@ class PlayinfoSystem(QWidget):
             stop:0 rgba(70,10,10,0.52), stop:1 rgba(40,5,5,0.52));
         border: 1px solid rgba(255,200,0,0.22);
         border-radius: 14px;
-        margin: 6px;
+        margin: 0px;
     }
 
     /* ============================================================

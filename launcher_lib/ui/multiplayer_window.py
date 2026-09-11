@@ -33,10 +33,10 @@ from PyQt5.QtWidgets import (
     QListWidgetItem, QMessageBox, QCheckBox, QSlider,
     QStackedWidget, QLineEdit, QTextEdit, QTableWidget, QLayout,
     QTableWidgetItem, QHeaderView, QAbstractItemView,
-    QStyle, QStyledItemDelegate, QApplication, QStyleOptionComboBox,
+    QStyle, QStyledItemDelegate, QApplication,
     QToolTip, QMenu, QAction
 )
-from PyQt5.QtGui import (QPixmap, QImage, QFont, QFontMetrics,
+from PyQt5.QtGui import (QPixmap, QImage, QFont,
                          QColor, QPainter, QIcon, QPen, QBrush)
 
 from launcher_lib.core.mp_network import (
@@ -935,36 +935,23 @@ class MultiPlayerWindow(QWidget):
             grid.setRowMinimumHeight(0, row_height)
             for row_index in range(1, len(getattr(self, '_slot_rows', ())) + 1):
                 grid.setRowMinimumHeight(row_index, row_height)
-        # 表格 combo 字号宽度自适应：以国家列为宽度基准（5 个 combo 列中最宽、
-        # 文字最长），实际字号 = max(行高*系数, 国家列宽*宽度系数)，使最大化后列变宽时
-        # 字号同步增大，避免文字只占 combo 一半；国家列再套用单人式“放不下就收缩”兜底。
-        country_width = 0
-        for row in getattr(self, '_slot_rows', ()):
-            combo = row.get('country_combo')
-            if combo is not None:
-                country_width = max(country_width, combo.width())
-        grid = getattr(self, '_player_grid', None)
-        if country_width <= 0 and grid is not None:
-            country_width = grid.columnMinimumWidth(1)
-        base_font_px = max(
-            max(1, round(row_height
-                         * launcher_config.MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR)),
-            max(1, round(country_width
-                         * launcher_config.MULTIPLAYER_ROOM_COMBO_FONT_WIDTH_FACTOR)))
+        # 表格 combo 字号只随行高缩放（与单人页一致），并把每个 combo 的最大宽度
+        # 限制为行高的固定倍数：宽度 = min(所在列宽, 行高 * 系数)。行高随窗口高度
+        # 等比缩放，combo 随之“同比例放大”而不会被横向拉长；最大化后列变宽时
+        # 多出的空间留白，字号也不会变得过大。
+        combo_max_width = max(1, round(
+            row_height * launcher_config.MULTIPLAYER_ROOM_COMBO_WIDTH_ROW_FACTOR))
         for row in getattr(self, '_slot_rows', ()):
             for key in ('slot_combo', 'country_combo', 'color_combo', 'team', 'position'):
                 widget = row.get(key)
                 if widget is not None:
-                    font_px = base_font_px
-                    if key == 'country_combo':
-                        font_px = self._fit_country_combo_font(widget, base_font_px)
-                    else:
-                        font = widget.font()
-                        font.setPixelSize(font_px)
-                        widget.setFont(font)
-                    self._apply_room_combo_metrics(widget, metrics, row_height,
-                                                   font_px=font_px)
+                    font = widget.font()
+                    font.setPixelSize(max(1, round(
+                        row_height * launcher_config.MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR)))
+                    widget.setFont(font)
+                    self._apply_room_combo_metrics(widget, metrics, row_height)
                     widget.setFixedHeight(row_height)
+                    widget.setMaximumWidth(combo_max_width)
             for key, width in (('color_label', 48), ('status', 30), ('cpu', 44), ('ping', 56)):
                 widget = row.get(key)
                 if widget is not None:
@@ -1037,46 +1024,17 @@ class MultiPlayerWindow(QWidget):
                 slider.parentWidget().setFixedHeight(row_height)
         self._sync_player_area_height()
 
-    def _fit_country_combo_font(self, combo, font_px):
-        """单人式自适应兜底：国家名在当前列放不下时逐像素收缩字号。"""
-        if combo is None or combo.width() <= 0 or combo.count() == 0:
-            return font_px
-        option = QStyleOptionComboBox()
-        combo.initStyleOption(option)
-        text_rect = combo.style().subControlRect(
-            QStyle.CC_ComboBox, option, QStyle.SC_ComboBoxEditField, combo)
-        room = text_rect.width()
-        if not combo.itemIcon(combo.currentIndex()).isNull():
-            room -= combo.iconSize().width() + 4
-        fitted = max(1, font_px)
-        font = combo.font()
-        font.setPixelSize(fitted)
-        combo.setFont(font)
-        while fitted > 1:
-            fm = QFontMetrics(font)
-            # Qt 5.11+ 提供 horizontalAdvance，旧版用 width() 兼容。
-            measure = getattr(fm, 'horizontalAdvance', None) or fm.width
-            if measure(combo.currentText() or '') <= room:
-                break
-            fitted -= 1
-            font.setPixelSize(fitted)
-            combo.setFont(font)
-        return fitted
-
     @staticmethod
-    def _apply_room_combo_metrics(combo, metrics, row_height=None, font_px=None):
+    def _apply_room_combo_metrics(combo, metrics, row_height=None):
         """Make room combo boxes obey their grid cell instead of stock QSS."""
         if combo is None:
             return
-        if font_px is None:
-            font_size = metrics.scaled_font(
-                launcher_config.MULTIPLAYER_ROOM_FILTER_COMBO_FONT_SIZE)
-            font_rule = '%.6fpt' % font_size
-            if row_height is not None:
-                font_rule = '%dpx' % max(1, round(
-                    row_height * launcher_config.MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR))
-        else:
-            font_rule = '%dpx' % max(1, int(round(font_px)))
+        font_size = metrics.scaled_font(
+            launcher_config.MULTIPLAYER_ROOM_FILTER_COMBO_FONT_SIZE)
+        font_rule = '%.6fpt' % font_size
+        if row_height is not None:
+            font_rule = '%dpx' % max(1, round(
+                row_height * launcher_config.MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR))
         icon_h = metrics.scaled_size(30)
         icon_w = metrics.scaled_size(48)
         arrow = metrics.scaled_size(12)

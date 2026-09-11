@@ -12,6 +12,127 @@ from launcher_lib.ui.responsive_sections import ResponsiveSections
 # logical-pixel baseline and therefore still follows the page's screen-height
 # scale, while remaining independent of the current button text.
 RECORD_ACTION_BUTTON_BASE_WIDTH = 130
+RECORD_LAYOUT_BASE_WIDTH = 1000
+RECORD_LAYOUT_BASE_HEIGHT = 700
+RECORD_LEFT_RATIO = 0.20
+RECORD_LOCAL_SCALE_MIN = 0.82
+RECORD_LOCAL_SCALE_MAX = 1.25
+RECORD_LEFT_MIN_WIDTH = 180
+RECORD_RIGHT_MIN_WIDTH = 360
+
+
+def _bounded_local_scale(size):
+    width_scale = max(1, size.width()) / RECORD_LAYOUT_BASE_WIDTH
+    height_scale = max(1, size.height()) / RECORD_LAYOUT_BASE_HEIGHT
+    return max(RECORD_LOCAL_SCALE_MIN,
+               min(RECORD_LOCAL_SCALE_MAX, min(width_scale, height_scale)))
+
+
+def layout_record_dashboard(page, size):
+    """Reflow record modules and controls from their actual available space."""
+    root = getattr(page, '_record_page', None)
+    metrics = getattr(page, '_theme_metrics', None)
+    if root is None or metrics is None:
+        return
+
+    local_scale = _bounded_local_scale(size)
+    screen_scale = metrics.scale.scale_factor
+    visual_scale = screen_scale * local_scale
+    gap = lambda value: max(0, round(value * visual_scale))
+
+    # Keep the four-module desktop composition available at the launcher's
+    # normal size. ResponsiveSections still pages genuinely narrow windows.
+    left_pane = getattr(page, '_record_left_scroll', None)
+    right_pane = getattr(page, '_record_right_panel', None)
+    if left_pane is not None:
+        left_pane.setMinimumWidth(gap(RECORD_LEFT_MIN_WIDTH))
+    if right_pane is not None:
+        right_pane.setMinimumWidth(gap(RECORD_RIGHT_MIN_WIDTH))
+    root.reflow()
+    if root.orientation() != QtCore.Qt.Horizontal:
+        root.setOrientation(QtCore.Qt.Horizontal)
+    extent = max(2, root.width() - root._splitter.handleWidth())
+    left_width = max(1, round(extent * RECORD_LEFT_RATIO))
+    root.setSizes([left_width, max(1, extent - left_width)])
+
+    # Module-owned rhythm: default stays compact; maximized windows gain a
+    # restrained amount of breathing room instead of producing giant controls.
+    for layout, margins, spacing in (
+            (getattr(page, '_record_left_layout', None), (8, 8, 6, 8), 8),
+            (getattr(page, '_profile_layout', None), (8, 6, 8, 6), 6),
+            (getattr(page, '_record_right_layout', None), (6, 8, 8, 8), 8),
+            (getattr(page, '_record_top_layout', None), (12, 8, 12, 8), 6),
+            (getattr(page, '_record_chart_layout', None), (10, 8, 10, 8), 8)):
+        if layout is not None:
+            layout.setContentsMargins(*(gap(value) for value in margins))
+            layout.setSpacing(gap(spacing))
+
+    profile = getattr(page, '_profile_widget', None)
+    measured_profile_width = (
+        profile.contentsRect().width() if profile is not None else left_width)
+    # During a top-level resize child geometries still describe the preceding
+    # frame. Use the smaller of measured and newly allocated widths so the
+    # compact decision is correct before Qt's next layout pass.
+    profile_width = min(measured_profile_width, left_width)
+    avatar_side = max(gap(52), min(gap(80), gap(64)))
+    page._avatar_label.setFixedSize(avatar_side, avatar_side)
+
+    profile_margins = page._profile_layout.contentsMargins()
+    profile_inner_width = max(
+        1, profile_width - profile_margins.left() - profile_margins.right())
+    level_layout = getattr(page, '_profile_level_layout', None)
+    vertical_profile = profile_inner_width < gap(150)
+    if level_layout is not None:
+        level_layout.setDirection(
+            QtWidgets.QBoxLayout.TopToBottom if vertical_profile
+            else QtWidgets.QBoxLayout.LeftToRight)
+        level_layout.invalidate()
+    horizontal_controls_width = max(
+        1, profile_inner_width - avatar_side - gap(10))
+    controls_width = (profile_inner_width if vertical_profile else
+                      horizontal_controls_width)
+    # QBoxLayout can still expose the previous direction for one layout pass
+    # immediately after a resize. Cap against the horizontal remainder as
+    # well, so controls never escape the panel during that transition.
+    if vertical_profile:
+        controls_width = min(controls_width, horizontal_controls_width)
+    controls_width = max(1, min(gap(156), controls_width))
+    action_height = max(gap(30), min(gap(44), gap(36)))
+    for button in (page._signin_btn, page._refresh_btn):
+        button.setFixedSize(controls_width, action_height)
+        button.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
+                             QtWidgets.QSizePolicy.Fixed)
+
+    # Other action controls use the same bounded local scale but remain text
+    # independent; elastic fields such as the game combo stay layout-owned.
+    for button in (getattr(page, 'btn', None),
+                   getattr(page, 'timeline_btn', None),
+                   getattr(page, '_expand_btn', None)):
+        if button is not None:
+            button.setFixedWidth(gap(RECORD_ACTION_BUTTON_BASE_WIDTH))
+
+    for widget in root.findChildren(QtWidgets.QWidget):
+        baseline = widget.property('recordFontBaseline')
+        if baseline is None or not isinstance(
+                widget, (QtWidgets.QLabel, QtWidgets.QAbstractButton,
+                         QtWidgets.QComboBox, QtWidgets.QProgressBar)):
+            continue
+        point_size = float(baseline) * visual_scale * 96.0 / metrics.scale.logical_dpi
+        selector = widget.metaObject().className()
+        if isinstance(widget, QtWidgets.QLabel):
+            selector = 'QLabel'
+        elif isinstance(widget, QtWidgets.QPushButton):
+            selector = 'QPushButton'
+        elif isinstance(widget, QtWidgets.QToolButton):
+            selector = 'QToolButton'
+        elif isinstance(widget, QtWidgets.QComboBox):
+            selector = 'QComboBox'
+        append_metric_stylesheet(
+            widget, 'record-local-layout',
+            '%s { font-size: %.6fpt; }' % (selector, point_size))
+    page.setProperty('recordLocalScale', local_scale)
+    if profile is not None and profile.layout() is not None:
+        profile.layout().activate()
 
 
 def apply_record_metrics(page, metrics):
@@ -112,9 +233,11 @@ def apply_record_metrics(page, metrics):
     for label in getattr(page, '_record_filter_labels', ()):
         label.setFixedWidth(label.fontMetrics().horizontalAdvance(label.text()) + gap(6))
         label.setWordWrap(False)
-    page.combo.setMinimumWidth(metrics.scaled_size(200))
-    page._record_left_scroll.setMinimumWidth(metrics.scaled_size(320))
-    page._record_right_panel.setMinimumWidth(metrics.scaled_size(620))
+    page.combo.setMinimumWidth(0)
+    page._record_left_scroll.setMinimumWidth(
+        metrics.scaled_size(RECORD_LEFT_MIN_WIDTH))
+    page._record_right_panel.setMinimumWidth(
+        metrics.scaled_size(RECORD_RIGHT_MIN_WIDTH))
     root.apply_visual_metrics(metrics)
     for table in root.findChildren(ResponsiveScoreTable):
         table.reflow()
@@ -127,10 +250,18 @@ class RecordMetricsWatcher(QtCore.QObject):
         self.page = page
         self._busy = False
         for widget in (page._record_page, page._score_display_widget,
-                       page.loss_box._content_widget, page.kill_box._content_widget):
+                       page.loss_box._content_widget, page.kill_box._content_widget,
+                       page._profile_widget):
             widget.installEventFilter(self)
 
     def eventFilter(self, watched, event):
+        if (watched is self.page._profile_widget
+                and event.type() == QtCore.QEvent.Resize and not self._busy):
+            self._busy = True
+            try:
+                layout_record_dashboard(self.page, self.page.size())
+            finally:
+                self._busy = False
         if event.type() == QtCore.QEvent.LayoutRequest and not self._busy:
             metrics = getattr(self.page, '_theme_metrics', None)
             if metrics is not None and any(

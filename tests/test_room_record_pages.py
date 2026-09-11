@@ -11,10 +11,7 @@ from launcher_lib.ui.multiplayer_window import MultiPlayerWindow
 from launcher_lib.ui.playerinfo_system import PlayinfoSystem
 from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale
 from launcher_lib.ui.responsive_sections import ResponsiveSections
-from launcher_lib.ui.record_layout import (
-    RECORD_ACTION_BUTTON_BASE_WIDTH,
-    ResponsiveScoreTable,
-)
+from launcher_lib.ui.record_layout import ResponsiveScoreTable
 
 
 def _combo_arrow_height(combo):
@@ -183,16 +180,52 @@ def test_record_action_buttons_have_text_independent_fixed_width(app, records):
         records._expand_btn,
     )
 
+    records.resize(1200, 800)
     records.apply_visual_metrics(metrics)
-    expected = metrics.scaled_size(RECORD_ACTION_BUTTON_BASE_WIDTH)
-    assert {button.width() for button in buttons} == {expected}
+    records.show()
+    for _ in range(3):
+        app.processEvents()
+    original_widths = [button.width() for button in buttons]
+    assert records._signin_btn.width() == records._refresh_btn.width()
+    assert records.btn.width() == records.timeline_btn.width()
+    assert records.btn.width() == records._expand_btn.width()
+    assert all(button.minimumWidth() == button.maximumWidth()
+               for button in buttons)
 
     for index, button in enumerate(buttons):
         button.setText('按钮' if index % 2 else '这是一个明显更长的按钮状态文字')
     records.apply_visual_metrics(metrics)
+    for _ in range(2):
+        app.processEvents()
 
-    assert {button.minimumWidth() for button in buttons} == {expected}
-    assert {button.maximumWidth() for button in buttons} == {expected}
+    assert [button.width() for button in buttons] == original_widths
+
+
+def test_record_dashboard_local_scaling_is_bounded_and_idempotent(app, records):
+    metrics = ThemeMetrics(VisualScale(1600 / 1.5, records.logicalDpiY()))
+    records.resize(1000, 700)
+    records.apply_visual_metrics(metrics)
+    records.show()
+    for _ in range(3):
+        app.processEvents()
+    base_scale = records.property('recordLocalScale')
+    base_avatar = records._avatar_label.width()
+    base_button = records.btn.width()
+    assert not records._record_page._compact
+
+    records.resize(1500, 900)
+    for _ in range(3):
+        app.processEvents()
+    assert base_scale < records.property('recordLocalScale') <= 1.25
+    assert base_avatar < records._avatar_label.width() <= round(base_avatar * 1.25)
+    assert base_button < records.btn.width() <= round(base_button * 1.25)
+
+    records.resize(1000, 700)
+    for _ in range(3):
+        app.processEvents()
+    assert records.property('recordLocalScale') == base_scale
+    assert records._avatar_label.width() == base_avatar
+    assert records.btn.width() == base_button
 
 
 def test_load_record_button_is_right_of_detail_title(app, records):
@@ -227,6 +260,38 @@ def test_record_detail_controls_fill_toolbar_width(app, records):
     occupied += row.spacing() * (len(controls) - 1)
     assert occupied >= row.geometry().width() - 4
     assert records.combo.width() > records.combo.minimumWidth()
+
+
+def test_record_dashboard_modules_align_and_keep_compact_signin(app, records):
+    records.resize(1200, 800)
+    records.apply_visual_metrics(
+        ThemeMetrics(VisualScale(1080, records.logicalDpiY())))
+    records.show()
+    for _ in range(4):
+        app.processEvents()
+
+    profile = records.findChild(QtWidgets.QWidget, 'profilePanel')
+    stats = records.findChild(QtWidgets.QWidget, 'statsPanel')
+    top_bar = records.findChild(QtWidgets.QWidget, 'topBar')
+    chart = records.findChild(QtWidgets.QWidget, 'chartContainer')
+    assert abs(profile.mapTo(records, profile.rect().topLeft()).y()
+               - top_bar.mapTo(records, top_bar.rect().topLeft()).y()) <= 2
+    assert stats.height() >= profile.height() * 4
+    assert chart.height() >= top_bar.height() * 5
+
+    avatar_right = records._avatar_label.geometry().right()
+    for widget in (records._days_label, records._signin_btn,
+                   records._refresh_btn):
+        assert widget.geometry().left() > avatar_right
+    records.set_signed_today()
+    records.apply_visual_metrics(
+        ThemeMetrics(VisualScale(1080, records.logicalDpiY())))
+    app.processEvents()
+    assert records._signin_btn.text() == '今日已签到'
+    assert not records._signin_btn.geometry().intersects(
+        records._refresh_btn.geometry())
+    assert 'border: none' in records._avatar_label.styleSheet()
+    assert 'background: transparent' in records._avatar_label.styleSheet()
 
 
 def test_room_style_transitions_preserve_inputs_and_metrics(app, room):
