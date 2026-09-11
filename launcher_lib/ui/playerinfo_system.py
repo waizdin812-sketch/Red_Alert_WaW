@@ -30,6 +30,14 @@ from launcher_lib.ui.record_layout import (
     RecordMetricsWatcher,
 )
 from launcher_lib.ui.page_contract import ResponsivePage
+from launcher_lib.core.config import (
+    RECORD_LEFT_COLUMN_STRETCH, RECORD_RIGHT_COLUMN_STRETCH,
+    RECORD_SIGNIN_MODULE_STRETCH, RECORD_STATS_MODULE_STRETCH,
+    RECORD_DETAIL_HEADER_STRETCH, RECORD_DETAIL_CONTENT_STRETCH,
+    RECORD_SIGNIN_BUTTON_FONT_SIZE, RECORD_COMBAT_VISIBLE_ROWS,
+    RECORD_COMBAT_ROW_HEIGHT, RECORD_COMBAT_TITLE_HEIGHT,
+    RECORD_COMBAT_VERTICAL_MARGINS,
+)
 from launcher_lib.utils.mix_resources import (
     get_achievement_rewards_background_path,
     get_record_system_commander_background_path,
@@ -425,7 +433,8 @@ class _CombatBox(QWidget):
         title_label.setFont(QFont("Microsoft YaHei", 11, QFont.Bold))
         title_label.setStyleSheet("color: #FFD700; background: transparent;")
         title_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        title_label.setFixedHeight(32)
+        title_label.setFixedHeight(RECORD_COMBAT_TITLE_HEIGHT)
+        self.title_label = title_label
 
         # 内容区域（放在滚动区域内）
         self._content_widget = QWidget()
@@ -444,6 +453,7 @@ class _CombatBox(QWidget):
         scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         scroll.setWidget(self._content_widget)
         scroll.setStyleSheet("background: transparent;")
+        self.scroll = scroll
 
         layout = QVBoxLayout()
         layout.setContentsMargins(10, 8, 10, 8)
@@ -1125,6 +1135,8 @@ class PlayinfoSystem(QWidget):
         signin_controls.setSpacing(5)
         signin_controls.addWidget(self._days_label, 0, Qt.AlignTop)
         self._signin_btn = QPushButton("打卡签到")
+        self._signin_btn.setProperty(
+            'recordFontBaseline', RECORD_SIGNIN_BUTTON_FONT_SIZE)
         self._signin_btn.setMinimumSize(130, 42)
         self._signin_btn.setSizePolicy(QSizePolicy.MinimumExpanding,
                                        QSizePolicy.Fixed)
@@ -1226,11 +1238,13 @@ class PlayinfoSystem(QWidget):
         self._rewards_collapsible.toggle_button.click()
 
         profile_widget.setLayout(profile_layout)
-        left_panel_layout.addWidget(profile_widget, 1)
+        left_panel_layout.addWidget(
+            profile_widget, RECORD_SIGNIN_MODULE_STRETCH)
 
         # ── 总体统计面板 ──
         stats_widget = QWidget()
         stats_widget.setObjectName("statsPanel")
+        self._record_stats_widget = stats_widget
         stats_layout = QVBoxLayout()
         stats_layout.setContentsMargins(18, 14, 18, 14)
         stats_layout.setSpacing(10)
@@ -1250,7 +1264,8 @@ class PlayinfoSystem(QWidget):
         stats_layout.addLayout(info_panel)
         stats_widget.setLayout(stats_layout)
         stats_widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        left_panel_layout.addWidget(stats_widget, 5)
+        left_panel_layout.addWidget(
+            stats_widget, RECORD_STATS_MODULE_STRETCH)
 
         # 左栏滚动容器
         left_scroll_content = QWidget()
@@ -1307,11 +1322,12 @@ class PlayinfoSystem(QWidget):
         self._record_header_layout = header_layout
         self._record_hint_label = _hint_label
         top_bar.setLayout(top_bar_layout)
-        right_panel_layout.addWidget(top_bar, 1)
+        right_panel_layout.addWidget(top_bar, RECORD_DETAIL_HEADER_STRETCH)
 
         # ── 图表区域 ──
         chart_container = QWidget()
         chart_container.setObjectName("chartContainer")
+        self._record_chart_widget = chart_container
         chart_layout = QVBoxLayout()
         chart_layout.setContentsMargins(14, 12, 14, 12)
         chart_layout.setSpacing(10)
@@ -1343,44 +1359,21 @@ class PlayinfoSystem(QWidget):
         self._record_game_label = game_label
         chart_layout.addLayout(ctrl_row1)
 
-        # ── 损失率 / 击杀率 + 展开按钮 + 单局分数，用垂直 Splitter 保证总高度不变 ──
+        # ── 损失率 / 击杀率滚动区 + 单局分数 ──
         combat_row = QHBoxLayout()
         combat_row.setSpacing(14)
         combat_row.addWidget(self.loss_box, 1)
         combat_row.addWidget(self.kill_box, 1)
 
-        # 展开/收起按钮（居中，倒三角）
-        self._expand_btn = QPushButton("▼ 展开更多")
-        self._expand_btn.setMinimumHeight(26)
-        self._expand_btn.setStyleSheet("""
-            QPushButton {
-                background: rgba(255,255,255,0.06);
-                border: 1px solid rgba(255,255,255,0.15);
-                border-radius: 6px;
-                color: #aaa;
-                font: 10pt 'Microsoft YaHei';
-                padding: 0 16px;
-            }
-            QPushButton:hover {
-                background: rgba(200,50,50,0.35);
-                color: #FFD700;
-                border-color: rgba(255,200,0,0.4);
-            }
-        """)
-        self._expand_btn.clicked.connect(self._toggle_combat_expand)
-        expand_row = QHBoxLayout()
-        expand_row.addStretch()
-        expand_row.addWidget(self._expand_btn)
-        expand_row.addStretch()
+        self._expand_btn = None
 
-        # 将 combat_row + expand_row 打包成一个 widget
+        # 将两个独立滚动栏打包成一个 widget。
         combat_widget = QWidget()
         combat_widget.setObjectName("combatContainer")
         combat_vbox = QVBoxLayout()
         combat_vbox.setContentsMargins(0, 0, 0, 0)
         combat_vbox.setSpacing(4)
         combat_vbox.addLayout(combat_row)
-        combat_vbox.addLayout(expand_row)
         combat_widget.setLayout(combat_vbox)
 
         # 单局分数展示（替换原曲线图表）：展示自己/队友/AI 的建造/损失/摧毁等统计
@@ -1413,7 +1406,8 @@ class PlayinfoSystem(QWidget):
         chart_layout.addWidget(self._combat_chart_splitter, 1)
 
         chart_container.setLayout(chart_layout)
-        right_panel_layout.addWidget(chart_container, 6)
+        right_panel_layout.addWidget(
+            chart_container, RECORD_DETAIL_CONTENT_STRETCH)
 
         right_panel = QWidget()
         right_panel.setLayout(right_panel_layout)
@@ -1427,9 +1421,10 @@ class PlayinfoSystem(QWidget):
         main_splitter.setObjectName("mainSplitter")
         main_splitter.addWidget(left_scroll)
         main_splitter.addWidget(right_panel)
-        main_splitter.setStretchFactor(0, 1)
-        main_splitter.setStretchFactor(1, 4)
-        main_splitter.setSizes([1, 4])
+        main_splitter.setStretchFactor(0, RECORD_LEFT_COLUMN_STRETCH)
+        main_splitter.setStretchFactor(1, RECORD_RIGHT_COLUMN_STRETCH)
+        main_splitter.setSizes(
+            [RECORD_LEFT_COLUMN_STRETCH, RECORD_RIGHT_COLUMN_STRETCH])
         main_splitter.setHandleWidth(4)
         main_splitter.setChildrenCollapsible(False)
 
@@ -2935,18 +2930,18 @@ class PlayinfoSystem(QWidget):
         self._update_combat_splitter_size()
 
     def _update_combat_splitter_size(self):
-        """根据当前展开状态和数据行数，动态调整 combat/chart 的 Splitter 比例"""
+        """固定显示五行战损数据，并把剩余空间分配给玩家战绩表格。"""
         if not hasattr(self, '_combat_chart_splitter'):
             return
         # 每行高度（图标48px + spacing6px + 上下边距约6px）
         metrics = getattr(self, '_theme_metrics', None)
         scale = metrics.scaled_size if metrics is not None else int
-        ROW_H = scale(56)
-        TITLE_H = scale(32)
-        MARGIN_H = scale(20)
-        BTN_H = scale(30)
+        ROW_H = scale(RECORD_COMBAT_ROW_HEIGHT)
+        TITLE_H = scale(RECORD_COMBAT_TITLE_HEIGHT)
+        MARGIN_H = scale(RECORD_COMBAT_VERTICAL_MARGINS)
+        BTN_H = 0
 
-        count = 10 if self._combat_expanded else 5
+        count = RECORD_COMBAT_VISIBLE_ROWS
         # 取 loss 和 kill 两侧实际行数的最大值
         actual = max(self._loss_count, self._kill_count)
         show = min(actual, count)
@@ -2955,7 +2950,7 @@ class PlayinfoSystem(QWidget):
             # 无数据：combat 区域最小化（只留标题+按钮）
             combat_h = TITLE_H + MARGIN_H + BTN_H
         else:
-            combat_h = TITLE_H + MARGIN_H + show * ROW_H + BTN_H
+            combat_h = TITLE_H + MARGIN_H + count * ROW_H + BTN_H
 
         total = self._combat_chart_splitter.height()
         if total <= 0:
@@ -2965,6 +2960,7 @@ class PlayinfoSystem(QWidget):
 
     def update_loss_box(self):
         clear_layout(self.loss_box.content_layout)
+        self.loss_box._content_widget.setMinimumHeight(0)
         if not self.current_data_list:
             return
         data = self.current_data_list[0]
@@ -3016,14 +3012,14 @@ class PlayinfoSystem(QWidget):
         loss_data.sort(key=lambda x: x[2], reverse=True)
 
         self._loss_count = len(loss_data)  # 记录总行数，供 Splitter 计算使用
-        count = 10 if self._combat_expanded else 5
-        show_items = loss_data[:count]
+        show_items = loss_data
 
         for uid, display_name, dead, total in show_items:
             pixmap = self._get_unit_icon_pixmap(uid)
             row = create_loss_item(display_name, dead, total, pixmap=pixmap)
             self.loss_box.content_layout.addLayout(row)
         self.loss_box.content_layout.addStretch()
+        self._sync_combat_scroll_content(self.loss_box, len(loss_data))
 
         # 展开按钮可见性：loss 或 kill 任意一侧超过5条才显示
         # 注意：此时 _kill_count 可能还是上一次的值，kill_box 刷新后会再次校正
@@ -3037,6 +3033,7 @@ class PlayinfoSystem(QWidget):
     def update_kill_box(self):
         """更新击杀率展示：每种单位类型的击杀价值占总击杀价值的比重"""
         clear_layout(self.kill_box.content_layout)
+        self.kill_box._content_widget.setMinimumHeight(0)
         if not self.current_data_list:
             return
         data = self.current_data_list[0]
@@ -3100,14 +3097,14 @@ class PlayinfoSystem(QWidget):
         kill_data.sort(key=lambda x: x[2], reverse=True)
 
         self._kill_count = len(kill_data)  # 记录总行数，供 Splitter 计算使用
-        count = 10 if self._combat_expanded else 5
-        show_items = kill_data[:count]
+        show_items = kill_data
 
         for uid, display_name, kv in show_items:
             pixmap = self._get_unit_icon_pixmap(uid)
             row = create_kill_item(display_name, kv, total_kill_value, pixmap=pixmap)
             self.kill_box.content_layout.addLayout(row)
         self.kill_box.content_layout.addStretch()
+        self._sync_combat_scroll_content(self.kill_box, len(kill_data))
 
         # 展开按钮可见性：loss 或 kill 任意一侧超过5条才显示
         if self._expand_btn is not None:
@@ -3118,6 +3115,20 @@ class PlayinfoSystem(QWidget):
 
         # kill_box 更新完毕后统一调整 Splitter（两个 box 都已刷新）
         self._update_combat_splitter_size()
+
+    def _sync_combat_scroll_content(self, box, row_count):
+        """Give QScrollArea a concrete range for rows beyond the viewport."""
+        metrics = getattr(self, '_theme_metrics', None)
+        scale = metrics.scaled_size if metrics is not None else int
+        margins = box.content_layout.contentsMargins()
+        spacing = max(0, box.content_layout.spacing())
+        content_height = (
+            scale(RECORD_COMBAT_ROW_HEIGHT) * row_count
+            + spacing * max(0, row_count - 1)
+            + margins.top() + margins.bottom()
+        )
+        box._content_widget.setMinimumHeight(content_height)
+        box._content_widget.updateGeometry()
 
     def _get_unit_icon_pixmap(self, unitname):
         """根据单位ID获取对应的 cameo 图标 QPixmap

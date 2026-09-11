@@ -571,7 +571,9 @@ class MultiPlayerWindow(QWidget):
             % launcher_config.MULTIPLAYER_ROOM_COUNTRY_COMBO_ITEM_PADDING)
         self._checkbox_style = get_skirmish_checkbox_style(
             get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CHECKED_PCX),
-            get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CLEAR_PCX))
+            get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CLEAR_PCX)).replace(
+                'font-size: 13pt',
+                'font-size: %.6fpt' % launcher_config.MULTIPLAYER_ROOM_OPTION_CHECK_FONT_SIZE)
         self._slider_style = get_skirmish_slider_style(
             get_mix_image_path(self.mix_localmd, MIX_UI_SLIDER_GRIP_PCX))
         self._track_value_background_path = get_mix_image_path(
@@ -982,15 +984,18 @@ class MultiPlayerWindow(QWidget):
                 combo.setFixedHeight(row_height)
         checks = getattr(self, '_room_checks_widget', None)
         if checks is not None:
+            # 游戏选项（快速游戏/超级武器等）文字字号由 config 控制（pt，随窗口缩放）
+            check_font_pt = metrics.scaled_font(
+                launcher_config.MULTIPLAYER_ROOM_OPTION_CHECK_FONT_SIZE)
             for checkbox in checks.findChildren(QCheckBox):
                 font = checkbox.font()
-                font.setPixelSize(max(1, round(row_height * 0.42)))
+                font.setPointSizeF(check_font_pt)
                 checkbox.setFont(font)
                 checkbox.setFixedHeight(row_height)
                 append_metric_stylesheet(checkbox, 'room-check-metrics',
-                    'QCheckBox { font-size: %dpx; spacing: %dpx; } '
+                    'QCheckBox { font-size: %.6fpt; spacing: %dpx; } '
                     'QCheckBox::indicator { width: %dpx; height: %dpx; }' % (
-                        max(1, round(row_height * 0.42)), metrics.scaled_spacing(4),
+                        check_font_pt, metrics.scaled_spacing(4),
                         max(1, row_height - 4), max(1, row_height - 4)))
         for label in (getattr(self, '_observer_names_label', None),
                       getattr(self, '_room_title_label', None)):
@@ -1161,7 +1166,8 @@ class MultiPlayerWindow(QWidget):
             sliders_layout.setContentsMargins(0, 0, 0, 0)
         observer_layout = getattr(self, '_room_observer_layout', None)
         if observer_layout is not None:
-            observer_layout.setContentsMargins(22, 0, 0, 0)
+            # 与玩家表格 grid 的 metrics 边距（0,0,0,0）保持一致，保证左右对齐
+            observer_layout.setContentsMargins(0, 0, 0, 0)
         self._rescale_room_preview()
 
     def _check_n2n_connection(self):
@@ -1847,10 +1853,16 @@ class MultiPlayerWindow(QWidget):
         # 玩家表格（使用 QGridLayout）
         self._player_grid_container = QWidget()
         self._player_grid_container.setStyleSheet("background: transparent;")
-        self._player_grid = QGridLayout(self._player_grid_container)
+        # 外层垂直布局：玩家表格在上、观察者行在下，使观察者行的 label 与玩家表格
+        # （国家配置 combo 所在区域）同宽，并与右侧“游戏选项”模块并列（与单人一致）。
+        self._player_grid_vbox = QVBoxLayout(self._player_grid_container)
+        self._player_grid_vbox.setContentsMargins(0, 0, 0, 0)
+        self._player_grid_vbox.setSpacing(0)
+        self._player_grid = QGridLayout()
         self._player_grid.setContentsMargins(22, 0, 9, 9)
         self._player_grid.setSpacing(2)
         self._player_grid.setHorizontalSpacing(10)
+        self._player_grid_vbox.addLayout(self._player_grid)
 
         # 表头
         headers = ['玩家', '国家', '颜色', '小队', '位置', '状态', 'CPU', '延迟']
@@ -1903,7 +1915,8 @@ class MultiPlayerWindow(QWidget):
             cb = QCheckBox(name)
             cb.setChecked(default)
             cb.setStyleSheet(self._checkbox_style)
-            cb.setFont(QFont(LAUNCHER_LABEL_FONT, 13))
+            cb.setFont(QFont(LAUNCHER_LABEL_FONT,
+                             launcher_config.MULTIPLAYER_ROOM_OPTION_CHECK_FONT_SIZE))
             cb.stateChanged.connect(lambda _: self._play_sound(3))
             self._option_checks[name] = cb
             if name == '观察者':
@@ -1934,7 +1947,7 @@ class MultiPlayerWindow(QWidget):
         observer_row.setStyleSheet("background: transparent;")
         observer_layout = QHBoxLayout(observer_row)
         self._room_observer_layout = observer_layout
-        observer_layout.setContentsMargins(22, 0, 0, 0)
+        observer_layout.setContentsMargins(22, 0, 9, 9)
         observer_layout.setSpacing(8)
         observer_title = QLabel('观察者:')
         observer_title.setStyleSheet(f'color: {LAUNCHER_LABEL_COLOR};')
@@ -1942,7 +1955,7 @@ class MultiPlayerWindow(QWidget):
         self._observer_names_label = QWidget()
         self._observer_names_label.setObjectName('observerStatusContainer')
         self._observer_names_label.setStyleSheet(
-            'QWidget#observerStatusContainer { border: 2px solid #550000; border-radius: 4px; }')
+            'QWidget#observerStatusContainer { border: 2px solid #FFFFFF; border-radius: 4px; }')
         self._observer_names_label.setMinimumHeight(COMBO_HEIGHT - 7)
         self._observer_names_layout = QHBoxLayout(self._observer_names_label)
         self._observer_names_layout.setContentsMargins(6, 2, 6, 2)
@@ -1950,7 +1963,9 @@ class MultiPlayerWindow(QWidget):
         self._observer_names_layout.addStretch()
         observer_layout.addWidget(observer_title)
         observer_layout.addWidget(self._observer_names_label, stretch=1)
-        config_layout.addWidget(observer_row)
+        # 观察者行放入玩家表格容器（表格下方）：label 与玩家表格（国家配置 combo
+        # 所在区域）同宽，并与右侧“游戏选项”模块并列；其下再加 10px 分隔 slider 区。
+        self._player_grid_vbox.addWidget(observer_row)
         config_layout.addSpacing(10)
 
         # 下半部分：三个 slider 同一行（与单人游戏一致）
@@ -2984,8 +2999,7 @@ class MultiPlayerWindow(QWidget):
         _map_item_color = QColor('#888888') if not self._is_host else QColor('#FFD400')
         for entry in self._filtered_room_maps:
             name = entry['name']
-            maxp = entry.get('maxplayers', 8)
-            item = QListWidgetItem(f"[{maxp}人] {name}")
+            item = QListWidgetItem(name)
             item.setForeground(_map_item_color)
             self._room_map_list.addItem(item)
         self._room_map_list.blockSignals(False)
@@ -5243,7 +5257,8 @@ class MultiPlayerWindow(QWidget):
                 else text_color
             )
             cb.setStyleSheet(self._checkbox_style.replace('color: #FFD400', f'color: {option_color}'))
-            cb.setFont(QFont(LAUNCHER_LABEL_FONT, 13))
+            cb.setFont(QFont(LAUNCHER_LABEL_FONT,
+                             launcher_config.MULTIPLAYER_ROOM_OPTION_CHECK_FONT_SIZE))
         title_color = '#888888' if readonly else LAUNCHER_LABEL_COLOR
         for lbl in (self._speed_title_lbl, self._funds_title_lbl, self._troops_title_lbl):
             lbl.setStyleSheet(f'color: {title_color};')

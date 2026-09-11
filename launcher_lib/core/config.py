@@ -30,6 +30,10 @@ MULTIPLAYER_ROOM_COMBO_ARROW_RIGHT_OFFSET = 3  # 箭头向右偏移（逻辑像�
 # 房间左侧“选择地图”列表文字的字号（pt，基准画布 1366x864，随窗口高度等比缩放）。
 MULTIPLAYER_ROOM_MAP_LIST_FONT_SIZE = 12
 
+# 房间“玩家与AI配置”区右侧游戏选项（快速游戏、超级武器等）文字的字号
+# （pt，基准画布 1366x864，随窗口高度等比缩放）。原为硬编码 13，现可配置放大。
+MULTIPLAYER_ROOM_OPTION_CHECK_FONT_SIZE = 14
+
 # 地图列表行与行之间的上下间距（逻辑像素，随 UI 缩放，经 QListView::setSpacing 生效）。
 # 值越大，相邻两行之间的额外空隙越大。注意：此项只控制 label 之间的额外间距，
 # label 自身内部还有上下内边距（见 MULTIPLAYER_ROOM_MAP_LIST_ITEM_PADDING_V），
@@ -118,6 +122,25 @@ SINGLEPLAYER_SLIDERS_CONTENT_MARGINS = (0, 0, 40, 0)
 SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH = 72
 # 数值框随自适应 slider 行高放大的比例；上面的宽度作为最小宽度。
 SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH_FACTOR = 3.0
+
+# 战绩系统页面布局与字号。比例使用 stretch 权重，可直接做细微调整。
+RECORD_LEFT_COLUMN_STRETCH = 1
+RECORD_RIGHT_COLUMN_STRETCH = 3
+RECORD_SIGNIN_MODULE_STRETCH = 1
+RECORD_STATS_MODULE_STRETCH = 10
+RECORD_DETAIL_HEADER_STRETCH = 1
+RECORD_DETAIL_CONTENT_STRETCH = 10
+
+# 在控件原始字号基础上的增量（pt），仍会继续参与屏幕和窗口自适应缩放。
+RECORD_STATS_FONT_SIZE_INCREASE = 0
+RECORD_DETAIL_FONT_SIZE_INCREASE = 0
+RECORD_SIGNIN_BUTTON_FONT_SIZE = 11.0
+
+# 损失率/击杀率滚动区域默认可见行数与每行基准高度（逻辑像素）。
+RECORD_COMBAT_VISIBLE_ROWS = 5
+RECORD_COMBAT_ROW_HEIGHT = 56
+RECORD_COMBAT_TITLE_HEIGHT = 32
+RECORD_COMBAT_VERTICAL_MARGINS = 20
 
 
 SIDEBAR_BUTTON_BASE_HEIGHT = 40 # 侧边按钮基准逻辑高度：2560x1600 分辨率、150% 缩放；其他环境自动换算。

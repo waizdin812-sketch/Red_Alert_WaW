@@ -6,6 +6,12 @@ from PyQt5 import QtCore, QtWidgets
 
 from launcher_lib.ui.metrics_widgets import append_metric_stylesheet, apply_control_metrics
 from launcher_lib.ui.responsive_sections import ResponsiveSections
+from launcher_lib.core.config import (
+    RECORD_LEFT_COLUMN_STRETCH,
+    RECORD_RIGHT_COLUMN_STRETCH,
+    RECORD_STATS_FONT_SIZE_INCREASE,
+    RECORD_DETAIL_FONT_SIZE_INCREASE,
+)
 
 
 # All record-dashboard action buttons share one visual width.  The value is a
@@ -14,7 +20,10 @@ from launcher_lib.ui.responsive_sections import ResponsiveSections
 RECORD_ACTION_BUTTON_BASE_WIDTH = 130
 RECORD_LAYOUT_BASE_WIDTH = 1000
 RECORD_LAYOUT_BASE_HEIGHT = 700
-RECORD_LEFT_RATIO = 0.20
+RECORD_LEFT_RATIO = (
+    RECORD_LEFT_COLUMN_STRETCH /
+    (RECORD_LEFT_COLUMN_STRETCH + RECORD_RIGHT_COLUMN_STRETCH)
+)
 RECORD_LOCAL_SCALE_MIN = 0.82
 RECORD_LOCAL_SCALE_MAX = 1.25
 RECORD_LEFT_MIN_WIDTH = 180
@@ -118,7 +127,13 @@ def layout_record_dashboard(page, size):
                 widget, (QtWidgets.QLabel, QtWidgets.QAbstractButton,
                          QtWidgets.QComboBox, QtWidgets.QProgressBar)):
             continue
-        point_size = float(baseline) * visual_scale * 96.0 / metrics.scale.logical_dpi
+        font_increase = 0.0
+        if _is_descendant_of(widget, getattr(page, '_record_stats_widget', None)):
+            font_increase = RECORD_STATS_FONT_SIZE_INCREASE
+        elif _is_descendant_of(widget, getattr(page, '_record_chart_widget', None)):
+            font_increase = RECORD_DETAIL_FONT_SIZE_INCREASE
+        point_size = ((float(baseline) + font_increase) * visual_scale
+                      * 96.0 / metrics.scale.logical_dpi)
         selector = widget.metaObject().className()
         if isinstance(widget, QtWidgets.QLabel):
             selector = 'QLabel'
@@ -134,6 +149,17 @@ def layout_record_dashboard(page, size):
     page.setProperty('recordLocalScale', local_scale)
     if profile is not None and profile.layout() is not None:
         profile.layout().activate()
+
+
+def _is_descendant_of(widget, ancestor):
+    if ancestor is None:
+        return False
+    current = widget
+    while current is not None:
+        if current is ancestor:
+            return True
+        current = current.parentWidget()
+    return False
 
 
 def apply_record_metrics(page, metrics):
@@ -271,6 +297,7 @@ class RecordMetricsWatcher(QtCore.QObject):
                 self._busy = True
                 try:
                     apply_record_metrics(self.page, metrics)
+                    layout_record_dashboard(self.page, self.page.size())
                 finally:
                     self._busy = False
         return super().eventFilter(watched, event)

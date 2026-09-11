@@ -12,6 +12,15 @@ from launcher_lib.ui.playerinfo_system import PlayinfoSystem
 from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale
 from launcher_lib.ui.responsive_sections import ResponsiveSections
 from launcher_lib.ui.record_layout import ResponsiveScoreTable
+from launcher_lib.core.config import (
+    RECORD_LEFT_COLUMN_STRETCH, RECORD_RIGHT_COLUMN_STRETCH,
+    RECORD_SIGNIN_MODULE_STRETCH, RECORD_STATS_MODULE_STRETCH,
+    RECORD_DETAIL_HEADER_STRETCH, RECORD_DETAIL_CONTENT_STRETCH,
+    RECORD_STATS_FONT_SIZE_INCREASE, RECORD_DETAIL_FONT_SIZE_INCREASE,
+    RECORD_SIGNIN_BUTTON_FONT_SIZE, RECORD_COMBAT_VISIBLE_ROWS,
+    RECORD_COMBAT_ROW_HEIGHT, RECORD_COMBAT_TITLE_HEIGHT,
+    RECORD_COMBAT_VERTICAL_MARGINS,
+)
 
 
 def _combo_arrow_height(combo):
@@ -177,7 +186,6 @@ def test_record_action_buttons_have_text_independent_fixed_width(app, records):
         records._signin_btn,
         records._refresh_btn,
         records.timeline_btn,
-        records._expand_btn,
     )
 
     records.resize(1200, 800)
@@ -187,7 +195,6 @@ def test_record_action_buttons_have_text_independent_fixed_width(app, records):
         app.processEvents()
     original_widths = [button.width() for button in buttons]
     assert records.btn.width() == records.timeline_btn.width()
-    assert records.btn.width() == records._expand_btn.width()
     assert records.btn.width() == records._refresh_btn.width()
     assert all(button.minimumWidth() == button.maximumWidth()
                for button in buttons)
@@ -299,6 +306,77 @@ def test_record_dashboard_modules_align_and_keep_compact_signin(app, records):
     assert 'padding: 0px 12px' in records._signin_btn.styleSheet()
     assert 'border: none' in records._avatar_label.styleSheet()
     assert 'background: transparent' in records._avatar_label.styleSheet()
+
+
+def test_record_dashboard_uses_configured_ratios_and_font_increases(app, records):
+    metrics = ThemeMetrics(VisualScale(1080, records.logicalDpiY()))
+    records.resize(1200, 800)
+    records.apply_visual_metrics(metrics)
+    records.show()
+    for _ in range(3):
+        app.processEvents()
+
+    splitter_sizes = records._record_page._splitter.sizes()
+    configured_left_ratio = (
+        RECORD_LEFT_COLUMN_STRETCH /
+        (RECORD_LEFT_COLUMN_STRETCH + RECORD_RIGHT_COLUMN_STRETCH))
+    assert splitter_sizes[0] / sum(splitter_sizes) == pytest.approx(
+        configured_left_ratio, abs=0.03)
+    assert records._record_left_layout.stretch(0) == RECORD_SIGNIN_MODULE_STRETCH
+    assert records._record_left_layout.stretch(1) == RECORD_STATS_MODULE_STRETCH
+    assert records._record_right_layout.stretch(0) == RECORD_DETAIL_HEADER_STRETCH
+    assert records._record_right_layout.stretch(1) == RECORD_DETAIL_CONTENT_STRETCH
+
+    local_scale = records.property('recordLocalScale')
+    for widget, increase in (
+            (records.subtitle1, RECORD_STATS_FONT_SIZE_INCREASE),
+            (records.country_combo, RECORD_STATS_FONT_SIZE_INCREASE),
+            (records.title2, RECORD_DETAIL_FONT_SIZE_INCREASE),
+            (records.combo, RECORD_DETAIL_FONT_SIZE_INCREASE),
+            (records.timeline_btn, RECORD_DETAIL_FONT_SIZE_INCREASE)):
+        expected = ((float(widget.property('recordFontBaseline')) + increase)
+                    * metrics.scale.scale_factor * local_scale * 96.0
+                    / metrics.scale.logical_dpi)
+        marker = widget.styleSheet().split(
+            '/* record-local-layout */')[-1]
+        rendered = float(re.search(r'font-size:\s*([\d.]+)pt', marker).group(1))
+        assert rendered == pytest.approx(expected, abs=0.001)
+
+    records.set_signed_today()
+    records.apply_visual_metrics(metrics)
+    app.processEvents()
+    assert records._signin_btn.property('recordFontBaseline') == RECORD_SIGNIN_BUTTON_FONT_SIZE
+
+
+def test_combat_panels_scroll_at_five_rows_and_leave_score_space(app, records):
+    metrics = ThemeMetrics(VisualScale(1080, records.logicalDpiY()))
+    records.resize(1200, 800)
+    records.apply_visual_metrics(metrics)
+    records.show()
+    for box in (records.loss_box, records.kill_box):
+        for index in range(RECORD_COMBAT_VISIBLE_ROWS + 3):
+            row = QtWidgets.QLabel('row %d' % index)
+            row.setFixedHeight(metrics.scaled_size(RECORD_COMBAT_ROW_HEIGHT))
+            box.content_layout.insertWidget(box.content_layout.count() - 1, row)
+    records._loss_count = RECORD_COMBAT_VISIBLE_ROWS + 3
+    records._kill_count = RECORD_COMBAT_VISIBLE_ROWS + 3
+    records._sync_combat_scroll_content(
+        records.loss_box, RECORD_COMBAT_VISIBLE_ROWS + 3)
+    records._sync_combat_scroll_content(
+        records.kill_box, RECORD_COMBAT_VISIBLE_ROWS + 3)
+    records._update_combat_splitter_size()
+    for _ in range(3):
+        app.processEvents()
+
+    assert records._expand_btn is None
+    assert all(box.scroll.verticalScrollBar().maximum() > 0
+               for box in (records.loss_box, records.kill_box))
+    expected_combat = metrics.scaled_size(
+        RECORD_COMBAT_TITLE_HEIGHT + RECORD_COMBAT_VERTICAL_MARGINS
+        + RECORD_COMBAT_VISIBLE_ROWS * RECORD_COMBAT_ROW_HEIGHT)
+    combat_height = records._combat_chart_splitter.widget(0).height()
+    assert abs(combat_height - expected_combat) <= 2
+    assert records._combat_chart_splitter.widget(1).height() >= metrics.scaled_size(80)
 
 
 def test_room_style_transitions_preserve_inputs_and_metrics(app, room):
