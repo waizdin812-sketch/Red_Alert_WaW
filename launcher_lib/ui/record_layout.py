@@ -13,6 +13,11 @@ from launcher_lib.core.config import (
     RECORD_DETAIL_FONT_SIZE_INCREASE,
     RECORD_FONT_SCREEN_SCALE_MIN,
     RECORD_FONT_LOCAL_SCALE_MIN,
+    RECORD_COMBO_ARROW_RIGHT_OFFSET_RATIO,
+    RECORD_COMBAT_ICON_WIDTH,
+    RECORD_COMBAT_ICON_HEIGHT,
+    RECORD_DETAIL_COMBAT_STRETCH,
+    RECORD_DETAIL_SCORE_STRETCH,
 )
 
 
@@ -125,6 +130,13 @@ def layout_record_dashboard(page, size):
         if button is not None:
             button.setFixedWidth(gap(RECORD_ACTION_BUTTON_BASE_WIDTH))
 
+    for combo in root.findChildren(QtWidgets.QComboBox):
+        arrow_offset = round(combo.height() * RECORD_COMBO_ARROW_RIGHT_OFFSET_RATIO)
+        append_metric_stylesheet(
+            combo, 'record-combo-arrow',
+            'QComboBox::down-arrow { position: relative; right: -%dpx; }'
+            % arrow_offset)
+
     for widget in root.findChildren(QtWidgets.QWidget):
         baseline = widget.property('recordFontBaseline')
         if baseline is None or not isinstance(
@@ -157,8 +169,25 @@ def layout_record_dashboard(page, size):
             widget, 'record-local-layout',
             '%s { font-size: %.6fpt; }' % (selector, point_size))
     page.setProperty('recordLocalScale', local_scale)
+    icon_width = gap(RECORD_COMBAT_ICON_WIDTH)
+    icon_height = gap(RECORD_COMBAT_ICON_HEIGHT)
+    for icon in root.findChildren(QtWidgets.QLabel):
+        original = icon.property('recordOriginalPixmap')
+        if original is None or icon.property('recordIconBaseline') is None:
+            continue
+        target = QtCore.QSize(icon_width, icon_height)
+        icon.setPixmap(original.scaled(target, QtCore.Qt.KeepAspectRatio,
+                                       QtCore.Qt.FastTransformation))
+        icon.setFixedSize(target)
     if profile is not None and profile.layout() is not None:
         profile.layout().activate()
+    combat_splitter = getattr(page, '_combat_chart_splitter', None)
+    if combat_splitter is not None and combat_splitter.height() > 0:
+        total_weight = RECORD_DETAIL_COMBAT_STRETCH + RECORD_DETAIL_SCORE_STRETCH
+        available = max(2, combat_splitter.height() - combat_splitter.handleWidth())
+        combat_height = round(
+            available * RECORD_DETAIL_COMBAT_STRETCH / total_weight)
+        combat_splitter.setSizes([combat_height, available - combat_height])
 
 
 def _is_descendant_of(widget, ancestor):
@@ -218,7 +247,8 @@ def apply_record_metrics(page, metrics):
                 widget.setText(scaled)
             pixmap = widget.pixmap()
             if (pixmap is not None and not pixmap.isNull()
-                    and widget is not getattr(page, '_avatar_label', None)):
+                    and widget is not getattr(page, '_avatar_label', None)
+                    and widget.property('recordIconBaseline') is None):
                 original = widget.property('recordOriginalPixmap')
                 if (original is None or pixmap.cacheKey() !=
                         getattr(widget, '_record_scaled_pixmap_key', None)):

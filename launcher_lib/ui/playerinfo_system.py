@@ -37,6 +37,9 @@ from launcher_lib.core.config import (
     RECORD_SIGNIN_BUTTON_FONT_SIZE, RECORD_COMBAT_VISIBLE_ROWS,
     RECORD_COMBAT_ROW_HEIGHT, RECORD_COMBAT_TITLE_HEIGHT,
     RECORD_COMBAT_VERTICAL_MARGINS,
+    RECORD_STATS_FILTER_ROW_SPACING, RECORD_STATS_FILTER_TO_GRID_SPACING,
+    RECORD_DETAIL_COMBAT_STRETCH, RECORD_DETAIL_SCORE_STRETCH,
+    RECORD_COMBAT_ICON_WIDTH, RECORD_COMBAT_ICON_HEIGHT,
 )
 from launcher_lib.utils.mix_resources import (
     get_achievement_rewards_background_path,
@@ -249,6 +252,9 @@ def create_loss_item(name, dead, total, pixmap=None):
     # 左边图标（优先使用图标，没有则用文字）
     if pixmap is not None:
         icon_label = QLabel()
+        icon_label.setProperty('recordIconBaseline', (
+            RECORD_COMBAT_ICON_WIDTH, RECORD_COMBAT_ICON_HEIGHT))
+        icon_label.setProperty('recordOriginalPixmap', pixmap)
         icon_label.setPixmap(pixmap)
         icon_label.setFixedSize(pixmap.width(), pixmap.height())
         icon_label.setToolTip(name)
@@ -301,6 +307,9 @@ def create_kill_item(name, kill_value, total_kill_value, pixmap=None):
     # 左边图标（优先使用图标，没有则用文字）
     if pixmap is not None:
         icon_label = QLabel()
+        icon_label.setProperty('recordIconBaseline', (
+            RECORD_COMBAT_ICON_WIDTH, RECORD_COMBAT_ICON_HEIGHT))
+        icon_label.setProperty('recordOriginalPixmap', pixmap)
         icon_label.setPixmap(pixmap)
         icon_label.setFixedSize(pixmap.width(), pixmap.height())
         icon_label.setToolTip(name)
@@ -1399,8 +1408,8 @@ class PlayinfoSystem(QWidget):
         self._combat_chart_splitter.setHandleWidth(4)
         self._combat_chart_splitter.addWidget(combat_widget)
         self._combat_chart_splitter.addWidget(self._score_display_scroll)
-        self._combat_chart_splitter.setStretchFactor(0, 0)
-        self._combat_chart_splitter.setStretchFactor(1, 1)
+        self._combat_chart_splitter.setStretchFactor(0, RECORD_DETAIL_COMBAT_STRETCH)
+        self._combat_chart_splitter.setStretchFactor(1, RECORD_DETAIL_SCORE_STRETCH)
         # 初始比例先给一个合理默认值，窗口显示后由 _update_combat_splitter_size 动态调整
         self._combat_chart_splitter.setSizes([200, 500])
         chart_layout.addWidget(self._combat_chart_splitter, 1)
@@ -1726,7 +1735,7 @@ class PlayinfoSystem(QWidget):
         panel = QVBoxLayout()
         filter_widget = QWidget()
         filter_widget.setLayout(panel)
-        panel.setSpacing(10)
+        panel.setSpacing(RECORD_STATS_FILTER_ROW_SPACING)
 
         # ===== 筛选条件标题 =====
         filter_title = QLabel("筛选条件")
@@ -1770,7 +1779,7 @@ class PlayinfoSystem(QWidget):
             row_layout.addWidget(combo, 1)
             panel.addWidget(row)
 
-        panel.addSpacing(20)
+        panel.addSpacing(RECORD_STATS_FILTER_TO_GRID_SPACING)
 
         # ===== 统计数据：2列 × 3行 网格 =====
         self.stat_games   = QLabel("场次\n0")
@@ -2937,33 +2946,16 @@ class PlayinfoSystem(QWidget):
         self._update_combat_splitter_size()
 
     def _update_combat_splitter_size(self):
-        """固定显示五行战损数据，并把剩余空间分配给玩家战绩表格。"""
+        """Apply the configured combat/score height ratio."""
         if not hasattr(self, '_combat_chart_splitter'):
             return
-        # 每行高度（图标48px + spacing6px + 上下边距约6px）
-        metrics = getattr(self, '_theme_metrics', None)
-        scale = metrics.scaled_size if metrics is not None else int
-        ROW_H = scale(RECORD_COMBAT_ROW_HEIGHT)
-        TITLE_H = scale(RECORD_COMBAT_TITLE_HEIGHT)
-        MARGIN_H = scale(RECORD_COMBAT_VERTICAL_MARGINS)
-        BTN_H = 0
-
-        count = RECORD_COMBAT_VISIBLE_ROWS
-        # 取 loss 和 kill 两侧实际行数的最大值
-        actual = max(self._loss_count, self._kill_count)
-        show = min(actual, count)
-
-        if show == 0:
-            # 无数据：combat 区域最小化（只留标题+按钮）
-            combat_h = TITLE_H + MARGIN_H + BTN_H
-        else:
-            combat_h = TITLE_H + MARGIN_H + count * ROW_H + BTN_H
-
         total = self._combat_chart_splitter.height()
         if total <= 0:
             return
-        chart_h = max(80, total - combat_h)
-        self._combat_chart_splitter.setSizes([combat_h, chart_h])
+        available = max(2, total - self._combat_chart_splitter.handleWidth())
+        total_weight = RECORD_DETAIL_COMBAT_STRETCH + RECORD_DETAIL_SCORE_STRETCH
+        combat_h = round(available * RECORD_DETAIL_COMBAT_STRETCH / total_weight)
+        self._combat_chart_splitter.setSizes([combat_h, available - combat_h])
 
     def update_loss_box(self):
         clear_layout(self.loss_box.content_layout)
@@ -3190,9 +3182,8 @@ class PlayinfoSystem(QWidget):
                 self._icon_cache[unitname] = None
                 return None
             
-            pixmap = QPixmap.fromImage(qimg)
-            # 缩放到统一尺寸
-            pixmap = pixmap.scaled(self._icon_size, self._icon_size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            # 缓存原始清晰图。显示尺寸由响应式布局从该原图重采样。
+            pixmap = QPixmap.fromImage(qimg.copy())
         except Exception as e:
             logging.warning(f'获取单位 {unitname} 图标失败: {e}')
             pixmap = None

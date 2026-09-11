@@ -53,7 +53,13 @@ MULTIPLAYER_ROOM_LEFT_SPLIT_MAP_RATIO = 0.65
 # 房间左右分栏的宽度比例：左侧“选择地图”列占房间宽度的比例（0 < ratio < 1）。
 # 0.25 = 地图列 25%、右侧“玩家与设置”列 75%（默认，与原 1:3 一致）；
 # 0.3 = 地图列 30%、设置列 70%。
-MULTIPLAYER_ROOM_LEFT_SPLIT_WIDTH_RATIO = 0.20
+MULTIPLAYER_ROOM_LEFT_SPLIT_WIDTH_RATIO = 0.1
+
+# 房间左列的最小宽度（逻辑像素，不随 UI 缩放）。左列宽度 = max(比例算出的宽度, 该值)，
+# 用于在窄窗口下保护左列内容（地图列表/聊天区）不至于被压到不可用；
+# 正常尺寸窗口下比例值更大时完全由 MULTIPLAYER_ROOM_LEFT_SPLIT_WIDTH_RATIO 决定。
+# 设为 0 可完全放开，让比例在任意窗口宽度下精确生效（内容可能溢出）。
+MULTIPLAYER_ROOM_LEFT_SPLIT_MIN_WIDTH = 150
 
 # 国家列 combo 下拉菜单每项的上下内边距（逻辑像素，随 UI 缩放）。
 # 值越小，下拉列表中每一项的上下间距越小（默认模板为 4，改为 1 后明显更紧凑）。
@@ -63,6 +69,14 @@ MULTIPLAYER_ROOM_COUNTRY_COMBO_ITEM_PADDING = 0
 # 可换用 '✓'、'☑'、'✅' 等；字号（pt）随窗口高度等比缩放。
 MULTIPLAYER_ROOM_STATUS_CHECK_CHAR = '✔'
 MULTIPLAYER_ROOM_STATUS_CHECK_FONT_SIZE = 10
+
+# 延迟列数字的字号（pt，基准画布 2560x1600@150%，随窗口高度等比缩放）。
+# 列内只显示纯数字（不显示 "ms" 单位），悬浮提示中仍保留单位。
+MULTIPLAYER_ROOM_PING_FONT_SIZE = 10
+
+# 观察者行 label 相对玩家表格右边界的内缩间距（逻辑像素，随 UI 缩放）。
+# 增大该值，观察者行右边界会比表格右边界更靠左；0 = 与表格右边界对齐。
+MULTIPLAYER_ROOM_OBSERVER_RIGHT_PADDING = 16
 
 # 玩家表格前 5 个 combo 列的宽度比例：玩家 / 国家 / 颜色 / 小队 / 位置。
 # 状态、CPU、延迟三列不在此列中，保持各自固定宽度。
@@ -150,6 +164,13 @@ RECORD_COMBAT_VISIBLE_ROWS = 5
 RECORD_COMBAT_ROW_HEIGHT = 56
 RECORD_COMBAT_TITLE_HEIGHT = 32
 RECORD_COMBAT_VERTICAL_MARGINS = 20
+RECORD_COMBO_ARROW_RIGHT_OFFSET_RATIO = 0.06
+RECORD_STATS_FILTER_ROW_SPACING = 4
+RECORD_STATS_FILTER_TO_GRID_SPACING = 8
+RECORD_DETAIL_COMBAT_STRETCH = 1
+RECORD_DETAIL_SCORE_STRETCH = 1
+RECORD_COMBAT_ICON_WIDTH = 64
+RECORD_COMBAT_ICON_HEIGHT = 48
 
 
 SIDEBAR_BUTTON_BASE_HEIGHT = 40 # 侧边按钮基准逻辑高度：2560x1600 分辨率、150% 缩放；其他环境自动换算。

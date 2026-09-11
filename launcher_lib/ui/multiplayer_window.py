@@ -343,21 +343,40 @@ class ZoomableImageWidget(QWidget):
 
 
 class PingWidget(QLabel):
-    """Display a player's measured network round-trip time."""
+    """Display a player's measured network round-trip time.
+
+    The value is shown as a bare number (no "ms" suffix); the unit is kept in
+    the tooltip.  Font size is owned by apply_ping_metrics so the column keeps
+    following the shared visual baseline instead of a fixed pt value.
+    """
     def __init__(self, parent=None):
-        super().__init__('-- ms', parent)
+        super().__init__('--', parent)
         self.setAlignment(Qt.AlignCenter)
+        self._ping_color = '#555555'
+        # Fallback matches the historical hardcoded 10pt; the scaled baseline
+        # replaces it as soon as apply_visual_metrics runs.
+        self._ping_font_pt = 10.0
         self.set_ping(-1)
+
+    def apply_ping_metrics(self, font_pt):
+        """Adopt the scaled font size while keeping the current color/text."""
+        self._ping_font_pt = font_pt
+        self._update_style()
 
     def set_ping(self, ms):
         if ms < 0:
-            self.setText('-- ms')
-            color = '#555555'
+            self.setText('--')
+            self._ping_color = '#555555'
         else:
-            self.setText(f'{ms} ms')
-            color = '#00cc44' if ms <= 80 else ('#ffcc00' if ms <= 200 else '#ff2222')
-        self.setStyleSheet(f'color: {color}; font-size: 10pt;')
+            self.setText(f'{ms}')
+            self._ping_color = ('#00cc44' if ms <= 80
+                                else ('#ffcc00' if ms <= 200 else '#ff2222'))
+        self._update_style()
         self.setToolTip('延迟: ' + ('超时' if ms < 0 else f'{ms} ms'))
+
+    def _update_style(self):
+        self.setStyleSheet('color: %s; font-size: %.6fpt;'
+                           % (self._ping_color, self._ping_font_pt))
 
 
 class RoomBackgroundPage(QWidget):
@@ -860,7 +879,12 @@ class MultiPlayerWindow(QWidget):
         self._set_ready_button_style(getattr(self, '_my_ready', False))
         room_page = getattr(self, '_room_page', None)
         if room_page is not None:
-            self._room_splitter._panes[0].setMinimumWidth(metrics.scaled_size(300))
+            # 左侧列宽度由 MULTIPLAYER_ROOM_LEFT_SPLIT_WIDTH_RATIO 控制（旧代码
+            # 硬编码 scaled 300 会把窄 ratio 撑大：ResponsiveSections.setSizes
+            # 对低于最小值的尺寸 weight 归零）。这里只保留一个不随 UI 缩放的
+            # 窄窗口保护下限，正常尺寸窗口下比例完全生效。
+            self._room_splitter._panes[0].setMinimumWidth(
+                launcher_config.MULTIPLAYER_ROOM_LEFT_SPLIT_MIN_WIDTH)
             self._room_splitter._panes[1].setMinimumWidth(
                 self._player_grid.minimumSize().width() + metrics.scaled_spacing(16))
             for sections in room_page.findChildren(ResponsiveSections):
@@ -876,6 +900,10 @@ class MultiPlayerWindow(QWidget):
             )
             for label in room_page.findChildren(QLabel):
                 if label in (self._speed_label, self._funds_label, self._troops_label):
+                    continue
+                if label in getattr(self, '_room_ping_widgets', ()):
+                    # 延迟列字号由 config 控制且经 apply_ping_metrics 缩放，
+                    # 不能被子页默认的 10pt 基准规则覆盖。
                     continue
                 if any(label is title_label for title_label, _ in title_labels):
                     continue
@@ -981,6 +1009,12 @@ class MultiPlayerWindow(QWidget):
                 widget = row.get(key)
                 if widget is not None:
                     widget.setFixedWidth(metrics.scaled_size(width))
+            # 延迟列字号由 config 控制，随窗口高度等比缩放（QSS 覆盖 QFont，
+            # 因此字体经 PingWidget.apply_ping_metrics 写入其样式表）。
+            ping_widget = row.get('ping')
+            if ping_widget is not None:
+                ping_widget.apply_ping_metrics(metrics.scaled_font(
+                    launcher_config.MULTIPLAYER_ROOM_PING_FONT_SIZE))
             for key in ('country_label', 'color_label'):
                 widget = row.get(key)
                 if widget is not None:
@@ -1179,8 +1213,13 @@ class MultiPlayerWindow(QWidget):
             sliders_layout.setContentsMargins(0, 0, 0, 0)
         observer_layout = getattr(self, '_room_observer_layout', None)
         if observer_layout is not None:
-            # 与玩家表格 grid 的 metrics 边距（0,0,0,0）保持一致，保证左右对齐
-            observer_layout.setContentsMargins(0, 0, 0, 0)
+            # 观察者行右边界相对玩家表格右边界内缩的间距由 config 控制
+            # （逻辑像素，随 UI 缩放）；其余三边保持 0，与表格 grid 左对齐。
+            _metrics = getattr(self, '_theme_metrics', None)
+            _right_pad = (_metrics.scaled_spacing(
+                launcher_config.MULTIPLAYER_ROOM_OBSERVER_RIGHT_PADDING)
+                if _metrics is not None else 0)
+            observer_layout.setContentsMargins(0, 0, _right_pad, 0)
         self._rescale_room_preview()
 
     def _check_n2n_connection(self):
@@ -1891,6 +1930,8 @@ class MultiPlayerWindow(QWidget):
         self._current_room_maxplayers = 8  # 当前地图最大人数，默认8
         # 状态列 label 列表（对勾字符与字号由 config 控制）
         self._room_status_labels = []
+        # 延迟列 PingWidget 列表（字号由 config 控制，经 apply_ping_metrics 缩放）
+        self._room_ping_widgets = []
         # 一次性创建所有固定行（8行统一槽位），后续只更新值，不重建
         self._init_player_grid_rows()
 
@@ -1960,7 +2001,13 @@ class MultiPlayerWindow(QWidget):
         observer_row.setStyleSheet("background: transparent;")
         observer_layout = QHBoxLayout(observer_row)
         self._room_observer_layout = observer_layout
-        observer_layout.setContentsMargins(22, 0, 9, 9)
+        # 右边界内缩间距由 config 控制（随 UI 缩放）；构造期 metrics 尚未下发时
+        # 保持 0，运行期由 relayout_for_size 统一按 config 刷新。
+        _init_right_pad = 0
+        if getattr(self, '_theme_metrics', None) is not None:
+            _init_right_pad = self._theme_metrics.scaled_spacing(
+                launcher_config.MULTIPLAYER_ROOM_OBSERVER_RIGHT_PADDING)
+        observer_layout.setContentsMargins(0, 0, _init_right_pad, 0)
         observer_layout.setSpacing(8)
         observer_title = QLabel('观察者:')
         observer_title.setStyleSheet(f'color: {LAUNCHER_LABEL_COLOR};')
@@ -3701,6 +3748,7 @@ class MultiPlayerWindow(QWidget):
             ping_widget.setFixedWidth(56)
             self._player_grid.addWidget(ping_widget, row_idx, 7)
             widgets['ping'] = ping_widget
+            self._room_ping_widgets.append(ping_widget)
 
             # 初始隐藏整行（_refresh_player_grid 会按需显示）
             for w in widgets.values():
