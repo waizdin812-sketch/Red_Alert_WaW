@@ -23,6 +23,22 @@ MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR = 0.6  # 表格 combo 字号相对行高�
 MULTIPLAYER_ROOM_FILTER_COMBO_FONT_SIZE = 12  # 地图筛选 combo 基准字号（pt）
 MULTIPLAYER_ROOM_COMBO_ARROW_RIGHT_OFFSET = 3  # 箭头向右偏移（逻辑像素，随 UI 缩放）
 
+# 房间左侧“选择地图”列表文字的字号（pt，基准画布 1366x864，随窗口高度等比缩放）。
+MULTIPLAYER_ROOM_MAP_LIST_FONT_SIZE = 12
+
+# 国家列 combo 下拉菜单每项的上下内边距（逻辑像素，随 UI 缩放）。
+# 值越小，下拉列表中每一项的上下间距越小（默认模板为 4，改为 1 后明显更紧凑）。
+MULTIPLAYER_ROOM_COUNTRY_COMBO_ITEM_PADDING = 0
+
+# 状态列对勾：纯文字字符（无边框），字符与字号均可自定义。
+# 可换用 '✓'、'☑'、'✅' 等；字号（pt）随窗口高度等比缩放。
+MULTIPLAYER_ROOM_STATUS_CHECK_CHAR = '✔'
+MULTIPLAYER_ROOM_STATUS_CHECK_FONT_SIZE = 12
+
+# 玩家表格前 5 个 combo 列的宽度比例：玩家 / 国家 / 颜色 / 小队 / 位置。
+# 状态、CPU、延迟三列不在此列中，保持各自固定宽度。
+MULTIPLAYER_ROOM_COMBO_LIST_WIDTH_FACTOR = [10, 14, 4, 7, 7]
+
 # “选择地图”与“玩家与AI配置”两个分区标题的字号（pt，基准画布 1366x864）。
 # 增大这两个值即可放大对应标题文字；单人/多人房间页面共用。
 # 实际渲染尺寸会随窗口高度等比缩放（与其它控件一致），所以改小窗口时

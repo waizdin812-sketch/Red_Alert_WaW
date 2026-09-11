@@ -204,6 +204,22 @@ def test_load_record_button_is_right_of_detail_title(app, records):
         title_rect.bottom(), button_rect.bottom())
 
 
+def test_record_detail_controls_fill_toolbar_width(app, records):
+    records.resize(1200, 800)
+    records.apply_visual_metrics(
+        ThemeMetrics(VisualScale(1080, records.logicalDpiY())))
+    records.show()
+    for _ in range(3):
+        app.processEvents()
+
+    row = records._record_detail_layout
+    controls = (records.title2, records._record_game_label,
+                records.combo, records.timeline_btn)
+    left = min(widget.geometry().left() for widget in controls)
+    right = max(widget.geometry().right() for widget in controls)
+    assert right - left + 1 >= row.geometry().width() - 4
+
+
 def test_room_style_transitions_preserve_inputs_and_metrics(app, room):
     page = room
     metrics = ThemeMetrics(VisualScale(768, page.logicalDpiY()))

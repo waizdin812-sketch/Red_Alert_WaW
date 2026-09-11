@@ -563,6 +563,11 @@ class MultiPlayerWindow(QWidget):
         self.mix_localmd = mix_localmd
         self._room_combo_style = get_skirmish_combo_style(
             get_mix_image_path(self.mix_localmd, MIX_UI_COMBO_ARROW_PCX))
+        # 国家列 combo 专属样式：下拉列表每项上下内边距由 config 控制，
+        # 使其下拉列表比其它列更紧凑（模板默认 4px，config 默认 1px）。
+        self._room_country_combo_style = self._room_combo_style + (
+            '\nQComboBox QAbstractItemView::item { padding: %dpx 8px; min-height: 0px; }'
+            % launcher_config.MULTIPLAYER_ROOM_COUNTRY_COMBO_ITEM_PADDING)
         self._checkbox_style = get_skirmish_checkbox_style(
             get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CHECKED_PCX),
             get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CLEAR_PCX))
@@ -745,14 +750,17 @@ class MultiPlayerWindow(QWidget):
                 (getattr(self, '_chat_display', None), ROOM_CHAT_STYLE, 'QTextEdit')):
             if widget is None:
                 continue
-            widget.setFont(QFont(LAUNCHER_LABEL_FONT, 10))
+            # 房间左侧地图列表文字字号由 config 控制，其余列表/聊天窗口保持 10pt 基准。
+            base_font = (launcher_config.MULTIPLAYER_ROOM_MAP_LIST_FONT_SIZE
+                         if widget is getattr(self, '_room_map_list', None) else 10)
+            widget.setFont(QFont(LAUNCHER_LABEL_FONT, base_font))
             font = widget.font()
-            font.setPointSizeF(metrics.scaled_font(10))
+            font.setPointSizeF(metrics.scaled_font(base_font))
             widget.setFont(font)
             append_metric_stylesheet(
                 widget, 'multiplayer-content-metrics',
                 '%s { font-size: %.6fpt; padding: %dpx; border-width: %dpx; }' % (
-                    selector, metrics.scaled_font(10), metrics.scaled_spacing(4),
+                    selector, metrics.scaled_font(base_font), metrics.scaled_spacing(4),
                     metrics.scaled_spacing(2)))
         lobby_chat = getattr(self, '_lobby_chat_display', None)
         if lobby_chat is not None:
@@ -857,6 +865,13 @@ class MultiPlayerWindow(QWidget):
                 if title_label is not None:
                     append_metric_stylesheet(title_label, 'room-title-metrics',
                         'QLabel { font-size: %.6fpt; }' % metrics.scaled_font(base_pt))
+            # 状态列对勾字号由 config 控制；该规则追加在 room-label-metrics
+            # 之后，按 QSS 级联顺序覆盖默认的 10pt 基准。
+            for status_label in getattr(self, '_room_status_labels', ()):
+                append_metric_stylesheet(
+                    status_label, 'room-status-metrics',
+                    'QLabel { font-size: %.6fpt; }' % metrics.scaled_font(
+                        launcher_config.MULTIPLAYER_ROOM_STATUS_CHECK_FONT_SIZE))
             for name in ('_btn_room_send', '_btn_ready', '_btn_start_game', '_btn_leave_room'):
                 button = getattr(self, name, None)
                 if button is not None:
@@ -1806,6 +1821,8 @@ class MultiPlayerWindow(QWidget):
         self._slot_rows = []  # 统一槽位行，固定8行，每行可为空/真人/AI，初始化后不再重建
         self._slot_assignments = [None] * 8  # 每行的分配：None=空/AI，player_id=真人
         self._current_room_maxplayers = 8  # 当前地图最大人数，默认8
+        # 状态列 label 列表（对勾字符与字号由 config 控制）
+        self._room_status_labels = []
         # 一次性创建所有固定行（8行统一槽位），后续只更新值，不重建
         self._init_player_grid_rows()
 
@@ -1816,9 +1833,11 @@ class MultiPlayerWindow(QWidget):
         self._cpu_result_signal.connect(self._on_cpu_score)
 
         # 设置每列的伸缩比例（与单人游戏一致，多出状态列）
-        # 列索引: 0=玩家,1=国家,2=颜色,3=小队,4=位置,5=状态
+        # 前 5 个 combo 列（玩家/国家/颜色/小队/位置）的宽度比例由 config 控制。
+        # 列索引: 0=玩家,1=国家,2=颜色,3=小队,4=位置,5=状态,6=CPU,7=延迟
         try:
-            stretches = [10, 14, 4, 7, 7, 0, 0, 0]
+            stretches = (list(launcher_config.MULTIPLAYER_ROOM_COMBO_LIST_WIDTH_FACTOR)
+                         + [0, 0, 0])
             for i, s in enumerate(stretches):
                 self._player_grid.setColumnStretch(i, s)
             self._player_grid.setColumnMinimumWidth(5, 30)
@@ -3514,7 +3533,7 @@ class MultiPlayerWindow(QWidget):
             country_combo = SoundComboBox(_p)
             country_combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
             country_combo.set_sound_func(self._play_sound)
-            country_combo.setStyleSheet(self._room_combo_style)
+            country_combo.setStyleSheet(self._room_country_combo_style)
             country_combo.setIconSize(QSize(48, 30))
             country_combo.addItem('随机')
             for c in self.country_list[1:]:
@@ -3598,6 +3617,7 @@ class MultiPlayerWindow(QWidget):
             status_label.setFixedWidth(30)
             self._player_grid.addWidget(status_label, row_idx, 5)
             widgets['status'] = status_label
+            self._room_status_labels.append(status_label)
 
             cpu_label = QLabel('0', _p)
             cpu_label.setAlignment(Qt.AlignCenter)
@@ -3658,48 +3678,28 @@ class MultiPlayerWindow(QWidget):
                 parent.setMaximumHeight(16777215)
             parent.updateGeometry()
 
-    _STATUS_ICON_PIXMAPS = {}
-
-    @classmethod
-    def _status_icon_pixmap(cls, is_ready):
-        """Create the room status icon in memory without external assets."""
-        key = bool(is_ready)
-        cached = cls._STATUS_ICON_PIXMAPS.get(key)
-        if cached is not None:
-            return cached
-
-        pixmap = QPixmap(21, 21)
-        pixmap.fill(QColor(0, 0, 0, 0))
-        painter = QPainter(pixmap)
-        painter.fillRect(0, 0, 21, 21, QColor('#111111' if key else '#505050'))
-        painter.setPen(QPen(QColor('#a0a0a0'), 1))
-        painter.drawRect(0, 0, 20, 20)
-        painter.setPen(QPen(QColor('#000000'), 1))
-        painter.drawRect(2, 2, 16, 16)
-        painter.setRenderHint(QPainter.Antialiasing)
-        check_pen = QPen(QColor('#00e634' if key else '#121212'), 2)
-        check_pen.setCapStyle(Qt.RoundCap)
-        check_pen.setJoinStyle(Qt.RoundJoin)
-        painter.setPen(check_pen)
-        painter.drawLine(5, 10, 9, 14)
-        painter.drawLine(9, 14, 16, 6)
-        painter.end()
-        cls._STATUS_ICON_PIXMAPS[key] = pixmap
-        return pixmap
-
     def _set_status_icon(self, label: 'QLabel', state: str):
-        """设置状态列图标。
+        """设置状态列图标（纯文字对勾，无边框）。
+
         state:
           'ok'          → 绿色对勾（房主/AI/已准备）
-          'in_progress' → 黑色对勾（未准备）
+          'in_progress' → 灰色对勾（未准备）
           'none'        → 清空（空槽位/超出行）
+
+        对勾字符与字号由 config 控制：
+          MULTIPLAYER_ROOM_STATUS_CHECK_CHAR / MULTIPLAYER_ROOM_STATUS_CHECK_FONT_SIZE
         """
         if state == 'none':
             label.clear()
             label.setToolTip('')
             return
-        pix = self._status_icon_pixmap(state == 'ok')
-        label.setPixmap(pix.scaled(24, 24, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        char = launcher_config.MULTIPLAYER_ROOM_STATUS_CHECK_CHAR
+        font_size = launcher_config.MULTIPLAYER_ROOM_STATUS_CHECK_FONT_SIZE
+        color = '#00e634' if state == 'ok' else '#6a6a6a'
+        label.setFont(QFont(LAUNCHER_LABEL_FONT, font_size))
+        label.setStyleSheet(
+            'color: %s; background: transparent; font-size: %dpt;' % (color, font_size))
+        label.setText(char)
         label.setToolTip('')
 
     def _refresh_player_grid(self):
@@ -3794,9 +3794,10 @@ class MultiPlayerWindow(QWidget):
                 country_combo.setEnabled(True)
                 _set_combo_readonly(country_combo, not can_edit)
                 if not can_edit:
-                    country_combo.setStyleSheet(self._room_combo_style + ' QComboBox { color: #808080; }')
+                    country_combo.setStyleSheet(
+                        self._room_country_combo_style + ' QComboBox { color: #808080; }')
                 else:
-                    country_combo.setStyleSheet(self._room_combo_style)
+                    country_combo.setStyleSheet(self._room_country_combo_style)
 
                 # 颜色：自己用可操作combo，他人用禁用combo（保持外框显示，彩色色块）
                 current_color = config.get('color', '随机')
@@ -3890,7 +3891,7 @@ class MultiPlayerWindow(QWidget):
                     else:
                         country_combo.setCurrentIndex(0)
                     country_combo.blockSignals(False)
-                    country_combo.setStyleSheet(self._room_combo_style)
+                    country_combo.setStyleSheet(self._room_country_combo_style)
                 else:
                     # 客户端视角：用禁用的 combo 显示（缩小图标尺寸以同时显示国旗+国家名）
                     country_label.hide()
@@ -3906,7 +3907,8 @@ class MultiPlayerWindow(QWidget):
                     country_combo.setEnabled(True)
                     _set_combo_readonly(country_combo, True)
                     country_combo.blockSignals(False)
-                    country_combo.setStyleSheet(self._room_combo_style + ' QComboBox { color: #808080; }')
+                    country_combo.setStyleSheet(
+                        self._room_country_combo_style + ' QComboBox { color: #808080; }')
                 # 颜色（AI用label显示，房主可通过combo编辑）
                 color_combo = row_widgets['color_combo']
                 color_label = row_widgets['color_label']
