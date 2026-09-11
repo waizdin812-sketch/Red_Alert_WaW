@@ -33,10 +33,11 @@ from PyQt5.QtWidgets import (
     QListWidgetItem, QMessageBox, QCheckBox, QSlider,
     QStackedWidget, QLineEdit, QTextEdit, QTableWidget, QLayout,
     QTableWidgetItem, QHeaderView, QAbstractItemView,
-    QStyle, QStyledItemDelegate, QApplication,
+    QStyle, QStyledItemDelegate, QApplication, QStyleOptionComboBox,
     QToolTip, QMenu, QAction
 )
-from PyQt5.QtGui import QPixmap, QImage, QFont, QColor, QPainter, QIcon, QPen, QBrush
+from PyQt5.QtGui import (QPixmap, QImage, QFont, QFontMetrics,
+                         QColor, QPainter, QIcon, QPen, QBrush)
 
 from launcher_lib.core.mp_network import (
     RoomBroadcaster, RoomDiscovery, RoomServer,
@@ -725,7 +726,8 @@ class MultiPlayerWindow(QWidget):
             if button is not None:
                 apply_control_metrics(button, metrics, min_width=100,
                                       style_factory=lobby_button_style)
-        for name in ('_btn_join_room', '_btn_lobby_send'):
+        for name in ('_btn_create_room', '_btn_refresh',
+                     '_btn_join_room', '_btn_lobby_send'):
             button = getattr(self, name, None)
             if button is not None:
                 self._size_lobby_action(button, metrics)
@@ -757,6 +759,11 @@ class MultiPlayerWindow(QWidget):
             font = widget.font()
             font.setPointSizeF(metrics.scaled_font(base_font))
             widget.setFont(font)
+            # 房间左侧地图列表的行间距由 config 控制（QListView::setSpacing，
+            # QSS 的 ::item padding 不会改变实际行高，因此不能走样式表）。
+            if widget is getattr(self, '_room_map_list', None):
+                widget.setSpacing(metrics.scaled_spacing(
+                    launcher_config.MULTIPLAYER_ROOM_MAP_LIST_ROW_SPACING))
             append_metric_stylesheet(
                 widget, 'multiplayer-content-metrics',
                 '%s { font-size: %.6fpt; padding: %dpx; border-width: %dpx; }' % (
@@ -888,6 +895,18 @@ class MultiPlayerWindow(QWidget):
         button.setFixedWidth(max(metrics.scaled_size(100), button.sizeHint().width()))
         button.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
 
+    @staticmethod
+    def _room_left_map_ratio():
+        """房间左侧“选择地图”区块的垂直高度比例（0 < ratio < 1）。"""
+        ratio = launcher_config.MULTIPLAYER_ROOM_LEFT_SPLIT_MAP_RATIO
+        try:
+            ratio = float(ratio)
+        except (TypeError, ValueError):
+            ratio = 0.5
+        if not math.isfinite(ratio) or not 0 < ratio < 1:
+            ratio = 0.5
+        return ratio
+
     def _apply_player_grid_metrics(self, metrics, config_height=None):
         """Refresh fixed multiplayer slot rows from the shared visual baseline."""
         row_height = metrics.scaled_size(36)
@@ -916,15 +935,35 @@ class MultiPlayerWindow(QWidget):
             grid.setRowMinimumHeight(0, row_height)
             for row_index in range(1, len(getattr(self, '_slot_rows', ())) + 1):
                 grid.setRowMinimumHeight(row_index, row_height)
+        # 表格 combo 字号宽度自适应：以国家列为宽度基准（5 个 combo 列中最宽、
+        # 文字最长），实际字号 = max(行高*系数, 国家列宽*宽度系数)，使最大化后列变宽时
+        # 字号同步增大，避免文字只占 combo 一半；国家列再套用单人式“放不下就收缩”兜底。
+        country_width = 0
+        for row in getattr(self, '_slot_rows', ()):
+            combo = row.get('country_combo')
+            if combo is not None:
+                country_width = max(country_width, combo.width())
+        grid = getattr(self, '_player_grid', None)
+        if country_width <= 0 and grid is not None:
+            country_width = grid.columnMinimumWidth(1)
+        base_font_px = max(
+            max(1, round(row_height
+                         * launcher_config.MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR)),
+            max(1, round(country_width
+                         * launcher_config.MULTIPLAYER_ROOM_COMBO_FONT_WIDTH_FACTOR)))
         for row in getattr(self, '_slot_rows', ()):
             for key in ('slot_combo', 'country_combo', 'color_combo', 'team', 'position'):
                 widget = row.get(key)
                 if widget is not None:
-                    font = widget.font()
-                    font.setPixelSize(max(1, round(
-                        row_height * launcher_config.MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR)))
-                    widget.setFont(font)
-                    self._apply_room_combo_metrics(widget, metrics, row_height)
+                    font_px = base_font_px
+                    if key == 'country_combo':
+                        font_px = self._fit_country_combo_font(widget, base_font_px)
+                    else:
+                        font = widget.font()
+                        font.setPixelSize(font_px)
+                        widget.setFont(font)
+                    self._apply_room_combo_metrics(widget, metrics, row_height,
+                                                   font_px=font_px)
                     widget.setFixedHeight(row_height)
             for key, width in (('color_label', 48), ('status', 30), ('cpu', 44), ('ping', 56)):
                 widget = row.get(key)
@@ -998,17 +1037,46 @@ class MultiPlayerWindow(QWidget):
                 slider.parentWidget().setFixedHeight(row_height)
         self._sync_player_area_height()
 
+    def _fit_country_combo_font(self, combo, font_px):
+        """单人式自适应兜底：国家名在当前列放不下时逐像素收缩字号。"""
+        if combo is None or combo.width() <= 0 or combo.count() == 0:
+            return font_px
+        option = QStyleOptionComboBox()
+        combo.initStyleOption(option)
+        text_rect = combo.style().subControlRect(
+            QStyle.CC_ComboBox, option, QStyle.SC_ComboBoxEditField, combo)
+        room = text_rect.width()
+        if not combo.itemIcon(combo.currentIndex()).isNull():
+            room -= combo.iconSize().width() + 4
+        fitted = max(1, font_px)
+        font = combo.font()
+        font.setPixelSize(fitted)
+        combo.setFont(font)
+        while fitted > 1:
+            fm = QFontMetrics(font)
+            # Qt 5.11+ 提供 horizontalAdvance，旧版用 width() 兼容。
+            measure = getattr(fm, 'horizontalAdvance', None) or fm.width
+            if measure(combo.currentText() or '') <= room:
+                break
+            fitted -= 1
+            font.setPixelSize(fitted)
+            combo.setFont(font)
+        return fitted
+
     @staticmethod
-    def _apply_room_combo_metrics(combo, metrics, row_height=None):
+    def _apply_room_combo_metrics(combo, metrics, row_height=None, font_px=None):
         """Make room combo boxes obey their grid cell instead of stock QSS."""
         if combo is None:
             return
-        font_size = metrics.scaled_font(
-            launcher_config.MULTIPLAYER_ROOM_FILTER_COMBO_FONT_SIZE)
-        font_rule = '%.6fpt' % font_size
-        if row_height is not None:
-            font_rule = '%dpx' % max(1, round(
-                row_height * launcher_config.MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR))
+        if font_px is None:
+            font_size = metrics.scaled_font(
+                launcher_config.MULTIPLAYER_ROOM_FILTER_COMBO_FONT_SIZE)
+            font_rule = '%.6fpt' % font_size
+            if row_height is not None:
+                font_rule = '%dpx' % max(1, round(
+                    row_height * launcher_config.MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR))
+        else:
+            font_rule = '%dpx' % max(1, int(round(font_px)))
         icon_h = metrics.scaled_size(30)
         icon_w = metrics.scaled_size(48)
         arrow = metrics.scaled_size(12)
@@ -1075,13 +1143,17 @@ class MultiPlayerWindow(QWidget):
                 extent = room_splitter.width()
                 first = max(1, int(extent * 0.25))
                 room_splitter.setSizes([first, max(1, extent - first)])
-        # The left column remains balanced. The right column is region-first:
-        # reserve 55% for configuration, then fit every row into that region.
+        # The left column ratio (map vs chat) is config-driven; the right
+        # column is region-first: reserve 55% for configuration, then fit
+        # every row into that region.
         left_nested = getattr(self, '_room_left_splitter', None)
         if left_nested is not None and left_nested.height() > 0:
             left_nested.reflow()
-            half = max(1, left_nested.height() // 2)
-            left_nested.setSizes([half, max(1, left_nested.height() - half)])
+            map_ratio = self._room_left_map_ratio()
+            available = max(2, left_nested.height()
+                            - left_nested._splitter.handleWidth())
+            map_height = max(1, round(available * map_ratio))
+            left_nested.setSizes([map_height, max(1, available - map_height)])
         right_nested = getattr(self, '_room_right_splitter', None)
         if right_nested is not None and right_nested.height() > 0:
             ratio = launcher_config.MULTIPLAYER_ROOM_CONFIG_HEIGHT_RATIO
@@ -1740,8 +1812,10 @@ class MultiPlayerWindow(QWidget):
         left_splitter = ResponsiveSections(Qt.Vertical, ['地图', '聊天'])
         left_splitter.addWidget(map_widget)
         left_splitter.addWidget(chat_group)
-        left_splitter.setStretchFactor(0, 1)
-        left_splitter.setStretchFactor(1, 1)
+        map_ratio = self._room_left_map_ratio()
+        left_splitter.setStretchFactor(0, max(1, int(round(map_ratio * 100))))
+        left_splitter.setStretchFactor(
+            1, max(1, int(round((1 - map_ratio) * 100))))
         left_splitter.setChildrenCollapsible(False)
         left_splitter.setSizes([1, 1])
         self._room_left_splitter = left_splitter

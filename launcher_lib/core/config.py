@@ -20,11 +20,23 @@ MULTIPLAYER_ROOM_CONFIG_FIXED_SPACING = 10
 MULTIPLAYER_ROOM_LEFT_TOP_MARGIN = 10
 MULTIPLAYER_ROOM_RIGHT_TOP_MARGIN = 0
 MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR = 0.6  # 表格 combo 字号相对行高的比例
+MULTIPLAYER_ROOM_COMBO_FONT_WIDTH_FACTOR = 0.09  # 表格 combo 字号相对国家列宽的系数（宽度自适应）
+# 表格 combo 实际字号 = max(行高 * ROW_FACTOR, 国家列宽 * WIDTH_FACTOR)。
+# 国家列宽随窗口宽度增长，字号随之增大，避免最大化后列变宽而文字不变、
+# 导致国家名只占 combo 一半宽。调小该值则字号更贴近“仅按行高”，调大则更贴近“按列宽”。
 MULTIPLAYER_ROOM_FILTER_COMBO_FONT_SIZE = 12  # 地图筛选 combo 基准字号（pt）
 MULTIPLAYER_ROOM_COMBO_ARROW_RIGHT_OFFSET = 3  # 箭头向右偏移（逻辑像素，随 UI 缩放）
 
 # 房间左侧“选择地图”列表文字的字号（pt，基准画布 1366x864，随窗口高度等比缩放）。
 MULTIPLAYER_ROOM_MAP_LIST_FONT_SIZE = 12
+
+# 地图列表行与行之间的上下间距（逻辑像素，随 UI 缩放，经 QListView::setSpacing 生效）。
+# 值越大，列表行间距越大（相邻两行之间的实际空隙约为该值的 2 倍）。
+MULTIPLAYER_ROOM_MAP_LIST_ROW_SPACING = 4
+
+# 房间左侧“选择地图”区块与下方“聊天”区块的垂直高度比例（0 < ratio < 1）。
+# 0.5 = 上下各占一半（默认）；0.6 = 地图占 60%、聊天占 40%。
+MULTIPLAYER_ROOM_LEFT_SPLIT_MAP_RATIO = 0.5
 
 # 国家列 combo 下拉菜单每项的上下内边距（逻辑像素，随 UI 缩放）。
 # 值越小，下拉列表中每一项的上下间距越小（默认模板为 4，改为 1 后明显更紧凑）。

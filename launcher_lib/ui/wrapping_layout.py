@@ -66,27 +66,11 @@ class WrappingLayout(QtWidgets.QLayout):
         width = max(0, rect.width() - left - right)
         x, y, row_height = 0, 0, 0
         gap = max(0, self.spacing())
-        # When every item fits on one row, let horizontally expanding widgets
-        # consume the spare width instead of leaving an unused gap at the end.
-        available_items = [item for item in self._items if not item.isEmpty()]
-        natural_width = sum(item.sizeHint().width() for item in available_items)
-        expandable = [item for item in available_items
-                      if item.widget() is not None and
-                      (isinstance(item.widget(), QtWidgets.QComboBox) or
-                       bool(item.widget().sizePolicy().expandingDirections() &
-                            QtCore.Qt.Horizontal))]
-        extra_per_item = 0
-        if (expandable and natural_width + gap * max(0, len(available_items) - 1)
-                <= width):
-            extra_per_item = (width - natural_width -
-                              gap * max(0, len(available_items) - 1)) // len(expandable)
         for item in self._items:
             if item.isEmpty():
                 continue
             hint = item.sizeHint()
             item_width = max(item.minimumSize().width(), min(hint.width(), width))
-            if extra_per_item and item in expandable:
-                item_width += extra_per_item
             item_height = (item.heightForWidth(item_width)
                            if item.hasHeightForWidth() else hint.height())
             if item_height < 0:

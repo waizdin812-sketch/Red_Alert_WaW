@@ -75,6 +75,14 @@ def test_production_pages_geometry(app, request, kind):
         if kind == 'room':
             assert len({label.width() for label in (
                 page._speed_label, page._funds_label, page._troops_label)}) == 1
+            expected = ThemeMetrics(
+                VisualScale(768, page.logicalDpiY())).scaled_size(100)
+            for button in (page._btn_create_room, page._btn_refresh,
+                           page._btn_join_room):
+                assert button.width() >= expected
+                assert button.width() < page.width() // 2
+                assert (button.sizePolicy().horizontalPolicy()
+                        == QtWidgets.QSizePolicy.Fixed)
         if os.environ.get('WAW_RESPONSIVE_SCREENSHOTS'):
             page.grab().save(os.path.join(os.environ['WAW_RESPONSIVE_SCREENSHOTS'],
                                          '%s-%s.png' % (kind, width)))
@@ -215,9 +223,10 @@ def test_record_detail_controls_fill_toolbar_width(app, records):
     row = records._record_detail_layout
     controls = (records.title2, records._record_game_label,
                 records.combo, records.timeline_btn)
-    left = min(widget.geometry().left() for widget in controls)
-    right = max(widget.geometry().right() for widget in controls)
-    assert right - left + 1 >= row.geometry().width() - 4
+    occupied = sum(widget.width() for widget in controls)
+    occupied += row.spacing() * (len(controls) - 1)
+    assert occupied >= row.geometry().width() - 4
+    assert records.combo.width() > records.combo.minimumWidth()
 
 
 def test_room_style_transitions_preserve_inputs_and_metrics(app, room):

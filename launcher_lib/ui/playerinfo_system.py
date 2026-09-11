@@ -960,18 +960,6 @@ class PlayinfoSystem(QWidget):
         if extent > 0:
             first = int(extent * 0.25)
             splitter.setSizes([first, max(1, extent - first)])
-        detail_row = getattr(self, '_record_detail_layout', None)
-        combo = getattr(self, 'combo', None)
-        if detail_row is not None and combo is not None:
-            row_width = detail_row.geometry().width()
-            fixed_width = sum(
-                item.widget().sizeHint().width()
-                for item in (detail_row.itemAt(i) for i in range(detail_row.count()))
-                if item is not None and item.widget() is not None
-                and item.widget() is not combo)
-            gaps = detail_row.spacing() * max(0, detail_row.count() - 1)
-            if row_width > fixed_width + gaps + combo.minimumWidth():
-                combo.setFixedWidth(row_width - fixed_width - gaps)
         timeline = getattr(self, '_timeline_page', None)
         if timeline is not None:
             hook = getattr(timeline, 'relayout_for_size', None)
@@ -1341,7 +1329,9 @@ class PlayinfoSystem(QWidget):
         chart_layout.setSpacing(10)
 
         # 第一行：标题 + 对局选择
-        ctrl_row1 = WrappingLayout()
+        ctrl_row1 = QHBoxLayout()
+        ctrl_row1.setContentsMargins(0, 0, 0, 0)
+        ctrl_row1.setSpacing(8)
         self.title2 = QLabel("对局详情")
         self.title2.setFont(QFont("Microsoft YaHei", 14, QFont.Bold))
         self.title2.setStyleSheet("color: #FFD700;")
@@ -1352,7 +1342,7 @@ class PlayinfoSystem(QWidget):
         ctrl_row1.addWidget(game_label)
         self.combo.setMinimumHeight(34)
         self.combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        ctrl_row1.addWidget(self.combo)
+        ctrl_row1.addWidget(self.combo, 1)
         self.combo.setMinimumWidth(160)
         self.timeline_btn = QPushButton('时间线')
         self.timeline_btn.setMinimumHeight(45)

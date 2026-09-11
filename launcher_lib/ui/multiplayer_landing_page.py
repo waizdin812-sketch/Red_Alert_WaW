@@ -12,6 +12,9 @@ from launcher_lib.ui.metrics_widgets import (
 )
 
 
+LANDING_UTILITY_BUTTON_BASE_WIDTH = 140
+
+
 class MultiplayerLandingPageController(QObject):
     def __init__(self, ui):
         super().__init__(ui.scrollAreaWidgetContents_2)
@@ -108,6 +111,10 @@ class MultiplayerLandingPageController(QObject):
                 'border-radius: %dpx; }' % (
                     button.objectName(), metrics.scaled_font(base_font),
                     metrics.scaled_spacing(5), metrics.scaled_spacing(15)))
+            button.setFixedWidth(
+                metrics.scaled_size(LANDING_UTILITY_BUTTON_BASE_WIDTH))
+            button.setSizePolicy(
+                QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Fixed)
 
         for label, base_font in ((self.ui.label_7, 20),
                                  (self.ui.label_6, 20),
