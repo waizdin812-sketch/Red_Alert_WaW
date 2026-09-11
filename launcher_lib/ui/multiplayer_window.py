@@ -4016,6 +4016,7 @@ class MultiPlayerWindow(QWidget):
                 slot_combo.setStyleSheet(self._room_combo_style)
 
                 has_ai = (slot_combo.currentText() != '无')
+                can_edit_ai = has_ai and host_can_edit
 
                 # 国家（AI用label显示，房主可通过combo编辑）
                 country_combo = row_widgets['country_combo']
@@ -4024,7 +4025,6 @@ class MultiPlayerWindow(QWidget):
                     country_combo.show()
                     country_label.hide()
                     country_combo.blockSignals(True)
-                    can_edit_ai = has_ai and host_can_edit
                     country_combo.setEnabled(can_edit_ai)
                     _set_combo_readonly(country_combo, not can_edit_ai)
                     if has_ai and saved_cfg:
