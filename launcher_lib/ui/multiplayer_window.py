@@ -850,7 +850,7 @@ class MultiPlayerWindow(QWidget):
                                            m.scaled_spacing(4))))
         mic = getattr(self, '_btn_mic', None)
         if mic is not None:
-            side = metrics.scaled_size(40)
+            side = metrics.scaled_size(launcher_config.MULTIPLAYER_ROOM_MIC_BUTTON_SIZE)
             mic.setFixedSize(side, side)
         preview = getattr(self, '_room_map_preview_label', None)
         if preview is not None:
@@ -2180,7 +2180,8 @@ class MultiPlayerWindow(QWidget):
 
         # 麦克风按钮
         self._btn_mic = QPushButton()
-        self._btn_mic.setFixedSize(40, 40)
+        self._btn_mic.setFixedSize(launcher_config.MULTIPLAYER_ROOM_MIC_BUTTON_SIZE,
+                                   launcher_config.MULTIPLAYER_ROOM_MIC_BUTTON_SIZE)
         self._btn_mic.setToolTip("点击开麦 / 关麦")
         self._btn_mic.clicked.connect(self._on_toggle_mic)
         self._update_mic_button_icon(muted=True)
@@ -5628,7 +5629,7 @@ class MultiPlayerWindow(QWidget):
 
     def _update_mic_button_icon(self, muted=True):
         """更新麦克风按钮图标（使用 QPainter 绘制）"""
-        size = 32
+        size = launcher_config.MULTIPLAYER_ROOM_MIC_ICON_SIZE
         pixmap = QPixmap(size, size)
         pixmap.fill(Qt.transparent)
 

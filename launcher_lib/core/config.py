@@ -85,10 +85,12 @@ MULTIPLAYER_ROOM_OBSERVER_RIGHT_PADDING = 200
 MULTIPLAYER_ROOM_OBSERVER_VERTICAL_SPACING = 10
 # 房间页面 slider 行右侧边距（逻辑像素，随 UI 缩放）。
 MULTIPLAYER_ROOM_SLIDERS_RIGHT_PADDING = 30
+MULTIPLAYER_ROOM_MIC_BUTTON_SIZE = 32
+MULTIPLAYER_ROOM_MIC_ICON_SIZE = 26
 
 # 玩家表格前 5 个 combo 列的宽度比例：玩家 / 国家 / 颜色 / 小队 / 位置。
 # 状态、CPU、延迟三列不在此列中，保持各自固定宽度。
-MULTIPLAYER_ROOM_COMBO_LIST_WIDTH_FACTOR = [10, 14, 4, 7, 7]
+MULTIPLAYER_ROOM_COMBO_LIST_WIDTH_FACTOR = [8, 12, 4, 4, 4]  #  [10, 14, 4, 7, 7]
 
 # “选择地图”与“玩家与AI配置”两个分区标题的字号（pt，基准画布 1366x864）。
 # 增大这两个值即可放大对应标题文字；单人/多人房间页面共用。
