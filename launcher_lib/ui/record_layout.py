@@ -181,11 +181,20 @@ def layout_record_dashboard(page, size):
             min(icon_bound.height(), source_size.height()))
         target_size = source_size.scaled(
             target_bound, QtCore.Qt.KeepAspectRatio)
-        displayed = (original if target_size == source_size else
-                     original.scaled(target_size, QtCore.Qt.KeepAspectRatio,
-                                     QtCore.Qt.FastTransformation))
+        # Rasterize directly at device resolution, avoiding a logical-size
+        # downsample followed by Qt's high-DPI upscale.
+        dpr = icon.devicePixelRatioF()
+        device_size = QtCore.QSize(max(1, round(target_size.width() * dpr)),
+                                  max(1, round(target_size.height() * dpr)))
+        displayed = original.scaled(device_size, QtCore.Qt.IgnoreAspectRatio,
+                                    QtCore.Qt.FastTransformation)
+        displayed.setDevicePixelRatio(dpr)
+        icon.setStyleSheet('QLabel { padding: 0px; margin: 0px; border: none; background: transparent; }')
+        icon.setMargin(0)
+        icon.setContentsMargins(0, 0, 0, 0)
+        icon.setScaledContents(False)
         icon.setPixmap(displayed)
-        icon.setFixedSize(displayed.size())
+        icon.setFixedSize(target_size)
         icon.setAlignment(QtCore.Qt.AlignCenter)
     if profile is not None and profile.layout() is not None:
         profile.layout().activate()
@@ -226,6 +235,10 @@ def apply_record_metrics(page, metrics):
             continue
         if isinstance(widget, ResponsiveSections):
             widget.apply_visual_metrics(metrics)
+        if widget.property('recordIconBaseline') is not None:
+            # Icon geometry and rasterization have a single owner above.
+            widget.setProperty('recordFontBaseline', 11.0)
+            continue
         if not isinstance(widget, (QtWidgets.QLabel, QtWidgets.QAbstractButton,
                                    QtWidgets.QComboBox, QtWidgets.QProgressBar)):
             continue

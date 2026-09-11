@@ -392,6 +392,32 @@ def test_combat_panels_scroll_at_five_rows_and_leave_score_space(app, records):
     assert abs(combat_height - score_height) <= 2
 
 
+def test_combat_icon_render_preserves_edges(app, records):
+    source = QtGui.QPixmap(64, 48)
+    source.fill(QtGui.QColor('red'))
+    painter = QtGui.QPainter(source)
+    painter.fillRect(0, 0, 64, 3, QtGui.QColor('lime'))
+    painter.fillRect(0, 45, 64, 3, QtGui.QColor('blue'))
+    painter.end()
+    icon = QtWidgets.QLabel(records._record_chart_widget)
+    icon.setProperty('recordIconBaseline', (64, 48))
+    icon.setProperty('recordOriginalPixmap', source)
+    icon.setPixmap(source)
+    records.resize(1000, 700)
+    records.show()
+    icon.show()
+    for _ in range(3):
+        records.apply_visual_metrics(
+            ThemeMetrics(VisualScale(1600 / 1.5, records.logicalDpiY())))
+        app.processEvents()
+        rendered = icon.grab().toImage()
+        assert rendered.pixelColor(rendered.width() // 2, 0).name() == '#00ff00'
+        assert rendered.pixelColor(rendered.width() // 2, rendered.height() - 1).name() == '#0000ff'
+        assert rendered.pixelColor(0, rendered.height() // 2).name() == '#ff0000'
+        assert rendered.pixelColor(rendered.width() - 1, rendered.height() // 2).name() == '#ff0000'
+        assert icon.pixmap().devicePixelRatioF() == icon.devicePixelRatioF()
+
+
 def test_combat_icon_uses_native_source_bitmap_without_resampling(app, records):
     source = QtGui.QPixmap(RECORD_COMBAT_ICON_WIDTH, RECORD_COMBAT_ICON_HEIGHT)
     source.fill(QtGui.QColor('red'))
