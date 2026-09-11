@@ -11,6 +11,8 @@ from launcher_lib.core.config import (
     RECORD_RIGHT_COLUMN_STRETCH,
     RECORD_STATS_FONT_SIZE_INCREASE,
     RECORD_DETAIL_FONT_SIZE_INCREASE,
+    RECORD_FONT_SCREEN_SCALE_MIN,
+    RECORD_FONT_LOCAL_SCALE_MIN,
 )
 
 
@@ -47,6 +49,8 @@ def layout_record_dashboard(page, size):
     local_scale = _bounded_local_scale(size)
     screen_scale = metrics.scale.scale_factor
     visual_scale = screen_scale * local_scale
+    font_visual_scale = (max(screen_scale, RECORD_FONT_SCREEN_SCALE_MIN)
+                         * max(local_scale, RECORD_FONT_LOCAL_SCALE_MIN))
     gap = lambda value: max(0, round(value * visual_scale))
 
     # Keep the four-module desktop composition available at the launcher's
@@ -132,7 +136,13 @@ def layout_record_dashboard(page, size):
             font_increase = RECORD_STATS_FONT_SIZE_INCREASE
         elif _is_descendant_of(widget, getattr(page, '_record_chart_widget', None)):
             font_increase = RECORD_DETAIL_FONT_SIZE_INCREASE
-        point_size = ((float(baseline) + font_increase) * visual_scale
+        # In compact tabbed layouts very narrow combos must retain their
+        # minimum geometry; the readability floor applies to normal-width
+        # module controls only.
+        widget_font_scale = (screen_scale * local_scale
+                             if widget.width() and widget.width() < 120
+                             else font_visual_scale)
+        point_size = ((float(baseline) + font_increase) * widget_font_scale
                       * 96.0 / metrics.scale.logical_dpi)
         selector = widget.metaObject().className()
         if isinstance(widget, QtWidgets.QLabel):

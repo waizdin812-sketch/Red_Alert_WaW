@@ -50,6 +50,11 @@ MULTIPLAYER_ROOM_MAP_LIST_ITEM_PADDING_V = 0
 # 0.5 = 上下各占一半（默认）；0.6 = 地图占 60%、聊天占 40%。
 MULTIPLAYER_ROOM_LEFT_SPLIT_MAP_RATIO = 0.65
 
+# 房间左右分栏的宽度比例：左侧“选择地图”列占房间宽度的比例（0 < ratio < 1）。
+# 0.25 = 地图列 25%、右侧“玩家与设置”列 75%（默认，与原 1:3 一致）；
+# 0.3 = 地图列 30%、设置列 70%。
+MULTIPLAYER_ROOM_LEFT_SPLIT_WIDTH_RATIO = 0.20
+
 # 国家列 combo 下拉菜单每项的上下内边距（逻辑像素，随 UI 缩放）。
 # 值越小，下拉列表中每一项的上下间距越小（默认模板为 4，改为 1 后明显更紧凑）。
 MULTIPLAYER_ROOM_COUNTRY_COMBO_ITEM_PADDING = 0
@@ -135,6 +140,10 @@ RECORD_DETAIL_CONTENT_STRETCH = 10
 RECORD_STATS_FONT_SIZE_INCREASE = 0
 RECORD_DETAIL_FONT_SIZE_INCREASE = 0
 RECORD_SIGNIN_BUTTON_FONT_SIZE = 11.0
+# 字体缩放和控件几何缩放分离。低分辨率下不让文字随逻辑高度无限缩小；
+# 2560x1600 @ 150% 的基准环境仍为 1.0，不会额外放大。
+RECORD_FONT_SCREEN_SCALE_MIN = 0.85
+RECORD_FONT_LOCAL_SCALE_MIN = 0.90
 
 # 损失率/击杀率滚动区域默认可见行数与每行基准高度（逻辑像素）。
 RECORD_COMBAT_VISIBLE_ROWS = 5

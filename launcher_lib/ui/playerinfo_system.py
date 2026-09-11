@@ -2678,6 +2678,13 @@ class PlayinfoSystem(QWidget):
         background: rgba(120,30,0,0.95);
         padding: 0px 12px;
     }
+    QPushButton#signinBtn[signedToday="true"] {
+        background: rgba(80,80,80,0.6);
+        color: #888888;
+        border: 1px solid rgba(120,120,120,0.4);
+        border-radius: 8px;
+        padding: 0px 12px;
+    }
 
     /* ============================================================
        下拉框：深色玻璃 + 细边框
@@ -3478,11 +3485,10 @@ class PlayinfoSystem(QWidget):
         if hasattr(self, '_signin_btn'):
             self._signin_btn.setText("今日已签到")
             self._signin_btn.setEnabled(False)
-            self._signin_btn.setStyleSheet(
-                "QPushButton { background: rgba(80,80,80,0.6); color: #888888; "
-                "border: 1px solid rgba(120,120,120,0.4); border-radius: 8px; "
-                "font: bold 11pt 'Microsoft YaHei'; padding: 0px 12px; }"
-            )
+            self._signin_btn.setProperty('signedToday', True)
+            self._signin_btn.style().unpolish(self._signin_btn)
+            self._signin_btn.style().polish(self._signin_btn)
+            self.relayout_for_size(self.size())
 
     def reload_for_user_code(self, new_user_code: str, sync_cloud: bool = False):
         """切换账号时调用：清空旧账号的云端简略战绩，用新 user_code 重新拉取。

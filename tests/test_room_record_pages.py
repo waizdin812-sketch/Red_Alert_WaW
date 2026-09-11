@@ -20,6 +20,7 @@ from launcher_lib.core.config import (
     RECORD_SIGNIN_BUTTON_FONT_SIZE, RECORD_COMBAT_VISIBLE_ROWS,
     RECORD_COMBAT_ROW_HEIGHT, RECORD_COMBAT_TITLE_HEIGHT,
     RECORD_COMBAT_VERTICAL_MARGINS,
+    RECORD_FONT_SCREEN_SCALE_MIN, RECORD_FONT_LOCAL_SCALE_MIN,
 )
 
 
@@ -292,6 +293,7 @@ def test_record_dashboard_modules_align_and_keep_compact_signin(app, records):
     refresh_in_stats = records._refresh_btn.mapTo(stats, QtCore.QPoint(0, 0))
     assert refresh_in_stats.x() + records._refresh_btn.width() >= stats.width() - 20
     assert refresh_in_stats.y() < records.subtitle1.height() + 20
+    font_before_signin = records._signin_btn.fontMetrics().height()
     records.set_signed_today()
     for _ in range(3):
         records.apply_visual_metrics(
@@ -303,7 +305,8 @@ def test_record_dashboard_modules_align_and_keep_compact_signin(app, records):
     contents = records._signin_btn.style().subElementRect(
         QtWidgets.QStyle.SE_PushButtonContents, option, records._signin_btn)
     assert contents.height() >= records._signin_btn.fontMetrics().height()
-    assert 'padding: 0px 12px' in records._signin_btn.styleSheet()
+    assert records._signin_btn.fontMetrics().height() == font_before_signin
+    assert records._signin_btn.property('signedToday') is True
     assert 'border: none' in records._avatar_label.styleSheet()
     assert 'background: transparent' in records._avatar_label.styleSheet()
 
@@ -328,6 +331,8 @@ def test_record_dashboard_uses_configured_ratios_and_font_increases(app, records
     assert records._record_right_layout.stretch(1) == RECORD_DETAIL_CONTENT_STRETCH
 
     local_scale = records.property('recordLocalScale')
+    font_scale = (max(metrics.scale.scale_factor, RECORD_FONT_SCREEN_SCALE_MIN)
+                  * max(local_scale, RECORD_FONT_LOCAL_SCALE_MIN))
     for widget, increase in (
             (records.subtitle1, RECORD_STATS_FONT_SIZE_INCREASE),
             (records.country_combo, RECORD_STATS_FONT_SIZE_INCREASE),
@@ -335,7 +340,7 @@ def test_record_dashboard_uses_configured_ratios_and_font_increases(app, records
             (records.combo, RECORD_DETAIL_FONT_SIZE_INCREASE),
             (records.timeline_btn, RECORD_DETAIL_FONT_SIZE_INCREASE)):
         expected = ((float(widget.property('recordFontBaseline')) + increase)
-                    * metrics.scale.scale_factor * local_scale * 96.0
+                    * font_scale * 96.0
                     / metrics.scale.logical_dpi)
         marker = widget.styleSheet().split(
             '/* record-local-layout */')[-1]
@@ -346,6 +351,16 @@ def test_record_dashboard_uses_configured_ratios_and_font_increases(app, records
     records.apply_visual_metrics(metrics)
     app.processEvents()
     assert records._signin_btn.property('recordFontBaseline') == RECORD_SIGNIN_BUTTON_FONT_SIZE
+
+
+def test_record_font_scale_has_low_resolution_floor_and_baseline_identity():
+    baseline = VisualScale(1600 / 1.5, 96).scale_factor
+    low_resolution = VisualScale(1080 / 1.5, 96).scale_factor
+    assert baseline == pytest.approx(1.0)
+    assert max(baseline, RECORD_FONT_SCREEN_SCALE_MIN) == pytest.approx(1.0)
+    assert max(low_resolution, RECORD_FONT_SCREEN_SCALE_MIN) == pytest.approx(
+        RECORD_FONT_SCREEN_SCALE_MIN)
+    assert RECORD_FONT_SCREEN_SCALE_MIN > low_resolution
 
 
 def test_combat_panels_scroll_at_five_rows_and_leave_score_space(app, records):

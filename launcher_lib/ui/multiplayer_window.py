@@ -920,6 +920,18 @@ class MultiPlayerWindow(QWidget):
             ratio = 0.5
         return ratio
 
+    @staticmethod
+    def _room_left_width_ratio():
+        """房间左右分栏宽度比例：左侧“选择地图”列占比（0 < ratio < 1）。"""
+        ratio = launcher_config.MULTIPLAYER_ROOM_LEFT_SPLIT_WIDTH_RATIO
+        try:
+            ratio = float(ratio)
+        except (TypeError, ValueError):
+            ratio = 0.25
+        if not math.isfinite(ratio) or not 0 < ratio < 1:
+            ratio = 0.25
+        return ratio
+
     def _apply_player_grid_metrics(self, metrics, config_height=None):
         """Refresh fixed multiplayer slot rows from the shared visual baseline."""
         row_height = metrics.scaled_size(36)
@@ -1109,13 +1121,14 @@ class MultiPlayerWindow(QWidget):
         room_splitter = getattr(self, '_room_splitter', None)
         if room_splitter is not None:
             room_splitter.reflow()
-            # Desktop targets remain 1:3; sections page their original panes
-            # when the measured minima cannot coexist in the allocation.
+            # Desktop targets keep the configured width ratio; sections page
+            # their original panes when the measured minima cannot coexist in
+            # the allocation.
             if room_splitter.orientation() != Qt.Horizontal:
                 room_splitter.setOrientation(Qt.Horizontal)
             if room_splitter.width() > 0 and room_splitter.height() > 0:
                 extent = room_splitter.width()
-                first = max(1, int(extent * 0.25))
+                first = max(1, int(extent * self._room_left_width_ratio()))
                 room_splitter.setSizes([first, max(1, extent - first)])
         # The left column ratio (map vs chat) is config-driven; the right
         # column is region-first: reserve 55% for configuration, then fit
@@ -2128,8 +2141,9 @@ class MultiPlayerWindow(QWidget):
         splitter._selected = 1
         splitter.addWidget(left_widget)
         splitter.addWidget(right_widget)
-        splitter.setStretchFactor(0, 1)
-        splitter.setStretchFactor(1, 3)
+        splitter.setStretchFactor(0, max(1, int(round(self._room_left_width_ratio() * 100))))
+        splitter.setStretchFactor(
+            1, max(1, int(round((1 - self._room_left_width_ratio()) * 100))))
         self._room_splitter = splitter
         left_widget.setMinimumWidth(0)
         splitter.setStyleSheet("QSplitter::handle { background-color: #440000; width: 2px; }")
