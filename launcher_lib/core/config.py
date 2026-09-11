@@ -81,6 +81,10 @@ MULTIPLAYER_ROOM_PING_FONT_SIZE = 10
 # 观察者行 label 相对玩家表格右边界的内缩间距（逻辑像素，随 UI 缩放）。
 # 增大该值，观察者行右边界会比表格右边界更靠左；0 = 与表格右边界对齐。
 MULTIPLAYER_ROOM_OBSERVER_RIGHT_PADDING = 200
+# 国家配置表格与观察者行之间的垂直间距（逻辑像素，随 UI 缩放）。
+MULTIPLAYER_ROOM_OBSERVER_VERTICAL_SPACING = 10
+# 房间页面 slider 行右侧边距（逻辑像素，随 UI 缩放）。
+MULTIPLAYER_ROOM_SLIDERS_RIGHT_PADDING = 30
 
 # 玩家表格前 5 个 combo 列的宽度比例：玩家 / 国家 / 颜色 / 小队 / 位置。
 # 状态、CPU、延迟三列不在此列中，保持各自固定宽度。

@@ -1219,7 +1219,9 @@ class MultiPlayerWindow(QWidget):
                          else QBoxLayout.TopToBottom)
             if sliders_layout.direction() != direction:
                 sliders_layout.setDirection(direction)
-            sliders_layout.setContentsMargins(0, 0, 0, 0)
+            sliders_layout.setContentsMargins(
+                0, 0, metrics.scaled_spacing(
+                    launcher_config.MULTIPLAYER_ROOM_SLIDERS_RIGHT_PADDING), 0)
         observer_layout = getattr(self, '_room_observer_layout', None)
         if observer_layout is not None:
             # 观察者行右边界相对玩家表格右边界内缩的间距由 config 控制
@@ -2005,6 +2007,8 @@ class MultiPlayerWindow(QWidget):
         self._sync_player_area_height()
         config_layout.addWidget(horiz_widget)
 
+        # Keep a visible separation between the country/player table and the
+        # observer row while leaving the header spacing unchanged.
         observer_row = QWidget()
         self._room_observer_row = observer_row
         observer_row.setStyleSheet("background: transparent;")
@@ -2034,6 +2038,11 @@ class MultiPlayerWindow(QWidget):
         observer_layout.addWidget(self._observer_names_label, stretch=1)
         # 观察者行放入玩家表格容器（表格下方）：label 与玩家表格（国家配置 combo
         # 所在区域）同宽，并与右侧“游戏选项”模块并列；其下再加 10px 分隔 slider 区。
+        observer_gap = (self._theme_metrics.scaled_spacing(
+            launcher_config.MULTIPLAYER_ROOM_OBSERVER_VERTICAL_SPACING)
+            if getattr(self, '_theme_metrics', None) is not None
+            else launcher_config.MULTIPLAYER_ROOM_OBSERVER_VERTICAL_SPACING)
+        self._player_grid_vbox.addSpacing(observer_gap)
         self._player_grid_vbox.addWidget(observer_row)
         config_layout.addSpacing(10)
 
@@ -2042,7 +2051,11 @@ class MultiPlayerWindow(QWidget):
         self._room_sliders_widget = sliders_row
         sliders_row.setStyleSheet("background: transparent;")
         sliders_row_layout = QHBoxLayout(sliders_row)
-        sliders_row_layout.setContentsMargins(0, 0, 0, 0)
+        _slider_right_pad = (self._theme_metrics.scaled_spacing(
+            launcher_config.MULTIPLAYER_ROOM_SLIDERS_RIGHT_PADDING)
+            if getattr(self, '_theme_metrics', None) is not None
+            else launcher_config.MULTIPLAYER_ROOM_SLIDERS_RIGHT_PADDING)
+        sliders_row_layout.setContentsMargins(0, 0, _slider_right_pad, 0)
         sliders_row_layout.setSpacing(12)
         self._room_sliders_layout = sliders_row_layout
 
