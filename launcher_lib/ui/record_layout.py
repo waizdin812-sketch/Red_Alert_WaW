@@ -98,7 +98,7 @@ def layout_record_dashboard(page, size):
         controls_width = min(controls_width, horizontal_controls_width)
     controls_width = max(1, min(gap(156), controls_width))
     action_height = max(gap(30), min(gap(44), gap(36)))
-    for button in (page._signin_btn, page._refresh_btn):
+    for button in (page._signin_btn,):
         button.setFixedSize(controls_width, action_height)
         button.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
                              QtWidgets.QSizePolicy.Fixed)
@@ -106,6 +106,7 @@ def layout_record_dashboard(page, size):
     # Other action controls use the same bounded local scale but remain text
     # independent; elastic fields such as the game combo stay layout-owned.
     for button in (getattr(page, 'btn', None),
+                   getattr(page, '_refresh_btn', None),
                    getattr(page, 'timeline_btn', None),
                    getattr(page, '_expand_btn', None)):
         if button is not None:

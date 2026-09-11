@@ -759,11 +759,22 @@ class MultiPlayerWindow(QWidget):
             font = widget.font()
             font.setPointSizeF(metrics.scaled_font(base_font))
             widget.setFont(font)
-            # 房间左侧地图列表的行间距由 config 控制（QListView::setSpacing，
-            # QSS 的 ::item padding 不会改变实际行高，因此不能走样式表）。
+            # 房间左侧地图列表的行距由两个 config 控制：ROW_SPACING 经
+            # QListView::setSpacing 在相邻行之间插空隙；ITEM_PADDING_V 经
+            # QListWidget::item 的上下 padding 控制 label 自身内部留白
+            # （QSS 的 ::item padding 会影响实际行高，因此不能只靠行间距；
+            # 同时覆盖 :selected 防止选中项的行高跳回基础样式）。
             if widget is getattr(self, '_room_map_list', None):
                 widget.setSpacing(metrics.scaled_spacing(
                     launcher_config.MULTIPLAYER_ROOM_MAP_LIST_ROW_SPACING))
+                pad_v = metrics.scaled_spacing(
+                    launcher_config.MULTIPLAYER_ROOM_MAP_LIST_ITEM_PADDING_V)
+                append_metric_stylesheet(
+                    widget, 'multiplayer-map-list-item-metrics',
+                    'QListWidget::item { padding-top: %dpx; padding-bottom: %dpx; }'
+                    ' QListWidget::item:selected {'
+                    ' padding-top: %dpx; padding-bottom: %dpx; }'
+                    % (pad_v, pad_v, pad_v, pad_v))
             append_metric_stylesheet(
                 widget, 'multiplayer-content-metrics',
                 '%s { font-size: %.6fpt; padding: %dpx; border-width: %dpx; }' % (

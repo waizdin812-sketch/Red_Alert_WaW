@@ -1146,7 +1146,6 @@ class PlayinfoSystem(QWidget):
         )
         self._refresh_btn.clicked.connect(self._on_refresh_clicked)
         signin_controls.addWidget(self._signin_btn, 0, Qt.AlignLeft)
-        signin_controls.addWidget(self._refresh_btn, 0, Qt.AlignLeft)
         signin_controls.addStretch()
         level_row.addLayout(signin_controls, 1)
         profile_layout.addLayout(level_row)
@@ -1242,6 +1241,8 @@ class PlayinfoSystem(QWidget):
         self.subtitle1.setStyleSheet("color: #FFD700;")
         stats_title_row.addWidget(self.subtitle1)
         stats_title_row.addStretch()
+        stats_title_row.addWidget(
+            self._refresh_btn, 0, Qt.AlignRight | Qt.AlignTop)
         stats_layout.addLayout(stats_title_row)
 
         # 筛选条件（竖排，紧凑）
@@ -2670,7 +2671,7 @@ class PlayinfoSystem(QWidget):
             stop:1 rgba(100,20,0,0.80));
         border: 1px solid rgba(255,200,0,0.50);
         border-radius: 10px;
-        padding: 8px 20px;
+        padding: 0px 12px;
     }
     QPushButton#signinBtn:hover {
         background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
@@ -2680,8 +2681,7 @@ class PlayinfoSystem(QWidget):
     }
     QPushButton#signinBtn:pressed {
         background: rgba(120,30,0,0.95);
-        padding-top: 10px;
-        padding-bottom: 6px;
+        padding: 0px 12px;
     }
 
     /* ============================================================
@@ -3470,7 +3470,7 @@ class PlayinfoSystem(QWidget):
             self._signin_btn.setStyleSheet(
                 "QPushButton { background: rgba(80,80,80,0.6); color: #888888; "
                 "border: 1px solid rgba(120,120,120,0.4); border-radius: 8px; "
-                "font: bold 11pt 'Microsoft YaHei'; }"
+                "font: bold 11pt 'Microsoft YaHei'; padding: 0px 12px; }"
             )
 
     def reload_for_user_code(self, new_user_code: str, sync_cloud: bool = False):

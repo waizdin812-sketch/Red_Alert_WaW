@@ -4,7 +4,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 import re
 
 import pytest
-from PyQt5 import QtWidgets, QtGui
+from PyQt5 import QtCore, QtWidgets, QtGui
 
 from launcher_lib.core import config as launcher_config
 from launcher_lib.ui.multiplayer_window import MultiPlayerWindow
@@ -186,9 +186,9 @@ def test_record_action_buttons_have_text_independent_fixed_width(app, records):
     for _ in range(3):
         app.processEvents()
     original_widths = [button.width() for button in buttons]
-    assert records._signin_btn.width() == records._refresh_btn.width()
     assert records.btn.width() == records.timeline_btn.width()
     assert records.btn.width() == records._expand_btn.width()
+    assert records.btn.width() == records._refresh_btn.width()
     assert all(button.minimumWidth() == button.maximumWidth()
                for button in buttons)
 
@@ -280,16 +280,23 @@ def test_record_dashboard_modules_align_and_keep_compact_signin(app, records):
     assert chart.height() >= top_bar.height() * 5
 
     avatar_right = records._avatar_label.geometry().right()
-    for widget in (records._days_label, records._signin_btn,
-                   records._refresh_btn):
+    for widget in (records._days_label, records._signin_btn):
         assert widget.geometry().left() > avatar_right
+    refresh_in_stats = records._refresh_btn.mapTo(stats, QtCore.QPoint(0, 0))
+    assert refresh_in_stats.x() + records._refresh_btn.width() >= stats.width() - 20
+    assert refresh_in_stats.y() < records.subtitle1.height() + 20
     records.set_signed_today()
-    records.apply_visual_metrics(
-        ThemeMetrics(VisualScale(1080, records.logicalDpiY())))
-    app.processEvents()
+    for _ in range(3):
+        records.apply_visual_metrics(
+            ThemeMetrics(VisualScale(1080, records.logicalDpiY())))
+        app.processEvents()
     assert records._signin_btn.text() == '今日已签到'
-    assert not records._signin_btn.geometry().intersects(
-        records._refresh_btn.geometry())
+    option = QtWidgets.QStyleOptionButton()
+    option.initFrom(records._signin_btn)
+    contents = records._signin_btn.style().subElementRect(
+        QtWidgets.QStyle.SE_PushButtonContents, option, records._signin_btn)
+    assert contents.height() >= records._signin_btn.fontMetrics().height()
+    assert 'padding: 0px 12px' in records._signin_btn.styleSheet()
     assert 'border: none' in records._avatar_label.styleSheet()
     assert 'background: transparent' in records._avatar_label.styleSheet()
 

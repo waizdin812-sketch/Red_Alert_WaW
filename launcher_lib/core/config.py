@@ -31,8 +31,16 @@ MULTIPLAYER_ROOM_COMBO_ARROW_RIGHT_OFFSET = 3  # 箭头向右偏移（逻辑像�
 MULTIPLAYER_ROOM_MAP_LIST_FONT_SIZE = 12
 
 # 地图列表行与行之间的上下间距（逻辑像素，随 UI 缩放，经 QListView::setSpacing 生效）。
-# 值越大，列表行间距越大（相邻两行之间的实际空隙约为该值的 2 倍）。
+# 值越大，相邻两行之间的额外空隙越大。注意：此项只控制 label 之间的额外间距，
+# label 自身内部还有上下内边距（见 MULTIPLAYER_ROOM_MAP_LIST_ITEM_PADDING_V），
+# 因此设成 0 后行与行之间仍会保留下边距产生的空隙。
 MULTIPLAYER_ROOM_MAP_LIST_ROW_SPACING = 0
+
+# 地图列表每个 label（列表项）内部的上下内边距（逻辑像素，随 UI 缩放）。
+# 实际相邻两行文字之间的空隙 ≈ 2 × 该值 + ROW_SPACING；设为 0 时行距最紧凑
+# （行高只剩文字本身的高度）。默认 8 与基础样式（QListWidget::item padding 8px）
+# 在基准画布下的表现一致。
+MULTIPLAYER_ROOM_MAP_LIST_ITEM_PADDING_V = 0
 
 # 房间左侧“选择地图”区块与下方“聊天”区块的垂直高度比例（0 < ratio < 1）。
 # 0.5 = 上下各占一半（默认）；0.6 = 地图占 60%、聊天占 40%。
