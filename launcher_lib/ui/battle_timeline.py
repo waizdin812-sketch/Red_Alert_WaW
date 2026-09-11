@@ -1254,7 +1254,7 @@ class TimelineScrollArea(QScrollArea):
         self.setWidget(canvas)
         self.setWidgetResizable(False)
         self.setFrameShape(QFrame.NoFrame)
-        self.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+        self.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         canvas.set_scroll_area(self)
@@ -1295,6 +1295,14 @@ class TimelineScrollArea(QScrollArea):
         bar = self.verticalScrollBar()
         bar.setValue(max(bar.minimum(), min(bar.maximum(), target)))
 
+    def showEvent(self, event):
+        super().showEvent(event)
+        QTimer.singleShot(0, self.center_on_axis)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        QTimer.singleShot(0, self.center_on_axis)
+
 
 class BattleTimelinePage(QWidget):
     def apply_visual_metrics(self, metrics):
@@ -1311,7 +1319,7 @@ class BattleTimelinePage(QWidget):
         ):
             if widget is not None:
                 append_metric_stylesheet(widget, 'timeline-control-metrics',
-                    'QComboBox { font-size: %.6fpt; padding: %dpx; }' % (
+                    'QComboBox { font-size: %.6fpt; padding: 0px %dpx; min-height: 0px; }' % (
                         metrics.scaled_font(10), metrics.scaled_spacing(4)))
                 apply_control_metrics(widget, metrics, base_height=height,
                                       base_font=10, min_width=width)
@@ -1328,6 +1336,10 @@ class BattleTimelinePage(QWidget):
                 apply_control_metrics(button, metrics, base_height=34,
                                       base_font=10, min_width=34)
                 button.setFixedWidth(max(metrics.scaled_size(34), button.sizeHint().width()))
+        control_height = self.zoom_in_btn.height()
+        for control in (self.player_combo, self.view_combo,
+                        self.zoom_out_btn, self.fit_btn):
+            control.setFixedHeight(control_height)
         for label, base_font in (
                 (getattr(self, '_title_label', None), 16),
                 (getattr(self, 'subtitle', None), 9),

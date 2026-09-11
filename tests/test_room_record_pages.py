@@ -168,6 +168,11 @@ def test_timeline_scales_canvas_and_restores_geometry(app, records):
         page.relayout_for_size(page.size())
         app.processEvents()
         assert not page.canvas.grab().isNull()
+        assert page.player_combo.height() == page.zoom_in_btn.height()
+        assert page.view_combo.height() == page.zoom_out_btn.height()
+        axis = page.canvas.mapTo(page.scroll.viewport(), QtCore.QPoint(
+            0, round(page.canvas._axis_y() * page.canvas._ui_scale)))
+        assert abs(axis.y() - page.scroll.viewport().height() / 2) <= 2
         assert_content_contained(page)
         snapshots.append((page.canvas.size(), page.player_combo.height()))
         canvas = page.canvas

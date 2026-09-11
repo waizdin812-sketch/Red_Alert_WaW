@@ -1261,7 +1261,7 @@ class PlayinfoSystem(QWidget):
         stats_layout.setSpacing(10)
 
         stats_title_row = QHBoxLayout()
-        self.subtitle1 = QLabel("总体战绩数据")
+        self.subtitle1 = QLabel("总体战绩")
         self.subtitle1.setFont(QFont("Microsoft YaHei", RECORD_STATS_TITLE_FONT_SIZE, QFont.Bold))
         self.subtitle1.setProperty('recordFontBaseline', RECORD_STATS_TITLE_FONT_SIZE)
         self.subtitle1.setStyleSheet("color: #FFD700;")

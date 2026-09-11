@@ -57,7 +57,7 @@ MULTIPLAYER_ROOM_LEFT_SPLIT_MAP_RATIO = 0.65
 # 房间左右分栏的宽度比例：左侧“选择地图”列占房间宽度的比例（0 < ratio < 1）。
 # 0.25 = 地图列 25%、右侧“玩家与设置”列 75%（默认，与原 1:3 一致）；
 # 0.3 = 地图列 30%、设置列 70%。
-MULTIPLAYER_ROOM_LEFT_SPLIT_WIDTH_RATIO = 0.1
+MULTIPLAYER_ROOM_LEFT_SPLIT_WIDTH_RATIO = 0.2
 
 # 房间左列的最小宽度（逻辑像素，不随 UI 缩放）。左列宽度 = max(比例算出的宽度, 该值)，
 # 用于在窄窗口下保护左列内容（地图列表/聊天区）不至于被压到不可用；
@@ -80,7 +80,7 @@ MULTIPLAYER_ROOM_PING_FONT_SIZE = 10
 
 # 观察者行 label 相对玩家表格右边界的内缩间距（逻辑像素，随 UI 缩放）。
 # 增大该值，观察者行右边界会比表格右边界更靠左；0 = 与表格右边界对齐。
-MULTIPLAYER_ROOM_OBSERVER_RIGHT_PADDING = 30
+MULTIPLAYER_ROOM_OBSERVER_RIGHT_PADDING = 200
 
 # 玩家表格前 5 个 combo 列的宽度比例：玩家 / 国家 / 颜色 / 小队 / 位置。
 # 状态、CPU、延迟三列不在此列中，保持各自固定宽度。
@@ -159,8 +159,8 @@ RECORD_STATS_FONT_SIZE_INCREASE = 0
 RECORD_DETAIL_FONT_SIZE_INCREASE = 0
 RECORD_SIGNIN_BUTTON_FONT_SIZE = 13.0
 # 三个标签的基准字号（pt），继续参与页面自适应缩放。
-RECORD_STATS_TITLE_FONT_SIZE = 16
-RECORD_DETAIL_TITLE_FONT_SIZE = 16
+RECORD_STATS_TITLE_FONT_SIZE = 13
+RECORD_DETAIL_TITLE_FONT_SIZE = 13
 RECORD_GAME_LABEL_FONT_SIZE = 13
 # 字体缩放和控件几何缩放分离。低分辨率下不让文字随逻辑高度无限缩小；
 # 2560x1600 @ 150% 的基准环境仍为 1.0，不会额外放大。
