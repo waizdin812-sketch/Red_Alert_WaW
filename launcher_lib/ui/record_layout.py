@@ -8,6 +8,12 @@ from launcher_lib.ui.metrics_widgets import append_metric_stylesheet, apply_cont
 from launcher_lib.ui.responsive_sections import ResponsiveSections
 
 
+# All record-dashboard action buttons share one visual width.  The value is a
+# logical-pixel baseline and therefore still follows the page's screen-height
+# scale, while remaining independent of the current button text.
+RECORD_ACTION_BUTTON_BASE_WIDTH = 130
+
+
 def apply_record_metrics(page, metrics):
     root = getattr(page, '_record_page', None)
     if root is None:
@@ -86,8 +92,13 @@ def apply_record_metrics(page, metrics):
                 widget.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon)
                 widget.setMinimumContentsLength(0)
                 widget.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Fixed)
+            elif isinstance(widget, QtWidgets.QPushButton):
+                widget.setFixedWidth(
+                    metrics.scaled_size(RECORD_ACTION_BUTTON_BASE_WIDTH))
             else:
-                widget.setFixedWidth(max(metrics.scaled_size(65), widget.sizeHint().width()))
+                # Collapsible QToolButton headers are section-wide controls,
+                # not actions; keep their width owned by the layout.
+                widget.setMaximumWidth(16777215)
         elif isinstance(widget, QtWidgets.QProgressBar):
             widget.setFixedHeight(metrics.scaled_size(16))
     for name in ('stat_games', 'stat_winrate', 'stat_value', 'stat_loss', 'stat_kd', 'stat_time'):

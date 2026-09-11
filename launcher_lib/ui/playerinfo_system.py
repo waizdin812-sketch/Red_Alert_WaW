@@ -1296,20 +1296,25 @@ class PlayinfoSystem(QWidget):
         self.title.setFont(QFont("Microsoft YaHei", 17, QFont.Bold))
         self.title.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)
         self.title.setWordWrap(True)
-        top_bar_layout.addWidget(self.title)
-        top_bar_layout.addStretch()
-        # 加载按钮 + 提示文字（垂直排列）
-        btn_hint_layout = QVBoxLayout()
-        btn_hint_layout.setSpacing(2)
-        btn_hint_layout.addWidget(self.btn)
+        # 标题和加载按钮共用首行，按钮固定在标题右侧。
+        header_layout = QHBoxLayout()
+        header_layout.setContentsMargins(0, 0, 0, 0)
+        header_layout.setSpacing(12)
+        header_layout.addWidget(self.title, 1)
+        header_layout.addWidget(
+            self.btn, 0, Qt.AlignRight | Qt.AlignVCenter)
+        top_bar_layout.addLayout(header_layout)
+
+        # 文件提示保留在第二行，避免与标题和按钮争抢横向空间。
         _hint_label = QLabel("战绩文件：游戏根目录game_info.dat，卸载前请自行备份")
         _hint_label.setStyleSheet("color: #a0a0c0; font: 9pt 'Microsoft YaHei';")
         _hint_label.setAlignment(Qt.AlignRight)
         _hint_label.setWordWrap(True)
         _hint_label.setMinimumWidth(0)
         _hint_label.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
-        btn_hint_layout.addWidget(_hint_label)
-        top_bar_layout.addLayout(btn_hint_layout)
+        top_bar_layout.addWidget(_hint_label)
+        self._record_header_layout = header_layout
+        self._record_hint_label = _hint_label
         top_bar.setLayout(top_bar_layout)
         right_panel_layout.addWidget(top_bar)
 

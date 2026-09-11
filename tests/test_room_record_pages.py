@@ -1,6 +1,8 @@
 import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
+import re
+
 import pytest
 from PyQt5 import QtWidgets, QtGui
 
@@ -9,7 +11,18 @@ from launcher_lib.ui.multiplayer_window import MultiPlayerWindow
 from launcher_lib.ui.playerinfo_system import PlayinfoSystem
 from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale
 from launcher_lib.ui.responsive_sections import ResponsiveSections
-from launcher_lib.ui.record_layout import ResponsiveScoreTable
+from launcher_lib.ui.record_layout import (
+    RECORD_ACTION_BUTTON_BASE_WIDTH,
+    ResponsiveScoreTable,
+)
+
+
+def _combo_arrow_height(combo):
+    """Read the QComboBox::down-arrow height (px) from the combo's stylesheet."""
+    match = re.search(
+        r'QComboBox::down-arrow\s*{\s*width:\s*(\d+)px;\s*height:\s*(\d+)px',
+        combo.styleSheet())
+    return int(match.group(2)) if match else None
 
 
 @pytest.fixture(scope='module')
@@ -104,6 +117,14 @@ def test_screen_matrix(app, request, kind, resolution, dpr):
     assert page.size().width() == width
     assert page.size().height() == height
     assert_content_contained(page)
+    if kind == 'room':
+        # Map-filter combos must keep their arrows on the same baseline as
+        # the country-config slot rows across resolutions and DPRs.
+        country = page._slot_rows[0]['country_combo']
+        for combo in (page._room_mode_combo, page._room_player_filter):
+            assert combo.height() == country.height()
+            assert combo.iconSize() == country.iconSize()
+            assert _combo_arrow_height(combo) == _combo_arrow_height(country)
     # Visit every compact module, not only its initially selected tab.
     for sections in page.findChildren(ResponsiveSections):
         if sections._compact:
@@ -142,6 +163,45 @@ def test_dynamic_scores_and_timeline(app, records):
     for _ in range(4):
         app.processEvents()
     assert_content_contained(page)
+
+
+def test_record_action_buttons_have_text_independent_fixed_width(app, records):
+    metrics = ThemeMetrics(VisualScale(1600 / 1.5, records.logicalDpiY()))
+    buttons = (
+        records.btn,
+        records._signin_btn,
+        records._refresh_btn,
+        records.timeline_btn,
+        records._expand_btn,
+    )
+
+    records.apply_visual_metrics(metrics)
+    expected = metrics.scaled_size(RECORD_ACTION_BUTTON_BASE_WIDTH)
+    assert {button.width() for button in buttons} == {expected}
+
+    for index, button in enumerate(buttons):
+        button.setText('按钮' if index % 2 else '这是一个明显更长的按钮状态文字')
+    records.apply_visual_metrics(metrics)
+
+    assert {button.minimumWidth() for button in buttons} == {expected}
+    assert {button.maximumWidth() for button in buttons} == {expected}
+
+
+def test_load_record_button_is_right_of_detail_title(app, records):
+    records.resize(1000, 700)
+    records.apply_visual_metrics(
+        ThemeMetrics(VisualScale(1080, records.logicalDpiY())))
+    records.show()
+    for _ in range(3):
+        app.processEvents()
+
+    title_rect = records.title.geometry()
+    button_rect = records.btn.geometry()
+    assert button_rect.left() > title_rect.left()
+    assert button_rect.top() < title_rect.bottom()
+    assert title_rect.top() < button_rect.bottom()
+    assert records._record_hint_label.geometry().top() > max(
+        title_rect.bottom(), button_rect.bottom())
 
 
 def test_room_style_transitions_preserve_inputs_and_metrics(app, room):
@@ -185,6 +245,27 @@ def test_room_combo_height_and_right_split_follow_room_allocation(app, room):
         assert actual[0] / sum(actual) == pytest.approx(.55, abs=.015)
     assert heights[1] > heights[0]
     assert heights[2] == heights[0]
+
+
+def test_room_map_filter_combo_arrows_match_country_rows(app, room):
+    """Map-filter combo arrows share the country-config row baseline."""
+    page = room
+    metrics = ThemeMetrics(VisualScale(900, page.logicalDpiY()))
+    for size in ((1000, 600), (1400, 900), (1000, 600)):
+        page.resize(*size)
+        page.apply_visual_metrics(metrics)
+        for _ in range(4):
+            page.relayout_for_size(page.size())
+            app.processEvents()
+        country = page._slot_rows[0]['country_combo']
+        expected_arrow = max(1, country.height() - 4)
+        for combo in (page._room_mode_combo, page._room_player_filter):
+            assert combo.height() == country.height()
+            assert combo.iconSize() == country.iconSize()
+            # The stock QSS min-height (39px) used to inflate the widget's
+            # own height and produce oversized 39px arrows; they must now
+            # track the slot-row height instead.
+            assert _combo_arrow_height(combo) == expected_arrow
 
 
 @pytest.mark.parametrize('size', [(1000, 600), (1400, 900)])

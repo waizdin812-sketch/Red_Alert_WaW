@@ -903,6 +903,15 @@ class MultiPlayerWindow(QWidget):
                 widget = row.get(key)
                 if widget is not None:
                     widget.setFixedHeight(row_height)
+        # Map-filter combos sit outside the player grid, so re-apply the same
+        # country-config row baseline to keep their arrows in sync with the
+        # slot-row combos when the window (and thus the computed row height)
+        # changes.
+        for combo in (getattr(self, '_room_mode_combo', None),
+                      getattr(self, '_room_player_filter', None)):
+            if combo is not None:
+                self._apply_room_combo_metrics(combo, metrics, row_height)
+                combo.setFixedHeight(row_height)
         checks = getattr(self, '_room_checks_widget', None)
         if checks is not None:
             for checkbox in checks.findChildren(QCheckBox):
@@ -974,10 +983,11 @@ class MultiPlayerWindow(QWidget):
         arrow = metrics.scaled_size(12)
         effective_height = row_height
         if effective_height is None:
-            # Map filters are laid out outside the player grid. Use their
-            # polished control height so their arrow has the same proportion
-            # as the player/country combos instead of a fixed 12px icon.
-            effective_height = max(combo.height(), combo.sizeHint().height())
+            # Map filters are laid out outside the player grid. Match the
+            # country-config row baseline instead of the widget height: the
+            # stock QSS min-height (39px) inflates combo.height() and makes
+            # the map-filter arrows far larger than the slot-row arrows.
+            effective_height = metrics.scaled_size(36)
         if effective_height > 0:
             icon_h = max(1, effective_height - 2)
             icon_w = max(1, round(icon_h * 1.6))

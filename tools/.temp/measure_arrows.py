@@ -47,5 +47,17 @@ for size in ((1000, 600), (1400, 900), (1920, 1080)):
     report('player_filter', page._room_player_filter)
     report('country_combo', page._slot_rows[0]['country_combo'])
 
+# Grab focused screenshots of the map-filter combos for visual inspection.
+page.resize(1400, 900)
+metrics = ThemeMetrics(VisualScale(900, page.logicalDpiY()))
+page.apply_visual_metrics(metrics)
+for _ in range(4):
+    page.relayout_for_size(page.size())
+    app.processEvents()
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'combo_arrows.png')
+shot = QtWidgets.QWidget.grab(page._room_page)
+shot.save(out)
+print('saved %s (%dx%d)' % (out, shot.width(), shot.height()))
+
 page.hide()
 page.deleteLater()
