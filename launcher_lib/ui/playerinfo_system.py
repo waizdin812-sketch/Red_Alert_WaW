@@ -31,6 +31,8 @@ from launcher_lib.ui.record_layout import (
 )
 from launcher_lib.ui.page_contract import ResponsivePage
 from launcher_lib.core.config import (
+    RECORD_STATS_TITLE_FONT_SIZE, RECORD_DETAIL_TITLE_FONT_SIZE,
+    RECORD_GAME_LABEL_FONT_SIZE,
     RECORD_LEFT_COLUMN_STRETCH, RECORD_RIGHT_COLUMN_STRETCH,
     RECORD_SIGNIN_MODULE_STRETCH, RECORD_STATS_MODULE_STRETCH,
     RECORD_DETAIL_HEADER_STRETCH, RECORD_DETAIL_CONTENT_STRETCH,
@@ -1260,7 +1262,8 @@ class PlayinfoSystem(QWidget):
 
         stats_title_row = QHBoxLayout()
         self.subtitle1 = QLabel("总体战绩数据")
-        self.subtitle1.setFont(QFont("Microsoft YaHei", 14, QFont.Bold))
+        self.subtitle1.setFont(QFont("Microsoft YaHei", RECORD_STATS_TITLE_FONT_SIZE, QFont.Bold))
+        self.subtitle1.setProperty('recordFontBaseline', RECORD_STATS_TITLE_FONT_SIZE)
         self.subtitle1.setStyleSheet("color: #FFD700;")
         stats_title_row.addWidget(self.subtitle1)
         stats_title_row.addStretch()
@@ -1307,7 +1310,7 @@ class PlayinfoSystem(QWidget):
         top_bar_layout = QVBoxLayout()
         top_bar_layout.setContentsMargins(20, 12, 20, 12)
         self._record_top_layout = top_bar_layout
-        self.title = QLabel("详细战绩数据（仅保存最新10条）")
+        self.title = QLabel("详细战绩数据")
         self.title.setFont(QFont("Microsoft YaHei", 17, QFont.Bold))
         self.title.setAlignment(Qt.AlignVCenter | Qt.AlignLeft)
         self.title.setWordWrap(True)
@@ -1347,12 +1350,14 @@ class PlayinfoSystem(QWidget):
         ctrl_row1.setContentsMargins(0, 0, 0, 0)
         ctrl_row1.setSpacing(8)
         self.title2 = QLabel("对局详情")
-        self.title2.setFont(QFont("Microsoft YaHei", 14, QFont.Bold))
+        self.title2.setFont(QFont("Microsoft YaHei", RECORD_DETAIL_TITLE_FONT_SIZE, QFont.Bold))
+        self.title2.setProperty('recordFontBaseline', RECORD_DETAIL_TITLE_FONT_SIZE)
         self.title2.setStyleSheet("color: #FFD700;")
         ctrl_row1.addWidget(self.title2)
 
-        game_label = QLabel("选择对局：")
-        game_label.setFont(QFont("Microsoft YaHei", 11))
+        game_label = QLabel("选择对局")
+        game_label.setFont(QFont("Microsoft YaHei", RECORD_GAME_LABEL_FONT_SIZE))
+        game_label.setProperty('recordFontBaseline', RECORD_GAME_LABEL_FONT_SIZE)
         ctrl_row1.addWidget(game_label)
         self.combo.setMinimumHeight(34)
         self.combo.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
