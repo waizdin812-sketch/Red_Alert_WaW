@@ -13,6 +13,12 @@ from launcher_lib.ui.metrics_widgets import (
 
 
 class TodayPageController:
+    # demo128.py still contains five 20px Designer spacers between the cards
+    # and the bottom actions.  They are decorative, but their fixed size hints
+    # steal height from the card layouts when the launcher opens on a 1080p
+    # screen (the default window is about 964x610 logical pixels).
+    LEGACY_VERTICAL_SPACER_INDEXES = (2, 3, 4, 7, 8)
+
     LABEL_SPECS = {
         24: ('label_4', 'label_20', 'label_24'),
         18: ('label_19', 'label_21'),
@@ -76,6 +82,15 @@ class TodayPageController:
                     label, 'task-a-today-metrics',
                     '#%s { font-size: %.6fpt; }' % (
                         label.objectName(), metrics.scaled_font(base_font)))
+                label.ensurePolished()
+                if name in ('label_19', 'label_21'):
+                    # Keep a real row for the country name.  Without this,
+                    # QVBoxLayout may place it inside the fixed-height flag
+                    # when its parent is slightly shorter than its size hint.
+                    label.setMinimumHeight(label.sizeHint().height())
+                    label.setSizePolicy(
+                        QtWidgets.QSizePolicy.Preferred,
+                        QtWidgets.QSizePolicy.Minimum)
         apply_control_metrics(self.ui.pushButton_54, metrics,
                               base_height=40, base_font=14, min_width=100)
         append_metric_stylesheet(
@@ -88,3 +103,13 @@ class TodayPageController:
         self.root.setMaximumSize(16777215, 16777215)
         self.root.setSizePolicy(
             QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+        main_layout = getattr(self.ui, 'verticalLayout_10', None)
+        if main_layout is not None:
+            for index in self.LEGACY_VERTICAL_SPACER_INDEXES:
+                item = main_layout.itemAt(index)
+                spacer = item.spacerItem() if item is not None else None
+                if spacer is not None:
+                    spacer.changeSize(
+                        0, 0, QtWidgets.QSizePolicy.Minimum,
+                        QtWidgets.QSizePolicy.Fixed)
+            main_layout.invalidate()

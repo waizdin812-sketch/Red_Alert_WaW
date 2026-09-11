@@ -11,10 +11,6 @@ import os
 LAUNCHER_BASE_WIDTH = 1366
 LAUNCHER_BASE_HEIGHT = 864
 
-# 单人游戏主页面分区比例（0 < ratio < 1）。右侧高度不含底部操作栏。
-SINGLEPLAYER_MAP_WIDTH_RATIO = 0.25
-SINGLEPLAYER_SETTINGS_HEIGHT_RATIO = 0.55 #国家配置栏的总体分配高度占比
-
 # 多人房间右栏：国家配置区 / 地图预览区。行数包含玩家表格、观察者和 slider。
 MULTIPLAYER_ROOM_CONFIG_HEIGHT_RATIO = 0.55
 MULTIPLAYER_ROOM_CONFIG_ROW_COUNT = 11
@@ -22,9 +18,15 @@ MULTIPLAYER_ROOM_CONFIG_FIXED_SPACING = 10
 # Room columns use independent top margins so the configuration column can
 # sit closer to the embedded navigation bar without moving the map column.
 MULTIPLAYER_ROOM_LEFT_TOP_MARGIN = 10
-MULTIPLAYER_ROOM_RIGHT_TOP_MARGIN = 4
+MULTIPLAYER_ROOM_RIGHT_TOP_MARGIN = 0
+MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR = 0.6  # 表格 combo 字号相对行高的比例
+MULTIPLAYER_ROOM_FILTER_COMBO_FONT_SIZE = 12  # 地图筛选 combo 基准字号（pt）
+MULTIPLAYER_ROOM_COMBO_ARROW_RIGHT_OFFSET = 3  # 箭头向右偏移（逻辑像素，随 UI 缩放）
+
 
 # 单人游戏页面视觉调试参数（逻辑像素/比例）。修改这些值即可快速调整布局。
+SINGLEPLAYER_MAP_WIDTH_RATIO = 0.25 # 单人游戏主页面分区比例（0 < ratio < 1）。右侧高度不含底部操作栏。
+SINGLEPLAYER_SETTINGS_HEIGHT_RATIO = 0.55 #国家配置栏的总体分配高度占比
 SINGLEPLAYER_LAYOUT_MARGIN_WIDTH_DIVISOR = 120  # 页面宽度换算外边距
 SINGLEPLAYER_LAYOUT_MARGIN_HEIGHT_DIVISOR = 90  # 页面高度换算外边距
 SINGLEPLAYER_LAYOUT_GAP_DIVISOR = 2  # 控件间距相对外边距的缩小倍数

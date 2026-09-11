@@ -774,7 +774,9 @@ class MultiPlayerWindow(QWidget):
         for combo in (getattr(self, '_room_mode_combo', None),
                       getattr(self, '_room_player_filter', None)):
             if combo is not None:
-                apply_control_metrics(combo, metrics, base_font=10,
+                apply_control_metrics(
+                    combo, metrics,
+                    base_font=launcher_config.MULTIPLAYER_ROOM_FILTER_COMBO_FONT_SIZE,
                                       style_factory=lambda _m, style=self._room_combo_style: style)
                 self._apply_room_combo_metrics(combo, metrics)
         room_send = getattr(self, '_btn_room_send', None)
@@ -888,7 +890,8 @@ class MultiPlayerWindow(QWidget):
                 widget = row.get(key)
                 if widget is not None:
                     font = widget.font()
-                    font.setPixelSize(max(1, round(row_height * 0.42)))
+                    font.setPixelSize(max(1, round(
+                        row_height * launcher_config.MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR)))
                     widget.setFont(font)
                     self._apply_room_combo_metrics(widget, metrics, row_height)
                     widget.setFixedHeight(row_height)
@@ -960,25 +963,36 @@ class MultiPlayerWindow(QWidget):
         """Make room combo boxes obey their grid cell instead of stock QSS."""
         if combo is None:
             return
-        font_size = metrics.scaled_font(10)
+        font_size = metrics.scaled_font(
+            launcher_config.MULTIPLAYER_ROOM_FILTER_COMBO_FONT_SIZE)
         font_rule = '%.6fpt' % font_size
         if row_height is not None:
-            font_rule = '%dpx' % max(1, round(row_height * 0.42))
+            font_rule = '%dpx' % max(1, round(
+                row_height * launcher_config.MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR))
         icon_h = metrics.scaled_size(30)
         icon_w = metrics.scaled_size(48)
         arrow = metrics.scaled_size(12)
-        if row_height is not None:
-            icon_h = max(1, row_height - 2)
+        effective_height = row_height
+        if effective_height is None:
+            # Map filters are laid out outside the player grid. Use their
+            # polished control height so their arrow has the same proportion
+            # as the player/country combos instead of a fixed 12px icon.
+            effective_height = max(combo.height(), combo.sizeHint().height())
+        if effective_height > 0:
+            icon_h = max(1, effective_height - 2)
             icon_w = max(1, round(icon_h * 1.6))
-            arrow = max(1, row_height - 4)
+            arrow = max(1, effective_height - 4)
         combo.setIconSize(QSize(icon_w, icon_h))
         append_metric_stylesheet(
             combo, 'multiplayer-combo-metrics',
             'QComboBox { min-height: 0px; padding: 0px; font-size: %s; }'
             ' QComboBox::drop-down { width: %dpx; }'
-            ' QComboBox::down-arrow { width: %dpx; height: %dpx; }'
+            ' QComboBox::down-arrow { width: %dpx; height: %dpx; '
+            'position: relative; left: %dpx; }'
             ' QComboBox QAbstractItemView { font-size: %s; }' %
-            (font_rule, max(1, arrow + 4), arrow, arrow, font_rule))
+            (font_rule, max(1, arrow + 4), arrow, arrow,
+             metrics.scaled_spacing(launcher_config.MULTIPLAYER_ROOM_COMBO_ARROW_RIGHT_OFFSET),
+             font_rule))
         combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
 
     def _set_ready_button_style(self, ready):

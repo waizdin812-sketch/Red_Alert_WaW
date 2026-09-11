@@ -133,3 +133,29 @@ def test_today_flags_use_configured_base_dimensions(app, factor):
         assert flag.maximumHeight() == metrics.scaled_size(BASE_TODAY_FLAG_H)
         assert flag.maximumWidth() == metrics.scaled_size(BASE_TODAY_FLAG_W)
     window.close()
+
+
+def test_today_country_names_do_not_overlap_flags_at_default_1080p_window(app):
+    """The half-screen launcher geometry on 1920x1080 is about 964x610."""
+    from launcher_lib.ui.demo128 import Ui_MainWindow
+    from launcher_lib.ui.today_page import TodayPageController
+
+    window = QtWidgets.QMainWindow()
+    ui = Ui_MainWindow()
+    ui.setupUi(window)
+    controller = TodayPageController(ui)
+    metrics = ThemeMetrics(VisualScale(1080))
+    controller.apply_visual_metrics(metrics)
+    controller.relayout_for_size(QtCore.QSize(722, 572))
+
+    ui.tabWidget.setCurrentWidget(ui.tab_4)
+    window.resize(964, 610)
+    window.show()
+    app.processEvents()
+
+    for flag, country_name in (
+            (ui.graphicsView, ui.label_19),
+            (ui.graphicsView_2, ui.label_21)):
+        assert country_name.geometry().top() > flag.geometry().bottom()
+        assert country_name.height() >= country_name.sizeHint().height()
+    window.close()
