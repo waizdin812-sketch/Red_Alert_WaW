@@ -32,11 +32,11 @@ MULTIPLAYER_ROOM_MAP_LIST_FONT_SIZE = 12
 
 # 地图列表行与行之间的上下间距（逻辑像素，随 UI 缩放，经 QListView::setSpacing 生效）。
 # 值越大，列表行间距越大（相邻两行之间的实际空隙约为该值的 2 倍）。
-MULTIPLAYER_ROOM_MAP_LIST_ROW_SPACING = 4
+MULTIPLAYER_ROOM_MAP_LIST_ROW_SPACING = 0
 
 # 房间左侧“选择地图”区块与下方“聊天”区块的垂直高度比例（0 < ratio < 1）。
 # 0.5 = 上下各占一半（默认）；0.6 = 地图占 60%、聊天占 40%。
-MULTIPLAYER_ROOM_LEFT_SPLIT_MAP_RATIO = 0.5
+MULTIPLAYER_ROOM_LEFT_SPLIT_MAP_RATIO = 0.65
 
 # 国家列 combo 下拉菜单每项的上下内边距（逻辑像素，随 UI 缩放）。
 # 值越小，下拉列表中每一项的上下间距越小（默认模板为 4，改为 1 后明显更紧凑）。
@@ -45,7 +45,7 @@ MULTIPLAYER_ROOM_COUNTRY_COMBO_ITEM_PADDING = 0
 # 状态列对勾：纯文字字符（无边框），字符与字号均可自定义。
 # 可换用 '✓'、'☑'、'✅' 等；字号（pt）随窗口高度等比缩放。
 MULTIPLAYER_ROOM_STATUS_CHECK_CHAR = '✔'
-MULTIPLAYER_ROOM_STATUS_CHECK_FONT_SIZE = 12
+MULTIPLAYER_ROOM_STATUS_CHECK_FONT_SIZE = 10
 
 # 玩家表格前 5 个 combo 列的宽度比例：玩家 / 国家 / 颜色 / 小队 / 位置。
 # 状态、CPU、延迟三列不在此列中，保持各自固定宽度。
