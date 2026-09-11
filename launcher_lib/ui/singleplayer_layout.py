@@ -94,17 +94,32 @@ def _layout(page, size):
         right_width / config.SINGLEPLAYER_FONT_WIDTH_DIVISOR)))
     title = max(1, pixels + config.SINGLEPLAYER_GROUP_TITLE_OFFSET)
 
+    # “选择地图”与“玩家与AI配置”标题字号由 config 控制（pt），
+    # 按基准画布 96dpi 换算成逻辑像素，并随窗口高度同比缩放。
+    def _title_px(base_pt):
+        return max(1, round(float(base_pt) * 4.0 / 3.0
+                            * height / config.LAUNCHER_BASE_HEIGHT))
+    map_title_px = _title_px(config.MAP_SECTION_TITLE_FONT_SIZE)
+    config_title_px = _title_px(config.CONFIG_SECTION_TITLE_FONT_SIZE)
+
     page._configuration_page.layout().setContentsMargins(margin, margin, margin, margin)
     for layout in page._config_group.findChildren(QtWidgets.QLayout):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(gap)
         layout.setSizeConstraint(QtWidgets.QLayout.SetNoConstraint)
     page._right_layout.setSpacing(gap)
-    for group in (page._config_group, page._preview_group):
+    # 预览分组标题保持自适应；玩家配置分组标题字号由 config 控制。
+    for group in (page._preview_group,):
         _font(group, title)
         _rule(group, f'QGroupBox {{ font-size: {title}px; margin-top: {title + 2}px; padding-top: 0px; }}')
         group.layout().setContentsMargins(gap, gap, gap, gap)
         group.layout().setSizeConstraint(QtWidgets.QLayout.SetNoConstraint)
+    _font(page._config_group, config_title_px)
+    _rule(page._config_group,
+          f'QGroupBox {{ font-size: {config_title_px}px; '
+          f'margin-top: {config_title_px + 2}px; padding-top: 0px; }}')
+    page._config_group.layout().setContentsMargins(gap, gap, gap, gap)
+    page._config_group.layout().setSizeConstraint(QtWidgets.QLayout.SetNoConstraint)
     page._config_group.setFixedHeight(settings_height)
     page._preview_group.setMinimumHeight(0)
 
@@ -175,8 +190,15 @@ def _layout(page, size):
     # Use the same adaptive font baseline as the participant/country controls
     # so the map labels, filters and random toggle do not appear oversized.
     outer_font = pixels
+    map_title = getattr(page, 'map_title_label', None)
     for label in page._map_column.findChildren(QtWidgets.QLabel):
+        if label is map_title:
+            continue
         _font(label, outer_font)
+    # “选择地图”标题字号由 config 控制，跳过上面的统一适配字体。
+    if map_title is not None:
+        _font(map_title, map_title_px)
+        _rule(map_title, f'QLabel {{ font-size: {map_title_px}px; }}')
     for layout in page._map_column.findChildren(QtWidgets.QLayout):
         layout.setSpacing(gap)
     # Match the country configuration combo height and icon scale. Using the

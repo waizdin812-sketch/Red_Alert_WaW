@@ -54,6 +54,8 @@ from launcher_lib.core.config import (
     SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN,
     SINGLEPLAYER_ACTION_BUTTON_SPACING,
     SINGLEPLAYER_ACTION_BUTTON_RIGHT_MARGIN,
+    MAP_SECTION_TITLE_FONT_SIZE,
+    CONFIG_SECTION_TITLE_FONT_SIZE,
 )
 from launcher_lib.core.singleplayer_slots import (
     _ai_house_numbers,
@@ -1530,7 +1532,8 @@ class SinglePlayerWindow(QWidget):
         left_layout.setContentsMargins(0, 0, 0, 0)
 
         map_label = QLabel("选择地图")
-        map_label.setFont(QFont("SimSun", 13, QFont.Bold))
+        self.map_title_label = map_label
+        map_label.setFont(QFont("SimSun", MAP_SECTION_TITLE_FONT_SIZE, QFont.Bold))
         map_label.setStyleSheet("color: #FFD400; margin-bottom: 5px;")
         # 模式筛选下拉（位于地图列表上方）
         self.mode_filter_combo = SoundComboBox()
@@ -1670,7 +1673,7 @@ class SinglePlayerWindow(QWidget):
         # ------ 右上：玩家和AI配置 ------
         config_group = QGroupBox("玩家与AI配置")
         self._config_group = config_group
-        config_group.setFont(QFont("SimSun", 12, QFont.Bold))
+        config_group.setFont(QFont("SimSun", CONFIG_SECTION_TITLE_FONT_SIZE, QFont.Bold))
         config_group.setStyleSheet("""
             QGroupBox {
                 border: 1px solid #550000;

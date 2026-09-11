@@ -56,6 +56,8 @@ from launcher_lib.core.config import (
     MIX_UI_SOUND_FALLBACK_FILES,
     MIX_UI_SOUND_NAMES,
     MULTIPLAYER_PING_INTERVAL_MS,
+    MAP_SECTION_TITLE_FONT_SIZE,
+    CONFIG_SECTION_TITLE_FONT_SIZE,
 )
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, draw_waypoints_on_full_map
@@ -836,11 +838,25 @@ class MultiPlayerWindow(QWidget):
             for sections in room_page.findChildren(ResponsiveSections):
                 sections.apply_visual_metrics(metrics)
                 sections.reflow()
+            # “选择地图”与“玩家与AI配置”标题字号由 config 控制，
+            # 其余房间内 label 仍统一按 10pt 基准缩放。
+            title_labels = (
+                (getattr(self, '_room_map_title_label', None),
+                 launcher_config.MAP_SECTION_TITLE_FONT_SIZE),
+                (getattr(self, '_room_config_title_label', None),
+                 launcher_config.CONFIG_SECTION_TITLE_FONT_SIZE),
+            )
             for label in room_page.findChildren(QLabel):
                 if label in (self._speed_label, self._funds_label, self._troops_label):
                     continue
+                if any(label is title_label for title_label, _ in title_labels):
+                    continue
                 append_metric_stylesheet(label, 'room-label-metrics',
                     'QLabel { font-size: %.6fpt; }' % metrics.scaled_font(10))
+            for title_label, base_pt in title_labels:
+                if title_label is not None:
+                    append_metric_stylesheet(title_label, 'room-title-metrics',
+                        'QLabel { font-size: %.6fpt; }' % metrics.scaled_font(base_pt))
             for name in ('_btn_room_send', '_btn_ready', '_btn_start_game', '_btn_leave_room'):
                 button = getattr(self, name, None)
                 if button is not None:
@@ -1606,7 +1622,8 @@ class MultiPlayerWindow(QWidget):
             0, launcher_config.MULTIPLAYER_ROOM_LEFT_TOP_MARGIN, 0, 0)
 
         map_label = QLabel("选择地图")
-        map_label.setFont(QFont(LAUNCHER_LABEL_FONT, 13, QFont.Bold))
+        self._room_map_title_label = map_label
+        map_label.setFont(QFont(LAUNCHER_LABEL_FONT, MAP_SECTION_TITLE_FONT_SIZE, QFont.Bold))
         map_label.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR}; margin-bottom: 5px;")
         left_layout.addWidget(map_label)
 
@@ -1760,7 +1777,8 @@ class MultiPlayerWindow(QWidget):
         config_header = QHBoxLayout(config_header_widget)
         config_header.setContentsMargins(0, 0, 0, 0)
         config_title = QLabel("玩家与AI配置")
-        config_title.setFont(QFont(LAUNCHER_LABEL_FONT, 13, QFont.Bold))
+        self._room_config_title_label = config_title
+        config_title.setFont(QFont(LAUNCHER_LABEL_FONT, CONFIG_SECTION_TITLE_FONT_SIZE, QFont.Bold))
         config_title.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
         config_header.addWidget(config_title)
         config_header.addStretch()

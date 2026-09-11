@@ -23,6 +23,13 @@ MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR = 0.6  # 表格 combo 字号相对行高�
 MULTIPLAYER_ROOM_FILTER_COMBO_FONT_SIZE = 12  # 地图筛选 combo 基准字号（pt）
 MULTIPLAYER_ROOM_COMBO_ARROW_RIGHT_OFFSET = 3  # 箭头向右偏移（逻辑像素，随 UI 缩放）
 
+# “选择地图”与“玩家与AI配置”两个分区标题的字号（pt，基准画布 1366x864）。
+# 增大这两个值即可放大对应标题文字；单人/多人房间页面共用。
+# 实际渲染尺寸会随窗口高度等比缩放（与其它控件一致），所以改小窗口时
+# 标题也会同比缩小。改完需要重启启动器才能生效。
+MAP_SECTION_TITLE_FONT_SIZE = 15  # “选择地图”标题字号
+CONFIG_SECTION_TITLE_FONT_SIZE = 15  # “玩家与AI配置”标题字号
+
 
 # 单人游戏页面视觉调试参数（逻辑像素/比例）。修改这些值即可快速调整布局。
 SINGLEPLAYER_MAP_WIDTH_RATIO = 0.25 # 单人游戏主页面分区比例（0 < ratio < 1）。右侧高度不含底部操作栏。
