@@ -90,22 +90,35 @@ QComboBox QAbstractItemView::item:selected {
 QToolButton {
     font: 11pt "Microsoft YaHei";
     color: #e8e0d8;
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 rgba(255,255,255,0.10), stop:1 rgba(255,255,255,0.04));
-    border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 9px;
-    padding: 5px;
+    border-radius: 0px;
+    padding: 0px;
 }
-QToolButton:hover {
-    color: #FFFFFF;
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 rgba(220,50,50,0.75), stop:1 rgba(160,20,20,0.75));
-    border: 1px solid rgba(255,100,100,0.55);
+QToolButton[faction="allied"] {
+    background-color: #1952A0;
+    border: none;
+}
+QToolButton[faction="allied"]:hover {
+    background-color: #2878E1;
+    border-color: #2878E1;
+}
+QToolButton[faction="soviet"] {
+    background-color: #961C1C;
+    border: none;
+}
+QToolButton[faction="soviet"]:hover {
+    background-color: #DC2A2A;
+    border-color: #DC2A2A;
+}
+QToolButton[faction="yuri"] {
+    background-color: #692A91;
+    border: none;
+}
+QToolButton[faction="yuri"]:hover {
+    background-color: #9B41CD;
+    border-color: #9B41CD;
 }
 QToolButton:pressed {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 rgba(180,20,20,0.9), stop:1 rgba(120,10,10,0.9));
-    border: 1px solid rgba(255,80,80,0.7);
+    border: none;
 }
 """
 
@@ -126,6 +139,20 @@ def _database_background_path(root):
 
 def _tokens(value):
     return [x.strip().lower() for x in re.split(r'[, ]+', value or '') if x.strip()]
+
+
+def country_faction(rules, country):
+    """Return the visual faction for a country from the rules [Sides] map."""
+    country = str(country or '').lower()
+    aliases = {
+        'gdi': 'allied', 'allied': 'allied', 'allies': 'allied',
+        'nod': 'soviet', 'soviet': 'soviet',
+        'thirdside': 'yuri', 'yuri': 'yuri',
+    }
+    for side, countries in rules.get('sides', {}).items():
+        if country in _tokens(countries):
+            return aliases.get(str(side).lower(), 'allied')
+    return aliases.get(country, 'allied')
 
 
 def load_csf(path):
@@ -345,7 +372,10 @@ class TechTreeWindow(QMainWindow):
         root = QVBoxLayout(self.backdrop)
         root.setContentsMargins(18, 14, 18, 18)
         self.pages = QStackedWidget(); root.addWidget(self.pages)
-        self.tree_page = QWidget(); tree_root = QVBoxLayout(self.tree_page)
+        self.tree_page = QWidget()
+        self.tree_page.setAttribute(Qt.WA_StyledBackground, True)
+        self.tree_page.setStyleSheet('background: transparent;')
+        tree_root = QVBoxLayout(self.tree_page)
         top = QHBoxLayout()
         title = QLabel('国家科技树')
         title.setObjectName('PageTitle')
@@ -370,7 +400,14 @@ class TechTreeWindow(QMainWindow):
         top.addWidget(self.unit_count)
         tree_root.addLayout(top)
         self.scroll = QScrollArea(); self.scroll.setWidgetResizable(True); self.scroll.setFrameShape(QScrollArea.NoFrame)
-        self.canvas = QWidget(); self.grid = QGridLayout(self.canvas); self.grid.setSpacing(8)
+        self.scroll.setStyleSheet('QScrollArea { background: transparent; border: 0; }'
+                                  'QScrollArea > QWidget > QWidget { background: transparent; }')
+        self.scroll.viewport().setAttribute(Qt.WA_StyledBackground, True)
+        self.scroll.viewport().setStyleSheet('background: transparent;')
+        self.canvas = QWidget()
+        self.canvas.setAttribute(Qt.WA_StyledBackground, True)
+        self.canvas.setStyleSheet('background: transparent;')
+        self.grid = QGridLayout(self.canvas); self.grid.setSpacing(8)
         self.scroll.setWidget(self.canvas); tree_root.addWidget(self.scroll)
         self._tree = None
         self._per_row = 0
@@ -382,6 +419,7 @@ class TechTreeWindow(QMainWindow):
 
     def render(self, country):
         country = self.country.currentData() or country
+        self._current_faction = country_faction(self.rules, country)
         if hasattr(self, 'tree_page'):
             self.pages.setCurrentWidget(self.tree_page)
         flag = Path(self.flags or '') / f'{self.country.currentText()}_large.png'
@@ -406,13 +444,42 @@ class TechTreeWindow(QMainWindow):
     def _node_width():
         return max(1, round(NODE_ICON_W * NODE_TILE_SCALE))
 
+    @staticmethod
+    def _node_height():
+        return max(1, round(NODE_ICON_H * (NODE_TILE_SCALE + 0.15)))
+
+    @staticmethod
+    def _node_radius():
+        return max(1, round(NODE_ICON_W * 0.05))
+
     def _make_node(self, uid, name):
         node = QToolButton()
-        node.setText(name)
+        faction = getattr(self, '_current_faction', 'allied')
+        node.setProperty('faction', faction)
+        # Keep the fill on the button itself.  An inline rule also wins over
+        # the database page's generic QToolButton rules when embedded.
+        colors = {
+            'allied': ('#1952A0', '#2878E1'),
+            'soviet': ('#961C1C', '#DC2A2A'),
+            'yuri': ('#692A91', '#9B41CD'),
+        }
+        normal, hover = colors.get(faction, colors['allied'])
+        radius = self._node_radius()
+        node.setStyleSheet(
+            'QToolButton { background-color: %s; border: none; '
+            'border-radius: %dpx; padding: 1px; } '
+            'QToolButton:hover { background-color: %s; border: none; '
+            'border-radius: %dpx; } '
+            'QToolButton:pressed { border: none; border-radius: %dpx; }'
+            % (normal, radius, hover, radius, radius)
+        )
+        # The tree is an icon-only overview; keep the name available via the
+        # tooltip without letting button text change the tile geometry.
+        node.setText('')
         node.setToolTip('%s [%s]' % (name, uid))
-        node.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
+        node.setToolButtonStyle(Qt.ToolButtonIconOnly)
         node.setFixedWidth(self._node_width())
-        node.setMinimumHeight(64)
+        node.setFixedHeight(self._node_height())
         node.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         node.setIconSize(QSize(NODE_ICON_W, NODE_ICON_H))
         pix = self.icon_loader(uid) if self.icon_loader else None
@@ -430,6 +497,8 @@ class TechTreeWindow(QMainWindow):
     def _build_panel(self, units):
         per_row = self._per_row
         panel = QWidget()
+        panel.setAttribute(Qt.WA_StyledBackground, True)
+        panel.setStyleSheet('background: transparent;')
         outer = QVBoxLayout(panel)
         outer.setContentsMargins(2, 2, 2, 2)
         outer.setSpacing(5)
