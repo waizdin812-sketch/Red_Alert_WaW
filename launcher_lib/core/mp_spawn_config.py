@@ -24,8 +24,9 @@ def _decode_ini(data):
     return data.decode('latin-1'), 'latin-1'
 
 
-def apply_map_directives(map_bytes, auto_repair=False, pve_mode=False):
-    if not auto_repair and not pve_mode:
+def apply_map_directives(map_bytes, auto_repair=False, pve_mode=False, mode_ini_bytes=None):
+    """Apply map edits and embed the selected multiplayer mode rules."""
+    if not auto_repair and mode_ini_bytes is None and not pve_mode:
         return map_bytes
     text, encoding = _decode_ini(map_bytes)
     if auto_repair:
@@ -42,10 +43,10 @@ def apply_map_directives(map_bytes, auto_repair=False, pve_mode=False):
             text = text[:start] + section + text[end:]
         else:
             text = text.rstrip() + '\n\n[IQ]\nRepairSell=0\n'
-    if pve_mode:
-        for section in ('MAPPVE1', 'MAPPVE2', 'MAPPVE3'):
-            if not re.search(rf'(?im)^\s*\[{section}\]\s*$', text):
-                text = text.rstrip() + f'\n\n[{section}]\nAIBuildThis=yes\n'
+    if mode_ini_bytes is not None:
+        mode_text, _ = _decode_ini(mode_ini_bytes)
+        if mode_text.strip():
+            text = text.rstrip() + '\n\n' + mode_text.strip() + '\n'
     return text.encode(encoding)
 
 

@@ -17,6 +17,7 @@ Ares/small_Ares/build.log
 /src
 /Taunts
 /WinIPBroadcast
+/extracted_mix
 *.mix
 *.vxl
 *.map

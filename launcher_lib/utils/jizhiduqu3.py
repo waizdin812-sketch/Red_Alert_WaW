@@ -1419,7 +1419,8 @@ class GameMemoryReader:
 
     def get_current_game_info_v2(self, name_mapping=None,
                                  rulesmd_value=None, artmd_value=None,
-                                 direct_kill_hook=None):
+                                 direct_kill_hook=None, kill_monitor=None,
+                                 death_hook=None):
         """获取当前时刻的游戏快照
         
         返回当前时间点下场上所有单位的实时状态，包括血量、星级、击杀价值等。

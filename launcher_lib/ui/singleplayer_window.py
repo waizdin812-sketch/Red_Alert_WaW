@@ -2773,24 +2773,27 @@ class SinglePlayerWindow(QWidget):
                 continue
         return None, None
 
-    def _write_spawn_map(self, section_name, enable_auto_repair, pve_match=False):
-        """Copy the selected map to spawnmap.ini and apply PVE AI build rules."""
+    def _write_spawn_map(self, section_name, enable_auto_repair, mode_ini_file=None):
+        """Copy the selected map and mode rules to spawnmap.ini."""
         map_data, map_ext = self._read_map_data(section_name)
         if not map_data:
             raise FileNotFoundError(f'未找到地图文件: {section_name}.yrm/.map')
 
         out_path = os.path.join(os.getcwd(), 'spawnmap.ini')
-        if enable_auto_repair or pve_match:
+        mode_ini_bytes = None
+        if mode_ini_file and self.mix99:
+            try:
+                mode_ini_bytes = self.mix99.extract_raw(mode_ini_file)
+            except (KeyError, AttributeError):
+                logging.warning('[SinglePlayerWindow] mode INI not found in mix99: %s', mode_ini_file)
+        if enable_auto_repair or mode_ini_bytes is not None:
             text, encoding = _decode_ini_bytes(map_data)
             if enable_auto_repair:
                 text = _set_ini_value(text, 'IQ', 'RepairSell', '0')
-            if pve_match:
-                # PVE match mode enables these flag buildings for AI through
-                # the mode INI.  Keep the sections in the scenario itself so
-                # direct -SPAWN launches receive the same rules as menu games.
-                for section in ('MAPPVE1', 'MAPPVE2', 'MAPPVE3'):
-                    if not re.search(rf'(?im)^\s*\[{re.escape(section)}\]\s*$', text):
-                        text = text.rstrip() + f'\n\n[{section}]\nAIBuildThis=yes\n'
+            if mode_ini_bytes is not None:
+                mode_text, _ = _decode_ini_bytes(mode_ini_bytes)
+                if mode_text.strip():
+                    text = text.rstrip() + '\n\n' + mode_text.strip() + '\n'
             with open(out_path, 'w', encoding=encoding, newline='') as f:
                 f.write(text)
         else:
@@ -3914,8 +3917,6 @@ class SinglePlayerWindow(QWidget):
             # GameMode 23 is the PVE match mode.  Its flag buildings are
             # normally enabled by the menu-selected mode INI; direct SPAWN
             # launches need the same sections embedded in the map.
-            pve_match = str(self.mode_filter_combo.currentData() or '') == '23'
-            self._write_spawn_map(mapid, auto_repair, pve_match=pve_match)
             lines.append('Scenario=spawnmap.ini')
             # UIGameMode 根据当前选择的模式动态设置
             current_mode_id_for_ui = self.mode_filter_combo.currentData()
@@ -3970,6 +3971,7 @@ class SinglePlayerWindow(QWidget):
             mode_ini_file = ''
             if current_mode_id and current_mode_id in self.battle_modes:
                 mode_ini_file = self.battle_modes[current_mode_id].get('ini_file', '')
+            self._write_spawn_map(mapid, auto_repair, mode_ini_file=mode_ini_file)
 
             defaults = [
                 f'ShortGame={short_game}',

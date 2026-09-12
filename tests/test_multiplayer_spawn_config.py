@@ -18,16 +18,24 @@ def parse_ini(content):
 
 
 class MultiplayerMapDirectiveTests(unittest.TestCase):
-    def test_applies_auto_repair_and_pve_sections_without_duplication(self):
+    def test_applies_auto_repair_and_mode_rules_without_synthetic_pve_sections(self):
         source = b'[IQ]\r\nRepairSell=1\r\n\r\n[MAPPVE1]\r\nAIBuildThis=yes\r\n'
+        mode = b'[General]\r\nTeamDelays=600,1000,1000\r\n'
 
-        result = apply_map_directives(source, auto_repair=True, pve_mode=True)
+        result = apply_map_directives(source, auto_repair=True, mode_ini_bytes=mode)
         text = result.decode('utf-8')
 
         self.assertIn('RepairSell=0', text)
         self.assertEqual(1, text.count('[MAPPVE1]'))
-        self.assertIn('[MAPPVE2]', text)
-        self.assertIn('[MAPPVE3]', text)
+        self.assertIn('[General]', text)
+        self.assertIn('TeamDelays=600,1000,1000', text)
+
+    def test_pve_mode_does_not_create_flag_sections(self):
+        result = apply_map_directives(b'[Header]\n', pve_mode=True)
+        text = result.decode('utf-8')
+        self.assertNotIn('[MAPPVE1]', text)
+        self.assertNotIn('[MAPPVE2]', text)
+        self.assertNotIn('[MAPPVE3]', text)
 
     def test_preserves_unmodified_map_bytes(self):
         source = b'\x00\xffbinary-map-data'

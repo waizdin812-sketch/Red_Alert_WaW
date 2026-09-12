@@ -2947,7 +2947,7 @@ class MultiPlayerWindow(QWidget):
                 map_path = self._write_multiplayer_spawn_map(
                     map_directives.get('map_section', ''),
                     bool(map_directives.get('auto_repair', False)),
-                    bool(map_directives.get('pve_mode', False)),
+                    map_directives.get('mode_ini_file'),
                 )
                 with open(map_path, 'rb') as stream:
                     local_hash = hashlib.sha256(stream.read()).hexdigest()
@@ -4589,7 +4589,7 @@ class MultiPlayerWindow(QWidget):
         map_directives = {
             'map_section': map_entry.get('section', ''),
             'auto_repair': bool(self._option_checks.get('自动维修建筑') and self._option_checks['自动维修建筑'].isChecked()),
-            'pve_mode': str(self._room_mode_combo.currentData() or '') == '23',
+            'mode_ini_file': self.battle_modes.get(self._room_mode_combo.currentData(), {}).get('ini_file', ''),
         }
         try:
             with open(os.path.join(os.getcwd(), 'spawnmap.ini'), 'rb') as stream:
@@ -4685,7 +4685,7 @@ class MultiPlayerWindow(QWidget):
         self._pending_game_id = None
         QTimer.singleShot(2000, self._start_game_process_monitor)
 
-    def _write_multiplayer_spawn_map(self, map_section, auto_repair=False, pve_mode=False):
+    def _write_multiplayer_spawn_map(self, map_section, auto_repair=False, mode_ini_file=None):
         """Build the local spawnmap.ini from the installed map package."""
         if not map_section:
             raise ValueError('缺少地图标识')
@@ -4703,7 +4703,13 @@ class MultiPlayerWindow(QWidget):
                 raise FileNotFoundError(f'未找到地图文件: {map_section}.map/.yrm')
             raw = mix_maps.read(entry)
             out_path = os.path.join(os.getcwd(), 'spawnmap.ini')
-            output = apply_map_directives(raw, auto_repair, pve_mode)
+            mode_ini_bytes = None
+            if mode_ini_file and self.mix99:
+                try:
+                    mode_ini_bytes = self.mix99.extract_raw(mode_ini_file)
+                except (KeyError, AttributeError):
+                    logging.warning('[MultiPlayerWindow] mode INI not found in mix99: %s', mode_ini_file)
+            output = apply_map_directives(raw, auto_repair, mode_ini_bytes=mode_ini_bytes)
             with open(out_path, 'wb') as stream:
                 stream.write(output)
             return out_path
@@ -4750,11 +4756,10 @@ class MultiPlayerWindow(QWidget):
             map_section = map_entry['section']
             map_name = map_entry['name']
 
-            # Multiplayer normally loads the map directly from MIX.  Create a
-            # local override for PVE match mode so the scenario contains the
-            # same AI flag-building rules as a menu-launched game.
+            # Multiplayer normally loads the map directly from MIX. Create a
+            # local override containing the selected mode rules.
             auto_repair = bool(cb.get('自动维修建筑') and cb['自动维修建筑'].isChecked())
-            self._write_multiplayer_spawn_map(map_section, auto_repair, game_mode_val == 23)
+            self._write_multiplayer_spawn_map(map_section, auto_repair, mode_ini_file)
 
             participant_configs = [info.get('config', {}) for _, info in players_ordered] + active_ai
 
@@ -5020,7 +5025,7 @@ class MultiPlayerWindow(QWidget):
             self._write_multiplayer_spawn_map(
                 spawn_settings['map_section'],
                 self._checked_option(options, '自动维修建筑') == 'True',
-                spawn_settings['game_mode'] == 23,
+                spawn_settings['mode_ini_file'],
             )
             country_ids = {
                 name: int(info.get('id', 0))
