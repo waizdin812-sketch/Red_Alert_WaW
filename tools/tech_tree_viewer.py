@@ -42,6 +42,9 @@ LEVELS = ('T1', 'T2', 'T3', 'T4', 'T5')
 NODE_MIN_W = 150
 NODE_SPACING = 5
 LABEL_COL_W = 60
+NODE_ICON_W = 64
+NODE_ICON_H = 48
+NODE_TILE_SCALE = 1.05
 
 # 与 WAW 数据库页同主题的补充样式：覆盖 STYLESHEET 未覆盖的
 # QToolButton（科技树节点）、QComboBox（国家选择）。
@@ -286,6 +289,8 @@ class DatabaseDetailPage(QWidget):
         root.addLayout(self.body)
         self.scroll = QScrollArea()
         self.scroll.setWidgetResizable(True)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         self.card = UnitAttributeCard()
         from launcher_lib.ui.tech_tree_media import UnitMediaPanel
         self.media = UnitMediaPanel()
@@ -347,7 +352,8 @@ class TechTreeWindow(QMainWindow):
         top.addWidget(title)
         top.addStretch()
         self.country = QComboBox()
-        self.country.setMinimumWidth(190)
+        self.country.setMinimumWidth(0)
+        self.country.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         countries = [str(v) for v in rules.get('countries', {}).values()]
         countries = [c for c in countries if c.lower() not in ('neutral', 'special')]
         for cid in countries or ['allied']:
@@ -356,7 +362,8 @@ class TechTreeWindow(QMainWindow):
         self.country.currentTextChanged.connect(self.render)
         top.addWidget(self.country)
         self.search = UnitSearchPanel(self.unit_index, '搜索单位名称或 ID')
-        self.search.setMinimumWidth(260)
+        self.search.setMinimumWidth(0)
+        self.search.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.search.unitSelected.connect(self.open_detail)
         top.addWidget(self.search)
         self.unit_count = QLabel()
@@ -392,16 +399,22 @@ class TechTreeWindow(QMainWindow):
     def _compute_per_row(self):
         spacing = self.grid.horizontalSpacing()
         col_w = (self._viewport_width() - LABEL_COL_W - 5 * spacing) / 5.0
-        return max(1, int((col_w + NODE_SPACING) / (NODE_MIN_W + NODE_SPACING)))
+        tile_w = self._node_width()
+        return max(1, int((col_w + NODE_SPACING) / (tile_w + NODE_SPACING)))
+
+    @staticmethod
+    def _node_width():
+        return max(1, round(NODE_ICON_W * NODE_TILE_SCALE))
 
     def _make_node(self, uid, name):
         node = QToolButton()
         node.setText(name)
         node.setToolTip('%s [%s]' % (name, uid))
         node.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
-        node.setMinimumSize(NODE_MIN_W, 86)
-        node.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        node.setIconSize(QSize(60, 48))
+        node.setFixedWidth(self._node_width())
+        node.setMinimumHeight(64)
+        node.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        node.setIconSize(QSize(NODE_ICON_W, NODE_ICON_H))
         pix = self.icon_loader(uid) if self.icon_loader else None
         if self.icons:
             for suffix in ('.png', '.jpg', '.webp'):
@@ -425,7 +438,7 @@ class TechTreeWindow(QMainWindow):
             row_layout = QHBoxLayout()
             row_layout.setSpacing(NODE_SPACING)
             for uid, name, _ in row_items:
-                row_layout.addWidget(self._make_node(uid, name))
+                row_layout.addWidget(self._make_node(uid, name), 0, Qt.AlignLeft)
             if len(row_items) < per_row:
                 row_layout.addStretch()
             outer.addLayout(row_layout)
@@ -462,7 +475,7 @@ class TechTreeWindow(QMainWindow):
         """Embedding hook used by the launcher's shared visual metrics."""
         self._theme_metrics = metrics
         font = self.font(); font.setPointSizeF(metrics.scaled_font(10)); self.setFont(font)
-        self.country.setMinimumWidth(metrics.scaled_size(190))
+        self._country_preferred_width = metrics.scaled_size(190)
         self.country.setMinimumHeight(metrics.scaled_size(34))
         self.grid.setHorizontalSpacing(metrics.scaled_spacing(8))
         self.grid.setVerticalSpacing(metrics.scaled_spacing(8))
@@ -473,7 +486,24 @@ class TechTreeWindow(QMainWindow):
         """Embedding hook: layout changes, dimensions never get recursively scaled."""
         self.detail.body.setDirection(
             QBoxLayout.TopToBottom if size.width() < 760 else QBoxLayout.LeftToRight)
+        self._relayout_toolbar(size.width())
         QTimer.singleShot(0, self._maybe_relayout_tree)
+
+    def _relayout_toolbar(self, width):
+        """Stack toolbar controls before they force horizontal overflow."""
+        layout = self.tree_page.layout()
+        top = layout.itemAt(0).layout() if layout and layout.count() else None
+        if top is None:
+            return
+        direction = QBoxLayout.TopToBottom if width < 760 else QBoxLayout.LeftToRight
+        if top.direction() != direction:
+            top.setDirection(direction)
+        if direction == QBoxLayout.TopToBottom:
+            self.country.setMinimumWidth(0)
+            self.search.setMinimumWidth(0)
+        else:
+            self.country.setMinimumWidth(getattr(self, '_country_preferred_width', 190))
+            self.search.setMinimumWidth(0)
 
     def _maybe_relayout_tree(self):
         if self._tree is None:

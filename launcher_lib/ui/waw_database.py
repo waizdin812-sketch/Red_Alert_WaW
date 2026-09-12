@@ -1903,6 +1903,7 @@ class UnitAttributeCard(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName('UnitCard')
+        self._column_min_widths = (220, 440, 0)
         self._setup_ui()
 
     def apply_visual_metrics(self, metrics):
@@ -2071,6 +2072,12 @@ class UnitAttributeCard(QFrame):
         if self._body_layout.direction() != direction:
             self._body_layout.setDirection(direction)
             self.updateGeometry()
+        # In stacked mode each section must be allowed to fit the card;
+        # retaining desktop minima would make the scroll area wider than its
+        # viewport.  Apply this every pass because theme metrics can restore
+        # minima while the direction remains unchanged.
+        for column, minimum in zip(columns, self._column_min_widths):
+            column.setMinimumWidth(0 if direction == QBoxLayout.TopToBottom else minimum)
 
     def clear(self):
         """清空所有属性显示"""
