@@ -92,6 +92,11 @@ def log_info(message, file_name=None, func_name=None, force=False):
         func_name: 函数名（可选）
         force: 是否强制记录（即使在 simple 模式下）
     """
+    # DPI/high-DPI diagnostics are intentionally silent in production logs.
+    # Keep the scaling behavior unchanged; only suppress verbose telemetry.
+    lowered_message = str(message).lower()
+    if 'highdpi' in lowered_message:
+        return
     if force or _LOGGING_LEVEL == 'detailed':
         if file_name and func_name:
             logging.info(f'[{file_name}] {func_name}: {message}')

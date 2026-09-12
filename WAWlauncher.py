@@ -2298,7 +2298,6 @@ if __name__ == '__main__':
     )
     QApplication.setAttribute(QtCore.Qt.AA_EnableHighDpiScaling, True)
     QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
-    logging.info('已启用 Qt High DPI 逻辑像素缩放和高 DPI 图片支持')
 
     app = QApplication(sys.argv)
     try:
