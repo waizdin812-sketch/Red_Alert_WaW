@@ -3023,7 +3023,7 @@ class MultiPlayerWindow(QWidget):
             return ensure_jump_patched(exe_path, user_config, parent_widget=self)
         except Exception as e:
             logging.error(f'[MultiPlayerWindow] 检查跳过菜单补丁失败: {e}')
-            return True  # 检查异常时保守放行
+            return False
 
     def _on_kicked(self, reason):
         """被踢出"""

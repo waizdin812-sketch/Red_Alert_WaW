@@ -119,11 +119,13 @@ class InitThread(QThread):
 
         # ---- 检测 gamemd.exe 是否为跳过菜单版本，同步到 np2_jump 配置 ----
         try:
-            from launcher_lib.core.gamemd_patch import is_jump_version
+            from launcher_lib.core.gamemd_patch import is_jump_version, is_deterministic_rng_version
             game_root = getattr(window, 'realpath', None) or os.getcwd()
             exe_path = os.path.join(game_root, window.paths.gamemd_exe)
             is_jump = is_jump_version(exe_path)
+            is_rng = is_deterministic_rng_version(exe_path)
             window.user_config.set('np2_jump', is_jump)
+            window.user_config.set('deterministic_rng', is_rng)
             window.user_config.save_if_dirty()
             log_info(
                 f'[threads.py] InitThread.run: gamemd.exe 跳过菜单补丁状态 np2_jump={is_jump}',

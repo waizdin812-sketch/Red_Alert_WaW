@@ -3727,7 +3727,7 @@ class SinglePlayerWindow(QWidget):
             return ensure_jump_patched(exe_path, user_config, parent_widget=self)
         except Exception as e:
             logging.error(f'[SinglePlayerWindow] 检查跳过菜单补丁失败: {e}')
-            return True  # 检查异常时保守放行
+            return False
 
     def _pick_random_map(self):
         """根据当前随机设置，从地图列表中抽一张地图并模拟选中"""
