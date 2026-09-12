@@ -1,0 +1,71 @@
+"""Shared WAW technology stages, distinct from the engine's TechLevel number.
+
+Page references refer to doc/科技树.pdf. Gate buildings use the stage in the
+first table column, not the earlier stage at which they can be constructed.
+"""
+
+# Generic prerequisites are alternatives, not a tier assignment to every member.
+# In WAW TECH means barracks; BARRACKS/PROC/FACTORY mean war factories.
+GROUP_TIERS = dict(power='T1', tech='T1', barracks='T1', proc='T1',
+                   factory='T1', radar='T2', unitlock='T100')
+for _uid in 'garefn narefn yarefn gapile nahand yabrck gaweap naweap yaweap gayard nayard yayard'.split():
+    GROUP_TIERS[_uid] = 'T1'
+
+# (tier, PDF pages, actual rules IDs). Keep IDs here, never translated names.
+GATE_EVIDENCE = (
+    ('T1', '3,56,111', 'gacnst nacnst yacnst gapowr napowr yapowr gapile nahand yabrck gaweap naweap yaweap gayard nayard yayard'),
+    ('T1.5', '4,8,56,84,88,111', 'gadept gadeptjp nadept naup nacnhand yagrnd'),
+    ('T2', '4,8,11,15,18,22,25,28,31,35,40,44,49,52,56,111',
+     'amradr gaairc naairc frar gerr sfr danr indr ausr brar ukr japr norr canr itar frer naradr naab napsis gpad jppad rusguard tesla ivan shk v3 lthyd tthyd jihad tbomb hyd nbomb arbflag terror2 tivan sovmor latflag'),
+    ('T3', '4,8,56,111', 'gatech natech yatech gaspysat jpowr'),
+    ('T3.5', '5,8,25,57,82,89', 'garobo garobojp gaeast nanrct nanrctb'),
+    ('T4', '5,54,57,77,82,103,112', 'alliedcalab naplus uaab yrppt gaauto gatnksch1 gatnksch2 gatnksch3 gatnksch4 gatnksch5'),
+    ('T3', '53,77,102', 'eahosp eashop aaweap'),
+    ('T3', '69,70', 'aate'),
+    ('T3.5', '70,71', 'nakash'),
+    ('T1', '27,28', 'dtruckup'),
+    ('T2', '27,28', 'daatnkup'),
+    ('T3', '28,29', 'naafup rocketlup'),
+    ('T5', '5,8,12,15,19,23,25,29,33,38,41,46,50',
+     'gaorep gahigh gatimef gatemp'),
+    ('T4', '23,36', 'gainc gacamp'),
+    ('T5', '54,57,61,66,71,74,85,89,92,94,100,103,106,112,114,117',
+     'eanweap eagweap naindp naindplt natemp nadefend narepair naauto naautoall nactc yabios yafort yrcc naautok naautom naautov htnkd k234 ktiger lowewt pz38t'),
+    # British progression variants are explicitly staged on PDF p. 19.
+    ('T1', '17,19', 'ukltnkf ukpickn'),
+    ('T2', '18,19', 'ukhtnkf'),
+    ('T3', '18,19', 'ukmtnkf'),
+    # National emergency-readiness variants are not the base production gate.
+    ('T2', '22', 'gapd'),
+    ('T3', '22', 'gawd'),
+    ('T4', '23,54', 'gaad gaoild'),
+    # PDF explicitly annotates this carrier escort as moved to T3 (page 4).
+    ('T3', '4', 'nimitz'),
+)
+
+
+def build_tech_level_map(rules):
+    return dict(GROUP_TIERS, **{uid: tier for tier, _, ids in GATE_EVIDENCE
+                               for uid in ids.split()})
+
+
+def compute_tech_level(unit_id, info, rules, tiers):
+    """Resolve explicit gates or inherited prerequisites identically in both UIs."""
+    if not info or str(info.get('techlevel', '')) == '-1':
+        return ''
+
+    def resolve(uid, current, visiting):
+        if uid in tiers:
+            return tiers[uid]
+        if uid in visiting or not current:
+            return ''
+        visiting = visiting | {uid}
+        levels = [resolve(p.strip().lower(), rules.get(p.strip().lower(), {}), visiting)
+                  for p in current.get('prerequisite', '').split(',') if p.strip()]
+        known = [level for level in levels if level]
+        if known:
+            return max(known, key=lambda level: float(level[1:]))
+        # A normal available unit without a technology prerequisite is baseline.
+        return 'T1' if not current.get('prerequisite', '').strip() else ''
+
+    return resolve(str(unit_id).lower(), info, set())

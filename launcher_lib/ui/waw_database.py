@@ -8,6 +8,7 @@ import os
 import sys
 import math
 import logging
+import re
 import numpy as np
 
 try:
@@ -29,6 +30,12 @@ from PyQt5.QtGui import (
     QPixmap, QImage, QFont, QColor, QPainter, QIcon,
     QLinearGradient, QPalette, QBrush
 )
+
+
+def _tech_level_rank(value):
+    """Return a sortable number for labels such as T1.5 or T100."""
+    match = re.fullmatch(r'T(\d+(?:\.\d+)?)', str(value or '').upper())
+    return float(match.group(1)) if match else float('inf')
 
 
 try:
@@ -2246,53 +2253,8 @@ class UnitAttributeCard(QFrame):
 
     @staticmethod
     def _compute_unit_tech_level(unit_id, unit_info, rulesmd_value, tech_level_map):
-        """计算单位的正确科技等级
-        
-        规则：
-            1. 如果 techlevel == '-1'，则无法获取
-            2. 否则查看 prerequisite，从 tech_level_map 中查询等级
-            3. 如果有多个 prerequisite，取最高等级
-        
-        参数:
-            unit_id: 单位ID
-            unit_info: 单位的 rulesmd 信息字典
-            rulesmd_value: 完整的 rulesmd 字典
-            tech_level_map: {建筑ID_小写: 科技等级} 映射表
-        
-        返回:
-            str: 科技等级字符串，如 'T3'；无法获取时返回空字符串
-        """
-        if not unit_info:
-            return ''
-        
-        # 检查 techlevel 是否为 -1
-        if unit_info.get('techlevel', '') == '-1':
-            return ''
-        
-        # 读取 prerequisite 字段
-        prerequisite_str = unit_info.get('prerequisite', '')
-        if not prerequisite_str:
-            return ''
-        
-        if not tech_level_map:
-            return ''
-        
-        # 将 prerequisite 按逗号分隔成多个值
-        prerequisites = [p.strip().lower() for p in prerequisite_str.split(',') if p.strip()]
-        
-        # 从映射表中查找每个 prerequisite 对应的等级
-        tech_levels = []
-        for prereq in prerequisites:
-            if prereq in tech_level_map:
-                tech_levels.append(tech_level_map[prereq])
-        
-        # 如果有多个等级，取最高的（按 T1 < T2 < T3 < ... 的顺序）
-        if tech_levels:
-            # 排序并取最后一个（最高的）
-            sorted_levels = sorted(set(tech_levels), key=lambda x: int(x[1]))
-            return sorted_levels[-1]
-        
-        return ''
+        from launcher_lib.ui.tech_tree_tiers import compute_tech_level
+        return compute_tech_level(unit_id, unit_info, rulesmd_value, tech_level_map)
 
     def display_unit(self, unit_id, cn_name, type_key, unit_info, rulesmd_value,
                      artmd_value, csf_value, icon_pixmap=None, compare_info=None,
@@ -2737,72 +2699,8 @@ class WAWDatabaseWindow(QWidget):
         return country_map
 
     def _build_tech_level_map(self):
-        """构建科技等级映射表
-        
-        从 rulesmd 中的 PrerequisitePower/Factory/Barracks/Proc/Radar/Tech 提取
-        所有建筑的定义，建立反向映射表：{建筑ID (小写): 科技等级}
-        
-        科技等级规则：
-            - T1: PROC（盟军重工）, BARRACKS（苏联重工）, NAWEAP等重工
-            - T2: AMRADR（盟军空指部）, FRAR, GERR 等各国空指部
-            - T3: GATECH（盟军科技中心）等技术建筑
-            - T4-T6: 其他更高级建筑
-            - Unknown: 找不到映射的单位
-        
-        返回:
-            dict: {建筑ID_小写: '科技等级'}，如 {'gatech': 'T3', 'gapowr': 'T1'}
-        """
-        tech_level_map = {}
-        
-        # 定义科技等级顺序（从低到高）
-        tech_levels = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6']
-        
-        # Prerequisite* 字段对应的科技等级
-        prerequisite_fields = {
-            'prerequisitepower': 'T1',      # 电厂
-            'prerequisitefactory': 'T1',    # 尤里重工
-            'prerequisitesbarracks': 'T1',   # 苏联重工
-            'prerequisiteproc': 'T1',       # 盟军重工
-            'prerequisiteradar': 'T2',      # 盟军空指部（多种）
-            'prerequisitetech': 'T1',       # 科技中心和兵营
-        }
-        t1list = ['power', 'factory', 'barracks', 'proc']
-        t2list = ['radar','NAPSIS']
-        t3list = ['tech','NATECH','GATECH']
-        t4list = ['nanrct','alliedcalab','YRPPT','YATECH']
-        t5list = ['GATNKSCH1', 'GATNKSCH2', 'GATNKSCH3', 'GATNKSCH4', 'GATNKSCH5']
-        
-        # 从 rulesmd 中扫描所有 Prerequisite* 字段
-        for field_name, tech_level in prerequisite_fields.items():
-            if field_name not in self.rulesmd_value['general']:
-                continue
-            
-            # 该字段的值是逗号分隔的建筑ID列表
-            building_list = self.rulesmd_value['general'][field_name]
-            if isinstance(building_list, str):
-                building_ids = [b.strip() for b in building_list.split(',') if b.strip()]
-            else:
-                building_ids = []
-            
-            # 将这些建筑ID映射到对应等级
-            for building_id in building_ids:
-                building_id_lower = building_id.lower()
-                # 如果该建筑已有映射，则取较高的等级
-                existing = tech_level_map.get(building_id_lower, 'Unknown')
-                if existing == 'Unknown' or tech_levels.index(tech_level) > tech_levels.index(existing):
-                    tech_level_map[building_id_lower] = tech_level
-        for building_id in t1list:
-            tech_level_map[building_id.lower()] = 'T1'
-        for building_id in t2list:
-            tech_level_map[building_id.lower()] = 'T2'
-        for building_id in t3list:
-            tech_level_map[building_id.lower()] = 'T3'
-        for building_id in t4list:
-            tech_level_map[building_id.lower()] = 'T4'
-        for building_id in t5list:
-            tech_level_map[building_id.lower()] = 'T5'
-        tech_level_map['unitlock'] = 'T100'
-        return tech_level_map
+        from launcher_lib.ui.tech_tree_tiers import build_tech_level_map
+        return build_tech_level_map(self.rulesmd_value)
 
     def _build_unit_index(self):
         """构建单位索引列表: [(unit_id, cn_name, type_key), ...]"""
