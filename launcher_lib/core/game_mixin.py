@@ -1384,7 +1384,28 @@ class GameMixin:
                 except:
                     continue
             origin_size = label.maximumSize()
-            label.setMaximumSize(QtCore.QSize(min(16777215, 2 * scalew * origin_size.width()), min(16777215, 2 * scaleh * origin_size.height())))
+            if label.__class__.__name__ == 'StretchBackgroundLabel':
+                configured_max = 1000000
+                if hasattr(self, 'user_config'):
+                    try:
+                        configured_max = int(self.user_config.get(
+                            'stretch_background_max_size', configured_max))
+                    except (TypeError, ValueError):
+                        configured_max = 1000000
+                configured_max = max(1, min(16777214, configured_max))
+                if origin_size.width() != configured_max or origin_size.height() != configured_max:
+                    label.setMaximumSize(configured_max, configured_max)
+                continue
+            # Qt uses QWIDGETSIZE_MAX for an unconstrained dimension.  Do not
+            # feed that sentinel back through setMaximumSize(): after scaling
+            # it repeatedly, Qt emits QWidget::setMaximumSize warnings.
+            widget_max = 16777215
+            target_width = min(widget_max, int(2 * scalew * origin_size.width()))
+            target_height = min(widget_max, int(2 * scaleh * origin_size.height()))
+            if origin_size.width() < widget_max and target_width < widget_max:
+                label.setMaximumWidth(target_width)
+            if origin_size.height() < widget_max and target_height < widget_max:
+                label.setMaximumHeight(target_height)
 
     def get_server_name(self, key):
         from launcher_lib.core.n2n_service_identity import service_instance_suffix

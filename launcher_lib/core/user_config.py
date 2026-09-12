@@ -97,6 +97,7 @@ _DEFAULTS = {
     # ---- NP2 跳过菜单补丁状态 ----
     'np2_jump': False,                    # gamemd.exe 是否已打过跳过菜单补丁（后台自动检测更新）
     'deterministic_rng': False,           # gamemd.exe 是否已打过固定随机补丁
+    'stretch_background_max_size': 1000000,  # StretchBackgroundLabel 最大尺寸上限
 
     # ---- WIKI 同步（编辑者侧 Gitee 令牌，用户名写死在 config）----
     'wiki_gitee_token': '',               # 编辑者 Gitee 私人令牌（作为 push 密码，普通用户留空）

@@ -586,6 +586,10 @@ class StretchBackgroundLabel(QLabel):
     def __init__(self, background_path=None, parent=None):
         super().__init__(parent)
         self._background_pixmap = QPixmap(background_path) if background_path else QPixmap()
+        # Keep this decorative/value label away from Qt's unlimited-size
+        # sentinel (16777215), which the legacy scaler may feed back into
+        # setMaximumSize and turn into repeated Qt warnings.
+        self.setMaximumSize(1000000, 1000000)
         self.setAutoFillBackground(False)
 
     def paintEvent(self, event):
@@ -1973,7 +1977,7 @@ class SinglePlayerWindow(QWidget):
             value_width = int(SINGLEPLAYER_SLIDER_VALUE_LABEL_WIDTH)
             val_lbl.setStyleSheet(
                 self._track_value_style
-                + '\nQLabel { min-width: 0px; max-width: 16777215px; }'
+                + '\nQLabel { min-width: 0px; }'
             )
             val_lbl.setFixedWidth(value_width)
             val_lbl.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)

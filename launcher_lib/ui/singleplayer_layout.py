@@ -182,7 +182,7 @@ def _layout(page, size):
         )
         label.setSizePolicy(QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Fixed)
         label.setAlignment(QtCore.Qt.AlignCenter)
-        _rule(label, f'QLabel {{min-width: 0px; max-width: 16777215px; padding: 0px; border-width: 1px; font-size: {pixels}px;}}')
+        _rule(label, f'QLabel {{min-width: 0px; padding: 0px; border-width: 1px; font-size: {pixels}px;}}')
         # Apply the fixed width after the stylesheet so QSS content margins
         # cannot turn the configured outer width into a text-sized minimum.
         label.setFixedWidth(value_width)
