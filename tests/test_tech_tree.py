@@ -37,11 +37,15 @@ def test_country_limits_and_prerequisite_reachability():
     assert 'enemy' in {uid for uid, _, _ in country_tree(rules, 'usa')}
 
 
-def test_stolen_soviet_and_third_tech_units_are_not_normal_tree_entries():
+def test_infiltration_unlocks_are_not_normal_tech_tree_entries():
     rules = {
-        'infantrytypes': {'0': 'normal', '1': 'infiltrator', '2': 'civan', '3': 'cyuri'},
+        'infantrytypes': {
+            '0': 'normal', '1': 'infiltrator', '2': 'ccomand',
+            '3': 'civan', '4': 'cyuri',
+        },
         'normal': {'owner': 'usa', 'techlevel': '1'},
         'infiltrator': {'owner': 'usa', 'techlevel': '1', 'infiltrate': 'yes'},
+        'ccomand': {'owner': 'usa', 'techlevel': '1', 'requiresstolenalliedtech': 'yes'},
         'civan': {'owner': 'usa', 'techlevel': '1', 'requiresstolensoviettech': 'yes'},
         'cyuri': {'owner': 'usa', 'techlevel': '1', 'requiresstolenthirdtech': 'yes'},
     }
