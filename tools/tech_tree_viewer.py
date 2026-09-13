@@ -22,7 +22,7 @@ from PyQt5.QtCore import Qt, QSize, QTimer, pyqtSignal
 from PyQt5.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPixmap, QBrush
 from PyQt5.QtWidgets import (
     QApplication, QBoxLayout, QComboBox, QGridLayout, QHBoxLayout, QLabel,
-    QMainWindow, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
+    QFrame, QMainWindow, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
     QVBoxLayout, QWidget, QToolButton,
 )
 
@@ -54,6 +54,7 @@ QLineEdit#SearchInput:focus { border: 2px solid #f3f3f3; }
 COLS = (('建筑', 'buildingtypes'), ('防御塔', 'defense'),
         ('步兵', 'infantrytypes'), ('载具/战机', 'mobile'), ('海军', 'naval'))
 LEVELS = ('T1', 'T1.5', 'T2', 'T3', 'T3.5', 'T4', 'T5', 'T6')
+TIER_SEPARATOR_BEFORE = frozenset(LEVELS[1:])
 NODE_MIN_W = 150
 NODE_SPACING = 5
 LABEL_COL_W = 60
@@ -533,6 +534,23 @@ class TechTreeWindow(QMainWindow):
         outer.addStretch()
         return panel
 
+    @staticmethod
+    def _make_tier_separator(level):
+        separator = QFrame()
+        separator.setObjectName('TechTierSeparator')
+        separator.setProperty('beforeTier', level)
+        separator.setFixedHeight(2)
+        separator.setStyleSheet(
+            'QFrame#TechTierSeparator {'
+            ' border: none;'
+            ' background: qlineargradient(x1:0, y1:0, x2:1, y2:0,'
+            ' stop:0 rgba(255,179,71,0), stop:0.08 rgba(255,179,71,90),'
+            ' stop:0.5 rgba(255,210,145,150), stop:0.92 rgba(255,179,71,90),'
+            ' stop:1 rgba(255,179,71,0));'
+            '}'
+        )
+        return separator
+
     def _build_grid(self):
         while self.grid.count():
             item = self.grid.takeAt(0); item.widget() and item.widget().deleteLater()
@@ -543,7 +561,12 @@ class TechTreeWindow(QMainWindow):
         for col in range(1, 6):
             self.grid.setColumnStretch(col, 1)
         count = 0
-        for row, level in enumerate(LEVELS, 1):
+        row = 1
+        for level in LEVELS:
+            if level in TIER_SEPARATOR_BEFORE:
+                separator = self._make_tier_separator(level)
+                self.grid.addWidget(separator, row, 0, 1, len(COLS) + 1)
+                row += 1
             lab = QLabel(level); lab.setAlignment(Qt.AlignCenter); lab.setStyleSheet('color:#a09080; font-weight:bold;')
             self.grid.addWidget(lab, row, 0, Qt.AlignTop)
             for col in range(5):
@@ -551,6 +574,7 @@ class TechTreeWindow(QMainWindow):
                 panel = self._build_panel(units)
                 self.grid.addWidget(panel, row, col + 1, Qt.AlignTop)
                 count += len(units)
+            row += 1
         self.unit_count.setText('%d 个单位 / 建筑' % count)
 
     def open_detail(self, uid):

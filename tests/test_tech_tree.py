@@ -152,6 +152,20 @@ def test_tech_tree_top_controls_are_compact_and_use_crisp_arrow():
     assert 'border-top: 7px solid #1764a8' in SETTINGS_COMBO_STYLE
 
 
+def test_tech_tree_tier_rows_have_decorative_separators():
+    from tools.tech_tree_viewer import LEVELS, TechTreeWindow, TIER_SEPARATOR_BEFORE
+
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    separators = [TechTreeWindow._make_tier_separator(level)
+                  for level in LEVELS[1:]]
+
+    assert TIER_SEPARATOR_BEFORE == frozenset(LEVELS[1:])
+    assert [line.property('beforeTier') for line in separators] == list(LEVELS[1:])
+    assert all(line.objectName() == 'TechTierSeparator' for line in separators)
+    assert all(line.height() == 2 for line in separators)
+    assert all('qlineargradient' in line.styleSheet() for line in separators)
+
+
 def test_exported_tree_and_detail_tiers_are_identical():
     import json
     path = Path(__file__).resolve().parents[1] / '.tmp' / 'tech-tree-audit' / 'current_countries.json'
