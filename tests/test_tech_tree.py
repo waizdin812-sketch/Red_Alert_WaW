@@ -144,12 +144,16 @@ def test_requested_shared_gate_tiers_and_t6():
 
 
 def test_tech_tree_top_controls_are_compact_and_use_crisp_arrow():
-    from tools.tech_tree_viewer import SETTINGS_COMBO_STYLE, SETTINGS_SEARCH_STYLE
+    from tools.tech_tree_viewer import (SETTINGS_COMBO_STYLE,
+                                        SETTINGS_SEARCH_STYLE,
+                                        TechTreeComboBox)
 
     assert 'min-height: 30px' in SETTINGS_COMBO_STYLE
     assert 'min-height: 30px' in SETTINGS_SEARCH_STYLE
     assert 'image: url' not in SETTINGS_COMBO_STYLE
-    assert 'border-top: 7px solid #1764a8' in SETTINGS_COMBO_STYLE
+    assert 'QComboBox::down-arrow' in SETTINGS_COMBO_STYLE
+    assert 'image: none' in SETTINGS_COMBO_STYLE
+    assert TechTreeComboBox.paintEvent is not QtWidgets.QComboBox.paintEvent
 
 
 def test_tech_tree_tier_rows_have_decorative_separators():

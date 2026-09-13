@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-from PyQt5.QtCore import Qt, QSize, QTimer, pyqtSignal
+from PyQt5.QtCore import Qt, QSize, QTimer, QPoint, pyqtSignal
 from PyQt5.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPixmap, QBrush
 from PyQt5.QtWidgets import (
     QApplication, QBoxLayout, QComboBox, QGridLayout, QHBoxLayout, QLabel,
@@ -38,7 +38,7 @@ except ImportError:  # running from another working directory
 SETTINGS_COMBO_STYLE = '''
 QComboBox { border: 2px solid #f3f3f3; padding: 1px 2px; background-color: rgb(237,242,255); color: rgb(0,200,0); border-radius: 9px; min-height: 30px; font: 12pt "微软雅黑"; padding-left: 8px; }
 QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: top right; width: 34px; border-radius: 10px; border-left: 1px solid darkgray; border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
-QComboBox::down-arrow { border: none; background: transparent; width: 0px; height: 0px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid #1764a8; }
+QComboBox::down-arrow { image: none; width: 0px; height: 0px; }
 QComboBox QAbstractItemView { border: 2px solid #f3f3f3; background-color: rgba(237,242,255,1); border-radius: 10px; padding: 1px 2px; }
 QComboBox QAbstractItemView::item { border-radius: 10px; height: 26px; background-color: rgb(237,242,255); }
 QComboBox QAbstractItemView::item:hover { color: #FFFFF0; background-color: rgb(98,0,255); }
@@ -101,6 +101,24 @@ QToolButton:pressed {
     border: none;
 }
 """
+
+
+class TechTreeComboBox(QComboBox):
+    """ComboBox with an arrow that is independent of QSS triangle support."""
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing, True)
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QColor('#1764a8'))
+        center_x = self.width() - 17
+        center_y = self.height() // 2
+        painter.drawPolygon(
+            QPoint(center_x - 6, center_y - 3),
+            QPoint(center_x + 6, center_y - 3),
+            QPoint(center_x, center_y + 4),
+        )
 
 
 def _database_background_path(root):
@@ -397,7 +415,7 @@ class TechTreeWindow(QMainWindow):
         title.setObjectName('PageTitle')
         top.addWidget(title)
         top.addStretch()
-        self.country = QComboBox()
+        self.country = TechTreeComboBox()
         self.country.setStyleSheet(SETTINGS_COMBO_STYLE)
         self.country.setFixedHeight(34)
         self.country.setMinimumWidth(0)
