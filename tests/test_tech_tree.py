@@ -116,6 +116,9 @@ def test_brasil_and_danube_capstones_follow_pdf():
     assert tech_levels_for_country(rules, 'brasil')['gacamp'] == 'T5'
     assert tech_levels_for_country(rules, 'brasil')['engineer'] == 'T2'
     assert tech_levels_for_country(rules, 'danube')['gainc'] == 'T5'
+    dan = tech_levels_for_country(rules, 'danube')
+    assert dan['gareina2'] == dan['gareinl2'] == 'T1'
+    assert dan['gareinh2'] == 'T2' and dan['gareink2'] == 'T3' and dan['gareinf2'] == 'T4'
 
 
 def test_ukraine_special_airbase_and_flag_follow_pdf():
@@ -125,6 +128,8 @@ def test_ukraine_special_airbase_and_flag_follow_pdf():
     assert levels['naab'] == 'T4'
     assert levels['ats'] == levels['ukf'] == levels['zepukr'] == 'T2'
     assert levels['kuby'] == 'T3'
+    assert levels['naplus'] == 'T3' and levels['naindp'] == 'T4'
+    assert levels['namisl'] == levels['ldml'] == levels['zepcarrier'] == 'T4'
 
 
 def test_australasia_air_and_robot_variants_follow_pdf():
@@ -138,6 +143,11 @@ def test_australasia_air_and_robot_variants_follow_pdf():
 def test_nordic_sboat_is_pdf_t3():
     from tools.tech_tree_viewer import tech_levels_for_country
     assert tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'nordiceurope')['sboat'] == 'T3'
+    assert tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'demoafrica')['prisba'] == 'T3'
+    lap = tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'laplata')
+    assert lap['svship'] == 'T3' and lap['naindp'] == 'T4'
+    siam = tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'siam')
+    assert siam['napowrup'] == 'T3.5' and siam['shk'] == 'T4' and siam['nanrct'] == 'T3'
 
 
 def test_free_europe_variants_follow_pdf():
@@ -152,6 +162,8 @@ def test_free_europe_variants_follow_pdf():
     assert levels['nanrct'] == 'T3'
     assert levels['cbtr90'] == 'T1'
     assert levels['cdog'] == 'T3.5'
+    assert levels['naautok'] == levels['naautom'] == levels['naautov'] == 'T3.5'
+    assert levels['naauto'] == levels['naautoall'] == 'T5'
 
 
 def test_revolution_europe_variants_follow_pdf():

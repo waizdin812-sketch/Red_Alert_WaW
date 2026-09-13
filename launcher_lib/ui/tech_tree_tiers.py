@@ -30,7 +30,8 @@ GATE_EVIDENCE = (
      'gaorep gahigh gatimef gatemp'),
     ('T4', '23,36', 'gainc gacamp'),
     ('T5', '54,57,61,66,71,74,85,89,92,94,100,103,106,112,114,117',
-     'eanweap eagweap naindp naindplt natemp nadefend narepair naauto naautoall nactc yabios yafort yrcc naautok naautom naautov htnkd k234 ktiger lowewt pz38t'),
+     'eanweap eagweap naindp naindplt natemp nadefend narepair naauto naautoall nactc yabios yafort yrcc htnkd k234 ktiger lowewt pz38t'),
+    ('T3.5', '89', 'naautok naautom naautov'),
     # British progression variants are explicitly staged on PDF p. 19.
     ('T1', '17,19', 'ukltnkf ukpickn'),
     ('T2', '18,19', 'ukhtnkf'),

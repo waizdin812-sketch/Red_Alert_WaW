@@ -174,15 +174,24 @@ def tech_levels_for_country(rules, country):
         levels['engineer'] = 'T2'
     if str(country).lower() == 'danube':
         levels['gainc'] = 'T5'
+        levels.update(gareina2='T1', gareinf2='T4', gareinh2='T2', gareink2='T3', gareinl2='T1')
     if str(country).lower() == 'ukraine':
         levels['ukrflag'] = 'T2'
         # The large Ukrainian airbase is the PDF p.82 T4 gate.
         levels['naab'] = 'T4'
         levels.update(ats='T2', ukf='T2', zepukr='T2', kuby='T3')
+        levels.update(naplus='T3', naindp='T4')
+        levels.update(namisl='T4', ldml='T4', zepcarrier='T4')
     if str(country).lower() == 'australasia':
         levels.update(jumpjet='T2', aarobon='T1', robo2n='T1', serobon='T3')
     if str(country).lower() == 'nordiceurope':
         levels['sboat'] = 'T3'
+    if str(country).lower() == 'demoafrica':
+        levels['prisba'] = 'T3'
+    if str(country).lower() == 'laplata':
+        levels.update(svship='T3', naindp='T4')
+    if str(country).lower() == 'siam':
+        levels.update(napowrup='T3.5', shk='T4', nanrct='T3')
     if str(country).lower() == 'freeeuro':
         levels.update(asshp2='T2', gatekefr='T4', autofv='T4')
     if str(country).lower() == 'arash':

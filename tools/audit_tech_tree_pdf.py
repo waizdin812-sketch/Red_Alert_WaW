@@ -64,6 +64,9 @@ def compare(pages, countries):
                             if cell:
                                 cells.append((page['page'], tier, col, cell))
         entries = []
+        name_ids = {}
+        for unit in country['entries']:
+            name_ids.setdefault(normal(unit['name']), []).append(unit['id'])
         for unit in country['entries']:
             name = normal(unit['name'])
             matches = [dict(page=page, tier=tier, column=col, text=cell)
@@ -76,7 +79,11 @@ def compare(pages, countries):
                 expected = [expected_overrides[(country['id'], unit['id'])]]
             status = ('unmatched' if not expected else 'ambiguous' if len(expected) > 1
                       else 'match_candidate' if expected[0] == unit['tree_tier'] else 'difference')
-            entries.append(dict(unit, status=status, pdf_tiers=expected, evidence=relevant))
+            same_name_ids = name_ids.get(name, [])
+            if len(same_name_ids) > 1 and expected:
+                status = 'ambiguous_identity'
+            entries.append(dict(unit, status=status, pdf_tiers=expected, evidence=relevant,
+                                same_name_ids=same_name_ids))
         result.append(dict(id=country['id'], pages=[first, last], reviewed=False, entries=entries))
     return result
 
