@@ -105,14 +105,22 @@ class UnitMediaPanel(QtWidgets.QWidget):
         layout = QtWidgets.QVBoxLayout(self)
         layout.setContentsMargins(0, 8, 0, 8)
         self.display_row = QtWidgets.QWidget()
-        self.display_row.setMinimumHeight(300)
-        self.columns = QtWidgets.QBoxLayout(
-            QtWidgets.QBoxLayout.LeftToRight, self.display_row)
-        self.columns.setContentsMargins(0, 0, 0, 0)
-        self.columns.setSpacing(12)
+        self.display_row = QtWidgets.QWidget()
+        display = QtWidgets.QVBoxLayout(self.display_row)
+        display.setContentsMargins(0, 0, 0, 0)
+        display.setSpacing(12)
+        self.top_row = QtWidgets.QWidget()
+        self.top_layout = QtWidgets.QHBoxLayout(self.top_row)
+        self.top_layout.setContentsMargins(0, 0, 0, 0)
+        self.bottom_row = QtWidgets.QWidget()
+        self.bottom_layout = QtWidgets.QHBoxLayout(self.bottom_row)
+        self.bottom_layout.setContentsMargins(0, 0, 0, 0)
+        self.bottom_layout.setSpacing(12)
+        display.addWidget(self.top_row, 1)
+        display.addWidget(self.bottom_row, 1)
         self.static_preview = FitImageLabel()
         self.static_preview.setStyleSheet('background:#0000ff;')
-        self.columns.addWidget(self.static_preview, 3)
+        self.top_layout.addWidget(self.static_preview)
         self.animation_controls = QtWidgets.QWidget()
         animation = QtWidgets.QHBoxLayout(self.animation_controls)
         animation.setContentsMargins(0, 0, 0, 0)
@@ -122,16 +130,16 @@ class UnitMediaPanel(QtWidgets.QWidget):
         self.action_scroll, self.action_layout = self.make_scroll(False)
         self.action_scroll.setFixedWidth(112)
         animation.addWidget(self.action_scroll)
-        self.columns.addWidget(self.animation_controls, 5)
+        self.bottom_layout.addWidget(self.animation_controls, 5)
         from launcher_lib.ui.vxl_model_view import VxlModelView
         self.vxl_view = VxlModelView()
         self.vxl_view.setMinimumHeight(0)
-        self.columns.addWidget(self.vxl_view, 8)
+        self.top_layout.addWidget(self.vxl_view)
         self.audio_controls, self.audio_layout = self.make_scroll(True)
         self.audio_controls.setMinimumWidth(240)
+        self.bottom_layout.addWidget(self.audio_controls, 3)
         for column in range(3):
             self.audio_layout.setColumnStretch(column, 1)
-        self.columns.addWidget(self.audio_controls, 3)
         layout.addWidget(self.display_row)
         self.status = QtWidgets.QLabel()
         self.status.setWordWrap(True)
@@ -145,18 +153,9 @@ class UnitMediaPanel(QtWidgets.QWidget):
         self._media_breakpoint = 760
 
     def _apply_media_orientation(self):
-        """根据面板实际宽度在横排四列与竖排堆叠之间切换，避免水平溢出。"""
-        wide = self.width() >= self._media_breakpoint
-        horizontal = self.columns.direction() == QtWidgets.QBoxLayout.LeftToRight
-        if wide == horizontal:
-            return
-        if wide:
-            self.columns.setDirection(QtWidgets.QBoxLayout.LeftToRight)
-            self.columns.setStretch(0, 3)
-            self.columns.setStretch(1, 5)
-            self.columns.setStretch(2, 8)
-            self.columns.setStretch(3, 3)
-            self.display_row.setMinimumHeight(300)
+        """根据面板实际宽度调整两行媒体区域的高度。"""
+        if self.width() >= self._media_breakpoint:
+            self.display_row.setMinimumHeight(450)
             self.static_preview.setMinimumHeight(0)
             self.static_preview.setSizePolicy(
                 QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Expanding)
@@ -164,16 +163,13 @@ class UnitMediaPanel(QtWidgets.QWidget):
             self.vxl_view.setMinimumHeight(0)
             self.audio_controls.setMinimumHeight(0)
         else:
-            self.columns.setDirection(QtWidgets.QBoxLayout.TopToBottom)
-            for index in range(4):
-                self.columns.setStretch(index, 0)
             self.display_row.setMinimumHeight(0)
-            self.static_preview.setMinimumHeight(160)
+            self.static_preview.setMinimumHeight(240)
             self.static_preview.setSizePolicy(
                 QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
-            self.animation_controls.setMinimumHeight(200)
-            self.vxl_view.setMinimumHeight(240)
-            self.audio_controls.setMinimumHeight(120)
+            self.animation_controls.setMinimumHeight(300)
+            self.vxl_view.setMinimumHeight(360)
+            self.audio_controls.setMinimumHeight(180)
 
     def resizeEvent(self, event):
         self._apply_media_orientation()

@@ -323,3 +323,26 @@ def test_shp_sequence_bounds():
     assert sequence_frames('8,6,6', 2, 22) == []
     assert sequence_frames('0,0,0', 0, 100) == []
     assert sequence_frames('bad', 0, 100) == []
+
+
+def test_media_panel_uses_preview_row_above_animation_and_audio():
+    from launcher_lib.ui.tech_tree_media import UnitMediaPanel
+
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    media = UnitMediaPanel()
+
+    assert media.top_layout.indexOf(media.static_preview) >= 0
+    assert media.top_layout.indexOf(media.vxl_view) >= 0
+    assert media.bottom_layout.indexOf(media.animation_controls) >= 0
+    assert media.bottom_layout.indexOf(media.audio_controls) >= 0
+    assert media.top_row.parentWidget() is media.display_row
+    assert media.bottom_row.parentWidget() is media.display_row
+    assert media.display_row.layout().stretch(0) == media.display_row.layout().stretch(1)
+    media.resize(800, 600)
+    media._apply_media_orientation()
+    assert media.display_row.minimumHeight() == 450
+    assert media.preview.parentWidget() is media.animation_controls
+    assert media.action_scroll.parentWidget() is media.animation_controls
+
+    media.deleteLater()
+    app.processEvents()
