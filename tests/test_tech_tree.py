@@ -62,15 +62,13 @@ def test_tech_levels_are_shared_and_include_fractional_building_tiers():
     assert UnitAttributeCard._compute_unit_tech_level('unit', {'prerequisite': 'gadept,gatech'}, rules, tiers) == 'T3'
 
 
-def test_country_specific_tech_level_overrides():
+def test_shared_pdf_tiers_are_global_not_country_overrides():
     from tools.tech_tree_viewer import tech_levels_for_country
 
     rules = {'general': {}, 'buildingtypes': {}}
     assert tech_levels_for_country(rules, 'russians')['naradr'] == 'T2'
-    assert tech_levels_for_country(rules, 'alliance')['gadeptjp'] == 'T1'
+    assert tech_levels_for_country(rules, 'alliance')['gadeptjp'] == 'T1.5'
     assert tech_levels_for_country(rules, 'alliance')['nanos'] == 'T1.5'
-    assert tech_levels_for_country(rules, 'australasia')['gadept'] == 'T1.5'
-    assert tech_levels_for_country(rules, 'americans')['gadept'] == 'T1.5'
 
 
 def test_pdf_gate_tiers_for_special_capstones():
@@ -84,103 +82,22 @@ def test_pdf_gate_tiers_for_special_capstones():
     assert tech_levels_for_country(rules, 'caucasus')['narepair'] == 'T5'
     assert tech_levels_for_country(rules, 'yurimoon')['yrcc'] == 'T5'
     assert tech_levels_for_country(rules, 'russians')['naab'] == 'T2'
-    german = tech_levels_for_country(rules, 'germans')
-    assert german['gatnksch1'] == 'T4'
-    assert german['htnkd'] == 'T5'
-    british = tech_levels_for_country(rules, 'british')
-    assert british['ukltnkf'] == 'T1'
-    assert british['ukhtnkf'] == 'T2'
-    assert british['ukmtnkf'] == 'T3'
-    assert tech_levels_for_country(rules, 'russians')['tesla'] == 'T2'
-    assert tech_levels_for_country(rules, 'arabs')['jihad'] == 'T2'
-    assert tech_levels_for_country(rules, 'confederation')['aate'] == 'T3'
-    assert tech_levels_for_country(rules, 'confederation')['nakash'] == 'T3.5'
+    assert tech_levels_for_country(rules, 'germans')['gatnksch1'] == 'T5'
 
 
-def test_west_pacific_repair_branch_keeps_support_vehicle_fractional_tier():
-    from tools.tech_tree_viewer import tech_levels_for_country
-    levels = tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'alliance')
-    assert levels['gadeptjp'] == 'T1'
-    assert levels['nanos'] == 'T1.5'
-
-
-def test_canadian_copy_factory_is_pdf_t5():
-    from tools.tech_tree_viewer import tech_levels_for_country
-    assert tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'canadians')['gaauto'] == 'T5'
-    assert tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'canadians')['ccomand'] == 'T2'
-
-
-def test_brasil_and_danube_capstones_follow_pdf():
+def test_requested_shared_gate_tiers_and_t6():
     from tools.tech_tree_viewer import tech_levels_for_country
     rules = {'general': {}, 'buildingtypes': {}}
-    assert tech_levels_for_country(rules, 'brasil')['gacamp'] == 'T5'
-    assert tech_levels_for_country(rules, 'brasil')['engineer'] == 'T2'
-    assert tech_levels_for_country(rules, 'danube')['gainc'] == 'T5'
-    dan = tech_levels_for_country(rules, 'danube')
-    assert dan['gareina2'] == dan['gareinl2'] == 'T1'
-    assert dan['gareinh2'] == 'T2' and dan['gareink2'] == 'T3' and dan['gareinf2'] == 'T4'
-
-
-def test_ukraine_special_airbase_and_flag_follow_pdf():
-    from tools.tech_tree_viewer import tech_levels_for_country
-    levels = tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'ukraine')
-    assert levels['ukrflag'] == 'T2'
-    assert levels['naab'] == 'T4'
-    assert levels['ats'] == levels['ukf'] == levels['zepukr'] == 'T2'
-    assert levels['kuby'] == 'T3'
-    assert levels['naplus'] == 'T3' and levels['naindp'] == 'T4'
-    assert levels['namisl'] == levels['ldml'] == levels['zepcarrier'] == 'T4'
-
-
-def test_australasia_air_and_robot_variants_follow_pdf():
-    from tools.tech_tree_viewer import tech_levels_for_country
-    levels = tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'australasia')
-    assert levels['jumpjet'] == 'T2'
-    assert levels['aarobon'] == levels['robo2n'] == 'T1'
-    assert levels['serobon'] == 'T3'
-
-
-def test_nordic_sboat_is_pdf_t3():
-    from tools.tech_tree_viewer import tech_levels_for_country
-    assert tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'nordiceurope')['sboat'] == 'T3'
-    assert tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'demoafrica')['prisba'] == 'T3'
-    lap = tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'laplata')
-    assert lap['svship'] == 'T3' and lap['naindp'] == 'T4'
-    siam = tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'siam')
-    assert siam['napowrup'] == 'T3.5' and siam['shk'] == 'T4' and siam['nanrct'] == 'T3'
-
-
-def test_free_europe_variants_follow_pdf():
-    from tools.tech_tree_viewer import tech_levels_for_country
-    levels = tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'freeeuro')
-    assert levels['asshp2'] == 'T2'
-    assert levels['gatekefr'] == levels['autofv'] == 'T4'
-    arash = tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'arash')
-    assert arash['aaweap'] == arash['cdk'] == arash['dredara'] == 'T4'
-    assert tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'caucasus')['natnkbnkb'] == 'T1'
-    levels = tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'asians')
-    assert levels['nanrct'] == 'T3'
-    assert levels['cbtr90'] == 'T1'
-    assert levels['cdog'] == 'T3.5'
-    assert levels['naautok'] == levels['naautom'] == levels['naautov'] == 'T3.5'
-    assert levels['naauto'] == levels['naautoall'] == 'T5'
-
-
-def test_revolution_europe_variants_follow_pdf():
-    from tools.tech_tree_viewer import tech_levels_for_country
-    levels = tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'revoeuro')
-    assert levels['tnkhtk'] == levels['ssshp2'] == 'T2'
-    assert levels['mshtk'] == 'T1'
-    assert levels['eashop'] == levels['naoild'] == levels['natek'] == levels['autohtk'] == 'T4'
-    assert levels['herorevo'] == 'T5'
-
-
-def test_south_africa_upgrade_tiers_follow_pdf():
-    from tools.tech_tree_viewer import tech_levels_for_country
-    levels = tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'africans')
-    assert levels['dtruckup'] == 'T1'
-    assert levels['daatnkup'] == 'T2'
-    assert levels['rocketlup'] == 'T3'
+    levels = tech_levels_for_country(rules, 'americans')
+    assert levels == tech_levels_for_country(rules, 'ukraine')
+    assert levels['gadeptjp'] == 'T1.5'
+    assert all(levels['gatnksch' + str(i)] == 'T5' for i in range(1, 6))
+    assert levels['gaauto'] == 'T5'
+    assert levels['gatimef'] == 'T6'
+    assert levels['eahosp'] == 'T3.5'
+    assert levels['herofree'] == levels['herorevo'] == 'T4'
+    assert levels['naab'] == 'T2'
+    assert levels['naplus'] == 'T5'
 
 
 def test_exported_tree_and_detail_tiers_are_identical():

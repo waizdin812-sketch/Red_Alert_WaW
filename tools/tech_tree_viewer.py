@@ -38,7 +38,7 @@ except ImportError:  # running from another working directory
 
 COLS = (('建筑', 'buildingtypes'), ('防御塔', 'defense'),
         ('步兵', 'infantrytypes'), ('载具/战机', 'mobile'), ('海军', 'naval'))
-LEVELS = ('T1', 'T1.5', 'T2', 'T3', 'T3.5', 'T4', 'T5')
+LEVELS = ('T1', 'T1.5', 'T2', 'T3', 'T3.5', 'T4', 'T5', 'T6')
 NODE_MIN_W = 150
 NODE_SPACING = 5
 LABEL_COL_W = 60
@@ -160,54 +160,6 @@ def tech_levels_for_country(rules, country):
     from launcher_lib.ui.waw_database import WAWDatabaseWindow
     context = SimpleNamespace(rulesmd_value=dict(rules, general=rules.get('general', {})))
     levels = WAWDatabaseWindow._build_tech_level_map(context)
-    # PDF country sheets define these two gates at the construction tier,
-    # despite the generic gate rows used by other factions.
-    if str(country).lower() == 'alliance':
-        levels['gadeptjp'] = 'T1'
-        levels['nanos'] = 'T1.5'
-    if str(country).lower() == 'canadians':
-        # PDF pp. 49-50 places Canada's copy factory in the T5 gate.
-        levels['gaauto'] = 'T5'
-        levels['ccomand'] = 'T2'
-    if str(country).lower() == 'brasil':
-        levels['gacamp'] = 'T5'
-        levels['engineer'] = 'T2'
-    if str(country).lower() == 'danube':
-        levels['gainc'] = 'T5'
-        levels.update(gareina2='T1', gareinf2='T4', gareinh2='T2', gareink2='T3', gareinl2='T1')
-    if str(country).lower() == 'ukraine':
-        levels['ukrflag'] = 'T2'
-        # The large Ukrainian airbase is the PDF p.82 T4 gate.
-        levels['naab'] = 'T4'
-        levels.update(ats='T2', ukf='T2', zepukr='T2', kuby='T3')
-        levels.update(naplus='T3', naindp='T4')
-        levels.update(namisl='T4', ldml='T4', zepcarrier='T4')
-    if str(country).lower() == 'australasia':
-        levels.update(jumpjet='T2', aarobon='T1', robo2n='T1', serobon='T3')
-    if str(country).lower() == 'nordiceurope':
-        levels['sboat'] = 'T3'
-    if str(country).lower() == 'demoafrica':
-        levels['prisba'] = 'T3'
-    if str(country).lower() == 'laplata':
-        levels.update(svship='T3', naindp='T4')
-    if str(country).lower() == 'siam':
-        levels.update(napowrup='T3.5', shk='T4', nanrct='T3')
-    if str(country).lower() == 'freeeuro':
-        levels.update(asshp2='T2', gatekefr='T4', autofv='T4')
-    if str(country).lower() == 'arash':
-        levels.update(aaweap='T4', cdk='T4', dredara='T4')
-    if str(country).lower() == 'caucasus':
-        levels['natnkbnkb'] = 'T1'
-    if str(country).lower() == 'asians':
-        levels['nanrct'] = 'T3'
-        levels.update(cdog='T3.5', cengineer='T3.5', cflakt='T3.5', ckcons='T3.5',
-                      cbtr90='T1', cchntnk='T1', cdongfeng='T4', cmaacar='T2',
-                      cmcav='T2', czep='T3', cztz='T3', dongfeng2='T4',
-                      maacar2='T2', ztz2='T3', cdred='T4', ckwhale='T3',
-                      clthyd='T2', ctthyd='T2')
-    if str(country).lower() == 'revoeuro':
-        levels.update(tnkhtk='T2', ssshp2='T2', mshtk='T1',
-                      eashop='T4', naoild='T4', natek='T4', herorevo='T5', autohtk='T4')
     return levels
 
 
@@ -301,6 +253,8 @@ def build_tree(rules, country, csf):
 
     entries = country_tree(rules, country)
     for uid, kind, info in sorted(entries, key=sort_key):
+        if uid.lower() == 'napu' or not info.get('uiname'):
+            continue
         # Use the same resolver as the database detail page for both buildings
         # and units, including direct building tiers and fractional levels.
         tier = UnitAttributeCard._compute_unit_tech_level(uid, info, rules, tiers)
