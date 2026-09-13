@@ -37,6 +37,18 @@ def test_country_limits_and_prerequisite_reachability():
     assert 'enemy' in {uid for uid, _, _ in country_tree(rules, 'usa')}
 
 
+def test_stolen_soviet_and_third_tech_units_are_not_normal_tree_entries():
+    rules = {
+        'infantrytypes': {'0': 'normal', '1': 'infiltrator', '2': 'civan', '3': 'cyuri'},
+        'normal': {'owner': 'usa', 'techlevel': '1'},
+        'infiltrator': {'owner': 'usa', 'techlevel': '1', 'infiltrate': 'yes'},
+        'civan': {'owner': 'usa', 'techlevel': '1', 'requiresstolensoviettech': 'yes'},
+        'cyuri': {'owner': 'usa', 'techlevel': '1', 'requiresstolenthirdtech': 'yes'},
+    }
+
+    assert {uid for uid, _, _ in country_tree(rules, 'usa')} == {'normal', 'infiltrator'}
+
+
 def test_tech_levels_are_shared_and_include_fractional_building_tiers():
     from launcher_lib.ui.waw_database import WAWDatabaseWindow, UnitAttributeCard
 

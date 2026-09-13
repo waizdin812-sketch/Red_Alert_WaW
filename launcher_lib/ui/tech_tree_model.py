@@ -25,6 +25,11 @@ def country_tree(rules, country):
         return (bool(owners & identities) and
                 (not required or country in required) and country not in forbidden)
 
+    def requires_stolen_soviet_or_third_tech(info):
+        return any(tokens(info.get(field)) == ['yes']
+                   for field in ('requiresstolensoviettech',
+                                 'requiresstolenthirdtech'))
+
     def buildable(info):
         try:
             return int(info.get('techlevel', '-1')) >= 0
@@ -53,7 +58,8 @@ def country_tree(rules, country):
                 any(satisfied(p) for p in override))
 
     candidates = {uid for uid in types if allowed(rules.get(uid, {})) and
-                  buildable(rules[uid])}
+                  buildable(rules[uid]) and
+                  not requires_stolen_soviet_or_third_tech(rules[uid])}
     # Fixed-point iteration handles generic prerequisites and cyclic dependencies.
     while True:
         additions = {uid for uid in candidates - reachable if requirements_met(rules[uid])}
