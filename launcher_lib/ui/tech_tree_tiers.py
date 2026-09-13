@@ -41,7 +41,7 @@ GATE_EVIDENCE = (
     ('T3', 'various', 'gareink2 naafup rocketlup kuby serobon svship czep cztz ztz2 ckwhale'),
     ('T3', 'rulesmd', 'jumpjet'),
     ('T4', 'various', 'gareinf2 namisl ldml zepcarrier cdongfeng dongfeng2 cdred aaweap cdk dredara gatekefr autofv naoild natek autohtk'),
-    ('T4', 'various', 'naplus naindp'),
+    ('T4', 'various', 'naplus'),
     ('T4', 'various', 'gacamp gainc'),
     ('T3', 'various', 'sboat prisba'),
     ('T4', 'various', 'svship'),
@@ -63,7 +63,6 @@ GATE_EVIDENCE = (
     ('T2', '82', 'naab'),
     ('T3.5', '53', 'eahosp'),
     ('T4', '52,103', 'herofree herorevo'),
-    ('T4', '57', 'naindp naindplt'),
     ('T5', '15,19', 'gatnksch1 gatnksch2 gatnksch3 gatnksch4 gatnksch5 gaauto'),
     ('T6', '50', 'gatimef cstnk'),
 )

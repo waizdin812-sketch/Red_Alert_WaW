@@ -138,6 +138,8 @@ def test_requested_shared_gate_tiers_and_t6():
     assert levels['herofree'] == levels['herorevo'] == 'T4'
     assert levels['naab'] == 'T2'
     assert levels['naplus'] == 'T4'
+    assert levels['naindp'] == 'T5'
+    assert levels['naindplt'] == 'T5'
     assert levels['jumpjet'] == 'T3'
 
 
