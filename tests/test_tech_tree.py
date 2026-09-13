@@ -67,11 +67,14 @@ def test_tech_levels_are_shared_and_include_fractional_building_tiers():
     assert tiers['gatech'] == 'T3'
     assert tiers['gaspysat'] == 'T3'
     assert tiers['garobo'] == 'T3.5'
-    assert tiers['gaorep'] == 'T5'
+    assert tiers['gaorep'] == 'T4'
     assert tiers['gahigh'] == 'T5'
     assert tiers['natemp'] == 'T5'
     assert UnitAttributeCard._compute_unit_tech_level('gatech', {'techlevel': '1'}, rules, tiers) == 'T3'
     assert UnitAttributeCard._compute_unit_tech_level('unit', {'prerequisite': 'gadept,gatech'}, rules, tiers) == 'T3'
+    assert UnitAttributeCard._compute_unit_tech_level(
+        'gaorep', {'prerequisite': 'alliedcalab,gacnst', 'techlevel': '10'}, rules, tiers
+    ) == 'T4'
 
 
 def test_shared_pdf_tiers_are_global_not_country_overrides():
@@ -90,11 +93,36 @@ def test_pdf_gate_tiers_for_special_capstones():
     assert us['gatech'] == 'T3'
     assert us['garobo'] == 'T3.5'
     assert us['alliedcalab'] == 'T4'
-    assert us['gaorep'] == 'T5'
+    assert us['gaorep'] == 'T4'
     assert tech_levels_for_country(rules, 'caucasus')['narepair'] == 'T5'
     assert tech_levels_for_country(rules, 'yurimoon')['yrcc'] == 'T5'
     assert tech_levels_for_country(rules, 'russians')['naab'] == 'T2'
     assert tech_levels_for_country(rules, 'germans')['gatnksch1'] == 'T5'
+
+
+def test_north_african_efficiency_amplifier_is_t4():
+    from tools.tech_tree_viewer import build_tree
+
+    rules = {
+        'buildingtypes': {
+            '0': 'nacnst', '1': 'natech', '2': 'naplus',
+        },
+        'nacnst': {
+            'owner': 'africans', 'constructionyard': 'yes', 'uiname': 'name:gacnst',
+        },
+        'natech': {
+            'owner': 'africans', 'prerequisite': 'nacnst', 'techlevel': '1',
+            'uiname': 'name:natech',
+        },
+        'naplus': {
+            'owner': 'africans', 'prerequisite': 'natech,nacnst',
+            'techlevel': '10', 'uiname': 'name:naplus',
+        },
+    }
+
+    tree = build_tree(rules, 'africans', {})
+    assert any(uid == 'naplus' for column in tree['T4'] for uid, _, _ in column)
+    assert not any(uid == 'naplus' for column in tree['T5'] for uid, _, _ in column)
 
 
 def test_requested_shared_gate_tiers_and_t6():
@@ -109,7 +137,7 @@ def test_requested_shared_gate_tiers_and_t6():
     assert levels['eahosp'] == 'T3.5'
     assert levels['herofree'] == levels['herorevo'] == 'T4'
     assert levels['naab'] == 'T2'
-    assert levels['naplus'] == 'T5'
+    assert levels['naplus'] == 'T4'
     assert levels['jumpjet'] == 'T3'
 
 
