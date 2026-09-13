@@ -35,6 +35,21 @@ except ImportError:  # running from another working directory
     from launcher_lib.utils.formats.ini import parse_ini
     from launcher_lib.utils.formats.csf import parse_csf
 
+SETTINGS_COMBO_STYLE = '''
+QComboBox { border: 2px solid #f3f3f3; padding: 1px 2px; background-color: rgb(237,242,255); color: rgb(0,200,0); border-radius: 9px; min-height: 30px; font: 12pt "微软雅黑"; padding-left: 8px; }
+QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: top right; width: 34px; border-radius: 10px; border-left: 1px solid darkgray; border-top-right-radius: 3px; border-bottom-right-radius: 3px; }
+QComboBox::down-arrow { border: none; background: transparent; width: 0px; height: 0px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid #1764a8; }
+QComboBox QAbstractItemView { border: 2px solid #f3f3f3; background-color: rgba(237,242,255,1); border-radius: 10px; padding: 1px 2px; }
+QComboBox QAbstractItemView::item { border-radius: 10px; height: 26px; background-color: rgb(237,242,255); }
+QComboBox QAbstractItemView::item:hover { color: #FFFFF0; background-color: rgb(98,0,255); }
+QComboBox QAbstractItemView::item:selected { color: #FFFFF0; background-color: rgb(0,85,200); }
+'''
+
+SETTINGS_SEARCH_STYLE = '''
+QLineEdit#SearchInput { border: 2px solid #f3f3f3; padding: 1px 8px; background-color: rgb(237,242,255); color: rgb(0,200,0); border-radius: 9px; min-height: 30px; font: 12pt "微软雅黑"; }
+QLineEdit#SearchInput:focus { border: 2px solid #f3f3f3; }
+'''
+
 
 COLS = (('建筑', 'buildingtypes'), ('防御塔', 'defense'),
         ('步兵', 'infantrytypes'), ('载具/战机', 'mobile'), ('海军', 'naval'))
@@ -50,43 +65,7 @@ NODE_TILE_SCALE = 1.05
 # QToolButton（科技树节点）、QComboBox（国家选择）。
 # 搜索框改用数据库的 UnitSearchPanel，样式由 STYLESHEET 的 #SearchInput 提供。
 TREE_STYLESHEET = """
-QComboBox {
-    border: 1px solid rgba(255,255,255,0.20);
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-        stop:0 rgba(45,18,18,0.92), stop:1 rgba(28,10,10,0.92));
-    font: 12pt "Microsoft YaHei";
-    color: #e0d8d0;
-    border-radius: 10px;
-    padding: 5px 14px;
-    min-height: 30px;
-}
-QComboBox:hover {
-    border: 1px solid rgba(255,150,100,0.50);
-}
-QComboBox QAbstractItemView {
-    border: 1px solid rgba(255,100,100,0.28);
-    background: rgba(20,8,8,0.97);
-    border-radius: 8px;
-    padding: 4px;
-    outline: none;
-    selection-background-color: rgba(180,30,30,0.70);
-    selection-color: #FFFFFF;
-}
-QComboBox QAbstractItemView::item {
-    height: 30px;
-    border-radius: 5px;
-    padding-left: 10px;
-    color: #e0d8d0;
-    font: 11pt "Microsoft YaHei";
-}
-QComboBox QAbstractItemView::item:hover {
-    background: rgba(180,30,30,0.45);
-    color: #FFFFFF;
-}
-QComboBox QAbstractItemView::item:selected {
-    background: rgba(200,40,40,0.70);
-    color: #FFFFFF;
-}
+""" + SETTINGS_COMBO_STYLE + """
 QToolButton {
     font: 11pt "Microsoft YaHei";
     color: #e8e0d8;
@@ -418,6 +397,8 @@ class TechTreeWindow(QMainWindow):
         top.addWidget(title)
         top.addStretch()
         self.country = QComboBox()
+        self.country.setStyleSheet(SETTINGS_COMBO_STYLE)
+        self.country.setFixedHeight(34)
         self.country.setMinimumWidth(0)
         self.country.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         countries = [str(v) for v in rules.get('countries', {}).values()]
@@ -428,6 +409,8 @@ class TechTreeWindow(QMainWindow):
         self.country.currentTextChanged.connect(self.render)
         top.addWidget(self.country)
         self.search = UnitSearchPanel(self.unit_index, '搜索单位名称或 ID')
+        self.search.search_input.setStyleSheet(SETTINGS_SEARCH_STYLE)
+        self.search.search_input.setFixedHeight(34)
         self.search.setMinimumWidth(0)
         self.search.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.search.unitSelected.connect(self.open_detail)
@@ -581,10 +564,17 @@ class TechTreeWindow(QMainWindow):
         self._theme_metrics = metrics
         font = self.font(); font.setPointSizeF(metrics.scaled_font(10)); self.setFont(font)
         self._country_preferred_width = metrics.scaled_size(190)
-        self.country.setMinimumHeight(metrics.scaled_size(34))
+        # SettingsPageController uses base_height=40 for the resolution combo.
+        control_height = metrics.scaled_size(40)
+        self.country.setFixedHeight(control_height)
+        self.country.setStyleSheet(SETTINGS_COMBO_STYLE)
         self.grid.setHorizontalSpacing(metrics.scaled_spacing(8))
         self.grid.setVerticalSpacing(metrics.scaled_spacing(8))
         self.search.apply_visual_metrics(metrics)
+        # UnitSearchPanel reapplies the database stylesheet during metric
+        # updates; restore the same run-settings control style afterwards.
+        self.search.search_input.setFixedHeight(control_height)
+        self.search.search_input.setStyleSheet(SETTINGS_SEARCH_STYLE)
         self.detail.card.apply_visual_metrics(metrics)
 
     def relayout_for_size(self, size):

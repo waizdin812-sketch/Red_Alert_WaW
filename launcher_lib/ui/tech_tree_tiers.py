@@ -40,6 +40,7 @@ GATE_EVIDENCE = (
     ('T1', 'various', 'gareina2 gareinl2 dtruckup mshtk cbtr90 cchntnk aarobon robo2n'),
     ('T2', 'various', 'gareinh2 daatnkup ats ukf zepukr jumpjet maacar2 cmcav clthyd ctthyd'),
     ('T3', 'various', 'gareink2 naafup rocketlup kuby serobon svship czep cztz ztz2 ckwhale'),
+    ('T3', 'rulesmd', 'jumpjet'),
     ('T4', 'various', 'gareinf2 namisl ldml zepcarrier cdongfeng dongfeng2 cdred aaweap cdk dredara gatekefr autofv naoild natek autohtk'),
     ('T4', 'various', 'naplus naindp'),
     ('T4', 'various', 'gacamp gainc'),
