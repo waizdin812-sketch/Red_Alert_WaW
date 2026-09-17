@@ -23,7 +23,7 @@ from PyQt5.QtGui import QColor, QIcon, QImage, QLinearGradient, QPainter, QPixma
 from PyQt5.QtWidgets import (
     QApplication, QBoxLayout, QComboBox, QGridLayout, QHBoxLayout, QLabel,
     QFrame, QMainWindow, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
-    QVBoxLayout, QWidget, QToolButton,
+    QVBoxLayout, QWidget, QToolButton, QLineEdit,
 )
 
 try:
@@ -379,7 +379,7 @@ class DatabaseDetailPage(QWidget):
 
 class TechTreeWindow(QMainWindow):
     def __init__(self, rules, csf, icons=None, flags=None, icon_loader=None,
-                 database_context=None, background_path=None):
+                 database_context=None, background_path=None, ai_rules=None, game_root=None):
         super().__init__()
         from launcher_lib.ui.waw_database import STYLESHEET, UnitSearchPanel
         self.rules, self.csf, self.icons, self.flags = rules, csf, icons, flags
@@ -402,6 +402,13 @@ class TechTreeWindow(QMainWindow):
         title.setObjectName('PageTitle')
         top.addWidget(title)
         top.addStretch()
+        self.mode = TechTreeComboBox()
+        self.mode.addItems(['国家科技树', 'AI国家触发'])
+        self.mode.setStyleSheet(SETTINGS_COMBO_STYLE)
+        self.mode.setFixedHeight(34)
+        self.mode.setMinimumWidth(0)
+        self.mode.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        top.addWidget(self.mode)
         self.country = TechTreeComboBox()
         self.country.setStyleSheet(SETTINGS_COMBO_STYLE)
         self.country.setFixedHeight(34)
@@ -421,6 +428,14 @@ class TechTreeWindow(QMainWindow):
         self.search.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.search.unitSelected.connect(self.open_detail)
         top.addWidget(self.search)
+        self.ai_search = QLineEdit()
+        self.ai_search.setObjectName('SearchInput')
+        self.ai_search.setPlaceholderText('搜索触发、单位、条件或脚本')
+        self.ai_search.setClearButtonEnabled(True)
+        self.ai_search.setStyleSheet(SETTINGS_SEARCH_STYLE)
+        self.ai_search.setFixedHeight(34)
+        self.ai_search.hide()
+        top.addWidget(self.ai_search)
         self.unit_count = QLabel()
         top.addWidget(self.unit_count)
         tree_root.addLayout(top)
@@ -434,6 +449,27 @@ class TechTreeWindow(QMainWindow):
         self.canvas.setStyleSheet('background: transparent;')
         self.grid = QGridLayout(self.canvas); self.grid.setSpacing(8)
         self.scroll.setWidget(self.canvas); tree_root.addWidget(self.scroll)
+        from launcher_lib.ui.ai_trigger_model import parse_ai_ini
+        from launcher_lib.ui.ai_trigger_page import AITriggerPage
+        ai_source, ai_error = '传入的 AI 配置', ''
+        if ai_rules is None:
+            ai_root = Path(game_root) if game_root else Path(__file__).resolve().parents[1]
+            ai_source = str(ai_root / 'expandmd99.mix') + ' → aimd.ini'
+            try:
+                from launcher_lib.utils.basereader import MixReader
+                ai_mix = MixReader((ai_root / 'expandmd99.mix').read_bytes())
+                entry = ai_mix.hash_map[ai_mix.filename_to_key('aimd.ini')]
+                ai_rules = parse_ai_ini(bytes(ai_mix.read(entry)))
+            except (OSError, KeyError, ValueError) as error:
+                ai_rules = {}
+                ai_error = '无法读取 AI 配置：' + str(error)
+        self.ai_page = AITriggerPage(ai_rules, rules, csf, ai_source, ai_error,
+                                    combo_class=TechTreeComboBox, combo_style=SETTINGS_COMBO_STYLE)
+        self.ai_page.hide()
+        tree_root.addWidget(self.ai_page, 1)
+        self.ai_page.unit_requested.connect(self.open_detail)
+        self.ai_search.textChanged.connect(self.ai_page.set_query)
+        self.mode.currentIndexChanged.connect(self._switch_mode)
         self._tree = None
         self._per_row = 0
         self.detail = DatabaseDetailPage(rules, csf, icon_loader, database_context)
@@ -455,9 +491,21 @@ class TechTreeWindow(QMainWindow):
                     flag = self.flags / f'{name}_large.png'
                     break
         self.backdrop.flag_path = str(flag) if flag.exists() else None; self.backdrop.update()
+        if self.mode.currentIndex() == 1:
+            self.ai_page.set_country(country)
+            return
         self._tree = build_tree(self.rules, country, self.csf)
         self._per_row = self._compute_per_row()
         self._build_grid()
+
+    def _switch_mode(self, index):
+        is_ai = index == 1
+        self.scroll.setVisible(not is_ai)
+        self.search.setVisible(not is_ai)
+        self.unit_count.setVisible(not is_ai)
+        self.ai_search.setVisible(is_ai)
+        self.ai_page.setVisible(is_ai)
+        self.render(self.country.currentText())
 
     def _viewport_width(self):
         width = self.scroll.viewport().width()
@@ -603,6 +651,11 @@ class TechTreeWindow(QMainWindow):
         control_height = metrics.scaled_size(40)
         self.country.setFixedHeight(control_height)
         self.country.setStyleSheet(SETTINGS_COMBO_STYLE)
+        self.mode.setFixedHeight(control_height)
+        self.mode.setStyleSheet(SETTINGS_COMBO_STYLE)
+        self.ai_search.setFixedHeight(control_height)
+        self.ai_search.setStyleSheet(SETTINGS_SEARCH_STYLE)
+        self.ai_page.apply_control_metrics(control_height, SETTINGS_COMBO_STYLE)
         self.grid.setHorizontalSpacing(metrics.scaled_spacing(8))
         self.grid.setVerticalSpacing(metrics.scaled_spacing(8))
         self.search.apply_visual_metrics(metrics)
@@ -625,7 +678,7 @@ class TechTreeWindow(QMainWindow):
         top = layout.itemAt(0).layout() if layout and layout.count() else None
         if top is None:
             return
-        direction = QBoxLayout.TopToBottom if width < 760 else QBoxLayout.LeftToRight
+        direction = QBoxLayout.TopToBottom if width < 1000 else QBoxLayout.LeftToRight
         if top.direction() != direction:
             top.setDirection(direction)
         if direction == QBoxLayout.TopToBottom:
@@ -653,6 +706,7 @@ def main():
     ap.add_argument('--root', default=str(Path(__file__).resolve().parents[1]), help='游戏根目录')
     ap.add_argument('--rules'); ap.add_argument('--csf')
     ap.add_argument('--icons'); ap.add_argument('--flags')
+    ap.add_argument('--ai', help='可选的 aimd.ini 路径；默认读取 expandmd99.mix')
     args = ap.parse_args()
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
     QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
@@ -678,8 +732,10 @@ def main():
             audio_library=audio_library)
         icon_loader = lambda uid: WAWDatabaseWindow._get_unit_icon(database_context, uid)
     flags = args.flags or str(root / 'image' / 'flag')
+    from launcher_lib.ui.ai_trigger_model import parse_ai_ini
+    ai_rules = parse_ai_ini(Path(args.ai).read_bytes()) if args.ai else None
     win = TechTreeWindow(rules, csf, args.icons, flags, icon_loader,
-                         database_context=database_context)
+                         database_context=database_context, ai_rules=ai_rules, game_root=root)
     from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale
     screen = app.primaryScreen()
     if screen:
