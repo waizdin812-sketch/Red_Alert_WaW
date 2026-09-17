@@ -22,33 +22,62 @@ def sequence_frames(value, direction, frame_count):
 
 
 def sequence_facings(value):
-    """返回序列值中编码的朝向数量（第三个字段，通常 8 或 1）。"""
+    """A positive facing stride describes eight directions; zero shares one."""
     try:
-        facings = int((value or '').split(',')[2].strip())
+        stride = int((value or '').split(',')[2].strip())
     except (ValueError, IndexError, AttributeError):
         return 1
-    return max(1, min(8, facings))
+    return 8 if stride > 0 else 1
 
 
-def unit_sounds(info, sound_rules, library):
+def unit_sound_references(info, sound_rules, rules=None):
     labels = {'voiceselect': '选中', 'voicemove': '移动', 'voiceattack': '攻击',
               'voicefeedback': '受伤', 'voicespecialattack': '特殊攻击',
               'voicedeploy': '部署', 'voiceundeploy': '收起',
               'diesound': '死亡', 'createsound': '建造', 'movesound': '移动音效',
-              'selectsound': '选择音效', 'deploysound': '部署音效'}
+              'selectsound': '选择音效', 'deploysound': '部署音效',
+              'undeploysound': '收起音效', 'crushsound': '被碾压',
+              'voicespecialweaponattack': '特殊武器', 'voiceenter': '进入',
+              'voicecapture': '占领', 'voiceharvest': '采集', 'voiceunload': '卸载',
+              'enteringsound': '进入音效', 'leavingsound': '离开音效',
+              'impactsound': '撞击', 'damagesound': '受损', 'sinksound': '沉没'}
     result = []
-    if library is None:
-        return result
-    for field, label in labels.items():
-        for event in re.split(r'[,\s]+', info.get(field, '')):
+    events = [(labels.get(field, field), value) for field, value in info.items()
+              if field in labels or field.startswith('voice')
+              or field.endswith(('sound', 'sounds'))]
+    for field, value in info.items():
+        if rules and (field in ('primary', 'secondary', 'eliteprimary', 'elitesecondary',
+                               'deathweapon', 'elitedeathweapon')
+                      or re.fullmatch(r'(elite)?weapon\d+', field)):
+            weapon = rules.get(value.lower(), {})
+            if weapon.get('report'):
+                label = {'primary': '主武器', 'secondary': '副武器',
+                         'eliteprimary': '精英主武器', 'elitesecondary': '精英副武器',
+                         'deathweapon': '死亡武器', 'elitedeathweapon': '精英死亡武器'}.get(field, field)
+                events.append((label, weapon['report']))
+    for label, value in events:
+        for event in re.split(r'[,\s]+', value):
             if not event:
                 continue
             definition = sound_rules.get(event.lower(), {})
             for sample in re.split(r'[,\s]+', definition.get('sounds', event)):
                 name = sample.lstrip('$#').lower().removesuffix('.wav')
-                if name in library.entries and (label, name) not in result:
+                if name and name not in ('none', '<none>') and (label, name) not in result:
                     result.append((label, name))
     return result
+
+
+def has_sound(library, name):
+    if library is None:
+        return False
+    if hasattr(library, '__contains__'):
+        return name in library
+    return name in library.entries
+
+
+def unit_sounds(info, sound_rules, library, rules=None):
+    return [(label, name) for label, name in unit_sound_references(info, sound_rules, rules)
+            if has_sound(library, name)]
 
 
 EXCLUDED_ACTIONS = {
@@ -81,6 +110,22 @@ class FitImageLabel(QtWidgets.QLabel):
         self.refresh()
 
 
+class SquarePreviewFrame(QtWidgets.QWidget):
+    """Keep the blue preview itself square, with transparent space beside it."""
+
+    def __init__(self, preview):
+        super().__init__()
+        self.preview = preview
+        preview.setParent(self)
+        preview.setMinimumSize(0, 0)
+
+    def resizeEvent(self, event):
+        side = min(self.width(), self.height())
+        self.preview.setGeometry((self.width() - side) // 2,
+                                 (self.height() - side) // 2, side, side)
+        super().resizeEvent(event)
+
+
 class UnitMediaPanel(QtWidgets.QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -89,6 +134,7 @@ class UnitMediaPanel(QtWidgets.QWidget):
         self.frames = []
         self.facings = 0
         self.frame_cache = {}
+        self._animation_bounds = None
         self.actions = {}
         self.action_buttons = {}
         self.sound_buttons = []
@@ -105,7 +151,6 @@ class UnitMediaPanel(QtWidgets.QWidget):
         layout = QtWidgets.QVBoxLayout(self)
         layout.setContentsMargins(0, 8, 0, 8)
         self.display_row = QtWidgets.QWidget()
-        self.display_row = QtWidgets.QWidget()
         display = QtWidgets.QVBoxLayout(self.display_row)
         display.setContentsMargins(0, 0, 0, 0)
         display.setSpacing(12)
@@ -120,24 +165,34 @@ class UnitMediaPanel(QtWidgets.QWidget):
         display.addWidget(self.bottom_row, 1)
         self.static_preview = FitImageLabel()
         self.static_preview.setStyleSheet('background:#0000ff;')
-        self.top_layout.addWidget(self.static_preview)
+        self.static_frame = SquarePreviewFrame(self.static_preview)
+        self.top_layout.addWidget(self.static_frame)
         self.animation_controls = QtWidgets.QWidget()
         animation = QtWidgets.QHBoxLayout(self.animation_controls)
         animation.setContentsMargins(0, 0, 0, 0)
         self.preview = FitImageLabel()
+        self.preview.setMinimumWidth(0)
         self.preview.setStyleSheet('background:#202326;')
         animation.addWidget(self.preview, 1)
         self.action_scroll, self.action_layout = self.make_scroll(False)
         self.action_scroll.setFixedWidth(112)
         animation.addWidget(self.action_scroll)
-        self.bottom_layout.addWidget(self.animation_controls, 5)
+        self.animation_controls.setMinimumWidth(0)
+        self.animation_controls.setSizePolicy(QtWidgets.QSizePolicy.Ignored,
+                                             QtWidgets.QSizePolicy.Expanding)
+        self.bottom_layout.addWidget(self.animation_controls, 1)
         from launcher_lib.ui.vxl_model_view import VxlModelView
         self.vxl_view = VxlModelView()
         self.vxl_view.setMinimumHeight(0)
-        self.top_layout.addWidget(self.vxl_view)
+        self.vxl_view.setMinimumWidth(0)
+        self.vxl_view.setSizePolicy(QtWidgets.QSizePolicy.Ignored,
+                                    QtWidgets.QSizePolicy.Expanding)
+        self.bottom_layout.addWidget(self.vxl_view, 1)
         self.audio_controls, self.audio_layout = self.make_scroll(True)
-        self.audio_controls.setMinimumWidth(240)
-        self.bottom_layout.addWidget(self.audio_controls, 3)
+        self.audio_controls.setMinimumWidth(0)
+        self.audio_controls.setSizePolicy(QtWidgets.QSizePolicy.Ignored,
+                                         QtWidgets.QSizePolicy.Expanding)
+        self.bottom_layout.addWidget(self.audio_controls, 1)
         for column in range(3):
             self.audio_layout.setColumnStretch(column, 1)
         layout.addWidget(self.display_row)
@@ -145,10 +200,18 @@ class UnitMediaPanel(QtWidgets.QWidget):
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         self.setStyleSheet("""
-            QToolButton { color:#eceff3; background:#30353a; border:1px solid #59616b;
-                          border-radius:4px; padding:4px; }
-            QToolButton:hover { background:#414951; }
-            QToolButton:checked { border-color:#edb36a; background:#62472c; }
+            QToolButton#MediaButton {
+                color:#e7edf5; background:#243448; border:1px solid #405874;
+                border-radius:8px; padding:5px 8px; font:10pt "Microsoft YaHei";
+            }
+            QToolButton#MediaButton:hover { background:#324e6b; border-color:#74afd6; }
+            QToolButton#MediaButton:pressed { background:#172b40; }
+            QToolButton#MediaButton:checked {
+                color:#fff2d5; border-color:#e2b66e; background:#59442c;
+            }
+            QToolButton#MediaButton:disabled {
+                color:#84909d; background:#252b32; border-color:#343d48;
+            }
         """)
         self._media_breakpoint = 760
 
@@ -156,7 +219,7 @@ class UnitMediaPanel(QtWidgets.QWidget):
         """根据面板实际宽度调整两行媒体区域的高度。"""
         if self.width() >= self._media_breakpoint:
             self.display_row.setMinimumHeight(450)
-            self.static_preview.setMinimumHeight(0)
+            self.static_frame.setMinimumHeight(0)
             self.static_preview.setSizePolicy(
                 QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Expanding)
             self.animation_controls.setMinimumHeight(0)
@@ -164,7 +227,7 @@ class UnitMediaPanel(QtWidgets.QWidget):
             self.audio_controls.setMinimumHeight(0)
         else:
             self.display_row.setMinimumHeight(0)
-            self.static_preview.setMinimumHeight(240)
+            self.static_frame.setMinimumHeight(240)
             self.static_preview.setSizePolicy(
                 QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
             self.animation_controls.setMinimumHeight(300)
@@ -199,6 +262,7 @@ class UnitMediaPanel(QtWidgets.QWidget):
         self.stop()
         self.context = context
         self.shp, self.frames, self.actions, self.frame_cache = None, [], {}, {}
+        self._animation_bounds = None
         self.action_buttons, self.sound_buttons = {}, []
         self.preview.set_image(None)
         self.static_preview.set_image(None)
@@ -224,31 +288,53 @@ class UnitMediaPanel(QtWidgets.QWidget):
                 self.static_preview.set_image(WAWDatabaseWindow._get_unit_model(context, uid, 'infantrytypes'))
             for action in self.actions:
                 button = QtWidgets.QToolButton()
-                button.setText(action)
+                button.setObjectName('MediaButton')
+                label = {'ready': '待命', 'walk': '行走', 'fireup': '站立攻击',
+                         'idle1': '待机 1', 'idle2': '待机 2', 'die1': '死亡 1',
+                         'die2': '死亡 2', 'deploy': '部署', 'undeploy': '收起',
+                         'cheer': '欢呼', 'paradrop': '空降', 'tread': '踩水',
+                         'swim': '游泳', 'wetattack': '水中攻击',
+                         'wetidle1': '水中待机 1', 'wetidle2': '水中待机 2',
+                         'wetdie1': '水中死亡 1', 'wetdie2': '水中死亡 2'}.get(action, action)
+                button.setText(label)
                 button.setToolTip(action)
                 button.setCheckable(True)
-                button.setFixedHeight(32)
-                button.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
+                button.setFixedHeight(36)
+                button.setCursor(QtCore.Qt.PointingHandCursor)
+                button.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Fixed)
                 button.clicked.connect(lambda checked=False, name=action: self.select_action(name))
                 self.action_layout.addWidget(button)
                 self.action_buttons[action] = button
             counts = {}
-            for label, name in unit_sounds(info, getattr(context, 'sound_rules', {}),
-                                           getattr(context, 'audio_library', None)):
+            library = getattr(context, 'audio_library', None)
+            for label, name in unit_sound_references(
+                    info, getattr(context, 'sound_rules', {}), context.rulesmd_value):
                 counts[label] = counts.get(label, 0) + 1
                 button = QtWidgets.QToolButton()
-                button.setText('%s\n%d' % (label, counts[label]))
-                button.setToolTip(label + ' · ' + name)
-                button.setFixedHeight(54)
-                button.setStyleSheet('font-size:10pt;')
-                button.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
+                button.setObjectName('MediaButton')
+                button.setText('%s %02d' % (label, counts[label]))
+                available = has_sound(library, name)
+                button.setEnabled(available)
+                button.setToolTip(label + ' · ' + name + ('' if available else '（未找到声音素材）'))
+                button.setIcon(self.style().standardIcon(QtWidgets.QStyle.SP_MediaPlay))
+                button.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
+                button.setCursor(QtCore.Qt.PointingHandCursor)
+                button.setFixedHeight(40)
+                button.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Fixed)
                 button.clicked.connect(lambda checked=False, sample=name: self.play_sound(sample))
                 index = len(self.sound_buttons)
                 self.audio_layout.addWidget(button, index // 3, index % 3)
                 self.sound_buttons.append((name, button))
-        self.static_preview.setVisible(self.shp is not None)
         self.animation_controls.setVisible(bool(self.actions))
         self.has_vxl = self.vxl_view.set_unit(uid, context if self.shp is None else None)
+        if self.has_vxl:
+            from launcher_lib.ui.waw_database import WAWDatabaseWindow
+            self.static_preview.set_image(
+                WAWDatabaseWindow._get_unit_model(context, uid, 'vehicletypes'))
+        has_static_preview = not self.static_preview.source.isNull()
+        self.static_preview.setVisible(has_static_preview)
+        self.static_frame.setVisible(has_static_preview)
+        self.top_row.setVisible(has_static_preview)
         self.vxl_view.setVisible(self.has_vxl)
         self.audio_controls.setVisible(bool(self.sound_buttons))
         self.display_row.setVisible(bool(self.shp or self.has_vxl or self.sound_buttons))
@@ -268,19 +354,22 @@ class UnitMediaPanel(QtWidgets.QWidget):
         else:
             self.facings = 0
             self.frames = []
-        self.frame_bounds = QtCore.QRect()
-        # Use one crop for the complete action so animation frames never jump
-        # in size or alignment, while removing unused SHP canvas margins.
-        for index in {index for frames in self.frames for index in frames}:
-            frame = self.shp['frames'][index]
-            if frame and frame['width'] and frame['height']:
-                self.frame_bounds = self.frame_bounds.united(QtCore.QRect(
-                    frame['x'], frame['y'], frame['width'], frame['height']))
-        if self.shp:
+        # Share one crop across actions so switching to a single facing cannot
+        # enlarge the unit. Cache it until the selected unit changes.
+        if self.shp and self._animation_bounds is None:
+            bounds = QtCore.QRect()
+            indices = {index for value in self.actions.values()
+                       for direction in range(sequence_facings(value))
+                       for index in sequence_frames(value, direction, len(self.shp['frames']))}
+            for index in indices:
+                frame = self.shp['frames'][index]
+                if frame and frame['width'] and frame['height']:
+                    bounds = bounds.united(QtCore.QRect(
+                        frame['x'], frame['y'], frame['width'], frame['height']))
             canvas_bounds = QtCore.QRect(0, 0, self.shp['canvas_width'], self.shp['canvas_height'])
-            self.frame_bounds = self.frame_bounds.intersected(canvas_bounds)
-            if self.frame_bounds.isEmpty():
-                self.frame_bounds = canvas_bounds
+            bounds = bounds.intersected(canvas_bounds)
+            self._animation_bounds = canvas_bounds if bounds.isEmpty() else bounds
+        self.frame_bounds = self._animation_bounds or QtCore.QRect()
         self.frame_number = 0
         for name, button in self.action_buttons.items():
             button.setChecked(name == action)
@@ -316,15 +405,15 @@ class UnitMediaPanel(QtWidgets.QWidget):
         if not self.frames:
             return
         w, h = self.frame_bounds.width(), self.frame_bounds.height()
-        # 单朝向动画（如 idle）只播放一个，不铺 3×3 八方向。
+        # Keep the same 3x3 canvas for single-facing actions, centered in one cell.
         if self.facings == 1:
             frames = self.frames[0]
             if not frames:
                 return
-            sheet = QtGui.QPixmap(w, h)
+            sheet = QtGui.QPixmap(w * 3, h * 3)
             sheet.fill(QtCore.Qt.transparent)
             painter = QtGui.QPainter(sheet)
-            painter.drawPixmap(0, 0,
+            painter.drawPixmap(w, h,
                                self.frame_pixmap(frames[self.frame_number % len(frames)]).copy(self.frame_bounds))
             painter.end()
             self.preview.set_image(sheet)

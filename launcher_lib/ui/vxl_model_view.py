@@ -35,7 +35,7 @@ class VxlModelView(QtWidgets.QWidget):
 
     def _auto_rotate(self):
         # 与拖拽方向一致：yaw 递减 = 模型向右转，缓慢环绕。
-        self.yaw = (self.yaw - 0.4) % 360
+        self.yaw = (self.yaw - 0.8) % 360
         self.render_model()
 
     def _pause_auto_rotate(self):

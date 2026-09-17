@@ -19,7 +19,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from PyQt5.QtCore import Qt, QSize, QTimer, QPoint, pyqtSignal
-from PyQt5.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPixmap, QBrush
+from PyQt5.QtGui import QColor, QIcon, QImage, QLinearGradient, QPainter, QPixmap, QBrush
 from PyQt5.QtWidgets import (
     QApplication, QBoxLayout, QComboBox, QGridLayout, QHBoxLayout, QLabel,
     QFrame, QMainWindow, QPushButton, QScrollArea, QSizePolicy, QStackedWidget,
@@ -119,20 +119,6 @@ class TechTreeComboBox(QComboBox):
             QPoint(center_x + 6, center_y - 3),
             QPoint(center_x, center_y + 4),
         )
-
-
-def _database_background_path(root):
-    """在游戏根目录下解析数据库背景图路径（临时切换工作目录）。"""
-    import os
-    from launcher_lib.utils.mix_resources import get_database_background_path
-    previous = os.getcwd()
-    try:
-        os.chdir(root)
-        return get_database_background_path()
-    except Exception:
-        return None
-    finally:
-        os.chdir(previous)
 
 
 def _tokens(value):
@@ -286,38 +272,43 @@ class Backdrop(QWidget):
         self.background_path = background_path
         self._bg = None
         self._bg_loaded = False
+        self._loaded_flag_path = None
         self.setAttribute(Qt.WA_StyledBackground, True)
 
     def _background(self):
-        if not self._bg_loaded:
+        if not self._bg_loaded or self._loaded_flag_path != self.flag_path:
             self._bg_loaded = True
-            path = self.background_path
-            if path is None:
-                try:
-                    from launcher_lib.utils.mix_resources import get_database_background_path
-                    path = get_database_background_path()
-                except Exception:
-                    path = None
-            self._bg = QPixmap(path) if path and Path(path).exists() else QPixmap()
+            self._loaded_flag_path = self.flag_path
+            path = self.flag_path
+            self._bg = QPixmap(str(path)) if path and Path(path).exists() else QPixmap()
+            if not self._bg.isNull():
+                from PIL import Image, ImageFilter
+                # Blur only the cached flag, never the foreground widgets.
+                with Image.open(path) as source:
+                    flag = source.convert('RGBA')
+                    flag = flag.filter(ImageFilter.GaussianBlur(
+                        radius=max(flag.size) * 0.008))
+                    pixels = flag.tobytes()
+                    blurred = QImage(pixels, flag.width, flag.height,
+                                     flag.width * 4, QImage.Format_RGBA8888)
+                    self._bg = QPixmap.fromImage(blurred)
         return self._bg
 
     def paintEvent(self, event):
         p = QPainter(self)
+        p.fillRect(self.rect(), Qt.black)
         bg = self._background()
         if not bg.isNull():
             p.setRenderHint(QPainter.SmoothPixmapTransform)
-            p.drawPixmap(self.rect(), bg)
-        else:
-            grad = QLinearGradient(0, 0, self.width(), self.height())
-            grad.setColorAt(0.0, QColor(20, 8, 8, 245))
-            grad.setColorAt(1.0, QColor(0, 0, 0, 245))
-            p.fillRect(self.rect(), QBrush(grad))
-        if self.flag_path and Path(self.flag_path).exists():
-            flag = QPixmap(self.flag_path)
-            flag = flag.scaled(self.size(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
-            p.setOpacity(0.16)
-            p.drawPixmap(self.rect(), flag)
-            p.setOpacity(1.0)
+            flag = bg.scaled(self.size(), Qt.KeepAspectRatioByExpanding,
+                             Qt.SmoothTransformation)
+            p.drawPixmap((self.width() - flag.width()) // 2,
+                         (self.height() - flag.height()) // 2, flag)
+        grad = QLinearGradient(0, 0, self.width(), self.height())
+        grad.setColorAt(0.0, QColor(0, 0, 0, 138))
+        grad.setColorAt(1.0, QColor(0, 0, 0, 255))
+        p.fillRect(self.rect(), QBrush(grad))
+        p.end()
         super().paintEvent(event)
 
 
@@ -358,22 +349,17 @@ class DatabaseDetailPage(QWidget):
         self.body.addWidget(self.scroll)
 
     def show_unit(self, uid, country=None):
-        from launcher_lib.ui.waw_database import WAWDatabaseWindow
         info = self.rules[uid]
         kind = next((kind for kind in ('buildingtypes', 'infantrytypes', 'vehicletypes', 'aircrafttypes')
                      if uid in self.rules.get(kind, {}).values()), '')
         self.media.set_unit(uid, self.context)
-        # 载具/坦克（vehicletypes）的蓝底八面图由卡片 model_label 渲染，
-        # 步兵则已由媒体面板 static_preview 展示，避免重复。
-        model_pixmap = None
-        if self.context and kind == 'vehicletypes':
-            model_pixmap = WAWDatabaseWindow._get_unit_model(self.context, uid, kind)
+        # Both infantry and vehicle direction sheets appear in the media panel.
         if country is not None:
             self.tiers = tech_levels_for_country(self.rules, country)
         self.card.display_unit(uid, display_name(uid, info, self.csf), kind, info,
             self.rules, self.context.artmd_value if self.context else {}, self.csf,
             icon_pixmap=self.icon_loader(uid) if self.icon_loader else None,
-            model_pixmap=model_pixmap, country_map=self.country_map, tech_level_map=self.tiers)
+            model_pixmap=None, country_map=self.country_map, tech_level_map=self.tiers)
         names = []
         for prerequisite in _tokens(info.get('prerequisite')):
             options = _tokens(self.rules.get('general', {}).get('prerequisite' + prerequisite))
@@ -397,9 +383,10 @@ class TechTreeWindow(QMainWindow):
         super().__init__()
         from launcher_lib.ui.waw_database import STYLESHEET, UnitSearchPanel
         self.rules, self.csf, self.icons, self.flags = rules, csf, icons, flags
+        self.flags = Path(flags) if flags else Path(__file__).resolve().parents[1] / 'image' / 'flag'
         self.unit_index = build_unit_index(rules, csf)
         self.icon_loader = icon_loader
-        self.setWindowTitle('国家科技树')
+        self.setWindowTitle('WAW数据库')
         self.setStyleSheet(STYLESHEET + TREE_STYLESHEET)
         self.backdrop = Backdrop(background_path=background_path, parent=self)
         self.setCentralWidget(self.backdrop)
@@ -411,7 +398,7 @@ class TechTreeWindow(QMainWindow):
         self.tree_page.setStyleSheet('background: transparent;')
         tree_root = QVBoxLayout(self.tree_page)
         top = QHBoxLayout()
-        title = QLabel('国家科技树')
+        title = QLabel('WAW数据库')
         title.setObjectName('PageTitle')
         top.addWidget(title)
         top.addStretch()
@@ -461,6 +448,12 @@ class TechTreeWindow(QMainWindow):
         if hasattr(self, 'tree_page'):
             self.pages.setCurrentWidget(self.tree_page)
         flag = Path(self.flags or '') / f'{self.country.currentText()}_large.png'
+        if not flag.exists():
+            from launcher_lib.core.config import PathConfig
+            for name, info in PathConfig().country_mapping.items():
+                if info['eng'].lower() == str(country).lower():
+                    flag = self.flags / f'{name}_large.png'
+                    break
         self.backdrop.flag_path = str(flag) if flag.exists() else None; self.backdrop.update()
         self._tree = build_tree(self.rules, country, self.csf)
         self._per_row = self._compute_per_row()
@@ -674,21 +667,19 @@ def main():
          unittem_pal, voxels_vpl) = load_game_resources(root)
     if not args.rules:
         from launcher_lib.ui.waw_database import WAWDatabaseWindow
-        from launcher_lib.utils.basereader import MixReader
-        from launcher_lib.utils.mix_resources import MixAudioLibrary
-        sound_rules = MixReader((root / 'expandmd99.mix').read_bytes()).findini('soundmd.ini')
+        from launcher_lib.utils.tech_tree_audio import GameAudioLibrary
+        audio_library = GameAudioLibrary(root)
+        sound_rules = audio_library.sound_rules
         database_context = SimpleNamespace(rulesmd_value=rules, csf_value=csf,
             artmd_value=art, mix95=mix95, mix_cameo=cameo, mix_cameomd=cameomd,
             mix_sequence_list=[reader for reader in sequence if reader],
             unittem_pal=unittem_pal, voxels_vpl=voxels_vpl,
             _icon_cache={}, _model_cache={}, sound_rules=sound_rules,
-            audio_library=MixAudioLibrary(lang))
+            audio_library=audio_library)
         icon_loader = lambda uid: WAWDatabaseWindow._get_unit_icon(database_context, uid)
     flags = args.flags or str(root / 'image' / 'flag')
-    background_path = _database_background_path(root)
     win = TechTreeWindow(rules, csf, args.icons, flags, icon_loader,
-                         database_context=database_context,
-                         background_path=background_path)
+                         database_context=database_context)
     from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale
     screen = app.primaryScreen()
     if screen:

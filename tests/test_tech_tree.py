@@ -276,15 +276,19 @@ def test_real_game_icons_countries_and_database_details(tmp_path, caplog):
     assert media.has_vxl
     assert not media.animation_controls.isVisible()
     assert not viewer.pixmap.isNull()
+    assert not media.static_preview.source.isNull()
+    assert window.detail.card._model_container.isHidden()
+    assert abs(viewer.width() - media.audio_controls.width()) <= 1
     original = viewer.pixmap.toImage()
     QTest.mousePress(viewer, QtCore.Qt.LeftButton, pos=QtCore.QPoint(100, 100))
+    initial_yaw = viewer.yaw
     event = QtGui.QMouseEvent(QtCore.QEvent.MouseMove, QtCore.QPointF(170, 130),
                              QtCore.Qt.NoButton, QtCore.Qt.LeftButton, QtCore.Qt.NoModifier)
     app.sendEvent(viewer, event)
     QTest.mouseRelease(viewer, QtCore.Qt.LeftButton, pos=QtCore.QPoint(170, 130))
     QTest.qWait(100)
-    assert viewer.yaw == 49
-    assert viewer.pitch == 15
+    assert viewer.yaw == pytest.approx((initial_yaw - 49) % 360)
+    assert viewer.pitch == -15
     assert viewer.pixmap.toImage() != original
     wheel = QtGui.QWheelEvent(QtCore.QPointF(100, 100), QtCore.QPointF(100, 100),
         QtCore.QPoint(), QtCore.QPoint(0, 120), QtCore.Qt.NoButton,
@@ -318,11 +322,43 @@ def test_vxl_facade_delegates_to_renderer(monkeypatch):
 
 
 def test_shp_sequence_bounds():
-    from launcher_lib.ui.tech_tree_media import sequence_frames
+    from launcher_lib.ui.tech_tree_media import sequence_frames, sequence_facings
     assert sequence_frames('8,6,6', 2, 100) == list(range(20, 26))
     assert sequence_frames('8,6,6', 2, 22) == []
     assert sequence_frames('0,0,0', 0, 100) == []
     assert sequence_frames('bad', 0, 100) == []
+    assert sequence_facings('8,6,6') == 8
+    assert sequence_facings('0,1,1') == 8
+    assert sequence_facings('56,15,0,s') == 1
+    assert sequence_frames('8,6,6', 6, 100) == list(range(44, 50))
+    assert sequence_frames('8,6,6', 7, 100) == list(range(50, 56))
+
+
+def test_single_facing_keeps_the_same_unit_scale():
+    from launcher_lib.ui.tech_tree_media import UnitMediaPanel
+    from PyQt5 import QtCore
+
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    media = UnitMediaPanel()
+    frame = {'x': 2, 'y': 2, 'width': 2, 'height': 2, 'pixels': bytes([1] * 4)}
+    media.shp = {'canvas_width': 8, 'canvas_height': 8, 'frames': [frame] * 9}
+    media.context = SimpleNamespace(unittem_pal=[0, 0, 0, 255, 0, 0] + [0] * 762)
+    media.actions = {'ready': '0,1,1', 'idle1': '8,1,0'}
+    media.preview.resize(240, 240)
+    media.select_action('ready')
+    assert len(media.frames) == 8
+    source_size = media.preview.source.size()
+    displayed_size = media.preview.pixmap().size()
+    media.select_action('idle1')
+    assert len(media.frames) == 1
+    assert media.preview.source.size() == source_size
+    assert media.preview.pixmap().size() == displayed_size
+    image = media.preview.source.toImage()
+    assert image.pixelColor(0, 0).alpha() == 0
+    assert image.pixelColor(2, 2) == QtCore.Qt.red
+    media.stop()
+    media.deleteLater()
+    app.processEvents()
 
 
 def test_media_panel_uses_preview_row_above_animation_and_audio():
@@ -331,8 +367,9 @@ def test_media_panel_uses_preview_row_above_animation_and_audio():
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     media = UnitMediaPanel()
 
-    assert media.top_layout.indexOf(media.static_preview) >= 0
-    assert media.top_layout.indexOf(media.vxl_view) >= 0
+    assert media.top_layout.indexOf(media.static_frame) >= 0
+    assert media.static_preview.parentWidget() is media.static_frame
+    assert media.bottom_layout.indexOf(media.vxl_view) >= 0
     assert media.bottom_layout.indexOf(media.animation_controls) >= 0
     assert media.bottom_layout.indexOf(media.audio_controls) >= 0
     assert media.top_row.parentWidget() is media.display_row
@@ -343,6 +380,17 @@ def test_media_panel_uses_preview_row_above_animation_and_audio():
     assert media.display_row.minimumHeight() == 450
     assert media.preview.parentWidget() is media.animation_controls
     assert media.action_scroll.parentWidget() is media.animation_controls
+
+    media.vxl_view.hide()
+    media.show()
+    for width in (1000, 640):
+        media.resize(width, 680)
+        app.processEvents()
+        assert media.static_preview.width() == media.static_preview.height()
+        assert abs(media.static_preview.geometry().center().x()
+                   - media.static_frame.rect().center().x()) <= 1
+        assert abs(media.animation_controls.width() - media.audio_controls.width()) <= 1
+    media.close()
 
     media.deleteLater()
     app.processEvents()

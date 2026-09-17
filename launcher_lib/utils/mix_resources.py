@@ -135,15 +135,16 @@ class MixAudioLibrary:
             return data, 2 if entry.flags & 1 else 1, 1
         if entry.flags in (6, 7):
             return data, 2 if entry.flags & 1 else 1, 2
-        # Flags 12 is mono IMA ADPCM. ChunkSize is the encoded block size and
+        # Flags 12/13 are mono/stereo IMA ADPCM. ChunkSize is the block size and
         # each block starts with a fresh four-byte predictor header.
-        if entry.flags == 12:
+        if entry.flags in (12, 13):
             block_size = entry.chunk_size or len(data)
+            decoder = _decode_ima_adpcm_stereo if entry.flags == 13 else _decode_ima_adpcm_mono
             pcm_blocks = [
-                _decode_ima_adpcm_mono(data[offset:offset + block_size])
+                decoder(data[offset:offset + block_size])
                 for offset in range(0, len(data), block_size)
             ]
-            return b''.join(pcm_blocks), 1, 2
+            return b''.join(pcm_blocks), 2 if entry.flags == 13 else 1, 2
         raise ValueError(
             f'unsupported audio encoding flags={entry.flags} for {entry.name!r}')
 
@@ -156,6 +157,21 @@ class MixAudioLibrary:
             wav_file.setframerate(sample_rate)
             wav_file.writeframes(pcm)
         return output.getvalue()
+
+
+def _decode_ima_adpcm_stereo(data: bytes) -> bytes:
+    if len(data) < 8:
+        raise ValueError('IMA ADPCM stereo block is missing its channel headers')
+    # WAV IMA stores a header per channel, then alternating four-byte groups.
+    # Some BAG samples have trailing padding; decode complete channel pairs only.
+    end = len(data) - (len(data) - 8) % 8
+    left = data[:4] + b''.join(data[i:i + 4] for i in range(8, end, 8))
+    right = data[4:8] + b''.join(data[i + 4:i + 8] for i in range(8, end, 8))
+    left_pcm, right_pcm = _decode_ima_adpcm_mono(left), _decode_ima_adpcm_mono(right)
+    interleaved = bytearray(len(left_pcm) + len(right_pcm))
+    interleaved[0::4], interleaved[1::4] = left_pcm[0::2], left_pcm[1::2]
+    interleaved[2::4], interleaved[3::4] = right_pcm[0::2], right_pcm[1::2]
+    return bytes(interleaved)
 
 
 def _decode_ima_adpcm_mono(data: bytes) -> bytes:
