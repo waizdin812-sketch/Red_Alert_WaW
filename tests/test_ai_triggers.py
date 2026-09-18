@@ -127,7 +127,7 @@ def test_actual_mix_all_countries_and_trigger_chains():
 
 
 def test_window_modes_country_selection_and_return_navigation(data):
-    from tools.tech_tree_viewer import TechTreeWindow
+    from launcher_lib.ui.tech_tree_viewer import TechTreeWindow
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     ai, rules, csf = data
     window = TechTreeWindow(rules, csf, ai_rules=ai)

@@ -82,7 +82,7 @@ def test_tech_levels_are_shared_and_include_fractional_building_tiers():
 
 
 def test_shared_pdf_tiers_are_global_not_country_overrides():
-    from tools.tech_tree_viewer import tech_levels_for_country
+    from launcher_lib.ui.tech_tree_viewer import tech_levels_for_country
 
     rules = {'general': {}, 'buildingtypes': {}}
     assert tech_levels_for_country(rules, 'russians')['naradr'] == 'T2'
@@ -91,7 +91,7 @@ def test_shared_pdf_tiers_are_global_not_country_overrides():
 
 
 def test_pdf_gate_tiers_for_special_capstones():
-    from tools.tech_tree_viewer import tech_levels_for_country
+    from launcher_lib.ui.tech_tree_viewer import tech_levels_for_country
     rules = {'general': {}, 'buildingtypes': {}}
     us = tech_levels_for_country(rules, 'americans')
     assert us['gatech'] == 'T3'
@@ -105,7 +105,7 @@ def test_pdf_gate_tiers_for_special_capstones():
 
 
 def test_north_african_efficiency_amplifier_is_t4():
-    from tools.tech_tree_viewer import build_tree
+    from launcher_lib.ui.tech_tree_viewer import build_tree
 
     rules = {
         'buildingtypes': {
@@ -130,7 +130,7 @@ def test_north_african_efficiency_amplifier_is_t4():
 
 
 def test_requested_shared_gate_tiers_and_t6():
-    from tools.tech_tree_viewer import tech_levels_for_country
+    from launcher_lib.ui.tech_tree_viewer import tech_levels_for_country
     rules = {'general': {}, 'buildingtypes': {}}
     levels = tech_levels_for_country(rules, 'americans')
     assert levels == tech_levels_for_country(rules, 'ukraine')
@@ -148,7 +148,7 @@ def test_requested_shared_gate_tiers_and_t6():
 
 
 def test_tech_tree_top_controls_are_compact_and_use_crisp_arrow():
-    from tools.tech_tree_viewer import (SETTINGS_COMBO_STYLE,
+    from launcher_lib.ui.tech_tree_viewer import (SETTINGS_COMBO_STYLE,
                                         SETTINGS_SEARCH_STYLE,
                                         TechTreeComboBox)
 
@@ -161,7 +161,7 @@ def test_tech_tree_top_controls_are_compact_and_use_crisp_arrow():
 
 
 def test_tech_tree_tier_rows_have_decorative_separators():
-    from tools.tech_tree_viewer import LEVELS, TechTreeWindow, TIER_SEPARATOR_BEFORE
+    from launcher_lib.ui.tech_tree_viewer import LEVELS, TechTreeWindow, TIER_SEPARATOR_BEFORE
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     separators = [TechTreeWindow._make_tier_separator(level)
@@ -175,7 +175,7 @@ def test_tech_tree_tier_rows_have_decorative_separators():
 
 
 def test_detail_prerequisites_deduplicate_same_name_and_prefer_buildable():
-    from tools.tech_tree_viewer import _buildable_prerequisite_options
+    from launcher_lib.ui.tech_tree_viewer import _buildable_prerequisite_options
 
     rules = {
         'fakefactory': {'techlevel': '-1', 'uiname': 'name:factory'},
@@ -203,7 +203,7 @@ def test_exported_tree_and_detail_tiers_are_identical():
 
 
 def test_real_game_icons_countries_and_database_details(tmp_path, caplog):
-    from tools.tech_tree_viewer import load_game_resources, build_tree, TechTreeWindow
+    from launcher_lib.ui.tech_tree_viewer import load_game_resources, build_tree, TechTreeWindow
     from launcher_lib.ui.waw_database import WAWDatabaseWindow, UnitAttributeCard
     root = Path(__file__).resolve().parents[1]
     if not (root / 'expandmd99.mix').exists():

@@ -90,9 +90,9 @@ def compare(pages, countries):
 
 def export(output):
     import fitz
-    from tools.tech_tree_viewer import load_game_resources, display_name, build_tree
+    from launcher_lib.ui.tech_tree_viewer import load_game_resources, display_name, build_tree
     from launcher_lib.ui.waw_database import UnitAttributeCard
-    from tools.tech_tree_viewer import tech_levels_for_country
+    from launcher_lib.ui.tech_tree_viewer import tech_levels_for_country
 
     output.mkdir(parents=True, exist_ok=True)
     document = fitz.open(ROOT / 'doc' / '科技树.pdf')

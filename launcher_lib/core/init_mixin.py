@@ -15,6 +15,7 @@ import logging
 import traceback
 import threading
 import time
+from types import SimpleNamespace
 
 from smtplib import SMTP
 from email.mime.text import MIMEText
@@ -1183,7 +1184,7 @@ class InitMixin:
 
     @property
     def waw_database_window(self):
-        """懒加载：首次访问时才创建 WAWDatabaseWindow"""
+        """懒加载：首次访问时创建科技树版 WAW 数据库。"""
         if self.rulesmd_value is None:
             # mix 未就绪时尝试热加载（首次下载完成后无需重启即可使用）
             try:
@@ -1195,21 +1196,47 @@ class InitMixin:
         if self._waw_database_window is None:
             try:
                 from launcher_lib.ui.waw_database import WAWDatabaseWindow
-                log_info('[init_mixin.py] InitMixin.waw_database_window: 首次访问，开始创建 WAWDatabaseWindow', force=True)
-                self._waw_database_window = WAWDatabaseWindow(
-                    self.rulesmd_value, self.csf_value, self.artmd_value,
-                    mix95=self.mix95, mix_cameo=self.mix_cameo, mix_cameomd=self.mix_cameomd,
-                    mix_sequence_list=[m for m in [
-                        self.mix95, self.mix_cameo, self.mix_cameomd,
-                        self.mix_local, self.mix_localmd,
-                        self.mix_conquer, self.mix_conqmd
-                    ] if m is not None],
+                from launcher_lib.ui.tech_tree_viewer import TechTreeWindow
+
+                log_info('[init_mixin.py] InitMixin.waw_database_window: 首次访问，开始创建科技树数据库', force=True)
+                sequence = [m for m in [
+                    self.mix95, self.mix_cameo, self.mix_cameomd,
+                    self.mix_local, self.mix_localmd,
+                    self.mix_conquer, self.mix_conqmd
+                ] if m is not None]
+                context = SimpleNamespace(
+                    rulesmd_value=self.rulesmd_value,
+                    csf_value=self.csf_value,
+                    artmd_value=self.artmd_value,
+                    mix95=self.mix95,
+                    mix_cameo=self.mix_cameo,
+                    mix_cameomd=self.mix_cameomd,
+                    mix_sequence_list=sequence,
                     unittem_pal=self.unittem_pal,
-                    voxels_vpl=self.voxels_vpl
+                    voxels_vpl=self.voxels_vpl,
+                    _icon_cache={},
+                    _model_cache={},
                 )
-                log_info('[init_mixin.py] InitMixin.waw_database_window: WAWDatabaseWindow 创建完成', force=True)
+                try:
+                    from launcher_lib.utils.mix_resources import get_mix_audio_library
+                    if self.mix_lang is None:
+                        raise RuntimeError('langmd.mix 尚未加载')
+                    context.audio_library = get_mix_audio_library(self.mix_lang)
+                    context.sound_rules = self.mix99.findini('soundmd.ini') if self.mix99 else {}
+                except Exception as audio_error:
+                    context.audio_library = None
+                    context.sound_rules = {}
+                    log_warning(f'[init_mixin.py] 科技树音频资源不可用: {audio_error}')
+
+                self._waw_database_window = TechTreeWindow(
+                    self.rulesmd_value,
+                    self.csf_value,
+                    icon_loader=lambda uid: WAWDatabaseWindow._get_unit_icon(context, uid),
+                    database_context=context,
+                )
+                log_info('[init_mixin.py] InitMixin.waw_database_window: 科技树数据库创建完成', force=True)
             except Exception as e:
-                log_error(f'[init_mixin.py] waw_database_window: 创建 WAWDatabaseWindow 失败 - {e}')
+                log_error(f'[init_mixin.py] waw_database_window: 创建科技树数据库失败 - {e}')
                 logging.critical(traceback.format_exc())
                 return None
         return self._waw_database_window
