@@ -2178,7 +2178,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if self.resolusion_setting_window is not None:
             self.resolusion_setting_window.close()
         if getattr(self, '_kanbanniang_initialized', False):
+            self._hide_kbn_hover_hint()
             self.kbn_label.close()
+            if hasattr(self, 'kbn_hover_hint'):
+                self.kbn_hover_hint.close()
             if hasattr(self, 'kbn_frame'):
                 self.kbn_frame.close()
         if hasattr(self, 'kbn_bubble') and self.kbn_bubble is not None:

@@ -1,0 +1,49 @@
+import os
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+
+from PyQt5 import QtCore, QtWidgets
+
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from launcher_lib.ui.kanbanniang_mixin import KanbanniangMixin
+
+
+class _Host(KanbanniangMixin, QtWidgets.QWidget):
+    pass
+
+
+def test_hover_hint_follows_mouse_without_intercepting_input():
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    host = _Host()
+    host.resize(500, 400)
+    host.kbn_windowset = True
+    host.kbn_label = QtWidgets.QLabel(host)
+    host.kbn_label.setGeometry(20, 30, 200, 250)
+    host._init_kbn_hover_hint()
+    host.show()
+
+    event = SimpleNamespace(pos=lambda: QtCore.QPoint(40, 50))
+    host._show_kbn_hover_hint(event)
+    app.processEvents()
+
+    assert host.kbn_hover_hint.text() == '右键点击打开菜单'
+    assert host.kbn_hover_hint.testAttribute(QtCore.Qt.WA_TransparentForMouseEvents)
+    assert host.kbn_hover_hint.isVisible()
+    assert host.kbn_hover_hint.pos() == QtCore.QPoint(72, 92)
+
+    host.kbn_frame = QtWidgets.QFrame(host)
+    right_click = SimpleNamespace(
+        button=lambda: QtCore.Qt.RightButton,
+        windowPos=lambda: QtCore.QPointF(80, 90),
+    )
+    host.kanbanniang_start_position(right_click)
+    assert not host.kbn_hover_hint.isVisible()
+    assert host.kbn_frame.isVisible()
+    host.close()

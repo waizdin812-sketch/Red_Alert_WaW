@@ -40,6 +40,51 @@ _translate = QtCore.QCoreApplication.translate
 class KanbanniangMixin:
     """看板娘系统相关方法的 Mixin"""
 
+    def _init_kbn_hover_hint(self):
+        """Create the cursor-following hint for the character menu."""
+        old_hint = getattr(self, 'kbn_hover_hint', None)
+        if old_hint is not None:
+            old_hint.close()
+        parent = self if self.kbn_windowset else None
+        self.kbn_hover_hint = QtWidgets.QLabel('右键点击打开菜单', parent)
+        self.kbn_hover_hint.setObjectName('kbnHoverHint')
+        self.kbn_hover_hint.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.kbn_hover_hint.setAttribute(Qt.WA_ShowWithoutActivating)
+        if not self.kbn_windowset:
+            self.kbn_hover_hint.setWindowFlags(
+                Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        self.kbn_hover_hint.setStyleSheet(
+            'QLabel#kbnHoverHint {'
+            ' color: #fff4ce; background-color: rgba(20, 12, 12, 215);'
+            ' border: 1px solid rgba(255, 190, 90, 190); border-radius: 4px;'
+            ' padding: 4px 8px; font: 9pt "Microsoft YaHei"; }')
+        self.kbn_hover_hint.adjustSize()
+        self.kbn_hover_hint.hide()
+
+    def _show_kbn_hover_hint(self, event):
+        hint = getattr(self, 'kbn_hover_hint', None)
+        if hint is None or not self.kbn_label.isVisible():
+            return
+        offset = QtCore.QPoint(12, 12)
+        if self.kbn_windowset:
+            position = self.kbn_label.mapTo(self, event.pos()) + offset
+            position.setX(min(position.x(), max(0, self.width() - hint.width())))
+            position.setY(min(position.y(), max(0, self.height() - hint.height())))
+        else:
+            position = event.globalPos() + offset
+        hint.move(position)
+        hint.show()
+        hint.raise_()
+
+    def _hide_kbn_hover_hint(self, event=None):
+        hint = getattr(self, 'kbn_hover_hint', None)
+        if hint is not None:
+            hint.hide()
+
+    def _kanbanniang_mouse_move(self, event):
+        self._show_kbn_hover_hint(event)
+        self.kanbanniang_function(event)
+
     def focusInEvent(self, event):
         log_info('[kanbanniang_mixin.py] KanbanniangMixin.focusInEvent: 窗口获得焦点，提升气泡层级')
         super().focusInEvent(event)
@@ -199,11 +244,11 @@ class KanbanniangMixin:
         log_info('[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_start_position: 看板娘鼠标按下事件')
         M = event.button()
         if self.kbn_windowset:
-            x = event.windowPos().x()
-            y = event.windowPos().y()
+            x = int(event.windowPos().x())
+            y = int(event.windowPos().y())
         else:
-            x = event.globalPos().x()
-            y = event.globalPos().y()
+            x = int(event.globalPos().x())
+            y = int(event.globalPos().y())
         self.mouse_start_type = M
         if M == 4: # 鼠标滚轮按下
             log_info('[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_start_position: 鼠标滚轮按下，开始拖动')
@@ -225,6 +270,7 @@ class KanbanniangMixin:
             self.sound_player.setVolume(50.0)
             self.sound_play()
         elif M == 2: # 鼠标右键
+            self._hide_kbn_hover_hint()
             log_info(f'[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_start_position: 鼠标右键点击，显示菜单 - 位置({x},{y})')
             self.kbn_frame.setGeometry(QtCore.QRect(x, y, 160, 148))
             self.kbn_frame.show()
@@ -2257,6 +2303,7 @@ class KanbanniangMixin:
         
     def kanbanniang_close(self):
         self.kbn_frame.close()
+        self._hide_kbn_hover_hint()
         self.kbn_label.close()
         self.kbn_bubble.closeBubble()
         # 小贴士依附于看板娘显示；关闭看板娘时同步关闭气泡并持久化状态。
@@ -2296,6 +2343,7 @@ class KanbanniangMixin:
                 new_text = '开启看板娘'
                 self.player.pause()
                 self.kbn_show = 0
+                self._hide_kbn_hover_hint()
                 self.kbn_label.close()
                 self.tips_show = 0
                 self.kbn_bubble.closeBubble()
@@ -3048,8 +3096,12 @@ class KanbanniangMixin:
         self.kbn_label.setObjectName("kbn_label")
         self.kbn_label.raise_()
         self.kbn_label.setGeometry(self.kbnx, self.kbny, self.kbn_width, self.kbn_height)
+        self._init_kbn_hover_hint()
+        self.kbn_label.setMouseTracking(True)
         self.kbn_label.mousePressEvent = self.kanbanniang_start_position
-        self.kbn_label.mouseMoveEvent = self.kanbanniang_function
+        self.kbn_label.mouseMoveEvent = self._kanbanniang_mouse_move
+        self.kbn_label.enterEvent = self._show_kbn_hover_hint
+        self.kbn_label.leaveEvent = self._hide_kbn_hover_hint
         self.kbn_label.wheelEvent = self.kanbanniang_wheel
         # self.kbn_label.mouseDoubleClickEvent = self._on_kbn_double_click  # 暂时注释
         if not self.kbn_windowset:
