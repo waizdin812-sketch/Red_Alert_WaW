@@ -223,6 +223,34 @@ def _buildable_prerequisite_options(options, rules, csf):
     return [candidate[1] for candidate in grouped.values()]
 
 
+def _prerequisites_for_country(rules, country, options):
+    """Keep only prerequisite buildings available to the selected country.
+
+    Generic prerequisites such as ``prerequisiteWEAP`` expand to one war
+    factory per sub-faction; showing another faction's building (for example
+    the Danube Federation's war factory on an American unit) is misleading.
+    This mirrors :func:`launcher_lib.ui.tech_tree_model.country_tree` ownership
+    rules so the detail page agrees with the exported country tree.
+    """
+    if not country or not options:
+        return options
+    country = str(country).lower()
+    sides = {str(side).lower() for side, houses in rules.get('sides', {}).items()
+             if country in _tokens(houses)}
+    identities = {country} | sides
+    kept = []
+    for option in options:
+        info = rules.get(option, {})
+        owners = set(_tokens(info.get('owner')))
+        required = set(_tokens(info.get('requiredhouses')))
+        forbidden = set(_tokens(info.get('forbiddenhouses')))
+        if (bool(owners & identities) and
+                (not required or country in required) and
+                country not in forbidden):
+            kept.append(option)
+    return kept or options
+
+
 def build_tree(rules, country, csf):
     from launcher_lib.ui.tech_tree_model import country_tree
     from launcher_lib.ui.waw_database import UnitAttributeCard
@@ -380,7 +408,10 @@ class DatabaseDetailPage(QWidget):
         for prerequisite in _tokens(info.get('prerequisite')):
             options = _tokens(self.rules.get('general', {}).get('prerequisite' + prerequisite))
             options = options or [prerequisite]
+            options = _prerequisites_for_country(self.rules, country, options)
             options = _buildable_prerequisite_options(options, self.rules, self.csf)
+            if not options:
+                continue
             names.append(' / '.join(
                 '<a href="%s" style="color:#efba70">%s</a>' %
                 (html.escape(p, quote=True), html.escape(display_name(p, self.rules[p], self.csf)))
