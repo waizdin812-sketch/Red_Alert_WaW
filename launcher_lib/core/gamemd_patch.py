@@ -11,25 +11,18 @@
 适用于包含 NPSE 补丁的 357/359 等版本。打补丁前会逐项校验原版字节，
 不匹配则拒绝修改，避免打坏 exe。
 """
-import importlib.util
 import logging
 import os
 import struct
 import tempfile
 
 
-_RNG_SCRIPT = os.path.abspath(os.path.join(
-    os.path.dirname(__file__), '..', '..', 'Ares', 'small_Ares',
-    'TASK', 'randomset', 'patch_randomset.py'))
+from launcher_lib.utils import patch_randomset as _waw_randomset_patch
 
 
 def _randomset_builder():
-    spec = importlib.util.spec_from_file_location('_waw_randomset_patch', _RNG_SCRIPT)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f'cannot load deterministic RNG patch builder: {_RNG_SCRIPT}')
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    """Return the deterministic-RNG payload builder module."""
+    return _waw_randomset_patch
 
 
 def _pe_layout(data):

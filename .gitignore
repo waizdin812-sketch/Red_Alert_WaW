@@ -43,7 +43,7 @@ syringe*.log
 spawn*.ini
 except*.txt
 server_error.txt
-报错文档.txt
+报错文档*.txt
 version.txt
 Woldata.key
 Woldata_old.key
