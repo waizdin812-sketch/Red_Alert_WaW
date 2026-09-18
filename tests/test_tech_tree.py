@@ -174,6 +174,22 @@ def test_tech_tree_tier_rows_have_decorative_separators():
     assert all('qlineargradient' in line.styleSheet() for line in separators)
 
 
+def test_detail_prerequisites_deduplicate_same_name_and_prefer_buildable():
+    from tools.tech_tree_viewer import _buildable_prerequisite_options
+
+    rules = {
+        'fakefactory': {'techlevel': '-1', 'uiname': 'name:factory'},
+        'realfactory': {'techlevel': '2', 'uiname': 'name:factory'},
+        'other': {'techlevel': '1', 'uiname': 'name:other'},
+    }
+    csf = {'name:factory': {'text': '盟军战车工厂'},
+           'name:other': {'text': '其他建筑'}}
+
+    assert _buildable_prerequisite_options(
+        ['fakefactory', 'realfactory', 'other'], rules, csf
+    ) == ['realfactory', 'other']
+
+
 def test_exported_tree_and_detail_tiers_are_identical():
     import json
     path = Path(__file__).resolve().parents[1] / '.tmp' / 'tech-tree-audit' / 'current_countries.json'

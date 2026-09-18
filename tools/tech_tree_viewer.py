@@ -207,6 +207,22 @@ def display_name(uid, info, csf):
     return (value or uid).splitlines()[0]
 
 
+def _buildable_prerequisite_options(options, rules, csf):
+    """Deduplicate same-label prerequisite buildings, preferring real entries."""
+    grouped = {}
+    for option in options:
+        info = rules.get(option, {})
+        label = display_name(option, info, csf).strip().casefold()
+        try:
+            buildable = int(info.get('techlevel', '-1')) >= 0
+        except (TypeError, ValueError):
+            buildable = False
+        candidate = (buildable, option)
+        if label not in grouped or candidate[0] > grouped[label][0]:
+            grouped[label] = candidate
+    return [candidate[1] for candidate in grouped.values()]
+
+
 def build_tree(rules, country, csf):
     from launcher_lib.ui.tech_tree_model import country_tree
     from launcher_lib.ui.waw_database import UnitAttributeCard
@@ -364,6 +380,7 @@ class DatabaseDetailPage(QWidget):
         for prerequisite in _tokens(info.get('prerequisite')):
             options = _tokens(self.rules.get('general', {}).get('prerequisite' + prerequisite))
             options = options or [prerequisite]
+            options = _buildable_prerequisite_options(options, self.rules, self.csf)
             names.append(' / '.join(
                 '<a href="%s" style="color:#efba70">%s</a>' %
                 (html.escape(p, quote=True), html.escape(display_name(p, self.rules[p], self.csf)))
