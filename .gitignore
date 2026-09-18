@@ -20,7 +20,7 @@ Ares/small_Ares/build.log
 /extracted_mix
 *.mix
 *.vxl
-*.map
+/*.map
 *.yrm
 *.shp
 *.SAV
