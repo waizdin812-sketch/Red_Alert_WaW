@@ -281,7 +281,10 @@ class KanbanniangMixin:
     #     pass
 
     def kanbanniang_function(self, event):
-        if self.mouse_start_type == 4: # 鼠标滚轮, 窗口内部拖动
+        # Mouse tracking also emits move events before a press and after release.
+        # Only move the character while its middle button drag is active.
+        if (getattr(self, 'mouse_start_type', Qt.NoButton) == Qt.MiddleButton
+                and event.buttons() & Qt.MiddleButton):
             if self.kbn_windowset:
                 x = event.windowPos().x()
                 y = event.windowPos().y()
@@ -3049,6 +3052,7 @@ class KanbanniangMixin:
         self.kbn_hero_name = self.kbn_selected[2]
         self.kbn_hero_index = self.kbn_selected[1]
         self.current_kbn_index = 0 # 当前的帧索引 从0开始播放
+        self.mouse_start_type = Qt.NoButton
 
         self.kbn_scale_factor = 1.5
         if not self.kbn_windowset:

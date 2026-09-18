@@ -47,3 +47,16 @@ def test_hover_hint_follows_mouse_without_intercepting_input():
     assert not host.kbn_hover_hint.isVisible()
     assert host.kbn_frame.isVisible()
     host.close()
+
+
+def test_mouse_move_without_a_middle_button_drag_is_ignored():
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    host = _Host()
+
+    # Mouse tracking may deliver this before any mousePressEvent.
+    event = SimpleNamespace(buttons=lambda: QtCore.Qt.NoButton)
+    host.kanbanniang_function(event)
+
+    host.mouse_start_type = QtCore.Qt.MiddleButton
+    host.kanbanniang_function(event)
+    host.close()
