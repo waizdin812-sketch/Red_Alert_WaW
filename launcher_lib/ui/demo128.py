@@ -1777,7 +1777,7 @@ class Ui_MainWindow(object):
 
     def retranslateUi(self, MainWindow):
         _translate = QtCore.QCoreApplication.translate
-        MainWindow.setWindowTitle(_translate("MainWindow", "世界战火启动器v1.36"))
+        MainWindow.setWindowTitle(_translate("MainWindow", "世界战火启动器v1.37"))
         self.label_4.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">今日推荐</p></body></html>"))
         self.label_19.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">联合王国</p></body></html>"))
         self.textBrowser.setHtml(_translate("MainWindow", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
