@@ -196,7 +196,10 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
                     lines.append(f'HouseAlly{word}={ally - 1}')
                 lines.append('')
         lines.append('[SpawnLocations]')
-        for house, participant in enumerate(order, multi_offset + 1):
+        # Spawn locations use the shared house order, not the local-first
+        # Settings/OtherN order. Reordering these per client swaps players'
+        # starting positions and causes an immediate multiplayer desync.
+        for house, participant in enumerate(combatants, multi_offset + 1):
             lines.append(f'Multi{house}={position_by_participant[participant] - 1}')
         lines.append('')
         other = 1

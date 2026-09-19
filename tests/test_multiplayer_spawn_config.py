@@ -108,6 +108,48 @@ class MultiplayerSpawnConfigTests(unittest.TestCase):
                 self.settings, rng=random.Random(1), game_id=1, seed=1,
             )
 
+    def test_shared_spawn_assignments_for_two_to_eight_players(self):
+        for count in range(2, 9):
+            players = [
+                {'player_id': f'p{i}', 'name': f'Player{i}',
+                 'ip': f'10.10.0.{i + 1}',
+                 'config': {'position': str(count - i)}}
+                for i in range(count)
+            ]
+            expected = {f'Multi{i + 1}': str(count - i - 1)
+                        for i in range(count)}
+            for host in players:
+                with self.subTest(count=count, host=host['player_id']):
+                    contents = build_spawn_ini_contents(
+                        players, [], self.country_ids, self.color_ids,
+                        dict(self.settings, host_player_id=host['player_id']),
+                        rng=random.Random(7),
+                    )
+                    for content in contents.values():
+                        self.assertEqual(expected, dict(parse_ini(content)['SpawnLocations']))
+                    self.assert_direct_peer_endpoints(players, contents, host['player_id'])
+
+    def test_shared_random_spawns_with_ai_and_observer(self):
+        for with_observer in (False, True):
+            with self.subTest(observer=with_observer):
+                players = [dict(player, config=dict(player['config'], position='随机'))
+                           for player in self.players]
+                if with_observer:
+                    players.insert(1, {
+                        'player_id': 'observer', 'name': 'Observer', 'ip': '10.10.0.3',
+                        'config': {'is_spectator': True},
+                    })
+                contents = build_spawn_ini_contents(
+                    players, self.ai_players, self.country_ids, self.color_ids,
+                    self.settings, rng=random.Random(7),
+                )
+                expected = dict(parse_ini(contents['host'])['SpawnLocations'])
+                offset = int(with_observer)
+                self.assertEqual({f'Multi{i + offset}' for i in range(1, 4)}, set(expected))
+                self.assertEqual(3, len(set(expected.values())))
+                for content in contents.values():
+                    self.assertEqual(expected, dict(parse_ini(content)['SpawnLocations']))
+
     def assert_direct_peer_endpoints(self, players, contents, host_id):
         parsed = {pid: parse_ini(content) for pid, content in contents.items()}
         for local in players:

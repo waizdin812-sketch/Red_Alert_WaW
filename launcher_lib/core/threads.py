@@ -457,62 +457,62 @@ class OnlineThread(QThread):
                 if selected_ip.startswith(virture_ip_mapping[text] + '.'):
                     ip_set_succ = True
                     break
-            if ip_set_succ:
-                error_type = '获取网卡信息'
-                log_info(f'[threads.py] OnlineThread.run: 联机连接成功 - {text}', force=True)
-                logging.info(f'已连接{text}')
-                interface_name = [adapter_name]
-                instr = ""
-                for name in interface_name:
-                    instr += name
-                    instr += ' '
-                logging.info(f'记录所使用的网卡信息：{interface_name}')
-                logging.info('设置跃点数...')
-                error_type = '设置跃点数'
-                newcmd = f'netsh interface ipv4 set interface "{interface_name[0]}" metric=1'
-                subrun(newcmd, text=True, shell=True)
-                logging.info('监视联机状态')
-                window.online_server = text
-                window.current_virture_ip = virture_ip_mapping[text]
-                # 从 server_error.txt 日志中解析 edge 分配的完整虚拟IP
-                # 日志格式：Open device [name=...][ip=10.128.22.65][ifName=...][MTU=...][mac=...]
-                try:
-                    import re as _re
-                    _server_error_path = os.path.join(window.realpath, 'server_error.txt')
-                    _ip_prefix = virture_ip_mapping[text]
-                    _n2n_ip_found = None
-                    with open(_server_error_path, 'r', encoding='utf-8', errors='ignore') as _f:
-                        for _line in _f:
-                            _m = _re.search(r'\[ip=(\d+\.\d+\.\d+\.\d+)\]', _line)
-                            if _m:
-                                _candidate = _m.group(1)
-                                if _candidate.startswith(_ip_prefix + '.'):
-                                    _n2n_ip_found = _candidate
-                                    break
-                    if _n2n_ip_found and adapter_has_ipv4(adapter_name, _n2n_ip_found):
-                        window.n2n_ip = _n2n_ip_found
-                        log_info(f'[threads.py] OnlineThread.run: 从日志解析到完整虚拟IP={_n2n_ip_found}', force=True)
-                    else:
-                        window.n2n_ip = None
-                        log_warning(
-                            '[threads.py] OnlineThread.run: 虚拟IP未配置到本实例网卡 '
-                            f'(adapter={adapter_name}, adapter_ip={get_adapter_ipv4(adapter_name)}, '
-                            f'edge_ip={_n2n_ip_found or "未解析"})'
-                        )
-                except Exception as _e:
-                    window.n2n_ip = None
-                    log_error(f'[threads.py] OnlineThread.run: 解析虚拟IP失败 - {_e}')
-                if window.n2n_ip:
-                    self.ui_state.emit('connected')
-                    # 联机大厅直接使用 UDP 玩家/房间发现，不再扫描整个虚拟子网。
-                    self.connection_ready.emit()
-                else:
-                    self.ui_state.emit('failed')
-            else:
-                log_error('[threads.py] OnlineThread.run: 联机连接失败，建议重启或检查网络')
-                logging.error('未连接成功，建议重启启动器，或检查网络设置，重启电脑')
-                self.ui_state.emit('failed')
-                self.signal2.emit('OnlineThread Class E机')
+            # if ip_set_succ:
+            #     error_type = '获取网卡信息'
+            #     log_info(f'[threads.py] OnlineThread.run: 联机连接成功 - {text}', force=True)
+            #     logging.info(f'已连接{text}')
+            #     interface_name = [adapter_name]
+            #     instr = ""
+            #     for name in interface_name:
+            #         instr += name
+            #         instr += ' '
+            #     logging.info(f'记录所使用的网卡信息：{interface_name}')
+            #     logging.info('设置跃点数...')
+            #     error_type = '设置跃点数'
+            #     newcmd = f'netsh interface ipv4 set interface "{interface_name[0]}" metric=1'
+            #     subrun(newcmd, text=True, shell=True)
+            #     logging.info('监视联机状态')
+            #     window.online_server = text
+            #     window.current_virture_ip = virture_ip_mapping[text]
+            #     # 从 server_error.txt 日志中解析 edge 分配的完整虚拟IP
+            #     # 日志格式：Open device [name=...][ip=10.128.22.65][ifName=...][MTU=...][mac=...]
+            #     try:
+            #         import re as _re
+            #         _server_error_path = os.path.join(window.realpath, 'server_error.txt')
+            #         _ip_prefix = virture_ip_mapping[text]
+            #         _n2n_ip_found = None
+            #         with open(_server_error_path, 'r', encoding='utf-8', errors='ignore') as _f:
+            #             for _line in _f:
+            #                 _m = _re.search(r'\[ip=(\d+\.\d+\.\d+\.\d+)\]', _line)
+            #                 if _m:
+            #                     _candidate = _m.group(1)
+            #                     if _candidate.startswith(_ip_prefix + '.'):
+            #                         _n2n_ip_found = _candidate
+            #                         break
+            #         if _n2n_ip_found and adapter_has_ipv4(adapter_name, _n2n_ip_found):
+            #             window.n2n_ip = _n2n_ip_found
+            #             log_info(f'[threads.py] OnlineThread.run: 从日志解析到完整虚拟IP={_n2n_ip_found}', force=True)
+            #         else:
+            #             window.n2n_ip = None
+            #             log_warning(
+            #                 '[threads.py] OnlineThread.run: 虚拟IP未配置到本实例网卡 '
+            #                 f'(adapter={adapter_name}, adapter_ip={get_adapter_ipv4(adapter_name)}, '
+            #                 f'edge_ip={_n2n_ip_found or "未解析"})'
+            #             )
+            #     except Exception as _e:
+            #         window.n2n_ip = None
+            #         log_error(f'[threads.py] OnlineThread.run: 解析虚拟IP失败 - {_e}')
+            #     if window.n2n_ip:
+            #         self.ui_state.emit('connected')
+            #         # 联机大厅直接使用 UDP 玩家/房间发现，不再扫描整个虚拟子网。
+            #         self.connection_ready.emit()
+            #     else:
+            #         self.ui_state.emit('failed')
+            # else:
+            #     log_error('[threads.py] OnlineThread.run: 联机连接失败，建议重启或检查网络')
+            #     logging.error('未连接成功，建议重启启动器，或检查网络设置，重启电脑')
+            #     self.ui_state.emit('failed')
+            #     self.signal2.emit('OnlineThread Class E机')
         except Exception as e:
             logging.critical(repr(e))
             try:
