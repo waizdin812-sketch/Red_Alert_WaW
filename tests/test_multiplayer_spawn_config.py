@@ -108,6 +108,54 @@ class MultiplayerSpawnConfigTests(unittest.TestCase):
                 self.settings, rng=random.Random(1), game_id=1, seed=1,
             )
 
+    def assert_direct_peer_endpoints(self, players, contents, host_id):
+        parsed = {pid: parse_ini(content) for pid, content in contents.items()}
+        for local in players:
+            ini = parsed[local['player_id']]
+            self.assertEqual('1234', ini['Settings']['Port'])
+            self.assertEqual('0', ini['Tunnel']['Port'])
+            self.assertEqual('0.0.0.0', ini['Tunnel']['Ip'])
+            self.assertEqual(str(local['player_id'] == host_id), ini['Settings']['Host'])
+            others = [p for p in players if p['player_id'] != local['player_id']]
+            sections = [s for s in ini.sections() if s.startswith('Other')]
+            self.assertEqual(len(others), len(sections))
+            for index, peer in enumerate(others, 1):
+                remote = parsed[peer['player_id']]['Settings']
+                endpoint = ini[f'Other{index}']
+                self.assertEqual(peer['ip'], endpoint['Ip'])
+                self.assertEqual(remote['Name'], endpoint['Name'])
+                self.assertEqual(remote['Port'], endpoint['Port'])
+                self.assertEqual(remote['GameID'], ini['Settings']['GameID'])
+                self.assertEqual(remote['Seed'], ini['Settings']['Seed'])
+
+    def test_direct_udp_endpoints_for_two_to_eight_players_and_each_host(self):
+        for count in range(2, 9):
+            players = [
+                {'player_id': f'p{i}', 'name': f'Player{i}',
+                 'ip': f'10.231.81.{119 + i}', 'config': {}}
+                for i in range(count)
+            ]
+            for host in players:
+                with self.subTest(count=count, host=host['player_id']):
+                    settings = dict(self.settings, host_ip=host['ip'],
+                                    host_player_id=host['player_id'])
+                    contents = build_spawn_ini_contents(
+                        players, [], self.country_ids, self.color_ids, settings,
+                        rng=random.Random(7),
+                    )
+                    self.assert_direct_peer_endpoints(players, contents, host['player_id'])
+
+    def test_observer_has_udp_endpoint_but_ai_does_not(self):
+        players = self.players + [
+            {'player_id': 'observer', 'name': 'Observer', 'ip': '10.10.0.3',
+             'config': {'is_spectator': True}},
+        ]
+        contents = build_spawn_ini_contents(
+            players, self.ai_players, self.country_ids, self.color_ids,
+            self.settings, rng=random.Random(7),
+        )
+        self.assert_direct_peer_endpoints(players, contents, 'host')
+
     def test_allows_two_observers(self):
         for player in self.players:
             player['config']['is_spectator'] = True

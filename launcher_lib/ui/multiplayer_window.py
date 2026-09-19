@@ -45,6 +45,7 @@ from launcher_lib.core.mp_network import (
 )
 from launcher_lib.core.lobby_discovery import GameLobbyDiscovery
 from launcher_lib.core.mp_spawn_config import (
+    MULTIPLAYER_GAME_PORT,
     apply_map_directives, build_spawn_ini_contents, process_monitor_state,
 )
 from launcher_lib.core.voice_chat import VoiceChatManager, VOICE_UDP_PORT, PYAUDIO_AVAILABLE
@@ -4855,7 +4856,7 @@ class MultiPlayerWindow(QWidget):
                 lines.append('Protocol=0')
                 lines.append(f'GameID={shared_game_id}')
                 lines.append(f'Host={"True" if is_this_host else "False"}')
-                lines.append(f'Port=0')
+                lines.append(f'Port={MULTIPLAYER_GAME_PORT}')
                 lines.append(f'ShortGame={short_game}')
                 lines.append(f'MCVRedeploy={mcv_redeploy}')
                 lines.append(f'MultiEngineer={multi_engineer}')
@@ -4883,10 +4884,10 @@ class MultiPlayerWindow(QWidget):
                     lines.append(f'MPModeIni={mode_ini_file}')
                 lines.append('')
 
-                # Tunnel 段（使用直连模式，端口0表示局域网直连）
+                # Tunnel.Port=0 关闭 CnCNet 中继；Settings.Port 是本机 UDP 监听端口。
                 lines.append('[Tunnel]')
-                lines.append(f'Ip={host_ip}')
-                lines.append('Port=50000')
+                lines.append('Ip=0.0.0.0')
+                lines.append('Port=0')
                 lines.append('')
 
                 # 每份配置都把本机放在 Multi1，其余真人随后，AI 最后。
@@ -4948,7 +4949,7 @@ class MultiPlayerWindow(QWidget):
                 lines.append('')
 
                 # [OtherN] 段：每个其他玩家独立一个段（真实 YR 引擎格式，来自 CnCNet spawn.ini 实测）
-                # n2n 虚拟局域网直连模式：Ip 填对方真实虚拟IP，Port=50000
+                # n2n 直连：每个对方的虚拟 IP + 与其 Settings.Port 一致的 UDP 端口。
                 other_idx = 1
                 for participant_idx in perspective_order[1:total_players]:
                     other_pid, other_info = players_ordered[participant_idx]
@@ -4964,7 +4965,7 @@ class MultiPlayerWindow(QWidget):
                     lines.append('IsSpectator=False')
                     lines.append(f'Color={other_color}')
                     lines.append(f'Ip={other_ip}')
-                    lines.append('Port=50000')
+                    lines.append(f'Port={MULTIPLAYER_GAME_PORT}')
                     lines.append('')
                     other_idx += 1
 

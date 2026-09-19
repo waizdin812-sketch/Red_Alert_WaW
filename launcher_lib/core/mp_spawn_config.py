@@ -3,6 +3,10 @@
 import random as _random
 import re
 
+# n2n supplies the virtual LAN. Every game listens on this UDP port;
+# OtherN.Port must match the remote game's Settings.Port.
+MULTIPLAYER_GAME_PORT = 1234
+
 
 def process_monitor_state(alive, was_seen, elapsed_seconds, grace_seconds=15):
     """Return the next process-monitor state without depending on Qt/psutil."""
@@ -134,7 +138,7 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
             f'Seed={seed}', 'DeterministicRNG=No', f'DeterministicRNGSeed={seed}',
             'FrameSendRate=2', 'Protocol=0', f'GameID={game_id}',
             'Host=True' if local_pid == settings.get('host_player_id', players[0].get('player_id')) else 'Host=False',
-            'Port=0',
+            f'Port={MULTIPLAYER_GAME_PORT}',
             f'ShortGame={settings.get("short_game", "False")}',
             f'MCVRedeploy={settings.get("mcv_redeploy", "False")}',
             f'MultiEngineer={settings.get("multi_engineer", "False")}',
@@ -153,9 +157,9 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
         ]
         if settings.get('mode_ini_file'):
             lines.append(f'MPModeIni={settings["mode_ini_file"]}')
-        lines += ['', '[Tunnel]',
-            f'Ip={host_ip}', 'Port=50000', '', '[HouseCountries]',
-        ]
+        # A nonzero Tunnel.Port enables the CnCNet relay protocol. The room
+        # host is not a relay: send directly to each player's n2n address.
+        lines += ['', '[Tunnel]', 'Ip=0.0.0.0', 'Port=0', '', '[HouseCountries]']
         for house, participant in enumerate(order, multi_offset + 1):
             if house == multi_offset + 1:
                 continue
@@ -201,7 +205,8 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
                       f'Side={countries[participant]}',
                       f'IsSpectator={"True" if participant in observers else "False"}',
                       f'Color={colors[participant]}',
-                      f'Ip={participants[participant]["_ip"] or host_ip}', 'Port=50000', '']
+                      f'Ip={participants[participant]["_ip"] or host_ip}',
+                      f'Port={MULTIPLAYER_GAME_PORT}', '']
             other += 1
         result[local_pid] = '\n'.join(lines)
     return result
