@@ -443,8 +443,13 @@ class TechTreeWindow(QMainWindow):
         self.setCentralWidget(self.backdrop)
         root = QVBoxLayout(self.backdrop)
         root.setContentsMargins(18, 14, 18, 18)
-        self.pages = QStackedWidget(); root.addWidget(self.pages)
+        self.pages = QStackedWidget()
+        self.pages.setObjectName('TechTreePages')
+        self.pages.setAutoFillBackground(False)
+        self.pages.setStyleSheet('QStackedWidget#TechTreePages { background: transparent; border: none; }')
+        root.addWidget(self.pages)
         self.tree_page = QWidget()
+        self.tree_page.setAutoFillBackground(False)
         self.tree_page.setAttribute(Qt.WA_StyledBackground, True)
         self.tree_page.setStyleSheet('background: transparent;')
         tree_root = QVBoxLayout(self.tree_page)
@@ -495,11 +500,16 @@ class TechTreeWindow(QMainWindow):
                                   'QScrollArea > QWidget > QWidget { background: transparent; }')
         self.scroll.viewport().setAttribute(Qt.WA_StyledBackground, True)
         self.scroll.viewport().setStyleSheet('background: transparent;')
+        self.scroll.viewport().setAutoFillBackground(False)
         self.canvas = QWidget()
         self.canvas.setAttribute(Qt.WA_StyledBackground, True)
         self.canvas.setStyleSheet('background: transparent;')
         self.grid = QGridLayout(self.canvas); self.grid.setSpacing(8)
-        self.scroll.setWidget(self.canvas); tree_root.addWidget(self.scroll)
+        self.scroll.setWidget(self.canvas)
+        # setWidget enables autoFillBackground on the content widget. Disable
+        # it afterwards so the country flag remains visible between nodes.
+        self.canvas.setAutoFillBackground(False)
+        tree_root.addWidget(self.scroll)
         from launcher_lib.ui.ai_trigger_model import parse_ai_ini
         from launcher_lib.ui.ai_trigger_page import AITriggerPage
         ai_source, ai_error = '传入的 AI 配置', ''
@@ -627,6 +637,7 @@ class TechTreeWindow(QMainWindow):
     def _build_panel(self, units):
         per_row = self._per_row
         panel = QWidget()
+        panel.setAutoFillBackground(False)
         panel.setAttribute(Qt.WA_StyledBackground, True)
         panel.setStyleSheet('background: transparent;')
         outer = QVBoxLayout(panel)
