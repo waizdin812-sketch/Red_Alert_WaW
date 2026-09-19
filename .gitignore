@@ -1,6 +1,7 @@
 /.temp
 /.vscode
 __pycache__/
+_internal/
 Ares/small_Ares/bin/
 Ares/small_Ares/obj/
 Ares/small_Ares/build.log

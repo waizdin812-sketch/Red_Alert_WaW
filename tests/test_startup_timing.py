@@ -17,30 +17,34 @@ class _FakeParent:
 
 
 class _FakeProcess:
-    def __init__(self, parent):
+    def __init__(self, parent, started_at=105.0):
         self._parent = parent
+        self._started_at = started_at
 
     def parent(self):
         return self._parent
+
+    def create_time(self):
+        return self._started_at
 
 
 def test_frozen_parent_start_time_is_disabled_for_source_run(monkeypatch):
     monkeypatch.delattr(sys, 'frozen', raising=False)
     process = _FakeProcess(_FakeParent(sys.executable, 100.0))
 
-    assert WAWlauncher._get_frozen_parent_start_time(110.0, process) is None
+    assert WAWlauncher._get_frozen_process_start_time(110.0, process) is None
 
 
 def test_frozen_parent_start_time_accepts_same_executable(monkeypatch):
     monkeypatch.setattr(sys, 'frozen', True, raising=False)
     process = _FakeProcess(_FakeParent(sys.executable, 100.0))
 
-    assert WAWlauncher._get_frozen_parent_start_time(110.0, process) == 100.0
+    assert WAWlauncher._get_frozen_process_start_time(110.0, process) == 100.0
 
 
-def test_frozen_parent_start_time_rejects_unrelated_parent(monkeypatch):
+def test_frozen_process_start_time_uses_current_onedir_process(monkeypatch):
     monkeypatch.setattr(sys, 'frozen', True, raising=False)
     unrelated_executable = os.path.join(os.path.dirname(sys.executable), 'other.exe')
     process = _FakeProcess(_FakeParent(unrelated_executable, 100.0))
 
-    assert WAWlauncher._get_frozen_parent_start_time(110.0, process) is None
+    assert WAWlauncher._get_frozen_process_start_time(110.0, process) == 105.0

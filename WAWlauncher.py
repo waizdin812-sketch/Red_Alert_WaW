@@ -14,22 +14,21 @@ import time
 from dataclasses import dataclass
 
 
-def _get_frozen_parent_start_time(launch_start_time, process=None):
-    """Return the one-file bootloader parent's creation time when available."""
+def _get_frozen_process_start_time(launch_start_time, process=None):
+    """Return the earliest creation time for the current frozen launch."""
     if not getattr(sys, 'frozen', False):
         return None
     try:
         if process is None:
             import psutil
             process = psutil.Process()
-        parent = process.parent()
-        if parent is None:
-            return None
-        parent_executable = os.path.normcase(os.path.realpath(parent.exe()))
         current_executable = os.path.normcase(os.path.realpath(sys.executable))
-        if parent_executable != current_executable:
-            return None
-        started_at = float(parent.create_time())
+        parent = process.parent()
+        if parent is not None:
+            parent_executable = os.path.normcase(os.path.realpath(parent.exe()))
+            if parent_executable == current_executable:
+                process = parent
+        started_at = float(process.create_time())
         if started_at <= 0 or started_at > launch_start_time:
             return None
         return started_at
@@ -37,9 +36,9 @@ def _get_frozen_parent_start_time(launch_start_time, process=None):
         return None
 
 
-# PyInstaller one-file uses a parent process to extract the application before
-# starting this Python child process. Its creation time includes that hidden work.
-_frozen_parent_start_time = _get_frozen_parent_start_time(_launch_start_time)
+# For one-file builds the same-executable parent includes extraction time. For
+# onedir builds the current process creation time is the post-UAC launch start.
+_frozen_process_start_time = _get_frozen_process_start_time(_launch_start_time)
 
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s %(levelname)s %(message)s',
@@ -2347,9 +2346,9 @@ if __name__ == '__main__':
         window.show()
         shown_at = time.time()
         window._timings['total_to_show'] = shown_at - _launch_start_time
-        if _frozen_parent_start_time is not None:
+        if _frozen_process_start_time is not None:
             window._timings['frozen_process_to_show'] = (
-                shown_at - _frozen_parent_start_time
+                shown_at - _frozen_process_start_time
             )
         window.print_timing_stats()
         sys.exit(app.exec_())
