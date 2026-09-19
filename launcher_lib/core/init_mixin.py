@@ -38,6 +38,14 @@ _translate = QtCore.QCoreApplication.translate
 
 
 
+def record_elapsed(timings, key, started_at, ended_at=None):
+    """Store one monotonic interval and return its end for the next interval."""
+    if ended_at is None:
+        ended_at = time.perf_counter()
+    timings[key] = ended_at - started_at
+    return ended_at
+
+
 class InitMixin:
     def _init_mix_placeholders(self):
         """建立首屏所需的 MIX 占位属性；此方法不访问任何 MIX 文件。"""
@@ -423,10 +431,9 @@ class InitMixin:
         started_at = time.perf_counter()
 
         def record(key, step_started_at):
-            elapsed = time.perf_counter() - step_started_at
-            if timings is not None:
-                timings[key] = elapsed
-            return elapsed
+            target = timings if timings is not None else {}
+            ended_at = record_elapsed(target, key, step_started_at)
+            return target[key], ended_at
 
         log_info('[init_mixin.py] InitMixin._init_ui_components: 开始创建 UI 组件')
         step_started_at = time.perf_counter()
@@ -451,11 +458,14 @@ class InitMixin:
         record('5d_lazy_page_state', step_started_at)
         log_info('[init_mixin.py] InitMixin._init_ui_components: UI setupUi 完成')
 
-        # ---- 布局后处理：修复最大化时侧边栏和内容页面的缩放问题 ----
+        # setupUi now creates the splitter and spacers with their final policies.
+        # Keep the compatibility hook timed so packaged-startup logs can confirm
+        # that no expensive post-construction relayout returns.
         step_started_at = time.perf_counter()
         self._fix_layout_scaling()
         record('5e_layout_scaling', step_started_at)
 
+        step_started_at = time.perf_counter()
         from launcher_lib.ui.page_contract import PageHostDispatcher
         from launcher_lib.ui.settings_page import SettingsPageController
         self._settings_page_controller = SettingsPageController(self)
@@ -513,6 +523,7 @@ class InitMixin:
         self.ui.tab_6.visual_dispatcher = self._sponsor_page_dispatcher
         if metrics is not None:
             self._sponsor_page_dispatcher.set_metrics(metrics)
+        record('5f_page_controllers', step_started_at)
 
         step_started_at = time.perf_counter()
         self.update_window = None  # 保留兼容（独立窗口方式已弃用，嵌入主窗口tab）
@@ -522,9 +533,14 @@ class InitMixin:
         self._update_window_preload_scheduled = False
         self._pending_update_window_open = False
         self.resolusion_setting_window = None
-        step_started_at = record('5f_child_window_state', step_started_at)
+        self._record_system_window = None
+        self._waw_database_window = None
+        self._kanbanniang_style_window = None
+        self._style_change_window = None
+        record('5g_child_window_state', step_started_at)
 
         # ---- 创建嵌入主窗口的游戏更新 tab（替代原独立弹窗）----
+        step_started_at = time.perf_counter()
         from launcher_lib.ui.update_game import create_embeddable_widget
         game_update_container, self.update_game_ui = create_embeddable_widget()
         self.update_game_ui.tabWidget.setStyleSheet(
@@ -546,19 +562,14 @@ class InitMixin:
         self._apply_game_update_initial_style()
         self.update_game_ui.tabWidget.setCurrentIndex(0)
         log_info('[init_mixin.py] 游戏更新 tab 已创建并嵌入主窗口', force=True)
+        record('5h_update_page', step_started_at)
 
         log_info(
             '[init_mixin.py] InitMixin._init_ui_components: '
             'update_window = None，resolusion_setting_window = None（窗口启用懒加载）',
             force=True,
         )
-        # 懒加载：以下窗口在用户首次点击时才创建
-        self._record_system_window = None
-        self._waw_database_window = None
-        self._kanbanniang_style_window = None
-        self._style_change_window = None
-        record('5f_child_window_state', step_started_at)
-        total_elapsed = record('5_internal_total', started_at)
+        total_elapsed, _ = record('5_internal_total', started_at)
         log_info('[init_mixin.py] InitMixin._init_ui_components: 所有 UI 子窗口创建完成（record/waw_database/kanbanniang_style/style_change 懒加载）')
         measured = timings or {}
         log_info(
@@ -568,7 +579,9 @@ class InitMixin:
             f'setupUi={measured.get("5c_setup_ui", 0):.4f}s, '
             f'懒加载状态={measured.get("5d_lazy_page_state", 0):.4f}s, '
             f'布局修复={measured.get("5e_layout_scaling", 0):.4f}s, '
-            f'子窗口状态={measured.get("5f_child_window_state", 0):.4f}s',
+            f'页面控制器={measured.get("5f_page_controllers", 0):.4f}s, '
+            f'子窗口状态={measured.get("5g_child_window_state", 0):.4f}s, '
+            f'游戏更新页={measured.get("5h_update_page", 0):.4f}s',
             force=True,
         )
 
@@ -675,84 +688,7 @@ class InitMixin:
         return self.resolusion_setting_window
 
     def _fix_layout_scaling(self):
-        """修复最大化时布局缩放问题
-        
-        问题1: 侧边栏(frame_2)和左边内容区(frame)在最大化后不等比例缩放
-        问题2: 左边各tab页面内容居中不放大
-        """
-        from PyQt5 import QtWidgets
-
-        ui = self.ui
-
-        # ========== 修复1: 侧边栏等比例缩放 ==========
-        # QSplitter 使用自己的 setStretchFactor(index, factor) 控制子控件比例，
-        # sizePolicy 的 horizontalStretch 对 QSplitter 子控件无效
-        # index=0 是左侧内容区(frame)，index=1 是右侧菜单栏(frame_2)
-        ui.splitter.setStretchFactor(0, 7.5)  # 左侧内容区占 7 份
-        ui.splitter.setStretchFactor(1, 2.5)  # 右侧菜单栏占 3 份
-
-        # 设置初始sizes为7:3的比例
-        splitter_w = ui.splitter.width()
-        if splitter_w > 0:
-            left_w = int(splitter_w * 7.5 / 10)
-            right_w = splitter_w - left_w
-            ui.splitter.setSizes([left_w, right_w])
-
-        # 禁止用户手动拖动 splitter 分割条（保持固定比例）
-        ui.splitter.setChildrenCollapsible(False)
-        handle = ui.splitter.handle(1)
-        if handle:
-            handle.setEnabled(False)
-
-        # ========== 修复2: 左边tab页面内容跟随放大 ==========
-        # 核心思路：将各tab页面中用于"居中"的 Expanding spacer 改为固定小尺寸，
-        # 让实际内容的 layout 能够自动填满可用空间
-
-        # --- tab_4 (今日推荐页面) ---
-        # horizontalLayout_16 中有左右 Expanding spacer 导致内容居中
-        # 将 verticalLayout_8 和 verticalLayout_9 的 stretch 设大，让内容区域占满
-        if hasattr(ui, 'horizontalLayout_16'):
-            layout = ui.horizontalLayout_16
-            # 设置内容列的 stretch 为 1，spacer 列保持 0
-            # 布局顺序: spacer(0), verticalLayout_8(1), spacer(2), verticalLayout_9(3), spacer(4)
-            for i in range(layout.count()):
-                item = layout.itemAt(i)
-                if item.layout():
-                    layout.setStretch(i, 1)
-                elif item.spacerItem():
-                    layout.setStretch(i, 0)
-                    # 将 Expanding spacer 改为固定小尺寸
-                    item.spacerItem().changeSize(10, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
-
-        # --- tab_6 (赞助作者页面) ---
-        # horizontalLayout_22 中有左右 Expanding spacer 导致内容居中
-        if hasattr(ui, 'horizontalLayout_22'):
-            layout = ui.horizontalLayout_22
-            for i in range(layout.count()):
-                item = layout.itemAt(i)
-                if item.layout():
-                    layout.setStretch(i, 1)
-                elif item.spacerItem():
-                    layout.setStretch(i, 0)
-                    item.spacerItem().changeSize(10, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
-
-        # --- tab_5 (联机设置页面) ---
-        # horizontalLayout_10 结构: spacer(Fixed) + verticalLayout_14(stretch=1) + spacer(Fixed)
-        # 左右 spacer 改为 Fixed 小尺寸，verticalLayout_14 自动横向撑满；scrollArea_2 已设 setWidgetResizable(True)
-        # 控件（comboBox_2, listWidget, label_8 等）也添加了拉伸因子以适配窗口最大化
-
-        # --- tab_7 (运行设置页面) ---
-        # scrollArea_3 中的 groupBox_2 -> horizontalLayout_31 -> verticalLayout_18
-        # frame_4 内有 Expanding spacer
-        if hasattr(ui, 'horizontalLayout_30'):
-            layout = ui.horizontalLayout_30
-            for i in range(layout.count()):
-                item = layout.itemAt(i)
-                if item.widget():
-                    layout.setStretch(i, 1)
-                elif item.spacerItem():
-                    layout.setStretch(i, 0)
-                    item.spacerItem().changeSize(10, 20, QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Minimum)
+        """Compatibility hook; setupUi installs the final layout policies."""
 
     def _init_event_bindings(self):
         """初始化按钮点击事件绑定"""

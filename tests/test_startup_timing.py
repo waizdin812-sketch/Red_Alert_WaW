@@ -1,7 +1,10 @@
 import os
 import sys
 
+import pytest
+
 import WAWlauncher
+from launcher_lib.core.init_mixin import record_elapsed
 
 
 class _FakeParent:
@@ -48,3 +51,14 @@ def test_frozen_process_start_time_uses_current_onedir_process(monkeypatch):
     process = _FakeProcess(_FakeParent(unrelated_executable, 100.0))
 
     assert WAWlauncher._get_frozen_process_start_time(110.0, process) == 105.0
+
+
+def test_record_elapsed_returns_end_time_for_next_interval():
+    timings = {}
+
+    next_started_at = record_elapsed(timings, 'first', 10.0, ended_at=10.25)
+    final_time = record_elapsed(timings, 'second', next_started_at, ended_at=10.40)
+
+    assert timings['first'] == 0.25
+    assert timings['second'] == pytest.approx(0.15)
+    assert final_time == 10.40
