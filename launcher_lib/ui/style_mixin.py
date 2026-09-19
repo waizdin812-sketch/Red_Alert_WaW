@@ -288,15 +288,15 @@ class StyleMixin:
             # 联机界面
             self.ui.tab_5.setStyleSheet("background-color: rgba(0,0,0,0);")
             self.ui.scrollArea_2.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.scrollAreaWidgetContents_2.setStyleSheet("background-color: rgba(0,0,0,0);")
+            self._set_detached_page_style('scrollAreaWidgetContents_2', "background-color: rgba(0,0,0,0);", '_multiplayer_page_attached')
             # 打赏界面
             self.ui.tab_6.setStyleSheet("background-color: rgba(0,0,0,0);")
             # 运行设置界面
             self.ui.tab_7.setStyleSheet("background-color: rgba(0,0,0,0);")
             self.ui.scrollArea_3.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.scrollAreaWidgetContents_3.setStyleSheet("background-color: rgba(0,0,0,0);")
+            self._set_detached_page_style('scrollAreaWidgetContents_3', "background-color: rgba(0,0,0,0);", '_settings_page_attached')
             self.ui.groupBox_2.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.frame_4.setStyleSheet("background-color: rgba(0,0,0,0);")
+            self._set_settings_frame_style("background-color: rgba(0,0,0,0);")
 
             # 更新窗口固定使用默认样式，不随主界面 ui_state 改变。
 
@@ -306,7 +306,7 @@ class StyleMixin:
         if not ui_state < 0:
             self.ui_state = ui_state
             self.user_config.set('ui_state', self.ui_state)
-            self.user_config.save()
+            self.user_config.save_if_dirty()
 
         # 为各分支提供默认值，防止 ui_state=15/16/17 等分支中变量未定义就被使用
         color = 'rgb(85, 0, 0)'
@@ -407,6 +407,7 @@ class StyleMixin:
         # self.movie.start()
         if self.ui_state < 15:
             if (getattr(self, 'page_path', None) is None
+                    and not getattr(self, '_homepage_playback_pending', False)
                     and hasattr(self, '_default_homepage_media_path')):
                 desired_media = self._default_homepage_media_path()
                 if os.path.abspath(desired_media) != getattr(
@@ -447,12 +448,12 @@ class StyleMixin:
             # self.ui.tab_24.setStyleSheet(f"background-color: {color};")
             # self.ui.groupBox.setStyleSheet(f"background-color: {color};")
             # self.ui.groupBox_3.setStyleSheet(f"background-color: {color};")
-            self.ui.scrollAreaWidgetContents_3.setStyleSheet(f"background-color: {color};")
-            self.ui.scrollAreaWidgetContents_2.setStyleSheet(f"background-color: {color};")
+            self._set_detached_page_style('scrollAreaWidgetContents_3', f"background-color: {color};", '_settings_page_attached')
+            self._set_detached_page_style('scrollAreaWidgetContents_2', f"background-color: {color};", '_multiplayer_page_attached')
             self.ui.frame.setStyleSheet("#frame{\n"
 f"    background-color: {color};\n"
 "}")
-            self.ui.frame_4.setStyleSheet(f"background-color: {color};")
+            self._set_settings_frame_style(f"background-color: {color};")
             self.ui.tabWidget.setStyleSheet(style_change_tabWidget_with_color_style(color))
             if getattr(self, '_game_help_loaded', False):
                 self.ui.tabWidget_3.setStyleSheet(style_change_tabWidget_3_with_color_style(color, color2))
@@ -559,6 +560,24 @@ f"    background-color: {color};\n"
             self, '_refresh_screen_height_page_visual_scaling', None)
         if refresh_page_visuals is not None:
             refresh_page_visuals()
+
+    def _set_detached_page_style(self, name, stylesheet, attached_flag):
+        if not getattr(self, attached_flag, False):
+            pending = getattr(self, '_pending_native_page_styles', None)
+            if pending is None:
+                pending = self._pending_native_page_styles = {}
+            pending[name] = stylesheet
+        else:
+            widget = getattr(self.ui, name)
+            if widget.styleSheet() != stylesheet:
+                widget.setStyleSheet(stylesheet)
+
+    def _set_settings_frame_style(self, stylesheet):
+        """Do not polish the detached settings tree merely to theme the home page."""
+        if not getattr(self, '_settings_page_attached', False):
+            self._pending_settings_frame_style = stylesheet
+        elif self.ui.frame_4.styleSheet() != stylesheet:
+            self.ui.frame_4.setStyleSheet(stylesheet)
 
     def _sync_commander_button_styles(self):
         """将主界面各按钮的当前 stylesheet 同步到对应的指挥中心按钮。
@@ -759,7 +778,7 @@ f"    background-color: {color};\n"
         subwindow_names = [
             'update_window',              # 更新页面 (Second/QDialog)
             'resolusion_setting_window',   # 分辨率设置 (ResolutionSetting/QDialog)
-            'kanbanniang_style_window',    # 看板娘风格选择 (KanbanniangStyle/QDialog)
+            '_kanbanniang_style_window',   # Only theme an already-created dialog.
             '_record_system_window',       # 个人中心 (PlayinfoSystem/QMainWindow) — 懒加载
             '_waw_database_window',        # WAW数据库 (WAWDatabaseWindow/QWidget) — 懒加载
             '_waw_global_data_window',     # WAW总体数据 (WawGlobalDataWindow/QDialog) — 懒加载

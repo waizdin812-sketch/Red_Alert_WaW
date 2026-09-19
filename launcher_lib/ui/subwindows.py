@@ -3,14 +3,12 @@ import os
 import re
 import time
 import zipfile
-import asyncio
 import logging
 import ssl
 ssl._create_default_https_context = ssl._create_unverified_context
 from launcher_lib.core.helpers import copyfile_force, mergeFile, get_url, copyfile_force_after_save, save_manifest
 
 from shutil import rmtree, move
-from urllib.request import urlretrieve      
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QApplication, QDialog, QMessageBox
 from launcher_lib.styles.style import _translate
@@ -309,6 +307,7 @@ class Second(QDialog):
             QApplication.processEvents()
         out_name = url.split('/')[-1]
         out_path = os.path.join(basepath, out_name)
+        from urllib.request import urlretrieve
         urlretrieve(url, out_path, reporthook=report)
 
     async def download(
@@ -321,6 +320,7 @@ class Second(QDialog):
         type=2,
         version=None
     ):
+        import asyncio
         async with semaphore:
             if basepath is None:
                 basepath = self.paths.release_dir + '/'
@@ -402,6 +402,7 @@ class Second(QDialog):
             return filename, (response.status, tuple(response.headers.items()))
 
     def downloading_files(self, urls, basepath, version, type=2):
+        import asyncio
         if not urls:
             return
         self.downloading = True

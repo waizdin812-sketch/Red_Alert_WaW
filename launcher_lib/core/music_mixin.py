@@ -7,8 +7,8 @@ import os
 import filecmp
 import json
 import logging
+import time
 import threading
-import urllib.request
 from pathlib import Path
 
 from PyQt5 import QtCore, QtGui, QtWidgets
@@ -129,6 +129,7 @@ class MusicMixin:
         self._default_homepage_download_started = True
 
         def _download():
+            import urllib.request
             temporary_path = destination + '.download'
             try:
                 os.makedirs(os.path.dirname(destination), exist_ok=True)
@@ -176,6 +177,7 @@ class MusicMixin:
 
     def _show_homepage_media(self, media_path):
         """Show an image/GIF or loop an MP4 using the existing homepage widgets."""
+        self._homepage_playback_pending = False
         from PyQt5.QtGui import QMovie
 
         if getattr(self, 'mp4player', None) is not None:
@@ -435,6 +437,11 @@ class MusicMixin:
         label.move(x, max(0, (viewport.height() - label.height()) // 2))
 
     def _music_player_toggle(self):
+        if not getattr(self, '_music_autoplay_ready', True):
+            self.music_state = 0 if self.music_state else 1
+            self._persist_music_state()
+            self._music_play_button.setText('⏸' if self.music_state else '▶️')
+            return
         if self.player.state() == QtMultimedia.QMediaPlayer.PlayingState:
             self.player.pause()
             self.music_state = 0
@@ -672,8 +679,8 @@ class MusicMixin:
 
     def _init_media_and_homepage(self):
         """初始化首页媒体；今日推荐在主窗口显示后按需加载。"""
+        media_tick = time.perf_counter()
         log_info('[music_mixin.py] MusicMixin._init_media_and_homepage: 开始初始化首页媒体和音乐', force=True)
-        from PyQt5.QtGui import QMovie
         from PyQt5.QtMultimediaWidgets import QVideoWidget
 
         # 检查初始化的主页面（从统一配置读取）
@@ -723,11 +730,51 @@ class MusicMixin:
         else:
             self.release_version_history = None
 
+        media_tick = self._record_startup_detail('11a_config', media_tick)
         self.wgt_video = QVideoWidget(self.ui.tab_2)
         self.wgt_video.setGeometry(QtCore.QRect(0, -20, self.desktop_width - 400, self.desktop_height))
         self.wgt_video.setObjectName("wgt_video")
         self.wgt_video.close()
-        
+        media_tick = self._record_startup_detail('11b_video_widget', media_tick)
+        self.movie = None
+        self.mp4player = None
+        self._homepage_playback_pending = True
+        self._music_autoplay_ready = False
+        # The visible player controls belong to the first frame, playback does not.
+        self._init_today_music_player()
+        media_tick = self._record_startup_detail('11c_player_controls', media_tick)
+
+        log_info('[music_mixin.py] MusicMixin._init_media_and_homepage: 首页媒体初始化完成，开始应用样式')
+        self.style_change()
+        self._record_startup_detail('11d_homepage_style', media_tick)
+
+    # ============================================================
+    # 设置页面音乐包选择器
+    # ============================================================
+
+    def _start_homepage_playback(self):
+        """Decode/open media after first show; keep theme and user choice current."""
+        if not self.isVisible() or not self._homepage_playback_pending:
+            return
+        self._homepage_playback_pending = False
+        started_at = time.perf_counter()
+        try:
+            self._load_homepage_playback()
+            # Playback changes media only; the first-frame theme is already applied.
+            if self.ui_state >= 15:
+                self.ui.label.hide()
+                self.wgt_video.hide()
+        except Exception:
+            logging.exception('[Homepage] Deferred playback failed')
+        finally:
+            elapsed = time.perf_counter() - started_at
+            self._timings['post_show_homepage_playback'] = elapsed
+            log_info(f'[Homepage] 首屏后媒体初始化={elapsed:.4f}s', force=True)
+
+    def _load_homepage_playback(self):
+        from PyQt5.QtGui import QMovie
+        if self.page_path is None and self.ui_state >= 15:
+            return
         self.ui.label.setScaledContents(True)
         if self.page_path is not None:
             if 'mp4' not in self.page_path:
@@ -755,12 +802,25 @@ class MusicMixin:
             self.movie = None
             self._show_homepage_media(self._default_homepage_media_path())
 
-        log_info('[music_mixin.py] MusicMixin._init_media_and_homepage: 首页媒体初始化完成，开始应用样式')
-        self.style_change()
+    def _allow_startup_music_autoplay(self):
+        """Re-check current intent so a pause during the delay stays paused."""
+        if not self.isVisible():
+            return
+        self._music_autoplay_ready = True
+        if self.music_state and getattr(self, '_today_recommendation_loaded', False):
+            self.player.play()
 
-    # ============================================================
-    # 设置页面音乐包选择器
-    # ============================================================
+    def _schedule_startup_playback(self):
+        if hasattr(self, '_startup_music_timer'):
+            return
+        for name, delay, callback in (
+                ('_startup_homepage_timer', 250, self._start_homepage_playback),
+                ('_startup_music_timer', 1000, self._allow_startup_music_autoplay)):
+            timer = QTimer(self)
+            timer.setSingleShot(True)
+            timer.timeout.connect(callback)
+            setattr(self, name, timer)
+            timer.start(delay)
 
     def _init_music_pack_selector(self):
         """在设置页面（tab_7 / frame_4 / verticalLayout_17）动态插入音乐包选择行"""

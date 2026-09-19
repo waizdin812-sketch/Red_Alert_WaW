@@ -8,14 +8,12 @@ import os
 import re
 import time
 import zipfile
-import asyncio
 import logging
 import ssl
 
 ssl._create_default_https_context = ssl._create_unverified_context
 
 from shutil import rmtree, move
-from urllib.request import urlretrieve
 
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QApplication, QMessageBox
@@ -54,11 +52,11 @@ class GameUpdateMixin:
         self._game_update_has_size = 0
         self._game_update_is_inner = False
         self._game_update_user_name = os.getlogin()
-        self._game_update_state = []
+        self._game_update_state = getattr(self, '_game_update_state', [])
         self._pending_test_list = getattr(self, '_pending_test_list', None)
         self._pending_inner_authenticated = getattr(self, '_pending_inner_authenticated', False)
         self._game_update_preload_scheduled = False
-        self._pending_update_window_open = False
+        self._pending_update_window_open = getattr(self, '_pending_update_window_open', False)
 
         ui = self.update_game_ui
 
@@ -100,8 +98,7 @@ class GameUpdateMixin:
         返回 (widget, ui) 元组。
         """
         if not hasattr(self, 'update_game_ui') or self.update_game_ui is None:
-            log_error('[game_update_mixin.py] _ensure_game_update_ready: UI 尚未创建，无法操作')
-            return None
+            return self._create_game_update_page()
         return self.update_game_ui
 
     def refresh_inner_auth_state(self):
@@ -148,6 +145,8 @@ class GameUpdateMixin:
 
     def _apply_pending_game_update_calls(self):
         """在 UI 创建后，重放所有缓存的调用"""
+        if getattr(self, 'update_game_ui', None) is None:
+            return
         if not hasattr(self, '_game_update_state'):
             return
         for method_name, args in self._game_update_state:
@@ -210,6 +209,7 @@ class GameUpdateMixin:
 
         out_name = url.split('/')[-1]
         out_path = os.path.join(basepath, out_name)
+        from urllib.request import urlretrieve
         urlretrieve(url, out_path, reporthook=report)
 
     # ------------------------------------------------------------------
@@ -220,6 +220,7 @@ class GameUpdateMixin:
         self, url, session, semaphore, chunk_size=1 << 18,
         basepath=None, prog_type=2, version=None,
     ):
+        import asyncio
         async with semaphore:
             if basepath is None:
                 basepath = self.paths.release_dir + '/'
@@ -281,6 +282,7 @@ class GameUpdateMixin:
             return filename, (response.status, tuple(response.headers.items()))
 
     def _game_update_downloading_files(self, urls, basepath, version, prog_type=2):
+        import asyncio
         if not urls:
             return
         self._game_update_downloading = True

@@ -534,7 +534,7 @@ class CountryMixin:
         # folder contains UI effects and is intentionally excluded.
         self._replace_today_music_playlist()
 
-        if self.music_state:
+        if self.music_state and getattr(self, '_music_autoplay_ready', True):
             try:
                 self.player.play()
                 log_info(f'[country_mixin.py] CountryMixin.init_today_country: 开始播放 {country_name} 音乐', force=True)

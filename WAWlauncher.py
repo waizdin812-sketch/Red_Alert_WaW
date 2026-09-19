@@ -2,6 +2,7 @@
 import time
 # === 启动耗时统计：记录程序入口时间 ===
 _launch_start_time = time.time()
+_launch_perf_start = time.perf_counter()
 
 import os
 import sys
@@ -243,8 +244,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         super().__init__(parent, *args, **kwargs)
         # === 模块耗时统计 ===
         self._timings = {}
-        self._timings['0_imports'] = time.time() - _launch_start_time
-        self._tick = time.time()  # 记录 init 开始时间
+        self._timings['0_imports'] = _module_import_duration
+        self._timings['0c_application_setup'] = max(
+            0.0, time.perf_counter() - _launch_perf_start - _module_import_duration)
+        self._tick = time.perf_counter()  # 记录 init 开始时间
         # ====================
         log_info('[WAWlauncher_1.32.py] Window.__init__: 启动器主窗口初始化开始', force=True)
 
@@ -267,7 +270,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] Window.__init__: 开始设置无边框窗口')
         self._setup_frameless_window()
         log_info('[WAWlauncher_1.32.py] Window.__init__: 无边框窗口设置完成')
-        self._timings['0a_config_and_frameless'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['0a_config_and_frameless'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
 
         # ---- 注入上下文：将 self 传递给各模块 ----
         log_info('[WAWlauncher_1.32.py] Window.__init__: 开始注入上下文到各模块')
@@ -277,7 +280,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         from launcher_lib.ui.subwindows import set_context_subwindows
         set_context_subwindows(window_obj=self)
         log_info('[WAWlauncher_1.32.py] Window.__init__: 上下文注入完成')
-        self._timings['0b_context_injection'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['0b_context_injection'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
 
         # ============================================================
         # 按功能模块依次初始化（顺序不可随意调整，存在变量依赖关系）
@@ -292,19 +295,19 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤2] 开始初始化路径和映射表', force=True)
         self._init_paths_and_mappings()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤2] 路径和映射表初始化完成', force=True)
-        self._timings['2_paths_and_mappings'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['2_paths_and_mappings'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
 
         # 第3步：获取屏幕分辨率和 DPI 缩放信息
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤3] 开始获取屏幕分辨率和DPI')
         self._init_screen_and_dpi()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤3] 屏幕分辨率和DPI获取完成')
-        self._timings['3_screen_and_dpi'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['3_screen_and_dpi'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
 
         # 第4步：读取基础配置（base_lst），初始化 tap 提示信息
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤4] 开始读取基础配置')
         self._init_base_config()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤4] 基础配置读取完成')
-        self._timings['4_base_config'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['4_base_config'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
 
         # 第5步：创建 UI 组件（主界面、更新窗口、分辨率设置窗口等）
         #   依赖：rulesmd_value, csf_value, artmd_value, map_value（来自第1步）
@@ -313,13 +316,13 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._init_ui_components()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5] UI组件创建完成', force=True)
         self._timings['5_ui_components'] = time.perf_counter() - ui_started_at
-        self._tick = time.time()
+        self._tick = time.perf_counter()
 
         # 第5.1步：仅添加留言板固定索引占位页，控件在点击或显示后预加载。
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5.1] 初始化留言板占位页')
         self._init_bulletin_placeholder()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5.1] 留言板占位页初始化完成')
-        self._timings['5.1_bulletin'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['5.1_bulletin'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
 
         # 第5.2步：WAW 总体数据窗口改为懒加载，首次点击时才创建
         self._waw_global_data_window = None
@@ -335,9 +338,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self. ui.checkBox_3.stateChanged.connect(self._on_frameless_window_changed)
 
         # 第5.5步：安装自定义标题栏（必须在 setupUi 之后）
+        assembly_tick = time.perf_counter()
         if self.user_config.get('enable_frameless_window', 1):
             self._install_title_bar()
+        assembly_tick = self._record_startup_detail('5.5a_title_install', assembly_tick)
         self._apply_fixed_screen_size()
+        assembly_tick = self._record_startup_detail('5.5b_initial_geometry', assembly_tick)
 
         # ---- 创建 QStackedWidget 用于主菜单与嵌入式子页面的切换 ----
         # Page 0: 原有主菜单内容（tabWidget + 侧边栏）
@@ -345,9 +351,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # Page 2: 个人中心嵌入容器
         # Page 3: WAW数据库嵌入容器
         # Page 4: WAW总体数据嵌入容器
-        self._main_stack = QStackedWidget()
-        self._main_menu_page = self.centralWidget()          # 保存引用
-        self._main_stack.addWidget(self._main_menu_page)     # index 0
+        # The menu was attached before setupUi populated its widget tree.
         self._singleplayer_embed_page =  QWidget()
         self._singleplayer_embed_layout = QVBoxLayout(self._singleplayer_embed_page)
         self._singleplayer_embed_layout.setContentsMargins(0, 0, 0, 0)
@@ -395,8 +399,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._multiplayer_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._multiplayer_embed_layout.setSpacing(0)
         self._main_stack.addWidget(self._multiplayer_embed_page)  # index 8
-        self.setCentralWidget(self._main_stack)
         self._main_stack.setCurrentIndex(0)  # 默认显示主菜单
+        assembly_tick = self._record_startup_detail('5.5c_stack_assembly', assembly_tick)
 
         # ---- 重构左侧 frame 布局：tabWidget 上方 + 全局播放器条下方 ----
         # frame（左侧主内容区）原布局：horizontalLayout_34 → tabWidget
@@ -419,6 +423,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         _left_vbox.addWidget(self._global_music_bar_frame, stretch=0)
         # 把容器放回原布局
         self.ui.horizontalLayout_34.addWidget(_left_container)
+        assembly_tick = self._record_startup_detail('5.5d_player_layout', assembly_tick)
 
         self._embedded_singleplayer = False   # 当前是否处于嵌入式单人模式
         self._embedded_multiplayer = False    # 当前是否处于嵌入式多人模式
@@ -479,12 +484,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._commander_return_btn.hide()
         idx_sp = self.ui.verticalLayout.indexOf(self.ui.pushButton_singleplayer)
         self.ui.verticalLayout.insertWidget(idx_sp + 1, self._commander_return_btn)
+        assembly_tick = self._record_startup_detail('5.5e_navigation', assembly_tick)
 
         # 所有指挥官按钮的样式统一由 _sync_commander_button_styles() 管理，
         # 它会在 style_change() 和 _enter_commander_center() 中被调用
         self._sync_commander_button_styles()
+        self._record_startup_detail('5.5f_navigation_style', assembly_tick)
 
-        self._timings['5.5_title_bar'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['5.5_title_bar'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
 
         # 第6步：看板娘依赖 MIX，随 MIX 完成后再初始化，不阻塞首屏。
         self._kanbanniang_initialized = False
@@ -495,14 +502,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤7] 开始初始化联机服务器配置')
         self._init_server_and_controls()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤7] 联机服务器配置完成')
-        self._timings['7_server_controls'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['7_server_controls'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
 
         # 第8步：绑定 UI 事件信号与槽函数
         #   依赖：ui, update_window, resolusion_setting_window（来自第5步）
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤8] 开始绑定UI事件')
         self._init_event_bindings()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤8] UI事件绑定完成')
-        self._timings['8_event_bindings'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['8_event_bindings'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
 
         # 第9步：检测游戏版本、设置分辨率、判断是否首次运行
         #   依赖：inifile_path（来自第2步）, ui（来自第5步）,
@@ -510,20 +517,20 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤9] 开始检测游戏版本和分辨率')
         self._init_version_and_resolution()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤9] 游戏版本和分辨率检测完成')
-        self._timings['9_version_resolution'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['9_version_resolution'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
 
         # 第10步：加载 UI 主题样式和音效设置
         #   依赖：ui（来自第5步）
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤10] 开始加载UI主题和音效')
         self._init_style_and_sound()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤10] UI主题和音效加载完成')
-        self._timings['10_style_and_sound'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['10_style_and_sound'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
 
         # 第10.5步：应用窗口风格主题
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤10.5] 开始应用窗口风格主题')
         self.apply_window_theme()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤10.5] 窗口风格主题应用完成')
-        self._timings['10.5_window_theme'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['10.5_window_theme'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
 
         # 第11步：初始化媒体播放器和首页内容（今日推荐国家等）
         #   依赖：width/height（来自第3步）, first_run（来自第9步）,
@@ -531,16 +538,16 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤11] 开始初始化媒体播放器和首页')
         self._init_media_and_homepage()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤11] 媒体播放器和首页初始化完成')
-        self._timings['11_media_and_homepage'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['11_media_and_homepage'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
 
         # 第12步：构建单位数据字典，启动后台线程（联机检测、游戏检测等）
         #   依赖：rulesmd_value, csf_value（来自第1步）, ui（来自第5步）
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤12] 开始构建数据字典和启动后台线程', force=True)
         self._init_data_and_threads()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤12] 数据字典和后台线程启动完成', force=True)
-        self._timings['12_data_and_threads'] = time.time() - self._tick; self._tick = time.time()
+        self._timings['12_data_and_threads'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
         
-        self._timings['total_init'] = time.time() - _launch_start_time
+        self._timings['total_init'] = time.perf_counter() - _launch_perf_start
         log_info('[WAWlauncher_1.32.py] Window.__init__: 启动器主窗口初始化完成！', force=True)
 
     def showEvent(self, event):
@@ -557,6 +564,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             self._sidebar_screen_changed(self.screen())
         if not getattr(self, '_post_show_started', False):
             self._post_show_started = True
+            self._schedule_startup_playback()
             # 先把首帧交给事件循环绘制，再预加载今日推荐。用户若在此之前
             # 点击“今日推荐”，button3 会通过同一幂等方法立即完成加载。
             QtCore.QTimer.singleShot(
@@ -574,10 +582,15 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 lambda: self._ensure_game_help_loaded(source='preload'),
             )
             self._start_deferred_mix_loading()
-            # 让 MIX/单人窗口预加载先完成，更新窗口随后再创建，避免两个重型
-            # UI 构造任务在同一首帧事件循环中互相重入。
-            QtCore.QTimer.singleShot(100, self._preload_game_update)
-            # 启动后延迟 5 秒，静默后台检查 WIKI 更新（仅本地已有 clone 时触发）
+            # 更新页在首次进入时填充固定占位页，后台版本通知先缓存。
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if not getattr(self, '_first_paint_recorded', False):
+            self._first_paint_recorded = True
+            elapsed = time.perf_counter() - _launch_perf_start
+            self._timings['total_to_first_paint'] = elapsed
+            log_info(f'[StartupTiming] Python入口到首次主窗口paint事件完成={elapsed:.4f}s', force=True)
 
     def _initialize_first_show_geometry(self):
         """Run the complete resize pipeline once after the first real show."""
@@ -624,6 +637,11 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
     # 启动耗时统计
     # ============================================================
 
+    def _record_startup_detail(self, key, started_at):
+        ended_at = time.perf_counter()
+        self._timings[key] = ended_at - started_at
+        return ended_at
+
     def print_timing_stats(self):
         """打印启动耗时统计到日志和控制台"""
         import time as _time
@@ -638,6 +656,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             ('0_imports', '0. 导入模块'),
             ('0a_config_and_frameless', '0a. 配置加载+无边框窗口'),
             ('0b_context_injection', '0b. 上下文注入'),
+            ('0c_application_setup', '0c. Qt应用与入口准备'),
             ('1_mix_data', '1. mix 数据文件读取'),
             ('2_paths_and_mappings', '2. 路径和映射表初始化'),
             ('3_screen_and_dpi', '3. 屏幕分辨率和DPI'),
@@ -698,9 +717,15 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             ('5e_layout_scaling', '   5e. 布局缩放修复'),
             ('5f_page_controllers', '   5f. 页面控制器初始化'),
             ('5g_child_window_state', '   5g. 子窗口状态初始化'),
-            ('5h_update_page', '   5h. 游戏更新页创建'),
+            ('5h_update_page', '   5h. 游戏更新占位页'),
             ('5.1_bulletin', '5.1 留言板页面'),
-            ('5.5_title_bar', '5.5 自定义标题栏'),
+            ('5.5_title_bar', '5.5 主窗口组装与布局'),
+            ('5.5a_title_install', '   5.5a 标题栏安装'),
+            ('5.5b_initial_geometry', '   5.5b 初始窗口尺寸'),
+            ('5.5c_stack_assembly', '   5.5c 主堆栈挂载'),
+            ('5.5d_player_layout', '   5.5d 播放器布局挂载'),
+            ('5.5e_navigation', '   5.5e 导航控件'),
+            ('5.5f_navigation_style', '   5.5f 导航样式'),
             ('6_kanbanniang', '6. 看板娘系统'),
             ('7_server_controls', '7. 联机服务器配置'),
             ('8_event_bindings', '8. UI 事件绑定'),
@@ -708,9 +733,16 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             ('10_style_and_sound', '10. UI主题和音效'),
             ('10.5_window_theme', '10.5 窗口风格主题'),
             ('11_media_and_homepage', '11. 媒体播放器和首页'),
+            ('11a_config', '   11a 媒体配置'),
+            ('11b_video_widget', '   11b 视频控件'),
+            ('11c_player_controls', '   11c 音乐播放器控件'),
+            ('11d_homepage_style', '   11d 首页主题应用'),
             ('12_data_and_threads', '12. 数据字典和后台线程'),
         ]
         detail_keys = {
+            '5.5a_title_install', '5.5b_initial_geometry', '5.5c_stack_assembly',
+            '5.5d_player_layout', '5.5e_navigation', '5.5f_navigation_style',
+            '11a_config', '11b_video_widget', '11c_player_controls', '11d_homepage_style',
             '5a_demo128_import', '5b_ui_instance', '5c_setup_ui',
             '5d_lazy_page_state', '5e_layout_scaling',
             '5f_page_controllers', '5g_child_window_state', '5h_update_page',
@@ -757,6 +789,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         init_total = self._timings.get('total_init', 0)
         lines.append(f'  {"总初始化耗时 (imports+init)":<35} {init_total:>8.2f}s')
         show_total = self._timings.get('total_to_show', 0)
+        lines.append(f'  {"show()同步布局和显示":<35} '
+                     f'{self._timings.get("show_call", 0):>8.4f}s')
         lines.append(f'  {"Python入口到show()完成":<35} {show_total:>8.2f}s')
         frozen_total = self._timings.get('frozen_process_to_show')
         if frozen_total is not None:
@@ -835,6 +869,16 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 将标题栏插入到主窗口的最顶部
         # 需要在 setupUi 之后调用，所以先保存引用
         self._title_bar_installed = False
+
+    def _attach_initial_menu_root(self, central):
+        """Build final root ownership before the menu has costly descendants."""
+        self.setCentralWidget(central)
+        if self.user_config.get('enable_frameless_window', 1):
+            self._install_title_bar()
+        self._main_menu_page = self.takeCentralWidget()
+        self._main_stack = QStackedWidget(self)
+        self._main_stack.addWidget(self._main_menu_page)
+        self.setCentralWidget(self._main_stack)
 
     def _install_title_bar(self):
         """在 UI 初始化完成后，将标题栏插入到主窗口布局中"""
@@ -2284,6 +2328,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                         self, "网络无法连接", box_text)
 
 
+_module_import_duration = time.perf_counter() - _launch_perf_start
+
+
 if __name__ == '__main__':
 
     # ---- 全局异常钩子：确保任何未捕获的异常都记录到报错文档 ----
@@ -2346,9 +2393,11 @@ if __name__ == '__main__':
     try:
         paths = PathConfig()
         window = Window(paths=paths)
+        show_started_at = time.perf_counter()
         window.show()
+        window._timings['show_call'] = time.perf_counter() - show_started_at
         shown_at = time.time()
-        window._timings['total_to_show'] = shown_at - _launch_start_time
+        window._timings['total_to_show'] = time.perf_counter() - _launch_perf_start
         if _frozen_process_start_time is not None:
             window._timings['frozen_process_to_show'] = (
                 shown_at - _frozen_process_start_time

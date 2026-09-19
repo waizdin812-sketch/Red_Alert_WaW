@@ -11,7 +11,6 @@ import datetime
 import logging
 import traceback
 import threading
-import urllib.request
 
 from PyQt5 import QtCore, QtWidgets, QtGui
 try:
@@ -2472,6 +2471,7 @@ class KanbanniangMixin:
         self._kbn_json_ready_event = threading.Event()
 
         def _do_download():
+            import urllib.request
             log_info(f'[kanbanniang_mixin.py] _download_kbn_json: 后台开始下载远程JSON -> {url}')
             try:
                 os.makedirs(os.path.dirname(local_path), exist_ok=True)
@@ -2534,6 +2534,7 @@ class KanbanniangMixin:
         如果 kbn_json 尚未就绪（新用户首次启动），会等待 JSON 下载完成后再执行。
         """
         def _worker():
+            import urllib.request
             log_info('[kanbanniang_mixin.py] KbnVideoDownloader: 后台视频检查线程启动')
             # 等待 JSON 下载完成（最多等待 30 秒），新用户首次启动时 kbn_json 可能为 None
             json_event = getattr(self, '_kbn_json_ready_event', None)
@@ -2640,6 +2641,7 @@ class KanbanniangMixin:
     @staticmethod
     def _download_file(url, local_path, timeout=60):
         """下载 url 到 local_path，成功返回 True；失败删除残留文件并返回 False。"""
+        import urllib.request
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'WAWLauncher/1.0'})
             with urllib.request.urlopen(req, timeout=timeout) as resp:

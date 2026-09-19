@@ -17,9 +17,6 @@ import threading
 import time
 from types import SimpleNamespace
 
-from smtplib import SMTP
-from email.mime.text import MIMEText
-from email.header import Header
 
 from PyQt5 import QtCore, QtWidgets
 from PyQt5.QtCore import Qt
@@ -465,65 +462,10 @@ class InitMixin:
         self._fix_layout_scaling()
         record('5e_layout_scaling', step_started_at)
 
-        step_started_at = time.perf_counter()
-        from launcher_lib.ui.page_contract import PageHostDispatcher
-        from launcher_lib.ui.settings_page import SettingsPageController
-        self._settings_page_controller = SettingsPageController(self)
-        self._settings_page_dispatcher = PageHostDispatcher(
-            self.ui.scrollAreaWidgetContents_3,
-            self._settings_page_controller)
-        self.ui.scrollAreaWidgetContents_3.visual_dispatcher = (
-            self._settings_page_dispatcher)
-        metrics = getattr(self, '_theme_metrics', None)
-        if metrics is not None:
-            self._settings_page_dispatcher.set_metrics(metrics)
-        # Mount the native run-settings page during startup so its controls
-        # receive the initial splitter geometry and responsive metrics.
-        self._ensure_settings_page_attached()
-
-        from launcher_lib.ui.today_page import TodayPageController
-        self._today_page_controller = TodayPageController(self.ui)
-        self._today_page_dispatcher = PageHostDispatcher(
-            self.ui.tab_4, self._today_page_controller)
-        self.ui.tab_4.visual_dispatcher = self._today_page_dispatcher
-        if metrics is not None:
-            self._today_page_dispatcher.set_metrics(metrics)
-
-        from launcher_lib.ui.multiplayer_landing_page import (
-            MultiplayerLandingPageController,
-        )
-        self._multiplayer_landing_controller = (
-            MultiplayerLandingPageController(self.ui))
-        self._multiplayer_landing_dispatcher = PageHostDispatcher(
-            self.ui.scrollAreaWidgetContents_2,
-            self._multiplayer_landing_controller)
-        self.ui.scrollAreaWidgetContents_2.visual_dispatcher = (
-            self._multiplayer_landing_dispatcher)
-        for control in (self.ui.comboBox_2, self.ui.pushButton_8,
-                        self.ui.pushButton_9, self.ui.pushButton_59):
-            self._multiplayer_landing_dispatcher.watch(control)
-        # The native multiplayer form lives inside a QScrollArea.  Its
-        # contents can receive the design-time width before the splitter has
-        # assigned the final left-pane width, so watch the actual viewport and
-        # refresh when that width changes.
-        self._multiplayer_landing_dispatcher.watch(
-            self.ui.scrollArea_2.viewport())
-        if metrics is not None:
-            self._multiplayer_landing_dispatcher.set_metrics(metrics)
-        # Mount the native multiplayer settings page during startup so its
-        # server selector, connection controls and help section participate
-        # in the initial splitter/layout pass. Only the live lobby remains
-        # lazy and is created when the user opens multiplayer.
-        self._ensure_multiplayer_page_attached()
-
-        from launcher_lib.ui.sponsor_page import SponsorPageController
-        self._sponsor_page_controller = SponsorPageController(self.ui)
-        self._sponsor_page_dispatcher = PageHostDispatcher(
-            self.ui.tab_6, self._sponsor_page_controller)
-        self.ui.tab_6.visual_dispatcher = self._sponsor_page_dispatcher
-        if metrics is not None:
-            self._sponsor_page_dispatcher.set_metrics(metrics)
-        record('5f_page_controllers', step_started_at)
+        self._native_page_controllers_ready = set()
+        self.ui.tabWidget.currentChanged.connect(self._ensure_native_page_controller)
+        if timings is not None:
+            timings['5f_page_controllers'] = 0.0
 
         step_started_at = time.perf_counter()
         self.update_window = None  # 保留兼容（独立窗口方式已弃用，嵌入主窗口tab）
@@ -539,29 +481,17 @@ class InitMixin:
         self._style_change_window = None
         record('5g_child_window_state', step_started_at)
 
-        # ---- 创建嵌入主窗口的游戏更新 tab（替代原独立弹窗）----
         step_started_at = time.perf_counter()
-        from launcher_lib.ui.update_game import create_embeddable_widget
-        game_update_container, self.update_game_ui = create_embeddable_widget()
-        self.update_game_ui.tabWidget.setStyleSheet(
-            self.update_game_ui.tabWidget.styleSheet() +  # 保留原有按钮样式
-            "\n#tabWidget_update::pane{ background-color: rgba(0,0,0,0); }"  # 透明背景
-        )
+        self.update_game_ui = None
+        self._game_update_state = []
+        self._game_update_downloading = False
+        self._game_update_preload_scheduled = False
+        self._game_update_placeholder = QtWidgets.QWidget()
+        self._game_update_placeholder.setObjectName('game_update_placeholder')
+        layout = QtWidgets.QVBoxLayout(self._game_update_placeholder)
+        layout.setContentsMargins(0, 0, 0, 0)
         self._game_update_tab_index = self.ui.tabWidget.count()
-        self.ui.tabWidget.addTab(game_update_container, "游戏更新")
-        self.update_game_ui.set_embedded_mode(True)
-        game_update_container.setProperty('responsivePageManaged', True)
-        self._game_update_dispatcher = PageHostDispatcher(
-            game_update_container, self.update_game_ui)
-        game_update_container.visual_dispatcher = self._game_update_dispatcher
-        metrics = getattr(self, '_theme_metrics', None)
-        if metrics is not None:
-            self._game_update_dispatcher.set_metrics(metrics)
-        # 初始化 Mixin 中的状态变量和信号绑定
-        self._init_game_update_tab(game_update_container)
-        self._apply_game_update_initial_style()
-        self.update_game_ui.tabWidget.setCurrentIndex(0)
-        log_info('[init_mixin.py] 游戏更新 tab 已创建并嵌入主窗口', force=True)
+        self.ui.tabWidget.addTab(self._game_update_placeholder, "游戏更新")
         record('5h_update_page', step_started_at)
 
         log_info(
@@ -584,6 +514,113 @@ class InitMixin:
             f'游戏更新页={measured.get("5h_update_page", 0):.4f}s',
             force=True,
         )
+
+    def _create_game_update_page(self):
+        """Fill the fixed-index update placeholder without disturbing other tabs."""
+        if self.update_game_ui is not None:
+            return self.update_game_ui
+        started_at = time.perf_counter()
+        from launcher_lib.ui.page_contract import PageHostDispatcher
+        from launcher_lib.ui.update_game import create_embeddable_widget
+        game_update_container, self.update_game_ui = create_embeddable_widget(self._game_update_placeholder)
+        self.update_game_ui.tabWidget.setStyleSheet(
+            self.update_game_ui.tabWidget.styleSheet() +  # 保留原有按钮样式
+            "\n#tabWidget_update::pane{ background-color: rgba(0,0,0,0); }"  # 透明背景
+        )
+        self._game_update_placeholder.layout().addWidget(game_update_container)
+        self.update_game_ui.set_embedded_mode(True)
+        game_update_container.setProperty('responsivePageManaged', True)
+        self._game_update_dispatcher = PageHostDispatcher(
+            game_update_container, self.update_game_ui)
+        game_update_container.visual_dispatcher = self._game_update_dispatcher
+        metrics = getattr(self, '_theme_metrics', None)
+        if metrics is not None:
+            self._game_update_dispatcher.set_metrics(metrics)
+        # 初始化 Mixin 中的状态变量和信号绑定
+        self._init_game_update_tab(game_update_container)
+        self._apply_game_update_initial_style()
+        self.update_game_ui.tabWidget.setCurrentIndex(0)
+        log_info('[init_mixin.py] 游戏更新 tab 已创建并嵌入主窗口', force=True)
+        self._apply_pending_game_update_calls()
+        refresh = getattr(self, 'style_change', None)
+        if refresh is not None:
+            refresh()
+        self._refresh_screen_height_page_visual_scaling()
+        elapsed = time.perf_counter() - started_at
+        self._timings['lazy_game_update_page'] = elapsed
+        log_info(f'[LazyPage] page=game_update create={elapsed:.4f}s', force=True)
+        return self.update_game_ui
+
+    def _ensure_native_page_controller(self, index):
+        """Attach hidden native pages only on navigation, using current metrics."""
+        page = self.ui.tabWidget.widget(index)
+        name = page.objectName() if page is not None else ''
+        if name == 'game_update_placeholder':
+            self._ensure_game_update_ready()
+            return
+        if name not in ('tab_7', 'tab_4', 'tab_5', 'tab_6'):
+            return
+        if name in self._native_page_controllers_ready:
+            return
+        started_at = time.perf_counter()
+        from launcher_lib.ui.page_contract import PageHostDispatcher
+        metrics = getattr(self, '_theme_metrics', None)
+        if name == 'tab_7':
+            from launcher_lib.ui.settings_page import SettingsPageController
+            self._settings_page_controller = SettingsPageController(self)
+            self._settings_page_dispatcher = PageHostDispatcher(
+                self.ui.scrollAreaWidgetContents_3,
+                self._settings_page_controller)
+            self.ui.scrollAreaWidgetContents_3.visual_dispatcher = (
+                self._settings_page_dispatcher)
+            metrics = getattr(self, '_theme_metrics', None)
+            if metrics is not None:
+                self._settings_page_dispatcher.set_metrics(metrics)
+            self._ensure_settings_page_attached()
+        elif name == 'tab_4':
+            from launcher_lib.ui.today_page import TodayPageController
+            self._today_page_controller = TodayPageController(self.ui)
+            self._today_page_dispatcher = PageHostDispatcher(
+                self.ui.tab_4, self._today_page_controller)
+            self.ui.tab_4.visual_dispatcher = self._today_page_dispatcher
+            if metrics is not None:
+                self._today_page_dispatcher.set_metrics(metrics)
+        elif name == 'tab_5':
+            from launcher_lib.ui.multiplayer_landing_page import (
+                MultiplayerLandingPageController,
+            )
+            self._multiplayer_landing_controller = (
+                MultiplayerLandingPageController(self.ui))
+            self._multiplayer_landing_dispatcher = PageHostDispatcher(
+                self.ui.scrollAreaWidgetContents_2,
+                self._multiplayer_landing_controller)
+            self.ui.scrollAreaWidgetContents_2.visual_dispatcher = (
+                self._multiplayer_landing_dispatcher)
+            for control in (self.ui.comboBox_2, self.ui.pushButton_8,
+                            self.ui.pushButton_9, self.ui.pushButton_59):
+                self._multiplayer_landing_dispatcher.watch(control)
+            # The native multiplayer form lives inside a QScrollArea.  Its
+            # contents can receive the design-time width before the splitter has
+            # assigned the final left-pane width, so watch the actual viewport and
+            # refresh when that width changes.
+            self._multiplayer_landing_dispatcher.watch(
+                self.ui.scrollArea_2.viewport())
+            if metrics is not None:
+                self._multiplayer_landing_dispatcher.set_metrics(metrics)
+            self._ensure_multiplayer_page_attached()
+        else:
+            from launcher_lib.ui.sponsor_page import SponsorPageController
+            self._sponsor_page_controller = SponsorPageController(self.ui)
+            self._sponsor_page_dispatcher = PageHostDispatcher(
+                self.ui.tab_6, self._sponsor_page_controller)
+            self.ui.tab_6.visual_dispatcher = self._sponsor_page_dispatcher
+            if metrics is not None:
+                self._sponsor_page_dispatcher.set_metrics(metrics)
+        self._native_page_controllers_ready.add(name)
+        self._refresh_screen_height_page_visual_scaling()
+        elapsed = time.perf_counter() - started_at
+        self._timings['lazy_controller_' + name] = elapsed
+        log_info(f'[LazyPage] page={name} controller_and_attach={elapsed:.4f}s', force=True)
 
     def _ensure_update_window(self):
         """兼容旧接口：返回 None（不再使用独立窗口方式）。
@@ -1240,6 +1277,9 @@ class InitMixin:
             log_info('[init_mixin.py] InitMixin._start_game_detect_thread: 游戏检测线程已启动', force=True)
 
     def sand_email(self):
+        from smtplib import SMTP
+        from email.mime.text import MIMEText
+        from email.header import Header
         current_date = datetime.date.today()
         email_time = [current_date.year, current_date.month, current_date.day]
         if self.is_inner and (email_time[0] > self.email_time[0] or \

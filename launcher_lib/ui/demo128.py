@@ -32,6 +32,9 @@ class Ui_MainWindow(object):
         MainWindow.setStyleSheet("")
         self.centralwidget = QtWidgets.QWidget(MainWindow)
         self.centralwidget.setObjectName("centralwidget")
+        attach_root = getattr(MainWindow, '_attach_initial_menu_root', None)
+        if attach_root is not None:
+            attach_root(self.centralwidget)
         self.horizontalLayout_5 = QtWidgets.QHBoxLayout(self.centralwidget)
         self.horizontalLayout_5.setObjectName("horizontalLayout_5")
         self.splitter = QtWidgets.QSplitter(self.centralwidget)
@@ -95,8 +98,8 @@ class Ui_MainWindow(object):
         self.verticalLayout_7.setObjectName("verticalLayout_7")
         self.label = QtWidgets.QLabel(self.tab_2)
         self.label.setMinimumSize(QtCore.QSize(0, 0))
-        self.label.setStyleSheet("\n"
-"background-image: url(./image/round.gif);")
+        self.label.setStyleSheet(
+            "QLabel#label { border-image: url(./image/round.gif) 0 0 0 0 stretch stretch; }")
         self.label.setText("")
         self.label.setObjectName("label")
         self.verticalLayout_7.addWidget(self.label)
@@ -1743,7 +1746,8 @@ class Ui_MainWindow(object):
         self.horizontalLayout_2.addLayout(self.verticalLayout_6)
         self.horizontalLayout_5.addWidget(self.splitter)
         mark_step('5c7f_attach_sidebar_layout')
-        MainWindow.setCentralWidget(self.centralwidget)
+        if attach_root is None:
+            MainWindow.setCentralWidget(self.centralwidget)
         mark_step('5c7g_set_central_widget')
         self._setup_timings['5c7_navigation_and_finalize'] = sum(
             self._setup_timings[key] for key in (
@@ -1779,7 +1783,7 @@ class Ui_MainWindow(object):
 
     def retranslateUi(self, MainWindow):
         _translate = QtCore.QCoreApplication.translate
-        MainWindow.setWindowTitle(_translate("MainWindow", "世界战火启动器v1.37"))
+        MainWindow.setWindowTitle(_translate("MainWindow", "世界战火启动器v1.38"))
         self.label_4.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">今日推荐</p></body></html>"))
         self.label_19.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">联合王国</p></body></html>"))
         self.textBrowser.setHtml(_translate("MainWindow", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"

@@ -529,6 +529,7 @@ class VersionMixin:
 
     def _show_update_window(self):
         """切换到游戏更新 tab 并显示状态。"""
+        self._ensure_game_update_ready()
         # 重放之前缓存的方法调用（如 modify_update_game 等）
         self._apply_pending_game_update_calls()
         # 读取缓存的版本信息并更新 UI 状态

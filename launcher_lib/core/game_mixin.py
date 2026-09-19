@@ -126,6 +126,13 @@ class GameMixin:
         self.ui.scrollArea_3.setWidget(self.ui.scrollAreaWidgetContents_3)
         elapsed = time.perf_counter() - started_at
         self._settings_page_attached = True
+        pending = getattr(self, '_pending_native_page_styles', {})
+        if 'scrollAreaWidgetContents_3' in pending:
+            self.ui.scrollAreaWidgetContents_3.setStyleSheet(pending.pop('scrollAreaWidgetContents_3'))
+        pending_style = getattr(self, '_pending_settings_frame_style', None)
+        if pending_style is not None:
+            self.ui.frame_4.setStyleSheet(pending_style)
+            del self._pending_settings_frame_style
         dispatcher = getattr(self, '_settings_page_dispatcher', None)
         if dispatcher is not None:
             dispatcher.request_refresh()
@@ -261,6 +268,9 @@ class GameMixin:
         self.ui.horizontalLayout_17.activate()
         elapsed = time.perf_counter() - started_at
         self._multiplayer_page_attached = True
+        pending = getattr(self, '_pending_native_page_styles', {})
+        if 'scrollAreaWidgetContents_2' in pending:
+            contents.setStyleSheet(pending.pop('scrollAreaWidgetContents_2'))
         dispatcher = getattr(self, '_multiplayer_landing_dispatcher', None)
         if dispatcher is not None:
             dispatcher.request_refresh()
