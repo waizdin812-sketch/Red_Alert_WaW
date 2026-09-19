@@ -12,6 +12,35 @@ import math
 import re
 import time
 from dataclasses import dataclass
+
+
+def _get_frozen_parent_start_time(launch_start_time, process=None):
+    """Return the one-file bootloader parent's creation time when available."""
+    if not getattr(sys, 'frozen', False):
+        return None
+    try:
+        if process is None:
+            import psutil
+            process = psutil.Process()
+        parent = process.parent()
+        if parent is None:
+            return None
+        parent_executable = os.path.normcase(os.path.realpath(parent.exe()))
+        current_executable = os.path.normcase(os.path.realpath(sys.executable))
+        if parent_executable != current_executable:
+            return None
+        started_at = float(parent.create_time())
+        if started_at <= 0 or started_at > launch_start_time:
+            return None
+        return started_at
+    except Exception:
+        return None
+
+
+# PyInstaller one-file uses a parent process to extract the application before
+# starting this Python child process. Its creation time includes that hidden work.
+_frozen_parent_start_time = _get_frozen_parent_start_time(_launch_start_time)
+
 logging.basicConfig(level=logging.INFO,
                     format='%(asctime)s %(levelname)s %(message)s',
                     datefmt='%Y-%m-%d %H:%M:%S',  # 返回2016/05/26 03:12:56 PM
@@ -601,7 +630,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         import time as _time
         lines = []
         lines.append('=' * 60)
-        lines.append('  启动耗时统计 (从双击到界面显示)')
+        lines.append('  启动耗时统计 (到界面显示)')
         lines.append('=' * 60)
         lines.append(f'  {"模块":<35} {"耗时":>10}')
         lines.append('-' * 60)
@@ -726,7 +755,16 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         init_total = self._timings.get('total_init', 0)
         lines.append(f'  {"总初始化耗时 (imports+init)":<35} {init_total:>8.2f}s')
         show_total = self._timings.get('total_to_show', 0)
-        lines.append(f'  {"从双击到show()完成":<35} {show_total:>8.2f}s')
+        lines.append(f'  {"Python入口到show()完成":<35} {show_total:>8.2f}s')
+        frozen_total = self._timings.get('frozen_process_to_show')
+        if frozen_total is not None:
+            bootstrap_total = max(0.0, frozen_total - show_total)
+            lines.append(
+                f'  {"UAC授权后EXE启动到show()完成":<35} '
+                f'{frozen_total:>8.2f}s')
+            lines.append(
+                f'  {"其中PyInstaller引导/解包":<35} '
+                f'{bootstrap_total:>8.2f}s')
         lines.append('=' * 60)
         for line in lines:
             print(line)
@@ -2307,7 +2345,12 @@ if __name__ == '__main__':
         paths = PathConfig()
         window = Window(paths=paths)
         window.show()
-        window._timings['total_to_show'] = time.time() - _launch_start_time
+        shown_at = time.time()
+        window._timings['total_to_show'] = shown_at - _launch_start_time
+        if _frozen_parent_start_time is not None:
+            window._timings['frozen_process_to_show'] = (
+                shown_at - _frozen_parent_start_time
+            )
         window.print_timing_stats()
         sys.exit(app.exec_())
     except Exception as e:
