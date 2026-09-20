@@ -144,6 +144,7 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
         self.horizontalLayout_9.addWidget(self.label_2)
         self.lineEdit_2 = QtWidgets.QLineEdit(self.tab)
         self.lineEdit_2.setMinimumSize(QtCore.QSize(0, 30))
+        self.lineEdit_2.setStyleSheet("color: rgb(255, 255, 255);")
         self.lineEdit_2.setObjectName("lineEdit_2")
         self.horizontalLayout_9.addWidget(self.lineEdit_2)
         spacerItem11 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
@@ -214,6 +215,7 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
         self.horizontalLayout_5.addWidget(self.label_3)
         self.lineEdit = QtWidgets.QLineEdit(self.tab_2)
         self.lineEdit.setMinimumSize(QtCore.QSize(0, 30))
+        self.lineEdit.setStyleSheet("color: rgb(255, 255, 255);")
         self.lineEdit.setObjectName("lineEdit")
         self.horizontalLayout_5.addWidget(self.lineEdit)
         spacerItem19 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
@@ -634,6 +636,7 @@ class EmbeddedUpdateGameUI(Ui_MainWindow):
         _hl9.addWidget(self.label_2)
         self.lineEdit_2 = QtWidgets.QLineEdit(self.tab)
         self.lineEdit_2.setMinimumSize(QtCore.QSize(0, 30))
+        self.lineEdit_2.setStyleSheet('color: rgb(255, 255, 255);')
         self.lineEdit_2.setObjectName("lineEdit_2")
         _hl9.addWidget(self.lineEdit_2)
         _hl9.addItem(
@@ -699,6 +702,7 @@ class EmbeddedUpdateGameUI(Ui_MainWindow):
         _hl5.addWidget(self.label_3)
         self.lineEdit = QtWidgets.QLineEdit(self.tab_2)
         self.lineEdit.setMinimumSize(QtCore.QSize(0, 30))
+        self.lineEdit.setStyleSheet('color: rgb(255, 255, 255);')
         self.lineEdit.setObjectName("lineEdit")
         _hl5.addWidget(self.lineEdit)
         _hl5.addItem(
