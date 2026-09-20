@@ -50,7 +50,7 @@ def test_infiltration_unlocks_are_not_normal_tech_tree_entries():
         'cyuri': {'owner': 'usa', 'techlevel': '1', 'requiresstolenthirdtech': 'yes'},
     }
 
-    assert {uid for uid, _, _ in country_tree(rules, 'usa')} == {'normal', 'infiltrator'}
+    assert {uid for uid, _, _ in country_tree(rules, 'usa')} == {'normal'}
 
 
 def test_tech_levels_are_shared_and_include_fractional_building_tiers():

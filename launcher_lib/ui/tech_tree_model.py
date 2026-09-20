@@ -31,6 +31,11 @@ def country_tree(rules, country):
                                  'requiresstolensoviettech',
                                  'requiresstolenthirdtech'))
 
+    def is_infiltration_unit(info):
+        # These units are granted by infiltration mechanics, not produced
+        # through the owning country's normal technology progression.
+        return tokens(info.get('infiltrate')) == ['yes']
+
     def buildable(info):
         try:
             return int(info.get('techlevel', '-1')) >= 0
@@ -60,7 +65,8 @@ def country_tree(rules, country):
 
     candidates = {uid for uid in types if allowed(rules.get(uid, {})) and
                   buildable(rules[uid]) and
-                  not requires_stolen_tech(rules[uid])}
+                  not requires_stolen_tech(rules[uid]) and
+                  not is_infiltration_unit(rules[uid])}
     # Fixed-point iteration handles generic prerequisites and cyclic dependencies.
     while True:
         additions = {uid for uid in candidates - reachable if requirements_met(rules[uid])}
