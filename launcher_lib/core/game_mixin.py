@@ -948,6 +948,14 @@ class GameMixin:
 
     def button50(self):
         # 回到首页
+        # 指挥中心的功能页是独立嵌入页面，必须先通过页面自身的
+        # “返回指挥中心”返回；右上角按钮只对仍在主菜单中的留言板生效。
+        stack = getattr(self, '_main_stack', None)
+        if (getattr(self, '_commander_mode', False) and stack is not None
+                and stack.currentIndex() != 0):
+            return
+        if stack is not None:
+            stack.setCurrentIndex(0)
         self.ui.tabWidget.setCurrentIndex(0)
         logging.info('返回首页')
 
