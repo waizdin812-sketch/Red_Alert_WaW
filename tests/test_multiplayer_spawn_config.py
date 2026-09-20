@@ -105,6 +105,42 @@ class MultiplayerSpawnConfigTests(unittest.TestCase):
         self.assertNotIn('Multi2', host['HouseHandicaps'])
         self.assertEqual('1', host['HouseHandicaps']['Multi3'])
 
+    def test_ai_mode_defaults_humans_and_ai_to_separate_teams(self):
+        players = [
+            dict(player, config=dict(player['config'], team='无'))
+            for player in self.players
+        ]
+        ai_players = [
+            dict(self.ai_players[0], team='无'),
+            dict(self.ai_players[0], team='无', position='随机'),
+        ]
+
+        contents = build_spawn_ini_contents(
+            players, ai_players, self.country_ids, self.color_ids,
+            self.settings, rng=random.Random(7), game_id=1, seed=1,
+        )
+        parser = parse_ini(contents['host'])
+
+        self.assertEqual('1', parser['Multi1_Alliances']['HouseAllyOne'])
+        self.assertEqual('0', parser['Multi2_Alliances']['HouseAllyOne'])
+        self.assertEqual('3', parser['Multi3_Alliances']['HouseAllyOne'])
+        self.assertEqual('2', parser['Multi4_Alliances']['HouseAllyOne'])
+
+    def test_pvp_without_ai_defaults_to_free_for_all(self):
+        players = [
+            dict(player, config=dict(player['config'], team='无'))
+            for player in self.players
+        ]
+
+        contents = build_spawn_ini_contents(
+            players, [], self.country_ids, self.color_ids,
+            self.settings, rng=random.Random(7), game_id=1, seed=1,
+        )
+        parser = parse_ini(contents['host'])
+
+        self.assertFalse(any(section.endswith('_Alliances')
+                             for section in parser.sections()))
+
     def test_rejects_duplicate_explicit_spawn_positions(self):
         self.players[1]['config']['position'] = '8'
 

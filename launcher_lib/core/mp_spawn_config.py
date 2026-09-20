@@ -116,6 +116,21 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
     countries = [country_ids.get(config.get('country', '随机'), rng.choice(country_values))
                  for config in participants]
     teams = [config.get('team', '无') for config in participants]
+    # Match the single-player default when the room contains AI: if no human
+    # explicitly chooses a team, put all human combatants together and all AI
+    # together.  A room without AI is PvP, so it intentionally has no default
+    # alliances and remains free-for-all unless players explicitly team up.
+    human_indices = [i for i in range(len(players)) if i not in observers]
+    ai_indices = list(range(len(players), len(participants)))
+    human_teams_unspecified = all(
+        teams[i] in ('', '无', '随机') for i in human_indices
+    )
+    if ai_indices and human_teams_unspecified:
+        for i in human_indices:
+            teams[i] = 'A'
+        for i in ai_indices:
+            if teams[i] in ('', '无', '随机'):
+                teams[i] = 'B'
     result = {}
     host_ip = settings.get('host_ip', '127.0.0.1')
     for local_index, local in enumerate(players):
