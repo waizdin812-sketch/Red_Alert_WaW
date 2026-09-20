@@ -19,7 +19,7 @@ from launcher_lib.core.helpers import (
     adapter_has_ipv4,
     check_firewall_status,
     get_n2n_interface,
-    proc_exist_ra2,
+    is_game_process_running,
     subrun,
     parse_ini_to_dict,
     DatReader,
@@ -245,7 +245,7 @@ class OnlineDetectThread(QThread):
                         # even before gamemd.exe is running.
                         running_false_time = 0
                     else:
-                        running_game = proc_exist_ra2()
+                        running_game = is_game_process_running()
                         if not running_game:
                             running_false_time += 1
                         else:
@@ -1006,18 +1006,8 @@ class GameDetectThread(QThread):
                             log_info('[threads.py] GameDetectThread: 一次性模式超时（120 秒未检测到游戏），线程自动退出', force=True)
                             self.running = False
                             break
-                    import psutil as _psutil
-                    _dead_statuses = {_psutil.STATUS_ZOMBIE, _psutil.STATUS_STOPPED}
-                    _target_names = {window.paths.gamemd_exe, window.paths.yuri_exe}
-                    pid = None
-                    for _proc in _psutil.process_iter(['pid', 'name', 'status']):
-                        try:
-                            if _proc.info['name'] in _target_names and _proc.info['status'] not in _dead_statuses:
-                                pid = _proc.info['pid']
-                                break
-                        except (_psutil.NoSuchProcess, _psutil.AccessDenied):
-                            continue
-                    if isinstance(pid, int):
+                    if is_game_process_running((window.paths.gamemd_exe,
+                                                window.paths.yuri_exe)):
                         log_info('[threads.py] GameDetectThread.run: 检测到游戏启动', force=True)
                         logging.info("检测到游戏启动")
                         logging.info("[状态机] NOT_RUNNING → RUNNING（检测到游戏进程启动）")

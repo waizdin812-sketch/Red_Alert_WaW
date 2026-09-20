@@ -4313,8 +4313,8 @@ class PlayinfoSystem(QWidget):
 
         # 检查游戏是否在运行
         try:
-            from launcher_lib.core.helpers import proc_exist_ra2
-            if proc_exist_ra2():
+            from launcher_lib.core.helpers import is_game_process_running
+            if is_game_process_running(('gamemd.exe', 'YURI.exe', 'Ra2md.exe')):
                 QMessageBox.warning(
                     self, "游戏运行中",
                     "检测到游戏正在运行，请先退出游戏再下载音乐包。"

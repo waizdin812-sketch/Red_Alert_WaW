@@ -33,7 +33,6 @@ from launcher_lib.core.helpers import (
     get_url,
     run_exe_async,
     subrun,
-    proc_exist_ra2,
     terminate_edge_process_gracefully,
     init_adapters_ip,
     reset_all_network_resources,

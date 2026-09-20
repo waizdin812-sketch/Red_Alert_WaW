@@ -22,7 +22,7 @@ from launcher_lib.core.helpers import (
     copyfile_force,
     removefile_force,
     is_contain_chinese_space,
-    proc_exist_ra2,
+    is_game_process_running,
     subrun,
 )
 from launcher_lib.core.logger import log_info, log_error, log_warning
@@ -355,7 +355,8 @@ class VersionMixin:
             self.test_version: 最新内测版
             self.test_version_history: 玩家本地下载好的最新内测版【版本号<=最新内测版】
         '''
-        exe_running = proc_exist_ra2()
+        exe_running = is_game_process_running(
+            ('gamemd.exe', 'YURI.exe', 'Ra2md.exe'))
         if exe_running is True:
             QMessageBox.warning(self, "版本切换警告", "游戏正在运行，请关闭游戏后再切换版本", QMessageBox.Ok)
             return

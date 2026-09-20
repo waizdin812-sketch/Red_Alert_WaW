@@ -48,6 +48,7 @@ from launcher_lib.core.mp_spawn_config import (
     MULTIPLAYER_GAME_PORT,
     apply_map_directives, build_spawn_ini_contents, process_monitor_state,
 )
+from launcher_lib.core.helpers import is_game_process_running
 from launcher_lib.core.voice_chat import VoiceChatManager, VOICE_UDP_PORT, PYAUDIO_AVAILABLE
 from launcher_lib.core.config import (
     MIX_UI_CHECKBOX_CHECKED_PCX,
@@ -5194,18 +5195,8 @@ class MultiPlayerWindow(QWidget):
     def _check_game_process(self):
         """检查 gamemd.exe 进程是否存在，消失则视为游戏结束"""
         try:
-            import psutil
             game_root = os.path.normcase(os.path.abspath(os.getcwd()))
-            alive = False
-            for process in psutil.process_iter(['name', 'exe', 'cwd']):
-                if (process.info.get('name') or '').lower() != 'gamemd.exe':
-                    continue
-                process_root = process.info.get('cwd')
-                if not process_root and process.info.get('exe'):
-                    process_root = os.path.dirname(process.info['exe'])
-                if process_root and os.path.normcase(os.path.abspath(process_root)) == game_root:
-                    alive = True
-                    break
+            alive = is_game_process_running(('gamemd.exe',), game_root=game_root)
         except Exception:
             # psutil 不可用时用 tasklist 命令兜底
             try:

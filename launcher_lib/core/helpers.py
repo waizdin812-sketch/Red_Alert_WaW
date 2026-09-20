@@ -2,6 +2,7 @@ import os
 import time
 import logging
 import threading
+import psutil
 try:
     from launcher_lib.core.logger import log_info, log_error, log_warning
 except ImportError:
@@ -585,14 +586,39 @@ def proc_exist_list(process_name):
 
 
 def proc_exist_ra2():
-    names = ['Ra2md.exe', 'YURI.exe', 'gamemd.exe']
-    exe_running = False
-    for name in names:
-        pid = proc_exist(name)
-        if isinstance(pid, int):
-            exe_running = True
-            break
-    return exe_running
+    """Compatibility wrapper for the shared game-process detector."""
+    return is_game_process_running(
+        process_names=('gamemd.exe', 'YURI.exe', 'Ra2md.exe'))
+
+
+def is_game_process_running(process_names=('gamemd.exe', 'YURI.exe'), game_root=None):
+    """Return whether a live supported game process is running.
+
+    This is the single process-level check shared by launcher features. It
+    deliberately does not claim that a match has started; memory/state
+    confirmation remains the responsibility of ``GameDetectThread``.
+    """
+    names = {str(name).lower() for name in process_names}
+    normalized_root = (os.path.normcase(os.path.abspath(game_root))
+                       if game_root else None)
+    dead_statuses = {psutil.STATUS_ZOMBIE, psutil.STATUS_STOPPED}
+    try:
+        for process in psutil.process_iter(['name', 'status', 'exe', 'cwd']):
+            info = process.info
+            if str(info.get('name') or '').lower() not in names:
+                continue
+            if info.get('status') in dead_statuses:
+                continue
+            if normalized_root:
+                process_root = info.get('cwd')
+                if not process_root and info.get('exe'):
+                    process_root = os.path.dirname(info['exe'])
+                if not process_root or os.path.normcase(os.path.abspath(process_root)) != normalized_root:
+                    continue
+            return True
+    except Exception as exc:
+        logging.error(f'检测游戏进程失败: {exc}')
+    return False
 
 
 # 获取带IPV4地址的网络适配器【正在连接中的】
