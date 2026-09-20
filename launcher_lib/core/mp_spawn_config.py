@@ -178,7 +178,9 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
             '中校：久经沙场': 1,
         }
         for house, participant in enumerate(order, multi_offset + 1):
-            if house > multi_offset + 1:
+            # Handicaps describe AI difficulty. A remote human house must not
+            # receive a handicap entry either.
+            if house > multi_offset + 1 and participant >= len(players):
                 value = difficulty.get(participants[participant].get('slot'), 0)
                 lines.append(f'Multi{house}={value}')
         groups = {}
@@ -196,10 +198,9 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
                     lines.append(f'HouseAlly{word}={ally - 1}')
                 lines.append('')
         lines.append('[SpawnLocations]')
-        # Spawn locations use the shared house order, not the local-first
-        # Settings/OtherN order. Reordering these per client swaps players'
-        # starting positions and causes an immediate multiplayer desync.
-        for house, participant in enumerate(combatants, multi_offset + 1):
+        # MultiN is local to each process: Multi1 is always the local human,
+        # followed by other humans and then AI, like the other house sections.
+        for house, participant in enumerate(order, multi_offset + 1):
             lines.append(f'Multi{house}={position_by_participant[participant] - 1}')
         lines.append('')
         other = 1

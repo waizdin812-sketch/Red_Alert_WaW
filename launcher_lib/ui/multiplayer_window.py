@@ -4907,11 +4907,11 @@ class MultiPlayerWindow(QWidget):
                     '中校：久经沙场': 1,
                 }
                 for house_idx, participant_idx in enumerate(perspective_order[1:], start=2):
-                    handicap = 0
+                    # 只对 AI 写难度，真人玩家不写（写了会导致引擎把真人 House 当 AI 初始化，进游戏崩溃）
                     if participant_idx >= total_players:
                         handicap = difficulty_values.get(
                             active_ai[participant_idx - total_players].get('slot'), 1)
-                    lines.append(f'Multi{house_idx}={handicap}')
+                        lines.append(f'Multi{house_idx}={handicap}')
                 lines.append('')
 
                 # HouseCountries
