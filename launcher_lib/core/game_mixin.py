@@ -576,10 +576,11 @@ class GameMixin:
         top_layout.setSpacing(6)
 
         back_btn = QtWidgets.QPushButton('← 返回主菜单')
+        back_btn.setFixedHeight(32)
         back_btn.setStyleSheet(
             'QPushButton { color: #FFD400; background: transparent;'
             ' border: 1px solid #800000; border-radius: 3px;'
-            ' font: 10pt "Microsoft YaHei"; padding: 2px 12px; }'
+            ' font: 11pt "Microsoft YaHei"; padding: 2px 12px; }'
             'QPushButton:hover { background: #330000; }'
         )
         def _on_singleplayer_embed_return():
