@@ -62,3 +62,35 @@ def test_launcher_database_property_builds_cached_tech_tree(monkeypatch):
         launcher.mix_conquer, launcher.mix_conqmd,
     ]
     assert callable(first.kwargs['icon_loader'])
+
+
+def test_reload_mix_after_download_refreshes_cameo_palette_context(monkeypatch):
+    from launcher_lib.core import init_mixin
+
+    calls = []
+
+    class Launcher(init_mixin.InitMixin):
+        _mix_local_loaded = True
+        _mix_local = object()
+        _mix_localmd_loaded = True
+        _mix_localmd = object()
+        _mix_conquer_loaded = True
+        _mix_conquer = object()
+        _mix_conqmd_loaded = True
+        _mix_conqmd = object()
+        _mix_cache_loaded = True
+        _mix_cache = object()
+        _unittem_pal = object()
+        _cameo_pal = object()
+        _voxels_vpl = object()
+        _waw_database_window = object()
+
+        def _init_mix_data(self):
+            self._cameo_pal = object()
+
+    launcher = Launcher()
+    monkeypatch.setattr(init_mixin, 'set_context',
+                        lambda **kwargs: calls.append(kwargs))
+    launcher._reload_mix_after_download()
+
+    assert calls == [{'cameo_pal': launcher.cameo_pal}]

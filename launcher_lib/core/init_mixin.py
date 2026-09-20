@@ -352,6 +352,10 @@ class InitMixin:
         # 重新加载 mix 数据
         try:
             self._init_mix_data()
+            # 图标渲染通过 helpers 的全局上下文读取 cameo.pal。
+            # 首次下载前该上下文为空，热重载后必须同步新加载的调色板，
+            # 否则数据库只能在重启启动器后显示科技树图标。
+            set_context(cameo_pal=self.cameo_pal)
             log_info('[init_mixin.py] InitMixin._reload_mix_after_download: mix 数据热重载成功', force=True)
         except Exception as e:
             log_error(f'[init_mixin.py] _reload_mix_after_download: 热重载失败 - {e}')
