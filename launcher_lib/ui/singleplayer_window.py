@@ -1889,7 +1889,26 @@ class SinglePlayerWindow(QWidget):
             cb.setStyleSheet(self._checkbox_style)
             cb.setFont(QFont("SimSun", 13))
             cb.stateChanged.connect(lambda _: self._play_sound(3))
-            options_layout.addWidget(cb)
+            if name == '固定随机种子':
+                seed_row = QWidget()
+                seed_layout = QHBoxLayout(seed_row)
+                seed_layout.setContentsMargins(0, 0, 0, 0)
+                seed_layout.setSpacing(6)
+                seed_layout.addWidget(cb)
+                self.random_seed_input = QLineEdit('42')
+                self.random_seed_input.setPlaceholderText('种子值')
+                self.random_seed_input.setFixedWidth(90)
+                self.random_seed_input.setValidator(QtGui.QIntValidator(0, 2147483647, self))
+                self.random_seed_input.setStyleSheet(
+                    'QLineEdit { color: #FFD400; background: rgba(30, 10, 10, 0.8); '
+                    'border: 1px solid #804040; padding: 2px 6px; }')
+                self.random_seed_input.setVisible(False)
+                seed_layout.addWidget(self.random_seed_input)
+                seed_layout.addStretch()
+                options_layout.addWidget(seed_row)
+                cb.toggled.connect(self.random_seed_input.setVisible)
+            else:
+                options_layout.addWidget(cb)
             self.option_checkboxes[name] = cb
             if name == '观察者':
                 cb.toggled.connect(self._apply_observer_mode)
@@ -3981,9 +4000,16 @@ class SinglePlayerWindow(QWidget):
             lines.append(f'AIPlayers={ai_count}')
             # Keep the launcher-generated seed available to small_Ares' optional
             # deterministic RNG mode. It remains opt-in for normal games.
+            fixed_seed = cb.get('固定随机种子')
+            deterministic_rng = 'Yes' if fixed_seed and fixed_seed.isChecked() else 'No'
             match_seed = random.randint(0, 2**31-1)
+            if deterministic_rng == 'Yes':
+                try:
+                    match_seed = int(self.random_seed_input.text())
+                except (AttributeError, TypeError, ValueError):
+                    self._show_message_box(QMessageBox.Warning, '提示', '请输入有效的随机种子值。')
+                    return False
             lines.append(f'Seed={match_seed}')
-            deterministic_rng = 'Yes' if cb.get('固定随机种子') and cb['固定随机种子'].isChecked() else 'No'
             lines.append(f'DeterministicRNG={deterministic_rng}')
             lines.append(f'DeterministicRNGSeed={match_seed}')
             # 从 UI 控件读取用户选择的参数值
