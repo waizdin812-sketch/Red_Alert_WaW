@@ -56,7 +56,7 @@ QLineEdit#SearchInput:focus { border: 2px solid #f3f3f3; }
 
 COLS = (('建筑', 'buildingtypes'), ('防御塔', 'defense'),
         ('步兵', 'infantrytypes'), ('载具/战机', 'mobile'), ('海军', 'naval'))
-LEVELS = ('T1', 'T1.5', 'T2', 'T3', 'T3.5', 'T4', 'T5', 'T6')
+LEVELS = ('T1', 'T1.5', 'T2', 'T2.5', 'T3', 'T3.5', 'T4', 'T5', 'T6')
 TIER_SEPARATOR_BEFORE = frozenset(LEVELS[1:])
 NODE_MIN_W = 150
 NODE_SPACING = 5

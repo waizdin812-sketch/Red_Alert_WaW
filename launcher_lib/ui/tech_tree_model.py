@@ -67,8 +67,19 @@ def country_tree(rules, country):
                   buildable(rules[uid]) and
                   not requires_stolen_tech(rules[uid]) and
                   not is_infiltration_unit(rules[uid])}
+    # German hero tanks are explicit WAW progression entries. Their unitlock
+    # prerequisite describes the unlock mechanism, not a reason to hide them
+    # from the Germany technology tree.
+    candidates.update(
+        uid for uid in types
+        if uid in {f'gatnksch{i}' for i in range(1, 6)}
+        and allowed(rules.get(uid, {}))
+        and buildable(rules[uid])
+    )
     # Fixed-point iteration handles generic prerequisites and cyclic dependencies.
     while True:
+        reachable.update(uid for uid in candidates
+                         if uid.startswith('gatnksch') and allowed(rules.get(uid, {})))
         additions = {uid for uid in candidates - reachable if requirements_met(rules[uid])}
         for uid in reachable:
             info = rules.get(uid, {})

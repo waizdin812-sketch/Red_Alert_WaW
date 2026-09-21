@@ -16,7 +16,8 @@ GATE_EVIDENCE = (
     ('T1', '3,56,111', 'gacnst nacnst yacnst gapowr napowr yapowr gapile nahand yabrck gaweap naweap yaweap gayard nayard yayard'),
     ('T1.5', '4,8,56,84,88,111', 'gadept gadeptjp nadept naup nacnhand yagrnd nanos'),
     ('T2', '4,8,11,15,18,22,25,28,31,35,40,44,49,52,56,111',
-     'amradr gaairc naairc frar gerr sfr danr indr ausr brar ukr japr norr canr itar frer naradr naab napsis gpad jppad rusguard tesla ivan shk v3 lthyd tthyd jihad tbomb hyd nbomb arbflag terror2 tivan sovmor latflag'),
+     'amradr gaairc frar gerr sfr danr indr ausr brar ukr japr norr canr itar frer naradr naab gpad jppad rusguard tesla ivan shk v3 lthyd tthyd jihad tbomb hyd nbomb arbflag terror2 tivan sovmor'),
+    ('T2.5', 'rulesmd', 'naairc'),
     ('T3', '4,8,56,111', 'gatech natech yatech gaspysat jpowr'),
     ('T3.5', '5,8,25,57,82,89', 'garobo garobojp gaeast nanrct nanrctb'),
     ('T4', '5,54,57,77,82,103,112', 'alliedcalab gaorep naplus uaab yrppt gaauto gatnksch1 gatnksch2 gatnksch3 gatnksch4 gatnksch5'),
@@ -30,12 +31,13 @@ GATE_EVIDENCE = (
     ('T2', '27,28', 'daatnkup'),
     ('T3', '28,29', 'naafup rocketlup'),
     ('T5', '5,8,12,15,19,23,25,29,33,38,41,46,50',
-     'gahigh gatimef gatemp'),
+     'gahigh gatimef gatemp gaorep latflag'),
     ('T4', '23,36', 'gainc gacamp'),
     ('T5', '54,57,61,66,71,74,85,89,92,94,100,103,106,112,114,117',
      'eanweap eagweap naindp naindplt natemp nadefend narepair naauto naautoall nactc yabios yafort yrcc htnkd k234 ktiger lowewt pz38t'),
     ('T3.5', '89', 'naautok naautom naautov'),
-    ('T2', 'various', 'ccomand engineer jihad terror2 tivan sovmor latflag arbflag'),
+    ('T3.5', 'various', 'napsis'),
+    ('T2', 'various', 'ccomand engineer jihad terror2 tivan sovmor arbflag'),
     ('T1', 'various', 'gareina2 gareinl2 dtruckup mshtk cbtr90 cchntnk aarobon robo2n'),
     ('T2', 'various', 'gareinh2 daatnkup ats ukf zepukr jumpjet maacar2 cmcav clthyd ctthyd'),
     ('T3', 'various', 'gareink2 naafup rocketlup kuby serobon svship czep cztz ztz2 ckwhale'),
@@ -65,6 +67,8 @@ GATE_EVIDENCE = (
     ('T4', '52,103', 'herofree herorevo'),
     ('T5', '15,19', 'gatnksch1 gatnksch2 gatnksch3 gatnksch4 gatnksch5 gaauto'),
     ('T6', '50', 'gatimef cstnk'),
+    # National T5 production buildings and WAW corrections.
+    ('T5', 'rulesmd', 'naindp eagweap'),
 )
 
 

@@ -71,14 +71,14 @@ def test_tech_levels_are_shared_and_include_fractional_building_tiers():
     assert tiers['gatech'] == 'T3'
     assert tiers['gaspysat'] == 'T3'
     assert tiers['garobo'] == 'T3.5'
-    assert tiers['gaorep'] == 'T4'
+    assert tiers['gaorep'] == 'T5'
     assert tiers['gahigh'] == 'T5'
     assert tiers['natemp'] == 'T5'
     assert UnitAttributeCard._compute_unit_tech_level('gatech', {'techlevel': '1'}, rules, tiers) == 'T3'
     assert UnitAttributeCard._compute_unit_tech_level('unit', {'prerequisite': 'gadept,gatech'}, rules, tiers) == 'T3'
     assert UnitAttributeCard._compute_unit_tech_level(
         'gaorep', {'prerequisite': 'alliedcalab,gacnst', 'techlevel': '10'}, rules, tiers
-    ) == 'T4'
+    ) == 'T5'
 
 
 def test_shared_pdf_tiers_are_global_not_country_overrides():
@@ -90,6 +90,15 @@ def test_shared_pdf_tiers_are_global_not_country_overrides():
     assert tech_levels_for_country(rules, 'alliance')['nanos'] == 'T1.5'
 
 
+def test_known_fractional_and_corrected_technology_tiers():
+    from launcher_lib.ui.tech_tree_viewer import tech_levels_for_country
+    tiers = tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'russia')
+    assert tiers['naairc'] == 'T2.5'
+    assert tiers['napsis'] == 'T3.5'
+    assert tiers['gaorep'] == 'T5'
+    assert tiers['latflag'] == 'T5'
+
+
 def test_pdf_gate_tiers_for_special_capstones():
     from launcher_lib.ui.tech_tree_viewer import tech_levels_for_country
     rules = {'general': {}, 'buildingtypes': {}}
@@ -97,7 +106,7 @@ def test_pdf_gate_tiers_for_special_capstones():
     assert us['gatech'] == 'T3'
     assert us['garobo'] == 'T3.5'
     assert us['alliedcalab'] == 'T4'
-    assert us['gaorep'] == 'T4'
+    assert us['gaorep'] == 'T5'
     assert tech_levels_for_country(rules, 'caucasus')['narepair'] == 'T5'
     assert tech_levels_for_country(rules, 'yurimoon')['yrcc'] == 'T5'
     assert tech_levels_for_country(rules, 'russians')['naab'] == 'T2'
