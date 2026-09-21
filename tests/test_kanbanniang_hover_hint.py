@@ -60,3 +60,39 @@ def test_mouse_move_without_a_middle_button_drag_is_ignored():
     host.mouse_start_type = QtCore.Qt.MiddleButton
     host.kanbanniang_function(event)
     host.close()
+
+
+def test_closed_kanbanniang_does_not_show_hover_hint_or_bubble():
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    host = _Host()
+    host.resize(500, 400)
+    host.kbn_windowset = True
+    host.kbn_show = 0
+    host.tips_show = 1
+    host.kbn_label = QtWidgets.QLabel(host)
+    host.kbn_label.setGeometry(20, 30, 200, 250)
+    host.kbn_label.show()
+    host._init_kbn_hover_hint()
+    host.kbn_bubble = _BubbleSpy()
+    host.kbn_txt_data = ['测试提示']
+
+    event = SimpleNamespace(pos=lambda: QtCore.QPoint(40, 50))
+    host._show_kbn_hover_hint(event)
+    host._show_bubble()
+    host._show_kbn_tip('测试提示')
+    app.processEvents()
+
+    assert not host.kbn_hover_hint.isVisible()
+    assert host.kbn_bubble.show_count == 0
+    host.close()
+
+
+class _BubbleSpy:
+    def __init__(self):
+        self.show_count = 0
+
+    def setText(self, text):
+        pass
+
+    def showBubble(self, *args):
+        self.show_count += 1

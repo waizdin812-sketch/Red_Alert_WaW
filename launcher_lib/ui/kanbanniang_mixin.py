@@ -63,7 +63,9 @@ class KanbanniangMixin:
 
     def _show_kbn_hover_hint(self, event):
         hint = getattr(self, 'kbn_hover_hint', None)
-        if hint is None or not self.kbn_label.isVisible():
+        label = getattr(self, 'kbn_label', None)
+        if (hint is None or label is None or not getattr(self, 'kbn_show', 1)
+                or not label.isVisible()):
             return
         offset = QtCore.QPoint(12, 12)
         if self.kbn_windowset:
@@ -2088,7 +2090,9 @@ class KanbanniangMixin:
 
     def _show_bubble(self):
         """选择一句话并显示气泡（统一入口）"""
-        if not self.kbn_txt_data:
+        label = getattr(self, 'kbn_label', None)
+        if (not getattr(self, 'kbn_show', 1) or label is None
+                or not label.isVisible() or not self.kbn_txt_data):
             return  # 语料为空时不弹气泡
         self.kanbanniang_get_one_sentence()
         cw, ch = self._get_container_size()
@@ -2098,6 +2102,10 @@ class KanbanniangMixin:
     def _show_kbn_tip(self, text):
         """显示指定文字的看板娘气泡提示（非模态，不打断用户操作）"""
         try:
+            label = getattr(self, 'kbn_label', None)
+            if (not getattr(self, 'kbn_show', 1) or label is None
+                    or not label.isVisible()):
+                return
             self.kbn_bubble.setText(text)
             cw, ch = self._get_container_size()
             self.kbn_bubble.showBubble(self.kbnx, self.kbny, self.kbn_width, self.kbn_height, cw, ch)
