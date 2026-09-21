@@ -34,7 +34,7 @@ from PyQt5.QtWidgets import (
     QStackedWidget, QLineEdit, QTextEdit, QTableWidget, QLayout,
     QTableWidgetItem, QHeaderView, QAbstractItemView,
     QStyle, QStyledItemDelegate, QApplication,
-    QToolTip, QMenu, QAction
+    QToolTip, QMenu, QAction, QInputDialog
 )
 from PyQt5.QtGui import (QPixmap, QImage, QFont,
                          QColor, QPainter, QIcon, QPen, QBrush)
@@ -1912,6 +1912,14 @@ class MultiPlayerWindow(QWidget):
         config_header.addWidget(config_title)
         config_header.addStretch()
         config_header.addWidget(self._btn_leave_room)
+        self._room_password_input = QLineEdit()
+        self._room_password_input.setPlaceholderText('房间密码（可选）')
+        self._room_password_input.setEchoMode(QLineEdit.Password)
+        self._room_password_input.setMaximumWidth(150)
+        self._room_password_input.setStyleSheet(INPUT_STYLE)
+        self._room_password_input.setToolTip('仅房主可设置；留空表示无密码')
+        self._room_password_input.hide()
+        config_header.insertWidget(config_header.indexOf(self._btn_leave_room), self._room_password_input)
         config_header_widget.setMinimumHeight(self._btn_leave_room.sizeHint().height())
         config_layout.addWidget(config_header_widget)
 
@@ -2415,6 +2423,8 @@ class MultiPlayerWindow(QWidget):
         if not room_name:
             _msg_warning(self, "提示", "请输入房间名称")
             return
+        room_password = self._room_password_input.text()
+        self._room_password = room_password
 
         self._is_host = True
         self._is_in_room = True
@@ -2445,6 +2455,7 @@ class MultiPlayerWindow(QWidget):
         self._room_server = RoomServer(
             host_ip=(self._my_n2n_ip or '127.0.0.1'),
             max_players=getattr(self, '_current_room_maxplayers', 8),
+            password=room_password,
             parent=self,
         )
         # 设置AI占位数回调，让 RoomServer 实时获取当前AI数量
@@ -2477,6 +2488,7 @@ class MultiPlayerWindow(QWidget):
             'host_ip': my_ip,
             'host_port': TCP_ROOM_PORT,
             'game_status': 'waiting',  # 等待中 / gaming 游戏中
+            'password_protected': bool(room_password),
         }
         self._room_broadcaster = RoomBroadcaster(room_info,
                                                   broadcast_addr=broadcast_addr,
@@ -2489,6 +2501,7 @@ class MultiPlayerWindow(QWidget):
 
         # 切换到房间页面
         self._room_title_label.setText(f"房间: {room_name} (房主)")
+        self._room_password_input.show()
         self._btn_ready.setVisible(False)  # 房主不需要准备按钮
         self._btn_start_game.setVisible(True)
         self._btn_start_game.setEnabled(False)
@@ -2536,6 +2549,13 @@ class MultiPlayerWindow(QWidget):
             _msg_information(self, "提示", "该房间已满，无法加入")
             return
 
+        room_password = ''
+        if room_info.get('password_protected'):
+            room_password, ok = QInputDialog.getText(
+                self, '输入房间密码', '该房间需要密码：', QLineEdit.Password)
+            if not ok:
+                return
+
         self._is_host = False
         self._is_in_room = True
         if callable(self._show_room_callback):
@@ -2557,6 +2577,7 @@ class MultiPlayerWindow(QWidget):
             player_id=self._my_player_id,
             player_name=self.player_name,
             my_ip=self._my_n2n_ip or '',
+            room_password=room_password,
             parent=self,
         )
         self._room_client.cpu_score = self._cpu_score
@@ -2845,6 +2866,7 @@ class MultiPlayerWindow(QWidget):
             'host_ip': my_ip,
             'host_port': TCP_ROOM_PORT,
             'game_status': _cur_status,
+            'password_protected': bool(getattr(self, '_room_password', '')),
         })
         logging.info(f'[MultiPlayerWindow] 更新广播信息: '
                      f'players={len(self._room_players)}, ai={ai_count}, map={map_name}')
@@ -5492,6 +5514,10 @@ class MultiPlayerWindow(QWidget):
         if hasattr(self, '_btn_create_room'):
             self._btn_create_room.setEnabled(True)
         self._room_players.clear()
+        self._room_password = ''
+        if hasattr(self, '_room_password_input'):
+            self._room_password_input.clear()
+            self._room_password_input.hide()
         log_cleanup_timing('prepare_room_cleanup', step_started_at)
 
         # 停止语音
