@@ -22,6 +22,7 @@ from PyQt5.QtCore import Qt, QUrl
 from launcher_lib.ui.dialog import BubbleWidget
 from launcher_lib.ui.kanbanniang_style import HeroCard
 from launcher_lib.core.helpers import get_shp_image, get_rgba_frame
+from launcher_lib.core.config import KBN_TIPS_INTERVAL_MS
 from launcher_lib.styles.style import (
     kanbanniang_rightkey_button_style,
     kanbanniang_rightkey_frame_style,
@@ -3151,7 +3152,7 @@ class KanbanniangMixin:
 
         # 设置气泡和气泡尾巴的弹出间隔
         self.timer2 = QtCore.QTimer(self)
-        self.timer2.setInterval(60000)  # 设置定时器为60秒
+        self.timer2.setInterval(KBN_TIPS_INTERVAL_MS)
         self.timer2.timeout.connect(self.kanbanniang_qipao_eject)
 
         # 刚开启启动器时的短暂时延，控制timer2的启动

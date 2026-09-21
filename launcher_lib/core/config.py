@@ -198,6 +198,8 @@ MUSIC_PLAYER_FRAME_BASE_HEIGHT = 35  # 音乐播放器 frame 在缩放前的基�
 MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT = 30  # 音乐歌曲名滚动区域在缩放前的基础高度。
 MUSIC_ICON_BASE_HEIGHT = 23  # 音乐图标标签在缩放前的基础高度。
 MUSIC_BUTTON_BASE_SIZE = 32  # 音乐控制按钮在缩放前的基础大小。
+MUSIC_FADE_INTERVAL_MS = 50  # 游戏音乐淡入淡出步进周期（毫秒）。
+KBN_TIPS_INTERVAL_MS = 180000  # 看板娘小贴士自动切换周期（毫秒）。
 
 # 多人房间延迟探测周期（毫秒）。
 MULTIPLAYER_PING_INTERVAL_MS = 5000

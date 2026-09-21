@@ -27,6 +27,7 @@ from launcher_lib.core.config import (
     MUSIC_MARQUEE_VIEWPORT_BASE_HEIGHT,
     MUSIC_ICON_BASE_HEIGHT,
     MUSIC_BUTTON_BASE_SIZE,
+    MUSIC_FADE_INTERVAL_MS,
 )
 from launcher_lib.core.logger import log_info, log_error, log_warning
 from launcher_lib.utils.mix.names import (
@@ -108,7 +109,7 @@ class MusicMixin:
         self._music_fade_callback = on_finished
         if not hasattr(self, '_music_fade_timer'):
             self._music_fade_timer = QTimer(self)
-            self._music_fade_timer.setInterval(50)
+            self._music_fade_timer.setInterval(MUSIC_FADE_INTERVAL_MS)
             self._music_fade_timer.timeout.connect(self._music_fade_tick)
         self._music_fade_timer.start()
 
