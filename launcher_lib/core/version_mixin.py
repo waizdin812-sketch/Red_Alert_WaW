@@ -33,28 +33,30 @@ _translate = QtCore.QCoreApplication.translate
 class VersionMixin:
     """版本控制与更新相关方法的 Mixin"""
 
+    @staticmethod
+    def _parse_version(version):
+        """Parse numeric launcher versions consistently across update paths."""
+        normalized = str(version or '').strip().lower().replace('_test', '')
+        match = re.fullmatch(r'v?(\d+(?:\.\d+)*)', normalized)
+        if not match:
+            raise ValueError(f'无效版本号: {version!r}')
+        return tuple(int(part) for part in match.group(1).split('.'))
+
+    @classmethod
+    def _version_at_least(cls, current, required):
+        left = cls._parse_version(current)
+        right = cls._parse_version(required)
+        length = max(len(left), len(right))
+        return left + (0,) * (length - len(left)) >= right + (0,) * (length - len(right))
+
     def control_version(self):
         log_info('[version_mixin.py] VersionMixin.control_version: 开始检查版本状态')
         def validate_version_is_newest(v, cv):  # 判断本地是否是最新版
-            def parse_version(version):
-                normalized = version.strip().replace('_test', '')
-                parts = normalized.split('.')
-                if not parts or any(not part.isdigit() for part in parts):
-                    raise ValueError(f'无效版本号: {version}')
-                return tuple(int(part) for part in parts)
-
             try:
-                latest = parse_version(v)
-                current = parse_version(cv)
+                return self._version_at_least(cv, v)
             except (AttributeError, ValueError) as e:
                 logging.error(f'validate_version_is_newest parse error: {e}')
                 return True
-
-            # 补齐缺失版本段，避免 1.9 与 1.9.0 被误判为不同版本。
-            length = max(len(latest), len(current))
-            latest += (0,) * (length - len(latest))
-            current += (0,) * (length - len(current))
-            return current >= latest
         
         if not self.is_inner:  # and '_test' in self.test_version: # 非内测，处理要方便很多
             self.newest_version = self.release_version
@@ -504,7 +506,7 @@ class VersionMixin:
         self._cache_update_window_call('modify_switch_version', self.current_version)
 
         # 检查启动器更新
-        self._cache_update_window_call('check_launcher_version', self.local_launcher_verion)
+        self._cache_update_window_call('check_launcher_version', self.paths.launcher_version)
 
     def update_game(self):
         """打开游戏更新页面（切换到内嵌 tab 而非弹出独立窗口）"""
@@ -560,7 +562,7 @@ class VersionMixin:
         self.control_version()
         self._cache_update_window_call('modify_first_run', self.first_run != '0')
         self._cache_update_window_call('modify_switch_version', self.current_version)
-        self._cache_update_window_call('check_launcher_version', self.local_launcher_verion)
+        self._cache_update_window_call('check_launcher_version', self.paths.launcher_version)
 
     def get_newest_mix(self, name, path):
         def is_newest_version(v, cv):  # 判断本地是否是最新版
@@ -739,15 +741,8 @@ class VersionMixin:
         self.ui.label_78.setText(_translate(
             "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
 
-        # 读取启动器本地版本信息
-        try:
-            self.local_launcher_verion = self.read_file(os.path.join(self.temp_path, self.paths.launcher_version_filename), single=True)
-            if self.local_launcher_verion is None:
-                raise FileNotFoundError('启动器版本文件不存在')
-        except Exception as e:
-            self.local_launcher_verion = '1.15'
-            logging.error('读取本地启动器版本信息错误，默认以最早版本1.15为准')
-            logging.error(e)
+        # 启动器版本由代码内置值表示；.temp 中只缓存云端最新版本文件。
+        self.current_launcher_version = self.paths.launcher_version
 
         # 导入自定义分辨率
         logging.info('初始化分辨率')

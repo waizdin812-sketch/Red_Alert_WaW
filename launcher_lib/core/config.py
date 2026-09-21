@@ -6,6 +6,9 @@
 """
 import os
 
+# 当前启动器自身版本。窗口标题、更新检查和日志统一使用这一处配置。
+LAUNCHER_VERSION = '1.38'
+
 # Timeline design viewport in logical pixels at 2560x1600 / 150%.
 TIMELINE_PAGE_BASE_WIDTH = 1000
 TIMELINE_PAGE_BASE_HEIGHT = 700
@@ -312,6 +315,8 @@ class PathConfig:
     """集中管理所有本地文件路径的配置类"""
 
     def __init__(self):
+        # 启动器自身版本的唯一代码来源；游戏版本仍由根目录 version.txt 管理。
+        self.launcher_version = LAUNCHER_VERSION
         # ============================================================
         # MIX 数据文件（游戏核心数据包）
         # ============================================================
@@ -483,7 +488,6 @@ class PathConfig:
         self.download_password = 'RA2WAW'                # 首次下载密码
         self.update_list_filename = 'update_list.txt'    # 更新文件列表名
         self.version_filename = 'version.txt'            # 版本信息文件名
-        self.launcher_version_filename = 'launcher_version.txt'  # 启动器本地版本文件名
         # 启动器旧名称列表（用于重命名）
         self.possible_old_exe_names = ['启动游戏.exe', 'StartGame.exe']
         # 启动器更新时需要清理的旧文件名列表（不含 temp_dir 前缀的部分）

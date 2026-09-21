@@ -1487,7 +1487,7 @@ class MyThread(QThread):
         except Exception as e:
             num += 1
             logging.critical(repr(e))
-            new_version = '1.7'
+            new_version = None
             with _connect_network_lock:
                 window.connect_network = False
             logging.error('网络无法连接，获取启动器正式版本信息失败....')
@@ -1564,12 +1564,6 @@ class MyThread(QThread):
         except Exception as e:
             window.extra_info2 = {}
             logging.warning(f'获取公告信息失败: {repr(e)}')
-
-        if os.path.exists(os.path.join(window.paths.temp_dir, window.paths.launcher_version_filename)):
-            old_version = window.read_file(os.path.join(window.paths.temp_dir, window.paths.launcher_version_filename), single=True)
-            old_version = old_version.strip('\n')
-        else:
-            old_version = '1.7'
 
         if num >= 1:
             self.signal.emit()

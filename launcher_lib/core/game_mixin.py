@@ -1110,8 +1110,12 @@ class GameMixin:
                 f.write(version)
                 
             files = os.listdir(self.temp_path)
+            preserved = {
+                os.path.basename(self.paths.launcher_version_new),
+                os.path.basename(self.paths.launcher_version_beta),
+            }
             for f in files:
-                if f != self.paths.launcher_version_filename and '.py' not in f:
+                if f not in preserved and '.py' not in f:
                     path = os.path.join(self.temp_path, f)
                     try:
                         if os.path.isdir(path):

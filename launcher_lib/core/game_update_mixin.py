@@ -129,8 +129,7 @@ class GameUpdateMixin:
             return
         self.control_version()
         self.modify_switch_version(self.current_version)
-        if hasattr(self, 'local_launcher_verion'):
-            self.check_launcher_version(self.local_launcher_verion)
+        self.check_launcher_version(self.paths.launcher_version)
 
     def _cache_update_window_call(self, method_name, *args):
         """缓存对更新窗口的方法调用（兼容旧接口）。
@@ -660,7 +659,7 @@ class GameUpdateMixin:
         if had_cn_name:
             copyfile_force(final_name, self.paths.start_game_cn_exe)
 
-        ov = self.local_launcher_version
+        ov = self.paths.launcher_version
         nv = self.latest_launcher_version
         try:
             times = get_version_time(ov, nv)
@@ -679,9 +678,6 @@ class GameUpdateMixin:
         for i in range(times):
             cversion = f'{left}.{int(right + (i + 1))}'
             self._game_update_download_single(cversion)
-
-        with open(os.path.join(temp_path, self.paths.launcher_version_filename), 'w') as f:
-            f.write(self.latest_launcher_version)
 
         logging.info('启动器更新完成')
         log_info('[game_update_mixin.py] 启动器更新完成', force=True)
@@ -1024,8 +1020,7 @@ class GameUpdateMixin:
                 return
             self.control_version()
             self.modify_switch_version(self.current_version)
-            if hasattr(self, 'local_launcher_verion'):
-                self.check_launcher_version(self.local_launcher_verion)
+            self.check_launcher_version(self.paths.launcher_version)
 
         if not input_content:
             QMessageBox.critical(self, "认证失败", "您还未输入内测认证码")
@@ -1198,14 +1193,6 @@ class GameUpdateMixin:
                 "MainWindow", f"<html><head/><body><p>您现在为正式服版本{cv}</p></body></html>"))
 
     def check_launcher_version(self, local_launcher_version):
-        def is_bigger(v1, v2):
-            v1list = v1.split('.')
-            v2list = v2.split('.')
-            for i in range(len(v1list)):
-                if int(v1list[i]) > int(v2list[i]):
-                    return True
-            return False
-
         inner = getattr(self, 'is_inner', False)
         if inner:
             version_file = self.paths.launcher_version_beta
@@ -1223,7 +1210,12 @@ class GameUpdateMixin:
             logging.error('检测启动器最新版失败')
 
         ui = self.update_game_ui
-        if new_version != local_launcher_version and is_bigger(new_version, local_launcher_version):
+        try:
+            update_available = not self._version_at_least(local_launcher_version, new_version)
+        except (AttributeError, ValueError):
+            logging.error('启动器版本比较失败: local=%r remote=%r', local_launcher_version, new_version)
+            update_available = False
+        if update_available:
             ui.label_11.setText(_translate(
                 "MainWindow",
                 f"<html><head/><body><p>您的启动器版本落后于最新版本{new_version}，请及时更新。（当前版本{local_launcher_version}）</p></body></html>"))

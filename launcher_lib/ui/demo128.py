@@ -9,6 +9,7 @@
 from PyQt5 import QtCore, QtGui, QtWidgets
 from launcher_lib.ui.wrapping_layout import WrappingLayout
 from launcher_lib.ui.connection_indicator import ConnectionIndicator
+from launcher_lib.core.config import LAUNCHER_VERSION
 import time
 
 
@@ -1783,7 +1784,8 @@ class Ui_MainWindow(object):
 
     def retranslateUi(self, MainWindow):
         _translate = QtCore.QCoreApplication.translate
-        MainWindow.setWindowTitle(_translate("MainWindow", "世界战火启动器v1.38"))
+        MainWindow.setWindowTitle(
+            _translate("MainWindow", f"世界战火启动器v{LAUNCHER_VERSION}"))
         self.label_4.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">今日推荐</p></body></html>"))
         self.label_19.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">联合王国</p></body></html>"))
         self.textBrowser.setHtml(_translate("MainWindow", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
@@ -1867,4 +1869,3 @@ class Ui_MainWindow(object):
         self.pushButton_singleplayer.setText(_translate("MainWindow", "单人游戏"))
         # self.pushButton_7.setText(_translate("MainWindow", "多人联机大厅"))
         self.label_78.setText(_translate("MainWindow", "<html><head/><body><p align=\"center\">1.9.4.1</p></body></html>"))
-
