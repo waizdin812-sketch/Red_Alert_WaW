@@ -962,6 +962,16 @@ class SinglePlayerWindow(QWidget):
         self._refresh_initial_preview()
         self._debug_log('首张地图选择完成')
 
+    def update_player_name(self, player_name):
+        """Refresh the local player's displayed name after profile changes."""
+        if not hasattr(self, 'player_name_combo'):
+            return
+        name = str(player_name or '').strip() or 'World at War'
+        if self.player_name_combo.count():
+            self.player_name_combo.setItemText(0, name)
+        else:
+            self.player_name_combo.addItem(name)
+
     def _refresh_initial_preview(self):
         """首张地图预览必须在实际控件尺寸可用后再缩放。"""
         if not hasattr(self, 'map_preview_label'):

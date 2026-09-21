@@ -520,7 +520,9 @@ class GameMixin:
                     self, "运行错误", f"请将世界战火放置在不含中文的路径下。当前路径: {self.realpath}")
                 return
             # 首次点击时创建窗口
+            self.get_player_id()
             self._create_singleplayer_window()
+            self._singleplayer_window.update_player_name(self.player_id)
             # 嵌入主窗口
             self._embed_singleplayer()
         except Exception as e:

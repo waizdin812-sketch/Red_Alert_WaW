@@ -1509,6 +1509,14 @@ class KanbanniangMixin:
                     _known = [new_code]
                     self.user_config.set('known_user_codes', _known)
                 self.user_config.save_if_dirty()
+                # 单人窗口可能已在启动器启动时预加载，注册后立即同步昵称。
+                try:
+                    self.get_player_id()
+                    singleplayer = getattr(self, '_singleplayer_window', None)
+                    if singleplayer is not None and hasattr(singleplayer, 'update_player_name'):
+                        singleplayer.update_player_name(self.player_id)
+                except Exception as _e:
+                    log_error(f'[kanbanniang_mixin.py] 注册后刷新单人游戏昵称失败 - {_e}')
                 # 异步上传昵称到云端（register_user_code 已在注册时携带，此处作为兜底）
                 import threading as _threading
                 def _upload_dn():
