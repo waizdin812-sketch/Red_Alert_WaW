@@ -235,6 +235,11 @@ class VoiceReceiver(QThread):
         self._my_player_id = my_player_id.encode('utf-8')[:32]
         self._bind_ip = bind_ip
         self._running = False
+        self._muted = False  # 默认开启喇叭，用户可单独关闭接收
+
+    def set_muted(self, muted):
+        """设置是否播放收到的语音。"""
+        self._muted = muted
 
     def set_my_player_id(self, player_id):
         self._my_player_id = player_id.encode('utf-8')[:32]
@@ -294,7 +299,7 @@ class VoiceReceiver(QThread):
 
                     # 解码并播放
                     pcm = decode_audio(audio_data, codec_type)
-                    if pcm:
+                    if pcm and not self._muted:
                         stream.write(pcm)
                         # 发射说话信号
                         try:
@@ -342,6 +347,7 @@ class VoiceChatManager:
         self._receiver = None
         self._is_active = False
         self._is_muted = True  # 默认关麦
+        self._is_speaker_muted = False  # 默认开喇叭
 
     @property
     def is_available(self):
@@ -373,6 +379,7 @@ class VoiceChatManager:
 
         # 启动接收线程（不传 parent，避免 Qt 跨线程 parent 问题导致主线程卡死）
         self._receiver = VoiceReceiver(my_player_id=self._player_id, bind_ip=self._bind_ip)
+        self._receiver.set_muted(self._is_speaker_muted)
         if self._parent and hasattr(self._parent, '_on_voice_error'):
             self._receiver.error_occurred.connect(self._parent._on_voice_error)
         self._receiver.start()
@@ -419,6 +426,21 @@ class VoiceChatManager:
         if self._sender:
             self._sender.set_muted(self._is_muted)
         return self._is_muted
+
+    @property
+    def is_speaker_muted(self):
+        return self._is_speaker_muted
+
+    def set_speaker_muted(self, muted):
+        """设置是否播放其他玩家的语音。"""
+        self._is_speaker_muted = muted
+        if self._receiver:
+            self._receiver.set_muted(muted)
+
+    def toggle_speaker(self):
+        """切换喇叭开关，返回新的静音状态。"""
+        self.set_speaker_muted(not self._is_speaker_muted)
+        return self._is_speaker_muted
 
     def update_targets(self, targets):
         """更新发送目标列表"""

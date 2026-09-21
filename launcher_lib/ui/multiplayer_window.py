@@ -2193,6 +2193,19 @@ class MultiPlayerWindow(QWidget):
         bottom_row.addWidget(self._btn_mic)
         bottom_row.addSpacing(10)
 
+        # 喇叭按钮：独立控制是否播放其他玩家的语音
+        self._btn_speaker = QPushButton()
+        self._btn_speaker.setFixedSize(launcher_config.MULTIPLAYER_ROOM_MIC_BUTTON_SIZE,
+                                       launcher_config.MULTIPLAYER_ROOM_MIC_BUTTON_SIZE)
+        self._btn_speaker.setToolTip("点击开启 / 关闭语音播放")
+        self._btn_speaker.clicked.connect(self._on_toggle_speaker)
+        self._update_speaker_button_icon(muted=False)
+        if not self._audio_allow:
+            self._btn_speaker.setEnabled(False)
+            self._btn_speaker.setToolTip("语音功能已被管理员禁用")
+        bottom_row.addWidget(self._btn_speaker)
+        bottom_row.addSpacing(10)
+
         self._btn_ready = QPushButton("准备")
         self._set_ready_button_style(False)
         self._btn_ready.clicked.connect(lambda: self._play_sound(5))
@@ -5520,6 +5533,7 @@ class MultiPlayerWindow(QWidget):
         self._btn_ready.setText("准备")
         self._set_ready_button_style(False)
         self._update_mic_button_icon(muted=True)
+        self._update_speaker_button_icon(muted=False)
         self._chat_display.clear()
         # 清理AI槽位状态
         self._ai_slot_configs = []
@@ -5571,6 +5585,24 @@ class MultiPlayerWindow(QWidget):
             status = "已关麦" if new_muted else "已开麦"
             self._add_chat_system_msg(f"语音: {status}")
 
+    def _on_toggle_speaker(self):
+        """切换是否播放其他玩家的语音。"""
+        if not self._audio_allow:
+            _msg_information(self, "提示", "语音功能已被管理员禁用")
+            return
+        if not PYAUDIO_AVAILABLE:
+            _msg_warning(self, "提示", "语音功能不可用：缺少 PyAudio 库。\n请安装: pip install pyaudio")
+            return
+        if not self._is_in_room:
+            _msg_information(self, "提示", "请先加入或创建房间")
+            return
+        if self._voice_manager is None or not self._voice_manager.is_active:
+            self._start_voice_chat()
+        if self._voice_manager and self._voice_manager.is_active:
+            muted = self._voice_manager.toggle_speaker()
+            self._update_speaker_button_icon(muted=muted)
+            self._add_chat_system_msg(f"语音播放: {'已关闭' if muted else '已开启'}")
+
     def _start_voice_chat(self):
         """启动语音通信"""
         if not self._audio_allow or not PYAUDIO_AVAILABLE:
@@ -5600,6 +5632,22 @@ class MultiPlayerWindow(QWidget):
         logging.warning('[MultiPlayerWindow] 语音错误: %s', reason)
         self._add_chat_system_msg(f"语音不可用: {reason}")
         self._update_mic_button_icon(muted=True)
+
+    def _update_speaker_button_icon(self, muted=False):
+        """更新喇叭按钮图标。"""
+        if not hasattr(self, '_btn_speaker'):
+            return
+        icon = self.style().standardIcon(
+            QStyle.SP_MediaVolumeMuted if muted else QStyle.SP_MediaVolume)
+        self._btn_speaker.setIcon(icon)
+        self._btn_speaker.setIconSize(QSize(launcher_config.MULTIPLAYER_ROOM_MIC_ICON_SIZE,
+                                            launcher_config.MULTIPLAYER_ROOM_MIC_ICON_SIZE))
+        self._btn_speaker.setStyleSheet(
+            "QPushButton { background-color: %s; border: 2px solid %s; border-radius: 20px; }"
+            "QPushButton:hover { background-color: %s; }" % (
+                '#2a2a2a' if muted else '#1a3a1a',
+                '#555555' if muted else '#00cc00',
+                '#3a3a3a' if muted else '#254d25'))
 
     def _get_voice_targets(self):
         """获取语音发送目标列表 [(ip, port), ...]"""
