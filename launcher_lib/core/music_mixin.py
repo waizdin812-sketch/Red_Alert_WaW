@@ -19,7 +19,7 @@ except ImportError:
 from PyQt5.QtCore import QUrl, QTimer
 from PyQt5.QtWidgets import QMessageBox, QLabel
 
-from launcher_lib.core.helpers import error_msg
+from launcher_lib.core.helpers import error_msg, is_game_process_running
 from launcher_lib.core.config import (
     GLOBAL_MIX_DATABASE_URL,
     GLOBAL_MUSIC_BAR_FRAME_BASE_HEIGHT,
@@ -88,6 +88,59 @@ class _HomepageFramePlayer(QtCore.QObject):
 
 class MusicMixin:
     """音乐系统相关方法的 Mixin"""
+
+    @staticmethod
+    def _update_game_music_state(self, game_running):
+        """Record a game-process transition and return the required action."""
+        if game_running == getattr(self, '_game_music_active', False):
+            return 'no_change'
+        self._game_music_active = game_running
+        if game_running:
+            self._game_music_user_enabled = bool(getattr(self, 'music_state', 0))
+            return 'fade_out' if self._game_music_user_enabled else 'no_change'
+        return ('fade_in' if getattr(self, '_game_music_user_enabled', False)
+                else 'no_change')
+
+    def _fade_music_volume(self, target, on_finished=None):
+        current = int(self.player.volume())
+        target = int(target)
+        self._music_fade_target = target
+        self._music_fade_callback = on_finished
+        if not hasattr(self, '_music_fade_timer'):
+            self._music_fade_timer = QTimer(self)
+            self._music_fade_timer.setInterval(50)
+            self._music_fade_timer.timeout.connect(self._music_fade_tick)
+        self._music_fade_timer.start()
+
+    def _music_fade_tick(self):
+        current = int(self.player.volume())
+        target = self._music_fade_target
+        step = 5 if target > current else -5
+        next_volume = target if abs(target - current) <= abs(step) else current + step
+        self.player.setVolume(next_volume)
+        if next_volume == target:
+            self._music_fade_timer.stop()
+            callback = self._music_fade_callback
+            self._music_fade_callback = None
+            if callback:
+                callback()
+
+    def _start_game_music_monitor(self):
+        if hasattr(self, '_game_music_timer'):
+            self._game_music_timer.stop()
+        self._game_music_timer = QTimer(self)
+        self._game_music_timer.setInterval(500)
+        self._game_music_timer.timeout.connect(self._check_game_music_state)
+        self._game_music_timer.start()
+
+    def _check_game_music_state(self):
+        action = self._update_game_music_state(self, is_game_process_running())
+        if action == 'fade_out':
+            self._fade_music_volume(0, self.player.stop)
+        elif action == 'fade_in':
+            self.player.setVolume(0)
+            self.player.play()
+            self._fade_music_volume(100)
 
     @staticmethod
     def _music_track_title_from_name(name):
@@ -215,18 +268,8 @@ class MusicMixin:
         logging.info('[Homepage] 正在播放 GIF 回退: %s', media_path)
 
     def pause_music_for_game_start(self):
-        """Pause launcher music when a game is about to start."""
-        try:
-            self.player.pause()
-            self.music_state = 0
-            if hasattr(self, 'ui') and hasattr(self.ui, 'pushButton_52'):
-                self.ui.pushButton_52.setText(_translate("MainWindow", '播放音乐'))
-            if hasattr(self, '_music_play_button'):
-                self._music_play_button.setText('\u25b6\ufe0f')
-            self._persist_music_state()
-            log_info('[music_mixin.py] launcher music paused for game start', force=True)
-        except Exception as exc:
-            log_warning(f'[music_mixin.py] failed to pause music for game start: {exc}')
+        """Compatibility hook; process monitoring now controls music fades."""
+        log_info('[music_mixin.py] game-start music pause deferred to process monitor', force=True)
 
     def music_pause(self):
         log_info('[music_mixin.py] MusicMixin.music_pause: 音乐播放/暂停切换')

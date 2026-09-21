@@ -1505,7 +1505,11 @@ class GameMixin:
         self.virture_ip_mapping = {'WAW官方服务器1区': '10.128.22', 'WAW官方服务器2区': '10.231.81', 'WAW官方服务器3区': '10.140.162', 'WAW官方服务器4区': '10.183.221', 'WAW小鸭子区': '10.209.148'}
         self.current_virture_ip = None
         self.player = QtMultimedia.QMediaPlayer()
+        self.player.setVolume(100)
         self.playerlist = QtMultimedia.QMediaPlaylist() 
+        self._game_music_active = False
+        self._game_music_user_enabled = None
+        self._start_game_music_monitor()
 
         self.online_server = 'WAW官方服务器1'
         self.online_server_level = 0
