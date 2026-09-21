@@ -7,6 +7,22 @@ from launcher_lib.ui.singleplayer_window import (
 )
 
 
+def test_player_count_filter_does_not_accept_out_of_range_maps():
+    maps = [
+        {'name': '双倍反射器', 'minplayers': 4, 'maxplayers': 4},
+        {'name': '标准双人图', 'minplayers': 2, 'maxplayers': 2},
+    ]
+    candidates = [entry for entry in maps if _map_supports_player_count(entry, 2)]
+    assert [entry['name'] for entry in candidates] == ['标准双人图']
+
+
+def test_competition_map_uses_referee_slot_offset():
+    five_position_map = {'minplayers': 5, 'maxplayers': 5}
+    assert not _map_supports_player_count(five_position_map, 5, player_offset=1)
+    assert _map_supports_player_count(five_position_map, 4, player_offset=1)
+    assert not _map_supports_player_count(five_position_map, 4)
+
+
 class SpawnLocationsTests(unittest.TestCase):
     def test_keeps_positions_beyond_participant_count(self):
         locations = _resolve_spawn_locations(['4', '2'], 4, random.Random(1))

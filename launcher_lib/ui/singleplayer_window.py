@@ -69,7 +69,7 @@ _translate = QtCore.QCoreApplication.translate
 
 MAIN_BG = "#2b0b0b"
 
-def _map_supports_player_count(entry, player_count):
+def _map_supports_player_count(entry, player_count, player_offset=0):
     """Return whether a map supports the requested player count.
 
     Most skirmish maps have ``MinPlayers == MaxPlayers``.  PVE maps use a
@@ -86,6 +86,12 @@ def _map_supports_player_count(entry, player_count):
         return False
     if minimum > maximum:
         minimum, maximum = maximum, minimum
+    try:
+        offset = int(player_offset)
+    except (TypeError, ValueError):
+        offset = 0
+    minimum = max(1, minimum - offset)
+    maximum = max(minimum, maximum - offset)
     return minimum <= requested <= maximum
 
 
@@ -2423,7 +2429,9 @@ class SinglePlayerWindow(QWidget):
                     continue
             # player_filter: 按地图支持的人数范围筛选。PVE 地图的
             # MinPlayers/MaxPlayers 通常是一个区间，不能只比较 MaxPlayers。
-            if not _map_supports_player_count(entry, player_filter):
+            is_competition = str(mode_filter or '') == '23'
+            if not _map_supports_player_count(
+                    entry, player_filter, player_offset=1 if is_competition else 0):
                 continue
             item = QListWidgetItem(entry.get('name', entry.get('section')))
             item.setData(Qt.UserRole, entry.get('section'))
@@ -3697,7 +3705,13 @@ class SinglePlayerWindow(QWidget):
 
         # 地图随机模式下自动选图
         if self._map_random_enabled:
-            self._pick_random_map()
+            if not self._pick_random_map():
+                self._show_message_box(
+                    QMessageBox.Warning,
+                    "提示",
+                    "当前筛选条件下没有符合人数要求的地图，请调整地图模式或随机人数设置。",
+                )
+                return
 
         # 收集配置
         config = self._collect_config()
@@ -3747,18 +3761,28 @@ class SinglePlayerWindow(QWidget):
         """根据当前随机设置，从地图列表中抽一张地图并模拟选中"""
         import random
 
-        # 按 maxplayers 筛选
+        # 按地图实际支持的人数范围筛选。人数随机模式不能回退到全部地图，
+        # 否则会把不符合目标人数的地图重新放入候选池。
         if self._random_settings.map_random_mode == 'all':
             candidates = self.filtered_maps
         else:
             target_players = int(self._random_settings.map_random_mode)
+            mode_filter = self.mode_filter_combo.currentData()
+            is_competition = str(mode_filter or '') == '23'
             candidates = [
                 m for m in self.filtered_maps
-                if _map_supports_player_count(m, target_players)
+                if _map_supports_player_count(
+                    m, target_players,
+                    player_offset=1 if is_competition else 0)
             ]
 
         if not candidates:
-            candidates = self.filtered_maps  # 兜底：使用全部
+            logging.warning(
+                '[SinglePlayerWindow] 随机地图无匹配项: mode=%s, maps=%d',
+                self._random_settings.map_random_mode,
+                len(self.filtered_maps),
+            )
+            return False
 
         picked = random.choice(candidates)
 
@@ -3768,6 +3792,7 @@ class SinglePlayerWindow(QWidget):
         self.map_list_widget.setCurrentRow(idx)
         self.map_list_widget.blockSignals(False)
         self._on_map_selected(idx)
+        return True
 
     def _get_random_country(self):
         """根据当前随机设置，返回一个随机国家名"""
