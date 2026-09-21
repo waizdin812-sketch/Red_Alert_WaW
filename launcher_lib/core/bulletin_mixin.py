@@ -18,6 +18,7 @@ from launcher_lib.core.supabase_client import (
     send_bulletin_message,
     query_bulletin_messages,
     delete_bulletin_message,
+    approve_bulletin_message,
 )
 
 _translate = QtCore.QCoreApplication.translate
@@ -35,9 +36,16 @@ class BulletinLoadThread(QThread):
     finished = pyqtSignal(list)   # 成功：消息列表
     error = pyqtSignal(str)       # 失败：错误信息
 
+    def __init__(self, include_unapproved=False):
+        super().__init__()
+        self.include_unapproved = include_unapproved
+
     def run(self):
         try:
-            msgs = query_bulletin_messages(limit=MAX_BULLETIN_MESSAGES)
+            msgs = query_bulletin_messages(
+                limit=MAX_BULLETIN_MESSAGES,
+                include_unapproved=self.include_unapproved,
+            )
             self.finished.emit(msgs)
         except Exception as e:
             self.error.emit(str(e))
@@ -75,6 +83,21 @@ class BulletinDeleteThread(QThread):
             self.finished.emit(self.msg_id, ok)
         except Exception as e:
             log_error(f'[bulletin_mixin.py] BulletinDeleteThread: 删除失败 - {e}')
+        self.finished.emit(self.msg_id, False)
+
+
+class BulletinApproveThread(QThread):
+    finished = pyqtSignal(int, bool)
+
+    def __init__(self, msg_id):
+        super().__init__()
+        self.msg_id = msg_id
+
+    def run(self):
+        try:
+            self.finished.emit(self.msg_id, approve_bulletin_message(self.msg_id))
+        except Exception as e:
+            log_error(f'[bulletin_mixin.py] BulletinApproveThread: 审核失败 - {e}')
             self.finished.emit(self.msg_id, False)
 
 
@@ -85,6 +108,7 @@ class BulletinDeleteThread(QThread):
 class BulletinCard(QFrame):
     """单条留言卡片"""
     delete_requested = pyqtSignal(int)  # 信号：请求删除 msg_id
+    approve_requested = pyqtSignal(int)
 
     def __init__(self, msg_data, my_player_id, is_inner, display_name='', parent=None):
         """
@@ -101,6 +125,7 @@ class BulletinCard(QFrame):
         self.my_player_id = my_player_id
         self.is_inner = is_inner
         self.display_name = display_name
+        self.approved = bool(msg_data.get('approved', False))
 
         self._build_ui()
 
@@ -173,6 +198,13 @@ class BulletinCard(QFrame):
             """)
             btn_del.clicked.connect(lambda: self.delete_requested.emit(self.msg_id))
             top_row.addWidget(btn_del)
+
+        if self.is_inner and not self.approved:
+            btn_approve = QPushButton('通过')
+            btn_approve.setFixedHeight(22)
+            btn_approve.setToolTip('通过审核后所有玩家可见')
+            btn_approve.clicked.connect(lambda: self.approve_requested.emit(self.msg_id))
+            top_row.addWidget(btn_approve)
 
         outer.addLayout(top_row)
 
@@ -441,7 +473,8 @@ class BulletinMixin:
         self._btn_bulletin_refresh.setText('加载中...')
         log_info('[bulletin_mixin.py] 开始加载留言列表')
 
-        self._bulletin_load_thread = BulletinLoadThread()
+        self._bulletin_load_thread = BulletinLoadThread(
+            include_unapproved=bool(getattr(self, 'is_inner', False)))
         self._bulletin_load_thread.finished.connect(self._on_bulletin_loaded)
         self._bulletin_load_thread.error.connect(self._on_bulletin_load_error)
         self._bulletin_load_thread.start()
@@ -473,6 +506,7 @@ class BulletinMixin:
         # 以用户码作为当前玩家身份（用于判断是否能删除自己的留言）
         my_id = self._bulletin_get_user_code()
         is_inner = getattr(self, 'is_inner', False)
+        self.include_unapproved = is_inner
         # 当前用户的昵称（仅自己的消息才显示昵称）
         try:
             my_display_name = (self.user_config.get('display_name', '') or '').strip()
@@ -485,6 +519,7 @@ class BulletinMixin:
             dn = my_display_name if (sender and sender == my_id) else ''
             card = BulletinCard(msg, my_id, is_inner, display_name=dn)
             card.delete_requested.connect(self._bulletin_delete)
+            card.approve_requested.connect(self._bulletin_approve)
             layout.insertWidget(layout.count() - 1, card)  # 插入到 stretch 之前
 
         # 滚动到顶部（最新消息）
@@ -559,6 +594,25 @@ class BulletinMixin:
         t.finished.connect(self._on_bulletin_deleted)
         self._bulletin_delete_threads.append(t)
         t.start()
+
+    def _bulletin_approve(self, msg_id):
+        if not getattr(self, 'is_inner', False):
+            return
+        if not hasattr(self, '_bulletin_approve_threads'):
+            self._bulletin_approve_threads = []
+        t = BulletinApproveThread(msg_id)
+        t.finished.connect(self._on_bulletin_approved)
+        self._bulletin_approve_threads.append(t)
+        t.start()
+
+    def _on_bulletin_approved(self, msg_id, ok):
+        self._bulletin_approve_threads = [
+            t for t in self._bulletin_approve_threads if t.isRunning()
+        ]
+        if ok:
+            self._bulletin_load()
+        else:
+            QMessageBox.warning(self, '留言板', '审核失败，请检查网络连接。')
 
     def _on_bulletin_deleted(self, msg_id, ok):
         """删除完成回调"""

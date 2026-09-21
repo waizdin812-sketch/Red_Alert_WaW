@@ -94,6 +94,7 @@ def send_bulletin_message(player_id, content):
     data = {
         "player_id": player_id,
         "content": content,
+        "approved": False,
     }
     result = _make_request("POST", "/rest/v1/bulletin_messages", data=data)
     if result:
@@ -103,7 +104,7 @@ def send_bulletin_message(player_id, content):
     return None
 
 
-def query_bulletin_messages(limit=200):
+def query_bulletin_messages(limit=200, include_unapproved=False):
     """查询留言板消息（按时间倒序）
 
     Args:
@@ -112,9 +113,20 @@ def query_bulletin_messages(limit=200):
     Returns:
         list: 消息列表，每条包含 id/player_id/content/created_at
     """
-    params = f"select=*&order=created_at.desc&limit={limit}"
+    status_filter = '' if include_unapproved else '&approved=eq.true'
+    params = f"select=*&order=created_at.desc&limit={limit}{status_filter}"
     result = _make_request("GET", "/rest/v1/bulletin_messages", params=params)
     return result if result else []
+
+
+def approve_bulletin_message(msg_id):
+    """标记留言为已审核。仅内测客户端展示此操作入口。"""
+    result = _make_request(
+        "PATCH", "/rest/v1/bulletin_messages",
+        data={"approved": True},
+        params=f"id=eq.{int(msg_id)}",
+    )
+    return bool(result)
 
 
 def delete_bulletin_message(msg_id):
