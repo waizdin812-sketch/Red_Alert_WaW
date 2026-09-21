@@ -514,7 +514,7 @@ class TechTreeWindow(QMainWindow):
         from launcher_lib.ui.ai_trigger_page import AITriggerPage
         ai_source, ai_error = '传入的 AI 配置', ''
         if ai_rules is None:
-            ai_root = Path(game_root) if game_root else Path(__file__).resolve().parents[2]
+            ai_root = Path(game_root) if game_root else Path.cwd()
             ai_source = str(ai_root / 'expandmd99.mix') + ' → aimd.ini'
             try:
                 from launcher_lib.utils.basereader import MixReader
