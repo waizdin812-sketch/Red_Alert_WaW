@@ -19,7 +19,8 @@ def _ratio(value, default):
 def _font(widget, pixels):
     font = widget.font()
     font.setPixelSize(max(1, pixels))
-    widget.setFont(font)
+    if font != widget.font():
+        widget.setFont(font)
     widget.setProperty('visualMetricsManaged', True)
 
 

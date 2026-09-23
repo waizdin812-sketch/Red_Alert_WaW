@@ -25,7 +25,7 @@ from PyQt5.QtWidgets import (
     QWidget, QScrollArea, QFrame, QSpacerItem, QSizePolicy,
     QListWidgetItem, QMessageBox, QCheckBox, QSlider,
     QStyledItemDelegate, QStyle, QApplication,
-    QToolTip, QMenu, QAction, QRadioButton, QStackedWidget
+    QToolTip, QMenu, QAction, QRadioButton, QStackedWidget, QLineEdit
 )
 from PyQt5.QtGui import QPixmap, QImage, QFont, QColor, QPainter, QIcon, QPen, QBrush
 import subprocess

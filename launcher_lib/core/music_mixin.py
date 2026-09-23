@@ -7,6 +7,8 @@ import os
 import filecmp
 import json
 import logging
+import csv
+import subprocess
 import time
 import threading
 from pathlib import Path
@@ -36,6 +38,43 @@ from launcher_lib.utils.mix.names import (
 )
 
 _translate = QtCore.QCoreApplication.translate
+
+
+class _GameProcessProbe(QtCore.QObject):
+    finished = QtCore.pyqtSignal(bool)
+
+
+class _GameProcessProbeJob(QtCore.QRunnable):
+    def __init__(self, probe):
+        super().__init__()
+        self.probe = probe
+
+    def run(self):
+        game_running = _game_process_running_for_music()
+        try:
+            self.probe.finished.emit(game_running)
+        except (AttributeError, RuntimeError):
+            # The window can be destroyed while tasklist is still returning.
+            pass
+
+
+def _game_process_running_for_music():
+    """Query Windows once without holding the Python GIL through a psutil scan."""
+    if os.name != 'nt':
+        return is_game_process_running()
+    try:
+        result = subprocess.run(
+            ['tasklist', '/FO', 'CSV', '/NH'], capture_output=True,
+            timeout=3, creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+        if result.returncode == 0:
+            return any(
+                row and row[0].lower() in {'gamemd.exe', 'yuri.exe'}
+                for row in csv.reader(result.stdout.decode('utf-8', errors='replace').splitlines())
+            )
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return is_game_process_running()
 
 
 class _HomepageFramePlayer(QtCore.QObject):
@@ -130,12 +169,23 @@ class MusicMixin:
         if hasattr(self, '_game_music_timer'):
             self._game_music_timer.stop()
         self._game_music_timer = QTimer(self)
-        self._game_music_timer.setInterval(500)
+        self._game_music_timer.setInterval(2000)
         self._game_music_timer.timeout.connect(self._check_game_music_state)
+        self._game_process_probe = _GameProcessProbe()
+        self._game_process_probe.finished.connect(self._apply_game_music_state)
+        self._game_process_probe_running = False
         self._game_music_timer.start()
 
     def _check_game_music_state(self):
-        action = self._update_game_music_state(self, is_game_process_running())
+        if self._game_process_probe_running:
+            return
+        self._game_process_probe_running = True
+        QtCore.QThreadPool.globalInstance().start(
+            _GameProcessProbeJob(self._game_process_probe))
+
+    def _apply_game_music_state(self, game_running):
+        self._game_process_probe_running = False
+        action = self._update_game_music_state(self, game_running)
         if action == 'fade_out':
             self._fade_music_volume(0, self.player.stop)
         elif action == 'fade_in':
@@ -269,8 +319,23 @@ class MusicMixin:
         logging.info('[Homepage] 正在播放 GIF 回退: %s', media_path)
 
     def pause_music_for_game_start(self):
-        """Compatibility hook; process monitoring now controls music fades."""
-        log_info('[music_mixin.py] game-start music pause deferred to process monitor', force=True)
+        """Pause launcher music before starting the game.
+
+        Game-process detection used to run from a 500ms UI-thread timer.  That
+        made every ``psutil.process_iter`` call block page interaction, so the
+        explicit game-start hook handles this transition synchronously.
+        """
+        try:
+            self.player.pause()
+            self.music_state = 0
+            if hasattr(self, 'ui') and hasattr(self.ui, 'pushButton_52'):
+                self.ui.pushButton_52.setText(_translate('MainWindow', '播放音乐'))
+            if hasattr(self, '_music_play_button'):
+                self._music_play_button.setText('\u25b6\ufe0f')
+            self._persist_music_state()
+            log_info('[music_mixin.py] launcher music paused for game start', force=True)
+        except Exception as exc:
+            log_warning(f'[music_mixin.py] failed to pause music for game start: {exc}')
 
     def music_pause(self):
         log_info('[music_mixin.py] MusicMixin.music_pause: 音乐播放/暂停切换')

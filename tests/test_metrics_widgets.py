@@ -67,6 +67,25 @@ def test_metric_style_preserves_theme_replacement_and_rendered_font(app, qualifi
             assert label.styleSheet().count('/* test-metrics */') == 1
 
 
+def test_metric_style_skips_unchanged_qss(app):
+    class CountingLabel(QtWidgets.QLabel):
+        def __init__(self):
+            super().__init__('Sample')
+            self.style_updates = 0
+
+        def setStyleSheet(self, style):
+            self.style_updates += 1
+            super().setStyleSheet(style)
+
+    label = CountingLabel()
+    append_metric_stylesheet(label, 'test-metrics', 'QLabel { font-size: 12px; }')
+    append_metric_stylesheet(label, 'test-metrics', 'QLabel { font-size: 12px; }')
+    assert label.style_updates == 1
+
+    append_metric_stylesheet(label, 'test-metrics', 'QLabel { font-size: 13px; }')
+    assert label.style_updates == 2
+
+
 def test_all_twenty_page_labels_keep_original_styles_when_scaled(app):
     from launcher_lib.ui.demo128 import Ui_MainWindow
     from launcher_lib.ui.sponsor_page import SponsorPageController
