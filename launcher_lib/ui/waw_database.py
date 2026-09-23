@@ -2066,6 +2066,17 @@ class UnitAttributeCard(QFrame):
             self.icon_label.setFixedSize(80, 80)
 
     def reflow_for_width(self, width):
+        # Layout changes emit another LayoutRequest.  Ignore re-entrant
+        # requests while this pass is changing directions/minimum widths.
+        if getattr(self, '_reflow_in_progress', False):
+            return
+        self._reflow_in_progress = True
+        try:
+            self._reflow_for_width_impl(width)
+        finally:
+            self._reflow_in_progress = False
+
+    def _reflow_for_width_impl(self, width):
         columns = [self._attrs_container, self._weapons_container,
                    self._armor_container]
         visible = [column for column in columns if not column.isHidden()]
@@ -2641,12 +2652,17 @@ class WAWDatabaseWindow(QWidget):
     def eventFilter(self, watched, event):
         if event.type() in (QEvent.Resize, QEvent.LayoutRequest, QEvent.Show):
             if watched in (self._unit_scroll.viewport(), self.content_widget):
+                if getattr(self, '_reflow_in_progress', False):
+                    return super().eventFilter(watched, event)
                 cards = [card for card in (self.left_card, self.right_card)
                          if not card.isHidden()]
                 margins = self.content_layout.contentsMargins()
                 width = self._unit_scroll.viewport().width()
                 width -= margins.left() + margins.right()
                 width -= max(0, len(cards) - 1) * self.content_layout.spacing()
+                if getattr(self, '_last_reflow_width', None) == width:
+                    return super().eventFilter(watched, event)
+                self._last_reflow_width = width
                 for card in cards:
                     card.reflow_for_width(max(0, width // len(cards)))
         return super().eventFilter(watched, event)
@@ -3052,6 +3068,8 @@ class WAWDatabaseWindow(QWidget):
         self.content_widget = QWidget()
         self.content_widget.setStyleSheet('background: transparent;')
         self.content_widget.setAutoFillBackground(False)
+        self.content_widget.setMinimumSize(0, 0)
+        self.content_widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.content_layout = QHBoxLayout(self.content_widget)
         self.content_layout.setContentsMargins(0, 0, 0, 0)
         self.content_layout.setSpacing(16)
@@ -3071,6 +3089,8 @@ class WAWDatabaseWindow(QWidget):
                                   '支持中文名称（自动繁简转换）和英文ID模糊搜索\n\n'
                                   '例如：灰熊坦克、MTNK、大兵、E1')
         self.empty_hint.setAlignment(Qt.AlignCenter)
+        self.empty_hint.setWordWrap(True)
+        self.empty_hint.setMinimumWidth(0)
         self.empty_hint.setStyleSheet(
             'background: transparent; color: rgba(160,144,128,0.55); '
             'font: 13pt "Microsoft YaHei"; padding: 60px;'

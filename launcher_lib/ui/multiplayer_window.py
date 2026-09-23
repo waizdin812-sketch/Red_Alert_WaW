@@ -2502,6 +2502,7 @@ class MultiPlayerWindow(QWidget):
         # 切换到房间页面
         self._room_title_label.setText(f"房间: {room_name} (房主)")
         self._room_password_input.show()
+        self._room_password_input.setReadOnly(True)
         self._btn_ready.setVisible(False)  # 房主不需要准备按钮
         self._btn_start_game.setVisible(True)
         self._btn_start_game.setEnabled(False)
@@ -5033,7 +5034,7 @@ class MultiPlayerWindow(QWidget):
             ]
             for player in players:
                 player['config']['is_spectator'] = bool(player['config'].get('is_spectator', False))
-            if len(players) < 2:
+            if not players or (len(players) < 2 and not active_ai):
                 raise ValueError('至少需要2名玩家')
 
             mode_id = self._room_mode_combo.currentData()
@@ -5517,6 +5518,7 @@ class MultiPlayerWindow(QWidget):
         self._room_password = ''
         if hasattr(self, '_room_password_input'):
             self._room_password_input.clear()
+            self._room_password_input.setReadOnly(False)
             self._room_password_input.hide()
         log_cleanup_timing('prepare_room_cleanup', step_started_at)
 

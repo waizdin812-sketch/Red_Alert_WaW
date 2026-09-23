@@ -85,7 +85,7 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
     rng = rng or _random.Random()
     players = list(players)
     ai_players = list(ai_players)
-    if len(players) < 2:
+    if not players or (len(players) < 2 and not ai_players):
         raise ValueError('至少需要2名玩家')
     participants = [dict(item.get('config', {}), _id=pid, _name=item.get('name', pid),
                          _ip=item.get('ip', '')) for pid, item in
