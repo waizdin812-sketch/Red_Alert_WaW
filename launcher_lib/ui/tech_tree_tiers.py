@@ -74,6 +74,8 @@ GATE_EVIDENCE = (
     # The Ukrainian national flag is a T2 country gate (the generic ukrflag
     # entry above is used by unrelated variants and must not win here).
     ('T2', '81,83', 'ukrflag'),
+    # Latin Confederation missile silos are the T5 national superweapon gate.
+    ('T5', '93,96', 'nakash nakash2 nakash3'),
 )
 
 

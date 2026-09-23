@@ -111,6 +111,21 @@ def test_known_fractional_and_corrected_technology_tiers():
     assert tiers['gainc'] == 'T5'
     assert tiers['gacamp'] == 'T5'
     assert tiers['ukrflag'] == 'T2'
+    assert tiers['nakash'] == 'T5'
+    assert tiers['nakash2'] == 'T5'
+    assert tiers['nakash3'] == 'T5'
+
+
+def test_latin_missile_silo_is_t5_in_the_country_tree():
+    from launcher_lib.ui.tech_tree_viewer import build_tree, load_game_resources
+
+    root = Path(__file__).resolve().parents[1]
+    if not (root / 'expandmd99.mix').exists():
+        pytest.skip('Game MIX assets not installed')
+    rules, csf, *_ = load_game_resources(root)
+    tree = build_tree(rules, 'confederation', csf)
+    assert any(uid == 'nakash'
+               for column in tree['T5'] for uid, _, _ in column)
 
 
 def test_pdf_gate_tiers_for_special_capstones():
