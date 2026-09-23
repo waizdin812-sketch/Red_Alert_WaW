@@ -69,6 +69,11 @@ GATE_EVIDENCE = (
     ('T6', '50', 'gatimef cstnk'),
     # National T5 production buildings and WAW corrections.
     ('T5', 'rulesmd', 'naindp eagweap'),
+    # Country sheets place these emergency/resource centers in the T5 gate row.
+    ('T5', '21,23,35,38', 'gainc gacamp'),
+    # The Ukrainian national flag is a T2 country gate (the generic ukrflag
+    # entry above is used by unrelated variants and must not win here).
+    ('T2', '81,83', 'ukrflag'),
 )
 
 

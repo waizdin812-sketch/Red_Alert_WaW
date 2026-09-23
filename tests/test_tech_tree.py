@@ -53,6 +53,17 @@ def test_infiltration_unlocks_are_not_normal_tech_tree_entries():
     assert {uid for uid, _, _ in country_tree(rules, 'usa')} == {'normal'}
 
 
+def test_armored_katyusha_is_not_a_soviet_production_entry():
+    rules = {
+        'vehicletypes': {'0': 'pzkts', '1': 'pzktsat', '2': 'katyusha'},
+        'pzkts': {'owner': 'russians', 'techlevel': '6'},
+        'pzktsat': {'owner': 'russians', 'techlevel': '6',
+                    'prerequisite': 'unitlock'},
+        'katyusha': {'owner': 'russians', 'techlevel': '6'},
+    }
+    assert {uid for uid, _, _ in country_tree(rules, 'russians')} == {'katyusha'}
+
+
 def test_tech_levels_are_shared_and_include_fractional_building_tiers():
     from launcher_lib.ui.waw_database import WAWDatabaseWindow, UnitAttributeCard
 
@@ -97,6 +108,9 @@ def test_known_fractional_and_corrected_technology_tiers():
     assert tiers['napsis'] == 'T3.5'
     assert tiers['gaorep'] == 'T5'
     assert tiers['latflag'] == 'T5'
+    assert tiers['gainc'] == 'T5'
+    assert tiers['gacamp'] == 'T5'
+    assert tiers['ukrflag'] == 'T2'
 
 
 def test_pdf_gate_tiers_for_special_capstones():

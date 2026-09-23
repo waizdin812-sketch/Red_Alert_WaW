@@ -1,7 +1,11 @@
 import random
 import unittest
+from types import SimpleNamespace
+
+from PyQt5 import QtWidgets
 
 from launcher_lib.ui.singleplayer_window import (
+    SinglePlayerWindow,
     _map_supports_player_count,
     _resolve_spawn_locations,
 )
@@ -23,6 +27,25 @@ def test_competition_map_uses_referee_slot_offset():
     assert not _map_supports_player_count(five_position_map, 4)
 
 
+def test_two_player_selector_only_lists_two_player_capacity_maps():
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    host = SimpleNamespace(
+        map_list_widget=QtWidgets.QListWidget(),
+        map_list=[
+            {'section': 'duel', 'name': 'Duel', 'minplayers': 2, 'maxplayers': 2},
+            {'section': 'pve', 'name': 'PVE', 'minplayers': 2, 'maxplayers': 3},
+            {'section': 'large', 'name': 'Large', 'minplayers': 4, 'maxplayers': 4},
+        ],
+        battle_modes={},
+    )
+
+    SinglePlayerWindow._populate_map_list_widget(host, player_filter=2)
+
+    assert [entry['section'] for entry in host.filtered_maps] == ['duel']
+    assert [host.map_list_widget.item(i).text()
+            for i in range(host.map_list_widget.count())] == ['Duel']
+
+
 class SpawnLocationsTests(unittest.TestCase):
     def test_keeps_positions_beyond_participant_count(self):
         locations = _resolve_spawn_locations(['4', '2'], 4, random.Random(1))
@@ -41,8 +64,8 @@ class MapPlayerFilterTests(unittest.TestCase):
     def test_pve_map_uses_min_max_player_range(self):
         pve_map = {'minplayers': 2, 'maxplayers': 3}
 
-        self.assertTrue(_map_supports_player_count(pve_map, 2))
         self.assertTrue(_map_supports_player_count(pve_map, 3))
+        self.assertFalse(_map_supports_player_count(pve_map, 2))
         self.assertFalse(_map_supports_player_count(pve_map, 4))
 
     def test_fixed_player_map_stays_exact(self):

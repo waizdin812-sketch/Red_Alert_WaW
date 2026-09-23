@@ -1210,7 +1210,7 @@ class InitMixin:
                     self.csf_value,
                     icon_loader=lambda uid: WAWDatabaseWindow._get_unit_icon(context, uid),
                     database_context=context,
-                    game_root=self.realpath,
+                    game_root=getattr(self, 'realpath', os.getcwd()),
                 )
                 log_info('[init_mixin.py] InitMixin.waw_database_window: 科技树数据库创建完成', force=True)
             except Exception as e:

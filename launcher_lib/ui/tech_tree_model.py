@@ -4,6 +4,7 @@ import re
 
 
 TYPE_KEYS = ('buildingtypes', 'infantrytypes', 'vehicletypes', 'aircrafttypes')
+NON_PRODUCTION_UNITS = frozenset({'pzkts', 'pzktsat'})
 
 
 def tokens(value):
@@ -63,7 +64,8 @@ def country_tree(rules, country):
         return (all(satisfied(p) for p in normal) or
                 any(satisfied(p) for p in override))
 
-    candidates = {uid for uid in types if allowed(rules.get(uid, {})) and
+    candidates = {uid for uid in types if uid not in NON_PRODUCTION_UNITS and
+                  allowed(rules.get(uid, {})) and
                   buildable(rules[uid]) and
                   not requires_stolen_tech(rules[uid]) and
                   not is_infiltration_unit(rules[uid])}

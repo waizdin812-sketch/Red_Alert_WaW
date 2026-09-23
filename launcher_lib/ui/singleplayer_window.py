@@ -92,7 +92,11 @@ def _map_supports_player_count(entry, player_count, player_offset=0):
         offset = 0
     minimum = max(1, minimum - offset)
     maximum = max(minimum, maximum - offset)
-    return minimum <= requested <= maximum
+    # The selector denotes the map capacity ("2-player map"), not merely a
+    # player count that happens to fit inside a larger PVE range.  A 2-3 map
+    # therefore belongs to the 3-player result, while competition maps still
+    # use the adjusted maximum after removing the referee slot.
+    return minimum <= requested and maximum == requested
 
 
 class _CompositeMixReader:
