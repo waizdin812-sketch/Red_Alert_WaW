@@ -99,8 +99,10 @@ class InitMixin:
             if not getattr(self, '_kanbanniang_initialized', False):
                 self._init_kanbanniang()
                 self._kanbanniang_initialized = True
-            # MIX 完成后再排队创建单人窗口，避免其构造过程影响主窗口首屏显示。
-            QtCore.QTimer.singleShot(0, self._preload_singleplayer_window)
+            # 单人窗口包含地图索引、预览图和大量控件，构造过程会在 Qt
+            # 主线程执行并长时间阻塞所有输入（表现为下拉框点击也卡顿）。
+            # 只在用户真正点击“单人游戏”时按需创建，避免启动后后台预加载
+            # 抢占主线程。
         else:
             log_warning('[init_mixin.py] MIX 未就绪，看板娘初始化将等待首次有效点击或重新下载')
 

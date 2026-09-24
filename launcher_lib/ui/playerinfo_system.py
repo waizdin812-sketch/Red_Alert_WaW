@@ -1067,9 +1067,15 @@ class PlayinfoSystem(QWidget):
 
         self.combo = NoWheelComboBox()
         self.combo.setMinimumHeight(36)
+        # AdjustToContents measures every row whenever the popup is opened.
+        # The battle history can contain hundreds/thousands of records, so
+        # that synchronous size pass blocks the GUI and makes the dropdown
+        # appear to freeze.  Keep a stable width based on the minimum content
+        # length instead; the popup itself remains fully scrollable.
         self.combo.setSizeAdjustPolicy(
-            NoWheelComboBox.AdjustToContents
+            NoWheelComboBox.AdjustToMinimumContentsLengthWithIcon
         )
+        self.combo.setMinimumContentsLength(12)
         self.combo.currentIndexChanged.connect(self.on_select_game)
 
         # 损失率/击杀率：不再使用折叠框，改为普通容器
