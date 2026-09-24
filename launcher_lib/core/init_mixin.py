@@ -25,6 +25,7 @@ from launcher_lib.core.helpers import (
     error_msg,
     error_msg2,
     get_heros_info,
+    ensure_base_manifest,
     set_context,
 )
 from launcher_lib.core.user_config import UserConfig
@@ -396,6 +397,11 @@ class InitMixin:
         os.path.exists(self.release_path) or os.mkdir(self.release_path)
         self.test_path = self.paths.test_dir
         os.path.exists(self.test_path) or os.mkdir(self.test_path)
+        ensure_base_manifest(
+            os.path.join('src', 'base_files.txt'),
+            '.',
+            os.path.join(self.temp_path, 'base'),
+        )
         self.inner_path = self.paths.inner_member_lst
         self.is_inner = False # 默认不是内测
         self.inifile_path = self.paths.inifile

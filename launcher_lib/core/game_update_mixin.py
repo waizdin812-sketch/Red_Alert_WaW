@@ -28,6 +28,9 @@ from launcher_lib.core.helpers import (
 from launcher_lib.styles.style import _translate
 from launcher_lib.core.logger import log_info, log_error, log_warning
 
+_DOWNLOAD_PROGRESS_END = 70
+_INSTALL_PROGRESS_START = 70
+
 
 class GameUpdateMixin:
     """游戏更新相关方法的 Mixin，直接内嵌在主窗口 tab 中运行"""
@@ -197,7 +200,7 @@ class GameUpdateMixin:
 
         def report(count, blockSize, totalSize):
             percent = count * blockSize / totalSize
-            lens = int(index * step + percent * step)
+            lens = int((index * step + percent * step) * _DOWNLOAD_PROGRESS_END / 100)
             if prog_type == 2:
                 ui.progressBar_2.setProperty("value", lens)
             elif prog_type == 1:
@@ -270,7 +273,7 @@ class GameUpdateMixin:
                             progress = (
                                 (self._game_update_temp_chunk + self._game_update_has_size)
                                 / self._game_update_all_size
-                            ) * 100
+                            ) * _DOWNLOAD_PROGRESS_END
                             if prog_type == 2:
                                 ui.progressBar_2.setProperty("value", progress)
                             else:
@@ -378,7 +381,7 @@ class GameUpdateMixin:
         flag = []
         total = len(all_names) + 1
         index = 0
-        progress_bar.setProperty("value", 0)
+        progress_bar.setProperty("value", _INSTALL_PROGRESS_START)
         status_label.setText(_translate(
             "MainWindow", "<html><head/><body><p>正在解压文件...</p></body></html>"))
 
@@ -416,7 +419,9 @@ class GameUpdateMixin:
                 copy_func(src_file, n)
                 copyfile_force(src_file, os.path.join(temp_path, n))
             index += 1
-            progress_bar.setProperty("value", int(100 * index / total))
+            progress_bar.setProperty(
+                "value", _INSTALL_PROGRESS_START +
+                int((100 - _INSTALL_PROGRESS_START) * index / total))
             QApplication.processEvents()
 
         flag = list(set(flag))

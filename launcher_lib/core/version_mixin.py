@@ -24,6 +24,7 @@ from launcher_lib.core.helpers import (
     is_contain_chinese_space,
     is_game_process_running,
     subrun,
+    load_manifest,
 )
 from launcher_lib.core.logger import log_info, log_error, log_warning
 
@@ -162,6 +163,9 @@ class VersionMixin:
                     removefile_force(delete_path)
 
         def get_files(version):
+            manifest_files = load_manifest(os.path.join(self.temp_path, version))
+            if manifest_files:
+                return list(manifest_files)
             base_path = os.path.join(self.temp_path, version)
             file_list = os.listdir(base_path)
             output = []
@@ -186,25 +190,29 @@ class VersionMixin:
 
         test_files = get_files('test')
         release_files = get_files('release')
+        base_files = list(load_manifest(os.path.join(self.temp_path, 'base')))
+        managed_files = sorted(set(base_files) | set(test_files) | set(release_files))
 
         if cv == rv:  # 如果当前版本是正式版
             # 正式 → 内测：只操作内测版涉及的文件（test_files），不涉及的文件留在根目录不动
-            file_replaced = test_files
+            file_replaced = managed_files
             file_tobe_saved_path = os.path.join(self.temp_path, 'release') + '/'
             file_tobe_used_path = os.path.join(self.temp_path, 'test') + '/'
             file_tobe_used = tv
             label = 'test'
             current_cache_dir = file_tobe_saved_path
             current_cache_version = rv
+            target_files = set(base_files) | set(test_files)
         else:  # 反之
             # 内测 → 正式：同样只操作内测版涉及的文件（test_files），恢复这些文件的正式版版本
-            file_replaced = test_files
+            file_replaced = managed_files
             file_tobe_saved_path = os.path.join(self.temp_path, 'test') + '/'
             file_tobe_used_path = os.path.join(self.temp_path, 'release') + '/'
             file_tobe_used = rv
             label = 'release'
             current_cache_dir = file_tobe_saved_path
             current_cache_version = tv
+            target_files = set(base_files) | set(release_files)
 
         if not file_replaced:
             log_warning('[version_mixin.py] VersionMixin._switch_version: 没有需要切换的文件，中止')
@@ -257,33 +265,34 @@ class VersionMixin:
             QApplication.processEvents()
 
         try:
-            # 1. 备份：仅对校验通过的文件补充到缓存；被修改或无法校验的文件
-            #    不写入 .temp，避免用用户修改过的文件污染官方缓存。
-            skip_backup = set(mismatched) | set(missing_cache)
+            # 1. 仅备份当前根目录，绝不把根目录内容反向写入版本缓存。
             for fi in file_replaced:
-                if fi not in skip_backup:
-                    target_path = os.path.join(file_tobe_saved_path, fi)
-                    if os.path.exists(fi) and not os.path.exists(target_path):
-                        copyfile_force(fi, target_path)
+                target_path = os.path.join(backup_dir, fi)
+                if os.path.exists(fi) and os.path.isfile(fi):
+                    os.makedirs(os.path.dirname(target_path), exist_ok=True)
+                    copyfile_force(fi, target_path)
                 step += 1
                 _bump(step)
 
             # 2. 只删除 file_replaced 中涉及的文件，不涉及的文件留在根目录不动
             for fi in file_replaced:
                 delete_path = f'./{fi}'
-                if os.path.exists(delete_path):
+                if fi not in target_files and os.path.exists(delete_path):
                     removefile_force(delete_path)
                 step += 1
                 _bump(step)
 
             # 3. 从目标缓存复制新版本文件
             for n in file_replaced:
-                src_path = file_tobe_used_path + n
-                src_path_versioned = file_tobe_used_path + n + '_' + file_tobe_used
+                src_path = os.path.join(file_tobe_used_path, n)
+                src_path_versioned = os.path.join(file_tobe_used_path, n + '_' + file_tobe_used)
                 if os.path.exists(src_path):
                     copyfile_force(src_path, n)
                 elif os.path.exists(src_path_versioned):
                     copyfile_force(src_path_versioned, n)
+                elif n in base_files and os.path.exists(n):
+                    # A 文件已经位于根目录，保持其原始内容。
+                    pass
                 else:
                     log_warning(f'[version_mixin.py] VersionMixin._switch_version: 切换时找不到文件 {n}，跳过')
                 step += 1
@@ -308,6 +317,12 @@ class VersionMixin:
                 return
 
             progress.close()
+
+            # 原始版本文件校验完成后，再按 patch_list 注入当前版本的 gamemd.exe。
+            game_exe = os.path.join(os.getcwd(), self.paths.gamemd_exe)
+            from launcher_lib.core.patch import PatchExe
+            if not PatchExe(game_exe, self.user_config, parent_widget=self).ensure():
+                raise RuntimeError('目标版本 gamemd.exe 补丁应用失败')
 
             # 全部成功后再更新版本号，避免复制失败时版本号与文件不一致
             self.current_version = file_tobe_used

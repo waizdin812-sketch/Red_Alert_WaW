@@ -58,19 +58,15 @@ def save_manifest(temp_path, all_names, version):
     """
     manifest = {}
     for name in all_names:
-        # 优先用根目录的文件计算哈希（因为安装后根目录才是最终文件）
-        root_file = f'./{name}'
-        if os.path.exists(root_file) and os.path.isfile(root_file):
-            sha = file_sha256(root_file)
-            if sha:
-                manifest[name] = sha
-        else:
-            # 根目录没有（可能是 zip 等中间文件），尝试缓存中的版本文件
-            cached_file = os.path.join(temp_path, f'{name}_{version}')
-            if os.path.exists(cached_file):
+        # 版本 manifest 必须来自缓存原文件，不能读取可能已经被补丁修改的根目录。
+        candidates = (os.path.join(temp_path, name),
+                      os.path.join(temp_path, f'{name}_{version}'))
+        for cached_file in candidates:
+            if os.path.exists(cached_file) and os.path.isfile(cached_file):
                 sha = file_sha256(cached_file)
                 if sha:
                     manifest[name] = sha
+                break
     
     manifest_path = os.path.join(temp_path, MANIFEST_FILENAME)
     try:
@@ -82,6 +78,34 @@ def save_manifest(temp_path, all_names, version):
     except Exception as e:
         log_error(f'[helpers.py] save_manifest: 写入失败 - {e}')
         logging.error(f'save_manifest 写入失败: {e}')
+
+
+def ensure_base_manifest(base_list_path, base_dir, manifest_dir):
+    """根据发布时维护的 A 文件名清单生成一次干净基线 manifest。"""
+    import json
+    os.makedirs(manifest_dir, exist_ok=True)
+    manifest_path = os.path.join(manifest_dir, MANIFEST_FILENAME)
+    if os.path.exists(manifest_path):
+        return manifest_path
+    files = {}
+    if not os.path.exists(base_list_path):
+        logging.warning('A 文件清单不存在: %s', base_list_path)
+        return None
+    with open(base_list_path, 'r', encoding='utf-8') as stream:
+        names = [line.strip().replace('\\', '/') for line in stream
+                 if line.strip() and not line.lstrip().startswith('#')]
+    for name in names:
+        path = os.path.join(base_dir, name.replace('/', os.sep))
+        if os.path.isfile(path):
+            digest = file_sha256(path)
+            if digest:
+                files[name] = digest
+        else:
+            logging.warning('A 文件不存在，未写入 manifest: %s', path)
+    with open(manifest_path, 'w', encoding='utf-8') as stream:
+        json.dump({'schema': 1, 'kind': 'base', 'files': files}, stream,
+                  ensure_ascii=False, indent=2)
+    return manifest_path
 
 
 def load_manifest(temp_path):
