@@ -234,9 +234,14 @@ class GameUpdateMixin:
             logging.info('downloading %s', name)
 
             headers = {}
+            final_filename = filename
+            part_filename = filename + '.part'
             existing_size = 0
-            if os.path.exists(filename):
-                existing_size = os.path.getsize(filename)
+            if os.path.exists(final_filename):
+                logging.info('already downloaded %s', name)
+                return final_filename, ('cached', ())
+            if os.path.exists(part_filename):
+                existing_size = os.path.getsize(part_filename)
                 if existing_size > 0:
                     headers['Range'] = f'bytes={existing_size}-'
 
@@ -249,16 +254,24 @@ class GameUpdateMixin:
                     logging.error("skip %s: invalid content-type %s", url, content_type)
                     return None
 
+                skip_bytes = 0
                 if response.status == 206:
                     file_mode = 'ab'
                     self._game_update_temp_chunk += existing_size
+                elif existing_size > 0:
+                    # 服务器忽略 Range 时返回完整响应。丢弃本地已有长度，
+                    # 避免把完整文件重复追加到 .part 尾部。
+                    file_mode = 'ab'
+                    skip_bytes = existing_size
+                    existing_size = 0
                 else:
                     file_mode = 'wb'
                     existing_size = 0
 
                 last_ui_update = time.monotonic()
                 ui = self.update_game_ui
-                with open(filename, file_mode) as file:
+                with open(part_filename, file_mode) as file:
+                    remaining_skip = skip_bytes
                     while True:
                         if self._game_update_cancel_requested:
                             logging.info('download cancelled: %s', name)
@@ -266,6 +279,12 @@ class GameUpdateMixin:
                         chunk = await response.content.read(chunk_size)
                         if not chunk:
                             break
+                        if remaining_skip:
+                            if len(chunk) <= remaining_skip:
+                                remaining_skip -= len(chunk)
+                                continue
+                            chunk = chunk[remaining_skip:]
+                            remaining_skip = 0
                         self._game_update_temp_chunk += len(chunk)
                         file.write(chunk)
                         now = time.monotonic()
@@ -280,8 +299,11 @@ class GameUpdateMixin:
                                 ui.progressBar.setProperty("value", progress)
                             QApplication.processEvents()
                             last_ui_update = now
+            if skip_bytes:
+                logging.info('server ignored Range for %s; resumed by discarding %d bytes', name, skip_bytes)
+            os.replace(part_filename, final_filename)
             logging.info('done %s', name)
-            return filename, (response.status, tuple(response.headers.items()))
+            return final_filename, (response.status, tuple(response.headers.items()))
 
     def _game_update_downloading_files(self, urls, basepath, version, prog_type=2):
         import asyncio
@@ -372,6 +394,10 @@ class GameUpdateMixin:
                 if stats.st_size == s:
                     self._game_update_has_size += s
                     continue
+                try:
+                    os.remove(cached_file)
+                except OSError:
+                    logging.warning('无法删除尺寸不匹配的缓存文件: %s', cached_file)
             names.append(n)
         return all_names, names
 
