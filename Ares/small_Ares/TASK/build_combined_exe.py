@@ -133,8 +133,8 @@ def _pe_checksum(data, checksum_offset):
 
 
 def _load_jump_constants():
-    path = os.path.join(LAUNCHER_CORE, "gamemd_patch.py")
-    return _load_module(path, "combined_gamemd_patch")
+    path = os.path.join(LAUNCHER_CORE, "patch", "jumpover_list.py")
+    return _load_module(path, "combined_jump_patch")
 
 
 def _apply_jump(data):

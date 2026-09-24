@@ -117,18 +117,15 @@ class InitThread(QThread):
             logging.error('初始化配置文件或初始化游戏文件出错')
             logging.error(e)
 
-        # ---- 检测 gamemd.exe 是否为跳过菜单版本，同步到 np2_jump 配置 ----
+        # ---- 记录 gamemd.exe 补丁真实状态；状态不再写入单独布尔配置 ----
         try:
-            from launcher_lib.core.gamemd_patch import is_jump_version, is_deterministic_rng_version
+            from launcher_lib.core.patch import jumpover_list, fix_rng
             game_root = getattr(window, 'realpath', None) or os.getcwd()
             exe_path = os.path.join(game_root, window.paths.gamemd_exe)
-            is_jump = is_jump_version(exe_path)
-            is_rng = is_deterministic_rng_version(exe_path)
-            window.user_config.set('np2_jump', is_jump)
-            window.user_config.set('deterministic_rng', is_rng)
-            window.user_config.save_if_dirty()
+            is_jump = jumpover_list.is_applied(exe_path)
+            is_rng = fix_rng.is_applied(exe_path)
             log_info(
-                f'[threads.py] InitThread.run: gamemd.exe 跳过菜单补丁状态 np2_jump={is_jump}',
+                f'[threads.py] InitThread.run: gamemd.exe patch status jump={is_jump}, fix_rng={is_rng}',
                 force=True,
             )
         except Exception as e:

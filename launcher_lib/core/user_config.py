@@ -94,9 +94,8 @@ _DEFAULTS = {
     #                      'total_battle_wins': int, 'total_battle_games': int } }
     'user_profiles_cache': {},
 
-    # ---- NP2 跳过菜单补丁状态 ----
-    'np2_jump': False,                    # gamemd.exe 是否已打过跳过菜单补丁（后台自动检测更新）
-    'deterministic_rng': False,           # gamemd.exe 是否已打过固定随机补丁
+    # ---- gamemd.exe 补丁选择 ----
+    'patch_list': ['jump', 'fix_rng'],    # 启动前按名称选择要写入 gamemd.exe 的补丁
     'stretch_background_max_size': 1000000,  # StretchBackgroundLabel 最大尺寸上限
 
     # ---- WIKI 同步（编辑者侧 Gitee 令牌，用户名写死在 config）----

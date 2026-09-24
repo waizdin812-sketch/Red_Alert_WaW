@@ -3049,7 +3049,7 @@ class MultiPlayerWindow(QWidget):
         """
         try:
             from launcher_lib.core import helpers
-            from launcher_lib.core.gamemd_patch import ensure_jump_patched
+            from launcher_lib.core.patch.patch_exe import PatchExe
 
             window = helpers.window
             if window is None:
@@ -3058,7 +3058,7 @@ class MultiPlayerWindow(QWidget):
             user_config = window.user_config
             game_root = getattr(window, 'realpath', None) or os.getcwd()
             exe_path = os.path.join(game_root, window.paths.gamemd_exe)
-            return ensure_jump_patched(exe_path, user_config, parent_widget=self)
+            return PatchExe(exe_path, user_config, parent_widget=self).ensure()
         except Exception as e:
             logging.error(f'[MultiPlayerWindow] 检查跳过菜单补丁失败: {e}')
             return False
