@@ -96,8 +96,15 @@ class SinglePlayerSettings(ResponsivePage):
             for grid in getattr(self, '_option_grids', []):
                 grid.setHorizontalSpacing(10)
 
+    MAP_RANDOM_MODES = {'all', '2', '3', '4', '5', '6', '7', '8'}
+    COUNTRY_RANDOM_MODES = {
+        'all', 'allies', 'soviet', 'yuri', 'allies_yuri',
+        'soviet_yuri', 'custom',
+    }
+
     def __init__(self, country_mapping, country_side_map,
-                 country_id_to_name, max_country_id, parent=None):
+                 country_id_to_name, max_country_id, user_config=None,
+                 parent=None):
         super().__init__(parent)
         self.setAttribute(Qt.WA_TranslucentBackground)
 
@@ -105,13 +112,56 @@ class SinglePlayerSettings(ResponsivePage):
         self._country_side_map = country_side_map
         self._country_id_to_name = country_id_to_name
         self._max_country_id = max_country_id
+        self._user_config = user_config
 
         # ── 状态（供父窗口轮询） ──
-        self.map_random_mode = 'all'
-        self.country_random_mode = 'all'
-        self.country_random_custom_pool = []
+        map_mode = str(self._config_get(
+            'singleplayer_random_map_mode', 'all'))
+        country_mode = str(self._config_get(
+            'singleplayer_random_country_mode', 'all'))
+        saved_pool = self._config_get(
+            'singleplayer_random_country_pool', [])
+        self.map_random_mode = (
+            map_mode if map_mode in self.MAP_RANDOM_MODES else 'all')
+        self.country_random_mode = (
+            country_mode if country_mode in self.COUNTRY_RANDOM_MODES else 'all')
+        self.country_random_custom_pool = [
+            name for name in saved_pool
+            if isinstance(name, str) and name in self.country_mapping
+        ] if isinstance(saved_pool, list) else []
 
         self._init_ui()
+
+    def _config_get(self, key, default):
+        if self._user_config is None:
+            return default
+        return self._user_config.get(key, default)
+
+    def _save_preference(self, key, value):
+        if self._user_config is None:
+            return
+        self._user_config.set(key, value)
+        self._user_config.save_if_dirty()
+
+    def _set_map_random_mode(self, mode):
+        self.map_random_mode = mode
+        self._save_preference('singleplayer_random_map_mode', mode)
+
+    def _set_country_random_mode(self, mode):
+        self.country_random_mode = mode
+        if hasattr(self, '_custom_country_grid'):
+            self._custom_country_grid.setVisible(mode == 'custom')
+        self._save_preference('singleplayer_random_country_mode', mode)
+
+    def _set_custom_country_enabled(self, country_name, enabled):
+        if enabled and country_name not in self.country_random_custom_pool:
+            self.country_random_custom_pool.append(country_name)
+        elif not enabled and country_name in self.country_random_custom_pool:
+            self.country_random_custom_pool.remove(country_name)
+        self._save_preference(
+            'singleplayer_random_country_pool',
+            list(self.country_random_custom_pool),
+        )
 
     # ---------- public ----------
     def reset(self):
@@ -196,7 +246,9 @@ class SinglePlayerSettings(ResponsivePage):
                 "QRadioButton:checked { color: #FFD400; font-weight: bold; }")
             if mode == self.map_random_mode:
                 rb.setChecked(True)
-            rb.toggled.connect(lambda checked, m=mode: setattr(self, 'map_random_mode', m) if checked else None)
+            rb.toggled.connect(
+                lambda checked, m=mode: self._set_map_random_mode(m)
+                if checked else None)
             self._map_radios[mode] = rb
             grid.addWidget(rb, i // 2, i % 2)
         group.layout().addLayout(grid)
@@ -229,11 +281,8 @@ class SinglePlayerSettings(ResponsivePage):
             if mode == self.country_random_mode:
                 rb.setChecked(True)
             rb.toggled.connect(
-                lambda checked, m=mode: (
-                    setattr(self, 'country_random_mode', m),
-                    self._custom_country_grid.setVisible(m == 'custom')
-                    if hasattr(self, '_custom_country_grid') else None
-                ) if checked else None)
+                lambda checked, m=mode: self._set_country_random_mode(m)
+                if checked else None)
             self._country_radios[mode] = rb
             grid.addWidget(rb, i // 2, i % 2)
         group.layout().addLayout(grid)
@@ -287,13 +336,8 @@ class SinglePlayerSettings(ResponsivePage):
                     "QCheckBox:checked { color: #FFD400; }")
                 cb.setChecked(cname in self.country_random_custom_pool)
                 cb.stateChanged.connect(
-                    lambda state, cn=cname: (
-                        self.country_random_custom_pool.append(cn)
-                        if state == Qt.Checked and cn not in self.country_random_custom_pool
-                        else self.country_random_custom_pool.remove(cn)
-                        if state != Qt.Checked and cn in self.country_random_custom_pool
-                        else None
-                    ))
+                    lambda state, cn=cname: self._set_custom_country_enabled(
+                        cn, state == Qt.Checked))
                 self._custom_country_cbs[cname] = cb
                 cb_grid.addWidget(cb, j // 4, j % 4)
             side_fl.addLayout(cb_grid)

@@ -136,6 +136,65 @@ def test_observer_long_names_and_native_controls_remain_usable(page):
     assert widget._root_stack.currentIndex() == 0
 
 
+def test_fixed_random_map_mode_syncs_filter_and_participant_capacity(page):
+    _app, widget = page
+    widget._get_map_preview = lambda _section: None
+    widget.map_list = [
+        {'section': 'six', 'name': 'Six', 'minplayers': 6, 'maxplayers': 6,
+         'gamemodes': []},
+        {'section': 'eight', 'name': 'Eight', 'minplayers': 8, 'maxplayers': 8,
+         'gamemodes': []},
+    ]
+    widget._populate_map_list_widget(None, None)
+    widget.map_list_widget.setCurrentRow(1)
+    widget._on_map_selected(1)
+
+    widget._random_settings.map_random_mode = '6'
+    widget._on_map_random_toggled(QtCore.Qt.Checked)
+
+    assert widget.player_filter_combo.currentData() == 6
+    assert not widget.player_filter_combo.isEnabled()
+    assert [entry['section'] for entry in widget.filtered_maps] == ['six']
+    assert sum(row['slot'].isEnabled() for row in widget.ai_rows) == 5
+    assert widget._current_maxplayers == 6
+
+
+def test_unrestricted_random_maps_use_configured_player_count(page, monkeypatch):
+    _app, widget = page
+    widget._get_map_preview = lambda _section: None
+    widget.map_list = [
+        {'section': 'two', 'name': 'Two', 'minplayers': 2, 'maxplayers': 2,
+         'gamemodes': []},
+        {'section': 'four', 'name': 'Four', 'minplayers': 4, 'maxplayers': 4,
+         'gamemodes': []},
+        {'section': 'eight', 'name': 'Eight', 'minplayers': 8, 'maxplayers': 8,
+         'gamemodes': []},
+    ]
+    widget._populate_map_list_widget(None, None)
+    widget._random_settings.map_random_mode = 'all'
+    widget._on_map_random_toggled(QtCore.Qt.Checked)
+
+    assert widget.player_filter_combo.currentData() is None
+    assert not widget.player_filter_combo.isEnabled()
+    assert [entry['section'] for entry in widget.filtered_maps] == [
+        'two', 'four', 'eight']
+    assert sum(row['slot'].isEnabled() for row in widget.ai_rows) == 7
+    for row in widget.ai_rows[:3]:
+        row['slot'].setCurrentIndex(1)
+    assert widget._random_map_required_players() == 4
+
+    candidate_sections = []
+
+    def choose(candidates):
+        candidate_sections.extend(entry['section'] for entry in candidates)
+        return candidates[0]
+
+    monkeypatch.setattr('random.choice', choose)
+    assert widget._pick_random_map()
+    assert candidate_sections == ['four', 'eight']
+    assert widget.filtered_maps[widget.map_list_widget.currentRow()]['section'] == 'four'
+
+
 @pytest.mark.parametrize('physical_width,physical_height,dpr', [
     (1920, 1080, 1.5), (2560, 1600, 1.5), (1366, 768, 1),
     (1920, 1080, 2), (3840, 2160, 2), (2560, 1080, 1.25),

@@ -834,6 +834,7 @@ class SinglePlayerWindow(QWidget):
         self.setProperty('responsivePageManaged', True)
         self._debug_log(f'开始构造 SinglePlayerWindow，preloading={preloading}')
         self._preloading = preloading
+        self._user_config = getattr(parent, 'user_config', None)
         self._has_been_shown = False  # 用于区分首次 show 和重新打开，重新打开时需重置 UI
         self._sound_enabled = not preloading
         self.map_value = map_value or {}
@@ -1242,9 +1243,6 @@ class SinglePlayerWindow(QWidget):
             self._preview_hint_label.show()
 
         # 1.6 重置随机设置状态
-        if hasattr(self, '_random_settings'):
-            self._random_settings.reset()
-
         # 2. 玩家配置。先退出观察者模式，再写默认值，避免模式切换
         # 恢复旧的真人行快照并覆盖下面的默认配置。
         observer_checkbox = self.option_checkboxes.get('观察者')
@@ -2249,6 +2247,7 @@ class SinglePlayerWindow(QWidget):
         self._random_settings = SinglePlayerSettings(
             self.country_mapping, self._country_side_map,
             self._country_id_to_name, self._max_country_id,
+            user_config=self._user_config,
             parent=self,
         )
         self._random_settings.close_requested.connect(self._on_settings_close)
@@ -2288,13 +2287,54 @@ class SinglePlayerWindow(QWidget):
     def _on_settings_close(self):
         """随机设置页面点击确定/取消后回到主界面。"""
         self._play_sound(5)
+        if self._map_random_enabled:
+            self._sync_random_map_scope()
         self._root_stack.setCurrentIndex(0)
+
+    def _sync_random_map_scope(self):
+        """Keep map filtering and participant capacity aligned with random mode."""
+        random_mode = self._random_settings.map_random_mode
+        target_players = None if random_mode == 'all' else int(random_mode)
+        target_index = self.player_filter_combo.findData(target_players)
+        if target_index < 0:
+            target_index = 0
+
+        self.player_filter_combo.blockSignals(True)
+        self.player_filter_combo.setCurrentIndex(target_index)
+        self.player_filter_combo.blockSignals(False)
+        self._on_player_filter_changed(target_index)
+
+        self._apply_random_map_capacity()
+
+    def _apply_random_map_capacity(self):
+        """Apply the participant capacity implied by the random map scope."""
+        random_mode = self._random_settings.map_random_mode
+        target_players = None if random_mode == 'all' else int(random_mode)
+
+        capacity = 8 if target_players is None else target_players
+        is_spectator = bool(getattr(self, '_observer_mode_active', False))
+        self._set_ai_count(_singleplayer_ai_capacity(capacity, is_spectator))
+        self._update_position_options(capacity)
+
+    def _random_map_required_players(self):
+        """Return the configured combatant count for unrestricted random maps."""
+        is_spectator = bool(getattr(self, '_observer_mode_active', False))
+        required = 0 if is_spectator else 1
+        if is_spectator and self.first_ai_slot_combo.currentIndex() > 0:
+            required += 1
+        required += sum(
+            1 for row in self.ai_rows
+            if row['slot'].isEnabled() and row['slot'].currentIndex() > 0
+        )
+        return max(1, required)
 
     def _on_map_random_toggled(self, state):
         """开启/关闭地图随机：禁用/启用地图列表，切换预览文字。"""
         self._map_random_enabled = (state == Qt.Checked)
         if self._map_random_enabled:
+            self._sync_random_map_scope()
             self.map_list_widget.setEnabled(False)
+            self.player_filter_combo.setEnabled(False)
             if hasattr(self, 'map_preview_label'):
                 self.map_preview_label.hide()
             if hasattr(self, '_preview_hint_label'):
@@ -2304,6 +2344,7 @@ class SinglePlayerWindow(QWidget):
                 self._random_map_label.show()
         else:
             self.map_list_widget.setEnabled(True)
+            self.player_filter_combo.setEnabled(True)
             if hasattr(self, '_random_map_label') and self._random_map_label:
                 self._random_map_label.hide()
             if hasattr(self, 'map_preview_label'):
@@ -2489,6 +2530,9 @@ class SinglePlayerWindow(QWidget):
             self.map_list_widget.setCurrentRow(target_row)
             self.map_list_widget.blockSignals(False)
             self._on_map_selected(target_row)
+
+        if getattr(self, '_map_random_enabled', False):
+            self._apply_random_map_capacity()
 
     def _on_player_filter_changed(self, index):
         """Player count filter changed: repopulate map list."""
@@ -3787,7 +3831,17 @@ class SinglePlayerWindow(QWidget):
         # 按地图实际支持的人数范围筛选。人数随机模式不能回退到全部地图，
         # 否则会把不符合目标人数的地图重新放入候选池。
         if self._random_settings.map_random_mode == 'all':
-            candidates = self.filtered_maps
+            required_players = self._random_map_required_players()
+            mode_filter = self.mode_filter_combo.currentData()
+            player_offset = 1 if str(mode_filter or '') == '23' else 0
+            candidates = []
+            for entry in self.filtered_maps:
+                try:
+                    capacity = int(entry.get('maxplayers', 8)) - player_offset
+                except (TypeError, ValueError):
+                    continue
+                if capacity >= required_players:
+                    candidates.append(entry)
         else:
             target_players = int(self._random_settings.map_random_mode)
             mode_filter = self.mode_filter_combo.currentData()

@@ -38,6 +38,11 @@ _DEFAULTS = {
     # ---- music.lst ----
     'music_state': 1,                      # 音乐播放状态 0/1
 
+    # ---- single-player random settings ----
+    'singleplayer_random_map_mode': 'all',
+    'singleplayer_random_country_mode': 'all',
+    'singleplayer_random_country_pool': [],
+
     # ---- screen.lst ----
     'screen_set': False,                   # 是否已设置过全屏/窗口化（原来是文件存在性判断）
 
