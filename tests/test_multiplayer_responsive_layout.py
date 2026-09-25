@@ -31,6 +31,10 @@ def test_lobby_fits_content_viewport(app, width, height):
         app.processEvents()
     assert page.width() == width
     assert page.height() == height
+    for panel in (owner._lobby_player_list, owner._room_list_widget,
+                  owner._lobby_chat_display):
+        assert 'background-color: #1a1a2e' in panel.styleSheet()
+        assert 'border: 2px solid #ffffff' in panel.styleSheet()
     assert not owner._lobby_status.wordWrap()
     assert (owner._lobby_status.fontMetrics().horizontalAdvance(status_text)
             <= owner._lobby_status.contentsRect().width())

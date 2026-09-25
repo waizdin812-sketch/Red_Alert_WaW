@@ -186,14 +186,14 @@ QLineEdit:disabled {
 """
 LOBBY_LIST_STYLE = LIST_STYLE + """
 QListWidget {
-    background-color: transparent;
-    border: 2px solid #000000;
+    background-color: #1a1a2e;
+    border: 2px solid #ffffff;
 }
 """
 LOBBY_CHAT_STYLE = CHAT_STYLE + """
 QTextEdit {
-    background-color: transparent;
-    border: 2px solid #000000;
+    background-color: #1a1a2e;
+    border: 2px solid #ffffff;
 }
 """
 LOBBY_CHAT_INPUT_STYLE = INPUT_STYLE + """
