@@ -187,7 +187,7 @@ class MusicMixin:
         self._game_process_probe_running = False
         action = self._update_game_music_state(self, game_running)
         if action == 'fade_out':
-            self._fade_music_volume(0, self.player.stop)
+            self._fade_music_volume(0, self.player.pause)
         elif action == 'fade_in':
             self.player.setVolume(0)
             self.player.play()
@@ -319,23 +319,20 @@ class MusicMixin:
         logging.info('[Homepage] 正在播放 GIF 回退: %s', media_path)
 
     def pause_music_for_game_start(self):
-        """Pause launcher music before starting the game.
+        """Prompt an immediate process check after a game launch request.
 
-        Game-process detection used to run from a 500ms UI-thread timer.  That
-        made every ``psutil.process_iter`` call block page interaction, so the
-        explicit game-start hook handles this transition synchronously.
+        The monitor owns the actual fade so a failed launch does not silence
+        the music or overwrite the user's persisted playback preference.
         """
         try:
-            self.player.pause()
-            self.music_state = 0
-            if hasattr(self, 'ui') and hasattr(self.ui, 'pushButton_52'):
-                self.ui.pushButton_52.setText(_translate('MainWindow', '播放音乐'))
-            if hasattr(self, '_music_play_button'):
-                self._music_play_button.setText('\u25b6\ufe0f')
-            self._persist_music_state()
-            log_info('[music_mixin.py] launcher music paused for game start', force=True)
+            self._check_game_music_state()
+            log_info(
+                '[music_mixin.py] requested game-process check for music fade',
+                force=True,
+            )
         except Exception as exc:
-            log_warning(f'[music_mixin.py] failed to pause music for game start: {exc}')
+            log_warning(
+                f'[music_mixin.py] failed to request game music check: {exc}')
 
     def music_pause(self):
         log_info('[music_mixin.py] MusicMixin.music_pause: 音乐播放/暂停切换')
