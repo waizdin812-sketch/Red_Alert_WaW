@@ -756,6 +756,7 @@ class MultiPlayerWindow(QWidget):
                 self._size_lobby_action(button, metrics)
         for line_edit, base_style in (
                 (getattr(self, '_room_name_input', None), LOBBY_ROOM_NAME_INPUT_STYLE),
+                (getattr(self, '_room_password_input', None), LOBBY_ROOM_NAME_INPUT_STYLE),
                 (getattr(self, '_lobby_chat_input', None), LOBBY_CHAT_INPUT_STYLE),
                 (getattr(self, '_chat_input', None), INPUT_STYLE)):
             if line_edit is not None:
@@ -1289,7 +1290,8 @@ class MultiPlayerWindow(QWidget):
             return
         for widget in (
             self._btn_create_room, self._btn_refresh, self._btn_join_room,
-            self._room_name_input, self._lobby_chat_input, self._btn_lobby_send,
+            self._room_name_input, self._room_password_input,
+            self._lobby_chat_input, self._btn_lobby_send,
         ):
             widget.setEnabled(connected)
         if not connected:
@@ -1441,22 +1443,24 @@ class MultiPlayerWindow(QWidget):
         page_layout.setContentsMargins(12, 10, 12, 10)
         page_layout.setSpacing(6)
 
-        # ========== 顶部操作栏 ==========
-        top_row = WrappingLayout()
-
         # 标题
         self._multiplayer_metric_labels = []
         title = QLabel("游戏大厅")
-        title.setFont(QFont(LAUNCHER_LABEL_FONT, 16, QFont.Bold))
+        self._lobby_title = title
+        title.setFont(QFont(LAUNCHER_LABEL_FONT, 18, QFont.Bold))
         title.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
-        top_row.addWidget(title)
-        self._multiplayer_metric_labels.append((title, 16))
+        title.setContentsMargins(0, 0, 0, 4)
+        page_layout.addWidget(title)
+        self._multiplayer_metric_labels.append((title, 18))
+
+        # ========== 顶部操作栏 ==========
+        top_row = QHBoxLayout()
+        top_row.setSpacing(6)
 
         # 房间名输入
         name_label = QLabel("房间名")
         name_label.setStyleSheet(
             f'color: {LAUNCHER_LABEL_COLOR}; font: 11pt "{LAUNCHER_LABEL_FONT}";')
-        top_row.addWidget(name_label)
         self._multiplayer_metric_labels.append((name_label, 11))
         self._room_name_input = QLineEdit()
         self._room_name_input.setPlaceholderText("输入房间名称...")
@@ -1465,7 +1469,20 @@ class MultiPlayerWindow(QWidget):
         self._room_name_input.setMaximumWidth(300)
         self._room_name_input.setSizePolicy(QSizePolicy.Preferred,
                                             QSizePolicy.Fixed)
-        top_row.addWidget(self._room_name_input)
+
+        self._room_password_input = QLineEdit()
+        self._room_password_input.setPlaceholderText('房间密码（可选）')
+        self._room_password_input.setEchoMode(QLineEdit.Normal)
+        self._room_password_input.setValidator(
+            QtGui.QRegularExpressionValidator(
+                QtCore.QRegularExpression(r'[0-9]*'),
+                self._room_password_input,
+            ))
+        self._room_password_input.setMaximumWidth(150)
+        self._room_password_input.setStyleSheet(LOBBY_ROOM_NAME_INPUT_STYLE)
+        self._room_password_input.setToolTip('留空表示无密码')
+        self._room_password_input.setSizePolicy(QSizePolicy.Preferred,
+                                                QSizePolicy.Fixed)
 
         self._btn_create_room = QPushButton("创建房间")
         self._btn_create_room.setStyleSheet(LOBBY_BUTTON_STYLE)
@@ -1473,18 +1490,23 @@ class MultiPlayerWindow(QWidget):
         self._btn_create_room.clicked.connect(lambda: self._play_sound(5))
         self._btn_create_room.clicked.connect(self._on_create_room)
         top_row.addWidget(self._btn_create_room)
+        top_row.addWidget(self._room_password_input)
+        top_row.addStretch(1)
+        top_row.addWidget(name_label)
+        top_row.addWidget(self._room_name_input)
 
         self._btn_refresh = QPushButton("刷新列表")
         self._btn_refresh.setStyleSheet(LOBBY_BUTTON_STYLE)
         apply_control_metrics(self._btn_refresh, _default_metrics(self), min_width=100)
         self._btn_refresh.clicked.connect(lambda: self._play_sound(5))
         self._btn_refresh.clicked.connect(self._on_refresh_rooms)
-        top_row.addWidget(self._btn_refresh)
 
 
         # 状态栏（右侧）
         self._lobby_status = QLabel("正在搜索可用房间...")
-        self._lobby_status.setWordWrap(True)
+        self._lobby_status.setWordWrap(False)
+        self._lobby_status.setSizePolicy(QSizePolicy.Expanding,
+                                         QSizePolicy.Fixed)
         self._lobby_status.setStyleSheet("color: #aaaaaa; font-size: 10pt;")
         page_layout.addLayout(top_row)
         # Keep the potentially long status message out of the horizontal
@@ -1492,7 +1514,6 @@ class MultiPlayerWindow(QWidget):
         # multiplayer page wider than the launcher viewport before connect.
         status_row = QHBoxLayout()
         status_row.addWidget(self._lobby_status)
-        status_row.addStretch()
         page_layout.addLayout(status_row)
 
         # ========== 主体区域：固定比例的列表区 + 聊天区 ==========
@@ -1560,6 +1581,8 @@ class MultiPlayerWindow(QWidget):
         # 加入房间按钮放在房间列表右下方，默认禁用
         join_btn_row = QHBoxLayout()
         join_btn_row.addStretch()
+        join_btn_row.addWidget(self._btn_refresh)
+        join_btn_row.addSpacing(8)
         self._btn_join_room = QPushButton("加入房间")
         self._btn_join_room.setStyleSheet(LOBBY_BUTTON_STYLE)
         apply_control_metrics(self._btn_join_room, _default_metrics(self), min_width=100)
@@ -1621,6 +1644,7 @@ class MultiPlayerWindow(QWidget):
             self._btn_refresh.setEnabled(False)
             self._btn_join_room.setEnabled(False)
             self._room_name_input.setEnabled(False)
+            self._room_password_input.setEnabled(False)
             self._lobby_chat_input.setEnabled(False)
             self._lobby_status.setText('⚠️ 未连接联机服务器，请先进入多人联机页面点击「连接」')
             self._lobby_status.setStyleSheet('color: #FF6666; font-size: 10pt;')
@@ -1912,14 +1936,6 @@ class MultiPlayerWindow(QWidget):
         config_header.addWidget(config_title)
         config_header.addStretch()
         config_header.addWidget(self._btn_leave_room)
-        self._room_password_input = QLineEdit()
-        self._room_password_input.setPlaceholderText('房间密码（可选）')
-        self._room_password_input.setEchoMode(QLineEdit.Password)
-        self._room_password_input.setMaximumWidth(150)
-        self._room_password_input.setStyleSheet(INPUT_STYLE)
-        self._room_password_input.setToolTip('仅房主可设置；留空表示无密码')
-        self._room_password_input.hide()
-        config_header.insertWidget(config_header.indexOf(self._btn_leave_room), self._room_password_input)
         config_header_widget.setMinimumHeight(self._btn_leave_room.sizeHint().height())
         config_layout.addWidget(config_header_widget)
 
@@ -2501,7 +2517,6 @@ class MultiPlayerWindow(QWidget):
 
         # 切换到房间页面
         self._room_title_label.setText(f"房间: {room_name} (房主)")
-        self._room_password_input.show()
         self._room_password_input.setReadOnly(True)
         self._btn_ready.setVisible(False)  # 房主不需要准备按钮
         self._btn_start_game.setVisible(True)
@@ -5519,7 +5534,7 @@ class MultiPlayerWindow(QWidget):
         if hasattr(self, '_room_password_input'):
             self._room_password_input.clear()
             self._room_password_input.setReadOnly(False)
-            self._room_password_input.hide()
+            self._room_password_input.show()
         log_cleanup_timing('prepare_room_cleanup', step_started_at)
 
         # 停止语音
