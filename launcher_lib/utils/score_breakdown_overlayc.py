@@ -2,12 +2,12 @@
 
 Run from the game directory with::
 
-    python -m launcher_lib.utils.score_breakdown_overlay
+    python -m launcher_lib.utils.score_breakdown_overlayc
 
 The overlay is deliberately a separate top-level window.  It keeps polling
 until gamemd.exe exists, then installs the same score-store Hook used by
-``score_breakdown_monitor.py`` and displays four values for the player and the
-first AI: kill, mining, other, and the three-way total.
+``score_breakdown_monitor.py`` and displays four values for every playable
+House: kill, mining, other, and the three-way total.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import ctypes
 import struct
 import sys
 import time
+from dataclasses import dataclass
 
 from PyQt5.QtCore import QAbstractNativeEventFilter, QPoint, QSettings, QTimer, Qt
 from PyQt5.QtGui import QColor, QKeySequence
@@ -34,10 +35,10 @@ from PyQt5.QtWidgets import (
 try:
     from .score_breakdown_monitor import (
         POINT_TOTAL_OFFSET,
+        PLAYER_OBJECTS_RVA,
         ScoreLedgerHook,
         find_pid,
         read_mem,
-        read_score_houses,
     )
 except ImportError:  # Support running this file directly from the game root.
     from pathlib import Path
@@ -45,10 +46,10 @@ except ImportError:  # Support running this file directly from the game root.
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from launcher_lib.utils.score_breakdown_monitor import (
         POINT_TOTAL_OFFSET,
+        PLAYER_OBJECTS_RVA,
         ScoreLedgerHook,
         find_pid,
         read_mem,
-        read_score_houses,
     )
 
 
@@ -61,6 +62,88 @@ MOD_SHIFT = 0x0004
 VK_F12 = 0x7B
 SINGLE_INSTANCE_MUTEX = r"Local\RedAlertWaW.ScoreBreakdownOverlay"
 ERROR_ALREADY_EXISTS = 183
+
+
+@dataclass(frozen=True)
+class ScoreHouse:
+    address: int
+    is_human: bool
+    player_name: str
+    country: str
+
+    @property
+    def label(self) -> str:
+        if self.is_human:
+            name = self.player_name.strip()
+            return f"玩家 {name} {self.country}" if name else f"玩家 {self.country}"
+        return f"AI {self.country}"
+
+
+def _read_c_string(handle: int, address: int, size: int = 64) -> str:
+    raw = read_mem(handle, address, size).split(b"\0", 1)[0]
+    for encoding in ("utf-8", "mbcs", "gbk"):
+        try:
+            return raw.decode(encoding).strip()
+        except (LookupError, UnicodeDecodeError):
+            continue
+    return raw.decode("latin1", "replace").strip()
+
+
+def _read_utf16_string(handle: int, address: int, chars: int = 32) -> str:
+    raw = read_mem(handle, address, chars * 2)
+    end = next(
+        (index for index in range(0, len(raw) - 1, 2)
+         if raw[index:index + 2] == b"\0\0"),
+        len(raw),
+    )
+    return raw[:end].decode("utf-16-le", "replace").strip()
+
+
+def _country_display_name(country: str) -> str:
+    try:
+        from launcher_lib.core.config import PathConfig
+        for localized, info in PathConfig().country_mapping.items():
+            if str(info.get('eng', '')).lower() == country.lower():
+                return localized
+    except Exception:
+        pass
+    return country or "未知国家"
+
+
+def read_all_score_houses(handle: int, base: int) -> list[ScoreHouse]:
+    """Return every playable human/AI House in table order."""
+    table = struct.unpack(
+        "<I", read_mem(handle, base + PLAYER_OBJECTS_RVA, 4))[0]
+    if table < 0x10000:
+        raise RuntimeError("player House table is not initialized")
+
+    houses = []
+    for index in range(8):
+        address = struct.unpack(
+            "<I", read_mem(handle, table + index * 4, 4))[0]
+        if address < 0x10000:
+            continue
+        try:
+            is_human = bool(read_mem(handle, address + 0x1EC, 1)[0])
+            is_spectator = bool(read_mem(handle, address + 0x1F1, 1)[0])
+            house_type = struct.unpack(
+                "<I", read_mem(handle, address + 0x34, 4))[0]
+            country = _read_c_string(handle, house_type + 0x64)
+            player_name = (
+                _read_utf16_string(handle, address + 0x1602A)
+                if is_human else ""
+            )
+        except OSError:
+            continue
+        if is_spectator or country in ("Civilian", "Special"):
+            continue
+        houses.append(ScoreHouse(
+            address=address,
+            is_human=is_human,
+            player_name=player_name,
+            country=_country_display_name(country),
+        ))
+    return houses
 
 
 class SingleInstanceGuard:
@@ -169,21 +252,16 @@ class ScoreOverlay(QWidget):
         self.setObjectName("scoreOverlay")
         self._apply_style()
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(4, 3, 4, 3)
-        layout.setSpacing(0)
-        layout.setSizeConstraint(QLayout.SetFixedSize)
+        self.rows_layout = QVBoxLayout(self)
+        self.rows_layout.setContentsMargins(4, 3, 4, 3)
+        self.rows_layout.setSpacing(0)
+        self.rows_layout.setSizeConstraint(QLayout.SetFixedSize)
 
-        self.labels: dict[str, QLabel] = {}
-        for owner, css_class in (("PLAYER", "player"), ("AI", "ai")):
-            label = QLabel()
-            label.setProperty("class", css_class)
-            label.setTextFormat(Qt.PlainText)
-            label.setMinimumWidth(1200)
-            layout.addWidget(label)
-            self.labels[owner] = label
-
-        self._set_scores({"PLAYER": (0, 0, 0, 0), "AI": (0, 0, 0, 0)})
+        self.labels: dict[int, QLabel] = {}
+        self.waiting_label = QLabel("等待游戏开始...")
+        self.waiting_label.setProperty("class", "waiting")
+        self.waiting_label.setMinimumWidth(1200)
+        self.rows_layout.addWidget(self.waiting_label)
         self.exit_shortcut = QShortcut(QKeySequence("Ctrl+Shift+F12"), self)
         self.exit_shortcut.setContext(Qt.ApplicationShortcut)
         self.exit_shortcut.activated.connect(QApplication.instance().quit)
@@ -212,7 +290,7 @@ class ScoreOverlay(QWidget):
                 font-family: Consolas, 'Microsoft YaHei';
                 font-size: {self.font_size}px;
             }}
-            QLabel.player {{
+            QLabel.human {{
                 color: {self.colors['PLAYER']};
             }}
             QLabel.ai {{
@@ -221,14 +299,36 @@ class ScoreOverlay(QWidget):
             """
         )
 
-    def _set_scores(self, values: dict[str, tuple[int, int, int, int]]) -> None:
-        owner_titles = {"PLAYER": "玩家", "AI": "AI"}
-        for owner, score_values in values.items():
+    def _set_scores(
+            self,
+            houses: list[ScoreHouse],
+            values: dict[int, tuple[int, int, int, int]]) -> None:
+        active_addresses = {house.address for house in houses}
+        for address in list(self.labels):
+            if address not in active_addresses:
+                label = self.labels.pop(address)
+                self.rows_layout.removeWidget(label)
+                label.deleteLater()
+
+        self.waiting_label.setVisible(not houses)
+        for row, house in enumerate(houses):
+            label = self.labels.get(house.address)
+            if label is None:
+                label = QLabel()
+                label.setTextFormat(Qt.PlainText)
+                label.setMinimumWidth(1200)
+                self.labels[house.address] = label
+                self.rows_layout.addWidget(label)
+            label.setProperty("class", "human" if house.is_human else "ai")
+            label.style().unpolish(label)
+            label.style().polish(label)
+            self.rows_layout.insertWidget(row, label)
+            score_values = values.get(house.address, (0, 0, 0, 0))
             score_text = "   ".join(
                 f"{title}: {value:,}"
                 for (_, title), value in zip(self._COLUMNS, score_values)
             )
-            self.labels[owner].setText(f"{owner_titles[owner]}   {score_text}")
+            label.setText(f"{house.label}   {score_text}")
 
     def contextMenuEvent(self, event) -> None:
         menu = QMenu(self)
@@ -292,10 +392,9 @@ class ScoreOverlayController:
         self.handle: int | None = None
         self.base: int | None = None
         self.hook: ScoreLedgerHook | None = None
-        self.totals = {owner: {1: 0, 2: 0, 3: 0} for owner in ("PLAYER", "AI")}
-        self.baselined = {owner: False for owner in self.totals}
-        self.house_identity = {owner: None for owner in self.totals}
-        self.last_values: dict[str, tuple[int, int, int, int]] | None = None
+        self.totals: dict[int, dict[int, int]] = {}
+        self.baselined: dict[int, bool] = {}
+        self.last_values = None
         self.timer = QTimer(overlay)
         self.timer.setInterval(POLL_INTERVAL_MS)
         self.timer.timeout.connect(self.poll)
@@ -313,11 +412,10 @@ class ScoreOverlayController:
         self.handle = None
         self.base = None
         self.pid = None
-        self.totals = {owner: {1: 0, 2: 0, 3: 0} for owner in ("PLAYER", "AI")}
-        self.baselined = {owner: False for owner in self.totals}
-        self.house_identity = {owner: None for owner in self.totals}
+        self.totals = {}
+        self.baselined = {}
         self.last_values = None
-        self.overlay._set_scores({"PLAYER": (0, 0, 0, 0), "AI": (0, 0, 0, 0)})
+        self.overlay._set_scores([], {})
 
     def _open_session(self, pid: int) -> bool:
         try:
@@ -346,23 +444,42 @@ class ScoreOverlayController:
         self.hook = hook
         return True
 
-    def _read_values(self, houses: dict[str, int]) -> dict[str, tuple[int, int, int, int]]:
-        values: dict[str, tuple[int, int, int, int]] = {}
-        for owner, house in houses.items():
-            actual = struct.unpack("<i", read_mem(self.handle, house + POINT_TOTAL_OFFSET, 4))[0]
-            accounted = sum(self.totals[owner].values())
-            if not self.baselined[owner]:
-                self.totals[owner][3] += actual - accounted
-                self.baselined[owner] = True
+    def _sync_houses(self, houses: list[ScoreHouse]) -> None:
+        active = {house.address for house in houses}
+        self.totals = {
+            address: totals for address, totals in self.totals.items()
+            if address in active
+        }
+        self.baselined = {
+            address: value for address, value in self.baselined.items()
+            if address in active
+        }
+        for address in active:
+            self.totals.setdefault(address, {1: 0, 2: 0, 3: 0})
+            self.baselined.setdefault(address, False)
+
+    def _read_values(
+            self, houses: list[ScoreHouse]
+    ) -> dict[int, tuple[int, int, int, int]]:
+        values: dict[int, tuple[int, int, int, int]] = {}
+        for house in houses:
+            address = house.address
+            actual = struct.unpack(
+                "<i", read_mem(
+                    self.handle, address + POINT_TOTAL_OFFSET, 4))[0]
+            accounted = sum(self.totals[address].values())
+            if not self.baselined[address]:
+                self.totals[address][3] += actual - accounted
+                self.baselined[address] = True
             else:
-                expected = sum(self.totals[owner].values())
+                expected = sum(self.totals[address].values())
                 if actual != expected:
-                    self.totals[owner][3] += actual - expected
-            values[owner] = (
-                self.totals[owner][1],
-                self.totals[owner][2],
-                self.totals[owner][3],
-                sum(self.totals[owner].values()),
+                    self.totals[address][3] += actual - expected
+            values[address] = (
+                self.totals[address][1],
+                self.totals[address][2],
+                self.totals[address][3],
+                sum(self.totals[address].values()),
             )
         return values
 
@@ -378,30 +495,25 @@ class ScoreOverlayController:
                 if not self._open_session(pid):
                     return
 
-            houses = read_score_houses(self.handle, self.base)
-            house_to_owner = {address: owner for owner, address in houses.items()}
-            for owner, house in houses.items():
-                if self.house_identity[owner] not in (None, house):
-                    self.totals[owner] = {1: 0, 2: 0, 3: 0}
-                    self.baselined[owner] = False
-                self.house_identity[owner] = house
+            houses = read_all_score_houses(self.handle, self.base)
+            self._sync_houses(houses)
+            active_addresses = {house.address for house in houses}
 
             for category, house, old, new in self.hook.poll():
-                owner = house_to_owner.get(house)
-                if owner is None or category not in self.totals[owner]:
+                if house not in active_addresses or category not in self.totals[house]:
                     continue
                 delta = ctypes.c_int32((new - old) & 0xFFFFFFFF).value
-                self.totals[owner][category] += delta
+                self.totals[house][category] += delta
 
             values = self._read_values(houses)
             # Keep the window quiet when no score changed.
-            if values != self.last_values:
-                merged = {
-                    "PLAYER": values.get("PLAYER", (0, 0, 0, 0)),
-                    "AI": values.get("AI", (0, 0, 0, 0)),
-                }
-                self.overlay._set_scores(merged)
-                self.last_values = values
+            current_state = (
+                tuple((house.address, house.label) for house in houses),
+                values,
+            )
+            if current_state != self.last_values:
+                self.overlay._set_scores(houses, values)
+                self.last_values = current_state
         except Exception as exc:
             # A menu transition can briefly invalidate the House table. Keep
             # polling; the next tick will either recover or detect exit.
