@@ -3,7 +3,7 @@ import os
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 import pytest
-from PyQt5 import QtTest, QtWidgets
+from PyQt5 import QtCore, QtTest, QtWidgets
 from launcher_lib.ui.multiplayer_window import MultiPlayerWindow
 
 
@@ -35,6 +35,8 @@ def test_lobby_fits_content_viewport(app, width, height):
                   owner._lobby_chat_display):
         assert 'background-color: #1a1a2e' in panel.styleSheet()
         assert 'border: 2px solid #ffffff' in panel.styleSheet()
+    for panel in (owner._lobby_player_list, owner._room_list_widget):
+        assert 'padding: 1px 8px' in panel.styleSheet()
     assert not owner._lobby_status.wordWrap()
     assert (owner._lobby_status.fontMetrics().horizontalAdvance(status_text)
             <= owner._lobby_status.contentsRect().width())
@@ -50,6 +52,71 @@ def test_lobby_fits_content_viewport(app, width, height):
     assert (owner._btn_join_room.width(), owner._btn_lobby_send.width()) == action_widths
     assert owner._lobby_chat_input.width() > input_width
     page.hide()
+    page.deleteLater()
+    owner.deleteLater()
+
+
+def test_lobby_and_room_player_lists_follow_room_selection(app):
+    class LobbyHarness(MultiPlayerWindow):
+        def __init__(self):
+            QtWidgets.QWidget.__init__(self)
+            self.display_name = 'Test'
+            self.player_name = 'Player'
+            self._my_n2n_ip = '10.0.0.2'
+
+    owner = LobbyHarness()
+    page = owner._create_lobby_page()
+    owner._lobby_connected = True
+    owner._is_in_room = False
+    owner._is_host = False
+    owner._room_client = None
+    owner._lobby_players = {'10.0.0.3': {'name': 'Other'}}
+    owner._game_lobby_discovery = object()
+    owner._available_rooms = {}
+
+    owner._on_rooms_updated({})
+    assert owner._room_list_widget.count() == 1
+    assert owner._room_list_widget.item(0).text() == '大厅'
+    assert owner._room_list_widget.currentRow() == 0
+    assert [owner._lobby_player_list.item(i).text()
+            for i in range(owner._lobby_player_list.count())] == [
+                'Player', 'Other']
+
+    rooms = {
+        '10.0.0.4': {
+            'room_name': 'Test Room',
+            'host_name': 'Host',
+            'current_players': 2,
+            'max_players': 8,
+            'ai_count': 0,
+            'game_status': 'waiting',
+            'players': ['Host', 'Guest'],
+        },
+    }
+    owner._on_rooms_updated(rooms)
+    assert owner._room_list_widget.count() == 2
+    assert owner._room_list_widget.item(0).text() == '大厅'
+    assert owner._room_list_widget.currentRow() == 0
+
+    owner._room_list_widget.setCurrentRow(1)
+    assert [owner._lobby_player_list.item(i).text()
+            for i in range(owner._lobby_player_list.count())] == [
+                'Host', 'Guest']
+
+    owner._room_list_widget.setCurrentRow(0)
+    assert [owner._lobby_player_list.item(i).text()
+            for i in range(owner._lobby_player_list.count())] == [
+                'Player', 'Other']
+
+    owner._room_list_widget.setCurrentRow(1)
+    owner._on_rooms_updated({})
+    assert owner._room_list_widget.count() == 1
+    assert owner._room_list_widget.item(0).text() == '大厅'
+    assert owner._room_list_widget.currentRow() == 0
+    assert [owner._lobby_player_list.item(i).text()
+            for i in range(owner._lobby_player_list.count())] == [
+                'Player', 'Other']
+
     page.deleteLater()
     owner.deleteLater()
 
@@ -90,6 +157,15 @@ def test_room_password_is_editable_before_room_creation(app):
     password_input.setFocus()
     QtTest.QTest.keyClicks(password_input, '12ab-!34')
     assert password_input.text() == '1234'
+
+    owner._lobby_players = {'10.0.0.3': {'name': 'Other'}}
+    owner._game_lobby_discovery = object()
+    owner._refresh_lobby_player_list(None)
+    assert [owner._lobby_player_list.item(i).text()
+            for i in range(owner._lobby_player_list.count())] == [
+                'Player', 'Other']
+    assert (owner._lobby_player_list.verticalScrollBarPolicy()
+            == QtCore.Qt.ScrollBarAsNeeded)
 
     status_text = '未连接联机服务器，连接后显示在线玩家和房间'
     owner._lobby_status.setText(status_text)

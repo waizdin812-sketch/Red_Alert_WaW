@@ -189,6 +189,12 @@ QListWidget {
     background-color: #1a1a2e;
     border: 2px solid #ffffff;
 }
+QListWidget::item,
+QListWidget::item:selected,
+QListWidget::item:selected:active,
+QListWidget::item:selected:!active {
+    padding: 1px 8px;
+}
 """
 LOBBY_CHAT_STYLE = CHAT_STYLE + """
 QTextEdit {
@@ -201,6 +207,7 @@ QLineEdit {
     border-radius: 10px;
 }
 """
+LOBBY_ROOM_ITEM_ID = '__lobby__'
 
 
 class ZoomableImageWidget(QWidget):
@@ -1313,7 +1320,7 @@ class MultiPlayerWindow(QWidget):
         else:
             self._lobby_status.setText('正在搜索可用房间...')
             self._lobby_status.setStyleSheet('color: #aaaaaa; font-size: 10pt;')
-            self._refresh_lobby_player_list(None)
+            self._on_rooms_updated(self._available_rooms)
             if self._game_lobby_discovery is None:
                 self._start_room_discovery()
 
@@ -1548,6 +1555,7 @@ class MultiPlayerWindow(QWidget):
 
         self._lobby_player_list = QListWidget()
         self._lobby_player_list.setStyleSheet(LOBBY_LIST_STYLE)
+        self._lobby_player_list.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         player_panel_layout.addWidget(self._lobby_player_list, stretch=1)
 
         self._player_list_hint = QLabel("显示大厅中未进入房间的玩家")
@@ -1592,6 +1600,14 @@ class MultiPlayerWindow(QWidget):
         self._btn_join_room.clicked.connect(self._on_join_room)
         join_btn_row.addWidget(self._btn_join_room)
         room_panel_layout.addLayout(join_btn_row)
+
+        lobby_item = QListWidgetItem("大厅")
+        lobby_item.setData(Qt.UserRole, LOBBY_ROOM_ITEM_ID)
+        lobby_item.setForeground(QColor('#FFD400'))
+        self._room_list_widget.blockSignals(True)
+        self._room_list_widget.addItem(lobby_item)
+        self._room_list_widget.setCurrentRow(0)
+        self._room_list_widget.blockSignals(False)
 
         upper_layout.addWidget(room_panel, stretch=7)
         main_layout.addWidget(upper_widget, stretch=7)
@@ -1664,10 +1680,12 @@ class MultiPlayerWindow(QWidget):
             self._btn_join_room.setEnabled(False)
             return
         host_ip = item.data(Qt.UserRole)
-        if not host_ip:
-            # 可能是"暂无可用房间"的提示项
+        if host_ip == LOBBY_ROOM_ITEM_ID:
             self._player_list_hint.setText("显示大厅中未进入房间的玩家")
             self._refresh_lobby_player_list(None)
+            self._btn_join_room.setEnabled(False)
+            return
+        if not host_ip:
             self._btn_join_room.setEnabled(False)
             return
         # 选中了某个有效房间，显示该房间内的玩家，并启用加入按钮
@@ -1710,8 +1728,9 @@ class MultiPlayerWindow(QWidget):
             self._last_lobby_players_log_state = state
         # logging.info(f'[MultiPlayerWindow] 大厅玩家更新: {len(players_dict)} 人在线')
         # 只在显示空闲玩家时刷新（选中房间时不刷新）
-        current_row = self._room_list_widget.currentRow()
-        if current_row < 0:
+        current_item = self._room_list_widget.currentItem()
+        if (current_item is None
+                or current_item.data(Qt.UserRole) == LOBBY_ROOM_ITEM_ID):
             self._refresh_lobby_player_list(None)
         logging.debug(f'[MultiPlayerWindow] 大厅玩家更新: {len(players_dict)} 人')
 
@@ -1723,7 +1742,7 @@ class MultiPlayerWindow(QWidget):
         self._lobby_player_list.clear()
         if selected_room_ip is None:
             # 先显示自己；列表只展示昵称，不暴露网络地址。
-            my_item = QListWidgetItem(f"  👤  {self.player_name}")
+            my_item = QListWidgetItem(self.player_name)
             my_item.setForeground(QColor("#FFD400"))
             self._lobby_player_list.addItem(my_item)
 
@@ -1731,11 +1750,11 @@ class MultiPlayerWindow(QWidget):
             if self._lobby_players:
                 for _ip, info in self._lobby_players.items():
                     name = info.get('name', '未知玩家') if isinstance(info, dict) else info
-                    item = QListWidgetItem(f"  🟢  {name}")
+                    item = QListWidgetItem(str(name))
                     self._lobby_player_list.addItem(item)
             elif not hasattr(self, '_game_lobby_discovery') or self._game_lobby_discovery is None:
                 # 发现模块未启动（异常情况）
-                hint = QListWidgetItem("  等待玩家数据...")
+                hint = QListWidgetItem("等待玩家数据...")
                 hint.setForeground(QColor("#888888"))
                 self._lobby_player_list.addItem(hint)
         else:
@@ -1745,16 +1764,16 @@ class MultiPlayerWindow(QWidget):
             host_name = room_info.get('host_name', '未知')
             if players:
                 for p in players:
-                    item = QListWidgetItem(f"  👤  {p}")
+                    item = QListWidgetItem(str(p))
                     self._lobby_player_list.addItem(item)
             else:
                 # 如果没有详细玩家列表，至少显示房主
-                item = QListWidgetItem(f"  👑  {host_name} (房主)")
+                item = QListWidgetItem(f"{host_name} (房主)")
                 item.setForeground(QColor("#FFD400"))
                 self._lobby_player_list.addItem(item)
                 cur = len(players)
                 if cur > 1:
-                    item2 = QListWidgetItem(f"  ... 还有 {cur - 1} 名玩家")
+                    item2 = QListWidgetItem(f"... 还有 {cur - 1} 名玩家")
                     item2.setForeground(QColor("#888888"))
                     self._lobby_player_list.addItem(item2)
 
@@ -2321,7 +2340,7 @@ class MultiPlayerWindow(QWidget):
         # logging.info(f'[MultiPlayerWindow] 房间列表更新: 发现 {len(rooms_dict)} 个房间')
 
         # ---- 刷新前记住当前选中的 host_ip，刷新后恢复选中，避免选中状态丢失 ----
-        prev_selected_ip = None
+        prev_selected_ip = LOBBY_ROOM_ITEM_ID
         cur_row = self._room_list_widget.currentRow()
         if cur_row >= 0:
             cur_item = self._room_list_widget.item(cur_row)
@@ -2331,10 +2350,11 @@ class MultiPlayerWindow(QWidget):
         # blockSignals 避免 clear()/setCurrentRow() 触发 currentRowChanged → 音效/按钮抖动
         self._room_list_widget.blockSignals(True)
         self._room_list_widget.clear()
+        lobby_item = QListWidgetItem("大厅")
+        lobby_item.setData(Qt.UserRole, LOBBY_ROOM_ITEM_ID)
+        lobby_item.setForeground(QColor('#FFD400'))
+        self._room_list_widget.addItem(lobby_item)
         if not rooms_dict:
-            item = QListWidgetItem("  暂无可用房间，请等待或创建一个新房间")
-            item.setFlags(item.flags() & ~Qt.ItemIsSelectable)
-            self._room_list_widget.addItem(item)
             self._lobby_status.setText(f"正在搜索... 当前发现 0 个房间")
         else:
             for host_ip, info in rooms_dict.items():
@@ -2375,34 +2395,16 @@ class MultiPlayerWindow(QWidget):
             self._lobby_status.setText(f"发现 {len(rooms_dict)} 个房间")
 
         # 尝试恢复之前选中的行
-        restored_ip = None
-        if prev_selected_ip:
-            for i in range(self._room_list_widget.count()):
-                it = self._room_list_widget.item(i)
-                if it and it.data(Qt.UserRole) == prev_selected_ip:
-                    self._room_list_widget.setCurrentRow(i)
-                    restored_ip = prev_selected_ip
-                    break
+        restored_row = 0
+        for i in range(self._room_list_widget.count()):
+            it = self._room_list_widget.item(i)
+            if it and it.data(Qt.UserRole) == prev_selected_ip:
+                restored_row = i
+                break
+        self._room_list_widget.setCurrentRow(restored_row)
 
         self._room_list_widget.blockSignals(False)
-
-        # 恢复选中后手动触发按钮状态更新（不依赖信号，避免重复音效）
-        if restored_ip:
-            room_info = self._find_room_by_ip(restored_ip)
-            host_name = room_info.get('host_name', '未知')
-            self._player_list_hint.setText(f"显示房间 [{host_name}] 中的玩家")
-            self._refresh_lobby_player_list(restored_ip)
-            # 重新判断按钮可用性
-            restored_row = self._room_list_widget.currentRow()
-            if restored_row >= 0:
-                restored_item = self._room_list_widget.item(restored_row)
-                if restored_item:
-                    self._update_join_room_button(restored_ip)
-        else:
-            # 没有恢复选中，清空选中状态
-            self._btn_join_room.setEnabled(False)
-            self._player_list_hint.setText("显示大厅中未进入房间的玩家")
-            self._refresh_lobby_player_list(None)
+        self._on_lobby_room_selected(restored_row)
 
     def _on_refresh_rooms(self):
         """手动刷新房间列表"""
@@ -2545,6 +2547,8 @@ class MultiPlayerWindow(QWidget):
             _msg_warning(self, "提示", "请先选择一个房间")
             return
         host_ip = current_item.data(Qt.UserRole)
+        if host_ip == LOBBY_ROOM_ITEM_ID:
+            return
         room_info = self._find_room_by_ip(host_ip)
         if not host_ip:
             _msg_warning(self, "提示", "请选择一个有效房间")
