@@ -416,12 +416,16 @@ class VoiceChatManager:
 
     def set_muted(self, muted):
         """设置静音状态（开/关麦）"""
+        if not muted and self._is_speaker_muted:
+            muted = True
         self._is_muted = muted
         if self._sender:
             self._sender.set_muted(muted)
 
     def toggle_mute(self):
         """切换静音状态，返回新的静音状态"""
+        if self._is_muted and self._is_speaker_muted:
+            return True
         self._is_muted = not self._is_muted
         if self._sender:
             self._sender.set_muted(self._is_muted)
@@ -436,6 +440,8 @@ class VoiceChatManager:
         self._is_speaker_muted = muted
         if self._receiver:
             self._receiver.set_muted(muted)
+        if muted:
+            self.set_muted(True)
 
     def toggle_speaker(self):
         """切换喇叭开关，返回新的静音状态。"""
