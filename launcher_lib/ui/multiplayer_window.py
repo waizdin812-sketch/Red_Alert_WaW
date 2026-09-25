@@ -5716,6 +5716,10 @@ class MultiPlayerWindow(QWidget):
 
         painter = QPainter(pixmap)
         painter.setRenderHint(QPainter.Antialiasing)
+        glyph_scale = 0.75
+        painter.translate(size / 2, size / 2)
+        painter.scale(glyph_scale, glyph_scale)
+        painter.translate(-size / 2, -16)
 
         if muted:
             # 关麦状态：灰色麦克风 + 红色斜线
