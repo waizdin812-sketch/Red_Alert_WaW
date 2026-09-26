@@ -37,6 +37,36 @@ from launcher_lib.core.logger import (
 _translate = QtCore.QCoreApplication.translate
 
 
+class _KbnHoverHintLabel(QtWidgets.QLabel):
+    """Opaque rounded hint label with a paint-level fade animation."""
+
+    def __init__(self, text, parent=None):
+        super().__init__(text, parent)
+        self._opacity = 0.0
+
+    def get_opacity(self):
+        return self._opacity
+
+    def set_opacity(self, value):
+        self._opacity = max(0.0, min(1.0, float(value)))
+        self.update()
+
+    opacity = QtCore.pyqtProperty(float, get_opacity, set_opacity)
+
+    def paintEvent(self, event):
+        painter = QtGui.QPainter(self)
+        painter.setRenderHint(QtGui.QPainter.Antialiasing)
+        painter.setOpacity(self._opacity)
+        rect = self.rect().adjusted(0, 0, -1, -1)
+        painter.setBrush(QtGui.QColor('#ffffff'))
+        painter.setPen(QtGui.QPen(QtGui.QColor('#707070'), 1))
+        painter.drawRoundedRect(rect, 4, 4)
+        painter.setPen(QtGui.QColor('#000000'))
+        painter.setFont(QtGui.QFont('Microsoft YaHei', 9))
+        painter.drawText(rect.adjusted(8, 4, -8, -4), Qt.AlignLeft | Qt.AlignVCenter, self.text())
+        painter.end()
+
+
 class KanbanniangMixin:
     """看板娘系统相关方法的 Mixin"""
 
@@ -46,23 +76,22 @@ class KanbanniangMixin:
         if old_hint is not None:
             old_hint.close()
         parent = self if self.kbn_windowset else None
-        self.kbn_hover_hint = QtWidgets.QLabel('右键点击打开菜单', parent)
+        self.kbn_hover_hint = _KbnHoverHintLabel('右键点击打开菜单', parent)
         self.kbn_hover_hint.setObjectName('kbnHoverHint')
         self.kbn_hover_hint.setAttribute(Qt.WA_TransparentForMouseEvents)
         self.kbn_hover_hint.setAttribute(Qt.WA_ShowWithoutActivating)
+        self.kbn_hover_hint.setAttribute(Qt.WA_TranslucentBackground)
         if not self.kbn_windowset:
             self.kbn_hover_hint.setWindowFlags(
                 Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus)
         self.kbn_hover_hint.setStyleSheet(
             'QLabel#kbnHoverHint {'
-            ' color: #000000; background-color: #ffffff;'
-            ' border: 1px solid #707070; border-radius: 4px;'
+            ' color: transparent; background-color: transparent;'
+            ' border: none; border-radius: 0px;'
             ' padding: 4px 8px; font: 9pt "Microsoft YaHei"; }')
-        opacity_effect = QtWidgets.QGraphicsOpacityEffect(self.kbn_hover_hint)
-        opacity_effect.setOpacity(0.0)
-        self.kbn_hover_hint.setGraphicsEffect(opacity_effect)
-        self._kbn_hover_hint_fade = QtCore.QPropertyAnimation(opacity_effect, b'opacity', self)
-        self._kbn_hover_hint_fade.setDuration(420)
+        self._kbn_hover_hint_fade = QtCore.QPropertyAnimation(self.kbn_hover_hint, b'opacity', self)
+        self._kbn_hover_hint_fade.setDuration(650)
+        self._kbn_hover_hint_fade.setEasingCurve(QtCore.QEasingCurve.OutCubic)
         self._kbn_hover_hint_fade.setStartValue(0.0)
         self._kbn_hover_hint_fade.setEndValue(1.0)
         self.kbn_hover_hint.adjustSize()
@@ -93,9 +122,18 @@ class KanbanniangMixin:
             position = event.globalPos() + offset
         hint.move(position)
         if not hint.isVisible():
+            self._kbn_hover_hint_fade.stop()
+            self._kbn_hover_hint_fade_target = hint
+            hint.opacity = 0.0
             hint.show()
             hint.raise_()
-            self._kbn_hover_hint_fade.stop()
+            # Let the transparent first frame be painted before starting the
+            # fade; otherwise Qt can coalesce show() and the animation start.
+            QtCore.QTimer.singleShot(0, self._start_kbn_hover_hint_fade)
+
+    def _start_kbn_hover_hint_fade(self):
+        hint = getattr(self, '_kbn_hover_hint_fade_target', None)
+        if hint is not None and hint.isVisible():
             self._kbn_hover_hint_fade.start()
 
     def _hide_kbn_hover_hint(self, event=None):
