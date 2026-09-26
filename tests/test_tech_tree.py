@@ -106,6 +106,9 @@ def test_known_fractional_and_corrected_technology_tiers():
     tiers = tech_levels_for_country({'general': {}, 'buildingtypes': {}}, 'russia')
     assert tiers['naairc'] == 'T2.5'
     assert tiers['napsis'] == 'T3.5'
+    assert all(tiers[uid] == 'T3.5' for uid in ('napara', 'napara1', 'napara2', 'napara3',
+                                                  'napara4', 'napara5', 'napara6', 'napara7',
+                                                  'napara8', 'napara9'))
     assert tiers['gaorep'] == 'T5'
     assert tiers['latflag'] == 'T5'
     assert tiers['gainc'] == 'T5'
@@ -138,7 +141,7 @@ def test_pdf_gate_tiers_for_special_capstones():
     assert us['gaorep'] == 'T5'
     assert tech_levels_for_country(rules, 'caucasus')['narepair'] == 'T5'
     assert tech_levels_for_country(rules, 'yurimoon')['yrcc'] == 'T5'
-    assert tech_levels_for_country(rules, 'russians')['naab'] == 'T2'
+    assert tech_levels_for_country(rules, 'russians')['naab'] == 'T2.5'
     assert tech_levels_for_country(rules, 'germans')['gatnksch1'] == 'T5'
 
 
@@ -178,7 +181,7 @@ def test_requested_shared_gate_tiers_and_t6():
     assert levels['gatimef'] == 'T6'
     assert levels['eahosp'] == 'T3.5'
     assert levels['herofree'] == levels['herorevo'] == 'T4'
-    assert levels['naab'] == 'T2'
+    assert all(levels[uid] == 'T2.5' for uid in ('naab', 'mk', 'mka', 'mkb'))
     assert levels['naplus'] == 'T4'
     assert levels['naindp'] == 'T5'
     assert levels['naindplt'] == 'T5'

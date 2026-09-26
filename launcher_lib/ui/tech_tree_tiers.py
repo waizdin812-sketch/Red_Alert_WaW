@@ -16,7 +16,7 @@ GATE_EVIDENCE = (
     ('T1', '3,56,111', 'gacnst nacnst yacnst gapowr napowr yapowr gapile nahand yabrck gaweap naweap yaweap gayard nayard yayard'),
     ('T1.5', '4,8,56,84,88,111', 'gadept gadeptjp nadept naup nacnhand yagrnd nanos'),
     ('T2', '4,8,11,15,18,22,25,28,31,35,40,44,49,52,56,111',
-     'amradr gaairc frar gerr sfr danr indr ausr brar ukr japr norr canr itar frer naradr naab gpad jppad rusguard tesla ivan shk v3 lthyd tthyd jihad tbomb hyd nbomb arbflag terror2 tivan sovmor'),
+     'amradr gaairc frar gerr sfr danr indr ausr brar ukr japr norr canr itar frer naradr gpad jppad rusguard tesla ivan shk v3 lthyd tthyd jihad tbomb hyd nbomb arbflag terror2 tivan sovmor'),
     ('T2.5', 'rulesmd', 'naairc'),
     ('T3', '4,8,56,111', 'gatech natech yatech gaspysat jpowr'),
     ('T3.5', '5,8,25,57,82,89', 'garobo garobojp gaeast nanrct nanrctb'),
@@ -37,6 +37,8 @@ GATE_EVIDENCE = (
      'eanweap eagweap naindp naindplt natemp nadefend narepair naauto naautoall nactc yabios yafort yrcc htnkd k234 ktiger lowewt pz38t'),
     ('T3.5', '89', 'naautok naautom naautov'),
     ('T3.5', 'various', 'napsis'),
+    # Soviet paratrooper base and its selectable upgrade variants.
+    ('T3.5', 'various', 'napara napara1 napara2 napara3 napara4 napara5 napara6 napara7 napara8 napara9'),
     ('T2', 'various', 'ccomand engineer jihad terror2 tivan sovmor arbflag'),
     ('T1', 'various', 'gareina2 gareinl2 dtruckup mshtk cbtr90 cchntnk aarobon robo2n'),
     ('T2', 'various', 'gareinh2 daatnkup ats ukf zepukr jumpjet maacar2 cmcav clthyd ctthyd'),
@@ -62,7 +64,8 @@ GATE_EVIDENCE = (
     ('T3', '4', 'nimitz'),
     # Authoritative corrections from rulesmd prerequisite progression.
     ('T1.5', '8', 'gadeptjp'),
-    ('T2', '82', 'naab'),
+    # Soviet airfield and its MiG attack aircraft are the T2.5 gate.
+    ('T2.5', '82', 'naab mk mka mkb'),
     ('T3.5', '53', 'eahosp'),
     ('T4', '52,103', 'herofree herorevo'),
     ('T5', '15,19', 'gatnksch1 gatnksch2 gatnksch3 gatnksch4 gatnksch5 gaauto'),
