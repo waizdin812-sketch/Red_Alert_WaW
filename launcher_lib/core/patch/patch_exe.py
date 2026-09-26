@@ -5,12 +5,14 @@
 
 import logging
 
-from . import fix_rng, jumpover_list
+from . import animation_repair, fix_rng, jumpover_list, ini_auto_loading
 
 
 PATCHES = {
     jumpover_list.NAME: jumpover_list,
     fix_rng.NAME: fix_rng,
+    ini_auto_loading.NAME: ini_auto_loading,
+    animation_repair.NAME: animation_repair,
 }
 DEFAULT_PATCH_LIST = [jumpover_list.NAME, fix_rng.NAME]
 

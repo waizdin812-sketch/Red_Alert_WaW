@@ -117,17 +117,15 @@ class InitThread(QThread):
             logging.error('初始化配置文件或初始化游戏文件出错')
             logging.error(e)
 
-        # ---- 记录 gamemd.exe 补丁真实状态；状态不再写入单独布尔配置 ----
+        # ---- 记录 patch_list 中各 gamemd.exe 补丁的真实状态 ----
         try:
-            from launcher_lib.core.patch import jumpover_list, fix_rng
+            from launcher_lib.core.patch import PatchExe
             game_root = getattr(window, 'realpath', None) or os.getcwd()
             exe_path = os.path.join(game_root, window.paths.gamemd_exe)
-            is_jump = jumpover_list.is_applied(exe_path)
-            is_rng = fix_rng.is_applied(exe_path)
-            log_info(
-                f'[threads.py] InitThread.run: gamemd.exe patch status jump={is_jump}, fix_rng={is_rng}',
-                force=True,
-            )
+            names = PatchExe(exe_path, window.user_config).patch_names()
+            states = {name: PatchExe.PATCHES[name].is_applied(exe_path)
+                      for name in names if name in PatchExe.PATCHES}
+            log_info(f'[threads.py] InitThread.run: gamemd.exe patch status {states}', force=True)
         except Exception as e:
             log_error(f'[threads.py] InitThread.run: 检测 gamemd.exe 补丁状态失败 - {e}')
 
