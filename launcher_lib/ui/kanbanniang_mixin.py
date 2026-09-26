@@ -52,13 +52,30 @@ class KanbanniangMixin:
         self.kbn_hover_hint.setAttribute(Qt.WA_ShowWithoutActivating)
         if not self.kbn_windowset:
             self.kbn_hover_hint.setWindowFlags(
-                Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+                Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus)
         self.kbn_hover_hint.setStyleSheet(
             'QLabel#kbnHoverHint {'
-            ' color: #fff4ce; background-color: rgba(20, 12, 12, 215);'
-            ' border: 1px solid rgba(255, 190, 90, 190); border-radius: 4px;'
+            ' color: #000000; background-color: #ffffff;'
+            ' border: 1px solid #707070; border-radius: 4px;'
             ' padding: 4px 8px; font: 9pt "Microsoft YaHei"; }')
+        opacity_effect = QtWidgets.QGraphicsOpacityEffect(self.kbn_hover_hint)
+        opacity_effect.setOpacity(0.0)
+        self.kbn_hover_hint.setGraphicsEffect(opacity_effect)
+        self._kbn_hover_hint_fade = QtCore.QPropertyAnimation(opacity_effect, b'opacity', self)
+        self._kbn_hover_hint_fade.setDuration(420)
+        self._kbn_hover_hint_fade.setStartValue(0.0)
+        self._kbn_hover_hint_fade.setEndValue(1.0)
         self.kbn_hover_hint.adjustSize()
+        # Clip the native label window to the rounded rectangle. This keeps
+        # the white background opaque while removing the square outer corners.
+        mask = QtGui.QBitmap(self.kbn_hover_hint.size())
+        mask.fill(Qt.color0)
+        painter = QtGui.QPainter(mask)
+        painter.setBrush(Qt.color1)
+        painter.setPen(Qt.NoPen)
+        painter.drawRoundedRect(self.kbn_hover_hint.rect(), 4, 4)
+        painter.end()
+        self.kbn_hover_hint.setMask(mask)
         self.kbn_hover_hint.hide()
 
     def _show_kbn_hover_hint(self, event):
@@ -75,8 +92,11 @@ class KanbanniangMixin:
         else:
             position = event.globalPos() + offset
         hint.move(position)
-        hint.show()
-        hint.raise_()
+        if not hint.isVisible():
+            hint.show()
+            hint.raise_()
+            self._kbn_hover_hint_fade.stop()
+            self._kbn_hover_hint_fade.start()
 
     def _hide_kbn_hover_hint(self, event=None):
         hint = getattr(self, 'kbn_hover_hint', None)

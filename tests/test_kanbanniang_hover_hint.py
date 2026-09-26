@@ -37,6 +37,12 @@ def test_hover_hint_follows_mouse_without_intercepting_input():
     assert host.kbn_hover_hint.testAttribute(QtCore.Qt.WA_TransparentForMouseEvents)
     assert host.kbn_hover_hint.isVisible()
     assert host.kbn_hover_hint.pos() == QtCore.QPoint(72, 92)
+    assert host.kbn_hover_hint.styleSheet().find('color: #000000') >= 0
+    assert host.kbn_hover_hint.styleSheet().find('background-color: #ffffff') >= 0
+    assert not host.kbn_hover_hint.windowFlags() & QtCore.Qt.WindowStaysOnTopHint
+    assert host._kbn_hover_hint_fade.duration() == 420
+    assert not host.kbn_hover_hint.testAttribute(QtCore.Qt.WA_TranslucentBackground)
+    assert not host.kbn_hover_hint.mask().isNull()
 
     host.kbn_frame = QtWidgets.QFrame(host)
     right_click = SimpleNamespace(
