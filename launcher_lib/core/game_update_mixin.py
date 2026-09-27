@@ -764,6 +764,23 @@ class GameUpdateMixin:
             return
 
         logging.info('密码正确，开始下载')
+        # Version data is loaded asynchronously during startup. The first-run
+        # button can be clicked before that task creates ``newest_version``.
+        newest_version = getattr(self, 'newest_version', None)
+        if not newest_version:
+            release_version = getattr(self, 'release_version', None)
+            if not release_version and hasattr(self, '_load_cached_version_info'):
+                try:
+                    self._load_cached_version_info()
+                    release_version = getattr(self, 'release_version', None)
+                    newest_version = getattr(self, 'newest_version', None)
+                except Exception as exc:
+                    log_warning(f'[game_update_mixin.py] Failed to load cached version: {exc}')
+            newest_version = newest_version or release_version
+            if not newest_version:
+                QMessageBox.information(self, "版本信息未就绪", "正在获取最新版本信息，请稍后再试。")
+                return
+            self.newest_version = newest_version
         ui.label_8.show()
         ui.progressBar_2.show()
         ui.progressBar_2.setProperty("value", 0)
@@ -781,7 +798,7 @@ class GameUpdateMixin:
         data = self._game_update_read_file(
             os.path.join(self.paths.release_dir, self.paths.update_list_filename))
         data = [n.strip('\n') for n in data]
-        all_names, names = self._game_update_parse_list(data, temp_path, self.newest_version)
+        all_names, names = self._game_update_parse_list(data, temp_path, newest_version)
 
         urls = []
         extra = getattr(self, 'extra_info', {})
@@ -793,9 +810,9 @@ class GameUpdateMixin:
                     urls.append(address + n)
         ui.pushButton_3.setDisabled(True)
         try:
-            self._game_update_downloading_files(urls, temp_path, self.newest_version, prog_type=2)
+            self._game_update_downloading_files(urls, temp_path, newest_version, prog_type=2)
             self._game_update_install_files(
-                all_names, temp_path, self.newest_version,
+                all_names, temp_path, newest_version,
                 progress_bar=ui.progressBar_2,
                 status_label=ui.label_8,
                 copy_func=copyfile_force,
