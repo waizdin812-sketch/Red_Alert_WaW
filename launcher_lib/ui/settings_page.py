@@ -44,6 +44,47 @@ class SettingsPageController:
         self._available_size = ui.tab_7.size()
         self.root.setProperty('responsivePageManaged', True)
         ui.tab_7.setProperty('responsivePageManaged', True)
+        self._install_non_waw_cleanup_option()
+
+    def _install_non_waw_cleanup_option(self):
+        """Add the inner-test-only startup cleanup option before item 6."""
+        if hasattr(self.ui, 'checkBox_auto_clean_non_waw'):
+            return
+        row = QtWidgets.QHBoxLayout()
+        source_row = self.ui.horizontalLayout_38
+        row.setContentsMargins(source_row.contentsMargins())
+        row.setSpacing(source_row.spacing())
+        label = QtWidgets.QLabel('5.自动清理非WAW文件', self.ui.frame_4)
+        label.setObjectName('label_auto_clean_non_waw')
+        checkbox = QtWidgets.QCheckBox(self.ui.frame_4)
+        checkbox.setObjectName('checkBox_auto_clean_non_waw')
+        # Reuse the designer controls' exact visual metrics.
+        label.setFont(self.ui.label_23.font())
+        label.setStyleSheet(self.ui.label_23.styleSheet())
+        checkbox.setFont(self.ui.checkBox.font())
+        checkbox.setStyleSheet(self.ui.checkBox.styleSheet())
+        checkbox.setChecked(bool(self.host.user_config.get('auto_clean_non_waw_files', 1)))
+        row.addWidget(label)
+        row.addItem(QtWidgets.QSpacerItem(
+            20, 40, QtWidgets.QSizePolicy.Minimum,
+            QtWidgets.QSizePolicy.Expanding))
+        row.addWidget(checkbox)
+        self.ui.verticalLayout_17.insertLayout(
+            self.ui.verticalLayout_17.indexOf(self.ui.horizontalLayout_38), row)
+        self.ui.label_auto_clean_non_waw = label
+        self.ui.checkBox_auto_clean_non_waw = checkbox
+        label.setVisible(bool(getattr(self.host, 'is_inner', False)))
+        checkbox.setVisible(bool(getattr(self.host, 'is_inner', False)))
+        checkbox.stateChanged.connect(
+            lambda state: self.host.user_config.set('auto_clean_non_waw_files', int(state != 0))
+        )
+
+    def refresh_non_waw_cleanup_visibility(self):
+        visible = bool(getattr(self.host, 'is_inner', False))
+        for name in ('label_auto_clean_non_waw', 'checkBox_auto_clean_non_waw'):
+            widget = getattr(self.ui, name, None)
+            if widget is not None:
+                widget.setVisible(visible)
 
     def set_embedded_mode(self, enabled=True):
         if not enabled:
@@ -122,7 +163,8 @@ class SettingsPageController:
                     combo.objectName(), metrics.scaled_font(14),
                     metrics.scaled_spacing(12)))
 
-        for name in self.CHECKBOXES:
+        checkbox_names = self.CHECKBOXES + ('checkBox_auto_clean_non_waw',)
+        for name in checkbox_names:
             checkbox = getattr(self.ui, name, None)
             if checkbox is None:
                 continue
@@ -134,6 +176,19 @@ class SettingsPageController:
                 checkbox, 'task-a-settings-metrics',
                 '#%s { font-size: %.6fpt; }' % (
                     checkbox.objectName(), metrics.scaled_font(11)))
+
+        cleanup_label = getattr(self.ui, 'label_auto_clean_non_waw', None)
+        if cleanup_label is not None:
+            font = cleanup_label.font()
+            font.setPointSizeF(metrics.scaled_font(16))
+            cleanup_label.setFont(font)
+            cleanup_label.setMinimumWidth(0)
+            cleanup_label.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
+                                        QtWidgets.QSizePolicy.Preferred)
+            append_metric_stylesheet(
+                cleanup_label, 'task-a-settings-metrics',
+                '#%s { font-size: %.6fpt; }' % (
+                    cleanup_label.objectName(), metrics.scaled_font(16)))
 
         title = getattr(self.host, '_music_pack_title_lbl', None)
         if title is not None:
@@ -229,8 +284,18 @@ class SettingsPageController:
                         label, 'task-a-settings-width',
                         '#%s { padding-left: %dpx; }' % (
                             label.objectName(), label_padding))
+        cleanup_label = getattr(self.ui, 'label_auto_clean_non_waw', None)
+        if cleanup_label is not None:
+            cleanup_label.setFixedWidth(label_width)
+            cleanup_label.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
+                                        QtWidgets.QSizePolicy.Preferred)
+            append_metric_stylesheet(
+                cleanup_label, 'task-a-settings-width',
+                '#%s { padding-left: %dpx; }' % (
+                    cleanup_label.objectName(), label_padding))
         gap = control_gap
-        for name in self.ROW_LABELS:
+        row_labels = self.ROW_LABELS + ('label_auto_clean_non_waw',)
+        for name in row_labels:
             label = getattr(self.ui, name, None)
             if label is None:
                 continue

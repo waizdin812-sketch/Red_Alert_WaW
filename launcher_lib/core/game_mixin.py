@@ -1607,6 +1607,9 @@ class GameMixin:
         return rw, rh, i, j, text
 
     def remove_extra_setting_files(self):
+        if not getattr(self, 'is_inner', False) or not self.user_config.get('auto_clean_non_waw_files', 1):
+            logging.info('跳过自动清理非WAW配置文件')
+            return
         filenames = ['rulesmd.ini', 'artmd.ini', 'aimd.ini', 'soundmd.ini', 'evamd.ini'] # , 'ra2md.csf']
         for f in filenames:
             if os.path.exists(f):

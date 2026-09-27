@@ -103,6 +103,9 @@ class InitThread(QThread):
                 except Exception as e:
                     log_warning(f'[threads.py] InitThread.run: 本地内测认证状态读取失败 - {e}')
             logging.info('检测内测成员信息' + str(window.is_inner))
+            settings_controller = getattr(window, '_settings_page_controller', None)
+            if settings_controller is not None:
+                settings_controller.refresh_non_waw_cleanup_visibility()
 
         try:
             log_info('[threads.py] InitThread.run: 开始初始化配置文件和游戏文件')

@@ -51,6 +51,7 @@ _DEFAULTS = {
 
     # ---- force_window.lst ----
     'force_windowed': 0,                   # 强制窗口化 0/1
+    'auto_clean_non_waw_files': 1,         # 自动清理非WAW文件 0/1
 
     # ---- window_theme ----
 'window_theme': 0,                     # 窗口风格主题 0=系统默认(原生窗口栏) 1=经典红警 2=暗夜科技 3=冰蓝极简 4=暖金复古
