@@ -417,6 +417,17 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
         self._embedded_mode = bool(enabled)
         if not self._embedded_mode:
             return
+        # Keep the download and install progress rows width-consistent. The
+        # progress layout must consume the available width before the spacer
+        # and action button are measured.
+        for layout_name in ('horizontalLayout_14', 'horizontalLayout_10',
+                            'horizontalLayout_12'):
+            layout = getattr(self, layout_name, None)
+            if layout is not None and layout.count() >= 2:
+                layout.setStretch(0, 1)
+                layout.setStretch(1, 0)
+                if layout.count() >= 3:
+                    layout.setStretch(2, 0)
         self.tabWidget.setMinimumSize(0, 0)
         self.tabWidget.setMaximumSize(16777215, 16777215)
         self.tabWidget.setSizePolicy(
