@@ -32,6 +32,13 @@ class CountryMixin:
             return True
         if getattr(self, '_today_recommendation_loading', False):
             return False
+        # The first-paint preload can race with media-player construction.
+        # Retry after the player has been initialized instead of losing the
+        # autoplay request permanently.
+        if not hasattr(self, 'player') or not hasattr(self, 'playerlist'):
+            QtCore.QTimer.singleShot(
+                300, lambda: self._ensure_today_recommendation_loaded(source='retry'))
+            return False
 
         self._today_recommendation_loading = True
         started_at = time.perf_counter()
@@ -535,7 +542,7 @@ class CountryMixin:
         # folder contains UI effects and is intentionally excluded.
         self._replace_today_music_playlist()
 
-        if self.music_state and getattr(self, '_music_autoplay_ready', True):
+        if self.music_state and getattr(self, 'player', None) is not None:
             try:
                 self.player.play()
                 log_info(f'[country_mixin.py] CountryMixin.init_today_country: 开始播放 {country_name} 音乐', force=True)

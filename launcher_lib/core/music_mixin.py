@@ -45,12 +45,13 @@ class _GameProcessProbe(QtCore.QObject):
 
 
 class _GameProcessProbeJob(QtCore.QRunnable):
-    def __init__(self, probe):
+    def __init__(self, probe, game_root=None):
         super().__init__()
         self.probe = probe
+        self.game_root = game_root
 
     def run(self):
-        game_running = _game_process_running_for_music()
+        game_running = _game_process_running_for_music(self.game_root)
         try:
             self.probe.finished.emit(game_running)
         except (AttributeError, RuntimeError):
@@ -58,23 +59,27 @@ class _GameProcessProbeJob(QtCore.QRunnable):
             pass
 
 
-def _game_process_running_for_music():
+def _game_process_running_for_music(game_root=None):
     """Query Windows once without holding the Python GIL through a psutil scan."""
     if os.name != 'nt':
-        return is_game_process_running()
+        return is_game_process_running(game_root=game_root)
     try:
         result = subprocess.run(
             ['tasklist', '/FO', 'CSV', '/NH'], capture_output=True,
             timeout=3, creationflags=subprocess.CREATE_NO_WINDOW,
         )
         if result.returncode == 0:
-            return any(
-                row and row[0].lower() in {'gamemd.exe', 'yuri.exe'}
-                for row in csv.reader(result.stdout.decode('utf-8', errors='replace').splitlines())
-            )
+            names = {'gamemd.exe', 'yuri.exe', 'ra2md.exe'}
+            if game_root:
+                return is_game_process_running(
+                    process_names=names, game_root=game_root)
+            return any(row and row[0].lower() in names
+                       for row in csv.reader(result.stdout.decode('utf-8', errors='replace').splitlines()))
     except (OSError, subprocess.TimeoutExpired):
         pass
-    return is_game_process_running()
+        return is_game_process_running(
+            process_names=('gamemd.exe', 'yuri.exe', 'ra2md.exe'),
+            game_root=game_root)
 
 
 class _HomepageFramePlayer(QtCore.QObject):
@@ -174,14 +179,21 @@ class MusicMixin:
         self._game_process_probe = _GameProcessProbe()
         self._game_process_probe.finished.connect(self._apply_game_music_state)
         self._game_process_probe_running = False
+        # Give startup media time to begin before the game-process monitor can
+        # apply a fade-out based on a stale or unrelated game process.
+        self._game_music_monitor_ready_at = time.monotonic() + 8.0
         self._game_music_timer.start()
 
     def _check_game_music_state(self):
+        if time.monotonic() < getattr(self, '_game_music_monitor_ready_at', 0):
+            return
         if self._game_process_probe_running:
             return
         self._game_process_probe_running = True
         QtCore.QThreadPool.globalInstance().start(
-            _GameProcessProbeJob(self._game_process_probe))
+            _GameProcessProbeJob(
+                self._game_process_probe,
+                getattr(self, 'realpath', None)))
 
     def _apply_game_music_state(self, game_running):
         self._game_process_probe_running = False
@@ -939,7 +951,8 @@ class MusicMixin:
         if not self.isVisible():
             return
         self._music_autoplay_ready = True
-        if self.music_state and getattr(self, '_today_recommendation_loaded', False):
+        if (self.music_state and getattr(self, 'player', None) is not None
+                and getattr(self.playerlist, 'mediaCount', lambda: 0)()):
             self.player.play()
 
     def _schedule_startup_playback(self):
