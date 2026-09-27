@@ -719,28 +719,6 @@ class VersionMixin:
                         logging.error(f'init_game_file delete {filepath} failed')
                         logging.error(e)
                         continue
-                    
-        server_name = 'CLICK_WAW'
-        removecmd2 = f'sc delete {server_name}'
-        checkcmd = f'nssm status {server_name}'
-        stopcmd = f'nssm stop {server_name}'
-        result = subrun(
-                checkcmd, stdout=subprocess.PIPE, text=True, shell=True)
-        if result is None:
-            return
-        try:
-            code = result.returncode
-            output = result.stdout
-            if code != 0:
-                return 0
-            if code == 0 and ('SERVICE_RUNNING' in output or 'SERVICE_PAUSED' in output):
-                logging.info(f'检测到老式连点器服务正在运行中，正在终止...')
-                subrun(stopcmd, shell=True)
-                subrun(removecmd2, shell=True)
-                logging.info(f'已删除老式连点器服务')
-        except Exception as e:
-            logging.error('init_game_file nssm server detect error')
-            logging.error(e)
 
     def _init_version_and_resolution(self):
         """初始化版本信息、分辨率设置、全屏/窗口化"""
