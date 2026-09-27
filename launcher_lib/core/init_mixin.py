@@ -142,6 +142,41 @@ class InitMixin:
         cache_dir = self.paths.temp_dir
         cache_path = self.paths.cache_file
 
+        # Loose files in the game root override the corresponding MIX entry.
+        # They are commonly used by testers to inspect modified rules, art,
+        # language strings and AI triggers without rebuilding a MIX archive.
+        self._root_ini_overrides = {}
+        self._root_ai_rules = None
+        try:
+            from launcher_lib.utils.formats.ini import parse_ini
+            from launcher_lib.utils.formats.csf import parse_csf
+            root = getattr(self, 'realpath', None) or os.getcwd()
+            override_specs = (
+                ('rulesmd.ini', 'rulesmd_value', parse_ini),
+                ('artmd.ini', 'artmd_value', parse_ini),
+                ('ra2md.csf', 'csf_value', parse_csf),
+            )
+            for filename, attr, parser in override_specs:
+                path = os.path.join(root, filename)
+                if not os.path.isfile(path):
+                    continue
+                try:
+                    value = parser(open(path, 'rb').read())
+                    if value:
+                        setattr(self, attr, value)
+                        self._root_ini_overrides[filename] = path
+                        log_info(f'[init_mixin.py] 根目录覆盖 MIX 文件: {filename}', force=True)
+                except Exception as exc:
+                    logging.warning('读取根目录覆盖文件失败 %s: %s', path, exc)
+            ai_path = os.path.join(root, 'aimd.ini')
+            if os.path.isfile(ai_path):
+                from launcher_lib.ui.ai_trigger_model import parse_ai_ini
+                self._root_ai_rules = parse_ai_ini(open(ai_path, 'rb').read())
+                self._root_ini_overrides['aimd.ini'] = ai_path
+                log_info('[init_mixin.py] 根目录覆盖 MIX 文件: aimd.ini', force=True)
+        except Exception as exc:
+            logging.warning('加载根目录 MIX 覆盖文件失败: %s', exc)
+
         if os.path.exists(mixfile):
             # 检查缓存是否有效（mix文件未被修改过）
             cache_valid = False
@@ -320,6 +355,31 @@ class InitMixin:
             self._unittem_pal = None
             self._cameo_pal = None
             self._voxels_vpl = None
+        # Reapply loose files after MIX/cache loading so they always win.
+        try:
+            from launcher_lib.utils.formats.ini import parse_ini
+            from launcher_lib.utils.formats.csf import parse_csf
+            root = getattr(self, 'realpath', None) or os.getcwd()
+            for filename, attr, parser in (
+                ('rulesmd.ini', 'rulesmd_value', parse_ini),
+                ('artmd.ini', 'artmd_value', parse_ini),
+                ('ra2md.csf', 'csf_value', parse_csf),
+            ):
+                path = os.path.join(root, filename)
+                if os.path.isfile(path):
+                    with open(path, 'rb') as source:
+                        value = parser(source.read())
+                    if value:
+                        setattr(self, attr, value)
+                        self._root_ini_overrides[filename] = path
+            ai_path = os.path.join(root, 'aimd.ini')
+            if os.path.isfile(ai_path):
+                from launcher_lib.ui.ai_trigger_model import parse_ai_ini
+                with open(ai_path, 'rb') as source:
+                    self._root_ai_rules = parse_ai_ini(source.read())
+                self._root_ini_overrides['aimd.ini'] = ai_path
+        except Exception as exc:
+            logging.warning('failed to apply root MIX overrides: %s', exc)
         self.allheros_info = get_heros_info(self.rulesmd_value, self.artmd_value, self.csf_value)
         log_info(f'[init_mixin.py] InitMixin._init_mix_data: Mix 数据加载完成，英雄信息共 {len(self.allheros_info) if self.allheros_info else 0} 条', force=True)
 
@@ -1219,6 +1279,7 @@ class InitMixin:
                     icon_loader=lambda uid: WAWDatabaseWindow._get_unit_icon(context, uid),
                     database_context=context,
                     game_root=getattr(self, 'realpath', os.getcwd()),
+                    ai_rules=getattr(self, '_root_ai_rules', None),
                 )
                 log_info('[init_mixin.py] InitMixin.waw_database_window: 科技树数据库创建完成', force=True)
             except Exception as e:
