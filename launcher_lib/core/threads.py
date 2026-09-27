@@ -120,11 +120,12 @@ class InitThread(QThread):
         # ---- 记录 patch_list 中各 gamemd.exe 补丁的真实状态 ----
         try:
             from launcher_lib.core.patch import PatchExe
+            from launcher_lib.core.patch.patch_exe import PATCHES
             game_root = getattr(window, 'realpath', None) or os.getcwd()
             exe_path = os.path.join(game_root, window.paths.gamemd_exe)
             names = PatchExe(exe_path, window.user_config).patch_names()
-            states = {name: PatchExe.PATCHES[name].is_applied(exe_path)
-                      for name in names if name in PatchExe.PATCHES}
+            states = {name: PATCHES[name].is_applied(exe_path)
+                      for name in names if name in PATCHES}
             log_info(f'[threads.py] InitThread.run: gamemd.exe patch status {states}', force=True)
         except Exception as e:
             log_error(f'[threads.py] InitThread.run: 检测 gamemd.exe 补丁状态失败 - {e}')

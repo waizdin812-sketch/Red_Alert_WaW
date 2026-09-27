@@ -32,7 +32,7 @@ class Second(QDialog):
         from launcher_lib.core.config import PathConfig
         self.paths = paths or PathConfig()
         self.temp_path = self.paths.temp_dir + '/'
-        self.local_launcher_version_path = os.path.join(self.temp_path, self.paths.launcher_version_filename)
+        self.local_launcher_version_path = self.paths.launcher_version
         self.latest_launcher_version_path = self.paths.launcher_version_new
         self.inner_people_list = []
         self.downloading = False
@@ -288,6 +288,8 @@ class Second(QDialog):
                     return f.readline() if single else f.readlines()
             except (UnicodeDecodeError, LookupError):
                 logging.warning(f'编码 {enc} 读取 {filename} 失败，尝试下一种编码...')
+            except FileNotFoundError:
+                return None
             except Exception as e:
                 logging.error(f'读取文件 {filename} 出错: {repr(e)}')
                 return None

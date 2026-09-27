@@ -774,6 +774,18 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             '5c7f_attach_sidebar_layout', '5c7g_set_central_widget',
         }
         for key, name in order:
+            # setupUi 内部的 5a-5c9 分项过于详细，保留计时数据但不输出。
+            if (key == '5a_demo128_import' or key == '5b_ui_instance'
+                    or key.startswith('5c')
+                    or key in {
+                        '5d_lazy_page_state', '5e_layout_scaling',
+                        '5f_page_controllers', '5g_child_window_state',
+                        '5h_update_page', '5.1_bulletin',
+                        '11a_config', '11b_video_widget',
+                        '11c_player_controls', '11d_homepage_style',
+                    }
+                    or key.startswith('5.5')):
+                continue
             elapsed = self._timings.get(key, 0)
             if key not in detail_keys:
                 total += elapsed

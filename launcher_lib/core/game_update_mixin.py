@@ -185,6 +185,10 @@ class GameUpdateMixin:
                     return f.readline() if single else f.readlines()
             except (UnicodeDecodeError, LookupError):
                 logging.warning(f'编码 {enc} 读取 {filename} 失败，尝试下一种编码...')
+            except FileNotFoundError:
+                # Remote launcher metadata is optional until the first
+                # successful update check.
+                return None
             except Exception as e:
                 logging.error(f'读取文件 {filename} 出错: {repr(e)}')
                 return None

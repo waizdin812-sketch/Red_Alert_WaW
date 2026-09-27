@@ -112,7 +112,7 @@ class VersionMixin:
                 return versioned
         return None
 
-    def _verify_root_files(self, filenames, cache_dir, version):
+    def _verify_root_files(self, filenames, cache_dir, version, ignored_names=None):
         """校验根目录文件是否与缓存(.temp)官方文件一致。
 
         返回 (mismatched, missing_cache)：
@@ -121,7 +121,11 @@ class VersionMixin:
         """
         mismatched = []
         missing_cache = []
+        ignored_names = {str(name).replace('\\', '/').lower()
+                         for name in (ignored_names or ())}
         for name in filenames:
+            if str(name).replace('\\', '/').lower() in ignored_names:
+                continue
             root_file = f'./{name}'
             if not os.path.exists(root_file) or not os.path.isfile(root_file):
                 # 根目录没有该文件，无需校验（切换时会从缓存复制）
@@ -152,6 +156,25 @@ class VersionMixin:
                     removefile_force(root_file)
 
     def _switch_version(self, cv, rv, tv):
+        def is_switchable_file(filename):
+            """Return whether a cache entry is an installed root file.
+
+            Update archives and split/versioned download chunks stay in the
+            cache and must never be copied into the game root during a switch.
+            """
+            name = os.path.basename(str(filename)).replace('\\', '/')
+            lower = name.lower()
+            if (lower.endswith(('.zip', '.txt', '.json'))
+                    or lower == 'manifest.json'
+                    or 'version' in lower):
+                return False
+            stem, _ = os.path.splitext(name)
+            # Files such as expandmd98_1.mix / expandmd98_2.mix are split
+            # download chunks, not independently installable files.
+            if re.search(r'_\d+$', stem):
+                return False
+            return True
+
         def remove_files(version):
             base_path = os.path.join(self.temp_path, version)
             file_list = os.listdir(base_path)
@@ -165,13 +188,13 @@ class VersionMixin:
         def get_files(version):
             manifest_files = load_manifest(os.path.join(self.temp_path, version))
             if manifest_files:
-                return list(manifest_files)
+                return [name for name in manifest_files if is_switchable_file(name)]
             base_path = os.path.join(self.temp_path, version)
             file_list = os.listdir(base_path)
             output = []
             for filename in file_list:
                 if version == 'release':
-                    if '.txt' in filename or '.zip' in filename or '.json' in filename:
+                    if not is_switchable_file(filename):
                         continue
                     lens = len(filename.split('_'))
                     if lens > 2:
@@ -179,7 +202,7 @@ class VersionMixin:
                     if '_' in filename:
                         filename = filename.split('_')[0]
                 else:
-                    if '.txt' in filename or '.zip' in filename or '.json' in filename or '_' in filename:
+                    if not is_switchable_file(filename) or '_' in filename:
                         continue
                 output.append(filename)
             output = list(set(output))
@@ -220,7 +243,10 @@ class VersionMixin:
 
         # ---------- 切换前校验：检测根目录文件是否被用户修改过 ----------
         mismatched, missing_cache = self._verify_root_files(
-            file_replaced, current_cache_dir, current_cache_version)
+            file_replaced, current_cache_dir, current_cache_version,
+            # PatchExe intentionally modifies the installed executable after
+            # each switch; its hash cannot match the clean cache copy.
+            ignored_names={'gamemd.exe'})
         if missing_cache:
             log_warning(f'[version_mixin.py] VersionMixin._switch_version: 切换前缓存缺失文件（无法校验）：{missing_cache}')
         if mismatched:

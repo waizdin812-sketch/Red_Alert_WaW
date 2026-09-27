@@ -19,7 +19,10 @@ _XCC_ID = b"XCC by Olaf van der Spek\x1a\x04\x17\x27\x10\x19\x80\x00"
 _XCC_HEADER_SIZE = 44
 _XCC_LMD_HEADER_SIZE = 8
 _XCC_FT_LMD = 0
-_GAME_RA2_YR = 5
+# XCC local mix databases use the originating game's numeric ID.  The
+# launcher accepts both the original Red Alert database (2) and RA2/YR (5),
+# since expandmd93.mix files in the wild contain either variant.
+_SUPPORTED_GAME_IDS = {2, 5}
 
 _download_lock = threading.Lock()
 _download_started = set()
@@ -52,7 +55,7 @@ def parse_local_mix_database(data: bytes, encoding: str = "gbk") -> Dict[int, st
     if file_type != _XCC_FT_LMD or version != 0:
         raise ValueError("unsupported XCC LMD header")
     game, count = struct.unpack_from("<II", data, _XCC_HEADER_SIZE)
-    if game != _GAME_RA2_YR:
+    if game not in _SUPPORTED_GAME_IDS:
         raise ValueError(f"unsupported game id: {game}")
 
     names: Dict[int, str] = {}

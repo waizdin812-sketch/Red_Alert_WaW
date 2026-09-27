@@ -370,14 +370,14 @@ class MusicMixin:
         self.user_config.save_if_dirty()
 
     def _discover_today_music_files(self):
-        """Extract playable MP3 files from music.mix into the launcher cache."""
+        """Return paths for the expandmd93 archive playlist or its fallback."""
         # Call through the mixin for lightweight compatibility harnesses that
         # provide only the data attributes used by the extractor.
         tracks = MusicMixin._discover_today_music_tracks(self)
         return [track['path'] for track in tracks]
 
     def _discover_default_music_tracks(self):
-        """Discover bundled music under ``src/music`` as a local fallback.
+        """Discover one bundled track under ``src/music`` as a last fallback.
 
         The bundled directory contains the game's country themes (and a
         ``sound`` subdirectory with short UI effects).  UI effects are not
@@ -388,7 +388,7 @@ class MusicMixin:
         if not music_dir.is_dir():
             return []
         tracks = []
-        playable = {'.mp3', '.wav', '.ogg', '.m4a', '.flac'}
+        playable = {'.mp3'}
         try:
             files = sorted(
                 path for path in music_dir.rglob('*')
@@ -404,13 +404,22 @@ class MusicMixin:
                 })
         except OSError as exc:
             log_warning(f'[music_mixin.py] bundled music scan failed: {exc}')
-        return tracks
+        # ``src/music`` is retained only for installations without the new
+        # archive.  Do not rebuild the old country playlist from this folder.
+        if tracks:
+            tracks[0]['fallback'] = True
+            return tracks[:1]
+        return []
 
     def _discover_today_music_tracks(self):
-        """Extract playable MP3 files from music.mix into the launcher cache."""
-        mix_path = os.path.join(self.realpath, 'music.mix')
+        """Extract all playable MP3 files from ``expandmd93.mix``.
+
+        The loose ``src/music`` directory is retained as a one-track
+        compatibility fallback for older or incomplete installations.
+        """
+        mix_path = os.path.join(self.realpath, 'expandmd93.mix')
         temp_dir = getattr(getattr(self, 'paths', None), 'temp_dir', '.temp')
-        cache_dir = os.path.join(self.realpath, temp_dir, 'music_mix')
+        cache_dir = os.path.join(self.realpath, temp_dir, 'expandmd93_music')
         manifest_path = os.path.join(cache_dir, 'manifest.json')
         global_db_path = os.path.join(self.realpath, temp_dir, 'global mix database.dat')
         try:
@@ -433,7 +442,15 @@ class MusicMixin:
                     ensure_global_mix_database(global_db_path, GLOBAL_MIX_DATABASE_URL)
                 except Exception as exc:
                     log_warning(f'[music_mixin.py] global mix database unavailable: {exc}')
-            resolved_names = resolve_mix_names(reader, Path(global_db_path))
+            # A local name database is metadata only.  A database from an
+            # older Westwood game (or a malformed one) must not prevent us
+            # from extracting the MP3 payloads; hashes are valid fallback
+            # names and can still be played.
+            try:
+                resolved_names = resolve_mix_names(reader, Path(global_db_path))
+            except (OSError, ValueError, UnicodeError) as exc:
+                log_warning(f'[music_mixin.py] mix name database unavailable: {exc}')
+                resolved_names = {}
             os.makedirs(cache_dir, exist_ok=True)
             tracks = []
             for entry in reader.entries:
@@ -458,7 +475,7 @@ class MusicMixin:
                 json.dump({'source': source, 'tracks': tracks}, manifest_file, ensure_ascii=False)
             return tracks or self._discover_default_music_tracks()
         except (OSError, ValueError, json.JSONDecodeError) as exc:
-            log_warning(f'[music_mixin.py] music.mix load failed: {exc}')
+            log_warning(f'[music_mixin.py] expandmd93.mix load failed: {exc}')
             return self._discover_default_music_tracks()
 
     def _replace_today_music_playlist(self):
@@ -469,8 +486,10 @@ class MusicMixin:
         for track in tracks:
             self.playerlist.addMedia(QtMultimedia.QMediaContent(QUrl.fromLocalFile(track['path'])))
         self.player.setPlaylist(self.playerlist)
-        current_index = self._find_today_country_track_index(
-            tracks, getattr(self, 'country_name', ''))
+        current_index = -1
+        if tracks and not tracks[0].get('fallback'):
+            current_index = self._find_today_country_track_index(
+                tracks, getattr(self, 'country_name', ''))
         if current_index < 0 and tracks:
             current_index = 0
         if current_index >= 0:
