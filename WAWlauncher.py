@@ -253,11 +253,19 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
         # ---- 加载路径配置 ----
         self.paths = paths or PathConfig()
+        # showEvent can start deferred MIX loading before version initialization;
+        # provide the executable directory before that early callback runs.
+        self.realpath = os.path.dirname(os.path.abspath(sys.argv[0]))
         log_info('[WAWlauncher_1.32.py] Window.__init__: 路径配置加载完成', force=True)
 
         # ---- 初始化用户配置 ----
         self.user_config = UserConfig(self.paths)
         self.user_config.load()
+        # show() is called before the synchronous version check; initialize
+        # deferred media state before showEvent can fire.
+        self.music_state = self.user_config.get('music_state', 1)
+        self._music_autoplay_ready = False
+        self._homepage_playback_pending = False
 
         # ---- 初始化 WIKI 同步管理器（编辑者上传用 Gitee API，其他用户下载用 dulwich git）----
         
@@ -513,6 +521,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
         # 首次运行的版本检查可能同步访问网络。先显示已经构建好的主界面，
         # 否则窗口要等网络请求结束后才显示，网络较慢时会长时间白屏。
+        # Apply the saved theme before the first paint; the full style setup
+        # later remains responsible for controls and media-specific styling.
+        self.apply_window_theme()
         self.show()
         QApplication.processEvents()
 

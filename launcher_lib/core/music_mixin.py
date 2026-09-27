@@ -879,7 +879,14 @@ class MusicMixin:
 
     def _start_homepage_playback(self):
         """Decode/open media after first show; keep theme and user choice current."""
-        if not self.isVisible() or not self._homepage_playback_pending:
+        if not self.isVisible():
+            return
+        # showEvent can fire before _init_media_and_homepage has created the
+        # video widget. Keep the deferred callback alive for that case.
+        if not hasattr(self, 'wgt_video'):
+            QtCore.QTimer.singleShot(250, self._start_homepage_playback)
+            return
+        if not self._homepage_playback_pending:
             return
         self._homepage_playback_pending = False
         started_at = time.perf_counter()

@@ -435,6 +435,7 @@ class CountryMixin:
             self.t1viewlist[pos[0]][pos[1]].show()
 
     def init_today_country(self):
+        country_name = getattr(self, 'country_name', '?')
         log_info('[country_mixin.py] CountryMixin.init_today_country: 开始初始化今日推荐国家')
         # 初始化种子（从统一配置读取）
         seed_str = self.user_config.get('seed', '')
