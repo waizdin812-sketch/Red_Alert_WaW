@@ -523,6 +523,13 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 否则窗口要等网络请求结束后才显示，网络较慢时会长时间白屏。
         # Apply the saved theme before the first paint; the full style setup
         # later remains responsible for controls and media-specific styling.
+        self.ui_state = self.user_config.get('ui_state', 0)
+        self.page_path = None
+        # Prevent the pre-media style pass from trying to start playback.
+        self._homepage_playback_pending = True
+        from PyQt5 import QtMultimedia
+        self.sound_player = QtMultimedia.QMediaPlayer(self)
+        self.style_change()
         self.apply_window_theme()
         self.show()
         QApplication.processEvents()
