@@ -528,9 +528,18 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # Prevent the pre-media style pass from trying to start playback.
         self._homepage_playback_pending = True
         from PyQt5 import QtMultimedia
+        from PyQt5.QtGui import QPixmap
         self.sound_player = QtMultimedia.QMediaPlayer(self)
         self.style_change()
         self.apply_window_theme()
+        # Paint the static first frame before the deferred video is opened.
+        # This prevents the homepage media area from being blank during the
+        # synchronous version check.
+        first_frame = os.path.join(self.realpath, 'image', 'round.png')
+        if os.path.isfile(first_frame):
+            self.ui.label.setScaledContents(True)
+            self.ui.label.setPixmap(QPixmap(first_frame))
+            self.ui.label.show()
         self.show()
         QApplication.processEvents()
 
