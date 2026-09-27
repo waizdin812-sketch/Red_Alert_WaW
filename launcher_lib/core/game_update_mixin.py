@@ -811,6 +811,8 @@ class GameUpdateMixin:
         ui.pushButton_3.setDisabled(True)
         try:
             self._game_update_downloading_files(urls, temp_path, newest_version, prog_type=2)
+            ui.progressBar_2.setProperty("value", _DOWNLOAD_PROGRESS_END)
+            QApplication.processEvents()
             self._game_update_install_files(
                 all_names, temp_path, newest_version,
                 progress_bar=ui.progressBar_2,
@@ -878,6 +880,8 @@ class GameUpdateMixin:
         stage = 'download'
         try:
             self._game_update_downloading_files(urls, temp_path, version, prog_type=1)
+            ui.progressBar.setProperty("value", _DOWNLOAD_PROGRESS_END)
+            QApplication.processEvents()
             stage = 'unzip'
             self._game_update_install_files(
                 all_names, temp_path, version,
@@ -999,6 +1003,8 @@ class GameUpdateMixin:
         stage = 'download'
         try:
             self._game_update_downloading_files(urls, temp_path, self.newest_version, prog_type=1)
+            ui.progressBar.setProperty("value", _DOWNLOAD_PROGRESS_END)
+            QApplication.processEvents()
             stage = 'unzip'
             self._game_update_install_files(
                 all_names, temp_path, self.newest_version,
