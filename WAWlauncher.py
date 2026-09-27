@@ -511,6 +511,11 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤8] UI事件绑定完成')
         self._timings['8_event_bindings'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
 
+        # 首次运行的版本检查可能同步访问网络。先显示已经构建好的主界面，
+        # 否则窗口要等网络请求结束后才显示，网络较慢时会长时间白屏。
+        self.show()
+        QApplication.processEvents()
+
         # 第9步：检测游戏版本、设置分辨率、判断是否首次运行
         #   依赖：inifile_path（来自第2步）, ui（来自第5步）,
         #         width/height（来自第3步）
