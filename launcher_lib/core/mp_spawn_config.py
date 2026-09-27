@@ -176,12 +176,15 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
         # host is not a relay: send directly to each player's n2n address.
         lines += ['', '[Tunnel]', 'Ip=0.0.0.0', 'Port=0', '', '[HouseCountries]']
         for house, participant in enumerate(order, multi_offset + 1):
-            if house == multi_offset + 1:
+            # Human countries come from [Settings]/[OtherN]; these fallback
+            # entries are only meaningful for AI houses.
+            if participant < len(players):
                 continue
             lines.append(f'Multi{house}={countries[participant]}')
         lines += ['', '[HouseColors]']
         for house, participant in enumerate(order, multi_offset + 1):
-            if house > multi_offset + 1:
+            # Human colors come from [Settings]/[OtherN].
+            if participant >= len(players):
                 lines.append(f'Multi{house}={colors[participant]}')
         lines += ['', '[HouseHandicaps]']
         difficulty = {
@@ -213,9 +216,11 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
                     lines.append(f'HouseAlly{word}={ally - 1}')
                 lines.append('')
         lines.append('[SpawnLocations]')
-        # MultiN is local to each process: Multi1 is always the local human,
-        # followed by other humans and then AI, like the other house sections.
-        for house, participant in enumerate(order, multi_offset + 1):
+        # SpawnLocations belongs to the shared HouseConfig array. Keep its
+        # numbering stable in every process; unlike [Settings]/[OtherN], it
+        # must not be reordered around the local human.
+        spawn_order = [i for i in combatants]
+        for house, participant in enumerate(spawn_order, 1):
             lines.append(f'Multi{house}={position_by_participant[participant] - 1}')
         lines.append('')
         other = 1

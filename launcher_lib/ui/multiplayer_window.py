@@ -4973,13 +4973,15 @@ class MultiPlayerWindow(QWidget):
                 # HouseCountries
                 lines.append('[HouseCountries]')
                 for house_idx, participant_idx in enumerate(perspective_order[1:], start=2):
-                    lines.append(f'Multi{house_idx}={player_countries[participant_idx]}')
+                    if participant_idx >= total_players:
+                        lines.append(f'Multi{house_idx}={player_countries[participant_idx]}')
                 lines.append('')
 
                 # HouseColors
                 lines.append('[HouseColors]')
                 for house_idx, participant_idx in enumerate(perspective_order[1:], start=2):
-                    lines.append(f'Multi{house_idx}={player_colors[participant_idx]}')
+                    if participant_idx >= total_players:
+                        lines.append(f'Multi{house_idx}={player_colors[participant_idx]}')
                 lines.append('')
 
                 team_groups = {}
