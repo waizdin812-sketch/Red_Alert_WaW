@@ -649,6 +649,27 @@ class GameUpdateMixin:
         had_cn_name = os.path.exists(self.paths.start_game_cn_exe)
         final_name = self.paths.start_game_exe
         tmp_name = final_name + '.tmp'
+        internal_name = '_internal'
+        internal_old_name = '_internal_old'
+        internal_renamed = False
+        if os.path.isdir(internal_old_name):
+            try:
+                rmtree(internal_old_name)
+            except OSError as exc:
+                logging.warning('清理旧启动器依赖目录失败: %s', exc)
+        if os.path.isdir(internal_name):
+            try:
+                os.rename(internal_name, internal_old_name)
+                internal_renamed = True
+            except OSError as exc:
+                logging.warning('重命名启动器依赖目录失败，将继续更新 EXE: %s', exc)
+
+        def restore_internal():
+            if internal_renamed and not os.path.exists(internal_name) and os.path.exists(internal_old_name):
+                try:
+                    os.rename(internal_old_name, internal_name)
+                except OSError as exc:
+                    logging.error('恢复启动器依赖目录失败: %s', exc)
 
         possible_old_names = list(self.paths.possible_old_exe_names)
         for name in possible_old_names:
@@ -676,6 +697,7 @@ class GameUpdateMixin:
             ui.label_13.setText(_translate("MainWindow", "更新启动器失败，可能是由于网络原因，请重启启动器重新更新"))
             if not os.path.exists(tmp_name):
                 os.rename(tmp_name, final_name)
+            restore_internal()
             return
 
         new_exe_path = os.path.join(temp_path, os.path.basename(self.paths.url_run_game))
@@ -685,6 +707,7 @@ class GameUpdateMixin:
             ui.label_13.setText(_translate("MainWindow", "更新启动器失败，可能是由于网络原因，请重启启动器重新更新"))
             if os.path.exists(tmp_name):
                 os.rename(tmp_name, final_name)
+            restore_internal()
             return
 
         if os.path.exists(final_name):
@@ -708,6 +731,7 @@ class GameUpdateMixin:
             ui.label_13.setText(_translate("MainWindow", "检测更新迭代次数失败，可能是由于文件错误，请重启启动器重新更新"))
             if os.path.exists(tmp_name):
                 os.rename(tmp_name, final_name)
+            restore_internal()
             return
 
         for i in range(times):

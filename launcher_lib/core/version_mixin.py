@@ -673,6 +673,9 @@ class VersionMixin:
             self.get_newest_mix(f, self.release_path)
 
         delete_filenames = list(self.paths.legacy_delete_filenames)
+        # A successful launcher update leaves the previous PyInstaller
+        # dependency directory here until the next process starts.
+        delete_filenames.extend(['_internal_old', '_internal.tmp'])
         for name in self.paths.legacy_delete_temp_filenames:
             delete_filenames.append(os.path.join(self.temp_path, name))
         for i in range(15, 19):
@@ -680,7 +683,10 @@ class VersionMixin:
         for name in delete_filenames:
             if os.path.exists(name):
                 try:
-                    os.remove(name)
+                    if os.path.isdir(name):
+                        rmtree(name)
+                    else:
+                        os.remove(name)
                 except Exception as e:
                     logging.error(f'init_game_file delete {name} failed')
                     logging.error(e)
