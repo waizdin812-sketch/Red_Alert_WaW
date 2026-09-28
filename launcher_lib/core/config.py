@@ -347,7 +347,8 @@ class PathConfig:
         # ============================================================
         self.update_filenames = [
             'expandmd94.mix', 'expandmd95.mix', 'expandmd96.mix',
-            'expandmd98.mix', 'expandmd99.mix', 'gamemd.exe', 'langmd.mix'
+            'expandmd98.mix', 'expandmd99.mix', 'gamemd.exe', 'langmd.mix',
+            'stringtable00.csf'
         ]
         # 恢复出厂设置时需要删除的 MIX 编号
         self.factory_reset_mix_ids = ['94', '95', '96', '98', '99']
