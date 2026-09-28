@@ -1190,8 +1190,8 @@ class GameUpdateMixin:
             if not os.path.exists(save_path):
                 with open(save_path, 'w', encoding='utf-8') as f:
                     f.write(input_content + '#' + self._game_update_user_name)
-                QMessageBox.information(self, "认证成功", "请重启启动器以查看是否有最新更新")
                 apply_inner_authenticated_state()
+                QMessageBox.information(self, "认证成功", "您已认证成功，即可查看内测更新。")
             else:
                 with open(save_path, 'r', encoding='utf-8') as f:
                     data = f.readline()
