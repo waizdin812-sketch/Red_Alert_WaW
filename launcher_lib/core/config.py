@@ -350,7 +350,7 @@ class PathConfig:
             'expandmd98.mix', 'expandmd99.mix', 'gamemd.exe', 'langmd.mix'
         ]
         # 恢复出厂设置时需要删除的 MIX 编号
-        self.factory_reset_mix_ids = ['06', '25', '94', '95', '96', '98', '99']
+        self.factory_reset_mix_ids = ['94', '95', '96', '98', '99']
 
         # ============================================================
         # 游戏核心文件（当前目录）

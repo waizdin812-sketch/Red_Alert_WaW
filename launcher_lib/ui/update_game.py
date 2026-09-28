@@ -16,6 +16,54 @@ from launcher_lib.ui.content_page_metrics import (
 )
 
 
+class UpdateProgressBar(QtWidgets.QProgressBar):
+    """Progress track with a percentage centered over the full bar."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setAlignment(QtCore.Qt.AlignCenter)
+        self.setFormat('%p%')
+        self.setTextVisible(True)
+
+    def paintEvent(self, event):
+        painter = QtGui.QPainter(self)
+        bounds = QtCore.QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
+
+        track = QtGui.QLinearGradient(bounds.topLeft(), bounds.bottomLeft())
+        track.setColorAt(0, QtGui.QColor('#303b40'))
+        track.setColorAt(1, QtGui.QColor('#192125'))
+        painter.setPen(QtGui.QPen(QtGui.QColor('#657277'), 1))
+        painter.setBrush(track)
+        painter.drawRect(bounds)
+
+        span = self.maximum() - self.minimum()
+        fraction = max(0.0, min(1.0, (self.value() - self.minimum()) / span)) if span > 0 else 0.0
+        fill = bounds.adjusted(2, 2, -2, -2)
+        fill_width = fill.width() * fraction
+        if fill_width > 0:
+            gradient = QtGui.QLinearGradient(fill.left(), 0, fill.right(), 0)
+            gradient.setColorAt(0, QtGui.QColor('#54d88c'))
+            gradient.setColorAt(0.55, QtGui.QColor('#27b96d'))
+            gradient.setColorAt(1, QtGui.QColor('#14925a'))
+            painter.fillRect(
+                QtCore.QRectF(fill.left(), fill.top(), fill_width, fill.height()),
+                QtGui.QBrush(gradient))
+            if fill_width > 3:
+                painter.setPen(QtGui.QColor(255, 255, 255, 65))
+                painter.drawLine(
+                    QtCore.QPointF(fill.left() + 2, fill.top() + 1),
+                    QtCore.QPointF(fill.left() + fill_width, fill.top() + 1))
+
+        if self.isTextVisible():
+            font = self.font()
+            font.setWeight(QtGui.QFont.DemiBold)
+            painter.setFont(font)
+            painter.setPen(QtGui.QColor(0, 0, 0, 170))
+            painter.drawText(bounds.translated(0, 1), QtCore.Qt.AlignCenter, self.text())
+            painter.setPen(QtGui.QColor('#ffffff'))
+            painter.drawText(bounds, QtCore.Qt.AlignCenter, self.text())
+
+
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         MainWindow.setObjectName("MainWindow")
@@ -90,14 +138,14 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
 "color: rgb(94, 94, 94);")
         self.label_8.setObjectName("label_8")
         self.verticalLayout_5.addWidget(self.label_8)
-        self.progressBar_2 = QtWidgets.QProgressBar(self.tab_3)
-        self.progressBar_2.setMinimumSize(QtCore.QSize(700, 25))
+        self.progressBar_2 = UpdateProgressBar(self.tab_3)
+        self.progressBar_2.setMinimumSize(QtCore.QSize(700, 32))
         font = QtGui.QFont()
         font.setBold(False)
         font.setWeight(50)
         self.progressBar_2.setFont(font)
         self.progressBar_2.setProperty("value", 0)
-        self.progressBar_2.setAlignment(QtCore.Qt.AlignJustify|QtCore.Qt.AlignVCenter)
+        self.progressBar_2.setAlignment(QtCore.Qt.AlignCenter)
         self.progressBar_2.setInvertedAppearance(False)
         self.progressBar_2.setObjectName("progressBar_2")
         self.verticalLayout_5.addWidget(self.progressBar_2)
@@ -163,10 +211,10 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
 "color: rgb(94, 94, 94);")
         self.label_5.setObjectName("label_5")
         self.verticalLayout_3.addWidget(self.label_5)
-        self.progressBar = QtWidgets.QProgressBar(self.tab)
-        self.progressBar.setMinimumSize(QtCore.QSize(700, 25))
+        self.progressBar = UpdateProgressBar(self.tab)
+        self.progressBar.setMinimumSize(QtCore.QSize(700, 32))
         self.progressBar.setProperty("value", 0)
-        self.progressBar.setAlignment(QtCore.Qt.AlignJustify|QtCore.Qt.AlignVCenter)
+        self.progressBar.setAlignment(QtCore.Qt.AlignCenter)
         self.progressBar.setObjectName("progressBar")
         self.verticalLayout_3.addWidget(self.progressBar)
         self.label_10 = QtWidgets.QLabel(self.tab)
@@ -417,6 +465,11 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
         self._embedded_mode = bool(enabled)
         if not self._embedded_mode:
             return
+        for label in (self.label_8, self.label_5):
+            label.setMinimumWidth(0)
+            label.setWordWrap(True)
+            label.setSizePolicy(QtWidgets.QSizePolicy.Ignored,
+                                QtWidgets.QSizePolicy.Preferred)
         # Keep the download and install progress rows width-consistent. The
         # progress layout must consume the available width before the spacer
         # and action button are measured.
@@ -461,7 +514,8 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
             apply_control_metrics(line_edit, metrics, base_height=30,
                                   base_font=11)
         for progress in self._metric_progress:
-            apply_control_metrics(progress, metrics, base_height=25,
+            base_height = 32 if isinstance(progress, UpdateProgressBar) else 25
+            apply_control_metrics(progress, metrics, base_height=base_height,
                                   base_font=10)
             progress.setMinimumWidth(0)
             progress.setSizePolicy(
@@ -589,14 +643,15 @@ class EmbeddedUpdateGameUI(Ui_MainWindow):
         _vl6.addItem(
             QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         _hl14 = QtWidgets.QHBoxLayout()
+        self.horizontalLayout_14 = _hl14
         _vl5 = QtWidgets.QVBoxLayout()
         self.label_8 = QtWidgets.QLabel(self.tab_3)
         self.label_8.setStyleSheet('font: 12pt "微软雅黑"; color: rgb(94, 94, 94);')
         self.label_8.setWordWrap(False)
         self.label_8.setObjectName("label_8")
         _vl5.addWidget(self.label_8)
-        self.progressBar_2 = QtWidgets.QProgressBar(self.tab_3)
-        self.progressBar_2.setMinimumSize(QtCore.QSize(300, 25))
+        self.progressBar_2 = UpdateProgressBar(self.tab_3)
+        self.progressBar_2.setMinimumSize(QtCore.QSize(300, 32))
         self.progressBar_2.setProperty("value", 0)
         self.progressBar_2.setObjectName("progressBar_2")
         _vl5.addWidget(self.progressBar_2)
@@ -658,14 +713,15 @@ class EmbeddedUpdateGameUI(Ui_MainWindow):
         _vl4.addItem(
             QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         _hl10 = QtWidgets.QHBoxLayout()
+        self.horizontalLayout_10 = _hl10
         _vl3 = QtWidgets.QVBoxLayout()
         self.label_5 = QtWidgets.QLabel(self.tab)
         self.label_5.setStyleSheet('font: 12pt "微软雅黑"; color: rgb(94, 94, 94);')
         self.label_5.setWordWrap(False)
         self.label_5.setObjectName("label_5")
         _vl3.addWidget(self.label_5)
-        self.progressBar = QtWidgets.QProgressBar(self.tab)
-        self.progressBar.setMinimumSize(QtCore.QSize(300, 25))
+        self.progressBar = UpdateProgressBar(self.tab)
+        self.progressBar.setMinimumSize(QtCore.QSize(300, 32))
         self.progressBar.setProperty("value", 0)
         self.progressBar.setObjectName("progressBar")
         _vl3.addWidget(self.progressBar)

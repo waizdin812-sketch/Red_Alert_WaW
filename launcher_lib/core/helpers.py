@@ -59,14 +59,13 @@ def save_manifest(temp_path, all_names, version):
     manifest = {}
     for name in all_names:
         # 版本 manifest 必须来自缓存原文件，不能读取可能已经被补丁修改的根目录。
-        candidates = (os.path.join(temp_path, name),
-                      os.path.join(temp_path, f'{name}_{version}'))
-        for cached_file in candidates:
-            if os.path.exists(cached_file) and os.path.isfile(cached_file):
-                sha = file_sha256(cached_file)
-                if sha:
-                    manifest[name] = sha
-                break
+        cached_file = os.path.join(temp_path, f'{name}_{version}')
+        if not os.path.isfile(cached_file):
+            raise IOError(f'安装清单缺少文件: {cached_file}')
+        sha = file_sha256(cached_file)
+        if not sha:
+            raise IOError(f'无法校验安装文件: {cached_file}')
+        manifest[name] = sha
     
     manifest_path = os.path.join(temp_path, MANIFEST_FILENAME)
     try:
@@ -78,6 +77,7 @@ def save_manifest(temp_path, all_names, version):
     except Exception as e:
         log_error(f'[helpers.py] save_manifest: 写入失败 - {e}')
         logging.error(f'save_manifest 写入失败: {e}')
+        raise
 
 
 def ensure_base_manifest(base_list_path, base_dir, manifest_dir):

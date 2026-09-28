@@ -7,6 +7,7 @@ import os
 import re
 import sys
 import logging
+import json
 import subprocess
 import traceback
 
@@ -33,6 +34,43 @@ _translate = QtCore.QCoreApplication.translate
 
 class VersionMixin:
     """版本控制与更新相关方法的 Mixin"""
+
+    def _has_incomplete_current_install(self, version):
+        manifest_path = os.path.join(self.paths.release_dir, 'manifest.json')
+        list_path = os.path.join(self.paths.release_dir, self.paths.update_list_filename)
+        if not os.path.isfile(list_path):
+            return False
+        try:
+            release_version_path = os.path.join(self.paths.release_dir, self.paths.version_filename)
+            if not os.path.isfile(release_version_path):
+                return False
+            with open(release_version_path, encoding='utf-8') as stream:
+                if stream.read().strip() != version:
+                    return False
+            with open(list_path, encoding='utf-8') as stream:
+                expected = {parts[0]: int(parts[1]) for line in stream
+                            if len(parts := line.strip().split()) == 2}
+            if not expected:
+                return False
+            missing = []
+            if os.path.isfile(manifest_path):
+                with open(manifest_path, encoding='utf-8') as stream:
+                    manifest = json.load(stream)
+                if manifest.get('version') == version:
+                    files = manifest.get('files', {})
+                    missing = [name for name in expected if name not in files]
+            for name, size in expected.items():
+                final_path = os.path.join(self.paths.release_dir, f'{name}_{version}')
+                part_path = final_path + '.part'
+                if (os.path.isfile(part_path) and
+                        (not os.path.isfile(final_path) or os.path.getsize(final_path) != size)):
+                    missing.append(name)
+            if missing:
+                logging.warning('当前版本安装文件不完整: %s', ', '.join(set(missing)))
+            return bool(missing)
+        except (OSError, ValueError, TypeError, AttributeError) as exc:
+            logging.warning('无法检查当前版本安装清单: %s', exc)
+            return False
 
     @staticmethod
     def _parse_version(version):
@@ -764,6 +802,11 @@ class VersionMixin:
             current_version = self.read_file(self.paths.version_filename, single=True)
         current_version = current_version.strip('\n')
         self.current_version = current_version
+        if self.first_run == '0' and self._has_incomplete_current_install(current_version):
+            self.first_run = '1'
+            with open(self.paths.first_run_cc, 'w') as stream:
+                stream.write('1')
+            self.ui.pushButton_singleplayer.setText(_translate("MainWindow", "安装游戏"))
         log_info(f'[version_mixin.py] VersionMixin._init_version_and_resolution: 当前版本 = {self.current_version}')
         self.ui.label_78.setText(_translate(
             "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))

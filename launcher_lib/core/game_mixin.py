@@ -1184,8 +1184,9 @@ class GameMixin:
                 name = f'expandmd{mix}.mix'
                 if os.path.exists(name):
                     os.remove(name)
-            if os.path.exists(self.paths.langfile):
-                os.remove(self.paths.langfile)
+            for name in (self.paths.langfile, self.paths.gamemd_exe):
+                if os.path.exists(name):
+                    os.remove(name)
 
             with open(self.paths.first_run_cc, 'w') as f:
                 f.write('1')

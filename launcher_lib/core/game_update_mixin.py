@@ -224,7 +224,7 @@ class GameUpdateMixin:
 
     async def _game_update_download(
         self, url, session, semaphore, chunk_size=1 << 18,
-        basepath=None, prog_type=2, version=None,
+        basepath=None, prog_type=2, version=None, expected_size=None,
     ):
         import asyncio
         async with semaphore:
@@ -241,11 +241,16 @@ class GameUpdateMixin:
             final_filename = filename
             part_filename = filename + '.part'
             existing_size = 0
-            if os.path.exists(final_filename):
+            if os.path.exists(final_filename) and (expected_size is None or os.path.getsize(final_filename) == expected_size):
                 logging.info('already downloaded %s', name)
                 return final_filename, ('cached', ())
             if os.path.exists(part_filename):
                 existing_size = os.path.getsize(part_filename)
+                if expected_size is not None and existing_size == expected_size:
+                    os.replace(part_filename, final_filename)
+                    return final_filename, ('cached', ())
+                if expected_size is not None and existing_size > expected_size:
+                    existing_size = 0
                 if existing_size > 0:
                     headers['Range'] = f'bytes={existing_size}-'
 
@@ -258,24 +263,30 @@ class GameUpdateMixin:
                     logging.error("skip %s: invalid content-type %s", url, content_type)
                     return None
 
+                ui = self.update_game_ui
                 skip_bytes = 0
                 if response.status == 206:
+                    content_range = response.headers.get('Content-Range', '')
+                    if not content_range.startswith(f'bytes {existing_size}-'):
+                        raise IOError(f'{name}: invalid Content-Range {content_range}')
                     file_mode = 'ab'
-                    self._game_update_temp_chunk += existing_size
                 elif existing_size > 0:
                     # 服务器忽略 Range 时返回完整响应。丢弃本地已有长度，
                     # 避免把完整文件重复追加到 .part 尾部。
                     file_mode = 'ab'
                     skip_bytes = existing_size
                     existing_size = 0
+                    status_label = ui.label_8 if prog_type == 2 else ui.label_5
+                    status_label.setText('正在恢复下载，请稍候...')
+                    QApplication.processEvents()
                 else:
                     file_mode = 'wb'
                     existing_size = 0
 
                 last_ui_update = time.monotonic()
-                ui = self.update_game_ui
                 with open(part_filename, file_mode) as file:
                     remaining_skip = skip_bytes
+                    last_skip_update = time.monotonic()
                     while True:
                         if self._game_update_cancel_requested:
                             logging.info('download cancelled: %s', name)
@@ -286,9 +297,14 @@ class GameUpdateMixin:
                         if remaining_skip:
                             if len(chunk) <= remaining_skip:
                                 remaining_skip -= len(chunk)
+                                now = time.monotonic()
+                                if now - last_skip_update >= 0.3:
+                                    QApplication.processEvents()
+                                    last_skip_update = now
                                 continue
                             chunk = chunk[remaining_skip:]
                             remaining_skip = 0
+                            status_label.setText('正在下载文件...')
                         self._game_update_temp_chunk += len(chunk)
                         file.write(chunk)
                         now = time.monotonic()
@@ -305,42 +321,73 @@ class GameUpdateMixin:
                             last_ui_update = now
             if skip_bytes:
                 logging.info('server ignored Range for %s; resumed by discarding %d bytes', name, skip_bytes)
+            actual_size = os.path.getsize(part_filename)
+            if expected_size is not None and actual_size != expected_size:
+                raise IOError(f'{name}: downloaded {actual_size} bytes, expected {expected_size}')
             os.replace(part_filename, final_filename)
             logging.info('done %s', name)
             return final_filename, (response.status, tuple(response.headers.items()))
 
-    def _game_update_downloading_files(self, urls, basepath, version, prog_type=2):
+    def _game_update_downloading_files(self, urls, basepath, version, prog_type=2, expected_sizes=None):
         import asyncio
         if not urls:
             return
+        expected_sizes = expected_sizes or {}
+        mirrors = {}
+        for url in urls:
+            mirrors.setdefault(url.rsplit('/', 1)[-1], []).append(url)
+        self._game_update_temp_chunk = 0
+        for name in mirrors:
+            expected = expected_sizes.get(name)
+            part_path = os.path.join(basepath, f'{name}_{version}.part')
+            if expected is not None and os.path.isfile(part_path):
+                size = os.path.getsize(part_path)
+                if size <= expected:
+                    self._game_update_temp_chunk += size
+        progress = int((self._game_update_has_size + self._game_update_temp_chunk)
+                       / max(self._game_update_all_size, 1) * _DOWNLOAD_PROGRESS_END)
+        bar = self.update_game_ui.progressBar_2 if prog_type == 2 else self.update_game_ui.progressBar
+        bar.setProperty('value', progress)
+        QApplication.processEvents()
         self._game_update_downloading = True
         self._game_update_cancel_requested = False
 
         async def _run_downloads():
-            from aiohttp import ClientSession
-            async with ClientSession() as session:
+            from aiohttp import ClientSession, ClientTimeout
+            async with ClientSession(timeout=ClientTimeout(connect=15, sock_read=45)) as session:
                 semaphore = asyncio.Semaphore(5)
-                tasks = [
-                    self._game_update_download(
-                        url, session, semaphore,
-                        chunk_size=1 << 18,
-                        basepath=basepath, prog_type=prog_type, version=version,
-                    )
-                    for url in urls
-                ]
+                async def download_with_mirrors(name, addresses):
+                    last_error = None
+                    for url in addresses:
+                        try:
+                            result = await self._game_update_download(
+                                url, session, semaphore, chunk_size=1 << 18,
+                                basepath=basepath, prog_type=prog_type, version=version,
+                                expected_size=expected_sizes.get(name),
+                            )
+                            if result is not None:
+                                return result
+                            last_error = IOError(f'{name}: mirror returned no file: {url}')
+                        except asyncio.CancelledError:
+                            raise
+                        except Exception as exc:
+                            last_error = exc
+                            logging.warning('download mirror failed %s: %s', url, exc)
+                    raise last_error or IOError(f'{name}: no download address')
+
+                tasks = [download_with_mirrors(name, addresses) for name, addresses in mirrors.items()]
                 results = await asyncio.gather(*tasks, return_exceptions=True)
             failed = []
-            for url, result in zip(urls, results):
+            for name, result in zip(mirrors, results):
                 if isinstance(result, asyncio.CancelledError):
-                    logging.info('下载已取消: %s', url)
+                    failed.append(name)
                 elif isinstance(result, Exception):
-                    logging.error('下载失败 %s: %s', url, result)
-                    failed.append(url.split('/')[-1])
+                    logging.error('下载失败 %s: %s', name, result)
+                    failed.append(name)
                 elif result is None:
-                    logging.error('下载跳过（HTTP错误或无效内容）: %s', url)
-                    failed.append(url.split('/')[-1])
+                    failed.append(name)
             if failed:
-                logging.warning('以下文件下载失败: %s', ', '.join(failed))
+                raise IOError('下载未完成: ' + ', '.join(failed))
             return results
 
         try:
@@ -382,6 +429,7 @@ class GameUpdateMixin:
         all_names = []
         self._game_update_all_size = 0
         self._game_update_has_size = 0
+        self._game_update_expected_sizes = {}
         for line in data_lines:
             n, s = line.split(' ')
             try:
@@ -392,6 +440,7 @@ class GameUpdateMixin:
                 continue
             self._game_update_all_size += s
             all_names.append(n)
+            self._game_update_expected_sizes[n] = s
             cached_file = os.path.join(temp_path, n + '_' + version)
             if os.path.exists(cached_file):
                 stats = os.stat(cached_file)
@@ -404,6 +453,19 @@ class GameUpdateMixin:
                     logging.warning('无法删除尺寸不匹配的缓存文件: %s', cached_file)
             names.append(n)
         return all_names, names
+
+    @staticmethod
+    def _game_update_check_files(all_names, expected_sizes, temp_path, version):
+        if not all_names:
+            raise IOError('更新清单为空')
+        incomplete = []
+        for name in all_names:
+            path = os.path.join(temp_path, f'{name}_{version}')
+            expected = expected_sizes.get(name)
+            if expected is None or not os.path.isfile(path) or os.path.getsize(path) != expected:
+                incomplete.append(name)
+        if incomplete:
+            raise IOError('文件未下载完整: ' + ', '.join(incomplete))
 
     def _game_update_install_files(self, all_names, temp_path, version, progress_bar, status_label, copy_func=None):
         if copy_func is None:
@@ -421,7 +483,9 @@ class GameUpdateMixin:
                 copy_func(src_file, n)
                 copyfile_force(src_file, os.path.join(temp_path, n))
             elif '.zip' in n:
-                if zipfile.is_zipfile(src_file):
+                if not zipfile.is_zipfile(src_file):
+                    raise IOError(f'无效的压缩文件: {n}')
+                else:
                     fz = zipfile.ZipFile(src_file, 'r')
                     for file in fz.namelist():
                         try:
@@ -463,10 +527,7 @@ class GameUpdateMixin:
 
         progress_bar.setProperty("value", 100)
         QApplication.processEvents()
-        try:
-            save_manifest(temp_path, all_names, version)
-        except Exception as e:
-            logging.error(f'生成文件清单失败: {e}')
+        save_manifest(temp_path, all_names, version)
 
     def _game_update_remove_extra(self, all_names, temp_path, version):
         exists_files = os.listdir(temp_path)
@@ -810,7 +871,10 @@ class GameUpdateMixin:
                     urls.append(address + n)
         ui.pushButton_3.setDisabled(True)
         try:
-            self._game_update_downloading_files(urls, temp_path, newest_version, prog_type=2)
+            self._game_update_downloading_files(urls, temp_path, newest_version, prog_type=2,
+                                                expected_sizes=self._game_update_expected_sizes)
+            self._game_update_check_files(all_names, self._game_update_expected_sizes,
+                                          temp_path, newest_version)
             ui.progressBar_2.setProperty("value", _DOWNLOAD_PROGRESS_END)
             QApplication.processEvents()
             self._game_update_install_files(
@@ -848,8 +912,12 @@ class GameUpdateMixin:
             self.user_config.save_if_dirty()
             logging.info('写入release history version成功')
             self.release_version_history = self.newest_version
-        except Exception:
-            logging.error('网络未连接或不稳定，请稍后再试...')
+        except Exception as exc:
+            logging.exception('首次下载失败')
+            QMessageBox.warning(self, "下载未完成", f"游戏文件尚未下载完整，请重试。\n{exc}")
+            ui.label_8.close()
+            ui.progressBar_2.close()
+            ui.pushButton_3.setDisabled(False)
 
     def update_games_offical(self, version):
         log_info(f'[game_update_mixin.py] 开始正式版更新 version={version}', force=True)
@@ -879,7 +947,10 @@ class GameUpdateMixin:
         ui.pushButton.setDisabled(True)
         stage = 'download'
         try:
-            self._game_update_downloading_files(urls, temp_path, version, prog_type=1)
+            self._game_update_downloading_files(urls, temp_path, version, prog_type=1,
+                                                expected_sizes=self._game_update_expected_sizes)
+            self._game_update_check_files(all_names, self._game_update_expected_sizes,
+                                          temp_path, version)
             ui.progressBar.setProperty("value", _DOWNLOAD_PROGRESS_END)
             QApplication.processEvents()
             stage = 'unzip'
@@ -907,9 +978,10 @@ class GameUpdateMixin:
                 os.path.join(self.paths.release_dir, self.paths.version_filename),
                 self.paths.version_filename)
             return True
-        except Exception:
+        except Exception as exc:
             if stage == 'download':
-                QMessageBox.information(self, "网络无法连接", self._NETWORK_ERROR_MSG)
+                logging.exception('正式版游戏下载未完成')
+                QMessageBox.warning(self, "下载未完成", f"游戏文件尚未下载完整，请重试。\n{exc}")
             elif stage == 'unzip':
                 QMessageBox.information(self, "解压失败", self._UNZIP_ERROR_MSG)
             else:
@@ -974,6 +1046,7 @@ class GameUpdateMixin:
 
         names = []
         all_names = []
+        expected_sizes = {}
         self._game_update_all_size = 0
         self._game_update_has_size = 0
         for n in names_keys:
@@ -984,6 +1057,7 @@ class GameUpdateMixin:
                 continue
             self._game_update_all_size += s
             all_names.append(n)
+            expected_sizes[n] = s
             cached = os.path.join(temp_path, n + '_' + self.newest_version)
             if os.path.exists(cached):
                 if os.stat(cached).st_size == s:
@@ -1002,7 +1076,10 @@ class GameUpdateMixin:
 
         stage = 'download'
         try:
-            self._game_update_downloading_files(urls, temp_path, self.newest_version, prog_type=1)
+            self._game_update_downloading_files(urls, temp_path, self.newest_version, prog_type=1,
+                                                expected_sizes=expected_sizes)
+            self._game_update_check_files(all_names, expected_sizes,
+                                          temp_path, self.newest_version)
             ui.progressBar.setProperty("value", _DOWNLOAD_PROGRESS_END)
             QApplication.processEvents()
             stage = 'unzip'
@@ -1054,9 +1131,10 @@ class GameUpdateMixin:
                 self.user_config.set('release_version_history', self.newest_version)
             self.user_config.save_if_dirty()
             return True
-        except Exception:
+        except Exception as exc:
             if stage == 'download':
-                QMessageBox.information(self, "网络无法连接", self._NETWORK_ERROR_MSG)
+                logging.exception('测试版游戏下载未完成')
+                QMessageBox.warning(self, "下载未完成", f"游戏文件尚未下载完整，请重试。\n{exc}")
             elif stage == 'unzip':
                 QMessageBox.information(self, "解压失败", self._UNZIP_ERROR_MSG)
             else:
