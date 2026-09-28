@@ -30,14 +30,14 @@ class BubbleWidget(QtWidgets.QWidget):
         self._text_color = QtGui.QColor('#2f3640')
         self._border_color = QtGui.QColor('#aeb5bf')
         self._border_width = 1
-        self._radius = 16
-        self._padding = 14
-        self._tail_size = 16          # 三角尾巴的宽度
+        self._radius = 14
+        self._padding = 12
+        self._tail_size = 14          # 三角尾巴的宽度
         self._tail_on_right = False   # 尾巴朝向：False=朝左（看板娘在左边），True=朝右
 
         # ---------- 文字 ----------
         self._text = ''
-        self._font = QtGui.QFont('微软雅黑', 15)
+        self._font = QtGui.QFont('微软雅黑', 13)
         self._metrics = None
         self._image_path = None       # 可选的图片路径
         self._cached_doc = None       # 缓存的 QTextDocument，避免 paintEvent 中重复创建
@@ -176,10 +176,10 @@ class BubbleWidget(QtWidgets.QWidget):
         if self._metrics == metrics and self._cached_doc is not None:
             return
         self._metrics = metrics
-        for name, baseline in (('_border_width', 1), ('_radius', 16),
-                               ('_padding', 14), ('_tail_size', 16)):
+        for name, baseline in (('_border_width', 1), ('_radius', 14),
+                               ('_padding', 12), ('_tail_size', 14)):
             setattr(self, name, metrics.scaled_size(baseline))
-        self._font.setPointSizeF(metrics.scaled_font(15))
+        self._font.setPointSizeF(metrics.scaled_font(13))
         self._cached_doc = None
         self._cached_path = None
         self._recalc_size()
@@ -214,12 +214,12 @@ class BubbleWidget(QtWidgets.QWidget):
                             width = width or image.width()
                             height = height or image.height()
                         if width > 0 and height > 0:
-                            factor = min(metrics.scale.scale_factor,
-                                         metrics.scaled_size(300) / width)
+                            factor = min(metrics.scale.scale_factor * 0.8,
+                                         metrics.scaled_size(240) / width)
                             fmt.setWidth(width * factor)
                             fmt.setHeight(height * factor)
                     elif fmt.fontPointSize() > 0:
-                        fmt.setFontPointSize(metrics.scaled_font(fmt.fontPointSize()))
+                        fmt.setFontPointSize(metrics.scaled_font(fmt.fontPointSize() * 0.85))
                     cursor = QtGui.QTextCursor(doc)
                     cursor.setPosition(fragment.position())
                     cursor.setPosition(fragment.position() + fragment.length(),
@@ -228,7 +228,7 @@ class BubbleWidget(QtWidgets.QWidget):
                 iterator += 1
             block = block.next()
         doc.setDocumentMargin(metrics.scaled_spacing(4))
-        doc.setTextWidth(metrics.scaled_size(300))
+        doc.setTextWidth(metrics.scaled_size(260))
         return doc
 
     def _recalc_size(self):

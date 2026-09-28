@@ -24,7 +24,7 @@ def test_bubble_scales_rich_text_and_image_without_compounding(tmp_path, embedde
     baseline = None
     for factor in (1, 0.5, 1.5, 1, 1):
         bubble.apply_visual_metrics(ThemeMetrics(VisualScale(1600 / 1.5 * factor)))
-        assert bubble._font.pointSizeF() == pytest.approx(15 * factor)
+        assert bubble._font.pointSizeF() == pytest.approx(13 * factor)
         assert bubble._text == original
         doc = bubble._cached_doc
         block = doc.begin()
@@ -39,8 +39,8 @@ def test_bubble_scales_rich_text_and_image_without_compounding(tmp_path, embedde
                     sizes.append(fmt.fontPointSize())
                 iterator += 1
             block = block.next()
-        assert images == [(120 * factor, 60 * factor)]
-        assert 18 * factor in sizes
+        assert images == [(96 * factor, 48 * factor)]
+        assert 18 * 0.85 * factor in sizes
         if factor == 1:
             baseline = baseline or bubble.size()
             assert bubble.size() == baseline
