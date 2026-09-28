@@ -5,6 +5,7 @@
 使游戏更新界面直接嵌入主窗口 tab 中，而非弹出独立对话框。
 """
 import os
+import filecmp
 import re
 import time
 import zipfile
@@ -467,9 +468,17 @@ class GameUpdateMixin:
         if incomplete:
             raise IOError('文件未下载完整: ' + ', '.join(incomplete))
 
+    @staticmethod
+    def _game_update_is_updated_music_mix(source, destination):
+        if os.path.normcase(os.path.normpath(destination)) != os.path.normcase('expandmd93.mix'):
+            return False
+        return not os.path.isfile(destination) or not filecmp.cmp(source, destination, shallow=False)
+
     def _game_update_install_files(self, all_names, temp_path, version, progress_bar, status_label, copy_func=None):
         if copy_func is None:
             copy_func = copyfile_force
+        music_mix_updated = False
+
         flag = []
         total = len(all_names) + 1
         index = 0
@@ -480,6 +489,7 @@ class GameUpdateMixin:
         for n in all_names:
             src_file = os.path.join(temp_path, f"{n}_{version}")
             if '.mix' in n and '_' not in n:
+                music_mix_updated |= self._game_update_is_updated_music_mix(src_file, n)
                 copy_func(src_file, n)
                 copyfile_force(src_file, os.path.join(temp_path, n))
             elif '.zip' in n:
@@ -500,6 +510,7 @@ class GameUpdateMixin:
                                 os.makedirs(parent_dir)
                             with open(new_path, 'wb') as f:
                                 f.write(fz.read(file))
+                            music_mix_updated |= self._game_update_is_updated_music_mix(new_path, decoded_name)
                             copy_func(new_path, decoded_name)
                         else:
                             if not os.path.exists(new_path):
@@ -523,11 +534,15 @@ class GameUpdateMixin:
             for f in flag:
                 mergeFile(temp_path, f, version)
                 new_name = f'{f}.mix'
+                music_mix_updated |= self._game_update_is_updated_music_mix(
+                    os.path.join(temp_path, new_name), new_name)
                 copy_func(os.path.join(temp_path, new_name), new_name)
 
         progress_bar.setProperty("value", 100)
         QApplication.processEvents()
         save_manifest(temp_path, all_names, version)
+        if music_mix_updated:
+            self._enable_music_after_mix_update()
 
     def _game_update_remove_extra(self, all_names, temp_path, version):
         exists_files = os.listdir(temp_path)
@@ -593,9 +608,15 @@ class GameUpdateMixin:
 
     def _game_update_download_single(self, cversion):
         """下载单个版本的增量补丁文件"""
+        music_mix_updated = False
+
         def place_file(base_path, name):
+            nonlocal music_mix_updated
             if '.' in name:
-                move(f'{base_path}/{name}', name)
+                source = os.path.join(base_path, name)
+                changed_music_mix = self._game_update_is_updated_music_mix(source, name)
+                move(source, name)
+                music_mix_updated |= changed_music_mix
             else:
                 names = os.listdir(os.path.join(base_path, name))
                 if not os.path.exists(name):
@@ -650,6 +671,8 @@ class GameUpdateMixin:
         self._game_update_process_list_file(temp_dir, cversion, 'delete.list', self._game_update_handle_delete)
         self._game_update_process_list_file(temp_dir, cversion, 'rename.list', self._game_update_handle_rename)
         self._game_update_process_list_file(temp_dir, cversion, 'move.list', self._game_update_handle_move)
+        if music_mix_updated:
+            self._enable_music_after_mix_update()
         try:
             os.remove(zip_path)
         except Exception:

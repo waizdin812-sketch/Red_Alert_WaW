@@ -381,6 +381,27 @@ class MusicMixin:
         self.user_config.set('music_state', self.music_state)
         self.user_config.save_if_dirty()
 
+    def _enable_music_after_mix_update(self):
+        self.music_state = 1
+        self._persist_music_state()
+        self.ui.pushButton_52.setText(_translate("MainWindow", "关闭音乐"))
+        play_button = getattr(self, '_music_play_button', None)
+        if play_button is not None:
+            play_button.setText('⏸')
+        if getattr(self, '_game_music_active', False):
+            self._game_music_user_enabled = True
+        if getattr(self, '_today_recommendation_loaded', False):
+            QtCore.QTimer.singleShot(0, self._refresh_music_after_mix_update)
+
+    def _refresh_music_after_mix_update(self):
+        try:
+            tracks = self._replace_today_music_playlist()
+            if (tracks and getattr(self, '_music_autoplay_ready', False)
+                    and not getattr(self, '_game_music_active', False)):
+                self.player.play()
+        except Exception:
+            logging.exception('更新 expandmd93.mix 后刷新音乐播放列表失败')
+
     def _discover_today_music_files(self):
         """Return paths for the expandmd93 archive playlist or its fallback."""
         # Call through the mixin for lightweight compatibility harnesses that
