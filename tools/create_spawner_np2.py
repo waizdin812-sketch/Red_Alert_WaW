@@ -5,9 +5,9 @@ import struct
 import pefile
 
 
-SOURCE = Path('CnCNet-Spawner.dll')
+SOURCE = Path('CnCNet-Spawner.ddll')
 OUTPUT = Path('CnCNet-Spawner-NP2.dll')
-TARGET = 0x006BD7DC
+TARGETS = {0x006BD7DC}
 
 shutil.copy2(SOURCE, OUTPUT)
 pe = pefile.PE(str(OUTPUT), fast_load=False)
@@ -19,8 +19,10 @@ for section in pe.sections:
     raw = bytearray(section.get_data())
     for offset in range(0, len(raw) - 11, 4):
         address, size, name_ptr = struct.unpack_from('<III', raw, offset)
-        if address == TARGET:
+        if address in TARGETS:
             record = raw[offset:offset + 16]
+            # Remove the record entirely. A zero-length entry is still
+            # dispatched by Syringe and breaks the game's bootstrap MIX path.
             raw[offset:offset + 16] = b'\x00' * 16
             file_offset = section.PointerToRawData + offset
             changed.append((file_offset, address, size, name_ptr, record))
@@ -33,5 +35,5 @@ if len(changed) != 1:
 
 print(f'created {OUTPUT}')
 for file_offset, address, size, name_ptr, record in changed:
-    print(f'disabled .syhks00 record at file offset 0x{file_offset:X}: '
+    print(f'removed .syhks00 record at file offset 0x{file_offset:X}: '
           f'target=0x{address:08X}, size={size}, name_ptr=0x{name_ptr:08X}')
