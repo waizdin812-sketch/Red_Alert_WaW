@@ -113,7 +113,7 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QMessageBox, QWidget,
                              QHBoxLayout, QVBoxLayout, QPushButton, QLabel,
-                             QStackedWidget, QDialog, QProgressBar, QSplashScreen)
+                             QStackedWidget, QDialog, QProgressBar)
 try:
     from PyQt5.QtWebEngineWidgets import QWebEngineView
 except ImportError:  # Optional dependency; UI scaling tests do not need WebEngine.
@@ -182,33 +182,6 @@ def sidebar_visual_sizes(logical_screen_height, logical_dpi):
     # screen-height proportion as the 18pt/96-DPI baseline.
     point_size = 18 * scale_factor * 96 / dpi
     return max(1, round(SIDEBAR_BUTTON_BASE_HEIGHT * scale_factor)), point_size
-
-
-def _create_startup_splash(window):
-    logo = QtGui.QPixmap(os.path.join(window.realpath, 'image', 'round.png'))
-    if logo.isNull():
-        return None
-    splash_image = QtGui.QPixmap(window.size())
-    splash_image.fill(QtGui.QColor('#181819'))
-    painter = QtGui.QPainter(splash_image)
-    image = logo.scaled(
-        min(window.width() // 2, window.height()),
-        window.height() - 40,
-        Qt.KeepAspectRatio,
-        Qt.SmoothTransformation,
-    )
-    painter.drawPixmap(
-        (window.width() - image.width()) // 2,
-        (window.height() - image.height()) // 2,
-        image,
-    )
-    painter.end()
-    splash = QSplashScreen(
-        splash_image, Qt.SplashScreen | Qt.WindowStaysOnTopHint)
-    splash.move(window.pos())
-    splash.show()
-    splash.repaint()
-    return splash
 
 
 @dataclass(frozen=True)
@@ -624,7 +597,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._post_show_started = True
         self._sidebar_screen_changed(self.screen(), refresh=False)
         self._initialize_first_show_geometry()
-        self._finish_startup_splash()
         self._schedule_startup_playback()
         QtCore.QTimer.singleShot(
             0, lambda: self._ensure_today_recommendation_loaded(source='preload'))
@@ -633,12 +605,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         QtCore.QTimer.singleShot(
             160, lambda: self._ensure_game_help_loaded(source='preload'))
         self._start_deferred_mix_loading()
-
-    def _finish_startup_splash(self):
-        splash = getattr(self, '_startup_splash', None)
-        if splash is not None:
-            splash.finish(self)
-            self._startup_splash = None
 
     def _initialize_first_show_geometry(self):
         """Run the complete resize pipeline once after the first real show."""
@@ -2450,17 +2416,18 @@ if __name__ == '__main__':
     QApplication.setAttribute(QtCore.Qt.AA_UseHighDpiPixmaps, True)
 
     app = QApplication(sys.argv)
-    splash = None
     try:
         paths = PathConfig()
         window = Window(paths=paths)
-        splash = _create_startup_splash(window)
-        window._startup_splash = splash
+        window.setWindowOpacity(0.0)
         show_started_at = time.perf_counter()
         window.show()
         window._timings['show_call'] = time.perf_counter() - show_started_at
-        QtCore.QTimer.singleShot(2000, window._finish_startup_splash)
         app.processEvents()
+        if not getattr(window, '_first_paint_recorded', False):
+            window.repaint()
+            app.processEvents()
+        window.setWindowOpacity(1.0)
         shown_at = time.time()
         window._timings['total_to_show'] = time.perf_counter() - _launch_perf_start
         if _frozen_process_start_time is not None:
@@ -2470,8 +2437,6 @@ if __name__ == '__main__':
         window.print_timing_stats()
         sys.exit(app.exec_())
     except Exception as e:
-        if splash is not None:
-            splash.close()
         error_text = traceback.format_exc()
         sys.stderr.write(error_text)
         sys.stderr.flush()
