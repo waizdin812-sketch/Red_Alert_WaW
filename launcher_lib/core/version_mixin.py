@@ -564,6 +564,8 @@ class VersionMixin:
                 # 先切换到 tab，显示"正在获取"提示
                 if hasattr(self, '_game_update_tab_index'):
                     self.ui.tabWidget.setCurrentIndex(self._game_update_tab_index)
+                    if self.first_run == '1' and self.update_game_ui is not None:
+                        self.update_game_ui.tabWidget.setCurrentIndex(0)
                 return
             self._show_update_window()
         except Exception as e:

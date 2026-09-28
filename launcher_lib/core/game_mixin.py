@@ -205,6 +205,10 @@ class GameMixin:
 
     def button4(self):
         # 多人联机
+        if getattr(self, 'first_run', '0') == '1':
+            QMessageBox.information(self, '提示', '游戏数据不完整，请先安装游戏。')
+            self.update_game()
+            return
         self.sound_play()
         logging.critical('[TRACE] button4: opening multiplayer page')
         # If the user navigates away while an update check is still running,
@@ -217,6 +221,8 @@ class GameMixin:
         # the async n2n connection has not completed yet.
         if getattr(self, '_multiplayer_window', None) is None:
             self.start_game()
+            if getattr(self, '_multiplayer_window', None) is None:
+                return
         self.ui.tabWidget.setCurrentIndex(3)
         # The page is often constructed while its tab is still hidden.  In
         # that state the scroll area's viewport has a stale/zero width, so
@@ -290,6 +296,10 @@ class GameMixin:
         log_info('[game_mixin.py] GameMixin.start_game: 嵌入多人联机大厅', force=True)
         logging.critical('[TRACE] start_game entered')
         try:
+            if getattr(self, 'first_run', '0') == '1':
+                QMessageBox.information(self, '提示', '游戏数据不完整，请先安装游戏。')
+                self.update_game()
+                return
             logging.critical('[TRACE] start_game before _ensure_mix_data_ready')
             if not self._ensure_mix_data_ready():
                 QMessageBox.information(self, '提示', '游戏数据不完整，请先安装游戏。')
@@ -300,11 +310,6 @@ class GameMixin:
             if is_contain_chinese_space(self.realpath):
                 QMessageBox.critical(
                     self, "运行错误", f"请将世界战火放置在不含中文的路径下。当前路径: {self.realpath}")
-                return
-            # 检查是否第一次运行（未安装游戏）
-            if self.first_run == '1':
-                logging.critical('[TRACE] start_game: first_run=1, redirecting to update_game')
-                self.update_game()
                 return
             # 获取虚拟IP（未连接时为 None，大厅仍可显示但按钮禁用）
             logging.critical('[TRACE] start_game before _resolve_n2n_ip_for_multiplayer')
