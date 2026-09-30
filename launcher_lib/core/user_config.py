@@ -101,7 +101,7 @@ _DEFAULTS = {
     'user_profiles_cache': {},
 
     # ---- gamemd.exe 补丁选择 ----
-    'patch_list': ['jump', 'fix_rng'],    # 启动前按名称选择要写入 gamemd.exe 的补丁
+    'patch_list': ['jump', 'fix_rng', 'ini_auto_loading'],    # 启动前按名称选择要写入 gamemd.exe 的补丁
     'stretch_background_max_size': 1000000,  # StretchBackgroundLabel 最大尺寸上限
 
     # ---- WIKI 同步（编辑者侧 Gitee 令牌，用户名写死在 config）----
