@@ -337,10 +337,29 @@ class RecordMetricsWatcher(QtCore.QObject):
         super().__init__(page)
         self.page = page
         self._busy = False
+        self._layout_check_pending = False
         for widget in (page._record_page, page._score_display_widget,
                        page.loss_box._content_widget, page.kill_box._content_widget,
                        page._profile_widget):
             widget.installEventFilter(self)
+
+    def _run_layout_check(self):
+        """Coalesced: re-measure only when a row still lacks its font baseline."""
+        self._layout_check_pending = False
+        if self._busy:
+            return
+        metrics = getattr(self.page, '_theme_metrics', None)
+        if metrics is None:
+            return
+        labels = self.page._record_page.findChildren(QtWidgets.QLabel)
+        if not any(label.property('recordFontBaseline') is None for label in labels):
+            return
+        self._busy = True
+        try:
+            apply_record_metrics(self.page, metrics)
+            layout_record_dashboard(self.page, self.page.size())
+        finally:
+            self._busy = False
 
     def eventFilter(self, watched, event):
         if (watched is self.page._profile_widget
@@ -350,17 +369,12 @@ class RecordMetricsWatcher(QtCore.QObject):
                 layout_record_dashboard(self.page, self.page.size())
             finally:
                 self._busy = False
-        if event.type() == QtCore.QEvent.LayoutRequest and not self._busy:
-            metrics = getattr(self.page, '_theme_metrics', None)
-            if metrics is not None and any(
-                    label.property('recordFontBaseline') is None
-                    for label in watched.findChildren(QtWidgets.QLabel)):
-                self._busy = True
-                try:
-                    apply_record_metrics(self.page, metrics)
-                    layout_record_dashboard(self.page, self.page.size())
-                finally:
-                    self._busy = False
+        if (event.type() == QtCore.QEvent.LayoutRequest
+                and not self._busy and not self._layout_check_pending):
+            # LayoutRequest fires very frequently; coalesce the expensive
+            # findChildren scan into one pass per event-loop iteration.
+            self._layout_check_pending = True
+            QtCore.QTimer.singleShot(0, self._run_layout_check)
         return super().eventFilter(watched, event)
 
 

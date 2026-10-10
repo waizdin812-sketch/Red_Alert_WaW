@@ -27,7 +27,12 @@ def apply_control_metrics(widget, metrics, *, base_height=36,
     """Apply a control's baseline and lower bound, leaving width to layouts."""
     height = metrics.scaled_size(base_height)
     if style_factory is not None:
-        widget.setStyleSheet(style_factory(metrics))
+        style = style_factory(metrics)
+        # setStyleSheet re-polishes the widget subtree; skip it when the
+        # computed metrics stylesheet is unchanged (e.g. resize with the same
+        # screen metrics).
+        if style != (widget.styleSheet() or ''):
+            widget.setStyleSheet(style)
     widget.setMaximumWidth(16777215)
     widget.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding,
                          QtWidgets.QSizePolicy.Fixed)
@@ -38,7 +43,10 @@ def apply_control_metrics(widget, metrics, *, base_height=36,
     widget.ensurePolished()
     # Measure styled contents before locking the row height. The previous
     # fixed height must not dictate the next font's available space.
-    widget.setFixedHeight(max(height, widget.minimumSizeHint().height()))
+    target_height = max(height, widget.minimumSizeHint().height())
+    if (widget.minimumHeight() != target_height
+            or widget.maximumHeight() != target_height):
+        widget.setFixedHeight(target_height)
     widget.setProperty('visualMetricsManaged', style_factory is not None)
 
 

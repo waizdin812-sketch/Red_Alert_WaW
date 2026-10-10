@@ -217,13 +217,18 @@ class GameMixin:
             self._pending_update_window_open = False
             logging.info('[TRACE] button4: cancelled pending update-page navigation')
         self._ensure_multiplayer_page_attached()
-        # Build the lobby as soon as the multiplayer tab is opened, even when
-        # the async n2n connection has not completed yet.
-        if getattr(self, '_multiplayer_window', None) is None:
-            self.start_game()
-            if getattr(self, '_multiplayer_window', None) is None:
-                return
         self.ui.tabWidget.setCurrentIndex(3)
+        apply_qr = getattr(self, '_apply_deferred_qr_image', None)
+        if callable(apply_qr):
+            QtCore.QTimer.singleShot(0, lambda: apply_qr(self.ui.label_22))
+        # Let Qt paint the native connection page before constructing the
+        # map list, audio pools, lobby and room controls on the UI thread.
+        if getattr(self, '_multiplayer_window', None) is None:
+            if not getattr(self, '_multiplayer_mount_pending', False):
+                self._multiplayer_mount_pending = True
+                QtCore.QTimer.singleShot(50, self._finish_multiplayer_mount)
+        else:
+            self._show_multiplayer_lobby()
         # The page is often constructed while its tab is still hidden.  In
         # that state the scroll area's viewport has a stale/zero width, so
         # the server combo and connect button can overlap until a later
@@ -238,6 +243,23 @@ class GameMixin:
         # its original controls receive the final splitter geometry and font
         # metrics on first navigation.
         QtCore.QTimer.singleShot(0, self._resize_after_multiplayer_mount)
+
+    def _finish_multiplayer_mount(self):
+        if self.ui.tabWidget.currentIndex() != 3:
+            self._multiplayer_mount_pending = False
+            return
+        if not getattr(self, '_mix_ready', False):
+            # InitMixin will call this slot when the background MIX loader
+            # completes. Keep the request pending without spinning Qt.
+            if not getattr(self, '_mix_loading', False):
+                self._multiplayer_mount_pending = False
+                self.start_game()
+            return
+        self._multiplayer_mount_pending = False
+        started_at = time.perf_counter()
+        self.start_game()
+        log_info('[game_mixin.py] 多人大厅构建耗时 %.4fs' %
+                 (time.perf_counter() - started_at), force=True)
 
     def _resize_after_multiplayer_mount(self):
         size = self.size()
@@ -290,6 +312,9 @@ class GameMixin:
         # 赞助作者
         self.sound_play()
         self.ui.tabWidget.setCurrentIndex(4)
+        apply_qr = getattr(self, '_apply_deferred_qr_image', None)
+        if callable(apply_qr):
+            QtCore.QTimer.singleShot(0, lambda: apply_qr(self.ui.label_18))
 
     def start_game(self):
         """打开多人游戏（联机遭遇战）—— 嵌入主窗口内显示"""
@@ -302,6 +327,9 @@ class GameMixin:
                 return
             logging.critical('[TRACE] start_game before _ensure_mix_data_ready')
             if not self._ensure_mix_data_ready():
+                if getattr(self, '_mix_loading', False):
+                    self._multiplayer_mount_pending = True
+                    return
                 QMessageBox.information(self, '提示', '游戏数据不完整，请先安装游戏。')
                 return
             logging.critical('[TRACE] start_game before sound_play')
@@ -516,7 +544,10 @@ class GameMixin:
             self._singleplayer_debug_log('开始检查 MIX 数据')
             if not self._ensure_mix_data_ready():
                 self._singleplayer_debug_log('MIX 数据未就绪，返回')
-                QMessageBox.information(self, '提示', '游戏数据不完整，请先安装游戏。')
+                if getattr(self, '_mix_loading', False):
+                    QtCore.QTimer.singleShot(100, self.start_singleplayer)
+                else:
+                    QMessageBox.information(self, '提示', '游戏数据不完整，请先安装游戏。')
                 return
             self.sound_play()
             # 检查中文路径
@@ -765,22 +796,20 @@ class GameMixin:
         try:
             text = self.ui.pushButton_8.text()
             if text == '连接':
-                user_code = (self.user_config.get('user_code', '') or '').strip()
                 display_name = (self.user_config.get('display_name', '') or '').strip()
-                if not user_code or not display_name:
-                    QMessageBox.information(
-                        self, "请先完成注册",
-                        "开始联机前，请先完成注册。\n\n"
-                        "即将为您打开注册窗口，完成后可多人联机。"
-                    )
-                    try:
-                        if not user_code:
-                            self._show_user_code_dialog()
-                        else:
-                            self._open_personal_center_embedded()
-                    except Exception as _e:
-                        log_warning(f'[game_mixin.py] button7: 打开注册界面失败 - {_e}')
-                    return
+                if not re.fullmatch(r'[A-Za-z0-9_-]{1,16}', display_name):
+                    from PyQt5.QtWidgets import QInputDialog
+                    display_name, accepted = QInputDialog.getText(
+                        self, '联机昵称', '请输入联机昵称：')
+                    display_name = display_name.strip()
+                    if not accepted or not display_name:
+                        return
+                    if not re.fullmatch(r'[A-Za-z0-9_-]{1,16}', display_name):
+                        QMessageBox.warning(self, '昵称格式错误',
+                                            '昵称只能包含英文字母、数字、下划线和中划线，长度 1-16。')
+                        return
+                    self.user_config.set('display_name', display_name)
+                    self.user_config.save()
 
                 # 大厅可能在注册前就已构建；连接前刷新为刚保存的昵称。
                 self.get_player_id()

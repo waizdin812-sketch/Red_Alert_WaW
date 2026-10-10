@@ -25,7 +25,6 @@ from launcher_lib.core.helpers import (
     DatReader,
     get_unit_name_mapping
 )
-from launcher_lib.core.supabase_client import download_all_battle_records_slim
 from launcher_lib.core.logger import log_info, log_error, log_warning
 from launcher_lib.utils.jizhiduqu3 import (
     GameMemoryReader
@@ -167,29 +166,10 @@ class InitThread(QThread):
             logging.error('sand text failed')
             logging.error(e)
 
-        # ---- 拉取所有用户的简略战绩，供 WAW 总体数据窗口使用 ----
-        try:
-            log_info('[threads.py] InitThread.run: 开始拉取全局简略战绩')
-            all_slim = download_all_battle_records_slim(limit=2000)
-            window.global_battle_data = all_slim
-            log_info(f'[threads.py] InitThread.run: 已缓存 {len(window.global_battle_data)} 条战绩数据到 window.global_battle_data', force=True)
-        except Exception as e:
-            log_error(f'[threads.py] InitThread.run: 拉取全局战绩失败 - {e}')
-
-        # ---- 补传断网期间积累的本地进度数据 ----
-        if window.connect_network:
-            try:
-                from launcher_lib.core.supabase_client import retry_pending_uploads
-                n = retry_pending_uploads(window.user_config)
-                if n > 0:
-                    log_info(f'[threads.py] InitThread.run: 已补传 {n} 个用户码的本地进度数据', force=True)
-                # 补传缓存的简略战绩
-                from launcher_lib.core.supabase_client import retry_pending_slim_records
-                m = retry_pending_slim_records()
-                if m > 0:
-                    log_info(f'[threads.py] InitThread.run: 已补传 {m} 条缓存的简略战绩', force=True)
-            except Exception as e:
-                log_error(f'[threads.py] InitThread.run: 补传本地进度数据失败 - {e}')
+        # ---- 本地化构建：不再从 Supabase 拉取全局简略战绩 ----
+        # 全局数据窗口保留，但在无后端时仅展示本地缓存（默认空）。
+        if not hasattr(window, 'global_battle_data') or window.global_battle_data is None:
+            window.global_battle_data = []
 
 
 class OnlineDetectThread(QThread):
@@ -1278,82 +1258,6 @@ class GameDetectThread(QThread):
                                 QTimer.singleShot(500, record_win._on_refresh_clicked)
                         except Exception as e:
                             logging.error(f'[threads.py] 更新战绩统计/解锁检查失败: {e}')
-
-                        # ---- 云端进度上传（签到天数 + 战绩统计 + 简略战绩） ----
-                        try:
-                            user_code = window.user_config.get('user_code', '')
-                            if user_code:
-                                from launcher_lib.core.supabase_client import (
-                                    upload_user_progress, upload_battle_record_slim_safe
-                                )
-                                import datetime as _dt
-                                today_str = _dt.date.today().isoformat()
-                                stats = window.user_config.get_battle_stats()
-                                # 统一从 user_config 读取签到天数，确保与云端同步时一致
-                                sign_days = window.user_config.get('sign_in_days', 0)
-                                # 异步上传，不阻塞游戏检测线程
-                                # 注意：必须在启动线程前快照 game_summary，
-                                # 因为主线程会在线程启动后立刻将其置 None
-                                _game_summary_snapshot = dict(self.game_summary) if self.game_summary else {}
-                                import threading as _threading
-                                def _upload(s=_game_summary_snapshot):
-                                    ok = upload_user_progress(
-                                        user_code=user_code,
-                                        sign_in_days=sign_days,
-                                        total_games=stats['total_games'],
-                                        total_wins=stats['total_wins'],
-                                        max_score=stats['max_score'],
-                                        last_sign_date=today_str,
-                                    )
-                                    if ok:
-                                        # 上传成功，清除 pending_upload 标记，避免下次启动重复补传
-                                        try:
-                                            window.user_config.clear_pending_upload(user_code)
-                                            window.user_config.save_if_dirty()
-                                        except Exception:
-                                            pass
-                                    # 上传本局简略战绩（s 已在线程启动前快照，不受 game_summary=None 影响）
-                                    duration = 0
-                                    try:
-                                        from datetime import datetime as _dt
-                                        st = _dt.strptime(s.get('start_game_time', ''), '%Y-%m-%d %H:%M:%S')
-                                        et = _dt.strptime(s.get('end_game_time', ''), '%Y-%m-%d %H:%M:%S')
-                                        duration = int((et - st).total_seconds())
-                                    except Exception:
-                                        pass
-                                    total_loss, total_kill = 0, 0
-                                    for pkey in (s.get('gameover_player_info') or {}):
-                                        info = s['gameover_player_info'][pkey]
-                                        total_loss = info.get('lost_num', 0)
-                                        total_kill = info.get('destroy_num', 0)
-                                        break
-                                    slim_record = {
-                                        't':   s.get('start_game_time', ''),
-                                        'et':  s.get('end_game_time', ''),
-                                        'c':   s.get('country', ''),
-                                        'ac':  s.get('ai_country', []),
-                                        'm':   s.get('map_index', 0),
-                                        'mn':  s.get('map_name', ''),
-                                        'ms':  s.get('map_section', ''),
-                                        'v':   bool(s.get('victory_label', False)),
-                                        's':   this_score,
-                                        'd':   duration,
-                                        'tl':  total_loss,
-                                        'tk':  total_kill,
-                                        'st':  s.get('start_time', 0),
-                                        'en':  s.get('end_time', 0),
-                                        'gm':  s.get('game_mode', ''),
-                                        'ecm': s.get('enemy_country_mode', ''),
-                                        'sm':  s.get('start_money', ''),
-                                        'gs':  s.get('game_speed', ''),
-                                        'uc':  s.get('start_unitcount', ''),
-                                        'il':  bool(s.get('is_lan', False)),
-                                        'pi':  s.get('gameover_player_info', {}),
-                                    }
-                                    upload_battle_record_slim_safe(user_code, slim_record)
-                                _threading.Thread(target=_upload, daemon=True).start()
-                        except Exception as e:
-                            logging.error(f'[threads.py] 云端进度上传失败（不影响正常使用）: {e}')
 
                         # 清理击杀监控器
                         self._cleanup_kill_monitor()

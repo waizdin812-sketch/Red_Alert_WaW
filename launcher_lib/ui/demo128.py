@@ -522,7 +522,9 @@ class Ui_MainWindow(object):
         self.label_22.setMinimumSize(QtCore.QSize(400, 400))
         self.label_22.setMaximumSize(QtCore.QSize(400, 400))
         self.label_22.setScaledContents(True)
-        self.label_22.setStyleSheet("image: url(image/扫码.jpg);")
+        # QR artwork is applied after the first paint; decoding it here makes
+        # setupUi block while the launcher is still assembling its tab tree.
+        self.label_22.setProperty('deferredQrImage', 'image/扫码.jpg')
         self.label_22.setText("")
         self.label_22.setObjectName("label_22")
         self.horizontalLayout_26.addWidget(self.label_22)
@@ -589,7 +591,7 @@ class Ui_MainWindow(object):
         self.label_18.setSizePolicy(sizePolicy)
         self.label_18.setMinimumSize(QtCore.QSize(0, 0))
         self.label_18.setMaximumSize(QtCore.QSize(16777215, 16777215))
-        self.label_18.setStyleSheet("image: url(image/扫码.jpg);")
+        self.label_18.setProperty('deferredQrImage', 'image/扫码.jpg')
         self.label_18.setText("")
         self.label_18.setObjectName("label_18")
         self.verticalLayout_16.addWidget(self.label_18)

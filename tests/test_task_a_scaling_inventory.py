@@ -7,7 +7,7 @@ from launcher_lib.ui.battle_timeline import BattleTimelinePage
 from launcher_lib.ui.game_help_page import GameHelpPage
 from launcher_lib.ui.multiplayer_landing_page import MultiplayerLandingPageController
 from launcher_lib.ui.multiplayer_window import MultiPlayerWindow
-from launcher_lib.ui.playerinfo_system import PlayinfoSystem, _AchievementBackgroundPage
+from launcher_lib.ui.playerinfo_system import PlayinfoSystem
 from launcher_lib.ui.settings_page import SettingsPageController
 from launcher_lib.ui.singleplayer_window import SinglePlayerWindow
 from launcher_lib.ui.sponsor_page import SponsorPageController
@@ -22,7 +22,6 @@ PAGE_TYPES = (
     MultiPlayerWindow,
     SinglePlayerWindow,
     PlayinfoSystem,
-    _AchievementBackgroundPage,
     BattleTimelinePage,
     WAWDatabaseWindow,
     WawGlobalDataWindow,

@@ -231,12 +231,18 @@ class WawGlobalDataWindow(QWidget):
             image_path = get_global_data_background_path()
             self._options_bg_pixmap = QPixmap(image_path) if image_path else QPixmap()
         if not self._options_bg_pixmap.isNull():
-            painter.setRenderHint(QtGui.QPainter.SmoothPixmapTransform)
             if canvas_size is None:
                 canvas_size = self.size()
-            painter.drawPixmap(
-                QtCore.QRect(0, -int(top_offset), canvas_size.width(), canvas_size.height()),
-                self._options_bg_pixmap)
+            width, height = canvas_size.width(), canvas_size.height()
+            from launcher_lib.ui.shared_background import cached_scaled_pixmap
+            scaled = cached_scaled_pixmap(self, self._options_bg_pixmap, width, height)
+            if not scaled.isNull():
+                painter.drawPixmap(0, -int(top_offset), scaled)
+            else:
+                painter.setRenderHint(QtGui.QPainter.SmoothPixmapTransform)
+                painter.drawPixmap(
+                    QtCore.QRect(0, -int(top_offset), width, height),
+                    self._options_bg_pixmap)
         else:
             painter.fillRect(self.rect(), QColor(85, 0, 0))
 
@@ -473,23 +479,11 @@ class WawGlobalDataWindow(QWidget):
         self._refresh_table()
 
     def refresh_data(self):
-        """点击刷新按钮：重新从 Supabase 拉取所有用户简略战绩"""
-        self.refresh_btn.setEnabled(False)
-        self.refresh_btn.setText("查询中...")
-        QtWidgets.QApplication.processEvents()
-        try:
-            from launcher_lib.core.supabase_client import download_all_battle_records_slim
-            result = download_all_battle_records_slim(limit=2000)
-            self._data = result or []
-            self._parsed = self._data
-            self._rebuild_map_combo()
-            self._refresh_table()
-        except Exception as e:
-            logging.error(f'[WawGlobalDataWindow] 刷新数据失败: {e}')
-            self.status_label.setText(f"刷新失败：{e}")
-        finally:
-            self.refresh_btn.setEnabled(True)
-            self.refresh_btn.setText("刷新数据")
+        """本地化构建：不再访问云端，仅重新渲染已加载的本地数据。"""
+        self._rebuild_map_combo()
+        self._refresh_table()
+        if not self._parsed:
+            self.status_label.setText("本地模式：全局数据不可用")
 
     def _rebuild_map_combo(self):
         """根据数据中出现的地图索引重建地图下拉框"""

@@ -2586,12 +2586,17 @@ class WAWDatabaseWindow(QWidget):
             image_path = get_database_background_path()
             self._options_bg_pixmap = QPixmap(image_path) if image_path else QPixmap()
         if not self._options_bg_pixmap.isNull():
-            painter.setRenderHint(QPainter.SmoothPixmapTransform)
             if canvas_size is None:
                 canvas_size = self.size()
-            painter.drawPixmap(
-                QRect(0, -int(top_offset), canvas_size.width(), canvas_size.height()),
-                self._options_bg_pixmap)
+            width, height = canvas_size.width(), canvas_size.height()
+            from launcher_lib.ui.shared_background import cached_scaled_pixmap
+            scaled = cached_scaled_pixmap(self, self._options_bg_pixmap, width, height)
+            if not scaled.isNull():
+                painter.drawPixmap(0, -int(top_offset), scaled)
+            else:
+                painter.setRenderHint(QPainter.SmoothPixmapTransform)
+                painter.drawPixmap(QRect(0, -int(top_offset), width, height),
+                                   self._options_bg_pixmap)
         else:
             painter.fillRect(self.rect(), QColor('#0d0d1a'))
 

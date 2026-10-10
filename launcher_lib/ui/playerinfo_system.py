@@ -44,7 +44,6 @@ from launcher_lib.core.config import (
     RECORD_COMBAT_ICON_WIDTH, RECORD_COMBAT_ICON_HEIGHT,
 )
 from launcher_lib.utils.mix_resources import (
-    get_achievement_rewards_background_path,
     get_record_system_commander_background_path,
 )
 try:
@@ -809,98 +808,13 @@ class _AvatarLabel(QLabel):
             """)
             act_avatar = menu.addAction('更换头像')
             act_nick   = menu.addAction('修改昵称')
-            act_code   = menu.addAction('用户码设置')
             action = menu.exec_(self.mapToGlobal(event.pos()))
             if action == act_avatar:
                 self.change_avatar_requested.emit()
             elif action == act_nick:
                 self.change_nickname_requested.emit()
-            elif action == act_code:
-                self.show_user_code_requested.emit()
         else:
             super().mousePressEvent(event)
-
-
-class _AchievementBackgroundPage(ResponsivePage):
-    """Achievement page whose MIX background also extends into the embed bar."""
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setAutoFillBackground(False)
-        self._background_pixmap = None
-
-    def apply_visual_metrics(self, metrics):
-        super().apply_visual_metrics(metrics)
-        layout = getattr(self, '_achievement_layout', None)
-        if layout is not None:
-            value = metrics.scaled_spacing
-            layout.setContentsMargins(value(24), value(16), value(24), value(16))
-            layout.setSpacing(value(16))
-        scroll = getattr(self, '_achievement_scroll', None)
-        if scroll is not None:
-            scroll.setMinimumSize(0, 0)
-            scroll.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
-        for label in self.findChildren(QLabel):
-            base_font = label.property('achievementBaseFont')
-            if base_font is None:
-                base_font = label.font().pointSizeF()
-                if base_font <= 0:
-                    base_font = 10.0
-                label.setProperty('achievementBaseFont', float(base_font))
-            font = label.font()
-            font.setPointSizeF(metrics.scaled_font(float(base_font)))
-            label.setFont(font)
-            label.setProperty('visualMetricsManaged', True)
-        for button in self.findChildren(QPushButton):
-            apply_control_metrics(button, metrics, base_height=40,
-                                  base_font=9, min_width=120)
-        for progress in self.findChildren(QProgressBar):
-            progress.setMinimumWidth(metrics.scaled_size(100))
-            progress.setMaximumWidth(metrics.scaled_size(150))
-            progress.setFixedHeight(metrics.scaled_size(14))
-            progress.setProperty('visualMetricsManaged', True)
-        for card in self.findChildren(QFrame):
-            if card.objectName() not in ('rewardCard', 'rewardCardUnlocked'):
-                continue
-            card.setMinimumHeight(metrics.scaled_size(80))
-            card_layout = card.layout()
-            if card_layout is not None:
-                gap = metrics.scaled_spacing
-                card_layout.setContentsMargins(gap(12), gap(6), gap(12), gap(6))
-                card_layout.setSpacing(gap(10))
-            append_metric_stylesheet(
-                card, 'achievement-card-metrics',
-                'QFrame#rewardCard, QFrame#rewardCardUnlocked {'
-                ' border-radius: %dpx; padding: %dpx; }' % (
-                    metrics.scaled_spacing(10), metrics.scaled_spacing(12)))
-        self.updateGeometry()
-
-    def relayout_for_size(self, size):
-        self.setMinimumSize(0, 0)
-        scroll = getattr(self, '_achievement_scroll', None)
-        if scroll is not None:
-            scroll.setMinimumSize(0, 0)
-
-    def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
-        if self._background_pixmap is None:
-            image_path = get_achievement_rewards_background_path()
-            self._background_pixmap = QPixmap(image_path) if image_path else QPixmap()
-        if not self._background_pixmap.isNull():
-            painter.setRenderHint(QPainter.SmoothPixmapTransform)
-            if canvas_size is None:
-                canvas_size = self.size()
-            painter.drawPixmap(
-                QRect(0, -int(top_offset), canvas_size.width(), canvas_size.height()),
-                self._background_pixmap)
-        else:
-            painter.fillRect(self.rect(), QColor('#0d0d1a'))
-
-    def paintEvent(self, event):
-        painter = QPainter(self)
-        top_offset = getattr(self, '_embedded_background_top_offset', 0)
-        canvas_size = self.parentWidget().size() if top_offset and self.parentWidget() else None
-        self.paint_shared_background(painter, top_offset, canvas_size)
-        painter.end()
 
 
 class PlayinfoSystem(QWidget):
@@ -991,12 +905,17 @@ class PlayinfoSystem(QWidget):
             image_path = get_record_system_commander_background_path()
             self._record_background_pixmap = QPixmap(image_path) if image_path else QPixmap()
         if not self._record_background_pixmap.isNull():
-            painter.setRenderHint(QPainter.SmoothPixmapTransform)
             if canvas_size is None:
                 canvas_size = self.size()
-            painter.drawPixmap(
-                QRect(0, -int(top_offset), canvas_size.width(), canvas_size.height()),
-                self._record_background_pixmap)
+            width, height = canvas_size.width(), canvas_size.height()
+            from launcher_lib.ui.shared_background import cached_scaled_pixmap
+            scaled = cached_scaled_pixmap(self, self._record_background_pixmap, width, height)
+            if not scaled.isNull():
+                painter.drawPixmap(0, -int(top_offset), scaled)
+            else:
+                painter.setRenderHint(QPainter.SmoothPixmapTransform)
+                painter.drawPixmap(QRect(0, -int(top_offset), width, height),
+                                   self._record_background_pixmap)
         else:
             painter.fillRect(self.rect(), QColor('#0d0d1a'))
 
@@ -1046,7 +965,7 @@ class PlayinfoSystem(QWidget):
         self._music_dl_thread = None        # 当前下载线程（同时只允许一个）
         self._user_code = user_code or ''       # 用户码，用于拉取云端简略战绩
 
-        self.setWindowTitle("战绩系统")
+        self.setWindowTitle("本地战绩")
         icon = QIcon()
         icon.addPixmap(QPixmap("./logo_trans.png"), QIcon.Normal, QIcon.Off)
         self.setWindowIcon(icon)
@@ -1125,7 +1044,6 @@ class PlayinfoSystem(QWidget):
         avatar_col.setAlignment(Qt.AlignHCenter)
         self._avatar_label = _AvatarLabel()
         self._avatar_label.change_avatar_requested.connect(self._on_change_avatar)
-        self._avatar_label.show_user_code_requested.connect(self.show_user_code_dialog_signal)
         self._avatar_label.change_nickname_requested.connect(self._on_change_nickname)
         self._load_avatar()  # 加载头像图片
         avatar_col.addWidget(self._avatar_label, 0, Qt.AlignHCenter)
@@ -1147,6 +1065,7 @@ class PlayinfoSystem(QWidget):
         self._days_label = QLabel(f"累计签到 {self._sign_in_days} 天")
         self._days_label.setFont(QFont("Microsoft YaHei", 14))
         self._days_label.setStyleSheet("color: #FFD700;")
+        self._days_label.hide()
         signin_controls = QVBoxLayout()
         signin_controls.setContentsMargins(0, 0, 0, 0)
         signin_controls.setSpacing(5)
@@ -1164,7 +1083,7 @@ class PlayinfoSystem(QWidget):
         self._refresh_btn.setMinimumSize(90, 42)
         self._refresh_btn.setSizePolicy(QSizePolicy.MinimumExpanding,
                                         QSizePolicy.Fixed)
-        self._refresh_btn.setToolTip("重新从本地和云端加载最新战绩及奖励状态")
+        self._refresh_btn.setToolTip("重新加载本地战绩")
         self._refresh_btn.setStyleSheet(
             "QPushButton { background: rgba(40,80,140,0.7); color: #aaddff; "
             "border: 1px solid rgba(100,160,255,0.4); border-radius: 8px; "
@@ -1174,7 +1093,7 @@ class PlayinfoSystem(QWidget):
             "QPushButton:disabled { background: rgba(40,40,40,0.5); color: #555555; border-color: rgba(80,80,80,0.3); }"
         )
         self._refresh_btn.clicked.connect(self._on_refresh_clicked)
-        signin_controls.addWidget(self._signin_btn, 0, Qt.AlignLeft)
+        self._signin_btn.hide()
         signin_controls.addStretch()
         level_row.addLayout(signin_controls, 1)
         profile_layout.addLayout(level_row)
@@ -1252,7 +1171,7 @@ class PlayinfoSystem(QWidget):
         self._rewards_collapsible.content_layout.addWidget(_other_sub)
 
         # 默认展开外层奖励成就（已迁移至独立"成就奖励"页面）
-        self._rewards_collapsible.toggle_button.click()
+        self._rewards_collapsible.hide()
 
         profile_widget.setLayout(profile_layout)
         left_panel_layout.addWidget(
@@ -3616,7 +3535,7 @@ class PlayinfoSystem(QWidget):
         self._avatar_label.setPixmap(rounded)
 
     def _on_change_avatar(self):
-        """更换头像：打开文件选择器 → 裁剪对话框 → JPEG压缩 → 保存本地 + 上传云端"""
+        """更换头像并保存在本地配置。"""
         path, _ = QFileDialog.getOpenFileName(
             self, '选择头像图片', '',
             '图片文件 (*.png *.jpg *.jpeg *.bmp *.gif *.webp)'
@@ -3659,31 +3578,16 @@ class PlayinfoSystem(QWidget):
         # 刷新显示
         self._load_avatar()
 
-        # 异步上传到云端（不阻塞UI）
-        user_code = self._user_code or (self._user_config.get('user_code', '') if self._user_config else '')
-        if user_code:
-            self._upload_avatar_async(user_code, avatar_b64)
-        else:
-            log_warning('[playerinfo_system.py] _on_change_avatar: 未登录用户码，跳过云端上传')
-
         log_info(f'[playerinfo_system.py] _on_change_avatar: 头像已更换并保存')
 
     def _on_change_nickname(self):
-        """修改昵称：弹出对话框 → 输入新昵称 → 校验 → 保存本地 + 上传云端"""
-        import re, threading
+        """修改并保存本地昵称。"""
+        import re
 
         current = ''
         if self._user_config:
             current = self._user_config.get('display_name', '')
         user_code = self._user_code or (self._user_config.get('user_code', '') if self._user_config else '')
-
-        # 未登录提示
-        if not user_code:
-            QMessageBox.warning(
-                self, '未登录', '请先注册或登录用户码，才能修改昵称。\n\n'
-                '右键头像 → 用户码设置'
-            )
-            return
 
         # 构建对话框
         from PyQt5.QtWidgets import QInputDialog
@@ -3798,20 +3702,6 @@ class PlayinfoSystem(QWidget):
             # 2. 刷新UI显示
             self.update_display_name(new_nick)
 
-            # 3. 异步上传到云端
-            def _do_upload():
-                try:
-                    from launcher_lib.core.supabase_client import upload_user_display_name
-                    ok = upload_user_display_name(user_code, new_nick)
-                    if ok:
-                        log_info(f'[playerinfo_system.py] _on_change_nickname: 昵称上传成功 {new_nick}')
-                    else:
-                        log_warning(f'[playerinfo_system.py] _on_change_nickname: 昵称上传失败')
-                except Exception as e:
-                    log_error(f'[playerinfo_system.py] _on_change_nickname: 上传异常 - {e}')
-            t = threading.Thread(target=_do_upload, daemon=True)
-            t.start()
-
             dlg.accept()
 
         btn_confirm.clicked.connect(on_confirm)
@@ -3822,20 +3712,8 @@ class PlayinfoSystem(QWidget):
         log_info(f'[playerinfo_system.py] _on_change_nickname: 昵称修改对话框已关闭')
 
     def _upload_avatar_async(self, user_code: str, avatar_b64: str):
-        """在后台线程中上传头像到云端，不阻塞UI"""
-        import threading
-        def _do_upload():
-            try:
-                from launcher_lib.core.supabase_client import upload_user_avatar
-                ok = upload_user_avatar(user_code, avatar_b64)
-                if ok:
-                    log_info(f'[playerinfo_system.py] _upload_avatar_async: 头像上传成功')
-                else:
-                    log_warning(f'[playerinfo_system.py] _upload_avatar_async: 头像上传失败')
-            except Exception as e:
-                log_error(f'[playerinfo_system.py] _upload_avatar_async: 上传异常 - {e}')
-        t = threading.Thread(target=_do_upload, daemon=True)
-        t.start()
+        """云端头像同步已停用；头像由 _on_change_avatar 写入本地配置。"""
+        return None
 
     def _on_signin_clicked(self):
         """签到按钮点击：发射信号给主窗口处理"""
@@ -4114,158 +3992,6 @@ class PlayinfoSystem(QWidget):
 
         return card
 
-    def get_achievement_widget(self):
-        """创建一个独立的成就奖励全屏页面Widget（从原个人中心左栏扩展）。
-        
-        返回一个 QWidget，包含：
-        - 顶部标题
-        - 三列卡片式网格：看板娘奖励 / 单位奖励 / 音乐包奖励
-        - 底部"其他奖励"区域
-        
-        卡片设计与原小尺寸不同：使用更大的图标、更清晰的布局，
-        适合全页显示。
-        """
-        page = _AchievementBackgroundPage()
-        self._achievement_page = page
-        page.setStyleSheet('background: transparent;')
-        main_layout = QVBoxLayout(page)
-        page._achievement_layout = main_layout
-        main_layout.setContentsMargins(24, 16, 24, 16)
-        main_layout.setSpacing(16)
-
-        # ── 页面标题 ──
-        title = QLabel('🏆 成就奖励')
-        title.setFont(QFont('Microsoft YaHei', 20, QFont.Bold))
-        title.setStyleSheet('color: #FFD700; background: transparent; padding: 4px 0;')
-        main_layout.addWidget(title)
-
-        subtitle = QLabel('完成指定条件即可解锁对应奖励；单位奖励、音乐包奖励与其他奖励当前为功能预留，敬请期待。')
-        subtitle.setFont(QFont('Microsoft YaHei', 11))
-        subtitle.setStyleSheet('color: #a0a0c0; background: transparent;')
-        subtitle.setWordWrap(True)
-        main_layout.addWidget(subtitle)
-
-        # ── 可滚动区域 ──
-        scroll = QScrollArea()
-        page._achievement_scroll = scroll
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.NoFrame)
-        scroll.setAutoFillBackground(False)
-        scroll.viewport().setAutoFillBackground(False)
-        scroll.viewport().setAttribute(Qt.WA_TranslucentBackground)
-        scroll.setStyleSheet('QScrollArea { background: transparent; border: none; }')
-
-        scroll_content = QWidget()
-        scroll_content.setAutoFillBackground(False)
-        scroll_content.setAttribute(Qt.WA_TranslucentBackground)
-        scroll_content.setStyleSheet('background: transparent;')
-        scroll_layout = QVBoxLayout(scroll_content)
-        scroll_layout.setContentsMargins(0, 0, 0, 0)
-        scroll_layout.setSpacing(18)
-
-        # ── 一、看板娘成就奖励 ──
-        kbn_section = self._build_achievement_section(
-            '🎭 一、看板娘成就奖励',
-            '解锁指定条件后，可在看板娘选择界面使用对应皮肤。',
-            self._kbn_rewards_layout,
-        )
-        scroll_layout.addWidget(kbn_section)
-
-        # ── 二、单位成就奖励 ──
-        unit_section = self._build_achievement_section(
-            '🦏 二、单位成就奖励（功能预留）',
-            '解锁后可在游戏中使用特殊单位皮肤（功能预留，敬请期待）。',
-            self._unit_rewards_layout,
-        )
-        scroll_layout.addWidget(unit_section)
-
-        # ── 三、音乐包成就奖励 ──
-        music_section = self._build_achievement_section(
-            '🎵 三、音乐包成就奖励（功能预留）',
-            '音乐包成就功能预留，敬请期待。',
-            self._music_rewards_layout,
-        )
-        scroll_layout.addWidget(music_section)
-
-        # ── 四、其他奖励 ──
-        other_section = QFrame()
-        other_section.setFrameShape(QFrame.NoFrame)
-        other_section.setStyleSheet(
-            'QFrame { background: rgba(30,10,10,0.50); border: 1px solid rgba(255,100,100,0.15);'
-            ' border-radius: 12px; }'
-        )
-        other_sec_layout = QVBoxLayout(other_section)
-        other_sec_layout.addWidget(QLabel('🎁 四、其他奖励（功能预留）'))
-        for lbl in other_section.findChildren(QLabel):
-            lbl.setFont(QFont('Microsoft YaHei', 13, QFont.Bold))
-            lbl.setStyleSheet('color: #FFA500; background: transparent; padding: 4px 0;')
-        other_placeholder = QLabel('🚧 其他奖励功能预留，敬请期待。')
-        other_placeholder.setFont(QFont('Microsoft YaHei', 11))
-        other_placeholder.setStyleSheet('color: #888; background: transparent; padding: 20px 4px;')
-        other_placeholder.setAlignment(Qt.AlignCenter)
-        other_sec_layout.addWidget(other_placeholder)
-        scroll_layout.addWidget(other_section)
-
-        scroll_layout.addStretch()
-        scroll.setWidget(scroll_content)
-        main_layout.addWidget(scroll, 1)
-
-        return page
-
-    def _build_achievement_section(self, title_text, description, rewards_layout):
-        """构建一个成就分类区块：标题 + 说明 + 奖励卡片网格"""
-        section = QFrame()
-        section.setFrameShape(QFrame.NoFrame)
-        section.setStyleSheet(
-            'QFrame { background: rgba(20,5,5,0.45); border: 1px solid rgba(255,100,100,0.12);'
-            ' border-radius: 12px; }'
-        )
-        sec_layout = QVBoxLayout(section)
-        sec_layout.setContentsMargins(16, 12, 16, 12)
-        sec_layout.setSpacing(10)
-
-        # 标题
-        sec_title = QLabel(title_text)
-        sec_title.setFont(QFont('Microsoft YaHei', 13, QFont.Bold))
-        sec_title.setStyleSheet('color: #FFA500; background: transparent;')
-        sec_layout.addWidget(sec_title)
-
-        # 说明
-        if description:
-            desc_lbl = QLabel(description)
-            desc_lbl.setFont(QFont('Microsoft YaHei', 10))
-            desc_lbl.setStyleSheet('color: #888; background: transparent;')
-            desc_lbl.setWordWrap(True)
-            sec_layout.addWidget(desc_lbl)
-
-        # 奖励卡片根据可用宽度自然换行；窄屏不再被固定三列撑宽。
-        cards_layout = WrappingLayout(spacing=12)
-
-        # 从原 rewards_layout 中提取卡片widget
-        card_widgets = []
-        for i in range(rewards_layout.count()):
-            item = rewards_layout.itemAt(i)
-            if item and item.widget():
-                card_widgets.append(item.widget())
-
-        # 重新设置卡片尺寸为适配全屏的大卡片
-        for card in card_widgets:
-            card.setMinimumHeight(80)
-            card.setMinimumWidth(0)
-            card.setMaximumWidth(16777215)
-            card.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Minimum)
-            card.setStyleSheet(card.styleSheet() + (
-                'QFrame { border: 1px solid rgba(255,100,100,0.18);'
-                ' border-radius: 10px; padding: 12px;'
-                ' background: rgba(30,10,10,0.55); }'
-                'QFrame#rewardCardUnlocked { border-color: rgba(0,230,118,0.40);'
-                ' background: rgba(10,30,10,0.45); }'
-            ))
-            cards_layout.addWidget(card)
-
-        sec_layout.addLayout(cards_layout)
-        return section
-
     def _on_music_download_clicked(self, pack_name: str, pack_url: str,
                                    btn: QPushButton, progress_bar: QProgressBar):
         """用户点击下载音乐包按钮"""
@@ -4378,8 +4104,7 @@ class PlayinfoSystem(QWidget):
             ctype = cond.get('type', '')
             cval  = cond.get('value', 0)
             if ctype == 'sign_days':
-                if self._sign_in_days < cval:
-                    return False
+                continue
             elif ctype == 'battle_wins':
                 wins = sum(1 for d in self.all_data if d.get('victory_label') == 1 or d.get('victory_label') is True)
                 if wins < cval:

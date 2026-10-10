@@ -406,10 +406,16 @@ class RoomBackgroundPage(QWidget):
             return
         if canvas_size is None:
             canvas_size = self.size()
-        painter.setRenderHint(QPainter.SmoothPixmapTransform)
-        painter.drawPixmap(
-            QtCore.QRect(0, -int(top_offset), canvas_size.width(), canvas_size.height()),
-            self._background_pixmap)
+        width, height = canvas_size.width(), canvas_size.height()
+        from launcher_lib.ui.shared_background import cached_scaled_pixmap
+        scaled = cached_scaled_pixmap(self, self._background_pixmap, width, height)
+        if not scaled.isNull():
+            painter.drawPixmap(0, -int(top_offset), scaled)
+        else:
+            painter.setRenderHint(QPainter.SmoothPixmapTransform)
+            painter.drawPixmap(
+                QtCore.QRect(0, -int(top_offset), width, height),
+                self._background_pixmap)
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -584,6 +590,9 @@ class MultiPlayerWindow(QWidget):
                  country_mapping=None, mix_lang=None, mix99=None, player_name='', display_name='',
                  n2n_ip=None, mix_localmd=None):
         super().__init__(parent)
+        # While constructing, skip lazy sound-pool creation so building the UI
+        # never synchronously instantiates QMediaPlayers.
+        self._constructing = True
         self.map_value = map_value or {}
         self.csf_value = csf_value or {}
         self.country_mapping = country_mapping or {}
@@ -672,23 +681,14 @@ class MultiPlayerWindow(QWidget):
 
         # 音效播放器池（每个音效4个播放器轮换，避免mp3解码延迟导致音效丢失）
         # 音效1=下拉框, 2=地图列表, 3=单选框, 4=slider, 5=按钮
-        _POOL_SIZE = 4  # 每个音效的播放器数量
+        # 延迟到首次播放时创建：打开大厅时同步创建约 20 个 QMediaPlayer 会造成明显卡顿。
+        self._sound_pool_size = 4  # 每个音效的播放器数量
         self._sound_pools = []   # list of list: [[p0,p1,p2,p3], ...]
         self._sound_buffers = []  # QMediaPlayer 异步读取期间必须保持 QBuffer 存活
         self._sound_pool_idx = [0, 0, 0, 0, 0]  # 每个音效当前轮到哪个播放器
         self._sound_players = []  # 兼容旧代码（不再使用）
         self._sound_idx = 0
-        try:
-            self._sound_pools, self._sound_buffers = create_qt_sound_pools(
-                self,
-                self.mix_lang,
-                MIX_UI_SOUND_NAMES,
-                fallback_paths=MIX_UI_SOUND_FALLBACK_FILES,
-                pool_size=_POOL_SIZE,
-                volume=60,
-            )
-        except Exception as _e:
-            logging.warning(f'[MultiPlayerWindow] 音效初始化失败: {_e}')
+        self._sound_pools_ready = False
 
         # UI. Standalone window geometry belongs to PageDialogShell; this
         # object remains a size-neutral page when embedded in the launcher.
@@ -711,6 +711,25 @@ class MultiPlayerWindow(QWidget):
         self._net_check_timer.timeout.connect(self._check_n2n_connection)
         self._net_check_timer.start()
         logging.info('[MultiPlayerWindow] 网络状态监控定时器已启动（每5秒检查一次）')
+        self._constructing = False
+
+    def _ensure_sound_pools(self):
+        """按需创建音效播放器池（首次播放时），避免打开大厅时同步创建造成卡顿。"""
+        if self._sound_pools_ready or getattr(self, '_constructing', False):
+            return
+        self._sound_pools_ready = True
+        try:
+            self._sound_pools, self._sound_buffers = create_qt_sound_pools(
+                self,
+                self.mix_lang,
+                MIX_UI_SOUND_NAMES,
+                fallback_paths=MIX_UI_SOUND_FALLBACK_FILES,
+                pool_size=self._sound_pool_size,
+                volume=60,
+            )
+        except Exception as _e:
+            logging.warning(f'[MultiPlayerWindow] 音效初始化失败: {_e}')
+            self._sound_pools = []
 
     def _play_sound(self, idx=1):
         """播放指定编号的点击音效（1=下拉框, 2=地图列表, 3=单选框, 4=slider, 5=按钮）
@@ -718,6 +737,8 @@ class MultiPlayerWindow(QWidget):
         确保用户快速点击时不会堆积延迟，始终播放最新一次操作的音效。
         """
         try:
+            if not self._sound_pools:
+                self._ensure_sound_pools()
             if not self._sound_pools:
                 return
             i = max(0, min(idx - 1, len(self._sound_pools) - 1))

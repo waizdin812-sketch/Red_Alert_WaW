@@ -739,10 +739,15 @@ class SinglePlayerWindow(QWidget):
 
         if canvas_size is None:
             canvas_size = self.size()
-        painter.setRenderHint(QPainter.SmoothPixmapTransform)
-        painter.drawPixmap(
-            QtCore.QRect(0, -int(top_offset), canvas_size.width(), canvas_size.height()),
-            pixmap)
+        width, height = canvas_size.width(), canvas_size.height()
+        from launcher_lib.ui.shared_background import cached_scaled_pixmap
+        scaled = cached_scaled_pixmap(self, pixmap, width, height)
+        if not scaled.isNull():
+            painter.drawPixmap(0, -int(top_offset), scaled)
+        else:
+            painter.setRenderHint(QPainter.SmoothPixmapTransform)
+            painter.drawPixmap(
+                QtCore.QRect(0, -int(top_offset), width, height), pixmap)
 
     def paintEvent(self, event):
         """只在窗口根层绘制一张共享背景图，不影响任何子控件样式。"""

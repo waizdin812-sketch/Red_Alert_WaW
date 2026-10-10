@@ -410,12 +410,6 @@ class KanbanniangMixin:
                 deduped.append(d)
         local_games = len(deduped)
         local_wins = sum(1 for d in deduped if d.get('victory_label', False))
-        # The DAT file is intentionally capped (currently 10 records). Never
-        # let that local cap overwrite larger cloud aggregates.
-        cached_games = int(self.user_config.get('total_battle_games', 0) or 0)
-        cached_wins = int(self.user_config.get('total_battle_wins', 0) or 0)
-        total_games = max(local_games, cached_games)
-        total_wins = max(local_wins, cached_wins)
         max_score = 0
         for d in deduped:
             for key in d.get('gameover_player_info') or {}:
@@ -425,21 +419,13 @@ class KanbanniangMixin:
                 break
         self.user_config.update_battle_stats(
             max_score=max_score,
-            total_wins=total_wins,
-            total_games=total_games,
+            total_wins=local_wins,
+            total_games=local_games,
         )
-        # 同步写入该用户码的本地缓存
-        _uc = self.user_config.get('user_code', '')
-        if _uc:
-            self.user_config.update_user_profile_cache(
-                _uc,
-                max_battle_score=max_score,
-                total_battle_wins=total_wins,
-                total_battle_games=total_games,
-            )
 
     def _upload_progress_to_cloud(self):
-        """将当前签到天数和战绩统计异步上传到云端（仅当用户码已设置时执行）"""
+        """云端个人进度同步已停用。"""
+        return
         user_code = self.user_config.get('user_code', '')
         if not user_code:
             return
@@ -484,7 +470,7 @@ class KanbanniangMixin:
         ctype = condition.get('type', '')
         value = condition.get('value', 0)
         if ctype == 'sign_days':
-            return self.sign_in_days >= value
+            return True
         elif ctype == 'battle_score':
             return self.user_config.get('max_battle_score', 0) >= value
         elif ctype == 'battle_wins':
@@ -618,6 +604,9 @@ class KanbanniangMixin:
         # ok_function 内部本身还会调用一次 _ensure_kbn_loaded，不会漏加载。
 
     def kanbanniang_signin(self):
+        # Sign-in is intentionally disabled in the local-only build.  The
+        # animation unlock checks treat sign-in requirements as open.
+        return
         try:
             t = datetime.date.today()
             year = t.year
@@ -801,6 +790,7 @@ class KanbanniangMixin:
         - 不存在 → 云端写入默认0，本地保持不变
         - 网络失败 → 静默跳过，使用本地值
         """
+        return
         user_code = self.user_config.get('user_code', '')
         if not user_code:
             return
@@ -857,6 +847,7 @@ class KanbanniangMixin:
         Args:
             on_done: 同步完成后在主线程执行的回调（可选）
         """
+        return
         from PyQt5.QtCore import QObject, pyqtSignal as _pyqtSignal
         import threading as _thr
 
@@ -943,6 +934,7 @@ class KanbanniangMixin:
         _thr.Thread(target=worker.run, daemon=True).start()
 
     def _sync_avatar_from_cloud_async(self, user_code: str, force: bool = False):
+        return
         """异步从云端拉取头像，并刷新个人中心显示
 
         Args:
@@ -1011,7 +1003,7 @@ class KanbanniangMixin:
         t.start()
 
     def _ensure_user_code(self):
-        """确保用户码已设置。
+        """Legacy cloud identity hook; local-only mode never asks for it.
 
         优先级：
           1. user_config 中已有 user_code → 直接使用
@@ -1019,12 +1011,7 @@ class KanbanniangMixin:
 
         用户码一旦生成就保存到 user_config，后续不再重复弹窗。
         """
-        existing = self.user_config.get('user_code', '')
-        if existing:
-            return  # 已有用户码，无需处理
-
-        # 弹窗创建用户码（内测用户与普通用户完全相同）
-        self._show_user_code_dialog()
+        return
 
     def _show_user_code_dialog(self):
         """弹出用户码创建/找回对话框。
@@ -1032,6 +1019,7 @@ class KanbanniangMixin:
         - 首次使用：输入 QQ 号 → 生成 QQ号_XXXXX → 注册到服务器
         - 已有用户码但想找回：输入已有用户码 → 从服务器拉取进度
         """
+        return
         from PyQt5.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout,
                                      QLabel, QLineEdit, QPushButton,
                                      QMessageBox, QTabWidget, QWidget)
@@ -2089,6 +2077,7 @@ class KanbanniangMixin:
 
     def _open_character_select(self):
         """打开角色更换窗口"""
+        return
         try:
             self.kbn_frame.hide()
             # 必须首次安装完成（mix/csf 就绪）才能打开风格选择，否则英雄名只能显示英文ID

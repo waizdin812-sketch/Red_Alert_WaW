@@ -103,7 +103,15 @@ class InitMixin:
             # 主线程执行并长时间阻塞所有输入（表现为下拉框点击也卡顿）。
             # 只在用户真正点击“单人游戏”时按需创建，避免启动后后台预加载
             # 抢占主线程。
+            # A multiplayer click can arrive while MIX is loading. Retry the
+            # deferred page construction after the worker has completed rather
+            # than making the click handler spin the UI thread.
+            if (getattr(self, '_multiplayer_mount_pending', False)
+                    and getattr(self.ui, 'tabWidget', None) is not None
+                    and self.ui.tabWidget.currentIndex() == 3):
+                QtCore.QTimer.singleShot(0, self._finish_multiplayer_mount)
         else:
+            self._multiplayer_mount_pending = False
             log_warning('[init_mixin.py] MIX 未就绪，看板娘初始化将等待首次有效点击或重新下载')
 
     def _ensure_mix_data_ready(self):
@@ -111,9 +119,8 @@ class InitMixin:
         if self._mix_ready:
             return True
         if self._mix_loading:
-            log_info('[init_mixin.py] 用户提前点击，等待后台 MIX 加载完成')
-            while self._mix_loading:
-                QtCore.QCoreApplication.processEvents()
+            log_info('[init_mixin.py] 用户提前点击，后台 MIX 仍在加载，稍后重试')
+            return False
         if not self._mix_ready:
             try:
                 self._init_mix_data()
@@ -513,7 +520,14 @@ class InitMixin:
         self.ui = demo.Ui_MainWindow()
         record('5b_ui_instance', step_started_at)
         step_started_at = time.perf_counter()
-        self.ui.setupUi(self)
+        # Building the generated widget tree touches thousands of child
+        # widgets. Suppress intermediate paints and perform one paint after
+        # setup completes; this keeps startup work off the visible frame.
+        self.setUpdatesEnabled(False)
+        try:
+            self.ui.setupUi(self)
+        finally:
+            self.setUpdatesEnabled(True)
         record('5c_setup_ui', step_started_at)
         if timings is not None:
             timings.update(getattr(self.ui, '_setup_timings', {}))

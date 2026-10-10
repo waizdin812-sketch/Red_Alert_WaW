@@ -94,7 +94,7 @@ from launcher_lib.core.logger import (
     log_error,
     log_warning,
 )
-from launcher_lib.core.bulletin_mixin import BulletinMixin
+# 留言板（Supabase 后端）已移除；本地化构建不再导入 BulletinMixin。
 # Mixin 模块导入
 from launcher_lib.ui.kanbanniang_mixin import KanbanniangMixin
 from launcher_lib.ui.country_mixin import CountryMixin
@@ -236,7 +236,7 @@ class _SharedBackgroundContainer(QWidget):
 
 
 class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
-             GameUpdateMixin, VersionMixin, GameMixin, MusicMixin, BulletinMixin, QMainWindow):
+             GameUpdateMixin, VersionMixin, GameMixin, MusicMixin, QMainWindow):
     # WIKI 同步后台任务完成信号：(action, success, message)
     # action: 'pull' 同步最新 / 'push' 发布更改
 
@@ -326,11 +326,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._timings['5_ui_components'] = time.perf_counter() - ui_started_at
         self._tick = time.perf_counter()
 
-        # 第5.1步：仅添加留言板固定索引占位页，控件在点击或显示后预加载。
-        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5.1] 初始化留言板占位页')
-        self._init_bulletin_placeholder()
-        log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5.1] 留言板占位页初始化完成')
-        self._timings['5.1_bulletin'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
+        # 第5.1步：留言板（Supabase 后端）已整体移除，不再创建占位页。
+        self._timings['5.1_bulletin'] = 0
 
         # 第5.2步：WAW 总体数据窗口改为懒加载，首次点击时才创建
         self._waw_global_data_window = None
@@ -371,7 +368,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._personal_center_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._personal_center_embed_layout.setSpacing(0)
         self._main_stack.addWidget(self._personal_center_embed_page)  # index 2
-        # 成就奖励嵌入页
+        # 预留占位页（原“成就奖励”页已删除；保留该槽位以维持 _main_stack 后续索引稳定）
         self._achievement_embed_page = QWidget()
         self._achievement_embed_layout = QVBoxLayout(self._achievement_embed_page)
         self._achievement_embed_layout.setContentsMargins(0, 0, 0, 0)
@@ -457,8 +454,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
         # 六个功能按钮分别复用主界面的前六个按钮槽位。
         _sub_map = [
-            ('pushButton_4',  'personal',    '战绩系统',  self._embed_personal_center),
-            ('pushButton_3',  'achievement', '成就奖励',  self._embed_achievement_rewards),
+            ('pushButton_4',  'personal',    '本地战绩',  self._embed_personal_center),
             ('pushButton',    'database',    'WAW数据库', self._embed_waw_database),
             ('pushButton_5',  'wiki',        'WAW WIKI', self._embed_waw_wiki),
             ('pushButton_12', 'global',      '总体数据',  self._embed_waw_global_data),
@@ -473,16 +469,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             main_idx = self.ui.verticalLayout.indexOf(getattr(self.ui, main_name))
             self.ui.verticalLayout.insertWidget(main_idx + 1, btn)
             self._commander_sub_btns[btn_id] = btn
-
-        # 第六个功能按钮占用主界面“指挥中心”入口的槽位。
-        bulletin_btn = QPushButton('留言板')
-        bulletin_btn.setMinimumSize(0, 50)
-        bulletin_btn.setObjectName('pushButton_commander_bulletin')
-        bulletin_btn.clicked.connect(self._show_bulletin_in_commander)
-        bulletin_btn.hide()
-        commander_idx = self.ui.verticalLayout.indexOf(self._commander_btn)
-        self.ui.verticalLayout.insertWidget(commander_idx + 1, bulletin_btn)
-        self._commander_sub_btns['bulletin'] = bulletin_btn
 
         # 3) 返回主页按钮：对齐单人游戏按钮
         self._commander_return_btn = QPushButton('返回主页')
@@ -598,13 +584,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._sidebar_screen_changed(self.screen(), refresh=False)
         self._initialize_first_show_geometry()
         self._schedule_startup_playback()
-        QtCore.QTimer.singleShot(
-            0, lambda: self._ensure_today_recommendation_loaded(source='preload'))
-        QtCore.QTimer.singleShot(
-            80, lambda: self._ensure_bulletin_loaded(source='preload'))
-        QtCore.QTimer.singleShot(
-            160, lambda: self._ensure_game_help_loaded(source='preload'))
         self._start_deferred_mix_loading()
+
+    def _apply_deferred_qr_image(self, label):
+        image_path = label.property('deferredQrImage')
+        if image_path:
+            if os.path.isfile(image_path):
+                label.setStyleSheet(f'image: url({image_path});')
+            label.setProperty('deferredQrImage', None)
 
     def _initialize_first_show_geometry(self):
         """Run the complete resize pipeline once after the first real show."""
@@ -1410,6 +1397,29 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._log_additional_page_visual_metrics(context, page_widgets)
         return page_widgets
 
+    def _schedule_screen_height_page_visual_scaling(self):
+        """Coalesce repeated resize events into one page metrics pass."""
+        if getattr(self, '_page_metrics_refresh_pending', False):
+            return
+        # 页面自身的 Resize/Show 事件已经触发各自的响应式重排；这里只负责在
+        # 屏幕/DPI 基准变化时把新 metrics 推给所有页面。窗口在同屏内改变尺寸
+        # 时 metrics 不变（ThemeMetrics 是冻结数据类，可比较相等），可整轮跳过，
+        # 避免“自适应 UI 每次 resize 都全量重排”的开销。
+        screen = self.screen() or QApplication.primaryScreen()
+        if screen is not None:
+            metrics = self._theme_metrics_for_screen(screen)
+            if metrics == getattr(self, '_last_resize_metrics', None):
+                return
+            self._last_resize_metrics = metrics
+        self._page_metrics_refresh_pending = True
+
+        def refresh():
+            self._page_metrics_refresh_pending = False
+            if self.isVisible():
+                self._refresh_screen_height_page_visual_scaling()
+
+        QtCore.QTimer.singleShot(0, refresh)
+
     def _screen_height_font_specs(self):
         """Declare all currently registered screen-height-scaled text controls.
 
@@ -1739,16 +1749,33 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.ui.splitter.setSizes([left_w, right_w])
 
         # --- 顶部标题、返回首页及右下角版本号：按屏幕高度保持视觉尺寸 ---
+        # 视觉缩放只取决于屏幕/DPI 基准，与窗口尺寸无关。这里做变化检测，
+        # 只有基准变化（换屏/改缩放/首帧）时才重排控件与写 QSS，避免拖拽
+        # 窗口时每次 resize 都触发大量 setStyleSheet/setFont（卡顿主因之一）。
         screen = self.screen() or QApplication.primaryScreen()
+        scale_changed = False
         if screen:
             metrics = self._theme_metrics_for_screen(screen)
             context = metrics.scale.as_legacy_context()
-            visual_scale_result = self._apply_screen_height_visual_scaling(context)
-            self._log_screen_height_visual_metrics(context, visual_scale_result)
-            self._refresh_screen_height_page_visual_scaling()
+            scale_key = (
+                round(context['scale_factor'], 4),
+                int(context['logical_height']), int(context['screen_width']),
+                int(context['logical_dpi']), round(context['dpr'], 3),
+                round(max(1.0, float(self.devicePixelRatioF())), 3),
+            )
+            if scale_key != getattr(self, '_visual_scale_key', None):
+                self._visual_scale_key = scale_key
+                scale_changed = True
+                visual_scale_result = self._apply_screen_height_visual_scaling(context)
+                self._log_screen_height_visual_metrics(context, visual_scale_result)
+            # 页面自身的响应式重排仍按窗口尺寸触发（内部含断点/去抖判断）。
+            self._schedule_screen_height_page_visual_scaling()
 
         # --- 3. 右侧菜单栏按钮统一保持非 DPI 设计稿的物理观感 ---
-        dpi_ratio = self._apply_sidebar_button_dpi_compensation()
+        dpi_ratio = getattr(self, '_sidebar_last_dpi_ratio', None)
+        if dpi_ratio is None or scale_changed:
+            dpi_ratio = self._apply_sidebar_button_dpi_compensation()
+            self._sidebar_last_dpi_ratio = dpi_ratio
         if not getattr(self, '_sidebar_button_dpi_logged', False):
             today_font = self.ui.pushButton_4.font()
             log_info(
@@ -2045,87 +2072,24 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             if self.record_system_window is None:
                 self._show_kbn_tip('请先完成首次安装，个人中心功能即可使用~')
                 return
-            self._ensure_user_code()
-            if not self.user_config.get('user_code', ''):
-                return
-
             win = self.record_system_window
             if win is None:
                 return
-
-            # 首次打开或切换账号后：连接信号（不再阻塞式同步云端）
-            if not self._record_system_signal_connected:
-                try:
-                    win.signin_signal.disconnect(self.kanbanniang_signin)
-                except (TypeError, RuntimeError):
-                    pass
-                try:
-                    win.show_user_code_dialog_signal.disconnect(self._show_user_code_dialog)
-                except (TypeError, RuntimeError):
-                    pass
-                win.signin_signal.connect(self.kanbanniang_signin)
-                win.show_user_code_dialog_signal.connect(self._show_user_code_dialog)
-                # 先用本地数据快速渲染战绩列表（云端战绩稍后异步合并）
-                _uc = self.user_config.get('user_code', '')
-                if _uc and hasattr(win, 'reload_for_user_code'):
-                    win.reload_for_user_code(_uc, sync_cloud=False)
-                self._record_system_signal_connected = True
 
             extra = getattr(self, 'extra_info', {})
             if extra and not win._info_data.get('97mix'):
                 win.update_info_data(extra)
-            win.update_sign_in_days(self.sign_in_days)
             _dn = self.user_config.get('display_name', '')
             if _dn and hasattr(win, 'update_display_name'):
                 win.update_display_name(_dn)
-            self._sync_signin_button_state(win)
 
             # 嵌入并立即显示（本地数据），让用户马上看到反馈
             self._create_embed_page(win, self._personal_center_embed_layout,
-                                    self._personal_center_embed_page, '战绩系统')
+                                    self._personal_center_embed_page, '本地战绩')
             self._main_stack.setCurrentIndex(2)
 
-            # 后台异步同步云端进度 + 云端战绩，完成后自动刷新 UI
-            self._async_sync_personal_center(win)
         except Exception as e:
             log_error(f'[WAWlauncher.py] _open_personal_center_embedded: {e}')
-            logging.critical(traceback.format_exc())
-
-    def _embed_achievement_rewards(self):
-        """嵌入成就奖励页面（从个人中心左栏扩展为独立全屏页面）"""
-        self.sound_play()
-        try:
-            if hasattr(self, 'kbn_frame'):
-                self.kbn_frame.hide()
-            win = self.record_system_window
-            if win is None:
-                self._show_kbn_tip('请先完成首次安装，成就奖励功能即可使用~')
-                return
-            self._ensure_user_code()
-            if not self.user_config.get('user_code', ''):
-                return
-            # 确保战绩系统数据已同步
-            if not self._record_system_signal_connected:
-                self._sync_progress_from_cloud_on_open()
-                if win is not None:
-                    try:
-                        win.signin_signal.disconnect(self.kanbanniang_signin)
-                    except (TypeError, RuntimeError):
-                        pass
-                    try:
-                        win.show_user_code_dialog_signal.disconnect(self._show_user_code_dialog)
-                    except (TypeError, RuntimeError):
-                        pass
-                    win.signin_signal.connect(self.kanbanniang_signin)
-                    win.show_user_code_dialog_signal.connect(self._show_user_code_dialog)
-                    self._record_system_signal_connected = True
-            # 获取重新设计的成就奖励widget并嵌入
-            achieve_widget = win.get_achievement_widget()
-            self._create_embed_page(achieve_widget, self._achievement_embed_layout,
-                                    self._achievement_embed_page, '成就奖励')
-            self._main_stack.setCurrentIndex(3)
-        except Exception as e:
-            log_error(f'[WAWlauncher.py] _embed_achievement_rewards: {e}')
             logging.critical(traceback.format_exc())
 
     def _embed_waw_database(self):
@@ -2175,15 +2139,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             log_error(f'[WAWlauncher.py] _embed_waw_global_data: {e}')
 
     def _show_bulletin_in_commander(self):
-        """在指挥官模式下显示公告。"""
-        self.sound_play()
-        if not self._ensure_bulletin_loaded(source='click'):
-            return
-        self._main_stack.setCurrentIndex(0)
-        self.ui.tabWidget.setCurrentIndex(self._bulletin_tab_index)
-        self._bulletin_update_login_state()
-        if not self._bulletin_messages:
-            self._bulletin_load()
+        """Legacy bulletin callback; the Supabase-backed page is disabled."""
+        return
 
     @property
     def waw_global_data_window(self):
