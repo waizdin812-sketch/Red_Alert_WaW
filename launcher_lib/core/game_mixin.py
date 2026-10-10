@@ -8,6 +8,7 @@ import re
 import random
 import time
 import subprocess
+import sys
 import logging
 import traceback
 
@@ -689,6 +690,32 @@ class GameMixin:
         self._main_stack.setCurrentIndex(0)
         # 不销毁窗口，保持用户之前的选择
 
+    def _set_score_overlay_enabled(self, enabled):
+        self.user_config.set('score_breakdown_overlay', int(bool(enabled)))
+        process = getattr(self, '_score_overlay_process', None)
+        if not enabled:
+            if process is not None and process.poll() is None:
+                process.terminate()
+            self._score_overlay_process = None
+            return
+        self._start_score_breakdown_overlay()
+
+    def _start_score_breakdown_overlay(self):
+        process = getattr(self, '_score_overlay_process', None)
+        if process is not None and process.poll() is None:
+            return
+        if not self.user_config.get('score_breakdown_overlay', 0):
+            return
+        try:
+            script = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'utils', 'score_breakdown_overlayc.py')
+            creationflags = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+            self._score_overlay_process = subprocess.Popen(
+                [sys.executable, script], cwd=getattr(self, 'realpath', os.getcwd()),
+                creationflags=creationflags, close_fds=True)
+            log_info('[game_mixin.py] 实时计分覆盖层已启动')
+        except Exception as exc:
+            log_warning(f'[game_mixin.py] 启动实时计分覆盖层失败: {exc}')
+
     def _on_singleplayer_start(self, config):
         """单人游戏窗口发射开始游戏信号后的处理
         
@@ -699,6 +726,7 @@ class GameMixin:
         - 若 120 秒内未检测到游戏进程，线程也会自动退出（超时保护）
         """
         log_info(f'[game_mixin.py] GameMixin._on_singleplayer_start: 收到开始游戏请求, 地图={config.get("map_name")}', force=True)
+        self._start_score_breakdown_overlay()
         self.pause_music_for_game_start()
 
         # 检查 MIX 数据是否就绪（热重载后 rulesmd_value 可能已更新）
@@ -737,6 +765,7 @@ class GameMixin:
         GameDetectThread 负责深度内存战绩记录，两者并行不冲突。
         """
         log_info(f'[game_mixin.py] _on_multiplayer_start: 收到多人游戏开始请求', force=True)
+        self._start_score_breakdown_overlay()
         self.pause_music_for_game_start()
 
         # 检查 MIX 数据是否就绪

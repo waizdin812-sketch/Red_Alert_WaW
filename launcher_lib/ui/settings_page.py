@@ -50,19 +50,45 @@ class SettingsPageController:
         """Add the inner-test-only startup cleanup option before item 6."""
         if hasattr(self.ui, 'checkBox_auto_clean_non_waw'):
             return
-        row = QtWidgets.QHBoxLayout()
         source_row = self.ui.horizontalLayout_38
+
+        row = QtWidgets.QHBoxLayout()
         row.setContentsMargins(source_row.contentsMargins())
         row.setSpacing(source_row.spacing())
-        label = QtWidgets.QLabel('5.自动清理非WAW文件', self.ui.frame_4)
+        label = QtWidgets.QLabel('5.打开实时计分', self.ui.frame_4)
+        label.setObjectName('label_score_breakdown_overlay')
+        checkbox = QtWidgets.QCheckBox(self.ui.frame_4)
+        checkbox.setObjectName('checkBox_score_breakdown_overlay')
+        checkbox.setText("在游戏运行中显示玩家实时分数")
+        label.setFont(self.ui.label_23.font())
+        label.setStyleSheet(self.ui.label_23.styleSheet())
+        checkbox.setFont(self.ui.checkBox_2.font())
+        checkbox.setStyleSheet(self.ui.checkBox_2.styleSheet())
+        checkbox.setChecked(bool(self.host.user_config.get('score_breakdown_overlay', 0)))
+        row.addWidget(label)
+        row.addItem(QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding))
+        row.addWidget(checkbox)
+        self.ui.verticalLayout_17.insertLayout(self.ui.verticalLayout_17.indexOf(self.ui.label_86), row)
+        self.ui.label_score_breakdown_overlay = label
+        self.ui.checkBox_score_breakdown_overlay = checkbox
+        checkbox.stateChanged.connect(lambda state: self.host._set_score_overlay_enabled(state != 0))
+        if checkbox.isChecked():
+            self.host._start_score_breakdown_overlay()
+
+        row = QtWidgets.QHBoxLayout()
+        row.setContentsMargins(source_row.contentsMargins())
+        row.setSpacing(source_row.spacing())
+        label = QtWidgets.QLabel('6.自动清理非WAW文件', self.ui.frame_4)
         label.setObjectName('label_auto_clean_non_waw')
         checkbox = QtWidgets.QCheckBox(self.ui.frame_4)
         checkbox.setObjectName('checkBox_auto_clean_non_waw')
+        checkbox.setText("删除根目录未知的ini、csf文件")
+        
         # Reuse the designer controls' exact visual metrics.
         label.setFont(self.ui.label_23.font())
         label.setStyleSheet(self.ui.label_23.styleSheet())
-        checkbox.setFont(self.ui.checkBox.font())
-        checkbox.setStyleSheet(self.ui.checkBox.styleSheet())
+        checkbox.setFont(self.ui.checkBox_2.font())
+        checkbox.setStyleSheet(self.ui.checkBox_2.styleSheet())
         checkbox.setChecked(bool(self.host.user_config.get('auto_clean_non_waw_files', 1)))
         row.addWidget(label)
         row.addItem(QtWidgets.QSpacerItem(
@@ -70,7 +96,7 @@ class SettingsPageController:
             QtWidgets.QSizePolicy.Expanding))
         row.addWidget(checkbox)
         self.ui.verticalLayout_17.insertLayout(
-            self.ui.verticalLayout_17.indexOf(self.ui.horizontalLayout_38), row)
+            self.ui.verticalLayout_17.indexOf(self.ui.label_86), row)
         self.ui.label_auto_clean_non_waw = label
         self.ui.checkBox_auto_clean_non_waw = checkbox
         label.setVisible(bool(getattr(self.host, 'is_inner', False)))
@@ -163,7 +189,7 @@ class SettingsPageController:
                     combo.objectName(), metrics.scaled_font(14),
                     metrics.scaled_spacing(12)))
 
-        checkbox_names = self.CHECKBOXES + ('checkBox_auto_clean_non_waw',)
+        checkbox_names = self.CHECKBOXES + ('checkBox_auto_clean_non_waw', 'checkBox_score_breakdown_overlay')
         for name in checkbox_names:
             checkbox = getattr(self.ui, name, None)
             if checkbox is None:
@@ -177,8 +203,8 @@ class SettingsPageController:
                 '#%s { font-size: %.6fpt; }' % (
                     checkbox.objectName(), metrics.scaled_font(11)))
 
-        cleanup_label = getattr(self.ui, 'label_auto_clean_non_waw', None)
-        if cleanup_label is not None:
+        for cleanup_label in (getattr(self.ui, 'label_auto_clean_non_waw', None), getattr(self.ui, 'label_score_breakdown_overlay', None)):
+          if cleanup_label is not None:
             font = cleanup_label.font()
             font.setPointSizeF(metrics.scaled_font(16))
             cleanup_label.setFont(font)
@@ -284,8 +310,8 @@ class SettingsPageController:
                         label, 'task-a-settings-width',
                         '#%s { padding-left: %dpx; }' % (
                             label.objectName(), label_padding))
-        cleanup_label = getattr(self.ui, 'label_auto_clean_non_waw', None)
-        if cleanup_label is not None:
+        for cleanup_label in (getattr(self.ui, 'label_auto_clean_non_waw', None), getattr(self.ui, 'label_score_breakdown_overlay', None)):
+          if cleanup_label is not None:
             cleanup_label.setFixedWidth(label_width)
             cleanup_label.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
                                         QtWidgets.QSizePolicy.Preferred)
@@ -294,7 +320,7 @@ class SettingsPageController:
                 '#%s { padding-left: %dpx; }' % (
                     cleanup_label.objectName(), label_padding))
         gap = control_gap
-        row_labels = self.ROW_LABELS + ('label_auto_clean_non_waw',)
+        row_labels = self.ROW_LABELS + ('label_auto_clean_non_waw', 'label_score_breakdown_overlay')
         for name in row_labels:
             label = getattr(self.ui, name, None)
             if label is None:
