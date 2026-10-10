@@ -606,7 +606,6 @@ class KanbanniangMixin:
     def kanbanniang_signin(self):
         # Sign-in is intentionally disabled in the local-only build.  The
         # animation unlock checks treat sign-in requirements as open.
-        return
         try:
             t = datetime.date.today()
             year = t.year
@@ -2077,7 +2076,6 @@ class KanbanniangMixin:
 
     def _open_character_select(self):
         """打开角色更换窗口"""
-        return
         try:
             self.kbn_frame.hide()
             # 必须首次安装完成（mix/csf 就绪）才能打开风格选择，否则英雄名只能显示英文ID
