@@ -481,6 +481,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._commander_sidebar_layout = self.ui.verticalLayout
         self._commander_sidebar_spacing = self.ui.verticalLayout.spacing()
         self._commander_spacer_items = []
+        self._commander_bottom_stretch = None
         for index in range(self.ui.verticalLayout.count()):
             item = self.ui.verticalLayout.itemAt(index)
             if item.spacerItem() is None:
@@ -1864,6 +1865,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.ui.tabWidget.setCurrentIndex(0)  # 首页
 
         self._apply_sidebar_button_dpi_compensation()
+        # DPI compensation can invalidate the sidebar layout; reapply the
+        # command-center arrangement after the buttons have their final size.
+        self._set_commander_sidebar_spacing(True)
 
     def _exit_commander_center(self):
         """退出指挥中心模式，恢复主菜单侧边栏"""
@@ -1902,7 +1906,17 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 if layout.indexOf(item) >= 0:
                     layout.takeAt(layout.indexOf(item))
             layout.setSpacing(20)
+            return_index = layout.indexOf(self._commander_return_btn)
+            if return_index >= 0 and self._commander_bottom_stretch is None:
+                self._commander_bottom_stretch = QtWidgets.QSpacerItem(
+                    0, 0, QtWidgets.QSizePolicy.Minimum,
+                    QtWidgets.QSizePolicy.Expanding)
+                layout.insertItem(return_index, self._commander_bottom_stretch)
         else:
+            bottom_stretch = getattr(self, '_commander_bottom_stretch', None)
+            if bottom_stretch is not None and layout.indexOf(bottom_stretch) >= 0:
+                layout.takeAt(layout.indexOf(bottom_stretch))
+            self._commander_bottom_stretch = None
             layout.setSpacing(getattr(self, '_commander_sidebar_spacing', -1))
             for index, item in getattr(self, '_commander_spacer_items', ()):
                 layout.insertItem(min(index, layout.count()), item)
