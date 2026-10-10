@@ -478,6 +478,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._commander_return_btn.hide()
         idx_sp = self.ui.verticalLayout.indexOf(self.ui.pushButton_singleplayer)
         self.ui.verticalLayout.insertWidget(idx_sp + 1, self._commander_return_btn)
+        self._commander_sidebar_layout = self.ui.verticalLayout
+        self._commander_sidebar_spacing = self.ui.verticalLayout.spacing()
+        self._commander_spacer_items = []
+        for index in range(self.ui.verticalLayout.count()):
+            item = self.ui.verticalLayout.itemAt(index)
+            if item.spacerItem() is None:
+                continue
+            self._commander_spacer_items.append((index, item))
         assembly_tick = self._record_startup_detail('5.5e_navigation', assembly_tick)
 
         # 所有指挥官按钮的样式统一由 _sync_commander_button_styles() 管理，
@@ -1849,6 +1857,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         for btn in self._commander_sub_btns.values():
             btn.show()
         self._commander_return_btn.show()
+        self._set_commander_sidebar_spacing(True)
 
         # 左边切换到默认图页面（tab_2 首页）
         self._main_stack.setCurrentIndex(0)
@@ -1873,11 +1882,32 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         for btn in self._commander_sub_btns.values():
             btn.hide()
         self._commander_return_btn.hide()
+        self._set_commander_sidebar_spacing(False)
 
         # 回到主菜单
         self._main_stack.setCurrentIndex(0)
         self.ui.tabWidget.setCurrentIndex(0)
         self._apply_sidebar_button_dpi_compensation()
+
+    def _set_commander_sidebar_spacing(self, enabled):
+        """Keep the command-center buttons separated by equal vertical gaps."""
+        layout = getattr(self, '_commander_sidebar_layout', None)
+        if layout is None:
+            return
+        if enabled:
+            # The original sidebar has a different number of spacers between
+            # the reused button slots. Remove them so every command-center
+            # button pair is separated by the same layout spacing.
+            for _, item in reversed(getattr(self, '_commander_spacer_items', ())):
+                if layout.indexOf(item) >= 0:
+                    layout.takeAt(layout.indexOf(item))
+            layout.setSpacing(20)
+        else:
+            layout.setSpacing(getattr(self, '_commander_sidebar_spacing', -1))
+            for index, item in getattr(self, '_commander_spacer_items', ()):
+                layout.insertItem(min(index, layout.count()), item)
+        layout.invalidate()
+        layout.activate()
 
     def _create_embed_page(self, widget, embed_layout, embed_page, title_text, back_text='← 返回指挥中心', extra_buttons=None):
         """通用方法：将一个独立窗口嵌入 QStackedWidget 页面。
