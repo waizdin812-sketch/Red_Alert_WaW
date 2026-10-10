@@ -659,6 +659,8 @@ class InitMixin:
                 self._settings_page_controller)
             self.ui.scrollAreaWidgetContents_3.visual_dispatcher = (
                 self._settings_page_dispatcher)
+            self._settings_page_dispatcher.watch(
+                self.ui.scrollArea_3.viewport())
             metrics = getattr(self, '_theme_metrics', None)
             if metrics is not None:
                 self._settings_page_dispatcher.set_metrics(metrics)

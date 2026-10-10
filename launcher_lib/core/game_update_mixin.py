@@ -16,7 +16,7 @@ ssl._create_default_https_context = ssl._create_unverified_context
 
 from shutil import rmtree, move
 
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QEventLoop, QThread, pyqtSignal
 from PyQt5.QtWidgets import QApplication, QMessageBox
 
 from launcher_lib.core.helpers import (
@@ -31,6 +31,130 @@ from launcher_lib.core.logger import log_info, log_error, log_warning
 
 _DOWNLOAD_PROGRESS_END = 70
 _INSTALL_PROGRESS_START = 70
+
+
+class _GameDownloadWorker(QThread):
+    progress = pyqtSignal(int)
+    status = pyqtSignal(str)
+
+    def __init__(self, urls, basepath, version, expected_sizes, completed_size, total_size):
+        super().__init__()
+        self.urls = urls
+        self.basepath = basepath
+        self.version = version
+        self.expected_sizes = expected_sizes
+        self.completed_size = completed_size
+        self.total_size = max(total_size, 1)
+        self.cancel_requested = False
+        self.error = None
+        self.downloaded_size = 0
+
+    def run(self):
+        import asyncio
+        try:
+            asyncio.run(self._download_all())
+        except BaseException as exc:
+            self.error = exc
+
+    async def _download_all(self):
+        import asyncio
+        from aiohttp import ClientSession, ClientTimeout
+
+        mirrors = {}
+        for url in self.urls:
+            mirrors.setdefault(url.rsplit('/', 1)[-1], []).append(url)
+        for name in mirrors:
+            expected = self.expected_sizes.get(name)
+            part = os.path.join(self.basepath, f'{name}_{self.version}.part')
+            if expected is not None and os.path.isfile(part):
+                self.downloaded_size += min(os.path.getsize(part), expected)
+        self._report_progress()
+
+        async with ClientSession(timeout=ClientTimeout(connect=15, sock_read=45)) as session:
+            semaphore = asyncio.Semaphore(5)
+
+            async def one_file(name, addresses):
+                last_error = None
+                for url in addresses:
+                    try:
+                        async with semaphore:
+                            result = await self._download_file(session, url, name)
+                        if result:
+                            return
+                    except asyncio.CancelledError:
+                        raise
+                    except Exception as exc:
+                        last_error = exc
+                        logging.warning('download mirror failed %s: %s', url, exc)
+                raise last_error or IOError(f'{name}: no download address')
+
+            results = await asyncio.gather(
+                *(one_file(name, addresses) for name, addresses in mirrors.items()),
+                return_exceptions=True)
+            failed = [name for name, result in zip(mirrors, results)
+                      if isinstance(result, BaseException)]
+            if failed:
+                raise IOError('下载未完成: ' + ', '.join(failed))
+
+    async def _download_file(self, session, url, name):
+        import asyncio
+        filename = os.path.join(self.basepath, f'{name}_{self.version}')
+        part = filename + '.part'
+        expected = self.expected_sizes.get(name)
+        if os.path.isfile(filename) and (expected is None or os.path.getsize(filename) == expected):
+            return True
+        existing = os.path.getsize(part) if os.path.isfile(part) else 0
+        if expected is not None and existing == expected:
+            os.replace(part, filename)
+            return True
+        if expected is not None and existing > expected:
+            self.downloaded_size -= min(existing, expected)
+            existing = 0
+        headers = {'Range': f'bytes={existing}-'} if existing else {}
+        async with session.get(url, headers=headers, ssl=False) as response:
+            if response.status not in (200, 206):
+                return False
+            content_type = response.headers.get('Content-Type', '')
+            if 'application/json' in content_type or 'text/html' in content_type:
+                return False
+            if response.status == 206:
+                content_range = response.headers.get('Content-Range', '')
+                if not content_range.startswith(f'bytes {existing}-'):
+                    raise IOError(f'{name}: invalid Content-Range {content_range}')
+            skip = existing if response.status == 200 else 0
+            if skip:
+                self.status.emit('正在恢复下载，请稍候...')
+            mode = 'ab' if existing and (response.status == 206 or skip) else 'wb'
+            last_report = time.monotonic()
+            with open(part, mode) as output:
+                while True:
+                    if self.cancel_requested:
+                        raise asyncio.CancelledError()
+                    chunk = await response.content.read(1 << 18)
+                    if not chunk:
+                        break
+                    if skip:
+                        discard = min(skip, len(chunk))
+                        skip -= discard
+                        chunk = chunk[discard:]
+                        if not chunk:
+                            continue
+                        self.status.emit('正在下载文件...')
+                    output.write(chunk)
+                    self.downloaded_size += len(chunk)
+                    if time.monotonic() - last_report >= 0.3:
+                        self._report_progress()
+                        last_report = time.monotonic()
+        if expected is not None and os.path.getsize(part) != expected:
+            raise IOError(f'{name}: downloaded {os.path.getsize(part)} bytes, expected {expected}')
+        os.replace(part, filename)
+        self._report_progress()
+        return True
+
+    def _report_progress(self):
+        value = int((self.completed_size + self.downloaded_size)
+                    / self.total_size * _DOWNLOAD_PROGRESS_END)
+        self.progress.emit(min(value, _DOWNLOAD_PROGRESS_END))
 
 
 class GameUpdateMixin:
@@ -330,6 +454,32 @@ class GameUpdateMixin:
             return final_filename, (response.status, tuple(response.headers.items()))
 
     def _game_update_downloading_files(self, urls, basepath, version, prog_type=2, expected_sizes=None):
+        if not urls:
+            return
+        expected_sizes = expected_sizes or {}
+        completed = self._game_update_has_size
+        worker = _GameDownloadWorker(
+            urls, basepath, version, expected_sizes, completed,
+            self._game_update_all_size)
+        bar = self.update_game_ui.progressBar_2 if prog_type == 2 else self.update_game_ui.progressBar
+        status_label = self.update_game_ui.label_8 if prog_type == 2 else self.update_game_ui.label_5
+        worker.progress.connect(lambda value: bar.setProperty('value', value))
+        worker.status.connect(status_label.setText)
+        self._game_update_worker = worker
+        self._game_update_downloading = True
+        self._game_update_cancel_requested = False
+        worker.start()
+        loop = QEventLoop()
+        worker.finished.connect(loop.quit)
+        loop.exec_()
+        self._game_update_downloading = False
+        self._game_update_worker = None
+        error = worker.error
+        worker.deleteLater()
+        if error:
+            raise error
+
+    def _game_update_downloading_files_legacy(self, urls, basepath, version, prog_type=2, expected_sizes=None):
         import asyncio
         if not urls:
             return
@@ -1423,6 +1573,9 @@ class GameUpdateMixin:
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
             if reply == QMessageBox.Yes:
                 self._game_update_cancel_requested = True
+                worker = getattr(self, '_game_update_worker', None)
+                if worker is not None:
+                    worker.cancel_requested = True
                 return True
             else:
                 return False

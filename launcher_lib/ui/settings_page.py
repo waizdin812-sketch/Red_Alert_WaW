@@ -2,6 +2,7 @@
 
 from PyQt5 import QtWidgets
 from PyQt5.QtCore import Qt
+from PyQt5.QtGui import QTextLayout, QTextOption
 
 from launcher_lib.core import config
 from launcher_lib.ui.metrics_widgets import (
@@ -52,8 +53,8 @@ class SettingsPageController:
         self.ui.checkBox.setFont(self.ui.checkBox_2.font())
         self.ui.checkBox.setStyleSheet(self.ui.checkBox_2.styleSheet())
         self.ui.label_25.hide()
-        self.ui.checkBox.setWordWrap(True)
         self.ui.checkBox.setMinimumHeight(self.ui.checkBox.sizeHint().height())
+        self._window_checkbox_text = self.ui.checkBox.text()
 
     def _install_non_waw_cleanup_option(self):
         """Add the inner-test-only startup cleanup option before item 6."""
@@ -73,15 +74,19 @@ class SettingsPageController:
         label.setStyleSheet(self.ui.label_23.styleSheet())
         checkbox.setFont(self.ui.checkBox_2.font())
         checkbox.setStyleSheet(self.ui.checkBox_2.styleSheet())
-        checkbox.setChecked(bool(self.host.user_config.get('score_breakdown_overlay', 0)))
+        user_config = getattr(self.host, 'user_config', None)
+        checkbox.setChecked(bool(user_config.get('score_breakdown_overlay', 0))
+                            if user_config is not None else False)
         row.addWidget(label)
         row.addItem(QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding))
         row.addWidget(checkbox)
         self.ui.verticalLayout_17.insertLayout(self.ui.verticalLayout_17.indexOf(self.ui.label_86), row)
         self.ui.label_score_breakdown_overlay = label
         self.ui.checkBox_score_breakdown_overlay = checkbox
-        checkbox.stateChanged.connect(lambda state: self.host._set_score_overlay_enabled(state != 0))
-        if checkbox.isChecked():
+        set_overlay = getattr(self.host, '_set_score_overlay_enabled', None)
+        if callable(set_overlay):
+            checkbox.stateChanged.connect(lambda state: set_overlay(state != 0))
+        if checkbox.isChecked() and callable(getattr(self.host, '_start_score_breakdown_overlay', None)):
             self.host._start_score_breakdown_overlay()
 
         row = QtWidgets.QHBoxLayout()
@@ -98,7 +103,8 @@ class SettingsPageController:
         label.setStyleSheet(self.ui.label_23.styleSheet())
         checkbox.setFont(self.ui.checkBox_2.font())
         checkbox.setStyleSheet(self.ui.checkBox_2.styleSheet())
-        checkbox.setChecked(bool(self.host.user_config.get('auto_clean_non_waw_files', 1)))
+        checkbox.setChecked(bool(user_config.get('auto_clean_non_waw_files', 1))
+                            if user_config is not None else True)
         row.addWidget(label)
         row.addItem(QtWidgets.QSpacerItem(
             20, 40, QtWidgets.QSizePolicy.Minimum,
@@ -110,9 +116,11 @@ class SettingsPageController:
         self.ui.checkBox_auto_clean_non_waw = checkbox
         label.setVisible(bool(getattr(self.host, 'is_inner', False)))
         checkbox.setVisible(bool(getattr(self.host, 'is_inner', False)))
-        checkbox.stateChanged.connect(
-            lambda state: self.host.user_config.set('auto_clean_non_waw_files', int(state != 0))
-        )
+        if user_config is not None and hasattr(user_config, 'set'):
+            checkbox.stateChanged.connect(
+                lambda state: user_config.set(
+                    'auto_clean_non_waw_files', int(state != 0))
+            )
 
     def refresh_non_waw_cleanup_visibility(self):
         visible = bool(getattr(self.host, 'is_inner', False))
@@ -257,6 +265,7 @@ class SettingsPageController:
                 'QLabel { font-size: %.6fpt; }' % metrics.scaled_font(11))
 
         self.ui.label_25.hide()
+        self.ui.label_25.setMinimumHeight(metrics.scaled_size(100))
         self._apply_width_metrics(self._available_size)
         self.root.updateGeometry()
 
@@ -314,10 +323,10 @@ class SettingsPageController:
             0, round(available * config.SETTINGS_LABEL_LEFT_PADDING_FACTOR))
         window_checkbox = getattr(self.ui, 'checkBox', None)
         if window_checkbox is not None:
-            window_checkbox.setWordWrap(True)
-            window_checkbox.setFixedWidth(max(180, available - label_width - control_gap))
+            window_checkbox.setFixedWidth(wide_control_width)
             window_checkbox.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
                                           QtWidgets.QSizePolicy.Preferred)
+            self._wrap_window_checkbox(wide_control_width)
         for names in self.LABEL_SPECS.values():
             for name in names:
                 label = getattr(self.ui, name, None)
@@ -355,6 +364,30 @@ class SettingsPageController:
                         QtWidgets.QSizePolicy.Minimum)
             parent_layout.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
 
+    def _wrap_window_checkbox(self, width):
+        checkbox = self.ui.checkBox
+        option = QtWidgets.QStyleOptionButton()
+        option.initFrom(checkbox)
+        indicator_width = checkbox.style().pixelMetric(
+            QtWidgets.QStyle.PM_IndicatorWidth, option, checkbox)
+        text_width = max(1, width - indicator_width - 12)
+        lines = []
+        for paragraph in self._window_checkbox_text.split('\n'):
+            text_layout = QTextLayout(paragraph, checkbox.font())
+            text_option = QTextOption()
+            text_option.setWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)
+            text_layout.setTextOption(text_option)
+            text_layout.beginLayout()
+            while True:
+                line = text_layout.createLine()
+                if not line.isValid():
+                    break
+                line.setLineWidth(text_width)
+                lines.append(paragraph[line.textStart():line.textStart() + line.textLength()])
+            text_layout.endLayout()
+        checkbox.setText('\n'.join(lines))
+        checkbox.setMinimumHeight(checkbox.sizeHint().height())
+
     def _containing_layout(self, widget):
         for layout in self.ui.frame_4.findChildren(QtWidgets.QHBoxLayout):
             if layout.indexOf(widget) >= 0:
@@ -363,6 +396,15 @@ class SettingsPageController:
 
     def relayout_for_size(self, size):
         self.set_embedded_mode(True)
+        # Content width is an output of the layout, so it cannot be its input.
+        # Otherwise row margins grow the scroll widget on every refresh.
+        if self.ui.scrollArea_3.widget() is self.root:
+            viewport_size = self.ui.scrollArea_3.viewport().size()
+            if viewport_size.width() > 200:
+                self.root.setMinimumWidth(0)
+                self.root.setMaximumWidth(16777215)
+                self.root.setFixedWidth(viewport_size.width())
+                size = viewport_size
         self._available_size = size
         self._apply_width_metrics(size)
         for layout_name in ('horizontalLayout_23', 'horizontalLayout_24',
