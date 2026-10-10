@@ -45,6 +45,15 @@ class SettingsPageController:
         self.root.setProperty('responsivePageManaged', True)
         ui.tab_7.setProperty('responsivePageManaged', True)
         self._install_non_waw_cleanup_option()
+        self.ui.checkBox.setText(
+            '强制窗口化运行游戏（黑屏时可尝试）\n'
+            '需将 gamemd.exe 兼容性设为 16 位色；关闭时必须关闭该兼容性设置'
+        )
+        self.ui.checkBox.setFont(self.ui.checkBox_2.font())
+        self.ui.checkBox.setStyleSheet(self.ui.checkBox_2.styleSheet())
+        self.ui.label_25.hide()
+        self.ui.checkBox.setWordWrap(True)
+        self.ui.checkBox.setMinimumHeight(self.ui.checkBox.sizeHint().height())
 
     def _install_non_waw_cleanup_option(self):
         """Add the inner-test-only startup cleanup option before item 6."""
@@ -247,7 +256,7 @@ class SettingsPageController:
                 current, 'task-a-settings-metrics',
                 'QLabel { font-size: %.6fpt; }' % metrics.scaled_font(11))
 
-        self.ui.label_25.setMinimumHeight(metrics.scaled_size(100))
+        self.ui.label_25.hide()
         self._apply_width_metrics(self._available_size)
         self.root.updateGeometry()
 
@@ -274,6 +283,7 @@ class SettingsPageController:
                                  QtWidgets.QSizePolicy.Fixed)
 
         control_gap = metrics.scaled_spacing(config.SETTINGS_CONTROL_COLUMN_GAP)
+        self._control_gap = control_gap
         wide_control_width = button_width * 2 + control_gap
         for name in self.WIDE_BUTTONS:
             button = getattr(self.ui, name, None)
@@ -302,6 +312,12 @@ class SettingsPageController:
             1, round(available * config.SETTINGS_LABEL_COLUMN_WIDTH_FACTOR))
         label_padding = max(
             0, round(available * config.SETTINGS_LABEL_LEFT_PADDING_FACTOR))
+        window_checkbox = getattr(self.ui, 'checkBox', None)
+        if window_checkbox is not None:
+            window_checkbox.setWordWrap(True)
+            window_checkbox.setFixedWidth(max(180, available - label_width - control_gap))
+            window_checkbox.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
+                                          QtWidgets.QSizePolicy.Preferred)
         for names in self.LABEL_SPECS.values():
             for name in names:
                 label = getattr(self.ui, name, None)
@@ -357,5 +373,10 @@ class SettingsPageController:
                             'horizontalLayout_frameless'):
             layout = getattr(self.ui, layout_name, None)
             if layout is not None:
+                # Normalize row margins and spacing so a two-button row has
+                # exactly the same right-column width as a full-width button.
+                layout.setContentsMargins(0, layout.contentsMargins().top(),
+                                           0, layout.contentsMargins().bottom())
+                layout.setSpacing(getattr(self, '_control_gap', 8))
                 layout.invalidate()
                 layout.activate()
