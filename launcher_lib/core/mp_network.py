@@ -508,6 +508,15 @@ class RoomServer(QThread):
                     if not self._valid_player_config(config):
                         continue
                     self.player_config_updated.emit(player_id, config)
+                elif msg_type == 'cpu_score':
+                    try:
+                        score = max(0, int(msg.get('score', 0)))
+                    except (TypeError, ValueError):
+                        continue
+                    with self._lock:
+                        if player_id in self._clients:
+                            self._clients[player_id]['cpu_score'] = score
+                    self.player_config_updated.emit(player_id, {'cpu_score': score})
                 elif msg_type == 'ready_state':
                     if not self.accepts_room_updates():
                         logging.warning('[MP][READY][SERVER_DROP] player_id=%s reason=room_not_waiting', player_id)
@@ -816,6 +825,10 @@ class RoomClient(QThread):
         """发送自己的配置更新给房主"""
         if self._sock:
             self._send({'type': 'player_update', 'config': config})
+
+    def send_cpu_score(self, score):
+        if self._sock:
+            self._send({'type': 'cpu_score', 'score': int(score)})
 
     def send_ready_state(self, ready):
         """发送准备状态"""

@@ -1742,8 +1742,29 @@ class MultiPlayerWindow(QWidget):
 
         数据格式：{ip: {'name': str, 'last_seen': float}}
         """
-        self._lobby_players = players_dict
-        state = (bool(self._lobby_connected), len(players_dict), self._my_n2n_ip)
+        # Discovery can receive our own heartbeat through broadcast/peer
+        # delivery.  Keep the local player out of the remote roster so the
+        # lobby never renders a duplicate self entry.
+        own_ip = self._my_n2n_ip
+        own_name = str(self.player_name).strip()
+        self._lobby_players = {
+            ip: info for ip, info in (players_dict or {}).items()
+            if ip != own_ip and str((info or {}).get('name', '')).strip() != own_name
+        }
+        # Players advertising a room are occupied and must not appear in the
+        # free lobby roster.  Room discovery is the authoritative source for
+        # this relationship; use both the explicit list and count fallback.
+        room_ips = set()
+        for room in getattr(self, '_available_rooms', {}).values():
+            room_ips.add(room.get('host_ip'))
+            for player in room.get('players', []) or []:
+                if isinstance(player, dict):
+                    room_ips.add(player.get('ip'))
+        self._lobby_players = {
+            ip: info for ip, info in self._lobby_players.items()
+            if ip not in room_ips
+        }
+        state = (bool(self._lobby_connected), len(self._lobby_players), self._my_n2n_ip)
         if state != getattr(self, '_last_lobby_players_log_state', None):
             logging.info('[MultiPlayerWindow] 在线玩家状态变化: connected=%s count=%d my_ip=%s', *state)
             self._last_lobby_players_log_state = state
@@ -1785,7 +1806,8 @@ class MultiPlayerWindow(QWidget):
             host_name = room_info.get('host_name', '未知')
             if players:
                 for p in players:
-                    item = QListWidgetItem(str(p))
+                    name = p.get('name', '未知玩家') if isinstance(p, dict) else p
+                    item = QListWidgetItem(str(name))
                     self._lobby_player_list.addItem(item)
             else:
                 # 如果没有详细玩家列表，至少显示房主
@@ -2534,6 +2556,7 @@ class MultiPlayerWindow(QWidget):
             'host_port': TCP_ROOM_PORT,
             'game_status': 'waiting',  # 等待中 / gaming 游戏中
             'password_protected': bool(room_password),
+            'players': [{'name': self.player_name, 'ip': my_ip}],
         }
         self._room_broadcaster = RoomBroadcaster(room_info,
                                                   broadcast_addr=broadcast_addr,
@@ -2598,8 +2621,13 @@ class MultiPlayerWindow(QWidget):
 
         room_password = ''
         if room_info.get('password_protected'):
-            room_password, ok = QInputDialog.getText(
-                self, '输入房间密码', '该房间需要密码：', QLineEdit.Password)
+            password_dialog = QInputDialog(self)
+            password_dialog.setWindowTitle('输入房间密码')
+            password_dialog.setLabelText('该房间需要密码：')
+            password_dialog.setTextEchoMode(QLineEdit.Password)
+            password_dialog.setStyleSheet('QInputDialog, QLabel, QLineEdit { color: #000000; }')
+            ok = password_dialog.exec_() == QInputDialog.Accepted
+            room_password = password_dialog.textValue()
             if not ok:
                 return
 
@@ -2738,6 +2766,14 @@ class MultiPlayerWindow(QWidget):
     def _on_player_config_updated(self, player_id, config):
         """玩家配置更新（房主收到）"""
         if player_id in self._room_players:
+            if isinstance(config, dict) and 'cpu_score' in config:
+                try:
+                    self._room_players[player_id]['cpu_score'] = max(0, int(config['cpu_score']))
+                except (TypeError, ValueError):
+                    return
+                self._refresh_player_grid()
+                self._broadcast_player_list()
+                return
             config = self._sanitize_player_config(config)
             if config is None:
                 logging.warning('[MultiPlayerWindow] 忽略无效玩家配置: player_id=%s', player_id)
@@ -2914,6 +2950,10 @@ class MultiPlayerWindow(QWidget):
             'host_port': TCP_ROOM_PORT,
             'game_status': _cur_status,
             'password_protected': bool(getattr(self, '_room_password', '')),
+            'players': [
+                {'name': info.get('name', ''), 'ip': info.get('ip', '')}
+                for info in self._room_players.values()
+            ],
         })
         logging.info(f'[MultiPlayerWindow] 更新广播信息: '
                      f'players={len(self._room_players)}, ai={ai_count}, map={map_name}')
@@ -3019,6 +3059,7 @@ class MultiPlayerWindow(QWidget):
                      f'spawn.ini 大小: {len(spawn_ini_content)} bytes')
         self._add_chat_system_msg("游戏即将开始！")
         self._room_game_status = 'gaming'
+        self._set_game_ui_locked(True)
         self._refresh_player_grid()
         # 写入 spawn.ini
         try:
@@ -3062,6 +3103,7 @@ class MultiPlayerWindow(QWidget):
             logging.warning('[MultiPlayerWindow] 忽略未准备的启动指令: %s', game_id)
             return
         self._prepared_client_game_id = None
+        self._set_game_ui_locked(True)
         try:
             config = dict(self._room_settings or {})
             self.game_start_requested.emit(config)
@@ -3633,7 +3675,7 @@ class MultiPlayerWindow(QWidget):
 
     def _run_cpu_benchmark(self):
         """Run one short single-core benchmark and cache the score."""
-        if self._cpu_test_started:
+        if self._cpu_test_started or self._cpu_score > 0:
             return
         self._cpu_test_started = True
         def measure():
@@ -3650,10 +3692,12 @@ class MultiPlayerWindow(QWidget):
 
     def _on_cpu_score(self, score):
         self._cpu_score = int(score)
+        self._cpu_test_started = False
         if self._my_player_id in self._room_players:
             self._room_players[self._my_player_id]['cpu_score'] = self._cpu_score
         if self._room_client:
             self._room_client.cpu_score = self._cpu_score
+            self._room_client.send_cpu_score(self._cpu_score)
         self._refresh_player_grid()
         if self._is_host:
             self._broadcast_player_list()
@@ -5315,6 +5359,10 @@ class MultiPlayerWindow(QWidget):
     def _on_game_process_ended(self):
         """游戏进程结束后的处理"""
         logging.info('[MultiPlayerWindow] gamemd.exe 进程已结束，游戏结束')
+        self._set_game_ui_locked(False)
+        # A finished process invalidates the current match session.  Tear down
+        # networking and return to the lobby for both host and client.
+        was_in_room = self._is_in_room
         if self._is_host:
             # 房主：将房间状态改回「等待中」，重新广播
             self._room_game_status = 'waiting'
@@ -5335,6 +5383,23 @@ class MultiPlayerWindow(QWidget):
             self._refresh_player_grid()
             self._btn_ready.setEnabled(True)
             self._add_chat_system_msg("游戏已结束，已返回房间")
+        if was_in_room:
+            self._cleanup_room()
+            self._return_to_lobby()
+
+    def _set_game_ui_locked(self, locked):
+        """Visually and functionally lock the launcher while a match runs."""
+        if locked:
+            from PyQt5.QtWidgets import QGraphicsOpacityEffect
+            effect = QGraphicsOpacityEffect(self)
+            effect.setOpacity(0.42)
+            self._game_ui_opacity_effect = effect
+            self.setGraphicsEffect(effect)
+            self.setEnabled(False)
+        else:
+            self.setEnabled(True)
+            self.setGraphicsEffect(None)
+            self._game_ui_opacity_effect = None
 
     def _on_ai_slot_changed(self):
         """AI槽位配置变更时，保存配置并广播"""
