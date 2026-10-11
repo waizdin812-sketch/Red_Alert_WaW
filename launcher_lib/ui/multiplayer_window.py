@@ -2464,6 +2464,12 @@ class MultiPlayerWindow(QWidget):
             return
         room_password = self._room_password_input.text()
         self._room_password = room_password
+        create_button = getattr(self, '_btn_create_room', None)
+        if create_button is not None:
+            create_button.setEnabled(False)
+            create_button.setText('正在创建...')
+        if hasattr(self, '_lobby_status'):
+            self._lobby_status.setText('正在创建房间，请稍候...')
 
         self._is_host = True
         self._is_in_room = True
@@ -5556,6 +5562,7 @@ class MultiPlayerWindow(QWidget):
         self._my_ready = False
         if hasattr(self, '_btn_create_room'):
             self._btn_create_room.setEnabled(True)
+            self._btn_create_room.setText('创建房间')
         self._room_players.clear()
         self._room_password = ''
         if hasattr(self, '_room_password_input'):
@@ -5572,21 +5579,21 @@ class MultiPlayerWindow(QWidget):
         if self._room_broadcaster:
             step_started_at = time.perf_counter()
             self._room_broadcaster.stop()
-            self._room_broadcaster.wait(2000)
+            self._room_broadcaster.wait(250)
             self._room_broadcaster = None
             log_cleanup_timing('room_broadcaster_stop_wait', step_started_at)
 
         if self._room_server:
             step_started_at = time.perf_counter()
             self._room_server.stop()
-            self._room_server.wait(2000)
+            self._room_server.wait(250)
             self._room_server = None
             log_cleanup_timing('room_server_stop_wait', step_started_at)
 
         if self._room_client:
             step_started_at = time.perf_counter()
             self._room_client.stop()
-            self._room_client.wait(2000)
+            self._room_client.wait(250)
             self._room_client = None
             log_cleanup_timing('room_client_stop_wait', step_started_at)
 
