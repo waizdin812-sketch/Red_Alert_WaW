@@ -4232,7 +4232,13 @@ class SinglePlayerWindow(QWidget):
             #    则这些AI与玩家为一队，其余AI为另一队。
             # 2) 如果玩家未与任何AI同队，则所有AI为一队，玩家为另一队。
             # 3) 如果玩家与所有AI同队，则提示用户并中止（无法开始）。
-            total = ai_count if is_spectator else 1 + ai_count
+            # In observer mode Multi1 is reserved for the local observer;
+            # AI houses therefore start at Multi2.  Keep the logical AI
+            # indices below separate from the actual house numbers so the
+            # alliance sections line up with HouseCountries/HouseColors.
+            house_offset = 1 if is_spectator else 0
+            first_ai_house = 1 + house_offset
+            last_ai_house = first_ai_house + ai_count - 1
             ai_indices = list(ai_house_numbers)
 
             player_team = player.get('team', '')
@@ -4319,7 +4325,7 @@ class SinglePlayerWindow(QWidget):
             if not is_spectator:
                 team_groups[actual_player_team].append(1)  # 玩家
             for i, label in resolved_teams.items():
-                team_groups[label].append(i)
+                team_groups[label].append(i + house_offset)
 
             # 检查：所有 AI 与玩家同队 -> 阻止开始
             if (not is_spectator and ai_count > 0
@@ -4345,7 +4351,7 @@ class SinglePlayerWindow(QWidget):
             # Multi1 是玩家；遗漏该节会导致玩家能攻击盟友，而盟友不会把玩家
             # 视为友军，联盟关系变成单向的。
             eng = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
-            for idx in range(1, total + 1):
+            for idx in range(first_ai_house, last_ai_house + 1):
                 allies = house_to_allies.get(idx, [])
                 if not allies:
                     continue
