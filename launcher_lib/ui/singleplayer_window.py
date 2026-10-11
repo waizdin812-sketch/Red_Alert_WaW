@@ -506,11 +506,22 @@ class SoundComboBox(QComboBox):
             self._sound_func(1)
 
     def showPopup(self):
-        super().showPopup()
+        self.setProperty('_popup_open', True)
         if self._sound_func:
-            # Windows 下带自定义委托/大图标的 popup 需要几个事件周期才能稳定。
-            # 音频回调可能处理 Qt 事件，因此不要在 popup 激活期间同步调用它。
-            QtCore.QTimer.singleShot(50, self._play_popup_sound)
+            # Start the sound before creating the native popup.  Starting it
+            # from a delayed timer can process events while a long custom
+            # delegate popup is still being resized, which may close and
+            # reopen the popup on Windows.
+            self._play_popup_sound()
+        super().showPopup()
+
+    def hidePopup(self):
+        super().hidePopup()
+        self.setProperty('_popup_open', False)
+        owner = self.window()
+        flush = getattr(owner, '_flush_deferred_layout', None)
+        if callable(flush):
+            QtCore.QTimer.singleShot(0, flush)
 
 
 class CountryDelegate(QStyledItemDelegate):
@@ -520,6 +531,7 @@ class CountryDelegate(QStyledItemDelegate):
     def __init__(self, parent=None, icon_size=QSize(48, 30)):
         super().__init__(parent)
         self.icon_size = icon_size
+        self._pixmap_cache = {}
 
     def paint(self, painter, option, index):
         painter.save()
@@ -551,9 +563,13 @@ class CountryDelegate(QStyledItemDelegate):
         img_path = index.data(Qt.UserRole + 1)
         if img_path:
             try:
-                pm = QPixmap(img_path)
-                if not pm.isNull():
-                    pm = pm.scaled(self.icon_size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+                cache_key = (str(img_path), self.icon_size.width(), self.icon_size.height())
+                pm = self._pixmap_cache.get(cache_key)
+                if pm is None:
+                    pm = QPixmap(img_path)
+                    if not pm.isNull():
+                        pm = pm.scaled(self.icon_size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+                        self._pixmap_cache[cache_key] = pm
             except Exception:
                 pm = None
         if pm is None:
@@ -1318,6 +1334,9 @@ class SinglePlayerWindow(QWidget):
     def resizeEvent(self, event):
         """窗口尺寸变化时重新按预览控件尺寸缩放地图图片。"""
         super().resizeEvent(event)
+        if self._participant_popup_open():
+            self._layout_deferred = True
+            return
         layout_singleplayer(self, event.size())
         # Keep stacked subpages in sync as well; they do not participate in
         # the native page layout while hidden, so their buttons otherwise keep
@@ -1333,6 +1352,30 @@ class SinglePlayerWindow(QWidget):
                 and not self._random_map_label.isHidden()
                 and hasattr(self, 'map_preview_label')):
             self._random_map_label.setGeometry(self.map_preview_label.geometry())
+
+    def _participant_popup_open(self):
+        """Return whether a participant Combo popup is being displayed."""
+        container = getattr(self, 'participant_container', None)
+        if container is None:
+            return False
+        return any(
+            combo.property('_popup_open')
+            for combo in container.findChildren(QComboBox)
+        )
+
+    def _flush_deferred_layout(self):
+        if not getattr(self, '_layout_deferred', False):
+            return
+        if self._participant_popup_open():
+            return
+        self._layout_deferred = False
+        layout_singleplayer(self, self.size())
+
+    def _layout_after_combo_change(self):
+        if self._participant_popup_open():
+            self._layout_deferred = True
+            return
+        layout_singleplayer(self, self.size())
 
     def closeEvent(self, event):
         """关闭窗口时释放音效池中的 QMediaPlayer，避免资源累积。"""
@@ -2267,7 +2310,7 @@ class SinglePlayerWindow(QWidget):
         self._root_stack.setCurrentIndex(0)
         self._layout_timer = QTimer(self)
         self._layout_timer.setSingleShot(True)
-        self._layout_timer.timeout.connect(lambda: layout_singleplayer(self, self.size()))
+        self._layout_timer.timeout.connect(self._layout_after_combo_change)
         for combo in self.participant_container.findChildren(QComboBox):
             combo.currentTextChanged.connect(lambda _text: self._layout_timer.start(0))
         layout_singleplayer(self, self.size())
@@ -3036,6 +3079,10 @@ class SinglePlayerWindow(QWidget):
 
             view = combo.view()
             model = combo.model()
+            # Country rows all have the same flag/text layout.  Uniform item
+            # sizing prevents the native popup from repeatedly recalculating
+            # its height while it is opening.
+            view.setUniformItemSizes(True)
             # 清理旧的 CountryDelegate 避免累积泄漏（QAbstractItemView.setItemDelegate 不会自动删除旧 delegate）
             old_delegate = view.itemDelegate()
             if isinstance(old_delegate, CountryDelegate):
