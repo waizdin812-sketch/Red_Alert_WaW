@@ -55,7 +55,6 @@ class InitThread(QThread):
         if not window:
             log_error('[threads.py] InitThread.run: window 对象为空，线程退出')
             return
-        print('[thread.py]哈哈哈哈哈哈啊哈')
         # 获取内测名单，顺便检测是否联网
         with _connect_network_lock:
             window.connect_network = True
@@ -1040,7 +1039,7 @@ class GameDetectThread(QThread):
                     if print_str != last_str:
                         logging.info(print_str)
                         last_str = print_str
-                    # print(print_str)
+
                     if really_in_game:
                         in_game_confirm_count += 1
                     else:
@@ -1306,7 +1305,7 @@ class GameDetectThread(QThread):
                     time.sleep(self.check_per_time)
 
             except Exception as e:
-                print(e)
+                logging.error(f'[threads.py] 战绩记录失败：{e}')
                 time.sleep(self.check_per_time)
            
 
@@ -1423,7 +1422,6 @@ class MyThread(QThread):
             logging.info(f'获取额外信息')
             with open(os.path.join(window.paths.temp_dir, window.paths.info_json_filename), 'r', encoding='utf-8') as f:
                 extra_info = json.load(f)
-            print(extra_info)
             window.extra_info = extra_info
             # 从 info.json 中读取 glm_api_key 和 kbn_system_prompt，写入 user_config
             if 'glm_api_key' in extra_info and extra_info['glm_api_key']:
