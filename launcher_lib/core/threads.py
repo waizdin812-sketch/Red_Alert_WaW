@@ -559,6 +559,9 @@ class GameDetectThread(QThread):
         return True
 
     def _init_kill_monitor(self):
+        if os.environ.get("WAW_DIAGNOSTIC_NO_CODE_PATCHES") == "1":
+            log_info("[诊断模式] 跳过击杀和分数代码 Hook", force=True)
+            return False
         log_info('[threads.py] initializing DirectKillHook')
         try:
             exe_name = window.paths.gamemd_exe if window else 'gamemd.exe'
@@ -1027,7 +1030,8 @@ class GameDetectThread(QThread):
                         pid_check_fail_count = 0
                         state = "NOT_RUNNING"
                         continue
-                    if not self.gamemory_reader.random_set:
+                    if (not self.gamemory_reader.random_set
+                            and os.environ.get("WAW_DIAGNOSTIC_NO_CODE_PATCHES") != "1"):
                         self.gamemory_reader.set_score_no_random()
                         logging.info("[Pymem] 已设置为非随机分数")
                     # ❗使用多重验证判断是否真的在游戏中

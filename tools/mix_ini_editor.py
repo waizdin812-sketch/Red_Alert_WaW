@@ -151,6 +151,8 @@ def main() -> int:
             self.current_entry = None
             self.current_name = None
             self.current_text = None
+            self.mix_path = None
+            self.current_source_data = None
 
             self.file_list = QListWidget()
             self.file_list.itemDoubleClicked.connect(self.open_item)
@@ -221,6 +223,7 @@ def main() -> int:
             self.reader, self.names = reader, names
             self.mix_path = path.resolve()
             self.current_entry = self.current_name = self.current_text = None
+            self.current_source_data = None
             self.editor.clear()
             self.file_list.clear()
             for entry in reader.entries:
@@ -245,6 +248,7 @@ def main() -> int:
                 return
             self.current_entry, self.current_name = entry, name
             self.current_text = content
+            self.current_source_data = bytes(self.reader.read(entry))
             self.editor.setPlainText(content)
             self.status.setText(f"正在编辑：{name}（保存将替换 MIX 中的原 INI）")
 
@@ -260,7 +264,7 @@ def main() -> int:
                     self.status.setText(f"未找到：{needle}")
 
         def save_ini(self):
-            if self.current_entry is None:
+            if self.current_entry is None or self.mix_path is None:
                 QMessageBox.information(self, "尚未打开 INI", "请先双击左侧的 INI 文件。")
                 return
             try:

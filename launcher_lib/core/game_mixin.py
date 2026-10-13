@@ -701,6 +701,9 @@ class GameMixin:
         self._start_score_breakdown_overlay()
 
     def _start_score_breakdown_overlay(self):
+        if os.environ.get("WAW_DIAGNOSTIC_NO_CODE_PATCHES") == "1":
+            log_info("[诊断模式] 跳过实时计分覆盖层")
+            return
         process = getattr(self, '_score_overlay_process', None)
         if process is not None and process.poll() is None:
             return
