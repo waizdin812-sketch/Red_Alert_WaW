@@ -6,6 +6,9 @@ _launch_perf_start = time.perf_counter()
 
 import os
 import sys
+# Keep the argument for the Windows UAC relaunch; set before core imports.
+if "--diagnostic-no-code-patches" in sys.argv:
+    os.environ["WAW_DIAGNOSTIC_NO_CODE_PATCHES"] = "1"
 import subprocess
 import datetime
 import logging
@@ -48,6 +51,9 @@ logging.basicConfig(level=logging.INFO,
                     filemode='w',  # 默认为 a
                     encoding='utf-8'
                     )
+
+if os.environ.get("WAW_DIAGNOSTIC_NO_CODE_PATCHES") == "1":
+    logging.warning("[诊断模式] 已禁用启动器的击杀、计分及分数随机化代码补丁；用于联机对照测试")
 
 import traceback
 import threading

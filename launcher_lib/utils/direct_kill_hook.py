@@ -189,6 +189,8 @@ class DirectKillHook:
         return self.ring_address + 0x14
 
     def install(self) -> None:
+        if os.environ.get("WAW_DIAGNOSTIC_NO_CODE_PATCHES") == "1":
+            raise RuntimeError("runtime code patches disabled by diagnostic mode")
         actual = read_memory(self.handle, HOOK_ADDRESS, HOOK_SIZE)
         if actual is None:
             raise RuntimeError(f"cannot read hook address 0x{HOOK_ADDRESS:08X}")

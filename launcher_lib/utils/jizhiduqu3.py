@@ -1394,6 +1394,8 @@ class GameMemoryReader:
         return player_list
     
     def set_score_no_random(self):
+        if os.environ.get("WAW_DIAGNOSTIC_NO_CODE_PATCHES") == "1":
+            return None
         if not self._check_pymem():
             return None
         addr = self.pm.base_address + 0x1C9A2A # 分数随机化指令地址

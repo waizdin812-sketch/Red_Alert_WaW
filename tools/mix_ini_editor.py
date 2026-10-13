@@ -4,6 +4,10 @@
 from __future__ import annotations
 
 import sys
+import os
+import stat
+import struct
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +23,89 @@ def decode_ini_bytes(data: bytes) -> str:
         except UnicodeDecodeError:
             continue
     return data.decode("latin1")
+
+
+def encode_ini_text(text: str, original_data: bytes) -> bytes:
+    """Encode edited text while preserving the source encoding and newlines."""
+    if original_data.startswith(b"\xef\xbb\xbf"):
+        encoding = "utf-8-sig"
+    else:
+        encoding = "utf-8"
+        try:
+            original_data.decode("utf-8")
+        except UnicodeDecodeError:
+            try:
+                original_data.decode("gbk")
+                encoding = "gbk"
+            except UnicodeDecodeError:
+                encoding = "cp1252"
+    newline = "\r\n" if b"\r\n" in original_data else "\n"
+    normalized_text = text.replace("\r\n", "\n").replace("\r", "\n")
+    return normalized_text.replace("\n", newline).encode(encoding)
+
+
+def build_mix_bytes(reader, target_entry, replacement: bytes) -> bytes:
+    """Rebuild an unencrypted MIX while replacing one existing entry."""
+    source = bytes(reader.data)
+    is_new_format = source[:2] == b"\x00\x00"
+    if is_new_format:
+        flags = struct.unpack_from("<H", source, 2)[0]
+        if flags & 0x02:
+            raise ValueError("加密 MIX 暂不支持直接写回")
+        if flags & 0x01:
+            raise ValueError("带校验和的 MIX 暂不支持直接写回")
+        header_size = 10
+    else:
+        header_size = 6
+
+    payloads = []
+    found = False
+    for entry in reader.entries:
+        data = replacement if entry is target_entry else bytes(reader.read(entry))
+        found = found or entry is target_entry
+        payloads.append((entry.hash, data))
+    if not found:
+        raise ValueError("目标 MIX 条目不存在")
+
+    body = bytearray()
+    index = bytearray()
+    for file_hash, data in payloads:
+        offset = len(body)
+        body.extend(data)
+        index.extend(struct.pack("<III", file_hash, offset, len(data)))
+    count = len(payloads)
+    if is_new_format:
+        header = source[:4] + struct.pack("<HI", count, len(body))
+    else:
+        header = struct.pack("<HI", count, len(body))
+    if len(header) != header_size:
+        raise AssertionError("MIX header size mismatch")
+    return header + index + body
+
+
+def write_mix_entry(path: Path, reader, target_entry, replacement: bytes) -> bytes:
+    """Atomically replace one entry and return the resulting archive bytes."""
+    updated = build_mix_bytes(reader, target_entry, replacement)
+    original_mode = stat.S_IMODE(path.stat().st_mode)
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="wb", dir=path.parent, prefix=f".{path.name}.", suffix=".tmp", delete=False
+        ) as temporary:
+            temporary.write(updated)
+            temporary.flush()
+            os.fsync(temporary.fileno())
+            os.chmod(temporary.name, original_mode)
+            temporary_path = Path(temporary.name)
+        os.replace(temporary_path, path)
+    except Exception:
+        if temporary_path is not None:
+            try:
+                temporary_path.unlink()
+            except OSError:
+                pass
+        raise
+    return updated
 
 
 def list_ini_entries(reader, names: dict[int, str]):
@@ -59,6 +146,8 @@ def main() -> int:
             self.current_entry = None
             self.current_name = None
             self.current_text = None
+            self.mix_path = None
+            self.current_source_data = None
 
             self.file_list = QListWidget()
             self.file_list.itemDoubleClicked.connect(self.open_item)
@@ -72,7 +161,7 @@ def main() -> int:
 
             open_button = QPushButton("打开 MIX…")
             open_button.clicked.connect(self.choose_mix)
-            save_button = QPushButton("另存 INI…")
+            save_button = QPushButton("保存到 MIX")
             save_button.clicked.connect(self.save_ini)
             find_button = QPushButton("查找下一个")
             find_button.clicked.connect(self.find_next)
@@ -126,7 +215,9 @@ def main() -> int:
                 QMessageBox.critical(self, "无法打开 MIX", str(exc))
                 return
             self.reader, self.names = reader, names
+            self.mix_path = path
             self.current_entry = self.current_name = self.current_text = None
+            self.current_source_data = None
             self.editor.clear()
             self.file_list.clear()
             for entry in reader.entries:
@@ -151,8 +242,9 @@ def main() -> int:
                 return
             self.current_entry, self.current_name = entry, name
             self.current_text = content
+            self.current_source_data = bytes(self.reader.read(entry))
             self.editor.setPlainText(content)
-            self.status.setText(f"正在编辑：{name}（保存会导出为普通文件，不会改写 MIX）")
+            self.status.setText(f"正在编辑：{name}（保存会直接更新 MIX）")
 
         def find_next(self):
             needle = self.search.text()
@@ -166,20 +258,29 @@ def main() -> int:
                     self.status.setText(f"未找到：{needle}")
 
         def save_ini(self):
-            if self.current_entry is None:
+            if self.current_entry is None or self.mix_path is None:
                 QMessageBox.information(self, "尚未打开 INI", "请先双击左侧的 INI 文件。")
                 return
-            path, _ = QFileDialog.getSaveFileName(
-                self, "导出 INI", str(Path.cwd() / self.current_name), "INI 文件 (*.ini);;所有文件 (*)")
-            if not path:
-                return
             try:
-                Path(path).write_text(self.editor.toPlainText(), encoding="utf-8", newline="")
-            except OSError as exc:
+                replacement = encode_ini_text(
+                    self.editor.toPlainText(), self.current_source_data or b""
+                )
+                updated = write_mix_entry(
+                    self.mix_path, self.reader, self.current_entry, replacement
+                )
+                self.reader = MixReader(updated)
+                entries_by_hash = {entry.hash: entry for entry in self.reader.entries}
+                self.current_entry = entries_by_hash[self.current_entry.hash]
+                for index in range(self.file_list.count()):
+                    item = self.file_list.item(index)
+                    old_entry = item.data(Qt.UserRole)
+                    item.setData(Qt.UserRole, entries_by_hash[old_entry.hash])
+                self.current_source_data = replacement
+                self.current_text = self.editor.toPlainText()
+            except (OSError, ValueError, StopIteration) as exc:
                 QMessageBox.critical(self, "保存失败", str(exc))
                 return
-            self.current_text = self.editor.toPlainText()
-            self.status.setText(f"已导出：{path}")
+            self.status.setText(f"已保存到 MIX：{self.mix_path}")
 
     app = QApplication(sys.argv)
     window = MixIniEditor()

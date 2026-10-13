@@ -19,6 +19,7 @@ and restores the original bytes on exit.
 from __future__ import annotations
 
 import argparse
+import os
 import ctypes
 import ctypes.wintypes as wintypes
 import struct
@@ -249,6 +250,8 @@ class ScoreLedgerHook:
         return recovered
 
     def install(self) -> None:
+        if os.environ.get("WAW_DIAGNOSTIC_NO_CODE_PATCHES") == "1":
+            raise RuntimeError("runtime code patches disabled by diagnostic mode")
         recovered = self._recover_stale_hooks()
         if recovered:
             print(f"已回收 {recovered} 个上次中断遗留的分数 Hook。")
