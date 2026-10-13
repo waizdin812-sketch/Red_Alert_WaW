@@ -738,7 +738,11 @@ class MultiPlayerWindow(QWidget):
         """
         try:
             if not self._sound_pools:
-                self._ensure_sound_pools()
+                # Do not synchronously extract/load the full MIX sound pool
+                # from a click handler.  The first room action must remain
+                # responsive; sound pools are initialized by the deferred UI
+                # startup path when available.
+                return
             if not self._sound_pools:
                 return
             i = max(0, min(idx - 1, len(self._sound_pools) - 1))
@@ -1515,7 +1519,6 @@ class MultiPlayerWindow(QWidget):
         self._btn_create_room = QPushButton("创建房间")
         self._btn_create_room.setStyleSheet(LOBBY_BUTTON_STYLE)
         apply_control_metrics(self._btn_create_room, _default_metrics(self), min_width=100)
-        self._btn_create_room.clicked.connect(lambda: self._play_sound(5))
         self._btn_create_room.clicked.connect(self._on_create_room)
         top_row.addWidget(self._btn_create_room)
         top_row.addWidget(self._room_password_input)
@@ -1526,7 +1529,6 @@ class MultiPlayerWindow(QWidget):
         self._btn_refresh = QPushButton("刷新列表")
         self._btn_refresh.setStyleSheet(LOBBY_BUTTON_STYLE)
         apply_control_metrics(self._btn_refresh, _default_metrics(self), min_width=100)
-        self._btn_refresh.clicked.connect(lambda: self._play_sound(5))
         self._btn_refresh.clicked.connect(self._on_refresh_rooms)
 
 
@@ -1617,7 +1619,6 @@ class MultiPlayerWindow(QWidget):
         apply_control_metrics(self._btn_join_room, _default_metrics(self), min_width=100)
         self._size_lobby_action(self._btn_join_room, _default_metrics(self))
         self._btn_join_room.setEnabled(False)   # 默认禁用，选中房间后才启用
-        self._btn_join_room.clicked.connect(lambda: self._play_sound(5))
         self._btn_join_room.clicked.connect(self._on_join_room)
         join_btn_row.addWidget(self._btn_join_room)
         room_panel_layout.addLayout(join_btn_row)
@@ -1667,7 +1668,6 @@ class MultiPlayerWindow(QWidget):
         apply_control_metrics(self._btn_lobby_send, _default_metrics(self),
                               min_width=100, style_factory=lobby_button_style)
         self._size_lobby_action(self._btn_lobby_send, _default_metrics(self))
-        self._btn_lobby_send.clicked.connect(lambda: self._play_sound(5))
         self._btn_lobby_send.clicked.connect(self._on_send_lobby_chat)
         chat_input_row.addWidget(self._btn_lobby_send)
         chat_widget_layout.addLayout(chat_input_row)
@@ -2625,7 +2625,10 @@ class MultiPlayerWindow(QWidget):
             password_dialog.setWindowTitle('输入房间密码')
             password_dialog.setLabelText('该房间需要密码：')
             password_dialog.setTextEchoMode(QLineEdit.Password)
-            password_dialog.setStyleSheet('QInputDialog, QLabel, QLineEdit { color: #000000; }')
+            password_dialog.setStyleSheet(
+                'QInputDialog, QLabel, QLineEdit, QPushButton { color: #000000; }'
+                ' QLineEdit { background-color: #ffffff; }'
+            )
             ok = password_dialog.exec_() == QInputDialog.Accepted
             room_password = password_dialog.textValue()
             if not ok:

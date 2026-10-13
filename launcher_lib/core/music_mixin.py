@@ -900,6 +900,11 @@ class MusicMixin:
         self._music_autoplay_ready = False
         # The visible player controls belong to the first frame, playback does not.
         self._init_today_music_player()
+        # Load the default recommendation playlist after the player controls
+        # exist, so the bar shows a real track on first open instead of
+        # displaying "暂无音乐" until the user visits 今日推荐.
+        QtCore.QTimer.singleShot(
+            0, lambda: self._ensure_today_recommendation_loaded(source='startup'))
         media_tick = self._record_startup_detail('11c_player_controls', media_tick)
 
         log_info('[music_mixin.py] MusicMixin._init_media_and_homepage: 首页媒体初始化完成，开始应用样式')

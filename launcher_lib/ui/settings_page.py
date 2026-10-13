@@ -18,6 +18,7 @@ class SettingsPageController:
             'label_84', 'label_80', 'label_82', 'label_83', 'label_12',
             'label_86', 'label_87', 'label_91', 'label_13', 'label_11',
             'label_kbn_mode', 'label_15', 'label_23', 'label_25',
+            'label_kbn_style',
             'label_window_style', 'label_frameless',
         ),
         10: ('label_94',),
@@ -26,7 +27,7 @@ class SettingsPageController:
         'pushButton_13', 'pushButton_2', 'pushButton_55', 'pushButton_57',
         'pushButton_52', 'pushButton_11', 'pushButton_51', 'pushButton_53',
         'pushButton_49', 'pushButton_60', 'pushButton_61', 'pushButton_62',
-        'pushButton_58',
+        'pushButton_58', 'pushButton_kbn_style',
     )
     WIDE_BUTTONS = ('pushButton_49', 'pushButton_62', 'pushButton_58')
     COMBOS = ('comboBox', 'comboBox_window_style')
@@ -35,6 +36,7 @@ class SettingsPageController:
         'label_80', 'label_82', 'label_83', 'label_12', 'label_87',
         'label_91', 'label_13', 'label_11', 'label_kbn_mode', 'label_15',
         'label_23', 'label_window_style', 'label_frameless',
+        'label_kbn_style',
     )
 
     def __init__(self, host):
@@ -55,6 +57,48 @@ class SettingsPageController:
         self.ui.label_25.hide()
         self.ui.checkBox.setMinimumHeight(self.ui.checkBox.sizeHint().height())
         self._window_checkbox_text = self.ui.checkBox.text()
+        self._install_kanbanniang_controls()
+
+    def _install_kanbanniang_controls(self):
+        """Replace the legacy mode button and expose character style settings."""
+        ui = self.ui
+        ui.pushButton_62.hide()
+        ui.label_kbn_mode.setText('窗口内模式')
+        checkbox = QtWidgets.QCheckBox('按住鼠标滚轮拖动看板娘', ui.frame_4)
+        checkbox.setObjectName('checkBox_kbn_desktop_mode')
+        checkbox.setFont(ui.checkBox_2.font())
+        checkbox.setStyleSheet(ui.checkBox_2.styleSheet())
+        # Stored value 1 is embedded/window mode, 0 is desktop mode.
+        checkbox.setChecked(not bool(getattr(self.host, 'kbn_windowset', 1)))
+        checkbox.stateChanged.connect(self.host.button62)
+        ui.horizontalLayout_28.addWidget(checkbox)
+        self.host._kbn_mode_checkbox = checkbox
+
+        style_row = QtWidgets.QHBoxLayout()
+        style_row.setContentsMargins(ui.horizontalLayout_28.contentsMargins())
+        style_row.setSpacing(ui.horizontalLayout_28.spacing())
+        style_label = QtWidgets.QLabel('看板娘风格', ui.frame_4)
+        style_label.setObjectName('label_kbn_style')
+        ui.label_kbn_style = style_label
+        style_label.setFont(ui.label_kbn_mode.font())
+        style_label.setStyleSheet(ui.label_kbn_mode.styleSheet())
+        style_button = QtWidgets.QPushButton('更换风格', ui.frame_4)
+        style_button.setObjectName('pushButton_kbn_style')
+        ui.pushButton_kbn_style = style_button
+        style_button.setFont(ui.pushButton_60.font())
+        style_button.setStyleSheet(ui.pushButton_60.styleSheet().replace(
+            'pushButton_60', 'pushButton_kbn_style'))
+        style_button.clicked.connect(self.host._open_character_select)
+        style_row.addWidget(style_label)
+        style_row.addStretch()
+        style_row.addWidget(style_button)
+        ui.horizontalLayout_kbn_style = style_row
+        # Keep this row immediately before the mode row, matching the
+        # designer's existing settings-row spacing and alignment.
+        ui.verticalLayout_17.insertLayout(
+            ui.verticalLayout_17.indexOf(ui.horizontalLayout_28), style_row)
+        self.host._kbn_style_button = style_button
+        self.host._kbn_style_label = style_label
 
     def _install_non_waw_cleanup_option(self):
         """Add the inner-test-only startup cleanup option before item 6."""
@@ -193,6 +237,17 @@ class SettingsPageController:
                 'border-radius: %dpx; }' % (
                     button.objectName(), metrics.scaled_font(13),
                     metrics.scaled_spacing(5), metrics.scaled_spacing(15)))
+
+        style_label = getattr(self.host, '_kbn_style_label', None)
+        style_button = getattr(self.host, '_kbn_style_button', None)
+        if style_label is not None:
+            font = style_label.font()
+            font.setPointSizeF(metrics.scaled_font(16))
+            style_label.setFont(font)
+            style_label.setMinimumHeight(style_label.sizeHint().height())
+        if style_button is not None:
+            apply_control_metrics(style_button, metrics, base_height=40,
+                                  base_font=13, min_width=90)
 
         for name in self.COMBOS:
             combo = getattr(self.ui, name, None)
@@ -344,6 +399,24 @@ class SettingsPageController:
                 cleanup_label, 'task-a-settings-width',
                 '#%s { padding-left: %dpx; }' % (
                     cleanup_label.objectName(), label_padding))
+        style_label = getattr(self.host, '_kbn_style_label', None)
+        style_button = getattr(self.host, '_kbn_style_button', None)
+        if style_label is not None:
+            style_label.setFixedWidth(label_width)
+            style_label.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
+                                      QtWidgets.QSizePolicy.Preferred)
+            append_metric_stylesheet(
+                style_label, 'task-a-settings-width',
+                '#%s { padding-left: %dpx; }' % (
+                    style_label.objectName(), label_padding))
+        if style_button is not None:
+            style_button.setFixedWidth(button_width)
+            style_button.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
+                                       QtWidgets.QSizePolicy.Fixed)
+            append_metric_stylesheet(
+                style_button, 'task-a-settings-width',
+                '#%s { min-width: %dpx; max-width: %dpx; }' % (
+                    style_button.objectName(), button_width, button_width))
         gap = control_gap
         row_labels = self.ROW_LABELS + ('label_auto_clean_non_waw', 'label_score_breakdown_overlay')
         for name in row_labels:
@@ -411,6 +484,7 @@ class SettingsPageController:
                             'horizontalLayout_25', 'horizontalLayout_18',
                             'horizontalLayout_26', 'horizontalLayout_27',
                             'horizontalLayout_19', 'horizontalLayout_20',
+                            'horizontalLayout_kbn_style',
                             'horizontalLayout_38', 'horizontalLayout_window_style',
                             'horizontalLayout_frameless'):
             layout = getattr(self.ui, layout_name, None)

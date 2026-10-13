@@ -457,7 +457,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             ('pushButton_4',  'personal',    '本地战绩',  self._embed_personal_center),
             ('pushButton',    'database',    'WAW数据库', self._embed_waw_database),
             ('pushButton_5',  'wiki',        'WAW WIKI', self._embed_waw_wiki),
-            ('pushButton_12', 'global',      '总体数据',  self._embed_waw_global_data),
         ]
         self._commander_sub_btns = {}
         for main_name, btn_id, text, slot in _sub_map:
@@ -2289,10 +2288,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if self.resolusion_setting_window is not None:
             self.resolusion_setting_window.close()
         if getattr(self, '_kanbanniang_initialized', False):
-            self._hide_kbn_hover_hint()
             self.kbn_label.close()
-            if hasattr(self, 'kbn_hover_hint'):
-                self.kbn_hover_hint.close()
             if hasattr(self, 'kbn_frame'):
                 self.kbn_frame.close()
         if hasattr(self, 'kbn_bubble') and self.kbn_bubble is not None:
@@ -2444,3 +2440,4 @@ if __name__ == '__main__':
         error_msg(e)
         logging.error(e)
         logging.error(error_text)
+

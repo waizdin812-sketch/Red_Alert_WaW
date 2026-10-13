@@ -76,6 +76,16 @@ class BlowfishWW:
     def _rev(v):
         return struct.unpack('>I', struct.pack('<I', v))[0]
 
+    def encipher(self, data: bytes) -> bytes:
+        """Encrypt complete Blowfish blocks using the MIX byte order."""
+        if len(data) % 8:
+            raise ValueError("Blowfish data must contain complete 8-byte blocks")
+        result = bytearray()
+        for i in range(0, len(data), 8):
+            a, b = struct.unpack_from('>II', data, i)
+            result += struct.pack('>II', *self._enc(a, b))
+        return bytes(result)
+
     def decipher(self, data: bytes) -> bytes:
         """解密数据块（大端序字节翻转）。"""
         result = bytearray()

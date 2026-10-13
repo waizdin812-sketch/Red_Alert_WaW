@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """看板娘系统 Mixin
 
 包含看板娘的显示、交互、气泡、右键菜单、签到、风格选择等功能。
@@ -37,112 +37,13 @@ from launcher_lib.core.logger import (
 _translate = QtCore.QCoreApplication.translate
 
 
-class _KbnHoverHintLabel(QtWidgets.QLabel):
-    """Opaque rounded hint label with a paint-level fade animation."""
-
-    def __init__(self, text, parent=None):
-        super().__init__(text, parent)
-        self._opacity = 0.0
-
-    def get_opacity(self):
-        return self._opacity
-
-    def set_opacity(self, value):
-        self._opacity = max(0.0, min(1.0, float(value)))
-        self.update()
-
-    opacity = QtCore.pyqtProperty(float, get_opacity, set_opacity)
-
-    def paintEvent(self, event):
-        painter = QtGui.QPainter(self)
-        painter.setRenderHint(QtGui.QPainter.Antialiasing)
-        painter.setOpacity(self._opacity)
-        rect = self.rect().adjusted(0, 0, -1, -1)
-        painter.setBrush(QtGui.QColor('#ffffff'))
-        painter.setPen(QtGui.QPen(QtGui.QColor('#707070'), 1))
-        painter.drawRoundedRect(rect, 4, 4)
-        painter.setPen(QtGui.QColor('#000000'))
-        painter.setFont(QtGui.QFont('Microsoft YaHei', 9))
-        painter.drawText(rect.adjusted(8, 4, -8, -4), Qt.AlignLeft | Qt.AlignVCenter, self.text())
-        painter.end()
 
 
 class KanbanniangMixin:
     """看板娘系统相关方法的 Mixin"""
 
-    def _init_kbn_hover_hint(self):
-        """Create the cursor-following hint for the character menu."""
-        old_hint = getattr(self, 'kbn_hover_hint', None)
-        if old_hint is not None:
-            old_hint.close()
-        parent = self if self.kbn_windowset else None
-        self.kbn_hover_hint = _KbnHoverHintLabel('右键点击打开菜单', parent)
-        self.kbn_hover_hint.setObjectName('kbnHoverHint')
-        self.kbn_hover_hint.setAttribute(Qt.WA_TransparentForMouseEvents)
-        self.kbn_hover_hint.setAttribute(Qt.WA_ShowWithoutActivating)
-        self.kbn_hover_hint.setAttribute(Qt.WA_TranslucentBackground)
-        if not self.kbn_windowset:
-            self.kbn_hover_hint.setWindowFlags(
-                Qt.Tool | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus)
-        self.kbn_hover_hint.setStyleSheet(
-            'QLabel#kbnHoverHint {'
-            ' color: transparent; background-color: transparent;'
-            ' border: none; border-radius: 0px;'
-            ' padding: 4px 8px; font: 9pt "Microsoft YaHei"; }')
-        self._kbn_hover_hint_fade = QtCore.QPropertyAnimation(self.kbn_hover_hint, b'opacity', self)
-        self._kbn_hover_hint_fade.setDuration(650)
-        self._kbn_hover_hint_fade.setEasingCurve(QtCore.QEasingCurve.OutCubic)
-        self._kbn_hover_hint_fade.setStartValue(0.0)
-        self._kbn_hover_hint_fade.setEndValue(1.0)
-        self.kbn_hover_hint.adjustSize()
-        # Clip the native label window to the rounded rectangle. This keeps
-        # the white background opaque while removing the square outer corners.
-        mask = QtGui.QBitmap(self.kbn_hover_hint.size())
-        mask.fill(Qt.color0)
-        painter = QtGui.QPainter(mask)
-        painter.setBrush(Qt.color1)
-        painter.setPen(Qt.NoPen)
-        painter.drawRoundedRect(self.kbn_hover_hint.rect(), 4, 4)
-        painter.end()
-        self.kbn_hover_hint.setMask(mask)
-        self.kbn_hover_hint.hide()
-
-    def _show_kbn_hover_hint(self, event):
-        hint = getattr(self, 'kbn_hover_hint', None)
-        label = getattr(self, 'kbn_label', None)
-        if (hint is None or label is None or not getattr(self, 'kbn_show', 1)
-                or not label.isVisible()):
-            return
-        offset = QtCore.QPoint(12, 12)
-        if self.kbn_windowset:
-            position = self.kbn_label.mapTo(self, event.pos()) + offset
-            position.setX(min(position.x(), max(0, self.width() - hint.width())))
-            position.setY(min(position.y(), max(0, self.height() - hint.height())))
-        else:
-            position = event.globalPos() + offset
-        hint.move(position)
-        if not hint.isVisible():
-            self._kbn_hover_hint_fade.stop()
-            self._kbn_hover_hint_fade_target = hint
-            hint.opacity = 0.0
-            hint.show()
-            hint.raise_()
-            # Let the transparent first frame be painted before starting the
-            # fade; otherwise Qt can coalesce show() and the animation start.
-            QtCore.QTimer.singleShot(0, self._start_kbn_hover_hint_fade)
-
-    def _start_kbn_hover_hint_fade(self):
-        hint = getattr(self, '_kbn_hover_hint_fade_target', None)
-        if hint is not None and hint.isVisible():
-            self._kbn_hover_hint_fade.start()
-
-    def _hide_kbn_hover_hint(self, event=None):
-        hint = getattr(self, 'kbn_hover_hint', None)
-        if hint is not None:
-            hint.hide()
 
     def _kanbanniang_mouse_move(self, event):
-        self._show_kbn_hover_hint(event)
         self.kanbanniang_function(event)
 
     def focusInEvent(self, event):
@@ -170,7 +71,7 @@ class KanbanniangMixin:
 
     def _ensure_kbn_loaded(self, kbn_type, hero_name, animation_key=None):
         """确保指定看板娘的数据已加载（懒加载核心方法）
-        
+
         如果animation_key为None，则加载该英雄的所有动画；
         否则只加载指定的动画。同时确保头像也已加载。
         """
@@ -318,8 +219,8 @@ class KanbanniangMixin:
             log_info('[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_start_position: 鼠标左键点击，显示气泡')
             # 选择一个气泡并显示
             self._show_bubble()
-            if self.kbn_frame.isVisible():
-                self.kbn_frame.hide()
+            if getattr(self, 'kbn_frame', None) is not None and self.kbn_frame.isVisible():
+                getattr(self, 'kbn_frame', None) and self.kbn_frame.hide()
                 log_info('[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_start_position: 隐藏右键菜单')
             # 开始倒计时
             self.timer.start()
@@ -330,11 +231,9 @@ class KanbanniangMixin:
             self.sound_player.setVolume(50.0)
             self.sound_play()
         elif M == 2: # 鼠标右键
-            self._hide_kbn_hover_hint()
             log_info(f'[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_start_position: 鼠标右键点击，显示菜单 - 位置({x},{y})')
-            self.kbn_frame.setGeometry(QtCore.QRect(x, y, 160, 148))
-            self.kbn_frame.show()
-            log_info('[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_start_position: 右键菜单已显示')
+            event.accept()
+            return
 
     # def _on_kbn_double_click(self, event):
     #     """双击看板娘：弹出 AI 对话框（定位在看板娘旁边）—— 暂时注释"""
@@ -2077,7 +1976,7 @@ class KanbanniangMixin:
     def _open_character_select(self):
         """打开角色更换窗口"""
         try:
-            self.kbn_frame.hide()
+            getattr(self, 'kbn_frame', None) and self.kbn_frame.hide()
             # 必须首次安装完成（mix/csf 就绪）才能打开风格选择，否则英雄名只能显示英文ID
             # 只要 rulesmd_value 为空 或 allheros_info 为空，都尝试热加载
             if self.rulesmd_value is None or not self.allheros_info:
@@ -2109,7 +2008,7 @@ class KanbanniangMixin:
     def _open_waw_database(self):
         """打开WAW数据库窗口"""
         try:
-            self.kbn_frame.hide()
+            getattr(self, 'kbn_frame', None) and self.kbn_frame.hide()
             # mix 未就绪（首次下载前）时，用气泡提示引导用户完成首次下载，不弹模态对话框
             win = self.waw_database_window
             if win is None:
@@ -2123,7 +2022,7 @@ class KanbanniangMixin:
     def _open_waw_global_data(self):
         """打开WAW总体数据窗口"""
         try:
-            self.kbn_frame.hide()
+            getattr(self, 'kbn_frame', None) and self.kbn_frame.hide()
             # 将已缓存的战绩数据加载进窗口
             if hasattr(self, 'waw_global_data_window'):
                 data = getattr(self, 'global_battle_data', [])
@@ -2212,69 +2111,7 @@ class KanbanniangMixin:
     def kanbanniang_start_timer(self):
         self.timer2.start()
 
-    def _show_kbn_operation_help(self):
-        """Show a compact mouse-operation guide from the context menu."""
-        dialog = QtWidgets.QDialog(self if self.kbn_windowset else None)
-        dialog.setWindowTitle('看板娘操作说明')
-        dialog.setWindowIcon(QtGui.QIcon('logo_trans.png'))
-        dialog.setWindowFlags(
-            Qt.Dialog | Qt.WindowTitleHint | Qt.WindowCloseButtonHint)
-        dialog.setModal(False)
-        dialog.setAttribute(Qt.WA_DeleteOnClose)
-        layout = QtWidgets.QVBoxLayout(dialog)
-        layout.setContentsMargins(18, 14, 18, 14)
-        layout.setSpacing(8)
-        guide = QtWidgets.QLabel(
-            '鼠标左键：触发互动\n'
-            '鼠标右键：打开操作菜单\n'
-            '按住鼠标滚轮拖动：移动看板娘\n'
-            '滚动鼠标滚轮：缩放看板娘大小')
-        guide.setWordWrap(True)
-        guide.setStyleSheet('font-size: 10pt; color: #000000;')
-        layout.addWidget(guide)
-        dialog.setMinimumWidth(270)
-        dialog.adjustSize()
-        dialog.show()
-        self._kbn_operation_help_dialog = dialog
-
-    def kanbanniang_rightkey_list_init(self):
-        log_info('[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_rightkey_list_init: 开始初始化看板娘右键菜单')
-        button_style = kanbanniang_rightkey_button_style
-        self.kbn_frame = QtWidgets.QFrame(self)
-        if not self.kbn_windowset:
-            self.kbn_frame.setWindowFlags(QtCore.Qt.FramelessWindowHint | QtCore.Qt.Tool)
-        self.kbn_frame.setGeometry(QtCore.QRect(400, 470, 160, 148))
-        self.kbn_frame.setStyleSheet(kanbanniang_rightkey_frame_style)
-        self.kbn_frame.setFrameShape(QtWidgets.QFrame.StyledPanel)
-        self.kbn_frame.setFrameShadow(QtWidgets.QFrame.Raised)
-        self.kbn_frame.setObjectName("frame")
-        self.kbn_horizontalLayout = QtWidgets.QHBoxLayout(self.kbn_frame)
-        self.kbn_horizontalLayout.setContentsMargins(6, 6, 6, 6)
-        self.kbn_horizontalLayout.setObjectName("kbn_horizontalLayout")
-        self.kbn_verticalLayout = QtWidgets.QVBoxLayout()
-        self.kbn_verticalLayout.setSpacing(4)
-        self.kbn_verticalLayout.setObjectName("kbn_verticalLayout")
-        self.kbn_help_button = QtWidgets.QPushButton(self.kbn_frame)
-        self.kbn_help_button.setStyleSheet(button_style)
-        self.kbn_help_button.setObjectName("customButton")
-        self.kbn_help_button.setMinimumHeight(40)
-        self.kbn_help_button.setText(_translate("MainWindow", "操作说明"))
-        self.kbn_help_button.clicked.connect(self._show_kbn_operation_help)
-        self.kbn_verticalLayout.addWidget(self.kbn_help_button)
-        self.kbn_pushButton_2 = QtWidgets.QPushButton(self.kbn_frame)
-        self.kbn_pushButton_2.setStyleSheet(button_style)
-        self.kbn_pushButton_2.setObjectName("customButton")
-        self.kbn_pushButton_2.setMinimumHeight(40)
-        self.kbn_verticalLayout.addWidget(self.kbn_pushButton_2)
-        self.kbn_pushButton_5 = QtWidgets.QPushButton(self.kbn_frame)
-        self.kbn_pushButton_5.setStyleSheet(button_style)
-        self.kbn_pushButton_5.setObjectName("customButton")
-        self.kbn_pushButton_5.setMinimumHeight(40)
-        self.kbn_verticalLayout.addWidget(self.kbn_pushButton_5)
-        self.kbn_horizontalLayout.addLayout(self.kbn_verticalLayout)
-        self.kbn_pushButton_2.setText(_translate("MainWindow", "角色更换"))
-        self.kbn_pushButton_5.setText(_translate("MainWindow", "关闭"))
-        log_info('[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_rightkey_list_init: 右键菜单UI创建完成')
+    def _init_character_style_cards(self):
 
         # ============================================================
         # 看板娘风格选择界面 — 卡片式可折叠角色选择器
@@ -2366,8 +2203,8 @@ class KanbanniangMixin:
                 sel_card.setExpanded(True)  # 默认展开当前选中的角色
         
     def kanbanniang_close(self):
-        self.kbn_frame.close()
-        self._hide_kbn_hover_hint()
+        getattr(self, 'kbn_frame', None) and self.kbn_frame.close()
+        
         self.kbn_label.close()
         self.kbn_bubble.closeBubble()
         # 小贴士依附于看板娘显示；关闭看板娘时同步关闭气泡并持久化状态。
@@ -2407,7 +2244,7 @@ class KanbanniangMixin:
                 new_text = '开启看板娘'
                 self.player.pause()
                 self.kbn_show = 0
-                self._hide_kbn_hover_hint()
+
                 self.kbn_label.close()
                 self.tips_show = 0
                 self.kbn_bubble.closeBubble()
@@ -2457,7 +2294,7 @@ class KanbanniangMixin:
             error_msg(e)
         pass
 
-    def button62(self):
+    def button62(self, *_args):
         """切换看板娘显示模式：窗口内 ↔ 桌面上
         
         由于两种模式的 windowFlags 不同，需要销毁旧的 kbn_label 和 kbn_bubble，
@@ -2474,7 +2311,13 @@ class KanbanniangMixin:
 
             # 切换模式值
             old_mode = self.kbn_windowset
-            new_mode = 0 if old_mode else 1
+            checkbox = getattr(self, '_kbn_mode_checkbox', None)
+            if checkbox is not None:
+                # The persisted value 1 means embedded/window mode; a checked
+                # box explicitly selects desktop mode.
+                new_mode = 0 if checkbox.isChecked() else 1
+            else:
+                new_mode = 0 if old_mode else 1
 
             # 确认提示
             mode_name = "窗口内模式" if new_mode else "桌面模式"
@@ -2502,6 +2345,10 @@ class KanbanniangMixin:
             # 保存到统一配置文件
             self.user_config.set('kbn_windowset', self.kbn_windowset)
             self.user_config.save()
+            if checkbox is not None:
+                checkbox.blockSignals(True)
+                checkbox.setChecked(not bool(new_mode))
+                checkbox.blockSignals(False)
 
             logging.info(f'看板娘显示模式已切换为: {mode_name}')
 
@@ -3164,12 +3011,9 @@ class KanbanniangMixin:
         self.kbn_label.setObjectName("kbn_label")
         self.kbn_label.raise_()
         self.kbn_label.setGeometry(self.kbnx, self.kbny, self.kbn_width, self.kbn_height)
-        self._init_kbn_hover_hint()
         self.kbn_label.setMouseTracking(True)
         self.kbn_label.mousePressEvent = self.kanbanniang_start_position
         self.kbn_label.mouseMoveEvent = self._kanbanniang_mouse_move
-        self.kbn_label.enterEvent = self._show_kbn_hover_hint
-        self.kbn_label.leaveEvent = self._hide_kbn_hover_hint
         self.kbn_label.wheelEvent = self.kanbanniang_wheel
         # self.kbn_label.mouseDoubleClickEvent = self._on_kbn_double_click  # 暂时注释
         if not self.kbn_windowset:
@@ -3238,10 +3082,11 @@ class KanbanniangMixin:
             self.have_signed = f'{year} {month} {day} 0'
         # sign_in_days 先用 user_config 缓存值（云端拉取前的临时值），打开个人中心时会被云端覆盖
         self.sign_in_days = self.user_config.get('sign_in_days', 0)
-        self.kanbanniang_rightkey_list_init()
+        # Character style selection and closing are exposed from Run Settings.
+        # Do not create the legacy right-click menu.
+        # Keep a hidden compatibility frame for existing dialog cleanup paths.
+        self.kbn_frame = QtWidgets.QFrame(self)
         self.kbn_frame.hide()
-        self.kbn_pushButton_2.clicked.connect(self._open_character_select)
-        self.kbn_pushButton_5.clicked.connect(self.kanbanniang_close)
         # 个人中心/WAW数据库/WAW总体数据已迁移至主界面指挥中心，不再连接
         # 个人中心的信号连接延迟到首次打开时执行（懒加载兼容）
         self._record_system_signal_connected = False
@@ -3259,3 +3104,4 @@ class KanbanniangMixin:
         _key = f'have_signed_{_uc}' if _uc else 'have_signed'
         self.user_config.set(_key, self.have_signed)
         self.user_config.save()
+
