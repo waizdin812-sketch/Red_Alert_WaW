@@ -169,11 +169,15 @@ def watch(args, emit):
                     modules = list(reader.entries(pid))
                 except OSError as exc:
                     # Toolhelp snapshots can race module injection or process exit.
-                    # Retry only known snapshot/process-race errors, within deadline.
+                    # Access may also be denied while the launcher initializes the game.
                     error = getattr(exc, "winerror", None)
-                    if error not in (24, 87, 299, 1168):
+                    if error not in (5, 24, 87, 299, 1168):
                         raise
-                    emit("attach_retry", pid=pid, winerror=error, error=str(exc))
+                    fields = {"pid": pid, "winerror": error, "error": str(exc)}
+                    if error == 5:
+                        fields["hint"] = ("无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。"
+                                          "若游戏以管理员身份运行，请以管理员身份启动诊断程序。")
+                    emit("attach_retry", **fields)
                     time.sleep(args.interval)
                     continue
                 dll = next((m for m in modules if m.name.lower() == "cncnet-spawner-np2.dll"), None)

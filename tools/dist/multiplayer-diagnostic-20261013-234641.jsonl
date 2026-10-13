@@ -1,0 +1,109 @@
+{"time": "2026-10-13T23:46:44+0800", "event": "local_config", "local_ip": "10.128.22.141", "peer_ip": "10.128.22.188", "udp_port": 1234}
+{"time": "2026-10-13T23:46:44+0800", "event": "udp_bound", "local_ip": "10.128.22.141", "port": 1234, "peers": [["10.128.22.188", 1234]], "note": "close game on both machines for this probe"}
+{"time": "2026-10-13T23:46:44+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 1}
+{"time": "2026-10-13T23:46:44+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 1, "rtt_ms": 16.0}
+{"time": "2026-10-13T23:46:44+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 2}
+{"time": "2026-10-13T23:46:45+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 2}
+{"time": "2026-10-13T23:46:45+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 2, "rtt_ms": 31.0}
+{"time": "2026-10-13T23:46:45+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 3}
+{"time": "2026-10-13T23:46:46+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 3}
+{"time": "2026-10-13T23:46:46+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 3, "rtt_ms": 16.0}
+{"time": "2026-10-13T23:46:46+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 4}
+{"time": "2026-10-13T23:46:47+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 4}
+{"time": "2026-10-13T23:46:47+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 4, "rtt_ms": 16.0}
+{"time": "2026-10-13T23:46:47+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 5}
+{"time": "2026-10-13T23:46:48+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 5}
+{"time": "2026-10-13T23:46:48+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 5, "rtt_ms": 15.0}
+{"time": "2026-10-13T23:46:48+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 6}
+{"time": "2026-10-13T23:46:49+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 6}
+{"time": "2026-10-13T23:46:49+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 6, "rtt_ms": 15.0}
+{"time": "2026-10-13T23:46:49+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 7}
+{"time": "2026-10-13T23:46:50+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 7}
+{"time": "2026-10-13T23:46:50+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 7, "rtt_ms": 31.0}
+{"time": "2026-10-13T23:46:50+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 8}
+{"time": "2026-10-13T23:46:51+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 8}
+{"time": "2026-10-13T23:46:51+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 8, "rtt_ms": 16.0}
+{"time": "2026-10-13T23:46:51+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 9}
+{"time": "2026-10-13T23:46:52+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 9}
+{"time": "2026-10-13T23:46:52+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 9, "rtt_ms": 15.0}
+{"time": "2026-10-13T23:46:52+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 10}
+{"time": "2026-10-13T23:46:53+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 10}
+{"time": "2026-10-13T23:46:53+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 10, "rtt_ms": 31.0}
+{"time": "2026-10-13T23:46:53+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 11}
+{"time": "2026-10-13T23:46:54+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 11}
+{"time": "2026-10-13T23:46:54+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 11, "rtt_ms": 31.0}
+{"time": "2026-10-13T23:46:54+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 12}
+{"time": "2026-10-13T23:46:55+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 12}
+{"time": "2026-10-13T23:46:55+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 12, "rtt_ms": 31.0}
+{"time": "2026-10-13T23:46:55+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 13}
+{"time": "2026-10-13T23:46:56+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 13}
+{"time": "2026-10-13T23:46:56+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 13, "rtt_ms": 31.0}
+{"time": "2026-10-13T23:46:56+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 14}
+{"time": "2026-10-13T23:46:57+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 14}
+{"time": "2026-10-13T23:46:57+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 14, "rtt_ms": 31.0}
+{"time": "2026-10-13T23:46:57+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 15}
+{"time": "2026-10-13T23:46:58+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 15}
+{"time": "2026-10-13T23:46:58+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 15, "rtt_ms": 15.0}
+{"time": "2026-10-13T23:46:58+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 16}
+{"time": "2026-10-13T23:46:59+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 16}
+{"time": "2026-10-13T23:46:59+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 16, "rtt_ms": 31.0}
+{"time": "2026-10-13T23:46:59+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 17}
+{"time": "2026-10-13T23:47:00+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 17}
+{"time": "2026-10-13T23:47:00+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 17, "rtt_ms": 31.0}
+{"time": "2026-10-13T23:47:00+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 18}
+{"time": "2026-10-13T23:47:01+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 18}
+{"time": "2026-10-13T23:47:01+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 18, "rtt_ms": 15.0}
+{"time": "2026-10-13T23:47:01+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 19}
+{"time": "2026-10-13T23:47:02+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 19}
+{"time": "2026-10-13T23:47:02+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 19, "rtt_ms": 31.0}
+{"time": "2026-10-13T23:47:02+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 20}
+{"time": "2026-10-13T23:47:03+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 20}
+{"time": "2026-10-13T23:47:03+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 20, "rtt_ms": 31.0}
+{"time": "2026-10-13T23:47:04+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 21}
+{"time": "2026-10-13T23:47:04+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 21}
+{"time": "2026-10-13T23:47:04+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 21, "rtt_ms": 31.0}
+{"time": "2026-10-13T23:47:05+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 22}
+{"time": "2026-10-13T23:47:05+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 22}
+{"time": "2026-10-13T23:47:05+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 22, "rtt_ms": 16.0}
+{"time": "2026-10-13T23:47:06+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 23}
+{"time": "2026-10-13T23:47:06+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 23}
+{"time": "2026-10-13T23:47:06+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 23, "rtt_ms": 31.0}
+{"time": "2026-10-13T23:47:07+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 24}
+{"time": "2026-10-13T23:47:07+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 24}
+{"time": "2026-10-13T23:47:07+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 24, "rtt_ms": 15.0}
+{"time": "2026-10-13T23:47:08+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 25}
+{"time": "2026-10-13T23:47:08+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 25}
+{"time": "2026-10-13T23:47:09+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 25, "rtt_ms": 15.0}
+{"time": "2026-10-13T23:47:09+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 26}
+{"time": "2026-10-13T23:47:10+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 26}
+{"time": "2026-10-13T23:47:10+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 26, "rtt_ms": 16.0}
+{"time": "2026-10-13T23:47:10+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 27}
+{"time": "2026-10-13T23:47:11+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 27}
+{"time": "2026-10-13T23:47:11+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 27, "rtt_ms": 32.0}
+{"time": "2026-10-13T23:47:11+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 28}
+{"time": "2026-10-13T23:47:12+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 28}
+{"time": "2026-10-13T23:47:12+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 28, "rtt_ms": 15.0}
+{"time": "2026-10-13T23:47:12+0800", "event": "udp_ping_received", "source": ["10.128.22.188", 1234], "sequence": 29}
+{"time": "2026-10-13T23:47:13+0800", "event": "udp_sent", "peer": ["10.128.22.188", 1234], "sequence": 29}
+{"time": "2026-10-13T23:47:13+0800", "event": "udp_pong_received", "source": ["10.128.22.188", 1234], "sequence": 29, "rtt_ms": 31.0}
+{"time": "2026-10-13T23:47:14+0800", "event": "udp_probe_finished", "unanswered_recent_requests": 0}
+{"time": "2026-10-13T23:47:14+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:15+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:16+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:17+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:18+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:19+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:20+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:21+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:22+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:23+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:24+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:25+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:26+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:27+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:28+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:29+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:30+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:31+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:32+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
+{"time": "2026-10-13T23:47:33+0800", "event": "attach_retry", "pid": 21344, "winerror": 5, "error": "[WinError 5] 拒绝访问。", "hint": "无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。若游戏以管理员身份运行，请以管理员身份启动诊断程序。"}
