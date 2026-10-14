@@ -47,8 +47,9 @@ def test_watch_retries_transient_module_snapshot_then_records_exit(monkeypatch, 
     monkeypatch.setattr(diagnose.time, 'sleep', lambda seconds: None)
     args = SimpleNamespace(seconds=10, interval=0.01, exe='gamemd.exe')
     diagnose.watch(args, lambda event, **fields: events.append((event, fields)))
-    assert [event for event, _ in events] == ['attach_retry', 'attached', 'sample', 'process_exit']
-    assert events[0][1]['winerror'] == error_code
+    assert [event for event, _ in events] == [
+        'game_detected', 'attach_retry', 'attached', 'sample', 'process_exit']
+    assert events[1][1]['winerror'] == error_code
     assert events[-1][1]['exit_code'] == '0xc0000005'
     assert closed == [123]
 

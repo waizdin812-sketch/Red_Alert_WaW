@@ -1,9 +1,4 @@
-"""Double-click multiplayer diagnostic flow for Windows.
-
-The first phase probes the actual game UDP port (1234).  The second phase
-attaches read-only to gamemd.exe and records NP2 runtime state.  It does not
-capture packets while the game owns UDP 1234; use Wireshark/pktmon for that.
-"""
+"""Double-click UDP 1234 diagnostic. Keep the game closed during this test."""
 
 import ipaddress
 import subprocess
@@ -11,7 +6,7 @@ import sys
 import time
 from pathlib import Path
 
-from multiplayer_diagnose import udp_probe, watch
+from multiplayer_diagnose import udp_probe
 
 VIRTUAL_PREFIXES = ("10.128.22.", "10.231.81.", "10.140.162.",
                     "10.183.221.", "10.209.148.")
@@ -100,27 +95,18 @@ def main():
         emit_file(output, event, **fields)
 
     udp_probe(args, emit)
-    if not result["ping"] or not result["pong"]:
-        print("UDP 探测未完成双向往返，请先检查 n2n、防火墙和虚拟 IP。")
-        input("按回车退出。")
-        return 2
-    print("UDP 1234 双向探测成功。现在请启动游戏并进入联机测试。")
-    print("本窗口会持续记录 gamemd.exe 的 DLL、GameID、XOR key、端点和退出码。")
-    print("它不会占用 UDP 1234，也不会修改游戏内存。")
-    input("启动器准备好后按回车开始监控：")
-
-    watch_args = Args()
-    watch_args.seconds = 600
-    watch_args.interval = 1.0
-    watch_args.exe = "gamemd.exe"
-    # Adapt the existing watcher emitter to the same JSONL file.
-    def watch_emit(event, **fields):
-        emit_file(output, event, **fields)
-    watch(watch_args, watch_emit)
-    print(f"诊断完成，日志已保存：{output.resolve()}")
+    passed = bool(result["ping"] and result["pong"])
+    emit_file(output, "udp_result", passed=passed, **result)
+    print("UDP 1234 双向探测成功。" if passed else "UDP 探测未完成双向往返。")
+    print(f"日志已保存：{output.resolve()}")
     input("按回车退出。")
-    return 0
+    return 0 if passed else 2
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (OSError, EOFError, KeyboardInterrupt) as exc:
+        print(f"诊断失败：{exc}")
+        input("按回车退出。")
+        raise SystemExit(1)

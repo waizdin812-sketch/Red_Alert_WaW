@@ -153,18 +153,27 @@ def watch(args, emit):
     if sys.platform != "win32":
         raise RuntimeError("--watch requires Windows; --inventory works on any platform")
     reader = WindowsReader()
-    deadline = time.monotonic() + args.seconds
+    deadline = None if args.seconds is None else time.monotonic() + args.seconds
     attached = False
+    detected_pid = None
+    access_denied_since = None
     try:
-        while time.monotonic() < deadline:
+        while True:
+            now = time.monotonic()
+            if deadline is not None and now >= deadline:
+                break
             if not attached:
                 matches = [p.pid for p in reader.entries() if p.name.lower() == args.exe.lower()]
                 if len(matches) > 1:
                     raise RuntimeError("Multiple game processes; close the extra games first")
                 if not matches:
+                    detected_pid = None
                     time.sleep(args.interval)
                     continue
                 pid = matches[0]
+                if pid != detected_pid:
+                    emit("game_detected", pid=pid)
+                    detected_pid = pid
                 try:
                     modules = list(reader.entries(pid))
                 except OSError as exc:
@@ -173,6 +182,15 @@ def watch(args, emit):
                     error = getattr(exc, "winerror", None)
                     if error not in (5, 24, 87, 299, 1168):
                         raise
+                    if error == 5:
+                        if access_denied_since is None:
+                            access_denied_since = now
+                        if now - access_denied_since >= 10:
+                            raise RuntimeError(
+                                "读取游戏模块连续被拒绝 10 秒。请以管理员身份运行游戏监控程序；"
+                                "若已经提权，请检查游戏是否启用了进程保护或安全软件拦截。") from exc
+                    else:
+                        access_denied_since = None
                     fields = {"pid": pid, "winerror": error, "error": str(exc)}
                     if error == 5:
                         fields["hint"] = ("无法读取游戏模块；请确认游戏与诊断程序以相同权限运行。"
@@ -180,9 +198,13 @@ def watch(args, emit):
                     emit("attach_retry", **fields)
                     time.sleep(args.interval)
                     continue
+                access_denied_since = None
                 dll = next((m for m in modules if m.name.lower() == "cncnet-spawner-np2.dll"), None)
                 game = next((m for m in modules if m.name.lower() == args.exe.lower()), None)
                 if not dll or not game:
+                    if not any(p.pid == pid for p in reader.entries()):
+                        emit("process_exit_before_attach", pid=pid)
+                        return
                     time.sleep(args.interval)
                     continue
                 digest = sha256(dll.path)
