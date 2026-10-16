@@ -21,3 +21,19 @@
 [submodule "Phobos/Phobos"]
 	path = Phobos/Phobos
 	url = https://gitee.com/ccworld/Phobos.git
+[submodule "Ares/xna-cncnet-client"]
+	path = Ares/xna-cncnet-client
+	url = https://gitee.com/ccworld/xna-cncnet-client.git
+	branch = 141
+[submodule "Ares/yrpp-spawner"]
+	path = Ares/yrpp-spawner
+	url = https://gitee.com/ccworld/yrpp-spawner.git
+	branch = 141
+[submodule "rea-clean"]
+	path = rea-clean
+	url = https://gitee.com/ccworld/rea-clean.git
+	branch = 141
+[submodule "rea"]
+	path = rea
+	url = https://gitee.com/ccworld/rea.git
+	branch = 141
