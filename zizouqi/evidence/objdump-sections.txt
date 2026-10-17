@@ -1,0 +1,21 @@
+
+gamemd_359.exe:     file format pei-i386
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .text         003df38d  00401000  00401000  00001000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .rdata        00030074  007e1000  007e1000  003e1000  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  2 .data         0006c000  00812000  00812000  00412000  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .rsrc         00018640  00b7a000  00b7a000  0047e000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 .pd           00010000  00b93000  00b93000  00497000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  5 .pdata        00004000  00ba3000  00ba3000  004a7000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  6 .pdrw         00080000  00ba7000  00ba7000  004ab000  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  7 .lyd          00023000  00c27000  00c27000  0052b000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE

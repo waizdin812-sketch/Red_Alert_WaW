@@ -2,6 +2,7 @@
 import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
+import threading
 
 import pytest
 
@@ -66,3 +67,14 @@ def test_watch_does_not_hide_access_denied(monkeypatch):
     args = SimpleNamespace(seconds=10, interval=0.01, exe='gamemd.exe')
     with pytest.raises(OSError, match='access denied'):
         diagnose.watch(args, lambda *args, **kwargs: None)
+
+
+def test_watch_honors_stop_event(monkeypatch):
+    events = []
+    monkeypatch.setattr(diagnose.sys, 'platform', 'win32')
+    monkeypatch.setattr(diagnose, 'WindowsReader', lambda: SimpleNamespace(handle=None))
+    args = SimpleNamespace(seconds=None, interval=0.01, exe='gamemd.exe',
+                           stop_event=threading.Event())
+    args.stop_event.set()
+    diagnose.watch(args, lambda event, **fields: events.append(event))
+    assert events == ['watch_stop_requested']

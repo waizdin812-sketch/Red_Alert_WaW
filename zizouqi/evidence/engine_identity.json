@@ -1,0 +1,9 @@
+{
+  "file": "/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd_359.exe",
+  "size": 5562368,
+  "sha256": "e438cd602f7ad03ea1bec4be9b9ae057766d14d168a6f69e869caed30b5dbf41",
+  "pe_signature": "50450000",
+  "machine": "0x14c",
+  "sections": 8,
+  "status": "static identity only; gameplay behavior not yet established"
+}

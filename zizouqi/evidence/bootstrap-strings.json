@@ -1,0 +1,176 @@
+{
+  "sha256": "e438cd602f7ad03ea1bec4be9b9ae057766d14d168a6f69e869caed30b5dbf41",
+  "scope": "string operands in partial bootstrap disassembly; not execution order proof",
+  "operands": [
+    {
+      "instruction_va": "0x5301bc",
+      "string_va": "0xba42c1",
+      "text": "NPSE2.0.MIX"
+    },
+    {
+      "instruction_va": "0x5301cf",
+      "string_va": "0xba4995",
+      "text": "MMENU.MIX"
+    },
+    {
+      "instruction_va": "0x5301f2",
+      "string_va": "0xba44f3",
+      "text": "C&C YR : NP"
+    },
+    {
+      "instruction_va": "0x5302a3",
+      "string_va": "0x82667c",
+      "text": "RA2MD.MIX"
+    },
+    {
+      "instruction_va": "0x5302cb",
+      "string_va": "0x826674",
+      "text": "RA2.MIX"
+    },
+    {
+      "instruction_va": "0x530302",
+      "string_va": "0x826668",
+      "text": " CACHE.MIX"
+    },
+    {
+      "instruction_va": "0x53031f",
+      "string_va": "0x82665c",
+      "text": "CACHEMD.MIX"
+    },
+    {
+      "instruction_va": "0x530336",
+      "string_va": "0x82665c",
+      "text": "CACHEMD.MIX"
+    },
+    {
+      "instruction_va": "0x530344",
+      "string_va": "0x826668",
+      "text": " CACHE.MIX"
+    },
+    {
+      "instruction_va": "0x530361",
+      "string_va": "0x826650",
+      "text": "CACHE.MIX"
+    },
+    {
+      "instruction_va": "0x53039e",
+      "string_va": "0x826650",
+      "text": "CACHE.MIX"
+    },
+    {
+      "instruction_va": "0x5303b0",
+      "string_va": "0x826668",
+      "text": " CACHE.MIX"
+    },
+    {
+      "instruction_va": "0x5303cd",
+      "string_va": "0x826644",
+      "text": "LOCALMD.MIX"
+    },
+    {
+      "instruction_va": "0x5303f9",
+      "string_va": "0x826638",
+      "text": "LOCAL.MIX"
+    },
+    {
+      "instruction_va": "0x530434",
+      "string_va": "0x82662c",
+      "text": " LOCAL.MIX"
+    },
+    {
+      "instruction_va": "0x53046a",
+      "string_va": "0x826838",
+      "text": "CONQMD.MIX"
+    },
+    {
+      "instruction_va": "0x5304c3",
+      "string_va": "0x826838",
+      "text": "CONQMD.MIX"
+    },
+    {
+      "instruction_va": "0x5304dc",
+      "string_va": "0x82682c",
+      "text": " CONQMD.MIX"
+    },
+    {
+      "instruction_va": "0x530522",
+      "string_va": "0x826820",
+      "text": "GENERMD.MIX"
+    },
+    {
+      "instruction_va": "0x530562",
+      "string_va": "0x826814",
+      "text": "GENERIC.MIX"
+    },
+    {
+      "instruction_va": "0x5305a2",
+      "string_va": "0x826804",
+      "text": "ISOGENMD.MIX"
+    },
+    {
+      "instruction_va": "0x5305de",
+      "string_va": "0x8267f8",
+      "text": "ISOGEN.MIX"
+    },
+    {
+      "instruction_va": "0x5305f7",
+      "string_va": "0x8267ec",
+      "text": "CONQUER.MIX"
+    },
+    {
+      "instruction_va": "0x530644",
+      "string_va": "0x8267ec",
+      "text": "CONQUER.MIX"
+    },
+    {
+      "instruction_va": "0x53065d",
+      "string_va": "0x8267dc",
+      "text": " CONQUER.MIX"
+    },
+    {
+      "instruction_va": "0x530680",
+      "string_va": "0x8267d0",
+      "text": "CAMEOMD.MIX"
+    },
+    {
+      "instruction_va": "0x5306cd",
+      "string_va": "0x8267d0",
+      "text": "CAMEOMD.MIX"
+    },
+    {
+      "instruction_va": "0x5306e6",
+      "string_va": "0x8267c0",
+      "text": " CAMEOMD.MIX"
+    },
+    {
+      "instruction_va": "0x530709",
+      "string_va": "0x8267b4",
+      "text": "CAMEO.MIX"
+    },
+    {
+      "instruction_va": "0x530756",
+      "string_va": "0x8267b4",
+      "text": "CAMEO.MIX"
+    },
+    {
+      "instruction_va": "0x53076f",
+      "string_va": "0x8267a8",
+      "text": " CAMEO.MIX"
+    },
+    {
+      "instruction_va": "0x5307b0",
+      "string_va": "0x82679c",
+      "text": "MAPSMD*.MIX"
+    },
+    {
+      "instruction_va": "0x5307f5",
+      "string_va": "0x826688",
+      "text": " %s"
+    },
+    {
+      "instruction_va": "0x53084a",
+      "string_va": "0x826688",
+      "text": " %s"
+    }
+  ]
+}

@@ -99,9 +99,9 @@ class MultiplayerSpawnConfigTests(unittest.TestCase):
         self.assertEqual('Client', client['Settings']['Name'])
         self.assertEqual('Host', client['Other1']['Name'])
 
-        # House numbering is perspective-specific: Multi1 is local.
+        # SpawnLocations is shared: Multi1 remains the first roster entry.
         self.assertEqual('7', host['SpawnLocations']['Multi1'])
-        self.assertEqual('6', client['SpawnLocations']['Multi1'])
+        self.assertEqual('7', client['SpawnLocations']['Multi1'])
         self.assertNotIn('Multi2', host['HouseHandicaps'])
         self.assertEqual('1', host['HouseHandicaps']['Multi3'])
 
@@ -169,13 +169,9 @@ class MultiplayerSpawnConfigTests(unittest.TestCase):
                     )
                     for player in players:
                         actual = dict(parse_ini(contents[player['player_id']])['SpawnLocations'])
-                        local_index = next(i for i, item in enumerate(players)
-                                           if item['player_id'] == player['player_id'])
-                        expected_order = [local_index] + [i for i in range(count)
-                                                          if i != local_index]
                         expected_local = {
-                            f'Multi{i + 1}': str(count - participant - 1)
-                            for i, participant in enumerate(expected_order)
+                            f'Multi{i + 1}': str(count - i - 1)
+                            for i in range(count)
                         }
                         self.assertEqual(expected_local, actual)
                     self.assert_direct_peer_endpoints(players, contents, host['player_id'])
@@ -195,8 +191,7 @@ class MultiplayerSpawnConfigTests(unittest.TestCase):
                     self.settings, rng=random.Random(7),
                 )
                 expected = dict(parse_ini(contents['host'])['SpawnLocations'])
-                offset = int(with_observer)
-                self.assertEqual({f'Multi{i + offset}' for i in range(1, 4)}, set(expected))
+                self.assertEqual({'Multi1', 'Multi2', 'Multi3'}, set(expected))
                 self.assertEqual(3, len(set(expected.values())))
                 for player in players:
                     actual = dict(parse_ini(contents[player['player_id']])['SpawnLocations'])

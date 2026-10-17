@@ -1,0 +1,50 @@
+{
+  "sha256": "e438cd602f7ad03ea1bec4be9b9ae057766d14d168a6f69e869caed30b5dbf41",
+  "table_va": "0x81f7b4",
+  "all_256_entries_match_ieee": true,
+  "vectors": [
+    {
+      "name": "A",
+      "padded_hex": "41014141",
+      "exe_table_result": "0xeb978531",
+      "zlib_result": "0xeb978531"
+    },
+    {
+      "name": "AB",
+      "padded_hex": "41420241",
+      "exe_table_result": "0x421faa6e",
+      "zlib_result": "0x421faa6e"
+    },
+    {
+      "name": "ABC",
+      "padded_hex": "41424303",
+      "exe_table_result": "0x33aff496",
+      "zlib_result": "0x33aff496"
+    },
+    {
+      "name": "ABCD",
+      "padded_hex": "41424344",
+      "exe_table_result": "0xdb1720a5",
+      "zlib_result": "0xdb1720a5"
+    },
+    {
+      "name": "rulesmd.ini",
+      "padded_hex": "52554c45534d442e494e4903",
+      "exe_table_result": "0x8218f9f4",
+      "zlib_result": "0x8218f9f4"
+    },
+    {
+      "name": "artmd.ini",
+      "padded_hex": "4152544d442e494e49014949",
+      "exe_table_result": "0x5b47d8d5",
+      "zlib_result": "0x5b47d8d5"
+    },
+    {
+      "name": "ra2md.csf",
+      "padded_hex": "5241324d442e435346014646",
+      "exe_table_result": "0xbd835079",
+      "zlib_result": "0xbd835079"
+    }
+  ],
+  "scope": "Static table and assembly-derived padding; no EXE execution."
+}

@@ -155,11 +155,17 @@ def watch(args, emit):
     reader = WindowsReader()
     deadline = None if args.seconds is None else time.monotonic() + args.seconds
     attached = False
+    basic_attached = False
+    missing_dll_reported = False
     detected_pid = None
     access_denied_since = None
     try:
         while True:
             now = time.monotonic()
+            stop_event = getattr(args, "stop_event", None)
+            if stop_event is not None and stop_event.is_set():
+                emit("watch_stop_requested")
+                return
             if deadline is not None and now >= deadline:
                 break
             if not attached:
@@ -174,6 +180,7 @@ def watch(args, emit):
                 if pid != detected_pid:
                     emit("game_detected", pid=pid)
                     detected_pid = pid
+                    missing_dll_reported = False
                 try:
                     modules = list(reader.entries(pid))
                 except OSError as exc:
@@ -201,15 +208,43 @@ def watch(args, emit):
                 access_denied_since = None
                 dll = next((m for m in modules if m.name.lower() == "cncnet-spawner-np2.dll"), None)
                 game = next((m for m in modules if m.name.lower() == args.exe.lower()), None)
-                if not dll or not game:
+                if not game or (not dll and not getattr(args, "allow_missing_dll", False)):
+                    if game and not dll and not missing_dll_reported:
+                        emit("np2_missing", pid=pid,
+                             modules=[m.name for m in modules],
+                             hint="等待 CnCNet-Spawner-NP2.dll 注入")
+                        missing_dll_reported = True
                     if not any(p.pid == pid for p in reader.entries()):
                         emit("process_exit_before_attach", pid=pid)
                         return
                     time.sleep(args.interval)
                     continue
+                if not dll:
+                    reader.handle = reader.k.OpenProcess(0x1010, False, pid)
+                    if not reader.handle:
+                        raise ctypes.WinError(ctypes.get_last_error())
+                    emit("attached_basic", pid=pid, game_base=hex(game.base or 0),
+                         dll_present=False, exe_sha256=sha256(game.path),
+                         exe_path=game.path,
+                         modules=[{"name": m.name, "base": hex(m.base or 0),
+                                   "path": m.path} for m in modules])
+                    attached = True
+                    basic_attached = True
+                    continue
                 digest = sha256(dll.path)
                 if digest != NP2_SHA256:
-                    raise RuntimeError(f"Unsupported NP2 binary SHA256: {digest}")
+                    reader.handle = reader.k.OpenProcess(0x1010, False, pid)
+                    if not reader.handle:
+                        raise ctypes.WinError(ctypes.get_last_error())
+                    emit("np2_unsupported", pid=pid, dll_sha256=digest,
+                         expected_sha256=NP2_SHA256, dll_path=dll.path,
+                         exe_sha256=sha256(game.path),
+                         modules=[{"name": m.name, "base": hex(m.base or 0),
+                                   "path": m.path} for m in modules],
+                         hint="已记录网络与进程证据；固定偏移内存采样已跳过")
+                    attached = True
+                    basic_attached = True
+                    continue
                 reader.handle = reader.k.OpenProcess(0x1010, False, pid)  # QUERY_LIMITED_INFORMATION | VM_READ
                 if not reader.handle:
                     raise ctypes.WinError(ctypes.get_last_error())
@@ -223,6 +258,10 @@ def watch(args, emit):
             if exit_code.value != 259:
                 emit("process_exit", exit_code=hex(exit_code.value))
                 return
+            if basic_attached:
+                emit("process_poll", pid=detected_pid)
+                time.sleep(args.interval)
+                continue
             try:
                 emit("sample", **sample(reader, dll.base, game.base))
             except OSError as exc:
