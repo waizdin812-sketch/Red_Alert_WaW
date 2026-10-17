@@ -35,7 +35,7 @@ if errorlevel 1 (
   echo   conda run -n waw2 python -m pip install pyinstaller
   goto :finish
 )
-call "%CONDA_CMD%" run --no-capture-output -n waw2 python -m PyInstaller --noconfirm --clean --onedir --windowed ^
+call "%CONDA_CMD%" run --no-capture-output -n waw2 python -m PyInstaller --noconfirm --clean --onefile --windowed ^
   --name WAW-Multiplayer-Diagnostic ^
   --paths "." ^
   --hidden-import launcher_lib.core.mp_spawn_config ^
@@ -47,7 +47,7 @@ if not "%BUILD_EXIT_CODE%"=="0" (
   echo [ERROR] Build failed. See the output above.
   goto :finish
 )
-echo Built "%CD%\dist\WAW-Multiplayer-Diagnostic\WAW-Multiplayer-Diagnostic.exe"
+echo Built "%CD%\dist\WAW-Multiplayer-Diagnostic.exe"
 
 :finish
 echo.

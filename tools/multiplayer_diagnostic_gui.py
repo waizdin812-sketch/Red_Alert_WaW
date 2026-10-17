@@ -428,6 +428,7 @@ class DiagnosticGUI(tk.Tk):
         frame.pack(fill="both", expand=True)
         form = ttk.Frame(frame)
         form.pack(fill="x")
+        self.status = tk.StringVar(value="")
         self.root_var = tk.StringVar(value=str(ROOT))
         self.exe_var = tk.StringVar(value="gamemd.exe")
         self.syringe_var = tk.StringVar(value="Syringe.exe")
@@ -453,7 +454,7 @@ class DiagnosticGUI(tk.Tk):
             ttk.Label(form, text=label).grid(row=row, column=0, sticky="w", pady=3)
             if label == "地图名":
                 widget = ttk.Combobox(form, textvariable=var, width=63,
-                                      values=self._map_choices(), state="normal")
+                                      values=[], state="normal")
                 self.map_combo = widget
             elif label in {"本机国家", "对方国家"}:
                 values = [f"{name} ({cid})" for name, cid in COUNTRY_CHOICES]
@@ -467,6 +468,8 @@ class DiagnosticGUI(tk.Tk):
             elif label == "本机虚拟 IP":
                 ttk.Button(form, text="自动", command=self._detect_ip).grid(row=row, column=2, padx=5)
         form.columnconfigure(1, weight=1)
+        self.status.set("正在扫描游戏目录中的地图，请稍候…")
+        threading.Thread(target=self._refresh_map_choices, daemon=True).start()
         ttk.Separator(frame).pack(fill="x", pady=10)
         ttk.Checkbutton(frame, text="我是房主", variable=self.host_var).pack(anchor="w")
         buttons = ttk.Frame(frame)
@@ -475,7 +478,7 @@ class DiagnosticGUI(tk.Tk):
         ttk.Button(buttons, text="Syringe SPAWN 启动", command=lambda: self.start("syringe")).pack(side="left", padx=3)
         ttk.Button(buttons, text="停止监测", command=self.stop_monitor).pack(side="left", padx=3)
         ttk.Button(buttons, text="打开日志目录", command=self.open_logs).pack(side="right", padx=3)
-        self.status = tk.StringVar(value="等待启动。请双方各自运行一份工具，并为每局保留独立日志。")
+        self.status.set("等待启动。请双方各自运行一份工具，并为每局保留独立日志。")
         ttk.Label(frame, textvariable=self.status, wraplength=720).pack(anchor="w", pady=8)
         self.text = tk.Text(frame, height=22, state="disabled", font=("Consolas", 9))
         self.text.pack(fill="both", expand=True)
@@ -484,10 +487,16 @@ class DiagnosticGUI(tk.Tk):
         value = filedialog.askdirectory(initialdir=self.root_var.get())
         if value:
             self.root_var.set(value)
-            choices = self._map_choices()
+            self._refresh_map_choices()
+
+    def _refresh_map_choices(self):
+        choices = self._map_choices()
+        def apply():
             self.map_combo["values"] = choices
             if choices and self.map_var.get() == "diagnostic.map":
                 self.map_var.set(choices[0])
+            self.status.set(f"已发现 {len(choices)} 张地图，请从下拉框选择")
+        self.after(0, apply)
 
     def _map_choices(self):
         root = Path(self.root_var.get()).expanduser()
@@ -502,17 +511,19 @@ class DiagnosticGUI(tk.Tk):
         choices.extend(path.name for path in paths)
         for mix_path in _mix_paths(root):
             try:
-                reader = SimpleMixReader(mix_path.read_bytes())
+                with mix_path.open("rb") as stream:
+                    reader = SimpleMixReader(stream.read())
             except (OSError, ValueError):
                 continue
             # MIX indexes only contain hashes. Resolve the standard map names
             # used by Westwood maps without trying to reverse arbitrary hashes.
             for stem in ("all", "arena", "mp", "new", "snow", "urban", "desert"):
                 for index in range(1, 100):
-                    for suffix in (".map", ".yrm"):
-                        name = f"{stem}{index:02d}{suffix}"
-                        if reader.filename_to_key(name) in reader.entries:
-                            choices.append(_map_label(name, mix_path))
+                    for trailer in ("", "t"):
+                        for suffix in (".map", ".yrm"):
+                            name = f"{stem}{index:02d}{trailer}{suffix}"
+                            if reader.filename_to_key(name) in reader.entries:
+                                choices.append(_map_label(name, mix_path))
         return sorted(set(choices), key=str.lower)
 
     def _detect_ip(self):
@@ -575,7 +586,6 @@ class DiagnosticGUI(tk.Tk):
         self._emit("diagnostic_hypotheses", hypotheses=DIAGNOSTIC_HYPOTHESES)
         self._emit("network_snapshot", **_network_snapshot(root))
         self.trace_path = self.session_dir / "network.etl"
-        _inventory(root, self.log_path)
         if mode == "syringe":
             _backup_spawn_files(root, self.session_dir, self.log_path)
             try:
@@ -605,10 +615,28 @@ class DiagnosticGUI(tk.Tk):
             if mode == "run2":
                 command = ["cmd.exe", "/d", "/c", "run2.bat"]
             else:
-                command = [str(syringe), str(exe), "-SPAWN"]
+                # Keep the invocation identical to the launcher.  Syringe
+                # resolves the target and its hook DLLs relative to the game
+                # working directory; passing an absolute target here changes
+                # that bootstrap path on some installations.
+                command = f'"{syringe.name}" "{exe.name}" -SPAWN'
             flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0) if os.name == "nt" else 0
-            self.game_process = subprocess.Popen(command, cwd=str(root), creationflags=flags)
+            self.game_process = subprocess.Popen(
+                command,
+                cwd=str(root),
+                shell=mode == "syringe",
+                creationflags=flags,
+            )
             self._emit("launcher_process", command=command, pid=self.game_process.pid)
+            # Hashing the large MIX files can take minutes and must not delay
+            # the actual game launch.  Collect the inventory in the background
+            # after the launcher process has been created.
+            threading.Thread(
+                target=_inventory,
+                args=(root, self.log_path),
+                name="diagnostic-inventory",
+                daemon=True,
+            ).start()
         except OSError as exc:
             self._emit("launcher_error", error=str(exc))
             if getattr(self, "trace_started", False):
