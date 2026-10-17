@@ -1,5 +1,0 @@
-.                                                                        [100%]
-1 passed in 0.07s
-warning: in the working copy of 'launcher_lib/ui/tech_tree_model.py', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'tests/test_tech_tree.py', LF will be replaced by CRLF the next time Git touches it
-ALL_OK
