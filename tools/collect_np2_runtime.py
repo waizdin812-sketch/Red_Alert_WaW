@@ -1,0 +1,141 @@
+"""Read NP2 state while gamemd.exe is alive, including during stuck loading.
+Sequential samples are not atomic and do not prove packet delivery.
+"""
+import argparse
+import ctypes
+from ctypes import wintypes
+from datetime import datetime, timezone
+import hashlib
+import json
+from pathlib import Path
+import socket
+import time
+
+NP2_SHA256 = 'a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a'
+READ_ACCESS = 0x410  # PROCESS_QUERY_INFORMATION | PROCESS_VM_READ
+
+
+def decode_state(read, base):
+    def number(offset, size=4, order='little'):
+        return int.from_bytes(read(base + offset, size), order)
+    def ip(offset):
+        return socket.inet_ntoa(read(base + offset, 4))
+    peers = []
+    for slot in range(8):
+        offset = 0x61CC8 + slot * 8
+        port = number(offset, 2, 'big')
+        peers.append(dict(slot=slot, port=port, ip=ip(offset + 4), active=bool(port)))
+    return dict(dll_base=hex(base), key=hex(number(0x6E120)),
+        rotated_game_id=hex(number(0x6E11C)),
+        raw_game_id=int.from_bytes(read(0xB779D4, 4), 'little'),
+        session=int.from_bytes(read(0xA8B238, 4), 'little'),
+        frame=int.from_bytes(read(0xA8ED84, 4), 'little'),
+        tunnel_id=number(0x61D08, 2, 'big'),
+        tunnel_port=number(0x61D10, 2, 'big'), tunnel_ip=ip(0x61D0C),
+        ignore_source_port=bool(number(0x3221C, 1)),
+        crc_cursor=number(0x6E118, 1),
+        crc_baseline=[number(0x6DD38 + 4 * i) for i in range(248)], peers=peers)
+
+
+class ReadOnlyProcess:
+    def __init__(self, pid):
+        self.api = ctypes.WinDLL('kernel32', use_last_error=True)
+        self.api.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        self.api.OpenProcess.restype = wintypes.HANDLE
+        self.api.ReadProcessMemory.argtypes = [wintypes.HANDLE, ctypes.c_void_p,
+            ctypes.c_void_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
+        self.api.ReadProcessMemory.restype = wintypes.BOOL
+        self.api.CloseHandle.argtypes = [wintypes.HANDLE]
+        self.api.CloseHandle.restype = wintypes.BOOL
+        self.api.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+        self.api.GetExitCodeProcess.restype = wintypes.BOOL
+        self.handle = self.api.OpenProcess(READ_ACCESS, False, pid)
+        if not self.handle:
+            raise ctypes.WinError(ctypes.get_last_error())
+
+    def ensure_alive(self):
+        code = wintypes.DWORD()
+        if not self.api.GetExitCodeProcess(self.handle, ctypes.byref(code)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        if code.value != 259:  # STILL_ACTIVE
+            raise RuntimeError(f'Game process has exited (exit code {code.value:#x}); start a live game before collecting')
+
+    def read(self, address, size):
+        buffer = ctypes.create_string_buffer(size)
+        count = ctypes.c_size_t()
+        if not self.api.ReadProcessMemory(self.handle, address, buffer, size, ctypes.byref(count)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        if count.value != size:
+            raise OSError(f'Incomplete read at {address:#x}: {count.value}/{size}')
+        return buffer.raw
+
+    def close(self):
+        if self.handle:
+            self.api.CloseHandle(self.handle)
+            self.handle = None
+
+
+def main():
+    import psutil
+    import pymem.process
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--pid', type=int)
+    ap.add_argument('--output', default='doc/np2_runtime_sample.json')
+    ap.add_argument('--watch-seconds', type=float, default=0.0,
+                    help='采样持续时间；大于0时每0.5秒记录一次运行时状态')
+    args = ap.parse_args()
+    candidates = []
+    for p in psutil.process_iter(['pid', 'name', 'status']):
+        if (p.info['name'] or '').lower() != 'gamemd.exe':
+            continue
+        if args.pid is not None and p.info['pid'] != args.pid:
+            continue
+        # Windows can retain an exited process object briefly.  Do not
+        # report that stale PID as a runtime sample target.
+        try:
+            if not p.is_running() or p.status() in (psutil.STATUS_ZOMBIE,
+                                                     psutil.STATUS_DEAD):
+                continue
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            continue
+        candidates.append(p.info['pid'])
+    if len(candidates) != 1:
+        raise SystemExit(f'Expected one live gamemd.exe; candidates={candidates}')
+    process = ReadOnlyProcess(candidates[0])
+    try:
+        process.ensure_alive()
+        dll = pymem.process.module_from_name(process.handle, 'CnCNet-Spawner-NP2.dll')
+        if dll is None:
+            raise RuntimeError('NP2 module not found or enumeration failed')
+        filename = dll.filename
+        digest = hashlib.sha256(Path(filename).read_bytes()).hexdigest()
+        if digest != NP2_SHA256:
+            raise RuntimeError(f'Unsupported NP2 SHA256 {digest}; refusing fixed offsets')
+        def enrich(value):
+            value.update(timestamp=datetime.now(timezone.utc).isoformat(),
+                         pid=candidates[0], dll_path=filename, dll_sha256=digest,
+                         scope='Sequential read-only sample; disk DLL fingerprint; no packet capture')
+            return value
+        if args.watch_seconds > 0:
+            samples = []
+            deadline = time.monotonic() + args.watch_seconds
+            while time.monotonic() < deadline:
+                process.ensure_alive()
+                samples.append(enrich(decode_state(process.read, dll.lpBaseOfDll)))
+                time.sleep(0.5)
+            sample = dict(mode='watch', duration_seconds=args.watch_seconds,
+                          samples=samples)
+        else:
+            sample = enrich(decode_state(process.read, dll.lpBaseOfDll))
+    finally:
+        process.close()
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(sample, indent=2, ensure_ascii=False), encoding='utf-8')
+    printable = sample if sample.get('mode') == 'watch' else {
+        k: v for k, v in sample.items() if k != 'crc_baseline'}
+    print(json.dumps(printable, indent=2))
+
+
+if __name__ == '__main__':
+    main()

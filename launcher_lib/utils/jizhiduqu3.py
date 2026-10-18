@@ -29,7 +29,7 @@ class GameMemoryReader:
             "object": 0x68022C, # object基址（包含了很多东西，比如玩家，AI）
             "player": 0x683D4C,  # 玩家基地址
         }
-        self._kill_zombie_process(self.process_name)
+        # Attaching a reader must never terminate a suspended game process.
         self._attach_process()
         self.random_set = False
 

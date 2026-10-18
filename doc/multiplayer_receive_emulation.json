@@ -1,0 +1,69 @@
+{
+  "scope": "original x86 receive and CRC code, stubbed recvfrom, direct mode; no actual network traffic",
+  "dll_sha256": "a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a",
+  "cases": {
+    "valid": {
+      "return_value": 32,
+      "payload_matches": true,
+      "source_after": "02000000010000000000000000000000",
+      "source_is_player_one": true,
+      "calls": [
+        "recvfrom fixture"
+      ]
+    },
+    "wrong_header": {
+      "return_value": -1,
+      "payload_matches": false,
+      "source_after": "020004d20a0000020000000000000000",
+      "source_is_player_one": false,
+      "calls": [
+        "recvfrom fixture"
+      ]
+    },
+    "wrong_key": {
+      "return_value": -1,
+      "payload_matches": false,
+      "source_after": "020004d20a0000020000000000000000",
+      "source_is_player_one": false,
+      "calls": [
+        "recvfrom fixture"
+      ]
+    },
+    "short_packet": {
+      "return_value": -1,
+      "payload_matches": false,
+      "source_after": "020004d20a0000020000000000000000",
+      "source_is_player_one": false,
+      "calls": [
+        "recvfrom fixture"
+      ]
+    },
+    "wrong_source_port": {
+      "return_value": 32,
+      "payload_matches": true,
+      "source_after": "020009290a0000020000000000000000",
+      "source_is_player_one": false,
+      "calls": [
+        "recvfrom fixture"
+      ]
+    },
+    "wrong_source_ip": {
+      "return_value": 32,
+      "payload_matches": true,
+      "source_after": "020004d20a0000030000000000000000",
+      "source_is_player_one": false,
+      "calls": [
+        "recvfrom fixture"
+      ]
+    },
+    "ignore_source_port": {
+      "return_value": 32,
+      "payload_matches": true,
+      "source_after": "02000000010000000000000000000000",
+      "source_is_player_one": true,
+      "calls": [
+        "recvfrom fixture"
+      ]
+    }
+  }
+}

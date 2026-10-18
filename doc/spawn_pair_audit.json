@@ -1,0 +1,140 @@
+[
+  {
+    "game_id": "17101258",
+    "files": [
+      "tools\\spawns\\DTACNCNET_OFFICAL\\spawn-CC.ini",
+      "tools\\spawns\\DTACNCNET_OFFICAL\\spawn-QQ.ini"
+    ],
+    "complete_perspectives": true,
+    "issues": [
+      {
+        "issue": "Shared configuration mismatch",
+        "file": "tools\\spawns\\DTACNCNET_OFFICAL\\spawn-QQ.ini"
+      }
+    ],
+    "scope": "INI consistency only; local IP, runtime key and packet delivery unverified"
+  },
+  {
+    "game_id": "1710130",
+    "files": [
+      "tools\\spawns\\DTACNCNET_OFFICAL\\spawn2-CC.ini",
+      "tools\\spawns\\DTACNCNET_OFFICAL\\spawn2-QQ.ini"
+    ],
+    "complete_perspectives": true,
+    "issues": [
+      {
+        "issue": "Shared configuration mismatch",
+        "file": "tools\\spawns\\DTACNCNET_OFFICAL\\spawn2-QQ.ini"
+      }
+    ],
+    "scope": "INI consistency only; local IP, runtime key and packet delivery unverified"
+  },
+  {
+    "game_id": "46668",
+    "files": [
+      "tools\\spawns\\其他玩家\\spawn-FEIYING.ini"
+    ],
+    "complete_perspectives": false,
+    "issues": [
+      {
+        "file": "tools\\spawns\\其他玩家\\spawn-FEIYING.ini",
+        "issue": "PlayerCount differs from human node count",
+        "declared": 4,
+        "nodes": 2
+      }
+    ],
+    "scope": "INI consistency only; local IP, runtime key and packet delivery unverified"
+  },
+  {
+    "game_id": "92781",
+    "files": [
+      "tools\\spawns\\其他玩家\\spawn-V3.ini"
+    ],
+    "complete_perspectives": false,
+    "issues": [
+      {
+        "file": "tools\\spawns\\其他玩家\\spawn-V3.ini",
+        "issue": "PlayerCount differs from human node count",
+        "declared": 3,
+        "nodes": 2
+      }
+    ],
+    "scope": "INI consistency only; local IP, runtime key and packet delivery unverified"
+  },
+  {
+    "game_id": "96465",
+    "files": [
+      "tools\\spawns\\我和虚拟机\\本机\\spawn-ok.ini",
+      "tools\\spawns\\我和虚拟机\\虚拟机\\spawn-ok.ini"
+    ],
+    "complete_perspectives": true,
+    "issues": [],
+    "scope": "INI consistency only; local IP, runtime key and packet delivery unverified"
+  },
+  {
+    "game_id": "59751",
+    "files": [
+      "tools\\spawns\\我和虚拟机\\本机\\spawn-ok2.ini",
+      "tools\\spawns\\我和虚拟机\\虚拟机\\spawn-ok2.ini"
+    ],
+    "complete_perspectives": true,
+    "issues": [],
+    "scope": "INI consistency only; local IP, runtime key and packet delivery unverified"
+  },
+  {
+    "game_id": "55509",
+    "files": [
+      "tools\\spawns\\我和虚拟机\\本机\\spawn-ok3.ini",
+      "tools\\spawns\\我和虚拟机\\虚拟机\\spawn-ok3.ini"
+    ],
+    "complete_perspectives": true,
+    "issues": [
+      {
+        "file": "tools\\spawns\\我和虚拟机\\本机\\spawn-ok3.ini",
+        "issue": "PlayerCount differs from human node count",
+        "declared": 4,
+        "nodes": 2
+      },
+      {
+        "file": "tools\\spawns\\我和虚拟机\\虚拟机\\spawn-ok3.ini",
+        "issue": "PlayerCount differs from human node count",
+        "declared": 4,
+        "nodes": 2
+      }
+    ],
+    "scope": "INI consistency only; local IP, runtime key and packet delivery unverified"
+  },
+  {
+    "game_id": "95498",
+    "files": [
+      "tools\\spawns\\我和虚拟机\\本机\\spawn-ok5.ini",
+      "tools\\spawns\\我和虚拟机\\虚拟机\\spawn-ok5.ini"
+    ],
+    "complete_perspectives": true,
+    "issues": [],
+    "scope": "INI consistency only; local IP, runtime key and packet delivery unverified"
+  },
+  {
+    "game_id": "22776",
+    "files": [
+      "tools\\spawns\\我和虚拟机\\本机\\spawn-ouerkasi-ok4.ini",
+      "tools\\spawns\\我和虚拟机\\虚拟机\\spawn-ouerkasi-ok4.ini"
+    ],
+    "complete_perspectives": true,
+    "issues": [
+      {
+        "file": "tools\\spawns\\我和虚拟机\\本机\\spawn-ouerkasi-ok4.ini",
+        "issue": "PlayerCount differs from human node count",
+        "declared": 6,
+        "nodes": 2
+      },
+      {
+        "file": "tools\\spawns\\我和虚拟机\\虚拟机\\spawn-ouerkasi-ok4.ini",
+        "issue": "PlayerCount differs from human node count",
+        "declared": 6,
+        "nodes": 2
+      }
+    ],
+    "scope": "INI consistency only; local IP, runtime key and packet delivery unverified"
+  }
+]

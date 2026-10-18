@@ -1,0 +1,5246 @@
+{
+  "files": [
+    {
+      "path": "D:\\GAME\\yuri\\Yuris Revenge\\Game\\CnCNet-Spawner.dll",
+      "sha256": "156b34308700151ac0a0ce4c58741ffe5771209abe32348d23372b88fb798526"
+    },
+    {
+      "path": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\CnCNet-Spawner-NP2.dll",
+      "sha256": "a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a"
+    }
+  ],
+  "changed_bytes": 819,
+  "changes": [
+    {
+      "offset": "0x5198",
+      "rva": "0x5d98",
+      "length": 2,
+      "section": ".text",
+      "official": "7440",
+      "np2": "9090",
+      "context_warning": "Unaligned byte window; confirm enclosing function before interpretation",
+      "official_window": [
+        "10005d88 050cfb0510 add eax, 0x1005fb0c",
+        "10005d8d 0000 add byte ptr [eax], al",
+        "10005d8f 0000 add byte ptr [eax], al",
+        "10005d91 803de4fa051000 cmp byte ptr [0x1005fae4], 0",
+        "10005d98 7440 je 0x10005dda",
+        "10005d9a 6a28 push 0x28",
+        "10005d9c e85fffffff call 0x10005d00",
+        "10005da1 8bf0 mov esi, eax",
+        "10005da3 c745fc98640210 mov dword ptr [ebp - 4], 0x10026498",
+        "10005daa 8975f8 mov dword ptr [ebp - 8], esi"
+      ],
+      "np2_window": [
+        "10005d88 050cfb0510 add eax, 0x1005fb0c",
+        "10005d8d 0000 add byte ptr [eax], al",
+        "10005d8f 0000 add byte ptr [eax], al",
+        "10005d91 803de4fa051000 cmp byte ptr [0x1005fae4], 0",
+        "10005d98 90 nop ",
+        "10005d99 90 nop ",
+        "10005d9a 6a28 push 0x28",
+        "10005d9c e85fffffff call 0x10005d00",
+        "10005da1 8bf0 mov esi, eax",
+        "10005da3 c745fc98640210 mov dword ptr [ebp - 4], 0x10026498",
+        "10005daa 8975f8 mov dword ptr [ebp - 8], esi"
+      ]
+    },
+    {
+      "offset": "0x24e98",
+      "rva": "0x26498",
+      "length": 7,
+      "section": ".rdata",
+      "official": "7261326d6f6465",
+      "np2": "4e505345322e30"
+    },
+    {
+      "offset": "0x5c8a0",
+      "rva": "0x6f0a0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "940570",
+      "np2": "dbe373"
+    },
+    {
+      "offset": "0x5c8a4",
+      "rva": "0x6f0a4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5c8a8",
+      "rva": "0x6f0a8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "c055",
+      "np2": "5456"
+    },
+    {
+      "offset": "0x5c8b0",
+      "rva": "0x6f0b0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "060074",
+      "np2": "a2f171"
+    },
+    {
+      "offset": "0x5c8b4",
+      "rva": "0x6f0b4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5c8b8",
+      "rva": "0x6f0b8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "ec55",
+      "np2": "8c56"
+    },
+    {
+      "offset": "0x5c8c0",
+      "rva": "0x6f0c0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "2a0174",
+      "np2": "cc8c64"
+    },
+    {
+      "offset": "0x5c8c8",
+      "rva": "0x6f0c8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "ec55",
+      "np2": "bc57"
+    },
+    {
+      "offset": "0x5c8d0",
+      "rva": "0x6f0d0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "c10174",
+      "np2": "519864"
+    },
+    {
+      "offset": "0x5c8d4",
+      "rva": "0x6f0d4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5c8d8",
+      "rva": "0x6f0d8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "2056",
+      "np2": "e857"
+    },
+    {
+      "offset": "0x5c8e0",
+      "rva": "0x6f0e0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "dbe373",
+      "np2": "8fe055"
+    },
+    {
+      "offset": "0x5c8e4",
+      "rva": "0x6f0e4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5c8e8",
+      "rva": "0x6f0e8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "5456",
+      "np2": "0c58"
+    },
+    {
+      "offset": "0x5c8f0",
+      "rva": "0x6f0f0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "a2f171",
+      "np2": "e81b4a"
+    },
+    {
+      "offset": "0x5c8f4",
+      "rva": "0x6f0f4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "07"
+    },
+    {
+      "offset": "0x5c8f8",
+      "rva": "0x6f0f8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "8c56",
+      "np2": "7058"
+    },
+    {
+      "offset": "0x5c900",
+      "rva": "0x6f100",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "cc8c64",
+      "np2": "d3c156"
+    },
+    {
+      "offset": "0x5c904",
+      "rva": "0x6f104",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "07"
+    },
+    {
+      "offset": "0x5c908",
+      "rva": "0x6f108",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "bc57",
+      "np2": "9058"
+    },
+    {
+      "offset": "0x5c910",
+      "rva": "0x6f110",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "519864",
+      "np2": "34496d"
+    },
+    {
+      "offset": "0x5c914",
+      "rva": "0x6f114",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5c918",
+      "rva": "0x6f118",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "e857",
+      "np2": "bc58"
+    },
+    {
+      "offset": "0x5c920",
+      "rva": "0x6f120",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "8fe055",
+      "np2": "26ca6f"
+    },
+    {
+      "offset": "0x5c924",
+      "rva": "0x6f124",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5c928",
+      "rva": "0x6f128",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "0c",
+      "np2": "e0"
+    },
+    {
+      "offset": "0x5c930",
+      "rva": "0x6f130",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "e81b4a",
+      "np2": "447b72"
+    },
+    {
+      "offset": "0x5c934",
+      "rva": "0x6f134",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "07",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5c938",
+      "rva": "0x6f138",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "7058",
+      "np2": "1859"
+    },
+    {
+      "offset": "0x5c940",
+      "rva": "0x6f140",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "d3c156",
+      "np2": "2af870"
+    },
+    {
+      "offset": "0x5c948",
+      "rva": "0x6f148",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "9058",
+      "np2": "4059"
+    },
+    {
+      "offset": "0x5c950",
+      "rva": "0x6f150",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "34",
+      "np2": "d8"
+    },
+    {
+      "offset": "0x5c952",
+      "rva": "0x6f152",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "6d",
+      "np2": "6f"
+    },
+    {
+      "offset": "0x5c958",
+      "rva": "0x6f158",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "bc58",
+      "np2": "6059"
+    },
+    {
+      "offset": "0x5c960",
+      "rva": "0x6f160",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "26ca6f",
+      "np2": "6caf70"
+    },
+    {
+      "offset": "0x5c964",
+      "rva": "0x6f164",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "09"
+    },
+    {
+      "offset": "0x5c968",
+      "rva": "0x6f168",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "e058",
+      "np2": "8059"
+    },
+    {
+      "offset": "0x5c970",
+      "rva": "0x6f170",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "447b72",
+      "np2": "17dc65"
+    },
+    {
+      "offset": "0x5c978",
+      "rva": "0x6f178",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "18",
+      "np2": "9c"
+    },
+    {
+      "offset": "0x5c980",
+      "rva": "0x6f180",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "2af870",
+      "np2": "68e06b"
+    },
+    {
+      "offset": "0x5c988",
+      "rva": "0x6f188",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "40",
+      "np2": "b8"
+    },
+    {
+      "offset": "0x5c990",
+      "rva": "0x6f190",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "d8496f",
+      "np2": "34a648"
+    },
+    {
+      "offset": "0x5c994",
+      "rva": "0x6f194",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5c998",
+      "rva": "0x6f198",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "60",
+      "np2": "e0"
+    },
+    {
+      "offset": "0x5c9a0",
+      "rva": "0x6f1a0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "6caf70",
+      "np2": "6ef85f"
+    },
+    {
+      "offset": "0x5c9a4",
+      "rva": "0x6f1a4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "09",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5c9a8",
+      "rva": "0x6f1a8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "80",
+      "np2": "fc"
+    },
+    {
+      "offset": "0x5c9b0",
+      "rva": "0x6f1b0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "17dc65",
+      "np2": "cc2f42"
+    },
+    {
+      "offset": "0x5c9b4",
+      "rva": "0x6f1b4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5c9b8",
+      "rva": "0x6f1b8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "9c59",
+      "np2": "185a"
+    },
+    {
+      "offset": "0x5c9c0",
+      "rva": "0x6f1c0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "68e06b",
+      "np2": "ca0b55"
+    },
+    {
+      "offset": "0x5c9c4",
+      "rva": "0x6f1c4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "07",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5c9c8",
+      "rva": "0x6f1c8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "b859",
+      "np2": "305a"
+    },
+    {
+      "offset": "0x5c9d0",
+      "rva": "0x6f1d0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "34a648",
+      "np2": "c9ce62"
+    },
+    {
+      "offset": "0x5c9d8",
+      "rva": "0x6f1d8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "e059",
+      "np2": "5c5a"
+    },
+    {
+      "offset": "0x5c9e0",
+      "rva": "0x6f1e0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "6ef85f",
+      "np2": "47786d"
+    },
+    {
+      "offset": "0x5c9e8",
+      "rva": "0x6f1e8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "fc59",
+      "np2": "785a"
+    },
+    {
+      "offset": "0x5c9f0",
+      "rva": "0x6f1f0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "cc2f42",
+      "np2": "d82d69"
+    },
+    {
+      "offset": "0x5c9f4",
+      "rva": "0x6f1f4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "07"
+    },
+    {
+      "offset": "0x5c9f8",
+      "rva": "0x6f1f8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "18",
+      "np2": "b4"
+    },
+    {
+      "offset": "0x5ca00",
+      "rva": "0x6f200",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "ca0b55",
+      "np2": "fa2d69"
+    },
+    {
+      "offset": "0x5ca08",
+      "rva": "0x6f208",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "30",
+      "np2": "d8"
+    },
+    {
+      "offset": "0x5ca10",
+      "rva": "0x6f210",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "c9ce62",
+      "np2": "342e69"
+    },
+    {
+      "offset": "0x5ca14",
+      "rva": "0x6f214",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5ca18",
+      "rva": "0x6f218",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "5c",
+      "np2": "fc"
+    },
+    {
+      "offset": "0x5ca20",
+      "rva": "0x6f220",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "47786d",
+      "np2": "38ef55"
+    },
+    {
+      "offset": "0x5ca24",
+      "rva": "0x6f224",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5ca28",
+      "rva": "0x6f228",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "785a",
+      "np2": "205b"
+    },
+    {
+      "offset": "0x5ca30",
+      "rva": "0x6f230",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "d82d69",
+      "np2": "7ed948"
+    },
+    {
+      "offset": "0x5ca34",
+      "rva": "0x6f234",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "07",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5ca38",
+      "rva": "0x6f238",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "b45a",
+      "np2": "385b"
+    },
+    {
+      "offset": "0x5ca40",
+      "rva": "0x6f240",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "fa2d69",
+      "np2": "8e7f65"
+    },
+    {
+      "offset": "0x5ca48",
+      "rva": "0x6f248",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "d85a",
+      "np2": "5c5b"
+    },
+    {
+      "offset": "0x5ca50",
+      "rva": "0x6f250",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "342e69",
+      "np2": "db7f65"
+    },
+    {
+      "offset": "0x5ca54",
+      "rva": "0x6f254",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5ca58",
+      "rva": "0x6f258",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "fc5a",
+      "np2": "885b"
+    },
+    {
+      "offset": "0x5ca60",
+      "rva": "0x6f260",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "38ef",
+      "np2": "a5dd"
+    },
+    {
+      "offset": "0x5ca64",
+      "rva": "0x6f264",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5ca68",
+      "rva": "0x6f268",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "20",
+      "np2": "b8"
+    },
+    {
+      "offset": "0x5ca70",
+      "rva": "0x6f270",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "7e",
+      "np2": "2b"
+    },
+    {
+      "offset": "0x5ca78",
+      "rva": "0x6f278",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "38",
+      "np2": "dc"
+    },
+    {
+      "offset": "0x5ca80",
+      "rva": "0x6f280",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "8e7f65",
+      "np2": "5bd948"
+    },
+    {
+      "offset": "0x5ca84",
+      "rva": "0x6f284",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5ca88",
+      "rva": "0x6f288",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "5c5b",
+      "np2": "005c"
+    },
+    {
+      "offset": "0x5ca90",
+      "rva": "0x6f290",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "db7f65",
+      "np2": "d2ed55"
+    },
+    {
+      "offset": "0x5ca98",
+      "rva": "0x6f298",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "885b",
+      "np2": "245c"
+    },
+    {
+      "offset": "0x5caa0",
+      "rva": "0x6f2a0",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "a5dd",
+      "np2": "a8f0"
+    },
+    {
+      "offset": "0x5caa8",
+      "rva": "0x6f2a8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "b85b",
+      "np2": "385c"
+    },
+    {
+      "offset": "0x5cab0",
+      "rva": "0x6f2b0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "2bd948",
+      "np2": "cbd76b"
+    },
+    {
+      "offset": "0x5cab8",
+      "rva": "0x6f2b8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "dc5b",
+      "np2": "a05c"
+    },
+    {
+      "offset": "0x5cac0",
+      "rva": "0x6f2c0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "5bd948",
+      "np2": "bf695d"
+    },
+    {
+      "offset": "0x5cac4",
+      "rva": "0x6f2c4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5cac8",
+      "rva": "0x6f2c8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "00",
+      "np2": "e4"
+    },
+    {
+      "offset": "0x5cad0",
+      "rva": "0x6f2d0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "d2ed55",
+      "np2": "e5985c"
+    },
+    {
+      "offset": "0x5cad4",
+      "rva": "0x6f2d4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5cad8",
+      "rva": "0x6f2d8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "245c",
+      "np2": "1c5d"
+    },
+    {
+      "offset": "0x5cae0",
+      "rva": "0x6f2e0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "a8f055",
+      "np2": "b28365"
+    },
+    {
+      "offset": "0x5cae8",
+      "rva": "0x6f2e8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "385c",
+      "np2": "485d"
+    },
+    {
+      "offset": "0x5caf0",
+      "rva": "0x6f2f0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "cbd76b",
+      "np2": "738465"
+    },
+    {
+      "offset": "0x5caf8",
+      "rva": "0x6f2f8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "a05c",
+      "np2": "745d"
+    },
+    {
+      "offset": "0x5cb00",
+      "rva": "0x6f300",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "bf695d",
+      "np2": "ba204e"
+    },
+    {
+      "offset": "0x5cb08",
+      "rva": "0x6f308",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "e45c",
+      "np2": "985d"
+    },
+    {
+      "offset": "0x5cb10",
+      "rva": "0x6f310",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "e5985c",
+      "np2": "e03355"
+    },
+    {
+      "offset": "0x5cb14",
+      "rva": "0x6f314",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5cb18",
+      "rva": "0x6f318",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "1c",
+      "np2": "b8"
+    },
+    {
+      "offset": "0x5cb20",
+      "rva": "0x6f320",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "b28365",
+      "np2": "e43955"
+    },
+    {
+      "offset": "0x5cb28",
+      "rva": "0x6f328",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "48",
+      "np2": "dc"
+    },
+    {
+      "offset": "0x5cb30",
+      "rva": "0x6f330",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "738465",
+      "np2": "a03655"
+    },
+    {
+      "offset": "0x5cb38",
+      "rva": "0x6f338",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "745d",
+      "np2": "005e"
+    },
+    {
+      "offset": "0x5cb40",
+      "rva": "0x6f340",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "ba204e",
+      "np2": "f43964"
+    },
+    {
+      "offset": "0x5cb44",
+      "rva": "0x6f344",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5cb48",
+      "rva": "0x6f348",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "985d",
+      "np2": "245e"
+    },
+    {
+      "offset": "0x5cb50",
+      "rva": "0x6f350",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "e03355",
+      "np2": "602b64"
+    },
+    {
+      "offset": "0x5cb58",
+      "rva": "0x6f358",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "b85d",
+      "np2": "405e"
+    },
+    {
+      "offset": "0x5cb60",
+      "rva": "0x6f360",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "e43955",
+      "np2": "c32b64"
+    },
+    {
+      "offset": "0x5cb68",
+      "rva": "0x6f368",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "dc5d",
+      "np2": "645e"
+    },
+    {
+      "offset": "0x5cb70",
+      "rva": "0x6f370",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "a03655",
+      "np2": "7a556a"
+    },
+    {
+      "offset": "0x5cb78",
+      "rva": "0x6f378",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "00",
+      "np2": "90"
+    },
+    {
+      "offset": "0x5cb80",
+      "rva": "0x6f380",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "f43964",
+      "np2": "ab556a"
+    },
+    {
+      "offset": "0x5cb84",
+      "rva": "0x6f384",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "0a"
+    },
+    {
+      "offset": "0x5cb88",
+      "rva": "0x6f388",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "24",
+      "np2": "a8"
+    },
+    {
+      "offset": "0x5cb90",
+      "rva": "0x6f390",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "602b64",
+      "np2": "e2576a"
+    },
+    {
+      "offset": "0x5cb94",
+      "rva": "0x6f394",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "0a"
+    },
+    {
+      "offset": "0x5cb98",
+      "rva": "0x6f398",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "40",
+      "np2": "dc"
+    },
+    {
+      "offset": "0x5cba0",
+      "rva": "0x6f3a0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "c32b64",
+      "np2": "402569"
+    },
+    {
+      "offset": "0x5cba8",
+      "rva": "0x6f3a8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "645e",
+      "np2": "285f"
+    },
+    {
+      "offset": "0x5cbb0",
+      "rva": "0x6f3b0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "7a556a",
+      "np2": "aa2569"
+    },
+    {
+      "offset": "0x5cbb4",
+      "rva": "0x6f3b4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5cbb8",
+      "rva": "0x6f3b8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "905e",
+      "np2": "545f"
+    },
+    {
+      "offset": "0x5cbc0",
+      "rva": "0x6f3c0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "ab556a",
+      "np2": "12a46d"
+    },
+    {
+      "offset": "0x5cbc4",
+      "rva": "0x6f3c4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "0a",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5cbc8",
+      "rva": "0x6f3c8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "a85e",
+      "np2": "805f"
+    },
+    {
+      "offset": "0x5cbd0",
+      "rva": "0x6f3d0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "e2576a",
+      "np2": "194f6f"
+    },
+    {
+      "offset": "0x5cbd4",
+      "rva": "0x6f3d4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "0a",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5cbd8",
+      "rva": "0x6f3d8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "dc5e",
+      "np2": "985f"
+    },
+    {
+      "offset": "0x5cbe0",
+      "rva": "0x6f3e0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "20e767",
+      "np2": "3cbe4a"
+    },
+    {
+      "offset": "0x5cbe4",
+      "rva": "0x6f3e4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "0a"
+    },
+    {
+      "offset": "0x5cbe8",
+      "rva": "0x6f3e8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "18",
+      "np2": "b4"
+    },
+    {
+      "offset": "0x5cbf0",
+      "rva": "0x6f3f0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "402569",
+      "np2": "86d370"
+    },
+    {
+      "offset": "0x5cbf4",
+      "rva": "0x6f3f4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "0a"
+    },
+    {
+      "offset": "0x5cbf8",
+      "rva": "0x6f3f8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "28",
+      "np2": "d8"
+    },
+    {
+      "offset": "0x5cc00",
+      "rva": "0x6f400",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "aa2569",
+      "np2": "2be64a"
+    },
+    {
+      "offset": "0x5cc04",
+      "rva": "0x6f404",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5cc08",
+      "rva": "0x6f408",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "54",
+      "np2": "f0"
+    },
+    {
+      "offset": "0x5cc10",
+      "rva": "0x6f410",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "12a46d",
+      "np2": "c3ed4d"
+    },
+    {
+      "offset": "0x5cc18",
+      "rva": "0x6f418",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "805f",
+      "np2": "0c60"
+    },
+    {
+      "offset": "0x5cc20",
+      "rva": "0x6f420",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "194f6f",
+      "np2": "f3f251"
+    },
+    {
+      "offset": "0x5cc28",
+      "rva": "0x6f428",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "985f",
+      "np2": "2c60"
+    },
+    {
+      "offset": "0x5cc30",
+      "rva": "0x6f430",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "3cbe4a",
+      "np2": "6aee70"
+    },
+    {
+      "offset": "0x5cc34",
+      "rva": "0x6f434",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "0a",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5cc38",
+      "rva": "0x6f438",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "b45f",
+      "np2": "4c60"
+    },
+    {
+      "offset": "0x5cc40",
+      "rva": "0x6f440",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "86d370",
+      "np2": "ca6774"
+    },
+    {
+      "offset": "0x5cc44",
+      "rva": "0x6f444",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "0a",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5cc48",
+      "rva": "0x6f448",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "d85f",
+      "np2": "6c60"
+    },
+    {
+      "offset": "0x5cc50",
+      "rva": "0x6f450",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "2be64a",
+      "np2": "7d676f"
+    },
+    {
+      "offset": "0x5cc58",
+      "rva": "0x6f458",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "f05f",
+      "np2": "8c60"
+    },
+    {
+      "offset": "0x5cc60",
+      "rva": "0x6f460",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "c3ed4d",
+      "np2": "586a6f"
+    },
+    {
+      "offset": "0x5cc68",
+      "rva": "0x6f468",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "0c",
+      "np2": "b0"
+    },
+    {
+      "offset": "0x5cc70",
+      "rva": "0x6f470",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "f3f251",
+      "np2": "093a70"
+    },
+    {
+      "offset": "0x5cc74",
+      "rva": "0x6f474",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "07"
+    },
+    {
+      "offset": "0x5cc78",
+      "rva": "0x6f478",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "2c",
+      "np2": "d4"
+    },
+    {
+      "offset": "0x5cc80",
+      "rva": "0x6f480",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "6aee70",
+      "np2": "5b4545"
+    },
+    {
+      "offset": "0x5cc84",
+      "rva": "0x6f484",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5cc88",
+      "rva": "0x6f488",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "4c60",
+      "np2": "0061"
+    },
+    {
+      "offset": "0x5cc90",
+      "rva": "0x6f490",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "ca6774",
+      "np2": "6b7877"
+    },
+    {
+      "offset": "0x5cc98",
+      "rva": "0x6f498",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "6c60",
+      "np2": "3061"
+    },
+    {
+      "offset": "0x5cca0",
+      "rva": "0x6f4a0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "7d676f",
+      "np2": "253162"
+    },
+    {
+      "offset": "0x5cca8",
+      "rva": "0x6f4a8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "8c60",
+      "np2": "5061"
+    },
+    {
+      "offset": "0x5ccb0",
+      "rva": "0x6f4b0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "586a6f",
+      "np2": "75e467"
+    },
+    {
+      "offset": "0x5ccb4",
+      "rva": "0x6f4b4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5ccb8",
+      "rva": "0x6f4b8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "b060",
+      "np2": "7061"
+    },
+    {
+      "offset": "0x5ccc0",
+      "rva": "0x6f4c0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "093a70",
+      "np2": "b09e55"
+    },
+    {
+      "offset": "0x5ccc4",
+      "rva": "0x6f4c4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "07",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5ccc8",
+      "rva": "0x6f4c8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "d460",
+      "np2": "8461"
+    },
+    {
+      "offset": "0x5ccd0",
+      "rva": "0x6f4d0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "5b4545",
+      "np2": "11cf67"
+    },
+    {
+      "offset": "0x5ccd8",
+      "rva": "0x6f4d8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "00",
+      "np2": "9c"
+    },
+    {
+      "offset": "0x5cce0",
+      "rva": "0x6f4e0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "6b7877",
+      "np2": "1c9655"
+    },
+    {
+      "offset": "0x5cce8",
+      "rva": "0x6f4e8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "30",
+      "np2": "b0"
+    },
+    {
+      "offset": "0x5ccf0",
+      "rva": "0x6f4f0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "253162",
+      "np2": "d29255"
+    },
+    {
+      "offset": "0x5ccf8",
+      "rva": "0x6f4f8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "50",
+      "np2": "dc"
+    },
+    {
+      "offset": "0x5cd00",
+      "rva": "0x6f500",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "75e467",
+      "np2": "989c55"
+    },
+    {
+      "offset": "0x5cd04",
+      "rva": "0x6f504",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "0b"
+    },
+    {
+      "offset": "0x5cd08",
+      "rva": "0x6f508",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "7061",
+      "np2": "0062"
+    },
+    {
+      "offset": "0x5cd10",
+      "rva": "0x6f510",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "b09e",
+      "np2": "8698"
+    },
+    {
+      "offset": "0x5cd14",
+      "rva": "0x6f514",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "08"
+    },
+    {
+      "offset": "0x5cd18",
+      "rva": "0x6f518",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "8461",
+      "np2": "2862"
+    },
+    {
+      "offset": "0x5cd20",
+      "rva": "0x6f520",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "11cf",
+      "np2": "26fd"
+    },
+    {
+      "offset": "0x5cd28",
+      "rva": "0x6f528",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "9c61",
+      "np2": "5062"
+    },
+    {
+      "offset": "0x5cd30",
+      "rva": "0x6f530",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "1c9655",
+      "np2": "20975c"
+    },
+    {
+      "offset": "0x5cd34",
+      "rva": "0x6f534",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "08"
+    },
+    {
+      "offset": "0x5cd38",
+      "rva": "0x6f538",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "b061",
+      "np2": "ac63"
+    },
+    {
+      "offset": "0x5cd40",
+      "rva": "0x6f540",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "d29255",
+      "np2": "cbd76b"
+    },
+    {
+      "offset": "0x5cd48",
+      "rva": "0x6f548",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "dc61",
+      "np2": "cc63"
+    },
+    {
+      "offset": "0x5cd50",
+      "rva": "0x6f550",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "989c55",
+      "np2": "4dc16b"
+    },
+    {
+      "offset": "0x5cd54",
+      "rva": "0x6f554",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "0b",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5cd58",
+      "rva": "0x6f558",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "0062",
+      "np2": "e863"
+    },
+    {
+      "offset": "0x5cd60",
+      "rva": "0x6f560",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "869855",
+      "np2": "e20c64"
+    },
+    {
+      "offset": "0x5cd64",
+      "rva": "0x6f564",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "08",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5cd68",
+      "rva": "0x6f568",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "2862",
+      "np2": "0c64"
+    },
+    {
+      "offset": "0x5cd70",
+      "rva": "0x6f570",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "26fd67",
+      "np2": "3bc460"
+    },
+    {
+      "offset": "0x5cd78",
+      "rva": "0x6f578",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "5062",
+      "np2": "2464"
+    },
+    {
+      "offset": "0x5cd80",
+      "rva": "0x6f580",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "20975c",
+      "np2": "a47660"
+    },
+    {
+      "offset": "0x5cd84",
+      "rva": "0x6f584",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "08",
+      "np2": "07"
+    },
+    {
+      "offset": "0x5cd88",
+      "rva": "0x6f588",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "ac63",
+      "np2": "3c64"
+    },
+    {
+      "offset": "0x5cd90",
+      "rva": "0x6f590",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "cbd7",
+      "np2": "bde9"
+    },
+    {
+      "offset": "0x5cd94",
+      "rva": "0x6f594",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5cd98",
+      "rva": "0x6f598",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "cc63",
+      "np2": "5864"
+    },
+    {
+      "offset": "0x5cda0",
+      "rva": "0x6f5a0",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "4dc1",
+      "np2": "dcd7"
+    },
+    {
+      "offset": "0x5cda8",
+      "rva": "0x6f5a8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "e863",
+      "np2": "6c64"
+    },
+    {
+      "offset": "0x5cdb0",
+      "rva": "0x6f5b0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "e20c64",
+      "np2": "a0dd55"
+    },
+    {
+      "offset": "0x5cdb8",
+      "rva": "0x6f5b8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "0c64",
+      "np2": "2065"
+    },
+    {
+      "offset": "0x5cdc0",
+      "rva": "0x6f5c0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "3bc460",
+      "np2": "eb7b64"
+    },
+    {
+      "offset": "0x5cdc4",
+      "rva": "0x6f5c4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "09"
+    },
+    {
+      "offset": "0x5cdc8",
+      "rva": "0x6f5c8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "2464",
+      "np2": "4465"
+    },
+    {
+      "offset": "0x5cdd0",
+      "rva": "0x6f5d0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "a47660",
+      "np2": "b47e64"
+    },
+    {
+      "offset": "0x5cdd4",
+      "rva": "0x6f5d4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "07",
+      "np2": "08"
+    },
+    {
+      "offset": "0x5cdd8",
+      "rva": "0x6f5d8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "3c64",
+      "np2": "6865"
+    },
+    {
+      "offset": "0x5cde0",
+      "rva": "0x6f5e0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "bde96b",
+      "np2": "f27d64"
+    },
+    {
+      "offset": "0x5cde4",
+      "rva": "0x6f5e4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5cde8",
+      "rva": "0x6f5e8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "5864",
+      "np2": "8c65"
+    },
+    {
+      "offset": "0x5cdf0",
+      "rva": "0x6f5f0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "dcd76b",
+      "np2": "11804c"
+    },
+    {
+      "offset": "0x5cdf4",
+      "rva": "0x6f5f4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "08"
+    },
+    {
+      "offset": "0x5cdf8",
+      "rva": "0x6f5f8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "6c64",
+      "np2": "b065"
+    },
+    {
+      "offset": "0x5ce00",
+      "rva": "0x6f600",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "a0dd55",
+      "np2": "98c564"
+    },
+    {
+      "offset": "0x5ce04",
+      "rva": "0x6f604",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5ce08",
+      "rva": "0x6f608",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "20",
+      "np2": "d0"
+    },
+    {
+      "offset": "0x5ce10",
+      "rva": "0x6f610",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "eb7b",
+      "np2": "1d77"
+    },
+    {
+      "offset": "0x5ce14",
+      "rva": "0x6f614",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "09",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5ce18",
+      "rva": "0x6f618",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "44",
+      "np2": "ec"
+    },
+    {
+      "offset": "0x5ce20",
+      "rva": "0x6f620",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "b4",
+      "np2": "6b"
+    },
+    {
+      "offset": "0x5ce24",
+      "rva": "0x6f624",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "08",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5ce28",
+      "rva": "0x6f628",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "68",
+      "np2": "ec"
+    },
+    {
+      "offset": "0x5ce30",
+      "rva": "0x6f630",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "f27d",
+      "np2": "cb76"
+    },
+    {
+      "offset": "0x5ce38",
+      "rva": "0x6f638",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "8c65",
+      "np2": "1866"
+    },
+    {
+      "offset": "0x5ce40",
+      "rva": "0x6f640",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "11804c",
+      "np2": "c57c64"
+    },
+    {
+      "offset": "0x5ce44",
+      "rva": "0x6f644",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "08",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5ce48",
+      "rva": "0x6f648",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "b065",
+      "np2": "1866"
+    },
+    {
+      "offset": "0x5ce50",
+      "rva": "0x6f650",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "98c5",
+      "np2": "a53a"
+    },
+    {
+      "offset": "0x5ce54",
+      "rva": "0x6f654",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "08"
+    },
+    {
+      "offset": "0x5ce58",
+      "rva": "0x6f658",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "d065",
+      "np2": "606a"
+    },
+    {
+      "offset": "0x5ce60",
+      "rva": "0x6f660",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "1d7764",
+      "np2": "7a8365"
+    },
+    {
+      "offset": "0x5ce64",
+      "rva": "0x6f664",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5ce68",
+      "rva": "0x6f668",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "ec65",
+      "np2": "846a"
+    },
+    {
+      "offset": "0x5ce70",
+      "rva": "0x6f670",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "6b7e",
+      "np2": "56b1"
+    },
+    {
+      "offset": "0x5ce74",
+      "rva": "0x6f674",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "09"
+    },
+    {
+      "offset": "0x5ce78",
+      "rva": "0x6f678",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "ec65",
+      "np2": "a06a"
+    },
+    {
+      "offset": "0x5ce80",
+      "rva": "0x6f680",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "cb76",
+      "np2": "a88e"
+    },
+    {
+      "offset": "0x5ce84",
+      "rva": "0x6f684",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5ce88",
+      "rva": "0x6f688",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "1866",
+      "np2": "c06a"
+    },
+    {
+      "offset": "0x5ce90",
+      "rva": "0x6f690",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "c57c64",
+      "np2": "c94968"
+    },
+    {
+      "offset": "0x5ce98",
+      "rva": "0x6f698",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "1866",
+      "np2": "d86a"
+    },
+    {
+      "offset": "0x5cea0",
+      "rva": "0x6f6a0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "a53a64",
+      "np2": "486c68"
+    },
+    {
+      "offset": "0x5cea8",
+      "rva": "0x6f6a8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "60",
+      "np2": "f0"
+    },
+    {
+      "offset": "0x5ceb0",
+      "rva": "0x6f6b0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "7a8365",
+      "np2": "648568"
+    },
+    {
+      "offset": "0x5ceb8",
+      "rva": "0x6f6b8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "846a",
+      "np2": "0c6b"
+    },
+    {
+      "offset": "0x5cec0",
+      "rva": "0x6f6c0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "56b164",
+      "np2": "ab9759"
+    },
+    {
+      "offset": "0x5cec8",
+      "rva": "0x6f6c8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "a06a",
+      "np2": "2c6b"
+    },
+    {
+      "offset": "0x5ced0",
+      "rva": "0x6f6d0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "a88e64",
+      "np2": "767b59"
+    },
+    {
+      "offset": "0x5ced8",
+      "rva": "0x6f6d8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "c06a",
+      "np2": "506b"
+    },
+    {
+      "offset": "0x5cee0",
+      "rva": "0x6f6e0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "c94968",
+      "np2": "c5d76b"
+    },
+    {
+      "offset": "0x5cee4",
+      "rva": "0x6f6e4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5cee8",
+      "rva": "0x6f6e8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "d86a",
+      "np2": "a873"
+    },
+    {
+      "offset": "0x5cef0",
+      "rva": "0x6f6f0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "486c68",
+      "np2": "2e8165"
+    },
+    {
+      "offset": "0x5cef4",
+      "rva": "0x6f6f4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "08",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5cef8",
+      "rva": "0x6f6f8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "f06a",
+      "np2": "bc73"
+    },
+    {
+      "offset": "0x5cf00",
+      "rva": "0x6f700",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "6485",
+      "np2": "6996"
+    },
+    {
+      "offset": "0x5cf08",
+      "rva": "0x6f708",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "0c6b",
+      "np2": "e473"
+    },
+    {
+      "offset": "0x5cf10",
+      "rva": "0x6f710",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "ab9759",
+      "np2": "b6c04f"
+    },
+    {
+      "offset": "0x5cf14",
+      "rva": "0x6f714",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "09",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5cf18",
+      "rva": "0x6f718",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "2c6b",
+      "np2": "0074"
+    },
+    {
+      "offset": "0x5cf20",
+      "rva": "0x6f720",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "767b59",
+      "np2": "32c34f"
+    },
+    {
+      "offset": "0x5cf24",
+      "rva": "0x6f724",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5cf28",
+      "rva": "0x6f728",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "506b",
+      "np2": "2c74"
+    },
+    {
+      "offset": "0x5cf30",
+      "rva": "0x6f730",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "c5d76b",
+      "np2": "62c24f"
+    },
+    {
+      "offset": "0x5cf38",
+      "rva": "0x6f738",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "a873",
+      "np2": "2c74"
+    },
+    {
+      "offset": "0x5cf40",
+      "rva": "0x6f740",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "2e8165",
+      "np2": "51c54f"
+    },
+    {
+      "offset": "0x5cf44",
+      "rva": "0x6f744",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5cf48",
+      "rva": "0x6f748",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "bc73",
+      "np2": "5874"
+    },
+    {
+      "offset": "0x5cf50",
+      "rva": "0x6f750",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "699668",
+      "np2": "7cc54f"
+    },
+    {
+      "offset": "0x5cf54",
+      "rva": "0x6f754",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "07"
+    },
+    {
+      "offset": "0x5cf58",
+      "rva": "0x6f758",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "e473",
+      "np2": "8074"
+    },
+    {
+      "offset": "0x5cf60",
+      "rva": "0x6f760",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "b6c04f",
+      "np2": "714262"
+    },
+    {
+      "offset": "0x5cf68",
+      "rva": "0x6f768",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "00",
+      "np2": "b0"
+    },
+    {
+      "offset": "0x5cf70",
+      "rva": "0x6f770",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "32c34f",
+      "np2": "723d62"
+    },
+    {
+      "offset": "0x5cf78",
+      "rva": "0x6f778",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "2c",
+      "np2": "b0"
+    },
+    {
+      "offset": "0x5cf80",
+      "rva": "0x6f780",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "62c24f",
+      "np2": "4e3162"
+    },
+    {
+      "offset": "0x5cf84",
+      "rva": "0x6f784",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5cf88",
+      "rva": "0x6f788",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "2c",
+      "np2": "b0"
+    },
+    {
+      "offset": "0x5cf90",
+      "rva": "0x6f790",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "51c54f",
+      "np2": "07d460"
+    },
+    {
+      "offset": "0x5cf98",
+      "rva": "0x6f798",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "58",
+      "np2": "b0"
+    },
+    {
+      "offset": "0x5cfa0",
+      "rva": "0x6f7a0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "7cc54f",
+      "np2": "068260"
+    },
+    {
+      "offset": "0x5cfa4",
+      "rva": "0x6f7a4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "07",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5cfa8",
+      "rva": "0x6f7a8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "80",
+      "np2": "b0"
+    },
+    {
+      "offset": "0x5cfb0",
+      "rva": "0x6f7b0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "714262",
+      "np2": "8ace48"
+    },
+    {
+      "offset": "0x5cfc0",
+      "rva": "0x6f7c0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "723d62",
+      "np2": "efda52"
+    },
+    {
+      "offset": "0x5cfc8",
+      "rva": "0x6f7c8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "b0",
+      "np2": "cc"
+    },
+    {
+      "offset": "0x5cfd0",
+      "rva": "0x6f7d0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "4e3162",
+      "np2": "206b68"
+    },
+    {
+      "offset": "0x5cfd4",
+      "rva": "0x6f7d4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5cfd8",
+      "rva": "0x6f7d8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "b0",
+      "np2": "e4"
+    },
+    {
+      "offset": "0x5cfe0",
+      "rva": "0x6f7e0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "07d460",
+      "np2": "147a4c"
+    },
+    {
+      "offset": "0x5cfe8",
+      "rva": "0x6f7e8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "b074",
+      "np2": "0475"
+    },
+    {
+      "offset": "0x5cff0",
+      "rva": "0x6f7f0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "068260",
+      "np2": "dae667"
+    },
+    {
+      "offset": "0x5cff4",
+      "rva": "0x6f7f4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5cff8",
+      "rva": "0x6f7f8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "b074",
+      "np2": "2875"
+    },
+    {
+      "offset": "0x5d000",
+      "rva": "0x6f800",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "8ace48",
+      "np2": "9e6a68"
+    },
+    {
+      "offset": "0x5d004",
+      "rva": "0x6f804",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5d008",
+      "rva": "0x6f808",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "b074",
+      "np2": "3c75"
+    },
+    {
+      "offset": "0x5d010",
+      "rva": "0x6f810",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "efda52",
+      "np2": "6c856c"
+    },
+    {
+      "offset": "0x5d018",
+      "rva": "0x6f818",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "cc74",
+      "np2": "a475"
+    },
+    {
+      "offset": "0x5d020",
+      "rva": "0x6f820",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "206b68",
+      "np2": "f8736c"
+    },
+    {
+      "offset": "0x5d028",
+      "rva": "0x6f828",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "e474",
+      "np2": "d075"
+    },
+    {
+      "offset": "0x5d030",
+      "rva": "0x6f830",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "147a4c",
+      "np2": "53706c"
+    },
+    {
+      "offset": "0x5d034",
+      "rva": "0x6f834",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5d038",
+      "rva": "0x6f838",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "04",
+      "np2": "f4"
+    },
+    {
+      "offset": "0x5d040",
+      "rva": "0x6f840",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "dae667",
+      "np2": "5e736c"
+    },
+    {
+      "offset": "0x5d044",
+      "rva": "0x6f844",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5d048",
+      "rva": "0x6f848",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "2875",
+      "np2": "2476"
+    },
+    {
+      "offset": "0x5d050",
+      "rva": "0x6f850",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "9e6a68",
+      "np2": "21796c"
+    },
+    {
+      "offset": "0x5d058",
+      "rva": "0x6f858",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "3c75",
+      "np2": "4876"
+    },
+    {
+      "offset": "0x5d060",
+      "rva": "0x6f860",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "6c85",
+      "np2": "8979"
+    },
+    {
+      "offset": "0x5d064",
+      "rva": "0x6f864",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5d068",
+      "rva": "0x6f868",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "a475",
+      "np2": "6c76"
+    },
+    {
+      "offset": "0x5d070",
+      "rva": "0x6f870",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "f873",
+      "np2": "2a88"
+    },
+    {
+      "offset": "0x5d078",
+      "rva": "0x6f878",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "d075",
+      "np2": "9076"
+    },
+    {
+      "offset": "0x5d080",
+      "rva": "0x6f880",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "53706c",
+      "np2": "248544"
+    },
+    {
+      "offset": "0x5d084",
+      "rva": "0x6f884",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "07"
+    },
+    {
+      "offset": "0x5d088",
+      "rva": "0x6f888",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "f475",
+      "np2": "b476"
+    },
+    {
+      "offset": "0x5d090",
+      "rva": "0x6f890",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "5e736c",
+      "np2": "fbd055"
+    },
+    {
+      "offset": "0x5d098",
+      "rva": "0x6f898",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "24",
+      "np2": "dc"
+    },
+    {
+      "offset": "0x5d0a0",
+      "rva": "0x6f8a0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "21796c",
+      "np2": "89d155"
+    },
+    {
+      "offset": "0x5d0a4",
+      "rva": "0x6f8a4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5d0a8",
+      "rva": "0x6f8a8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "48",
+      "np2": "f8"
+    },
+    {
+      "offset": "0x5d0b0",
+      "rva": "0x6f8b0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "89796c",
+      "np2": "fac764"
+    },
+    {
+      "offset": "0x5d0b8",
+      "rva": "0x6f8b8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "6c76",
+      "np2": "1477"
+    },
+    {
+      "offset": "0x5d0c0",
+      "rva": "0x6f8c0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "2a886c",
+      "np2": "1ec864"
+    },
+    {
+      "offset": "0x5d0c8",
+      "rva": "0x6f8c8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "9076",
+      "np2": "3477"
+    },
+    {
+      "offset": "0x5d0d0",
+      "rva": "0x6f8d0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "248544",
+      "np2": "4bc864"
+    },
+    {
+      "offset": "0x5d0d4",
+      "rva": "0x6f8d4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "07",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5d0d8",
+      "rva": "0x6f8d8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "b476",
+      "np2": "5477"
+    },
+    {
+      "offset": "0x5d0e0",
+      "rva": "0x6f8e0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "fbd055",
+      "np2": "e87a64"
+    },
+    {
+      "offset": "0x5d0e4",
+      "rva": "0x6f8e4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "07"
+    },
+    {
+      "offset": "0x5d0e8",
+      "rva": "0x6f8e8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "dc76",
+      "np2": "7477"
+    },
+    {
+      "offset": "0x5d0f0",
+      "rva": "0x6f8f0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "89d155",
+      "np2": "3c8264"
+    },
+    {
+      "offset": "0x5d0f8",
+      "rva": "0x6f8f8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "f876",
+      "np2": "9877"
+    },
+    {
+      "offset": "0x5d100",
+      "rva": "0x6f900",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "fac7",
+      "np2": "7d82"
+    },
+    {
+      "offset": "0x5d108",
+      "rva": "0x6f908",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "14",
+      "np2": "bc"
+    },
+    {
+      "offset": "0x5d110",
+      "rva": "0x6f910",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "1ec8",
+      "np2": "8980"
+    },
+    {
+      "offset": "0x5d114",
+      "rva": "0x6f914",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5d118",
+      "rva": "0x6f918",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "34",
+      "np2": "e0"
+    },
+    {
+      "offset": "0x5d120",
+      "rva": "0x6f920",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "4bc8",
+      "np2": "e4b2"
+    },
+    {
+      "offset": "0x5d124",
+      "rva": "0x6f924",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "07"
+    },
+    {
+      "offset": "0x5d128",
+      "rva": "0x6f928",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "5477",
+      "np2": "0478"
+    },
+    {
+      "offset": "0x5d130",
+      "rva": "0x6f930",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "e87a64",
+      "np2": "bb1955"
+    },
+    {
+      "offset": "0x5d134",
+      "rva": "0x6f934",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "07",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5d138",
+      "rva": "0x6f938",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "7477",
+      "np2": "9c78"
+    },
+    {
+      "offset": "0x5d140",
+      "rva": "0x6f940",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "3c8264",
+      "np2": "1a1a55"
+    },
+    {
+      "offset": "0x5d148",
+      "rva": "0x6f948",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "9877",
+      "np2": "c078"
+    },
+    {
+      "offset": "0x5d150",
+      "rva": "0x6f950",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "7d8264",
+      "np2": "dae667"
+    },
+    {
+      "offset": "0x5d158",
+      "rva": "0x6f958",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "bc77",
+      "np2": "e079"
+    },
+    {
+      "offset": "0x5d160",
+      "rva": "0x6f960",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "8980",
+      "np2": "e4a0"
+    },
+    {
+      "offset": "0x5d168",
+      "rva": "0x6f968",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "e077",
+      "np2": "107a"
+    },
+    {
+      "offset": "0x5d170",
+      "rva": "0x6f970",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "e4b2",
+      "np2": "75be"
+    },
+    {
+      "offset": "0x5d174",
+      "rva": "0x6f974",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "07",
+      "np2": "08"
+    },
+    {
+      "offset": "0x5d178",
+      "rva": "0x6f978",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "0478",
+      "np2": "287a"
+    },
+    {
+      "offset": "0x5d180",
+      "rva": "0x6f980",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "bb1955",
+      "np2": "5da34f"
+    },
+    {
+      "offset": "0x5d184",
+      "rva": "0x6f984",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "00"
+    },
+    {
+      "offset": "0x5d188",
+      "rva": "0x6f988",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "9c78",
+      "np2": "447a"
+    },
+    {
+      "offset": "0x5d190",
+      "rva": "0x6f990",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "1a1a55",
+      "np2": "f86c4c"
+    },
+    {
+      "offset": "0x5d194",
+      "rva": "0x6f994",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5d198",
+      "rva": "0x6f998",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "c078",
+      "np2": "647a"
+    },
+    {
+      "offset": "0x5d1a0",
+      "rva": "0x6f9a0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "dae667",
+      "np2": "556d4c"
+    },
+    {
+      "offset": "0x5d1a8",
+      "rva": "0x6f9a8",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "e079",
+      "np2": "647a"
+    },
+    {
+      "offset": "0x5d1b0",
+      "rva": "0x6f9b0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "e4a064",
+      "np2": "d3744c"
+    },
+    {
+      "offset": "0x5d1b4",
+      "rva": "0x6f9b4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5d1b8",
+      "rva": "0x6f9b8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "10",
+      "np2": "64"
+    },
+    {
+      "offset": "0x5d1c0",
+      "rva": "0x6f9c0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "75be64",
+      "np2": "61784c"
+    },
+    {
+      "offset": "0x5d1c4",
+      "rva": "0x6f9c4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "08",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5d1c8",
+      "rva": "0x6f9c8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "28",
+      "np2": "64"
+    },
+    {
+      "offset": "0x5d1d0",
+      "rva": "0x6f9d0",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "5da34f",
+      "np2": "c4764c"
+    },
+    {
+      "offset": "0x5d1d4",
+      "rva": "0x6f9d4",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "00",
+      "np2": "06"
+    },
+    {
+      "offset": "0x5d1d8",
+      "rva": "0x6f9d8",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "44",
+      "np2": "64"
+    },
+    {
+      "offset": "0x5d1e0",
+      "rva": "0x6f9e0",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "f86c",
+      "np2": "9471"
+    },
+    {
+      "offset": "0x5d1f0",
+      "rva": "0x6f9f0",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "556d",
+      "np2": "da6e"
+    },
+    {
+      "offset": "0x5d200",
+      "rva": "0x6fa00",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "d374",
+      "np2": "1a6f"
+    },
+    {
+      "offset": "0x5d210",
+      "rva": "0x6fa10",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "6178",
+      "np2": "b26d"
+    },
+    {
+      "offset": "0x5d220",
+      "rva": "0x6fa20",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "c476",
+      "np2": "d271"
+    },
+    {
+      "offset": "0x5d224",
+      "rva": "0x6fa24",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "05"
+    },
+    {
+      "offset": "0x5d230",
+      "rva": "0x6fa30",
+      "length": 2,
+      "section": ".syhks00",
+      "official": "9471",
+      "np2": "2b78"
+    },
+    {
+      "offset": "0x5d238",
+      "rva": "0x6fa38",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "64",
+      "np2": "84"
+    },
+    {
+      "offset": "0x5d240",
+      "rva": "0x6fa40",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "da6e4c",
+      "np2": "000000"
+    },
+    {
+      "offset": "0x5d244",
+      "rva": "0x6fa44",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "00"
+    },
+    {
+      "offset": "0x5d248",
+      "rva": "0x6fa48",
+      "length": 4,
+      "section": ".syhks00",
+      "official": "647a0210",
+      "np2": "00000000"
+    },
+    {
+      "offset": "0x5d250",
+      "rva": "0x6fa50",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "1a6f4c",
+      "np2": "000000"
+    },
+    {
+      "offset": "0x5d254",
+      "rva": "0x6fa54",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "00"
+    },
+    {
+      "offset": "0x5d258",
+      "rva": "0x6fa58",
+      "length": 4,
+      "section": ".syhks00",
+      "official": "647a0210",
+      "np2": "00000000"
+    },
+    {
+      "offset": "0x5d260",
+      "rva": "0x6fa60",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "b26d4c",
+      "np2": "000000"
+    },
+    {
+      "offset": "0x5d264",
+      "rva": "0x6fa64",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "00"
+    },
+    {
+      "offset": "0x5d268",
+      "rva": "0x6fa68",
+      "length": 4,
+      "section": ".syhks00",
+      "official": "647a0210",
+      "np2": "00000000"
+    },
+    {
+      "offset": "0x5d270",
+      "rva": "0x6fa70",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "d2714c",
+      "np2": "000000"
+    },
+    {
+      "offset": "0x5d274",
+      "rva": "0x6fa74",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "05",
+      "np2": "00"
+    },
+    {
+      "offset": "0x5d278",
+      "rva": "0x6fa78",
+      "length": 4,
+      "section": ".syhks00",
+      "official": "647a0210",
+      "np2": "00000000"
+    },
+    {
+      "offset": "0x5d280",
+      "rva": "0x6fa80",
+      "length": 3,
+      "section": ".syhks00",
+      "official": "2b784c",
+      "np2": "000000"
+    },
+    {
+      "offset": "0x5d284",
+      "rva": "0x6fa84",
+      "length": 1,
+      "section": ".syhks00",
+      "official": "06",
+      "np2": "00"
+    },
+    {
+      "offset": "0x5d288",
+      "rva": "0x6fa88",
+      "length": 4,
+      "section": ".syhks00",
+      "official": "847a0210",
+      "np2": "00000000"
+    }
+  ],
+  "hooks_official": [
+    {
+      "address": "0x4a3b4b",
+      "size": 9,
+      "name": "FetchResource"
+    },
+    {
+      "address": "0x609299",
+      "size": 5,
+      "name": "UI_IsStaticAndOrOwnerDraw_MultiplayerGameOptionsDialog"
+    },
+    {
+      "address": "0x7cd810",
+      "size": 9,
+      "name": "ExeRun"
+    },
+    {
+      "address": "0x52f639",
+      "size": 5,
+      "name": "ParseCommandLine"
+    },
+    {
+      "address": "0x6bc0d7",
+      "size": 5,
+      "name": "WinMain_LoadSettings"
+    },
+    {
+      "address": "0x4c6cc8",
+      "size": 5,
+      "name": "Networking_RespondToEvent"
+    },
+    {
+      "address": "0x64b6fe",
+      "size": 6,
+      "name": "sub_64B660_GetEventSize"
+    },
+    {
+      "address": "0x64be7d",
+      "size": 6,
+      "name": "sub_64BDD0_GetEventSize1"
+    },
+    {
+      "address": "0x64c30e",
+      "size": 6,
+      "name": "sub_64BDD0_GetEventSize2"
+    },
+    {
+      "address": "0x6bd7cb",
+      "size": 5,
+      "name": "WinMain_Ra2ModePatches"
+    },
+    {
+      "address": "0x700594",
+      "size": 5,
+      "name": "TechnoClass_WhatAction__AllowAlliesRepair"
+    },
+    {
+      "address": "0x740006",
+      "size": 5,
+      "name": "UnitClass_WhatAction__AllowRepairFlyMZone_Prefix"
+    },
+    {
+      "address": "0x74012a",
+      "size": 6,
+      "name": "UnitClass_WhatAction__AllowRepairFlyMZone_Prefix"
+    },
+    {
+      "address": "0x7401c1",
+      "size": 6,
+      "name": "UnitClass_WhatAction__AllowRepairFlyMZone_Suffix"
+    },
+    {
+      "address": "0x73e3db",
+      "size": 6,
+      "name": "UnitClass_MissionUnload__CheckPowerBeforeOrePurifier"
+    },
+    {
+      "address": "0x71f1a2",
+      "size": 6,
+      "name": "TEventClass_Execute_AllDestroyed"
+    },
+    {
+      "address": "0x648ccc",
+      "size": 6,
+      "name": "WaitForPlayers_RemoveFocusFromLeaveGameBtn"
+    },
+    {
+      "address": "0x649851",
+      "size": 5,
+      "name": "WaitForPlayers_OnlineOptimizations"
+    },
+    {
+      "address": "0x55e08f",
+      "size": 5,
+      "name": "KeyboardProcess_PressTab"
+    },
+    {
+      "address": "0x4a1be8",
+      "size": 7,
+      "name": "CrateClass_GetCrate_FixLandType"
+    },
+    {
+      "address": "0x56c1d3",
+      "size": 7,
+      "name": "MapClass_RemoveCrate_Campaign_FixLandType"
+    },
+    {
+      "address": "0x6d4934",
+      "size": 6,
+      "name": "Tactical_Render_OverlapForeignMap"
+    },
+    {
+      "address": "0x6fca26",
+      "size": 6,
+      "name": "TechnoClass_CanFire_RevertAresOpenTopCloakFix"
+    },
+    {
+      "address": "0x727b44",
+      "size": 6,
+      "name": "TriggerTypeClass_ComputeCRC_FixCrash"
+    },
+    {
+      "address": "0x70f82a",
+      "size": 7,
+      "name": "TechnoClass_GetMyOwner_FixCrash"
+    },
+    {
+      "address": "0x6f49d8",
+      "size": 6,
+      "name": "TechnoClass_Revealed_FixCrash"
+    },
+    {
+      "address": "0x70af6c",
+      "size": 9,
+      "name": "TechnoClass_70AF50_FixCrash"
+    },
+    {
+      "address": "0x65dc17",
+      "size": 6,
+      "name": "DoReinforcements_FixCrash"
+    },
+    {
+      "address": "0x6be068",
+      "size": 7,
+      "name": "TopLevelExceptionHandler"
+    },
+    {
+      "address": "0x48a634",
+      "size": 5,
+      "name": "FlashBangWarheadAt_Details"
+    },
+    {
+      "address": "0x5ff86e",
+      "size": 5,
+      "name": "SpotlightClass_Draw_Details"
+    },
+    {
+      "address": "0x422fcc",
+      "size": 5,
+      "name": "AnimClass_Draw_Details"
+    },
+    {
+      "address": "0x550bca",
+      "size": 5,
+      "name": "LaserDrawClass_Draw_InHouseColor_Details"
+    },
+    {
+      "address": "0x62cec9",
+      "size": 5,
+      "name": "ParticleClass_Draw_Details"
+    },
+    {
+      "address": "0x6d7847",
+      "size": 5,
+      "name": "TacticalClass_DrawPixelEffects_Details"
+    },
+    {
+      "address": "0x692dd8",
+      "size": 7,
+      "name": "ScrollClass_DisableEdgeScrolling1"
+    },
+    {
+      "address": "0x692dfa",
+      "size": 5,
+      "name": "ScrollClass_DisableEdgeScrolling2"
+    },
+    {
+      "address": "0x692e34",
+      "size": 6,
+      "name": "ScrollClass_DisableEdgeScrolling3"
+    },
+    {
+      "address": "0x55ef38",
+      "size": 6,
+      "name": "MessageSend_DisableChat"
+    },
+    {
+      "address": "0x48d97e",
+      "size": 5,
+      "name": "NetworkCallBack_NetMessage_Sound"
+    },
+    {
+      "address": "0x657f8e",
+      "size": 5,
+      "name": "RadarClass_Diplomacy_DisableChatToggleUI"
+    },
+    {
+      "address": "0x657fdb",
+      "size": 5,
+      "name": "RadarClass_Diplomacy_ForceDisabledChatVisualOff"
+    },
+    {
+      "address": "0x55dda5",
+      "size": 5,
+      "name": "MainLoop_AfterRender_DisableChat"
+    },
+    {
+      "address": "0x48d92b",
+      "size": 5,
+      "name": "NetworkCallBack_NetMessage_Print"
+    },
+    {
+      "address": "0x48d95b",
+      "size": 6,
+      "name": "NetworkCallBack_NetMessage_SetColor"
+    },
+    {
+      "address": "0x55edd2",
+      "size": 5,
+      "name": "MessageInput_Write"
+    },
+    {
+      "address": "0x55f0a8",
+      "size": 5,
+      "name": "MessageInput_Print"
+    },
+    {
+      "address": "0x6bd7cb",
+      "size": 5,
+      "name": "WinMain_NoCDPatches"
+    },
+    {
+      "address": "0x5d69bf",
+      "size": 5,
+      "name": "MPGameMode__AssignStartingPositions_SetObserverSpawn"
+    },
+    {
+      "address": "0x5c98e5",
+      "size": 6,
+      "name": "MultiplayerScore__5C98A0_SkipObserverScore"
+    },
+    {
+      "address": "0x6583b2",
+      "size": 5,
+      "name": "RadarClass__658330_SetObserverColorScheme"
+    },
+    {
+      "address": "0x658473",
+      "size": 5,
+      "name": "RadarClass__658330_SetObserverFlag"
+    },
+    {
+      "address": "0x4e20ba",
+      "size": 5,
+      "name": "GameControlsClass__SomeDialog"
+    },
+    {
+      "address": "0x5533e0",
+      "size": 5,
+      "name": "LoadProgressMgr__Draw_SetBackground"
+    },
+    {
+      "address": "0x5539e4",
+      "size": 5,
+      "name": "LoadProgressMgr__Draw_LoadBriefing"
+    },
+    {
+      "address": "0x5536a0",
+      "size": 5,
+      "name": "LoadProgressMgr__Draw_CountryName"
+    },
+    {
+      "address": "0x6439f4",
+      "size": 6,
+      "name": "ProgressScreenClass__643720"
+    },
+    {
+      "address": "0x642b60",
+      "size": 5,
+      "name": "ProgressScreenClass__LoadTextColor3"
+    },
+    {
+      "address": "0x642bc3",
+      "size": 5,
+      "name": "ProgressScreenClass__GetPlayerColorSchemes"
+    },
+    {
+      "address": "0x6a557a",
+      "size": 5,
+      "name": "SidebarClass__InitIO"
+    },
+    {
+      "address": "0x6a55ab",
+      "size": 10,
+      "name": "SidebarClass__InitIO_ShowHouseOnObserverSidebar1"
+    },
+    {
+      "address": "0x6a57e2",
+      "size": 10,
+      "name": "SidebarClass__InitIO_ShowHouseOnObserverSidebar2"
+    },
+    {
+      "address": "0x67e720",
+      "size": 5,
+      "name": "LoadGame_After"
+    },
+    {
+      "address": "0x692540",
+      "size": 5,
+      "name": "ScrollClass_Coordthing_TechnoClass_Cloak"
+    },
+    {
+      "address": "0x6925aa",
+      "size": 6,
+      "name": "ScrollClass_Coordthing_BuildingClass_Cloak"
+    },
+    {
+      "address": "0x6da412",
+      "size": 6,
+      "name": "Tactical_SelectAt_Cloak"
+    },
+    {
+      "address": "0x6f4f19",
+      "size": 6,
+      "name": "TechnoClass_6F4EB0_Cloak"
+    },
+    {
+      "address": "0x4abe3c",
+      "size": 10,
+      "name": "DisplayClass_MouseLeftRelease_Cloak"
+    },
+    {
+      "address": "0x70d386",
+      "size": 10,
+      "name": "TechnoClass_Radar_Cloak"
+    },
+    {
+      "address": "0x4ae62b",
+      "size": 5,
+      "name": "DisplayClass_HelpText_Cloak"
+    },
+    {
+      "address": "0x4dedc3",
+      "size": 6,
+      "name": "FootClass_GetImageData_Disguise"
+    },
+    {
+      "address": "0x51f2f3",
+      "size": 6,
+      "name": "InfantryClass_FullName_Disguise"
+    },
+    {
+      "address": "0x70ee6a",
+      "size": 6,
+      "name": "TechnoClass_DisguiseBeenSeen"
+    },
+    {
+      "address": "0x7467ca",
+      "size": 5,
+      "name": "UnitClass_CantTargetDisguise"
+    },
+    {
+      "address": "0x6f677d",
+      "size": 5,
+      "name": "TechnoClass_DrawSelection_Observer1"
+    },
+    {
+      "address": "0x6f6a58",
+      "size": 6,
+      "name": "TechnoClass_DrawSelection_Observer2"
+    },
+    {
+      "address": "0x703a09",
+      "size": 7,
+      "name": "TechnoClass_VisualCharacter_CloakVisibility"
+    },
+    {
+      "address": "0x45455b",
+      "size": 5,
+      "name": "BuildingClass_VisualCharacter_CloakVisibility"
+    },
+    {
+      "address": "0x77786b",
+      "size": 5,
+      "name": "MainWindowProc_HandleRageQuit"
+    },
+    {
+      "address": "0x623125",
+      "size": 5,
+      "name": "OwnerDrawLoop_HandleRageQuit"
+    },
+    {
+      "address": "0x67e475",
+      "size": 5,
+      "name": "LoadGame_SGInSubdir"
+    },
+    {
+      "address": "0x559eb0",
+      "size": 5,
+      "name": "DeleteSave_SGInSubdir"
+    },
+    {
+      "address": "0x67cf11",
+      "size": 5,
+      "name": "SaveGame_SGInSubdir"
+    },
+    {
+      "address": "0x55961c",
+      "size": 5,
+      "name": "LoadOptionsClass_RandomFilename_SGInSubdir"
+    },
+    {
+      "address": "0x5592d2",
+      "size": 5,
+      "name": "LoadOptionsClass_Dialog_SGInSubdir"
+    },
+    {
+      "address": "0x559c98",
+      "size": 11,
+      "name": "LoadOptionsClass_HasSaves_SGInSubdir"
+    },
+    {
+      "address": "0x559886",
+      "size": 8,
+      "name": "LoadOptionsClass_FillList_SGInSubdir"
+    },
+    {
+      "address": "0x67fd26",
+      "size": 5,
+      "name": "LoadOptionsClass_ReadSaveInfo_SGInSubdir"
+    },
+    {
+      "address": "0x5c9720",
+      "size": 8,
+      "name": "MPScore_Present_SkipScoreScreen"
+    },
+    {
+      "address": "0x6bd7cb",
+      "size": 5,
+      "name": "WinMain_VideoModePatches"
+    },
+    {
+      "address": "0x6bc14d",
+      "size": 5,
+      "name": "WinMain_ReadScreenResolutionFromIni"
+    },
+    {
+      "address": "0x640ce2",
+      "size": 5,
+      "name": "PreviewClass_DrawMap"
+    },
+    {
+      "address": "0x60c43b",
+      "size": 5,
+      "name": "EnumChildProc_60C0C0"
+    },
+    {
+      "address": "0x6076a4",
+      "size": 7,
+      "name": "ScoreScreen_Draw__SkipAnim"
+    },
+    {
+      "address": "0x6be9bd",
+      "size": 6,
+      "name": "ProgEnd_CustomMixes"
+    },
+    {
+      "address": "0x6bd7dc",
+      "size": 5,
+      "name": "InitBootstrapMixFiles_CustomMixes"
+    },
+    {
+      "address": "0x55dda0",
+      "size": 5,
+      "name": "MainLoop_AfterRender__ProtocolZero"
+    },
+    {
+      "address": "0x647beb",
+      "size": 9,
+      "name": "QueueAIMultiplayer__ProtocolZero1"
+    },
+    {
+      "address": "0x647eb4",
+      "size": 8,
+      "name": "QueueAIMultiplayer__ProtocolZero2"
+    },
+    {
+      "address": "0x647df2",
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero3"
+    },
+    {
+      "address": "0x4c8011",
+      "size": 8,
+      "name": "EventClassExecute__ProtocolZero"
+    },
+    {
+      "address": "0x64c598",
+      "size": 6,
+      "name": "ExecuteDoList__ProtocolZero"
+    },
+    {
+      "address": "0x64771d",
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero_SetTiming"
+    },
+    {
+      "address": "0x647e6b",
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero_SetTiming"
+    },
+    {
+      "address": "0x6476cb",
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero_ResponseTime"
+    },
+    {
+      "address": "0x647cc5",
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero_ResponseTime"
+    },
+    {
+      "address": "0x643aa5",
+      "size": 8,
+      "name": "ProgressScreenClass_643720_HideName"
+    },
+    {
+      "address": "0x65837a",
+      "size": 6,
+      "name": "RadarClass_658330_HideName"
+    },
+    {
+      "address": "0x64b156",
+      "size": 9,
+      "name": "ModeLessDialog_64AE50_HideName"
+    },
+    {
+      "address": "0x648ea8",
+      "size": 6,
+      "name": "WaitForPlayers_HideName"
+    },
+    {
+      "address": "0x6849c9",
+      "size": 5,
+      "name": "ReadScenario_RandomMap"
+    },
+    {
+      "address": "0x686c48",
+      "size": 8,
+      "name": "ReadScenarioINI_RandomMap"
+    },
+    {
+      "address": "0x688564",
+      "size": 6,
+      "name": "ScenStruct_ScenStruct_RandomMap"
+    },
+    {
+      "address": "0x5997ab",
+      "size": 9,
+      "name": "MapGeneratorClass_Init_RandomMap"
+    },
+    {
+      "address": "0x597b76",
+      "size": 6,
+      "name": "MapSeedClass_LoadMap_RandomMap"
+    },
+    {
+      "address": "0x6bd7c5",
+      "size": 6,
+      "name": "WinMain_SpawnerInit"
+    },
+    {
+      "address": "0x65812e",
+      "size": 6,
+      "name": "RadarClass__DiplomacyDialog_UIGameMode"
+    },
+    {
+      "address": "0x689669",
+      "size": 6,
+      "name": "ScenarioClass_Load_Suffix"
+    },
+    {
+      "address": "0x4fc0b6",
+      "size": 5,
+      "name": "HouseClass__MPlayerDefeated_SaveArgument"
+    },
+    {
+      "address": "0x4fc332",
+      "size": 5,
+      "name": "HouseClass__MPlayerDefeated_SkipObserver"
+    },
+    {
+      "address": "0x4fc262",
+      "size": 6,
+      "name": "HouseClass__MPlayerDefeated_SkipObserver"
+    },
+    {
+      "address": "0x4fc551",
+      "size": 5,
+      "name": "HouseClass__MPlayerDefeated_NoEnemies"
+    },
+    {
+      "address": "0x4fc57c",
+      "size": 7,
+      "name": "HouseClass__MPlayerDefeated_CheckAliveAndHumans"
+    },
+    {
+      "address": "0x624271",
+      "size": 5,
+      "name": "SomeFunc_InterceptMainLoop"
+    },
+    {
+      "address": "0x623d72",
+      "size": 5,
+      "name": "SomeFunc_InterceptMainLoop"
+    },
+    {
+      "address": "0x62314e",
+      "size": 5,
+      "name": "SomeFunc_InterceptMainLoop"
+    },
+    {
+      "address": "0x60d407",
+      "size": 5,
+      "name": "SomeFunc_InterceptMainLoop"
+    },
+    {
+      "address": "0x608206",
+      "size": 5,
+      "name": "SomeFunc_InterceptMainLoop"
+    },
+    {
+      "address": "0x48ce8a",
+      "size": 5,
+      "name": "SomeFunc_InterceptMainLoop"
+    },
+    {
+      "address": "0x52daef",
+      "size": 5,
+      "name": "Game_Start_ResetGlobal"
+    },
+    {
+      "address": "0x686b20",
+      "size": 6,
+      "name": "INIClass_ReadScenario_AutoSave"
+    },
+    {
+      "address": "0x4c7a14",
+      "size": 5,
+      "name": "EventClass_RespondToEvent_SaveGame"
+    },
+    {
+      "address": "0x67e6da",
+      "size": 6,
+      "name": "LoadGame_AfterInit"
+    },
+    {
+      "address": "0x686a9e",
+      "size": 6,
+      "name": "ReadScenario_InitSomeThings_SpecialHouseIsAlly"
+    },
+    {
+      "address": "0x6c856c",
+      "size": 5,
+      "name": "SendStatisticsPacket_WriteStatisticsDump"
+    },
+    {
+      "address": "0x6c73f8",
+      "size": 6,
+      "name": "SendStatisticsPacket_HouseFilter"
+    },
+    {
+      "address": "0x6c7053",
+      "size": 6,
+      "name": "SendStatisticsPacket_SaveGameStockKeepingUnit"
+    },
+    {
+      "address": "0x6c735e",
+      "size": 5,
+      "name": "SendStatisticsPacket_AddField_HASH"
+    },
+    {
+      "address": "0x6c7921",
+      "size": 6,
+      "name": "SendStatisticsPacket_AddField_MyId"
+    },
+    {
+      "address": "0x6c7989",
+      "size": 6,
+      "name": "SendStatisticsPacket_AddField_ALY"
+    },
+    {
+      "address": "0x6c882a",
+      "size": 6,
+      "name": "RegisterGameEndTime_CorrectDuration"
+    },
+    {
+      "address": "0x448524",
+      "size": 7,
+      "name": "BuildingClass_Captured_SendStatistics"
+    },
+    {
+      "address": "0x55d0fb",
+      "size": 5,
+      "name": "AuxLoop_SendStatistics_1"
+    },
+    {
+      "address": "0x55d189",
+      "size": 5,
+      "name": "AuxLoop_SendStatistics_2"
+    },
+    {
+      "address": "0x64c7fa",
+      "size": 6,
+      "name": "ExecuteDoList_SendStatistics_1"
+    },
+    {
+      "address": "0x64c81e",
+      "size": 6,
+      "name": "ExecuteDoList_SendStatistics_2"
+    },
+    {
+      "address": "0x64c84b",
+      "size": 5,
+      "name": "ExecuteDoList_SendStatistics_3"
+    },
+    {
+      "address": "0x647ae8",
+      "size": 7,
+      "name": "QueueAIMultiplayer_SendStatistics_1"
+    },
+    {
+      "address": "0x64823c",
+      "size": 5,
+      "name": "QueueAIMultiplayer_SendStatistics_2"
+    },
+    {
+      "address": "0x64827d",
+      "size": 6,
+      "name": "QueueAIMultiplayer_SendStatistics_3"
+    },
+    {
+      "address": "0x648089",
+      "size": 5,
+      "name": "QueueAIMultiplayer_SendStatistics_4"
+    },
+    {
+      "address": "0x64b2e4",
+      "size": 7,
+      "name": "KickPlayerNow_SendStatistics"
+    },
+    {
+      "address": "0x5519bb",
+      "size": 5,
+      "name": "LayerClass_Submit_NullPointerCrash"
+    },
+    {
+      "address": "0x551a1a",
+      "size": 5,
+      "name": "LayerClass_Submit_NullPointerCrash2"
+    },
+    {
+      "address": "0x67e6da",
+      "size": 6,
+      "name": "FJ39YJD754G7EH458DH"
+    },
+    {
+      "address": "0x64a0e4",
+      "size": 5,
+      "name": "DJJ83UN78EG23K69NR47DH"
+    },
+    {
+      "address": "0x64be75",
+      "size": 8,
+      "name": "B8DM32NIB8J4ND8DNBNTIBIE"
+    },
+    {
+      "address": "0x4fa35d",
+      "size": 0,
+      "name": "L48XN65KU0NYTS523HY8GJEDY63KH"
+    },
+    {
+      "address": "0x4c6cf8",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c6d55",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c74d3",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c7861",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c76c4",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c7194",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c6eda",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c6f1a",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c6db2",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c71d2",
+      "size": 5,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c782b",
+      "size": 6,
+      "name": "B63N75N698FNE63JF87EN"
+    }
+  ],
+  "hooks_np2": [
+    {
+      "address": "0x4a3b4b",
+      "size": 9,
+      "name": "FetchResource"
+    },
+    {
+      "address": "0x609299",
+      "size": 5,
+      "name": "UI_IsStaticAndOrOwnerDraw_MultiplayerGameOptionsDialog"
+    },
+    {
+      "address": "0x7cd810",
+      "size": 9,
+      "name": "ExeRun"
+    },
+    {
+      "address": "0x52f639",
+      "size": 5,
+      "name": "ParseCommandLine"
+    },
+    {
+      "address": "0x6bc0d7",
+      "size": 5,
+      "name": "WinMain_LoadSettings"
+    },
+    {
+      "address": "0x4c6cc8",
+      "size": 5,
+      "name": "Networking_RespondToEvent"
+    },
+    {
+      "address": "0x64b6fe",
+      "size": 6,
+      "name": "sub_64B660_GetEventSize"
+    },
+    {
+      "address": "0x64be7d",
+      "size": 6,
+      "name": "sub_64BDD0_GetEventSize1"
+    },
+    {
+      "address": "0x64c30e",
+      "size": 6,
+      "name": "sub_64BDD0_GetEventSize2"
+    },
+    {
+      "address": "0x6bd7cb",
+      "size": 5,
+      "name": "WinMain_Ra2ModePatches"
+    },
+    {
+      "address": "0x73e3db",
+      "size": 6,
+      "name": "UnitClass_MissionUnload__CheckPowerBeforeOrePurifier"
+    },
+    {
+      "address": "0x71f1a2",
+      "size": 6,
+      "name": "TEventClass_Execute_AllDestroyed"
+    },
+    {
+      "address": "0x648ccc",
+      "size": 6,
+      "name": "WaitForPlayers_RemoveFocusFromLeaveGameBtn"
+    },
+    {
+      "address": "0x649851",
+      "size": 5,
+      "name": "WaitForPlayers_OnlineOptimizations"
+    },
+    {
+      "address": "0x55e08f",
+      "size": 5,
+      "name": "KeyboardProcess_PressTab"
+    },
+    {
+      "address": "0x4a1be8",
+      "size": 7,
+      "name": "CrateClass_GetCrate_FixLandType"
+    },
+    {
+      "address": "0x56c1d3",
+      "size": 7,
+      "name": "MapClass_RemoveCrate_Campaign_FixLandType"
+    },
+    {
+      "address": "0x6d4934",
+      "size": 6,
+      "name": "Tactical_Render_OverlapForeignMap"
+    },
+    {
+      "address": "0x6fca26",
+      "size": 6,
+      "name": "TechnoClass_CanFire_RevertAresOpenTopCloakFix"
+    },
+    {
+      "address": "0x727b44",
+      "size": 6,
+      "name": "TriggerTypeClass_ComputeCRC_FixCrash"
+    },
+    {
+      "address": "0x70f82a",
+      "size": 7,
+      "name": "TechnoClass_GetMyOwner_FixCrash"
+    },
+    {
+      "address": "0x6f49d8",
+      "size": 6,
+      "name": "TechnoClass_Revealed_FixCrash"
+    },
+    {
+      "address": "0x70af6c",
+      "size": 9,
+      "name": "TechnoClass_70AF50_FixCrash"
+    },
+    {
+      "address": "0x65dc17",
+      "size": 6,
+      "name": "DoReinforcements_FixCrash"
+    },
+    {
+      "address": "0x6be068",
+      "size": 7,
+      "name": "TopLevelExceptionHandler"
+    },
+    {
+      "address": "0x48a634",
+      "size": 5,
+      "name": "FlashBangWarheadAt_Details"
+    },
+    {
+      "address": "0x5ff86e",
+      "size": 5,
+      "name": "SpotlightClass_Draw_Details"
+    },
+    {
+      "address": "0x422fcc",
+      "size": 5,
+      "name": "AnimClass_Draw_Details"
+    },
+    {
+      "address": "0x550bca",
+      "size": 5,
+      "name": "LaserDrawClass_Draw_InHouseColor_Details"
+    },
+    {
+      "address": "0x62cec9",
+      "size": 5,
+      "name": "ParticleClass_Draw_Details"
+    },
+    {
+      "address": "0x6d7847",
+      "size": 5,
+      "name": "TacticalClass_DrawPixelEffects_Details"
+    },
+    {
+      "address": "0x692dd8",
+      "size": 7,
+      "name": "ScrollClass_DisableEdgeScrolling1"
+    },
+    {
+      "address": "0x692dfa",
+      "size": 5,
+      "name": "ScrollClass_DisableEdgeScrolling2"
+    },
+    {
+      "address": "0x692e34",
+      "size": 6,
+      "name": "ScrollClass_DisableEdgeScrolling3"
+    },
+    {
+      "address": "0x55ef38",
+      "size": 6,
+      "name": "MessageSend_DisableChat"
+    },
+    {
+      "address": "0x48d97e",
+      "size": 5,
+      "name": "NetworkCallBack_NetMessage_Sound"
+    },
+    {
+      "address": "0x657f8e",
+      "size": 5,
+      "name": "RadarClass_Diplomacy_DisableChatToggleUI"
+    },
+    {
+      "address": "0x657fdb",
+      "size": 5,
+      "name": "RadarClass_Diplomacy_ForceDisabledChatVisualOff"
+    },
+    {
+      "address": "0x55dda5",
+      "size": 5,
+      "name": "MainLoop_AfterRender_DisableChat"
+    },
+    {
+      "address": "0x48d92b",
+      "size": 5,
+      "name": "NetworkCallBack_NetMessage_Print"
+    },
+    {
+      "address": "0x48d95b",
+      "size": 6,
+      "name": "NetworkCallBack_NetMessage_SetColor"
+    },
+    {
+      "address": "0x55edd2",
+      "size": 5,
+      "name": "MessageInput_Write"
+    },
+    {
+      "address": "0x55f0a8",
+      "size": 5,
+      "name": "MessageInput_Print"
+    },
+    {
+      "address": "0x6bd7cb",
+      "size": 5,
+      "name": "WinMain_NoCDPatches"
+    },
+    {
+      "address": "0x5d69bf",
+      "size": 5,
+      "name": "MPGameMode__AssignStartingPositions_SetObserverSpawn"
+    },
+    {
+      "address": "0x5c98e5",
+      "size": 6,
+      "name": "MultiplayerScore__5C98A0_SkipObserverScore"
+    },
+    {
+      "address": "0x6583b2",
+      "size": 5,
+      "name": "RadarClass__658330_SetObserverColorScheme"
+    },
+    {
+      "address": "0x658473",
+      "size": 5,
+      "name": "RadarClass__658330_SetObserverFlag"
+    },
+    {
+      "address": "0x4e20ba",
+      "size": 5,
+      "name": "GameControlsClass__SomeDialog"
+    },
+    {
+      "address": "0x5533e0",
+      "size": 5,
+      "name": "LoadProgressMgr__Draw_SetBackground"
+    },
+    {
+      "address": "0x5539e4",
+      "size": 5,
+      "name": "LoadProgressMgr__Draw_LoadBriefing"
+    },
+    {
+      "address": "0x5536a0",
+      "size": 5,
+      "name": "LoadProgressMgr__Draw_CountryName"
+    },
+    {
+      "address": "0x6439f4",
+      "size": 6,
+      "name": "ProgressScreenClass__643720"
+    },
+    {
+      "address": "0x642b60",
+      "size": 5,
+      "name": "ProgressScreenClass__LoadTextColor3"
+    },
+    {
+      "address": "0x642bc3",
+      "size": 5,
+      "name": "ProgressScreenClass__GetPlayerColorSchemes"
+    },
+    {
+      "address": "0x6a557a",
+      "size": 5,
+      "name": "SidebarClass__InitIO"
+    },
+    {
+      "address": "0x6a55ab",
+      "size": 10,
+      "name": "SidebarClass__InitIO_ShowHouseOnObserverSidebar1"
+    },
+    {
+      "address": "0x6a57e2",
+      "size": 10,
+      "name": "SidebarClass__InitIO_ShowHouseOnObserverSidebar2"
+    },
+    {
+      "address": "0x692540",
+      "size": 5,
+      "name": "ScrollClass_Coordthing_TechnoClass_Cloak"
+    },
+    {
+      "address": "0x6925aa",
+      "size": 6,
+      "name": "ScrollClass_Coordthing_BuildingClass_Cloak"
+    },
+    {
+      "address": "0x6da412",
+      "size": 6,
+      "name": "Tactical_SelectAt_Cloak"
+    },
+    {
+      "address": "0x6f4f19",
+      "size": 6,
+      "name": "TechnoClass_6F4EB0_Cloak"
+    },
+    {
+      "address": "0x4abe3c",
+      "size": 10,
+      "name": "DisplayClass_MouseLeftRelease_Cloak"
+    },
+    {
+      "address": "0x70d386",
+      "size": 10,
+      "name": "TechnoClass_Radar_Cloak"
+    },
+    {
+      "address": "0x4ae62b",
+      "size": 5,
+      "name": "DisplayClass_HelpText_Cloak"
+    },
+    {
+      "address": "0x4dedc3",
+      "size": 6,
+      "name": "FootClass_GetImageData_Disguise"
+    },
+    {
+      "address": "0x51f2f3",
+      "size": 6,
+      "name": "InfantryClass_FullName_Disguise"
+    },
+    {
+      "address": "0x70ee6a",
+      "size": 6,
+      "name": "TechnoClass_DisguiseBeenSeen"
+    },
+    {
+      "address": "0x7467ca",
+      "size": 5,
+      "name": "UnitClass_CantTargetDisguise"
+    },
+    {
+      "address": "0x6f677d",
+      "size": 5,
+      "name": "TechnoClass_DrawSelection_Observer1"
+    },
+    {
+      "address": "0x6f6a58",
+      "size": 6,
+      "name": "TechnoClass_DrawSelection_Observer2"
+    },
+    {
+      "address": "0x703a09",
+      "size": 7,
+      "name": "TechnoClass_VisualCharacter_CloakVisibility"
+    },
+    {
+      "address": "0x45455b",
+      "size": 5,
+      "name": "BuildingClass_VisualCharacter_CloakVisibility"
+    },
+    {
+      "address": "0x77786b",
+      "size": 5,
+      "name": "MainWindowProc_HandleRageQuit"
+    },
+    {
+      "address": "0x623125",
+      "size": 5,
+      "name": "OwnerDrawLoop_HandleRageQuit"
+    },
+    {
+      "address": "0x67e475",
+      "size": 5,
+      "name": "LoadGame_SGInSubdir"
+    },
+    {
+      "address": "0x559eb0",
+      "size": 5,
+      "name": "DeleteSave_SGInSubdir"
+    },
+    {
+      "address": "0x67cf11",
+      "size": 5,
+      "name": "SaveGame_SGInSubdir"
+    },
+    {
+      "address": "0x55961c",
+      "size": 5,
+      "name": "LoadOptionsClass_RandomFilename_SGInSubdir"
+    },
+    {
+      "address": "0x5592d2",
+      "size": 5,
+      "name": "LoadOptionsClass_Dialog_SGInSubdir"
+    },
+    {
+      "address": "0x559c98",
+      "size": 11,
+      "name": "LoadOptionsClass_HasSaves_SGInSubdir"
+    },
+    {
+      "address": "0x559886",
+      "size": 8,
+      "name": "LoadOptionsClass_FillList_SGInSubdir"
+    },
+    {
+      "address": "0x67fd26",
+      "size": 5,
+      "name": "LoadOptionsClass_ReadSaveInfo_SGInSubdir"
+    },
+    {
+      "address": "0x5c9720",
+      "size": 8,
+      "name": "MPScore_Present_SkipScoreScreen"
+    },
+    {
+      "address": "0x6bd7cb",
+      "size": 5,
+      "name": "WinMain_VideoModePatches"
+    },
+    {
+      "address": "0x6bc14d",
+      "size": 5,
+      "name": "WinMain_ReadScreenResolutionFromIni"
+    },
+    {
+      "address": "0x640ce2",
+      "size": 5,
+      "name": "PreviewClass_DrawMap"
+    },
+    {
+      "address": "0x60c43b",
+      "size": 5,
+      "name": "EnumChildProc_60C0C0"
+    },
+    {
+      "address": "0x6076a4",
+      "size": 7,
+      "name": "ScoreScreen_Draw__SkipAnim"
+    },
+    {
+      "address": "0x6be9bd",
+      "size": 6,
+      "name": "ProgEnd_CustomMixes"
+    },
+    {
+      "address": "0x6bd7dc",
+      "size": 5,
+      "name": "InitBootstrapMixFiles_CustomMixes"
+    },
+    {
+      "address": "0x55dda0",
+      "size": 5,
+      "name": "MainLoop_AfterRender__ProtocolZero"
+    },
+    {
+      "address": "0x647beb",
+      "size": 9,
+      "name": "QueueAIMultiplayer__ProtocolZero1"
+    },
+    {
+      "address": "0x647eb4",
+      "size": 8,
+      "name": "QueueAIMultiplayer__ProtocolZero2"
+    },
+    {
+      "address": "0x647df2",
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero3"
+    },
+    {
+      "address": "0x4c8011",
+      "size": 8,
+      "name": "EventClassExecute__ProtocolZero"
+    },
+    {
+      "address": "0x64c598",
+      "size": 6,
+      "name": "ExecuteDoList__ProtocolZero"
+    },
+    {
+      "address": "0x64771d",
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero_SetTiming"
+    },
+    {
+      "address": "0x647e6b",
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero_SetTiming"
+    },
+    {
+      "address": "0x6476cb",
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero_ResponseTime"
+    },
+    {
+      "address": "0x647cc5",
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero_ResponseTime"
+    },
+    {
+      "address": "0x643aa5",
+      "size": 8,
+      "name": "ProgressScreenClass_643720_HideName"
+    },
+    {
+      "address": "0x65837a",
+      "size": 6,
+      "name": "RadarClass_658330_HideName"
+    },
+    {
+      "address": "0x64b156",
+      "size": 9,
+      "name": "ModeLessDialog_64AE50_HideName"
+    },
+    {
+      "address": "0x648ea8",
+      "size": 6,
+      "name": "WaitForPlayers_HideName"
+    },
+    {
+      "address": "0x6849c9",
+      "size": 5,
+      "name": "ReadScenario_RandomMap"
+    },
+    {
+      "address": "0x686c48",
+      "size": 8,
+      "name": "ReadScenarioINI_RandomMap"
+    },
+    {
+      "address": "0x688564",
+      "size": 6,
+      "name": "ScenStruct_ScenStruct_RandomMap"
+    },
+    {
+      "address": "0x5997ab",
+      "size": 9,
+      "name": "MapGeneratorClass_Init_RandomMap"
+    },
+    {
+      "address": "0x597b76",
+      "size": 6,
+      "name": "MapSeedClass_LoadMap_RandomMap"
+    },
+    {
+      "address": "0x6bd7c5",
+      "size": 6,
+      "name": "WinMain_SpawnerInit"
+    },
+    {
+      "address": "0x65812e",
+      "size": 6,
+      "name": "RadarClass__DiplomacyDialog_UIGameMode"
+    },
+    {
+      "address": "0x689669",
+      "size": 6,
+      "name": "ScenarioClass_Load_Suffix"
+    },
+    {
+      "address": "0x4fc0b6",
+      "size": 5,
+      "name": "HouseClass__MPlayerDefeated_SaveArgument"
+    },
+    {
+      "address": "0x4fc332",
+      "size": 5,
+      "name": "HouseClass__MPlayerDefeated_SkipObserver"
+    },
+    {
+      "address": "0x4fc262",
+      "size": 6,
+      "name": "HouseClass__MPlayerDefeated_SkipObserver"
+    },
+    {
+      "address": "0x4fc551",
+      "size": 5,
+      "name": "HouseClass__MPlayerDefeated_NoEnemies"
+    },
+    {
+      "address": "0x4fc57c",
+      "size": 7,
+      "name": "HouseClass__MPlayerDefeated_CheckAliveAndHumans"
+    },
+    {
+      "address": "0x624271",
+      "size": 5,
+      "name": "SomeFunc_InterceptMainLoop"
+    },
+    {
+      "address": "0x623d72",
+      "size": 5,
+      "name": "SomeFunc_InterceptMainLoop"
+    },
+    {
+      "address": "0x62314e",
+      "size": 5,
+      "name": "SomeFunc_InterceptMainLoop"
+    },
+    {
+      "address": "0x60d407",
+      "size": 5,
+      "name": "SomeFunc_InterceptMainLoop"
+    },
+    {
+      "address": "0x608206",
+      "size": 5,
+      "name": "SomeFunc_InterceptMainLoop"
+    },
+    {
+      "address": "0x48ce8a",
+      "size": 5,
+      "name": "SomeFunc_InterceptMainLoop"
+    },
+    {
+      "address": "0x52daef",
+      "size": 5,
+      "name": "Game_Start_ResetGlobal"
+    },
+    {
+      "address": "0x686b20",
+      "size": 6,
+      "name": "INIClass_ReadScenario_AutoSave"
+    },
+    {
+      "address": "0x4c7a14",
+      "size": 5,
+      "name": "EventClass_RespondToEvent_SaveGame"
+    },
+    {
+      "address": "0x67e6da",
+      "size": 6,
+      "name": "LoadGame_AfterInit"
+    },
+    {
+      "address": "0x686a9e",
+      "size": 6,
+      "name": "ReadScenario_InitSomeThings_SpecialHouseIsAlly"
+    },
+    {
+      "address": "0x6c856c",
+      "size": 5,
+      "name": "SendStatisticsPacket_WriteStatisticsDump"
+    },
+    {
+      "address": "0x6c73f8",
+      "size": 6,
+      "name": "SendStatisticsPacket_HouseFilter"
+    },
+    {
+      "address": "0x6c7053",
+      "size": 6,
+      "name": "SendStatisticsPacket_SaveGameStockKeepingUnit"
+    },
+    {
+      "address": "0x6c735e",
+      "size": 5,
+      "name": "SendStatisticsPacket_AddField_HASH"
+    },
+    {
+      "address": "0x6c7921",
+      "size": 6,
+      "name": "SendStatisticsPacket_AddField_MyId"
+    },
+    {
+      "address": "0x6c7989",
+      "size": 6,
+      "name": "SendStatisticsPacket_AddField_ALY"
+    },
+    {
+      "address": "0x6c882a",
+      "size": 6,
+      "name": "RegisterGameEndTime_CorrectDuration"
+    },
+    {
+      "address": "0x448524",
+      "size": 7,
+      "name": "BuildingClass_Captured_SendStatistics"
+    },
+    {
+      "address": "0x55d0fb",
+      "size": 5,
+      "name": "AuxLoop_SendStatistics_1"
+    },
+    {
+      "address": "0x55d189",
+      "size": 5,
+      "name": "AuxLoop_SendStatistics_2"
+    },
+    {
+      "address": "0x64c7fa",
+      "size": 6,
+      "name": "ExecuteDoList_SendStatistics_1"
+    },
+    {
+      "address": "0x64c81e",
+      "size": 6,
+      "name": "ExecuteDoList_SendStatistics_2"
+    },
+    {
+      "address": "0x64c84b",
+      "size": 5,
+      "name": "ExecuteDoList_SendStatistics_3"
+    },
+    {
+      "address": "0x647ae8",
+      "size": 7,
+      "name": "QueueAIMultiplayer_SendStatistics_1"
+    },
+    {
+      "address": "0x64823c",
+      "size": 5,
+      "name": "QueueAIMultiplayer_SendStatistics_2"
+    },
+    {
+      "address": "0x64827d",
+      "size": 6,
+      "name": "QueueAIMultiplayer_SendStatistics_3"
+    },
+    {
+      "address": "0x648089",
+      "size": 5,
+      "name": "QueueAIMultiplayer_SendStatistics_4"
+    },
+    {
+      "address": "0x64b2e4",
+      "size": 7,
+      "name": "KickPlayerNow_SendStatistics"
+    },
+    {
+      "address": "0x5519bb",
+      "size": 5,
+      "name": "LayerClass_Submit_NullPointerCrash"
+    },
+    {
+      "address": "0x551a1a",
+      "size": 5,
+      "name": "LayerClass_Submit_NullPointerCrash2"
+    },
+    {
+      "address": "0x67e6da",
+      "size": 6,
+      "name": "FJ39YJD754G7EH458DH"
+    },
+    {
+      "address": "0x64a0e4",
+      "size": 5,
+      "name": "DJJ83UN78EG23K69NR47DH"
+    },
+    {
+      "address": "0x64be75",
+      "size": 8,
+      "name": "B8DM32NIB8J4ND8DNBNTIBIE"
+    },
+    {
+      "address": "0x4fa35d",
+      "size": 0,
+      "name": "L48XN65KU0NYTS523HY8GJEDY63KH"
+    },
+    {
+      "address": "0x4c6cf8",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c6d55",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c74d3",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c7861",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c76c4",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c7194",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c6eda",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c6f1a",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c6db2",
+      "size": 6,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c71d2",
+      "size": 5,
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD"
+    },
+    {
+      "address": "0x4c782b",
+      "size": 6,
+      "name": "B63N75N698FNE63JF87EN"
+    }
+  ],
+  "semantic": {
+    "official_count": 169,
+    "np2_count": 164,
+    "removed": [
+      {
+        "address": "0x700594",
+        "size": 5,
+        "name": "TechnoClass_WhatAction__AllowAlliesRepair"
+      },
+      {
+        "address": "0x740006",
+        "size": 5,
+        "name": "UnitClass_WhatAction__AllowRepairFlyMZone_Prefix"
+      },
+      {
+        "address": "0x74012a",
+        "size": 6,
+        "name": "UnitClass_WhatAction__AllowRepairFlyMZone_Prefix"
+      },
+      {
+        "address": "0x7401c1",
+        "size": 6,
+        "name": "UnitClass_WhatAction__AllowRepairFlyMZone_Suffix"
+      },
+      {
+        "address": "0x67e720",
+        "size": 5,
+        "name": "LoadGame_After"
+      }
+    ],
+    "added": [],
+    "zero_length": [
+      {
+        "address": "0x4fa35d",
+        "size": 0,
+        "name": "L48XN65KU0NYTS523HY8GJEDY63KH"
+      }
+    ]
+  },
+  "aligned_functions": {
+    "official": {
+      "LoadGame_After": [
+        "100031e0 803d64fb051000 cmp byte ptr [0x1005fb64], 0",
+        "100031e7 7438 je 0x10003221",
+        "100031e9 a128200310 mov eax, dword ptr [0x10032028]",
+        "100031ee 833800 cmp dword ptr [eax], 0",
+        "100031f1 742e je 0x10003221",
+        "100031f3 a158200310 mov eax, dword ptr [0x10032058]",
+        "100031f8 56 push esi",
+        "100031f9 8b30 mov esi, dword ptr [eax]",
+        "100031fb 80bef501000000 cmp byte ptr [esi + 0x1f5], 0",
+        "10003202 7419 je 0x1000321d",
+        "10003204 8bce mov ecx, esi",
+        "10003206 e8f5feffff call 0x10003100",
+        "1000320b 84c0 test al, al",
+        "1000320d 7407 je 0x10003216",
+        "1000320f a174200310 mov eax, dword ptr [0x10032074]",
+        "10003214 8930 mov dword ptr [eax], esi",
+        "10003216 8bce mov ecx, esi",
+        "10003218 e8c3feffff call 0x100030e0",
+        "1000321d 33c0 xor eax, eax",
+        "1000321f 5e pop esi",
+        "10003220 c3 ret ",
+        "10003221 33c0 xor eax, eax",
+        "10003223 c3 ret ",
+        "10003224 cc int3 ",
+        "10003225 cc int3 ",
+        "10003226 cc int3 ",
+        "10003227 cc int3 ",
+        "10003228 cc int3 ",
+        "10003229 cc int3 ",
+        "1000322a cc int3 ",
+        "1000322b cc int3 ",
+        "1000322c cc int3 ",
+        "1000322d cc int3 ",
+        "1000322e cc int3 ",
+        "1000322f cc int3 ",
+        "10003230 8b0d78200310 mov ecx, dword ptr [0x10032078]",
+        "10003236 33c0 xor eax, eax",
+        "10003238 baaf365500 mov edx, 0x5536af",
+        "1000323d 3801 cmp byte ptr [ecx], al"
+      ],
+      "InitBootstrapMixFiles_CustomMixes": [
+        "10005d40 55 push ebp",
+        "10005d41 8bec mov ebp, esp",
+        "10005d43 83ec08 sub esp, 8",
+        "10005d46 56 push esi",
+        "10005d47 8b3508fb0510 mov esi, dword ptr [0x1005fb08]",
+        "10005d4d 85f6 test esi, esi",
+        "10005d4f 741b je 0x10005d6c",
+        "10005d51 8b06 mov eax, dword ptr [esi]",
+        "10005d53 8bce mov ecx, esi",
+        "10005d55 6a00 push 0",
+        "10005d57 ff10 call dword ptr [eax]",
+        "10005d59 56 push esi",
+        "10005d5a e8d1ffffff call 0x10005d30",
+        "10005d5f 83c404 add esp, 4",
+        "10005d62 c70508fb051000000000 mov dword ptr [0x1005fb08], 0",
+        "10005d6c 8b350cfb0510 mov esi, dword ptr [0x1005fb0c]",
+        "10005d72 85f6 test esi, esi",
+        "10005d74 741b je 0x10005d91",
+        "10005d76 8b06 mov eax, dword ptr [esi]",
+        "10005d78 8bce mov ecx, esi",
+        "10005d7a 6a00 push 0",
+        "10005d7c ff10 call dword ptr [eax]",
+        "10005d7e 56 push esi",
+        "10005d7f e8acffffff call 0x10005d30",
+        "10005d84 83c404 add esp, 4",
+        "10005d87 c7050cfb051000000000 mov dword ptr [0x1005fb0c], 0",
+        "10005d91 803de4fa051000 cmp byte ptr [0x1005fae4], 0",
+        "10005d98 7440 je 0x10005dda",
+        "10005d9a 6a28 push 0x28",
+        "10005d9c e85fffffff call 0x10005d00",
+        "10005da1 8bf0 mov esi, eax",
+        "10005da3 c745fc98640210 mov dword ptr [ebp - 4], 0x10026498",
+        "10005daa 8975f8 mov dword ptr [ebp - 8], esi",
+        "10005dad c7460400000000 mov dword ptr [esi + 4], 0",
+        "10005db4 c7460800000000 mov dword ptr [esi + 8], 0",
+        "10005dbb c70694640210 mov dword ptr [esi], 0x10026494",
+        "10005dc1 6880698800 push 0x886980",
+        "10005dc6 8b45fc mov eax, dword ptr [ebp - 4]",
+        "10005dc9 50 push eax",
+        "10005dca 8b4df8 mov ecx, dword ptr [ebp - 8]",
+        "10005dcd b8203c5b00 mov eax, 0x5b3c20",
+        "10005dd2 ffd0 call eax",
+        "10005dd4 893508fb0510 mov dword ptr [0x1005fb08], esi",
+        "10005dda 6a28 push 0x28",
+        "10005ddc e81fffffff call 0x10005d00",
+        "10005de1 8bf0 mov esi, eax",
+        "10005de3 c745f8a4640210 mov dword ptr [ebp - 8], 0x100264a4",
+        "10005dea 8975fc mov dword ptr [ebp - 4], esi",
+        "10005ded c7460400000000 mov dword ptr [esi + 4], 0",
+        "10005df4 c7460800000000 mov dword ptr [esi + 8], 0",
+        "10005dfb c70694640210 mov dword ptr [esi], 0x10026494",
+        "10005e01 6880698800 push 0x886980",
+        "10005e06 8b45f8 mov eax, dword ptr [ebp - 8]",
+        "10005e09 50 push eax",
+        "10005e0a 8b4dfc mov ecx, dword ptr [ebp - 4]",
+        "10005e0d b8203c5b00 mov eax, 0x5b3c20",
+        "10005e12 ffd0 call eax",
+        "10005e14 89350cfb0510 mov dword ptr [0x1005fb0c], esi",
+        "10005e1a 33c0 xor eax, eax",
+        "10005e1c 5e pop esi",
+        "10005e1d 8be5 mov esp, ebp",
+        "10005e1f 5d pop ebp",
+        "10005e20 c3 ret ",
+        "10005e21 cc int3 ",
+        "10005e22 cc int3 ",
+        "10005e23 cc int3 ",
+        "10005e24 cc int3 ",
+        "10005e25 cc int3 ",
+        "10005e26 cc int3 ",
+        "10005e27 cc int3 ",
+        "10005e28 cc int3 ",
+        "10005e29 cc int3 ",
+        "10005e2a cc int3 ",
+        "10005e2b cc int3 ",
+        "10005e2c cc int3 ",
+        "10005e2d cc int3 ",
+        "10005e2e cc int3 ",
+        "10005e2f cc int3 "
+      ]
+    },
+    "np2": {
+      "LoadGame_After": [
+        "100031e0 803d64fb051000 cmp byte ptr [0x1005fb64], 0",
+        "100031e7 7438 je 0x10003221",
+        "100031e9 a128200310 mov eax, dword ptr [0x10032028]",
+        "100031ee 833800 cmp dword ptr [eax], 0",
+        "100031f1 742e je 0x10003221",
+        "100031f3 a158200310 mov eax, dword ptr [0x10032058]",
+        "100031f8 56 push esi",
+        "100031f9 8b30 mov esi, dword ptr [eax]",
+        "100031fb 80bef501000000 cmp byte ptr [esi + 0x1f5], 0",
+        "10003202 7419 je 0x1000321d",
+        "10003204 8bce mov ecx, esi",
+        "10003206 e8f5feffff call 0x10003100",
+        "1000320b 84c0 test al, al",
+        "1000320d 7407 je 0x10003216",
+        "1000320f a174200310 mov eax, dword ptr [0x10032074]",
+        "10003214 8930 mov dword ptr [eax], esi",
+        "10003216 8bce mov ecx, esi",
+        "10003218 e8c3feffff call 0x100030e0",
+        "1000321d 33c0 xor eax, eax",
+        "1000321f 5e pop esi",
+        "10003220 c3 ret ",
+        "10003221 33c0 xor eax, eax",
+        "10003223 c3 ret ",
+        "10003224 cc int3 ",
+        "10003225 cc int3 ",
+        "10003226 cc int3 ",
+        "10003227 cc int3 ",
+        "10003228 cc int3 ",
+        "10003229 cc int3 ",
+        "1000322a cc int3 ",
+        "1000322b cc int3 ",
+        "1000322c cc int3 ",
+        "1000322d cc int3 ",
+        "1000322e cc int3 ",
+        "1000322f cc int3 ",
+        "10003230 8b0d78200310 mov ecx, dword ptr [0x10032078]",
+        "10003236 33c0 xor eax, eax",
+        "10003238 baaf365500 mov edx, 0x5536af",
+        "1000323d 3801 cmp byte ptr [ecx], al"
+      ],
+      "InitBootstrapMixFiles_CustomMixes": [
+        "10005d40 55 push ebp",
+        "10005d41 8bec mov ebp, esp",
+        "10005d43 83ec08 sub esp, 8",
+        "10005d46 56 push esi",
+        "10005d47 8b3508fb0510 mov esi, dword ptr [0x1005fb08]",
+        "10005d4d 85f6 test esi, esi",
+        "10005d4f 741b je 0x10005d6c",
+        "10005d51 8b06 mov eax, dword ptr [esi]",
+        "10005d53 8bce mov ecx, esi",
+        "10005d55 6a00 push 0",
+        "10005d57 ff10 call dword ptr [eax]",
+        "10005d59 56 push esi",
+        "10005d5a e8d1ffffff call 0x10005d30",
+        "10005d5f 83c404 add esp, 4",
+        "10005d62 c70508fb051000000000 mov dword ptr [0x1005fb08], 0",
+        "10005d6c 8b350cfb0510 mov esi, dword ptr [0x1005fb0c]",
+        "10005d72 85f6 test esi, esi",
+        "10005d74 741b je 0x10005d91",
+        "10005d76 8b06 mov eax, dword ptr [esi]",
+        "10005d78 8bce mov ecx, esi",
+        "10005d7a 6a00 push 0",
+        "10005d7c ff10 call dword ptr [eax]",
+        "10005d7e 56 push esi",
+        "10005d7f e8acffffff call 0x10005d30",
+        "10005d84 83c404 add esp, 4",
+        "10005d87 c7050cfb051000000000 mov dword ptr [0x1005fb0c], 0",
+        "10005d91 803de4fa051000 cmp byte ptr [0x1005fae4], 0",
+        "10005d98 90 nop ",
+        "10005d99 90 nop ",
+        "10005d9a 6a28 push 0x28",
+        "10005d9c e85fffffff call 0x10005d00",
+        "10005da1 8bf0 mov esi, eax",
+        "10005da3 c745fc98640210 mov dword ptr [ebp - 4], 0x10026498",
+        "10005daa 8975f8 mov dword ptr [ebp - 8], esi",
+        "10005dad c7460400000000 mov dword ptr [esi + 4], 0",
+        "10005db4 c7460800000000 mov dword ptr [esi + 8], 0",
+        "10005dbb c70694640210 mov dword ptr [esi], 0x10026494",
+        "10005dc1 6880698800 push 0x886980",
+        "10005dc6 8b45fc mov eax, dword ptr [ebp - 4]",
+        "10005dc9 50 push eax",
+        "10005dca 8b4df8 mov ecx, dword ptr [ebp - 8]",
+        "10005dcd b8203c5b00 mov eax, 0x5b3c20",
+        "10005dd2 ffd0 call eax",
+        "10005dd4 893508fb0510 mov dword ptr [0x1005fb08], esi",
+        "10005dda 6a28 push 0x28",
+        "10005ddc e81fffffff call 0x10005d00",
+        "10005de1 8bf0 mov esi, eax",
+        "10005de3 c745f8a4640210 mov dword ptr [ebp - 8], 0x100264a4",
+        "10005dea 8975fc mov dword ptr [ebp - 4], esi",
+        "10005ded c7460400000000 mov dword ptr [esi + 4], 0",
+        "10005df4 c7460800000000 mov dword ptr [esi + 8], 0",
+        "10005dfb c70694640210 mov dword ptr [esi], 0x10026494",
+        "10005e01 6880698800 push 0x886980",
+        "10005e06 8b45f8 mov eax, dword ptr [ebp - 8]",
+        "10005e09 50 push eax",
+        "10005e0a 8b4dfc mov ecx, dword ptr [ebp - 4]",
+        "10005e0d b8203c5b00 mov eax, 0x5b3c20",
+        "10005e12 ffd0 call eax",
+        "10005e14 89350cfb0510 mov dword ptr [0x1005fb0c], esi",
+        "10005e1a 33c0 xor eax, eax",
+        "10005e1c 5e pop esi",
+        "10005e1d 8be5 mov esp, ebp",
+        "10005e1f 5d pop ebp",
+        "10005e20 c3 ret ",
+        "10005e21 cc int3 ",
+        "10005e22 cc int3 ",
+        "10005e23 cc int3 ",
+        "10005e24 cc int3 ",
+        "10005e25 cc int3 ",
+        "10005e26 cc int3 ",
+        "10005e27 cc int3 ",
+        "10005e28 cc int3 ",
+        "10005e29 cc int3 ",
+        "10005e2a cc int3 ",
+        "10005e2b cc int3 ",
+        "10005e2c cc int3 ",
+        "10005e2d cc int3 ",
+        "10005e2e cc int3 ",
+        "10005e2f cc int3 "
+      ]
+    }
+  }
+}

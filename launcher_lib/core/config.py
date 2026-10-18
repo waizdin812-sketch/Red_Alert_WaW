@@ -206,6 +206,7 @@ KBN_TIPS_INTERVAL_MS = 180000  # 看板娘小贴士自动切换周期（毫秒�
 
 # 多人房间延迟探测周期（毫秒）。
 MULTIPLAYER_PING_INTERVAL_MS = 5000
+ONLINE_GAME_CHECK_INTERVAL_SECONDS = 86400 # 连上之后经过5 * 24h才会断
 
 BASE_TODAY_FLAG_W, BASE_TODAY_FLAG_H = 240, 150  # 首页今日旗帜在缩放前的基础大小。
 

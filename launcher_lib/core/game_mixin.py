@@ -701,6 +701,9 @@ class GameMixin:
         self._start_score_breakdown_overlay()
 
     def _start_score_breakdown_overlay(self):
+        thread = getattr(self, 'game_thread', None)
+        if thread is not None and getattr(thread, 'multiplayer', False) and thread.isRunning():
+            return
         if os.environ.get("WAW_DIAGNOSTIC_NO_CODE_PATCHES") == "1":
             log_info("[诊断模式] 跳过实时计分覆盖层")
             return
@@ -768,7 +771,18 @@ class GameMixin:
         GameDetectThread 负责深度内存战绩记录，两者并行不冲突。
         """
         log_info(f'[game_mixin.py] _on_multiplayer_start: 收到多人游戏开始请求', force=True)
-        self._start_score_breakdown_overlay()
+        # Stop the owned overlay before launching the network game, including
+        # an overlay left waiting after a previous single-player match.
+        overlay = getattr(self, '_score_overlay_process', None)
+        if overlay is not None and overlay.poll() is None:
+            overlay.terminate()
+            try:
+                overlay.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                logging.warning('[game_mixin.py] score overlay did not exit within 5 seconds')
+                overlay.kill()
+        self._score_overlay_process = None
+        logging.info('[game_mixin.py] 跳过联机分数代码覆盖层（NP2 完整性校验）')
         self.pause_music_for_game_start()
 
         # 检查 MIX 数据是否就绪
@@ -780,15 +794,25 @@ class GameMixin:
         if hasattr(self, 'game_thread') and self.game_thread is not None:
             try:
                 self.game_thread.running = False
+                if self.game_thread.isRunning():
+                    self.game_thread.wait(2000)
+                # Never replace a still-running detector: doing so leaves two
+                # readers competing for the same gamemd process and makes
+                # the next session's lifecycle nondeterministic.
+                if self.game_thread.isRunning():
+                    log_warning('[game_mixin.py] _on_multiplayer_start: old game detection thread did not stop; aborting new detector')
+                    return
             except Exception:
-                pass
+                log_warning('[game_mixin.py] _on_multiplayer_start: failed to stop old game detection thread; aborting new detector')
+                return
 
-        # 创建新的检测线程，启用一次性模式
+        # Declare multiplayer before process launch, not from loading globals.
         from launcher_lib.core.threads import GameDetectThread
         self.game_thread = GameDetectThread(
             self.rulesmd_value,
             self.csf_value,
-            session_ini_path=os.path.join(os.getcwd(), 'spawn.ini'),
+            session_ini_path=os.path.join(self.realpath, 'spawn.ini'),
+            multiplayer=True,
         )
         self.game_thread.enable_one_shot()
         self.game_thread.start()

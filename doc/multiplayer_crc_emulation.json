@@ -1,0 +1,100 @@
+{
+  "identities": {
+    "gamemd.exe": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+    "CnCNet-Spawner-NP2.dll": "a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a"
+  },
+  "scope": "isolated original x86 functions; explicit runtime globals; one-byte mutations at hook sites; not a live match",
+  "cases": [
+    {
+      "address": "0x702e44",
+      "block": 192,
+      "unchanged": [
+        "0x1000bfd0"
+      ],
+      "changed_after_snapshot": [
+        "0x1000ba20"
+      ],
+      "changed_before_snapshot": [
+        "0x1000bfd0"
+      ]
+    },
+    {
+      "address": "0x70300f",
+      "block": 192,
+      "unchanged": [
+        "0x1000bfd0"
+      ],
+      "changed_after_snapshot": [
+        "0x1000ba20"
+      ],
+      "changed_before_snapshot": [
+        "0x1000bfd0"
+      ]
+    },
+    {
+      "address": "0x70337d",
+      "block": 192,
+      "unchanged": [
+        "0x1000bfd0"
+      ],
+      "changed_after_snapshot": [
+        "0x1000ba20"
+      ],
+      "changed_before_snapshot": [
+        "0x1000bfd0"
+      ]
+    },
+    {
+      "address": "0x7015d2",
+      "block": 192,
+      "unchanged": [
+        "0x1000bfd0"
+      ],
+      "changed_after_snapshot": [
+        "0x1000ba20"
+      ],
+      "changed_before_snapshot": [
+        "0x1000bfd0"
+      ]
+    },
+    {
+      "address": "0x4f9628",
+      "block": 62,
+      "unchanged": [
+        "0x1000bfd0"
+      ],
+      "changed_after_snapshot": [
+        "0x1000ba20"
+      ],
+      "changed_before_snapshot": [
+        "0x1000bfd0"
+      ]
+    },
+    {
+      "address": "0x502866",
+      "block": 64,
+      "unchanged": [
+        "0x1000bfd0"
+      ],
+      "changed_after_snapshot": [
+        "0x1000ba20"
+      ],
+      "changed_before_snapshot": [
+        "0x1000bfd0"
+      ]
+    },
+    {
+      "address": "0x5c9a2a",
+      "block": 114,
+      "unchanged": [
+        "0x1000bfd0"
+      ],
+      "changed_after_snapshot": [
+        "0x1000ba20"
+      ],
+      "changed_before_snapshot": [
+        "0x1000bfd0"
+      ]
+    }
+  ]
+}

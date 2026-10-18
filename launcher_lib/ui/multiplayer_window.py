@@ -46,8 +46,10 @@ from launcher_lib.core.mp_network import (
 from launcher_lib.core.lobby_discovery import GameLobbyDiscovery
 from launcher_lib.core.mp_spawn_config import (
     MULTIPLAYER_GAME_PORT,
-    apply_map_directives, build_spawn_ini_contents, process_monitor_state,
+    apply_map_directives, build_spawn_ini_contents, process_monitor_state, log_spawn_endpoints,
+    validate_multiplayer_port, validate_peer_routes,
 )
+from launcher_lib.core.mp_diagnostics import append_snapshot, runtime_snapshot
 from launcher_lib.core.helpers import is_game_process_running
 from launcher_lib.core.voice_chat import VoiceChatManager, VOICE_UDP_PORT, PYAUDIO_AVAILABLE
 from launcher_lib.core.config import (
@@ -590,6 +592,11 @@ class MultiPlayerWindow(QWidget):
                  country_mapping=None, mix_lang=None, mix99=None, player_name='', display_name='',
                  n2n_ip=None, mix_localmd=None):
         super().__init__(parent)
+        # Keep all game artifacts relative to the launcher installation, not
+        # the shell's current directory. Embedded windows do not inherit a
+        # ``realpath`` attribute automatically from their parent.
+        self.realpath = getattr(parent, 'realpath', None) or os.path.abspath(
+            os.path.join(os.path.dirname(__file__), '..', '..'))
         # While constructing, skip lazy sound-pool creation so building the UI
         # never synchronously instantiates QMediaPlayers.
         self._constructing = True
@@ -2329,16 +2336,16 @@ class MultiPlayerWindow(QWidget):
     def _start_room_discovery(self):
         """启动大厅发现（UDP 双通道）
 
-        - GameLobbyDiscovery: UDP 5000 玩家发现
+        - GameLobbyDiscovery: UDP 19852 玩家发现
           （捕获 lan_packets offset-24 方式，被动接收 + 主动发送 PLAYER_HERE）
         - RoomDiscovery: UDP 19850 房间发现
           （被动监听其他玩家的 RoomBroadcaster JSON 广播）
         """
-        # 玩家发现（UDP 5000）
+        # 玩家发现（UDP 19852）
         if self._game_lobby_discovery is not None or getattr(self, '_room_discovery', None) is not None:
             return
         broadcast_addr = self._get_broadcast_addr()
-        logging.info(f'[MultiPlayerWindow] 启动大厅玩家发现: UDP5000, '
+        logging.info(f'[MultiPlayerWindow] 启动大厅玩家发现: UDP19852, '
                      f'my_name={self.player_name}, my_ip={self._my_n2n_ip}, '
                      f'broadcast={broadcast_addr}')
         if not self._my_n2n_ip:
@@ -2360,7 +2367,7 @@ class MultiPlayerWindow(QWidget):
         self._room_discovery.rooms_updated.connect(self._on_rooms_updated)
         self._room_discovery.start()
 
-        logging.info('[MultiPlayerWindow] 大厅发现已启动 (玩家:UDP5000 + 房间:UDP19850)')
+        logging.info('[MultiPlayerWindow] 大厅发现已启动 (玩家:UDP19852 + 房间:UDP19850)')
 
     def _on_rooms_updated(self, rooms_dict):
         """更新房间列表显示
@@ -3060,15 +3067,29 @@ class MultiPlayerWindow(QWidget):
         """收到游戏准备指令；此阶段不启动游戏进程。"""
         logging.info(f'[MultiPlayerWindow] 收到游戏准备指令! '
                      f'spawn.ini 大小: {len(spawn_ini_content)} bytes')
+        endpoints = log_spawn_endpoints(spawn_ini_content)
+        routes = validate_peer_routes(endpoints, self._my_n2n_ip)
+        if routes and any(not item.get('ok') for item in routes):
+            logging.error('[MP][UDP_ROUTE] n2n route check failed; refusing to launch')
+            self._add_chat_system_msg('启动取消：n2n 虚拟网卡路由不可用，请检查联机连接')
+            if self._room_client:
+                self._room_client.send_game_prepare_failed(
+                    game_id, 'n2n 虚拟网卡路由不可用')
+            self._room_game_status = 'waiting'
+            self._btn_ready.setEnabled(True)
+            self._refresh_player_grid()
+            return
         self._add_chat_system_msg("游戏即将开始！")
         self._room_game_status = 'gaming'
         self._set_game_ui_locked(True)
         self._refresh_player_grid()
         # 写入 spawn.ini
         try:
-            out_path = os.path.join(os.getcwd(), 'spawn.ini')
+            out_path = os.path.join(self.realpath, 'spawn.ini')
             with open(out_path, 'w', encoding='utf-8') as f:
                 f.write(spawn_ini_content)
+            if not validate_multiplayer_port(MULTIPLAYER_GAME_PORT, '0.0.0.0'):
+                raise ValueError(f'多人 UDP 端口 {MULTIPLAYER_GAME_PORT} 已被占用，请关闭残留游戏后重试')
 
             # 检查 gamemd.exe 是否已打跳过菜单补丁（未打则引导用户打补丁）
             if map_directives:
@@ -3108,9 +3129,10 @@ class MultiPlayerWindow(QWidget):
         self._prepared_client_game_id = None
         self._set_game_ui_locked(True)
         try:
+            self._log_multiplayer_runtime_files(game_id)
             config = dict(self._room_settings or {})
             self.game_start_requested.emit(config)
-            subprocess.Popen('Syringe.exe "gamemd.exe" -SPAWN', shell=True)
+            self._launch_syringe_with_diagnostics(game_id)
             QTimer.singleShot(2000, self._start_game_process_monitor)
         except Exception as exc:
             _msg_critical(self, "错误", f"启动游戏失败: {exc}")
@@ -3147,7 +3169,7 @@ class MultiPlayerWindow(QWidget):
                 return True  # 拿不到主窗口引用时保守放行，避免阻塞启动
 
             user_config = window.user_config
-            game_root = getattr(window, 'realpath', None) or os.getcwd()
+            game_root = self.realpath
             exe_path = os.path.join(game_root, window.paths.gamemd_exe)
             return PatchExe(exe_path, user_config, parent_widget=self).ensure()
         except Exception as e:
@@ -4723,7 +4745,7 @@ class MultiPlayerWindow(QWidget):
             'mode_ini_file': self.battle_modes.get(self._room_mode_combo.currentData(), {}).get('ini_file', ''),
         }
         try:
-            with open(os.path.join(os.getcwd(), 'spawnmap.ini'), 'rb') as stream:
+            with open(os.path.join(self.realpath, 'spawnmap.ini'), 'rb') as stream:
                 map_directives['spawnmap_sha256'] = hashlib.sha256(stream.read()).hexdigest()
         except OSError as exc:
             self._restore_waiting_after_start_failure()
@@ -4733,9 +4755,13 @@ class MultiPlayerWindow(QWidget):
             # 发送给每个客户端各自的 spawn.ini。
             for pid, content in spawn_contents.items():
                 if pid == self._my_player_id:
-                    out_path = os.path.join(os.getcwd(), 'spawn.ini')
+                    out_path = os.path.join(self.realpath, 'spawn.ini')
                     with open(out_path, 'w', encoding='utf-8') as f:
                         f.write(content)
+                    host_endpoints = log_spawn_endpoints(content)
+                    host_routes = validate_peer_routes(host_endpoints, self._my_n2n_ip)
+                    if host_routes and any(not item.get('ok') for item in host_routes):
+                        raise ConnectionError('n2n 虚拟网卡路由不可用，未启动本局游戏')
                 elif not self._room_server or not self._room_server.send_to_player(pid, {
                     'type': 'game_prepare',
                     'game_id': game_id,
@@ -4801,9 +4827,10 @@ class MultiPlayerWindow(QWidget):
         if game_id != getattr(self, '_pending_game_id', None):
             return
         try:
+            self._log_multiplayer_runtime_files(game_id)
             config = dict(self._collect_room_settings())
             self.game_start_requested.emit(config)
-            subprocess.Popen('Syringe.exe "gamemd.exe" -SPAWN', shell=True)
+            self._launch_syringe_with_diagnostics(game_id)
         except Exception as exc:
             self._restore_waiting_after_start_failure()
             _msg_critical(self, "错误", f"启动游戏失败: {exc}")
@@ -4815,6 +4842,86 @@ class MultiPlayerWindow(QWidget):
             })
         self._pending_game_id = None
         QTimer.singleShot(2000, self._start_game_process_monitor)
+
+    def _log_multiplayer_runtime_files(self, game_id):
+        """Log the exact files Syringe will see for post-mortem comparison."""
+        paths = [
+            os.path.join(self.realpath, 'gamemd.exe'),
+            os.path.join(self.realpath, 'CnCNet-Spawner-NP2.dll'),
+            os.path.join(self.realpath, 'spawn.ini'),
+            os.path.join(self.realpath, 'spawnmap.ini'),
+            os.path.join(self.realpath, 'DEBUG.txt'),
+        ]
+        records = []
+        for path in paths:
+            try:
+                with open(path, 'rb') as stream:
+                    digest = hashlib.sha256(stream.read()).hexdigest()
+                records.append({'path': path, 'sha256': digest,
+                                'size': os.path.getsize(path)})
+            except OSError as exc:
+                records.append({'path': path, 'error': str(exc)})
+        patches = []
+        try:
+            from launcher_lib.core.patch.patch_exe import PatchExe, PATCHES
+            user_config = getattr(getattr(self, 'parent', lambda: None)(), 'user_config', None)
+            manager = PatchExe(paths[0], user_config)
+            for name in manager.patch_names():
+                feature = PATCHES.get(name)
+                patches.append({'name': name, 'applied': bool(feature and feature.is_applied(paths[0]))})
+        except Exception as exc:
+            patches = [{'error': str(exc)}]
+        logging.info('[MP][RUNTIME_FILES] game_id=%s files=%s patches=%s',
+                     game_id, records, patches)
+
+    def _launch_syringe_with_diagnostics(self, game_id):
+        """Launch Syringe with a real PID and durable evidence path."""
+        syringe = os.path.join(self.realpath, 'Syringe.exe')
+        # Keep the target argument relative to cwd: this is the exact form
+        # used by the historical launcher and avoids changing Syringe's
+        # executable-relative DLL/config lookup rules.
+        target = 'gamemd.exe'
+        # -LOG is diagnostic only and matches the official CnCNet launch;
+        # keep the current NP2-compatible argument set otherwise.
+        command = f'Syringe.exe "{target}" -SPAWN -LOG'
+        try:
+            # Syringe's parser expects the historical cmd.exe command-line
+            # form. Direct shell=False invocation silently skips its logger
+            # and does not enter the debugger on this build.
+            proc = subprocess.Popen(command, cwd=self.realpath,
+                                    shell=True, close_fds=False)
+        except Exception:
+            logging.exception('[MP][LAUNCH] failed command=%s cwd=%s', command, self.realpath)
+            raise
+        self._syringe_process = proc
+        self._mp_runtime_game_id = str(game_id)
+        stamp = time.strftime('%Y%m%d_%H%M%S')
+        self._mp_runtime_log = os.path.join(
+            self.realpath, 'doc', f'mp_runtime_{game_id}_{stamp}.jsonl')
+        logging.info('[MP][LAUNCH] pid=%s command=%s cwd=%s runtime_log=%s',
+                     proc.pid, command, self.realpath, self._mp_runtime_log)
+        append_snapshot(self._mp_runtime_log, {
+            'event': 'launch', 'timestamp': time.time(), 'game_id': str(game_id),
+            'syringe_pid': proc.pid, 'command': command, 'cwd': self.realpath,
+        })
+        try:
+            network = {}
+            for name, command_line in (
+                    ('ipconfig', ['ipconfig', '/all']),
+                    ('routes', ['route', 'print']),
+                    ('udp1234', ['netstat', '-ano', '-p', 'udp'])):
+                result = subprocess.run(command_line, capture_output=True,
+                                        text=True, errors='replace', timeout=5,
+                                        cwd=self.realpath)
+                network[name] = {'returncode': result.returncode,
+                                 'stdout': result.stdout[-20000:],
+                                 'stderr': result.stderr[-4000:]}
+            append_snapshot(self._mp_runtime_log, {
+                'event': 'network-context', 'timestamp': time.time(),
+                'game_id': str(game_id), 'network': network,
+            })
+        except Exception:
+            logging.exception('[MP][DIAGNOSTIC] network context failed')
 
     def _write_multiplayer_spawn_map(self, map_section, auto_repair=False, mode_ini_file=None):
         """Build the local spawnmap.ini from the installed map package."""
@@ -4833,7 +4940,7 @@ class MultiPlayerWindow(QWidget):
             if entry is None:
                 raise FileNotFoundError(f'未找到地图文件: {map_section}.map/.yrm')
             raw = mix_maps.read(entry)
-            out_path = os.path.join(os.getcwd(), 'spawnmap.ini')
+            out_path = os.path.join(self.realpath, 'spawnmap.ini')
             mode_ini_bytes = None
             if mode_ini_file and self.mix99:
                 try:
@@ -5164,6 +5271,9 @@ class MultiPlayerWindow(QWidget):
                 name: int(info.get('id', 0))
                 for name, info in self.country_mapping.items()
             }
+            if not validate_multiplayer_port(MULTIPLAYER_GAME_PORT, '0.0.0.0'):
+                _msg_warning(self, '启动失败', f'UDP 端口 {MULTIPLAYER_GAME_PORT} 已被占用，请关闭残留游戏后重试')
+                return None
             return build_spawn_ini_contents(
                 players,
                 active_ai,
@@ -5313,6 +5423,23 @@ class MultiPlayerWindow(QWidget):
 
     def _start_game_process_monitor(self):
         """启动 gamemd.exe 进程监控定时器，每2秒检查一次"""
+        try:
+            import psutil
+            rows = []
+            for proc in psutil.process_iter(['pid', 'name', 'exe']):
+                if (proc.info.get('name') or '').lower() != 'gamemd.exe':
+                    continue
+                try:
+                    modules = [m.path for m in proc.memory_maps()
+                               if 'cncnet' in (m.path or '').lower() or
+                               'syringe' in (m.path or '').lower()]
+                except (psutil.AccessDenied, psutil.NoSuchProcess):
+                    modules = []
+                rows.append({'pid': proc.pid, 'exe': proc.info.get('exe'),
+                             'modules': modules})
+            logging.info('[MP][PROCESS_RUNTIME] gamemd=%s', rows)
+        except Exception:
+            logging.exception('[MP][PROCESS_RUNTIME] process inspection failed')
         if hasattr(self, '_game_proc_timer') and self._game_proc_timer is not None:
             self._game_proc_timer.stop()
         self._game_proc_timer = QTimer(self)
@@ -5326,7 +5453,7 @@ class MultiPlayerWindow(QWidget):
     def _check_game_process(self):
         """检查 gamemd.exe 进程是否存在，消失则视为游戏结束"""
         try:
-            game_root = os.path.normcase(os.path.abspath(os.getcwd()))
+            game_root = os.path.normcase(os.path.abspath(self.realpath))
             alive = is_game_process_running(('gamemd.exe',), game_root=game_root)
         except Exception:
             # psutil 不可用时用 tasklist 命令兜底
@@ -5338,6 +5465,44 @@ class MultiPlayerWindow(QWidget):
                 alive = 'gamemd.exe' in result.stdout.lower()
             except Exception:
                 return  # 检测失败，跳过本次
+
+        runtime_log = getattr(self, '_mp_runtime_log', None)
+        if runtime_log:
+            try:
+                import psutil
+                root = os.path.normcase(os.path.abspath(self.realpath))
+                files = [os.path.join(self.realpath, name) for name in
+                         ('gamemd.exe', 'CnCNet-Spawner-NP2.dll', 'spawn.ini', 'spawnmap.ini', 'DEBUG.txt')]
+                for proc in psutil.process_iter(['pid', 'name', 'exe']):
+                    if (proc.info.get('name') or '').lower() != 'gamemd.exe':
+                        continue
+                    exe = proc.info.get('exe') or ''
+                    if os.path.normcase(os.path.abspath(exe)).startswith(root):
+                        snapshot = runtime_snapshot(
+                            proc.pid, self.realpath,
+                            getattr(self, '_mp_runtime_game_id', ''), files)
+                        append_snapshot(runtime_log, snapshot)
+                        np2 = snapshot.get('np2', {})
+                        logging.info('[MP][RUNTIME_SNAPSHOT] pid=%s np2_available=%s '
+                                     'raw_game_id=%s key=%s session=%s frame=%s peers=%s '
+                                     'connections=%s process_error=%s',
+                                     proc.pid, np2.get('available'), np2.get('raw_game_id'),
+                                     np2.get('key'), np2.get('session'), np2.get('frame'),
+                                     np2.get('peers'), snapshot.get('connections'),
+                                     snapshot.get('process_error'))
+                        try:
+                            syringe_log = os.path.join(self.realpath, 'syringe.log')
+                            with open(syringe_log, 'r', encoding='utf-8', errors='replace') as stream:
+                                stream.seek(max(0, os.path.getsize(syringe_log) - 12000))
+                                append_snapshot(runtime_log, {
+                                    'event': 'syringe-log-tail', 'timestamp': time.time(),
+                                    'game_id': getattr(self, '_mp_runtime_game_id', ''),
+                                    'tail': stream.read(),
+                                })
+                        except OSError:
+                            pass
+            except Exception:
+                logging.exception('[MP][DIAGNOSTIC] process snapshot failed')
 
         state = process_monitor_state(
             alive,
@@ -5362,6 +5527,28 @@ class MultiPlayerWindow(QWidget):
     def _on_game_process_ended(self):
         """游戏进程结束后的处理"""
         logging.info('[MultiPlayerWindow] gamemd.exe 进程已结束，游戏结束')
+        runtime_log = getattr(self, '_mp_runtime_log', None)
+        syringe = getattr(self, '_syringe_process', None)
+        if runtime_log:
+            try:
+                syringe_log = os.path.join(self.realpath, 'syringe.log')
+                syringe_tail = ''
+                try:
+                    with open(syringe_log, 'r', encoding='utf-8', errors='replace') as stream:
+                        stream.seek(0, os.SEEK_END)
+                        stream.seek(max(0, stream.tell() - 30000), os.SEEK_SET)
+                        syringe_tail = stream.read()
+                except OSError as exc:
+                    syringe_tail = f'<unavailable: {exc}>'
+                append_snapshot(runtime_log, {
+                    'event': 'game-ended', 'timestamp': time.time(),
+                    'game_id': getattr(self, '_mp_runtime_game_id', ''),
+                    'syringe_pid': getattr(syringe, 'pid', None),
+                    'syringe_returncode': syringe.poll() if syringe else None,
+                    'syringe_log_tail': syringe_tail,
+                })
+            except Exception:
+                logging.exception('[MP][DIAGNOSTIC] final snapshot failed')
         self._set_game_ui_locked(False)
         # A finished process invalidates the current match session.  Tear down
         # networking and return to the lobby for both host and client.

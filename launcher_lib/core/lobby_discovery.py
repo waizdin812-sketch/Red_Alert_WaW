@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-游戏大厅玩家发现模块（仅负责 UDP 5000 玩家发现）
+游戏大厅玩家发现模块（仅负责 UDP 19852 玩家发现）
 
 接收端：捕获 lan_packets 方式 —— 直接从原始数据偏移24提取玩家名字
         不依赖 Command 解析，gamemd.exe 的各种包都能识别
@@ -44,7 +44,9 @@ CMD_NAMES = {
 }
 
 COMM_MAGIC = 0xAAAA
-DEFAULT_PORT = 5000
+# Keep the launcher discovery socket separate from the original YURI lobby,
+# which owns UDP 5000.
+DEFAULT_PORT = 19852
 
 
 class CommHeader:
@@ -171,7 +173,7 @@ class GameLobbyDiscovery(QThread):
 
     接收端（捕获 lan_packets 方式）：
     - 从偏移24直接提取玩家名字，不依赖 Command 解析
-    - 任何 UDP 5000 上收到带名字的包，该 IP 即视为在线玩家
+    - 任何 UDP 19852 上收到带名字的包，该 IP 即视为在线玩家
 
     发送端（协议方式）：
     - 定时广播 PLAYER_HERE (Command=10)
@@ -204,7 +206,7 @@ class GameLobbyDiscovery(QThread):
         self.my_ip = my_ip
         self.broadcast_addr = broadcast_addr
         self._running = False
-        self._sock = None       # 接收：监听所有网卡上的 UDP 5000 广播
+        self._sock = None       # 接收：监听所有网卡上的 UDP 19852 广播
         self._send_sock = None  # 发送：绑定本实例选择的 n2n 虚拟 IP
         self._packet_id_counter = 1
         self.debug = False

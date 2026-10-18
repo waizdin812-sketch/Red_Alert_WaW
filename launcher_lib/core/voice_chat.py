@@ -29,7 +29,7 @@ BYTES_PER_SAMPLE = 2      # 16-bit PCM
 FRAME_SIZE_BYTES = SAMPLES_PER_FRAME * BYTES_PER_SAMPLE  # 1280 bytes
 
 # 网络参数
-VOICE_UDP_PORT = 19852    # 语音 UDP 端口
+VOICE_UDP_PORT = 19853    # 语音 UDP 端口（19852 留给启动器大厅发现）
 VOICE_MAGIC = b'VCHAT'    # 语音包魔数（5字节）
 MAX_VOICE_PACKET = 4096   # 最大语音包大小
 

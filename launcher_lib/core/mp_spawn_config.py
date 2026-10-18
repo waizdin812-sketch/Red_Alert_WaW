@@ -2,10 +2,79 @@
 
 import random as _random
 import re
+import configparser
+import logging
+import socket
+import hashlib
 
 # n2n supplies the virtual LAN. Every game listens on this UDP port;
 # OtherN.Port must match the remote game's Settings.Port.
 MULTIPLAYER_GAME_PORT = 1234
+
+
+def validate_multiplayer_port(port=MULTIPLAYER_GAME_PORT, bind_ip='0.0.0.0'):
+    """Check that the direct n2n UDP port can be bound before launch."""
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.bind((bind_ip, int(port)))
+        return True
+    except (OSError, ValueError) as exc:
+        logging.error('[MP][UDP_PORT] unavailable bind=%s:%s error=%s', bind_ip, port, exc)
+        return False
+    finally:
+        sock.close()
+
+
+def validate_peer_routes(endpoints, expected_local_ip, timeout=1.0):
+    """Report the local interface Windows selects for each n2n peer."""
+    expected = str(expected_local_ip or '').strip()
+    results = []
+    for section, peer_ip, peer_port in endpoints or []:
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            sock.settimeout(timeout)
+            try:
+                sock.connect((str(peer_ip), int(peer_port)))
+                local_ip, local_port = sock.getsockname()
+            finally:
+                sock.close()
+            item = dict(section=section, peer_ip=str(peer_ip), peer_port=int(peer_port),
+                        local_ip=local_ip, local_port=local_port,
+                        ok=bool(expected and local_ip == expected))
+        except (OSError, TypeError, ValueError) as exc:
+            item = dict(section=section, peer_ip=str(peer_ip), peer_port=str(peer_port),
+                        local_ip='', local_port=0, ok=False, error=str(exc))
+        results.append(item)
+    logging.info('[MP][UDP_ROUTE] expected_local=%s routes=%s', expected, results)
+    return results
+
+
+def log_spawn_endpoints(content):
+    """Record all peers without allowing diagnostic parsing to block launch."""
+    try:
+        ini = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=(';',))
+        ini.read_string(content)
+        endpoints = [(section, ini.get(section, 'Ip', fallback=''),
+                      ini.get(section, 'Port', fallback=''))
+                     for section in ini.sections() if re.fullmatch(r'Other\d+', section)]
+        normalized = []
+        for section in ini.sections():
+            values = sorted((key.lower().strip(), value.strip())
+                            for key, value in ini.items(section))
+            normalized.append((section.lower(), values))
+        fingerprint = hashlib.sha256(repr(normalized).encode('utf-8')).hexdigest()
+        settings = ini['Settings'] if ini.has_section('Settings') else {}
+        logging.info('[MP][SPAWN_ENDPOINTS] game_id=%s seed=%s players=%s ai=%s host=%s '
+                     'local_port=%s tunnel=%s:%s fingerprint=%s endpoints=%s',
+                     settings.get('gameid', ''), settings.get('seed', ''),
+                     settings.get('playercount', ''), settings.get('aiplayers', ''),
+                     settings.get('host', ''), settings.get('port', ''),
+                     ini.get('Tunnel', 'Ip', fallback=''),
+                     ini.get('Tunnel', 'Port', fallback=''), fingerprint, endpoints)
+        return endpoints
+    except (configparser.Error, ValueError, TypeError):
+        logging.exception('[MP][SPAWN_ENDPOINTS] cannot parse spawn configuration')
+        return None
 
 
 def process_monitor_state(alive, was_seen, elapsed_seconds, grace_seconds=15):
@@ -90,6 +159,10 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
     participants = [dict(item.get('config', {}), _id=pid, _name=item.get('name', pid),
                          _ip=item.get('ip', '')) for pid, item in
                     ((item.get('player_id'), item) for item in players)]
+    missing_ips = [p.get('_id') for p in participants[:len(players)]
+                   if not str(p.get('_ip', '')).strip()]
+    if missing_ips:
+        raise ValueError(f'房间玩家缺少 n2n 虚拟 IP: {missing_ips}')
     participants += [dict(item, _id=None, _name='AI', _ip='') for item in ai_players]
     observers = [i for i, config in enumerate(participants) if config.get('is_spectator', False)]
     combatants = [i for i in range(len(participants)) if i not in observers]
@@ -133,13 +206,15 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
                 teams[i] = 'B'
     result = {}
     host_ip = settings.get('host_ip', '127.0.0.1')
+    # Engine house creation sorts all humans (including observers) by color,
+    # then appends AI in room order. Reuse this mapping for every shared section.
+    order = sorted(range(len(players)), key=lambda i: colors[i]) + ai_indices
     for local_index, local in enumerate(players):
         local_pid = local.get('player_id')
         local_is_observer = local_index in observers
-        human_order = [i for i in range(len(players)) if i == local_index and i not in observers] + [
-            i for i in range(len(players)) if i != local_index and i not in observers]
-        order = human_order + [i for i in range(len(players), len(participants)) if i not in observers]
-        multi_offset = len(observers)
+        # The spawner's shared MultiN house array is ordered by game color,
+        # then AI houses.  Local Settings/OtherN remain perspective based,
+        # but every process must emit the same shared house numbering.
         local_spectator = 'True' if local_is_observer else 'False'
         lines = [
             '[Settings]', f'Name={local.get("name", local_pid)}',
@@ -147,7 +222,7 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
             f'UIGameMode={settings.get("mode_display", "标准")}',
             f'UIMapName={settings.get("map_name", "")}',
             f'MapID={settings.get("map_section", "")}',
-            f'PlayerCount={len(combatants)}', f'Side={countries[local_index]}',
+            f'PlayerCount={len(players)}', f'Side={countries[local_index]}',
             f'IsSpectator={local_spectator}', f'Color={colors[local_index]}',
             'CustomLoadScreen=Resources/l600s11.pcx', f'AIPlayers={len(ai_players)}',
             f'Seed={seed}', 'DeterministicRNG=No', f'DeterministicRNGSeed={seed}',
@@ -175,14 +250,14 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
         # A nonzero Tunnel.Port enables the CnCNet relay protocol. The room
         # host is not a relay: send directly to each player's n2n address.
         lines += ['', '[Tunnel]', 'Ip=0.0.0.0', 'Port=0', '', '[HouseCountries]']
-        for house, participant in enumerate(order, multi_offset + 1):
+        for house, participant in enumerate(order, 1):
             # Human countries come from [Settings]/[OtherN]; these fallback
             # entries are only meaningful for AI houses.
             if participant < len(players):
                 continue
             lines.append(f'Multi{house}={countries[participant]}')
         lines += ['', '[HouseColors]']
-        for house, participant in enumerate(order, multi_offset + 1):
+        for house, participant in enumerate(order, 1):
             # Human colors come from [Settings]/[OtherN].
             if participant >= len(players):
                 lines.append(f'Multi{house}={colors[participant]}')
@@ -195,14 +270,16 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
             '冷酷：困难上将': 0,
             '中校：久经沙场': 1,
         }
-        for house, participant in enumerate(order, multi_offset + 1):
+        for house, participant in enumerate(order, 1):
             # Handicaps describe AI difficulty. A remote human house must not
             # receive a handicap entry either.
-            if house > multi_offset + 1 and participant >= len(players):
+            if participant >= len(players):
                 value = difficulty.get(participants[participant].get('slot'), 0)
                 lines.append(f'Multi{house}={value}')
         groups = {}
-        for house, participant in enumerate(order, multi_offset + 1):
+        for house, participant in enumerate(order, 1):
+            if participant in observers:
+                continue
             team = teams[participant]
             if team not in ('', '无', '随机'):
                 groups.setdefault(team, []).append(house)
@@ -215,12 +292,19 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
                 for word, ally in zip(words, (value for value in members if value != member)):
                     lines.append(f'HouseAlly{word}={ally - 1}')
                 lines.append('')
+        if observers:
+            lines.append('[IsSpectator]')
+            for house, participant in enumerate(order, 1):
+                if participant in observers:
+                    lines.append(f'Multi{house}=True')
+            lines.append('')
         lines.append('[SpawnLocations]')
         # SpawnLocations belongs to the shared HouseConfig array. Keep its
         # numbering stable in every process; unlike [Settings]/[OtherN], it
         # must not be reordered around the local human.
-        spawn_order = [i for i in combatants]
-        for house, participant in enumerate(spawn_order, 1):
+        for house, participant in enumerate(order, 1):
+            if participant in observers:
+                continue
             lines.append(f'Multi{house}={position_by_participant[participant] - 1}')
         lines.append('')
         other = 1
@@ -229,7 +313,7 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
                       f'Side={countries[participant]}',
                       f'IsSpectator={"True" if participant in observers else "False"}',
                       f'Color={colors[participant]}',
-                      f'Ip={participants[participant]["_ip"] or host_ip}',
+                      f'Ip={participants[participant]["_ip"]}',
                       f'Port={MULTIPLAYER_GAME_PORT}', '']
             other += 1
         result[local_pid] = '\n'.join(lines)

@@ -5,6 +5,7 @@ import logging
 import datetime
 from PyQt5.QtCore import QThread, pyqtSignal
 from launcher_lib.core import helpers
+from launcher_lib.core import config as launcher_config
 from launcher_lib.styles.style import (
     _translate,
     OnlineDetectThread_style,
@@ -176,6 +177,18 @@ class OnlineDetectThread(QThread):
     ui_state = pyqtSignal(str)
     disconnect_requested = pyqtSignal()
 
+    @staticmethod
+    def game_check_interval_seconds():
+        value = launcher_config.ONLINE_GAME_CHECK_INTERVAL_SECONDS
+        try:
+            interval = int(value)
+            if interval > 0:
+                return interval
+        except (TypeError, ValueError):
+            pass
+        logging.warning('[OnlineDetectThread] invalid game check interval %r; using 60 seconds', value)
+        return 60
+
     def __init__(self):
         super().__init__()
         self.ui_state.connect(self._apply_ui_state)
@@ -205,13 +218,17 @@ class OnlineDetectThread(QThread):
             times = 0
             check_game_time = 0
             running_false_time = 0
+            check_interval = self.game_check_interval_seconds()
+            logging.info('[OnlineDetectThread] game check interval=%s seconds; idle limit=5 checks',
+                         check_interval)
             while True:
                 check_game_time += 2
                 time.sleep(2)
                 if window.player_id in window.bad_ids:
                     self.disconnect_requested.emit()
                     break
-                if check_game_time % 60 == 0:
+                if check_game_time >= check_interval:
+                    check_game_time = 0
                     multiplayer = getattr(window, '_multiplayer_window', None)
                     in_multiplayer_room = bool(
                         multiplayer is not None
@@ -501,7 +518,7 @@ class OnlineThread(QThread):
 
 
 class GameDetectThread(QThread):
-    def __init__(self, rulesmd_value, csf_value, session_ini_path=None):
+    def __init__(self, rulesmd_value, csf_value, session_ini_path=None, multiplayer=False):
         super().__init__()
         self.running = True
         self.rulesmd_value = rulesmd_value  # 原始务rulesmd数据，用于名称映射
@@ -510,6 +527,8 @@ class GameDetectThread(QThread):
         # single-player this is spawn.ini).  RA2MD.INI may contain stale menu
         # values and must not override it.
         self.session_ini_path = session_ini_path
+        # Available before the engine initializes its player/session globals.
+        self.multiplayer = bool(multiplayer)
         self.name_mapping = None  # 延迟到 run() 开始时构建，避免阻塞主线程启动        log_info('[threads.py] GameDetectThread.__init__: 游戏检测线程初始化')
         self.dat_reader = DatReader(key=window.paths.dat_reader_key if window else b'wawisverygood',
                                      secret=window.paths.dat_reader_secret if window else 'wawisverygoodcc')
@@ -559,6 +578,8 @@ class GameDetectThread(QThread):
         return True
 
     def _init_kill_monitor(self):
+        if self.multiplayer:
+            return False
         if os.environ.get("WAW_DIAGNOSTIC_NO_CODE_PATCHES") == "1":
             log_info("[诊断模式] 跳过击杀和分数代码 Hook", force=True)
             return False
@@ -607,6 +628,8 @@ class GameDetectThread(QThread):
         复用 _init_kill_monitor 已打开的进程句柄，模块基址取自
         gamemory_reader.pm.base_address。失败时仅告警，不阻断主流程。
         """
+        if self.multiplayer:
+            return False
         if self.score_ledger is not None:
             return True
         try:
@@ -1030,15 +1053,18 @@ class GameDetectThread(QThread):
                         pid_check_fail_count = 0
                         state = "NOT_RUNNING"
                         continue
-                    if (not self.gamemory_reader.random_set
-                            and os.environ.get("WAW_DIAGNOSTIC_NO_CODE_PATCHES") != "1"):
-                        self.gamemory_reader.set_score_no_random()
-                        logging.info("[Pymem] 已设置为非随机分数")
                     # ❗使用多重验证判断是否真的在游戏中
                     # 避免菜单切换过程中短暂的 (1, 0) 状态被误判
                     really_in_game, val1, val2 = self.gamemory_reader.is_really_in_game()
                     # val1, val2 = self.gamemory_reader.get_startgame_status()
                     is_lan = self.gamemory_reader.is_lan_game(val1, val2)
+                    # Only patch a confirmed single-player session. Loading
+                    # globals can temporarily look like a single-player game.
+                    if (not self.multiplayer and really_in_game and not is_lan
+                            and not self.gamemory_reader.random_set
+                            and os.environ.get("WAW_DIAGNOSTIC_NO_CODE_PATCHES") != "1"):
+                        self.gamemory_reader.set_score_no_random()
+                        logging.info("[Pymem] 已设置为非随机分数")
                     print_str = f'状态码={val1},{val2} 游戏确认次数={in_game_confirm_count} 进入游戏={really_in_game} 联网={is_lan}'
                     if print_str != last_str:
                         logging.info(print_str)
@@ -1092,8 +1118,8 @@ class GameDetectThread(QThread):
                             logging.info(f"[Pymem] 本局配置来源: {source_name}, 国家={current_player_country}, GameMode={current_game_mode}")
                             logging.info("[Pymem] 当前国家：" + current_player_country)
                         
-                        # 初始化击杀价值监控器
-                        if self.direct_kill_hook is None:
+                        # Avoid changing code after NP2 captures its local CRC baseline.
+                        if not self.multiplayer and not is_lan and self.direct_kill_hook is None:
                             self._init_kill_monitor()
                         
                         # 初始化汇总数据
