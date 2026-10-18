@@ -5484,11 +5484,17 @@ class MultiPlayerWindow(QWidget):
                         append_snapshot(runtime_log, snapshot)
                         np2 = snapshot.get('np2', {})
                         logging.info('[MP][RUNTIME_SNAPSHOT] pid=%s np2_available=%s '
-                                     'raw_game_id=%s key=%s session=%s frame=%s peers=%s '
-                                     'connections=%s process_error=%s',
-                                     proc.pid, np2.get('available'), np2.get('raw_game_id'),
+                                     'np2_reason=%s np2_error=%s raw_game_id=%s '
+                                     'rotated_game_id=%s key=%s session=%s frame=%s '
+                                     'peers=%s tunnel=%s:%s tunnel_id=%s '
+                                     'ignore_source_port=%s connections=%s process_error=%s',
+                                     proc.pid, np2.get('available'),
+                                     np2.get('reason'), np2.get('error'),
+                                     np2.get('raw_game_id'), np2.get('rotated_game_id'),
                                      np2.get('key'), np2.get('session'), np2.get('frame'),
-                                     np2.get('peers'), snapshot.get('connections'),
+                                     np2.get('peers'), np2.get('tunnel_ip'),
+                                     np2.get('tunnel_port'), np2.get('tunnel_id'),
+                                     np2.get('ignore_source_port'), snapshot.get('connections'),
                                      snapshot.get('process_error'))
                         try:
                             syringe_log = os.path.join(self.realpath, 'syringe.log')

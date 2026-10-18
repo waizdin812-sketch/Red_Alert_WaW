@@ -3,8 +3,12 @@
 import hashlib
 import json
 import os
+import socket
 import time
 from datetime import datetime, timezone
+
+
+NP2_SHA256 = 'a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a'
 
 
 def _sha256(path):
@@ -59,6 +63,7 @@ def runtime_snapshot(pid, root, game_id, files=()):
 
 def _np2_snapshot(pid):
     """Best-effort NP2 state read; fixed offsets are fingerprinted by the DLL."""
+    process = None
     try:
         import pymem
         import pymem.process
@@ -66,29 +71,48 @@ def _np2_snapshot(pid):
         module = pymem.process.module_from_name(process.process_handle,
                                                 'CnCNet-Spawner-NP2.dll')
         if module is None:
-            process.close_process()
             return {'available': False, 'reason': 'module-not-found'}
+        digest = _sha256(module.filename)
+        if digest.get('sha256') != NP2_SHA256:
+            return {'available': False, 'reason': 'unsupported-dll',
+                    'dll_sha256': digest.get('sha256'),
+                    'dll_error': digest.get('error')}
         base = int(module.lpBaseOfDll)
-        read = process.read_bytes
-        number = lambda offset, size=4: int.from_bytes(read(base + offset, size), 'little')
-        peers = []
-        for slot in range(8):
-            offset = 0x61CC8 + slot * 8
-            port = int.from_bytes(read(base + offset, 2), 'big')
-            peers.append({'slot': slot, 'port': port,
-                          'ip': '.'.join(str(x) for x in read(base + offset + 4, 4)),
-                          'active': bool(port)})
-        result = {'available': True, 'dll_base': hex(base),
-                  'key': hex(number(0x6E120)),
-                  'rotated_game_id': hex(number(0x6E11C)),
-                  'raw_game_id': number(0xB779D4),
-                  'session': number(0xA8B238), 'frame': number(0xA8ED84),
-                  'tunnel_port': int.from_bytes(read(base + 0x61D10, 2), 'big'),
-                  'peers': peers}
-        process.close_process()
-        return result
+        return {'available': True, 'dll_base': hex(base),
+                'dll_sha256': digest['sha256'],
+                **_decode_np2_state(process.read_bytes, base)}
     except Exception as exc:
         return {'available': False, 'error': str(exc)}
+    finally:
+        if process is not None:
+            process.close_process()
+
+
+def _decode_np2_state(read, base):
+    """DLL offsets are relative to base; gamemd globals are absolute VAs."""
+    def dll_number(offset, size=4, order='little'):
+        return int.from_bytes(read(base + offset, size), order)
+
+    def game_number(address):
+        return int.from_bytes(read(address, 4), 'little')
+
+    peers = []
+    for slot in range(8):
+        offset = 0x61CC8 + slot * 8
+        port = dll_number(offset, 2, 'big')
+        peers.append({'slot': slot, 'port': port,
+                      'ip': socket.inet_ntoa(read(base + offset + 4, 4)),
+                      'active': bool(port)})
+    return {'key': hex(dll_number(0x6E120)),
+            'rotated_game_id': hex(dll_number(0x6E11C)),
+            'raw_game_id': game_number(0xB779D4),
+            'session': game_number(0xA8B238),
+            'frame': game_number(0xA8ED84),
+            'tunnel_id': dll_number(0x61D08, 2, 'big'),
+            'tunnel_ip': socket.inet_ntoa(read(base + 0x61D0C, 4)),
+            'tunnel_port': dll_number(0x61D10, 2, 'big'),
+            'ignore_source_port': bool(dll_number(0x3221C, 1)),
+            'peers': peers}
 
 
 def append_snapshot(path, row):
