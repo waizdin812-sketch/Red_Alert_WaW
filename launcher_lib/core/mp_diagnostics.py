@@ -3,12 +3,104 @@
 import hashlib
 import json
 import os
+from configparser import ConfigParser
 import socket
 import time
+import zlib
+from pathlib import Path
 from datetime import datetime, timezone
 
 
 NP2_SHA256 = 'a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a'
+
+
+def calculate_np2_key_report(root):
+    """Return the calculator's text and the exact RULESMD.INI bytes from expandmd99.mix."""
+    from launcher_lib.utils.basereader import MixReader
+
+    root = Path(root)
+    settings = ConfigParser(interpolation=None)
+    with (root / 'spawn.ini').open('r', encoding='utf-8-sig') as stream:
+        settings.read_file(stream)
+    game_id = settings.getint('Settings', 'GameID')
+    scenario_path = root / settings.get('Settings', 'Scenario')
+    mix_path = root / 'expandmd99.mix'
+    scenario_bytes = scenario_path.read_bytes()
+    mix = MixReader(mix_path.read_bytes())
+    entry = mix.hash_map.get(mix.filename_to_key('RULESMD.INI'))
+    if entry is None:
+        raise ValueError(f'RULESMD.INI is absent from {mix_path}')
+    rules_bytes = mix.read(entry)
+    scenario_crc = zlib.crc32(scenario_bytes)
+    rules_crc = zlib.crc32(rules_bytes, scenario_crc)
+    key = (rules_crc + (game_id >> 16)) & 0xffffffff
+    rules_sha256 = hashlib.sha256(rules_bytes).hexdigest()
+    report = '\n'.join((
+        f'Scenario: {scenario_path} ({len(scenario_bytes)} bytes)',
+        f'  SHA256: {hashlib.sha256(scenario_bytes).hexdigest()}',
+        f'RULESMD.INI: {mix_path}!RULESMD.INI ({len(rules_bytes)} bytes)',
+        f'  SHA256: {rules_sha256}',
+        f'GameID: {game_id} (high 16 bits: {game_id >> 16})',
+        f'Scenario CRC32: {scenario_crc:#010x}',
+        f'Rules CRC32:    {rules_crc:#010x}',
+        f'NP2 key:        {key:#010x}',
+    ))
+    return report, rules_bytes, rules_sha256
+
+
+def key_input_evidence(root):
+    """Inventory disk candidates for the NP2 key, without claiming game lookup order."""
+    from configparser import ConfigParser
+    from launcher_lib.utils.basereader import MixReader
+
+    root = Path(root)
+    result = {'root': str(root.resolve()), 'formula':
+              'crc32(rulesmd_bytes, crc32(scenario_bytes, 0)) + (game_id >> 16)',
+              'containers': [], 'candidates': []}
+    try:
+        settings = ConfigParser(interpolation=None)
+        with (root / 'spawn.ini').open('r', encoding='utf-8-sig') as stream:
+            settings.read_file(stream)
+        game_id = settings.getint('Settings', 'GameID')
+        scenario_name = settings.get('Settings', 'Scenario')
+        scenario = root / scenario_name
+        scenario_bytes = scenario.read_bytes()
+        seed_crc = zlib.crc32(scenario_bytes)
+        result.update(game_id=game_id, scenario=scenario_name,
+                      scenario_sha256=hashlib.sha256(scenario_bytes).hexdigest(),
+                      scenario_size=len(scenario_bytes), scenario_crc32=hex(seed_crc))
+    except Exception as exc:
+        result['input_error'] = str(exc)
+        return result
+
+    def add_candidate(source, data):
+        rules_crc = zlib.crc32(data, seed_crc)
+        result['candidates'].append({
+            'source': source, 'size': len(data),
+            'sha256': hashlib.sha256(data).hexdigest(),
+            'rules_crc32': hex(rules_crc),
+            'predicted_key': hex((rules_crc + (game_id >> 16)) & 0xffffffff),
+        })
+
+    loose = root / 'RULESMD.INI'
+    if loose.is_file():
+        try:
+            add_candidate(str(loose), loose.read_bytes())
+        except OSError as exc:
+            result['candidates'].append({'source': str(loose), 'error': str(exc)})
+    for path in sorted(root.glob('*.mix'), key=lambda p: p.name.lower()):
+        try:
+            data = path.read_bytes()
+            container = {'name': path.name, 'size': len(data),
+                         'sha256': hashlib.sha256(data).hexdigest()}
+            result['containers'].append(container)
+            reader = MixReader(data)
+            entry = reader.hash_map.get(reader.filename_to_key('RULESMD.INI'))
+            if entry is not None:
+                add_candidate(f'{path.name}!RULESMD.INI', reader.read(entry))
+        except Exception as exc:
+            result['containers'].append({'name': path.name, 'error': str(exc)})
+    return result
 
 
 def _sha256(path):

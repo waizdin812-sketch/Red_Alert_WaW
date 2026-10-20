@@ -49,7 +49,9 @@ from launcher_lib.core.mp_spawn_config import (
     apply_map_directives, build_spawn_ini_contents, process_monitor_state, log_spawn_endpoints,
     validate_multiplayer_port, validate_peer_routes,
 )
-from launcher_lib.core.mp_diagnostics import append_snapshot, runtime_snapshot
+from launcher_lib.core.mp_diagnostics import (
+    append_snapshot, calculate_np2_key_report, key_input_evidence, runtime_snapshot,
+)
 from launcher_lib.core.helpers import is_game_process_running
 from launcher_lib.core.voice_chat import VoiceChatManager, VOICE_UDP_PORT, PYAUDIO_AVAILABLE
 from launcher_lib.core.config import (
@@ -3132,6 +3134,7 @@ class MultiPlayerWindow(QWidget):
             self._log_multiplayer_runtime_files(game_id)
             config = dict(self._room_settings or {})
             self.game_start_requested.emit(config)
+            self._log_multiplayer_key_report(game_id)
             self._launch_syringe_with_diagnostics(game_id)
             QTimer.singleShot(2000, self._start_game_process_monitor)
         except Exception as exc:
@@ -4830,6 +4833,7 @@ class MultiPlayerWindow(QWidget):
             self._log_multiplayer_runtime_files(game_id)
             config = dict(self._collect_room_settings())
             self.game_start_requested.emit(config)
+            self._log_multiplayer_key_report(game_id)
             self._launch_syringe_with_diagnostics(game_id)
         except Exception as exc:
             self._restore_waiting_after_start_failure()
@@ -4842,6 +4846,23 @@ class MultiPlayerWindow(QWidget):
             })
         self._pending_game_id = None
         QTimer.singleShot(2000, self._start_game_process_monitor)
+
+    def _log_multiplayer_key_report(self, game_id):
+        try:
+            report, rules_bytes, rules_sha256 = calculate_np2_key_report(self.realpath)
+            doc_dir = os.path.join(self.realpath, 'doc')
+            os.makedirs(doc_dir, exist_ok=True)
+            token = re.sub(r'[^A-Za-z0-9_-]', '_', str(game_id))
+            stamp = time.strftime('%Y%m%d_%H%M%S')
+            rules_path = os.path.join(
+                doc_dir, f'RULESMD_{token}_{stamp}_{time.time_ns()}.ini')
+            with open(rules_path, 'xb') as stream:
+                stream.write(rules_bytes)
+            logging.info('[MP][KEY_CALCULATION]\n%s', report)
+            logging.info('[MP][RULESMD_EXTRACTED] path=%s size=%s sha256=%s',
+                         rules_path, len(rules_bytes), rules_sha256)
+        except Exception:
+            logging.exception('[MP][KEY_CALCULATION] failed before game launch')
 
     def _log_multiplayer_runtime_files(self, game_id):
         """Log the exact files Syringe will see for post-mortem comparison."""
@@ -4898,6 +4919,7 @@ class MultiPlayerWindow(QWidget):
         stamp = time.strftime('%Y%m%d_%H%M%S')
         self._mp_runtime_log = os.path.join(
             self.realpath, 'doc', f'mp_runtime_{game_id}_{stamp}.jsonl')
+        self._mp_key_input_evidence = None
         logging.info('[MP][LAUNCH] pid=%s command=%s cwd=%s runtime_log=%s',
                      proc.pid, command, self.realpath, self._mp_runtime_log)
         append_snapshot(self._mp_runtime_log, {
@@ -4922,6 +4944,29 @@ class MultiPlayerWindow(QWidget):
             })
         except Exception:
             logging.exception('[MP][DIAGNOSTIC] network context failed')
+        runtime_log = self._mp_runtime_log
+        game_root = self.realpath
+
+        def record_key_inputs():
+            try:
+                evidence = key_input_evidence(game_root)
+                append_snapshot(runtime_log, {
+                    'event': 'key-inputs', 'timestamp': time.time(),
+                    'game_id': str(game_id), 'evidence': evidence,
+                })
+                logging.info('[MP][KEY_INPUTS] game_id=%s scenario_sha256=%s '
+                             'scenario_crc32=%s candidates=%s containers=%s '
+                             'input_error=%s', game_id,
+                             evidence.get('scenario_sha256'),
+                             evidence.get('scenario_crc32'),
+                             evidence.get('candidates'), evidence.get('containers'),
+                             evidence.get('input_error'))
+                if self._mp_runtime_log == runtime_log:
+                    self._mp_key_input_evidence = evidence
+            except Exception:
+                logging.exception('[MP][KEY_INPUTS] collection failed')
+
+        threading.Thread(target=record_key_inputs, daemon=True).start()
 
     def _write_multiplayer_spawn_map(self, map_section, auto_repair=False, mode_ini_file=None):
         """Build the local spawnmap.ini from the installed map package."""
@@ -5481,20 +5526,27 @@ class MultiPlayerWindow(QWidget):
                         snapshot = runtime_snapshot(
                             proc.pid, self.realpath,
                             getattr(self, '_mp_runtime_game_id', ''), files)
-                        append_snapshot(runtime_log, snapshot)
                         np2 = snapshot.get('np2', {})
+                        key_inputs = getattr(self, '_mp_key_input_evidence', None)
+                        if key_inputs and np2.get('available'):
+                            snapshot['key_input_matches'] = [
+                                item['source'] for item in key_inputs['candidates']
+                                if item.get('predicted_key') == np2.get('key')]
+                        append_snapshot(runtime_log, snapshot)
                         logging.info('[MP][RUNTIME_SNAPSHOT] pid=%s np2_available=%s '
                                      'np2_reason=%s np2_error=%s raw_game_id=%s '
                                      'rotated_game_id=%s key=%s session=%s frame=%s '
                                      'peers=%s tunnel=%s:%s tunnel_id=%s '
-                                     'ignore_source_port=%s connections=%s process_error=%s',
+                                     'ignore_source_port=%s key_input_matches=%s '
+                                     'connections=%s process_error=%s',
                                      proc.pid, np2.get('available'),
                                      np2.get('reason'), np2.get('error'),
                                      np2.get('raw_game_id'), np2.get('rotated_game_id'),
                                      np2.get('key'), np2.get('session'), np2.get('frame'),
                                      np2.get('peers'), np2.get('tunnel_ip'),
                                      np2.get('tunnel_port'), np2.get('tunnel_id'),
-                                     np2.get('ignore_source_port'), snapshot.get('connections'),
+                                     np2.get('ignore_source_port'),
+                                     snapshot.get('key_input_matches'), snapshot.get('connections'),
                                      snapshot.get('process_error'))
                         try:
                             syringe_log = os.path.join(self.realpath, 'syringe.log')

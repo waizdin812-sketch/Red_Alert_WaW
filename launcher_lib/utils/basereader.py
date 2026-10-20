@@ -508,7 +508,8 @@ class MixReader:
                    extra_vxls=None, pal_path=None, vpl_path=None,
                    azimuth=None, elevation=None, scale=None,
                    bg_color=None, ambient=None, diffuse=None,
-                   outline=None, external_palette=None, external_vpl=None):
+                   outline=None, external_palette=None, external_vpl=None,
+                   turret_rotation_deg=0.0, crop=True):
         """委托 render.vxl_render.VxlRenderer.render_vxl。"""
         from launcher_lib.utils.render.vxl_render import VxlRenderer
         return VxlRenderer.render_vxl(
@@ -522,6 +523,7 @@ class MixReader:
             bg_color=bg_color, ambient=ambient, diffuse=diffuse,
             outline=outline, external_palette=external_palette,
             external_vpl=external_vpl,
+            turret_rotation_deg=turret_rotation_deg, crop=crop,
         )
 
     def decode40(self, src: bytes, dst: bytearray):

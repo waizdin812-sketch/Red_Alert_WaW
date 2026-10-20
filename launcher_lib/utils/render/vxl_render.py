@@ -200,7 +200,8 @@ class VxlRenderer:
                    # 以下参数保留兼容性但不再使用
                    azimuth=None, elevation=None, scale=None,
                    bg_color=None, ambient=None, diffuse=None,
-                   outline=None, external_palette=None, external_vpl=None):
+                   outline=None, external_palette=None, external_vpl=None,
+                   turret_rotation_deg=0.0, crop=True):
         """将 VXL 体素模型渲染为 2D 图像
 
         完全按照官方 vxl-renderer-master (gdi.cpp / shaders.hlsl) 实现：
@@ -602,6 +603,7 @@ class VxlRenderer:
         main_limbs = vxl_result.get('limbs', [])
         for idx in _collect_limb_indices(vxl_result, limb_index):
             all_render_items.append((main_limbs[idx], idx, hva_result))
+        main_render_count = len(all_render_items)
 
         # 添加额外的 VXL 部件
         if extra_vxls:
@@ -653,6 +655,9 @@ class VxlRenderer:
         # model; rotating the model around its origin is equivalent to orbiting
         # an orthographic camera around the same center.
         world = _build_rotation_z(rotation_deg)
+        # Attached turret/barrel rotate together in model space, before the
+        # body's world rotation. Keep a shared depth buffer and HVA placement.
+        turret_rotation = _build_rotation_z(turret_rotation_deg)
         if elevation is not None:
             # 交互式查看器可自由环绕，不再把俯仰角限制在 ±75°。
             pitch = float(elevation)
@@ -766,6 +771,8 @@ class VxlRenderer:
             temp = _mat4x4_multiply(temp, base)
             if is_barrel:
                 temp = _mat4x4_multiply(temp, barrel_pitch_m)
+            if _render_idx >= main_render_count:
+                temp = _mat4x4_multiply(temp, turret_rotation)
             position_transform = _mat4x4_multiply(temp, world)
 
             # ---- 应用炮塔高度修正偏移 ----
@@ -776,6 +783,8 @@ class VxlRenderer:
 
             # normal_transform = base * world
             normal_base = _mat4x4_multiply(base, barrel_pitch_m) if is_barrel else base
+            if _render_idx >= main_render_count:
+                normal_base = _mat4x4_multiply(normal_base, turret_rotation)
             normal_transform = _mat4x4_multiply(normal_base, world)
 
             # ---- 预计算 VPL 重索引表 ----
@@ -901,7 +910,8 @@ class VxlRenderer:
         cmin = max(0, cmin - pad)
         cmax = min(W - 1, cmax + pad)
 
-        cropped = color_buffer[rmin:rmax+1, cmin:cmax+1].copy()
+        cropped = (color_buffer[rmin:rmax+1, cmin:cmax+1].copy()
+                   if crop else color_buffer.copy())
         bg_mask = np.all(cropped[:, :, :3] == [bg_r, bg_g, bg_b], axis=2)
         cropped[bg_mask, 3] = 0
 

@@ -1,0 +1,1245 @@
+Checking available disk space
+Using GetDiskFreeSpaceEx
+Free disk space is 33744 Mb
+Init Encryption Keys.
+Init_Keys - declarations
+Init_Keys - Load
+Init_Keys - Init fast key
+MaxLabelLen = 31
+Language: US
+Focus_Restore()
+Focus_Restore(): _MouseCaptured = false
+Focus gained
+Default
+Default
+Prep direct draw.
+Prep direct draw.
+SetDisplayMode: 1707x1067x16
+Default
+Default
+Default
+Default
+Checking hardware region fill capability...Checking overlapped blit capability...Display mode set
+DSurface::Create_Primary
+DSurface::AllowStretchBlits = true
+DSurface::AllowHWFill = true
+DSurface::Create_Primary - Creating surface
+CreateSurface OK
+DSurface::Create_Primary done
+Allocating new surfaces
+CompositeSurface (1539x1067) VRAM ENABLE_3D
+TileSurface (1539x1067) VRAM ENABLE_3D
+SidebarSurface (168x1067) VRAM
+HiddenSurface (1707x1067) VRAM
+AlternateSurface (1707x1067) VRAM
+Calc_Confining_Rect(0,0,1707,1067)
+Profile: CPU:26 (2419Mhz Pentium III)
+Profile: RAM:10 (2048Mb)
+Profile: VRAM:9 (16Mb)
+Profile: VRAM speed:5 (0 blits per second)
+Overall performance profile = 5
+Main_Game
+Init Game
+Bootstrap.....event mempool size = 192000
+Init Mouse
+Init CDROM
+Calling Force_CD_Available
+Init Secondary Mixfiles....
+     Initializing ThemesMD.MIX
+Init Campaigns
+Init Heaps
+Init Threads
+Reading Game Settings
+-------- Loading RA2MD.INI settings --------
+GameSpeed = 1
+Difficulty = 2
+CampDifficulty = 0
+ScrollMethod = 0
+ScrollRate = 4
+AutoScroll is ON
+DetailLevel = 2
+SideBar on RIGHT
+Sidebar Text is ON
+ActionLines are ON
+ShowHidden is OFF
+ToolTips are ON
+Resolution = 1707 X 1067
+StretchMovies is OFF
+AllowHiRes is ON
+SoundVolume = 1.000000
+VoiceVolume = 0.700000
+ScoreVolume = 0.400000
+ScoreRepeat is OFF
+ScoreShuffle is OFF
+Emulated sound card latency default = 9
+--------- Complete -------------------------------
+Init Anim System
+Init Color Remap Tables
+Creating TacticalMap
+Reading SOUNDMD.INI
+Missing sample iteschaab
+Missing sample vyrddiea
+Missing sample vyrddieb
+Missing sample icflakdia
+Missing sample icflakdib
+Missing sample icflakdic
+Missing sample vm57uata
+Missing sample vm57uatb
+Missing sample vm57uatc
+Missing sample vm57uatd
+Missing sample vm57uate
+Reading EVAMD.INI
+Reading THEMEMD.INI
+Init Bulk Data
+RadarClass::One_Time()
+Set_View_Dimensions(0,0,1539,1035)
+Deleting ZBuffer
+Allocating ZBuffer (1539x1035)
+Deleting ABuffer
+Allocating ABuffer (1539x1035)
+MessageListClass::Init(Width: 1525)
+MessageListClass::Set_Width(1531)
+Set_View_Dimensions(exit)
+Checking available disk space
+Using GetDiskFreeSpaceEx
+Free disk space is 33744 Mb
+Session one time init. UniqueID is 247ea6b9
+Init Rules
+***NO_STRING*** 'Name:INGALITE' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GAGREEN' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03E' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03N' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03S' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03W' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT02L' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT02R' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCB' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAKRMW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCP' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAMOON01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GABRNTS' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NAPU' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_A' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_B' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_C' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_D' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GAWATC' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NAWATC' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:UNITLOCK' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:' -> file:D:\ra2mdpost\AbsType.cpp line:215
+Init random number
+Seed is 020b030d
+Init Commands
+Game Init Completed.
+ExceptionReturnStack = 001AD478
+ExceptionReturnAddress = 0048CDA8
+Processing sides.
+Side 0: GDI 
+  British
+  French
+  Germans
+  Americans
+  Alliance
+  Australasia
+  Demoafrica
+  Canadians
+  Danube
+  Nordiceurope
+  Brasil
+  India
+  Mediterranean
+Side 1: Nod 
+  Russians
+  Africans
+  Confederation
+  Arabs
+  Revoeuro
+  Balkan
+  Ukraine
+  Arash
+  Caucasus
+  Asians
+  Iberia
+  Laplata
+  Siam
+  Osman
+  Communist
+Side 2: ThirdSide 
+  YuriCountry
+  YuriGuard
+  YuriMoon
+Side 3: Civilian 
+  Neutral
+Side 4: Mutant 
+  Special
+Init random number
+Seed is 0be66f37
+WinsockInterface constructed
+WinsockInterface init.
+About to call WSAStartup
+Winsock initialised OK
+Winsock version is 1.1
+Found protocol MSAFD Tcpip [UDP/IPv6], max frame size is 65527
+Found protocol MSAFD Tcpip [UDP/IP], max frame size is 65527
+Found protocol RSVP UDPv6 服务提供商, max frame size is 65527
+Found protocol RSVP UDP 服务提供商, max frame size is 65527
+Found protocol IPX, max frame size is 576
+About to open primary UDP socket
+About to bind the UDP socket to port 0
+Socket option SO_RCVBUF set OK
+Socket option SO_SNDBUF set OK
+Primary UDP Socket init complete
+IPX Manager: RetryDelta = 60
+MaxAhead is 15
+**** IPXManagerClass::Init ***
+
+----- Starting scnenario: spawnmap.ini -----
+Player Count: 2
+Reading scenario: spawnmap.ini
+Sound frame size = 43008 bytes
+Sound buffer size = 172032 bytes
+Theme::PlaySong(5) - Playing
+Scen->IsRandom = false
+Setting addresses for UDP broadcast
+Adding broadcast address 1.0.0.0
+Read_Scenario_INI - Filename is spawnmap.ini
+Clearing old scenario
+Map.Init_Clear()
+MapClass::Init_Clear entry
+FD_WRITE - No OutBuffers left - nothing to do
+MapClass::Init_Clear done
+RadarClass::Init_Clear
+RadarClass::Init_Clear done
+Logic.Init()
+CurrentObjects.Clear()
+Scen->Clear_All_Waypoints()
+Init_Campaigns()
+[Developer error] Tried to create a type with ID 'TIRE,DICE,1T,2T,3T,4T,5T,6T,7T,8T,9T' which is longer than the maximum length of 24.
+[Developer error] Tried to create a type with ID 'PIECE,DICE,1T,2T,3T,4T,5T,6T,7T,8T,9T' which is longer than the maximum length of 24.
+Multiplayer start waypoint found at cell 88,155
+Multiplayer start waypoint found at cell 108,39
+Multiplayer start waypoint found at cell 108,153
+Multiplayer start waypoint found at cell 87,39
+Multiplayer start waypoint found at cell 88,155
+Multiplayer start waypoint found at cell 108,39
+Multiplayer start waypoint found at cell 108,153
+Multiplayer start waypoint found at cell 87,39
+sendto 1.0.0.0 ; 1234
+Init theater SNOW
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Processing sides.
+Side 0: GDI 
+  British
+  French
+  Germans
+  Americans
+  Alliance
+  Australasia
+  Demoafrica
+  Canadians
+  Danube
+  Nordiceurope
+  Brasil
+  India
+  Mediterranean
+Side 1: Nod 
+  Russians
+  Africans
+  Confederation
+  Arabs
+  Revoeuro
+  Balkan
+  Ukraine
+  Arash
+  Caucasus
+  Asians
+  Iberia
+  Laplata
+  Siam
+  Osman
+  Communist
+Side 2: ThirdSide 
+  YuriCountry
+  YuriGuard
+  YuriMoon
+Side 3: Civilian 
+  Neutral
+Side 4: Mutant 
+  Special
+[Developer error] Tried to create a type with ID 'TIRE,DICE,1T,2T,3T,4T,5T,6T,7T,8T,9T' which is longer than the maximum length of 24.
+[Developer error] Tried to create a type with ID 'PIECE,DICE,1T,2T,3T,4T,5T,6T,7T,8T,9T' which is longer than the maximum length of 24.
+***NO_STRING*** 'Name:Chrono2' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'TestSpecial1' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'TestSpecial2' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:INGALITE' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GAGREEN' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03E' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03N' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03S' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03W' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT02L' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT02R' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCB' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAKRMW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCP' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAMOON01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GABRNTS' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NAPU' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_A' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_B' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_C' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_D' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GAWATC' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NAWATC' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:UNITLOCK' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:ARTIZY' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:KKFB' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:ZZZ' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:ZZZ' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:TRFF01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:TRFF01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:TRFF01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:TRFF01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCB' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAKRMW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCP' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GDI' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:Nod' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:ThirdSide' -> file:D:\ra2mdpost\AbsType.cpp line:215
+sendto 1.0.0.0 ; 1234
+Processing sides.
+***NO_STRING*** 'Name:GDI' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:Nod' -> file:D:\ra2mdpost\AbsType.cpp line:215
+sendto 1.0.0.0 ; 1234
+Preparing Mixfiles for Side 01.
+     Initilizing SIDEC02MD.MIX
+     Initilizing SIDEC02.MIX
+     Initilizing SIDENC02.MIX
+RadarClass::Init_For_House()
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+MapClass::Init_Clear entry
+MapClass::Init_Clear done
+RadarClass::Init_Clear
+RadarClass::Init_Clear done
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Loaded 265 isometric tiles consuming 2005 Kb
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Multiplayer start waypoint found at cell 88,155
+Multiplayer start waypoint found at cell 108,39
+Multiplayer start waypoint found at cell 108,153
+Multiplayer start waypoint found at cell 87,39
+Finished unit generation. Random number is 10250
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+MessageListClass::Init(Width: 1525)
+sendto 1.0.0.0 ; 1234
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Default
+Default
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Player yinyi failed to make it into the game. Dropping yinyi
+Squad 1 = 
+Squad 2 = 
+     Releasing NEUTRAL.MIX
+     Releasing NTRLMD.MIX
+SoundVolume = 1.000000
+VoiceVolume = 0.700000
+ScoreVolume = 0.400000
+ScoreRepeat is OFF
+ScoreShuffle is OFF
+Theme::Stop(5) - Fading
+Entering Create_Connections
+Player 0, Name: C, ID 0
+House[0] IP = 0  Clan=0
+Session.ViaPacketRouter = false
+Leaving Create_Connections
+Tooltips are on.
+Capture_Mouse()
+Theme::QueueSong(-3)
+Sent FrameSync only packet
+sendto 1.0.0.0 ; 1234
+Generate_Real_Timing_Event
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+MPlayer_Defeated: frame 1, house id 1, MapIsClear set to true
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+MPlayer_Defeated() - Opponent yinyi has been defeated
+MPlayer_Defeated() - Alive = 3, Humans = 1
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Response time = 24
+[Spawner] NewRetryDelta = 11069888, NewRetryTimeout = 207, FrameSendRate = 2, CurentLatencyLevel = 0
+IPX Manager: RetryDelta = 34
+MaxAhead is 12
+Send_Packets - created packet with 1 commands on frame 128
+Send_Packets - added total of 1 commands on frame 128
+Frame 128, my sent = 1
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 243
+Send_Packets - created packet with 1 commands on frame 244
+Send_Packets - added total of 1 commands on frame 244
+Frame 244, my sent = 2
+Response time = 24
+[Spawner] NewRetryDelta = 11069888, NewRetryTimeout = 207, FrameSendRate = 2, CurentLatencyLevel = 0
+IPX Manager: RetryDelta = 34
+MaxAhead is 12
+Generate_Real_Timing_Event
+Response time = 24
+[Spawner] NewRetryDelta = 10, NewRetryTimeout = 120, FrameSendRate = 2, CurentLatencyLevel = 0
+IPX Manager: RetryDelta = 10
+MaxAhead is 12
+Send_Packets - created packet with 2 commands on frame 256
+Send_Packets - added total of 2 commands on frame 256
+Frame 256, my sent = 4
+[Spawner] Player CC, Loss mode (1, 0) Frame = 256
+Generate_Real_Timing_Event
+Sending precalculated network timings on frame 0
+Send_Packets - created packet with 1 commands on frame 258
+Send_Packets - added total of 1 commands on frame 258
+Frame 258, my sent = 5
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 274
+Send_Packets - created packet with 1 commands on frame 274
+Send_Packets - added total of 1 commands on frame 274
+Frame 274, my sent = 6
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 305
+Send_Packets - created packet with 1 commands on frame 305
+Send_Packets - added total of 1 commands on frame 305
+Frame 305, my sent = 7
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 336
+Send_Packets - created packet with 1 commands on frame 336
+Send_Packets - added total of 1 commands on frame 336
+Frame 336, my sent = 8
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 367
+Send_Packets - created packet with 1 commands on frame 367
+Send_Packets - added total of 1 commands on frame 367
+Frame 367, my sent = 9
+Response time = 1
+[Spawner] NewRetryDelta = 11069888, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 11
+MaxAhead is 4
+Send_Packets - created packet with 1 commands on frame 384
+Send_Packets - added total of 1 commands on frame 384
+Frame 384, my sent = 10
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 398
+Send_Packets - created packet with 1 commands on frame 398
+Send_Packets - added total of 1 commands on frame 398
+Frame 398, my sent = 11
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 429
+Send_Packets - created packet with 1 commands on frame 429
+Send_Packets - added total of 1 commands on frame 429
+Frame 429, my sent = 12
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 460
+Send_Packets - created packet with 1 commands on frame 460
+Send_Packets - added total of 1 commands on frame 460
+Frame 460, my sent = 13
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 491
+Send_Packets - created packet with 1 commands on frame 491
+Send_Packets - added total of 1 commands on frame 491
+Frame 491, my sent = 14
+Response time = 1
+[Spawner] NewRetryDelta = 11069888, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 11
+MaxAhead is 4
+Generate_Real_Timing_Event
+Response time = 1
+[Spawner] NewRetryDelta = 10, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 10
+MaxAhead is 4
+Send_Packets - created packet with 2 commands on frame 512
+Send_Packets - added total of 2 commands on frame 512
+Frame 512, my sent = 16
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 522
+Send_Packets - created packet with 1 commands on frame 522
+Send_Packets - added total of 1 commands on frame 522
+Frame 522, my sent = 17
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 553
+Send_Packets - created packet with 1 commands on frame 553
+Send_Packets - added total of 1 commands on frame 553
+Frame 553, my sent = 18
+Create_One_Of...
+Creating a new team named 'Soviet Capture Anything'.
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 584
+Send_Packets - created packet with 1 commands on frame 584
+Send_Packets - added total of 1 commands on frame 584
+Frame 584, my sent = 19
+Create_One_Of...
+Creating a new team named 'soviet engineer rush'.
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 615
+Send_Packets - created packet with 1 commands on frame 615
+Send_Packets - added total of 1 commands on frame 615
+Frame 615, my sent = 20
+Response time = 1
+[Spawner] NewRetryDelta = 11069888, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 11
+MaxAhead is 4
+Send_Packets - created packet with 1 commands on frame 640
+Send_Packets - added total of 1 commands on frame 640
+Frame 640, my sent = 21
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 646
+Send_Packets - created packet with 1 commands on frame 646
+Send_Packets - added total of 1 commands on frame 646
+Frame 646, my sent = 22
+Create_One_Of...
+Creating a new team named 'soviet ivan'.
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 677
+Send_Packets - created packet with 1 commands on frame 677
+Send_Packets - added total of 1 commands on frame 677
+Frame 677, my sent = 23
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 708
+Send_Packets - created packet with 1 commands on frame 708
+Send_Packets - added total of 1 commands on frame 708
+Frame 708, my sent = 24
+Create_One_Of...
+Creating a new team named 'soviet ivan'.
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 739
+Send_Packets - created packet with 1 commands on frame 739
+Send_Packets - added total of 1 commands on frame 739
+Frame 739, my sent = 25
+Create_One_Of...
+Creating a new team named 'Soviet Capture Anything'.
+Response time = 1
+[Spawner] NewRetryDelta = 11069888, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 11
+MaxAhead is 4
+Generate_Real_Timing_Event
+Response time = 1
+[Spawner] NewRetryDelta = 10, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 10
+MaxAhead is 4
+Send_Packets - created packet with 2 commands on frame 768
+Send_Packets - added total of 2 commands on frame 768
+Frame 768, my sent = 27
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 770
+Send_Packets - created packet with 1 commands on frame 770
+Send_Packets - added total of 1 commands on frame 770
+Frame 770, my sent = 28
+Create_One_Of...
+Creating a new team named 'Russia Infantry Defenses'.
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 801
+Send_Packets - created packet with 1 commands on frame 801
+Send_Packets - added total of 1 commands on frame 801
+Frame 801, my sent = 29
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 832
+Send_Packets - created packet with 1 commands on frame 832
+Send_Packets - added total of 1 commands on frame 832
+Frame 832, my sent = 30
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 863
+Send_Packets - created packet with 1 commands on frame 863
+Send_Packets - added total of 1 commands on frame 863
+Frame 863, my sent = 31
+Create_One_Of...
+Creating a new team named 'Russia engineer rush'.
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 894
+Send_Packets - created packet with 1 commands on frame 894
+Send_Packets - added total of 1 commands on frame 894
+Frame 894, my sent = 32
+Response time = 1
+[Spawner] NewRetryDelta = 11069888, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 11
+MaxAhead is 4
+Send_Packets - created packet with 1 commands on frame 896
+Send_Packets - added total of 1 commands on frame 896
+Frame 896, my sent = 33
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 925
+Send_Packets - created packet with 1 commands on frame 925
+Send_Packets - added total of 1 commands on frame 925
+Frame 925, my sent = 34
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 956
+Send_Packets - created packet with 1 commands on frame 956
+Send_Packets - added total of 1 commands on frame 956
+Frame 956, my sent = 35
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 987
+Send_Packets - created packet with 1 commands on frame 987
+Send_Packets - added total of 1 commands on frame 987
+Frame 987, my sent = 36
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1018
+Send_Packets - created packet with 1 commands on frame 1018
+Send_Packets - added total of 1 commands on frame 1018
+Frame 1018, my sent = 37
+Response time = 1
+[Spawner] NewRetryDelta = 11069888, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 11
+MaxAhead is 4
+Generate_Real_Timing_Event
+Response time = 1
+[Spawner] NewRetryDelta = 10, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 10
+MaxAhead is 4
+Send_Packets - created packet with 2 commands on frame 1024
+Send_Packets - added total of 2 commands on frame 1024
+Frame 1024, my sent = 39
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1049
+Send_Packets - created packet with 1 commands on frame 1049
+Send_Packets - added total of 1 commands on frame 1049
+Frame 1049, my sent = 40
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1080
+Send_Packets - created packet with 1 commands on frame 1080
+Send_Packets - added total of 1 commands on frame 1080
+Frame 1080, my sent = 41
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1111
+Send_Packets - created packet with 1 commands on frame 1111
+Send_Packets - added total of 1 commands on frame 1111
+Frame 1111, my sent = 42
+Create_One_Of...
+Creating a new team named 'soviet ivan'.
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1142
+Send_Packets - created packet with 1 commands on frame 1142
+Send_Packets - added total of 1 commands on frame 1142
+Frame 1142, my sent = 43
+Response time = 1
+[Spawner] NewRetryDelta = 11069888, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 11
+MaxAhead is 4
+Send_Packets - created packet with 1 commands on frame 1152
+Send_Packets - added total of 1 commands on frame 1152
+Frame 1152, my sent = 44
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1173
+Send_Packets - created packet with 1 commands on frame 1173
+Send_Packets - added total of 1 commands on frame 1173
+Frame 1173, my sent = 45
+Create_One_Of...
+Creating a new team named 'soviet ivan'.
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1204
+Send_Packets - created packet with 1 commands on frame 1204
+Send_Packets - added total of 1 commands on frame 1204
+Frame 1204, my sent = 46
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1235
+Send_Packets - created packet with 1 commands on frame 1235
+Send_Packets - added total of 1 commands on frame 1235
+Frame 1235, my sent = 47
+Create_One_Of...
+Creating a new team named 'Soviet Capture Anything'.
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1266
+Send_Packets - created packet with 1 commands on frame 1266
+Send_Packets - added total of 1 commands on frame 1266
+Frame 1266, my sent = 48
+Create_One_Of...
+Creating a new team named 'soviet engineer rush'.
+Response time = 1
+[Spawner] NewRetryDelta = 11069888, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 11
+MaxAhead is 4
+Generate_Real_Timing_Event
+Response time = 1
+[Spawner] NewRetryDelta = 10, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 10
+MaxAhead is 4
+Send_Packets - created packet with 2 commands on frame 1280
+Send_Packets - added total of 2 commands on frame 1280
+Frame 1280, my sent = 50
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1297
+Send_Packets - created packet with 1 commands on frame 1297
+Send_Packets - added total of 1 commands on frame 1297
+Frame 1297, my sent = 51
+Create_One_Of...
+Creating a new team named 'Russia engineer rush'.
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1328
+Send_Packets - created packet with 1 commands on frame 1328
+Send_Packets - added total of 1 commands on frame 1328
+Frame 1328, my sent = 52
+Create_One_Of...
+Creating a new team named 'Soviet Capture Anything'.
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1359
+Send_Packets - created packet with 1 commands on frame 1359
+Send_Packets - added total of 1 commands on frame 1359
+Frame 1359, my sent = 53
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1390
+Send_Packets - created packet with 1 commands on frame 1390
+Send_Packets - added total of 1 commands on frame 1390
+Frame 1390, my sent = 54
+Response time = 1
+[Spawner] NewRetryDelta = 11069888, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 11
+MaxAhead is 4
+Send_Packets - created packet with 1 commands on frame 1408
+Send_Packets - added total of 1 commands on frame 1408
+Frame 1408, my sent = 55
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1421
+Send_Packets - created packet with 1 commands on frame 1421
+Send_Packets - added total of 1 commands on frame 1421
+Frame 1421, my sent = 56
+Create_One_Of...
+Creating a new team named 'Soviet PowerAI Dog'.
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1452
+Send_Packets - created packet with 1 commands on frame 1452
+Send_Packets - added total of 1 commands on frame 1452
+Frame 1452, my sent = 57
+Create_One_Of...
+Creating a new team named 'Russia Infantry Defenses'.
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1483
+Send_Packets - created packet with 1 commands on frame 1483
+Send_Packets - added total of 1 commands on frame 1483
+Frame 1483, my sent = 58
+Default
+Default
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1514
+Send_Packets - created packet with 1 commands on frame 1514
+Send_Packets - added total of 1 commands on frame 1514
+Frame 1514, my sent = 59
+Response time = 1
+[Spawner] NewRetryDelta = 11069888, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 11
+MaxAhead is 4
+Generate_Real_Timing_Event
+Response time = 1
+[Spawner] NewRetryDelta = 10, NewRetryTimeout = 120, FrameSendRate = 1, CurentLatencyLevel = 1
+IPX Manager: RetryDelta = 10
+MaxAhead is 4
+Send_Packets - created packet with 2 commands on frame 1536
+Send_Packets - added total of 2 commands on frame 1536
+Frame 1536, my sent = 61
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1545
+Send_Packets - created packet with 1 commands on frame 1545
+Send_Packets - added total of 1 commands on frame 1545
+Frame 1545, my sent = 62
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1576
+Send_Packets - created packet with 1 commands on frame 1576
+Send_Packets - added total of 1 commands on frame 1576
+Frame 1576, my sent = 63
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Tooltips are off.
+Release_Mouse()
+Default
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1607
+Send_Packets - created packet with 1 commands on frame 1607
+Send_Packets - added total of 1 commands on frame 1607
+Frame 1607, my sent = 64
+Default
+Default
+[Spawner] Player 0 sending response time of 1, LatencyMode = 1, Frame = 1638
+Send_Packets - created packet with 1 commands on frame 1638
+Send_Packets - added total of 1 commands on frame 1638
+Frame 1638, my sent = 65
+Default
+Adding event EXIT
+Capture_Mouse()
+Resume ElapsedTimer = 2100
+Tooltips are on.
+Send_Packets - created packet with 1 commands on frame 1644
+Send_Packets - added total of 1 commands on frame 1644
+Frame 1644, my sent = 66
+Processing EXIT event on frame 1648
+Tooltips are off.
+Release_Mouse()
+Disconnect_Gracefully
+     Releasing NEUTRAL.MIX
+     Releasing NTRLMD.MIX
+Game loop finished. Average FPS = 46
+     Releasing NEUTRAL.MIX
+     Releasing NTRLMD.MIX
+COPYPROTECTION - Shutdown
+MessageListClass::Init(Width: 632)
