@@ -720,8 +720,17 @@ class DesktopWindow(QMainWindow):
                 # animation.  Keep this independent from the unit sprite so a
                 # vehicle never fades into a ghost frame.
                 kind = self.store.heroes.get(event.get('unit_id'), {}).get('kind', 'infantry')
-                names = (['vehdeath', 'vehdeath2', 'vehdeath3', 'vehdeath4', 'vehdeath5']
-                         if kind == 'vehicle' else ['infdeath', 'infdeath2', 'infdeath3'])
+                # These are the actual animation aliases shipped in
+                # artmd.ini.  The old vehdeath/infdeath names do not exist in
+                # RA2 and therefore silently fell back to a drawn circle.
+                candidates = (['vtexplod', 'vtexplod2', 'vtexplode', 'explolrg']
+                              if kind == 'vehicle' else
+                              ['gendeath', 'death_a', 'death_b', 'death_c'])
+                names = [name for name in candidates
+                         if name in self.store.art and self.store.read(
+                             self.store.art[name].get('image', name) + '.shp')]
+                if not names:
+                    names = ['explosml']
                 death_event = dict(event, type='impact', tx=event['x'], ty=event['y'],
                                    damage=100, weapon={'explosion': names})
                 effect = WeaponEffect(death_event, self.sprites)
