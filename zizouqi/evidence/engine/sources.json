@@ -1,0 +1,14 @@
+{
+  "rulesmd.ini": {
+    "source": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\rulesmd.ini",
+    "sha256": "4f1b8e7e10d33330cf0c6d68e74fbe8ce029ae01623f02505f4a7d397581757f"
+  },
+  "artmd.ini": {
+    "source": "expandmd99.mix",
+    "sha256": "34c75f3cbc5c1fe7e530b667e8b333df29bbfb4647db328a951a2b67da816f46"
+  },
+  "ra2md.csf": {
+    "source": "langmd.mix",
+    "sha256": "95e02c52774480933cf33506a69b13e8b1d825aaa4e4b8f1fbc7e6ad28559537"
+  }
+}

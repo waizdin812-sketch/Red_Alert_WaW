@@ -1,0 +1,85 @@
+{
+  "scope": "Current flat-board rendering using real INI/VXL/SHP and live muzzle events; cross marks event projection; not original-game screenshot equivalence",
+  "records": [
+    {
+      "body_angle": 16384,
+      "turret_angle": 0,
+      "muzzle": [
+        1536,
+        1386,
+        100
+      ],
+      "weapon": "105mm"
+    },
+    {
+      "body_angle": 16384,
+      "turret_angle": 8191,
+      "muzzle": [
+        1642,
+        1430,
+        100
+      ],
+      "weapon": "105mm"
+    },
+    {
+      "body_angle": 16384,
+      "turret_angle": 16384,
+      "muzzle": [
+        1686,
+        1536,
+        100
+      ],
+      "weapon": "105mm"
+    },
+    {
+      "body_angle": 16384,
+      "turret_angle": 24576,
+      "muzzle": [
+        1642,
+        1641,
+        100
+      ],
+      "weapon": "105mm"
+    },
+    {
+      "body_angle": 16384,
+      "turret_angle": 32768,
+      "muzzle": [
+        1536,
+        1685,
+        100
+      ],
+      "weapon": "105mm"
+    },
+    {
+      "body_angle": 16384,
+      "turret_angle": 40960,
+      "muzzle": [
+        1431,
+        1642,
+        100
+      ],
+      "weapon": "105mm"
+    },
+    {
+      "body_angle": 16384,
+      "turret_angle": 49152,
+      "muzzle": [
+        1387,
+        1536,
+        100
+      ],
+      "weapon": "105mm"
+    },
+    {
+      "body_angle": 16384,
+      "turret_angle": 57344,
+      "muzzle": [
+        1430,
+        1431,
+        100
+      ],
+      "weapon": "105mm"
+    }
+  ]
+}

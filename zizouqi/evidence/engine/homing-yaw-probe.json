@@ -1,0 +1,10214 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "fpu_control_word": "0xE7F",
+  "scope": "Original guidance yaw and XY velocity reconstruction with actual atan2 and angular helpers; velocity, target delta and raw turn step supplied; excludes pitch and map queries",
+  "instructions": [
+    {
+      "address": "0x5b2493",
+      "bytes": "8b5604",
+      "instruction": "mov edx, dword ptr [esi + 4]"
+    },
+    {
+      "address": "0x5b2496",
+      "bytes": "8b06",
+      "instruction": "mov eax, dword ptr [esi]"
+    },
+    {
+      "address": "0x5b2498",
+      "bytes": "dd4608",
+      "instruction": "fld qword ptr [esi + 8]"
+    },
+    {
+      "address": "0x5b249b",
+      "bytes": "52",
+      "instruction": "push edx"
+    },
+    {
+      "address": "0x5b249c",
+      "bytes": "50",
+      "instruction": "push eax"
+    },
+    {
+      "address": "0x5b249d",
+      "bytes": "83ec08",
+      "instruction": "sub esp, 8"
+    },
+    {
+      "address": "0x5b24a0",
+      "bytes": "d9e0",
+      "instruction": "fchs "
+    },
+    {
+      "address": "0x5b24a2",
+      "bytes": "dd1c24",
+      "instruction": "fstp qword ptr [esp]"
+    },
+    {
+      "address": "0x5b24a5",
+      "bytes": "e88689f1ff",
+      "instruction": "call 0x4cae30"
+    },
+    {
+      "address": "0x5b24aa",
+      "bytes": "dc2520287e00",
+      "instruction": "fsub qword ptr [0x7e2820]"
+    },
+    {
+      "address": "0x5b24b0",
+      "bytes": "83c410",
+      "instruction": "add esp, 0x10"
+    },
+    {
+      "address": "0x5b24b3",
+      "bytes": "dc0d18287e00",
+      "instruction": "fmul qword ptr [0x7e2818]"
+    },
+    {
+      "address": "0x5b24b9",
+      "bytes": "e8423a2100",
+      "instruction": "call 0x7c5f00"
+    },
+    {
+      "address": "0x5b24be",
+      "bytes": "8b942484000000",
+      "instruction": "mov edx, dword ptr [esp + 0x84]"
+    },
+    {
+      "address": "0x5b24c5",
+      "bytes": "6689442434",
+      "instruction": "mov word ptr [esp + 0x34], ax"
+    },
+    {
+      "address": "0x5b24ca",
+      "bytes": "8b842480000000",
+      "instruction": "mov eax, dword ptr [esp + 0x80]"
+    },
+    {
+      "address": "0x5b24d1",
+      "bytes": "8b4c2434",
+      "instruction": "mov ecx, dword ptr [esp + 0x34]"
+    },
+    {
+      "address": "0x5b24d5",
+      "bytes": "dd842488000000",
+      "instruction": "fld qword ptr [esp + 0x88]"
+    },
+    {
+      "address": "0x5b24dc",
+      "bytes": "52",
+      "instruction": "push edx"
+    },
+    {
+      "address": "0x5b24dd",
+      "bytes": "50",
+      "instruction": "push eax"
+    },
+    {
+      "address": "0x5b24de",
+      "bytes": "83ec08",
+      "instruction": "sub esp, 8"
+    },
+    {
+      "address": "0x5b24e1",
+      "bytes": "894c2424",
+      "instruction": "mov dword ptr [esp + 0x24], ecx"
+    },
+    {
+      "address": "0x5b24e5",
+      "bytes": "d9e0",
+      "instruction": "fchs "
+    },
+    {
+      "address": "0x5b24e7",
+      "bytes": "dd1c24",
+      "instruction": "fstp qword ptr [esp]"
+    },
+    {
+      "address": "0x5b24ea",
+      "bytes": "e84189f1ff",
+      "instruction": "call 0x4cae30"
+    },
+    {
+      "address": "0x5b24ef",
+      "bytes": "dc2520287e00",
+      "instruction": "fsub qword ptr [0x7e2820]"
+    },
+    {
+      "address": "0x5b24f5",
+      "bytes": "83c410",
+      "instruction": "add esp, 0x10"
+    },
+    {
+      "address": "0x5b24f8",
+      "bytes": "dc0d18287e00",
+      "instruction": "fmul qword ptr [0x7e2818]"
+    },
+    {
+      "address": "0x5b24fe",
+      "bytes": "e8fd392100",
+      "instruction": "call 0x7c5f00"
+    },
+    {
+      "address": "0x5b2503",
+      "bytes": "8b7d0c",
+      "instruction": "mov edi, dword ptr [ebp + 0xc]"
+    },
+    {
+      "address": "0x5b2506",
+      "bytes": "8d4c2418",
+      "instruction": "lea ecx, [esp + 0x18]"
+    },
+    {
+      "address": "0x5b250a",
+      "bytes": "57",
+      "instruction": "push edi"
+    },
+    {
+      "address": "0x5b250b",
+      "bytes": "51",
+      "instruction": "push ecx"
+    },
+    {
+      "address": "0x5b250c",
+      "bytes": "8d4c241c",
+      "instruction": "lea ecx, [esp + 0x1c]"
+    },
+    {
+      "address": "0x5b2510",
+      "bytes": "6689442420",
+      "instruction": "mov word ptr [esp + 0x20], ax"
+    },
+    {
+      "address": "0x5b2515",
+      "bytes": "e876040000",
+      "instruction": "call 0x5b2990"
+    },
+    {
+      "address": "0x5b251a",
+      "bytes": "84c0",
+      "instruction": "test al, al"
+    },
+    {
+      "address": "0x5b251c",
+      "bytes": "740c",
+      "instruction": "je 0x5b252a"
+    },
+    {
+      "address": "0x5b251e",
+      "bytes": "668b542418",
+      "instruction": "mov dx, word ptr [esp + 0x18]"
+    },
+    {
+      "address": "0x5b2523",
+      "bytes": "6689542414",
+      "instruction": "mov word ptr [esp + 0x14], dx"
+    },
+    {
+      "address": "0x5b2528",
+      "bytes": "eb2b",
+      "instruction": "jmp 0x5b2555"
+    },
+    {
+      "address": "0x5b252a",
+      "bytes": "8d442414",
+      "instruction": "lea eax, [esp + 0x14]"
+    },
+    {
+      "address": "0x5b252e",
+      "bytes": "8d4c2434",
+      "instruction": "lea ecx, [esp + 0x34]"
+    },
+    {
+      "address": "0x5b2532",
+      "bytes": "50",
+      "instruction": "push eax"
+    },
+    {
+      "address": "0x5b2533",
+      "bytes": "51",
+      "instruction": "push ecx"
+    },
+    {
+      "address": "0x5b2534",
+      "bytes": "8d4c2420",
+      "instruction": "lea ecx, [esp + 0x20]"
+    },
+    {
+      "address": "0x5b2538",
+      "bytes": "e813040000",
+      "instruction": "call 0x5b2950"
+    },
+    {
+      "address": "0x5b253d",
+      "bytes": "66833800",
+      "instruction": "cmp word ptr [eax], 0"
+    },
+    {
+      "address": "0x5b2541",
+      "bytes": "7d0a",
+      "instruction": "jge 0x5b254d"
+    },
+    {
+      "address": "0x5b2543",
+      "bytes": "668b17",
+      "instruction": "mov dx, word ptr [edi]"
+    },
+    {
+      "address": "0x5b2546",
+      "bytes": "6629542414",
+      "instruction": "sub word ptr [esp + 0x14], dx"
+    },
+    {
+      "address": "0x5b254b",
+      "bytes": "eb08",
+      "instruction": "jmp 0x5b2555"
+    },
+    {
+      "address": "0x5b254d",
+      "bytes": "668b07",
+      "instruction": "mov ax, word ptr [edi]"
+    },
+    {
+      "address": "0x5b2550",
+      "bytes": "6601442414",
+      "instruction": "add word ptr [esp + 0x14], ax"
+    },
+    {
+      "address": "0x5b2555",
+      "bytes": "8bce",
+      "instruction": "mov ecx, esi"
+    },
+    {
+      "address": "0x5b2557",
+      "bytes": "e8049fe6ff",
+      "instruction": "call 0x41c460"
+    },
+    {
+      "address": "0x5b255c",
+      "bytes": "8bce",
+      "instruction": "mov ecx, esi"
+    },
+    {
+      "address": "0x5b255e",
+      "bytes": "e8cd9ee6ff",
+      "instruction": "call 0x41c430"
+    },
+    {
+      "address": "0x5b2563",
+      "bytes": "0fbf4c2414",
+      "instruction": "movsx ecx, word ptr [esp + 0x14]"
+    },
+    {
+      "address": "0x5b2568",
+      "bytes": "dd5c2418",
+      "instruction": "fstp qword ptr [esp + 0x18]"
+    },
+    {
+      "address": "0x5b256c",
+      "bytes": "81e9ff3f0000",
+      "instruction": "sub ecx, 0x3fff"
+    },
+    {
+      "address": "0x5b2572",
+      "bytes": "83ec08",
+      "instruction": "sub esp, 8"
+    },
+    {
+      "address": "0x5b2575",
+      "bytes": "894c243c",
+      "instruction": "mov dword ptr [esp + 0x3c], ecx"
+    },
+    {
+      "address": "0x5b2579",
+      "bytes": "db44243c",
+      "instruction": "fild dword ptr [esp + 0x3c]"
+    },
+    {
+      "address": "0x5b257d",
+      "bytes": "dc0d10287e00",
+      "instruction": "fmul qword ptr [0x7e2810]"
+    },
+    {
+      "address": "0x5b2583",
+      "bytes": "dd1c24",
+      "instruction": "fstp qword ptr [esp]"
+    },
+    {
+      "address": "0x5b2586",
+      "bytes": "e87587f1ff",
+      "instruction": "call 0x4cad00"
+    },
+    {
+      "address": "0x5b258b",
+      "bytes": "dc4c2420",
+      "instruction": "fmul qword ptr [esp + 0x20]"
+    },
+    {
+      "address": "0x5b258f",
+      "bytes": "0fbf54241c",
+      "instruction": "movsx edx, word ptr [esp + 0x1c]"
+    },
+    {
+      "address": "0x5b2594",
+      "bytes": "dd1e",
+      "instruction": "fstp qword ptr [esi]"
+    },
+    {
+      "address": "0x5b2596",
+      "bytes": "81eaff3f0000",
+      "instruction": "sub edx, 0x3fff"
+    },
+    {
+      "address": "0x5b259c",
+      "bytes": "8954243c",
+      "instruction": "mov dword ptr [esp + 0x3c], edx"
+    },
+    {
+      "address": "0x5b25a0",
+      "bytes": "db44243c",
+      "instruction": "fild dword ptr [esp + 0x3c]"
+    },
+    {
+      "address": "0x5b25a4",
+      "bytes": "dc0d10287e00",
+      "instruction": "fmul qword ptr [0x7e2810]"
+    },
+    {
+      "address": "0x5b25aa",
+      "bytes": "dd1c24",
+      "instruction": "fstp qword ptr [esp]"
+    },
+    {
+      "address": "0x5b25ad",
+      "bytes": "e8fe86f1ff",
+      "instruction": "call 0x4cacb0"
+    },
+    {
+      "address": "0x5b25b2",
+      "bytes": "dc4c2420",
+      "instruction": "fmul qword ptr [esp + 0x20]"
+    },
+    {
+      "address": "0x5b25b6",
+      "bytes": "83c408",
+      "instruction": "add esp, 8"
+    },
+    {
+      "address": "0x5b25b9",
+      "bytes": "8bce",
+      "instruction": "mov ecx, esi"
+    },
+    {
+      "address": "0x5b25bb",
+      "bytes": "d9e0",
+      "instruction": "fchs "
+    },
+    {
+      "address": "0x5b25bd",
+      "bytes": "dd5e08",
+      "instruction": "fstp qword ptr [esi + 8]"
+    }
+  ],
+  "cases": [
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 16384,
+      "expected": 16384,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 16639,
+      "expected": 16639,
+      "actual_velocity": [
+        0.99969881772995,
+        0.024541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        0.99969881772995,
+        0.024541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 18431,
+      "expected": 18431,
+      "actual_velocity": [
+        0.9807852506637573,
+        0.19509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        0.9807852506637573,
+        0.19509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 24575,
+      "expected": 24575,
+      "actual_velocity": [
+        0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 16382,
+      "expected": 16382,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 16382,
+      "expected": 16382,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 16127,
+      "expected": 16127,
+      "actual_velocity": [
+        0.99969881772995,
+        -0.024541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        0.99969881772995,
+        -0.024541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 14335,
+      "expected": 14335,
+      "actual_velocity": [
+        0.9807852506637573,
+        -0.19509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        0.9807852506637573,
+        -0.19509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 8191,
+      "expected": 8191,
+      "actual_velocity": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 16384,
+      "expected": 16384,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 16382,
+      "expected": 16382,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 16127,
+      "expected": 16127,
+      "actual_velocity": [
+        0.99969881772995,
+        -0.024541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        0.99969881772995,
+        -0.024541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 14335,
+      "expected": 14335,
+      "actual_velocity": [
+        0.9807852506637573,
+        -0.19509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        0.9807852506637573,
+        -0.19509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 8191,
+      "expected": 8191,
+      "actual_velocity": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 16384,
+      "expected": 16384,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 0,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 1,
+      "actual": 16382,
+      "expected": 16382,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 256,
+      "actual": 16127,
+      "expected": 16127,
+      "actual_velocity": [
+        0.99969881772995,
+        -0.024541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        0.99969881772995,
+        -0.024541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 2048,
+      "actual": 14335,
+      "expected": 14335,
+      "actual_velocity": [
+        0.9807852506637573,
+        -0.19509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        0.9807852506637573,
+        -0.19509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 8192,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ],
+      "expected_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 32767,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ],
+      "expected_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 32768,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ],
+      "expected_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 65535,
+      "actual": 16384,
+      "expected": 16384,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 0,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 1,
+      "actual": 16384,
+      "expected": 16384,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 256,
+      "actual": 16639,
+      "expected": 16639,
+      "actual_velocity": [
+        0.99969881772995,
+        0.024541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        0.99969881772995,
+        0.024541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 2048,
+      "actual": 18431,
+      "expected": 18431,
+      "actual_velocity": [
+        0.9807852506637573,
+        0.19509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        0.9807852506637573,
+        0.19509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 8192,
+      "actual": 24575,
+      "expected": 24575,
+      "actual_velocity": [
+        0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 32767,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 32768,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 65535,
+      "actual": 16382,
+      "expected": 16382,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 32766,
+      "expected": 32766,
+      "actual_velocity": [
+        0.0015339801320806146,
+        0.9999988079071045,
+        0.0
+      ],
+      "expected_velocity": [
+        0.0015339801320806146,
+        0.9999988079071045,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 32511,
+      "expected": 32511,
+      "actual_velocity": [
+        0.024541227146983147,
+        0.99969881772995,
+        0.0
+      ],
+      "expected_velocity": [
+        0.024541227146983147,
+        0.99969881772995,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 30719,
+      "expected": 30719,
+      "actual_velocity": [
+        0.19509030878543854,
+        0.9807852506637573,
+        0.0
+      ],
+      "expected_velocity": [
+        0.19509030878543854,
+        0.9807852506637573,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 24575,
+      "expected": 24575,
+      "actual_velocity": [
+        0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 32768,
+      "expected": 32768,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 32768,
+      "expected": 32768,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 33023,
+      "expected": 33023,
+      "actual_velocity": [
+        -0.024541227146983147,
+        0.99969881772995,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.024541227146983147,
+        0.99969881772995,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 34815,
+      "expected": 34815,
+      "actual_velocity": [
+        -0.19509030878543854,
+        0.9807852506637573,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.19509030878543854,
+        0.9807852506637573,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 40959,
+      "expected": 40959,
+      "actual_velocity": [
+        -0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 32766,
+      "expected": 32766,
+      "actual_velocity": [
+        0.0015339801320806146,
+        0.9999988079071045,
+        0.0
+      ],
+      "expected_velocity": [
+        0.0015339801320806146,
+        0.9999988079071045,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 32766,
+      "expected": 32766,
+      "actual_velocity": [
+        0.0015339801320806146,
+        0.9999988079071045,
+        0.0
+      ],
+      "expected_velocity": [
+        0.0015339801320806146,
+        0.9999988079071045,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 32511,
+      "expected": 32511,
+      "actual_velocity": [
+        0.024541227146983147,
+        0.99969881772995,
+        0.0
+      ],
+      "expected_velocity": [
+        0.024541227146983147,
+        0.99969881772995,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 30719,
+      "expected": 30719,
+      "actual_velocity": [
+        0.19509030878543854,
+        0.9807852506637573,
+        0.0
+      ],
+      "expected_velocity": [
+        0.19509030878543854,
+        0.9807852506637573,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 24575,
+      "expected": 24575,
+      "actual_velocity": [
+        0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 32768,
+      "expected": 32768,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 0,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 1,
+      "actual": 32766,
+      "expected": 32766,
+      "actual_velocity": [
+        0.0015339801320806146,
+        0.9999988079071045,
+        0.0
+      ],
+      "expected_velocity": [
+        0.0015339801320806146,
+        0.9999988079071045,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 256,
+      "actual": 32511,
+      "expected": 32511,
+      "actual_velocity": [
+        0.024541227146983147,
+        0.99969881772995,
+        0.0
+      ],
+      "expected_velocity": [
+        0.024541227146983147,
+        0.99969881772995,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 2048,
+      "actual": 30719,
+      "expected": 30719,
+      "actual_velocity": [
+        0.19509030878543854,
+        0.9807852506637573,
+        0.0
+      ],
+      "expected_velocity": [
+        0.19509030878543854,
+        0.9807852506637573,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 8192,
+      "actual": 24575,
+      "expected": 24575,
+      "actual_velocity": [
+        0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 32767,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ],
+      "expected_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 32768,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ],
+      "expected_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 65535,
+      "actual": 32768,
+      "expected": 32768,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 0,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 1,
+      "actual": 32768,
+      "expected": 32768,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 256,
+      "actual": 33023,
+      "expected": 33023,
+      "actual_velocity": [
+        -0.024541227146983147,
+        0.99969881772995,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.024541227146983147,
+        0.99969881772995,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 2048,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 8192,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 32767,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 32768,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 65535,
+      "actual": 32766,
+      "expected": 32766,
+      "actual_velocity": [
+        0.0015339801320806146,
+        0.9999988079071045,
+        0.0
+      ],
+      "expected_velocity": [
+        0.0015339801320806146,
+        0.9999988079071045,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 32766,
+      "expected": 32766,
+      "actual_velocity": [
+        0.0015339801320806146,
+        0.9999988079071045,
+        0.0
+      ],
+      "expected_velocity": [
+        0.0015339801320806146,
+        0.9999988079071045,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 32511,
+      "expected": 32511,
+      "actual_velocity": [
+        0.024541227146983147,
+        0.99969881772995,
+        0.0
+      ],
+      "expected_velocity": [
+        0.024541227146983147,
+        0.99969881772995,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 30719,
+      "expected": 30719,
+      "actual_velocity": [
+        0.19509030878543854,
+        0.9807852506637573,
+        0.0
+      ],
+      "expected_velocity": [
+        0.19509030878543854,
+        0.9807852506637573,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 24575,
+      "expected": 24575,
+      "actual_velocity": [
+        0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 32768,
+      "expected": 32768,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 49154,
+      "expected": 49154,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 49409,
+      "expected": 49409,
+      "actual_velocity": [
+        -0.99969881772995,
+        -0.024541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.99969881772995,
+        -0.024541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 51201,
+      "expected": 51201,
+      "actual_velocity": [
+        -0.9807852506637573,
+        -0.19509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.9807852506637573,
+        -0.19509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 57345,
+      "expected": 57345,
+      "actual_velocity": [
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 49152,
+      "expected": 49152,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 49152,
+      "expected": 49152,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 48897,
+      "expected": 48897,
+      "actual_velocity": [
+        -0.99969881772995,
+        0.024541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.99969881772995,
+        0.024541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 47105,
+      "expected": 47105,
+      "actual_velocity": [
+        -0.9807852506637573,
+        0.19509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.9807852506637573,
+        0.19509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 40961,
+      "expected": 40961,
+      "actual_velocity": [
+        -0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 49154,
+      "expected": 49154,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 49154,
+      "expected": 49154,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 49409,
+      "expected": 49409,
+      "actual_velocity": [
+        -0.99969881772995,
+        -0.024541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.99969881772995,
+        -0.024541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 51201,
+      "expected": 51201,
+      "actual_velocity": [
+        -0.9807852506637573,
+        -0.19509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.9807852506637573,
+        -0.19509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 57345,
+      "expected": 57345,
+      "actual_velocity": [
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 49152,
+      "expected": 49152,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 0,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 1,
+      "actual": 49154,
+      "expected": 49154,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 256,
+      "actual": 49409,
+      "expected": 49409,
+      "actual_velocity": [
+        -0.99969881772995,
+        -0.024541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.99969881772995,
+        -0.024541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 2048,
+      "actual": 51201,
+      "expected": 51201,
+      "actual_velocity": [
+        -0.9807852506637573,
+        -0.19509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.9807852506637573,
+        -0.19509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 8192,
+      "actual": 57345,
+      "expected": 57345,
+      "actual_velocity": [
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 32767,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ],
+      "expected_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 32768,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ],
+      "expected_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 65535,
+      "actual": 49152,
+      "expected": 49152,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 0,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 1,
+      "actual": 49152,
+      "expected": 49152,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 256,
+      "actual": 48897,
+      "expected": 48897,
+      "actual_velocity": [
+        -0.99969881772995,
+        0.024541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.99969881772995,
+        0.024541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 2048,
+      "actual": 47105,
+      "expected": 47105,
+      "actual_velocity": [
+        -0.9807852506637573,
+        0.19509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.9807852506637573,
+        0.19509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 8192,
+      "actual": 40961,
+      "expected": 40961,
+      "actual_velocity": [
+        -0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 32767,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 32768,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 65535,
+      "actual": 49154,
+      "expected": 49154,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 49154,
+      "expected": 49154,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 49409,
+      "expected": 49409,
+      "actual_velocity": [
+        -0.99969881772995,
+        -0.024541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.99969881772995,
+        -0.024541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 51201,
+      "expected": 51201,
+      "actual_velocity": [
+        -0.9807852506637573,
+        -0.19509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.9807852506637573,
+        -0.19509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 57345,
+      "expected": 57345,
+      "actual_velocity": [
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 49152,
+      "expected": 49152,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 1,
+      "expected": 1,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 256,
+      "expected": 256,
+      "actual_velocity": [
+        0.024541227146983147,
+        -0.99969881772995,
+        0.0
+      ],
+      "expected_velocity": [
+        0.024541227146983147,
+        -0.99969881772995,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 2048,
+      "expected": 2048,
+      "actual_velocity": [
+        0.19509030878543854,
+        -0.9807852506637573,
+        0.0
+      ],
+      "expected_velocity": [
+        0.19509030878543854,
+        -0.9807852506637573,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 8192,
+      "expected": 8192,
+      "actual_velocity": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 65535,
+      "expected": 65535,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 1,
+      "expected": 1,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 256,
+      "expected": 256,
+      "actual_velocity": [
+        0.024541227146983147,
+        -0.99969881772995,
+        0.0
+      ],
+      "expected_velocity": [
+        0.024541227146983147,
+        -0.99969881772995,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 2048,
+      "expected": 2048,
+      "actual_velocity": [
+        0.19509030878543854,
+        -0.9807852506637573,
+        0.0
+      ],
+      "expected_velocity": [
+        0.19509030878543854,
+        -0.9807852506637573,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 8192,
+      "expected": 8192,
+      "actual_velocity": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-16,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 65535,
+      "expected": 65535,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 65535,
+      "expected": 65535,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 65280,
+      "expected": 65280,
+      "actual_velocity": [
+        -0.024541227146983147,
+        -0.99969881772995,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.024541227146983147,
+        -0.99969881772995,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 63488,
+      "expected": 63488,
+      "actual_velocity": [
+        -0.19509030878543854,
+        -0.9807852506637573,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.19509030878543854,
+        -0.9807852506637573,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 57344,
+      "expected": 57344,
+      "actual_velocity": [
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ],
+      "expected_velocity": [
+        -1.0,
+        -1.2246063538223773e-16,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 1,
+      "expected": 1,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 0,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 1,
+      "actual": 1,
+      "expected": 1,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 256,
+      "actual": 256,
+      "expected": 256,
+      "actual_velocity": [
+        0.024541227146983147,
+        -0.99969881772995,
+        0.0
+      ],
+      "expected_velocity": [
+        0.024541227146983147,
+        -0.99969881772995,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 2048,
+      "actual": 2048,
+      "expected": 2048,
+      "actual_velocity": [
+        0.19509030878543854,
+        -0.9807852506637573,
+        0.0
+      ],
+      "expected_velocity": [
+        0.19509030878543854,
+        -0.9807852506637573,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 8192,
+      "actual": 8192,
+      "expected": 8192,
+      "actual_velocity": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 32767,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ],
+      "expected_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 32768,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ],
+      "expected_velocity": [
+        0.8537602424621582,
+        -0.520666241645813,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 65535,
+      "actual": 65535,
+      "expected": 65535,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 0,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 1,
+      "actual": 65535,
+      "expected": 65535,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 256,
+      "actual": 65280,
+      "expected": 65280,
+      "actual_velocity": [
+        -0.024541227146983147,
+        -0.99969881772995,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.024541227146983147,
+        -0.99969881772995,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 2048,
+      "actual": 63488,
+      "expected": 63488,
+      "actual_velocity": [
+        -0.19509030878543854,
+        -0.9807852506637573,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.19509030878543854,
+        -0.9807852506637573,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 8192,
+      "actual": 57344,
+      "expected": 57344,
+      "actual_velocity": [
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 32767,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 32768,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ],
+      "expected_velocity": [
+        -0.14141756296157837,
+        0.9899500012397766,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 65535,
+      "actual": 1,
+      "expected": 1,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 1,
+      "expected": 1,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 256,
+      "expected": 256,
+      "actual_velocity": [
+        0.024541227146983147,
+        -0.99969881772995,
+        0.0
+      ],
+      "expected_velocity": [
+        0.024541227146983147,
+        -0.99969881772995,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 2048,
+      "expected": 2048,
+      "actual_velocity": [
+        0.19509030878543854,
+        -0.9807852506637573,
+        0.0
+      ],
+      "expected_velocity": [
+        0.19509030878543854,
+        -0.9807852506637573,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 8192,
+      "expected": 8192,
+      "actual_velocity": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        0.7071067690849304,
+        -0.7071067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 65535,
+      "expected": 65535,
+      "actual_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-16,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 10669,
+      "expected": 10669,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 10924,
+      "expected": 10924,
+      "actual_velocity": [
+        20.889765894733728,
+        -12.04647461322935,
+        50.0
+      ],
+      "expected_velocity": [
+        20.889765894733728,
+        -12.04647461322935,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 12716,
+      "expected": 12716,
+      "actual_velocity": [
+        22.641708206872295,
+        -8.297767574223428,
+        50.0
+      ],
+      "expected_velocity": [
+        22.641708206872295,
+        -8.297767574223428,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        24.114309310913086,
+        -0.0,
+        50.0
+      ],
+      "expected_velocity": [
+        24.114309310913086,
+        -0.0,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        24.114309310913086,
+        -0.0,
+        50.0
+      ],
+      "expected_velocity": [
+        24.114309310913086,
+        -0.0,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        24.114309310913086,
+        -0.0,
+        50.0
+      ],
+      "expected_velocity": [
+        24.114309310913086,
+        -0.0,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 10667,
+      "expected": 10667,
+      "actual_velocity": [
+        20.57820273836205,
+        -12.571292937520752,
+        50.0
+      ],
+      "expected_velocity": [
+        20.57820273836205,
+        -12.571292937520752,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 10669,
+      "expected": 10669,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 10924,
+      "expected": 10924,
+      "actual_velocity": [
+        20.889765894733728,
+        -12.04647461322935,
+        50.0
+      ],
+      "expected_velocity": [
+        20.889765894733728,
+        -12.04647461322935,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 12716,
+      "expected": 12716,
+      "actual_velocity": [
+        22.641708206872295,
+        -8.297767574223428,
+        50.0
+      ],
+      "expected_velocity": [
+        22.641708206872295,
+        -8.297767574223428,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 18860,
+      "expected": 18860,
+      "actual_velocity": [
+        23.4445691162681,
+        5.6437598328678575,
+        50.0
+      ],
+      "expected_velocity": [
+        23.4445691162681,
+        5.6437598328678575,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -5.906107280036455e-15,
+        24.114309310913086,
+        50.0
+      ],
+      "expected_velocity": [
+        -5.906107280036455e-15,
+        24.114309310913086,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -5.906107280036455e-15,
+        24.114309310913086,
+        50.0
+      ],
+      "expected_velocity": [
+        -5.906107280036455e-15,
+        24.114309310913086,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 10667,
+      "expected": 10667,
+      "actual_velocity": [
+        20.57820273836205,
+        -12.571292937520752,
+        50.0
+      ],
+      "expected_velocity": [
+        20.57820273836205,
+        -12.571292937520752,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 10667,
+      "expected": 10667,
+      "actual_velocity": [
+        20.57820273836205,
+        -12.571292937520752,
+        50.0
+      ],
+      "expected_velocity": [
+        20.57820273836205,
+        -12.571292937520752,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 10412,
+      "expected": 10412,
+      "actual_velocity": [
+        20.273511432052715,
+        -13.056976499717962,
+        50.0
+      ],
+      "expected_velocity": [
+        20.273511432052715,
+        -13.056976499717962,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 8620,
+      "expected": 8620,
+      "actual_velocity": [
+        17.74279202554544,
+        -16.33074397970927,
+        50.0
+      ],
+      "expected_velocity": [
+        17.74279202554544,
+        -16.33074397970927,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 2476,
+      "expected": 2476,
+      "actual_velocity": [
+        5.679717029070957,
+        -23.435884799581913,
+        50.0
+      ],
+      "expected_velocity": [
+        5.679717029070957,
+        -23.435884799581913,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -24.114309310913086,
+        -2.9530536400182277e-15,
+        50.0
+      ],
+      "expected_velocity": [
+        -24.114309310913086,
+        -2.9530536400182277e-15,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -24.114309310913086,
+        -2.9530536400182277e-15,
+        50.0
+      ],
+      "expected_velocity": [
+        -24.114309310913086,
+        -2.9530536400182277e-15,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 10669,
+      "expected": 10669,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 10667,
+      "expected": 10667,
+      "actual_velocity": [
+        20.57820273836205,
+        -12.571292937520752,
+        50.0
+      ],
+      "expected_velocity": [
+        20.57820273836205,
+        -12.571292937520752,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 10412,
+      "expected": 10412,
+      "actual_velocity": [
+        20.273511432052715,
+        -13.056976499717962,
+        50.0
+      ],
+      "expected_velocity": [
+        20.273511432052715,
+        -13.056976499717962,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 8620,
+      "expected": 8620,
+      "actual_velocity": [
+        17.74279202554544,
+        -16.33074397970927,
+        50.0
+      ],
+      "expected_velocity": [
+        17.74279202554544,
+        -16.33074397970927,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 2476,
+      "expected": 2476,
+      "actual_velocity": [
+        5.679717029070957,
+        -23.435884799581913,
+        50.0
+      ],
+      "expected_velocity": [
+        5.679717029070957,
+        -23.435884799581913,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        2.9530536400182277e-15,
+        -24.114309310913086,
+        50.0
+      ],
+      "expected_velocity": [
+        2.9530536400182277e-15,
+        -24.114309310913086,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        2.9530536400182277e-15,
+        -24.114309310913086,
+        50.0
+      ],
+      "expected_velocity": [
+        2.9530536400182277e-15,
+        -24.114309310913086,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 10669,
+      "expected": 10669,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 0,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 1,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 256,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 2048,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 8192,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 32767,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 32768,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 65535,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 0,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 1,
+      "actual": 10669,
+      "expected": 10669,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 256,
+      "actual": 10924,
+      "expected": 10924,
+      "actual_velocity": [
+        20.889765894733728,
+        -12.04647461322935,
+        50.0
+      ],
+      "expected_velocity": [
+        20.889765894733728,
+        -12.04647461322935,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 2048,
+      "actual": 12716,
+      "expected": 12716,
+      "actual_velocity": [
+        22.641708206872295,
+        -8.297767574223428,
+        50.0
+      ],
+      "expected_velocity": [
+        22.641708206872295,
+        -8.297767574223428,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 8192,
+      "actual": 18860,
+      "expected": 18860,
+      "actual_velocity": [
+        23.4445691162681,
+        5.6437598328678575,
+        50.0
+      ],
+      "expected_velocity": [
+        23.4445691162681,
+        5.6437598328678575,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 32767,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -3.410186855251027,
+        23.871960532234766,
+        50.0
+      ],
+      "expected_velocity": [
+        -3.410186855251027,
+        23.871960532234766,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 32768,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -3.410186855251027,
+        23.871960532234766,
+        50.0
+      ],
+      "expected_velocity": [
+        -3.410186855251027,
+        23.871960532234766,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 65535,
+      "actual": 10667,
+      "expected": 10667,
+      "actual_velocity": [
+        20.57820273836205,
+        -12.571292937520752,
+        50.0
+      ],
+      "expected_velocity": [
+        20.57820273836205,
+        -12.571292937520752,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 10669,
+      "expected": 10669,
+      "actual_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ],
+      "expected_velocity": [
+        20.587838564092635,
+        -12.555506798797751,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 10924,
+      "expected": 10924,
+      "actual_velocity": [
+        20.889765894733728,
+        -12.04647461322935,
+        50.0
+      ],
+      "expected_velocity": [
+        20.889765894733728,
+        -12.04647461322935,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 12716,
+      "expected": 12716,
+      "actual_velocity": [
+        22.641708206872295,
+        -8.297767574223428,
+        50.0
+      ],
+      "expected_velocity": [
+        22.641708206872295,
+        -8.297767574223428,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        24.114309310913086,
+        -0.0,
+        50.0
+      ],
+      "expected_velocity": [
+        24.114309310913086,
+        -0.0,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        24.114309310913086,
+        -0.0,
+        50.0
+      ],
+      "expected_velocity": [
+        24.114309310913086,
+        -0.0,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        24.114309310913086,
+        -0.0,
+        50.0
+      ],
+      "expected_velocity": [
+        24.114309310913086,
+        -0.0,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 10667,
+      "expected": 10667,
+      "actual_velocity": [
+        20.57820273836205,
+        -12.571292937520752,
+        50.0
+      ],
+      "expected_velocity": [
+        20.57820273836205,
+        -12.571292937520752,
+        50.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 34249,
+      "expected": 34249,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 33994,
+      "expected": 33994,
+      "actual_velocity": [
+        -0.10348540934457162,
+        0.8778044782474694,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.10348540934457162,
+        0.8778044782474694,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 32202,
+      "expected": 32202,
+      "actual_velocity": [
+        0.04810925120487042,
+        0.882573183421016,
+        -100.0
+      ],
+      "expected_velocity": [
+        0.04810925120487042,
+        0.882573183421016,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 26058,
+      "expected": 26058,
+      "actual_velocity": [
+        0.5303327936894107,
+        0.7071047368837071,
+        -100.0
+      ],
+      "expected_velocity": [
+        0.5303327936894107,
+        0.7071047368837071,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        0.8838834762573242,
+        -0.0,
+        -100.0
+      ],
+      "expected_velocity": [
+        0.8838834762573242,
+        -0.0,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        0.8838834762573242,
+        -0.0,
+        -100.0
+      ],
+      "expected_velocity": [
+        0.8838834762573242,
+        -0.0,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 34251,
+      "expected": 34251,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 34249,
+      "expected": 34249,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 33994,
+      "expected": 33994,
+      "actual_velocity": [
+        -0.10348540934457162,
+        0.8778044782474694,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.10348540934457162,
+        0.8778044782474694,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.1648186421266591e-16,
+        0.8838834762573242,
+        -100.0
+      ],
+      "expected_velocity": [
+        -2.1648186421266591e-16,
+        0.8838834762573242,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.1648186421266591e-16,
+        0.8838834762573242,
+        -100.0
+      ],
+      "expected_velocity": [
+        -2.1648186421266591e-16,
+        0.8838834762573242,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.1648186421266591e-16,
+        0.8838834762573242,
+        -100.0
+      ],
+      "expected_velocity": [
+        -2.1648186421266591e-16,
+        0.8838834762573242,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.1648186421266591e-16,
+        0.8838834762573242,
+        -100.0
+      ],
+      "expected_velocity": [
+        -2.1648186421266591e-16,
+        0.8838834762573242,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 34251,
+      "expected": 34251,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 34251,
+      "expected": 34251,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 34506,
+      "expected": 34506,
+      "actual_velocity": [
+        -0.1464325869850427,
+        0.8716693722455489,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.1464325869850427,
+        0.8716693722455489,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 36298,
+      "expected": 36298,
+      "actual_velocity": [
+        -0.2932989967500532,
+        0.8338019040078848,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.2932989967500532,
+        0.8338019040078848,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 42442,
+      "expected": 42442,
+      "actual_velocity": [
+        -0.7071047368837071,
+        0.5303327936894107,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.7071047368837071,
+        0.5303327936894107,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -0.8838834762573242,
+        -1.0824093210633296e-16,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.8838834762573242,
+        -1.0824093210633296e-16,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -0.8838834762573242,
+        -1.0824093210633296e-16,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.8838834762573242,
+        -1.0824093210633296e-16,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 34249,
+      "expected": 34249,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 34251,
+      "expected": 34251,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 34506,
+      "expected": 34506,
+      "actual_velocity": [
+        -0.1464325869850427,
+        0.8716693722455489,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.1464325869850427,
+        0.8716693722455489,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 36298,
+      "expected": 36298,
+      "actual_velocity": [
+        -0.2932989967500532,
+        0.8338019040078848,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.2932989967500532,
+        0.8338019040078848,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 42442,
+      "expected": 42442,
+      "actual_velocity": [
+        -0.7071047368837071,
+        0.5303327936894107,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.7071047368837071,
+        0.5303327936894107,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.0824093210633296e-16,
+        -0.8838834762573242,
+        -100.0
+      ],
+      "expected_velocity": [
+        1.0824093210633296e-16,
+        -0.8838834762573242,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.0824093210633296e-16,
+        -0.8838834762573242,
+        -100.0
+      ],
+      "expected_velocity": [
+        1.0824093210633296e-16,
+        -0.8838834762573242,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 34249,
+      "expected": 34249,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 0,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 1,
+      "actual": 34249,
+      "expected": 34249,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 256,
+      "actual": 33994,
+      "expected": 33994,
+      "actual_velocity": [
+        -0.10348540934457162,
+        0.8778044782474694,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.10348540934457162,
+        0.8778044782474694,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 2048,
+      "actual": 32202,
+      "expected": 32202,
+      "actual_velocity": [
+        0.04810925120487042,
+        0.882573183421016,
+        -100.0
+      ],
+      "expected_velocity": [
+        0.04810925120487042,
+        0.882573183421016,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 8192,
+      "actual": 26058,
+      "expected": 26058,
+      "actual_velocity": [
+        0.5303327936894107,
+        0.7071047368837071,
+        -100.0
+      ],
+      "expected_velocity": [
+        0.5303327936894107,
+        0.7071047368837071,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 32767,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        0.7546245709977484,
+        -0.4602082876357372,
+        -100.0
+      ],
+      "expected_velocity": [
+        0.7546245709977484,
+        -0.4602082876357372,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 32768,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        0.7546245709977484,
+        -0.4602082876357372,
+        -100.0
+      ],
+      "expected_velocity": [
+        0.7546245709977484,
+        -0.4602082876357372,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 65535,
+      "actual": 34251,
+      "expected": 34251,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 0,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 1,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 256,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 2048,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 8192,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 32767,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 32768,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 65535,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 34249,
+      "expected": 34249,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 33994,
+      "expected": 33994,
+      "actual_velocity": [
+        -0.10348540934457162,
+        0.8778044782474694,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.10348540934457162,
+        0.8778044782474694,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 32202,
+      "expected": 32202,
+      "actual_velocity": [
+        0.04810925120487042,
+        0.882573183421016,
+        -100.0
+      ],
+      "expected_velocity": [
+        0.04810925120487042,
+        0.882573183421016,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 26058,
+      "expected": 26058,
+      "actual_velocity": [
+        0.5303327936894107,
+        0.7071047368837071,
+        -100.0
+      ],
+      "expected_velocity": [
+        0.5303327936894107,
+        0.7071047368837071,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        0.8838834762573242,
+        -0.0,
+        -100.0
+      ],
+      "expected_velocity": [
+        0.8838834762573242,
+        -0.0,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        0.8838834762573242,
+        -0.0,
+        -100.0
+      ],
+      "expected_velocity": [
+        0.8838834762573242,
+        -0.0,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 34251,
+      "expected": 34251,
+      "actual_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ],
+      "expected_velocity": [
+        -0.12499664715431891,
+        0.8750004484167562,
+        -100.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 16384,
+      "expected": 16384,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 16639,
+      "expected": 16639,
+      "actual_velocity": [
+        99.969881772995,
+        2.4541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        99.969881772995,
+        2.4541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 18431,
+      "expected": 18431,
+      "actual_velocity": [
+        98.07852506637573,
+        19.509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        98.07852506637573,
+        19.509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 24575,
+      "expected": 24575,
+      "actual_velocity": [
+        70.71067690849304,
+        70.71067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        70.71067690849304,
+        70.71067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-14,
+        100.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-14,
+        100.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 32767,
+      "expected": 32767,
+      "actual_velocity": [
+        -2.4492127076447545e-14,
+        100.0,
+        0.0
+      ],
+      "expected_velocity": [
+        -2.4492127076447545e-14,
+        100.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 16382,
+      "expected": 16382,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 16382,
+      "expected": 16382,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 16127,
+      "expected": 16127,
+      "actual_velocity": [
+        99.969881772995,
+        -2.4541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        99.969881772995,
+        -2.4541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 14335,
+      "expected": 14335,
+      "actual_velocity": [
+        98.07852506637573,
+        -19.509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        98.07852506637573,
+        -19.509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 8191,
+      "expected": 8191,
+      "actual_velocity": [
+        70.71067690849304,
+        -70.71067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        70.71067690849304,
+        -70.71067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -100.0,
+        -1.2246063538223773e-14,
+        0.0
+      ],
+      "expected_velocity": [
+        -100.0,
+        -1.2246063538223773e-14,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 49153,
+      "expected": 49153,
+      "actual_velocity": [
+        -100.0,
+        -1.2246063538223773e-14,
+        0.0
+      ],
+      "expected_velocity": [
+        -100.0,
+        -1.2246063538223773e-14,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 16384,
+      "expected": 16384,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 16382,
+      "expected": 16382,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 16127,
+      "expected": 16127,
+      "actual_velocity": [
+        99.969881772995,
+        -2.4541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        99.969881772995,
+        -2.4541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 14335,
+      "expected": 14335,
+      "actual_velocity": [
+        98.07852506637573,
+        -19.509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        98.07852506637573,
+        -19.509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 8191,
+      "expected": 8191,
+      "actual_velocity": [
+        70.71067690849304,
+        -70.71067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        70.71067690849304,
+        -70.71067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-14,
+        -100.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-14,
+        -100.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 0,
+      "expected": 0,
+      "actual_velocity": [
+        1.2246063538223773e-14,
+        -100.0,
+        0.0
+      ],
+      "expected_velocity": [
+        1.2246063538223773e-14,
+        -100.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 16384,
+      "expected": 16384,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 0,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 1,
+      "actual": 16382,
+      "expected": 16382,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 256,
+      "actual": 16127,
+      "expected": 16127,
+      "actual_velocity": [
+        99.969881772995,
+        -2.4541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        99.969881772995,
+        -2.4541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 2048,
+      "actual": 14335,
+      "expected": 14335,
+      "actual_velocity": [
+        98.07852506637573,
+        -19.509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        98.07852506637573,
+        -19.509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 8192,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        85.37602424621582,
+        -52.0666241645813,
+        0.0
+      ],
+      "expected_velocity": [
+        85.37602424621582,
+        -52.0666241645813,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 32767,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        85.37602424621582,
+        -52.0666241645813,
+        0.0
+      ],
+      "expected_velocity": [
+        85.37602424621582,
+        -52.0666241645813,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 32768,
+      "actual": 10668,
+      "expected": 10668,
+      "actual_velocity": [
+        85.37602424621582,
+        -52.0666241645813,
+        0.0
+      ],
+      "expected_velocity": [
+        85.37602424621582,
+        -52.0666241645813,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        20.5,
+        -12.7,
+        50.0
+      ],
+      "turn": 65535,
+      "actual": 16384,
+      "expected": 16384,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 0,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 1,
+      "actual": 16384,
+      "expected": 16384,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 256,
+      "actual": 16639,
+      "expected": 16639,
+      "actual_velocity": [
+        99.969881772995,
+        2.4541227146983147,
+        0.0
+      ],
+      "expected_velocity": [
+        99.969881772995,
+        2.4541227146983147,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 2048,
+      "actual": 18431,
+      "expected": 18431,
+      "actual_velocity": [
+        98.07852506637573,
+        19.509030878543854,
+        0.0
+      ],
+      "expected_velocity": [
+        98.07852506637573,
+        19.509030878543854,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 8192,
+      "actual": 24575,
+      "expected": 24575,
+      "actual_velocity": [
+        70.71067690849304,
+        70.71067690849304,
+        0.0
+      ],
+      "expected_velocity": [
+        70.71067690849304,
+        70.71067690849304,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 32767,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -14.141756296157837,
+        98.99500012397766,
+        0.0
+      ],
+      "expected_velocity": [
+        -14.141756296157837,
+        98.99500012397766,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 32768,
+      "actual": 34250,
+      "expected": 34250,
+      "actual_velocity": [
+        -14.141756296157837,
+        98.99500012397766,
+        0.0
+      ],
+      "expected_velocity": [
+        -14.141756296157837,
+        98.99500012397766,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        -0.125,
+        0.875,
+        -100.0
+      ],
+      "turn": 65535,
+      "actual": 16382,
+      "expected": 16382,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 0,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 1,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 256,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 2048,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 8192,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32767,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 32768,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "velocity": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "turn": 65535,
+      "actual": 16383,
+      "expected": 16383,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "expected_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ]
+    }
+  ]
+}

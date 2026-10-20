@@ -1,0 +1,5406 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "scope": "Original complete 0x70DE70 and 0x70E000 including 0xC31A00 cyclic patch; normal rank and synthetic type/weapon/audio callbacks; excludes caller firing eligibility",
+  "cases": [
+    {
+      "value": 0,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        1,
+        0
+      ],
+      "expected": [
+        1,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        1,
+        0
+      ],
+      "expected": [
+        1,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        5,
+        0
+      ],
+      "expected": [
+        5,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        5,
+        0
+      ],
+      "expected": [
+        5,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        1,
+        1
+      ],
+      "expected": [
+        1,
+        1
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        1,
+        1
+      ],
+      "expected": [
+        1,
+        1
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        5,
+        1
+      ],
+      "expected": [
+        5,
+        1
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        5,
+        1
+      ],
+      "expected": [
+        5,
+        1
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        0,
+        2
+      ],
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        2
+      ],
+      "expected": [
+        0,
+        2
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        1,
+        2
+      ],
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        1,
+        2
+      ],
+      "expected": [
+        1,
+        2
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        5,
+        2
+      ],
+      "expected": [
+        5,
+        2
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 0,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        5,
+        2
+      ],
+      "expected": [
+        5,
+        2
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        4,
+        0
+      ],
+      "expected": [
+        4,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        4,
+        0
+      ],
+      "expected": [
+        4,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        5,
+        0
+      ],
+      "expected": [
+        5,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        5,
+        0
+      ],
+      "expected": [
+        5,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        9,
+        0
+      ],
+      "expected": [
+        9,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        9,
+        0
+      ],
+      "expected": [
+        9,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        4,
+        1
+      ],
+      "expected": [
+        4,
+        1
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        4,
+        1
+      ],
+      "expected": [
+        4,
+        1
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        5,
+        1
+      ],
+      "expected": [
+        5,
+        1
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        5,
+        1
+      ],
+      "expected": [
+        5,
+        1
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        9,
+        1
+      ],
+      "expected": [
+        9,
+        1
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        9,
+        1
+      ],
+      "expected": [
+        9,
+        1
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        4,
+        2
+      ],
+      "expected": [
+        4,
+        2
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        4,
+        2
+      ],
+      "expected": [
+        4,
+        2
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        5,
+        2
+      ],
+      "expected": [
+        5,
+        2
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        5,
+        2
+      ],
+      "expected": [
+        5,
+        2
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        9,
+        2
+      ],
+      "expected": [
+        9,
+        2
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 4,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        9,
+        2
+      ],
+      "expected": [
+        9,
+        2
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        5,
+        1
+      ],
+      "expected": [
+        5,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        5,
+        1
+      ],
+      "expected": [
+        5,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        6,
+        1
+      ],
+      "expected": [
+        6,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        6,
+        1
+      ],
+      "expected": [
+        6,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        10,
+        1
+      ],
+      "expected": [
+        10,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        10,
+        1
+      ],
+      "expected": [
+        10,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        5,
+        1
+      ],
+      "expected": [
+        5,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        5,
+        1
+      ],
+      "expected": [
+        5,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        6,
+        1
+      ],
+      "expected": [
+        6,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        6,
+        1
+      ],
+      "expected": [
+        6,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        10,
+        1
+      ],
+      "expected": [
+        10,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        10,
+        1
+      ],
+      "expected": [
+        10,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        5,
+        2
+      ],
+      "expected": [
+        5,
+        2
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        5,
+        2
+      ],
+      "expected": [
+        5,
+        2
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        6,
+        2
+      ],
+      "expected": [
+        6,
+        2
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        6,
+        2
+      ],
+      "expected": [
+        6,
+        2
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        10,
+        2
+      ],
+      "expected": [
+        10,
+        2
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 5,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        10,
+        2
+      ],
+      "expected": [
+        10,
+        2
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        6,
+        1
+      ],
+      "expected": [
+        6,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        6,
+        1
+      ],
+      "expected": [
+        6,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        7,
+        1
+      ],
+      "expected": [
+        7,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        7,
+        1
+      ],
+      "expected": [
+        7,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        11,
+        1
+      ],
+      "expected": [
+        11,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        11,
+        1
+      ],
+      "expected": [
+        11,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        6,
+        1
+      ],
+      "expected": [
+        6,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        6,
+        1
+      ],
+      "expected": [
+        6,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        7,
+        1
+      ],
+      "expected": [
+        7,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        7,
+        1
+      ],
+      "expected": [
+        7,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        11,
+        1
+      ],
+      "expected": [
+        11,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        11,
+        1
+      ],
+      "expected": [
+        11,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        6,
+        2
+      ],
+      "expected": [
+        6,
+        2
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        6,
+        2
+      ],
+      "expected": [
+        6,
+        2
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        7,
+        2
+      ],
+      "expected": [
+        7,
+        2
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        7,
+        2
+      ],
+      "expected": [
+        7,
+        2
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        11,
+        2
+      ],
+      "expected": [
+        11,
+        2
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 6,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        11,
+        2
+      ],
+      "expected": [
+        11,
+        2
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        39,
+        1
+      ],
+      "expected": [
+        39,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        39,
+        1
+      ],
+      "expected": [
+        39,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        29,
+        0
+      ],
+      "expected": [
+        29,
+        0
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        40,
+        1
+      ],
+      "expected": [
+        40,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        29,
+        0
+      ],
+      "expected": [
+        29,
+        0
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        40,
+        1
+      ],
+      "expected": [
+        40,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        44,
+        1
+      ],
+      "expected": [
+        44,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        44,
+        1
+      ],
+      "expected": [
+        44,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        39,
+        1
+      ],
+      "expected": [
+        39,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        39,
+        1
+      ],
+      "expected": [
+        39,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        29,
+        1
+      ],
+      "expected": [
+        29,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        40,
+        1
+      ],
+      "expected": [
+        40,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        29,
+        1
+      ],
+      "expected": [
+        29,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        40,
+        1
+      ],
+      "expected": [
+        40,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        44,
+        1
+      ],
+      "expected": [
+        44,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        44,
+        1
+      ],
+      "expected": [
+        44,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        39,
+        2
+      ],
+      "expected": [
+        39,
+        2
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        39,
+        2
+      ],
+      "expected": [
+        39,
+        2
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        29,
+        1
+      ],
+      "expected": [
+        29,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        40,
+        2
+      ],
+      "expected": [
+        40,
+        2
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        29,
+        1
+      ],
+      "expected": [
+        29,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        40,
+        2
+      ],
+      "expected": [
+        40,
+        2
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        44,
+        2
+      ],
+      "expected": [
+        44,
+        2
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 39,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        44,
+        2
+      ],
+      "expected": [
+        44,
+        2
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        40,
+        1
+      ],
+      "expected": [
+        40,
+        1
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        40,
+        1
+      ],
+      "expected": [
+        40,
+        1
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        30,
+        0
+      ],
+      "expected": [
+        30,
+        0
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        41,
+        1
+      ],
+      "expected": [
+        41,
+        1
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        30,
+        0
+      ],
+      "expected": [
+        30,
+        0
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        41,
+        1
+      ],
+      "expected": [
+        41,
+        1
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        45,
+        1
+      ],
+      "expected": [
+        45,
+        1
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        45,
+        1
+      ],
+      "expected": [
+        45,
+        1
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        40,
+        2
+      ],
+      "expected": [
+        40,
+        2
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        40,
+        2
+      ],
+      "expected": [
+        40,
+        2
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        30,
+        1
+      ],
+      "expected": [
+        30,
+        1
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        41,
+        2
+      ],
+      "expected": [
+        41,
+        2
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        30,
+        1
+      ],
+      "expected": [
+        30,
+        1
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        41,
+        2
+      ],
+      "expected": [
+        41,
+        2
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        45,
+        2
+      ],
+      "expected": [
+        45,
+        2
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        45,
+        2
+      ],
+      "expected": [
+        45,
+        2
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        40,
+        2
+      ],
+      "expected": [
+        40,
+        2
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        40,
+        2
+      ],
+      "expected": [
+        40,
+        2
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        30,
+        1
+      ],
+      "expected": [
+        30,
+        1
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        41,
+        2
+      ],
+      "expected": [
+        41,
+        2
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        30,
+        1
+      ],
+      "expected": [
+        30,
+        1
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        41,
+        2
+      ],
+      "expected": [
+        41,
+        2
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        45,
+        2
+      ],
+      "expected": [
+        45,
+        2
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 40,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        45,
+        2
+      ],
+      "expected": [
+        45,
+        2
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        41,
+        1
+      ],
+      "expected": [
+        41,
+        1
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        41,
+        1
+      ],
+      "expected": [
+        41,
+        1
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        31,
+        0
+      ],
+      "expected": [
+        31,
+        0
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        42,
+        1
+      ],
+      "expected": [
+        42,
+        1
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        31,
+        0
+      ],
+      "expected": [
+        31,
+        0
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        42,
+        1
+      ],
+      "expected": [
+        42,
+        1
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        46,
+        1
+      ],
+      "expected": [
+        46,
+        1
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        46,
+        1
+      ],
+      "expected": [
+        46,
+        1
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        41,
+        2
+      ],
+      "expected": [
+        41,
+        2
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        41,
+        2
+      ],
+      "expected": [
+        41,
+        2
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        31,
+        1
+      ],
+      "expected": [
+        31,
+        1
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        42,
+        2
+      ],
+      "expected": [
+        42,
+        2
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        31,
+        1
+      ],
+      "expected": [
+        31,
+        1
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        42,
+        2
+      ],
+      "expected": [
+        42,
+        2
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        46,
+        2
+      ],
+      "expected": [
+        46,
+        2
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        46,
+        2
+      ],
+      "expected": [
+        46,
+        2
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        41,
+        2
+      ],
+      "expected": [
+        41,
+        2
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        41,
+        2
+      ],
+      "expected": [
+        41,
+        2
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        31,
+        1
+      ],
+      "expected": [
+        31,
+        1
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        42,
+        2
+      ],
+      "expected": [
+        42,
+        2
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        31,
+        1
+      ],
+      "expected": [
+        31,
+        1
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        42,
+        2
+      ],
+      "expected": [
+        42,
+        2
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        46,
+        2
+      ],
+      "expected": [
+        46,
+        2
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 41,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        46,
+        2
+      ],
+      "expected": [
+        46,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        399,
+        1
+      ],
+      "expected": [
+        399,
+        1
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        399,
+        1
+      ],
+      "expected": [
+        399,
+        1
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        389,
+        0
+      ],
+      "expected": [
+        389,
+        0
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        400,
+        1
+      ],
+      "expected": [
+        400,
+        1
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        389,
+        0
+      ],
+      "expected": [
+        389,
+        0
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        400,
+        1
+      ],
+      "expected": [
+        400,
+        1
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        349,
+        0
+      ],
+      "expected": [
+        349,
+        0
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        404,
+        1
+      ],
+      "expected": [
+        404,
+        1
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        349,
+        0
+      ],
+      "expected": [
+        349,
+        0
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        404,
+        1
+      ],
+      "expected": [
+        404,
+        1
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        399,
+        2
+      ],
+      "expected": [
+        399,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        399,
+        2
+      ],
+      "expected": [
+        399,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        389,
+        1
+      ],
+      "expected": [
+        389,
+        1
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        400,
+        2
+      ],
+      "expected": [
+        400,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        389,
+        1
+      ],
+      "expected": [
+        389,
+        1
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        400,
+        2
+      ],
+      "expected": [
+        400,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        349,
+        1
+      ],
+      "expected": [
+        349,
+        1
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        404,
+        2
+      ],
+      "expected": [
+        404,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        349,
+        1
+      ],
+      "expected": [
+        349,
+        1
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        404,
+        2
+      ],
+      "expected": [
+        404,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        399,
+        2
+      ],
+      "expected": [
+        399,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        399,
+        2
+      ],
+      "expected": [
+        399,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        389,
+        2
+      ],
+      "expected": [
+        389,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        400,
+        2
+      ],
+      "expected": [
+        400,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        389,
+        2
+      ],
+      "expected": [
+        389,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        400,
+        2
+      ],
+      "expected": [
+        400,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        349,
+        2
+      ],
+      "expected": [
+        349,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        404,
+        2
+      ],
+      "expected": [
+        404,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        349,
+        2
+      ],
+      "expected": [
+        349,
+        2
+      ]
+    },
+    {
+      "value": 399,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        404,
+        2
+      ],
+      "expected": [
+        404,
+        2
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        400,
+        1
+      ],
+      "expected": [
+        400,
+        1
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        390,
+        0
+      ],
+      "expected": [
+        390,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        400,
+        1
+      ],
+      "expected": [
+        400,
+        1
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        390,
+        0
+      ],
+      "expected": [
+        390,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        350,
+        0
+      ],
+      "expected": [
+        350,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        400,
+        1
+      ],
+      "expected": [
+        400,
+        1
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        350,
+        0
+      ],
+      "expected": [
+        350,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        400,
+        2
+      ],
+      "expected": [
+        400,
+        2
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        390,
+        1
+      ],
+      "expected": [
+        390,
+        1
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        400,
+        2
+      ],
+      "expected": [
+        400,
+        2
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        390,
+        1
+      ],
+      "expected": [
+        390,
+        1
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        350,
+        1
+      ],
+      "expected": [
+        350,
+        1
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        400,
+        2
+      ],
+      "expected": [
+        400,
+        2
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        350,
+        1
+      ],
+      "expected": [
+        350,
+        1
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        400,
+        2
+      ],
+      "expected": [
+        400,
+        2
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        390,
+        2
+      ],
+      "expected": [
+        390,
+        2
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        400,
+        2
+      ],
+      "expected": [
+        400,
+        2
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        390,
+        2
+      ],
+      "expected": [
+        390,
+        2
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        350,
+        2
+      ],
+      "expected": [
+        350,
+        2
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        400,
+        2
+      ],
+      "expected": [
+        400,
+        2
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        350,
+        2
+      ],
+      "expected": [
+        350,
+        2
+      ]
+    },
+    {
+      "value": 400,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        401,
+        1
+      ],
+      "expected": [
+        401,
+        1
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 0,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        391,
+        0
+      ],
+      "expected": [
+        391,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        401,
+        1
+      ],
+      "expected": [
+        401,
+        1
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        391,
+        0
+      ],
+      "expected": [
+        391,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 0,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        351,
+        0
+      ],
+      "expected": [
+        351,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        401,
+        1
+      ],
+      "expected": [
+        401,
+        1
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        351,
+        0
+      ],
+      "expected": [
+        351,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 0,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        401,
+        2
+      ],
+      "expected": [
+        401,
+        2
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 1,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        391,
+        1
+      ],
+      "expected": [
+        391,
+        1
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        401,
+        2
+      ],
+      "expected": [
+        401,
+        2
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        391,
+        1
+      ],
+      "expected": [
+        391,
+        1
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 1,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        351,
+        1
+      ],
+      "expected": [
+        351,
+        1
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        401,
+        2
+      ],
+      "expected": [
+        401,
+        2
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        351,
+        1
+      ],
+      "expected": [
+        351,
+        1
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 1,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        401,
+        2
+      ],
+      "expected": [
+        401,
+        2
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 2,
+      "frames": 0,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        391,
+        2
+      ],
+      "expected": [
+        391,
+        2
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        401,
+        2
+      ],
+      "expected": [
+        401,
+        2
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        391,
+        2
+      ],
+      "expected": [
+        391,
+        2
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 2,
+      "frames": 1,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": false,
+      "actual": [
+        351,
+        2
+      ],
+      "expected": [
+        351,
+        2
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": false,
+      "attacking": true,
+      "actual": [
+        401,
+        2
+      ],
+      "expected": [
+        401,
+        2
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": false,
+      "actual": [
+        351,
+        2
+      ],
+      "expected": [
+        351,
+        2
+      ]
+    },
+    {
+      "value": 401,
+      "stage": 2,
+      "frames": 5,
+      "cyclic": true,
+      "attacking": true,
+      "actual": [
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0
+      ]
+    }
+  ]
+}

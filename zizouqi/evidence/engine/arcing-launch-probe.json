@@ -1,0 +1,6366 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "scope": "Connected ordinary arcing FireAt vector chain; radial adjustment skipped; aim delta, speed and lobber selector injected; excludes FLH and MoveTo",
+  "fpu_control_word": "0xE7F",
+  "instructions": {
+    "heading_and_initial_speed": [
+      {
+        "address": "0x6fe902",
+        "bytes": "db842494000000",
+        "instruction": "fild dword ptr [esp + 0x94]"
+      },
+      {
+        "address": "0x6fe909",
+        "bytes": "83ec08",
+        "instruction": "sub esp, 8"
+      },
+      {
+        "address": "0x6fe90c",
+        "bytes": "f7d8",
+        "instruction": "neg eax"
+      },
+      {
+        "address": "0x6fe90e",
+        "bytes": "dd1c24",
+        "instruction": "fstp qword ptr [esp]"
+      },
+      {
+        "address": "0x6fe911",
+        "bytes": "89442418",
+        "instruction": "mov dword ptr [esp + 0x18], eax"
+      },
+      {
+        "address": "0x6fe915",
+        "bytes": "83ec08",
+        "instruction": "sub esp, 8"
+      },
+      {
+        "address": "0x6fe918",
+        "bytes": "db442420",
+        "instruction": "fild dword ptr [esp + 0x20]"
+      },
+      {
+        "address": "0x6fe91c",
+        "bytes": "dd1c24",
+        "instruction": "fstp qword ptr [esp]"
+      },
+      {
+        "address": "0x6fe91f",
+        "bytes": "e80cc5dcff",
+        "instruction": "call 0x4cae30"
+      },
+      {
+        "address": "0x6fe924",
+        "bytes": "dc2520287e00",
+        "instruction": "fsub qword ptr [0x7e2820]"
+      },
+      {
+        "address": "0x6fe92a",
+        "bytes": "83c410",
+        "instruction": "add esp, 0x10"
+      },
+      {
+        "address": "0x6fe92d",
+        "bytes": "dc0d18287e00",
+        "instruction": "fmul qword ptr [0x7e2818]"
+      },
+      {
+        "address": "0x6fe933",
+        "bytes": "e8c8750c00",
+        "instruction": "call 0x7c5f00"
+      },
+      {
+        "address": "0x6fe938",
+        "bytes": "6689442410",
+        "instruction": "mov word ptr [esp + 0x10], ax"
+      },
+      {
+        "address": "0x6fe93d",
+        "bytes": "8b442410",
+        "instruction": "mov eax, dword ptr [esp + 0x10]"
+      },
+      {
+        "address": "0x6fe941",
+        "bytes": "89442418",
+        "instruction": "mov dword ptr [esp + 0x18], eax"
+      },
+      {
+        "address": "0x6fe945",
+        "bytes": "eb43",
+        "instruction": "jmp 0x6fe98a"
+      },
+      {
+        "address": "0x6fe947",
+        "bytes": "8b16",
+        "instruction": "mov edx, dword ptr [esi]"
+      },
+      {
+        "address": "0x6fe949",
+        "bytes": "8d442410",
+        "instruction": "lea eax, [esp + 0x10]"
+      },
+      {
+        "address": "0x6fe94d",
+        "bytes": "50",
+        "instruction": "push eax"
+      },
+      {
+        "address": "0x6fe94e",
+        "bytes": "8bce",
+        "instruction": "mov ecx, esi"
+      },
+      {
+        "address": "0x6fe950",
+        "bytes": "ff9208030000",
+        "instruction": "call dword ptr [edx + 0x308]"
+      },
+      {
+        "address": "0x6fe956",
+        "bytes": "8b542468",
+        "instruction": "mov edx, dword ptr [esp + 0x68]"
+      },
+      {
+        "address": "0x6fe95a",
+        "bytes": "8b08",
+        "instruction": "mov ecx, dword ptr [eax]"
+      },
+      {
+        "address": "0x6fe95c",
+        "bytes": "894c2418",
+        "instruction": "mov dword ptr [esp + 0x18], ecx"
+      },
+      {
+        "address": "0x6fe960",
+        "bytes": "8a829c020000",
+        "instruction": "mov al, byte ptr [edx + 0x29c]"
+      },
+      {
+        "address": "0x6fe966",
+        "bytes": "84c0",
+        "instruction": "test al, al"
+      },
+      {
+        "address": "0x6fe968",
+        "bytes": "7420",
+        "instruction": "je 0x6fe98a"
+      },
+      {
+        "address": "0x6fe96a",
+        "bytes": "8b06",
+        "instruction": "mov eax, dword ptr [esi]"
+      },
+      {
+        "address": "0x6fe96c",
+        "bytes": "8d4c2430",
+        "instruction": "lea ecx, [esp + 0x30]"
+      },
+      {
+        "address": "0x6fe970",
+        "bytes": "51",
+        "instruction": "push ecx"
+      },
+      {
+        "address": "0x6fe971",
+        "bytes": "8bce",
+        "instruction": "mov ecx, esi"
+      },
+      {
+        "address": "0x6fe973",
+        "bytes": "ff5048",
+        "instruction": "call dword ptr [eax + 0x48]"
+      },
+      {
+        "address": "0x6fe976",
+        "bytes": "8b10",
+        "instruction": "mov edx, dword ptr [eax]"
+      },
+      {
+        "address": "0x6fe978",
+        "bytes": "89542444",
+        "instruction": "mov dword ptr [esp + 0x44], edx"
+      },
+      {
+        "address": "0x6fe97c",
+        "bytes": "8b4804",
+        "instruction": "mov ecx, dword ptr [eax + 4]"
+      },
+      {
+        "address": "0x6fe97f",
+        "bytes": "894c2448",
+        "instruction": "mov dword ptr [esp + 0x48], ecx"
+      },
+      {
+        "address": "0x6fe983",
+        "bytes": "8b5008",
+        "instruction": "mov edx, dword ptr [eax + 8]"
+      },
+      {
+        "address": "0x6fe986",
+        "bytes": "8954244c",
+        "instruction": "mov dword ptr [esp + 0x4c], edx"
+      },
+      {
+        "address": "0x6fe98a",
+        "bytes": "db842498000000",
+        "instruction": "fild dword ptr [esp + 0x98]"
+      },
+      {
+        "address": "0x6fe991",
+        "bytes": "db84249c000000",
+        "instruction": "fild dword ptr [esp + 0x9c]"
+      },
+      {
+        "address": "0x6fe998",
+        "bytes": "db842494000000",
+        "instruction": "fild dword ptr [esp + 0x94]"
+      },
+      {
+        "address": "0x6fe99f",
+        "bytes": "d9c0",
+        "instruction": "fld st(0)"
+      },
+      {
+        "address": "0x6fe9a1",
+        "bytes": "dec9",
+        "instruction": "fmulp st(1)"
+      },
+      {
+        "address": "0x6fe9a3",
+        "bytes": "dd9424a0000000",
+        "instruction": "fst qword ptr [esp + 0xa0]"
+      },
+      {
+        "address": "0x6fe9aa",
+        "bytes": "d9c1",
+        "instruction": "fld st(1)"
+      },
+      {
+        "address": "0x6fe9ac",
+        "bytes": "d8ca",
+        "instruction": "fmul st(2)"
+      },
+      {
+        "address": "0x6fe9ae",
+        "bytes": "d9c3",
+        "instruction": "fld st(3)"
+      },
+      {
+        "address": "0x6fe9b0",
+        "bytes": "d8cc",
+        "instruction": "fmul st(4)"
+      },
+      {
+        "address": "0x6fe9b2",
+        "bytes": "dec1",
+        "instruction": "faddp st(1)"
+      },
+      {
+        "address": "0x6fe9b4",
+        "bytes": "d8c1",
+        "instruction": "fadd st(1)"
+      },
+      {
+        "address": "0x6fe9b6",
+        "bytes": "dd5c2410",
+        "instruction": "fstp qword ptr [esp + 0x10]"
+      },
+      {
+        "address": "0x6fe9ba",
+        "bytes": "8b442414",
+        "instruction": "mov eax, dword ptr [esp + 0x14]"
+      },
+      {
+        "address": "0x6fe9be",
+        "bytes": "8b4c2410",
+        "instruction": "mov ecx, dword ptr [esp + 0x10]"
+      },
+      {
+        "address": "0x6fe9c2",
+        "bytes": "ddd8",
+        "instruction": "fstp st(0)"
+      },
+      {
+        "address": "0x6fe9c4",
+        "bytes": "ddd8",
+        "instruction": "fstp st(0)"
+      },
+      {
+        "address": "0x6fe9c6",
+        "bytes": "50",
+        "instruction": "push eax"
+      },
+      {
+        "address": "0x6fe9c7",
+        "bytes": "51",
+        "instruction": "push ecx"
+      },
+      {
+        "address": "0x6fe9c8",
+        "bytes": "ddd8",
+        "instruction": "fstp st(0)"
+      },
+      {
+        "address": "0x6fe9ca",
+        "bytes": "e871c2dcff",
+        "instruction": "call 0x4cac40"
+      },
+      {
+        "address": "0x6fe9cf",
+        "bytes": "83c408",
+        "instruction": "add esp, 8"
+      },
+      {
+        "address": "0x6fe9d2",
+        "bytes": "e829750c00",
+        "instruction": "call 0x7c5f00"
+      },
+      {
+        "address": "0x6fe9d7",
+        "bytes": "8b4c2428",
+        "instruction": "mov ecx, dword ptr [esp + 0x28]"
+      },
+      {
+        "address": "0x6fe9db",
+        "bytes": "99",
+        "instruction": "cdq "
+      },
+      {
+        "address": "0x6fe9dc",
+        "bytes": "2bc2",
+        "instruction": "sub eax, edx"
+      },
+      {
+        "address": "0x6fe9de",
+        "bytes": "d1f8",
+        "instruction": "sar eax, 1"
+      },
+      {
+        "address": "0x6fe9e0",
+        "bytes": "3bc8",
+        "instruction": "cmp ecx, eax"
+      },
+      {
+        "address": "0x6fe9e2",
+        "bytes": "7e20",
+        "instruction": "jle 0x6fea04"
+      },
+      {
+        "address": "0x6fe9e4",
+        "bytes": "8b542414",
+        "instruction": "mov edx, dword ptr [esp + 0x14]"
+      },
+      {
+        "address": "0x6fe9e8",
+        "bytes": "8b442410",
+        "instruction": "mov eax, dword ptr [esp + 0x10]"
+      },
+      {
+        "address": "0x6fe9ec",
+        "bytes": "52",
+        "instruction": "push edx"
+      },
+      {
+        "address": "0x6fe9ed",
+        "bytes": "50",
+        "instruction": "push eax"
+      },
+      {
+        "address": "0x6fe9ee",
+        "bytes": "e84dc2dcff",
+        "instruction": "call 0x4cac40"
+      },
+      {
+        "address": "0x6fe9f3",
+        "bytes": "83c408",
+        "instruction": "add esp, 8"
+      },
+      {
+        "address": "0x6fe9f6",
+        "bytes": "e805750c00",
+        "instruction": "call 0x7c5f00"
+      },
+      {
+        "address": "0x6fe9fb",
+        "bytes": "99",
+        "instruction": "cdq "
+      },
+      {
+        "address": "0x6fe9fc",
+        "bytes": "2bc2",
+        "instruction": "sub eax, edx"
+      },
+      {
+        "address": "0x6fe9fe",
+        "bytes": "d1f8",
+        "instruction": "sar eax, 1"
+      },
+      {
+        "address": "0x6fea00",
+        "bytes": "89442428",
+        "instruction": "mov dword ptr [esp + 0x28], eax"
+      },
+      {
+        "address": "0x6fea04",
+        "bytes": "8b16",
+        "instruction": "mov edx, dword ptr [esi]"
+      },
+      {
+        "address": "0x6fea06",
+        "bytes": "8bce",
+        "instruction": "mov ecx, esi"
+      },
+      {
+        "address": "0x6fea08",
+        "bytes": "ff9284000000",
+        "instruction": "call dword ptr [edx + 0x84]"
+      },
+      {
+        "address": "0x6fea0e",
+        "bytes": "8b80a4060000",
+        "instruction": "mov eax, dword ptr [eax + 0x6a4]"
+      },
+      {
+        "address": "0x6fea14",
+        "bytes": "89442468",
+        "instruction": "mov dword ptr [esp + 0x68], eax"
+      },
+      {
+        "address": "0x6fea18",
+        "bytes": "8b83a0000000",
+        "instruction": "mov eax, dword ptr [ebx + 0xa0]"
+      },
+      {
+        "address": "0x6fea1e",
+        "bytes": "8b88dc020000",
+        "instruction": "mov ecx, dword ptr [eax + 0x2dc]"
+      },
+      {
+        "address": "0x6fea24",
+        "bytes": "85c9",
+        "instruction": "test ecx, ecx"
+      },
+      {
+        "address": "0x6fea26",
+        "bytes": "7f0a",
+        "instruction": "jg 0x6fea32"
+      },
+      {
+        "address": "0x6fea28",
+        "bytes": "8a88c0020000",
+        "instruction": "mov cl, byte ptr [eax + 0x2c0]"
+      },
+      {
+        "address": "0x6fea2e",
+        "bytes": "84c9",
+        "instruction": "test cl, cl"
+      },
+      {
+        "address": "0x6fea30",
+        "bytes": "7420",
+        "instruction": "je 0x6fea52"
+      },
+      {
+        "address": "0x6fea32",
+        "bytes": "8b442468",
+        "instruction": "mov eax, dword ptr [esp + 0x68]"
+      },
+      {
+        "address": "0x6fea36",
+        "bytes": "85c0",
+        "instruction": "test eax, eax"
+      },
+      {
+        "address": "0x6fea38",
+        "bytes": "7508",
+        "instruction": "jne 0x6fea42"
+      },
+      {
+        "address": "0x6fea3a",
+        "bytes": "c744242801000000",
+        "instruction": "mov dword ptr [esp + 0x28], 1"
+      },
+      {
+        "address": "0x6fea42",
+        "bytes": "8b54243c",
+        "instruction": "mov edx, dword ptr [esp + 0x3c]"
+      },
+      {
+        "address": "0x6fea46",
+        "bytes": "8b8ba8000000",
+        "instruction": "mov ecx, dword ptr [ebx + 0xa8]"
+      },
+      {
+        "address": "0x6fea4c",
+        "bytes": "898a10010000",
+        "instruction": "mov dword ptr [edx + 0x110], ecx"
+      },
+      {
+        "address": "0x6fea52",
+        "bytes": "db442428",
+        "instruction": "fild dword ptr [esp + 0x28]"
+      },
+      {
+        "address": "0x6fea56",
+        "bytes": "680088c340",
+        "instruction": "push 0x40c38800"
+      },
+      {
+        "address": "0x6fea5b",
+        "bytes": "6a00",
+        "instruction": "push 0"
+      },
+      {
+        "address": "0x6fea5d",
+        "bytes": "c744246000000000",
+        "instruction": "mov dword ptr [esp + 0x60], 0"
+      },
+      {
+        "address": "0x6fea65",
+        "bytes": "c744246400000000",
+        "instruction": "mov dword ptr [esp + 0x64], 0"
+      },
+      {
+        "address": "0x6fea6d",
+        "bytes": "dd5c2478",
+        "instruction": "fstp qword ptr [esp + 0x78]"
+      },
+      {
+        "address": "0x6fea71",
+        "bytes": "c744246800000000",
+        "instruction": "mov dword ptr [esp + 0x68], 0"
+      },
+      {
+        "address": "0x6fea79",
+        "bytes": "c744246c00000000",
+        "instruction": "mov dword ptr [esp + 0x6c], 0"
+      },
+      {
+        "address": "0x6fea81",
+        "bytes": "c744245800000000",
+        "instruction": "mov dword ptr [esp + 0x58], 0"
+      },
+      {
+        "address": "0x6fea89",
+        "bytes": "c744245c00005940",
+        "instruction": "mov dword ptr [esp + 0x5c], 0x40590000"
+      },
+      {
+        "address": "0x6fea91",
+        "bytes": "e8aac1dcff",
+        "instruction": "call 0x4cac40"
+      },
+      {
+        "address": "0x6fea96",
+        "bytes": "dc7c2478",
+        "instruction": "fdivr qword ptr [esp + 0x78]"
+      },
+      {
+        "address": "0x6fea9a",
+        "bytes": "8b442470",
+        "instruction": "mov eax, dword ptr [esp + 0x70]"
+      },
+      {
+        "address": "0x6fea9e",
+        "bytes": "83c408",
+        "instruction": "add esp, 8"
+      },
+      {
+        "address": "0x6feaa1",
+        "bytes": "85c0",
+        "instruction": "test eax, eax"
+      },
+      {
+        "address": "0x6feaa3",
+        "bytes": "d9c0",
+        "instruction": "fld st(0)"
+      },
+      {
+        "address": "0x6feaa5",
+        "bytes": "dc4c2450",
+        "instruction": "fmul qword ptr [esp + 0x50]"
+      },
+      {
+        "address": "0x6feaa9",
+        "bytes": "dd5c2450",
+        "instruction": "fstp qword ptr [esp + 0x50]"
+      },
+      {
+        "address": "0x6feaad",
+        "bytes": "d9c0",
+        "instruction": "fld st(0)"
+      },
+      {
+        "address": "0x6feaaf",
+        "bytes": "dc4c2458",
+        "instruction": "fmul qword ptr [esp + 0x58]"
+      },
+      {
+        "address": "0x6feab3",
+        "bytes": "dd5c2458",
+        "instruction": "fstp qword ptr [esp + 0x58]"
+      },
+      {
+        "address": "0x6feab7",
+        "bytes": "dc4c2460",
+        "instruction": "fmul qword ptr [esp + 0x60]"
+      },
+      {
+        "address": "0x6feabb",
+        "bytes": "dd5c2460",
+        "instruction": "fstp qword ptr [esp + 0x60]"
+      }
+    ],
+    "rotation_and_pitch_selection": [
+      {
+        "address": "0x6febeb",
+        "bytes": "dd442450",
+        "instruction": "fld qword ptr [esp + 0x50]"
+      },
+      {
+        "address": "0x6febef",
+        "bytes": "dc1d00287e00",
+        "instruction": "fcomp qword ptr [0x7e2800]"
+      },
+      {
+        "address": "0x6febf5",
+        "bytes": "dfe0",
+        "instruction": "fnstsw ax"
+      },
+      {
+        "address": "0x6febf7",
+        "bytes": "f6c440",
+        "instruction": "test ah, 0x40"
+      },
+      {
+        "address": "0x6febfa",
+        "bytes": "7421",
+        "instruction": "je 0x6fec1d"
+      },
+      {
+        "address": "0x6febfc",
+        "bytes": "dd442458",
+        "instruction": "fld qword ptr [esp + 0x58]"
+      },
+      {
+        "address": "0x6fec00",
+        "bytes": "dc1d00287e00",
+        "instruction": "fcomp qword ptr [0x7e2800]"
+      },
+      {
+        "address": "0x6fec06",
+        "bytes": "dfe0",
+        "instruction": "fnstsw ax"
+      },
+      {
+        "address": "0x6fec08",
+        "bytes": "f6c440",
+        "instruction": "test ah, 0x40"
+      },
+      {
+        "address": "0x6fec0b",
+        "bytes": "7410",
+        "instruction": "je 0x6fec1d"
+      },
+      {
+        "address": "0x6fec0d",
+        "bytes": "c744245000000000",
+        "instruction": "mov dword ptr [esp + 0x50], 0"
+      },
+      {
+        "address": "0x6fec15",
+        "bytes": "c744245400005940",
+        "instruction": "mov dword ptr [esp + 0x54], 0x40590000"
+      },
+      {
+        "address": "0x6fec1d",
+        "bytes": "dd442450",
+        "instruction": "fld qword ptr [esp + 0x50]"
+      },
+      {
+        "address": "0x6fec21",
+        "bytes": "dc4c2450",
+        "instruction": "fmul qword ptr [esp + 0x50]"
+      },
+      {
+        "address": "0x6fec25",
+        "bytes": "dd442458",
+        "instruction": "fld qword ptr [esp + 0x58]"
+      },
+      {
+        "address": "0x6fec29",
+        "bytes": "dc4c2458",
+        "instruction": "fmul qword ptr [esp + 0x58]"
+      },
+      {
+        "address": "0x6fec2d",
+        "bytes": "83ec08",
+        "instruction": "sub esp, 8"
+      },
+      {
+        "address": "0x6fec30",
+        "bytes": "dec1",
+        "instruction": "faddp st(1)"
+      },
+      {
+        "address": "0x6fec32",
+        "bytes": "dd1c24",
+        "instruction": "fstp qword ptr [esp]"
+      },
+      {
+        "address": "0x6fec35",
+        "bytes": "e806c0dcff",
+        "instruction": "call 0x4cac40"
+      },
+      {
+        "address": "0x6fec3a",
+        "bytes": "0fbf442420",
+        "instruction": "movsx eax, word ptr [esp + 0x20]"
+      },
+      {
+        "address": "0x6fec3f",
+        "bytes": "dd5c2470",
+        "instruction": "fstp qword ptr [esp + 0x70]"
+      },
+      {
+        "address": "0x6fec43",
+        "bytes": "2dff3f0000",
+        "instruction": "sub eax, 0x3fff"
+      },
+      {
+        "address": "0x6fec48",
+        "bytes": "89442418",
+        "instruction": "mov dword ptr [esp + 0x18], eax"
+      },
+      {
+        "address": "0x6fec4c",
+        "bytes": "db442418",
+        "instruction": "fild dword ptr [esp + 0x18]"
+      },
+      {
+        "address": "0x6fec50",
+        "bytes": "dc0d10287e00",
+        "instruction": "fmul qword ptr [0x7e2810]"
+      },
+      {
+        "address": "0x6fec56",
+        "bytes": "dd5c2478",
+        "instruction": "fstp qword ptr [esp + 0x78]"
+      },
+      {
+        "address": "0x6fec5a",
+        "bytes": "8b5c247c",
+        "instruction": "mov ebx, dword ptr [esp + 0x7c]"
+      },
+      {
+        "address": "0x6fec5e",
+        "bytes": "8b4c2478",
+        "instruction": "mov ecx, dword ptr [esp + 0x78]"
+      },
+      {
+        "address": "0x6fec62",
+        "bytes": "53",
+        "instruction": "push ebx"
+      },
+      {
+        "address": "0x6fec63",
+        "bytes": "51",
+        "instruction": "push ecx"
+      },
+      {
+        "address": "0x6fec64",
+        "bytes": "e897c0dcff",
+        "instruction": "call 0x4cad00"
+      },
+      {
+        "address": "0x6fec69",
+        "bytes": "dc4c2478",
+        "instruction": "fmul qword ptr [esp + 0x78]"
+      },
+      {
+        "address": "0x6fec6d",
+        "bytes": "8b942480000000",
+        "instruction": "mov edx, dword ptr [esp + 0x80]"
+      },
+      {
+        "address": "0x6fec74",
+        "bytes": "53",
+        "instruction": "push ebx"
+      },
+      {
+        "address": "0x6fec75",
+        "bytes": "52",
+        "instruction": "push edx"
+      },
+      {
+        "address": "0x6fec76",
+        "bytes": "dd5c2468",
+        "instruction": "fstp qword ptr [esp + 0x68]"
+      },
+      {
+        "address": "0x6fec7a",
+        "bytes": "e831c0dcff",
+        "instruction": "call 0x4cacb0"
+      },
+      {
+        "address": "0x6fec7f",
+        "bytes": "dc8c2480000000",
+        "instruction": "fmul qword ptr [esp + 0x80]"
+      },
+      {
+        "address": "0x6fec86",
+        "bytes": "83c418",
+        "instruction": "add esp, 0x18"
+      },
+      {
+        "address": "0x6fec89",
+        "bytes": "d9e0",
+        "instruction": "fchs "
+      },
+      {
+        "address": "0x6fec8b",
+        "bytes": "dd5c2458",
+        "instruction": "fstp qword ptr [esp + 0x58]"
+      },
+      {
+        "address": "0x6fec8f",
+        "bytes": "8b5c243c",
+        "instruction": "mov ebx, dword ptr [esp + 0x3c]"
+      },
+      {
+        "address": "0x6fec93",
+        "bytes": "66c7842480000000ff3f",
+        "instruction": "mov word ptr [esp + 0x80], 0x3fff"
+      },
+      {
+        "address": "0x6fec9d",
+        "bytes": "c644242701",
+        "instruction": "mov byte ptr [esp + 0x27], 1"
+      },
+      {
+        "address": "0x6feca2",
+        "bytes": "8b83ac000000",
+        "instruction": "mov eax, dword ptr [ebx + 0xac]"
+      },
+      {
+        "address": "0x6feca8",
+        "bytes": "8a889b020000",
+        "instruction": "mov cl, byte ptr [eax + 0x29b]"
+      },
+      {
+        "address": "0x6fecae",
+        "bytes": "84c9",
+        "instruction": "test cl, cl"
+      },
+      {
+        "address": "0x6fecb0",
+        "bytes": "747d",
+        "instruction": "je 0x6fed2f"
+      },
+      {
+        "address": "0x6fecb2",
+        "bytes": "8b0de0718800",
+        "instruction": "mov ecx, dword ptr [0x8871e0]"
+      },
+      {
+        "address": "0x6fecb8",
+        "bytes": "db81b8160000",
+        "instruction": "fild dword ptr [ecx + 0x16b8]"
+      },
+      {
+        "address": "0x6fecbe",
+        "bytes": "8a8895020000",
+        "instruction": "mov cl, byte ptr [eax + 0x295]"
+      },
+      {
+        "address": "0x6fecc4",
+        "bytes": "84c9",
+        "instruction": "test cl, cl"
+      },
+      {
+        "address": "0x6fecc6",
+        "bytes": "dd5c2470",
+        "instruction": "fstp qword ptr [esp + 0x70]"
+      },
+      {
+        "address": "0x6fecca",
+        "bytes": "7409",
+        "instruction": "je 0x6fecd5"
+      },
+      {
+        "address": "0x6feccc",
+        "bytes": "e81fc0d8ff",
+        "instruction": "call 0x48acf0"
+      },
+      {
+        "address": "0x6fecd1",
+        "bytes": "dd5c2470",
+        "instruction": "fstp qword ptr [esp + 0x70]"
+      },
+      {
+        "address": "0x6fecd5",
+        "bytes": "db842498000000",
+        "instruction": "fild dword ptr [esp + 0x98]"
+      },
+      {
+        "address": "0x6fecdc",
+        "bytes": "83ec08",
+        "instruction": "sub esp, 8"
+      },
+      {
+        "address": "0x6fecdf",
+        "bytes": "d9c0",
+        "instruction": "fld st(0)"
+      },
+      {
+        "address": "0x6fece1",
+        "bytes": "d8c9",
+        "instruction": "fmul st(1)"
+      },
+      {
+        "address": "0x6fece3",
+        "bytes": "dc8424a8000000",
+        "instruction": "fadd qword ptr [esp + 0xa8]"
+      },
+      {
+        "address": "0x6fecea",
+        "bytes": "dd1c24",
+        "instruction": "fstp qword ptr [esp]"
+      },
+      {
+        "address": "0x6feced",
+        "bytes": "ddd8",
+        "instruction": "fstp st(0)"
+      },
+      {
+        "address": "0x6fecef",
+        "bytes": "e84cbfdcff",
+        "instruction": "call 0x4cac40"
+      },
+      {
+        "address": "0x6fecf4",
+        "bytes": "83c408",
+        "instruction": "add esp, 8"
+      },
+      {
+        "address": "0x6fecf7",
+        "bytes": "e804720c00",
+        "instruction": "call 0x7c5f00"
+      },
+      {
+        "address": "0x6fecfc",
+        "bytes": "8b4c2474",
+        "instruction": "mov ecx, dword ptr [esp + 0x74]"
+      },
+      {
+        "address": "0x6fed00",
+        "bytes": "8d942480000000",
+        "instruction": "lea edx, [esp + 0x80]"
+      },
+      {
+        "address": "0x6fed07",
+        "bytes": "52",
+        "instruction": "push edx"
+      },
+      {
+        "address": "0x6fed08",
+        "bytes": "8b542474",
+        "instruction": "mov edx, dword ptr [esp + 0x74]"
+      },
+      {
+        "address": "0x6fed0c",
+        "bytes": "51",
+        "instruction": "push ecx"
+      },
+      {
+        "address": "0x6fed0d",
+        "bytes": "52",
+        "instruction": "push edx"
+      },
+      {
+        "address": "0x6fed0e",
+        "bytes": "57",
+        "instruction": "push edi"
+      },
+      {
+        "address": "0x6fed0f",
+        "bytes": "50",
+        "instruction": "push eax"
+      },
+      {
+        "address": "0x6fed10",
+        "bytes": "8b450c",
+        "instruction": "mov eax, dword ptr [ebp + 0xc]"
+      },
+      {
+        "address": "0x6fed13",
+        "bytes": "8bce",
+        "instruction": "mov ecx, esi"
+      },
+      {
+        "address": "0x6fed15",
+        "bytes": "50",
+        "instruction": "push eax"
+      },
+      {
+        "address": "0x6fed16",
+        "bytes": "e875e80000",
+        "instruction": "call 0x70d590"
+      },
+      {
+        "address": "0x6fed1b",
+        "bytes": "8b54243c",
+        "instruction": "mov edx, dword ptr [esp + 0x3c]"
+      },
+      {
+        "address": "0x6fed1f",
+        "bytes": "8ac8",
+        "instruction": "mov cl, al"
+      },
+      {
+        "address": "0x6fed21",
+        "bytes": "e8aabbd8ff",
+        "instruction": "call 0x48a8d0"
+      },
+      {
+        "address": "0x6fed26",
+        "bytes": "88442427",
+        "instruction": "mov byte ptr [esp + 0x27], al"
+      },
+      {
+        "address": "0x6fed2a",
+        "bytes": "e986010000",
+        "instruction": "jmp 0x6feeb5"
+      }
+    ],
+    "normalization_and_pitch": [
+      {
+        "address": "0x6feeb5",
+        "bytes": "8d4c2450",
+        "instruction": "lea ecx, [esp + 0x50]"
+      },
+      {
+        "address": "0x6feeb9",
+        "bytes": "e892d4d1ff",
+        "instruction": "call 0x41c350"
+      },
+      {
+        "address": "0x6feebe",
+        "bytes": "8b542464",
+        "instruction": "mov edx, dword ptr [esp + 0x64]"
+      },
+      {
+        "address": "0x6feec2",
+        "bytes": "8b442460",
+        "instruction": "mov eax, dword ptr [esp + 0x60]"
+      },
+      {
+        "address": "0x6feec6",
+        "bytes": "83ec08",
+        "instruction": "sub esp, 8"
+      },
+      {
+        "address": "0x6feec9",
+        "bytes": "dd1c24",
+        "instruction": "fstp qword ptr [esp]"
+      },
+      {
+        "address": "0x6feecc",
+        "bytes": "52",
+        "instruction": "push edx"
+      },
+      {
+        "address": "0x6feecd",
+        "bytes": "50",
+        "instruction": "push eax"
+      },
+      {
+        "address": "0x6feece",
+        "bytes": "e85dbfdcff",
+        "instruction": "call 0x4cae30"
+      },
+      {
+        "address": "0x6feed3",
+        "bytes": "dc2520287e00",
+        "instruction": "fsub qword ptr [0x7e2820]"
+      },
+      {
+        "address": "0x6feed9",
+        "bytes": "dc0d18287e00",
+        "instruction": "fmul qword ptr [0x7e2818]"
+      },
+      {
+        "address": "0x6feedf",
+        "bytes": "e81c700c00",
+        "instruction": "call 0x7c5f00"
+      },
+      {
+        "address": "0x6feee4",
+        "bytes": "0fbfc8",
+        "instruction": "movsx ecx, ax"
+      },
+      {
+        "address": "0x6feee7",
+        "bytes": "81e9ff3f0000",
+        "instruction": "sub ecx, 0x3fff"
+      },
+      {
+        "address": "0x6feeed",
+        "bytes": "83c408",
+        "instruction": "add esp, 8"
+      },
+      {
+        "address": "0x6feef0",
+        "bytes": "894c2418",
+        "instruction": "mov dword ptr [esp + 0x18], ecx"
+      },
+      {
+        "address": "0x6feef4",
+        "bytes": "db442418",
+        "instruction": "fild dword ptr [esp + 0x18]"
+      },
+      {
+        "address": "0x6feef8",
+        "bytes": "dc0d10287e00",
+        "instruction": "fmul qword ptr [0x7e2810]"
+      },
+      {
+        "address": "0x6feefe",
+        "bytes": "dd5c2418",
+        "instruction": "fstp qword ptr [esp + 0x18]"
+      },
+      {
+        "address": "0x6fef02",
+        "bytes": "dd442458",
+        "instruction": "fld qword ptr [esp + 0x58]"
+      },
+      {
+        "address": "0x6fef06",
+        "bytes": "dc4c2458",
+        "instruction": "fmul qword ptr [esp + 0x58]"
+      },
+      {
+        "address": "0x6fef0a",
+        "bytes": "dd442460",
+        "instruction": "fld qword ptr [esp + 0x60]"
+      },
+      {
+        "address": "0x6fef0e",
+        "bytes": "dc4c2460",
+        "instruction": "fmul qword ptr [esp + 0x60]"
+      },
+      {
+        "address": "0x6fef12",
+        "bytes": "dec1",
+        "instruction": "faddp st(1)"
+      },
+      {
+        "address": "0x6fef14",
+        "bytes": "dd442468",
+        "instruction": "fld qword ptr [esp + 0x68]"
+      },
+      {
+        "address": "0x6fef18",
+        "bytes": "dc4c2468",
+        "instruction": "fmul qword ptr [esp + 0x68]"
+      },
+      {
+        "address": "0x6fef1c",
+        "bytes": "dec1",
+        "instruction": "faddp st(1)"
+      },
+      {
+        "address": "0x6fef1e",
+        "bytes": "dd1c24",
+        "instruction": "fstp qword ptr [esp]"
+      },
+      {
+        "address": "0x6fef21",
+        "bytes": "e81abddcff",
+        "instruction": "call 0x4cac40"
+      },
+      {
+        "address": "0x6fef26",
+        "bytes": "dd9c24a8000000",
+        "instruction": "fstp qword ptr [esp + 0xa8]"
+      },
+      {
+        "address": "0x6fef2d",
+        "bytes": "dd442418",
+        "instruction": "fld qword ptr [esp + 0x18]"
+      },
+      {
+        "address": "0x6fef31",
+        "bytes": "dc1d00287e00",
+        "instruction": "fcomp qword ptr [0x7e2800]"
+      },
+      {
+        "address": "0x6fef37",
+        "bytes": "83c408",
+        "instruction": "add esp, 8"
+      },
+      {
+        "address": "0x6fef3a",
+        "bytes": "dfe0",
+        "instruction": "fnstsw ax"
+      },
+      {
+        "address": "0x6fef3c",
+        "bytes": "f6c440",
+        "instruction": "test ah, 0x40"
+      },
+      {
+        "address": "0x6fef3f",
+        "bytes": "752d",
+        "instruction": "jne 0x6fef6e"
+      },
+      {
+        "address": "0x6fef41",
+        "bytes": "8b7c2414",
+        "instruction": "mov edi, dword ptr [esp + 0x14]"
+      },
+      {
+        "address": "0x6fef45",
+        "bytes": "8b542410",
+        "instruction": "mov edx, dword ptr [esp + 0x10]"
+      },
+      {
+        "address": "0x6fef49",
+        "bytes": "57",
+        "instruction": "push edi"
+      },
+      {
+        "address": "0x6fef4a",
+        "bytes": "52",
+        "instruction": "push edx"
+      },
+      {
+        "address": "0x6fef4b",
+        "bytes": "e8b0bddcff",
+        "instruction": "call 0x4cad00"
+      },
+      {
+        "address": "0x6fef50",
+        "bytes": "dc7c2458",
+        "instruction": "fdivr qword ptr [esp + 0x58]"
+      },
+      {
+        "address": "0x6fef54",
+        "bytes": "8b442418",
+        "instruction": "mov eax, dword ptr [esp + 0x18]"
+      },
+      {
+        "address": "0x6fef58",
+        "bytes": "57",
+        "instruction": "push edi"
+      },
+      {
+        "address": "0x6fef59",
+        "bytes": "50",
+        "instruction": "push eax"
+      },
+      {
+        "address": "0x6fef5a",
+        "bytes": "dd5c2460",
+        "instruction": "fstp qword ptr [esp + 0x60]"
+      },
+      {
+        "address": "0x6fef5e",
+        "bytes": "e89dbddcff",
+        "instruction": "call 0x4cad00"
+      },
+      {
+        "address": "0x6fef63",
+        "bytes": "dc7c2468",
+        "instruction": "fdivr qword ptr [esp + 0x68]"
+      },
+      {
+        "address": "0x6fef67",
+        "bytes": "83c410",
+        "instruction": "add esp, 0x10"
+      },
+      {
+        "address": "0x6fef6a",
+        "bytes": "dd5c2458",
+        "instruction": "fstp qword ptr [esp + 0x58]"
+      },
+      {
+        "address": "0x6fef6e",
+        "bytes": "0fbf8c2480000000",
+        "instruction": "movsx ecx, word ptr [esp + 0x80]"
+      },
+      {
+        "address": "0x6fef76",
+        "bytes": "81e9ff3f0000",
+        "instruction": "sub ecx, 0x3fff"
+      },
+      {
+        "address": "0x6fef7c",
+        "bytes": "83ec08",
+        "instruction": "sub esp, 8"
+      },
+      {
+        "address": "0x6fef7f",
+        "bytes": "894c2418",
+        "instruction": "mov dword ptr [esp + 0x18], ecx"
+      },
+      {
+        "address": "0x6fef83",
+        "bytes": "db442418",
+        "instruction": "fild dword ptr [esp + 0x18]"
+      },
+      {
+        "address": "0x6fef87",
+        "bytes": "dc0d10287e00",
+        "instruction": "fmul qword ptr [0x7e2810]"
+      },
+      {
+        "address": "0x6fef8d",
+        "bytes": "dd1c24",
+        "instruction": "fstp qword ptr [esp]"
+      },
+      {
+        "address": "0x6fef90",
+        "bytes": "e86bbddcff",
+        "instruction": "call 0x4cad00"
+      },
+      {
+        "address": "0x6fef95",
+        "bytes": "dc4c2458",
+        "instruction": "fmul qword ptr [esp + 0x58]"
+      },
+      {
+        "address": "0x6fef99",
+        "bytes": "0fbf942488000000",
+        "instruction": "movsx edx, word ptr [esp + 0x88]"
+      },
+      {
+        "address": "0x6fefa1",
+        "bytes": "dd5c2458",
+        "instruction": "fstp qword ptr [esp + 0x58]"
+      },
+      {
+        "address": "0x6fefa5",
+        "bytes": "81eaff3f0000",
+        "instruction": "sub edx, 0x3fff"
+      },
+      {
+        "address": "0x6fefab",
+        "bytes": "89542418",
+        "instruction": "mov dword ptr [esp + 0x18], edx"
+      },
+      {
+        "address": "0x6fefaf",
+        "bytes": "db442418",
+        "instruction": "fild dword ptr [esp + 0x18]"
+      },
+      {
+        "address": "0x6fefb3",
+        "bytes": "dc0d10287e00",
+        "instruction": "fmul qword ptr [0x7e2810]"
+      },
+      {
+        "address": "0x6fefb9",
+        "bytes": "dd1c24",
+        "instruction": "fstp qword ptr [esp]"
+      },
+      {
+        "address": "0x6fefbc",
+        "bytes": "e83fbddcff",
+        "instruction": "call 0x4cad00"
+      },
+      {
+        "address": "0x6fefc1",
+        "bytes": "dc4c2460",
+        "instruction": "fmul qword ptr [esp + 0x60]"
+      },
+      {
+        "address": "0x6fefc5",
+        "bytes": "0fbf842488000000",
+        "instruction": "movsx eax, word ptr [esp + 0x88]"
+      },
+      {
+        "address": "0x6fefcd",
+        "bytes": "dd5c2460",
+        "instruction": "fstp qword ptr [esp + 0x60]"
+      },
+      {
+        "address": "0x6fefd1",
+        "bytes": "2dff3f0000",
+        "instruction": "sub eax, 0x3fff"
+      },
+      {
+        "address": "0x6fefd6",
+        "bytes": "89442418",
+        "instruction": "mov dword ptr [esp + 0x18], eax"
+      },
+      {
+        "address": "0x6fefda",
+        "bytes": "db442418",
+        "instruction": "fild dword ptr [esp + 0x18]"
+      },
+      {
+        "address": "0x6fefde",
+        "bytes": "dc0d10287e00",
+        "instruction": "fmul qword ptr [0x7e2810]"
+      },
+      {
+        "address": "0x6fefe4",
+        "bytes": "dd1c24",
+        "instruction": "fstp qword ptr [esp]"
+      },
+      {
+        "address": "0x6fefe7",
+        "bytes": "e8c4bcdcff",
+        "instruction": "call 0x4cacb0"
+      },
+      {
+        "address": "0x6fefec",
+        "bytes": "dc8c24a8000000",
+        "instruction": "fmul qword ptr [esp + 0xa8]"
+      },
+      {
+        "address": "0x6feff3",
+        "bytes": "8a44242f",
+        "instruction": "mov al, byte ptr [esp + 0x2f]"
+      },
+      {
+        "address": "0x6feff7",
+        "bytes": "83c408",
+        "instruction": "add esp, 8"
+      },
+      {
+        "address": "0x6feffa",
+        "bytes": "84c0",
+        "instruction": "test al, al"
+      },
+      {
+        "address": "0x6feffc",
+        "bytes": "dd5c2460",
+        "instruction": "fstp qword ptr [esp + 0x60]"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        19.999217987060547,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        19.999217987060547,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        18.798939431519557,
+        -0.0,
+        6.823850060018231
+      ],
+      "success": true,
+      "expected": [
+        18.798939431519557,
+        0.0,
+        6.823850060018231
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        6.795271761859567,
+        -0.0,
+        18.808649845211676
+      ],
+      "success": true,
+      "expected": [
+        6.795271761859567,
+        0.0,
+        18.808649845211676
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        19.999217987060547,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        19.999217987060547,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        19.999217987060547,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        19.999217987060547,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        16.713471146476877,
+        10.983103203926703,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        16.713471146476877,
+        10.983103203926703,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        16.713471146476877,
+        10.983103203926703,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        16.713471146476877,
+        10.983103203926703,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        16.713471146476877,
+        10.983103203926703,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        16.713471146476877,
+        10.983103203926703,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        16.713471146476877,
+        10.983103203926703,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        16.713471146476877,
+        10.983103203926703,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        -17.97278579422823,
+        -8.771981320097666,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        -17.97278579422823,
+        -8.771981320097666,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        -17.97278579422823,
+        -8.771981320097666,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        -17.97278579422823,
+        -8.771981320097666,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        -17.97278579422823,
+        -8.771981320097666,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        -17.97278579422823,
+        -8.771981320097666,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        -17.97278579422823,
+        -8.771981320097666,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        -17.97278579422823,
+        -8.771981320097666,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        17.385917567736442,
+        -0.0,
+        -9.88387294677068
+      ],
+      "success": true,
+      "expected": [
+        17.385917567736442,
+        0.0,
+        -9.88387294677068
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        2.9041448120182167,
+        -0.0,
+        19.786460288396484
+      ],
+      "success": true,
+      "expected": [
+        2.9041448120182167,
+        0.0,
+        19.786460288396484
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        16.654263399601632,
+        -0.0,
+        -11.072245364068749
+      ],
+      "success": true,
+      "expected": [
+        16.654263399601632,
+        0.0,
+        -11.072245364068749
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        1.5171226697333395,
+        -0.0,
+        19.940811133963052
+      ],
+      "success": true,
+      "expected": [
+        1.5171226697333395,
+        0.0,
+        19.940811133963052
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        19.49290705638873,
+        -0.0,
+        4.471430660734654
+      ],
+      "success": true,
+      "expected": [
+        19.49290705638873,
+        0.0,
+        4.471430660734654
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        15.517826074841423,
+        -0.0,
+        12.615597667777365
+      ],
+      "success": true,
+      "expected": [
+        15.517826074841423,
+        0.0,
+        12.615597667777365
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        19.323044037071213,
+        -0.0,
+        -5.156218678475852
+      ],
+      "success": true,
+      "expected": [
+        19.323044037071213,
+        0.0,
+        -5.156218678475852
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        7.823101749693251,
+        -0.0,
+        18.40492551620173
+      ],
+      "success": true,
+      "expected": [
+        7.823101749693251,
+        0.0,
+        18.40492551620173
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 20,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 20,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 20,
+      "actual_velocity": [
+        14.141582415055609,
+        -0.0,
+        14.14102944841261
+      ],
+      "success": true,
+      "expected": [
+        14.141582415055609,
+        0.0,
+        14.14102944841261
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        59.821523125255226,
+        -0.0,
+        4.597111940857985
+      ],
+      "success": true,
+      "expected": [
+        59.821523125255226,
+        0.0,
+        4.597111940857985
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        4.276029169127014,
+        -0.0,
+        59.84326278483968
+      ],
+      "success": true,
+      "expected": [
+        4.276029169127014,
+        0.0,
+        59.84326278483968
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        59.93855635130649,
+        -0.0,
+        2.668060686040363
+      ],
+      "success": true,
+      "expected": [
+        59.93855635130649,
+        0.0,
+        2.668060686040363
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        2.1163806390462696,
+        -0.0,
+        59.95849320491402
+      ],
+      "success": true,
+      "expected": [
+        2.1163806390462696,
+        0.0,
+        59.95849320491402
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        52.316426876019705,
+        -0.0,
+        29.371428754955673
+      ],
+      "success": true,
+      "expected": [
+        52.316426876019705,
+        0.0,
+        29.371428754955673
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        29.332313238248503,
+        -0.0,
+        52.33712539968246
+      ],
+      "success": true,
+      "expected": [
+        29.332313238248503,
+        0.0,
+        52.33712539968246
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        58.52999141891655,
+        -0.0,
+        13.19005495821807
+      ],
+      "success": true,
+      "expected": [
+        58.52999141891655,
+        0.0,
+        13.19005495821807
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        13.100712949326237,
+        -0.0,
+        58.548121211131956
+      ],
+      "success": true,
+      "expected": [
+        13.100712949326237,
+        0.0,
+        58.548121211131956
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        49.69987533881711,
+        32.659814067623195,
+        7.937466521814315
+      ],
+      "success": true,
+      "expected": [
+        49.69987533881711,
+        32.659814067623195,
+        7.937466521814315
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        6.481112291705024,
+        4.259003085127483,
+        59.49251859399055
+      ],
+      "success": true,
+      "expected": [
+        6.481112291705024,
+        4.259003085127483,
+        59.49251859399055
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        50.018548309341526,
+        32.86922706704728,
+        4.1840773275319805
+      ],
+      "success": true,
+      "expected": [
+        50.018548309341526,
+        32.86922706704728,
+        4.1840773275319805
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        3.1898068574004608,
+        2.096152116360782,
+        59.87429915065991
+      ],
+      "success": true,
+      "expected": [
+        3.1898068574004608,
+        2.096152116360782,
+        59.87429915065991
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        50.14063022113805,
+        32.94945206787702,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 60,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        50.14063022113805,
+        32.94945206787702,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 60,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        45.35942389869527,
+        29.80752649069221,
+        25.568295640037718
+      ],
+      "success": true,
+      "expected": [
+        45.35942389869527,
+        29.80752649069221,
+        25.568295640037718
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        21.298719534073285,
+        13.996256834028584,
+        54.31402997268674
+      ],
+      "success": true,
+      "expected": [
+        21.298719534073285,
+        13.996256834028584,
+        54.31402997268674
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        -53.76007310437381,
+        -26.238690119485856,
+        4.597111940857985
+      ],
+      "success": true,
+      "expected": [
+        -53.76007310437381,
+        -26.238690119485856,
+        4.597111940857985
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        -8.56540674686183,
+        -4.180519861681069,
+        59.23396803687933
+      ],
+      "success": true,
+      "expected": [
+        -8.56540674686183,
+        -4.180519861681069,
+        59.23396803687933
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        -53.891932040299466,
+        -26.303046537910387,
+        1.8863541251281504
+      ],
+      "success": true,
+      "expected": [
+        -53.891932040299466,
+        -26.303046537910387,
+        1.8863541251281504
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        -4.255139829441703,
+        -2.076806986163104,
+        59.80870760533503
+      ],
+      "success": true,
+      "expected": [
+        -4.255139829441703,
+        -2.076806986163104,
+        59.80870760533503
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        -53.918590498304866,
+        -26.316057737082474,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 60,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        -53.918590498304866,
+        -26.316057737082474,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 60,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        -47.879307254739835,
+        -23.368463501783452,
+        27.589548351159237
+      ],
+      "success": true,
+      "expected": [
+        -47.879307254739835,
+        -23.368463501783452,
+        27.589548351159237
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        -28.8113687207634,
+        -14.061970755037052,
+        50.71229172471931
+      ],
+      "success": true,
+      "expected": [
+        -28.8113687207634,
+        -14.061970755037052,
+        50.71229172471931
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        47.94291174031696,
+        -0.0,
+        -36.07126252620196
+      ],
+      "success": true,
+      "expected": [
+        47.94291174031696,
+        0.0,
+        -36.07126252620196
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        1.0583549343763607,
+        -0.0,
+        59.986493521122384
+      ],
+      "success": true,
+      "expected": [
+        1.0583549343763607,
+        0.0,
+        59.986493521122384
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        47.58086187765639,
+        -0.0,
+        -36.547478887523994
+      ],
+      "success": true,
+      "expected": [
+        47.58086187765639,
+        0.0,
+        -36.547478887523994
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        0.5522060570101246,
+        -0.0,
+        59.99328797843987
+      ],
+      "success": true,
+      "expected": [
+        0.5522060570101246,
+        0.0,
+        59.99328797843987
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        50.71405226063007,
+        -0.0,
+        -32.05873854087986
+      ],
+      "success": true,
+      "expected": [
+        50.71405226063007,
+        0.0,
+        -32.05873854087986
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        5.926618391004752,
+        -0.0,
+        59.70240295655776
+      ],
+      "success": true,
+      "expected": [
+        5.926618391004752,
+        0.0,
+        59.70240295655776
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        49.10631698992506,
+        -0.0,
+        -34.470803072857734
+      ],
+      "success": true,
+      "expected": [
+        49.10631698992506,
+        0.0,
+        -34.470803072857734
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        3.0818372540565235,
+        -0.0,
+        59.916628619747826
+      ],
+      "success": true,
+      "expected": [
+        3.0818372540565235,
+        0.0,
+        59.916628619747826
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 60,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 60,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 60,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 60,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 60,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 60,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 60,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 60,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        42.42493066824841,
+        -0.0,
+        42.42345788879925
+      ],
+      "success": true,
+      "expected": [
+        42.42493066824841,
+        0.0,
+        42.42345788879925
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        42.42493066824841,
+        -0.0,
+        42.42345788879925
+      ],
+      "success": true,
+      "expected": [
+        42.42493066824841,
+        0.0,
+        42.42345788879925
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        42.42493066824841,
+        -0.0,
+        42.42345788879925
+      ],
+      "success": true,
+      "expected": [
+        42.42493066824841,
+        0.0,
+        42.42345788879925
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        42.42493066824841,
+        -0.0,
+        42.42345788879925
+      ],
+      "success": true,
+      "expected": [
+        42.42493066824841,
+        0.0,
+        42.42345788879925
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        42.42493066824841,
+        -0.0,
+        42.42345788879925
+      ],
+      "success": true,
+      "expected": [
+        42.42493066824841,
+        0.0,
+        42.42345788879925
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        42.42493066824841,
+        -0.0,
+        42.42345788879925
+      ],
+      "success": true,
+      "expected": [
+        42.42493066824841,
+        0.0,
+        42.42345788879925
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 60,
+      "actual_velocity": [
+        42.42493066824841,
+        -0.0,
+        42.42345788879925
+      ],
+      "success": true,
+      "expected": [
+        42.42493066824841,
+        0.0,
+        42.42345788879925
+      ]
+    },
+    {
+      "speed": 60,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 60,
+      "actual_velocity": [
+        42.42493066824841,
+        -0.0,
+        42.42345788879925
+      ],
+      "success": true,
+      "expected": [
+        42.42493066824841,
+        0.0,
+        42.42345788879925
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        101.94466583089752,
+        -0.0,
+        3.2067163879087275
+      ],
+      "success": true,
+      "expected": [
+        101.94466583089752,
+        0.0,
+        3.2067163879087275
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        2.5030847770774898,
+        -0.0,
+        101.95947096210784
+      ],
+      "success": true,
+      "expected": [
+        2.5030847770774898,
+        0.0,
+        101.95947096210784
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        101.94466583089752,
+        -0.0,
+        3.2067163879087275
+      ],
+      "success": true,
+      "expected": [
+        101.94466583089752,
+        0.0,
+        3.2067163879087275
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        1.2516366189498953,
+        -0.0,
+        101.98250463018485
+      ],
+      "success": true,
+      "expected": [
+        1.2516366189498953,
+        0.0,
+        101.98250463018485
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        100.8447598368989,
+        -0.0,
+        15.27451193698721
+      ],
+      "success": true,
+      "expected": [
+        100.8447598368989,
+        0.0,
+        15.27451193698721
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        15.197895628117863,
+        -0.0,
+        100.85159347331773
+      ],
+      "success": true,
+      "expected": [
+        15.197895628117863,
+        0.0,
+        100.85159347331773
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        101.69523489289168,
+        -0.0,
+        7.814881628760304
+      ],
+      "success": true,
+      "expected": [
+        101.69523489289168,
+        0.0,
+        7.814881628760304
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        7.503224154860845,
+        -0.0,
+        101.71383929350941
+      ],
+      "success": true,
+      "expected": [
+        7.503224154860845,
+        0.0,
+        101.71383929350941
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        85.11157711293413,
+        55.93028683795411,
+        5.551265223896166
+      ],
+      "success": true,
+      "expected": [
+        85.11157711293413,
+        55.93028683795411,
+        5.551265223896166
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        3.7905965188923614,
+        2.49095549371957,
+        101.88928788004159
+      ],
+      "success": true,
+      "expected": [
+        3.7905965188923614,
+        2.49095549371957,
+        101.88928788004159
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        85.19579275571273,
+        55.985628369818805,
+        3.2067163879087275
+      ],
+      "success": true,
+      "expected": [
+        85.19579275571273,
+        55.985628369818805,
+        3.2067163879087275
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        1.8957672602017308,
+        1.245785946374762,
+        101.96496037944053
+      ],
+      "success": true,
+      "expected": [
+        1.8957672602017308,
+        1.245785946374762,
+        101.96496037944053
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        81.86511387347247,
+        53.79690350338104,
+        28.40627267573882
+      ],
+      "success": true,
+      "expected": [
+        81.86511387347247,
+        53.79690350338104,
+        28.40627267573882
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        23.614833910291978,
+        15.51827000550975,
+        97.99794753277729
+      ],
+      "success": true,
+      "expected": [
+        23.614833910291978,
+        15.51827000550975,
+        97.99794753277729
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        84.44479711933451,
+        55.49211852331518,
+        13.880921826299982
+      ],
+      "success": true,
+      "expected": [
+        84.44479711933451,
+        55.49211852331518,
+        13.880921826299982
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        11.47138124792286,
+        7.538312241265613,
+        101.06234332945223
+      ],
+      "success": true,
+      "expected": [
+        11.47138124792286,
+        7.538312241265613,
+        101.06234332945223
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        -91.56970181832034,
+        -44.69244351063116,
+        4.5355820584745175
+      ],
+      "success": true,
+      "expected": [
+        -91.56970181832034,
+        -44.69244351063116,
+        4.5355820584745175
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        -4.989020061314573,
+        -2.434992064363119,
+        101.838995577059
+      ],
+      "success": true,
+      "expected": [
+        -4.989020061314573,
+        -2.434992064363119,
+        101.838995577059
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        -91.47915714578888,
+        -44.64825135337886,
+        6.410262530923774
+      ],
+      "success": true,
+      "expected": [
+        -91.47915714578888,
+        -44.64825135337886,
+        6.410262530923774
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        -2.530573149301838,
+        -1.2350973660379985,
+        101.95130674563188
+      ],
+      "success": true,
+      "expected": [
+        -2.530573149301838,
+        -1.2350973660379985,
+        101.95130674563188
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        -88.57944393003031,
+        -43.23298771793048,
+        26.220651742143218
+      ],
+      "success": true,
+      "expected": [
+        -88.57944393003031,
+        -43.23298771793048,
+        26.220651742143218
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        -31.144078393311826,
+        -15.200496852609374,
+        95.92238850483864
+      ],
+      "success": true,
+      "expected": [
+        -31.144078393311826,
+        -15.200496852609374,
+        95.92238850483864
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        -91.34609095112427,
+        -44.58330570792921,
+        8.438694941456788
+      ],
+      "success": true,
+      "expected": [
+        -91.34609095112427,
+        -44.58330570792921,
+        8.438694941456788
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        -15.115999559562649,
+        -7.377669065285934,
+        100.59374283590569
+      ],
+      "success": true,
+      "expected": [
+        -15.115999559562649,
+        -7.377669065285934,
+        100.59374283590569
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 81,
+      "actual_velocity": [
+        64.27177283145147,
+        -0.0,
+        -49.289480605782956
+      ],
+      "success": true,
+      "expected": [
+        64.27177283145147,
+        0.0,
+        -49.289480605782956
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 81,
+      "actual_velocity": [
+        0.8075966756588286,
+        -0.0,
+        80.98979396545656
+      ],
+      "success": true,
+      "expected": [
+        0.8075966756588286,
+        0.0,
+        80.98979396545656
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 81,
+      "actual_velocity": [
+        64.04425347531651,
+        -0.0,
+        -49.58472262098894
+      ],
+      "success": true,
+      "expected": [
+        64.04425347531651,
+        0.0,
+        -49.58472262098894
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 81,
+      "actual_velocity": [
+        0.43486484024360905,
+        -0.0,
+        80.99265190932238
+      ],
+      "success": true,
+      "expected": [
+        0.43486484024360905,
+        0.0,
+        80.99265190932238
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 81,
+      "actual_velocity": [
+        66.5776035611766,
+        -0.0,
+        -46.12763882382569
+      ],
+      "success": true,
+      "expected": [
+        66.5776035611766,
+        0.0,
+        -46.12763882382569
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 81,
+      "actual_velocity": [
+        4.532671841493624,
+        -0.0,
+        80.86689755161842
+      ],
+      "success": true,
+      "expected": [
+        4.532671841493624,
+        0.0,
+        80.86689755161842
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 81,
+      "actual_velocity": [
+        65.278681281221,
+        -0.0,
+        -47.94807182462682
+      ],
+      "success": true,
+      "expected": [
+        65.278681281221,
+        0.0,
+        -47.94807182462682
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 81,
+      "actual_velocity": [
+        2.2982738773439024,
+        -0.0,
+        80.9612048715826
+      ],
+      "success": true,
+      "expected": [
+        2.2982738773439024,
+        0.0,
+        80.9612048715826
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 102,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        72.12142159250243,
+        -0.0,
+        72.11795273834196
+      ],
+      "success": true,
+      "expected": [
+        72.12142159250243,
+        0.0,
+        72.11795273834196
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        72.12142159250243,
+        -0.0,
+        72.11795273834196
+      ],
+      "success": true,
+      "expected": [
+        72.12142159250243,
+        0.0,
+        72.11795273834196
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        72.12142159250243,
+        -0.0,
+        72.11795273834196
+      ],
+      "success": true,
+      "expected": [
+        72.12142159250243,
+        0.0,
+        72.11795273834196
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        72.12142159250243,
+        -0.0,
+        72.11795273834196
+      ],
+      "success": true,
+      "expected": [
+        72.12142159250243,
+        0.0,
+        72.11795273834196
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        72.12142159250243,
+        -0.0,
+        72.11795273834196
+      ],
+      "success": true,
+      "expected": [
+        72.12142159250243,
+        0.0,
+        72.11795273834196
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        72.12142159250243,
+        -0.0,
+        72.11795273834196
+      ],
+      "success": true,
+      "expected": [
+        72.12142159250243,
+        0.0,
+        72.11795273834196
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 102,
+      "actual_velocity": [
+        72.12142159250243,
+        -0.0,
+        72.11795273834196
+      ],
+      "success": true,
+      "expected": [
+        72.12142159250243,
+        0.0,
+        72.11795273834196
+      ]
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 102,
+      "actual_velocity": [
+        72.12142159250243,
+        -0.0,
+        72.11795273834196
+      ],
+      "success": true,
+      "expected": [
+        72.12142159250243,
+        0.0,
+        72.11795273834196
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        199.90111589431763,
+        -0.0,
+        6.288284063339233
+      ],
+      "success": true,
+      "expected": [
+        199.90111589431763,
+        0.0,
+        6.288284063339233
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        1.2271768413484097,
+        -0.0,
+        199.9962329864502
+      ],
+      "success": true,
+      "expected": [
+        1.2271768413484097,
+        0.0,
+        199.9962329864502
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        199.90111589431763,
+        -0.0,
+        6.288284063339233
+      ],
+      "success": true,
+      "expected": [
+        199.90111589431763,
+        0.0,
+        6.288284063339233
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        0.9203852154314518,
+        -0.0,
+        199.997878074646
+      ],
+      "success": true,
+      "expected": [
+        0.9203852154314518,
+        0.0,
+        199.997878074646
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        199.8021364212036,
+        -0.0,
+        8.89415368437767
+      ],
+      "success": true,
+      "expected": [
+        199.8021364212036,
+        0.0,
+        8.89415368437767
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        7.668023556470871,
+        -0.0,
+        199.85294342041016
+      ],
+      "success": true,
+      "expected": [
+        7.668023556470871,
+        0.0,
+        199.85294342041016
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        199.90111589431763,
+        -0.0,
+        6.288284063339233
+      ],
+      "success": true,
+      "expected": [
+        199.90111589431763,
+        0.0,
+        6.288284063339233
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        3.8347166031599045,
+        -0.0,
+        199.96322393417358
+      ],
+      "success": true,
+      "expected": [
+        3.8347166031599045,
+        0.0,
+        199.96322393417358
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        167.05860873209417,
+        109.78102183134908,
+        6.287969342090946
+      ],
+      "success": true,
+      "expected": [
+        167.05860873209417,
+        109.78102183134908,
+        6.287969342090946
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        1.9228934698848121,
+        1.2636116845394785,
+        199.9767467451602
+      ],
+      "success": true,
+      "expected": [
+        1.9228934698848121,
+        1.2636116845394785,
+        199.9767467451602
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        167.05860873209417,
+        109.78102183134908,
+        6.287969342090946
+      ],
+      "success": true,
+      "expected": [
+        167.05860873209417,
+        109.78102183134908,
+        6.287969342090946
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        1.0255593365086302,
+        0.6739368462666262,
+        199.9862234093598
+      ],
+      "success": true,
+      "expected": [
+        1.0255593365086302,
+        0.6739368462666262,
+        199.9862234093598
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        166.64986164230413,
+        109.51241745634377,
+        15.32400441741629
+      ],
+      "success": true,
+      "expected": [
+        166.64986164230413,
+        109.51241745634377,
+        15.32400441741629
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        11.528454438498414,
+        7.575817361343606,
+        199.5136895156029
+      ],
+      "success": true,
+      "expected": [
+        11.528454438498414,
+        7.575817361343606,
+        199.5136895156029
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        166.9758909693769,
+        109.72666461753278,
+        8.893708542408604
+      ],
+      "success": true,
+      "expected": [
+        166.9758909693769,
+        109.72666461753278,
+        8.893708542408604
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        512,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        5.767662377451899,
+        3.7901660631587397,
+        199.87088227376807
+      ],
+      "success": true,
+      "expected": [
+        5.767662377451899,
+        3.7901660631587397,
+        199.87088227376807
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        -179.20647600281825,
+        -87.4653422087789,
+        15.32400441741629
+      ],
+      "success": true,
+      "expected": [
+        -179.20647600281825,
+        -87.4653422087789,
+        15.32400441741629
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        -2.4813099191319243,
+        -1.2110534509896742,
+        199.97092962298484
+      ],
+      "success": true,
+      "expected": [
+        -2.4813099191319243,
+        -1.2110534509896742,
+        199.97092962298484
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        -179.1185969847895,
+        -87.42245107807705,
+        16.547224219521013
+      ],
+      "success": true,
+      "expected": [
+        -179.1185969847895,
+        -87.42245107807705,
+        16.547224219521013
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        -1.240684504105083,
+        -0.6055411453042225,
+        199.98522210144438
+      ],
+      "success": true,
+      "expected": [
+        -1.240684504105083,
+        -0.6055411453042225,
+        199.98522210144438
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        -179.64602107543826,
+        -87.67987106426673,
+        6.287969342090946
+      ],
+      "success": true,
+      "expected": [
+        -179.64602107543826,
+        -87.67987106426673,
+        6.287969342090946
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        -15.420769683203162,
+        -7.526418283248404,
+        199.25253887499275
+      ],
+      "success": true,
+      "expected": [
+        -15.420769683203162,
+        -7.526418283248404,
+        199.25253887499275
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        -179.4684418235981,
+        -87.59319992169523,
+        10.885336061926864
+      ],
+      "success": true,
+      "expected": [
+        -179.4684418235981,
+        -87.59319992169523,
+        10.885336061926864
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        -7.579772200449808,
+        -3.6994610025505192,
+        199.81206735406886
+      ],
+      "success": true,
+      "expected": [
+        -7.579772200449808,
+        -3.6994610025505192,
+        199.81206735406886
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 81,
+      "actual_velocity": [
+        64.27177283145147,
+        -0.0,
+        -49.289480605782956
+      ],
+      "success": true,
+      "expected": [
+        64.27177283145147,
+        0.0,
+        -49.289480605782956
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 81,
+      "actual_velocity": [
+        0.8075966756588286,
+        -0.0,
+        80.98979396545656
+      ],
+      "success": true,
+      "expected": [
+        0.8075966756588286,
+        0.0,
+        80.98979396545656
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 81,
+      "actual_velocity": [
+        64.04425347531651,
+        -0.0,
+        -49.58472262098894
+      ],
+      "success": true,
+      "expected": [
+        64.04425347531651,
+        0.0,
+        -49.58472262098894
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 81,
+      "actual_velocity": [
+        0.43486484024360905,
+        -0.0,
+        80.99265190932238
+      ],
+      "success": true,
+      "expected": [
+        0.43486484024360905,
+        0.0,
+        80.99265190932238
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 81,
+      "actual_velocity": [
+        66.5776035611766,
+        -0.0,
+        -46.12763882382569
+      ],
+      "success": true,
+      "expected": [
+        66.5776035611766,
+        0.0,
+        -46.12763882382569
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 81,
+      "actual_velocity": [
+        4.532671841493624,
+        -0.0,
+        80.86689755161842
+      ],
+      "success": true,
+      "expected": [
+        4.532671841493624,
+        0.0,
+        80.86689755161842
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 81,
+      "actual_velocity": [
+        65.278681281221,
+        -0.0,
+        -47.94807182462682
+      ],
+      "success": true,
+      "expected": [
+        65.278681281221,
+        0.0,
+        -47.94807182462682
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        -100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 81,
+      "actual_velocity": [
+        2.2982738773439024,
+        -0.0,
+        80.9612048715826
+      ],
+      "success": true,
+      "expected": [
+        2.2982738773439024,
+        0.0,
+        80.9612048715826
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 0,
+      "actual_velocity": [
+        100.0,
+        -0.0,
+        0.0
+      ],
+      "success": false,
+      "expected": null
+    },
+    {
+      "speed": 200,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        0,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 50,
+      "actual_velocity": [
+        35.35533845424652,
+        -0.0,
+        35.35533845424652
+      ],
+      "success": true,
+      "expected": [
+        35.35533845424652,
+        0.0,
+        35.35533845424652
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        141.42135381698608,
+        -0.0,
+        141.42135381698608
+      ],
+      "success": true,
+      "expected": [
+        141.42135381698608,
+        0.0,
+        141.42135381698608
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        141.42135381698608,
+        -0.0,
+        141.42135381698608
+      ],
+      "success": true,
+      "expected": [
+        141.42135381698608,
+        0.0,
+        141.42135381698608
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        141.42135381698608,
+        -0.0,
+        141.42135381698608
+      ],
+      "success": true,
+      "expected": [
+        141.42135381698608,
+        0.0,
+        141.42135381698608
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 1,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        141.42135381698608,
+        -0.0,
+        141.42135381698608
+      ],
+      "success": true,
+      "expected": [
+        141.42135381698608,
+        0.0,
+        141.42135381698608
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        141.42135381698608,
+        -0.0,
+        141.42135381698608
+      ],
+      "success": true,
+      "expected": [
+        141.42135381698608,
+        0.0,
+        141.42135381698608
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": false,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        141.42135381698608,
+        -0.0,
+        141.42135381698608
+      ],
+      "success": true,
+      "expected": [
+        141.42135381698608,
+        0.0,
+        141.42135381698608
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": false,
+      "capped_speed": 200,
+      "actual_velocity": [
+        141.42135381698608,
+        -0.0,
+        141.42135381698608
+      ],
+      "success": true,
+      "expected": [
+        141.42135381698608,
+        0.0,
+        141.42135381698608
+      ]
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        100
+      ],
+      "gravity": 6,
+      "floater": true,
+      "lobber": true,
+      "capped_speed": 200,
+      "actual_velocity": [
+        141.42135381698608,
+        -0.0,
+        141.42135381698608
+      ],
+      "success": true,
+      "expected": [
+        141.42135381698608,
+        0.0,
+        141.42135381698608
+      ]
+    }
+  ],
+  "indeterminate_cases": []
+}

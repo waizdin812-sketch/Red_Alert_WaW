@@ -1,0 +1,4 @@
+# Replace this hostname with the public hostname pointing at your server.
+chess.example.com {
+    reverse_proxy 127.0.0.1:8765
+}

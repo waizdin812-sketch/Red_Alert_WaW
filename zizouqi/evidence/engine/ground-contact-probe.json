@@ -1,0 +1,4415 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "scope": "Ground contact and height clamp with no bridges, collided objects or owner; terrain height supplied, excludes reflection and later detonation gates",
+  "instructions": [
+    {
+      "address": "0x4675da",
+      "bytes": "db442410",
+      "instruction": "fild dword ptr [esp + 0x10]"
+    },
+    {
+      "address": "0x4675de",
+      "bytes": "dd5c2430",
+      "instruction": "fstp qword ptr [esp + 0x30]"
+    },
+    {
+      "address": "0x4675e2",
+      "bytes": "dd442478",
+      "instruction": "fld qword ptr [esp + 0x78]"
+    },
+    {
+      "address": "0x4675e6",
+      "bytes": "dc5c2430",
+      "instruction": "fcomp qword ptr [esp + 0x30]"
+    },
+    {
+      "address": "0x4675ea",
+      "bytes": "dfe0",
+      "instruction": "fnstsw ax"
+    },
+    {
+      "address": "0x4675ec",
+      "bytes": "8a442417",
+      "instruction": "mov al, byte ptr [esp + 0x17]"
+    },
+    {
+      "address": "0x4675f0",
+      "bytes": "f6c401",
+      "instruction": "test ah, 1"
+    },
+    {
+      "address": "0x4675f3",
+      "bytes": "7514",
+      "instruction": "jne 0x467609"
+    },
+    {
+      "address": "0x4675f5",
+      "bytes": "84c0",
+      "instruction": "test al, al"
+    },
+    {
+      "address": "0x4675f7",
+      "bytes": "7510",
+      "instruction": "jne 0x467609"
+    },
+    {
+      "address": "0x4675f9",
+      "bytes": "8a4c2416",
+      "instruction": "mov cl, byte ptr [esp + 0x16]"
+    },
+    {
+      "address": "0x4675fd",
+      "bytes": "84c9",
+      "instruction": "test cl, cl"
+    },
+    {
+      "address": "0x4675ff",
+      "bytes": "7508",
+      "instruction": "jne 0x467609"
+    },
+    {
+      "address": "0x467601",
+      "bytes": "84db",
+      "instruction": "test bl, bl"
+    },
+    {
+      "address": "0x467603",
+      "bytes": "0f849f010000",
+      "instruction": "je 0x4677a8"
+    },
+    {
+      "address": "0x467609",
+      "bytes": "8b4c2464",
+      "instruction": "mov ecx, dword ptr [esp + 0x64]"
+    },
+    {
+      "address": "0x46760d",
+      "bytes": "85c9",
+      "instruction": "test ecx, ecx"
+    },
+    {
+      "address": "0x46760f",
+      "bytes": "0f8565010000",
+      "instruction": "jne 0x46777a"
+    },
+    {
+      "address": "0x467615",
+      "bytes": "84c0",
+      "instruction": "test al, al"
+    },
+    {
+      "address": "0x467617",
+      "bytes": "740a",
+      "instruction": "je 0x467623"
+    },
+    {
+      "address": "0x467619",
+      "bytes": "db442460",
+      "instruction": "fild dword ptr [esp + 0x60]"
+    },
+    {
+      "address": "0x46761d",
+      "bytes": "dd5c2478",
+      "instruction": "fstp qword ptr [esp + 0x78]"
+    },
+    {
+      "address": "0x467621",
+      "bytes": "eb43",
+      "instruction": "jmp 0x467666"
+    },
+    {
+      "address": "0x467623",
+      "bytes": "8a442416",
+      "instruction": "mov al, byte ptr [esp + 0x16]"
+    },
+    {
+      "address": "0x467627",
+      "bytes": "84c0",
+      "instruction": "test al, al"
+    },
+    {
+      "address": "0x467629",
+      "bytes": "7411",
+      "instruction": "je 0x46763c"
+    },
+    {
+      "address": "0x46762b",
+      "bytes": "83c7ec",
+      "instruction": "add edi, -0x14"
+    },
+    {
+      "address": "0x46762e",
+      "bytes": "897c2410",
+      "instruction": "mov dword ptr [esp + 0x10], edi"
+    },
+    {
+      "address": "0x467632",
+      "bytes": "db442410",
+      "instruction": "fild dword ptr [esp + 0x10]"
+    },
+    {
+      "address": "0x467636",
+      "bytes": "dd5c2478",
+      "instruction": "fstp qword ptr [esp + 0x78]"
+    },
+    {
+      "address": "0x46763a",
+      "bytes": "eb2a",
+      "instruction": "jmp 0x467666"
+    },
+    {
+      "address": "0x46763c",
+      "bytes": "8b4c2410",
+      "instruction": "mov ecx, dword ptr [esp + 0x10]"
+    },
+    {
+      "address": "0x467640",
+      "bytes": "83c19c",
+      "instruction": "add ecx, -0x64"
+    },
+    {
+      "address": "0x467643",
+      "bytes": "894c2410",
+      "instruction": "mov dword ptr [esp + 0x10], ecx"
+    },
+    {
+      "address": "0x467647",
+      "bytes": "db442410",
+      "instruction": "fild dword ptr [esp + 0x10]"
+    },
+    {
+      "address": "0x46764b",
+      "bytes": "dc5c2478",
+      "instruction": "fcomp qword ptr [esp + 0x78]"
+    },
+    {
+      "address": "0x46764f",
+      "bytes": "dfe0",
+      "instruction": "fnstsw ax"
+    },
+    {
+      "address": "0x467651",
+      "bytes": "f6c401",
+      "instruction": "test ah, 1"
+    },
+    {
+      "address": "0x467654",
+      "bytes": "7410",
+      "instruction": "je 0x467666"
+    },
+    {
+      "address": "0x467656",
+      "bytes": "8b542430",
+      "instruction": "mov edx, dword ptr [esp + 0x30]"
+    },
+    {
+      "address": "0x46765a",
+      "bytes": "8b442434",
+      "instruction": "mov eax, dword ptr [esp + 0x34]"
+    },
+    {
+      "address": "0x46765e",
+      "bytes": "89542478",
+      "instruction": "mov dword ptr [esp + 0x78], edx"
+    },
+    {
+      "address": "0x467662",
+      "bytes": "8944247c",
+      "instruction": "mov dword ptr [esp + 0x7c], eax"
+    }
+  ],
+  "cases": [
+    {
+      "height": -201.0,
+      "ground_height": -100,
+      "actual_hit": true,
+      "actual_height": -201.0,
+      "expected_hit": true,
+      "expected_height": -201.0
+    },
+    {
+      "height": -200.0,
+      "ground_height": -100,
+      "actual_hit": true,
+      "actual_height": -200.0,
+      "expected_hit": true,
+      "expected_height": -200.0
+    },
+    {
+      "height": -199.9,
+      "ground_height": -100,
+      "actual_hit": true,
+      "actual_height": -100.0,
+      "expected_hit": true,
+      "expected_height": -100
+    },
+    {
+      "height": -101.0,
+      "ground_height": -100,
+      "actual_hit": true,
+      "actual_height": -100.0,
+      "expected_hit": true,
+      "expected_height": -100
+    },
+    {
+      "height": -100.1,
+      "ground_height": -100,
+      "actual_hit": true,
+      "actual_height": -100.0,
+      "expected_hit": true,
+      "expected_height": -100
+    },
+    {
+      "height": -100.0,
+      "ground_height": -100,
+      "actual_hit": false,
+      "actual_height": -100.0,
+      "expected_hit": false,
+      "expected_height": -100.0
+    },
+    {
+      "height": -99.9,
+      "ground_height": -100,
+      "actual_hit": false,
+      "actual_height": -99.9,
+      "expected_hit": false,
+      "expected_height": -99.9
+    },
+    {
+      "height": -99.0,
+      "ground_height": -100,
+      "actual_hit": false,
+      "actual_height": -99.0,
+      "expected_hit": false,
+      "expected_height": -99.0
+    },
+    {
+      "height": -101.0,
+      "ground_height": 0,
+      "actual_hit": true,
+      "actual_height": -101.0,
+      "expected_hit": true,
+      "expected_height": -101.0
+    },
+    {
+      "height": -100.0,
+      "ground_height": 0,
+      "actual_hit": true,
+      "actual_height": -100.0,
+      "expected_hit": true,
+      "expected_height": -100.0
+    },
+    {
+      "height": -99.9,
+      "ground_height": 0,
+      "actual_hit": true,
+      "actual_height": 0.0,
+      "expected_hit": true,
+      "expected_height": 0
+    },
+    {
+      "height": -1.0,
+      "ground_height": 0,
+      "actual_hit": true,
+      "actual_height": 0.0,
+      "expected_hit": true,
+      "expected_height": 0
+    },
+    {
+      "height": -0.1,
+      "ground_height": 0,
+      "actual_hit": true,
+      "actual_height": 0.0,
+      "expected_hit": true,
+      "expected_height": 0
+    },
+    {
+      "height": 0.0,
+      "ground_height": 0,
+      "actual_hit": false,
+      "actual_height": 0.0,
+      "expected_hit": false,
+      "expected_height": 0.0
+    },
+    {
+      "height": 0.1,
+      "ground_height": 0,
+      "actual_hit": false,
+      "actual_height": 0.1,
+      "expected_hit": false,
+      "expected_height": 0.1
+    },
+    {
+      "height": 1.0,
+      "ground_height": 0,
+      "actual_hit": false,
+      "actual_height": 1.0,
+      "expected_hit": false,
+      "expected_height": 1.0
+    },
+    {
+      "height": -1.0,
+      "ground_height": 100,
+      "actual_hit": true,
+      "actual_height": -1.0,
+      "expected_hit": true,
+      "expected_height": -1.0
+    },
+    {
+      "height": 0.0,
+      "ground_height": 100,
+      "actual_hit": true,
+      "actual_height": 0.0,
+      "expected_hit": true,
+      "expected_height": 0.0
+    },
+    {
+      "height": 0.09999999999999432,
+      "ground_height": 100,
+      "actual_hit": true,
+      "actual_height": 100.0,
+      "expected_hit": true,
+      "expected_height": 100
+    },
+    {
+      "height": 99.0,
+      "ground_height": 100,
+      "actual_hit": true,
+      "actual_height": 100.0,
+      "expected_hit": true,
+      "expected_height": 100
+    },
+    {
+      "height": 99.9,
+      "ground_height": 100,
+      "actual_hit": true,
+      "actual_height": 100.0,
+      "expected_hit": true,
+      "expected_height": 100
+    },
+    {
+      "height": 100.0,
+      "ground_height": 100,
+      "actual_hit": false,
+      "actual_height": 100.0,
+      "expected_hit": false,
+      "expected_height": 100.0
+    },
+    {
+      "height": 100.1,
+      "ground_height": 100,
+      "actual_hit": false,
+      "actual_height": 100.1,
+      "expected_hit": false,
+      "expected_height": 100.1
+    },
+    {
+      "height": 101.0,
+      "ground_height": 100,
+      "actual_hit": false,
+      "actual_height": 101.0,
+      "expected_hit": false,
+      "expected_height": 101.0
+    },
+    {
+      "height": 65.52636786257767,
+      "ground_height": 209,
+      "actual_hit": true,
+      "actual_height": 65.52636786257767,
+      "expected_hit": true,
+      "expected_height": 65.52636786257767
+    },
+    {
+      "height": -645.0471440141291,
+      "ground_height": -191,
+      "actual_hit": true,
+      "actual_height": -645.0471440141291,
+      "expected_hit": true,
+      "expected_height": -645.0471440141291
+    },
+    {
+      "height": 830.2948016912248,
+      "ground_height": -206,
+      "actual_hit": false,
+      "actual_height": 830.2948016912248,
+      "expected_hit": false,
+      "expected_height": 830.2948016912248
+    },
+    {
+      "height": 904.3379637264654,
+      "ground_height": -463,
+      "actual_hit": false,
+      "actual_height": 904.3379637264654,
+      "expected_hit": false,
+      "expected_height": 904.3379637264654
+    },
+    {
+      "height": 784.1806838167265,
+      "ground_height": -261,
+      "actual_hit": false,
+      "actual_height": 784.1806838167265,
+      "expected_hit": false,
+      "expected_height": 784.1806838167265
+    },
+    {
+      "height": 652.7852936101756,
+      "ground_height": -309,
+      "actual_hit": false,
+      "actual_height": 652.7852936101756,
+      "expected_hit": false,
+      "expected_height": 652.7852936101756
+    },
+    {
+      "height": 786.2449023883455,
+      "ground_height": 61,
+      "actual_hit": false,
+      "actual_height": 786.2449023883455,
+      "expected_hit": false,
+      "expected_height": 786.2449023883455
+    },
+    {
+      "height": -405.5451074093023,
+      "ground_height": -455,
+      "actual_hit": false,
+      "actual_height": -405.5451074093023,
+      "expected_hit": false,
+      "expected_height": -405.5451074093023
+    },
+    {
+      "height": 316.34464186457285,
+      "ground_height": 365,
+      "actual_hit": true,
+      "actual_height": 365.0,
+      "expected_hit": true,
+      "expected_height": 365
+    },
+    {
+      "height": 170.0371603094486,
+      "ground_height": 68,
+      "actual_hit": false,
+      "actual_height": 170.0371603094486,
+      "expected_hit": false,
+      "expected_height": 170.0371603094486
+    },
+    {
+      "height": 627.2904519512413,
+      "ground_height": -7,
+      "actual_hit": false,
+      "actual_height": 627.2904519512413,
+      "expected_hit": false,
+      "expected_height": 627.2904519512413
+    },
+    {
+      "height": -155.4886562684669,
+      "ground_height": -509,
+      "actual_hit": false,
+      "actual_height": -155.4886562684669,
+      "expected_hit": false,
+      "expected_height": -155.4886562684669
+    },
+    {
+      "height": -988.3948242401477,
+      "ground_height": 368,
+      "actual_hit": true,
+      "actual_height": -988.3948242401477,
+      "expected_hit": true,
+      "expected_height": -988.3948242401477
+    },
+    {
+      "height": 543.3677885615955,
+      "ground_height": -244,
+      "actual_hit": false,
+      "actual_height": 543.3677885615955,
+      "expected_hit": false,
+      "expected_height": 543.3677885615955
+    },
+    {
+      "height": 359.55567567256344,
+      "ground_height": -270,
+      "actual_hit": false,
+      "actual_height": 359.55567567256344,
+      "expected_hit": false,
+      "expected_height": 359.55567567256344
+    },
+    {
+      "height": 501.0266927126422,
+      "ground_height": 144,
+      "actual_hit": false,
+      "actual_height": 501.0266927126422,
+      "expected_hit": false,
+      "expected_height": 501.0266927126422
+    },
+    {
+      "height": -99.52812484784454,
+      "ground_height": -435,
+      "actual_hit": false,
+      "actual_height": -99.52812484784454,
+      "expected_hit": false,
+      "expected_height": -99.52812484784454
+    },
+    {
+      "height": 50.5297194961488,
+      "ground_height": 459,
+      "actual_hit": true,
+      "actual_height": 50.5297194961488,
+      "expected_hit": true,
+      "expected_height": 50.5297194961488
+    },
+    {
+      "height": 187.78873168126438,
+      "ground_height": 109,
+      "actual_hit": false,
+      "actual_height": 187.78873168126438,
+      "expected_hit": false,
+      "expected_height": 187.78873168126438
+    },
+    {
+      "height": -506.42336497592305,
+      "ground_height": -95,
+      "actual_hit": true,
+      "actual_height": -506.42336497592305,
+      "expected_hit": true,
+      "expected_height": -506.42336497592305
+    },
+    {
+      "height": 456.57150977832566,
+      "ground_height": 235,
+      "actual_hit": false,
+      "actual_height": 456.57150977832566,
+      "expected_hit": false,
+      "expected_height": 456.57150977832566
+    },
+    {
+      "height": 138.7470165027148,
+      "ground_height": 159,
+      "actual_hit": true,
+      "actual_height": 159.0,
+      "expected_hit": true,
+      "expected_height": 159
+    },
+    {
+      "height": 963.6972230378897,
+      "ground_height": -458,
+      "actual_hit": false,
+      "actual_height": 963.6972230378897,
+      "expected_hit": false,
+      "expected_height": 963.6972230378897
+    },
+    {
+      "height": 619.1672666813952,
+      "ground_height": -452,
+      "actual_hit": false,
+      "actual_height": 619.1672666813952,
+      "expected_hit": false,
+      "expected_height": 619.1672666813952
+    },
+    {
+      "height": -330.26450606120375,
+      "ground_height": 232,
+      "actual_hit": true,
+      "actual_height": -330.26450606120375,
+      "expected_hit": true,
+      "expected_height": -330.26450606120375
+    },
+    {
+      "height": 569.0424663592978,
+      "ground_height": 283,
+      "actual_hit": false,
+      "actual_height": 569.0424663592978,
+      "expected_hit": false,
+      "expected_height": 569.0424663592978
+    },
+    {
+      "height": -1.2270999803231462,
+      "ground_height": -348,
+      "actual_hit": false,
+      "actual_height": -1.2270999803231462,
+      "expected_hit": false,
+      "expected_height": -1.2270999803231462
+    },
+    {
+      "height": 462.01808448011775,
+      "ground_height": 266,
+      "actual_hit": false,
+      "actual_height": 462.01808448011775,
+      "expected_hit": false,
+      "expected_height": 462.01808448011775
+    },
+    {
+      "height": 162.1413440613128,
+      "ground_height": -65,
+      "actual_hit": false,
+      "actual_height": 162.1413440613128,
+      "expected_hit": false,
+      "expected_height": 162.1413440613128
+    },
+    {
+      "height": -896.6852042242158,
+      "ground_height": -225,
+      "actual_hit": true,
+      "actual_height": -896.6852042242158,
+      "expected_hit": true,
+      "expected_height": -896.6852042242158
+    },
+    {
+      "height": -883.2096579886809,
+      "ground_height": 82,
+      "actual_hit": true,
+      "actual_height": -883.2096579886809,
+      "expected_hit": true,
+      "expected_height": -883.2096579886809
+    },
+    {
+      "height": -602.828494907021,
+      "ground_height": -352,
+      "actual_hit": true,
+      "actual_height": -602.828494907021,
+      "expected_hit": true,
+      "expected_height": -602.828494907021
+    },
+    {
+      "height": 773.1581394549178,
+      "ground_height": 275,
+      "actual_hit": false,
+      "actual_height": 773.1581394549178,
+      "expected_hit": false,
+      "expected_height": 773.1581394549178
+    },
+    {
+      "height": 608.0109597115124,
+      "ground_height": -24,
+      "actual_hit": false,
+      "actual_height": 608.0109597115124,
+      "expected_hit": false,
+      "expected_height": 608.0109597115124
+    },
+    {
+      "height": -686.9793234150152,
+      "ground_height": -89,
+      "actual_hit": true,
+      "actual_height": -686.9793234150152,
+      "expected_hit": true,
+      "expected_height": -686.9793234150152
+    },
+    {
+      "height": -728.6028533412534,
+      "ground_height": 180,
+      "actual_hit": true,
+      "actual_height": -728.6028533412534,
+      "expected_hit": true,
+      "expected_height": -728.6028533412534
+    },
+    {
+      "height": -450.7988877481748,
+      "ground_height": -233,
+      "actual_hit": true,
+      "actual_height": -450.7988877481748,
+      "expected_hit": true,
+      "expected_height": -450.7988877481748
+    },
+    {
+      "height": -913.2771118156131,
+      "ground_height": 301,
+      "actual_hit": true,
+      "actual_height": -913.2771118156131,
+      "expected_hit": true,
+      "expected_height": -913.2771118156131
+    },
+    {
+      "height": 20.162694799088513,
+      "ground_height": -456,
+      "actual_hit": false,
+      "actual_height": 20.162694799088513,
+      "expected_hit": false,
+      "expected_height": 20.162694799088513
+    },
+    {
+      "height": -987.1738711181285,
+      "ground_height": 263,
+      "actual_hit": true,
+      "actual_height": -987.1738711181285,
+      "expected_hit": true,
+      "expected_height": -987.1738711181285
+    },
+    {
+      "height": -201.92894082124258,
+      "ground_height": 246,
+      "actual_hit": true,
+      "actual_height": -201.92894082124258,
+      "expected_hit": true,
+      "expected_height": -201.92894082124258
+    },
+    {
+      "height": 470.5545810015485,
+      "ground_height": 25,
+      "actual_hit": false,
+      "actual_height": 470.5545810015485,
+      "expected_hit": false,
+      "expected_height": 470.5545810015485
+    },
+    {
+      "height": 232.62025172712197,
+      "ground_height": -368,
+      "actual_hit": false,
+      "actual_height": 232.62025172712197,
+      "expected_hit": false,
+      "expected_height": 232.62025172712197
+    },
+    {
+      "height": -710.0001100908282,
+      "ground_height": -142,
+      "actual_hit": true,
+      "actual_height": -710.0001100908282,
+      "expected_hit": true,
+      "expected_height": -710.0001100908282
+    },
+    {
+      "height": -37.67589677043452,
+      "ground_height": -454,
+      "actual_hit": false,
+      "actual_height": -37.67589677043452,
+      "expected_hit": false,
+      "expected_height": -37.67589677043452
+    },
+    {
+      "height": -348.98077553351254,
+      "ground_height": 247,
+      "actual_hit": true,
+      "actual_height": -348.98077553351254,
+      "expected_hit": true,
+      "expected_height": -348.98077553351254
+    },
+    {
+      "height": -74.94842657530558,
+      "ground_height": 20,
+      "actual_hit": true,
+      "actual_height": 20.0,
+      "expected_hit": true,
+      "expected_height": 20
+    },
+    {
+      "height": -174.02307105567002,
+      "ground_height": 389,
+      "actual_hit": true,
+      "actual_height": -174.02307105567002,
+      "expected_hit": true,
+      "expected_height": -174.02307105567002
+    },
+    {
+      "height": -8.700534917092455,
+      "ground_height": -273,
+      "actual_hit": false,
+      "actual_height": -8.700534917092455,
+      "expected_hit": false,
+      "expected_height": -8.700534917092455
+    },
+    {
+      "height": 212.812571892601,
+      "ground_height": 147,
+      "actual_hit": false,
+      "actual_height": 212.812571892601,
+      "expected_hit": false,
+      "expected_height": 212.812571892601
+    },
+    {
+      "height": 984.3940832400563,
+      "ground_height": 317,
+      "actual_hit": false,
+      "actual_height": 984.3940832400563,
+      "expected_hit": false,
+      "expected_height": 984.3940832400563
+    },
+    {
+      "height": 856.4655014646112,
+      "ground_height": -308,
+      "actual_hit": false,
+      "actual_height": 856.4655014646112,
+      "expected_hit": false,
+      "expected_height": 856.4655014646112
+    },
+    {
+      "height": 1002.795404535575,
+      "ground_height": -63,
+      "actual_hit": false,
+      "actual_height": 1002.795404535575,
+      "expected_hit": false,
+      "expected_height": 1002.795404535575
+    },
+    {
+      "height": -673.8245723553989,
+      "ground_height": 370,
+      "actual_hit": true,
+      "actual_height": -673.8245723553989,
+      "expected_hit": true,
+      "expected_height": -673.8245723553989
+    },
+    {
+      "height": -20.8527670822848,
+      "ground_height": -237,
+      "actual_hit": false,
+      "actual_height": -20.8527670822848,
+      "expected_hit": false,
+      "expected_height": -20.8527670822848
+    },
+    {
+      "height": -635.1730065328668,
+      "ground_height": 83,
+      "actual_hit": true,
+      "actual_height": -635.1730065328668,
+      "expected_hit": true,
+      "expected_height": -635.1730065328668
+    },
+    {
+      "height": -936.5146353769753,
+      "ground_height": 81,
+      "actual_hit": true,
+      "actual_height": -936.5146353769753,
+      "expected_hit": true,
+      "expected_height": -936.5146353769753
+    },
+    {
+      "height": -76.82676599693741,
+      "ground_height": -428,
+      "actual_hit": false,
+      "actual_height": -76.82676599693741,
+      "expected_hit": false,
+      "expected_height": -76.82676599693741
+    },
+    {
+      "height": 446.33488182687825,
+      "ground_height": -130,
+      "actual_hit": false,
+      "actual_height": 446.33488182687825,
+      "expected_hit": false,
+      "expected_height": 446.33488182687825
+    },
+    {
+      "height": -445.4709355441196,
+      "ground_height": 4,
+      "actual_hit": true,
+      "actual_height": -445.4709355441196,
+      "expected_hit": true,
+      "expected_height": -445.4709355441196
+    },
+    {
+      "height": 412.03231712230195,
+      "ground_height": 55,
+      "actual_hit": false,
+      "actual_height": 412.03231712230195,
+      "expected_hit": false,
+      "expected_height": 412.03231712230195
+    },
+    {
+      "height": 509.07037409091686,
+      "ground_height": -275,
+      "actual_hit": false,
+      "actual_height": 509.07037409091686,
+      "expected_hit": false,
+      "expected_height": 509.07037409091686
+    },
+    {
+      "height": -748.0058433207705,
+      "ground_height": -481,
+      "actual_hit": true,
+      "actual_height": -748.0058433207705,
+      "expected_hit": true,
+      "expected_height": -748.0058433207705
+    },
+    {
+      "height": 990.4733809896968,
+      "ground_height": 59,
+      "actual_hit": false,
+      "actual_height": 990.4733809896968,
+      "expected_hit": false,
+      "expected_height": 990.4733809896968
+    },
+    {
+      "height": 530.0378760364101,
+      "ground_height": 334,
+      "actual_hit": false,
+      "actual_height": 530.0378760364101,
+      "expected_hit": false,
+      "expected_height": 530.0378760364101
+    },
+    {
+      "height": 216.68927680433944,
+      "ground_height": 92,
+      "actual_hit": false,
+      "actual_height": 216.68927680433944,
+      "expected_hit": false,
+      "expected_height": 216.68927680433944
+    },
+    {
+      "height": -579.4710584542731,
+      "ground_height": 266,
+      "actual_hit": true,
+      "actual_height": -579.4710584542731,
+      "expected_hit": true,
+      "expected_height": -579.4710584542731
+    },
+    {
+      "height": 931.4829198699072,
+      "ground_height": 163,
+      "actual_hit": false,
+      "actual_height": 931.4829198699072,
+      "expected_hit": false,
+      "expected_height": 931.4829198699072
+    },
+    {
+      "height": -480.10642900313496,
+      "ground_height": 204,
+      "actual_hit": true,
+      "actual_height": -480.10642900313496,
+      "expected_hit": true,
+      "expected_height": -480.10642900313496
+    },
+    {
+      "height": -208.1388060830468,
+      "ground_height": 434,
+      "actual_hit": true,
+      "actual_height": -208.1388060830468,
+      "expected_hit": true,
+      "expected_height": -208.1388060830468
+    },
+    {
+      "height": 196.73040892573317,
+      "ground_height": 485,
+      "actual_hit": true,
+      "actual_height": 196.73040892573317,
+      "expected_hit": true,
+      "expected_height": 196.73040892573317
+    },
+    {
+      "height": -735.7716597380254,
+      "ground_height": 425,
+      "actual_hit": true,
+      "actual_height": -735.7716597380254,
+      "expected_hit": true,
+      "expected_height": -735.7716597380254
+    },
+    {
+      "height": 867.5354948140841,
+      "ground_height": 1,
+      "actual_hit": false,
+      "actual_height": 867.5354948140841,
+      "expected_hit": false,
+      "expected_height": 867.5354948140841
+    },
+    {
+      "height": -616.0644236554576,
+      "ground_height": 181,
+      "actual_hit": true,
+      "actual_height": -616.0644236554576,
+      "expected_hit": true,
+      "expected_height": -616.0644236554576
+    },
+    {
+      "height": -280.5509604313661,
+      "ground_height": 469,
+      "actual_hit": true,
+      "actual_height": -280.5509604313661,
+      "expected_hit": true,
+      "expected_height": -280.5509604313661
+    },
+    {
+      "height": -418.134773823213,
+      "ground_height": 75,
+      "actual_hit": true,
+      "actual_height": -418.134773823213,
+      "expected_hit": true,
+      "expected_height": -418.134773823213
+    },
+    {
+      "height": -486.0146308901126,
+      "ground_height": -476,
+      "actual_hit": true,
+      "actual_height": -476.0,
+      "expected_hit": true,
+      "expected_height": -476
+    },
+    {
+      "height": -847.4575241569128,
+      "ground_height": 239,
+      "actual_hit": true,
+      "actual_height": -847.4575241569128,
+      "expected_hit": true,
+      "expected_height": -847.4575241569128
+    },
+    {
+      "height": -888.2937352379042,
+      "ground_height": -453,
+      "actual_hit": true,
+      "actual_height": -888.2937352379042,
+      "expected_hit": true,
+      "expected_height": -888.2937352379042
+    },
+    {
+      "height": -785.7868039790937,
+      "ground_height": -208,
+      "actual_hit": true,
+      "actual_height": -785.7868039790937,
+      "expected_hit": true,
+      "expected_height": -785.7868039790937
+    },
+    {
+      "height": -99.81519918117692,
+      "ground_height": 452,
+      "actual_hit": true,
+      "actual_height": -99.81519918117692,
+      "expected_hit": true,
+      "expected_height": -99.81519918117692
+    },
+    {
+      "height": -314.3448479508104,
+      "ground_height": 433,
+      "actual_hit": true,
+      "actual_height": -314.3448479508104,
+      "expected_hit": true,
+      "expected_height": -314.3448479508104
+    },
+    {
+      "height": 200.57190525137344,
+      "ground_height": -444,
+      "actual_hit": false,
+      "actual_height": 200.57190525137344,
+      "expected_hit": false,
+      "expected_height": 200.57190525137344
+    },
+    {
+      "height": 785.0626410074972,
+      "ground_height": -201,
+      "actual_hit": false,
+      "actual_height": 785.0626410074972,
+      "expected_hit": false,
+      "expected_height": 785.0626410074972
+    },
+    {
+      "height": -68.53250069147771,
+      "ground_height": -194,
+      "actual_hit": false,
+      "actual_height": -68.53250069147771,
+      "expected_hit": false,
+      "expected_height": -68.53250069147771
+    },
+    {
+      "height": -490.1892365294402,
+      "ground_height": -19,
+      "actual_hit": true,
+      "actual_height": -490.1892365294402,
+      "expected_hit": true,
+      "expected_height": -490.1892365294402
+    },
+    {
+      "height": 741.6183184879408,
+      "ground_height": -43,
+      "actual_hit": false,
+      "actual_height": 741.6183184879408,
+      "expected_hit": false,
+      "expected_height": 741.6183184879408
+    },
+    {
+      "height": -416.9417697648644,
+      "ground_height": -465,
+      "actual_hit": false,
+      "actual_height": -416.9417697648644,
+      "expected_hit": false,
+      "expected_height": -416.9417697648644
+    },
+    {
+      "height": -697.0981652923558,
+      "ground_height": 9,
+      "actual_hit": true,
+      "actual_height": -697.0981652923558,
+      "expected_hit": true,
+      "expected_height": -697.0981652923558
+    },
+    {
+      "height": -18.461695248756996,
+      "ground_height": 474,
+      "actual_hit": true,
+      "actual_height": -18.461695248756996,
+      "expected_hit": true,
+      "expected_height": -18.461695248756996
+    },
+    {
+      "height": -298.8424176325361,
+      "ground_height": -71,
+      "actual_hit": true,
+      "actual_height": -298.8424176325361,
+      "expected_hit": true,
+      "expected_height": -298.8424176325361
+    },
+    {
+      "height": -29.5099377295478,
+      "ground_height": -223,
+      "actual_hit": false,
+      "actual_height": -29.5099377295478,
+      "expected_hit": false,
+      "expected_height": -29.5099377295478
+    },
+    {
+      "height": 43.9109649178954,
+      "ground_height": -414,
+      "actual_hit": false,
+      "actual_height": 43.9109649178954,
+      "expected_hit": false,
+      "expected_height": 43.9109649178954
+    },
+    {
+      "height": 305.9217990196437,
+      "ground_height": -483,
+      "actual_hit": false,
+      "actual_height": 305.9217990196437,
+      "expected_hit": false,
+      "expected_height": 305.9217990196437
+    },
+    {
+      "height": 661.7769966145052,
+      "ground_height": 102,
+      "actual_hit": false,
+      "actual_height": 661.7769966145052,
+      "expected_hit": false,
+      "expected_height": 661.7769966145052
+    },
+    {
+      "height": 590.3230535129899,
+      "ground_height": -124,
+      "actual_hit": false,
+      "actual_height": 590.3230535129899,
+      "expected_hit": false,
+      "expected_height": 590.3230535129899
+    },
+    {
+      "height": 780.8435599345319,
+      "ground_height": -363,
+      "actual_hit": false,
+      "actual_height": 780.8435599345319,
+      "expected_hit": false,
+      "expected_height": 780.8435599345319
+    },
+    {
+      "height": -955.0338975234479,
+      "ground_height": 18,
+      "actual_hit": true,
+      "actual_height": -955.0338975234479,
+      "expected_hit": true,
+      "expected_height": -955.0338975234479
+    },
+    {
+      "height": -20.78388987680546,
+      "ground_height": 83,
+      "actual_hit": true,
+      "actual_height": -20.78388987680546,
+      "expected_hit": true,
+      "expected_height": -20.78388987680546
+    },
+    {
+      "height": -336.9404102821877,
+      "ground_height": 136,
+      "actual_hit": true,
+      "actual_height": -336.9404102821877,
+      "expected_hit": true,
+      "expected_height": -336.9404102821877
+    },
+    {
+      "height": -608.8693206649914,
+      "ground_height": 199,
+      "actual_hit": true,
+      "actual_height": -608.8693206649914,
+      "expected_hit": true,
+      "expected_height": -608.8693206649914
+    },
+    {
+      "height": -809.9808630268083,
+      "ground_height": -312,
+      "actual_hit": true,
+      "actual_height": -809.9808630268083,
+      "expected_hit": true,
+      "expected_height": -809.9808630268083
+    },
+    {
+      "height": -639.0652946246,
+      "ground_height": -244,
+      "actual_hit": true,
+      "actual_height": -639.0652946246,
+      "expected_hit": true,
+      "expected_height": -639.0652946246
+    },
+    {
+      "height": -852.5916390013549,
+      "ground_height": -241,
+      "actual_hit": true,
+      "actual_height": -852.5916390013549,
+      "expected_hit": true,
+      "expected_height": -852.5916390013549
+    },
+    {
+      "height": 987.8209671616066,
+      "ground_height": -53,
+      "actual_hit": false,
+      "actual_height": 987.8209671616066,
+      "expected_hit": false,
+      "expected_height": 987.8209671616066
+    },
+    {
+      "height": 558.7565195410973,
+      "ground_height": -63,
+      "actual_hit": false,
+      "actual_height": 558.7565195410973,
+      "expected_hit": false,
+      "expected_height": 558.7565195410973
+    },
+    {
+      "height": -281.2922929321278,
+      "ground_height": 249,
+      "actual_hit": true,
+      "actual_height": -281.2922929321278,
+      "expected_hit": true,
+      "expected_height": -281.2922929321278
+    },
+    {
+      "height": 21.673112794031567,
+      "ground_height": 329,
+      "actual_hit": true,
+      "actual_height": 21.673112794031567,
+      "expected_hit": true,
+      "expected_height": 21.673112794031567
+    },
+    {
+      "height": -404.82801226135575,
+      "ground_height": -424,
+      "actual_hit": false,
+      "actual_height": -404.82801226135575,
+      "expected_hit": false,
+      "expected_height": -404.82801226135575
+    },
+    {
+      "height": -78.51956621433965,
+      "ground_height": 120,
+      "actual_hit": true,
+      "actual_height": -78.51956621433965,
+      "expected_hit": true,
+      "expected_height": -78.51956621433965
+    },
+    {
+      "height": 439.96391071247376,
+      "ground_height": 155,
+      "actual_hit": false,
+      "actual_height": 439.96391071247376,
+      "expected_hit": false,
+      "expected_height": 439.96391071247376
+    },
+    {
+      "height": 134.4711561026936,
+      "ground_height": 41,
+      "actual_hit": false,
+      "actual_height": 134.4711561026936,
+      "expected_hit": false,
+      "expected_height": 134.4711561026936
+    },
+    {
+      "height": -953.8305904568288,
+      "ground_height": -340,
+      "actual_hit": true,
+      "actual_height": -953.8305904568288,
+      "expected_hit": true,
+      "expected_height": -953.8305904568288
+    },
+    {
+      "height": -454.3080231240517,
+      "ground_height": 313,
+      "actual_hit": true,
+      "actual_height": -454.3080231240517,
+      "expected_hit": true,
+      "expected_height": -454.3080231240517
+    },
+    {
+      "height": 836.5679814836517,
+      "ground_height": -378,
+      "actual_hit": false,
+      "actual_height": 836.5679814836517,
+      "expected_hit": false,
+      "expected_height": 836.5679814836517
+    },
+    {
+      "height": -800.7895892196341,
+      "ground_height": 455,
+      "actual_hit": true,
+      "actual_height": -800.7895892196341,
+      "expected_hit": true,
+      "expected_height": -800.7895892196341
+    },
+    {
+      "height": -1018.7818760848879,
+      "ground_height": 123,
+      "actual_hit": true,
+      "actual_height": -1018.7818760848879,
+      "expected_hit": true,
+      "expected_height": -1018.7818760848879
+    },
+    {
+      "height": -351.0791273752195,
+      "ground_height": 224,
+      "actual_hit": true,
+      "actual_height": -351.0791273752195,
+      "expected_hit": true,
+      "expected_height": -351.0791273752195
+    },
+    {
+      "height": -381.6870608476422,
+      "ground_height": 366,
+      "actual_hit": true,
+      "actual_height": -381.6870608476422,
+      "expected_hit": true,
+      "expected_height": -381.6870608476422
+    },
+    {
+      "height": -1020.0250134737548,
+      "ground_height": -278,
+      "actual_hit": true,
+      "actual_height": -1020.0250134737548,
+      "expected_hit": true,
+      "expected_height": -1020.0250134737548
+    },
+    {
+      "height": 465.95491653766385,
+      "ground_height": -42,
+      "actual_hit": false,
+      "actual_height": 465.95491653766385,
+      "expected_hit": false,
+      "expected_height": 465.95491653766385
+    },
+    {
+      "height": 1014.6667186767236,
+      "ground_height": -468,
+      "actual_hit": false,
+      "actual_height": 1014.6667186767236,
+      "expected_hit": false,
+      "expected_height": 1014.6667186767236
+    },
+    {
+      "height": -386.87524708825913,
+      "ground_height": -404,
+      "actual_hit": false,
+      "actual_height": -386.87524708825913,
+      "expected_hit": false,
+      "expected_height": -386.87524708825913
+    },
+    {
+      "height": 122.95983490690469,
+      "ground_height": 192,
+      "actual_hit": true,
+      "actual_height": 192.0,
+      "expected_hit": true,
+      "expected_height": 192
+    },
+    {
+      "height": -372.9655044125882,
+      "ground_height": -338,
+      "actual_hit": true,
+      "actual_height": -338.0,
+      "expected_hit": true,
+      "expected_height": -338
+    },
+    {
+      "height": 40.69746091936031,
+      "ground_height": 223,
+      "actual_hit": true,
+      "actual_height": 40.69746091936031,
+      "expected_hit": true,
+      "expected_height": 40.69746091936031
+    },
+    {
+      "height": 184.12614281071274,
+      "ground_height": 86,
+      "actual_hit": false,
+      "actual_height": 184.12614281071274,
+      "expected_hit": false,
+      "expected_height": 184.12614281071274
+    },
+    {
+      "height": -642.5315768378202,
+      "ground_height": -40,
+      "actual_hit": true,
+      "actual_height": -642.5315768378202,
+      "expected_hit": true,
+      "expected_height": -642.5315768378202
+    },
+    {
+      "height": -632.1147210867393,
+      "ground_height": -429,
+      "actual_hit": true,
+      "actual_height": -632.1147210867393,
+      "expected_hit": true,
+      "expected_height": -632.1147210867393
+    },
+    {
+      "height": -744.4901772882117,
+      "ground_height": 8,
+      "actual_hit": true,
+      "actual_height": -744.4901772882117,
+      "expected_hit": true,
+      "expected_height": -744.4901772882117
+    },
+    {
+      "height": -241.66116560325986,
+      "ground_height": 269,
+      "actual_hit": true,
+      "actual_height": -241.66116560325986,
+      "expected_hit": true,
+      "expected_height": -241.66116560325986
+    },
+    {
+      "height": 416.9968929862405,
+      "ground_height": -192,
+      "actual_hit": false,
+      "actual_height": 416.9968929862405,
+      "expected_hit": false,
+      "expected_height": 416.9968929862405
+    },
+    {
+      "height": 464.7174886224791,
+      "ground_height": -473,
+      "actual_hit": false,
+      "actual_height": 464.7174886224791,
+      "expected_hit": false,
+      "expected_height": 464.7174886224791
+    },
+    {
+      "height": 998.1725750280245,
+      "ground_height": -423,
+      "actual_hit": false,
+      "actual_height": 998.1725750280245,
+      "expected_hit": false,
+      "expected_height": 998.1725750280245
+    },
+    {
+      "height": 507.9648589257106,
+      "ground_height": -491,
+      "actual_hit": false,
+      "actual_height": 507.9648589257106,
+      "expected_hit": false,
+      "expected_height": 507.9648589257106
+    },
+    {
+      "height": -155.65840321167593,
+      "ground_height": -33,
+      "actual_hit": true,
+      "actual_height": -155.65840321167593,
+      "expected_hit": true,
+      "expected_height": -155.65840321167593
+    },
+    {
+      "height": 550.1040151228808,
+      "ground_height": 121,
+      "actual_hit": false,
+      "actual_height": 550.1040151228808,
+      "expected_hit": false,
+      "expected_height": 550.1040151228808
+    },
+    {
+      "height": 252.6089876466749,
+      "ground_height": 430,
+      "actual_hit": true,
+      "actual_height": 252.6089876466749,
+      "expected_hit": true,
+      "expected_height": 252.6089876466749
+    },
+    {
+      "height": 150.84248877185405,
+      "ground_height": 149,
+      "actual_hit": false,
+      "actual_height": 150.84248877185405,
+      "expected_hit": false,
+      "expected_height": 150.84248877185405
+    },
+    {
+      "height": -474.97002289332886,
+      "ground_height": 34,
+      "actual_hit": true,
+      "actual_height": -474.97002289332886,
+      "expected_hit": true,
+      "expected_height": -474.97002289332886
+    },
+    {
+      "height": -805.3121340068087,
+      "ground_height": 380,
+      "actual_hit": true,
+      "actual_height": -805.3121340068087,
+      "expected_hit": true,
+      "expected_height": -805.3121340068087
+    },
+    {
+      "height": 591.3866116108923,
+      "ground_height": -107,
+      "actual_hit": false,
+      "actual_height": 591.3866116108923,
+      "expected_hit": false,
+      "expected_height": 591.3866116108923
+    },
+    {
+      "height": 652.6064925830449,
+      "ground_height": 308,
+      "actual_hit": false,
+      "actual_height": 652.6064925830449,
+      "expected_hit": false,
+      "expected_height": 652.6064925830449
+    },
+    {
+      "height": 424.6003437149311,
+      "ground_height": -181,
+      "actual_hit": false,
+      "actual_height": 424.6003437149311,
+      "expected_hit": false,
+      "expected_height": 424.6003437149311
+    },
+    {
+      "height": -198.83241873435827,
+      "ground_height": 281,
+      "actual_hit": true,
+      "actual_height": -198.83241873435827,
+      "expected_hit": true,
+      "expected_height": -198.83241873435827
+    },
+    {
+      "height": 537.6130986254927,
+      "ground_height": -240,
+      "actual_hit": false,
+      "actual_height": 537.6130986254927,
+      "expected_hit": false,
+      "expected_height": 537.6130986254927
+    },
+    {
+      "height": 664.0338969767749,
+      "ground_height": 469,
+      "actual_hit": false,
+      "actual_height": 664.0338969767749,
+      "expected_hit": false,
+      "expected_height": 664.0338969767749
+    },
+    {
+      "height": -892.4960933386355,
+      "ground_height": -23,
+      "actual_hit": true,
+      "actual_height": -892.4960933386355,
+      "expected_hit": true,
+      "expected_height": -892.4960933386355
+    },
+    {
+      "height": 859.9409326847451,
+      "ground_height": 206,
+      "actual_hit": false,
+      "actual_height": 859.9409326847451,
+      "expected_hit": false,
+      "expected_height": 859.9409326847451
+    },
+    {
+      "height": -3.813089273373407,
+      "ground_height": 449,
+      "actual_hit": true,
+      "actual_height": -3.813089273373407,
+      "expected_hit": true,
+      "expected_height": -3.813089273373407
+    },
+    {
+      "height": -638.4232052722334,
+      "ground_height": 291,
+      "actual_hit": true,
+      "actual_height": -638.4232052722334,
+      "expected_hit": true,
+      "expected_height": -638.4232052722334
+    },
+    {
+      "height": 415.5854945604217,
+      "ground_height": -11,
+      "actual_hit": false,
+      "actual_height": 415.5854945604217,
+      "expected_hit": false,
+      "expected_height": 415.5854945604217
+    },
+    {
+      "height": -744.2266531381354,
+      "ground_height": -505,
+      "actual_hit": true,
+      "actual_height": -744.2266531381354,
+      "expected_hit": true,
+      "expected_height": -744.2266531381354
+    },
+    {
+      "height": 705.1192844697434,
+      "ground_height": 438,
+      "actual_hit": false,
+      "actual_height": 705.1192844697434,
+      "expected_hit": false,
+      "expected_height": 705.1192844697434
+    },
+    {
+      "height": -1001.9299576363583,
+      "ground_height": -340,
+      "actual_hit": true,
+      "actual_height": -1001.9299576363583,
+      "expected_hit": true,
+      "expected_height": -1001.9299576363583
+    },
+    {
+      "height": -84.95075522538923,
+      "ground_height": 277,
+      "actual_hit": true,
+      "actual_height": -84.95075522538923,
+      "expected_hit": true,
+      "expected_height": -84.95075522538923
+    },
+    {
+      "height": -517.4560309791334,
+      "ground_height": -378,
+      "actual_hit": true,
+      "actual_height": -517.4560309791334,
+      "expected_hit": true,
+      "expected_height": -517.4560309791334
+    },
+    {
+      "height": -1010.11393990493,
+      "ground_height": -157,
+      "actual_hit": true,
+      "actual_height": -1010.11393990493,
+      "expected_hit": true,
+      "expected_height": -1010.11393990493
+    },
+    {
+      "height": 593.9916508523713,
+      "ground_height": -19,
+      "actual_hit": false,
+      "actual_height": 593.9916508523713,
+      "expected_hit": false,
+      "expected_height": 593.9916508523713
+    },
+    {
+      "height": -778.6631655474214,
+      "ground_height": 352,
+      "actual_hit": true,
+      "actual_height": -778.6631655474214,
+      "expected_hit": true,
+      "expected_height": -778.6631655474214
+    },
+    {
+      "height": -391.80298974386096,
+      "ground_height": -385,
+      "actual_hit": true,
+      "actual_height": -385.0,
+      "expected_hit": true,
+      "expected_height": -385
+    },
+    {
+      "height": -541.3895579269281,
+      "ground_height": 204,
+      "actual_hit": true,
+      "actual_height": -541.3895579269281,
+      "expected_hit": true,
+      "expected_height": -541.3895579269281
+    },
+    {
+      "height": 588.480566494937,
+      "ground_height": -199,
+      "actual_hit": false,
+      "actual_height": 588.480566494937,
+      "expected_hit": false,
+      "expected_height": 588.480566494937
+    },
+    {
+      "height": -781.8037426978356,
+      "ground_height": -385,
+      "actual_hit": true,
+      "actual_height": -781.8037426978356,
+      "expected_hit": true,
+      "expected_height": -781.8037426978356
+    },
+    {
+      "height": -370.07779614820015,
+      "ground_height": 180,
+      "actual_hit": true,
+      "actual_height": -370.07779614820015,
+      "expected_hit": true,
+      "expected_height": -370.07779614820015
+    },
+    {
+      "height": -112.24562050732061,
+      "ground_height": 460,
+      "actual_hit": true,
+      "actual_height": -112.24562050732061,
+      "expected_hit": true,
+      "expected_height": -112.24562050732061
+    },
+    {
+      "height": 312.29115972969566,
+      "ground_height": 417,
+      "actual_hit": true,
+      "actual_height": 312.29115972969566,
+      "expected_hit": true,
+      "expected_height": 312.29115972969566
+    },
+    {
+      "height": -934.814790853276,
+      "ground_height": 232,
+      "actual_hit": true,
+      "actual_height": -934.814790853276,
+      "expected_hit": true,
+      "expected_height": -934.814790853276
+    },
+    {
+      "height": 377.72019912842507,
+      "ground_height": -241,
+      "actual_hit": false,
+      "actual_height": 377.72019912842507,
+      "expected_hit": false,
+      "expected_height": 377.72019912842507
+    },
+    {
+      "height": 551.4945468810502,
+      "ground_height": -168,
+      "actual_hit": false,
+      "actual_height": 551.4945468810502,
+      "expected_hit": false,
+      "expected_height": 551.4945468810502
+    },
+    {
+      "height": -189.86434994780348,
+      "ground_height": -390,
+      "actual_hit": false,
+      "actual_height": -189.86434994780348,
+      "expected_hit": false,
+      "expected_height": -189.86434994780348
+    },
+    {
+      "height": -920.501352044445,
+      "ground_height": -16,
+      "actual_hit": true,
+      "actual_height": -920.501352044445,
+      "expected_hit": true,
+      "expected_height": -920.501352044445
+    },
+    {
+      "height": -935.7870562860419,
+      "ground_height": 428,
+      "actual_hit": true,
+      "actual_height": -935.7870562860419,
+      "expected_hit": true,
+      "expected_height": -935.7870562860419
+    },
+    {
+      "height": -900.445727679911,
+      "ground_height": 192,
+      "actual_hit": true,
+      "actual_height": -900.445727679911,
+      "expected_hit": true,
+      "expected_height": -900.445727679911
+    },
+    {
+      "height": -582.0774196881621,
+      "ground_height": 507,
+      "actual_hit": true,
+      "actual_height": -582.0774196881621,
+      "expected_hit": true,
+      "expected_height": -582.0774196881621
+    },
+    {
+      "height": 339.13948906593737,
+      "ground_height": -389,
+      "actual_hit": false,
+      "actual_height": 339.13948906593737,
+      "expected_hit": false,
+      "expected_height": 339.13948906593737
+    },
+    {
+      "height": 455.9752050707423,
+      "ground_height": 390,
+      "actual_hit": false,
+      "actual_height": 455.9752050707423,
+      "expected_hit": false,
+      "expected_height": 455.9752050707423
+    },
+    {
+      "height": -771.4249790901827,
+      "ground_height": -26,
+      "actual_hit": true,
+      "actual_height": -771.4249790901827,
+      "expected_hit": true,
+      "expected_height": -771.4249790901827
+    },
+    {
+      "height": 25.635768045535315,
+      "ground_height": 58,
+      "actual_hit": true,
+      "actual_height": 58.0,
+      "expected_hit": true,
+      "expected_height": 58
+    },
+    {
+      "height": 380.0051848505386,
+      "ground_height": 467,
+      "actual_hit": true,
+      "actual_height": 467.0,
+      "expected_hit": true,
+      "expected_height": 467
+    },
+    {
+      "height": -797.5535198984367,
+      "ground_height": -184,
+      "actual_hit": true,
+      "actual_height": -797.5535198984367,
+      "expected_hit": true,
+      "expected_height": -797.5535198984367
+    },
+    {
+      "height": 398.85204891339026,
+      "ground_height": -88,
+      "actual_hit": false,
+      "actual_height": 398.85204891339026,
+      "expected_hit": false,
+      "expected_height": 398.85204891339026
+    },
+    {
+      "height": -618.8909938739298,
+      "ground_height": 8,
+      "actual_hit": true,
+      "actual_height": -618.8909938739298,
+      "expected_hit": true,
+      "expected_height": -618.8909938739298
+    },
+    {
+      "height": -59.84985735075634,
+      "ground_height": -179,
+      "actual_hit": false,
+      "actual_height": -59.84985735075634,
+      "expected_hit": false,
+      "expected_height": -59.84985735075634
+    },
+    {
+      "height": 513.4825334102989,
+      "ground_height": -88,
+      "actual_hit": false,
+      "actual_height": 513.4825334102989,
+      "expected_hit": false,
+      "expected_height": 513.4825334102989
+    },
+    {
+      "height": 735.4854737696069,
+      "ground_height": 331,
+      "actual_hit": false,
+      "actual_height": 735.4854737696069,
+      "expected_hit": false,
+      "expected_height": 735.4854737696069
+    },
+    {
+      "height": -3.351620953886595,
+      "ground_height": 111,
+      "actual_hit": true,
+      "actual_height": -3.351620953886595,
+      "expected_hit": true,
+      "expected_height": -3.351620953886595
+    },
+    {
+      "height": -892.4266605133839,
+      "ground_height": 350,
+      "actual_hit": true,
+      "actual_height": -892.4266605133839,
+      "expected_hit": true,
+      "expected_height": -892.4266605133839
+    },
+    {
+      "height": 724.3106248106621,
+      "ground_height": -182,
+      "actual_hit": false,
+      "actual_height": 724.3106248106621,
+      "expected_hit": false,
+      "expected_height": 724.3106248106621
+    },
+    {
+      "height": 649.592014816166,
+      "ground_height": -298,
+      "actual_hit": false,
+      "actual_height": 649.592014816166,
+      "expected_hit": false,
+      "expected_height": 649.592014816166
+    },
+    {
+      "height": -465.5246392263077,
+      "ground_height": -462,
+      "actual_hit": true,
+      "actual_height": -462.0,
+      "expected_hit": true,
+      "expected_height": -462
+    },
+    {
+      "height": 157.2558158939114,
+      "ground_height": -22,
+      "actual_hit": false,
+      "actual_height": 157.2558158939114,
+      "expected_hit": false,
+      "expected_height": 157.2558158939114
+    },
+    {
+      "height": -248.75008640413466,
+      "ground_height": 250,
+      "actual_hit": true,
+      "actual_height": -248.75008640413466,
+      "expected_hit": true,
+      "expected_height": -248.75008640413466
+    },
+    {
+      "height": 599.5140752994678,
+      "ground_height": -312,
+      "actual_hit": false,
+      "actual_height": 599.5140752994678,
+      "expected_hit": false,
+      "expected_height": 599.5140752994678
+    },
+    {
+      "height": -500.81501183578166,
+      "ground_height": -359,
+      "actual_hit": true,
+      "actual_height": -500.81501183578166,
+      "expected_hit": true,
+      "expected_height": -500.81501183578166
+    },
+    {
+      "height": -190.59358351627202,
+      "ground_height": -112,
+      "actual_hit": true,
+      "actual_height": -112.0,
+      "expected_hit": true,
+      "expected_height": -112
+    },
+    {
+      "height": 578.1432093939588,
+      "ground_height": -141,
+      "actual_hit": false,
+      "actual_height": 578.1432093939588,
+      "expected_hit": false,
+      "expected_height": 578.1432093939588
+    },
+    {
+      "height": -376.4407485771369,
+      "ground_height": -351,
+      "actual_hit": true,
+      "actual_height": -351.0,
+      "expected_hit": true,
+      "expected_height": -351
+    },
+    {
+      "height": -219.96765823770852,
+      "ground_height": -48,
+      "actual_hit": true,
+      "actual_height": -219.96765823770852,
+      "expected_hit": true,
+      "expected_height": -219.96765823770852
+    },
+    {
+      "height": -574.398418982398,
+      "ground_height": -4,
+      "actual_hit": true,
+      "actual_height": -574.398418982398,
+      "expected_hit": true,
+      "expected_height": -574.398418982398
+    },
+    {
+      "height": 846.6501550302012,
+      "ground_height": -309,
+      "actual_hit": false,
+      "actual_height": 846.6501550302012,
+      "expected_hit": false,
+      "expected_height": 846.6501550302012
+    },
+    {
+      "height": 548.4259365269957,
+      "ground_height": 417,
+      "actual_hit": false,
+      "actual_height": 548.4259365269957,
+      "expected_hit": false,
+      "expected_height": 548.4259365269957
+    },
+    {
+      "height": -246.80557305279785,
+      "ground_height": -505,
+      "actual_hit": false,
+      "actual_height": -246.80557305279785,
+      "expected_hit": false,
+      "expected_height": -246.80557305279785
+    },
+    {
+      "height": -761.8294340887383,
+      "ground_height": 96,
+      "actual_hit": true,
+      "actual_height": -761.8294340887383,
+      "expected_hit": true,
+      "expected_height": -761.8294340887383
+    },
+    {
+      "height": 188.58522770640116,
+      "ground_height": 444,
+      "actual_hit": true,
+      "actual_height": 188.58522770640116,
+      "expected_hit": true,
+      "expected_height": 188.58522770640116
+    },
+    {
+      "height": 721.9081828409683,
+      "ground_height": -101,
+      "actual_hit": false,
+      "actual_height": 721.9081828409683,
+      "expected_hit": false,
+      "expected_height": 721.9081828409683
+    },
+    {
+      "height": -777.3102589975285,
+      "ground_height": -327,
+      "actual_hit": true,
+      "actual_height": -777.3102589975285,
+      "expected_hit": true,
+      "expected_height": -777.3102589975285
+    },
+    {
+      "height": 446.4674041363576,
+      "ground_height": 480,
+      "actual_hit": true,
+      "actual_height": 480.0,
+      "expected_hit": true,
+      "expected_height": 480
+    },
+    {
+      "height": 614.9468090555226,
+      "ground_height": 232,
+      "actual_hit": false,
+      "actual_height": 614.9468090555226,
+      "expected_hit": false,
+      "expected_height": 614.9468090555226
+    },
+    {
+      "height": 929.4798128025229,
+      "ground_height": 358,
+      "actual_hit": false,
+      "actual_height": 929.4798128025229,
+      "expected_hit": false,
+      "expected_height": 929.4798128025229
+    },
+    {
+      "height": 939.1517539664601,
+      "ground_height": 288,
+      "actual_hit": false,
+      "actual_height": 939.1517539664601,
+      "expected_hit": false,
+      "expected_height": 939.1517539664601
+    },
+    {
+      "height": -633.2186075403993,
+      "ground_height": -188,
+      "actual_hit": true,
+      "actual_height": -633.2186075403993,
+      "expected_hit": true,
+      "expected_height": -633.2186075403993
+    },
+    {
+      "height": 195.7785821915004,
+      "ground_height": -254,
+      "actual_hit": false,
+      "actual_height": 195.7785821915004,
+      "expected_hit": false,
+      "expected_height": 195.7785821915004
+    },
+    {
+      "height": 1019.1195933574379,
+      "ground_height": -45,
+      "actual_hit": false,
+      "actual_height": 1019.1195933574379,
+      "expected_hit": false,
+      "expected_height": 1019.1195933574379
+    },
+    {
+      "height": 499.9818364834239,
+      "ground_height": 29,
+      "actual_hit": false,
+      "actual_height": 499.9818364834239,
+      "expected_hit": false,
+      "expected_height": 499.9818364834239
+    },
+    {
+      "height": -24.18501871025046,
+      "ground_height": 364,
+      "actual_hit": true,
+      "actual_height": -24.18501871025046,
+      "expected_hit": true,
+      "expected_height": -24.18501871025046
+    },
+    {
+      "height": -563.0939176076597,
+      "ground_height": 231,
+      "actual_hit": true,
+      "actual_height": -563.0939176076597,
+      "expected_hit": true,
+      "expected_height": -563.0939176076597
+    },
+    {
+      "height": 395.08724505804025,
+      "ground_height": 454,
+      "actual_hit": true,
+      "actual_height": 454.0,
+      "expected_hit": true,
+      "expected_height": 454
+    },
+    {
+      "height": 49.49347727727036,
+      "ground_height": 398,
+      "actual_hit": true,
+      "actual_height": 49.49347727727036,
+      "expected_hit": true,
+      "expected_height": 49.49347727727036
+    },
+    {
+      "height": -825.1006843380128,
+      "ground_height": 74,
+      "actual_hit": true,
+      "actual_height": -825.1006843380128,
+      "expected_hit": true,
+      "expected_height": -825.1006843380128
+    },
+    {
+      "height": 143.55760679456125,
+      "ground_height": 175,
+      "actual_hit": true,
+      "actual_height": 175.0,
+      "expected_hit": true,
+      "expected_height": 175
+    },
+    {
+      "height": -554.2906714080807,
+      "ground_height": -301,
+      "actual_hit": true,
+      "actual_height": -554.2906714080807,
+      "expected_hit": true,
+      "expected_height": -554.2906714080807
+    },
+    {
+      "height": 819.4888957208764,
+      "ground_height": 103,
+      "actual_hit": false,
+      "actual_height": 819.4888957208764,
+      "expected_hit": false,
+      "expected_height": 819.4888957208764
+    },
+    {
+      "height": -266.6724394513285,
+      "ground_height": -228,
+      "actual_hit": true,
+      "actual_height": -228.0,
+      "expected_hit": true,
+      "expected_height": -228
+    },
+    {
+      "height": 957.8362013205322,
+      "ground_height": -182,
+      "actual_hit": false,
+      "actual_height": 957.8362013205322,
+      "expected_hit": false,
+      "expected_height": 957.8362013205322
+    },
+    {
+      "height": -91.79099887282268,
+      "ground_height": -130,
+      "actual_hit": false,
+      "actual_height": -91.79099887282268,
+      "expected_hit": false,
+      "expected_height": -91.79099887282268
+    },
+    {
+      "height": -418.85852339122494,
+      "ground_height": -489,
+      "actual_hit": false,
+      "actual_height": -418.85852339122494,
+      "expected_hit": false,
+      "expected_height": -418.85852339122494
+    },
+    {
+      "height": -928.6430302267574,
+      "ground_height": 325,
+      "actual_hit": true,
+      "actual_height": -928.6430302267574,
+      "expected_hit": true,
+      "expected_height": -928.6430302267574
+    },
+    {
+      "height": -148.11675959573563,
+      "ground_height": 286,
+      "actual_hit": true,
+      "actual_height": -148.11675959573563,
+      "expected_hit": true,
+      "expected_height": -148.11675959573563
+    },
+    {
+      "height": 535.7784827813161,
+      "ground_height": -14,
+      "actual_hit": false,
+      "actual_height": 535.7784827813161,
+      "expected_hit": false,
+      "expected_height": 535.7784827813161
+    },
+    {
+      "height": 423.4740734590314,
+      "ground_height": -401,
+      "actual_hit": false,
+      "actual_height": 423.4740734590314,
+      "expected_hit": false,
+      "expected_height": 423.4740734590314
+    },
+    {
+      "height": 706.1702086990244,
+      "ground_height": 414,
+      "actual_hit": false,
+      "actual_height": 706.1702086990244,
+      "expected_hit": false,
+      "expected_height": 706.1702086990244
+    },
+    {
+      "height": -809.9678711593992,
+      "ground_height": -501,
+      "actual_hit": true,
+      "actual_height": -809.9678711593992,
+      "expected_hit": true,
+      "expected_height": -809.9678711593992
+    },
+    {
+      "height": 626.530624394082,
+      "ground_height": 82,
+      "actual_hit": false,
+      "actual_height": 626.530624394082,
+      "expected_hit": false,
+      "expected_height": 626.530624394082
+    },
+    {
+      "height": 258.3259869190258,
+      "ground_height": 431,
+      "actual_hit": true,
+      "actual_height": 258.3259869190258,
+      "expected_hit": true,
+      "expected_height": 258.3259869190258
+    },
+    {
+      "height": -773.1575416500177,
+      "ground_height": 268,
+      "actual_hit": true,
+      "actual_height": -773.1575416500177,
+      "expected_hit": true,
+      "expected_height": -773.1575416500177
+    },
+    {
+      "height": 240.62341939892076,
+      "ground_height": -427,
+      "actual_hit": false,
+      "actual_height": 240.62341939892076,
+      "expected_hit": false,
+      "expected_height": 240.62341939892076
+    },
+    {
+      "height": -947.4361167350523,
+      "ground_height": -391,
+      "actual_hit": true,
+      "actual_height": -947.4361167350523,
+      "expected_hit": true,
+      "expected_height": -947.4361167350523
+    },
+    {
+      "height": -868.2450932422817,
+      "ground_height": 13,
+      "actual_hit": true,
+      "actual_height": -868.2450932422817,
+      "expected_hit": true,
+      "expected_height": -868.2450932422817
+    },
+    {
+      "height": -320.1811159429035,
+      "ground_height": 407,
+      "actual_hit": true,
+      "actual_height": -320.1811159429035,
+      "expected_hit": true,
+      "expected_height": -320.1811159429035
+    },
+    {
+      "height": -811.7067187021939,
+      "ground_height": 278,
+      "actual_hit": true,
+      "actual_height": -811.7067187021939,
+      "expected_hit": true,
+      "expected_height": -811.7067187021939
+    },
+    {
+      "height": 330.8185365340753,
+      "ground_height": -365,
+      "actual_hit": false,
+      "actual_height": 330.8185365340753,
+      "expected_hit": false,
+      "expected_height": 330.8185365340753
+    },
+    {
+      "height": 76.6885208234171,
+      "ground_height": -200,
+      "actual_hit": false,
+      "actual_height": 76.6885208234171,
+      "expected_hit": false,
+      "expected_height": 76.6885208234171
+    },
+    {
+      "height": 289.805376194505,
+      "ground_height": -378,
+      "actual_hit": false,
+      "actual_height": 289.805376194505,
+      "expected_hit": false,
+      "expected_height": 289.805376194505
+    },
+    {
+      "height": 331.663246914703,
+      "ground_height": -160,
+      "actual_hit": false,
+      "actual_height": 331.663246914703,
+      "expected_hit": false,
+      "expected_height": 331.663246914703
+    },
+    {
+      "height": 618.8332664403658,
+      "ground_height": -119,
+      "actual_hit": false,
+      "actual_height": 618.8332664403658,
+      "expected_hit": false,
+      "expected_height": 618.8332664403658
+    },
+    {
+      "height": 884.953472335098,
+      "ground_height": 128,
+      "actual_hit": false,
+      "actual_height": 884.953472335098,
+      "expected_hit": false,
+      "expected_height": 884.953472335098
+    },
+    {
+      "height": 239.33155111602218,
+      "ground_height": 484,
+      "actual_hit": true,
+      "actual_height": 239.33155111602218,
+      "expected_hit": true,
+      "expected_height": 239.33155111602218
+    },
+    {
+      "height": -177.27695111349294,
+      "ground_height": 1,
+      "actual_hit": true,
+      "actual_height": -177.27695111349294,
+      "expected_hit": true,
+      "expected_height": -177.27695111349294
+    },
+    {
+      "height": 116.8702415051464,
+      "ground_height": 412,
+      "actual_hit": true,
+      "actual_height": 116.8702415051464,
+      "expected_hit": true,
+      "expected_height": 116.8702415051464
+    },
+    {
+      "height": 934.7535087830606,
+      "ground_height": -336,
+      "actual_hit": false,
+      "actual_height": 934.7535087830606,
+      "expected_hit": false,
+      "expected_height": 934.7535087830606
+    },
+    {
+      "height": 806.7197339497516,
+      "ground_height": -290,
+      "actual_hit": false,
+      "actual_height": 806.7197339497516,
+      "expected_hit": false,
+      "expected_height": 806.7197339497516
+    },
+    {
+      "height": 194.43784274259656,
+      "ground_height": -287,
+      "actual_hit": false,
+      "actual_height": 194.43784274259656,
+      "expected_hit": false,
+      "expected_height": 194.43784274259656
+    },
+    {
+      "height": 449.4805882291382,
+      "ground_height": 131,
+      "actual_hit": false,
+      "actual_height": 449.4805882291382,
+      "expected_hit": false,
+      "expected_height": 449.4805882291382
+    },
+    {
+      "height": 927.8032763463441,
+      "ground_height": 488,
+      "actual_hit": false,
+      "actual_height": 927.8032763463441,
+      "expected_hit": false,
+      "expected_height": 927.8032763463441
+    },
+    {
+      "height": -623.0529898470404,
+      "ground_height": -266,
+      "actual_hit": true,
+      "actual_height": -623.0529898470404,
+      "expected_hit": true,
+      "expected_height": -623.0529898470404
+    },
+    {
+      "height": -772.7863260239608,
+      "ground_height": -41,
+      "actual_hit": true,
+      "actual_height": -772.7863260239608,
+      "expected_hit": true,
+      "expected_height": -772.7863260239608
+    },
+    {
+      "height": 339.95044302477254,
+      "ground_height": 117,
+      "actual_hit": false,
+      "actual_height": 339.95044302477254,
+      "expected_hit": false,
+      "expected_height": 339.95044302477254
+    },
+    {
+      "height": -325.07122172839786,
+      "ground_height": 235,
+      "actual_hit": true,
+      "actual_height": -325.07122172839786,
+      "expected_hit": true,
+      "expected_height": -325.07122172839786
+    },
+    {
+      "height": -259.7043130413301,
+      "ground_height": 297,
+      "actual_hit": true,
+      "actual_height": -259.7043130413301,
+      "expected_hit": true,
+      "expected_height": -259.7043130413301
+    },
+    {
+      "height": -831.6734416271065,
+      "ground_height": 430,
+      "actual_hit": true,
+      "actual_height": -831.6734416271065,
+      "expected_hit": true,
+      "expected_height": -831.6734416271065
+    },
+    {
+      "height": 242.37219832682672,
+      "ground_height": 105,
+      "actual_hit": false,
+      "actual_height": 242.37219832682672,
+      "expected_hit": false,
+      "expected_height": 242.37219832682672
+    },
+    {
+      "height": -636.4535026157789,
+      "ground_height": 142,
+      "actual_hit": true,
+      "actual_height": -636.4535026157789,
+      "expected_hit": true,
+      "expected_height": -636.4535026157789
+    },
+    {
+      "height": -856.2406537790566,
+      "ground_height": -450,
+      "actual_hit": true,
+      "actual_height": -856.2406537790566,
+      "expected_hit": true,
+      "expected_height": -856.2406537790566
+    },
+    {
+      "height": 624.7130082373703,
+      "ground_height": 103,
+      "actual_hit": false,
+      "actual_height": 624.7130082373703,
+      "expected_hit": false,
+      "expected_height": 624.7130082373703
+    },
+    {
+      "height": -828.5156292098311,
+      "ground_height": 158,
+      "actual_hit": true,
+      "actual_height": -828.5156292098311,
+      "expected_hit": true,
+      "expected_height": -828.5156292098311
+    },
+    {
+      "height": 874.5516815222479,
+      "ground_height": -184,
+      "actual_hit": false,
+      "actual_height": 874.5516815222479,
+      "expected_hit": false,
+      "expected_height": 874.5516815222479
+    },
+    {
+      "height": 912.0456085869325,
+      "ground_height": -200,
+      "actual_hit": false,
+      "actual_height": 912.0456085869325,
+      "expected_hit": false,
+      "expected_height": 912.0456085869325
+    },
+    {
+      "height": -237.51925338805404,
+      "ground_height": -11,
+      "actual_hit": true,
+      "actual_height": -237.51925338805404,
+      "expected_hit": true,
+      "expected_height": -237.51925338805404
+    },
+    {
+      "height": 851.570100431906,
+      "ground_height": 320,
+      "actual_hit": false,
+      "actual_height": 851.570100431906,
+      "expected_hit": false,
+      "expected_height": 851.570100431906
+    },
+    {
+      "height": -272.75237017850213,
+      "ground_height": -332,
+      "actual_hit": false,
+      "actual_height": -272.75237017850213,
+      "expected_hit": false,
+      "expected_height": -272.75237017850213
+    },
+    {
+      "height": -467.69663215191395,
+      "ground_height": 94,
+      "actual_hit": true,
+      "actual_height": -467.69663215191395,
+      "expected_hit": true,
+      "expected_height": -467.69663215191395
+    },
+    {
+      "height": -920.3340909249755,
+      "ground_height": 144,
+      "actual_hit": true,
+      "actual_height": -920.3340909249755,
+      "expected_hit": true,
+      "expected_height": -920.3340909249755
+    },
+    {
+      "height": 62.214545820461126,
+      "ground_height": -113,
+      "actual_hit": false,
+      "actual_height": 62.214545820461126,
+      "expected_hit": false,
+      "expected_height": 62.214545820461126
+    },
+    {
+      "height": -854.490645485705,
+      "ground_height": 488,
+      "actual_hit": true,
+      "actual_height": -854.490645485705,
+      "expected_hit": true,
+      "expected_height": -854.490645485705
+    },
+    {
+      "height": 34.069013688737186,
+      "ground_height": 358,
+      "actual_hit": true,
+      "actual_height": 34.069013688737186,
+      "expected_hit": true,
+      "expected_height": 34.069013688737186
+    },
+    {
+      "height": 707.5394710742369,
+      "ground_height": -412,
+      "actual_hit": false,
+      "actual_height": 707.5394710742369,
+      "expected_hit": false,
+      "expected_height": 707.5394710742369
+    },
+    {
+      "height": -532.5004472512376,
+      "ground_height": -148,
+      "actual_hit": true,
+      "actual_height": -532.5004472512376,
+      "expected_hit": true,
+      "expected_height": -532.5004472512376
+    },
+    {
+      "height": 192.01807185534176,
+      "ground_height": 385,
+      "actual_hit": true,
+      "actual_height": 192.01807185534176,
+      "expected_hit": true,
+      "expected_height": 192.01807185534176
+    },
+    {
+      "height": -284.688151891969,
+      "ground_height": 344,
+      "actual_hit": true,
+      "actual_height": -284.688151891969,
+      "expected_hit": true,
+      "expected_height": -284.688151891969
+    },
+    {
+      "height": -94.64146170937283,
+      "ground_height": 117,
+      "actual_hit": true,
+      "actual_height": -94.64146170937283,
+      "expected_hit": true,
+      "expected_height": -94.64146170937283
+    },
+    {
+      "height": -399.728999665982,
+      "ground_height": -109,
+      "actual_hit": true,
+      "actual_height": -399.728999665982,
+      "expected_hit": true,
+      "expected_height": -399.728999665982
+    },
+    {
+      "height": -833.73494649331,
+      "ground_height": 163,
+      "actual_hit": true,
+      "actual_height": -833.73494649331,
+      "expected_hit": true,
+      "expected_height": -833.73494649331
+    },
+    {
+      "height": -807.1500114735636,
+      "ground_height": -239,
+      "actual_hit": true,
+      "actual_height": -807.1500114735636,
+      "expected_hit": true,
+      "expected_height": -807.1500114735636
+    },
+    {
+      "height": -290.81375457044055,
+      "ground_height": 277,
+      "actual_hit": true,
+      "actual_height": -290.81375457044055,
+      "expected_hit": true,
+      "expected_height": -290.81375457044055
+    },
+    {
+      "height": -706.7672617902197,
+      "ground_height": 444,
+      "actual_hit": true,
+      "actual_height": -706.7672617902197,
+      "expected_hit": true,
+      "expected_height": -706.7672617902197
+    },
+    {
+      "height": 740.3022904013087,
+      "ground_height": 251,
+      "actual_hit": false,
+      "actual_height": 740.3022904013087,
+      "expected_hit": false,
+      "expected_height": 740.3022904013087
+    },
+    {
+      "height": 596.482879147745,
+      "ground_height": -370,
+      "actual_hit": false,
+      "actual_height": 596.482879147745,
+      "expected_hit": false,
+      "expected_height": 596.482879147745
+    },
+    {
+      "height": 671.6088789150137,
+      "ground_height": 475,
+      "actual_hit": false,
+      "actual_height": 671.6088789150137,
+      "expected_hit": false,
+      "expected_height": 671.6088789150137
+    },
+    {
+      "height": 370.35235583648887,
+      "ground_height": -86,
+      "actual_hit": false,
+      "actual_height": 370.35235583648887,
+      "expected_hit": false,
+      "expected_height": 370.35235583648887
+    },
+    {
+      "height": 892.2558167298946,
+      "ground_height": 24,
+      "actual_hit": false,
+      "actual_height": 892.2558167298946,
+      "expected_hit": false,
+      "expected_height": 892.2558167298946
+    },
+    {
+      "height": -116.52228074601112,
+      "ground_height": -66,
+      "actual_hit": true,
+      "actual_height": -66.0,
+      "expected_hit": true,
+      "expected_height": -66
+    },
+    {
+      "height": -474.01768944392666,
+      "ground_height": 260,
+      "actual_hit": true,
+      "actual_height": -474.01768944392666,
+      "expected_hit": true,
+      "expected_height": -474.01768944392666
+    },
+    {
+      "height": 545.9330422930284,
+      "ground_height": 56,
+      "actual_hit": false,
+      "actual_height": 545.9330422930284,
+      "expected_hit": false,
+      "expected_height": 545.9330422930284
+    },
+    {
+      "height": -221.982522786946,
+      "ground_height": 263,
+      "actual_hit": true,
+      "actual_height": -221.982522786946,
+      "expected_hit": true,
+      "expected_height": -221.982522786946
+    },
+    {
+      "height": 987.5037266938114,
+      "ground_height": 360,
+      "actual_hit": false,
+      "actual_height": 987.5037266938114,
+      "expected_hit": false,
+      "expected_height": 987.5037266938114
+    },
+    {
+      "height": -66.08429022229575,
+      "ground_height": 284,
+      "actual_hit": true,
+      "actual_height": -66.08429022229575,
+      "expected_hit": true,
+      "expected_height": -66.08429022229575
+    },
+    {
+      "height": 123.6192854875942,
+      "ground_height": -512,
+      "actual_hit": false,
+      "actual_height": 123.6192854875942,
+      "expected_hit": false,
+      "expected_height": 123.6192854875942
+    },
+    {
+      "height": 598.3263098835116,
+      "ground_height": -455,
+      "actual_hit": false,
+      "actual_height": 598.3263098835116,
+      "expected_hit": false,
+      "expected_height": 598.3263098835116
+    },
+    {
+      "height": -918.2688876277875,
+      "ground_height": 129,
+      "actual_hit": true,
+      "actual_height": -918.2688876277875,
+      "expected_hit": true,
+      "expected_height": -918.2688876277875
+    },
+    {
+      "height": 384.32438592690187,
+      "ground_height": -500,
+      "actual_hit": false,
+      "actual_height": 384.32438592690187,
+      "expected_hit": false,
+      "expected_height": 384.32438592690187
+    },
+    {
+      "height": -250.55400259170347,
+      "ground_height": 220,
+      "actual_hit": true,
+      "actual_height": -250.55400259170347,
+      "expected_hit": true,
+      "expected_height": -250.55400259170347
+    },
+    {
+      "height": 172.0932495164484,
+      "ground_height": -398,
+      "actual_hit": false,
+      "actual_height": 172.0932495164484,
+      "expected_hit": false,
+      "expected_height": 172.0932495164484
+    },
+    {
+      "height": 419.96540508967973,
+      "ground_height": -360,
+      "actual_hit": false,
+      "actual_height": 419.96540508967973,
+      "expected_hit": false,
+      "expected_height": 419.96540508967973
+    },
+    {
+      "height": -1000.0120653182519,
+      "ground_height": -13,
+      "actual_hit": true,
+      "actual_height": -1000.0120653182519,
+      "expected_hit": true,
+      "expected_height": -1000.0120653182519
+    },
+    {
+      "height": 388.9255581972866,
+      "ground_height": -112,
+      "actual_hit": false,
+      "actual_height": 388.9255581972866,
+      "expected_hit": false,
+      "expected_height": 388.9255581972866
+    },
+    {
+      "height": 856.2673266867389,
+      "ground_height": 70,
+      "actual_hit": false,
+      "actual_height": 856.2673266867389,
+      "expected_hit": false,
+      "expected_height": 856.2673266867389
+    },
+    {
+      "height": -376.51794271138965,
+      "ground_height": 319,
+      "actual_hit": true,
+      "actual_height": -376.51794271138965,
+      "expected_hit": true,
+      "expected_height": -376.51794271138965
+    },
+    {
+      "height": -1.9789338158700502,
+      "ground_height": -223,
+      "actual_hit": false,
+      "actual_height": -1.9789338158700502,
+      "expected_hit": false,
+      "expected_height": -1.9789338158700502
+    },
+    {
+      "height": -982.5707639814539,
+      "ground_height": 194,
+      "actual_hit": true,
+      "actual_height": -982.5707639814539,
+      "expected_hit": true,
+      "expected_height": -982.5707639814539
+    },
+    {
+      "height": -804.4311364378336,
+      "ground_height": 156,
+      "actual_hit": true,
+      "actual_height": -804.4311364378336,
+      "expected_hit": true,
+      "expected_height": -804.4311364378336
+    },
+    {
+      "height": 663.5350781742447,
+      "ground_height": -202,
+      "actual_hit": false,
+      "actual_height": 663.5350781742447,
+      "expected_hit": false,
+      "expected_height": 663.5350781742447
+    },
+    {
+      "height": -438.3419972729632,
+      "ground_height": -309,
+      "actual_hit": true,
+      "actual_height": -438.3419972729632,
+      "expected_hit": true,
+      "expected_height": -438.3419972729632
+    },
+    {
+      "height": -820.4104854487746,
+      "ground_height": 184,
+      "actual_hit": true,
+      "actual_height": -820.4104854487746,
+      "expected_hit": true,
+      "expected_height": -820.4104854487746
+    },
+    {
+      "height": -330.3342912502312,
+      "ground_height": -460,
+      "actual_hit": false,
+      "actual_height": -330.3342912502312,
+      "expected_hit": false,
+      "expected_height": -330.3342912502312
+    },
+    {
+      "height": 218.43231620745973,
+      "ground_height": -144,
+      "actual_hit": false,
+      "actual_height": 218.43231620745973,
+      "expected_hit": false,
+      "expected_height": 218.43231620745973
+    },
+    {
+      "height": -923.3726029621755,
+      "ground_height": 258,
+      "actual_hit": true,
+      "actual_height": -923.3726029621755,
+      "expected_hit": true,
+      "expected_height": -923.3726029621755
+    },
+    {
+      "height": 436.1803046939808,
+      "ground_height": -330,
+      "actual_hit": false,
+      "actual_height": 436.1803046939808,
+      "expected_hit": false,
+      "expected_height": 436.1803046939808
+    },
+    {
+      "height": 7.244800575536146,
+      "ground_height": -439,
+      "actual_hit": false,
+      "actual_height": 7.244800575536146,
+      "expected_hit": false,
+      "expected_height": 7.244800575536146
+    },
+    {
+      "height": -546.4537866578489,
+      "ground_height": 281,
+      "actual_hit": true,
+      "actual_height": -546.4537866578489,
+      "expected_hit": true,
+      "expected_height": -546.4537866578489
+    },
+    {
+      "height": 978.3199787860212,
+      "ground_height": 305,
+      "actual_hit": false,
+      "actual_height": 978.3199787860212,
+      "expected_hit": false,
+      "expected_height": 978.3199787860212
+    },
+    {
+      "height": -205.6827163272269,
+      "ground_height": -125,
+      "actual_hit": true,
+      "actual_height": -125.0,
+      "expected_hit": true,
+      "expected_height": -125
+    },
+    {
+      "height": -397.0442663147678,
+      "ground_height": 389,
+      "actual_hit": true,
+      "actual_height": -397.0442663147678,
+      "expected_hit": true,
+      "expected_height": -397.0442663147678
+    },
+    {
+      "height": 161.30517192799948,
+      "ground_height": 265,
+      "actual_hit": true,
+      "actual_height": 161.30517192799948,
+      "expected_hit": true,
+      "expected_height": 161.30517192799948
+    },
+    {
+      "height": -6.599188033344717,
+      "ground_height": 239,
+      "actual_hit": true,
+      "actual_height": -6.599188033344717,
+      "expected_hit": true,
+      "expected_height": -6.599188033344717
+    },
+    {
+      "height": -319.7207444254816,
+      "ground_height": 192,
+      "actual_hit": true,
+      "actual_height": -319.7207444254816,
+      "expected_hit": true,
+      "expected_height": -319.7207444254816
+    },
+    {
+      "height": -243.30943284102386,
+      "ground_height": 511,
+      "actual_hit": true,
+      "actual_height": -243.30943284102386,
+      "expected_hit": true,
+      "expected_height": -243.30943284102386
+    },
+    {
+      "height": -840.2949897900817,
+      "ground_height": 141,
+      "actual_hit": true,
+      "actual_height": -840.2949897900817,
+      "expected_hit": true,
+      "expected_height": -840.2949897900817
+    },
+    {
+      "height": -503.03668573734217,
+      "ground_height": -79,
+      "actual_hit": true,
+      "actual_height": -503.03668573734217,
+      "expected_hit": true,
+      "expected_height": -503.03668573734217
+    },
+    {
+      "height": 699.549369446816,
+      "ground_height": -115,
+      "actual_hit": false,
+      "actual_height": 699.549369446816,
+      "expected_hit": false,
+      "expected_height": 699.549369446816
+    },
+    {
+      "height": 585.660992253851,
+      "ground_height": 54,
+      "actual_hit": false,
+      "actual_height": 585.660992253851,
+      "expected_hit": false,
+      "expected_height": 585.660992253851
+    },
+    {
+      "height": -292.31193460466693,
+      "ground_height": -422,
+      "actual_hit": false,
+      "actual_height": -292.31193460466693,
+      "expected_hit": false,
+      "expected_height": -292.31193460466693
+    },
+    {
+      "height": -464.23550862224533,
+      "ground_height": -403,
+      "actual_hit": true,
+      "actual_height": -403.0,
+      "expected_hit": true,
+      "expected_height": -403
+    },
+    {
+      "height": -456.11007630574045,
+      "ground_height": -367,
+      "actual_hit": true,
+      "actual_height": -367.0,
+      "expected_hit": true,
+      "expected_height": -367
+    },
+    {
+      "height": -809.074888875007,
+      "ground_height": -309,
+      "actual_hit": true,
+      "actual_height": -809.074888875007,
+      "expected_hit": true,
+      "expected_height": -809.074888875007
+    },
+    {
+      "height": -335.43206414530346,
+      "ground_height": 366,
+      "actual_hit": true,
+      "actual_height": -335.43206414530346,
+      "expected_hit": true,
+      "expected_height": -335.43206414530346
+    },
+    {
+      "height": -156.01807218660474,
+      "ground_height": -118,
+      "actual_hit": true,
+      "actual_height": -118.0,
+      "expected_hit": true,
+      "expected_height": -118
+    },
+    {
+      "height": -310.36103666708595,
+      "ground_height": 346,
+      "actual_hit": true,
+      "actual_height": -310.36103666708595,
+      "expected_hit": true,
+      "expected_height": -310.36103666708595
+    },
+    {
+      "height": -909.3771787480323,
+      "ground_height": -331,
+      "actual_hit": true,
+      "actual_height": -909.3771787480323,
+      "expected_hit": true,
+      "expected_height": -909.3771787480323
+    },
+    {
+      "height": -162.71047382859274,
+      "ground_height": -21,
+      "actual_hit": true,
+      "actual_height": -162.71047382859274,
+      "expected_hit": true,
+      "expected_height": -162.71047382859274
+    },
+    {
+      "height": -791.4928441549644,
+      "ground_height": -489,
+      "actual_hit": true,
+      "actual_height": -791.4928441549644,
+      "expected_hit": true,
+      "expected_height": -791.4928441549644
+    },
+    {
+      "height": 962.7551263517912,
+      "ground_height": -203,
+      "actual_hit": false,
+      "actual_height": 962.7551263517912,
+      "expected_hit": false,
+      "expected_height": 962.7551263517912
+    },
+    {
+      "height": 240.95350880707952,
+      "ground_height": 267,
+      "actual_hit": true,
+      "actual_height": 267.0,
+      "expected_hit": true,
+      "expected_height": 267
+    },
+    {
+      "height": -669.5347777367658,
+      "ground_height": 39,
+      "actual_hit": true,
+      "actual_height": -669.5347777367658,
+      "expected_hit": true,
+      "expected_height": -669.5347777367658
+    },
+    {
+      "height": 830.2334332934911,
+      "ground_height": 224,
+      "actual_hit": false,
+      "actual_height": 830.2334332934911,
+      "expected_hit": false,
+      "expected_height": 830.2334332934911
+    },
+    {
+      "height": 672.2718065223544,
+      "ground_height": -42,
+      "actual_hit": false,
+      "actual_height": 672.2718065223544,
+      "expected_hit": false,
+      "expected_height": 672.2718065223544
+    },
+    {
+      "height": 678.2133295845215,
+      "ground_height": 394,
+      "actual_hit": false,
+      "actual_height": 678.2133295845215,
+      "expected_hit": false,
+      "expected_height": 678.2133295845215
+    },
+    {
+      "height": 547.0811672066359,
+      "ground_height": 144,
+      "actual_hit": false,
+      "actual_height": 547.0811672066359,
+      "expected_hit": false,
+      "expected_height": 547.0811672066359
+    },
+    {
+      "height": -186.59235766564825,
+      "ground_height": 4,
+      "actual_hit": true,
+      "actual_height": -186.59235766564825,
+      "expected_hit": true,
+      "expected_height": -186.59235766564825
+    },
+    {
+      "height": 569.2810476385607,
+      "ground_height": -463,
+      "actual_hit": false,
+      "actual_height": 569.2810476385607,
+      "expected_hit": false,
+      "expected_height": 569.2810476385607
+    },
+    {
+      "height": -943.1299214238322,
+      "ground_height": -193,
+      "actual_hit": true,
+      "actual_height": -943.1299214238322,
+      "expected_hit": true,
+      "expected_height": -943.1299214238322
+    },
+    {
+      "height": -245.45433519846642,
+      "ground_height": 141,
+      "actual_hit": true,
+      "actual_height": -245.45433519846642,
+      "expected_hit": true,
+      "expected_height": -245.45433519846642
+    },
+    {
+      "height": 734.8027516538391,
+      "ground_height": -89,
+      "actual_hit": false,
+      "actual_height": 734.8027516538391,
+      "expected_hit": false,
+      "expected_height": 734.8027516538391
+    },
+    {
+      "height": 535.0183603401165,
+      "ground_height": 375,
+      "actual_hit": false,
+      "actual_height": 535.0183603401165,
+      "expected_hit": false,
+      "expected_height": 535.0183603401165
+    },
+    {
+      "height": 559.4043833586557,
+      "ground_height": -511,
+      "actual_hit": false,
+      "actual_height": 559.4043833586557,
+      "expected_hit": false,
+      "expected_height": 559.4043833586557
+    },
+    {
+      "height": -284.9559107507605,
+      "ground_height": -488,
+      "actual_hit": false,
+      "actual_height": -284.9559107507605,
+      "expected_hit": false,
+      "expected_height": -284.9559107507605
+    },
+    {
+      "height": -943.7909949051625,
+      "ground_height": -378,
+      "actual_hit": true,
+      "actual_height": -943.7909949051625,
+      "expected_hit": true,
+      "expected_height": -943.7909949051625
+    },
+    {
+      "height": -847.611761431428,
+      "ground_height": 470,
+      "actual_hit": true,
+      "actual_height": -847.611761431428,
+      "expected_hit": true,
+      "expected_height": -847.611761431428
+    },
+    {
+      "height": 35.52542841521608,
+      "ground_height": 183,
+      "actual_hit": true,
+      "actual_height": 35.52542841521608,
+      "expected_hit": true,
+      "expected_height": 35.52542841521608
+    },
+    {
+      "height": -153.7605157054595,
+      "ground_height": 454,
+      "actual_hit": true,
+      "actual_height": -153.7605157054595,
+      "expected_hit": true,
+      "expected_height": -153.7605157054595
+    },
+    {
+      "height": -685.2109096146482,
+      "ground_height": -353,
+      "actual_hit": true,
+      "actual_height": -685.2109096146482,
+      "expected_hit": true,
+      "expected_height": -685.2109096146482
+    },
+    {
+      "height": 998.5440165312898,
+      "ground_height": 334,
+      "actual_hit": false,
+      "actual_height": 998.5440165312898,
+      "expected_hit": false,
+      "expected_height": 998.5440165312898
+    },
+    {
+      "height": 452.7834751531127,
+      "ground_height": -144,
+      "actual_hit": false,
+      "actual_height": 452.7834751531127,
+      "expected_hit": false,
+      "expected_height": 452.7834751531127
+    },
+    {
+      "height": -266.82439969909933,
+      "ground_height": -407,
+      "actual_hit": false,
+      "actual_height": -266.82439969909933,
+      "expected_hit": false,
+      "expected_height": -266.82439969909933
+    },
+    {
+      "height": 698.2158372662666,
+      "ground_height": 484,
+      "actual_hit": false,
+      "actual_height": 698.2158372662666,
+      "expected_hit": false,
+      "expected_height": 698.2158372662666
+    },
+    {
+      "height": 472.19315043674465,
+      "ground_height": -166,
+      "actual_hit": false,
+      "actual_height": 472.19315043674465,
+      "expected_hit": false,
+      "expected_height": 472.19315043674465
+    },
+    {
+      "height": -827.5140709243913,
+      "ground_height": -382,
+      "actual_hit": true,
+      "actual_height": -827.5140709243913,
+      "expected_hit": true,
+      "expected_height": -827.5140709243913
+    },
+    {
+      "height": 525.1099709442481,
+      "ground_height": 76,
+      "actual_hit": false,
+      "actual_height": 525.1099709442481,
+      "expected_hit": false,
+      "expected_height": 525.1099709442481
+    },
+    {
+      "height": 390.0563634915552,
+      "ground_height": -512,
+      "actual_hit": false,
+      "actual_height": 390.0563634915552,
+      "expected_hit": false,
+      "expected_height": 390.0563634915552
+    },
+    {
+      "height": -254.13242159083734,
+      "ground_height": -365,
+      "actual_hit": false,
+      "actual_height": -254.13242159083734,
+      "expected_hit": false,
+      "expected_height": -254.13242159083734
+    },
+    {
+      "height": 553.9868839818732,
+      "ground_height": 489,
+      "actual_hit": false,
+      "actual_height": 553.9868839818732,
+      "expected_hit": false,
+      "expected_height": 553.9868839818732
+    },
+    {
+      "height": 862.1493179668546,
+      "ground_height": 405,
+      "actual_hit": false,
+      "actual_height": 862.1493179668546,
+      "expected_hit": false,
+      "expected_height": 862.1493179668546
+    },
+    {
+      "height": -8.687474407616037,
+      "ground_height": 109,
+      "actual_hit": true,
+      "actual_height": -8.687474407616037,
+      "expected_hit": true,
+      "expected_height": -8.687474407616037
+    },
+    {
+      "height": -347.640860980209,
+      "ground_height": 276,
+      "actual_hit": true,
+      "actual_height": -347.640860980209,
+      "expected_hit": true,
+      "expected_height": -347.640860980209
+    },
+    {
+      "height": -466.2638914955685,
+      "ground_height": -358,
+      "actual_hit": true,
+      "actual_height": -466.2638914955685,
+      "expected_hit": true,
+      "expected_height": -466.2638914955685
+    },
+    {
+      "height": -121.32547395446545,
+      "ground_height": -463,
+      "actual_hit": false,
+      "actual_height": -121.32547395446545,
+      "expected_hit": false,
+      "expected_height": -121.32547395446545
+    },
+    {
+      "height": 608.9115659837871,
+      "ground_height": 169,
+      "actual_hit": false,
+      "actual_height": 608.9115659837871,
+      "expected_hit": false,
+      "expected_height": 608.9115659837871
+    },
+    {
+      "height": 343.7026908178341,
+      "ground_height": 355,
+      "actual_hit": true,
+      "actual_height": 355.0,
+      "expected_hit": true,
+      "expected_height": 355
+    },
+    {
+      "height": -28.742862541298337,
+      "ground_height": -234,
+      "actual_hit": false,
+      "actual_height": -28.742862541298337,
+      "expected_hit": false,
+      "expected_height": -28.742862541298337
+    },
+    {
+      "height": 819.0391239456683,
+      "ground_height": 380,
+      "actual_hit": false,
+      "actual_height": 819.0391239456683,
+      "expected_hit": false,
+      "expected_height": 819.0391239456683
+    },
+    {
+      "height": -560.6700784753941,
+      "ground_height": 492,
+      "actual_hit": true,
+      "actual_height": -560.6700784753941,
+      "expected_hit": true,
+      "expected_height": -560.6700784753941
+    },
+    {
+      "height": -593.4281595399352,
+      "ground_height": -162,
+      "actual_hit": true,
+      "actual_height": -593.4281595399352,
+      "expected_hit": true,
+      "expected_height": -593.4281595399352
+    },
+    {
+      "height": 976.9998295051487,
+      "ground_height": -15,
+      "actual_hit": false,
+      "actual_height": 976.9998295051487,
+      "expected_hit": false,
+      "expected_height": 976.9998295051487
+    },
+    {
+      "height": -337.49778809930945,
+      "ground_height": -406,
+      "actual_hit": false,
+      "actual_height": -337.49778809930945,
+      "expected_hit": false,
+      "expected_height": -337.49778809930945
+    },
+    {
+      "height": 80.1396981031312,
+      "ground_height": -109,
+      "actual_hit": false,
+      "actual_height": 80.1396981031312,
+      "expected_hit": false,
+      "expected_height": 80.1396981031312
+    },
+    {
+      "height": -983.9421862689026,
+      "ground_height": -258,
+      "actual_hit": true,
+      "actual_height": -983.9421862689026,
+      "expected_hit": true,
+      "expected_height": -983.9421862689026
+    },
+    {
+      "height": -8.47852252606458,
+      "ground_height": -413,
+      "actual_hit": false,
+      "actual_height": -8.47852252606458,
+      "expected_hit": false,
+      "expected_height": -8.47852252606458
+    },
+    {
+      "height": -789.9702571771427,
+      "ground_height": 220,
+      "actual_hit": true,
+      "actual_height": -789.9702571771427,
+      "expected_hit": true,
+      "expected_height": -789.9702571771427
+    },
+    {
+      "height": -458.7816329165246,
+      "ground_height": 111,
+      "actual_hit": true,
+      "actual_height": -458.7816329165246,
+      "expected_hit": true,
+      "expected_height": -458.7816329165246
+    },
+    {
+      "height": -521.6561837635743,
+      "ground_height": 1,
+      "actual_hit": true,
+      "actual_height": -521.6561837635743,
+      "expected_hit": true,
+      "expected_height": -521.6561837635743
+    },
+    {
+      "height": 465.1806912823149,
+      "ground_height": -494,
+      "actual_hit": false,
+      "actual_height": 465.1806912823149,
+      "expected_hit": false,
+      "expected_height": 465.1806912823149
+    },
+    {
+      "height": -902.3191456563657,
+      "ground_height": -319,
+      "actual_hit": true,
+      "actual_height": -902.3191456563657,
+      "expected_hit": true,
+      "expected_height": -902.3191456563657
+    },
+    {
+      "height": 498.6260886272155,
+      "ground_height": 80,
+      "actual_hit": false,
+      "actual_height": 498.6260886272155,
+      "expected_hit": false,
+      "expected_height": 498.6260886272155
+    },
+    {
+      "height": 44.07684956935327,
+      "ground_height": 263,
+      "actual_hit": true,
+      "actual_height": 44.07684956935327,
+      "expected_hit": true,
+      "expected_height": 44.07684956935327
+    },
+    {
+      "height": -940.7904963104527,
+      "ground_height": 441,
+      "actual_hit": true,
+      "actual_height": -940.7904963104527,
+      "expected_hit": true,
+      "expected_height": -940.7904963104527
+    },
+    {
+      "height": 51.871589926704246,
+      "ground_height": 47,
+      "actual_hit": false,
+      "actual_height": 51.871589926704246,
+      "expected_hit": false,
+      "expected_height": 51.871589926704246
+    },
+    {
+      "height": -862.9411810983454,
+      "ground_height": 60,
+      "actual_hit": true,
+      "actual_height": -862.9411810983454,
+      "expected_hit": true,
+      "expected_height": -862.9411810983454
+    },
+    {
+      "height": 585.2750626654181,
+      "ground_height": -414,
+      "actual_hit": false,
+      "actual_height": 585.2750626654181,
+      "expected_hit": false,
+      "expected_height": 585.2750626654181
+    },
+    {
+      "height": 227.91745016349455,
+      "ground_height": 272,
+      "actual_hit": true,
+      "actual_height": 272.0,
+      "expected_hit": true,
+      "expected_height": 272
+    },
+    {
+      "height": -634.8179085453523,
+      "ground_height": -357,
+      "actual_hit": true,
+      "actual_height": -634.8179085453523,
+      "expected_hit": true,
+      "expected_height": -634.8179085453523
+    },
+    {
+      "height": -776.456358685974,
+      "ground_height": 148,
+      "actual_hit": true,
+      "actual_height": -776.456358685974,
+      "expected_hit": true,
+      "expected_height": -776.456358685974
+    },
+    {
+      "height": 327.75716041086093,
+      "ground_height": -300,
+      "actual_hit": false,
+      "actual_height": 327.75716041086093,
+      "expected_hit": false,
+      "expected_height": 327.75716041086093
+    },
+    {
+      "height": -513.6625529840453,
+      "ground_height": -381,
+      "actual_hit": true,
+      "actual_height": -513.6625529840453,
+      "expected_hit": true,
+      "expected_height": -513.6625529840453
+    },
+    {
+      "height": -831.9912516822626,
+      "ground_height": -503,
+      "actual_hit": true,
+      "actual_height": -831.9912516822626,
+      "expected_hit": true,
+      "expected_height": -831.9912516822626
+    },
+    {
+      "height": 561.7431263349142,
+      "ground_height": 492,
+      "actual_hit": false,
+      "actual_height": 561.7431263349142,
+      "expected_hit": false,
+      "expected_height": 561.7431263349142
+    },
+    {
+      "height": 77.91910467484217,
+      "ground_height": -331,
+      "actual_hit": false,
+      "actual_height": 77.91910467484217,
+      "expected_hit": false,
+      "expected_height": 77.91910467484217
+    },
+    {
+      "height": -327.28444852697294,
+      "ground_height": -17,
+      "actual_hit": true,
+      "actual_height": -327.28444852697294,
+      "expected_hit": true,
+      "expected_height": -327.28444852697294
+    },
+    {
+      "height": -303.546251079551,
+      "ground_height": -463,
+      "actual_hit": false,
+      "actual_height": -303.546251079551,
+      "expected_hit": false,
+      "expected_height": -303.546251079551
+    },
+    {
+      "height": -763.3315400213146,
+      "ground_height": 492,
+      "actual_hit": true,
+      "actual_height": -763.3315400213146,
+      "expected_hit": true,
+      "expected_height": -763.3315400213146
+    },
+    {
+      "height": 466.6877860302434,
+      "ground_height": 409,
+      "actual_hit": false,
+      "actual_height": 466.6877860302434,
+      "expected_hit": false,
+      "expected_height": 466.6877860302434
+    },
+    {
+      "height": -26.016043106034658,
+      "ground_height": -298,
+      "actual_hit": false,
+      "actual_height": -26.016043106034658,
+      "expected_hit": false,
+      "expected_height": -26.016043106034658
+    },
+    {
+      "height": -729.3920914090202,
+      "ground_height": -313,
+      "actual_hit": true,
+      "actual_height": -729.3920914090202,
+      "expected_hit": true,
+      "expected_height": -729.3920914090202
+    },
+    {
+      "height": 323.93891132375757,
+      "ground_height": -333,
+      "actual_hit": false,
+      "actual_height": 323.93891132375757,
+      "expected_hit": false,
+      "expected_height": 323.93891132375757
+    },
+    {
+      "height": -772.2058873025314,
+      "ground_height": -156,
+      "actual_hit": true,
+      "actual_height": -772.2058873025314,
+      "expected_hit": true,
+      "expected_height": -772.2058873025314
+    },
+    {
+      "height": 193.19375545950857,
+      "ground_height": 266,
+      "actual_hit": true,
+      "actual_height": 266.0,
+      "expected_hit": true,
+      "expected_height": 266
+    },
+    {
+      "height": -365.9340103346765,
+      "ground_height": 215,
+      "actual_hit": true,
+      "actual_height": -365.9340103346765,
+      "expected_hit": true,
+      "expected_height": -365.9340103346765
+    },
+    {
+      "height": -486.7073691293085,
+      "ground_height": 192,
+      "actual_hit": true,
+      "actual_height": -486.7073691293085,
+      "expected_hit": true,
+      "expected_height": -486.7073691293085
+    },
+    {
+      "height": 718.0357619224808,
+      "ground_height": 159,
+      "actual_hit": false,
+      "actual_height": 718.0357619224808,
+      "expected_hit": false,
+      "expected_height": 718.0357619224808
+    },
+    {
+      "height": -185.2612018126756,
+      "ground_height": 502,
+      "actual_hit": true,
+      "actual_height": -185.2612018126756,
+      "expected_hit": true,
+      "expected_height": -185.2612018126756
+    },
+    {
+      "height": -782.076294361261,
+      "ground_height": -368,
+      "actual_hit": true,
+      "actual_height": -782.076294361261,
+      "expected_hit": true,
+      "expected_height": -782.076294361261
+    },
+    {
+      "height": 134.52689328624956,
+      "ground_height": -342,
+      "actual_hit": false,
+      "actual_height": 134.52689328624956,
+      "expected_hit": false,
+      "expected_height": 134.52689328624956
+    },
+    {
+      "height": -752.8023844131462,
+      "ground_height": -102,
+      "actual_hit": true,
+      "actual_height": -752.8023844131462,
+      "expected_hit": true,
+      "expected_height": -752.8023844131462
+    },
+    {
+      "height": 567.9971318430669,
+      "ground_height": -162,
+      "actual_hit": false,
+      "actual_height": 567.9971318430669,
+      "expected_hit": false,
+      "expected_height": 567.9971318430669
+    },
+    {
+      "height": 139.33822196244023,
+      "ground_height": 354,
+      "actual_hit": true,
+      "actual_height": 139.33822196244023,
+      "expected_hit": true,
+      "expected_height": 139.33822196244023
+    },
+    {
+      "height": -62.86829149423011,
+      "ground_height": 280,
+      "actual_hit": true,
+      "actual_height": -62.86829149423011,
+      "expected_hit": true,
+      "expected_height": -62.86829149423011
+    },
+    {
+      "height": -829.7455668757709,
+      "ground_height": 75,
+      "actual_hit": true,
+      "actual_height": -829.7455668757709,
+      "expected_hit": true,
+      "expected_height": -829.7455668757709
+    },
+    {
+      "height": 86.27225662701858,
+      "ground_height": 183,
+      "actual_hit": true,
+      "actual_height": 183.0,
+      "expected_hit": true,
+      "expected_height": 183
+    },
+    {
+      "height": 318.1351604126719,
+      "ground_height": -30,
+      "actual_hit": false,
+      "actual_height": 318.1351604126719,
+      "expected_hit": false,
+      "expected_height": 318.1351604126719
+    },
+    {
+      "height": 836.4114667496137,
+      "ground_height": -288,
+      "actual_hit": false,
+      "actual_height": 836.4114667496137,
+      "expected_hit": false,
+      "expected_height": 836.4114667496137
+    },
+    {
+      "height": 501.3525518129443,
+      "ground_height": 104,
+      "actual_hit": false,
+      "actual_height": 501.3525518129443,
+      "expected_hit": false,
+      "expected_height": 501.3525518129443
+    },
+    {
+      "height": 75.21388787262117,
+      "ground_height": 400,
+      "actual_hit": true,
+      "actual_height": 75.21388787262117,
+      "expected_hit": true,
+      "expected_height": 75.21388787262117
+    },
+    {
+      "height": -664.4774969909488,
+      "ground_height": 188,
+      "actual_hit": true,
+      "actual_height": -664.4774969909488,
+      "expected_hit": true,
+      "expected_height": -664.4774969909488
+    },
+    {
+      "height": 660.3625319169073,
+      "ground_height": 34,
+      "actual_hit": false,
+      "actual_height": 660.3625319169073,
+      "expected_hit": false,
+      "expected_height": 660.3625319169073
+    },
+    {
+      "height": -297.48663878943125,
+      "ground_height": 38,
+      "actual_hit": true,
+      "actual_height": -297.48663878943125,
+      "expected_hit": true,
+      "expected_height": -297.48663878943125
+    },
+    {
+      "height": 212.9770238613246,
+      "ground_height": -406,
+      "actual_hit": false,
+      "actual_height": 212.9770238613246,
+      "expected_hit": false,
+      "expected_height": 212.9770238613246
+    },
+    {
+      "height": 614.3500830411494,
+      "ground_height": -62,
+      "actual_hit": false,
+      "actual_height": 614.3500830411494,
+      "expected_hit": false,
+      "expected_height": 614.3500830411494
+    },
+    {
+      "height": 640.6776113512717,
+      "ground_height": -62,
+      "actual_hit": false,
+      "actual_height": 640.6776113512717,
+      "expected_hit": false,
+      "expected_height": 640.6776113512717
+    },
+    {
+      "height": -457.5362317246247,
+      "ground_height": 348,
+      "actual_hit": true,
+      "actual_height": -457.5362317246247,
+      "expected_hit": true,
+      "expected_height": -457.5362317246247
+    },
+    {
+      "height": 181.97139790935398,
+      "ground_height": 355,
+      "actual_hit": true,
+      "actual_height": 181.97139790935398,
+      "expected_hit": true,
+      "expected_height": 181.97139790935398
+    },
+    {
+      "height": 1004.0028670963848,
+      "ground_height": 298,
+      "actual_hit": false,
+      "actual_height": 1004.0028670963848,
+      "expected_hit": false,
+      "expected_height": 1004.0028670963848
+    },
+    {
+      "height": -889.6486235274967,
+      "ground_height": -192,
+      "actual_hit": true,
+      "actual_height": -889.6486235274967,
+      "expected_hit": true,
+      "expected_height": -889.6486235274967
+    },
+    {
+      "height": -463.5703813126661,
+      "ground_height": -393,
+      "actual_hit": true,
+      "actual_height": -393.0,
+      "expected_hit": true,
+      "expected_height": -393
+    },
+    {
+      "height": 512.4485350926839,
+      "ground_height": 478,
+      "actual_hit": false,
+      "actual_height": 512.4485350926839,
+      "expected_hit": false,
+      "expected_height": 512.4485350926839
+    },
+    {
+      "height": -875.6429335051371,
+      "ground_height": 491,
+      "actual_hit": true,
+      "actual_height": -875.6429335051371,
+      "expected_hit": true,
+      "expected_height": -875.6429335051371
+    },
+    {
+      "height": 731.6240136682995,
+      "ground_height": 122,
+      "actual_hit": false,
+      "actual_height": 731.6240136682995,
+      "expected_hit": false,
+      "expected_height": 731.6240136682995
+    },
+    {
+      "height": 470.97650473807585,
+      "ground_height": -1,
+      "actual_hit": false,
+      "actual_height": 470.97650473807585,
+      "expected_hit": false,
+      "expected_height": 470.97650473807585
+    },
+    {
+      "height": 325.6714164747732,
+      "ground_height": 194,
+      "actual_hit": false,
+      "actual_height": 325.6714164747732,
+      "expected_hit": false,
+      "expected_height": 325.6714164747732
+    },
+    {
+      "height": 47.069395110305095,
+      "ground_height": -356,
+      "actual_hit": false,
+      "actual_height": 47.069395110305095,
+      "expected_hit": false,
+      "expected_height": 47.069395110305095
+    },
+    {
+      "height": -577.8243385334067,
+      "ground_height": 146,
+      "actual_hit": true,
+      "actual_height": -577.8243385334067,
+      "expected_hit": true,
+      "expected_height": -577.8243385334067
+    },
+    {
+      "height": -380.76291749747907,
+      "ground_height": 295,
+      "actual_hit": true,
+      "actual_height": -380.76291749747907,
+      "expected_hit": true,
+      "expected_height": -380.76291749747907
+    },
+    {
+      "height": 769.0243548671335,
+      "ground_height": -452,
+      "actual_hit": false,
+      "actual_height": 769.0243548671335,
+      "expected_hit": false,
+      "expected_height": 769.0243548671335
+    },
+    {
+      "height": -761.6611120430487,
+      "ground_height": 79,
+      "actual_hit": true,
+      "actual_height": -761.6611120430487,
+      "expected_hit": true,
+      "expected_height": -761.6611120430487
+    },
+    {
+      "height": -569.5016568782844,
+      "ground_height": -501,
+      "actual_hit": true,
+      "actual_height": -501.0,
+      "expected_hit": true,
+      "expected_height": -501
+    },
+    {
+      "height": -733.3199527930467,
+      "ground_height": 124,
+      "actual_hit": true,
+      "actual_height": -733.3199527930467,
+      "expected_hit": true,
+      "expected_height": -733.3199527930467
+    },
+    {
+      "height": -574.2239303365538,
+      "ground_height": 491,
+      "actual_hit": true,
+      "actual_height": -574.2239303365538,
+      "expected_hit": true,
+      "expected_height": -574.2239303365538
+    },
+    {
+      "height": -218.96882308799013,
+      "ground_height": 400,
+      "actual_hit": true,
+      "actual_height": -218.96882308799013,
+      "expected_hit": true,
+      "expected_height": -218.96882308799013
+    },
+    {
+      "height": -20.71361361140248,
+      "ground_height": -76,
+      "actual_hit": false,
+      "actual_height": -20.71361361140248,
+      "expected_hit": false,
+      "expected_height": -20.71361361140248
+    },
+    {
+      "height": -114.64079998316515,
+      "ground_height": 198,
+      "actual_hit": true,
+      "actual_height": -114.64079998316515,
+      "expected_hit": true,
+      "expected_height": -114.64079998316515
+    },
+    {
+      "height": 294.12097232213137,
+      "ground_height": 233,
+      "actual_hit": false,
+      "actual_height": 294.12097232213137,
+      "expected_hit": false,
+      "expected_height": 294.12097232213137
+    },
+    {
+      "height": -264.3334937920288,
+      "ground_height": 498,
+      "actual_hit": true,
+      "actual_height": -264.3334937920288,
+      "expected_hit": true,
+      "expected_height": -264.3334937920288
+    },
+    {
+      "height": 825.8857714329981,
+      "ground_height": 99,
+      "actual_hit": false,
+      "actual_height": 825.8857714329981,
+      "expected_hit": false,
+      "expected_height": 825.8857714329981
+    },
+    {
+      "height": 916.0914959348752,
+      "ground_height": -313,
+      "actual_hit": false,
+      "actual_height": 916.0914959348752,
+      "expected_hit": false,
+      "expected_height": 916.0914959348752
+    },
+    {
+      "height": 664.9405671345057,
+      "ground_height": -102,
+      "actual_hit": false,
+      "actual_height": 664.9405671345057,
+      "expected_hit": false,
+      "expected_height": 664.9405671345057
+    },
+    {
+      "height": -906.5794889304993,
+      "ground_height": -299,
+      "actual_hit": true,
+      "actual_height": -906.5794889304993,
+      "expected_hit": true,
+      "expected_height": -906.5794889304993
+    },
+    {
+      "height": 68.66752235606214,
+      "ground_height": 436,
+      "actual_hit": true,
+      "actual_height": 68.66752235606214,
+      "expected_hit": true,
+      "expected_height": 68.66752235606214
+    },
+    {
+      "height": 594.257960859884,
+      "ground_height": -123,
+      "actual_hit": false,
+      "actual_height": 594.257960859884,
+      "expected_hit": false,
+      "expected_height": 594.257960859884
+    },
+    {
+      "height": 293.5339356730983,
+      "ground_height": -125,
+      "actual_hit": false,
+      "actual_height": 293.5339356730983,
+      "expected_hit": false,
+      "expected_height": 293.5339356730983
+    },
+    {
+      "height": 858.5175435102267,
+      "ground_height": 103,
+      "actual_hit": false,
+      "actual_height": 858.5175435102267,
+      "expected_hit": false,
+      "expected_height": 858.5175435102267
+    },
+    {
+      "height": 993.9267425498301,
+      "ground_height": 202,
+      "actual_hit": false,
+      "actual_height": 993.9267425498301,
+      "expected_hit": false,
+      "expected_height": 993.9267425498301
+    },
+    {
+      "height": 502.5972788597219,
+      "ground_height": -170,
+      "actual_hit": false,
+      "actual_height": 502.5972788597219,
+      "expected_hit": false,
+      "expected_height": 502.5972788597219
+    },
+    {
+      "height": -419.5743917353577,
+      "ground_height": -113,
+      "actual_hit": true,
+      "actual_height": -419.5743917353577,
+      "expected_hit": true,
+      "expected_height": -419.5743917353577
+    },
+    {
+      "height": -501.6439558879092,
+      "ground_height": -370,
+      "actual_hit": true,
+      "actual_height": -501.6439558879092,
+      "expected_hit": true,
+      "expected_height": -501.6439558879092
+    },
+    {
+      "height": -526.5209109915036,
+      "ground_height": -412,
+      "actual_hit": true,
+      "actual_height": -526.5209109915036,
+      "expected_hit": true,
+      "expected_height": -526.5209109915036
+    },
+    {
+      "height": -636.252735853752,
+      "ground_height": -27,
+      "actual_hit": true,
+      "actual_height": -636.252735853752,
+      "expected_hit": true,
+      "expected_height": -636.252735853752
+    },
+    {
+      "height": -618.9568016696803,
+      "ground_height": 110,
+      "actual_hit": true,
+      "actual_height": -618.9568016696803,
+      "expected_hit": true,
+      "expected_height": -618.9568016696803
+    },
+    {
+      "height": -185.63108205669596,
+      "ground_height": -71,
+      "actual_hit": true,
+      "actual_height": -185.63108205669596,
+      "expected_hit": true,
+      "expected_height": -185.63108205669596
+    },
+    {
+      "height": -636.2146326330289,
+      "ground_height": 95,
+      "actual_hit": true,
+      "actual_height": -636.2146326330289,
+      "expected_hit": true,
+      "expected_height": -636.2146326330289
+    },
+    {
+      "height": -436.5883261672807,
+      "ground_height": -460,
+      "actual_hit": false,
+      "actual_height": -436.5883261672807,
+      "expected_hit": false,
+      "expected_height": -436.5883261672807
+    },
+    {
+      "height": 41.98887622999746,
+      "ground_height": -133,
+      "actual_hit": false,
+      "actual_height": 41.98887622999746,
+      "expected_hit": false,
+      "expected_height": 41.98887622999746
+    },
+    {
+      "height": -157.65463988956094,
+      "ground_height": 512,
+      "actual_hit": true,
+      "actual_height": -157.65463988956094,
+      "expected_hit": true,
+      "expected_height": -157.65463988956094
+    },
+    {
+      "height": 793.791595571857,
+      "ground_height": 192,
+      "actual_hit": false,
+      "actual_height": 793.791595571857,
+      "expected_hit": false,
+      "expected_height": 793.791595571857
+    },
+    {
+      "height": 776.8369474235367,
+      "ground_height": 476,
+      "actual_hit": false,
+      "actual_height": 776.8369474235367,
+      "expected_hit": false,
+      "expected_height": 776.8369474235367
+    },
+    {
+      "height": -459.2658262043649,
+      "ground_height": 189,
+      "actual_hit": true,
+      "actual_height": -459.2658262043649,
+      "expected_hit": true,
+      "expected_height": -459.2658262043649
+    },
+    {
+      "height": 679.8162668951773,
+      "ground_height": -475,
+      "actual_hit": false,
+      "actual_height": 679.8162668951773,
+      "expected_hit": false,
+      "expected_height": 679.8162668951773
+    },
+    {
+      "height": 528.2572758585268,
+      "ground_height": -42,
+      "actual_hit": false,
+      "actual_height": 528.2572758585268,
+      "expected_hit": false,
+      "expected_height": 528.2572758585268
+    },
+    {
+      "height": -912.5455513050936,
+      "ground_height": -118,
+      "actual_hit": true,
+      "actual_height": -912.5455513050936,
+      "expected_hit": true,
+      "expected_height": -912.5455513050936
+    },
+    {
+      "height": 98.01124969207035,
+      "ground_height": -198,
+      "actual_hit": false,
+      "actual_height": 98.01124969207035,
+      "expected_hit": false,
+      "expected_height": 98.01124969207035
+    },
+    {
+      "height": -561.7237632399356,
+      "ground_height": 420,
+      "actual_hit": true,
+      "actual_height": -561.7237632399356,
+      "expected_hit": true,
+      "expected_height": -561.7237632399356
+    },
+    {
+      "height": -369.61731060184707,
+      "ground_height": -463,
+      "actual_hit": false,
+      "actual_height": -369.61731060184707,
+      "expected_hit": false,
+      "expected_height": -369.61731060184707
+    },
+    {
+      "height": 126.35310158112975,
+      "ground_height": -284,
+      "actual_hit": false,
+      "actual_height": 126.35310158112975,
+      "expected_hit": false,
+      "expected_height": 126.35310158112975
+    },
+    {
+      "height": -365.479303149056,
+      "ground_height": -228,
+      "actual_hit": true,
+      "actual_height": -365.479303149056,
+      "expected_hit": true,
+      "expected_height": -365.479303149056
+    },
+    {
+      "height": -108.40026266591121,
+      "ground_height": 510,
+      "actual_hit": true,
+      "actual_height": -108.40026266591121,
+      "expected_hit": true,
+      "expected_height": -108.40026266591121
+    },
+    {
+      "height": 895.7601898279415,
+      "ground_height": -231,
+      "actual_hit": false,
+      "actual_height": 895.7601898279415,
+      "expected_hit": false,
+      "expected_height": 895.7601898279415
+    },
+    {
+      "height": -655.9806612075874,
+      "ground_height": -346,
+      "actual_hit": true,
+      "actual_height": -655.9806612075874,
+      "expected_hit": true,
+      "expected_height": -655.9806612075874
+    },
+    {
+      "height": -203.16741644202557,
+      "ground_height": -234,
+      "actual_hit": false,
+      "actual_height": -203.16741644202557,
+      "expected_hit": false,
+      "expected_height": -203.16741644202557
+    },
+    {
+      "height": -897.0116360659422,
+      "ground_height": -447,
+      "actual_hit": true,
+      "actual_height": -897.0116360659422,
+      "expected_hit": true,
+      "expected_height": -897.0116360659422
+    },
+    {
+      "height": -569.804192793905,
+      "ground_height": -504,
+      "actual_hit": true,
+      "actual_height": -504.0,
+      "expected_hit": true,
+      "expected_height": -504
+    },
+    {
+      "height": 405.0185679127251,
+      "ground_height": 28,
+      "actual_hit": false,
+      "actual_height": 405.0185679127251,
+      "expected_hit": false,
+      "expected_height": 405.0185679127251
+    },
+    {
+      "height": 334.94300564705077,
+      "ground_height": 0,
+      "actual_hit": false,
+      "actual_height": 334.94300564705077,
+      "expected_hit": false,
+      "expected_height": 334.94300564705077
+    },
+    {
+      "height": 245.24212993485594,
+      "ground_height": -213,
+      "actual_hit": false,
+      "actual_height": 245.24212993485594,
+      "expected_hit": false,
+      "expected_height": 245.24212993485594
+    }
+  ]
+}

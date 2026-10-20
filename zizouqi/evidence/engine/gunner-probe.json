@@ -1,0 +1,5174 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "scope": "Complete Unit ReceiveGunner/RemoveGunner with no timed bomb; original 0x70DC70 and 0x7178B0 execute; type virtual queries are fixtures; passenger container and bomb transfer are excluded",
+  "mapping": [
+    3,
+    10,
+    17,
+    6,
+    13,
+    2,
+    9,
+    16,
+    5,
+    12,
+    1,
+    8,
+    15,
+    4,
+    11,
+    0,
+    7,
+    14
+  ],
+  "records": [
+    {
+      "mode": -2,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": -2,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": -1,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 0,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        1,
+        10
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        1,
+        10
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        1,
+        10
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 1,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        2,
+        17
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        2,
+        17
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        2,
+        17
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 2,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        3,
+        6
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        3,
+        6
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        3,
+        6
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 3,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        4,
+        13
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        4,
+        13
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        4,
+        13
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 4,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        2
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        2
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        2
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 5,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        6,
+        9
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        6,
+        9
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        6,
+        9
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 6,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        7,
+        16
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        7,
+        16
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        7,
+        16
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 7,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        8,
+        5
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        8,
+        5
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        8,
+        5
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 8,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        9,
+        12
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        9,
+        12
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        9,
+        12
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 9,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        10,
+        1
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        10,
+        1
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        10,
+        1
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 10,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        11,
+        8
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        11,
+        8
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        11,
+        8
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 11,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        12,
+        15
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        12,
+        15
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        12,
+        15
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 12,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        13,
+        4
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        13,
+        4
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        13,
+        4
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 13,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        14,
+        11
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        14,
+        11
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        14,
+        11
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 14,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        15,
+        0
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        15,
+        0
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        15,
+        0
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 15,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        16,
+        7
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        16,
+        7
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        16,
+        7
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 16,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        17,
+        14
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        17,
+        14
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        17,
+        14
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 17,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 18,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": false,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": false,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": false,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        3
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "receive",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": true,
+      "before": [
+        0,
+        0
+      ],
+      "action": "remove_null",
+      "result": [
+        0,
+        0
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "receive",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": true,
+      "before": [
+        5,
+        9
+      ],
+      "action": "remove_null",
+      "result": [
+        5,
+        9
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "receive",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "mode": 100,
+      "charge": true,
+      "before": [
+        -1,
+        -1
+      ],
+      "action": "remove_null",
+      "result": [
+        -1,
+        -1
+      ]
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "defaults": {
+    "acceleration": 3,
+    "course_lock_duration": 0,
+    "very_high": false,
+    "level": false,
+    "missile_rot_variation": 0.25,
+    "missile_safety_altitude": 500
+  },
+  "scope": "Local constructor initialization blocks plus original field reads; INI callbacks supply values or preserve passed defaults; parser itself is not emulated",
+  "records": [
+    {
+      "key": "CourseLockDuration",
+      "supplied": null,
+      "actual": 0,
+      "calls": [
+        {
+          "key": "CourseLockDuration",
+          "default": 0,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "CourseLockDuration",
+      "supplied": -1,
+      "actual": -1,
+      "calls": [
+        {
+          "key": "CourseLockDuration",
+          "default": 0,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "CourseLockDuration",
+      "supplied": 0,
+      "actual": 0,
+      "calls": [
+        {
+          "key": "CourseLockDuration",
+          "default": 0,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "CourseLockDuration",
+      "supplied": 1,
+      "actual": 1,
+      "calls": [
+        {
+          "key": "CourseLockDuration",
+          "default": 0,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "CourseLockDuration",
+      "supplied": 8,
+      "actual": 8,
+      "calls": [
+        {
+          "key": "CourseLockDuration",
+          "default": 0,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "CourseLockDuration",
+      "supplied": 200,
+      "actual": 200,
+      "calls": [
+        {
+          "key": "CourseLockDuration",
+          "default": 0,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "Acceleration",
+      "supplied": null,
+      "actual": 3,
+      "calls": [
+        {
+          "key": "Acceleration",
+          "default": 3,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "Acceleration",
+      "supplied": -1,
+      "actual": -1,
+      "calls": [
+        {
+          "key": "Acceleration",
+          "default": 3,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "Acceleration",
+      "supplied": 0,
+      "actual": 0,
+      "calls": [
+        {
+          "key": "Acceleration",
+          "default": 3,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "Acceleration",
+      "supplied": 1,
+      "actual": 1,
+      "calls": [
+        {
+          "key": "Acceleration",
+          "default": 3,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "Acceleration",
+      "supplied": 8,
+      "actual": 8,
+      "calls": [
+        {
+          "key": "Acceleration",
+          "default": 3,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "Acceleration",
+      "supplied": 200,
+      "actual": 200,
+      "calls": [
+        {
+          "key": "Acceleration",
+          "default": 3,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "VeryHigh",
+      "supplied": null,
+      "actual": 0,
+      "calls": [
+        {
+          "key": "VeryHigh",
+          "default": 0,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "VeryHigh",
+      "supplied": 0,
+      "actual": 0,
+      "calls": [
+        {
+          "key": "VeryHigh",
+          "default": 0,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "VeryHigh",
+      "supplied": 1,
+      "actual": 1,
+      "calls": [
+        {
+          "key": "VeryHigh",
+          "default": 0,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "Level",
+      "supplied": null,
+      "actual": 0,
+      "calls": [
+        {
+          "key": "Level",
+          "default": 0,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "Level",
+      "supplied": 0,
+      "actual": 0,
+      "calls": [
+        {
+          "key": "Level",
+          "default": 0,
+          "section": 536879104
+        }
+      ]
+    },
+    {
+      "key": "Level",
+      "supplied": 1,
+      "actual": 1,
+      "calls": [
+        {
+          "key": "Level",
+          "default": 0,
+          "section": 536879104
+        }
+      ]
+    }
+  ]
+}

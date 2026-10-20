@@ -1,0 +1,3178 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "scope": "Normal delay selection only, RNG return injected; not full FireAt or ROF modifiers",
+  "blocks": {
+    "unit_ini_burst_delays": [
+      {
+        "address": "0x747b03",
+        "bytes": "8d8f480e0000",
+        "instruction": "lea ecx, [edi + 0xe48]"
+      },
+      {
+        "address": "0x747b09",
+        "bytes": "33f6",
+        "instruction": "xor esi, esi"
+      },
+      {
+        "address": "0x747b0b",
+        "bytes": "894c2410",
+        "instruction": "mov dword ptr [esp + 0x10], ecx"
+      },
+      {
+        "address": "0x747b0f",
+        "bytes": "56",
+        "instruction": "push esi"
+      },
+      {
+        "address": "0x747b10",
+        "bytes": "8d542420",
+        "instruction": "lea edx, [esp + 0x20]"
+      },
+      {
+        "address": "0x747b14",
+        "bytes": "68a05c8400",
+        "instruction": "push 0x845ca0"
+      },
+      {
+        "address": "0x747b19",
+        "bytes": "52",
+        "instruction": "push edx"
+      },
+      {
+        "address": "0x747b1a",
+        "bytes": "e8d5130800",
+        "instruction": "call 0x7c8ef4"
+      },
+      {
+        "address": "0x747b1f",
+        "bytes": "8b44241c",
+        "instruction": "mov eax, dword ptr [esp + 0x1c]"
+      },
+      {
+        "address": "0x747b23",
+        "bytes": "83c40c",
+        "instruction": "add esp, 0xc"
+      },
+      {
+        "address": "0x747b26",
+        "bytes": "8d54241c",
+        "instruction": "lea edx, [esp + 0x1c]"
+      },
+      {
+        "address": "0x747b2a",
+        "bytes": "8b08",
+        "instruction": "mov ecx, dword ptr [eax]"
+      },
+      {
+        "address": "0x747b2c",
+        "bytes": "51",
+        "instruction": "push ecx"
+      },
+      {
+        "address": "0x747b2d",
+        "bytes": "52",
+        "instruction": "push edx"
+      },
+      {
+        "address": "0x747b2e",
+        "bytes": "55",
+        "instruction": "push ebp"
+      },
+      {
+        "address": "0x747b2f",
+        "bytes": "8bcb",
+        "instruction": "mov ecx, ebx"
+      },
+      {
+        "address": "0x747b31",
+        "bytes": "e89afbddff",
+        "instruction": "call 0x5276d0"
+      },
+      {
+        "address": "0x747b36",
+        "bytes": "8b4c2410",
+        "instruction": "mov ecx, dword ptr [esp + 0x10]"
+      },
+      {
+        "address": "0x747b3a",
+        "bytes": "46",
+        "instruction": "inc esi"
+      },
+      {
+        "address": "0x747b3b",
+        "bytes": "8901",
+        "instruction": "mov dword ptr [ecx], eax"
+      },
+      {
+        "address": "0x747b3d",
+        "bytes": "83c104",
+        "instruction": "add ecx, 4"
+      },
+      {
+        "address": "0x747b40",
+        "bytes": "83fe04",
+        "instruction": "cmp esi, 4"
+      },
+      {
+        "address": "0x747b43",
+        "bytes": "894c2410",
+        "instruction": "mov dword ptr [esp + 0x10], ecx"
+      },
+      {
+        "address": "0x747b47",
+        "bytes": "7cc6",
+        "instruction": "jl 0x747b0f"
+      }
+    ],
+    "normal_delay_selection": [
+      {
+        "address": "0x6fd04e",
+        "bytes": "8b8eb8030000",
+        "instruction": "mov ecx, dword ptr [esi + 0x3b8]"
+      },
+      {
+        "address": "0x6fd054",
+        "bytes": "8b979c000000",
+        "instruction": "mov edx, dword ptr [edi + 0x9c]"
+      },
+      {
+        "address": "0x6fd05a",
+        "bytes": "3bca",
+        "instruction": "cmp ecx, edx"
+      },
+      {
+        "address": "0x6fd05c",
+        "bytes": "7d3e",
+        "instruction": "jge 0x6fd09c"
+      },
+      {
+        "address": "0x6fd05e",
+        "bytes": "85c9",
+        "instruction": "test ecx, ecx"
+      },
+      {
+        "address": "0x6fd060",
+        "bytes": "7e1e",
+        "instruction": "jle 0x6fd080"
+      },
+      {
+        "address": "0x6fd062",
+        "bytes": "83f904",
+        "instruction": "cmp ecx, 4"
+      },
+      {
+        "address": "0x6fd065",
+        "bytes": "7f19",
+        "instruction": "jg 0x6fd080"
+      },
+      {
+        "address": "0x6fd067",
+        "bytes": "85c0",
+        "instruction": "test eax, eax"
+      },
+      {
+        "address": "0x6fd069",
+        "bytes": "7415",
+        "instruction": "je 0x6fd080"
+      },
+      {
+        "address": "0x6fd06b",
+        "bytes": "8b80c4060000",
+        "instruction": "mov eax, dword ptr [eax + 0x6c4]"
+      },
+      {
+        "address": "0x6fd071",
+        "bytes": "8b8c88440e0000",
+        "instruction": "mov ecx, dword ptr [eax + ecx*4 + 0xe44]"
+      },
+      {
+        "address": "0x6fd078",
+        "bytes": "83f9ff",
+        "instruction": "cmp ecx, -1"
+      },
+      {
+        "address": "0x6fd07b",
+        "bytes": "7403",
+        "instruction": "je 0x6fd080"
+      },
+      {
+        "address": "0x6fd07d",
+        "bytes": "51",
+        "instruction": "push ecx"
+      },
+      {
+        "address": "0x6fd07e",
+        "bytes": "eb1e",
+        "instruction": "jmp 0x6fd09e"
+      },
+      {
+        "address": "0x6fd080",
+        "bytes": "8b0d30b2a800",
+        "instruction": "mov ecx, dword ptr [0xa8b230]"
+      },
+      {
+        "address": "0x6fd086",
+        "bytes": "6a05",
+        "instruction": "push 5"
+      },
+      {
+        "address": "0x6fd088",
+        "bytes": "6a03",
+        "instruction": "push 3"
+      },
+      {
+        "address": "0x6fd08a",
+        "bytes": "81c118020000",
+        "instruction": "add ecx, 0x218"
+      },
+      {
+        "address": "0x6fd090",
+        "bytes": "e84bf7f5ff",
+        "instruction": "call 0x65c7e0"
+      },
+      {
+        "address": "0x6fd095",
+        "bytes": "50",
+        "instruction": "push eax"
+      },
+      {
+        "address": "0x6fd096",
+        "bytes": "eb06",
+        "instruction": "jmp 0x6fd09e"
+      },
+      {
+        "address": "0x6fd098",
+        "bytes": "90",
+        "instruction": "nop "
+      },
+      {
+        "address": "0x6fd099",
+        "bytes": "90",
+        "instruction": "nop "
+      },
+      {
+        "address": "0x6fd09a",
+        "bytes": "90",
+        "instruction": "nop "
+      },
+      {
+        "address": "0x6fd09b",
+        "bytes": "90",
+        "instruction": "nop "
+      },
+      {
+        "address": "0x6fd09c",
+        "bytes": "6aff",
+        "instruction": "push -1"
+      }
+    ],
+    "rearm_return_values": [
+      {
+        "address": "0x6fd1f1",
+        "bytes": "8bc5",
+        "instruction": "mov eax, ebp"
+      },
+      {
+        "address": "0x6fd1f3",
+        "bytes": "5d",
+        "instruction": "pop ebp"
+      },
+      {
+        "address": "0x6fd1f4",
+        "bytes": "5b",
+        "instruction": "pop ebx"
+      },
+      {
+        "address": "0x6fd1f5",
+        "bytes": "5a",
+        "instruction": "pop edx"
+      },
+      {
+        "address": "0x6fd1f6",
+        "bytes": "83faff",
+        "instruction": "cmp edx, -1"
+      },
+      {
+        "address": "0x6fd1f9",
+        "bytes": "7502",
+        "instruction": "jne 0x6fd1fd"
+      },
+      {
+        "address": "0x6fd1fb",
+        "bytes": "8bd0",
+        "instruction": "mov edx, eax"
+      },
+      {
+        "address": "0x6fd1fd",
+        "bytes": "5f",
+        "instruction": "pop edi"
+      },
+      {
+        "address": "0x6fd1fe",
+        "bytes": "5e",
+        "instruction": "pop esi"
+      },
+      {
+        "address": "0x6fd1ff",
+        "bytes": "c20400",
+        "instruction": "ret 4"
+      }
+    ],
+    "fire_increment_and_timers": [
+      {
+        "address": "0x6ff274",
+        "bytes": "8b86b8030000",
+        "instruction": "mov eax, dword ptr [esi + 0x3b8]"
+      },
+      {
+        "address": "0x6ff27a",
+        "bytes": "8b16",
+        "instruction": "mov edx, dword ptr [esi]"
+      },
+      {
+        "address": "0x6ff27c",
+        "bytes": "40",
+        "instruction": "inc eax"
+      },
+      {
+        "address": "0x6ff27d",
+        "bytes": "8bce",
+        "instruction": "mov ecx, esi"
+      },
+      {
+        "address": "0x6ff27f",
+        "bytes": "8986b8030000",
+        "instruction": "mov dword ptr [esi + 0x3b8], eax"
+      },
+      {
+        "address": "0x6ff285",
+        "bytes": "8b450c",
+        "instruction": "mov eax, dword ptr [ebp + 0xc]"
+      },
+      {
+        "address": "0x6ff288",
+        "bytes": "50",
+        "instruction": "push eax"
+      },
+      {
+        "address": "0x6ff289",
+        "bytes": "ff9218030000",
+        "instruction": "call dword ptr [edx + 0x318]"
+      },
+      {
+        "address": "0x6ff28f",
+        "bytes": "8a8e98020000",
+        "instruction": "mov cl, byte ptr [esi + 0x298]"
+      },
+      {
+        "address": "0x6ff295",
+        "bytes": "84c9",
+        "instruction": "test cl, cl"
+      },
+      {
+        "address": "0x6ff297",
+        "bytes": "7405",
+        "instruction": "je 0x6ff29e"
+      },
+      {
+        "address": "0x6ff299",
+        "bytes": "99",
+        "instruction": "cdq "
+      },
+      {
+        "address": "0x6ff29a",
+        "bytes": "2bc2",
+        "instruction": "sub eax, edx"
+      },
+      {
+        "address": "0x6ff29c",
+        "bytes": "d1f8",
+        "instruction": "sar eax, 1"
+      },
+      {
+        "address": "0x6ff29e",
+        "bytes": "8996f8020000",
+        "instruction": "mov dword ptr [esi + 0x2f8], edx"
+      },
+      {
+        "address": "0x6ff2a4",
+        "bytes": "8b0d84eda800",
+        "instruction": "mov ecx, dword ptr [0xa8ed84]"
+      },
+      {
+        "address": "0x6ff2aa",
+        "bytes": "8d96ec020000",
+        "instruction": "lea edx, [esi + 0x2ec]"
+      },
+      {
+        "address": "0x6ff2b0",
+        "bytes": "33ff",
+        "instruction": "xor edi, edi"
+      },
+      {
+        "address": "0x6ff2b2",
+        "bytes": "890a",
+        "instruction": "mov dword ptr [edx], ecx"
+      },
+      {
+        "address": "0x6ff2b4",
+        "bytes": "8b4c2434",
+        "instruction": "mov ecx, dword ptr [esp + 0x34]"
+      },
+      {
+        "address": "0x6ff2b8",
+        "bytes": "894a04",
+        "instruction": "mov dword ptr [edx + 4], ecx"
+      },
+      {
+        "address": "0x6ff2bb",
+        "bytes": "894208",
+        "instruction": "mov dword ptr [edx + 8], eax"
+      },
+      {
+        "address": "0x6ff2be",
+        "bytes": "8b86b8030000",
+        "instruction": "mov eax, dword ptr [esi + 0x3b8]"
+      },
+      {
+        "address": "0x6ff2c4",
+        "bytes": "99",
+        "instruction": "cdq "
+      },
+      {
+        "address": "0x6ff2c5",
+        "bytes": "f7bb9c000000",
+        "instruction": "idiv dword ptr [ebx + 0x9c]"
+      },
+      {
+        "address": "0x6ff2cb",
+        "bytes": "8996b8030000",
+        "instruction": "mov dword ptr [esi + 0x3b8], edx"
+      }
+    ],
+    "fire_error_rearm_gate": [
+      {
+        "address": "0x6fc94f",
+        "bytes": "8b96ec020000",
+        "instruction": "mov edx, dword ptr [esi + 0x2ec]"
+      },
+      {
+        "address": "0x6fc955",
+        "bytes": "8b86f4020000",
+        "instruction": "mov eax, dword ptr [esi + 0x2f4]"
+      },
+      {
+        "address": "0x6fc95b",
+        "bytes": "83faff",
+        "instruction": "cmp edx, -1"
+      },
+      {
+        "address": "0x6fc95e",
+        "bytes": "740e",
+        "instruction": "je 0x6fc96e"
+      },
+      {
+        "address": "0x6fc960",
+        "bytes": "8b0d84eda800",
+        "instruction": "mov ecx, dword ptr [0xa8ed84]"
+      },
+      {
+        "address": "0x6fc966",
+        "bytes": "2bca",
+        "instruction": "sub ecx, edx"
+      },
+      {
+        "address": "0x6fc968",
+        "bytes": "3bc8",
+        "instruction": "cmp ecx, eax"
+      },
+      {
+        "address": "0x6fc96a",
+        "bytes": "7d15",
+        "instruction": "jge 0x6fc981"
+      },
+      {
+        "address": "0x6fc96c",
+        "bytes": "2bc1",
+        "instruction": "sub eax, ecx"
+      },
+      {
+        "address": "0x6fc96e",
+        "bytes": "85c0",
+        "instruction": "test eax, eax"
+      },
+      {
+        "address": "0x6fc970",
+        "bytes": "740f",
+        "instruction": "je 0x6fc981"
+      },
+      {
+        "address": "0x6fc972",
+        "bytes": "e98a0b5300",
+        "instruction": "jmp 0xc2d501"
+      },
+      {
+        "address": "0x6fc977",
+        "bytes": "90",
+        "instruction": "nop "
+      },
+      {
+        "address": "0x6fc978",
+        "bytes": "90",
+        "instruction": "nop "
+      },
+      {
+        "address": "0x6fc979",
+        "bytes": "90",
+        "instruction": "nop "
+      },
+      {
+        "address": "0x6fc97a",
+        "bytes": "90",
+        "instruction": "nop "
+      },
+      {
+        "address": "0x6fc97b",
+        "bytes": "90",
+        "instruction": "nop "
+      },
+      {
+        "address": "0x6fc97c",
+        "bytes": "90",
+        "instruction": "nop "
+      },
+      {
+        "address": "0x6fc97d",
+        "bytes": "90",
+        "instruction": "nop "
+      },
+      {
+        "address": "0x6fc97e",
+        "bytes": "90",
+        "instruction": "nop "
+      },
+      {
+        "address": "0x6fc97f",
+        "bytes": "90",
+        "instruction": "nop "
+      },
+      {
+        "address": "0x6fc980",
+        "bytes": "90",
+        "instruction": "nop "
+      }
+    ],
+    "patched_rearm_gate": [
+      {
+        "address": "0xc2d501",
+        "bytes": "8b06",
+        "instruction": "mov eax, dword ptr [esi]"
+      },
+      {
+        "address": "0xc2d503",
+        "bytes": "8bce",
+        "instruction": "mov ecx, esi"
+      },
+      {
+        "address": "0xc2d505",
+        "bytes": "ff9084000000",
+        "instruction": "call dword ptr [eax + 0x84]"
+      },
+      {
+        "address": "0xc2d50b",
+        "bytes": "8a808e050000",
+        "instruction": "mov al, byte ptr [eax + 0x58e]"
+      },
+      {
+        "address": "0xc2d511",
+        "bytes": "84c0",
+        "instruction": "test al, al"
+      },
+      {
+        "address": "0xc2d513",
+        "bytes": "0f8405fcffff",
+        "instruction": "je 0xc2d11e"
+      },
+      {
+        "address": "0xc2d519",
+        "bytes": "e935fcffff",
+        "instruction": "jmp 0xc2d153"
+      }
+    ],
+    "use_rof_as_burst_delays_ini": [
+      {
+        "address": "0xc2d4e1",
+        "bytes": "8a858e050000",
+        "instruction": "mov al, byte ptr [ebp + 0x58e]"
+      },
+      {
+        "address": "0xc2d4e7",
+        "bytes": "50",
+        "instruction": "push eax"
+      },
+      {
+        "address": "0xc2d4e8",
+        "bytes": "68db4cba00",
+        "instruction": "push 0xba4cdb"
+      },
+      {
+        "address": "0xc2d4ed",
+        "bytes": "53",
+        "instruction": "push ebx"
+      },
+      {
+        "address": "0xc2d4ee",
+        "bytes": "8bce",
+        "instruction": "mov ecx, esi"
+      },
+      {
+        "address": "0xc2d4f0",
+        "bytes": "e8fbc08fff",
+        "instruction": "call 0x5295f0"
+      },
+      {
+        "address": "0xc2d4f5",
+        "bytes": "88858e050000",
+        "instruction": "mov byte ptr [ebp + 0x58e], al"
+      },
+      {
+        "address": "0xc2d4fb",
+        "bytes": "e9f7060000",
+        "instruction": "jmp 0xc2dbf7"
+      }
+    ],
+    "patched_burst_timer_gate": [
+      {
+        "address": "0xc2d11e",
+        "bytes": "8b86b8030000",
+        "instruction": "mov eax, dword ptr [esi + 0x3b8]"
+      },
+      {
+        "address": "0xc2d124",
+        "bytes": "85c0",
+        "instruction": "test eax, eax"
+      },
+      {
+        "address": "0xc2d126",
+        "bytes": "742b",
+        "instruction": "je 0xc2d153"
+      },
+      {
+        "address": "0xc2d128",
+        "bytes": "8b96ec020000",
+        "instruction": "mov edx, dword ptr [esi + 0x2ec]"
+      },
+      {
+        "address": "0xc2d12e",
+        "bytes": "8b86f8020000",
+        "instruction": "mov eax, dword ptr [esi + 0x2f8]"
+      },
+      {
+        "address": "0xc2d134",
+        "bytes": "83faff",
+        "instruction": "cmp edx, -1"
+      },
+      {
+        "address": "0xc2d137",
+        "bytes": "7412",
+        "instruction": "je 0xc2d14b"
+      },
+      {
+        "address": "0xc2d139",
+        "bytes": "8b0d84eda800",
+        "instruction": "mov ecx, dword ptr [0xa8ed84]"
+      },
+      {
+        "address": "0xc2d13f",
+        "bytes": "2bca",
+        "instruction": "sub ecx, edx"
+      },
+      {
+        "address": "0xc2d141",
+        "bytes": "3bc8",
+        "instruction": "cmp ecx, eax"
+      },
+      {
+        "address": "0xc2d143",
+        "bytes": "0f8d38f8acff",
+        "instruction": "jge 0x6fc981"
+      },
+      {
+        "address": "0xc2d149",
+        "bytes": "2bc1",
+        "instruction": "sub eax, ecx"
+      },
+      {
+        "address": "0xc2d14b",
+        "bytes": "85c0",
+        "instruction": "test eax, eax"
+      },
+      {
+        "address": "0xc2d14d",
+        "bytes": "0f842ef8acff",
+        "instruction": "je 0x6fc981"
+      },
+      {
+        "address": "0xc2d153",
+        "bytes": "5f",
+        "instruction": "pop edi"
+      },
+      {
+        "address": "0xc2d154",
+        "bytes": "5e",
+        "instruction": "pop esi"
+      },
+      {
+        "address": "0xc2d155",
+        "bytes": "5d",
+        "instruction": "pop ebp"
+      },
+      {
+        "address": "0xc2d156",
+        "bytes": "b803000000",
+        "instruction": "mov eax, 3"
+      },
+      {
+        "address": "0xc2d15b",
+        "bytes": "5b",
+        "instruction": "pop ebx"
+      },
+      {
+        "address": "0xc2d15c",
+        "bytes": "83c410",
+        "instruction": "add esp, 0x10"
+      },
+      {
+        "address": "0xc2d15f",
+        "bytes": "c20c00",
+        "instruction": "ret 0xc"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "vehicle": false,
+      "burst": 1,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 1,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 1,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 2,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 3,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 2,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 4,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 2,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 5,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 2,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 2,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 2,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 4,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 3,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 4,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 4,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 4,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 5,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 4,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 3,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 4,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 4,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 4,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 5,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 4,
+      "shots": 3,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 3,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 4,
+      "shots": 3,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 4,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 4,
+      "shots": 3,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 5,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 4,
+      "shots": 4,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 4,
+      "shots": 4,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 4,
+      "shots": 4,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 3,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 4,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 5,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 3,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 4,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 5,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 3,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 3,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 3,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 4,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 3,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 5,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 4,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 3,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 4,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 4,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 4,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 5,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 5,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 3,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 5,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 4,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 5,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 5,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 6,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 3,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 6,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 4,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 6,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 5,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 7,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 7,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": false,
+      "burst": 7,
+      "shots": 7,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 1,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 1,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 1,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 2,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 0,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 2,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 0,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 2,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 0,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 2,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 2,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 2,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 4,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 0,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 4,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 0,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 4,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 0,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 4,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 15,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 4,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 15,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 4,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 15,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 4,
+      "shots": 3,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 3,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 4,
+      "shots": 3,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 4,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 4,
+      "shots": 3,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 5,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 4,
+      "shots": 4,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 4,
+      "shots": 4,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 4,
+      "shots": 4,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 0,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 0,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 1,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 0,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 15,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 15,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 2,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 15,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 3,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 3,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 3,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 4,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 3,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 5,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 4,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 6,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 4,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 6,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 4,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 6,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd067",
+        "0x6fd069",
+        "0x6fd06b",
+        "0x6fd071",
+        "0x6fd078",
+        "0x6fd07b",
+        "0x6fd07d",
+        "0x6fd07e"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 5,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 3,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 5,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 4,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 5,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 5,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 6,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": 3,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 6,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": 4,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 6,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": 5,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd05e",
+        "0x6fd060",
+        "0x6fd062",
+        "0x6fd065",
+        "0x6fd080",
+        "0x6fd086",
+        "0x6fd088",
+        "0x6fd08a",
+        "0x6fd090",
+        "0x65c7e0",
+        "0x6fd095",
+        "0x6fd096"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 7,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 3,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 7,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 4,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    },
+    {
+      "vehicle": true,
+      "burst": 7,
+      "shots": 7,
+      "delays": [
+        0,
+        15,
+        -1,
+        6
+      ],
+      "injected_rng": 5,
+      "result": -1,
+      "trace": [
+        "0x6fd04e",
+        "0x6fd054",
+        "0x6fd05a",
+        "0x6fd05c",
+        "0x6fd09c"
+      ]
+    }
+  ]
+}

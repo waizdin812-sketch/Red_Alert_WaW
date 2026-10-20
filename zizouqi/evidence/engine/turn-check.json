@@ -1,0 +1,401 @@
+{
+  "unit": "mtnk",
+  "rot": 5,
+  "turret_rot": 5,
+  "shots": [
+    {
+      "frame": 12,
+      "weapon": "105mm",
+      "turret": 1365,
+      "damage": 75
+    }
+  ],
+  "frames": [
+    {
+      "frame": 1,
+      "body": 16384,
+      "turret": 16380,
+      "bbox": [
+        39,
+        48,
+        95,
+        70
+      ],
+      "sha256": "9de82c514f2a5d531bebf9ec49ed29eb1250a83f042689bc5342a86637bdd663"
+    },
+    {
+      "frame": 2,
+      "body": 16384,
+      "turret": 15015,
+      "bbox": [
+        39,
+        47,
+        94,
+        70
+      ],
+      "sha256": "14031c7f540e655b363aa26f095a8429c75cf0071b4ac26da2763834e80bc9c3"
+    },
+    {
+      "frame": 3,
+      "body": 16384,
+      "turret": 13650,
+      "bbox": [
+        39,
+        47,
+        94,
+        70
+      ],
+      "sha256": "14031c7f540e655b363aa26f095a8429c75cf0071b4ac26da2763834e80bc9c3"
+    },
+    {
+      "frame": 4,
+      "body": 16384,
+      "turret": 12285,
+      "bbox": [
+        39,
+        45,
+        92,
+        70
+      ],
+      "sha256": "a4d6021db5aff20ee5f1f5f2299d2e8b9b51f48232d0c339881db7b8fdba3b3a"
+    },
+    {
+      "frame": 5,
+      "body": 16384,
+      "turret": 10920,
+      "bbox": [
+        39,
+        42,
+        89,
+        70
+      ],
+      "sha256": "51a1ad794c8a16d9aa17a3979de80fca5ae46042bec937d07a03d911d165c809"
+    },
+    {
+      "frame": 6,
+      "body": 16384,
+      "turret": 9555,
+      "bbox": [
+        39,
+        42,
+        89,
+        70
+      ],
+      "sha256": "51a1ad794c8a16d9aa17a3979de80fca5ae46042bec937d07a03d911d165c809"
+    },
+    {
+      "frame": 7,
+      "body": 16384,
+      "turret": 8190,
+      "bbox": [
+        39,
+        40,
+        86,
+        70
+      ],
+      "sha256": "614e02f7b615063dde556a3e429598198a6b728c82e4a9d36ee4b2a184d54e83"
+    },
+    {
+      "frame": 8,
+      "body": 16384,
+      "turret": 6825,
+      "bbox": [
+        39,
+        38,
+        81,
+        70
+      ],
+      "sha256": "e3fbdfeb6e4f3e942ccf2b6b13d34611f2e4217bcd08a327d4fb370325147fda"
+    },
+    {
+      "frame": 9,
+      "body": 16384,
+      "turret": 5460,
+      "bbox": [
+        39,
+        38,
+        81,
+        70
+      ],
+      "sha256": "e3fbdfeb6e4f3e942ccf2b6b13d34611f2e4217bcd08a327d4fb370325147fda"
+    },
+    {
+      "frame": 10,
+      "body": 16384,
+      "turret": 4095,
+      "bbox": [
+        39,
+        37,
+        80,
+        70
+      ],
+      "sha256": "b9897dff790c5f77f92382e7dbfa56e7b81b16271416b2c562050e8ab900320c"
+    },
+    {
+      "frame": 11,
+      "body": 16384,
+      "turret": 2730,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "470b433735dc0e32b2586c1b1b45973ef1efeb153bf75ee62358fd0845a2dc55"
+    },
+    {
+      "frame": 12,
+      "body": 16384,
+      "turret": 1365,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "470b433735dc0e32b2586c1b1b45973ef1efeb153bf75ee62358fd0845a2dc55"
+    },
+    {
+      "frame": 13,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 14,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 15,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 16,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 17,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 18,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 19,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 20,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 21,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 22,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 23,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 24,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 25,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 26,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 27,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 28,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 29,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 30,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 31,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    },
+    {
+      "frame": 32,
+      "body": 16384,
+      "turret": 0,
+      "bbox": [
+        39,
+        36,
+        80,
+        70
+      ],
+      "sha256": "0c493d10e089dfeca7348a1a3a5cd2b702bd01eba2f58e4147fc740e478ebf74"
+    }
+  ],
+  "rendering_seconds": 0.16132389999999974,
+  "scope": "Current simulation with real INI/VXL; not original-game runtime comparison"
+}

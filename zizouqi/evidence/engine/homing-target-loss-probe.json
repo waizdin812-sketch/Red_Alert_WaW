@@ -1,0 +1,4760 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "scope": "Original LoseTarget, removal-notification target branch, empty-cell initializer, Cell +0x58 and actual +0x48; map/terrain and target virtuals are explicit fixtures",
+  "records": [
+    {
+      "position": [
+        -513,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -2,
+        -1
+      ]
+    },
+    {
+      "position": [
+        -513,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -2,
+        -1
+      ]
+    },
+    {
+      "position": [
+        -513,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -2,
+        0
+      ]
+    },
+    {
+      "position": [
+        -513,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -2,
+        0
+      ]
+    },
+    {
+      "position": [
+        -513,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -2,
+        0
+      ]
+    },
+    {
+      "position": [
+        -513,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -2,
+        0
+      ]
+    },
+    {
+      "position": [
+        -513,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -2,
+        0
+      ]
+    },
+    {
+      "position": [
+        -513,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -2,
+        0
+      ]
+    },
+    {
+      "position": [
+        -513,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -2,
+        1
+      ]
+    },
+    {
+      "position": [
+        -513,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -2,
+        1
+      ]
+    },
+    {
+      "position": [
+        -513,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -2,
+        2
+      ]
+    },
+    {
+      "position": [
+        -513,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -2,
+        2
+      ]
+    },
+    {
+      "position": [
+        -513,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -513,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "position": [
+        -256,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "position": [
+        -256,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -1,
+        0
+      ]
+    },
+    {
+      "position": [
+        -256,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -1,
+        0
+      ]
+    },
+    {
+      "position": [
+        -256,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -1,
+        0
+      ]
+    },
+    {
+      "position": [
+        -256,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -1,
+        0
+      ]
+    },
+    {
+      "position": [
+        -256,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -1,
+        0
+      ]
+    },
+    {
+      "position": [
+        -256,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -1,
+        0
+      ]
+    },
+    {
+      "position": [
+        -256,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -1,
+        1
+      ]
+    },
+    {
+      "position": [
+        -256,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -1,
+        1
+      ]
+    },
+    {
+      "position": [
+        -256,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -1,
+        2
+      ]
+    },
+    {
+      "position": [
+        -256,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -1,
+        2
+      ]
+    },
+    {
+      "position": [
+        -256,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -256,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        0,
+        -1
+      ]
+    },
+    {
+      "position": [
+        -255,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        0,
+        -1
+      ]
+    },
+    {
+      "position": [
+        -255,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        0,
+        1
+      ]
+    },
+    {
+      "position": [
+        -255,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        0,
+        1
+      ]
+    },
+    {
+      "position": [
+        -255,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        0,
+        2
+      ]
+    },
+    {
+      "position": [
+        -255,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        0,
+        2
+      ]
+    },
+    {
+      "position": [
+        -255,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -255,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        0,
+        -1
+      ]
+    },
+    {
+      "position": [
+        -1,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        0,
+        -1
+      ]
+    },
+    {
+      "position": [
+        -1,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        0,
+        1
+      ]
+    },
+    {
+      "position": [
+        -1,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        0,
+        1
+      ]
+    },
+    {
+      "position": [
+        -1,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        0,
+        2
+      ]
+    },
+    {
+      "position": [
+        -1,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        0,
+        2
+      ]
+    },
+    {
+      "position": [
+        -1,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        -1,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        0,
+        -1
+      ]
+    },
+    {
+      "position": [
+        0,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        0,
+        -1
+      ]
+    },
+    {
+      "position": [
+        0,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        0,
+        1
+      ]
+    },
+    {
+      "position": [
+        0,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        0,
+        1
+      ]
+    },
+    {
+      "position": [
+        0,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        0,
+        2
+      ]
+    },
+    {
+      "position": [
+        0,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        0,
+        2
+      ]
+    },
+    {
+      "position": [
+        0,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        0,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        0,
+        -1
+      ]
+    },
+    {
+      "position": [
+        255,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        0,
+        -1
+      ]
+    },
+    {
+      "position": [
+        255,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        0,
+        1
+      ]
+    },
+    {
+      "position": [
+        255,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        0,
+        1
+      ]
+    },
+    {
+      "position": [
+        255,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        0,
+        2
+      ]
+    },
+    {
+      "position": [
+        255,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        0,
+        2
+      ]
+    },
+    {
+      "position": [
+        255,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        255,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        1,
+        -1
+      ]
+    },
+    {
+      "position": [
+        256,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        1,
+        -1
+      ]
+    },
+    {
+      "position": [
+        256,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        1,
+        0
+      ]
+    },
+    {
+      "position": [
+        256,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        1,
+        0
+      ]
+    },
+    {
+      "position": [
+        256,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        1,
+        0
+      ]
+    },
+    {
+      "position": [
+        256,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        1,
+        0
+      ]
+    },
+    {
+      "position": [
+        256,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        1,
+        0
+      ]
+    },
+    {
+      "position": [
+        256,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        1,
+        0
+      ]
+    },
+    {
+      "position": [
+        256,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        1,
+        1
+      ]
+    },
+    {
+      "position": [
+        256,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        1,
+        1
+      ]
+    },
+    {
+      "position": [
+        256,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        1,
+        2
+      ]
+    },
+    {
+      "position": [
+        256,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        1,
+        2
+      ]
+    },
+    {
+      "position": [
+        256,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        256,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -32768,
+        -1
+      ]
+    },
+    {
+      "position": [
+        8388608,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -32768,
+        -1
+      ]
+    },
+    {
+      "position": [
+        8388608,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        -256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        -256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -32768,
+        0
+      ]
+    },
+    {
+      "position": [
+        8388608,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -32768,
+        0
+      ]
+    },
+    {
+      "position": [
+        8388608,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        -1,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        -1,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -32768,
+        0
+      ]
+    },
+    {
+      "position": [
+        8388608,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -32768,
+        0
+      ]
+    },
+    {
+      "position": [
+        8388608,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        0,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        0,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -32768,
+        0
+      ]
+    },
+    {
+      "position": [
+        8388608,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -32768,
+        0
+      ]
+    },
+    {
+      "position": [
+        8388608,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        255,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        255,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -32768,
+        1
+      ]
+    },
+    {
+      "position": [
+        8388608,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -32768,
+        1
+      ]
+    },
+    {
+      "position": [
+        8388608,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        256,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        256,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "lose",
+      "result": [
+        -32768,
+        2
+      ]
+    },
+    {
+      "position": [
+        8388608,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": false,
+      "mode": "removed",
+      "result": [
+        -32768,
+        2
+      ]
+    },
+    {
+      "position": [
+        8388608,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        512,
+        100
+      ],
+      "airborne": false,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": false,
+      "mode": "removed",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "lose",
+      "result": null
+    },
+    {
+      "position": [
+        8388608,
+        512,
+        100
+      ],
+      "airborne": true,
+      "removing": true,
+      "mode": "removed",
+      "result": null
+    }
+  ],
+  "coordinates": [
+    {
+      "cell": [
+        0,
+        0
+      ],
+      "terrain": -100,
+      "bridge": 0,
+      "position": [
+        128,
+        128,
+        -100
+      ]
+    },
+    {
+      "cell": [
+        0,
+        0
+      ],
+      "terrain": -100,
+      "bridge": 416,
+      "position": [
+        128,
+        128,
+        316
+      ]
+    },
+    {
+      "cell": [
+        0,
+        0
+      ],
+      "terrain": 0,
+      "bridge": 0,
+      "position": [
+        128,
+        128,
+        0
+      ]
+    },
+    {
+      "cell": [
+        0,
+        0
+      ],
+      "terrain": 0,
+      "bridge": 416,
+      "position": [
+        128,
+        128,
+        416
+      ]
+    },
+    {
+      "cell": [
+        0,
+        0
+      ],
+      "terrain": 104,
+      "bridge": 0,
+      "position": [
+        128,
+        128,
+        104
+      ]
+    },
+    {
+      "cell": [
+        0,
+        0
+      ],
+      "terrain": 104,
+      "bridge": 416,
+      "position": [
+        128,
+        128,
+        520
+      ]
+    },
+    {
+      "cell": [
+        1,
+        2
+      ],
+      "terrain": -100,
+      "bridge": 0,
+      "position": [
+        384,
+        640,
+        -100
+      ]
+    },
+    {
+      "cell": [
+        1,
+        2
+      ],
+      "terrain": -100,
+      "bridge": 416,
+      "position": [
+        384,
+        640,
+        316
+      ]
+    },
+    {
+      "cell": [
+        1,
+        2
+      ],
+      "terrain": 0,
+      "bridge": 0,
+      "position": [
+        384,
+        640,
+        0
+      ]
+    },
+    {
+      "cell": [
+        1,
+        2
+      ],
+      "terrain": 0,
+      "bridge": 416,
+      "position": [
+        384,
+        640,
+        416
+      ]
+    },
+    {
+      "cell": [
+        1,
+        2
+      ],
+      "terrain": 104,
+      "bridge": 0,
+      "position": [
+        384,
+        640,
+        104
+      ]
+    },
+    {
+      "cell": [
+        1,
+        2
+      ],
+      "terrain": 104,
+      "bridge": 416,
+      "position": [
+        384,
+        640,
+        520
+      ]
+    },
+    {
+      "cell": [
+        -1,
+        -2
+      ],
+      "terrain": -100,
+      "bridge": 0,
+      "position": [
+        -128,
+        -384,
+        -100
+      ]
+    },
+    {
+      "cell": [
+        -1,
+        -2
+      ],
+      "terrain": -100,
+      "bridge": 416,
+      "position": [
+        -128,
+        -384,
+        316
+      ]
+    },
+    {
+      "cell": [
+        -1,
+        -2
+      ],
+      "terrain": 0,
+      "bridge": 0,
+      "position": [
+        -128,
+        -384,
+        0
+      ]
+    },
+    {
+      "cell": [
+        -1,
+        -2
+      ],
+      "terrain": 0,
+      "bridge": 416,
+      "position": [
+        -128,
+        -384,
+        416
+      ]
+    },
+    {
+      "cell": [
+        -1,
+        -2
+      ],
+      "terrain": 104,
+      "bridge": 0,
+      "position": [
+        -128,
+        -384,
+        104
+      ]
+    },
+    {
+      "cell": [
+        -1,
+        -2
+      ],
+      "terrain": 104,
+      "bridge": 416,
+      "position": [
+        -128,
+        -384,
+        520
+      ]
+    },
+    {
+      "cell": [
+        -32768,
+        32767
+      ],
+      "terrain": -100,
+      "bridge": 0,
+      "position": [
+        -8388480,
+        8388480,
+        -100
+      ]
+    },
+    {
+      "cell": [
+        -32768,
+        32767
+      ],
+      "terrain": -100,
+      "bridge": 416,
+      "position": [
+        -8388480,
+        8388480,
+        316
+      ]
+    },
+    {
+      "cell": [
+        -32768,
+        32767
+      ],
+      "terrain": 0,
+      "bridge": 0,
+      "position": [
+        -8388480,
+        8388480,
+        0
+      ]
+    },
+    {
+      "cell": [
+        -32768,
+        32767
+      ],
+      "terrain": 0,
+      "bridge": 416,
+      "position": [
+        -8388480,
+        8388480,
+        416
+      ]
+    },
+    {
+      "cell": [
+        -32768,
+        32767
+      ],
+      "terrain": 104,
+      "bridge": 0,
+      "position": [
+        -8388480,
+        8388480,
+        104
+      ]
+    },
+    {
+      "cell": [
+        -32768,
+        32767
+      ],
+      "terrain": 104,
+      "bridge": 416,
+      "position": [
+        -8388480,
+        8388480,
+        520
+      ]
+    }
+  ]
+}

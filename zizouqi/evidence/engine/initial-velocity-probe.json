@@ -1,0 +1,8699 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "scope": "Initial speed cap, homing/vertical override and unrotated vector; deltas and type query supplied; excludes heading/pitch and FLH",
+  "fpu_control_word": "0xE7F",
+  "instructions": [
+    {
+      "address": "0x6fe98a",
+      "bytes": "db842498000000",
+      "instruction": "fild dword ptr [esp + 0x98]"
+    },
+    {
+      "address": "0x6fe991",
+      "bytes": "db84249c000000",
+      "instruction": "fild dword ptr [esp + 0x9c]"
+    },
+    {
+      "address": "0x6fe998",
+      "bytes": "db842494000000",
+      "instruction": "fild dword ptr [esp + 0x94]"
+    },
+    {
+      "address": "0x6fe99f",
+      "bytes": "d9c0",
+      "instruction": "fld st(0)"
+    },
+    {
+      "address": "0x6fe9a1",
+      "bytes": "dec9",
+      "instruction": "fmulp st(1)"
+    },
+    {
+      "address": "0x6fe9a3",
+      "bytes": "dd9424a0000000",
+      "instruction": "fst qword ptr [esp + 0xa0]"
+    },
+    {
+      "address": "0x6fe9aa",
+      "bytes": "d9c1",
+      "instruction": "fld st(1)"
+    },
+    {
+      "address": "0x6fe9ac",
+      "bytes": "d8ca",
+      "instruction": "fmul st(2)"
+    },
+    {
+      "address": "0x6fe9ae",
+      "bytes": "d9c3",
+      "instruction": "fld st(3)"
+    },
+    {
+      "address": "0x6fe9b0",
+      "bytes": "d8cc",
+      "instruction": "fmul st(4)"
+    },
+    {
+      "address": "0x6fe9b2",
+      "bytes": "dec1",
+      "instruction": "faddp st(1)"
+    },
+    {
+      "address": "0x6fe9b4",
+      "bytes": "d8c1",
+      "instruction": "fadd st(1)"
+    },
+    {
+      "address": "0x6fe9b6",
+      "bytes": "dd5c2410",
+      "instruction": "fstp qword ptr [esp + 0x10]"
+    },
+    {
+      "address": "0x6fe9ba",
+      "bytes": "8b442414",
+      "instruction": "mov eax, dword ptr [esp + 0x14]"
+    },
+    {
+      "address": "0x6fe9be",
+      "bytes": "8b4c2410",
+      "instruction": "mov ecx, dword ptr [esp + 0x10]"
+    },
+    {
+      "address": "0x6fe9c2",
+      "bytes": "ddd8",
+      "instruction": "fstp st(0)"
+    },
+    {
+      "address": "0x6fe9c4",
+      "bytes": "ddd8",
+      "instruction": "fstp st(0)"
+    },
+    {
+      "address": "0x6fe9c6",
+      "bytes": "50",
+      "instruction": "push eax"
+    },
+    {
+      "address": "0x6fe9c7",
+      "bytes": "51",
+      "instruction": "push ecx"
+    },
+    {
+      "address": "0x6fe9c8",
+      "bytes": "ddd8",
+      "instruction": "fstp st(0)"
+    },
+    {
+      "address": "0x6fe9ca",
+      "bytes": "e871c2dcff",
+      "instruction": "call 0x4cac40"
+    },
+    {
+      "address": "0x6fe9cf",
+      "bytes": "83c408",
+      "instruction": "add esp, 8"
+    },
+    {
+      "address": "0x6fe9d2",
+      "bytes": "e829750c00",
+      "instruction": "call 0x7c5f00"
+    },
+    {
+      "address": "0x6fe9d7",
+      "bytes": "8b4c2428",
+      "instruction": "mov ecx, dword ptr [esp + 0x28]"
+    },
+    {
+      "address": "0x6fe9db",
+      "bytes": "99",
+      "instruction": "cdq "
+    },
+    {
+      "address": "0x6fe9dc",
+      "bytes": "2bc2",
+      "instruction": "sub eax, edx"
+    },
+    {
+      "address": "0x6fe9de",
+      "bytes": "d1f8",
+      "instruction": "sar eax, 1"
+    },
+    {
+      "address": "0x6fe9e0",
+      "bytes": "3bc8",
+      "instruction": "cmp ecx, eax"
+    },
+    {
+      "address": "0x6fe9e2",
+      "bytes": "7e20",
+      "instruction": "jle 0x6fea04"
+    },
+    {
+      "address": "0x6fe9e4",
+      "bytes": "8b542414",
+      "instruction": "mov edx, dword ptr [esp + 0x14]"
+    },
+    {
+      "address": "0x6fe9e8",
+      "bytes": "8b442410",
+      "instruction": "mov eax, dword ptr [esp + 0x10]"
+    },
+    {
+      "address": "0x6fe9ec",
+      "bytes": "52",
+      "instruction": "push edx"
+    },
+    {
+      "address": "0x6fe9ed",
+      "bytes": "50",
+      "instruction": "push eax"
+    },
+    {
+      "address": "0x6fe9ee",
+      "bytes": "e84dc2dcff",
+      "instruction": "call 0x4cac40"
+    },
+    {
+      "address": "0x6fe9f3",
+      "bytes": "83c408",
+      "instruction": "add esp, 8"
+    },
+    {
+      "address": "0x6fe9f6",
+      "bytes": "e805750c00",
+      "instruction": "call 0x7c5f00"
+    },
+    {
+      "address": "0x6fe9fb",
+      "bytes": "99",
+      "instruction": "cdq "
+    },
+    {
+      "address": "0x6fe9fc",
+      "bytes": "2bc2",
+      "instruction": "sub eax, edx"
+    },
+    {
+      "address": "0x6fe9fe",
+      "bytes": "d1f8",
+      "instruction": "sar eax, 1"
+    },
+    {
+      "address": "0x6fea00",
+      "bytes": "89442428",
+      "instruction": "mov dword ptr [esp + 0x28], eax"
+    },
+    {
+      "address": "0x6fea04",
+      "bytes": "8b16",
+      "instruction": "mov edx, dword ptr [esi]"
+    },
+    {
+      "address": "0x6fea06",
+      "bytes": "8bce",
+      "instruction": "mov ecx, esi"
+    },
+    {
+      "address": "0x6fea08",
+      "bytes": "ff9284000000",
+      "instruction": "call dword ptr [edx + 0x84]"
+    },
+    {
+      "address": "0x6fea0e",
+      "bytes": "8b80a4060000",
+      "instruction": "mov eax, dword ptr [eax + 0x6a4]"
+    },
+    {
+      "address": "0x6fea14",
+      "bytes": "89442468",
+      "instruction": "mov dword ptr [esp + 0x68], eax"
+    },
+    {
+      "address": "0x6fea18",
+      "bytes": "8b83a0000000",
+      "instruction": "mov eax, dword ptr [ebx + 0xa0]"
+    },
+    {
+      "address": "0x6fea1e",
+      "bytes": "8b88dc020000",
+      "instruction": "mov ecx, dword ptr [eax + 0x2dc]"
+    },
+    {
+      "address": "0x6fea24",
+      "bytes": "85c9",
+      "instruction": "test ecx, ecx"
+    },
+    {
+      "address": "0x6fea26",
+      "bytes": "7f0a",
+      "instruction": "jg 0x6fea32"
+    },
+    {
+      "address": "0x6fea28",
+      "bytes": "8a88c0020000",
+      "instruction": "mov cl, byte ptr [eax + 0x2c0]"
+    },
+    {
+      "address": "0x6fea2e",
+      "bytes": "84c9",
+      "instruction": "test cl, cl"
+    },
+    {
+      "address": "0x6fea30",
+      "bytes": "7420",
+      "instruction": "je 0x6fea52"
+    },
+    {
+      "address": "0x6fea32",
+      "bytes": "8b442468",
+      "instruction": "mov eax, dword ptr [esp + 0x68]"
+    },
+    {
+      "address": "0x6fea36",
+      "bytes": "85c0",
+      "instruction": "test eax, eax"
+    },
+    {
+      "address": "0x6fea38",
+      "bytes": "7508",
+      "instruction": "jne 0x6fea42"
+    },
+    {
+      "address": "0x6fea3a",
+      "bytes": "c744242801000000",
+      "instruction": "mov dword ptr [esp + 0x28], 1"
+    },
+    {
+      "address": "0x6fea42",
+      "bytes": "8b54243c",
+      "instruction": "mov edx, dword ptr [esp + 0x3c]"
+    },
+    {
+      "address": "0x6fea46",
+      "bytes": "8b8ba8000000",
+      "instruction": "mov ecx, dword ptr [ebx + 0xa8]"
+    },
+    {
+      "address": "0x6fea4c",
+      "bytes": "898a10010000",
+      "instruction": "mov dword ptr [edx + 0x110], ecx"
+    },
+    {
+      "address": "0x6fea52",
+      "bytes": "db442428",
+      "instruction": "fild dword ptr [esp + 0x28]"
+    },
+    {
+      "address": "0x6fea56",
+      "bytes": "680088c340",
+      "instruction": "push 0x40c38800"
+    },
+    {
+      "address": "0x6fea5b",
+      "bytes": "6a00",
+      "instruction": "push 0"
+    },
+    {
+      "address": "0x6fea5d",
+      "bytes": "c744246000000000",
+      "instruction": "mov dword ptr [esp + 0x60], 0"
+    },
+    {
+      "address": "0x6fea65",
+      "bytes": "c744246400000000",
+      "instruction": "mov dword ptr [esp + 0x64], 0"
+    },
+    {
+      "address": "0x6fea6d",
+      "bytes": "dd5c2478",
+      "instruction": "fstp qword ptr [esp + 0x78]"
+    },
+    {
+      "address": "0x6fea71",
+      "bytes": "c744246800000000",
+      "instruction": "mov dword ptr [esp + 0x68], 0"
+    },
+    {
+      "address": "0x6fea79",
+      "bytes": "c744246c00000000",
+      "instruction": "mov dword ptr [esp + 0x6c], 0"
+    },
+    {
+      "address": "0x6fea81",
+      "bytes": "c744245800000000",
+      "instruction": "mov dword ptr [esp + 0x58], 0"
+    },
+    {
+      "address": "0x6fea89",
+      "bytes": "c744245c00005940",
+      "instruction": "mov dword ptr [esp + 0x5c], 0x40590000"
+    },
+    {
+      "address": "0x6fea91",
+      "bytes": "e8aac1dcff",
+      "instruction": "call 0x4cac40"
+    },
+    {
+      "address": "0x6fea96",
+      "bytes": "dc7c2478",
+      "instruction": "fdivr qword ptr [esp + 0x78]"
+    },
+    {
+      "address": "0x6fea9a",
+      "bytes": "8b442470",
+      "instruction": "mov eax, dword ptr [esp + 0x70]"
+    },
+    {
+      "address": "0x6fea9e",
+      "bytes": "83c408",
+      "instruction": "add esp, 8"
+    },
+    {
+      "address": "0x6feaa1",
+      "bytes": "85c0",
+      "instruction": "test eax, eax"
+    },
+    {
+      "address": "0x6feaa3",
+      "bytes": "d9c0",
+      "instruction": "fld st(0)"
+    },
+    {
+      "address": "0x6feaa5",
+      "bytes": "dc4c2450",
+      "instruction": "fmul qword ptr [esp + 0x50]"
+    },
+    {
+      "address": "0x6feaa9",
+      "bytes": "dd5c2450",
+      "instruction": "fstp qword ptr [esp + 0x50]"
+    },
+    {
+      "address": "0x6feaad",
+      "bytes": "d9c0",
+      "instruction": "fld st(0)"
+    },
+    {
+      "address": "0x6feaaf",
+      "bytes": "dc4c2458",
+      "instruction": "fmul qword ptr [esp + 0x58]"
+    },
+    {
+      "address": "0x6feab3",
+      "bytes": "dd5c2458",
+      "instruction": "fstp qword ptr [esp + 0x58]"
+    },
+    {
+      "address": "0x6feab7",
+      "bytes": "dc4c2460",
+      "instruction": "fmul qword ptr [esp + 0x60]"
+    },
+    {
+      "address": "0x6feabb",
+      "bytes": "dd5c2460",
+      "instruction": "fstp qword ptr [esp + 0x60]"
+    }
+  ],
+  "cases": [
+    {
+      "speed": 0,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 0,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 0,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 1,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 1,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 40,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 40,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        39.99999999999999,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 102,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        101.99999999999997,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        1,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        64,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        31.999999999999993,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        128,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        63.999999999999986,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        512,
+        0,
+        0
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        768,
+        1024,
+        100
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": -1,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": -999,
+      "expected_stored_speed": -999
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 0,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": false,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 0,
+      "actual": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        0.9999999999999998,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    },
+    {
+      "speed": 200,
+      "delta": [
+        -1024,
+        -512,
+        -200
+      ],
+      "rot": 40,
+      "vertical": true,
+      "radial_segments": 8,
+      "actual": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "expected": [
+        200.0,
+        0.0,
+        0.0
+      ],
+      "actual_stored_speed": 123,
+      "expected_stored_speed": 123
+    }
+  ]
+}

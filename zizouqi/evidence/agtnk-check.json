@@ -1,0 +1,109 @@
+{
+  "attacks": [
+    {
+      "time": 0.017,
+      "weapon": "grizzlynoweapon",
+      "burst": 0
+    },
+    {
+      "time": 0.017,
+      "weapon": "grizzlynoweapon",
+      "burst": 0
+    },
+    {
+      "time": 0.1,
+      "weapon": "grizzlynoweapon",
+      "burst": 0
+    },
+    {
+      "time": 0.1,
+      "weapon": "grizzlynoweapon",
+      "burst": 0
+    },
+    {
+      "time": 0.183,
+      "weapon": "grizzlymissile",
+      "burst": 0
+    },
+    {
+      "time": 0.183,
+      "weapon": "grizzlymissile",
+      "burst": 0
+    },
+    {
+      "time": 0.233,
+      "weapon": "grizzlymissile",
+      "burst": 1
+    },
+    {
+      "time": 0.233,
+      "weapon": "grizzlymissile",
+      "burst": 1
+    },
+    {
+      "time": 0.283,
+      "weapon": "grizzlymissile",
+      "burst": 2
+    },
+    {
+      "time": 0.3,
+      "weapon": "grizzlymissile",
+      "burst": 2
+    },
+    {
+      "time": 0.333,
+      "weapon": "grizzlymissile",
+      "burst": 3
+    },
+    {
+      "time": 0.383,
+      "weapon": "grizzlymissile",
+      "burst": 3
+    },
+    {
+      "time": 1.0,
+      "weapon": "a105mm",
+      "burst": 0
+    },
+    {
+      "time": 1.05,
+      "weapon": "a105mm",
+      "burst": 0
+    },
+    {
+      "time": 2.0,
+      "weapon": "a105mm",
+      "burst": 0
+    },
+    {
+      "time": 2.05,
+      "weapon": "a105mm",
+      "burst": 0
+    },
+    {
+      "time": 3.0,
+      "weapon": "a105mm",
+      "burst": 0
+    },
+    {
+      "time": 3.05,
+      "weapon": "a105mm",
+      "burst": 0
+    }
+  ],
+  "audio": [
+    {
+      "event": "slfvhoverattack",
+      "sample": "vslfvofa",
+      "frames": 26353,
+      "rate": 22050
+    },
+    {
+      "event": "grizzlytankattack",
+      "sample": "vgriatta",
+      "frames": 22607,
+      "rate": 22050
+    }
+  ],
+  "audio_scope": "Real bank decoding and Qt Ready/playing states; acoustic output not measured"
+}

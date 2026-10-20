@@ -1,0 +1,1724 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "scope": "Complete 0x70D590 with synthetic weapon-slot and target-coordinate virtual methods; no original map/target lookup or full FireAt",
+  "instructions": [
+    {
+      "address": "0x70d590",
+      "bytes": "83ec18",
+      "instruction": "sub esp, 0x18"
+    },
+    {
+      "address": "0x70d593",
+      "bytes": "55",
+      "instruction": "push ebp"
+    },
+    {
+      "address": "0x70d594",
+      "bytes": "8be9",
+      "instruction": "mov ebp, ecx"
+    },
+    {
+      "address": "0x70d596",
+      "bytes": "8b4c2420",
+      "instruction": "mov ecx, dword ptr [esp + 0x20]"
+    },
+    {
+      "address": "0x70d59a",
+      "bytes": "8b4500",
+      "instruction": "mov eax, dword ptr [ebp]"
+    },
+    {
+      "address": "0x70d59d",
+      "bytes": "51",
+      "instruction": "push ecx"
+    },
+    {
+      "address": "0x70d59e",
+      "bytes": "8bcd",
+      "instruction": "mov ecx, ebp"
+    },
+    {
+      "address": "0x70d5a0",
+      "bytes": "ff90f8030000",
+      "instruction": "call dword ptr [eax + 0x3f8]"
+    },
+    {
+      "address": "0x70d5a6",
+      "bytes": "8b00",
+      "instruction": "mov eax, dword ptr [eax]"
+    },
+    {
+      "address": "0x70d5a8",
+      "bytes": "85c0",
+      "instruction": "test eax, eax"
+    },
+    {
+      "address": "0x70d5aa",
+      "bytes": "7509",
+      "instruction": "jne 0x70d5b5"
+    },
+    {
+      "address": "0x70d5ac",
+      "bytes": "b001",
+      "instruction": "mov al, 1"
+    },
+    {
+      "address": "0x70d5ae",
+      "bytes": "5d",
+      "instruction": "pop ebp"
+    },
+    {
+      "address": "0x70d5af",
+      "bytes": "83c418",
+      "instruction": "add esp, 0x18"
+    },
+    {
+      "address": "0x70d5b2",
+      "bytes": "c20400",
+      "instruction": "ret 4"
+    },
+    {
+      "address": "0x70d5b5",
+      "bytes": "8a802e010000",
+      "instruction": "mov al, byte ptr [eax + 0x12e]"
+    },
+    {
+      "address": "0x70d5bb",
+      "bytes": "56",
+      "instruction": "push esi"
+    },
+    {
+      "address": "0x70d5bc",
+      "bytes": "84c0",
+      "instruction": "test al, al"
+    },
+    {
+      "address": "0x70d5be",
+      "bytes": "57",
+      "instruction": "push edi"
+    },
+    {
+      "address": "0x70d5bf",
+      "bytes": "88442428",
+      "instruction": "mov byte ptr [esp + 0x28], al"
+    },
+    {
+      "address": "0x70d5c3",
+      "bytes": "0f859a000000",
+      "instruction": "jne 0x70d663"
+    },
+    {
+      "address": "0x70d5c9",
+      "bytes": "8b8db4020000",
+      "instruction": "mov ecx, dword ptr [ebp + 0x2b4]"
+    },
+    {
+      "address": "0x70d5cf",
+      "bytes": "85c9",
+      "instruction": "test ecx, ecx"
+    },
+    {
+      "address": "0x70d5d1",
+      "bytes": "0f848c000000",
+      "instruction": "je 0x70d663"
+    },
+    {
+      "address": "0x70d5d7",
+      "bytes": "8db59c000000",
+      "instruction": "lea esi, [ebp + 0x9c]"
+    },
+    {
+      "address": "0x70d5dd",
+      "bytes": "53",
+      "instruction": "push ebx"
+    },
+    {
+      "address": "0x70d5de",
+      "bytes": "8bd6",
+      "instruction": "mov edx, esi"
+    },
+    {
+      "address": "0x70d5e0",
+      "bytes": "8b02",
+      "instruction": "mov eax, dword ptr [edx]"
+    },
+    {
+      "address": "0x70d5e2",
+      "bytes": "89442410",
+      "instruction": "mov dword ptr [esp + 0x10], eax"
+    },
+    {
+      "address": "0x70d5e6",
+      "bytes": "8b4204",
+      "instruction": "mov eax, dword ptr [edx + 4]"
+    },
+    {
+      "address": "0x70d5e9",
+      "bytes": "89442414",
+      "instruction": "mov dword ptr [esp + 0x14], eax"
+    },
+    {
+      "address": "0x70d5ed",
+      "bytes": "8d442410",
+      "instruction": "lea eax, [esp + 0x10]"
+    },
+    {
+      "address": "0x70d5f1",
+      "bytes": "8b5a08",
+      "instruction": "mov ebx, dword ptr [edx + 8]"
+    },
+    {
+      "address": "0x70d5f4",
+      "bytes": "8b11",
+      "instruction": "mov edx, dword ptr [ecx]"
+    },
+    {
+      "address": "0x70d5f6",
+      "bytes": "50",
+      "instruction": "push eax"
+    },
+    {
+      "address": "0x70d5f7",
+      "bytes": "ff5248",
+      "instruction": "call dword ptr [edx + 0x48]"
+    },
+    {
+      "address": "0x70d5fa",
+      "bytes": "8b7808",
+      "instruction": "mov edi, dword ptr [eax + 8]"
+    },
+    {
+      "address": "0x70d5fd",
+      "bytes": "2bfb",
+      "instruction": "sub edi, ebx"
+    },
+    {
+      "address": "0x70d5ff",
+      "bytes": "5b",
+      "instruction": "pop ebx"
+    },
+    {
+      "address": "0x70d600",
+      "bytes": "85ff",
+      "instruction": "test edi, edi"
+    },
+    {
+      "address": "0x70d602",
+      "bytes": "7e5f",
+      "instruction": "jle 0x70d663"
+    },
+    {
+      "address": "0x70d604",
+      "bytes": "8b8db4020000",
+      "instruction": "mov ecx, dword ptr [ebp + 0x2b4]"
+    },
+    {
+      "address": "0x70d60a",
+      "bytes": "8d442418",
+      "instruction": "lea eax, [esp + 0x18]"
+    },
+    {
+      "address": "0x70d60e",
+      "bytes": "50",
+      "instruction": "push eax"
+    },
+    {
+      "address": "0x70d60f",
+      "bytes": "8b11",
+      "instruction": "mov edx, dword ptr [ecx]"
+    },
+    {
+      "address": "0x70d611",
+      "bytes": "ff5248",
+      "instruction": "call dword ptr [edx + 0x48]"
+    },
+    {
+      "address": "0x70d614",
+      "bytes": "8b6804",
+      "instruction": "mov ebp, dword ptr [eax + 4]"
+    },
+    {
+      "address": "0x70d617",
+      "bytes": "8b4e04",
+      "instruction": "mov ecx, dword ptr [esi + 4]"
+    },
+    {
+      "address": "0x70d61a",
+      "bytes": "8b10",
+      "instruction": "mov edx, dword ptr [eax]"
+    },
+    {
+      "address": "0x70d61c",
+      "bytes": "8b06",
+      "instruction": "mov eax, dword ptr [esi]"
+    },
+    {
+      "address": "0x70d61e",
+      "bytes": "2bcd",
+      "instruction": "sub ecx, ebp"
+    },
+    {
+      "address": "0x70d620",
+      "bytes": "2bc2",
+      "instruction": "sub eax, edx"
+    },
+    {
+      "address": "0x70d622",
+      "bytes": "894c2410",
+      "instruction": "mov dword ptr [esp + 0x10], ecx"
+    },
+    {
+      "address": "0x70d626",
+      "bytes": "8944240c",
+      "instruction": "mov dword ptr [esp + 0xc], eax"
+    },
+    {
+      "address": "0x70d62a",
+      "bytes": "db442410",
+      "instruction": "fild dword ptr [esp + 0x10]"
+    },
+    {
+      "address": "0x70d62e",
+      "bytes": "db44240c",
+      "instruction": "fild dword ptr [esp + 0xc]"
+    },
+    {
+      "address": "0x70d632",
+      "bytes": "8b7608",
+      "instruction": "mov esi, dword ptr [esi + 8]"
+    },
+    {
+      "address": "0x70d635",
+      "bytes": "83ec08",
+      "instruction": "sub esp, 8"
+    },
+    {
+      "address": "0x70d638",
+      "bytes": "8974241c",
+      "instruction": "mov dword ptr [esp + 0x1c], esi"
+    },
+    {
+      "address": "0x70d63c",
+      "bytes": "d9c0",
+      "instruction": "fld st(0)"
+    },
+    {
+      "address": "0x70d63e",
+      "bytes": "d8c9",
+      "instruction": "fmul st(1)"
+    },
+    {
+      "address": "0x70d640",
+      "bytes": "d9c2",
+      "instruction": "fld st(2)"
+    },
+    {
+      "address": "0x70d642",
+      "bytes": "d8cb",
+      "instruction": "fmul st(3)"
+    },
+    {
+      "address": "0x70d644",
+      "bytes": "dec1",
+      "instruction": "faddp st(1)"
+    },
+    {
+      "address": "0x70d646",
+      "bytes": "dd1c24",
+      "instruction": "fstp qword ptr [esp]"
+    },
+    {
+      "address": "0x70d649",
+      "bytes": "ddd8",
+      "instruction": "fstp st(0)"
+    },
+    {
+      "address": "0x70d64b",
+      "bytes": "ddd8",
+      "instruction": "fstp st(0)"
+    },
+    {
+      "address": "0x70d64d",
+      "bytes": "e8eed5dbff",
+      "instruction": "call 0x4cac40"
+    },
+    {
+      "address": "0x70d652",
+      "bytes": "83c408",
+      "instruction": "add esp, 8"
+    },
+    {
+      "address": "0x70d655",
+      "bytes": "e8a6880b00",
+      "instruction": "call 0x7c5f00"
+    },
+    {
+      "address": "0x70d65a",
+      "bytes": "3bc7",
+      "instruction": "cmp eax, edi"
+    },
+    {
+      "address": "0x70d65c",
+      "bytes": "7d05",
+      "instruction": "jge 0x70d663"
+    },
+    {
+      "address": "0x70d65e",
+      "bytes": "c644242801",
+      "instruction": "mov byte ptr [esp + 0x28], 1"
+    },
+    {
+      "address": "0x70d663",
+      "bytes": "8a442428",
+      "instruction": "mov al, byte ptr [esp + 0x28]"
+    },
+    {
+      "address": "0x70d667",
+      "bytes": "5f",
+      "instruction": "pop edi"
+    },
+    {
+      "address": "0x70d668",
+      "bytes": "5e",
+      "instruction": "pop esi"
+    },
+    {
+      "address": "0x70d669",
+      "bytes": "5d",
+      "instruction": "pop ebp"
+    },
+    {
+      "address": "0x70d66a",
+      "bytes": "83c418",
+      "instruction": "add esp, 0x18"
+    },
+    {
+      "address": "0x70d66d",
+      "bytes": "c20400",
+      "instruction": "ret 4"
+    }
+  ],
+  "ini_read_instructions": [
+    {
+      "address": "0x77273c",
+      "bytes": "8a8e2e010000",
+      "instruction": "mov cl, byte ptr [esi + 0x12e]"
+    },
+    {
+      "address": "0x772742",
+      "bytes": "88862d010000",
+      "instruction": "mov byte ptr [esi + 0x12d], al"
+    },
+    {
+      "address": "0x772748",
+      "bytes": "51",
+      "instruction": "push ecx"
+    },
+    {
+      "address": "0x772749",
+      "bytes": "6860938400",
+      "instruction": "push 0x849360"
+    },
+    {
+      "address": "0x77274e",
+      "bytes": "53",
+      "instruction": "push ebx"
+    },
+    {
+      "address": "0x77274f",
+      "bytes": "8bcf",
+      "instruction": "mov ecx, edi"
+    },
+    {
+      "address": "0x772751",
+      "bytes": "e89a6edbff",
+      "instruction": "call 0x5295f0"
+    },
+    {
+      "address": "0x772756",
+      "bytes": "8dae20010000",
+      "instruction": "lea ebp, [esi + 0x120]"
+    },
+    {
+      "address": "0x77275c",
+      "bytes": "8d542410",
+      "instruction": "lea edx, [esp + 0x10]"
+    },
+    {
+      "address": "0x772760",
+      "bytes": "55",
+      "instruction": "push ebp"
+    },
+    {
+      "address": "0x772761",
+      "bytes": "6850938400",
+      "instruction": "push 0x849350"
+    },
+    {
+      "address": "0x772766",
+      "bytes": "53",
+      "instruction": "push ebx"
+    },
+    {
+      "address": "0x772767",
+      "bytes": "52",
+      "instruction": "push edx"
+    },
+    {
+      "address": "0x772768",
+      "bytes": "8bcf",
+      "instruction": "mov ecx, edi"
+    }
+  ],
+  "ini_string_address": "0x849360",
+  "cases": [
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": null,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        1
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        128,
+        0,
+        128
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        128,
+        0,
+        129
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        129,
+        0,
+        129
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        129,
+        0,
+        128
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        201,
+        0,
+        201
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        -512,
+        256,
+        600
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        100,
+        -200,
+        -100
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": null,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        0,
+        0,
+        1
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        128,
+        0,
+        128
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        128,
+        0,
+        129
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        129,
+        0,
+        129
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        129,
+        0,
+        128
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        201,
+        0,
+        201
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        -512,
+        256,
+        600
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        100,
+        -200,
+        -100
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": null,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        1
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        128,
+        0,
+        128
+      ],
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        128,
+        0,
+        129
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        129,
+        0,
+        129
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        129,
+        0,
+        128
+      ],
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        201,
+        0,
+        201
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        -512,
+        256,
+        600
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        100,
+        -200,
+        -100
+      ],
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": null,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        0,
+        0,
+        1
+      ],
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        128,
+        0,
+        128
+      ],
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        128,
+        0,
+        129
+      ],
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        129,
+        0,
+        129
+      ],
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        129,
+        0,
+        128
+      ],
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        201,
+        0,
+        201
+      ],
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        -512,
+        256,
+        600
+      ],
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": false,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        100,
+        -200,
+        -100
+      ],
+      "actual": false,
+      "expected": false
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": null,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        1
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        128,
+        0,
+        128
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        128,
+        0,
+        129
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        129,
+        0,
+        129
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        129,
+        0,
+        128
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        201,
+        0,
+        201
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        -512,
+        256,
+        600
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        100,
+        -200,
+        -100
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": null,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        0,
+        0,
+        1
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        128,
+        0,
+        128
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        128,
+        0,
+        129
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        129,
+        0,
+        129
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        129,
+        0,
+        128
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        201,
+        0,
+        201
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        -512,
+        256,
+        600
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": false,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        100,
+        -200,
+        -100
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": null,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        0,
+        0,
+        1
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        128,
+        0,
+        128
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        128,
+        0,
+        129
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        129,
+        0,
+        129
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        129,
+        0,
+        128
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        201,
+        0,
+        201
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        -512,
+        256,
+        600
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        0,
+        0,
+        0
+      ],
+      "target": [
+        100,
+        -200,
+        -100
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": null,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        0,
+        0,
+        1
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        128,
+        0,
+        128
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        128,
+        0,
+        129
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        129,
+        0,
+        129
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        129,
+        0,
+        128
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        201,
+        0,
+        201
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        -512,
+        256,
+        600
+      ],
+      "actual": true,
+      "expected": true
+    },
+    {
+      "configured": true,
+      "has_weapon": true,
+      "source": [
+        100,
+        -200,
+        50
+      ],
+      "target": [
+        100,
+        -200,
+        -100
+      ],
+      "actual": true,
+      "expected": true
+    }
+  ]
+}

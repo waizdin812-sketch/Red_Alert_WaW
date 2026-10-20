@@ -1,10 +1,12 @@
 """Read-only MIX resource resolution; no game executable is launched."""
 from pathlib import Path
+import sys
 from launcher_lib.utils.basereader import MixReader
 from launcher_lib.utils.formats.ini import parse_ini
 from launcher_lib.utils.formats.csf import parse_csf
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = (Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False)
+        else Path(__file__).resolve().parents[1])
 # Names observed in gamemd_359.exe strings; full load order remains evidence-driven.
 NESTED = ('localmd.mix','local.mix','conqmd.mix','conquer.mix',
           'cameomd.mix','cameo.mix','cachemd.mix','cache.mix',
@@ -27,15 +29,81 @@ class AssetStore:
             except (ValueError,IndexError,KeyError) as exc:
                 self.warnings.append(f'{name}: {exc}')
         self.rules = {}; self.art = {}; self.csf = {}; self.heroes = {}
+        self.palette = None
         if load_rules:
             self.rules = parse_ini(self.required('rulesmd.ini'))
             self.art = parse_ini(self.required('artmd.ini'))
             self.csf = parse_csf(self.required('ra2md.csf'))
+            pal_data = self.read('cameo.pal')
+            if pal_data and len(pal_data) >= 768:
+                from .shp import load_palette
+                self.palette = load_palette(pal_data[:768])
             for uid in self.rules.get('infantrytypes',{}).values():
                 info=self.unit(uid)
                 if info.get('armor')=='heroinf':
                     art=self.art.get(info.get('image',uid),{})
-                    self.heroes[uid]={'ID':uid,'name':self.name(uid),'cameo':art.get('cameo','')}
+                    card = {'ID':uid,'name':self.name(uid),'cameo':art.get('cameo','')}
+                    weapon = self.rules.get((info.get('primary') or '').lower(), {})
+                    card['hp'] = int(self._num(info.get('strength'), 100, 1))
+                    card['cost'] = int(self._num(info.get('cost'), 1000, 0))
+                    card['speed'] = self._num(info.get('speed'), 5, 0, 100)
+                    card['damage'] = self._num(weapon.get('damage'), 10, 0)
+                    card['range'] = self._num(weapon.get('range'), 3, 0.5, 30)
+                    card['cooldown'] = max(0.1, self._num(weapon.get('rof'), 10, 0) / 60.0)
+                    self.heroes[uid] = card
+            for uid in self.rules.get('vehicletypes', {}).values():
+                info = self.unit(uid)
+                image = info.get('image', uid)
+                weapon = self.rules.get(info.get('primary', ''), {})
+                if (weapon and info.get('naval') != 'yes'
+                        and info.get('locomotor') != '{4a582746-9839-11d1-b709-00a024ddafd1}'
+                        and self.art.get(image, {}).get('voxel') == 'yes'
+                        and self.read(image + '.vxl')):
+                    self.heroes[uid] = dict(ID=uid, name=self.name(uid),
+                        cameo=self.art.get(image, {}).get('cameo', ''), kind='vehicle',
+                        hp=int(self._num(info.get('strength'), 100, 1)),
+                        cost=int(self._num(info.get('cost'), 1000)),
+                        speed=self._num(info.get('speed'), 5),
+                        damage=self._num(weapon.get('damage'), 10),
+                        range=self._num(weapon.get('range'), 3, .5, 30),
+                        cooldown=max(.1, self._num(weapon.get('rof'), 60)/60))
+            for uid, card in self.heroes.items():
+                from .weapons import compile_weapons, compile_gattling
+                card['gattling'] = compile_gattling(self.unit(uid))
+                card['weapon_index'] = (0 if self._num(self.unit(uid).get('turretcount'), 0) > 0
+                                        and not card['gattling'] else None)
+                card['armor'] = self.unit(uid).get('armor', 'none')
+                card.setdefault('kind', 'infantry')
+                card['turret'] = (card['kind'] == 'vehicle' and
+                                  self.unit(uid).get('turret', '') in ('yes', 'true', '1'))
+                if card['kind'] == 'vehicle':
+                    from .weapons import number
+                    card['rot'] = int(number(self.unit(uid).get('rot')))
+                    turret_rot = int(number(self.unit(uid).get('turretrot'), -1)) & 255
+                    card['turret_rot'] = card['rot'] if turret_rot == 255 else turret_rot
+                card['weapons'] = compile_weapons(self, uid)
+                card['weapon'] = next((weapon for weapon in card['weapons']
+                                       if weapon['slot'] == ('weapon1' if card['weapon_index'] is not None
+                                                              else 'primary')), {})
+                if card['weapon_index'] is not None and card['weapon']:
+                    card['damage'] = card['weapon']['damage']
+                    card['range'] = card['weapon']['range']
+                    card['cooldown'] = card['weapon']['rof_frames']/60
+
+    @staticmethod
+    def _num(value, default, lo=0.0, hi=100000.0):
+        try:
+            n = float(value)
+        except (TypeError, ValueError):
+            return default
+        return max(lo, min(hi, n))
+
+    def cameo_qimage(self, uid):
+        from .shp import qimage_from_store
+        info = self.heroes.get(uid) or self.heroes.get(str(uid).lower())
+        if not info or not info.get('cameo'):
+            return None
+        return qimage_from_store(self, info['cameo'] + '.shp')
 
     def _mount(self, archive, source, depth):
         self.archives.append((source,archive))

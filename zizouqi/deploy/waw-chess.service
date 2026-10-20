@@ -1,0 +1,17 @@
+[Unit]
+Description=WAW auto-chess authoritative service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wawchess
+WorkingDirectory=/srv/waw-chess
+ExecStart=/opt/miniconda3/bin/conda run --no-capture-output -n waw2 python -m zizouqi.main server --catalog zizouqi/server-rules.json --host 127.0.0.1 --port 8765
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

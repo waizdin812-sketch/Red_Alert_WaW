@@ -1,0 +1,306 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "table_address": "0x7EAF7C",
+  "records": {
+    "ready": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "guard": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "prone": [
+      1,
+      0,
+      0,
+      6
+    ],
+    "walk": [
+      1,
+      1,
+      1,
+      3
+    ],
+    "fireup": [
+      1,
+      0,
+      0,
+      1
+    ],
+    "down": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "crawl": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "up": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "fireprone": [
+      1,
+      0,
+      0,
+      1
+    ],
+    "idle1": [
+      1,
+      0,
+      0,
+      3
+    ],
+    "idle2": [
+      1,
+      0,
+      0,
+      3
+    ],
+    "die1": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "die2": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "die3": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "die4": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "die5": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "tread": [
+      1,
+      0,
+      0,
+      3
+    ],
+    "swim": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "wetidle1": [
+      1,
+      0,
+      0,
+      3
+    ],
+    "wetidle2": [
+      1,
+      0,
+      0,
+      3
+    ],
+    "wetdie1": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "wetdie2": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "wetattack": [
+      1,
+      0,
+      0,
+      1
+    ],
+    "hover": [
+      1,
+      1,
+      0,
+      2
+    ],
+    "fly": [
+      1,
+      1,
+      0,
+      1
+    ],
+    "tumble": [
+      1,
+      1,
+      0,
+      1
+    ],
+    "firefly": [
+      1,
+      1,
+      0,
+      1
+    ],
+    "deploy": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "deployed": [
+      1,
+      0,
+      0,
+      1
+    ],
+    "deployedfire": [
+      1,
+      0,
+      0,
+      1
+    ],
+    "deployedidle": [
+      1,
+      0,
+      0,
+      1
+    ],
+    "undeploy": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "cheer": [
+      0,
+      0,
+      0,
+      3
+    ],
+    "paradrop": [
+      1,
+      0,
+      0,
+      1
+    ],
+    "airdeathstart": [
+      0,
+      0,
+      0,
+      3
+    ],
+    "airdeathfalling": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "airdeathfinish": [
+      0,
+      0,
+      0,
+      3
+    ],
+    "panic": [
+      1,
+      1,
+      1,
+      4
+    ],
+    "shovel": [
+      1,
+      0,
+      0,
+      6
+    ],
+    "carry": [
+      1,
+      1,
+      1,
+      3
+    ],
+    "secondaryfire": [
+      1,
+      0,
+      0,
+      1
+    ],
+    "secondaryprone": [
+      1,
+      0,
+      0,
+      1
+    ]
+  },
+  "instructions": [
+    {
+      "address": "0x51da1f",
+      "bytes": "8b0d84eda800",
+      "instruction": "mov ecx, dword ptr [0xa8ed84]"
+    },
+    {
+      "address": "0x51da25",
+      "bytes": "33c0",
+      "instruction": "xor eax, eax"
+    },
+    {
+      "address": "0x51da27",
+      "bytes": "8a04bd7faf7e00",
+      "instruction": "mov al, byte ptr [edi*4 + 0x7eaf7f]"
+    },
+    {
+      "address": "0x51da2e",
+      "bytes": "8d9600010000",
+      "instruction": "lea edx, [esi + 0x100]"
+    },
+    {
+      "address": "0x51da34",
+      "bytes": "898e00010000",
+      "instruction": "mov dword ptr [esi + 0x100], ecx"
+    },
+    {
+      "address": "0x51da3a",
+      "bytes": "8b4c2410",
+      "instruction": "mov ecx, dword ptr [esp + 0x10]"
+    },
+    {
+      "address": "0x51da3e",
+      "bytes": "894a04",
+      "instruction": "mov dword ptr [edx + 4], ecx"
+    },
+    {
+      "address": "0x51da41",
+      "bytes": "894208",
+      "instruction": "mov dword ptr [edx + 8], eax"
+    },
+    {
+      "address": "0x51da44",
+      "bytes": "89860c010000",
+      "instruction": "mov dword ptr [esi + 0x10c], eax"
+    }
+  ],
+  "scope": "Static table and StageClass timer initialization only; wall-clock game speed and action transitions remain unverified."
+}
