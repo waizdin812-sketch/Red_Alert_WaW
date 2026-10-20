@@ -3,13 +3,14 @@ import math
 import time
 from random import Random
 
-from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtCore import Qt, QTimer, QPointF
 from PyQt5.QtGui import QBrush, QColor, QFont, QIcon, QPen, QPixmap
 from PyQt5.QtWidgets import (
-    QGraphicsEllipseItem, QGraphicsPixmapItem, QGraphicsRectItem,
+    QGraphicsEllipseItem, QGraphicsPixmapItem, QGraphicsRectItem, QGraphicsLineItem,
+    QGraphicsPolygonItem,
     QGraphicsScene, QGraphicsView, QGridLayout, QHBoxLayout, QLabel,
     QMainWindow, QPushButton, QScrollArea, QToolButton, QVBoxLayout, QWidget,
-    QDialog, QFormLayout, QLineEdit, QTabWidget, QStyle,
+    QDialog, QFormLayout, QLineEdit, QTabWidget, QStyle, QComboBox,
 )
 from .game import Game
 from .presentation import Sprites
@@ -93,6 +94,7 @@ class BoardView(QGraphicsView):
         self.setBackgroundBrush(QColor('#18221b'))
         self.setStyleSheet('border:1px solid #566451;')
         self.setMinimumSize(320, 240)
+        self.setMouseTracking(True)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -100,6 +102,22 @@ class BoardView(QGraphicsView):
 
     def mousePressEvent(self, event):
         self.click(self.mapToScene(event.pos()), event.button())
+
+    def mouseMoveEvent(self, event):
+        host = self.parent()
+        while host is not None and not hasattr(host, '_drag_move'):
+            host = host.parent()
+        if host is not None:
+            host._drag_move(self.mapToScene(event.pos()))
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        host = self.parent()
+        while host is not None and not hasattr(host, '_end_drag'):
+            host = host.parent()
+        if host is not None:
+            host._end_drag(self.mapToScene(event.pos()))
+        super().mouseReleaseEvent(event)
 
 
 class UnitToken(QGraphicsPixmapItem):
@@ -109,6 +127,10 @@ class UnitToken(QGraphicsPixmapItem):
         self.sprites = sprites
         self.store = store
         self.setZValue(10)
+        self.shadow = QGraphicsEllipseItem(-17, -6, 34, 12, self)
+        self.shadow.setBrush(QBrush(QColor(0, 0, 0, 105)))
+        self.shadow.setPen(QPen(Qt.NoPen))
+        self.shadow.setZValue(-3)
         self.ring = QGraphicsEllipseItem(-13, -6, 26, 12, self)
         self.ring.setZValue(-1)
         self.ring.setPen(QPen(QColor('#2584e9' if unit['owner'] == 0 else '#e33d54'), 2))
@@ -118,6 +140,12 @@ class UnitToken(QGraphicsPixmapItem):
         self.health = QGraphicsRectItem(-15, -31, 30, 4, self)
         self.health.setBrush(QBrush(QColor('#20b96d')))
         self.health.setPen(QPen(Qt.NoPen))
+        self.energy_bg = QGraphicsRectItem(-15, -25, 30, 2, self)
+        self.energy_bg.setBrush(QBrush(QColor('#27313b')))
+        self.energy_bg.setPen(QPen(Qt.NoPen))
+        self.energy = QGraphicsRectItem(-15, -25, 0, 2, self)
+        self.energy.setBrush(QBrush(QColor('#4ca7ef')))
+        self.energy.setPen(QPen(Qt.NoPen))
         self.update_unit(unit)
 
     def update_unit(self, unit):
@@ -133,14 +161,24 @@ class UnitToken(QGraphicsPixmapItem):
             self.setOffset(-pixmap.width()/2, -pixmap.height()/2)
         self.setPos(unit['x']*CELL, unit['y']*CELL)
         self.health.setRect(-15, -31, 30*max(0, unit['hp'])/max(1,unit['max_hp']), 4)
+        max_energy = max(1, unit.get('max_energy', 100))
+        self.energy.setRect(-15, -25, 30*max(0, unit.get('energy', 0))/max_energy, 2)
         self.health.setVisible(unit['alive'])
         self.health_bg.setVisible(unit['alive'])
+        self.energy_bg.setVisible(unit['alive'] and max_energy > 1)
+        self.energy.setVisible(unit['alive'] and max_energy > 1)
         self.ring.setVisible(unit['alive'])
-        death_age = unit.get('action_time', 0)
-        self.setOpacity(1 if unit['alive'] else max(0., 1-(death_age-1.5)/1.5))
+        self.shadow.setVisible(unit['alive'])
+        # RA2 death removes the renderable unit when the death animation starts;
+        # explosions are separate effect events. Never fade a dead tank into a ghost.
+        self.setOpacity(1 if unit['alive'] else 0)
         self.setZValue(10+unit['y']*.01 if unit['alive'] else 1)
-        self.setToolTip(f"{self.store.heroes[self.unit_id]['name']}\n"
-                        f"{round(unit['hp'])} / {round(unit['max_hp'])}")
+        info = self.store.heroes[self.unit_id]
+        self.setToolTip(f"{info['name']}\n"
+                        f"费用 {info.get('cost', 0)} · {info.get('faction', 'neutral')} / {info.get('role', 'infantry')}\n"
+                        f"生命 {round(unit['hp'])} / {round(unit['max_hp'])}\n"
+                        f"能量 {round(unit.get('energy', 0))} / {round(unit.get('max_energy', 100))}\n"
+                        f"技能 {unit.get('ability') or info.get('ability') or '普通攻击'}")
 
 
 class DesktopWindow(QMainWindow):
@@ -152,6 +190,7 @@ class DesktopWindow(QMainWindow):
         self.audio = BattleAudio(store, self)
         self.pending = None
         self.tokens = {}
+        self.scout_tokens = {}
         self.effects = []
         self.flight_tokens = {}
         self._last_event = 0
@@ -160,6 +199,8 @@ class DesktopWindow(QMainWindow):
         self._cards_signature = None
         self._revealed_round = None
         self.remote = None
+        self._drag_uid = None
+        self._drag_items = []
         self.setWindowTitle('WAW 自走棋')
         self.setFont(QFont('Microsoft YaHei UI', 10))
         self.resize(1160, 960)
@@ -204,6 +245,11 @@ class DesktopWindow(QMainWindow):
         top.addWidget(self.sound_btn)
         self.connection = QLabel(central)
         top.addWidget(self.connection)
+        top.addWidget(QLabel('军备国家'))
+        self.country_box = QComboBox(central)
+        self.country_box.addItems(self.game.country_options(0))
+        self.country_box.currentTextChanged.connect(self._choose_country)
+        top.addWidget(self.country_box)
         self.network_btn = QPushButton('联机房间', central)
         self.network_btn.clicked.connect(self._lobby)
         top.addWidget(self.network_btn)
@@ -227,6 +273,19 @@ class DesktopWindow(QMainWindow):
         self.draft_status = QLabel(central)
         bar.addWidget(self.draft_status)
         bar.addStretch()
+        self.refresh_btn = QPushButton('刷新商店（200）', central)
+        self.refresh_btn.clicked.connect(self._refresh_shop)
+        bar.addWidget(self.refresh_btn)
+        self.lock_btn = QPushButton('锁定商店', central)
+        self.lock_btn.setCheckable(True)
+        self.lock_btn.toggled.connect(self._lock_shop)
+        bar.addWidget(self.lock_btn)
+        self.xp_btn = QPushButton('购买经验（400）', central)
+        self.xp_btn.clicked.connect(self._buy_xp)
+        bar.addWidget(self.xp_btn)
+        self.tactic_btn = QPushButton('空袭', central)
+        self.tactic_btn.clicked.connect(lambda: self._use_tactic('airstrike'))
+        bar.addWidget(self.tactic_btn)
         self.start_btn = QPushButton('准备就绪', central)
         self.start_btn.clicked.connect(self._start)
         bar.addWidget(self.start_btn)
@@ -239,6 +298,9 @@ class DesktopWindow(QMainWindow):
         root.addLayout(bar)
         self.library_title = QLabel('我的牌库 · 0', central)
         root.addWidget(self.library_title)
+        self.battle_stats = QLabel('', central)
+        self.battle_stats.setWordWrap(True)
+        root.addWidget(self.battle_stats)
         self.cards_host = QWidget(central)
         self.cards = QGridLayout(self.cards_host)
         self.cards.setAlignment(Qt.AlignTop | Qt.AlignLeft)
@@ -267,11 +329,68 @@ class DesktopWindow(QMainWindow):
                                    QPen(QColor(225, 237, 192, 35)), QBrush(color))
         self.scene.addLine(12*CELL,0,12*CELL,16*CELL,QPen(QColor('#98a8a1'),2))
 
+    def _begin_drag(self, uid, global_pos=None):
+        if self.phase != 'preparation' or not uid or self.remote:
+            return
+        self._drag_uid = uid
+        self._drag_start = (self.view.mapFromGlobal(global_pos) if global_pos is not None
+                            else self.view.mapFromScene(QPointF(0, 0)))
+        self._drag_start = self.view.mapToScene(self._drag_start)
+        self._drag_items = []
+        line = QGraphicsLineItem()
+        line.setPen(QPen(QColor(255, 220, 125, 190), 4, Qt.DashLine))
+        line.setZValue(80)
+        arrow = QGraphicsPolygonItem()
+        arrow.setBrush(QBrush(QColor(255, 220, 125, 190)))
+        arrow.setPen(QPen(Qt.NoPen))
+        arrow.setZValue(81)
+        ghost = QGraphicsPixmapItem()
+        image = self.sprites.image(uid, 'ready', 2, 0, 0)
+        if image is None:
+            image = self.store.cameo_qimage(uid)
+        if image is not None:
+            pixmap = QPixmap.fromImage(image)
+            ghost.setPixmap(pixmap)
+            ghost.setOffset(-pixmap.width()/2, -pixmap.height()/2)
+        ghost.setOpacity(.42)
+        ghost.setZValue(82)
+        self.scene.addItem(line); self.scene.addItem(arrow); self.scene.addItem(ghost)
+        self._drag_items = [line, arrow, ghost]
+
+    def _drag_move(self, pos):
+        if not self._drag_uid or not self._drag_items:
+            return
+        start = self._drag_start
+        line, arrow, ghost = self._drag_items
+        line.setLine(start.x(), start.y(), pos.x(), pos.y())
+        target = QPointF((int(pos.x()//CELL)+.5)*CELL, (int(pos.y()//CELL)+.5)*CELL)
+        ghost.setPos(target)
+        dx, dy = target.x()-start.x(), target.y()-start.y()
+        length = max(1., math.hypot(dx, dy))
+        ux, uy = dx/length, dy/length
+        px, py = -uy, ux
+        tip = target - QPointF(ux*14, uy*14)
+        base = tip - QPointF(ux*16, uy*16)
+        arrow.setPolygon([tip, base + QPointF(px*7, py*7), base - QPointF(px*7, py*7)])
+
+    def _end_drag(self, pos):
+        if not self._drag_uid:
+            return
+        uid = self._drag_uid
+        for item in self._drag_items:
+            self.scene.removeItem(item)
+        self._drag_items = []
+        self._drag_uid = None
+        if 0 <= pos.x() < 12*CELL and 0 <= pos.y() < 16*CELL:
+            self.pending = uid
+            self._board_click(pos, Qt.LeftButton)
+
     def _refresh_cards(self):
         signature = (self.game.round,
                      tuple((offer['id'], offer['unit_id'], offer['purchased'])
                            for offer in self.game.shop[0]),
-                     tuple(sorted(self.game.library[0].items())))
+                     tuple(sorted(self.game.library[0].items())),
+                     tuple(sorted(getattr(self.game, 'stars', {0: {}}).get(0, {}).items())))
         if signature == self._cards_signature:
             return
         self._cards_signature = signature
@@ -288,9 +407,13 @@ class DesktopWindow(QMainWindow):
             info = self.store.heroes[uid]
             image = self.store.cameo_qimage(uid)
             button = UnitCard(info, image, caption, parent)
-            button.setToolTip(f"{info['name']} · {info['cost']}\n"
-                              f"生命 {info['hp']}  伤害 {info['damage']}\n"
-                              f"射程 {info['range']}  攻击间隔 {info['cooldown']:.2f}s")
+            button.setToolTip(f"{info['name']} · 原版 Cost {info.get('cost', 0)}\n"
+                              f"原版 Strength {info.get('ini_strength', info.get('hp'))} · "
+                              f"Speed {info.get('ini_speed', info.get('speed'))}\n"
+                              f"Armor {info.get('ini_armor', info.get('armor', ''))} · "
+                              f"Primary {info.get('ini_primary', '')}\n"
+                              f"战斗基础生命 {info['hp']} · 伤害 {info['damage']}\n"
+                              f"射程 {info['range']} · 攻击间隔 {info['cooldown']:.2f}s")
             return button
 
         for index, offer in enumerate(self.game.shop[0]):
@@ -303,7 +426,8 @@ class DesktopWindow(QMainWindow):
                 button.reveal(index*85)
             self.shop_buttons[offer['id']] = button
         for index, (uid, count) in enumerate(self.game.library[0].items()):
-            button = make_button(uid, f'× {count}', self.cards_host)
+            stars = getattr(self.game, 'stars', {0: {}}).get(0, {}).get(uid, 1)
+            button = make_button(uid, f'{"★" * stars}  × {count}', self.cards_host)
             button.setCheckable(True)
             button.clicked.connect(lambda _, unit_id=uid: self._pick(unit_id))
             self.cards.addWidget(button, index//10, index%10)
@@ -328,6 +452,45 @@ class DesktopWindow(QMainWindow):
         except ValueError as exc:
             self.status.setText(self._error(exc))
 
+    def _choose_country(self, country):
+        if not country or not hasattr(self, 'game'):
+            return
+        try:
+            self.game.choose_country(0, country)
+            self._cards_signature = None
+            self._render()
+        except ValueError as exc:
+            self.status.setText(self._error(exc))
+
+    def _refresh_shop(self):
+        try:
+            self.game.refresh(0)
+            self._cards_signature = None
+            self._render()
+        except ValueError as exc:
+            self.status.setText(self._error(exc))
+
+    def _lock_shop(self, locked):
+        try:
+            self.game.lock_shop(0, locked)
+            self._render()
+        except ValueError as exc:
+            self.status.setText(self._error(exc))
+
+    def _buy_xp(self):
+        try:
+            self.game.buy_xp(0)
+            self._render()
+        except ValueError as exc:
+            self.status.setText(self._error(exc))
+
+    def _use_tactic(self, tactic):
+        try:
+            self.game.use_tactic(0, tactic)
+            self._render()
+        except ValueError as exc:
+            self.status.setText(self._error(exc))
+
     def _pick(self, uid):
         if self.phase != 'preparation' or self.game.ready[0]:
             return
@@ -335,6 +498,16 @@ class DesktopWindow(QMainWindow):
         for key, button in self.card_buttons.items():
             button.setChecked(key == uid)
         self._render()
+
+    def _sell_card(self, uid):
+        if uid not in self.game.library.get(0, {}):
+            return
+        try:
+            self.game.sell(0, uid)
+            self._cards_signature = None
+            self._render()
+        except ValueError as exc:
+            self.status.setText(self._error(exc))
 
     def _lobby(self):
         dialog = QDialog(self)
@@ -510,6 +683,21 @@ class DesktopWindow(QMainWindow):
                 self.scene.addItem(item)
                 self.tokens[unit['uid']] = item
             self.tokens[unit['uid']].update_unit(unit)
+        scout = snapshot.get('scout', []) if snapshot['phase'] == 'preparation' else []
+        scout_ids = {unit['uid'] for unit in scout}
+        for key in list(self.scout_tokens):
+            if key[6:] not in scout_ids:
+                self.scene.removeItem(self.scout_tokens.pop(key))
+        for unit in scout:
+            key = 'scout:'+unit['uid']
+            if key not in self.scout_tokens:
+                item = UnitToken(unit, self.sprites, self.store)
+                item.setOpacity(.24)
+                item.setZValue(5)
+                self.scene.addItem(item)
+                self.scout_tokens[key] = item
+            self.scout_tokens[key].update_unit(unit)
+            self.scout_tokens[key].setOpacity(.24)
         for effect, created in list(self.effects):
             self.effects.remove((effect, created))
             age = time.monotonic()-created
@@ -527,6 +715,19 @@ class DesktopWindow(QMainWindow):
                 self.scene.addItem(effect)
                 effect.advance_effect(0)
                 self.effects.append((effect, time.monotonic()))
+            elif event['type'] == 'death':
+                # RA2 removes the unit immediately and renders a separate death
+                # animation.  Keep this independent from the unit sprite so a
+                # vehicle never fades into a ghost frame.
+                kind = self.store.heroes.get(event.get('unit_id'), {}).get('kind', 'infantry')
+                names = (['vehdeath', 'vehdeath2', 'vehdeath3', 'vehdeath4', 'vehdeath5']
+                         if kind == 'vehicle' else ['infdeath', 'infdeath2', 'infdeath3'])
+                death_event = dict(event, type='impact', tx=event['x'], ty=event['y'],
+                                   damage=100, weapon={'explosion': names})
+                effect = WeaponEffect(death_event, self.sprites)
+                self.scene.addItem(effect)
+                effect.advance_effect(0)
+                self.effects.append((effect, time.monotonic()))
         phase = snapshot['phase']
         labels = {'waiting':'等待对手', 'preparation':'布阵', 'combat':'交战', 'results':'回合结算', 'finished':'对局结束'}
         remaining = math.ceil(snapshot['remaining'])
@@ -534,11 +735,30 @@ class DesktopWindow(QMainWindow):
         if phase in ('results', 'finished'):
             winner = snapshot['winner'] if phase == 'finished' else snapshot['battle']['winner']
             detail = '平局' if winner is None else '胜利' if winner == 0 else '失败'
+        hp = snapshot.get('base_hp', {0: 40, 1: 40})
         self.status.setText(f"第 {snapshot['round']} / {self.game.max_rounds} 回合 · "
+                            f"基地 {hp.get(0, hp.get('0', 40))} : {hp.get(1, hp.get('1', 40))} · "
                             f"{snapshot['scores'][0]} : {snapshot['scores'][1]} · {labels[phase]} {detail}")
         selected = ' · '+self.store.heroes[self.pending]['name'].split('\n')[0] if self.pending else ''
         self.draft_status.setText(f"上场 {len(self.game.rosters[0])}/{self.game.budget} · "
                                   f"金币 {self.game.gold[0]}{selected}")
+        rows = []
+        for uid, row in getattr(self.game, 'stats', {0: {}}).get(0, {}).items():
+            name = self.store.heroes.get(uid, {}).get('name', uid).split('\n')[0]
+            rows.append(f"{name}: 伤害 {round(row.get('damage', 0))} · 攻击 {row.get('attacks', 0)} · 阵亡 {row.get('deaths', 0)}")
+        self.battle_stats.setText('本回合统计：' + ' | '.join(rows) if rows else '')
+        faction_counts = {}
+        role_counts = {}
+        for uid in self.game.rosters.get(0, []):
+            info = self.store.heroes.get(uid, {})
+            faction = info.get('faction', 'neutral')
+            role = info.get('role', 'infantry')
+            faction_counts[faction] = faction_counts.get(faction, 0) + 1
+            role_counts[role] = role_counts.get(role, 0) + 1
+        traits = [f'{key} ×{value}' for key, value in sorted(faction_counts.items()) if value >= 2]
+        traits.extend(f'{key} ×{value}' for key, value in sorted(role_counts.items()) if value >= 2)
+        if traits:
+            self.draft_status.setText(self.draft_status.text() + ' · 羁绊: ' + ' / '.join(traits))
         editable = phase == 'preparation' and not self.game.ready[0]
         if self.remote and not self.remote.online:
             editable = False
@@ -550,6 +770,14 @@ class DesktopWindow(QMainWindow):
                 editable and not offer['purchased']
                 and self.store.heroes[offer['unit_id']]['cost'] <= self.game.gold[0])
         self.start_btn.setEnabled(phase == 'preparation' and (not self.remote or self.remote.online))
+        self.refresh_btn.setEnabled(editable and (not self.remote or self.remote.online))
+        self.xp_btn.setEnabled(editable and (not self.remote or self.remote.online))
+        self.lock_btn.setEnabled(editable and (not self.remote or self.remote.online))
+        self.lock_btn.blockSignals(True)
+        self.lock_btn.setChecked(getattr(self.game, 'shop_locked', {0: False}).get(0, False))
+        self.lock_btn.blockSignals(False)
+        self.tactic_btn.setEnabled(phase == 'combat' and (not self.remote or self.remote.online)
+                                  and getattr(self.game, 'tactics', {0: 0}).get(0, 0) > 0)
         self.start_btn.setText('取消准备' if self.game.ready[0] else '准备就绪')
         self.clear_btn.setEnabled(editable)
 

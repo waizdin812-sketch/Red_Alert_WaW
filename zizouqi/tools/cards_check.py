@@ -17,7 +17,7 @@ def main():
     assert any(0 < card.progress < 1 for card in window.shop_buttons.values())
     assert window.grab().save(str(folder/'cards-reveal.png'))
     QTest.qWait(1600)
-    assert len(window.shop_buttons) == 10
+    assert len(window.shop_buttons) == 5
     assert all(card.progress == 1 for card in window.shop_buttons.values())
     offer = next(item for item in window.game.shop[0]
                  if window.shop_buttons[item['id']].isEnabled())

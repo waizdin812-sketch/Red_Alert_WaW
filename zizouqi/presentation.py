@@ -11,8 +11,12 @@ class Sprites:
         self.store = store
         self.sheets = {}
         self.images = OrderedDict()
+        # Keep the voxel palette separate from cameo/infantry palettes.  The
+        # vehicle renderer consumes unittem.pal; cameo.pal is only for cards.
         raw = store.read('unittem.pal')
         self.palette = [(value & 63) << 2 for value in raw] if raw else None
+        cameo_raw = store.read('cameo.pal')
+        self.cameo_palette = [(value & 63) << 2 for value in cameo_raw] if cameo_raw else None
 
     def sheet(self, unit_id):
         if unit_id not in self.sheets:
@@ -140,6 +144,8 @@ class Sprites:
             return None
         palette_name = art.get('custompalette', 'anim' if not projectile else 'unittem')
         raw = self.store.read(palette_name+'.pal') or self.store.read('unittem.pal')
+        if not raw or len(raw) < 768:
+            return None
         colors = [0] + [qRgba(*[(v & 63)<<2 for v in raw[i*3:i*3+3]], 255) for i in range(1,256)]
         indexed = QImage(frame['pixels'], frame['width'], frame['height'], frame['width'], QImage.Format_Indexed8)
         indexed.setColorTable(colors)

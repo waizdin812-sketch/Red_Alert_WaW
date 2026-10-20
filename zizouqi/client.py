@@ -120,9 +120,24 @@ class RemoteGame:
         self.rosters = {0: [], 1: []}
         self.library = {0: {}, 1: {}}
         self.shop = {0: [], 1: []}
+        self.base_hp = {0: 40, 1: 40}
+        self.streak = {0: 0, 1: 0}
+        self.level = {0: 1, 1: 1}
+        self.xp = {0: 0, 1: 0}
+        self.shop_locked = {0: False, 1: False}
+        self.tactics = {0: 1, 1: 1}
+        self.stats = {0: {}, 1: {}}
+        self.scout = []
+        self.stars = {0: {}, 1: {}}
         self.state = dict(phase='waiting', round=1, scores={0:0,1:0}, winner=None,
                           remaining=0, gold=self.gold, ready=self.ready,
                           library=self.library, shop=self.shop,
+                          base_hp=self.base_hp, streak=self.streak, level=self.level,
+                          xp=self.xp, shop_locked=self.shop_locked,
+                          tactics=self.tactics,
+                          stats=self.stats,
+                          scout=self.scout,
+                          stars=self.stars,
                           battle=dict(time=0, done=False, winner=None, units=[], events=[]))
         client.changed.connect(self.update)
 
@@ -131,7 +146,8 @@ class RemoteGame:
             return
         state = copy.deepcopy(self.client.state)
         slot = self.client.slot
-        for name in ('scores', 'gold', 'ready', 'shop', 'library'):
+        for name in ('scores', 'gold', 'ready', 'shop', 'library', 'base_hp', 'streak',
+                     'level', 'xp', 'shop_locked', 'tactics', 'stats', 'stars'):
             state[name] = {0: state[name][str(slot)], 1: state[name][str(1-slot)]}
         for container in (state, state['battle']):
             if container['winner'] is not None:
@@ -145,6 +161,13 @@ class RemoteGame:
                 for angle in ('body_angle', 'turret_angle'):
                     if unit.get(angle) is not None:
                         unit[angle] = (unit[angle]+32768) % 65536
+        scout = state.get('scout', [])
+        for unit in scout:
+            unit['owner'] = 0 if unit['owner'] == slot else 1
+            if slot == 1:
+                unit['x'], unit['y'] = 24-unit['x'], 16-unit['y']
+                unit['facing'] = (unit.get('facing', 0)+4) % 8
+        state['scout'] = scout
         if slot == 1:
             for shot in state['battle'].get('projectiles', []):
                 x, y, z = shot['position']
@@ -161,7 +184,8 @@ class RemoteGame:
                         x, y, z = event['muzzle']
                         event['muzzle'] = (24*256-x, 16*256-y, z)
         self.state = state
-        for name in ('phase', 'round', 'remaining', 'ready', 'gold', 'shop', 'library'):
+        for name in ('phase', 'round', 'remaining', 'ready', 'gold', 'shop', 'library',
+                     'base_hp', 'streak', 'level', 'xp', 'shop_locked', 'tactics', 'stats', 'stars'):
             setattr(self, name, state[name])
         self.rosters = {owner: [unit['unit_id'] for unit in state['battle']['units']
                                 if unit['owner'] == owner] for owner in (0, 1)}
@@ -176,6 +200,24 @@ class RemoteGame:
 
     def buy(self, owner, offer_id):
         self.client.command('buy', offer_id=offer_id)
+
+    def refresh(self, owner):
+        self.client.command('refresh')
+
+    def lock_shop(self, owner, locked=True):
+        self.client.command('lock', locked=locked)
+
+    def sell(self, owner, unit_id):
+        self.client.command('sell', unit_id=unit_id)
+
+    def buy_xp(self, owner):
+        self.client.command('xp')
+
+    def use_tactic(self, owner, tactic, uid=None):
+        self.client.command('tactic', tactic=tactic, uid=uid)
+
+    def choose_country(self, owner, country):
+        self.client.command('country', country=country)
 
     def withdraw(self, owner, uid):
         self.client.command('withdraw', uid=uid)

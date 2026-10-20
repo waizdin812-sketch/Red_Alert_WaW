@@ -85,7 +85,7 @@ def main():
         until(lambda: b.online and first.phase == second.phase == 'preparation')
         assert a.slot == 0 and b.slot == 1
         assert not first.game.library[0] and not second.game.library[0]
-        assert len(first.shop_buttons) == len(second.shop_buttons) == 10
+        assert len(first.shop_buttons) == len(second.shop_buttons) == 5
         first._buy(first.game.shop[0][0]['id'])
         second._buy(second.game.shop[0][0]['id'])
         until(lambda: first.game.library[0].get(unit_id) == second.game.library[0].get(unit_id) == 1)
@@ -136,9 +136,11 @@ def main():
         first.grab().save('zizouqi/evidence/network-result'+suffix+'.png')
         until(lambda: first.game.round == second.game.round == 2)
         assert first.phase == second.phase == 'preparation'
-        assert first.game.gold[0] == 12500-store.heroes[unit_id]['cost']+(2500 if winner == 0 else 0)
+        expected = 12500-store.heroes[unit_id]['cost']+(2500 if winner == 0 else 0)
+        expected += 500 + min(expected // 1000, 3) * 100
+        assert first.game.gold[0] == expected
         assert first.game.library[0] == second.game.library[0] == {unit_id: 1}
-        assert len(first.game.shop[0]) == 10
+        assert len(first.game.shop[0]) == 5
         assert not failures, failures
         print(f'two Qt clients ({unit_id}): create/join, private deployment, resume, combat and next round passed')
     finally:

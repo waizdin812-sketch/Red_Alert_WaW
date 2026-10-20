@@ -28,7 +28,10 @@ def manifest(store):
         data = store.read(name)
         digest.update(name.encode('utf-8') + b'\0')
         digest.update(hashlib.sha256(data if data is not None else b'<missing>').digest())
-    return dict(ruleset=RULESET, digest=digest.hexdigest(), heroes=store.heroes)
+    return dict(ruleset=RULESET, digest=digest.hexdigest(), heroes=store.heroes,
+                rules={'countries': dict(store.rules.get('countries', {})),
+                       'owners': {uid: store.unit(uid).get('owner', '')
+                                  for uid in store.heroes}})
 
 
 class Catalog:
@@ -36,7 +39,14 @@ class Catalog:
         if data.get('ruleset') != RULESET or not data.get('heroes') or not data.get('digest'):
             raise ValueError('incompatible server catalog')
         self.heroes = data['heroes']
+        self.rules = data.get('rules', {})
+        if not self.rules:
+            self.rules = {'countries': {'0': 'americans'}}
+        self._owners = self.rules.get('owners', {})
         self.digest = data['digest']
+
+    def unit(self, uid):
+        return {'owner': self._owners.get(uid, self.heroes.get(uid, {}).get('ini_owner', ''))}
 
     @classmethod
     def load(cls, path):

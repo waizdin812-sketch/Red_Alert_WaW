@@ -104,3 +104,25 @@ def test_shop_is_distinct_and_has_affordable_offer(store):
     game = Game(store, gold=1000)
     assert len({offer['unit_id'] for offer in game.shop[0]}) == 10
     assert any(store.heroes[o['unit_id']]['cost'] <= 1000 for o in game.shop[0])
+
+def test_country_selection_filters_owner_and_locks_one_round(store):
+    store.rules = {
+        'countries': {'0': 'red', '1': 'blue'},
+        'red': {}, 'blue': {},
+        'a': {'owner': 'red'}, 'b': {'owner': 'blue'},
+    }
+    store.heroes = {
+        'a': {'cost': 1, 'hp': 100, 'speed': 1, 'damage': 1, 'range': 3, 'cooldown': 1},
+        'b': {'cost': 1, 'hp': 100, 'speed': 1, 'damage': 1, 'range': 3, 'cooldown': 1},
+    }
+    game = Game(store, gold=10)
+    game.choose_country(0, 'blue')
+    assert all(item['unit_id'] == 'b' for item in game.shop[0])
+    game.round = 2
+    game._prepare()
+    try:
+        game.choose_country(0, 'red')
+    except ValueError as exc:
+        assert str(exc) == 'country can be changed every two rounds'
+    else:
+        raise AssertionError('country changed before the two-round boundary')

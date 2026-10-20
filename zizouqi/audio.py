@@ -5,7 +5,10 @@ from pathlib import Path
 from random import Random
 
 from PyQt5.QtCore import QObject, QTemporaryDir, QUrl
-from PyQt5.QtMultimedia import QSoundEffect
+try:
+    from PyQt5.QtMultimedia import QSoundEffect
+except ImportError:  # Optional desktop backend; simulation/tests still work headlessly.
+    QSoundEffect = None
 
 from launcher_lib.utils.tech_tree_audio import GameAudioLibrary
 from .weapons import number
@@ -23,7 +26,7 @@ class BattleAudio(QObject):
         self.muted = False
 
     def play(self, event_name):
-        if self.muted or not event_name:
+        if self.muted or not event_name or QSoundEffect is None:
             return
         try:
             if self.library is None:

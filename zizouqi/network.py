@@ -165,6 +165,18 @@ class Server:
                             raise ValueError('stale round or phase')
                         if kind == 'buy':
                             room.game.buy(slot, message.get('offer_id'))
+                        elif kind == 'refresh':
+                            room.game.refresh(slot)
+                        elif kind == 'lock':
+                            room.game.lock_shop(slot, message.get('locked', True))
+                        elif kind == 'sell':
+                            room.game.sell(slot, message.get('unit_id'))
+                        elif kind == 'xp':
+                            room.game.buy_xp(slot)
+                        elif kind == 'tactic':
+                            room.game.use_tactic(slot, message.get('tactic'), message.get('uid'))
+                        elif kind == 'country':
+                            room.game.choose_country(slot, message.get('country'))
                         elif kind == 'deploy':
                             room.game.deploy(slot, message.get('unit_id'),
                                              message.get('x'), message.get('y'))

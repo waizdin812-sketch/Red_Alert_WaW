@@ -40,6 +40,7 @@ class Unit:
     weapon_index: int = None
     weapons: list = None
     armor: str = 'none'
+    role: str = 'infantry'
     windup: dict = None
     burst_index: int = 0
     burst_weapon: str = ''
@@ -49,6 +50,17 @@ class Unit:
     gattling: dict = None
     gattling_value: int = 0
     gattling_stage: int = 0
+    energy: float = 0.
+    max_energy: float = 100.
+    ability: str = ''
+    shield: float = 0.
+    ini_strength: float = None
+    ini_speed: float = None
+    ini_damage: float = None
+    ini_range: float = None
+    ini_rof: float = None
+    sim_speed_multiplier: float = 1.
+    threat: int = 1
     _gattling_frames: float = 0.
     _was_moving: bool = False
     _waypoint: tuple = None
@@ -91,8 +103,16 @@ class Battle:
     def _target(self, unit):
         enemies = [other for other in self.units if other.alive and other.owner != unit.owner
                    and (unit.weapons is None or self._weapon(unit, other) is not None)]
-        return min(enemies, key=lambda other: (hypot(other.x-unit.x, other.y-unit.y),
-                                               other.uid), default=None)
+        if not enemies:
+            return None
+        if unit.role == 'assault':
+            backline = 13.5 if unit.owner == 0 else 2.5
+            return min(enemies, key=lambda other: (abs(other.y-backline),
+                                                   hypot(other.x-unit.x, other.y-unit.y), other.uid))
+        if unit.role == 'firepower':
+            return min(enemies, key=lambda other: (other.hp / max(1, other.max_hp),
+                                                   hypot(other.x-unit.x, other.y-unit.y), other.uid))
+        return min(enemies, key=lambda other: (hypot(other.x-unit.x, other.y-unit.y), other.uid))
 
     @staticmethod
     def _weapon(unit, target):
@@ -324,6 +344,7 @@ class Battle:
                             ballistic=flight is not None,
                             facing=unit.turret_facing if unit.turret else unit.facing,
                             burst_index=shot_index)
+                unit.energy = min(unit.max_energy, unit.energy + 20)
                 shot = dict(self.events[-1], impact=self.time+travel)
                 if flight is not None:
                     shot['_flight'] = flight
@@ -335,7 +356,36 @@ class Battle:
                     self._event('impact', x=target.x, y=target.y, tx=target.x,
                                 ty=target.y, weapon=weapon)
         for target, damage in hits:
-            target.hp = min(target.max_hp, max(0., target.hp-damage))
+            absorbed = min(target.shield, damage)
+            target.shield -= absorbed
+            target.hp = min(target.max_hp, max(0., target.hp-(damage-absorbed)))
+        # A deliberately small first-version ability vocabulary keeps combat
+        # readable while allowing rules/art data to provide the unit identity.
+        for unit in alive:
+            if unit.energy < unit.max_energy or not unit.ability:
+                continue
+            unit.energy = 0.
+            if unit.ability == 'repair':
+                ally = min((u for u in self.units if u.alive and u.owner == unit.owner),
+                           key=lambda u: (u.hp/u.max_hp, u.uid), default=None)
+                if ally is not None:
+                    ally.hp = min(ally.max_hp, ally.hp + ally.max_hp*.25)
+                    self._event('ability', source=unit.uid, target=ally.uid,
+                                ability=unit.ability, amount=ally.max_hp*.25,
+                                x=ally.x, y=ally.y)
+            elif unit.ability == 'shield':
+                unit.shield = max(unit.shield, unit.max_hp*.25)
+                self._event('ability', source=unit.uid, ability=unit.ability,
+                            amount=unit.shield, x=unit.x, y=unit.y)
+            elif unit.ability == 'volley':
+                target = targets.get(unit.uid)
+                if target is not None and target.alive:
+                    for victim in self.units:
+                        if victim.alive and victim.owner != unit.owner and hypot(victim.x-target.x, victim.y-target.y) <= 1.5:
+                            victim.hp = max(0., victim.hp-unit.damage*.5)
+                    self._event('ability', source=unit.uid, target=target.uid,
+                                ability=unit.ability, amount=unit.damage*.5,
+                                x=target.x, y=target.y)
         for unit in alive:
             if unit.hp <= 0:
                 unit.alive = False
@@ -357,7 +407,7 @@ class Battle:
             self.done = True
             self.winner = next(iter(owners), None)
             self.reason = 'elimination'
-        elif self.time >= 120:
+        elif self.time >= 35:
             self.done = True
             self.reason = 'timeout'
 

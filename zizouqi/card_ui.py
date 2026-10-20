@@ -85,6 +85,23 @@ class UnitCard(QToolButton):
             p.drawRoundedRect(rect, 5, 5)
         p.end()
 
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            host = self.parent()
+            while host is not None and not hasattr(host, '_begin_drag'):
+                host = host.parent()
+            if host is not None:
+                host._begin_drag(self.info.get('ID'), self.mapToGlobal(self.rect().center()))
+        elif event.button() == Qt.RightButton:
+            host = self.parent()
+            while host is not None and not hasattr(host, '_sell_card'):
+                host = host.parent()
+            if host is not None:
+                host._sell_card(self.info.get('ID'))
+                event.accept()
+                return
+        super().mousePressEvent(event)
+
 
 def grass_background(store, width, height):
     """Decode the base 60x30 TMP diamond; extra imagery/Z planes are unused."""

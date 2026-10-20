@@ -8,9 +8,9 @@ from launcher_lib.utils.formats.csf import parse_csf
 ROOT = (Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False)
         else Path(__file__).resolve().parents[1])
 # Names observed in gamemd_359.exe strings; full load order remains evidence-driven.
-NESTED = ('localmd.mix','local.mix','conqmd.mix','conquer.mix',
-          'cameomd.mix','cameo.mix','cachemd.mix','cache.mix',
-          'generic.mix','genermd.mix','isogen.mix','isogenmd.mix','isotemp.mix','isotempmd.mix','tem.mix','theater.mix','theatermd.mix','ntrlmd.mix','neutral.mix')
+NESTED = ('localmd.mix','local.mix','conqmd.mix','conquer.mix','cachemd.mix','cache.mix',
+          'cameomd.mix','cameo.mix',
+            'generic.mix','genermd.mix','isogen.mix','isogenmd.mix','isotemp.mix','isotempmd.mix','tem.mix','theater.mix','theatermd.mix','ntrlmd.mix','neutral.mix','ecomix.mix','ecomd.mix')
 
 class AssetStore:
     def __init__(self, game_dir=ROOT, load_rules=True):
@@ -40,13 +40,19 @@ class AssetStore:
                 self.palette = load_palette(pal_data[:768])
             for uid in self.rules.get('infantrytypes',{}).values():
                 info=self.unit(uid)
-                if info.get('armor')=='heroinf':
+                if info.get('techlevel', '1') != '-1' and info.get('owner'):
                     art=self.art.get(info.get('image',uid),{})
                     card = {'ID':uid,'name':self.name(uid),'cameo':art.get('cameo','')}
                     weapon = self.rules.get((info.get('primary') or '').lower(), {})
                     card['hp'] = int(self._num(info.get('strength'), 100, 1))
-                    card['cost'] = int(self._num(info.get('cost'), 1000, 0))
+                    card['ini_cost'] = self._num(info.get('cost'), 1000, 0)
+                    card['cost'] = int(card['ini_cost'])
                     card['speed'] = self._num(info.get('speed'), 5, 0, 100)
+                    card['ini_strength'] = info.get('strength')
+                    card['ini_speed'] = info.get('speed')
+                    card['ini_primary'] = info.get('primary', '')
+                    card['ini_armor'] = info.get('armor', '')
+                    card['ini_owner'] = info.get('owner', '')
                     card['damage'] = self._num(weapon.get('damage'), 10, 0)
                     card['range'] = self._num(weapon.get('range'), 3, 0.5, 30)
                     card['cooldown'] = max(0.1, self._num(weapon.get('rof'), 10, 0) / 60.0)
@@ -57,8 +63,7 @@ class AssetStore:
                 weapon = self.rules.get(info.get('primary', ''), {})
                 if (weapon and info.get('naval') != 'yes'
                         and info.get('locomotor') != '{4a582746-9839-11d1-b709-00a024ddafd1}'
-                        and self.art.get(image, {}).get('voxel') == 'yes'
-                        and self.read(image + '.vxl')):
+                        and self.art.get(image, {}).get('voxel') == 'yes'):
                     self.heroes[uid] = dict(ID=uid, name=self.name(uid),
                         cameo=self.art.get(image, {}).get('cameo', ''), kind='vehicle',
                         hp=int(self._num(info.get('strength'), 100, 1)),
@@ -67,12 +72,35 @@ class AssetStore:
                         damage=self._num(weapon.get('damage'), 10),
                         range=self._num(weapon.get('range'), 3, .5, 30),
                         cooldown=max(.1, self._num(weapon.get('rof'), 60)/60))
+                    self.heroes[uid]['ini_strength'] = info.get('strength')
+                    self.heroes[uid]['ini_cost'] = self._num(info.get('cost'), 1000, 0)
+                    self.heroes[uid]['ini_speed'] = info.get('speed')
+                    self.heroes[uid]['ini_primary'] = info.get('primary', '')
+                    self.heroes[uid]['ini_armor'] = info.get('armor', '')
+                    self.heroes[uid]['ini_owner'] = info.get('owner', '')
             for uid, card in self.heroes.items():
                 from .weapons import compile_weapons, compile_gattling
+                unit_image = self.unit(uid).get('image', uid)
                 card['gattling'] = compile_gattling(self.unit(uid))
                 card['weapon_index'] = (0 if self._num(self.unit(uid).get('turretcount'), 0) > 0
                                         and not card['gattling'] else None)
                 card['armor'] = self.unit(uid).get('armor', 'none')
+                card.setdefault('kind', 'infantry')
+                owners = self.unit(uid).get('owner', '')
+                card['faction'] = str(owners).split(',')[0].strip().lower() if owners else 'neutral'
+                primary = (self.unit(uid).get('primary') or '').lower()
+                role_name = str(uid).lower()
+                card['role'] = ('support' if any(token in role_name for token in
+                                               ('engineer', 'repairman', 'medic', 'hosp')) else
+                                'assault' if any(token in role_name for token in
+                                                ('dog', 'terror', 'tany', 'spy', 'ninja', 'jumpjet')) else
+                                'armor' if card['kind'] == 'vehicle' else
+                                'support' if any(token in primary for token in ('repair', 'heal')) else
+                                'firepower' if any(token in primary for token in ('tesla', 'prism', 'rocket', 'v3')) else
+                                'infantry')
+                card['ability'] = ('shield' if card['role'] == 'armor' else
+                                   'volley' if card['role'] == 'firepower' else
+                                   'repair' if card['role'] == 'support' else '')
                 card.setdefault('kind', 'infantry')
                 card['turret'] = (card['kind'] == 'vehicle' and
                                   self.unit(uid).get('turret', '') in ('yes', 'true', '1'))
@@ -82,6 +110,13 @@ class AssetStore:
                     turret_rot = int(number(self.unit(uid).get('turretrot'), -1)) & 255
                     card['turret_rot'] = card['rot'] if turret_rot == 255 else turret_rot
                 card['weapons'] = compile_weapons(self, uid)
+                card['original'] = {
+                    'unit': dict(self.unit(uid)),
+                    'weapons': [dict(weapon.get('raw', {}).get('weapon', {}))
+                                for weapon in card['weapons']],
+                    'rules_source': self.source('rulesmd.ini'),
+                    'art_source': self.source(unit_image + '.shp') or self.source(unit_image + '.vxl'),
+                }
                 card['weapon'] = next((weapon for weapon in card['weapons']
                                        if weapon['slot'] == ('weapon1' if card['weapon_index'] is not None
                                                               else 'primary')), {})
@@ -150,4 +185,12 @@ class AssetStore:
 
     def summary(self):
         return {'heroes':len(self.heroes),'archives':[s for s,_ in self.archives],
-                'rules_source':self.source('rulesmd.ini'),'warnings':self.warnings}
+                'rules_source':self.source('rulesmd.ini'),'warnings':self.warnings,
+                'cameo_palette':self.source('cameo.pal'),'unit_palette':self.source('unittem.pal'),
+                'voxel_palette':self.source('voxels.vpl'),
+                'vehicle_models': sum(1 for uid, card in self.heroes.items()
+                                      if card.get('kind') == 'vehicle'
+                                      and self.read(self.unit(uid).get('image', uid)+'.vxl')),
+                'infantry_sprites': sum(1 for uid, card in self.heroes.items()
+                                        if card.get('kind') != 'vehicle'
+                                        and self.read(self.unit(uid).get('image', uid)+'.shp'))}

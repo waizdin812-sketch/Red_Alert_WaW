@@ -22,7 +22,7 @@ def test_full_flow(qapp):
     win.show()
     qapp.processEvents()
     assert not win.card_buttons and not win.game.library[0]
-    assert len(win.shop_buttons) == 10
+    assert len(win.shop_buttons) == 5
     offer = next(item for item in win.game.shop[0]
                  if win.store.heroes[item['unit_id']]['cost'] <= win.game.gold[0])
     first = offer['unit_id']
