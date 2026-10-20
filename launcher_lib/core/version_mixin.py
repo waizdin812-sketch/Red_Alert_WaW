@@ -10,6 +10,7 @@ import logging
 import json
 import subprocess
 import traceback
+import zipfile
 
 from shutil import rmtree
 
@@ -26,6 +27,7 @@ from launcher_lib.core.helpers import (
     is_game_process_running,
     subrun,
     load_manifest,
+    mergeFile,
 )
 from launcher_lib.core.logger import log_info, log_error, log_warning
 
@@ -148,7 +150,32 @@ class VersionMixin:
             versioned = os.path.join(cache_dir, f'{name}_{version}')
             if os.path.exists(versioned) and os.path.isfile(versioned):
                 return versioned
+            # Older switch code passed the cache bucket name (``release`` or
+            # ``test``) here, while downloaded files are suffixed with the
+            # numeric version. Fall back to the only versioned cache entry so
+            # ZIP members can still be discovered and restored.
+            prefix = f'{name}_'
+            candidates = [
+                os.path.join(cache_dir, entry)
+                for entry in os.listdir(cache_dir)
+                if entry.startswith(prefix)
+                and os.path.isfile(os.path.join(cache_dir, entry))
+            ]
+            if len(candidates) == 1:
+                return candidates[0]
         return None
+
+    @staticmethod
+    def _decode_archive_member_name(name):
+        """Decode legacy ZIP names and reject paths escaping the game root."""
+        try:
+            decoded = name.encode('cp437').decode('gbk')
+        except (UnicodeDecodeError, UnicodeEncodeError):
+            decoded = name
+        normalized = os.path.normpath(decoded).replace('\\', '/')
+        if normalized in {'', '.', '..'} or normalized.startswith('../'):
+            return None
+        return normalized
 
     def _verify_root_files(self, filenames, cache_dir, version, ignored_names=None):
         """校验根目录文件是否与缓存(.temp)官方文件一致。
@@ -202,9 +229,10 @@ class VersionMixin:
             """
             name = os.path.basename(str(filename)).replace('\\', '/')
             lower = name.lower()
-            if (lower.endswith(('.zip', '.txt', '.json'))
-                    or lower == 'manifest.json'
-                    or 'version' in lower):
+            if (lower.endswith('.zip')
+                    or lower in {'manifest.json', 'update_list.txt',
+                                 'version.txt', 'delete.list',
+                                 'rename.list', 'move.list'}):
                 return False
             stem, _ = os.path.splitext(name)
             # Files such as expandmd98_1.mix / expandmd98_2.mix are split
@@ -226,7 +254,37 @@ class VersionMixin:
         def get_files(version):
             manifest_files = load_manifest(os.path.join(self.temp_path, version))
             if manifest_files:
-                return [name for name in manifest_files if is_switchable_file(name)]
+                output = [name for name in manifest_files if is_switchable_file(name)]
+                # Older caches recorded only split MIX chunks. Reconstruct the
+                # materialized MIX as a switchable file so those installations
+                # can still be restored after changing versions.
+                for name in manifest_files:
+                    match = re.match(r'^(.+)_\d+\.mix$', str(name), re.I)
+                    if match:
+                        merged = f'{match.group(1)}.mix'
+                        if merged not in output:
+                            output.append(merged)
+                # Older installations stored ZIP archives in the manifest
+                # but not the files extracted from them. Include those files
+                # so switching can restore them from the archive.
+                for archive_name in manifest_files:
+                    if not str(archive_name).lower().endswith('.zip'):
+                        continue
+                    archive_path = self._find_cache_file(
+                        os.path.join(self.temp_path, version), archive_name, version)
+                    if not archive_path or not zipfile.is_zipfile(archive_path):
+                        continue
+                    try:
+                        with zipfile.ZipFile(archive_path) as archive:
+                            for member in archive.infolist():
+                                if member.is_dir():
+                                    continue
+                                decoded = self._decode_archive_member_name(member.filename)
+                                if decoded and is_switchable_file(decoded) and decoded not in output:
+                                    output.append(decoded)
+                    except (OSError, zipfile.BadZipFile) as exc:
+                        log_warning(f'[version_mixin.py] VersionMixin._switch_version: 无法读取缓存压缩包 {archive_name}: {exc}')
+                return output
             base_path = os.path.join(self.temp_path, version)
             file_list = os.listdir(base_path)
             output = []
@@ -245,6 +303,34 @@ class VersionMixin:
                 output.append(filename)
             output = list(set(output))
             return output
+
+        def restore_archive_member(cache_dir, version, target_name):
+            """Restore a file from an old cache ZIP that predates extracted manifests."""
+            manifest_files = load_manifest(cache_dir)
+            target_norm = os.path.normpath(str(target_name)).replace('\\', '/').lower()
+            for archive_name in manifest_files:
+                if not str(archive_name).lower().endswith('.zip'):
+                    continue
+                archive_path = self._find_cache_file(cache_dir, archive_name, version)
+                if not archive_path or not zipfile.is_zipfile(archive_path):
+                    continue
+                try:
+                    with zipfile.ZipFile(archive_path) as archive:
+                        for member in archive.infolist():
+                            if member.is_dir():
+                                continue
+                            decoded = self._decode_archive_member_name(member.filename)
+                            if not decoded or os.path.normpath(decoded).replace('\\', '/').lower() != target_norm:
+                                continue
+                            parent = os.path.dirname(target_name)
+                            if parent:
+                                os.makedirs(parent, exist_ok=True)
+                            with open(target_name, 'wb') as stream:
+                                stream.write(archive.read(member))
+                            return True
+                except (OSError, zipfile.BadZipFile) as exc:
+                    log_warning(f'[version_mixin.py] VersionMixin._switch_version: 压缩包恢复失败 {archive_name}: {exc}')
+            return False
 
         log_info(f'[version_mixin.py] VersionMixin._switch_version: 开始切换版本 cv={cv} rv={rv} tv={tv}', force=True)
         logging.info('开始切换版本')
@@ -350,6 +436,26 @@ class VersionMixin:
             for n in file_replaced:
                 src_path = os.path.join(file_tobe_used_path, n)
                 src_path_versioned = os.path.join(file_tobe_used_path, n + '_' + file_tobe_used)
+                if (not os.path.exists(src_path) and
+                        not os.path.exists(src_path_versioned) and
+                        re.match(r'^.+\.mix$', n, re.I)):
+                    # Compatibility for caches created before merged MIX
+                    # outputs were persisted in their manifests.
+                    try:
+                        mix_stem = os.path.splitext(n)[0]
+                        chunk_prefix = f'{mix_stem}_'
+                        has_chunks = any(
+                            str(name).startswith(chunk_prefix) and
+                            str(name).endswith(f'.mix_{file_tobe_used}')
+                            for name in os.listdir(file_tobe_used_path)
+                        )
+                        if has_chunks:
+                            mergeFile(file_tobe_used_path, mix_stem, file_tobe_used)
+                    except Exception as exc:
+                        log_warning(f'[version_mixin.py] VersionMixin._switch_version: MIX 分片重建失败 {n}: {exc}')
+                root_parent = os.path.dirname(n)
+                if root_parent and not os.path.exists(root_parent):
+                    os.makedirs(root_parent, exist_ok=True)
                 if os.path.exists(src_path):
                     copyfile_force(src_path, n)
                 elif os.path.exists(src_path_versioned):
@@ -357,6 +463,8 @@ class VersionMixin:
                 elif n in base_files and os.path.exists(n):
                     # A 文件已经位于根目录，保持其原始内容。
                     pass
+                elif restore_archive_member(file_tobe_used_path, file_tobe_used, n):
+                    log_info(f'[version_mixin.py] VersionMixin._switch_version: 从旧缓存压缩包恢复 {n}')
                 else:
                     log_warning(f'[version_mixin.py] VersionMixin._switch_version: 切换时找不到文件 {n}，跳过')
                 step += 1

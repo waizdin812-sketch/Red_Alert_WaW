@@ -609,6 +609,7 @@ class Second(QDialog):
             copy_func = copyfile_force
 
         flag = []
+        manifest_names = list(all_names)
         total = len(all_names) + 1
         index = 0
         progress_bar.setProperty("value", 0)
@@ -618,6 +619,9 @@ class Second(QDialog):
         for n in all_names:
             src_file = os.path.join(temp_path, f"{n}_{version}")
             if '.mix' in n and '_' not in n:
+                root_parent = os.path.dirname(n)
+                if root_parent and not os.path.exists(root_parent):
+                    os.makedirs(root_parent)
                 copy_func(src_file, n)
                 copyfile_force(src_file, os.path.join(temp_path, n))
             elif '.zip' in n:
@@ -638,7 +642,17 @@ class Second(QDialog):
                                 os.makedirs(parent_dir)
                             with open(new_path, 'wb') as f:
                                 f.write(fz.read(file))
+                            root_parent = os.path.dirname(decoded_name)
+                            if root_parent and not os.path.exists(root_parent):
+                                os.makedirs(root_parent)
                             copy_func(new_path, decoded_name)
+                            cached_path = os.path.join(temp_path, f'{decoded_name}_{version}')
+                            cached_parent = os.path.dirname(cached_path)
+                            if cached_parent and not os.path.exists(cached_parent):
+                                os.makedirs(cached_parent)
+                            copyfile_force(new_path, cached_path)
+                            if decoded_name not in manifest_names:
+                                manifest_names.append(decoded_name)
                         else:
                             if not os.path.exists(new_path):
                                 os.makedirs(new_path)
@@ -648,6 +662,9 @@ class Second(QDialog):
                 if flag_label not in flag:
                     flag.append(flag_label)
             else:  # 其他类型的文件，如exe
+                root_parent = os.path.dirname(n)
+                if root_parent and not os.path.exists(root_parent):
+                    os.makedirs(root_parent)
                 copy_func(src_file, n)
                 copyfile_force(src_file, os.path.join(temp_path, n))
             index += 1
@@ -659,14 +676,20 @@ class Second(QDialog):
             for f in flag:
                 mergeFile(temp_path, f, version)
                 new_name = f'{f}.mix'
-                copy_func(os.path.join(temp_path, new_name), new_name)
+                merged_path = os.path.join(temp_path, new_name)
+                if not os.path.isfile(merged_path):
+                    raise IOError(f'MIX 分片合并失败: {new_name}')
+                copyfile_force(merged_path, os.path.join(temp_path, f'{new_name}_{version}'))
+                copy_func(merged_path, new_name)
+                if new_name not in manifest_names:
+                    manifest_names.append(new_name)
 
         progress_bar.setProperty("value", 100)
         QApplication.processEvents()
 
         # 安装完成后生成文件清单（manifest），用于版本切换时校验文件完整性
         try:
-            save_manifest(temp_path, all_names, version)
+            save_manifest(temp_path, manifest_names, version)
         except Exception as e:
             logging.error(f'生成文件清单失败: {e}')
 

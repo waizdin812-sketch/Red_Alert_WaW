@@ -628,6 +628,7 @@ class GameUpdateMixin:
         if copy_func is None:
             copy_func = copyfile_force
         music_mix_updated = False
+        manifest_names = list(all_names)
 
         flag = []
         total = len(all_names) + 1
@@ -640,6 +641,9 @@ class GameUpdateMixin:
             src_file = os.path.join(temp_path, f"{n}_{version}")
             if '.mix' in n and '_' not in n:
                 music_mix_updated |= self._game_update_is_updated_music_mix(src_file, n)
+                root_parent = os.path.dirname(n)
+                if root_parent and not os.path.exists(root_parent):
+                    os.makedirs(root_parent)
                 copy_func(src_file, n)
                 copyfile_force(src_file, os.path.join(temp_path, n))
             elif '.zip' in n:
@@ -661,7 +665,20 @@ class GameUpdateMixin:
                             with open(new_path, 'wb') as f:
                                 f.write(fz.read(file))
                             music_mix_updated |= self._game_update_is_updated_music_mix(new_path, decoded_name)
+                            root_parent = os.path.dirname(decoded_name)
+                            if root_parent and not os.path.exists(root_parent):
+                                os.makedirs(root_parent)
                             copy_func(new_path, decoded_name)
+                            # ZIP itself is only a download container. Cache
+                            # each materialized root file under the target
+                            # version so switching can restore it later.
+                            cached_path = os.path.join(temp_path, f'{decoded_name}_{version}')
+                            cached_parent = os.path.dirname(cached_path)
+                            if cached_parent and not os.path.exists(cached_parent):
+                                os.makedirs(cached_parent)
+                            copyfile_force(new_path, cached_path)
+                            if decoded_name not in manifest_names:
+                                manifest_names.append(decoded_name)
                         else:
                             if not os.path.exists(new_path):
                                 os.makedirs(new_path)
@@ -671,6 +688,9 @@ class GameUpdateMixin:
                 if flag_label not in flag:
                     flag.append(flag_label)
             else:
+                root_parent = os.path.dirname(n)
+                if root_parent and not os.path.exists(root_parent):
+                    os.makedirs(root_parent)
                 copy_func(src_file, n)
                 copyfile_force(src_file, os.path.join(temp_path, n))
             index += 1
@@ -680,17 +700,28 @@ class GameUpdateMixin:
             QApplication.processEvents()
 
         flag = list(set(flag))
+        # Keep the materialized MIX in the version cache as well as in the
+        # game root.  Split downloads (expandmd99_1.mix, ...) are not
+        # switchable files themselves, so the merged output must be recorded
+        # explicitly for version switching and manifest verification.
         if flag:
             for f in flag:
                 mergeFile(temp_path, f, version)
                 new_name = f'{f}.mix'
+                merged_path = os.path.join(temp_path, new_name)
+                versioned_merged_path = os.path.join(temp_path, f'{new_name}_{version}')
+                if not os.path.isfile(merged_path):
+                    raise IOError(f'MIX 分片合并失败: {new_name}')
+                copyfile_force(merged_path, versioned_merged_path)
                 music_mix_updated |= self._game_update_is_updated_music_mix(
-                    os.path.join(temp_path, new_name), new_name)
-                copy_func(os.path.join(temp_path, new_name), new_name)
+                    merged_path, new_name)
+                copy_func(merged_path, new_name)
+                if new_name not in manifest_names:
+                    manifest_names.append(new_name)
 
         progress_bar.setProperty("value", 100)
         QApplication.processEvents()
-        save_manifest(temp_path, all_names, version)
+        save_manifest(temp_path, manifest_names, version)
         if music_mix_updated:
             self._enable_music_after_mix_update()
 
