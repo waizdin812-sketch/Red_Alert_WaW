@@ -1,0 +1,279 @@
+{
+  "disassembly": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\Ares\\small_Ares\\gamemd.disasm.txt",
+  "mapping": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\zizouqi\\evidence\\engine\\gamemd-pe-string-map.json",
+  "authority": "local-dumpbin-text",
+  "analysis_level": "literal-address-candidate-xrefs",
+  "xrefs": {
+    "Ammo": [
+      {
+        "line": 893721,
+        "text": "0066BBE8: 68 94 B2 83 00     push        83B294h",
+        "context": [
+          "0066BBE1: 8B 15 84 0C 7F 00  mov         edx,dword ptr ds:[007F0C84h]",
+          "0066BBE7: 51                 push        ecx",
+          "0066BBE8: 68 94 B2 83 00     push        83B294h",
+          "0066BBED: 52                 push        edx",
+          "0066BBEE: 8B CF              mov         ecx,edi"
+        ]
+      },
+      {
+        "line": 1136688,
+        "text": "0071476D: 68 E0 BB 81 00     push        81BBE0h",
+        "context": [
+          "00714766: 8B 85 84 06 00 00  mov         eax,dword ptr [ebp+00000684h]",
+          "0071476C: 50                 push        eax",
+          "0071476D: 68 E0 BB 81 00     push        81BBE0h",
+          "00714772: 53                 push        ebx",
+          "00714773: 8B CF              mov         ecx,edi"
+        ]
+      }
+    ],
+    "Reload": [
+      {
+        "line": 899590,
+        "text": "00670C86: 68 6C BE 83 00     push        83BE6Ch",
+        "context": [
+          "00670C84: 50                 push        eax",
+          "00670C85: 51                 push        ecx",
+          "00670C86: 68 6C BE 83 00     push        83BE6Ch",
+          "00670C8B: 52                 push        edx",
+          "00670C8C: 8B CF              mov         ecx,edi"
+        ]
+      },
+      {
+        "line": 1136758,
+        "text": "00714871: 68 5C 3A 84 00     push        843A5Ch",
+        "context": [
+          "0071486A: 8B 8D 98 06 00 00  mov         ecx,dword ptr [ebp+00000698h]",
+          "00714870: 51                 push        ecx",
+          "00714871: 68 5C 3A 84 00     push        843A5Ch",
+          "00714876: 53                 push        ebx",
+          "00714877: 8B CF              mov         ecx,edi"
+        ]
+      },
+      {
+        "line": 1136772,
+        "text": "007148A5: 68 40 3A 84 00     push        843A40h",
+        "context": [
+          "0071489E: 8B 85 A0 06 00 00  mov         eax,dword ptr [ebp+000006A0h]",
+          "007148A4: 50                 push        eax",
+          "007148A5: 68 40 3A 84 00     push        843A40h",
+          "007148AA: 53                 push        ebx",
+          "007148AB: 8B CF              mov         ecx,edi"
+        ]
+      }
+    ],
+    "EmptyReload": [
+      {
+        "line": 1136765,
+        "text": "0071488B: 68 50 3A 84 00     push        843A50h",
+        "context": [
+          "00714884: 8B 95 9C 06 00 00  mov         edx,dword ptr [ebp+0000069Ch]",
+          "0071488A: 52                 push        edx",
+          "0071488B: 68 50 3A 84 00     push        843A50h",
+          "00714890: 53                 push        ebx",
+          "00714891: 8B CF              mov         ecx,edi"
+        ]
+      }
+    ],
+    "ManualReload": [
+      {
+        "line": 1135191,
+        "text": "0071334A: 68 38 41 84 00     push        844138h",
+        "context": [
+          "00713343: 8A 8D 24 0D 00 00  mov         cl,byte ptr [ebp+00000D24h]",
+          "00713349: 51                 push        ecx",
+          "0071334A: 68 38 41 84 00     push        844138h",
+          "0071334F: 53                 push        ebx",
+          "00713350: 8B CE              mov         ecx,esi"
+        ]
+      }
+    ],
+    "Sensors": [
+      {
+        "line": 1136151,
+        "text": "00714003: 68 58 3E 84 00     push        843E58h",
+        "context": [
+          "00713FFC: 8A 95 9D 0C 00 00  mov         dl,byte ptr [ebp+00000C9Dh]",
+          "00714002: 52                 push        edx",
+          "00714003: 68 58 3E 84 00     push        843E58h",
+          "00714008: 53                 push        ebx",
+          "00714009: 8B CE              mov         ecx,esi"
+        ]
+      },
+      {
+        "line": 1136368,
+        "text": "007142E8: 68 50 3D 84 00     push        843D50h",
+        "context": [
+          "007142E1: 8B 8D F0 05 00 00  mov         ecx,dword ptr [ebp+000005F0h]",
+          "007142E7: 51                 push        ecx",
+          "007142E8: 68 50 3D 84 00     push        843D50h",
+          "007142ED: 53                 push        ebx",
+          "007142EE: 8B CE              mov         ecx,esi"
+        ]
+      }
+    ],
+    "SensorsSight": [
+      {
+        "line": 1136368,
+        "text": "007142E8: 68 50 3D 84 00     push        843D50h",
+        "context": [
+          "007142E1: 8B 8D F0 05 00 00  mov         ecx,dword ptr [ebp+000005F0h]",
+          "007142E7: 51                 push        ecx",
+          "007142E8: 68 50 3D 84 00     push        843D50h",
+          "007142ED: 53                 push        ebx",
+          "007142EE: 8B CE              mov         ecx,esi"
+        ]
+      }
+    ],
+    "DeployFire": [
+      {
+        "line": 1136716,
+        "text": "007147D5: 68 AC 3A 84 00     push        843AACh",
+        "context": [
+          "007147CE: 8B 8D A8 06 00 00  mov         ecx,dword ptr [ebp+000006A8h]",
+          "007147D4: 51                 push        ecx",
+          "007147D5: 68 AC 3A 84 00     push        843AACh",
+          "007147DA: 53                 push        ebx",
+          "007147DB: 8B CF              mov         ecx,edi"
+        ]
+      },
+      {
+        "line": 1136723,
+        "text": "007147EF: 68 A0 3A 84 00     push        843AA0h",
+        "context": [
+          "007147E8: 8A 95 AC 06 00 00  mov         dl,byte ptr [ebp+000006ACh]",
+          "007147EE: 52                 push        edx",
+          "007147EF: 68 A0 3A 84 00     push        843AA0h",
+          "007147F4: 53                 push        ebx",
+          "007147F5: 8B CF              mov         ecx,edi"
+        ]
+      }
+    ],
+    "DeployFireWeapon": [
+      {
+        "line": 1136716,
+        "text": "007147D5: 68 AC 3A 84 00     push        843AACh",
+        "context": [
+          "007147CE: 8B 8D A8 06 00 00  mov         ecx,dword ptr [ebp+000006A8h]",
+          "007147D4: 51                 push        ecx",
+          "007147D5: 68 AC 3A 84 00     push        843AACh",
+          "007147DA: 53                 push        ebx",
+          "007147DB: 8B CF              mov         ecx,edi"
+        ]
+      }
+    ],
+    "Shield": [],
+    "ForceShield": [
+      {
+        "line": 893459,
+        "text": "0066B884: 68 80 A1 83 00     push        83A180h",
+        "context": [
+          "0066B87D: 8B 0D 7C 0C 7F 00  mov         ecx,dword ptr ds:[007F0C7Ch]",
+          "0066B883: 50                 push        eax",
+          "0066B884: 68 80 A1 83 00     push        83A180h",
+          "0066B889: 51                 push        ecx",
+          "0066B88A: 8B CF              mov         ecx,edi"
+        ]
+      },
+      {
+        "line": 896584,
+        "text": "0066E282: 68 88 CD 83 00     push        83CD88h",
+        "context": [
+          "0066E27C: 52                 push        edx",
+          "0066E27D: 68 64 9F 88 00     push        889F64h",
+          "0066E282: 68 88 CD 83 00     push        83CD88h",
+          "0066E287: 50                 push        eax",
+          "0066E288: 8B CF              mov         ecx,edi"
+        ]
+      },
+      {
+        "line": 899859,
+        "text": "0067109F: 68 60 BC 83 00     push        83BC60h",
+        "context": [
+          "00671098: 8B 0D 9C 0C 7F 00  mov         ecx,dword ptr ds:[007F0C9Ch]",
+          "0067109E: 50                 push        eax",
+          "0067109F: 68 60 BC 83 00     push        83BC60h",
+          "006710A4: 51                 push        ecx",
+          "006710A5: 8B CF              mov         ecx,edi"
+        ]
+      },
+      {
+        "line": 899867,
+        "text": "006710BE: 68 4C BC 83 00     push        83BC4Ch",
+        "context": [
+          "006710B8: A1 9C 0C 7F 00     mov         eax,dword ptr ds:[007F0C9Ch]",
+          "006710BD: 52                 push        edx",
+          "006710BE: 68 4C BC 83 00     push        83BC4Ch",
+          "006710C3: 50                 push        eax",
+          "006710C4: 8B CF              mov         ecx,edi"
+        ]
+      },
+      {
+        "line": 899875,
+        "text": "006710DE: 68 30 BC 83 00     push        83BC30h",
+        "context": [
+          "006710D7: 8B 15 9C 0C 7F 00  mov         edx,dword ptr ds:[007F0C9Ch]",
+          "006710DD: 51                 push        ecx",
+          "006710DE: 68 30 BC 83 00     push        83BC30h",
+          "006710E3: 52                 push        edx",
+          "006710E4: 8B CF              mov         ecx,edi"
+        ]
+      },
+      {
+        "line": 899883,
+        "text": "006710FE: 68 10 BC 83 00     push        83BC10h",
+        "context": [
+          "006710F7: 8B 0D 9C 0C 7F 00  mov         ecx,dword ptr ds:[007F0C9Ch]",
+          "006710FD: 50                 push        eax",
+          "006710FE: 68 10 BC 83 00     push        83BC10h",
+          "00671103: 51                 push        ecx",
+          "00671104: 8B CF              mov         ecx,edi"
+        ]
+      }
+    ],
+    "Pick": [],
+    "Deployer": [
+      {
+        "line": 430013,
+        "text": "0052460D: 68 28 59 82 00     push        825928h",
+        "context": [
+          "00524606: 8A 86 C8 0E 00 00  mov         al,byte ptr [esi+00000EC8h]",
+          "0052460C: 50                 push        eax",
+          "0052460D: 68 28 59 82 00     push        825928h",
+          "00524612: 57                 push        edi",
+          "00524613: 8B CD              mov         ecx,ebp"
+        ]
+      }
+    ],
+    "JumpJet": [
+      {
+        "line": 430034,
+        "text": "0052465B: 68 FC 58 82 00     push        8258FCh",
+        "context": [
+          "00524654: 8A 86 CB 0E 00 00  mov         al,byte ptr [esi+00000ECBh]",
+          "0052465A: 50                 push        eax",
+          "0052465B: 68 FC 58 82 00     push        8258FCh",
+          "00524660: 57                 push        edi",
+          "00524661: 8B CD              mov         ecx,ebp"
+        ]
+      },
+      {
+        "line": 1137415,
+        "text": "007151EC: 68 40 36 84 00     push        843640h",
+        "context": [
+          "007151E5: 8A 95 94 0D 00 00  mov         dl,byte ptr [ebp+00000D94h]",
+          "007151EB: 52                 push        edx",
+          "007151EC: 68 40 36 84 00     push        843640h",
+          "007151F1: 8B CB              mov         ecx,ebx",
+          "007151F3: E8 C8 FC E0 FF     call        00524EC0"
+        ]
+      }
+    ]
+  },
+  "limitations": [
+    "A literal address match is not proof of a semantic rule read.",
+    "Indirect references, encoded pointers, and compiler transformations are not recovered.",
+    "Function identity and call graph require a native analysis provider."
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "disassembly": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\Ares\\small_Ares\\gamemd.disasm.txt",
+  "instruction_records_checked": 1545939,
+  "mismatches": 354,
+  "mismatch_examples": [
+    {
+      "line": 370834,
+      "va": "0x4fb64b",
+      "file_offset": "0xfb64b",
+      "expected": "e9b0e97400",
+      "actual": "e9b0f97400",
+      "match": false,
+      "section": ".text"
+    },
+    {
+      "line": 446699,
+      "va": "0x52fc28",
+      "file_offset": "0x12fc28",
+      "expected": "6800668200",
+      "actual": "e9d3a37100",
+      "match": false,
+      "section": ".text"
+    },
+    {
+      "line": 1581487,
+      "va": "0xc4a000",
+      "file_offset": "0x54e000",
+      "expected": "8bcb",
+      "actual": "9c60",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581488,
+      "va": "0xc4a002",
+      "file_offset": "0x54e002",
+      "expected": "e8990188ff",
+      "actual": "81ec400200",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581489,
+      "va": "0xc4a007",
+      "file_offset": "0x54e007",
+      "expected": "9c",
+      "actual": "00",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581490,
+      "va": "0xc4a008",
+      "file_offset": "0x54e008",
+      "expected": "60",
+      "actual": "c7",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581491,
+      "va": "0xc4a009",
+      "file_offset": "0x54e009",
+      "expected": "81ec40020000",
+      "actual": "0542a2c40001",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581492,
+      "va": "0xc4a00f",
+      "file_offset": "0x54e00f",
+      "expected": "85f6",
+      "actual": "0000",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581493,
+      "va": "0xc4a011",
+      "file_offset": "0x54e011",
+      "expected": "0f8431030000",
+      "actual": "006800010000",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581494,
+      "va": "0xc4a017",
+      "file_offset": "0x54e017",
+      "expected": "893424",
+      "actual": "8d8424",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581495,
+      "va": "0xc4a01a",
+      "file_offset": "0x54e01a",
+      "expected": "8b06",
+      "actual": "0800",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581496,
+      "va": "0xc4a01c",
+      "file_offset": "0x54e01c",
+      "expected": "8bce",
+      "actual": "0000",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581497,
+      "va": "0xc4a01e",
+      "file_offset": "0x54e01e",
+      "expected": "ff9084000000",
+      "actual": "506a00ff15a8",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581498,
+      "va": "0xc4a024",
+      "file_offset": "0x54e024",
+      "expected": "85c0",
+      "actual": "117e",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581499,
+      "va": "0xc4a026",
+      "file_offset": "0x54e026",
+      "expected": "0f841c030000",
+      "actual": "0085c00f849a",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581500,
+      "va": "0xc4a02c",
+      "file_offset": "0x54e02c",
+      "expected": "89442404",
+      "actual": "010000c7",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581501,
+      "va": "0xc4a030",
+      "file_offset": "0x54e030",
+      "expected": "8b3424",
+      "actual": "0542a2",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581502,
+      "va": "0xc4a033",
+      "file_offset": "0x54e033",
+      "expected": "8b861c020000",
+      "actual": "c40002000000",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581503,
+      "va": "0xc4a039",
+      "file_offset": "0x54e039",
+      "expected": "85c0",
+      "actual": "8db4",
+      "match": false,
+      "section": ".rsrng"
+    },
+    {
+      "line": 1581504,
+      "va": "0xc4a03b",
+      "file_offset": "0x54e03b",
+      "expected": "0f8407030000",
+      "actual": "240400000089",
+      "match": false,
+      "section": ".rsrng"
+    }
+  ],
+  "limitations": [
+    "Byte identity ties the text dump to the selected image but does not prove function names, boundaries, or semantics.",
+    "The disassembly can omit bytes in non-initialized regions or lines that do not parse as instructions."
+  ]
+}

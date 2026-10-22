@@ -1,0 +1,377 @@
+{
+  "artifact": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\gamemd.exe",
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "format": "PE32",
+  "image_base": "0x400000",
+  "entry_rva": "0x3cd80f",
+  "entry_va": "0x7cd80f",
+  "sections": [
+    {
+      "name": ".text",
+      "virtual_address": "0x1000",
+      "virtual_size": "0x3df38d",
+      "raw_offset": "0x1000",
+      "raw_size": "0x3e0000",
+      "characteristics": "0x60000020"
+    },
+    {
+      "name": ".rdata",
+      "virtual_address": "0x3e1000",
+      "virtual_size": "0x30074",
+      "raw_offset": "0x3e1000",
+      "raw_size": "0x31000",
+      "characteristics": "0xc0000040"
+    },
+    {
+      "name": ".data",
+      "virtual_address": "0x412000",
+      "virtual_size": "0x367be4",
+      "raw_offset": "0x412000",
+      "raw_size": "0x6c000",
+      "characteristics": "0xc0000040"
+    },
+    {
+      "name": ".rsrc",
+      "virtual_address": "0x77a000",
+      "virtual_size": "0x18640",
+      "raw_offset": "0x47e000",
+      "raw_size": "0x19000",
+      "characteristics": "0x40000040"
+    },
+    {
+      "name": ".pd",
+      "virtual_address": "0x793000",
+      "virtual_size": "0x10000",
+      "raw_offset": "0x497000",
+      "raw_size": "0x10000",
+      "characteristics": "0x60000020"
+    },
+    {
+      "name": ".pdata",
+      "virtual_address": "0x7a3000",
+      "virtual_size": "0x4000",
+      "raw_offset": "0x4a7000",
+      "raw_size": "0x4000",
+      "characteristics": "0x40000040"
+    },
+    {
+      "name": ".pdrw",
+      "virtual_address": "0x7a7000",
+      "virtual_size": "0x80000",
+      "raw_offset": "0x4ab000",
+      "raw_size": "0x80000",
+      "characteristics": "0xc0000040"
+    },
+    {
+      "name": ".lyd",
+      "virtual_address": "0x827000",
+      "virtual_size": "0x23000",
+      "raw_offset": "0x52b000",
+      "raw_size": "0x23000",
+      "characteristics": "0x60000020"
+    },
+    {
+      "name": ".rsrng",
+      "virtual_address": "0x84a000",
+      "virtual_size": "0x24a",
+      "raw_offset": "0x54e000",
+      "raw_size": "0x1000",
+      "characteristics": "0xe0000020"
+    },
+    {
+      "name": ".aloini",
+      "virtual_address": "0x84b000",
+      "virtual_size": "0x3a1",
+      "raw_offset": "0x54f000",
+      "raw_size": "0x1000",
+      "characteristics": "0xe0000020"
+    }
+  ],
+  "rule_key_strings": {
+    "Ammo": [
+      {
+        "file_offset": "0x41bbe0",
+        "rva": "0x41bbe0",
+        "va": "0x81bbe0",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43b294",
+        "rva": "0x43b294",
+        "va": "0x83b294",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x443af3",
+        "rva": "0x443af3",
+        "va": "0x843af3",
+        "section": ".data"
+      }
+    ],
+    "Reload": [
+      {
+        "file_offset": "0x41aae8",
+        "rva": "0x41aae8",
+        "va": "0x81aae8",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43be6c",
+        "rva": "0x43be6c",
+        "va": "0x83be6c",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x4437ad",
+        "rva": "0x4437ad",
+        "va": "0x8437ad",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x4437f9",
+        "rva": "0x4437f9",
+        "va": "0x8437f9",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x443a40",
+        "rva": "0x443a40",
+        "va": "0x843a40",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x443a55",
+        "rva": "0x443a55",
+        "va": "0x843a55",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x443a5c",
+        "rva": "0x443a5c",
+        "va": "0x843a5c",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x44413e",
+        "rva": "0x44413e",
+        "va": "0x84413e",
+        "section": ".data"
+      }
+    ],
+    "EmptyReload": [
+      {
+        "file_offset": "0x443a50",
+        "rva": "0x443a50",
+        "va": "0x843a50",
+        "section": ".data"
+      }
+    ],
+    "ManualReload": [
+      {
+        "file_offset": "0x444138",
+        "rva": "0x444138",
+        "va": "0x844138",
+        "section": ".data"
+      }
+    ],
+    "Sensors": [
+      {
+        "file_offset": "0x443d50",
+        "rva": "0x443d50",
+        "va": "0x843d50",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x443e58",
+        "rva": "0x443e58",
+        "va": "0x843e58",
+        "section": ".data"
+      }
+    ],
+    "SensorsSight": [
+      {
+        "file_offset": "0x443d50",
+        "rva": "0x443d50",
+        "va": "0x843d50",
+        "section": ".data"
+      }
+    ],
+    "DeployFire": [
+      {
+        "file_offset": "0x443aa0",
+        "rva": "0x443aa0",
+        "va": "0x843aa0",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x443aac",
+        "rva": "0x443aac",
+        "va": "0x843aac",
+        "section": ".data"
+      }
+    ],
+    "DeployFireWeapon": [
+      {
+        "file_offset": "0x443aac",
+        "rva": "0x443aac",
+        "va": "0x843aac",
+        "section": ".data"
+      }
+    ],
+    "Shield": [
+      {
+        "file_offset": "0x41bc73",
+        "rva": "0x41bc73",
+        "va": "0x81bc73",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x41bc81",
+        "rva": "0x41bc81",
+        "va": "0x81bc81",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43a185",
+        "rva": "0x43a185",
+        "va": "0x83a185",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43bc15",
+        "rva": "0x43bc15",
+        "va": "0x83bc15",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43bc35",
+        "rva": "0x43bc35",
+        "va": "0x83bc35",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43bc51",
+        "rva": "0x43bc51",
+        "va": "0x83bc51",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43bc65",
+        "rva": "0x43bc65",
+        "va": "0x83bc65",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43cd8d",
+        "rva": "0x43cd8d",
+        "va": "0x83cd8d",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x4424ad",
+        "rva": "0x4424ad",
+        "va": "0x8424ad",
+        "section": ".data"
+      }
+    ],
+    "ForceShield": [
+      {
+        "file_offset": "0x41bc6e",
+        "rva": "0x41bc6e",
+        "va": "0x81bc6e",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x41bc7c",
+        "rva": "0x41bc7c",
+        "va": "0x81bc7c",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43a180",
+        "rva": "0x43a180",
+        "va": "0x83a180",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43bc10",
+        "rva": "0x43bc10",
+        "va": "0x83bc10",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43bc30",
+        "rva": "0x43bc30",
+        "va": "0x83bc30",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43bc4c",
+        "rva": "0x43bc4c",
+        "va": "0x83bc4c",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43bc60",
+        "rva": "0x43bc60",
+        "va": "0x83bc60",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43cd88",
+        "rva": "0x43cd88",
+        "va": "0x83cd88",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x4424a8",
+        "rva": "0x4424a8",
+        "va": "0x8424a8",
+        "section": ".data"
+      }
+    ],
+    "Pick": [
+      {
+        "file_offset": "0x417cb2",
+        "rva": "0x417cb2",
+        "va": "0x817cb2",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x43c402",
+        "rva": "0x43c402",
+        "va": "0x83c402",
+        "section": ".data"
+      }
+    ],
+    "Deployer": [
+      {
+        "file_offset": "0x425928",
+        "rva": "0x425928",
+        "va": "0x825928",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x445e04",
+        "rva": "0x445e04",
+        "va": "0x845e04",
+        "section": ".data"
+      }
+    ],
+    "JumpJet": [
+      {
+        "file_offset": "0x4258fc",
+        "rva": "0x4258fc",
+        "va": "0x8258fc",
+        "section": ".data"
+      },
+      {
+        "file_offset": "0x443640",
+        "rva": "0x443640",
+        "va": "0x843640",
+        "section": ".data"
+      }
+    ]
+  },
+  "limitation": "String bytes and their mapped addresses do not prove a code reference or infantry behavior."
+}

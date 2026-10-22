@@ -1,0 +1,906 @@
+{
+  "authority": "local-dumpbin-text",
+  "limitations": [
+    "Direct textual branches only; indirect calls, function boundaries and semantics remain unknown."
+  ],
+  "seeds": {
+    "Infantry_ctor": {
+      "address": "00517A50",
+      "line": 412638,
+      "incoming": [
+        {
+          "line": 100134,
+          "text": "004430DD: E8 6E 49 0D 00     call        00517A50"
+        },
+        {
+          "line": 109660,
+          "text": "0044A64F: E8 FC D3 0C 00     call        00517A50"
+        },
+        {
+          "line": 165666,
+          "text": "0047383A: E8 11 42 0A 00     call        00517A50"
+        },
+        {
+          "line": 423376,
+          "text": "0051FBC7: E8 84 7E FF FF     call        00517A50"
+        },
+        {
+          "line": 429101,
+          "text": "00523B2C: E8 1F 3F FF FF     call        00517A50"
+        },
+        {
+          "line": 429124,
+          "text": "00523B63: E8 E8 3E FF FF     call        00517A50"
+        },
+        {
+          "line": 610871,
+          "text": "005A69F1: E8 5A 10 F7 FF     call        00517A50"
+        },
+        {
+          "line": 613335,
+          "text": "005A87F1: E8 5A F2 F6 FF     call        00517A50"
+        },
+        {
+          "line": 1020300,
+          "text": "006C38D3: E8 78 41 E5 FF     call        00517A50"
+        },
+        {
+          "line": 1482403,
+          "text": "00C2DC49: E8 02 9E 8E FF     call        00517A50"
+        }
+      ],
+      "outgoing_window": [
+        {
+          "target": "004D31E0",
+          "text": "00517A5B: E8 80 B7 FB FF     call        004D31E0"
+        },
+        {
+          "target": "00410230",
+          "text": "00517AE6: E8 45 87 EF FF     call        00410230"
+        },
+        {
+          "target": "00517B25",
+          "text": "00517AF8: 7C 2B              jl          00517B25"
+        },
+        {
+          "target": "00517B06",
+          "text": "00517B00: 75 04              jne         00517B06"
+        },
+        {
+          "target": "00517B3D",
+          "text": "00517B04: 75 37              jne         00517B3D"
+        },
+        {
+          "target": "00517B3D",
+          "text": "00517B0E: 7E 2D              jle         00517B3D"
+        },
+        {
+          "target": "00517B3D",
+          "text": "00517B23: 74 18              je          00517B3D"
+        },
+        {
+          "target": "00517CC0",
+          "text": "00517B3F: E8 7C 01 00 00     call        00517CC0"
+        },
+        {
+          "target": "00517BBD",
+          "text": "00517B4C: 74 6F              je          00517BBD"
+        },
+        {
+          "target": "00517B66",
+          "text": "00517B5E: 74 06              je          00517B66"
+        },
+        {
+          "target": "00517BA6",
+          "text": "00517B7C: 7C 28              jl          00517BA6"
+        },
+        {
+          "target": "00517B9C",
+          "text": "00517B8B: 7C 0F              jl          00517B9C"
+        },
+        {
+          "target": "00517BB4",
+          "text": "00517BA8: 75 0A              jne         00517BB4"
+        },
+        {
+          "target": "007DC720",
+          "text": "00517BAF: E8 6C 4B 2C 00     call        007DC720"
+        },
+        {
+          "target": "004C9680",
+          "text": "00517BC5: E8 B6 1A FB FF     call        004C9680"
+        },
+        {
+          "target": "00410220",
+          "text": "00517BCE: E8 4D 86 EF FF     call        00410220"
+        },
+        {
+          "target": "00517C7D",
+          "text": "00517BE6: 0F 8E 91 00 00 00  jle         00517C7D"
+        }
+      ]
+    },
+    "FiringAI_action": {
+      "address": "00520888",
+      "line": 424431,
+      "incoming": [],
+      "outgoing_window": [
+        {
+          "target": "005208D6",
+          "text": "00520888: 74 4C              je          005208D6"
+        },
+        {
+          "target": "005208B5",
+          "text": "00520892: 74 21              je          005208B5"
+        },
+        {
+          "target": "005208B5",
+          "text": "005208A8: 74 0B              je          005208B5"
+        },
+        {
+          "target": "005208FC",
+          "text": "005208B3: EB 47              jmp         005208FC"
+        },
+        {
+          "target": "005208D6",
+          "text": "005208C9: 74 0B              je          005208D6"
+        },
+        {
+          "target": "005208FC",
+          "text": "005208D4: EB 26              jmp         005208FC"
+        },
+        {
+          "target": "005208F3",
+          "text": "005208DE: 74 13              je          005208F3"
+        },
+        {
+          "target": "00520904",
+          "text": "005208F1: EB 11              jmp         00520904"
+        },
+        {
+          "target": "005F3DB0",
+          "text": "00520919: E8 92 34 0D 00     call        005F3DB0"
+        },
+        {
+          "target": "004C9300",
+          "text": "00520925: E8 D6 89 FA FF     call        004C9300"
+        },
+        {
+          "target": "0052094C",
+          "text": "00520938: 75 12              jne         0052094C"
+        },
+        {
+          "target": "004DF0D0",
+          "text": "0052093C: E8 8F E7 FB FF     call        004DF0D0"
+        },
+        {
+          "target": "00520968",
+          "text": "00520960: 74 06              je          00520968"
+        },
+        {
+          "target": "005209A0",
+          "text": "0052096A: 74 34              je          005209A0"
+        },
+        {
+          "target": "0052098A",
+          "text": "0052096E: 74 1A              je          0052098A"
+        },
+        {
+          "target": "00520986",
+          "text": "0052097E: 74 06              je          00520986"
+        },
+        {
+          "target": "005209A0",
+          "text": "00520988: 75 16              jne         005209A0"
+        },
+        {
+          "target": "005209A0",
+          "text": "00520998: 74 06              je          005209A0"
+        },
+        {
+          "target": "00520AD9",
+          "text": "005209A9: 0F 84 2A 01 00 00  je          00520AD9"
+        },
+        {
+          "target": "00520AD9",
+          "text": "005209B5: 0F 85 1E 01 00 00  jne         00520AD9"
+        },
+        {
+          "target": "005209FD",
+          "text": "005209E6: 75 15              jne         005209FD"
+        },
+        {
+          "target": "00520A57",
+          "text": "005209FB: EB 5A              jmp         00520A57"
+        },
+        {
+          "target": "00520A19",
+          "text": "00520A0C: 74 0B              je          00520A19"
+        },
+        {
+          "target": "00520A4F",
+          "text": "00520A17: EB 36              jmp         00520A4F"
+        }
+      ]
+    },
+    "FiringAI_fireframe": {
+      "address": "0052094C",
+      "line": 424491,
+      "incoming": [
+        {
+          "line": 424300,
+          "text": "005206DE: 0F 85 68 02 00 00  jne         0052094C"
+        },
+        {
+          "line": 424313,
+          "text": "00520709: 0F 85 3D 02 00 00  jne         0052094C"
+        },
+        {
+          "line": 424318,
+          "text": "0052071C: E9 2B 02 00 00     jmp         0052094C"
+        },
+        {
+          "line": 424323,
+          "text": "0052072B: 0F 8D 1B 02 00 00  jge         0052094C"
+        },
+        {
+          "line": 424340,
+          "text": "00520765: 0F 85 E1 01 00 00  jne         0052094C"
+        },
+        {
+          "line": 424345,
+          "text": "00520778: E9 CF 01 00 00     jmp         0052094C"
+        },
+        {
+          "line": 424350,
+          "text": "0052078A: E9 BD 01 00 00     jmp         0052094C"
+        },
+        {
+          "line": 424485,
+          "text": "00520938: 75 12              jne         0052094C"
+        }
+      ],
+      "outgoing_window": [
+        {
+          "target": "00520968",
+          "text": "00520960: 74 06              je          00520968"
+        },
+        {
+          "target": "005209A0",
+          "text": "0052096A: 74 34              je          005209A0"
+        },
+        {
+          "target": "0052098A",
+          "text": "0052096E: 74 1A              je          0052098A"
+        },
+        {
+          "target": "00520986",
+          "text": "0052097E: 74 06              je          00520986"
+        },
+        {
+          "target": "005209A0",
+          "text": "00520988: 75 16              jne         005209A0"
+        },
+        {
+          "target": "005209A0",
+          "text": "00520998: 74 06              je          005209A0"
+        },
+        {
+          "target": "00520AD9",
+          "text": "005209A9: 0F 84 2A 01 00 00  je          00520AD9"
+        },
+        {
+          "target": "00520AD9",
+          "text": "005209B5: 0F 85 1E 01 00 00  jne         00520AD9"
+        },
+        {
+          "target": "005209FD",
+          "text": "005209E6: 75 15              jne         005209FD"
+        },
+        {
+          "target": "00520A57",
+          "text": "005209FB: EB 5A              jmp         00520A57"
+        },
+        {
+          "target": "00520A19",
+          "text": "00520A0C: 74 0B              je          00520A19"
+        },
+        {
+          "target": "00520A4F",
+          "text": "00520A17: EB 36              jmp         00520A4F"
+        },
+        {
+          "target": "00520A33",
+          "text": "00520A22: 74 0F              je          00520A33"
+        },
+        {
+          "target": "00520A33",
+          "text": "00520A27: 74 0A              je          00520A33"
+        },
+        {
+          "target": "00520A33",
+          "text": "00520A2C: 74 05              je          00520A33"
+        },
+        {
+          "target": "00520A46",
+          "text": "00520A31: 75 13              jne         00520A46"
+        },
+        {
+          "target": "00520A57",
+          "text": "00520A44: EB 11              jmp         00520A57"
+        },
+        {
+          "target": "00520AD9",
+          "text": "00520A5F: 74 78              je          00520AD9"
+        },
+        {
+          "target": "00520AD9",
+          "text": "00520A83: 7D 54              jge         00520AD9"
+        },
+        {
+          "target": "00565730",
+          "text": "00520AC0: E8 6B 4C 04 00     call        00565730"
+        },
+        {
+          "target": "00481670",
+          "text": "00520AC7: E8 A4 0B F6 FF     call        00481670"
+        }
+      ]
+    },
+    "FiringAI_gate": {
+      "address": "005209A0",
+      "line": 424513,
+      "incoming": [
+        {
+          "line": 424498,
+          "text": "0052096A: 74 34              je          005209A0"
+        },
+        {
+          "line": 424507,
+          "text": "00520988: 75 16              jne         005209A0"
+        },
+        {
+          "line": 424511,
+          "text": "00520998: 74 06              je          005209A0"
+        }
+      ],
+      "outgoing_window": [
+        {
+          "target": "00520AD9",
+          "text": "005209A9: 0F 84 2A 01 00 00  je          00520AD9"
+        },
+        {
+          "target": "00520AD9",
+          "text": "005209B5: 0F 85 1E 01 00 00  jne         00520AD9"
+        },
+        {
+          "target": "005209FD",
+          "text": "005209E6: 75 15              jne         005209FD"
+        },
+        {
+          "target": "00520A57",
+          "text": "005209FB: EB 5A              jmp         00520A57"
+        },
+        {
+          "target": "00520A19",
+          "text": "00520A0C: 74 0B              je          00520A19"
+        },
+        {
+          "target": "00520A4F",
+          "text": "00520A17: EB 36              jmp         00520A4F"
+        },
+        {
+          "target": "00520A33",
+          "text": "00520A22: 74 0F              je          00520A33"
+        },
+        {
+          "target": "00520A33",
+          "text": "00520A27: 74 0A              je          00520A33"
+        },
+        {
+          "target": "00520A33",
+          "text": "00520A2C: 74 05              je          00520A33"
+        },
+        {
+          "target": "00520A46",
+          "text": "00520A31: 75 13              jne         00520A46"
+        },
+        {
+          "target": "00520A57",
+          "text": "00520A44: EB 11              jmp         00520A57"
+        },
+        {
+          "target": "00520AD9",
+          "text": "00520A5F: 74 78              je          00520AD9"
+        },
+        {
+          "target": "00520AD9",
+          "text": "00520A83: 7D 54              jge         00520AD9"
+        },
+        {
+          "target": "00565730",
+          "text": "00520AC0: E8 6B 4C 04 00     call        00565730"
+        },
+        {
+          "target": "00481670",
+          "text": "00520AC7: E8 A4 0B F6 FF     call        00481670"
+        },
+        {
+          "target": "00520B13",
+          "text": "00520AF2: 74 1F              je          00520B13"
+        }
+      ]
+    },
+    "InfantryType_ctor": {
+      "address": "005236A0",
+      "line": 428779,
+      "incoming": [
+        {
+          "line": 430688,
+          "text": "00524D1A: E8 81 E9 FF FF     call        005236A0"
+        },
+        {
+          "line": 1018810,
+          "text": "006C2CD1: E8 CA 09 E6 FF     call        005236A0"
+        }
+      ],
+      "outgoing_window": [
+        {
+          "target": "00710AF0",
+          "text": "005236AE: E8 3D D4 1E 00     call        00710AF0"
+        },
+        {
+          "target": "00525680",
+          "text": "005236F9: E8 82 1F 00 00     call        00525680"
+        },
+        {
+          "target": "00525680",
+          "text": "00523719: E8 62 1F 00 00     call        00525680"
+        },
+        {
+          "target": "00477BE0",
+          "text": "00523734: E8 A7 44 F5 FF     call        00477BE0"
+        },
+        {
+          "target": "00BA0560",
+          "text": "005237D5: E8 86 CD 67 00     call        00BA0560"
+        },
+        {
+          "target": "00410230",
+          "text": "00523802: E8 29 CA EE FF     call        00410230"
+        },
+        {
+          "target": "00523847",
+          "text": "00523814: 7C 31              jl          00523847"
+        },
+        {
+          "target": "00523822",
+          "text": "0052381C: 75 04              jne         00523822"
+        },
+        {
+          "target": "0052385C",
+          "text": "00523820: 75 3A              jne         0052385C"
+        },
+        {
+          "target": "0052385C",
+          "text": "0052382A: 7E 30              jle         0052385C"
+        },
+        {
+          "target": "0052385C",
+          "text": "00523845: 74 15              je          0052385C"
+        },
+        {
+          "target": "00523874",
+          "text": "00523860: 7E 12              jle         00523874"
+        },
+        {
+          "target": "00523876",
+          "text": "0052386A: 74 0A              je          00523876"
+        }
+      ]
+    },
+    "Infantry_ReadSequence": {
+      "address": "00523D00",
+      "line": 429285,
+      "incoming": [
+        {
+          "line": 430091,
+          "text": "0052473A: E8 C1 F5 FF FF     call        00523D00"
+        }
+      ],
+      "outgoing_window": [
+        {
+          "target": "00528A10",
+          "text": "00523D26: E8 E5 4C 00 00     call        00528A10"
+        },
+        {
+          "target": "0052408F",
+          "text": "00523D2D: 0F 8E 5C 03 00 00  jle         0052408F"
+        },
+        {
+          "target": "00528A10",
+          "text": "00523D88: E8 83 4C 00 00     call        00528A10"
+        },
+        {
+          "target": "00523FB9",
+          "text": "00523D8F: 0F 8E 24 02 00 00  jle         00523FB9"
+        },
+        {
+          "target": "007CA530",
+          "text": "00523DB0: E8 7B 67 2A 00     call        007CA530"
+        },
+        {
+          "target": "00523DE5",
+          "text": "00523DC7: 75 1C              jne         00523DE5"
+        },
+        {
+          "target": "00523DE1",
+          "text": "00523DCB: 74 14              je          00523DE1"
+        },
+        {
+          "target": "00523DE5",
+          "text": "00523DD5: 75 0E              jne         00523DE5"
+        },
+        {
+          "target": "00523DC1",
+          "text": "00523DDF: 75 E0              jne         00523DC1"
+        },
+        {
+          "target": "00523DEA",
+          "text": "00523DE3: EB 05              jmp         00523DEA"
+        },
+        {
+          "target": "00523DF6",
+          "text": "00523DEC: 75 08              jne         00523DF6"
+        },
+        {
+          "target": "00523FB9",
+          "text": "00523DF1: E9 C3 01 00 00     jmp         00523FB9"
+        },
+        {
+          "target": "00523E23",
+          "text": "00523E05: 75 1C              jne         00523E23"
+        },
+        {
+          "target": "00523E1F",
+          "text": "00523E09: 74 14              je          00523E1F"
+        },
+        {
+          "target": "00523E23",
+          "text": "00523E13: 75 0E              jne         00523E23"
+        },
+        {
+          "target": "00523DFF",
+          "text": "00523E1D: 75 E0              jne         00523DFF"
+        },
+        {
+          "target": "00523E28",
+          "text": "00523E21: EB 05              jmp         00523E28"
+        },
+        {
+          "target": "00523E38",
+          "text": "00523E2A: 75 0C              jne         00523E38"
+        },
+        {
+          "target": "00523FB9",
+          "text": "00523E33: E9 81 01 00 00     jmp         00523FB9"
+        },
+        {
+          "target": "00523E65",
+          "text": "00523E47: 75 1C              jne         00523E65"
+        },
+        {
+          "target": "00523E61",
+          "text": "00523E4B: 74 14              je          00523E61"
+        },
+        {
+          "target": "00523E65",
+          "text": "00523E55: 75 0E              jne         00523E65"
+        }
+      ]
+    },
+    "Unit_UpdateFiring": {
+      "address": "00736DF0",
+      "line": 1188592,
+      "incoming": [
+        {
+          "line": 1187948,
+          "text": "007365E1: E8 0A 08 00 00     call        00736DF0"
+        }
+      ],
+      "outgoing_window": [
+        {
+          "target": "007370FE",
+          "text": "00736E00: 0F 84 F8 02 00 00  je          007370FE"
+        },
+        {
+          "target": "007370FE",
+          "text": "00736E13: 0F 84 E5 02 00 00  je          007370FE"
+        },
+        {
+          "target": "00736E4B",
+          "text": "00736E44: 74 05              je          00736E4B"
+        },
+        {
+          "target": "00736E6E",
+          "text": "00736E49: 75 23              jne         00736E6E"
+        },
+        {
+          "target": "00736E6E",
+          "text": "00736E57: 74 15              je          00736E6E"
+        },
+        {
+          "target": "00737063",
+          "text": "00736E71: 0F 87 EC 01 00 00  ja          00737063"
+        },
+        {
+          "target": "006F3970",
+          "text": "00736E81: E8 EA CA FB FF     call        006F3970"
+        },
+        {
+          "target": "00737063",
+          "text": "00736E88: 0F 8D D5 01 00 00  jge         00737063"
+        },
+        {
+          "target": "00736ED8",
+          "text": "00736E96: 74 40              je          00736ED8"
+        },
+        {
+          "target": "00736ED8",
+          "text": "00736E9C: 74 3A              je          00736ED8"
+        },
+        {
+          "target": "00736ED8",
+          "text": "00736EA8: 75 2E              jne         00736ED8"
+        },
+        {
+          "target": "005F5C60",
+          "text": "00736EAC: E8 AF ED EB FF     call        005F5C60"
+        },
+        {
+          "target": "00737063",
+          "text": "00736EC1: 0F 85 9C 01 00 00  jne         00737063"
+        },
+        {
+          "target": "00737063",
+          "text": "00736ED3: E9 8B 01 00 00     jmp         00737063"
+        },
+        {
+          "target": "00737063",
+          "text": "00736EE4: E9 7A 01 00 00     jmp         00737063"
+        },
+        {
+          "target": "00736F00",
+          "text": "00736EF7: 75 07              jne         00736F00"
+        },
+        {
+          "target": "00736F14",
+          "text": "00736F08: 75 0A              jne         00736F14"
+        },
+        {
+          "target": "00736F61",
+          "text": "00736F12: 74 4D              je          00736F61"
+        },
+        {
+          "target": "005F3DB0",
+          "text": "00736F22: E8 89 CE EB FF     call        005F3DB0"
+        }
+      ]
+    },
+    "Weapon_selection": {
+      "address": "007415A9",
+      "line": 1202155,
+      "incoming": [],
+      "outgoing_window": [
+        {
+          "target": "00741603",
+          "text": "007415C7: 74 3A              je          00741603"
+        },
+        {
+          "target": "00741603",
+          "text": "007415D1: 74 30              je          00741603"
+        },
+        {
+          "target": "00741603",
+          "text": "007415DB: 74 26              je          00741603"
+        },
+        {
+          "target": "007415F8",
+          "text": "007415E3: 75 13              jne         007415F8"
+        },
+        {
+          "target": "00741685",
+          "text": "00741611: 74 72              je          00741685"
+        },
+        {
+          "target": "00741685",
+          "text": "0074161B: 74 68              je          00741685"
+        },
+        {
+          "target": "00741637",
+          "text": "0074162B: 74 0A              je          00741637"
+        },
+        {
+          "target": "00741685",
+          "text": "00741635: 75 4E              jne         00741685"
+        },
+        {
+          "target": "00741685",
+          "text": "00741639: 74 4A              je          00741685"
+        },
+        {
+          "target": "00741685",
+          "text": "0074163F: 74 44              je          00741685"
+        },
+        {
+          "target": "00741649",
+          "text": "00741643: 75 04              jne         00741649"
+        },
+        {
+          "target": "00741655",
+          "text": "00741647: EB 0C              jmp         00741655"
+        },
+        {
+          "target": "005F6CD0",
+          "text": "00741656: E8 75 56 EB FF     call        005F6CD0"
+        },
+        {
+          "target": "00741685",
+          "text": "0074165D: 74 26              je          00741685"
+        },
+        {
+          "target": "0074167A",
+          "text": "00741665: 75 13              jne         0074167A"
+        },
+        {
+          "target": "004D5690",
+          "text": "00741689: E8 02 40 D9 FF     call        004D5690"
+        },
+        {
+          "target": "005657A0",
+          "text": "007416B2: E8 E9 40 E2 FF     call        005657A0"
+        },
+        {
+          "target": "00741733",
+          "text": "007416C4: 74 6D              je          00741733"
+        },
+        {
+          "target": "00741731",
+          "text": "007416CE: 75 61              jne         00741731"
+        }
+      ]
+    },
+    "Infantry_destination": {
+      "address": "0051AB5C",
+      "line": 416568,
+      "incoming": [
+        {
+          "line": 416565,
+          "text": "0051AB50: 75 0A              jne         0051AB5C"
+        }
+      ],
+      "outgoing_window": [
+        {
+          "target": "0051ABD7",
+          "text": "0051AB6D: 74 68              je          0051ABD7"
+        },
+        {
+          "target": "0051ABD7",
+          "text": "0051AB71: 74 64              je          0051ABD7"
+        },
+        {
+          "target": "00565730",
+          "text": "0051AB9B: E8 90 AB 04 00     call        00565730"
+        },
+        {
+          "target": "004834A0",
+          "text": "0051ABA2: E8 F9 88 F6 FF     call        004834A0"
+        },
+        {
+          "target": "0051ABD7",
+          "text": "0051ABA9: 74 2C              je          0051ABD7"
+        },
+        {
+          "target": "0051ABCC",
+          "text": "0051ABB9: 75 11              jne         0051ABCC"
+        },
+        {
+          "target": "0051ABCC",
+          "text": "0051ABC2: 75 08              jne         0051ABCC"
+        },
+        {
+          "target": "0051ABD7",
+          "text": "0051ABCA: 74 0B              je          0051ABD7"
+        },
+        {
+          "target": "0050B730",
+          "text": "0051ABDD: E8 4E 0B FF FF     call        0050B730"
+        },
+        {
+          "target": "0051AC25",
+          "text": "0051ABE4: 74 3F              je          0051AC25"
+        },
+        {
+          "target": "0051AC25",
+          "text": "0051ABE8: 74 3B              je          0051AC25"
+        },
+        {
+          "target": "0051AC25",
+          "text": "0051ABF0: 75 33              jne         0051AC25"
+        },
+        {
+          "target": "0051AC25",
+          "text": "0051ABFA: 74 29              je          0051AC25"
+        },
+        {
+          "target": "0051AC25",
+          "text": "0051AC0A: 75 19              jne         0051AC25"
+        },
+        {
+          "target": "0051AC25",
+          "text": "0051AC14: 75 0F              jne         0051AC25"
+        },
+        {
+          "target": "0051AC42",
+          "text": "0051AC33: 74 0D              je          0051AC42"
+        },
+        {
+          "target": "0051AD11",
+          "text": "0051AC3C: 0F 85 CF 00 00 00  jne         0051AD11"
+        },
+        {
+          "target": "0065AE30",
+          "text": "0051AC44: E8 E7 01 14 00     call        0065AE30"
+        },
+        {
+          "target": "0051AD11",
+          "text": "0051AC4B: 0F 85 C0 00 00 00  jne         0051AD11"
+        },
+        {
+          "target": "0040DD70",
+          "text": "0051AC53: E8 18 31 EF FF     call        0040DD70"
+        },
+        {
+          "target": "0051AD17",
+          "text": "0051AC5C: 0F 84 B5 00 00 00  je          0051AD17"
+        },
+        {
+          "target": "0065AE30",
+          "text": "0051AC64: E8 C7 01 14 00     call        0065AE30"
+        },
+        {
+          "target": "0051ACD4",
+          "text": "0051AC6B: 74 67              je          0051ACD4"
+        },
+        {
+          "target": "0051AC8B",
+          "text": "0051AC77: 75 12              jne         0051AC8B"
+        },
+        {
+          "target": "0051AC81",
+          "text": "0051AC7B: 75 04              jne         0051AC81"
+        },
+        {
+          "target": "0051ACB1",
+          "text": "0051AC7F: EB 30              jmp         0051ACB1"
+        },
+        {
+          "target": "0051ACA9",
+          "text": "0051AC89: EB 1E              jmp         0051ACA9"
+        },
+        {
+          "target": "0051ACCA",
+          "text": "0051AC95: 75 33              jne         0051ACCA"
+        },
+        {
+          "target": "0051AC9F",
+          "text": "0051AC99: 75 04              jne         0051AC9F"
+        },
+        {
+          "target": "0051ACB1",
+          "text": "0051AC9D: EB 12              jmp         0051ACB1"
+        }
+      ]
+    }
+  }
+}

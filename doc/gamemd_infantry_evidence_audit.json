@@ -1,0 +1,53 @@
+{
+  "checks": [
+    {
+      "file": "doc\\gamemd_ammo_reload_loader_bytecheck.json",
+      "checked": 4,
+      "mismatches": 0,
+      "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba"
+    },
+    {
+      "file": "doc\\gamemd_gattling_runtime_bytecheck.json",
+      "checked": 4,
+      "mismatches": 0,
+      "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba"
+    },
+    {
+      "file": "doc\\gamemd_infantry_ctor_bytecheck.json",
+      "checked": 4,
+      "mismatches": 0,
+      "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba"
+    },
+    {
+      "file": "doc\\gamemd_infantry_destination_bytecheck.json",
+      "checked": 3,
+      "mismatches": 0,
+      "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba"
+    },
+    {
+      "file": "doc\\gamemd_infantry_firecontrol_bytecheck.json",
+      "checked": 4,
+      "mismatches": 0,
+      "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba"
+    },
+    {
+      "file": "doc\\gamemd_infantry_loader_bytecheck.json",
+      "checked": 3,
+      "mismatches": 0,
+      "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba"
+    },
+    {
+      "file": "doc\\gamemd_sensors_runtime_bytecheck.json",
+      "checked": 4,
+      "mismatches": 0,
+      "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba"
+    },
+    {
+      "file": "doc\\gamemd_weapon_selection_bytecheck.json",
+      "checked": 3,
+      "mismatches": 0,
+      "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba"
+    }
+  ],
+  "all_zero_mismatch": true
+}

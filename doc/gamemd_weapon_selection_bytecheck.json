@@ -1,0 +1,11 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "disassembly": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\Ares\\small_Ares\\gamemd.disasm.txt",
+  "instruction_records_checked": 3,
+  "mismatches": 0,
+  "mismatch_examples": [],
+  "limitations": [
+    "Byte identity ties the text dump to the selected image but does not prove function names, boundaries, or semantics.",
+    "The disassembly can omit bytes in non-initialized regions or lines that do not parse as instructions."
+  ]
+}
