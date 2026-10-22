@@ -98,9 +98,30 @@ class AssetStore:
                                 'support' if any(token in primary for token in ('repair', 'heal')) else
                                 'firepower' if any(token in primary for token in ('tesla', 'prism', 'rocket', 'v3')) else
                                 'infantry')
-                card['ability'] = ('shield' if card['role'] == 'armor' else
-                                   'volley' if card['role'] == 'firepower' else
-                                   'repair' if card['role'] == 'support' else '')
+                # Keep the simulation readable, but derive a small signature
+                # ability from the actual RA2 unit identity and weapon data.
+                # This avoids assigning every tank the same generic shield.
+                key = str(uid).lower()
+                primary_key = primary.lower()
+                if any(token in key for token in ('engineer', 'medic', 'repair')):
+                    ability = 'repair'
+                elif any(token in key for token in ('tesla', 'magnetron', 'magnet')) or 'tesla' in primary_key:
+                    ability = 'emp'
+                elif any(token in key for token in ('v3', 'smerch', 'nuke', 'catapult')):
+                    ability = 'barrage'
+                elif any(token in key for token in ('prism', 'mirage', 'ivan')) or 'prism' in primary_key:
+                    ability = 'volley'
+                elif any(token in key for token in ('tanya', 'boris', 'seal', 'deso', 'yuri')):
+                    ability = 'assault'
+                elif card['role'] == 'armor':
+                    ability = 'shield'
+                elif card['role'] == 'firepower':
+                    ability = 'volley'
+                elif card['role'] == 'support':
+                    ability = 'repair'
+                else:
+                    ability = ''
+                card['ability'] = ability
                 card.setdefault('kind', 'infantry')
                 card['turret'] = (card['kind'] == 'vehicle' and
                                   self.unit(uid).get('turret', '') in ('yes', 'true', '1'))

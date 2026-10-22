@@ -27,6 +27,16 @@ class Game:
         self.countries = self._country_ids()
         self.reset()
 
+    def _star_count(self, owner, unit_id, star):
+        """Number of copies held at a given star tier."""
+        return self.library[owner].get((unit_id, star), 0)
+
+    def _total_count(self, owner, unit_id):
+        return sum(self._star_count(owner, unit_id, star) for star in (1, 2, 3))
+
+    def _best_star(self, owner, unit_id):
+        return max((star for star in (1, 2, 3) if self._star_count(owner, unit_id, star)), default=0)
+
     def reset(self):
         self.round = 1
         self.scores = {0: 0, 1: 0}
@@ -36,7 +46,6 @@ class Game:
         self.streak = {0: 0, 1: 0}
         self.xp = {0: 0, 1: 0}
         self.level = {0: 1, 1: 1}
-        self.stars = {0: {}, 1: {}}
         self.shop_locked = {0: False, 1: False}
         self.free_refresh = {0: True, 1: True}
         self.shop_draws = {0: 0, 1: 0}
@@ -47,6 +56,7 @@ class Game:
         self.library = {0: {}, 1: {}}
         self.country = {0: self.countries[0], 1: self.countries[0]}
         self.country_history = {0: [self.countries[0]], 1: [self.countries[0]]}
+        self.country_selection_round = {0: 0, 1: 0}
         self._prepare()
 
     def _country_ids(self):
@@ -73,14 +83,23 @@ class Game:
             raise ValueError('unknown country')
         if self.round > 1 and (self.round - 1) % 2 != 0:
             raise ValueError('country can be changed every two rounds')
+        if self.country_selection_round[owner] == self.round:
+            raise ValueError('country already selected this round')
         self.country[owner] = country
-        self.country_history[owner].append(country)
+        if self.round == 1:
+            self.country_history[owner] = [country]
+        elif country not in self.country_history[owner]:
+            self.country_history[owner].append(country)
+        self.country_selection_round[owner] = self.round
         self.shop[owner] = self._draw_shop(owner)
 
     def _prepare(self):
         self.battle = Battle(self.rng_seed+self.round)
         self.rosters = {0: [], 1: []}
         self._income()
+        # The first-version economy grants one free shop refresh every round;
+        # subsequent refreshes retain the original-money refresh cost.
+        self.free_refresh = {0: True, 1: True}
         self.shop = {owner: (self.shop[owner] if getattr(self, 'shop_locked', {}).get(owner, False)
                              else self._draw_shop(owner)) for owner in (0, 1)}
         self.shop_locked = {0: False, 1: False}
@@ -152,18 +171,24 @@ class Game:
 
     def sell(self, owner, unit_id):
         self._editable(owner)
-        if self.library[owner].get(unit_id, 0) <= self.rosters[owner].count(unit_id):
+        held = self._total_count(owner, unit_id)
+        if held <= self.rosters[owner].count(unit_id):
             raise ValueError('unit is deployed')
-        if self.library[owner].get(unit_id, 0) <= 0:
+        if held <= 0:
             raise ValueError('unit not owned')
-        self.library[owner][unit_id] -= 1
-        if not self.library[owner][unit_id]:
-            del self.library[owner][unit_id]
+        # Sell the strongest copy held, matching the displayed card inventory.
+        star = self._best_star(owner, unit_id)
+        key = (unit_id, star)
+        self.library[owner][key] -= 1
+        if not self.library[owner][key]:
+            del self.library[owner][key]
         info = self.store.heroes[unit_id]
         self.gold[owner] += max(1, int(info.get('cost', 0) * .8))
 
     def buy_xp(self, owner, amount=4):
         self._editable(owner)
+        if max(self.budget, self.level[owner] + 2) >= self.max_budget:
+            raise ValueError('maximum population reached')
         if amount != 4 or self.gold[owner] < self.xp_purchase_cost:
             raise ValueError('invalid experience purchase')
         self.gold[owner] -= self.xp_purchase_cost
@@ -174,9 +199,9 @@ class Game:
         draw = self.shop_draws[owner]
         self.shop_draws[owner] += 1
         rng = Random(self.rng_seed+self.round*104729+owner*7919+draw*15485863)
-        country = self.country.get(owner)
+        countries = self.country_history[owner]
         pool = sorted(uid for uid in self.store.heroes
-                      if self._unit_belongs_to(uid, country))
+                      if any(self._unit_belongs_to(uid, country) for country in countries))
         if not pool:
             pool = sorted(self.store.heroes)
         # Weighted sampling without replacement; expensive cards become more
@@ -237,11 +262,14 @@ class Game:
         if cost > self.gold[owner]:
             raise ValueError('insufficient credits')
         self.gold[owner] -= cost
-        self.library[owner][uid] = self.library[owner].get(uid, 0)+1
-        self.stars[owner][uid] = self.stars[owner].get(uid, 1)
-        if self.library[owner][uid] >= 3 and self.stars[owner][uid] < 3:
-            self.library[owner][uid] = max(1, self.library[owner][uid] - 3)
-            self.stars[owner][uid] += 1
+        self.library[owner][(uid, 1)] = self._star_count(owner, uid, 1)+1
+        # Three cards of one tier combine into the next tier, so nine
+        # originals become a single three-star unit.
+        for star in (1, 2):
+            key = (uid, star)
+            while self.library[owner].get(key, 0) >= 3:
+                self.library[owner][key] -= 3
+                self.library[owner][(uid, star+1)] = self._star_count(owner, uid, star+1)+1
         offer['purchased'] = True
         return uid
 
@@ -273,26 +301,28 @@ class Game:
         if any(unit.owner == owner and unit.x == x and unit.y == y
                for unit in self.battle.units):
             raise ValueError('cell occupied')
-        if self.rosters[owner].count(unit_id) >= self.library[owner].get(unit_id, 0):
+        if self.rosters[owner].count(unit_id) >= self._total_count(owner, unit_id):
             raise ValueError('card not owned or already deployed')
+        # Deploy the strongest held copy first, exactly as its card displays.
+        star = self._best_star(owner, unit_id)
+        star_multiplier = 1.75 ** (star-1)
         uid = self.battle.deploy(
             owner, unit_id, x, y,
-            damage=info['damage'] * (1.75 ** (self.stars[owner].get(unit_id, 1)-1)),
+            damage=info['damage'] * star_multiplier,
             speed=info['speed']*.25,
             range=info['range'],
-            hp=info['hp'] * (1.75 ** (self.stars[owner].get(unit_id, 1)-1)),
-            max_hp=info['hp'] * (1.75 ** (self.stars[owner].get(unit_id, 1)-1)),
+            hp=info['hp'] * star_multiplier,
+            max_hp=info['hp'] * star_multiplier,
             attack_interval=info['cooldown'], facing=2 if owner == 0 else 6,
             weapon=deepcopy(info.get('weapon')), weapons=deepcopy(info.get('weapons')),
             weapon_index=info.get('weapon_index'),
             turret=info.get('turret', False),
             kind=info.get('kind', 'infantry'), gattling=info.get('gattling'),
             rot=info.get('rot'), turret_rot=info.get('turret_rot'),
-            armor=info.get('armor', 'none'))
+            armor=info.get('armor', 'none'), star=star)
         unit = self.battle.units[-1]
         unit.threat = max(1, min(3, (int(info.get('cost', 1000)) + 999) // 1000))
         unit.role = info.get('role', 'infantry')
-        star_multiplier = 1.75 ** (self.stars[owner].get(unit_id, 1)-1)
         if unit.weapons:
             for weapon in unit.weapons:
                 weapon['damage'] = weapon.get('damage', 0) * star_multiplier
@@ -332,6 +362,13 @@ class Game:
 
     def _apply_traits(self):
         """Apply the small, readable first-version faction/role bonuses."""
+        def boost_damage(unit, factor):
+            unit.damage *= factor
+            if unit.weapon:
+                unit.weapon['damage'] = unit.weapon.get('damage', 0) * factor
+            for weapon in unit.weapons or ():
+                weapon['damage'] = weapon.get('damage', 0) * factor
+
         for owner in (0, 1):
             cards = [self.store.heroes.get(uid, {}) for uid in self.rosters[owner]]
             factions = {}
@@ -345,21 +382,56 @@ class Game:
                 card = self.store.heroes.get(unit.unit_id, {})
                 faction = card.get('faction', '')
                 role = card.get('role', 'infantry')
+                original_range = unit.range
+                original_interval = unit.attack_interval
                 if factions.get(faction, 0) >= 2:
                     if faction in ('americans', 'alliance', 'gdi'):
                         unit.speed *= 1.10
-                        unit.range += .25 if factions[faction] >= 4 else 0
+                        if factions[faction] >= 4:
+                            unit.range += .25
+                            unit.attack_interval *= .92
+                        if factions[faction] >= 6:
+                            unit.shield = max(unit.shield, unit.max_hp*.25)
                     elif faction in ('soviet', 'russians', 'ussr'):
                         unit.max_hp *= 1.10
                         unit.hp = unit.max_hp
+                        if factions[faction] >= 4:
+                            boost_damage(unit, 1.10)
+                        if factions[faction] >= 6:
+                            unit.shield = max(unit.shield, unit.max_hp*.20)
                 if roles.get(role, 0) >= 2:
                     if role == 'armor':
                         unit.max_hp *= 1.10
                         unit.hp = unit.max_hp
+                        if roles[role] >= 4:
+                            unit.shield = max(unit.shield, unit.max_hp*.20)
+                        if roles[role] >= 6:
+                            boost_damage(unit, 1.10)
                     elif role == 'firepower':
                         unit.range += .5
+                        if roles[role] >= 4:
+                            boost_damage(unit, 1.15)
+                        if roles[role] >= 6:
+                            unit.max_energy = max(1., unit.max_energy*.75)
                     elif role == 'infantry':
                         unit.attack_interval *= .93
+                        if roles[role] >= 4:
+                            unit.attack_interval *= .90
+                        if roles[role] >= 6:
+                            unit.speed *= 1.15
+                # Real weapons use their own Range/ROF during targeting and
+                # firing. Apply trait modifiers to runtime copies as well.
+                range_bonus = unit.range - original_range
+                interval_factor = unit.attack_interval / max(1e-9, original_interval)
+                seen = set()
+                for weapon in [unit.weapon] + list(unit.weapons or ()):
+                    if not weapon or id(weapon) in seen:
+                        continue
+                    seen.add(id(weapon))
+                    if 'range' in weapon:
+                        weapon['range'] += range_bonus
+                    if 'rof_frames' in weapon:
+                        weapon['rof_frames'] *= interval_factor
 
     def tick(self, dt=.1):
         if not isfinite(dt) or not 0 < dt <= .25:
@@ -422,8 +494,10 @@ class Game:
                 unit.action_time += dt
         self.remaining = max(0., self.remaining-dt)
         if self.remaining <= 1e-6:
-            if (self.round >= self.max_rounds or max(self.scores.values()) >= 3
-                    or min(self.base_hp.values()) <= 0):
+            # A round score is informational; the match ends on base
+            # destruction or the configured round limit.  Three wins must not
+            # override a still-living base in the two-player ruleset.
+            if self.round >= self.max_rounds or min(self.base_hp.values()) <= 0:
                 self.phase = 'finished'
                 self.winner = (max(self.base_hp, key=self.base_hp.get)
                                if self.base_hp[0] != self.base_hp[1] else
@@ -442,7 +516,10 @@ class Game:
             battle['units'] = [unit for unit in battle['units'] if unit['owner'] == viewer]
         gold = dict(self.gold)
         shop = {owner: [dict(item) for item in offers] for owner, offers in self.shop.items()}
-        library = {owner: dict(cards) for owner, cards in self.library.items()}
+        # Network snapshots use stable string keys; tuples do not survive JSON.
+        library = {owner: {f'{uid}:{star}': count
+                           for (uid, star), count in cards.items()}
+                   for owner, cards in self.library.items()}
         if viewer in (0, 1):
             gold[1-viewer] = None
             shop[1-viewer] = []
@@ -450,17 +527,22 @@ class Game:
         scout = self.scout.get(viewer, []) if viewer in (0, 1) else []
         if self.phase == 'preparation' and self.remaining <= 5:
             scout = []
-        return dict(phase=self.phase, round=self.round, scores=dict(self.scores),
+        return dict(phase=self.phase, round=self.round, max_rounds=self.max_rounds, scores=dict(self.scores),
                     winner=self.winner, remaining=round(self.remaining, 2),
                     gold=gold, shop=shop, library=library,
                     win_reward=self.win_reward, ready=dict(self.ready),
                     base_hp=dict(self.base_hp), streak=dict(self.streak),
-                    level=dict(self.level), xp=dict(self.xp), stars={o: dict(v) for o, v in self.stars.items()},
+                    level=dict(self.level), xp=dict(self.xp),
                     shop_locked=dict(self.shop_locked),
                     commander=dict(self.commander), tactics=dict(self.tactics),
                     population={o: min(self.max_budget, max(self.budget, self.level[o]+2)) for o in (0, 1)},
                     stats={o: {u: {k: v for k, v in row.items() if not k.startswith('_')}
                                for u, row in rows.items()} for o, rows in self.stats.items()},
                     scout=scout,
+                    armament_countries=list(self.country_history[viewer]) if viewer in (0, 1) else [],
+                    country_selection_open=(viewer in (0, 1) and self.phase == 'preparation'
+                                            and not self.ready[viewer]
+                                            and (self.round - 1) % 2 == 0
+                                            and self.country_selection_round[viewer] != self.round),
                     country=dict(self.country), country_options=self.countries,
                     battle=battle)

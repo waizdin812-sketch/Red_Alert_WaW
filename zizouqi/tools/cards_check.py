@@ -30,12 +30,13 @@ def main():
     assert window.grab().save(str(folder/'cards-grass-desktop.png'))
     window.resize(820, 960)
     QTest.qWait(120)
-    assert window.shop_grid.getItemPosition(9)[:2] == (1, 4)
+    # Five cards fit one row in the narrow layout.
+    assert window.shop_grid.getItemPosition(4)[:2] == (0, 4)
     assert window.grab().save(str(folder/'cards-grass-narrow.png'))
     window._reset()
     assert any(card.progress < 1 for card in window.shop_buttons.values())
     window.close()
-    print('10 staggered flips, purchase without replay, deployment, narrow layout and reset passed')
+    print('5 staggered flips, purchase without replay, deployment, narrow layout and reset passed')
 
 
 if __name__ == '__main__':

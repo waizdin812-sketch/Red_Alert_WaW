@@ -103,6 +103,32 @@ class UnitCard(QToolButton):
         super().mousePressEvent(event)
 
 
+    def _drag_host(self):
+        host = self.parent()
+        while host is not None and not hasattr(host, '_end_drag'):
+            host = host.parent()
+        return host
+
+    def mouseMoveEvent(self, event):
+        host = self._drag_host()
+        if host is not None and host._drag_uid and event.buttons() & Qt.LeftButton:
+            point = host.view.viewport().mapFromGlobal(event.globalPos())
+            host._drag_move(host.view.mapToScene(point))
+            event.accept()
+            return
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        host = self._drag_host()
+        if event.button() == Qt.LeftButton and host is not None and host._drag_uid:
+            point = host.view.viewport().mapFromGlobal(event.globalPos())
+            host._end_drag(host.view.mapToScene(point))
+            self.setDown(False)
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+
 def grass_background(store, width, height):
     """Decode the base 60x30 TMP diamond; extra imagery/Z planes are unused."""
     raw, palette = store.read('clear01.tem'), store.read('isotem.pal')

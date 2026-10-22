@@ -88,7 +88,8 @@ def main():
         assert len(first.shop_buttons) == len(second.shop_buttons) == 5
         first._buy(first.game.shop[0][0]['id'])
         second._buy(second.game.shop[0][0]['id'])
-        until(lambda: first.game.library[0].get(unit_id) == second.game.library[0].get(unit_id) == 1)
+        until(lambda: first.game.library[0].get((unit_id, 1))
+              == second.game.library[0].get((unit_id, 1)) == 1)
         first.game.deploy(0, unit_id, 11.5, 4.5)
         second.game.deploy(0, unit_id, 11.5, 9.5 if unit_id == 'mtnk' else 11.5)
         until(lambda: len(first.game.rosters[0]) == len(second.game.rosters[0]) == 1)
@@ -139,7 +140,7 @@ def main():
         expected = 12500-store.heroes[unit_id]['cost']+(2500 if winner == 0 else 0)
         expected += 500 + min(expected // 1000, 3) * 100
         assert first.game.gold[0] == expected
-        assert first.game.library[0] == second.game.library[0] == {unit_id: 1}
+        assert first.game.library[0] == second.game.library[0] == {(unit_id, 1): 1}
         assert len(first.game.shop[0]) == 5
         assert not failures, failures
         print(f'two Qt clients ({unit_id}): create/join, private deployment, resume, combat and next round passed')

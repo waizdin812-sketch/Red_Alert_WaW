@@ -80,6 +80,6 @@ Tanya 的 Primary 是 `TYSapper`（1500，机械爆破），Secondary 是 `Doubl
 
 REA：已实际运行 `rea-clean/scripts/rea.mjs inspect-artifact` 和 `doctor`，输出随 engine_audit 保存为 `rea-inspect.json`、`rea-doctor.json`。当前主 `rea` 目录缺编译产物；rea-clean 可运行。已从匹配的 rea-agents@6.5.0 发布包恢复 Windows native 产物，后续 doctor 不再报该错误；Ghidra 未配置、IDA 未注册。尝试下载 Ghidra 12.1.4/JDK 21 的 GitHub 发行包时连接被重置，尚未获得可用的深度反编译后端。不能将文件清单检查写成已完成深度反编译。
 
-玩法已改为初始空牌库、每回合 10 张商店、服务端购买验证、卡牌/资金跨回合保留、胜利加钱及失败不扣款；这不缩小或替代完整武器系统的目标。
+玩法已改为初始空牌库、每回合 5 张商店、服务端购买验证、卡牌/资金跨回合保留、胜利加钱及失败不扣款；购买价格保留单位 INI 的原版 Cost，这不缩小或替代完整武器系统的目标。
 
 后续下载状态：GitHub API 发行资产支持续传；本次续传返回 HTTP 206，45 秒收到 1514688 字节，当前文件累计 2913472 字节。完整长度应为 569649598 字节、SHA-256 应为 `ddac49f903da9d5bac833e5cc79395098b9c33cfd3279be5f31bd00387d2d4db`。部分文件保留在 `.temp/research-tools/ghidra-12.1.4.zip`，不可解压或视为安装成功。JDK 21 发行包同样未下载完成。

@@ -110,8 +110,8 @@ class RemoteGame:
     """Read-only local projection; slot 1 sees its army on the left as well."""
     def __init__(self, client):
         self.client = client
-        self.budget = 5
-        self.max_rounds = 5
+        self.budget = 3
+        self.max_rounds = 18
         self.phase = 'waiting'
         self.round = 1
         self.remaining = 0
@@ -126,9 +126,10 @@ class RemoteGame:
         self.xp = {0: 0, 1: 0}
         self.shop_locked = {0: False, 1: False}
         self.tactics = {0: 1, 1: 1}
+        self.country = {0: 'americans', 1: 'americans'}
+        self.country_options = ['americans']
         self.stats = {0: {}, 1: {}}
         self.scout = []
-        self.stars = {0: {}, 1: {}}
         self.state = dict(phase='waiting', round=1, scores={0:0,1:0}, winner=None,
                           remaining=0, gold=self.gold, ready=self.ready,
                           library=self.library, shop=self.shop,
@@ -137,7 +138,6 @@ class RemoteGame:
                           tactics=self.tactics,
                           stats=self.stats,
                           scout=self.scout,
-                          stars=self.stars,
                           battle=dict(time=0, done=False, winner=None, units=[], events=[]))
         client.changed.connect(self.update)
 
@@ -146,9 +146,22 @@ class RemoteGame:
             return
         state = copy.deepcopy(self.client.state)
         slot = self.client.slot
+        for side in state.get('library', {}):
+            state['library'][side] = {
+                tuple(int(part) if part.isdigit() else part
+                      for part in key.rsplit(':', 1)[::1]): count
+                for key, count in state['library'][side].items()}
         for name in ('scores', 'gold', 'ready', 'shop', 'library', 'base_hp', 'streak',
-                     'level', 'xp', 'shop_locked', 'tactics', 'stats', 'stars'):
+                     'level', 'xp', 'shop_locked', 'tactics', 'stats'):
             state[name] = {0: state[name][str(slot)], 1: state[name][str(1-slot)]}
+        countries = state.get('country', {})
+        population = state.get('population', {})
+        if population:
+            state['population'] = {0: population[str(slot)], 1: population[str(1-slot)]}
+        self.max_rounds = state.get('max_rounds', 18)
+        if countries:
+            state['country'] = {0: countries.get(str(slot), countries.get(slot)),
+                                1: countries.get(str(1-slot), countries.get(1-slot))}
         for container in (state, state['battle']):
             if container['winner'] is not None:
                 container['winner'] = 0 if container['winner'] == slot else 1
@@ -176,17 +189,21 @@ class RemoteGame:
                 shot['velocity'] = (-vx, -vy, vz)
                 shot['facing'] = (shot.get('facing', 0)+4) % 8
             for event in state['battle']['events']:
-                if event['type'] in ('attack', 'impact'):
+                if 'x' in event and 'y' in event:
                     event['x'], event['y'] = 24-event['x'], 16-event['y']
+                if 'tx' in event and 'ty' in event:
                     event['tx'], event['ty'] = 24-event['tx'], 16-event['ty']
+                if 'facing' in event:
                     event['facing'] = (event.get('facing', 0)+4)%8
-                    if event.get('muzzle') is not None:
-                        x, y, z = event['muzzle']
-                        event['muzzle'] = (24*256-x, 16*256-y, z)
+                if event.get('muzzle') is not None:
+                    x, y, z = event['muzzle']
+                    event['muzzle'] = (24*256-x, 16*256-y, z)
         self.state = state
         for name in ('phase', 'round', 'remaining', 'ready', 'gold', 'shop', 'library',
-                     'base_hp', 'streak', 'level', 'xp', 'shop_locked', 'tactics', 'stats', 'stars'):
+                     'base_hp', 'streak', 'level', 'xp', 'shop_locked', 'tactics', 'stats'):
             setattr(self, name, state[name])
+        self.country = state.get('country', self.country)
+        self.country_options = list(state.get('country_options', self.country_options))
         self.rosters = {owner: [unit['unit_id'] for unit in state['battle']['units']
                                 if unit['owner'] == owner] for owner in (0, 1)}
 

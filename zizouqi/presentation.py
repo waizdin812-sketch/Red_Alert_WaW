@@ -1,4 +1,5 @@
 """RA2 action playback using the launcher's SHP and sequence implementations."""
+from PyQt5.QtGui import QImage
 from collections import OrderedDict
 from PyQt5.QtGui import QImage, QColor, qRgba
 from launcher_lib.utils.formats.shp import parse_shp_newformat
@@ -24,6 +25,20 @@ class Sprites:
             art = self.store.art.get(image, {})
             raw = self.store.read(image + '.shp')
             parsed = parse_shp_newformat(raw) if raw else None
+            if parsed is None:
+                # Uploaded/converted packs may replace SHP with an RGBA sheet.
+                for suffix in ('.png', '.webp'):
+                    raw_sheet = self.store.read(image + suffix)
+                    if raw_sheet:
+                        sheet = QImage.fromData(bytes(bytearray(raw_sheet)))
+                        if not sheet.isNull():
+                            parsed = {'frames': [{'pixels': sheet.constBits().tobytes(),
+                                                  'width': sheet.width(),
+                                                  'height': sheet.height(),
+                                                  'x': 0, 'y': 0}],
+                                      'canvas_width': sheet.width(),
+                                      'canvas_height': sheet.height()}
+                        break
             sequence = self.store.art.get(art.get('sequence', ''), {})
             self.sheets[unit_id] = (parsed, sequence)
         return self.sheets[unit_id]

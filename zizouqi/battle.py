@@ -45,6 +45,7 @@ class Unit:
     burst_index: int = 0
     burst_weapon: str = ''
     _rearm_start: int = -1
+    star: int = 1
     _rearm_duration: int = 0
     kind: str = 'infantry'
     gattling: dict = None
@@ -369,9 +370,13 @@ class Battle:
                 ally = min((u for u in self.units if u.alive and u.owner == unit.owner),
                            key=lambda u: (u.hp/u.max_hp, u.uid), default=None)
                 if ally is not None:
-                    ally.hp = min(ally.max_hp, ally.hp + ally.max_hp*.25)
+                    # Sudden-death phase suppresses sustain so armour/support
+                    # compositions cannot stall the 35-second timeout.
+                    healing = max(.35, 1. - max(0., self.time-25.)/20.)
+                    amount = ally.max_hp*.25*healing
+                    ally.hp = min(ally.max_hp, ally.hp + amount)
                     self._event('ability', source=unit.uid, target=ally.uid,
-                                ability=unit.ability, amount=ally.max_hp*.25,
+                                ability=unit.ability, amount=amount,
                                 x=ally.x, y=ally.y)
             elif unit.ability == 'shield':
                 unit.shield = max(unit.shield, unit.max_hp*.25)
@@ -386,6 +391,32 @@ class Battle:
                     self._event('ability', source=unit.uid, target=target.uid,
                                 ability=unit.ability, amount=unit.damage*.5,
                                 x=target.x, y=target.y)
+            elif unit.ability == 'emp':
+                target = targets.get(unit.uid)
+                if target is not None and target.alive:
+                    target.cooldown += 2.0
+                    self._event('ability', source=unit.uid, target=target.uid,
+                                ability=unit.ability, amount=2.0,
+                                x=target.x, y=target.y)
+            elif unit.ability == 'barrage':
+                target = targets.get(unit.uid)
+                if target is not None and target.alive:
+                    amount = unit.damage * .65
+                    for victim in self.units:
+                        if (victim.alive and victim.owner != unit.owner and
+                                hypot(victim.x-target.x, victim.y-target.y) <= 2.0):
+                            absorbed = min(victim.shield, amount)
+                            victim.shield -= absorbed
+                            victim.hp = max(0., victim.hp-(amount-absorbed))
+                    self._event('ability', source=unit.uid, target=target.uid,
+                                ability=unit.ability, amount=amount,
+                                x=target.x, y=target.y)
+            elif unit.ability == 'assault':
+                # Heroic infantry briefly gains mobility and damage instead of
+                # receiving the generic armour shield.
+                unit.sim_speed_multiplier = max(unit.sim_speed_multiplier, 1.35)
+                self._event('ability', source=unit.uid, ability=unit.ability,
+                            amount=unit.damage*.15, x=unit.x, y=unit.y)
         for unit in alive:
             if unit.hp <= 0:
                 unit.alive = False
