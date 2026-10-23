@@ -12,6 +12,12 @@ import zipfile
 import logging
 import ssl
 
+# ZIP member names may be decoded as GBK during background installation.
+# Load the codec before worker threads start to avoid concurrent first-import
+# initialization from Qt and the executor threads.
+import codecs
+codecs.lookup('gbk')
+
 ssl._create_default_https_context = ssl._create_unverified_context
 
 from shutil import rmtree, move
@@ -28,6 +34,7 @@ from launcher_lib.core.helpers import (
 )
 from launcher_lib.styles.style import _translate
 from launcher_lib.core.logger import log_info, log_error, log_warning
+from launcher_lib.core.performance_diagnostics import slow_stage
 
 _DOWNLOAD_PROGRESS_END = 70
 _INSTALL_PROGRESS_START = 70
@@ -55,6 +62,53 @@ class _GameDownloadWorker(QThread):
             asyncio.run(self._download_all())
         except BaseException as exc:
             self.error = exc
+
+
+class _GameUpdateInstallWorker(QThread):
+    progress = pyqtSignal(int)
+    status = pyqtSignal(str)
+    music_mix_updated = pyqtSignal()
+
+    def __init__(self, owner, all_names, temp_path, version, copy_func):
+        super().__init__()
+        self.owner = owner
+        self.all_names = list(all_names)
+        self.temp_path = temp_path
+        self.version = version
+        self.copy_func = copy_func
+        self.error = None
+        self.music_mix_updated.connect(owner._enable_music_after_mix_update)
+
+    def run(self):
+        try:
+            self.owner._game_update_install_files_sync(
+                self.all_names,
+                self.temp_path,
+                self.version,
+                self.progress.emit,
+                self.status.emit,
+                self.copy_func,
+            )
+        except BaseException as exc:
+            self.error = exc
+
+
+class _GameUpdateFileWorker(QThread):
+    finished_result = pyqtSignal(object)
+
+    def __init__(self, operation, *args):
+        super().__init__()
+        self.operation = operation
+        self.args = args
+        self.result = None
+        self.error = None
+
+    def run(self):
+        try:
+            self.result = self.operation(*self.args)
+        except BaseException as exc:
+            self.error = exc
+        self.finished_result.emit(self.result)
 
     async def _download_all(self):
         import asyncio
@@ -453,6 +507,7 @@ class GameUpdateMixin:
             logging.info('done %s', name)
             return final_filename, (response.status, tuple(response.headers.items()))
 
+    @slow_stage('launcher.update_download_wait')
     def _game_update_downloading_files(self, urls, basepath, version, prog_type=2, expected_sizes=None):
         if not urls:
             return
@@ -606,6 +661,7 @@ class GameUpdateMixin:
         return all_names, names
 
     @staticmethod
+    @slow_stage('launcher.update_file_check')
     def _game_update_check_files(all_names, expected_sizes, temp_path, version):
         if not all_names:
             raise IOError('更新清单为空')
@@ -625,6 +681,46 @@ class GameUpdateMixin:
         return not os.path.isfile(destination) or not filecmp.cmp(source, destination, shallow=False)
 
     def _game_update_install_files(self, all_names, temp_path, version, progress_bar, status_label, copy_func=None):
+        if (QApplication.instance() is None
+                or getattr(self, '_run_update_file_work_synchronously', False)):
+            return self._game_update_install_files_sync(
+                all_names, temp_path, version,
+                progress_bar.setProperty, status_label.setText, copy_func)
+        worker = _GameUpdateInstallWorker(self, all_names, temp_path, version, copy_func)
+        worker.progress.connect(lambda value: progress_bar.setProperty('value', value))
+        worker.status.connect(status_label.setText)
+        self._game_update_install_worker = worker
+        worker.start()
+        loop = QEventLoop()
+        worker.finished.connect(loop.quit)
+        loop.exec_()
+        error = worker.error
+        worker.deleteLater()
+        self._game_update_install_worker = None
+        if error:
+            raise error
+
+    def _game_update_run_file_operation(self, operation, *args):
+        """Run blocking update-file work on the update I/O worker."""
+        if (QApplication.instance() is None
+                or getattr(self, '_run_update_file_work_synchronously', False)):
+            return operation(*args)
+        worker = _GameUpdateFileWorker(operation, *args)
+        loop = QEventLoop()
+        worker.finished_result.connect(loop.quit)
+        worker.start()
+        loop.exec_()
+        error = worker.error
+        result = worker.result
+        worker.deleteLater()
+        if error:
+            raise error
+        return result
+
+    @slow_stage('launcher.update_install')
+    def _game_update_install_files_sync(self, all_names, temp_path, version,
+                                        progress_callback, status_callback,
+                                        copy_func=None):
         if copy_func is None:
             copy_func = copyfile_force
         music_mix_updated = False
@@ -633,8 +729,8 @@ class GameUpdateMixin:
         flag = []
         total = len(all_names) + 1
         index = 0
-        progress_bar.setProperty("value", _INSTALL_PROGRESS_START)
-        status_label.setText(_translate(
+        progress_callback(_INSTALL_PROGRESS_START)
+        status_callback(_translate(
             "MainWindow", "<html><head/><body><p>正在解压文件...</p></body></html>"))
 
         for n in all_names:
@@ -694,10 +790,9 @@ class GameUpdateMixin:
                 copy_func(src_file, n)
                 copyfile_force(src_file, os.path.join(temp_path, n))
             index += 1
-            progress_bar.setProperty(
-                "value", _INSTALL_PROGRESS_START +
+            progress_callback(
+                _INSTALL_PROGRESS_START +
                 int((100 - _INSTALL_PROGRESS_START) * index / total))
-            QApplication.processEvents()
 
         flag = list(set(flag))
         # Keep the materialized MIX in the version cache as well as in the
@@ -719,11 +814,12 @@ class GameUpdateMixin:
                 if new_name not in manifest_names:
                     manifest_names.append(new_name)
 
-        progress_bar.setProperty("value", 100)
-        QApplication.processEvents()
+        progress_callback(100)
         save_manifest(temp_path, manifest_names, version)
         if music_mix_updated:
-            self._enable_music_after_mix_update()
+            worker = getattr(self, '_game_update_install_worker', None)
+            if worker is not None:
+                worker.music_mix_updated.emit()
 
     def _game_update_remove_extra(self, all_names, temp_path, version):
         exists_files = os.listdir(temp_path)
@@ -1052,7 +1148,8 @@ class GameUpdateMixin:
 
         temp_path = self.paths.release_dir + '/'
         try:
-            helpers_get_url(self.paths.url_release_update_list, temp_path)
+            self._game_update_run_file_operation(
+                helpers_get_url, self.paths.url_release_update_list, temp_path)
         except Exception:
             logging.error('网络未连接，请稍后再试...')
             QMessageBox.information(self, "网络无法连接", self._NETWORK_ERROR_MSG)
@@ -1077,8 +1174,9 @@ class GameUpdateMixin:
         try:
             self._game_update_downloading_files(urls, temp_path, newest_version, prog_type=2,
                                                 expected_sizes=self._game_update_expected_sizes)
-            self._game_update_check_files(all_names, self._game_update_expected_sizes,
-                                          temp_path, newest_version)
+            self._game_update_run_file_operation(
+                self._game_update_check_files, all_names,
+                self._game_update_expected_sizes, temp_path, newest_version)
             ui.progressBar_2.setProperty("value", _DOWNLOAD_PROGRESS_END)
             QApplication.processEvents()
             self._game_update_install_files(
@@ -1128,7 +1226,8 @@ class GameUpdateMixin:
         ui = self.update_game_ui
         temp_path = self.paths.release_dir + '/'
         try:
-            helpers_get_url(self.paths.url_release_update_list, temp_path)
+            self._game_update_run_file_operation(
+                helpers_get_url, self.paths.url_release_update_list, temp_path)
         except Exception:
             QMessageBox.information(self, "网络无法连接", self._NETWORK_ERROR_MSG)
             ui.label_5.close()
@@ -1153,8 +1252,9 @@ class GameUpdateMixin:
         try:
             self._game_update_downloading_files(urls, temp_path, version, prog_type=1,
                                                 expected_sizes=self._game_update_expected_sizes)
-            self._game_update_check_files(all_names, self._game_update_expected_sizes,
-                                          temp_path, version)
+            self._game_update_run_file_operation(
+                self._game_update_check_files, all_names,
+                self._game_update_expected_sizes, temp_path, version)
             ui.progressBar.setProperty("value", _DOWNLOAD_PROGRESS_END)
             QApplication.processEvents()
             stage = 'unzip'
@@ -1166,7 +1266,8 @@ class GameUpdateMixin:
             )
             stage = 'remove file'
             try:
-                self._game_update_remove_extra(all_names, temp_path, version)
+                self._game_update_run_file_operation(
+                    self._game_update_remove_extra, all_names, temp_path, version)
             except Exception:
                 pass
             QMessageBox.information(self, "更新成功", "您已经更新为最新版了")
@@ -1237,7 +1338,7 @@ class GameUpdateMixin:
 
         url = f'{self.paths.url_test_download_base}{label}/{self.paths.update_list_filename}'
         try:
-            helpers_get_url(url, temp_path)
+            self._game_update_run_file_operation(helpers_get_url, url, temp_path)
         except Exception:
             QMessageBox.information(self, "网络无法连接", self._NETWORK_ERROR_MSG)
             ui.label_5.close()
@@ -1282,8 +1383,9 @@ class GameUpdateMixin:
         try:
             self._game_update_downloading_files(urls, temp_path, self.newest_version, prog_type=1,
                                                 expected_sizes=expected_sizes)
-            self._game_update_check_files(all_names, expected_sizes,
-                                          temp_path, self.newest_version)
+            self._game_update_run_file_operation(
+                self._game_update_check_files, all_names, expected_sizes,
+                temp_path, self.newest_version)
             ui.progressBar.setProperty("value", _DOWNLOAD_PROGRESS_END)
             QApplication.processEvents()
             stage = 'unzip'
@@ -1312,7 +1414,8 @@ class GameUpdateMixin:
                 os.path.join(self.paths.temp_dir, f'{label}/{self.paths.version_filename}'),
                 self.paths.version_filename)
             try:
-                self._game_update_delete_old(temp_path, self.newest_version)
+                self._game_update_run_file_operation(
+                    self._game_update_delete_old, temp_path, self.newest_version)
             except Exception:
                 pass
 
@@ -1597,6 +1700,10 @@ class GameUpdateMixin:
 
     def _game_update_closing_cleanup(self):
         """在主窗口关闭时检查是否有下载任务进行中"""
+        install_worker = getattr(self, '_game_update_install_worker', None)
+        if install_worker is not None and install_worker.isRunning():
+            log_info('[game_update_mixin.py] 文件安装进行中，拒绝关闭启动器', force=True)
+            return False
         if getattr(self, '_game_update_downloading', False):
             reply = QMessageBox.question(
                 self, '温馨提示',

@@ -44,6 +44,7 @@ def test_update_install_persists_merged_mix_in_version_cache(tmp_path, monkeypat
 
     monkeypatch.setattr(update_module.QApplication, "processEvents", staticmethod(lambda: None))
     game = GameUpdateMixin.__new__(GameUpdateMixin)
+    game._run_update_file_work_synchronously = True
     game._game_update_is_updated_music_mix = lambda _source, _destination: False
     game._enable_music_after_mix_update = lambda: None
     game._game_update_install_files(
@@ -77,6 +78,7 @@ def test_update_install_persists_files_extracted_from_zip(tmp_path, monkeypatch)
 
     monkeypatch.setattr(update_module.QApplication, "processEvents", staticmethod(lambda: None))
     game = GameUpdateMixin.__new__(GameUpdateMixin)
+    game._run_update_file_work_synchronously = True
     game._game_update_is_updated_music_mix = lambda _source, _destination: False
     game._enable_music_after_mix_update = lambda: None
     game._game_update_install_files(

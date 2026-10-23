@@ -73,7 +73,7 @@ def test_host_and_client_launch_use_same_root(tmp_path, monkeypatch):
             _collect_room_settings=lambda: {}, game_start_requested=Mock(),
             _room_server=Mock(), _set_game_ui_locked=Mock(),
             _restore_waiting_after_start_failure=Mock(), _start_game_process_monitor=Mock(),
-            _launch_syringe_with_diagnostics=Mock())
+            _launch_syringe_with_diagnostics=Mock(), _log_multiplayer_key_report=Mock())
         record = method('_log_multiplayer_runtime_files')
         window._log_multiplayer_runtime_files = lambda game_id: record(window, game_id)
         launch = method('_launch_host_game' if host else '_on_game_launching',

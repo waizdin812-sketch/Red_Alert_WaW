@@ -1,5 +1,6 @@
 import ctypes
 import os
+import pytest
 import struct
 
 from tools.collect_np2_runtime import decode_state, ReadOnlyProcess, READ_ACCESS
@@ -34,6 +35,7 @@ def test_layout_network_order_and_distinct_fields():
     assert result['crc_baseline'][-1] == 0xDEADBEEF
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='ReadOnlyProcess uses the Windows process API')
 def test_real_read_handle_on_owned_process():
     assert READ_ACCESS == 0x410
     payload = ctypes.create_string_buffer(b'NP2 read only')
@@ -46,10 +48,10 @@ def test_real_read_handle_on_owned_process():
     assert process.handle is None
 
 
+@pytest.mark.skipif(os.name != 'nt', reason='ReadOnlyProcess uses the Windows process API')
 def test_exited_process_is_rejected_before_module_lookup():
     import subprocess
     import sys
-    import pytest
     child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])
     process = None
     try:

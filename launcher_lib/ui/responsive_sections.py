@@ -1,6 +1,7 @@
 """Keep split panes readable by paging them when their minima no longer fit."""
 
 from PyQt5 import QtCore, QtWidgets
+from launcher_lib.core.performance_diagnostics import slow_stage
 
 
 class ResponsiveSections(QtWidgets.QWidget):
@@ -91,6 +92,7 @@ class ResponsiveSections(QtWidgets.QWidget):
             minima.append(hint.expandedTo(QtCore.QSize(0, 0)))
         return minima
 
+    @slow_stage('launcher.responsive_reflow')
     def reflow(self):
         if self._changing or len(self._panes) < 2:
             return

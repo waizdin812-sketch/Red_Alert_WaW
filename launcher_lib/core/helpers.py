@@ -1,4 +1,5 @@
 import os
+from launcher_lib.core.performance_diagnostics import slow_stage
 import time
 import logging
 import threading
@@ -321,6 +322,7 @@ def get_url2(url, basepath):
     local_file.close()
 
 
+@slow_stage('launcher.manifest_fetch')
 def get_url(url, basepath):
     from urllib.request import urlretrieve
     def report(count, blockSize, totalSize):

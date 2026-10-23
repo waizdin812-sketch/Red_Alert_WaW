@@ -96,6 +96,7 @@ from launcher_lib.core.helpers import (
 )
 from launcher_lib.core.logger import (
     set_logging_level,
+    get_logging_level,
     log_info,
     log_error,
     log_warning,
@@ -131,6 +132,7 @@ DEBUG = False
 from launcher_lib.styles.style import SCALE_FACTOR
 from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale, scaled_size
 from launcher_lib.ui.page_contract import PageHostDispatcher
+from launcher_lib.core.performance_diagnostics import slow_stage
 logging.info('[UI字体诊断] SCALE_FACTOR=%s, UI_FONT_BASE_POINT_SIZE=%s',
              SCALE_FACTOR, UI_FONT_BASE_POINT_SIZE)
 WIKI_EXTERNAL_URL = 'https://wawwiki.pages.dev/'
@@ -1752,15 +1754,18 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 widget, font, context, point_size)
         self._log_home_button_visual_metrics(context, result.home_button)
 
+    @slow_stage('launcher.main_window_resize')
     def resizeEvent(self, event):
         """窗口大小变化时，等比例缩放所有内容"""
         super().resizeEvent(event)
 
         # --- 1. splitter 左右比例 7:3（setStretchFactor 不影响 resize，需手动 setSizes） ---
         splitter_w = self.ui.splitter.width()
-        left_w = int(splitter_w * 7.5 / 10)
-        right_w = splitter_w - left_w
-        self.ui.splitter.setSizes([left_w, right_w])
+        if splitter_w != getattr(self, '_last_main_splitter_width', None):
+            left_w = int(splitter_w * 7.5 / 10)
+            right_w = splitter_w - left_w
+            self.ui.splitter.setSizes([left_w, right_w])
+            self._last_main_splitter_width = splitter_w
 
         # --- 顶部标题、返回首页及右下角版本号：按屏幕高度保持视觉尺寸 ---
         # 视觉缩放只取决于屏幕/DPI 基准，与窗口尺寸无关。这里做变化检测，
@@ -1781,7 +1786,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 self._visual_scale_key = scale_key
                 scale_changed = True
                 visual_scale_result = self._apply_screen_height_visual_scaling(context)
-                self._log_screen_height_visual_metrics(context, visual_scale_result)
+                if get_logging_level() == 'detailed':
+                    self._log_screen_height_visual_metrics(context, visual_scale_result)
             # 页面自身的响应式重排仍按窗口尺寸触发（内部含断点/去抖判断）。
             self._schedule_screen_height_page_visual_scaling()
 
@@ -1790,7 +1796,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if dpi_ratio is None or scale_changed:
             dpi_ratio = self._apply_sidebar_button_dpi_compensation()
             self._sidebar_last_dpi_ratio = dpi_ratio
-        if not getattr(self, '_sidebar_button_dpi_logged', False):
+        if (get_logging_level() == 'detailed'
+                and not getattr(self, '_sidebar_button_dpi_logged', False)):
             today_font = self.ui.pushButton_4.font()
             log_info(
                 '[HighDPI诊断] 右侧栏按钮: '

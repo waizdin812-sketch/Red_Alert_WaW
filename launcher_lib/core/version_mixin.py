@@ -11,11 +11,13 @@ import json
 import subprocess
 import traceback
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 
 from shutil import rmtree
 
 from PyQt5 import QtCore
 from PyQt5.QtWidgets import QApplication, QMessageBox, QProgressDialog
+from PyQt5.QtCore import QObject, QEventLoop, pyqtSignal
 
 from launcher_lib.core.helpers import (
     error_msg,
@@ -30,12 +32,34 @@ from launcher_lib.core.helpers import (
     mergeFile,
 )
 from launcher_lib.core.logger import log_info, log_error, log_warning
+from launcher_lib.core.performance_diagnostics import slow_stage
 
 _translate = QtCore.QCoreApplication.translate
+_VERSION_IO_EXECUTOR = ThreadPoolExecutor(
+    max_workers=1, thread_name_prefix='WAWVersionIO')
+
+
+class _FutureNotifier(QObject):
+    finished = pyqtSignal()
 
 
 class VersionMixin:
     """版本控制与更新相关方法的 Mixin"""
+
+    @staticmethod
+    def _run_file_operation(operation, *args, **kwargs):
+        """Run blocking file work off the GUI thread while Qt keeps dispatching."""
+        future = _VERSION_IO_EXECUTOR.submit(operation, *args, **kwargs)
+        if future.done():
+            return future.result()
+
+        loop = QEventLoop()
+        notifier = _FutureNotifier()
+        notifier.finished.connect(loop.quit)
+        future.add_done_callback(lambda _future: notifier.finished.emit())
+        if not future.done():
+            loop.exec_()
+        return future.result()
 
     def _has_incomplete_current_install(self, version):
         manifest_path = os.path.join(self.paths.release_dir, 'manifest.json')
@@ -177,6 +201,7 @@ class VersionMixin:
             return None
         return normalized
 
+    @slow_stage('launcher.version_verify')
     def _verify_root_files(self, filenames, cache_dir, version, ignored_names=None):
         """校验根目录文件是否与缓存(.temp)官方文件一致。
 
@@ -220,7 +245,10 @@ class VersionMixin:
                 if os.path.exists(root_file):
                     removefile_force(root_file)
 
+    @slow_stage('launcher.version_switch')
     def _switch_version(self, cv, rv, tv):
+        run_file_operation = self._run_file_operation
+
         def is_switchable_file(filename):
             """Return whether a cache entry is an installed root file.
 
@@ -335,9 +363,10 @@ class VersionMixin:
         log_info(f'[version_mixin.py] VersionMixin._switch_version: 开始切换版本 cv={cv} rv={rv} tv={tv}', force=True)
         logging.info('开始切换版本')
 
-        test_files = get_files('test')
-        release_files = get_files('release')
-        base_files = list(load_manifest(os.path.join(self.temp_path, 'base')))
+        test_files = run_file_operation(get_files, 'test')
+        release_files = run_file_operation(get_files, 'release')
+        base_files = list(run_file_operation(
+            load_manifest, os.path.join(self.temp_path, 'base')))
         managed_files = sorted(set(base_files) | set(test_files) | set(release_files))
 
         if cv == rv:  # 如果当前版本是正式版
@@ -366,7 +395,7 @@ class VersionMixin:
             return
 
         # ---------- 切换前校验：检测根目录文件是否被用户修改过 ----------
-        mismatched, missing_cache = self._verify_root_files(
+        mismatched, missing_cache = run_file_operation(self._verify_root_files,
             file_replaced, current_cache_dir, current_cache_version,
             # PatchExe intentionally modifies the installed executable after
             # each switch; its hash cannot match the clean cache copy.
@@ -392,11 +421,11 @@ class VersionMixin:
         # ---------- 切换前备份（用于失败回退） ----------
         backup_dir = os.path.join(self.temp_path, 'switch_backup')
         if os.path.exists(backup_dir):
-            rmtree(backup_dir)
-        os.makedirs(backup_dir, exist_ok=True)
+            run_file_operation(rmtree, backup_dir)
+        run_file_operation(os.makedirs, backup_dir, exist_ok=True)
         for fi in file_replaced:
             if os.path.exists(fi) and os.path.isfile(fi):
-                copyfile_force(fi, os.path.join(backup_dir, fi))
+                run_file_operation(copyfile_force, fi, os.path.join(backup_dir, fi))
 
         # ---------- 进度条 ----------
         total_steps = len(file_replaced) * 3
@@ -419,8 +448,8 @@ class VersionMixin:
             for fi in file_replaced:
                 target_path = os.path.join(backup_dir, fi)
                 if os.path.exists(fi) and os.path.isfile(fi):
-                    os.makedirs(os.path.dirname(target_path), exist_ok=True)
-                    copyfile_force(fi, target_path)
+                    run_file_operation(os.makedirs, os.path.dirname(target_path), exist_ok=True)
+                    run_file_operation(copyfile_force, fi, target_path)
                 step += 1
                 _bump(step)
 
@@ -428,7 +457,7 @@ class VersionMixin:
             for fi in file_replaced:
                 delete_path = f'./{fi}'
                 if fi not in target_files and os.path.exists(delete_path):
-                    removefile_force(delete_path)
+                    run_file_operation(removefile_force, delete_path)
                 step += 1
                 _bump(step)
 
@@ -450,20 +479,22 @@ class VersionMixin:
                             for name in os.listdir(file_tobe_used_path)
                         )
                         if has_chunks:
-                            mergeFile(file_tobe_used_path, mix_stem, file_tobe_used)
+                            run_file_operation(mergeFile, file_tobe_used_path,
+                                               mix_stem, file_tobe_used)
                     except Exception as exc:
                         log_warning(f'[version_mixin.py] VersionMixin._switch_version: MIX 分片重建失败 {n}: {exc}')
                 root_parent = os.path.dirname(n)
                 if root_parent and not os.path.exists(root_parent):
-                    os.makedirs(root_parent, exist_ok=True)
+                    run_file_operation(os.makedirs, root_parent, exist_ok=True)
                 if os.path.exists(src_path):
-                    copyfile_force(src_path, n)
+                    run_file_operation(copyfile_force, src_path, n)
                 elif os.path.exists(src_path_versioned):
-                    copyfile_force(src_path_versioned, n)
+                    run_file_operation(copyfile_force, src_path_versioned, n)
                 elif n in base_files and os.path.exists(n):
                     # A 文件已经位于根目录，保持其原始内容。
                     pass
-                elif restore_archive_member(file_tobe_used_path, file_tobe_used, n):
+                elif run_file_operation(restore_archive_member,
+                                        file_tobe_used_path, file_tobe_used, n):
                     log_info(f'[version_mixin.py] VersionMixin._switch_version: 从旧缓存压缩包恢复 {n}')
                 else:
                     log_warning(f'[version_mixin.py] VersionMixin._switch_version: 切换时找不到文件 {n}，跳过')
@@ -473,13 +504,13 @@ class VersionMixin:
             _bump(total_steps)
 
             # ---------- 切换后校验 ----------
-            post_mismatched, post_missing = self._verify_root_files(
+            post_mismatched, post_missing = run_file_operation(self._verify_root_files,
                 file_replaced, file_tobe_used_path, file_tobe_used)
             if post_missing:
                 log_warning(f'[version_mixin.py] VersionMixin._switch_version: 切换后缓存缺失文件：{post_missing}')
             if post_mismatched:
                 log_error(f'[version_mixin.py] VersionMixin._switch_version: 切换后校验失败，文件不一致：{post_mismatched}')
-                self._rollback_switch(file_replaced, backup_dir)
+                run_file_operation(self._rollback_switch, file_replaced, backup_dir)
                 progress.close()
                 QMessageBox.warning(
                     self,
@@ -519,7 +550,7 @@ class VersionMixin:
         except Exception as e:
             log_error(f'[version_mixin.py] VersionMixin._switch_version: 切换异常 - {e}')
             logging.error(traceback.format_exc())
-            self._rollback_switch(file_replaced, backup_dir)
+            run_file_operation(self._rollback_switch, file_replaced, backup_dir)
             progress.close()
             QMessageBox.warning(
                 self,
@@ -531,7 +562,7 @@ class VersionMixin:
             # 清理临时备份目录
             if os.path.exists(backup_dir):
                 try:
-                    rmtree(backup_dir)
+                    run_file_operation(rmtree, backup_dir)
                 except Exception:
                     pass
 
@@ -544,14 +575,21 @@ class VersionMixin:
             self.test_version: 最新内测版
             self.test_version_history: 玩家本地下载好的最新内测版【版本号<=最新内测版】
         '''
-        exe_running = is_game_process_running(
-            ('gamemd.exe', 'YURI.exe', 'Ra2md.exe'))
-        if exe_running is True:
-            QMessageBox.warning(self, "版本切换警告", "游戏正在运行，请关闭游戏后再切换版本", QMessageBox.Ok)
+        if getattr(self, '_version_switch_in_progress', False):
+            log_warning('[version_mixin.py] VersionMixin.switch_version: 版本切换已在进行中，忽略重复触发')
             return
-         
-        self._switch_version(
-            self.current_version, self.release_version_history, self.test_version_history)
+        self._version_switch_in_progress = True
+        try:
+            exe_running = is_game_process_running(
+                ('gamemd.exe', 'YURI.exe', 'Ra2md.exe'))
+            if exe_running is True:
+                QMessageBox.warning(self, "版本切换警告", "游戏正在运行，请关闭游戏后再切换版本", QMessageBox.Ok)
+                return
+
+            self._switch_version(
+                self.current_version, self.release_version_history, self.test_version_history)
+        finally:
+            self._version_switch_in_progress = False
 
     def first_runing_download(self):
         """首次运行下载（委托给 GameUpdateMixin 实现）。

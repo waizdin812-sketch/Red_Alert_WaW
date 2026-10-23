@@ -23,9 +23,10 @@ import html
 import hashlib
 import threading
 import math
+from concurrent.futures import ThreadPoolExecutor
 
 from PyQt5 import QtCore, QtGui
-from PyQt5.QtCore import Qt, pyqtSignal, QSize, QTimer, QObject, QEvent
+from PyQt5.QtCore import Qt, pyqtSignal, QSize, QTimer, QObject, QEvent, QThread, QEventLoop
 from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QBoxLayout, QSplitter, QListWidget,
     QLabel, QComboBox, QPushButton, QGroupBox, QGridLayout,
@@ -52,7 +53,10 @@ from launcher_lib.core.mp_spawn_config import (
 from launcher_lib.core.mp_diagnostics import (
     append_snapshot, calculate_np2_key_report, key_input_evidence, runtime_snapshot,
 )
-from launcher_lib.core.helpers import is_game_process_running
+from launcher_lib.core.helpers import (
+    is_game_process_running, adapter_has_ipv4, get_adapter_ipv4,
+)
+from launcher_lib.core.performance_diagnostics import slow_stage
 from launcher_lib.core.voice_chat import VoiceChatManager, VOICE_UDP_PORT, PYAUDIO_AVAILABLE
 from launcher_lib.core.config import (
     MIX_UI_CHECKBOX_CHECKED_PCX,
@@ -68,6 +72,70 @@ from launcher_lib.core.config import (
 )
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, draw_waypoints_on_full_map
+
+_MAP_PREVIEW_EXECUTOR = ThreadPoolExecutor(
+    max_workers=1, thread_name_prefix='WAWMapPreview')
+
+
+def _load_map_preview_from_mix(section_name):
+    """Load map archives and decode one preview in an isolated worker context."""
+    from launcher_lib.utils.basereader import MixReader
+
+    readers = []
+    for mix_path in ('expandmd96.mix', 'expandmd94.mix'):
+        if not os.path.exists(mix_path):
+            continue
+        with open(mix_path, 'rb') as stream:
+            readers.append(MixReader(stream.read()))
+    if not readers:
+        return None
+    mix_maps = _CompositeMixReader(readers)
+    return get_map_preview_with_positions(mix_maps, section_name)
+
+
+class _MapPreviewNotifier(QObject):
+    completed = pyqtSignal(str, object)
+
+
+class _OperationWorker(QThread):
+    def __init__(self, operation, args):
+        super().__init__()
+        self.operation = operation
+        self.args = args
+        self.result = None
+        self.error = None
+
+    def run(self):
+        try:
+            self.result = self.operation(*self.args)
+        except BaseException as exc:
+            self.error = exc
+
+
+def _run_operation_responsively(operation, *args):
+    """Run a blocking lobby check off-thread while Qt continues dispatching."""
+    if QApplication.instance() is None:
+        return operation(*args)
+    worker = _OperationWorker(operation, args)
+    loop = QEventLoop()
+    worker.finished.connect(loop.quit)
+    worker.start()
+    loop.exec_()
+    worker.wait()
+    error = worker.error
+    result = worker.result
+    worker.deleteLater()
+    if error is not None:
+        raise error
+    return result
+
+
+def _validate_selected_adapter(adapter_name, expected_ip):
+    valid = adapter_has_ipv4(adapter_name, expected_ip)
+    adapter_ip = '' if valid else get_adapter_ipv4(adapter_name)
+    return valid, adapter_ip
+
+
 from launcher_lib.utils.mix_resources import (
     create_qt_sound_pools,
     get_mix_image_path,
@@ -672,6 +740,9 @@ class MultiPlayerWindow(QWidget):
         self._available_rooms = {}  # 大厅中发现的可用房间
         self._preview_cache = {}  # 地图预览缓存
         self._mix_maps = None  # expandmd96.mix 的 MixReader 实例
+        self._pending_preview_sections = set()
+        self._map_preview_notifier = _MapPreviewNotifier(self)
+        self._map_preview_notifier.completed.connect(self._finish_map_preview)
         self._embedded_mode = False
 
         # 加载游戏模式
@@ -1790,24 +1861,19 @@ class MultiPlayerWindow(QWidget):
         - selected_room_ip=None: 显示所有在线玩家（通过 UDP 广播监听获取）
         - selected_room_ip=某IP: 显示该房间内的玩家
         """
-        self._lobby_player_list.clear()
+        rows = []
         if selected_room_ip is None:
             # 先显示自己；列表只展示昵称，不暴露网络地址。
-            my_item = QListWidgetItem(self.player_name)
-            my_item.setForeground(QColor("#FFD400"))
-            self._lobby_player_list.addItem(my_item)
+            rows.append((str(self.player_name), '#FFD400'))
 
             # 显示通过游戏原生协议发现的其他在线玩家
             if self._lobby_players:
                 for _ip, info in self._lobby_players.items():
                     name = info.get('name', '未知玩家') if isinstance(info, dict) else info
-                    item = QListWidgetItem(str(name))
-                    self._lobby_player_list.addItem(item)
+                    rows.append((str(name), None))
             elif not hasattr(self, '_game_lobby_discovery') or self._game_lobby_discovery is None:
                 # 发现模块未启动（异常情况）
-                hint = QListWidgetItem("等待玩家数据...")
-                hint.setForeground(QColor("#888888"))
-                self._lobby_player_list.addItem(hint)
+                rows.append(("等待玩家数据...", '#888888'))
         else:
             # 显示选中房间内的玩家
             room_info = self._find_room_by_ip(selected_room_ip)
@@ -1816,18 +1882,37 @@ class MultiPlayerWindow(QWidget):
             if players:
                 for p in players:
                     name = p.get('name', '未知玩家') if isinstance(p, dict) else p
-                    item = QListWidgetItem(str(name))
-                    self._lobby_player_list.addItem(item)
+                    rows.append((str(name), None))
             else:
                 # 如果没有详细玩家列表，至少显示房主
-                item = QListWidgetItem(f"{host_name} (房主)")
-                item.setForeground(QColor("#FFD400"))
-                self._lobby_player_list.addItem(item)
+                rows.append((f"{host_name} (房主)", '#FFD400'))
                 cur = len(players)
                 if cur > 1:
-                    item2 = QListWidgetItem(f"... 还有 {cur - 1} 名玩家")
-                    item2.setForeground(QColor("#888888"))
-                    self._lobby_player_list.addItem(item2)
+                    rows.append((f"... 还有 {cur - 1} 名玩家", '#888888'))
+
+        # Discovery heartbeats often refresh timestamps while the visible roster
+        # is unchanged. Avoid clearing/recreating QListWidgetItems in that case.
+        player_list = self._lobby_player_list
+        if player_list.count() == len(rows):
+            unchanged = True
+            for index, (text, color) in enumerate(rows):
+                item = player_list.item(index)
+                current_color = item.foreground().color().name()
+                if item.text() != text or (color is not None and current_color != color.lower()):
+                    unchanged = False
+                    break
+                if color is None and item.foreground().style() != Qt.NoBrush:
+                    unchanged = False
+                    break
+            if unchanged:
+                return
+
+        player_list.clear()
+        for text, color in rows:
+            item = QListWidgetItem(text)
+            if color is not None:
+                item.setForeground(QColor(color))
+            player_list.addItem(item)
 
     def _create_room_page(self):
         """创建房间页面（复用 SinglePlayerWindow 的布局风格）"""
@@ -2391,6 +2476,41 @@ class MultiPlayerWindow(QWidget):
         self._available_rooms = rooms_dict
         # logging.info(f'[MultiPlayerWindow] 房间列表更新: 发现 {len(rooms_dict)} 个房间')
 
+        # Room discovery emits unchanged beacons too. Keep the existing Qt
+        # items when every user-visible field remains identical.
+        room_rows = []
+        for host_ip, info in rooms_dict.items():
+            room_name = info.get('room_name', '未命名')
+            occupied = info.get('current_players', 1) + info.get('ai_count', 0)
+            is_full = occupied >= info.get('max_players', 8)
+            is_gaming = info.get('game_status', 'waiting') == 'gaming'
+            status = 'gaming' if is_gaming else ('full' if is_full else 'waiting')
+            foreground = '#666666' if is_gaming else ('#888888' if is_full else '#FFD400')
+            status_text = '进行中' if is_gaming else '等待中'
+            room_rows.append((host_ip, f'{room_name}  {status_text}',
+                              is_full or is_gaming, status, foreground))
+        room_list = self._room_list_widget
+        unchanged = room_list.count() == len(room_rows) + 1
+        if unchanged:
+            lobby_item = room_list.item(0)
+            unchanged = (lobby_item.text() == '大厅'
+                         and lobby_item.data(Qt.UserRole) == LOBBY_ROOM_ITEM_ID
+                         and lobby_item.foreground().color().name() == '#ffd400')
+        if unchanged:
+            for index, (host_ip, text, not_joinable, status, foreground) in enumerate(room_rows, 1):
+                item = room_list.item(index)
+                if (item.data(Qt.UserRole) != host_ip
+                        or item.text() != text
+                        or item.data(Qt.UserRole + 1) != not_joinable
+                        or item.data(Qt.UserRole + 2) != status
+                        or item.foreground().color().name() != foreground.lower()):
+                    unchanged = False
+                    break
+        expected_status = ('正在搜索... 当前发现 0 个房间' if not room_rows
+                           else f'发现 {len(room_rows)} 个房间')
+        if unchanged and self._lobby_status.text() == expected_status:
+            return
+
         # ---- 刷新前记住当前选中的 host_ip，刷新后恢复选中，避免选中状态丢失 ----
         prev_selected_ip = LOBBY_ROOM_ITEM_ID
         cur_row = self._room_list_widget.currentRow()
@@ -2464,8 +2584,11 @@ class MultiPlayerWindow(QWidget):
         if hasattr(self, '_available_rooms'):
             self._on_rooms_updated(self._available_rooms)
 
+    @slow_stage('launcher.room_create')
     def _on_create_room(self):
         """创建房间"""
+        if getattr(self, '_room_create_validation_active', False):
+            return
         if self._is_in_room:
             if self._is_host:
                 _msg_information(self, "提示", "您已经创建了房间，请先返回当前房间。")
@@ -2475,9 +2598,13 @@ class MultiPlayerWindow(QWidget):
         parent = self.parent()
         selected_adapter = getattr(parent, '_edge_adapter_name', None) if parent else None
         if selected_adapter:
-            from launcher_lib.core.helpers import adapter_has_ipv4, get_adapter_ipv4
-            if not adapter_has_ipv4(selected_adapter, self._my_n2n_ip):
-                adapter_ip = get_adapter_ipv4(selected_adapter)
+            self._room_create_validation_active = True
+            try:
+                adapter_valid, adapter_ip = _run_operation_responsively(
+                    _validate_selected_adapter, selected_adapter, self._my_n2n_ip)
+            finally:
+                self._room_create_validation_active = False
+            if not adapter_valid:
                 logging.error(
                     '[MultiPlayerWindow] 拒绝创建房间：虚拟IP未绑定到所选网卡 '
                     'adapter=%s adapter_ip=%s n2n_ip=%s',
@@ -3212,6 +3339,7 @@ class MultiPlayerWindow(QWidget):
     # 房间 UI 操作
     # ============================================================
 
+    @slow_stage('launcher.room_map_list_populate')
     def _populate_room_map_list(self):
         """填充房间内的地图列表"""
         # blockSignals 避免 clear()/addItem() 触发 currentRowChanged → 意外音效2
@@ -3261,6 +3389,7 @@ class MultiPlayerWindow(QWidget):
             # 房主修改设置时，重置所有客户端的准备状态
             self._reset_all_ready_states()
 
+    @slow_stage('launcher.room_map_select')
     def _on_room_map_selected(self, row):
         """房间内地图选中变更"""
         # 更新地图预览
@@ -3314,6 +3443,8 @@ class MultiPlayerWindow(QWidget):
             # 延迟一帧执行，确保布局已完成渲染，size() 返回真实尺寸
             QTimer.singleShot(0, self._rescale_room_preview)
         else:
+            if section_name in getattr(self, '_pending_preview_sections', set()):
+                return
             self._room_preview_source_pixmap = None
             self._room_map_preview_label.setPixmap(QPixmap())
             self._room_map_preview_label.setText(f"暂无预览\n{map_name}")
@@ -3332,6 +3463,7 @@ class MultiPlayerWindow(QWidget):
                                       Qt.SmoothTransformation))
         label.setStyleSheet(ROOM_MAP_PREVIEW_IMAGE_STYLE)
 
+    @slow_stage('launcher.map_preview_load')
     def _get_map_preview(self, section_name):
         """
         从 expandmd96.mix 中读取地图文件，提取预览图并绘制位置标记。
@@ -3344,6 +3476,18 @@ class MultiPlayerWindow(QWidget):
         if section_name in self._preview_cache:
             return self._preview_cache[section_name]
 
+        if QApplication.instance() is not None:
+            if not hasattr(self, '_pending_preview_sections'):
+                self._pending_preview_sections = set()
+            if section_name not in self._pending_preview_sections:
+                self._pending_preview_sections.add(section_name)
+                future = _MAP_PREVIEW_EXECUTOR.submit(
+                    _load_map_preview_from_mix, section_name)
+                future.add_done_callback(
+                    lambda completed, name=section_name:
+                    self._map_preview_notifier.completed.emit(name, completed))
+            return None
+
         mix_maps = self._get_mix_maps()
         if not mix_maps:
             return None
@@ -3353,6 +3497,22 @@ class MultiPlayerWindow(QWidget):
         if pixmap:
             self._preview_cache[section_name] = pixmap
         return pixmap
+
+    def _finish_map_preview(self, section_name, future):
+        """Cache a background preview and update it only if still selected."""
+        self._pending_preview_sections.discard(section_name)
+        try:
+            pixmap = future.result()
+        except Exception:
+            logging.exception('[MultiPlayerWindow] 地图预览后台加载失败: %s', section_name)
+            pixmap = None
+        if pixmap:
+            self._preview_cache[section_name] = pixmap
+        row = self._room_map_list.currentRow() if hasattr(self, '_room_map_list') else -1
+        if 0 <= row < len(getattr(self, '_filtered_room_maps', [])):
+            selected = self._filtered_room_maps[row].get('section', '')
+            if selected == section_name:
+                self._update_room_map_preview(row)
 
     def _get_mix_maps(self):
         if self._mix_maps is not None:
@@ -4000,6 +4160,7 @@ class MultiPlayerWindow(QWidget):
         label.setText(char)
         label.setToolTip('')
 
+    @slow_stage('launcher.room_player_grid_refresh')
     def _refresh_player_grid(self):
         """刷新玩家配置表格（只更新控件的値/显示/enabled，不重建控件）。
         

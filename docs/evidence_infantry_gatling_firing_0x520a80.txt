@@ -1,0 +1,63 @@
+
+gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+00520a80 <.text+0x11fa80>:
+  520a80:	00 3b                	add    BYTE PTR [ebx],bh
+  520a82:	d1 7d 54             	sar    DWORD PTR [ebp+0x54],1
+  520a85:	8d 8d 9c 00 00 00    	lea    ecx,[ebp+0x9c]
+  520a8b:	6a 00                	push   0x0
+  520a8d:	6a 00                	push   0x0
+  520a8f:	6a 01                	push   0x1
+  520a91:	8b 11                	mov    edx,DWORD PTR [ecx]
+  520a93:	89 54 24 20          	mov    DWORD PTR [esp+0x20],edx
+  520a97:	8d 54 24 20          	lea    edx,[esp+0x20]
+  520a9b:	8b 41 04             	mov    eax,DWORD PTR [ecx+0x4]
+  520a9e:	52                   	push   edx
+  520a9f:	89 44 24 28          	mov    DWORD PTR [esp+0x28],eax
+  520aa3:	8d 54 24 30          	lea    edx,[esp+0x30]
+  520aa7:	8b 49 08             	mov    ecx,DWORD PTR [ecx+0x8]
+  520aaa:	52                   	push   edx
+  520aab:	89 4c 24 30          	mov    DWORD PTR [esp+0x30],ecx
+  520aaf:	8b 8d b4 02 00 00    	mov    ecx,DWORD PTR [ebp+0x2b4]
+  520ab5:	8b 01                	mov    eax,DWORD PTR [ecx]
+  520ab7:	ff 50 48             	call   DWORD PTR [eax+0x48]
+  520aba:	50                   	push   eax
+  520abb:	b9 e8 f7 87 00       	mov    ecx,0x87f7e8
+  520ac0:	e8 6b 4c 04 00       	call   0x565730
+  520ac5:	8b c8                	mov    ecx,eax
+  520ac7:	e8 a4 0b f6 ff       	call   0x481670
+  520acc:	5e                   	pop    esi
+  520acd:	5d                   	pop    ebp
+  520ace:	83 c4 28             	add    esp,0x28
+  520ad1:	c3                   	ret
+  520ad2:	c6 85 8d 06 00 00 00 	mov    BYTE PTR [ebp+0x68d],0x0
+  520ad9:	5e                   	pop    esi
+  520ada:	5d                   	pop    ebp
+  520adb:	83 c4 28             	add    esp,0x28
+  520ade:	c3                   	ret
+  520adf:	90                   	nop
+  520ae0:	83 ec 1c             	sub    esp,0x1c
+  520ae3:	53                   	push   ebx
+  520ae4:	55                   	push   ebp
+  520ae5:	56                   	push   esi
+  520ae6:	8b f1                	mov    esi,ecx
+  520ae8:	57                   	push   edi
+  520ae9:	8b 86 c4 06 00 00    	mov    eax,DWORD PTR [esi+0x6c4]
+  520aef:	83 f8 ff             	cmp    eax,0xffffffff
+  520af2:	74 1f                	je     0x520b13
+  520af4:	8b 8e c0 06 00 00    	mov    ecx,DWORD PTR [esi+0x6c0]
+  520afa:	8b be f8 00 00 00    	mov    edi,DWORD PTR [esi+0xf8]
+  520b00:	8d 14 c0             	lea    edx,[eax+eax*8]
+  520b03:	8b 89 3c 0e 00 00    	mov    ecx,DWORD PTR [ecx+0xe3c]
+  520b09:	3b 7c 91 04          	cmp    edi,DWORD PTR [ecx+edx*4+0x4]
+  520b0d:	0f 8c 3f 03 00 00    	jl     0x520e52
+  520b13:	8d 48 f5             	lea    ecx,[eax-0xb]
+  520b16:	83 f9 1b             	cmp    ecx,0x1b
+  520b19:	0f 87 c7 01 00 00    	ja     0x520ce6
+  520b1f:	33 d2                	xor    edx,edx
+  520b21:	8a 91 1c 0f 52 00    	mov    dl,BYTE PTR [ecx+0x520f1c]
+  520b27:	ff 24 95 fc 0e 52 00 	jmp    DWORD PTR [edx*4+0x520efc]
+  520b2e:	8b 06                	mov    eax,DWORD PTR [esi]

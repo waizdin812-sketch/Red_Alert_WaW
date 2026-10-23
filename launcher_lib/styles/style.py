@@ -1017,22 +1017,26 @@ label_status_style_black = OnlineThread_style['label_status_style_black']
 def apply_transparent_bg_to_common_widgets(ui):
     """为 ui_state >= 15 的公共 UI 元素设置透明背景"""
     transparent = "background-color: rgba(0,0,0,0);"
-    ui.tab_2.setStyleSheet(transparent)
-    ui.tab_4.setStyleSheet(transparent)
-    ui.tab_3.setStyleSheet(transparent)
+    def set_if_changed(widget):
+        if widget.styleSheet() != transparent:
+            widget.setStyleSheet(transparent)
+
+    set_if_changed(ui.tab_2)
+    set_if_changed(ui.tab_4)
+    set_if_changed(ui.tab_3)
     for name in ('tab_21', 'textBrowser_11', 'tab_23', 'textBrowser_13'):
         widget = getattr(ui, name, None)
         if widget is not None:
-            widget.setStyleSheet(transparent)
-    ui.tab_5.setStyleSheet(transparent)
-    ui.scrollArea_2.setStyleSheet(transparent)
-    ui.scrollAreaWidgetContents_2.setStyleSheet(transparent)
-    ui.tab_6.setStyleSheet(transparent)
-    ui.tab_7.setStyleSheet(transparent)
-    ui.scrollArea_3.setStyleSheet(transparent)
-    ui.scrollAreaWidgetContents_3.setStyleSheet(transparent)
-    ui.groupBox_2.setStyleSheet(transparent)
-    ui.frame_4.setStyleSheet(transparent)
+            set_if_changed(widget)
+    set_if_changed(ui.tab_5)
+    set_if_changed(ui.scrollArea_2)
+    set_if_changed(ui.scrollAreaWidgetContents_2)
+    set_if_changed(ui.tab_6)
+    set_if_changed(ui.tab_7)
+    set_if_changed(ui.scrollArea_3)
+    set_if_changed(ui.scrollAreaWidgetContents_3)
+    set_if_changed(ui.groupBox_2)
+    set_if_changed(ui.frame_4)
 
 
 # ============================================================

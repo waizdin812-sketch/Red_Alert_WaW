@@ -1,0 +1,85 @@
+
+gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+00521d50 <.text+0x120d50>:
+  521d50:	1c 52                	sbb    al,0x52
+  521d52:	89 73 08             	mov    DWORD PTR [ebx+0x8],esi
+  521d55:	ff 97 b0 00 00 00    	call   DWORD PTR [edi+0xb0]
+  521d5b:	8b c8                	mov    ecx,eax
+  521d5d:	8b 44 24 1c          	mov    eax,DWORD PTR [esp+0x1c]
+  521d61:	8b d0                	mov    edx,eax
+  521d63:	5f                   	pop    edi
+  521d64:	8b 31                	mov    esi,DWORD PTR [ecx]
+  521d66:	89 32                	mov    DWORD PTR [edx],esi
+  521d68:	8b 71 04             	mov    esi,DWORD PTR [ecx+0x4]
+  521d6b:	89 72 04             	mov    DWORD PTR [edx+0x4],esi
+  521d6e:	5e                   	pop    esi
+  521d6f:	8b 49 08             	mov    ecx,DWORD PTR [ecx+0x8]
+  521d72:	5b                   	pop    ebx
+  521d73:	89 4a 08             	mov    DWORD PTR [edx+0x8],ecx
+  521d76:	83 c4 0c             	add    esp,0xc
+  521d79:	c2 08 00             	ret    0x8
+  521d7c:	90                   	nop
+  521d7d:	90                   	nop
+  521d7e:	90                   	nop
+  521d7f:	90                   	nop
+  521d80:	56                   	push   esi
+  521d81:	8b f1                	mov    esi,ecx
+  521d83:	e8 18 94 fb ff       	call   0x4db1a0
+  521d88:	8b c8                	mov    ecx,eax
+  521d8a:	8a 86 db 06 00 00    	mov    al,BYTE PTR [esi+0x6db]
+  521d90:	84 c0                	test   al,al
+  521d92:	74 31                	je     0x521dc5
+  521d94:	8b 86 c0 06 00 00    	mov    eax,DWORD PTR [esi+0x6c0]
+  521d9a:	8a 90 bd 0e 00 00    	mov    dl,BYTE PTR [eax+0xebd]
+  521da0:	84 d2                	test   dl,dl
+  521da2:	74 18                	je     0x521dbc
+  521da4:	b8 55 55 55 55       	mov    eax,0x55555555
+  521da9:	5e                   	pop    esi
+  521daa:	f7 e9                	imul   ecx
+  521dac:	2b d1                	sub    edx,ecx
+  521dae:	d1 fa                	sar    edx,1
+  521db0:	8b c2                	mov    eax,edx
+  521db2:	c1 e8 1f             	shr    eax,0x1f
+  521db5:	03 d0                	add    edx,eax
+  521db7:	03 ca                	add    ecx,edx
+  521db9:	8b c1                	mov    eax,ecx
+  521dbb:	c3                   	ret
+  521dbc:	8b c1                	mov    eax,ecx
+  521dbe:	99                   	cdq
+  521dbf:	2b c2                	sub    eax,edx
+  521dc1:	d1 f8                	sar    eax,1
+  521dc3:	03 c8                	add    ecx,eax
+  521dc5:	8b c1                	mov    eax,ecx
+  521dc7:	5e                   	pop    esi
+  521dc8:	c3                   	ret
+  521dc9:	90                   	nop
+  521dca:	90                   	nop
+  521dcb:	90                   	nop
+  521dcc:	90                   	nop
+  521dcd:	90                   	nop
+  521dce:	90                   	nop
+  521dcf:	90                   	nop
+  521dd0:	83 ec 18             	sub    esp,0x18
+  521dd3:	56                   	push   esi
+  521dd4:	8b f1                	mov    esi,ecx
+  521dd6:	e8 55 a2 fb ff       	call   0x4dc030
+  521ddb:	8b 86 a4 05 00 00    	mov    eax,DWORD PTR [esi+0x5a4]
+  521de1:	85 c0                	test   eax,eax
+  521de3:	0f 84 b5 00 00 00    	je     0x521e9e
+  521de9:	50                   	push   eax
+  521dea:	8b ce                	mov    ecx,esi
+  521dec:	e8 6f 45 0d 00       	call   0x5f6360
+  521df1:	3d 00 04 00 00       	cmp    eax,0x400
+  521df6:	0f 8d a2 00 00 00    	jge    0x521e9e
+  521dfc:	8b 86 c0 06 00 00    	mov    eax,DWORD PTR [esi+0x6c0]
+  521e02:	8a 88 94 0d 00 00    	mov    cl,BYTE PTR [eax+0xd94]
+  521e08:	84 c9                	test   cl,cl
+  521e0a:	0f 84 8e 00 00 00    	je     0x521e9e
+  521e10:	8b b6 74 06 00 00    	mov    esi,DWORD PTR [esi+0x674]
+  521e16:	c7 44 24 04 00 00 00 	mov    DWORD PTR [esp+0x4],0x0
+  521e1d:	00 
+  521e1e:	85 f6                	test   esi,esi

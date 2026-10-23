@@ -48,11 +48,17 @@ from launcher_lib.styles.window_themes import (
 )
 from launcher_lib.core.logger import log_info, log_error, log_warning
 from launcher_lib.core.config import UPDATE_GAME_TAB_BASE_WIDTH, UPDATE_GAME_TAB_BASE_HEIGHT
+from launcher_lib.core.performance_diagnostics import slow_stage
 
 SCALE_FACTOR = 1
 
 
 class StyleMixin:
+    @staticmethod
+    def _set_stylesheet_if_changed(widget, stylesheet):
+        if widget.styleSheet() != stylesheet:
+            widget.setStyleSheet(stylesheet)
+
     def _apply_game_help_style(self):
         """Apply the active theme to controls created by the lazy page factory."""
         if not getattr(self, '_game_help_loaded', False):
@@ -67,20 +73,22 @@ class StyleMixin:
             else:
                 styles = UI_STATE_STYLE_GETTERS[self.ui_state]()
                 color, color2 = styles['color'], styles['color2']
-            self.ui.tab_3.setStyleSheet(f"background-color: {color};")
-            self.ui.tab_21.setStyleSheet(f"background-color: {color};")
-            self.ui.tab_23.setStyleSheet(f"background-color: {color};")
-            self.ui.textBrowser_11.setStyleSheet(
+            self._set_stylesheet_if_changed(self.ui.tab_3, f"background-color: {color};")
+            self._set_stylesheet_if_changed(self.ui.tab_21, f"background-color: {color};")
+            self._set_stylesheet_if_changed(self.ui.tab_23, f"background-color: {color};")
+            self._set_stylesheet_if_changed(
+                self.ui.textBrowser_11,
                 f"background-color: {color};\nalternate-background-color: rgb(255, 255, 0);")
-            self.ui.textBrowser_13.setStyleSheet(f"background-color: {color};")
-            self.ui.tabWidget_3.setStyleSheet(
+            self._set_stylesheet_if_changed(self.ui.textBrowser_13, f"background-color: {color};")
+            self._set_stylesheet_if_changed(
+                self.ui.tabWidget_3,
                 style_change_tabWidget_3_with_color_style(color, color2))
             self._sync_game_update_tab_style(color, color2, is_single=False)
         else:
-            self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
+            self._set_stylesheet_if_changed(self.ui.tabWidget_3, style_change_single_tabWidget_3_style)
             transparent = "background-color: rgba(0,0,0,0);"
             for name in ('tab_3', 'tab_21', 'textBrowser_11', 'tab_23', 'textBrowser_13'):
-                getattr(self.ui, name).setStyleSheet(transparent)
+                self._set_stylesheet_if_changed(getattr(self.ui, name), transparent)
             self._sync_game_update_tab_style(transparent, "", is_single=True)
 
         # Theme QSS replaces the tab widget stylesheet, so restore the
@@ -101,7 +109,7 @@ class StyleMixin:
         if not hasattr(self, 'update_game_ui') or self.update_game_ui is None:
             return
         # 内嵌 tab 已使用默认 style，这里仅确保 tabWidget 样式正确
-        self.update_game_ui.tabWidget.setStyleSheet(
+        self._set_stylesheet_if_changed(self.update_game_ui.tabWidget,
             style_change_update_window_tabWidget_plain_style)
         dispatcher = getattr(self, '_game_update_dispatcher', None)
         if dispatcher is not None:
@@ -113,7 +121,7 @@ class StyleMixin:
             return
         ui = self.update_game_ui
         container = ui.tabWidget.parent()
-        container.setStyleSheet(f"background-color: {color};")
+        self._set_stylesheet_if_changed(container, f"background-color: {color};")
 
         if is_single:
             # ui_state >= 15: 透明背景风格
@@ -162,7 +170,7 @@ class StyleMixin:
                 "    border-bottom: 2px solid rgb(133, 143, 149);\n"
                 "}"
             )
-        ui.tabWidget.setStyleSheet(tab_style)
+        self._set_stylesheet_if_changed(ui.tabWidget, tab_style)
         dispatcher = getattr(self, '_game_update_dispatcher', None)
         if dispatcher is not None:
             dispatcher.request_refresh()
@@ -196,7 +204,7 @@ class StyleMixin:
         if label is not None:
             image_path = label.property('image_path')
             if image_path:
-                label.setStyleSheet(style_change_ui_show_style.format(image_path=image_path))
+                self._set_stylesheet_if_changed(label, style_change_ui_show_style.format(image_path=image_path))
             self.style_change_window.last_select = label
 
         # 连接信号：确定→应用风格并返回主菜单；取消→直接返回主菜单
@@ -254,15 +262,15 @@ class StyleMixin:
                 random_num = int(datanum * random.random()) + 1
                 button_path = f'image/logo_style{self.ui_state}/button/button_style{self.ui_state}_{random_num}'
             
-            self.ui.pushButton_3.setStyleSheet(style_change_single_button_style(button_name='pushButton_3', button_path=button_path, fontcolor=fontcolor))
-            self.ui.pushButton.setStyleSheet(style_change_single_button_style(button_name='pushButton', button_path=button_path, fontcolor=fontcolor))
-            self.ui.pushButton_4.setStyleSheet(style_change_single_button_style(button_name='pushButton_4', button_path=button_path, fontcolor=fontcolor))
-            self.ui.pushButton_5.setStyleSheet(style_change_single_button_style(button_name='pushButton_5', button_path=button_path, fontcolor=fontcolor))
-            self.ui.pushButton_12.setStyleSheet(style_change_single_button_style(button_name='pushButton_12', button_path=button_path, fontcolor=fontcolor))
-            self.ui.pushButton_6.setStyleSheet(style_change_single_button_style(button_name='pushButton_6', button_path=button_path, fontcolor=fontcolor))
-            self.ui.pushButton_singleplayer.setStyleSheet(style_change_single_button_style(button_name='pushButton_singleplayer', button_path=button_path, fontcolor=fontcolor))
-            self.ui.frame_5.setStyleSheet("#frame_5 {border-image: url(" + image_path + ");}")
-            self.ui.pushButton_50.setStyleSheet(style_change_single_button_50_style)
+            self._set_stylesheet_if_changed(self.ui.pushButton_3, style_change_single_button_style(button_name='pushButton_3', button_path=button_path, fontcolor=fontcolor))
+            self._set_stylesheet_if_changed(self.ui.pushButton, style_change_single_button_style(button_name='pushButton', button_path=button_path, fontcolor=fontcolor))
+            self._set_stylesheet_if_changed(self.ui.pushButton_4, style_change_single_button_style(button_name='pushButton_4', button_path=button_path, fontcolor=fontcolor))
+            self._set_stylesheet_if_changed(self.ui.pushButton_5, style_change_single_button_style(button_name='pushButton_5', button_path=button_path, fontcolor=fontcolor))
+            self._set_stylesheet_if_changed(self.ui.pushButton_12, style_change_single_button_style(button_name='pushButton_12', button_path=button_path, fontcolor=fontcolor))
+            self._set_stylesheet_if_changed(self.ui.pushButton_6, style_change_single_button_style(button_name='pushButton_6', button_path=button_path, fontcolor=fontcolor))
+            self._set_stylesheet_if_changed(self.ui.pushButton_singleplayer, style_change_single_button_style(button_name='pushButton_singleplayer', button_path=button_path, fontcolor=fontcolor))
+            self._set_stylesheet_if_changed(self.ui.frame_5, "#frame_5 {border-image: url(" + image_path + ");}")
+            self._set_stylesheet_if_changed(self.ui.pushButton_50, style_change_single_button_50_style)
 
             self.ui.label.close()
             frame_player = getattr(self, '_homepage_frame_player', None)
@@ -270,36 +278,37 @@ class StyleMixin:
                 frame_player.pause()
             if hasattr(self, 'wgt_video'):
                 self.wgt_video.close()
-            self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
-            self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
-            self.ui.frame.setStyleSheet("#frame{ border-image: url(" + image_path_large + ");}")
-            self.ui.tabWidget.setStyleSheet(style_change_single_tabWidget_style)
-            self.ui.tab_2.setStyleSheet("background-color: rgba(0,0,0,0);")
+            self._set_stylesheet_if_changed(self.ui.frame_2, style_change_single_frame_2_style(color))
+            self._set_stylesheet_if_changed(self.ui.frame_3, style_change_single_frame_3_style(color3))
+            self._set_stylesheet_if_changed(self.ui.frame, "#frame{ border-image: url(" + image_path_large + ");}")
+            self._set_stylesheet_if_changed(self.ui.tabWidget, style_change_single_tabWidget_style)
+            self._set_stylesheet_if_changed(self.ui.tab_2, "background-color: rgba(0,0,0,0);")
             # 每日推荐界面
-            self.ui.tab_4.setStyleSheet("background-color: rgba(0,0,0,0);")
+            self._set_stylesheet_if_changed(self.ui.tab_4, "background-color: rgba(0,0,0,0);")
             # 说明界面
-            self.ui.tab_3.setStyleSheet("background-color: rgba(0,0,0,0);")
+            self._set_stylesheet_if_changed(self.ui.tab_3, "background-color: rgba(0,0,0,0);")
             if getattr(self, '_game_help_loaded', False):
-                self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
-                self.ui.tab_21.setStyleSheet("background-color: rgba(0,0,0,0);")
-                self.ui.textBrowser_11.setStyleSheet("background-color: rgba(0,0,0,0);")
-                self.ui.tab_23.setStyleSheet("background-color: rgba(0,0,0,0);")
-                self.ui.textBrowser_13.setStyleSheet("background-color: rgba(0,0,0,0);")
+                self._set_stylesheet_if_changed(self.ui.tabWidget_3, style_change_single_tabWidget_3_style)
+                self._set_stylesheet_if_changed(self.ui.tab_21, "background-color: rgba(0,0,0,0);")
+                self._set_stylesheet_if_changed(self.ui.textBrowser_11, "background-color: rgba(0,0,0,0);")
+                self._set_stylesheet_if_changed(self.ui.tab_23, "background-color: rgba(0,0,0,0);")
+                self._set_stylesheet_if_changed(self.ui.textBrowser_13, "background-color: rgba(0,0,0,0);")
             # 联机界面
-            self.ui.tab_5.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.scrollArea_2.setStyleSheet("background-color: rgba(0,0,0,0);")
+            self._set_stylesheet_if_changed(self.ui.tab_5, "background-color: rgba(0,0,0,0);")
+            self._set_stylesheet_if_changed(self.ui.scrollArea_2, "background-color: rgba(0,0,0,0);")
             self._set_detached_page_style('scrollAreaWidgetContents_2', "background-color: rgba(0,0,0,0);", '_multiplayer_page_attached')
             # 打赏界面
-            self.ui.tab_6.setStyleSheet("background-color: rgba(0,0,0,0);")
+            self._set_stylesheet_if_changed(self.ui.tab_6, "background-color: rgba(0,0,0,0);")
             # 运行设置界面
-            self.ui.tab_7.setStyleSheet("background-color: rgba(0,0,0,0);")
-            self.ui.scrollArea_3.setStyleSheet("background-color: rgba(0,0,0,0);")
+            self._set_stylesheet_if_changed(self.ui.tab_7, "background-color: rgba(0,0,0,0);")
+            self._set_stylesheet_if_changed(self.ui.scrollArea_3, "background-color: rgba(0,0,0,0);")
             self._set_detached_page_style('scrollAreaWidgetContents_3', "background-color: rgba(0,0,0,0);", '_settings_page_attached')
-            self.ui.groupBox_2.setStyleSheet("background-color: rgba(0,0,0,0);")
+            self._set_stylesheet_if_changed(self.ui.groupBox_2, "background-color: rgba(0,0,0,0);")
             self._set_settings_frame_style("background-color: rgba(0,0,0,0);")
 
             # 更新窗口固定使用默认样式，不随主界面 ui_state 改变。
 
+    @slow_stage('launcher.theme_apply')
     def style_change(self):
         log_info(f'[style_mixin.py] StyleMixin.style_change: 应用 UI 风格 ui_state={self.ui_state}')
         ui_state = self.ui_state # self.ui.comboBox_3.currentIndex()
@@ -342,43 +351,43 @@ class StyleMixin:
             color = 'rgb(85, 0, 0)'
             color2 = 'rgb(255, 0, 0)'
             color3 = 'rgb(133, 133, 133)'
-            self.ui.pushButton_3.setStyleSheet(style_change_ui_state_0_button_style('pushButton_3'))
-            self.ui.pushButton_4.setStyleSheet(style_change_ui_state_0_button_style('pushButton_4'))
-            self.ui.pushButton.setStyleSheet(style_change_ui_state_0_button_style('pushButton'))
-            self.ui.pushButton_5.setStyleSheet(style_change_ui_state_0_button_style('pushButton_5'))
-            self.ui.pushButton_12.setStyleSheet(style_change_ui_state_0_button_style('pushButton_12'))
-            self.ui.pushButton_6.setStyleSheet(style_change_ui_state_0_button_style('pushButton_6'))
-            self.ui.pushButton_singleplayer.setStyleSheet(style_change_ui_state_0_button_style('pushButton_singleplayer'))
-            self.ui.frame_5.setStyleSheet("#frame_5 {border-image: url(image/show.png);}")
-            self.ui.pushButton_50.setStyleSheet(style_change_ui_state_0_button_50_style)
+            self._set_stylesheet_if_changed(self.ui.pushButton_3, style_change_ui_state_0_button_style('pushButton_3'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_4, style_change_ui_state_0_button_style('pushButton_4'))
+            self._set_stylesheet_if_changed(self.ui.pushButton, style_change_ui_state_0_button_style('pushButton'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_5, style_change_ui_state_0_button_style('pushButton_5'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_12, style_change_ui_state_0_button_style('pushButton_12'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_6, style_change_ui_state_0_button_style('pushButton_6'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_singleplayer, style_change_ui_state_0_button_style('pushButton_singleplayer'))
+            self._set_stylesheet_if_changed(self.ui.frame_5, "#frame_5 {border-image: url(image/show.png);}")
+            self._set_stylesheet_if_changed(self.ui.pushButton_50, style_change_ui_state_0_button_50_style)
         elif self.ui_state == 1:
             image_path = 'image/logo_style2.jpg'
             color = 'rgb(73,73, 170)'
             color2 = 'rgb(0, 0, 255)'
             color3 = 'rgb(133, 133, 133)'
-            self.ui.pushButton_3.setStyleSheet(style_change_ui_state_1_button_style('pushButton_3'))
-            self.ui.pushButton_4.setStyleSheet(style_change_ui_state_1_button_style('pushButton_4'))
-            self.ui.pushButton.setStyleSheet(style_change_ui_state_1_button_style('pushButton'))
-            self.ui.pushButton_5.setStyleSheet(style_change_ui_state_1_button_style('pushButton_5'))
-            self.ui.pushButton_12.setStyleSheet(style_change_ui_state_1_button_style('pushButton_12'))
-            self.ui.pushButton_6.setStyleSheet(style_change_ui_state_1_button_style('pushButton_6'))
-            self.ui.pushButton_singleplayer.setStyleSheet(style_change_ui_state_1_button_style('pushButton_singleplayer'))
-            self.ui.frame_5.setStyleSheet("#frame_5 {border-image: url(image/logo_style2.jpg);}")
-            self.ui.pushButton_50.setStyleSheet(style_change_ui_state_1_button_50_style)
+            self._set_stylesheet_if_changed(self.ui.pushButton_3, style_change_ui_state_1_button_style('pushButton_3'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_4, style_change_ui_state_1_button_style('pushButton_4'))
+            self._set_stylesheet_if_changed(self.ui.pushButton, style_change_ui_state_1_button_style('pushButton'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_5, style_change_ui_state_1_button_style('pushButton_5'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_12, style_change_ui_state_1_button_style('pushButton_12'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_6, style_change_ui_state_1_button_style('pushButton_6'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_singleplayer, style_change_ui_state_1_button_style('pushButton_singleplayer'))
+            self._set_stylesheet_if_changed(self.ui.frame_5, "#frame_5 {border-image: url(image/logo_style2.jpg);}")
+            self._set_stylesheet_if_changed(self.ui.pushButton_50, style_change_ui_state_1_button_50_style)
         elif self.ui_state == 2:
             image_path = 'image/logo_style3.jpg'
             color = 'rgb(209, 165, 133)'
             color2 = 'rgb(255, 225, 193)'
             color3 = 'rgb(85, 53, 43)'
-            self.ui.pushButton_3.setStyleSheet(style_change_ui_state_2_button_style('pushButton_3'))
-            self.ui.pushButton_4.setStyleSheet(style_change_ui_state_2_button_style('pushButton_4'))
-            self.ui.pushButton.setStyleSheet(style_change_ui_state_2_button_style('pushButton'))
-            self.ui.pushButton_5.setStyleSheet(style_change_ui_state_2_button_style('pushButton_5'))
-            self.ui.pushButton_12.setStyleSheet(style_change_ui_state_2_button_style('pushButton_12'))
-            self.ui.pushButton_6.setStyleSheet(style_change_ui_state_2_button_style('pushButton_6'))    
-            self.ui.pushButton_singleplayer.setStyleSheet(style_change_ui_state_2_button_style('pushButton_singleplayer'))
-            self.ui.frame_5.setStyleSheet("#frame_5 {border-image: url(image/logo_style3.jpg);}")
-            self.ui.pushButton_50.setStyleSheet(style_change_ui_state_2_button_50_style)
+            self._set_stylesheet_if_changed(self.ui.pushButton_3, style_change_ui_state_2_button_style('pushButton_3'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_4, style_change_ui_state_2_button_style('pushButton_4'))
+            self._set_stylesheet_if_changed(self.ui.pushButton, style_change_ui_state_2_button_style('pushButton'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_5, style_change_ui_state_2_button_style('pushButton_5'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_12, style_change_ui_state_2_button_style('pushButton_12'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_6, style_change_ui_state_2_button_style('pushButton_6'))
+            self._set_stylesheet_if_changed(self.ui.pushButton_singleplayer, style_change_ui_state_2_button_style('pushButton_singleplayer'))
+            self._set_stylesheet_if_changed(self.ui.frame_5, "#frame_5 {border-image: url(image/logo_style3.jpg);}")
+            self._set_stylesheet_if_changed(self.ui.pushButton_50, style_change_ui_state_2_button_50_style)
         # ============ ui_state 3~17: 使用配置驱动的样式 ============
         elif self.ui_state in UI_STATE_STYLE_GETTERS:
             styles = UI_STATE_STYLE_GETTERS[self.ui_state]()
@@ -389,19 +398,19 @@ class StyleMixin:
             fontcolor = styles.get('fontcolor', 'rgb(255, 255, 255)')
             buttons = styles['buttons']
             # 设置7个主按钮样式
-            self.ui.pushButton_3.setStyleSheet(buttons['pushButton_3'])
-            self.ui.pushButton_4.setStyleSheet(buttons['pushButton_4'])
-            self.ui.pushButton.setStyleSheet(buttons['pushButton'])
-            self.ui.pushButton_5.setStyleSheet(buttons['pushButton_5'])
-            self.ui.pushButton_12.setStyleSheet(buttons['pushButton_12'])
-            self.ui.pushButton_6.setStyleSheet(buttons['pushButton_6'])
-            self.ui.pushButton_singleplayer.setStyleSheet(buttons.get('pushButton_singleplayer', buttons['pushButton_6']))
+            self._set_stylesheet_if_changed(self.ui.pushButton_3, buttons['pushButton_3'])
+            self._set_stylesheet_if_changed(self.ui.pushButton_4, buttons['pushButton_4'])
+            self._set_stylesheet_if_changed(self.ui.pushButton, buttons['pushButton'])
+            self._set_stylesheet_if_changed(self.ui.pushButton_5, buttons['pushButton_5'])
+            self._set_stylesheet_if_changed(self.ui.pushButton_12, buttons['pushButton_12'])
+            self._set_stylesheet_if_changed(self.ui.pushButton_6, buttons['pushButton_6'])
+            self._set_stylesheet_if_changed(self.ui.pushButton_singleplayer, buttons.get('pushButton_singleplayer', buttons['pushButton_6']))
             # 设置logo和版本按钮样式
-            self.ui.frame_5.setStyleSheet(buttons['frame_5'])
+            self._set_stylesheet_if_changed(self.ui.frame_5, buttons['frame_5'])
             if buttons['pushButton_50'] is not None:
-                self.ui.pushButton_50.setStyleSheet(buttons['pushButton_50'])
+                self._set_stylesheet_if_changed(self.ui.pushButton_50, buttons['pushButton_50'])
             else:
-                self.ui.pushButton_50.setStyleSheet(style_change_single_button_50_style)
+                self._set_stylesheet_if_changed(self.ui.pushButton_50, style_change_single_button_50_style)
         # self.movie = QMovie(image_path)
         # self.ui.label.setMovie(self.movie)
         # self.movie.start()
@@ -422,42 +431,42 @@ class StyleMixin:
                 self.wgt_video.raise_()
             else:
                 self.ui.label.show()
-            self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
-            # self.ui.tab.setStyleSheet(f"background-color: {color};")
-            self.ui.tab_2.setStyleSheet(f"background-color: {color};")
-            self.ui.tab_3.setStyleSheet(f"background-color: {color};")
+            self._set_stylesheet_if_changed(self.ui.frame_2, style_change_single_frame_2_style(color))
+            # self._set_stylesheet_if_changed(self.ui.tab, f"background-color: {color};")
+            self._set_stylesheet_if_changed(self.ui.tab_2, f"background-color: {color};")
+            self._set_stylesheet_if_changed(self.ui.tab_3, f"background-color: {color};")
             if getattr(self, '_game_help_loaded', False):
-                self.ui.textBrowser_11.setStyleSheet(f"background-color: {color};\n"
+                self._set_stylesheet_if_changed(self.ui.textBrowser_11, f"background-color: {color};\n"
 "alternate-background-color: rgb(255, 255, 0);")
-            # self.ui.textBrowser_12.setStyleSheet(f"background-color: {color};\n"
+            # self._set_stylesheet_if_changed(self.ui.textBrowser_12, f"background-color: {color};\n"
 # "alternate-background-color: rgb(255, 255, 0);")
             # TODO: scrollArea/scrollArea_4/scrollArea_6 已随 tab_22 移除，暂时注释
-            # self.ui.scrollArea.setStyleSheet(f"background-color: {color};")
-            # self.ui.scrollArea_4.setStyleSheet(f"background-color: {color};")
-            # self.ui.scrollArea_6.setStyleSheet(f"background-color: {color};")
+            # self._set_stylesheet_if_changed(self.ui.scrollArea, f"background-color: {color};")
+            # self._set_stylesheet_if_changed(self.ui.scrollArea_4, f"background-color: {color};")
+            # self._set_stylesheet_if_changed(self.ui.scrollArea_6, f"background-color: {color};")
             if getattr(self, '_game_help_loaded', False):
-                self.ui.textBrowser_13.setStyleSheet(f"background-color: {color};")
-            self.ui.tab_4.setStyleSheet(f"background-color: {color};")
-            self.ui.tab_5.setStyleSheet(f"background-color: {color};")
-            self.ui.scrollArea_2.setStyleSheet(f"background-color: {color};")
-            self.ui.tab_6.setStyleSheet(f"background-color: {color};")
-            self.ui.tab_7.setStyleSheet(f"background-color: {color};")
+                self._set_stylesheet_if_changed(self.ui.textBrowser_13, f"background-color: {color};")
+            self._set_stylesheet_if_changed(self.ui.tab_4, f"background-color: {color};")
+            self._set_stylesheet_if_changed(self.ui.tab_5, f"background-color: {color};")
+            self._set_stylesheet_if_changed(self.ui.scrollArea_2, f"background-color: {color};")
+            self._set_stylesheet_if_changed(self.ui.tab_6, f"background-color: {color};")
+            self._set_stylesheet_if_changed(self.ui.tab_7, f"background-color: {color};")
             if getattr(self, '_game_help_loaded', False):
-                self.ui.tab_21.setStyleSheet(f"background-color: {color};")
-                self.ui.tab_23.setStyleSheet(f"background-color: {color};")
-            # self.ui.tab_24.setStyleSheet(f"background-color: {color};")
-            # self.ui.groupBox.setStyleSheet(f"background-color: {color};")
-            # self.ui.groupBox_3.setStyleSheet(f"background-color: {color};")
+                self._set_stylesheet_if_changed(self.ui.tab_21, f"background-color: {color};")
+                self._set_stylesheet_if_changed(self.ui.tab_23, f"background-color: {color};")
+            # self._set_stylesheet_if_changed(self.ui.tab_24, f"background-color: {color};")
+            # self._set_stylesheet_if_changed(self.ui.groupBox, f"background-color: {color};")
+            # self._set_stylesheet_if_changed(self.ui.groupBox_3, f"background-color: {color};")
             self._set_detached_page_style('scrollAreaWidgetContents_3', f"background-color: {color};", '_settings_page_attached')
             self._set_detached_page_style('scrollAreaWidgetContents_2', f"background-color: {color};", '_multiplayer_page_attached')
-            self.ui.frame.setStyleSheet("#frame{\n"
+            self._set_stylesheet_if_changed(self.ui.frame, "#frame{\n"
 f"    background-color: {color};\n"
 "}")
             self._set_settings_frame_style(f"background-color: {color};")
-            self.ui.tabWidget.setStyleSheet(style_change_tabWidget_with_color_style(color))
+            self._set_stylesheet_if_changed(self.ui.tabWidget, style_change_tabWidget_with_color_style(color))
             if getattr(self, '_game_help_loaded', False):
-                self.ui.tabWidget_3.setStyleSheet(style_change_tabWidget_3_with_color_style(color, color2))
-            self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
+                self._set_stylesheet_if_changed(self.ui.tabWidget_3, style_change_tabWidget_3_with_color_style(color, color2))
+            self._set_stylesheet_if_changed(self.ui.frame_3, style_change_single_frame_3_style(color3))
             
             self._sync_game_update_tab_style(color, color2, is_single=False)
         elif self.ui_state == 15:
@@ -467,12 +476,12 @@ f"    background-color: {color};\n"
                 frame_player.pause()
             if hasattr(self, 'wgt_video'):
                 self.wgt_video.close()
-            self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
-            self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
-            self.ui.tabWidget.setStyleSheet(style_change_single_tabWidget_style)
-            self.ui.frame.setStyleSheet("#frame{ border-image: url(image/logo_style15_large.jpg);}")
+            self._set_stylesheet_if_changed(self.ui.frame_2, style_change_single_frame_2_style(color))
+            self._set_stylesheet_if_changed(self.ui.frame_3, style_change_single_frame_3_style(color3))
+            self._set_stylesheet_if_changed(self.ui.tabWidget, style_change_single_tabWidget_style)
+            self._set_stylesheet_if_changed(self.ui.frame, "#frame{ border-image: url(image/logo_style15_large.jpg);}")
             if getattr(self, '_game_help_loaded', False):
-                self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
+                self._set_stylesheet_if_changed(self.ui.tabWidget_3, style_change_single_tabWidget_3_style)
             apply_transparent_bg_to_common_widgets(self.ui)
 
             self._sync_game_update_tab_style("rgba(0,0,0,0)", "", is_single=True)
@@ -483,12 +492,12 @@ f"    background-color: {color};\n"
                 frame_player.pause()
             if hasattr(self, 'wgt_video'):
                 self.wgt_video.close()
-            self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
-            self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
-            self.ui.frame.setStyleSheet("#frame{ border-image: url(image/logo_style16_large.jpg);}")
-            self.ui.tabWidget.setStyleSheet(style_change_single_tabWidget_style)
+            self._set_stylesheet_if_changed(self.ui.frame_2, style_change_single_frame_2_style(color))
+            self._set_stylesheet_if_changed(self.ui.frame_3, style_change_single_frame_3_style(color3))
+            self._set_stylesheet_if_changed(self.ui.frame, "#frame{ border-image: url(image/logo_style16_large.jpg);}")
+            self._set_stylesheet_if_changed(self.ui.tabWidget, style_change_single_tabWidget_style)
             if getattr(self, '_game_help_loaded', False):
-                self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
+                self._set_stylesheet_if_changed(self.ui.tabWidget_3, style_change_single_tabWidget_3_style)
             apply_transparent_bg_to_common_widgets(self.ui)
 
             self._sync_game_update_tab_style("rgba(0,0,0,0)", "", is_single=True)
@@ -499,12 +508,12 @@ f"    background-color: {color};\n"
                 frame_player.pause()
             if hasattr(self, 'wgt_video'):
                 self.wgt_video.close()
-            self.ui.frame_2.setStyleSheet(style_change_single_frame_2_style(color))
-            self.ui.frame_3.setStyleSheet(style_change_single_frame_3_style(color3))
-            self.ui.frame.setStyleSheet("#frame{ border-image: url(image/logo_style17_large.png);}")
-            self.ui.tabWidget.setStyleSheet(style_change_single_tabWidget_style)
+            self._set_stylesheet_if_changed(self.ui.frame_2, style_change_single_frame_2_style(color))
+            self._set_stylesheet_if_changed(self.ui.frame_3, style_change_single_frame_3_style(color3))
+            self._set_stylesheet_if_changed(self.ui.frame, "#frame{ border-image: url(image/logo_style17_large.png);}")
+            self._set_stylesheet_if_changed(self.ui.tabWidget, style_change_single_tabWidget_style)
             if getattr(self, '_game_help_loaded', False):
-                self.ui.tabWidget_3.setStyleSheet(style_change_single_tabWidget_3_style)
+                self._set_stylesheet_if_changed(self.ui.tabWidget_3, style_change_single_tabWidget_3_style)
             apply_transparent_bg_to_common_widgets(self.ui)
             self._sync_game_update_tab_style("rgba(0,0,0,0)", "", is_single=True)
 
@@ -570,14 +579,14 @@ f"    background-color: {color};\n"
         else:
             widget = getattr(self.ui, name)
             if widget.styleSheet() != stylesheet:
-                widget.setStyleSheet(stylesheet)
+                self._set_stylesheet_if_changed(widget, stylesheet)
 
     def _set_settings_frame_style(self, stylesheet):
         """Do not polish the detached settings tree merely to theme the home page."""
         if not getattr(self, '_settings_page_attached', False):
             self._pending_settings_frame_style = stylesheet
         elif self.ui.frame_4.styleSheet() != stylesheet:
-            self.ui.frame_4.setStyleSheet(stylesheet)
+            self._set_stylesheet_if_changed(self.ui.frame_4, stylesheet)
 
     def _sync_commander_button_styles(self):
         """将主界面各按钮的当前 stylesheet 同步到对应的指挥中心按钮。
@@ -613,7 +622,7 @@ f"    background-color: {color};\n"
             sp = self.ui.pushButton_singleplayer
             cloned = _clone_style(sp, self._commander_btn.objectName())
             if cloned:
-                self._commander_btn.setStyleSheet(cloned)
+                self._set_stylesheet_if_changed(self._commander_btn, cloned)
 
         # 2. 指挥官子按钮：分别跟随对应主按钮
         if hasattr(self, '_commander_sub_btns'):
@@ -631,7 +640,7 @@ f"    background-color: {color};\n"
                     continue
                 cloned = _clone_style(main_btn, sub_btn.objectName())
                 if cloned:
-                    sub_btn.setStyleSheet(cloned)
+                    self._set_stylesheet_if_changed(sub_btn, cloned)
 
         # 3. 返回按钮：恢复原有逻辑，直接复用单人游戏按钮样式，不再改写渐变
         if hasattr(self, '_commander_return_btn') and self._commander_return_btn is not None:
@@ -640,7 +649,7 @@ f"    background-color: {color};\n"
                 ret_name = self._commander_return_btn.objectName()
                 ret_style = _clone_style(sp, ret_name)
                 if ret_style:
-                    self._commander_return_btn.setStyleSheet(ret_style)
+                    self._set_stylesheet_if_changed(self._commander_return_btn, ret_style)
 
         # Theme changes replace complete button style sheets. Restore the
         # physical-size/font compensation after native and cloned styles settle.
@@ -756,12 +765,12 @@ f"    background-color: {color};\n"
         
         # 应用全局 QSS
         window_qss = get_window_qss(theme_index)
-        self.setStyleSheet(window_qss)
+        self._set_stylesheet_if_changed(self, window_qss)
         
         # 应用标题栏样式
         titlebar_qss = get_titlebar_style(theme_index)
         if hasattr(self, 'title_bar'):
-            self.title_bar.setStyleSheet(titlebar_qss)
+            self._set_stylesheet_if_changed(self.title_bar, titlebar_qss)
 
         # 同步全局 QSS 到所有子窗口（QToolTip、QScrollBar 等风格统一）
         self._apply_theme_to_subwindows(window_qss)
@@ -796,4 +805,4 @@ f"    background-color: {color};\n"
                 sub_win._base_stylesheet = existing_qss
             # 将主题 QSS 追加到子窗口原有样式之后
             combined_qss = existing_qss + '\n' + window_qss
-            sub_win.setStyleSheet(combined_qss)
+            self._set_stylesheet_if_changed(sub_win, combined_qss)
