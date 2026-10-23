@@ -27,6 +27,24 @@ def test_version_file_operation_keeps_gui_events_running():
     assert events == ['processed']
 
 
+def test_version_verification_reports_each_completed_file(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    cache = tmp_path / 'cache'
+    cache.mkdir()
+    for name in ('a.mix', 'b.mix'):
+        (tmp_path / name).write_bytes(name.encode())
+        (cache / name).write_bytes(name.encode())
+    game = VersionMixin()
+    updates = []
+    result = game._verify_root_files(
+        ['a.mix', 'b.mix', 'gamemd.exe'], str(cache), '1',
+        ignored_names={'gamemd.exe'},
+        progress_callback=lambda *args: updates.append(args))
+    assert result == ([], [])
+    assert updates == [('a.mix', 0, 2), ('a.mix', 1, 2),
+                       ('b.mix', 1, 2), ('b.mix', 2, 2)]
+
+
 def test_version_file_operation_propagates_worker_errors():
     app = QApplication.instance() or QApplication([])
 

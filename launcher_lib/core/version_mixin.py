@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from shutil import rmtree
 
 from PyQt5 import QtCore
-from PyQt5.QtWidgets import QApplication, QMessageBox, QProgressDialog
+from PyQt5.QtWidgets import QApplication, QMessageBox
 from PyQt5.QtCore import QObject, QEventLoop, pyqtSignal
 
 from launcher_lib.core.helpers import (
@@ -41,6 +41,7 @@ _VERSION_IO_EXECUTOR = ThreadPoolExecutor(
 
 class _FutureNotifier(QObject):
     finished = pyqtSignal()
+    progress = pyqtSignal(str, int, int)
 
 
 class VersionMixin:
@@ -202,7 +203,7 @@ class VersionMixin:
         return normalized
 
     @slow_stage('launcher.version_verify')
-    def _verify_root_files(self, filenames, cache_dir, version, ignored_names=None):
+    def _verify_root_files(self, filenames, cache_dir, version, ignored_names=None, progress_callback=None):
         """校验根目录文件是否与缓存(.temp)官方文件一致。
 
         返回 (mismatched, missing_cache)：
@@ -213,24 +214,38 @@ class VersionMixin:
         missing_cache = []
         ignored_names = {str(name).replace('\\', '/').lower()
                          for name in (ignored_names or ())}
-        for name in filenames:
+        candidates = [name for name in filenames
+                      if str(name).replace('\\', '/').lower() not in ignored_names]
+        total = len(candidates)
+        completed = 0
+        for name in candidates:
+            if progress_callback:
+                progress_callback(name, completed, total)
             if str(name).replace('\\', '/').lower() in ignored_names:
                 continue
             root_file = f'./{name}'
             if not os.path.exists(root_file) or not os.path.isfile(root_file):
                 # 根目录没有该文件，无需校验（切换时会从缓存复制）
+                completed += 1
+                if progress_callback:
+                    progress_callback(name, completed, total)
                 continue
             cache_file = self._find_cache_file(cache_dir, name, version)
             if cache_file is None:
                 missing_cache.append(name)
+                completed += 1
+                if progress_callback:
+                    progress_callback(name, completed, total)
                 continue
             root_sha = file_sha256(root_file)
             cache_sha = file_sha256(cache_file)
             if root_sha is None or cache_sha is None:
                 missing_cache.append(name)
-                continue
-            if root_sha != cache_sha:
+            elif root_sha != cache_sha:
                 mismatched.append(name)
+            completed += 1
+            if progress_callback:
+                progress_callback(name, completed, total)
         return mismatched, missing_cache
 
     def _rollback_switch(self, file_replaced, backup_dir):
@@ -248,6 +263,22 @@ class VersionMixin:
     @slow_stage('launcher.version_switch')
     def _switch_version(self, cv, rv, tv):
         run_file_operation = self._run_file_operation
+
+        def verify_with_progress(filenames, cache_dir, version, ignored_names=None):
+            notifier = _FutureNotifier()
+            def update(name, completed, total):
+                ui = getattr(self, 'update_game_ui', None)
+                if ui is not None:
+                    ui.switch_file_label.setText(f'正在校验（{completed}/{total}）：{name}')
+                    ui.switch_progress_bar.setRange(0, max(total, 1))
+                    ui.switch_progress_bar.setValue(completed)
+            notifier.progress.connect(update, QtCore.Qt.QueuedConnection)
+            update('准备文件清单…', 0, 0)
+            result = run_file_operation(
+                self._verify_root_files, filenames, cache_dir, version,
+                ignored_names=ignored_names, progress_callback=notifier.progress.emit)
+            QApplication.processEvents()
+            return result
 
         def is_switchable_file(filename):
             """Return whether a cache entry is an installed root file.
@@ -395,7 +426,7 @@ class VersionMixin:
             return
 
         # ---------- 切换前校验：检测根目录文件是否被用户修改过 ----------
-        mismatched, missing_cache = run_file_operation(self._verify_root_files,
+        mismatched, missing_cache = verify_with_progress(
             file_replaced, current_cache_dir, current_cache_version,
             # PatchExe intentionally modifies the installed executable after
             # each switch; its hash cannot match the clean cache copy.
@@ -423,29 +454,40 @@ class VersionMixin:
         if os.path.exists(backup_dir):
             run_file_operation(rmtree, backup_dir)
         run_file_operation(os.makedirs, backup_dir, exist_ok=True)
-        for fi in file_replaced:
-            if os.path.exists(fi) and os.path.isfile(fi):
-                run_file_operation(copyfile_force, fi, os.path.join(backup_dir, fi))
 
         # ---------- 进度条 ----------
         total_steps = len(file_replaced) * 3
-        progress = QProgressDialog('正在切换版本，请稍候...', '', 0, total_steps, self)
-        progress.setWindowTitle('版本切换')
-        progress.setWindowModality(QtCore.Qt.WindowModal)
-        progress.setMinimumDuration(0)
-        progress.setCancelButton(None)
-        progress.setValue(0)
+        switch_ui = getattr(self, 'update_game_ui', None)
+        progress = getattr(switch_ui, 'switch_progress_bar', None)
+        file_label = getattr(switch_ui, 'switch_file_label', None)
+        switch_button = getattr(switch_ui, 'pushButton_4', None)
+        if progress is not None:
+            progress.setRange(0, total_steps)
+            progress.setValue(0)
+            progress.show()
+        if file_label is not None:
+            file_label.setText('正在准备切换版本…')
+            file_label.show()
+        if switch_button is not None:
+            switch_button.setEnabled(False)
         QApplication.processEvents()
 
         step = 0
 
         def _bump(value):
-            progress.setValue(value)
+            if progress is not None:
+                progress.setValue(value)
+            QApplication.processEvents()
+
+        def _status(text):
+            if file_label is not None:
+                file_label.setText(text)
             QApplication.processEvents()
 
         try:
             # 1. 仅备份当前根目录，绝不把根目录内容反向写入版本缓存。
             for fi in file_replaced:
+                _status(f'正在备份：{fi}')
                 target_path = os.path.join(backup_dir, fi)
                 if os.path.exists(fi) and os.path.isfile(fi):
                     run_file_operation(os.makedirs, os.path.dirname(target_path), exist_ok=True)
@@ -455,14 +497,20 @@ class VersionMixin:
 
             # 2. 只删除 file_replaced 中涉及的文件，不涉及的文件留在根目录不动
             for fi in file_replaced:
+                _status(f'正在处理：{fi}')
                 delete_path = f'./{fi}'
                 if fi not in target_files and os.path.exists(delete_path):
                     run_file_operation(removefile_force, delete_path)
                 step += 1
                 _bump(step)
 
-            # 3. 从目标缓存复制新版本文件
+            # 3. 从目标缓存复制新版本文件，按切换文件数重新计数。
+            step = 0
+            if progress is not None:
+                progress.setRange(0, max(len(file_replaced), 1))
+                progress.setValue(0)
             for n in file_replaced:
+                _status(f'正在切换（{step}/{len(file_replaced)}）：{n}')
                 src_path = os.path.join(file_tobe_used_path, n)
                 src_path_versioned = os.path.join(file_tobe_used_path, n + '_' + file_tobe_used)
                 if (not os.path.exists(src_path) and
@@ -501,17 +549,17 @@ class VersionMixin:
                 step += 1
                 _bump(step)
 
-            _bump(total_steps)
+            _bump(len(file_replaced))
 
             # ---------- 切换后校验 ----------
-            post_mismatched, post_missing = run_file_operation(self._verify_root_files,
+            post_mismatched, post_missing = verify_with_progress(
                 file_replaced, file_tobe_used_path, file_tobe_used)
             if post_missing:
                 log_warning(f'[version_mixin.py] VersionMixin._switch_version: 切换后缓存缺失文件：{post_missing}')
             if post_mismatched:
                 log_error(f'[version_mixin.py] VersionMixin._switch_version: 切换后校验失败，文件不一致：{post_mismatched}')
                 run_file_operation(self._rollback_switch, file_replaced, backup_dir)
-                progress.close()
+                _status('切换失败，已回退到切换前版本')
                 QMessageBox.warning(
                     self,
                     '版本切换失败',
@@ -519,7 +567,7 @@ class VersionMixin:
                 )
                 return
 
-            progress.close()
+            _status('正在应用版本配置…')
 
             # 原始版本文件校验完成后，再按 patch_list 注入当前版本的 gamemd.exe。
             game_exe = os.path.join(os.getcwd(), self.paths.gamemd_exe)
@@ -547,11 +595,12 @@ class VersionMixin:
 
             log_info('[version_mixin.py] VersionMixin._switch_version: 版本切换成功', force=True)
             logging.info('切换版本成功')
+            _status('版本切换完成')
         except Exception as e:
             log_error(f'[version_mixin.py] VersionMixin._switch_version: 切换异常 - {e}')
             logging.error(traceback.format_exc())
             run_file_operation(self._rollback_switch, file_replaced, backup_dir)
-            progress.close()
+            _status('切换失败，已回退到切换前版本')
             QMessageBox.warning(
                 self,
                 '版本切换失败',
@@ -560,6 +609,12 @@ class VersionMixin:
             return
         finally:
             # 清理临时备份目录
+            if progress is not None:
+                progress.hide()
+            if file_label is not None:
+                file_label.hide()
+            if switch_button is not None:
+                switch_button.setEnabled(True)
             if os.path.exists(backup_dir):
                 try:
                     run_file_operation(rmtree, backup_dir)
@@ -579,6 +634,15 @@ class VersionMixin:
             log_warning('[version_mixin.py] VersionMixin.switch_version: 版本切换已在进行中，忽略重复触发')
             return
         self._version_switch_in_progress = True
+        switch_ui = getattr(self, 'update_game_ui', None)
+        if switch_ui is not None:
+            switch_ui.switch_progress_bar.setRange(0, 100)
+            switch_ui.switch_progress_bar.setValue(0)
+            switch_ui.switch_file_label.setText('正在检查运行状态并准备文件清单…')
+            switch_ui.switch_file_label.show()
+            switch_ui.switch_progress_bar.show()
+            switch_ui.pushButton_4.setEnabled(False)
+        QApplication.processEvents()
         try:
             exe_running = is_game_process_running(
                 ('gamemd.exe', 'YURI.exe', 'Ra2md.exe'))
@@ -590,6 +654,10 @@ class VersionMixin:
                 self.current_version, self.release_version_history, self.test_version_history)
         finally:
             self._version_switch_in_progress = False
+            if switch_ui is not None:
+                switch_ui.switch_progress_bar.hide()
+                switch_ui.switch_file_label.hide()
+                switch_ui.pushButton_4.setEnabled(True)
 
     def first_runing_download(self):
         """首次运行下载（委托给 GameUpdateMixin 实现）。
