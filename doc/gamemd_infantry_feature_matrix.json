@@ -4,7 +4,7 @@
   "features": [
     {
       "feature": "gattling",
-      "status": "multistage_loader_and_shared_techno_runtime_confirmed_infantry_dispatch_unconfirmed",
+      "status": "multistage_loader_and_unit_runtime_confirmed_infantry_dispatch_unconfirmed",
       "evidence": [
         "0x714016-0x714111",
         "0x737063-0x737140",
@@ -43,7 +43,7 @@
     },
     {
       "feature": "jumpjet_stealth_detection",
-      "status": "sensor_radius_chain_confirmed_infantry_visibility_unconfirmed",
+      "status": "infantry_sensor_vtable_targets_confirmed_jumpjet_visibility_unconfirmed",
       "evidence": [
         "0x7142E8",
         "0x4DE7C0",

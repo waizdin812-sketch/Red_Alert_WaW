@@ -1947,10 +1947,12 @@ class MultiPlayerWindow(QWidget):
         self._room_mode_combo = SoundComboBox()
         self._room_mode_combo.set_sound_func(self._play_sound)
         self._room_mode_combo.setStyleSheet(self._room_combo_style)
-        self._room_mode_combo.addItem('全部', None)
         for mode_id in sorted(self.battle_modes.keys(), key=lambda x: int(x)):
             info = self.battle_modes[mode_id]
             self._room_mode_combo.addItem(info['display_name'], mode_id)
+        default_mode_index = self._room_mode_combo.findData('5')
+        if default_mode_index >= 0:
+            self._room_mode_combo.setCurrentIndex(default_mode_index)
         mode_row_layout.addWidget(self._room_mode_combo, stretch=1)
         left_layout.addWidget(mode_row)
 

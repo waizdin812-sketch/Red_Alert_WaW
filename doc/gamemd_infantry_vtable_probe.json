@@ -1,0 +1,140 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "tables": {
+    "Infantry": {
+      "va": "0x7eb058",
+      "selected_slots": [
+        {
+          "slot": "0x84",
+          "target": "0x6f3270"
+        },
+        {
+          "slot": "0x2ac",
+          "target": "0x701120"
+        },
+        {
+          "slot": "0x4e8",
+          "target": "0x4de7b0"
+        },
+        {
+          "slot": "0x4ec",
+          "target": "0x4de940"
+        },
+        {
+          "slot": "0x88",
+          "target": "0x51faf0"
+        },
+        {
+          "slot": "0x2e4",
+          "target": "0x5218e0"
+        },
+        {
+          "slot": "0x3c0",
+          "target": "0x51c8b0"
+        },
+        {
+          "slot": "0x3cc",
+          "target": "0x51df60"
+        },
+        {
+          "slot": "0x3f4",
+          "target": "0x70e1a0"
+        },
+        {
+          "slot": "0x3f8",
+          "target": "0x70e140"
+        }
+      ]
+    },
+    "Unit": {
+      "va": "0x7f5c70",
+      "selected_slots": [
+        {
+          "slot": "0x84",
+          "target": "0x6f3270"
+        },
+        {
+          "slot": "0x2ac",
+          "target": "0x701120"
+        },
+        {
+          "slot": "0x4e8",
+          "target": "0x4de7b0"
+        },
+        {
+          "slot": "0x4ec",
+          "target": "0x4de940"
+        },
+        {
+          "slot": "0x88",
+          "target": "0x741490"
+        },
+        {
+          "slot": "0x2e4",
+          "target": "0x746cd0"
+        },
+        {
+          "slot": "0x3c0",
+          "target": "0x740fd0"
+        },
+        {
+          "slot": "0x3cc",
+          "target": "0x741340"
+        },
+        {
+          "slot": "0x3f4",
+          "target": "0x70e1a0"
+        },
+        {
+          "slot": "0x3f8",
+          "target": "0x70e140"
+        }
+      ]
+    },
+    "Foot": {
+      "va": "0x7e8c94",
+      "selected_slots": [
+        {
+          "slot": "0x84",
+          "target": "0x6f3270"
+        },
+        {
+          "slot": "0x2ac",
+          "target": "0x701120"
+        },
+        {
+          "slot": "0x4e8",
+          "target": "0x4de7b0"
+        },
+        {
+          "slot": "0x4ec",
+          "target": "0x4de940"
+        }
+      ]
+    },
+    "Techno": {
+      "va": "0x7f4960",
+      "selected_slots": [
+        {
+          "slot": "0x84",
+          "target": "0x6f3270"
+        },
+        {
+          "slot": "0x2ac",
+          "target": "0x701120"
+        },
+        {
+          "slot": "0x4e8",
+          "target": "0x0"
+        },
+        {
+          "slot": "0x4ec",
+          "target": "0x40300000"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Table labels originate from layout reference; pointer values read directly from current PE."
+  ]
+}

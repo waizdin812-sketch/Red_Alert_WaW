@@ -1241,11 +1241,12 @@ class SinglePlayerWindow(QWidget):
         # 1. 筛选器归零 → 重建地图列表
         self.mode_filter_combo.blockSignals(True)
         self.player_filter_combo.blockSignals(True)
-        self.mode_filter_combo.setCurrentIndex(0)
+        default_mode_index = self.mode_filter_combo.findData('5')
+        self.mode_filter_combo.setCurrentIndex(max(0, default_mode_index))
         self.player_filter_combo.setCurrentIndex(0)
         self.mode_filter_combo.blockSignals(False)
         self.player_filter_combo.blockSignals(False)
-        self._populate_map_list_widget(None, None)
+        self._populate_map_list_widget(self.mode_filter_combo.currentData(), None)
 
         # 1.5 关闭地图随机
         if hasattr(self, '_map_random_cb'):
@@ -1611,7 +1612,6 @@ class SinglePlayerWindow(QWidget):
         self.mode_filter_combo.setStyleSheet(self._combo_style)
         # 从 battle_modes（mpmodesmd.ini 解析结果）构建模式筛选项
         # userData 存储 GameMode 数值（str），用于生成 spawn.ini 时直接写入
-        self.mode_filter_combo.addItem('全部', None)
         if self.battle_modes:
             # 按 GameMode 数值排序
             for mode_id in sorted(self.battle_modes.keys(), key=lambda x: int(x)):
@@ -1627,6 +1627,9 @@ class SinglePlayerWindow(QWidget):
                     modes_set.add(g)
             for m in sorted(modes_set):
                 self.mode_filter_combo.addItem(m, m)
+        default_mode_index = self.mode_filter_combo.findData('5')
+        if default_mode_index >= 0:
+            self.mode_filter_combo.setCurrentIndex(default_mode_index)
         # 先加入模式筛选，再加入地图标签与列表
         left_layout.addWidget(map_label)
         # 游戏模式：label + combo 并列一行
@@ -1695,7 +1698,7 @@ class SinglePlayerWindow(QWidget):
 
         # 使用内部方法填充地图列表（支持按模式过滤）
         # fill initial map list (no filter)
-        self._populate_map_list_widget()
+        self._populate_map_list_widget(self.mode_filter_combo.currentData())
         self.map_list_widget.currentRowChanged.connect(lambda _: self._play_sound(2))
         self.map_list_widget.currentRowChanged.connect(self._on_map_selected)
         left_layout.addWidget(self.map_list_widget)

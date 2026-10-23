@@ -1,0 +1,855 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "windows": [
+    {
+      "start": "0x70deba",
+      "instructions": [
+        {
+          "va": "0x70deba",
+          "bytes": "8b8e44010000",
+          "instruction": "mov ecx, dword ptr [esi + 0x144]"
+        },
+        {
+          "va": "0x70dec0",
+          "bytes": "e93b3b5200",
+          "instruction": "jmp 0xc31a00"
+        },
+        {
+          "va": "0x70dec5",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0x70dec6",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0x70dec7",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0x70dec8",
+          "bytes": "8b16",
+          "instruction": "mov edx, dword ptr [esi]"
+        },
+        {
+          "va": "0x70deca",
+          "bytes": "8bce",
+          "instruction": "mov ecx, esi"
+        },
+        {
+          "va": "0x70decc",
+          "bytes": "ff9284000000",
+          "instruction": "call dword ptr [edx + 0x84]"
+        }
+      ]
+    },
+    {
+      "start": "0xc31a00",
+      "instructions": [
+        {
+          "va": "0xc31a00",
+          "bytes": "3bc8",
+          "instruction": "cmp ecx, eax"
+        },
+        {
+          "va": "0xc31a02",
+          "bytes": "894c2410",
+          "instruction": "mov dword ptr [esp + 0x10], ecx"
+        },
+        {
+          "va": "0xc31a06",
+          "bytes": "0f8cbcc4adff",
+          "instruction": "jl 0x70dec8"
+        },
+        {
+          "va": "0xc31a0c",
+          "bytes": "8b16",
+          "instruction": "mov edx, dword ptr [esi]"
+        },
+        {
+          "va": "0xc31a0e",
+          "bytes": "8bce",
+          "instruction": "mov ecx, esi"
+        },
+        {
+          "va": "0xc31a10",
+          "bytes": "ff9284000000",
+          "instruction": "call dword ptr [edx + 0x84]"
+        },
+        {
+          "va": "0xc31a16",
+          "bytes": "8b80900a0000",
+          "instruction": "mov eax, dword ptr [eax + 0xa90]"
+        },
+        {
+          "va": "0xc31a1c",
+          "bytes": "8a80eb000000",
+          "instruction": "mov al, byte ptr [eax + 0xeb]"
+        },
+        {
+          "va": "0xc31a22",
+          "bytes": "84c0",
+          "instruction": "test al, al"
+        },
+        {
+          "va": "0xc31a24",
+          "bytes": "0f84c1c4adff",
+          "instruction": "je 0x70deeb"
+        },
+        {
+          "va": "0xc31a2a",
+          "bytes": "c7864401000000000000",
+          "instruction": "mov dword ptr [esi + 0x144], 0"
+        },
+        {
+          "va": "0xc31a34",
+          "bytes": "c7864001000000000000",
+          "instruction": "mov dword ptr [esi + 0x140], 0"
+        },
+        {
+          "va": "0xc31a3e",
+          "bytes": "c744241000000000",
+          "instruction": "mov dword ptr [esp + 0x10], 0"
+        },
+        {
+          "va": "0xc31a46",
+          "bytes": "8b06",
+          "instruction": "mov eax, dword ptr [esi]"
+        },
+        {
+          "va": "0xc31a48",
+          "bytes": "8b28",
+          "instruction": "mov ebp, dword ptr [eax]"
+        },
+        {
+          "va": "0xc31a4a",
+          "bytes": "c7864001000000000000",
+          "instruction": "mov dword ptr [esi + 0x140], 0"
+        },
+        {
+          "va": "0xc31a54",
+          "bytes": "8b16",
+          "instruction": "mov edx, dword ptr [esi]"
+        },
+        {
+          "va": "0xc31a56",
+          "bytes": "6a00",
+          "instruction": "push 0"
+        },
+        {
+          "va": "0xc31a58",
+          "bytes": "8bce",
+          "instruction": "mov ecx, esi"
+        },
+        {
+          "va": "0xc31a5a",
+          "bytes": "ff92f8030000",
+          "instruction": "call dword ptr [edx + 0x3f8]"
+        },
+        {
+          "va": "0xc31a60",
+          "bytes": "8b28",
+          "instruction": "mov ebp, dword ptr [eax]"
+        },
+        {
+          "va": "0xc31a62",
+          "bytes": "8d8ea4040000",
+          "instruction": "lea ecx, [esi + 0x4a4]"
+        },
+        {
+          "va": "0xc31a68",
+          "bytes": "e8d3427dff",
+          "instruction": "call 0x405d40"
+        },
+        {
+          "va": "0xc31a6d",
+          "bytes": "c686b804000000",
+          "instruction": "mov byte ptr [esi + 0x4b8], 0"
+        },
+        {
+          "va": "0xc31a74",
+          "bytes": "e972c4adff",
+          "instruction": "jmp 0x70deeb"
+        },
+        {
+          "va": "0xc31a79",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a7a",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a7b",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a7c",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a7d",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a7e",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a7f",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a80",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a81",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a82",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a83",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a84",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a85",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a86",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a87",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a88",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a89",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a8a",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a8b",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a8c",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a8d",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a8e",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a8f",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a90",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a91",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a92",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a93",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a94",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a95",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a96",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a97",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a98",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a99",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a9a",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a9b",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a9c",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a9d",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a9e",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31a9f",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aa0",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aa1",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aa2",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aa3",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aa4",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aa5",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aa6",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aa7",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aa8",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aa9",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aaa",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aab",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aac",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aad",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aae",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aaf",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ab0",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ab1",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ab2",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ab3",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ab4",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ab5",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ab6",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ab7",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ab8",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ab9",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aba",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31abb",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31abc",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31abd",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31abe",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31abf",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ac0",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ac1",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ac2",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ac3",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ac4",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ac5",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ac6",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ac7",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ac8",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ac9",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aca",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31acb",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31acc",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31acd",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ace",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31acf",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ad0",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ad1",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ad2",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ad3",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ad4",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ad5",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ad6",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ad7",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ad8",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ad9",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ada",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31adb",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31adc",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31add",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ade",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31adf",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ae0",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ae1",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ae2",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ae3",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ae4",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ae5",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ae6",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ae7",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ae8",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31ae9",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aea",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aeb",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aec",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aed",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aee",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aef",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31af0",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31af1",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31af2",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31af3",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31af4",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31af5",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31af6",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31af7",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31af8",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31af9",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31afa",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31afb",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31afc",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31afd",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31afe",
+          "bytes": "90",
+          "instruction": "nop "
+        },
+        {
+          "va": "0xc31aff",
+          "bytes": "90",
+          "instruction": "nop "
+        }
+      ]
+    }
+  ]
+}
