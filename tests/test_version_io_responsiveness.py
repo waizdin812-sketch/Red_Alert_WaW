@@ -125,7 +125,9 @@ def test_slow_lobby_validation_keeps_gui_events_running():
     assert events == ['processed']
 
 
-def test_version_switch_preserves_files_and_version_state(tmp_path, monkeypatch):
+def test_version_switch_preserves_files_and_version_state(tmp_path, monkeypatch, caplog):
+    import logging
+    caplog.set_level(logging.INFO)
     from launcher_lib.core import patch as patch_module
 
     app = QApplication.instance() or QApplication([])
@@ -177,3 +179,9 @@ def test_version_switch_preserves_files_and_version_state(tmp_path, monkeypatch)
     assert (tmp_path / 'version.txt').read_text() == '2'
     assert game.current_version == '2'
     assert events == ['processed']
+    for stage in ('读取文件清单', '切换前校验', '备份当前文件',
+                  '复制目标版本文件', '切换后校验', '应用EXE补丁',
+                  '更新版本状态', '清理临时备份'):
+        assert f'stage={stage} elapsed=' in caplog.text
+    assert 'verify_file=rules.ini root_elapsed=' in caplog.text
+    assert 'total_elapsed=' in caplog.text

@@ -304,8 +304,22 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
         spacerItem22 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
         self.horizontalLayout.addItem(spacerItem22)
         self.verticalLayout.addLayout(self.horizontalLayout)
+        self.switch_file_label = QtWidgets.QLabel(self.tab_4)
+        self.switch_file_label.setTextFormat(QtCore.Qt.PlainText)
+        self.switch_file_label.setWordWrap(True)
+        self.switch_file_label.setStyleSheet(self.label_8.styleSheet())
+        self.switch_file_label.setText('等待切换版本')
+        self.switch_progress_bar = UpdateProgressBar(self.tab_4)
+        self.switch_progress_bar.setMinimumSize(QtCore.QSize(300, 32))
+        self.switch_progress_bar.setValue(0)
+        self.switch_file_label.hide()
+        self.switch_progress_bar.hide()
         self.horizontalLayout_2 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_2.setObjectName("horizontalLayout_2")
+        _switch_progress = QtWidgets.QVBoxLayout()
+        _switch_progress.addWidget(self.switch_file_label)
+        _switch_progress.addWidget(self.switch_progress_bar)
+        self.horizontalLayout_2.addLayout(_switch_progress, 1)
         spacerItem23 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
         self.horizontalLayout_2.addItem(spacerItem23)
         self.pushButton_4 = QtWidgets.QPushButton(self.tab_4)
@@ -437,7 +451,7 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
                  self.label_9, self.label_11),
             12: (self.label_7, self.label_8, self.label_2,
                  self.label_5, self.label_3, self.label_14,
-                 self.label_12),
+                self.label_12, self.switch_file_label),
             11: (self.label_10, self.label_13),
         }
         self._metric_inputs = (self.lineEdit_3, self.lineEdit_2, self.lineEdit)
@@ -450,7 +464,8 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
             label.setAlignment(QtCore.Qt.AlignCenter)
             label.setStyleSheet(label.styleSheet() + '\nbackground-color: transparent;')
         self._metric_progress = (
-            self.progressBar_2, self.progressBar, self.progressBar_3)
+            self.progressBar_2, self.progressBar, self.progressBar_3,
+            self.switch_progress_bar)
         self._metric_buttons = (
             self.pushButton_3, self.pushButton, self.pushButton_2,
             self.pushButton_4, self.pushButton_5)
@@ -808,7 +823,21 @@ class EmbeddedUpdateGameUI(Ui_MainWindow):
         self.label_9.setObjectName("label_9")
         _hl.addWidget(self.label_9)
         _vl.addLayout(_hl)
+        self.switch_file_label = QtWidgets.QLabel(self.tab_4)
+        self.switch_file_label.setTextFormat(QtCore.Qt.PlainText)
+        self.switch_file_label.setWordWrap(True)
+        self.switch_file_label.setStyleSheet(self.label_8.styleSheet())
+        self.switch_file_label.setText('等待切换版本')
+        self.switch_progress_bar = UpdateProgressBar(self.tab_4)
+        self.switch_progress_bar.setMinimumSize(QtCore.QSize(300, 32))
+        self.switch_progress_bar.setValue(0)
+        self.switch_file_label.hide()
+        self.switch_progress_bar.hide()
         _hl2 = QtWidgets.QHBoxLayout()
+        _switch_progress = QtWidgets.QVBoxLayout()
+        _switch_progress.addWidget(self.switch_file_label)
+        _switch_progress.addWidget(self.switch_progress_bar)
+        _hl2.addLayout(_switch_progress, 1)
         _hl2.addItem(
             QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum))
         self.pushButton_4 = QtWidgets.QPushButton(self.tab_4)

@@ -2717,6 +2717,7 @@ class MultiPlayerWindow(QWidget):
 
         # 填充地图列表（会触发 _on_room_map_selected，自动更新 _current_room_maxplayers）
         self._populate_room_map_list()
+        self._restore_last_room_settings()
         # 初始化玩家行（在 populate 之后，此时 _current_room_maxplayers 已正确设置）
         self._refresh_player_grid()
 
@@ -3064,6 +3065,75 @@ class MultiPlayerWindow(QWidget):
             if name != '观察者':
                 settings['options'][name] = cb.isChecked()
         return settings
+
+    def _restore_last_room_settings(self):
+        """恢复上次多人对局的房间规则，不恢复玩家或 AI 槽位。"""
+        parent = self.parent()
+        user_config = getattr(parent, 'user_config', None) if parent else None
+        saved = user_config.get('multiplayer_last_room_settings', {}) if user_config else {}
+        if not isinstance(saved, dict) or not saved:
+            return
+
+        mode_id = saved.get('mode_id')
+        if mode_id:
+            index = self._room_mode_combo.findData(mode_id)
+            if index >= 0:
+                self._room_mode_combo.setCurrentIndex(index)
+        player_filter = saved.get('player_filter')
+        if player_filter:
+            index = self._room_player_filter.findData(player_filter)
+            if index >= 0:
+                self._room_player_filter.setCurrentIndex(index)
+
+        self._populate_room_map_list()
+        map_section = saved.get('map_section', '')
+        if map_section:
+            map_row = next((i for i, entry in enumerate(self._filtered_room_maps)
+                            if entry.get('section') == map_section), -1)
+        else:
+            map_row = saved.get('map_row', -1)
+        if isinstance(map_row, int) and 0 <= map_row < self._room_map_list.count():
+            self._room_map_list.setCurrentRow(map_row)
+
+        options = saved.get('options', {})
+        if isinstance(options, dict):
+            for name, checked in options.items():
+                checkbox = self._option_checks.get(name)
+                if checkbox is not None and name != '观察者':
+                    checkbox.setChecked(bool(checked))
+        for key, slider_name, label_name in (
+                ('speed', '_speed_slider', '_speed_label'),
+                ('funds', '_funds_slider', '_funds_label'),
+                ('troops', '_troops_slider', '_troops_label')):
+            value = saved.get(key)
+            slider = getattr(self, slider_name)
+            if isinstance(value, int):
+                slider.setValue(value)
+                if key == 'funds':
+                    text = str(10000 + slider.value() * 5000)
+                else:
+                    text = str(slider.value())
+                getattr(self, label_name).setText(text)
+
+    def _save_last_room_settings(self, settings=None):
+        """保存会影响下一局的房间设置，刻意排除玩家和 AI 槽位。"""
+        parent = self.parent()
+        user_config = getattr(parent, 'user_config', None) if parent else None
+        if not user_config:
+            return
+        settings = settings or self._collect_room_settings()
+        row = self._room_map_list.currentRow()
+        map_section = ''
+        if 0 <= row < len(self._filtered_room_maps):
+            map_section = self._filtered_room_maps[row].get('section', '')
+        saved = {key: settings.get(key) for key in
+                 ('mode_id', 'player_filter', 'map_row', 'speed', 'funds', 'troops')}
+        saved['map_section'] = map_section
+        saved['options'] = dict(settings.get('options', {}))
+        saved.pop('ai_slots', None)
+        saved.pop('maxplayers', None)
+        user_config.set('multiplayer_last_room_settings', saved)
+        user_config.save_if_dirty()
 
     def _update_broadcaster_info(self):
         """更新广播的房间信息"""
@@ -4995,6 +5065,7 @@ class MultiPlayerWindow(QWidget):
         try:
             self._log_multiplayer_runtime_files(game_id)
             config = dict(self._collect_room_settings())
+            self._save_last_room_settings(config)
             self.game_start_requested.emit(config)
             self._log_multiplayer_key_report(game_id)
             self._launch_syringe_with_diagnostics(game_id)

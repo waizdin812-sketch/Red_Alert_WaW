@@ -11,6 +11,7 @@ import json
 import subprocess
 import traceback
 import zipfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 from shutil import rmtree
@@ -237,8 +238,17 @@ class VersionMixin:
                 if progress_callback:
                     progress_callback(name, completed, total)
                 continue
+            hash_started = time.perf_counter()
             root_sha = file_sha256(root_file)
+            root_elapsed = time.perf_counter() - hash_started
+            hash_started = time.perf_counter()
             cache_sha = file_sha256(cache_file)
+            cache_elapsed = time.perf_counter() - hash_started
+            logging.info(
+                '[version_switch_timing] verify_file=%s root_elapsed=%.3f s cache_elapsed=%.3f s root_bytes=%d cache_bytes=%d match=%s',
+                name, root_elapsed, cache_elapsed,
+                os.path.getsize(root_file), os.path.getsize(cache_file),
+                root_sha is not None and root_sha == cache_sha)
             if root_sha is None or cache_sha is None:
                 missing_cache.append(name)
             elif root_sha != cache_sha:
@@ -262,7 +272,33 @@ class VersionMixin:
 
     @slow_stage('launcher.version_switch')
     def _switch_version(self, cv, rv, tv):
-        run_file_operation = self._run_file_operation
+        timing_started = time.perf_counter()
+        timing_stage = None
+        stage_started = timing_started
+
+        def mark_stage(name):
+            nonlocal timing_stage, stage_started
+            now = time.perf_counter()
+            if timing_stage is not None:
+                logging.info('[version_switch_timing] stage=%s elapsed=%.3f s',
+                             timing_stage, now - stage_started)
+            timing_stage, stage_started = name, now
+            if name is not None:
+                logging.info('[version_switch_timing] stage=%s started', name)
+
+        def run_file_operation(operation, *args, **kwargs):
+            started = time.perf_counter()
+            try:
+                return self._run_file_operation(operation, *args, **kwargs)
+            finally:
+                elapsed = time.perf_counter() - started
+                if elapsed >= 1:
+                    logging.info(
+                        '[version_switch_timing] slow_operation=%s stage=%s file=%s elapsed=%.3f s',
+                        getattr(operation, '__name__', type(operation).__name__),
+                        timing_stage, str(args[0]) if args else '-', elapsed)
+
+        mark_stage('读取文件清单')
 
         def verify_with_progress(filenames, cache_dir, version, ignored_names=None):
             notifier = _FutureNotifier()
@@ -399,6 +435,8 @@ class VersionMixin:
         base_files = list(run_file_operation(
             load_manifest, os.path.join(self.temp_path, 'base')))
         managed_files = sorted(set(base_files) | set(test_files) | set(release_files))
+        logging.info('[version_switch_timing] managed_files=%d base=%d release=%d test=%d',
+                     len(managed_files), len(base_files), len(release_files), len(test_files))
 
         if cv == rv:  # 如果当前版本是正式版
             # 正式 → 内测：只操作内测版涉及的文件（test_files），不涉及的文件留在根目录不动
@@ -422,10 +460,12 @@ class VersionMixin:
             target_files = set(base_files) | set(release_files)
 
         if not file_replaced:
+            mark_stage(None)
             log_warning('[version_mixin.py] VersionMixin._switch_version: 没有需要切换的文件，中止')
             return
 
         # ---------- 切换前校验：检测根目录文件是否被用户修改过 ----------
+        mark_stage('切换前校验')
         mismatched, missing_cache = verify_with_progress(
             file_replaced, current_cache_dir, current_cache_version,
             # PatchExe intentionally modifies the installed executable after
@@ -434,6 +474,7 @@ class VersionMixin:
         if missing_cache:
             log_warning(f'[version_mixin.py] VersionMixin._switch_version: 切换前缓存缺失文件（无法校验）：{missing_cache}')
         if mismatched:
+            mark_stage('等待用户确认')
             shown = '、'.join(mismatched[:6])
             if len(mismatched) > 6:
                 shown += f' 等 {len(mismatched)} 个文件'
@@ -446,10 +487,12 @@ class VersionMixin:
                 QMessageBox.No,
             )
             if answer != QMessageBox.Yes:
+                mark_stage(None)
                 log_info('[version_mixin.py] VersionMixin._switch_version: 用户选择不以官方文件为准，停止切换', force=True)
                 return
 
         # ---------- 切换前备份（用于失败回退） ----------
+        mark_stage('准备备份目录')
         backup_dir = os.path.join(self.temp_path, 'switch_backup')
         if os.path.exists(backup_dir):
             run_file_operation(rmtree, backup_dir)
@@ -485,6 +528,7 @@ class VersionMixin:
             QApplication.processEvents()
 
         try:
+            mark_stage('备份当前文件')
             # 1. 仅备份当前根目录，绝不把根目录内容反向写入版本缓存。
             for fi in file_replaced:
                 _status(f'正在备份：{fi}')
@@ -496,6 +540,7 @@ class VersionMixin:
                 _bump(step)
 
             # 2. 只删除 file_replaced 中涉及的文件，不涉及的文件留在根目录不动
+            mark_stage('移除目标版本不需要的文件')
             for fi in file_replaced:
                 _status(f'正在处理：{fi}')
                 delete_path = f'./{fi}'
@@ -505,6 +550,7 @@ class VersionMixin:
                 _bump(step)
 
             # 3. 从目标缓存复制新版本文件，按切换文件数重新计数。
+            mark_stage('复制目标版本文件')
             step = 0
             if progress is not None:
                 progress.setRange(0, max(len(file_replaced), 1))
@@ -552,14 +598,17 @@ class VersionMixin:
             _bump(len(file_replaced))
 
             # ---------- 切换后校验 ----------
+            mark_stage('切换后校验')
             post_mismatched, post_missing = verify_with_progress(
                 file_replaced, file_tobe_used_path, file_tobe_used)
             if post_missing:
                 log_warning(f'[version_mixin.py] VersionMixin._switch_version: 切换后缓存缺失文件：{post_missing}')
             if post_mismatched:
+                mark_stage('校验失败回退')
                 log_error(f'[version_mixin.py] VersionMixin._switch_version: 切换后校验失败，文件不一致：{post_mismatched}')
                 run_file_operation(self._rollback_switch, file_replaced, backup_dir)
                 _status('切换失败，已回退到切换前版本')
+                mark_stage('等待失败提示关闭')
                 QMessageBox.warning(
                     self,
                     '版本切换失败',
@@ -568,6 +617,7 @@ class VersionMixin:
                 return
 
             _status('正在应用版本配置…')
+            mark_stage('应用EXE补丁')
 
             # 原始版本文件校验完成后，再按 patch_list 注入当前版本的 gamemd.exe。
             game_exe = os.path.join(os.getcwd(), self.paths.gamemd_exe)
@@ -576,6 +626,7 @@ class VersionMixin:
                 raise RuntimeError('目标版本 gamemd.exe 补丁应用失败')
 
             # 全部成功后再更新版本号，避免复制失败时版本号与文件不一致
+            mark_stage('更新版本状态')
             self.current_version = file_tobe_used
 
             self.ui.label_78.setText(_translate(
@@ -597,10 +648,12 @@ class VersionMixin:
             logging.info('切换版本成功')
             _status('版本切换完成')
         except Exception as e:
+            mark_stage('异常回退')
             log_error(f'[version_mixin.py] VersionMixin._switch_version: 切换异常 - {e}')
             logging.error(traceback.format_exc())
             run_file_operation(self._rollback_switch, file_replaced, backup_dir)
             _status('切换失败，已回退到切换前版本')
+            mark_stage('等待失败提示关闭')
             QMessageBox.warning(
                 self,
                 '版本切换失败',
@@ -609,6 +662,7 @@ class VersionMixin:
             return
         finally:
             # 清理临时备份目录
+            mark_stage('清理临时备份')
             if progress is not None:
                 progress.hide()
             if file_label is not None:
@@ -620,6 +674,9 @@ class VersionMixin:
                     run_file_operation(rmtree, backup_dir)
                 except Exception:
                     pass
+            mark_stage(None)
+            logging.info('[version_switch_timing] total_elapsed=%.3f s (包含用户等待)',
+                         time.perf_counter() - timing_started)
 
     def switch_version(self):
         log_info('[version_mixin.py] VersionMixin.switch_version: 用户触发版本切换', force=True)

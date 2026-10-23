@@ -42,6 +42,8 @@ _DEFAULTS = {
     'singleplayer_random_map_mode': 'all',
     'singleplayer_random_country_mode': 'all',
     'singleplayer_random_country_pool': [],
+    # ---- last multiplayer room rules (never includes player/AI slots) ----
+    'multiplayer_last_room_settings': {},
 
     # ---- screen.lst ----
     'screen_set': False,                   # 是否已设置过全屏/窗口化（原来是文件存在性判断）
