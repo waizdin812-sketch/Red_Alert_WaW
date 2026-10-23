@@ -2,7 +2,7 @@ import sys
 from PyQt5.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QGridLayout, 
                              QPushButton, QScrollArea, QSizePolicy)
 from PyQt5.QtGui import QPixmap, QFont, QFont, QIcon
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QTimer
 
 class CustomWidget(QWidget):
     def __init__(self, title, labels):
@@ -79,6 +79,43 @@ QLabel#image_label::pressed {{
 
         layout.addLayout(grid_layout)
         self.setLayout(layout)
+        self.grid_layout = grid_layout
+        self._selector = None
+
+    def add_card(self, image_path, label_text):
+        image_label = QLabel()
+        image_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        image_label.setAlignment(Qt.AlignCenter)
+        image_label.setObjectName("image_label")
+        image_label.setStyleSheet(
+            'QLabel#image_label { border-image: url(%s) 0 0 0 0 stretch stretch; }' % image_path)
+        filename = image_path.rsplit('/', 1)[-1]
+        stem, suffix = filename.rsplit('.', 1)
+        if stem == 'show':
+            ui_state = 0
+        else:
+            index = int(stem.replace('logo_style', ''))
+            ui_state = index - 1 if index <= 4 else index
+            if index == 5:
+                ui_state = 4 if suffix == 'png' else 5
+        image_label.setProperty('ui_state', ui_state)
+        image_label.setProperty('image_path', image_path)
+        image_label.setMinimumSize(400, 300)
+        text_label = QLabel(label_text)
+        text_label.setAlignment(Qt.AlignHCenter | Qt.AlignBottom)
+        text_label.setFont(QFont("微软雅黑", 14))
+        item_index = self.grid_layout.count()
+        card = QVBoxLayout()
+        card.addWidget(image_label)
+        card.addWidget(text_label)
+        self.grid_layout.addLayout(card, item_index // 3, item_index % 3)
+        selector = self._selector
+        selector.image_labels.append(image_label)
+        setattr(selector, str(ui_state), image_label)
+        image_label.mousePressEvent = lambda event, lbl=image_label: selector.label_style_change(event, lbl)
+        image_label.mouseDoubleClickEvent = lambda event, lbl=image_label: selector._on_label_double_click(event, lbl)
+        image_label.setFixedSize(max(1, (selector.width() - 300) // 3),
+                                 max(1, int((selector.width() - 300) // 3 * .75)))
 
 class MainWindow(QWidget):
     def __init__(self):
@@ -131,33 +168,46 @@ QLabel#image_label::pressed {{
 }}
 """
 
-        # 三个系列的布局
-        world_war_unit_series = CustomWidget("世界战火系列", [
+        # Install empty series immediately; populate cards over multiple event
+        # loop turns so opening the page never creates all image widgets at once.
+        world_war_unit_labels = [
             ("image/show.png", "默认"), ("image/logo_style2.jpg", "增幅磁暴坦克"), ("image/logo_style3.jpg", "炎龙坦克"),
             ("image/logo_style5.bmp", "超时空军团长"), ("image/logo_style6.bmp", "辐射工兵"), ("image/logo_style7.jpg", "自行火箭炮"),
             ("image/logo_style8.jpg", "白色死神"), ("image/logo_style9.jpg", "威龙战机"), ("image/logo_style10.png", "喀秋莎火箭炮"),
             ("image/logo_style11.jpg", "玛丽娜"), ("image/logo_style12.jpg", "格瓦拉"), ("image/logo_style15.jpg", "安娜"),
             ("image/logo_style30.png", "天气之子"), ("image/logo_style17.png", "法国（国家系列）"),
-        ])
+        ]
 
         # world_war_country_series = CustomWidget("世界战火国家系列", [
         #     ("image/show.png", "图片7"), ("image/logo_style2.jpg", "图片8"), ("image/logo_style3.jpg", "图片9"),
         #     ("image/logo_style4.png", "图片10"), ("image/logo_style5.png", "图片11"), ("image/logo_style6.bmp", "图片12")
         # ])
 
-        other_style_series = CustomWidget("其他风格系列", [
+        other_style_labels = [
             ("image/logo_style4.png", "风格1"),  ("image/logo_style5.png", "风格2"), ("image/logo_style13.jpg", "风格3"),
             ("image/logo_style14.jpg", "风格4"), ("image/logo_style16.png", "风格5"), ("image/logo_style18.jpg", "风格6"),
             ("image/logo_style19.png", "风格7"), ("image/logo_style20.png", "风格8"), ("image/logo_style21.jpg", "风格9"),
             ("image/logo_style23.png", "风格10"),("image/logo_style24.png", "风格11"), ("image/logo_style25.png", "风格12"),
             ("image/logo_style26.png", "风格13"), ("image/logo_style27.png", "风格14"), ("image/logo_style28.png", "风格15"),
             ("image/logo_style29.png", "风格16"),
-        ])
+        ]
 
         # 添加系列到滚动布局
+        world_war_unit_series = CustomWidget("世界战火系列", [])
+        other_style_series = CustomWidget("其他风格系列", [])
         scroll_layout.addWidget(world_war_unit_series)
         # scroll_layout.addWidget(world_war_country_series)
         scroll_layout.addWidget(other_style_series)
+        self._lazy_series = [
+            (world_war_unit_series, world_war_unit_labels),
+            (other_style_series, other_style_labels),
+        ]
+        world_war_unit_series._selector = self
+        other_style_series._selector = self
+        self._lazy_items = iter(
+            (series, item) for series, items in self._lazy_series for item in items)
+        self._lazy_timer = QTimer(self)
+        self._lazy_timer.timeout.connect(self._add_next_style_card)
 
         # 设置滚动区域的widget
         scroll_widget.setLayout(scroll_layout)
@@ -197,6 +247,17 @@ QLabel#image_label::pressed {{
         self.last_select = None
         # 双击回调，由外部（style_mixin）设置
         self._double_click_callback = None
+        self._lazy_timer.start(0)
+
+    def _add_next_style_card(self):
+        # A handful per tick keeps the launcher responsive while filling cards.
+        for _ in range(3):
+            try:
+                series, item = next(self._lazy_items)
+            except StopIteration:
+                self._lazy_timer.stop()
+                return
+            series.add_card(*item)
 
     def _on_label_double_click(self, event, label):
         """双击图片标签时触发：选中 + 调用外部回调（直接应用风格并关闭窗口）"""
@@ -234,9 +295,12 @@ QLabel#image_label {{
         new_height = int(new_width * 0.75)  # 维持图片的宽高比 4:3
 
         # 遍历所有自定义控件并调整图像的大小
-        for widget in self.findChildren(QLabel):
-            if widget.objectName() == "image_label":
-                widget.setFixedSize(new_width, new_height)
+        size = (max(1, new_width), max(1, new_height))
+        if size != getattr(self, '_last_image_size', None):
+            self._last_image_size = size
+            for widget in self.image_labels:
+                if widget.size().width() != size[0] or widget.size().height() != size[1]:
+                    widget.setFixedSize(*size)
 
         super().resizeEvent(event)
 

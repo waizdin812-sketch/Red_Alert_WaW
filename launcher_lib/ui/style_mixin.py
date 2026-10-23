@@ -181,6 +181,20 @@ class StyleMixin:
         """打开风格选择页面 —— 嵌入主窗口内显示"""
         log_info('[style_mixin.py] StyleMixin.style_change_ui_show: 嵌入风格选择页面')
 
+        # Show the target stack page before first-time construction. The legacy
+        # selector builds ~30 image cards synchronously on its first access;
+        # defer that work until Qt has painted the page so the click responds.
+        if getattr(self, '_style_change_window', None) is None:
+            from PyQt5.QtCore import QTimer
+            self._main_stack.setCurrentIndex(7)
+            QTimer.singleShot(0, self._finish_style_change_ui_show)
+            return
+
+        self._finish_style_change_ui_show()
+
+    def _finish_style_change_ui_show(self):
+        """Construct and attach the style selector after its page is visible."""
+
         def change_select_style():
             label = self.style_change_window.last_select
             if label is None:
@@ -215,16 +229,16 @@ class StyleMixin:
         self.style_change_window._double_click_callback = change_select_style
 
         # 嵌入主窗口
-        self._create_embed_page(
-            self.style_change_window,
-            self._style_select_embed_layout,
-            self._style_select_embed_page,
-            '风格选择',
-            back_text='← 返回主菜单',
-        )
+        if not getattr(self, '_style_selector_embedded', False):
+            self._create_embed_page(
+                self.style_change_window,
+                self._style_select_embed_layout,
+                self._style_select_embed_page,
+                '风格选择',
+                back_text='← 返回主菜单',
+            )
+            self._style_selector_embedded = True
         self._main_stack.setCurrentIndex(7)
-        # 触发一次 resize 以适配嵌入后的容器尺寸
-        self.style_change_window.resizeEvent(None)
         
     def style_change_single(self, color='#002A57', color3='#002A57', fontcolor='rgb(255, 255, 255)'):
         log_info(f'[style_mixin.py] StyleMixin.style_change_single: 应用单一风格 ui_state={self.ui_state}')
