@@ -412,6 +412,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._multiplayer_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._multiplayer_embed_layout.setSpacing(0)
         self._main_stack.addWidget(self._multiplayer_embed_page)  # index 8
+        # 看板娘风格选择嵌入页
+        self._kbn_style_embed_page = QWidget()
+        self._kbn_style_embed_layout = QVBoxLayout(self._kbn_style_embed_page)
+        self._kbn_style_embed_layout.setContentsMargins(0, 0, 0, 0)
+        self._kbn_style_embed_layout.setSpacing(0)
+        self._main_stack.addWidget(self._kbn_style_embed_page)  # index 9
         self._main_stack.setCurrentIndex(0)  # 默认显示主菜单
         assembly_tick = self._record_startup_detail('5.5c_stack_assembly', assembly_tick)
 

@@ -1197,7 +1197,8 @@ class InitMixin:
         if self._kanbanniang_style_window is None:
             from launcher_lib.ui.dialog import KanbanniangStyle
             log_info('[init_mixin.py] InitMixin.kanbanniang_style_window: 首次访问，开始创建 KanbanniangStyle', force=True)
-            self._kanbanniang_style_window = KanbanniangStyle()
+            self._kanbanniang_style_window = KanbanniangStyle(
+                embedded_page=getattr(self, '_kbn_style_embed_page', None))
             log_info('[init_mixin.py] InitMixin.kanbanniang_style_window: KanbanniangStyle 创建完成', force=True)
         return self._kanbanniang_style_window
 

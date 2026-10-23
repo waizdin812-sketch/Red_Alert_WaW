@@ -1993,14 +1993,20 @@ class KanbanniangMixin:
             if not getattr(self, '_kbn_ready', False):
                 self._show_kbn_tip('请先完成首次安装，风格选择功能即可使用~')
                 return
-            # 强制每次打开都重建卡片，保证 csf 文本和头像一定是最新的
-            # （开销不大，避免"卡片已建但数据未同步"的时序问题）
             try:
-                log_info('[kanbanniang_mixin.py] _open_character_select: 强制重建风格卡片')
-                self._rebuild_style_cards()
+                if not getattr(self, '_kbn_style_cards_built', False):
+                    self._rebuild_style_cards()
+                style_page = self.kanbanniang_style_window
+                if not getattr(self, '_kbn_style_page_embedded', False):
+                    self._create_embed_page(
+                        style_page, self._kbn_style_embed_layout,
+                        self._kbn_style_embed_page, '看板娘风格',
+                        back_text='← 返回主菜单')
+                    self._kbn_style_page_embedded = True
+                self._kbn_style_embed_page.show()
+                self._main_stack.setCurrentIndex(9)
             except Exception as _e:
-                log_error(f'[kanbanniang_mixin.py] _open_character_select: 创建风格卡片失败 - {_e}')
-            self.kanbanniang_style_window.show()
+                log_error(f'[kanbanniang_mixin.py] _open_character_select: 创建风格页面失败 - {_e}')
         except Exception as e:
             log_error(f'[kanbanniang_mixin.py] _open_character_select: 打开角色更换窗口异常 - {e}')
             logging.critical(traceback.format_exc())
@@ -2104,7 +2110,8 @@ class KanbanniangMixin:
             return
         if (self._waw_database_window is not None and self._waw_database_window.isVisible()):
             return
-        if (hasattr(self, 'kanbanniang_style_window') and self.kanbanniang_style_window.isVisible()):
+        if (getattr(self, '_kbn_style_embed_page', None) is not None
+                and self._kbn_style_embed_page.isVisible()):
             return
         self._show_bubble()
     

@@ -64,15 +64,19 @@ class SettingsPageController:
         ui = self.ui
         ui.pushButton_62.hide()
         ui.label_kbn_mode.setText('窗口内模式')
-        checkbox = QtWidgets.QCheckBox('按住鼠标滚轮拖动看板娘', ui.frame_4)
+        checkbox = QtWidgets.QCheckBox(
+            '窗口内/桌面模式\n（按住鼠标滚轮拖动看板娘，滑动滚轮缩放）',
+            ui.frame_4)
         checkbox.setObjectName('checkBox_kbn_desktop_mode')
         checkbox.setFont(ui.checkBox_2.font())
         checkbox.setStyleSheet(ui.checkBox_2.styleSheet())
+        checkbox.setMinimumHeight(checkbox.sizeHint().height())
         # Stored value 1 is embedded/window mode, 0 is desktop mode.
         checkbox.setChecked(not bool(getattr(self.host, 'kbn_windowset', 1)))
         checkbox.stateChanged.connect(self.host.button62)
         ui.horizontalLayout_28.addWidget(checkbox)
         self.host._kbn_mode_checkbox = checkbox
+        self._kbn_mode_checkbox_text = checkbox.text()
 
         style_row = QtWidgets.QHBoxLayout()
         style_row.setContentsMargins(ui.horizontalLayout_28.contentsMargins())
@@ -275,6 +279,13 @@ class SettingsPageController:
                 '#%s { font-size: %.6fpt; }' % (
                     checkbox.objectName(), metrics.scaled_font(11)))
 
+        kbn_mode_checkbox = getattr(self.host, '_kbn_mode_checkbox', None)
+        if kbn_mode_checkbox is not None:
+            font = kbn_mode_checkbox.font()
+            font.setPointSizeF(metrics.scaled_font(11))
+            kbn_mode_checkbox.setFont(font)
+            self._wrap_kbn_mode_checkbox(kbn_mode_checkbox.width())
+
         for cleanup_label in (getattr(self.ui, 'label_auto_clean_non_waw', None), getattr(self.ui, 'label_score_breakdown_overlay', None)):
           if cleanup_label is not None:
             font = cleanup_label.font()
@@ -382,6 +393,12 @@ class SettingsPageController:
             window_checkbox.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
                                           QtWidgets.QSizePolicy.Preferred)
             self._wrap_window_checkbox(wide_control_width)
+        kbn_mode_checkbox = getattr(self.host, '_kbn_mode_checkbox', None)
+        if kbn_mode_checkbox is not None:
+            kbn_mode_checkbox.setFixedWidth(wide_control_width)
+            kbn_mode_checkbox.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
+                                            QtWidgets.QSizePolicy.Preferred)
+            self._wrap_kbn_mode_checkbox(wide_control_width)
         for names in self.LABEL_SPECS.values():
             for name in names:
                 label = getattr(self.ui, name, None)
@@ -446,6 +463,32 @@ class SettingsPageController:
         text_width = max(1, width - indicator_width - 12)
         lines = []
         for paragraph in self._window_checkbox_text.split('\n'):
+            text_layout = QTextLayout(paragraph, checkbox.font())
+            text_option = QTextOption()
+            text_option.setWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)
+            text_layout.setTextOption(text_option)
+            text_layout.beginLayout()
+            while True:
+                line = text_layout.createLine()
+                if not line.isValid():
+                    break
+                line.setLineWidth(text_width)
+                lines.append(paragraph[line.textStart():line.textStart() + line.textLength()])
+            text_layout.endLayout()
+        checkbox.setText('\n'.join(lines))
+        checkbox.setMinimumHeight(checkbox.sizeHint().height())
+
+    def _wrap_kbn_mode_checkbox(self, width):
+        checkbox = getattr(self.host, '_kbn_mode_checkbox', None)
+        if checkbox is None or width <= 0:
+            return
+        option = QtWidgets.QStyleOptionButton()
+        option.initFrom(checkbox)
+        indicator_width = checkbox.style().pixelMetric(
+            QtWidgets.QStyle.PM_IndicatorWidth, option, checkbox)
+        text_width = max(1, width - indicator_width - 12)
+        lines = []
+        for paragraph in self._kbn_mode_checkbox_text.split('\n'):
             text_layout = QTextLayout(paragraph, checkbox.font())
             text_option = QTextOption()
             text_option.setWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)

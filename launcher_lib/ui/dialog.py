@@ -350,9 +350,10 @@ class KanbanniangStyle(QDialog):
     # 双击动画按钮信号
     animationDoubleClicked = QtCore.pyqtSignal(str, str, str)
 
-    def __init__(self):
+    def __init__(self, embedded_page=None):
         from launcher_lib.ui import kanbanniang_style
         super().__init__()
+        self._embedded_page = embedded_page
         self.ui = kanbanniang_style.Ui_Dialog()
         self.ui.setupUi(self)
 
@@ -444,7 +445,7 @@ class KanbanniangStyle(QDialog):
             window.current_kbn_index = 0
 
             # 关闭窗口
-            self.hide()
+            self._leave_selector()
             window.kbn_frame.hide()
 
             # 更新本地数据（通过统一配置）
@@ -464,10 +465,17 @@ class KanbanniangStyle(QDialog):
     # =========================
     def no_function(self):
         window.kbn_frame.hide()
-        self.hide()
+        self._leave_selector()
         window.kbn_temp_selected = window.kbn_selected.copy()
         # 恢复 UI 选中状态到实际选中的看板娘
         self._restore_selection()
+
+    def _leave_selector(self):
+        if self._embedded_page is not None:
+            self._embedded_page.hide()
+            window._main_stack.setCurrentIndex(0)
+        else:
+            self.hide()
 
     # =========================
     # 回车 / ESC
@@ -488,6 +496,10 @@ class KanbanniangStyle(QDialog):
     # 关闭事件
     # =========================
     def closeEvent(self, event):
+        if self._embedded_page is not None:
+            event.ignore()
+            self._leave_selector()
+            return
         if getattr(window, 'kbn_temp_selected', None) == getattr(window, 'kbn_selected', None):
             return
         # 恢复 UI 选中状态
