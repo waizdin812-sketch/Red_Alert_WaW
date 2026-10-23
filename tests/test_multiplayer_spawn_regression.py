@@ -14,7 +14,80 @@ def parse(text):
     return ini
 
 
+def _alliance_groups(text):
+    ini = parse(text)
+    groups = []
+    for section in ini.sections():
+        match = __import__('re').fullmatch(r'Multi(\d+)_Alliances', section)
+        if not match:
+            continue
+        members = {int(match.group(1))}
+        members.update(int(value) + 1 for value in ini[section].values())
+        groups.append(members)
+    return groups
+
+
 class SpawnHouseRegression(unittest.TestCase):
+    def test_unspecified_humans_follow_the_first_explicit_human_team(self):
+        players = [
+            dict(player_id=f'p{i}', name=f'Player{i}', ip=f'10.0.0.{i}',
+                 config={'team': team, 'position': '随机'})
+            for i, team in enumerate(('C', '无', '随机', '无'), 1)
+        ]
+        ai = [{'team': '无', 'position': '随机'} for _ in range(4)]
+        contents = build_spawn_ini_contents(
+            players, ai, {}, {f'color{i}': i for i in range(8)},
+            {'map_maxplayers': 8}, rng=random.Random(2))
+
+        for content in contents.values():
+            groups = {frozenset(group) for group in _alliance_groups(content)}
+            self.assertEqual(groups, {frozenset({1, 2, 3, 4}), frozenset({5, 6, 7, 8})})
+
+    def test_unspecified_ai_follow_the_first_explicit_ai_team(self):
+        players = [
+            dict(player_id=f'p{i}', name=f'Player{i}', ip=f'10.0.0.{i}',
+                 config={'team': '无', 'position': '随机'})
+            for i in (1, 2)
+        ]
+        ai = [
+            {'team': team, 'position': '随机'}
+            for team in ('D', '无', '随机', '无')
+        ]
+        contents = build_spawn_ini_contents(
+            players, ai, {}, {f'color{i}': i for i in range(8)},
+            {'map_maxplayers': 6}, rng=random.Random(3))
+
+        for content in contents.values():
+            groups = _alliance_groups(content)
+            self.assertIn({3, 4, 5, 6}, groups)
+
+    def test_all_unspecified_humans_and_ai_keep_separate_default_teams(self):
+        players = [
+            dict(player_id=f'p{i}', name=f'Player{i}', ip=f'10.0.0.{i}',
+                 config={'team': '无', 'position': '随机'})
+            for i in (1, 2)
+        ]
+        ai = [{'team': '无', 'position': '随机'} for _ in range(2)]
+        contents = build_spawn_ini_contents(
+            players, ai, {}, {f'color{i}': i for i in range(8)},
+            {'map_maxplayers': 4}, rng=random.Random(5))
+        for content in contents.values():
+            groups = {frozenset(group) for group in _alliance_groups(content)}
+            self.assertEqual(groups, {frozenset({1, 2}), frozenset({3, 4})})
+
+    def test_unspecified_members_follow_first_team_without_overriding_other_explicit_choices(self):
+        players = [
+            dict(player_id=f'p{i}', name=f'Player{i}', ip=f'10.0.0.{i}',
+                 config={'team': team, 'position': '随机', 'color': f'color{i}'})
+            for i, team in enumerate(('C', '无', 'D', '随机'), 1)
+        ]
+        contents = build_spawn_ini_contents(
+            players, [], {}, {f'color{i}': i for i in range(8)},
+            {'map_maxplayers': 4}, rng=random.Random(4))
+        for content in contents.values():
+            groups = {frozenset(group) for group in _alliance_groups(content)}
+            self.assertEqual(groups, {frozenset({1, 2, 4})})
+
     def test_udp_port_validation_detects_live_listener(self):
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:

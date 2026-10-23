@@ -189,21 +189,44 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
     countries = [country_ids.get(config.get('country', '随机'), rng.choice(country_values))
                  for config in participants]
     teams = [config.get('team', '无') for config in participants]
-    # Match the single-player default when the room contains AI: if no human
-    # explicitly chooses a team, put all human combatants together and all AI
-    # together.  A room without AI is PvP, so it intentionally has no default
-    # alliances and remains free-for-all unless players explicitly team up.
+    # Resolve unspecified teams consistently within the human and AI groups.
+    # If someone in a group chooses a team, unspecified members of that group
+    # follow the first explicit choice. When nobody in a group chooses a team,
+    # retain the room default: humans team A and AI team B. For mixed explicit
+    # choices, preserve every explicit choice and use a deterministic first
+    # choice only for unspecified members.
     human_indices = [i for i in range(len(players)) if i not in observers]
     ai_indices = list(range(len(players), len(participants)))
-    human_teams_unspecified = all(
-        teams[i] in ('', '无', '随机') for i in human_indices
-    )
-    if ai_indices and human_teams_unspecified:
+    unspecified = ('', '无', '随机')
+    team_order = ('A', 'B', 'C', 'D')
+    explicit_human = [teams[i] for i in human_indices if teams[i] not in unspecified]
+    explicit_ai = [teams[i] for i in ai_indices if teams[i] not in unspecified]
+
+    if explicit_human:
+        default_human = explicit_human[0]
+    elif explicit_ai:
+        default_human = next(
+            (team for team in team_order if team not in explicit_ai), team_order[0])
+    else:
+        default_human = 'A' if ai_indices else None
+    if default_human is not None:
         for i in human_indices:
-            teams[i] = 'A'
+            if teams[i] in unspecified:
+                teams[i] = default_human
+
+    if explicit_ai:
+        default_ai = explicit_ai[0]
+    elif ai_indices:
+        human_anchor = next(
+            (teams[i] for i in human_indices if teams[i] not in unspecified), 'A')
+        default_ai = next(
+            (team for team in team_order if team != human_anchor), team_order[0])
+    else:
+        default_ai = None
+    if default_ai is not None:
         for i in ai_indices:
-            if teams[i] in ('', '无', '随机'):
-                teams[i] = 'B'
+            if teams[i] in unspecified:
+                teams[i] = default_ai
     result = {}
     host_ip = settings.get('host_ip', '127.0.0.1')
     # Engine house creation sorts all humans (including observers) by color,
