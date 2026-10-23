@@ -4,14 +4,14 @@
   "features": [
     {
       "feature": "gattling",
-      "status": "runtime_chain_confirmed_infantry_use_unconfirmed",
+      "status": "multistage_loader_and_shared_techno_runtime_confirmed_infantry_dispatch_unconfirmed",
       "evidence": [
-        "0x71401D",
-        "0x737069",
-        "0x7370B8",
-        "0x70DE70",
-        "0x70E000",
-        "0x70DDF0"
+        "0x714016-0x714111",
+        "0x737063-0x737140",
+        "0x51BF0B",
+        "0x5200B0",
+        "InfantryClass_vtbl at 0x7EB058",
+        "TechnoClass_vtbl at 0x7F4960"
       ]
     },
     {
@@ -32,12 +32,13 @@
     },
     {
       "feature": "ammo_reload",
-      "status": "generic_runtime_chain_confirmed_infantry_callsite_unconfirmed",
+      "status": "infantry_update_callsite_and_ammo_refill_observed_reload_semantics_unconfirmed",
       "evidence": [
-        "0x714754",
-        "0x71476D",
-        "0x71334A",
-        "this+0x2FC"
+        "0x51BF0B calls 0x5200B0",
+        "0x5200B0 uses this+0x6D4",
+        "this+0x2FC",
+        "type+0x684",
+        "virtual slot +0x2AC"
       ]
     },
     {

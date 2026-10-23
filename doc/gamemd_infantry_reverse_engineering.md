@@ -134,7 +134,7 @@
 - `0x0051AB4A`–`0x0051AB95` 在目标/坐标比较后检查 `this+0x674`，调用其虚表 `+0x10`，随后读取 `this+0x6C0` 类型对象的 `+0x67C` 并经虚表 `+0x48` 构造后续动作参数。该段可作为 destination/状态转换候选入口，但尚未证明“部署后可移动”。
 - `0x00523D00` 是明显的序列/类型数据读取窗口：建立约 `0x120` 字节栈临时区，读取 `this+0xE3C`，调用 `0x00528A10` 并继续解析多个记录。它支持动画/序列数据读取存在，但不能从静态窗口直接推导动作码名称。
 
-当前仍未完成 Ghidra/JDK provider 配置，故没有可靠的函数边界、反编译伪代码、间接调用解析或运行时证据。Ghidra BITS 下载任务仍在传输，未对不完整 ZIP 做解压或分析。
+当前仍未完成 Ghidra/JDK provider 配置，故没有可靠的函数边界、反编译伪代码、间接调用解析或运行时证据。此前 Ghidra BITS 下载任务已失败，残缺 ZIP 不可用；等待完整官方 ZIP 时继续使用字节核验过的静态反汇编推进。
 
 ## 字段状态索引补充
 
@@ -251,7 +251,7 @@
 
 ## REA/rea-clean 环境诊断（2026-10-22）
 
-使用 `npx.cmd -y rea-agents@6.7.0 doctor --client codex --json` 诊断：Node 24.19 与 Codex MCP 注册均正常，REA skill 版本对齐；但 Hopper、Ghidra、IDA、JADX、Kuna 均未配置可用分析引擎。当前 Ghidra BITS 下载任务仍在传输，完成后需解压并设置 `GHIDRA_INSTALL_DIR`，再通过 REA provider 获取真实函数边界/伪代码。未把低级模型生成的 `ziyouqi` 内容当作逆向证据。
+使用 `npx.cmd -y rea-agents@6.7.0 doctor --client codex --json` 诊断：Node 24.19 与 Codex MCP 注册均正常，REA skill 版本对齐；但 Hopper、Ghidra、IDA、JADX、Kuna 均未配置可用分析引擎。此前 Ghidra BITS 下载任务已报瞬时超时并留下不完整文件；收到完整 ZIP 后需先校验，再解压并设置 `GHIDRA_INSTALL_DIR`，通过 REA provider 获取可靠函数边界/伪代码。未把低级模型生成的 `ziyouqi` 内容当作逆向证据。
 
 ## SensorsSight 运行时引用
 
@@ -316,10 +316,46 @@
 
 ## 自动证据审计
 
-`tools/audit_infantry_evidence.py` 已批量检查 8 个关键 byte-check 报告，共 30 条指令记录；全部 `mismatches=0`，且 SHA-256 均为当前 `gamemd.exe`：`0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba`。结果保存于 `doc/gamemd_infantry_evidence_audit.json`。这只能证明地址窗口与样本字节一致，不能替代 Ghidra 函数边界或运行时验证。
+`tools/audit_infantry_evidence.py` 已批量检查 9 个关键 byte-check 报告，共 61 条指令记录；全部 `mismatches=0`，且 SHA-256 均为当前 `gamemd.exe`：`0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba`。结果保存于 `doc/gamemd_infantry_evidence_audit.json`。这只能证明地址窗口与样本字节一致，不能替代 Ghidra 函数边界或运行时验证。
 
 ## Ghidra BITS 任务目标确认
 
-原 BITS 作业的真实目标文件为 `D:\Application\REA-Infantry\ghidra-bits.zip`（此前同目录中的 `ghidra_12.1.4_PUBLIC_20260921.zip` 是旧的部分下载残留，不能当作当前作业文件）。远程 URL 为 NSA GitHub release：`Ghidra_12.1.4_build/ghidra_12.1.4_PUBLIC_20260921.zip`。当前作业仍为 Foreground/Transferring，未删除或重启。
+Ghidra 官方版本与下载地址：
 
-用户已确认 `D:\Application` 是常用软件安装目录，因此 REA/Ghidra 的工作目录固定在 `D:\Application\REA-Infantry`。截至本次复核，同一 BITS JobId `7b29c4dc-3164-4ee8-9de1-89976b4a1642` 仍为 `Transferring`，已传输约 34.6 MB / 569.6 MB；没有创建重复下载任务，也没有解压不完整文件。
+- 官方发布页：`https://github.com/NationalSecurityAgency/ghidra/releases/tag/Ghidra_12.1.4_build`
+- 官方 ZIP 直链：`https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.1.4_build/ghidra_12.1.4_PUBLIC_20260921.zip`
+- 下载后放置于 `D:\Application\REA-Infantry\ghidra_12.1.4_PUBLIC_20260921.zip`；建议解压到 `D:\Application\REA-Infantry\ghidra_12.1.4`。
+- Ghidra 12.1.4 要求 64 位 Java 21；Temurin 21 Windows x64 下载页：`https://adoptium.net/temurin/releases/?version=21`。建议将 JDK 安装/解压到 `D:\Application`，然后配置 `JAVA_HOME` 与 `GHIDRA_INSTALL_DIR`。
+- IDA 官方产品页：`https://hex-rays.com/ida-pro/`（可从官方页面选择 IDA Free 下载；IDA Pro 需许可）。REA 需要兼容的 IDA provider/MCP，单独安装 IDA 并不意味着 REA 已连通。
+- Cutter/Rizin 官方下载：`https://cutter.re/`。本机 REA Rizin 命令当前因 `ERR_REA_WINDOWS_NATIVE` 无法启动，因此尚无该引擎的分析证据。
+
+用户已确认 `D:\Application` 是常用软件安装目录，因此 REA/Ghidra 的工作目录固定在 `D:\Application\REA-Infantry`。BITS JobId `7b29c4dc-3164-4ee8-9de1-89976b4a1642` 于 2026-10-23 复核为 `TransientError`，错误为“操作超时”，累计 7 次瞬时错误，停在 `39,028,013 / 569,649,598` 字节。其临时目标 `BIT9232.tmp` 文件头为 ZIP 本地记录 `PK 03 04`，但它不是完整归档；同目录旧文件 `ghidra_12.1.4_PUBLIC_20260921.zip` 经 Python `ZipFile` 检查报 `BadZipFile`，不得解压或使用。没有启动重复下载任务。REA 6.7.0 CLI 可运行，但 provider 检查显示 Ghidra 未配置且当前找不到可用 `java.exe`。用户表示可自行下载压缩包；收到完整 ZIP 后先校验 CRC，再配置 Java/Ghidra 与 REA provider。`rea-clean` 源码为 6.5.0，只作实现参考，不与 6.7.0 runtime 混用。
+
+## 2026-10-23 类布局交叉索引与原生状态复用评估
+
+### Gattling 多阶段加载与 Infantry Ammo 候选窗口
+
+当前样本的字节校验反汇编显示，`0x714016–0x71402A` 从规则数据读取 `IsGattling` 并写入类型对象偏移 `+0xCD5`；`0x714030` 附近读取阶段数量，`0x71407E–0x714111` 在 Gattling 与阶段数大于 1 的条件下解析多阶段配置。运行时窗口 `0x737063–0x737140` 还包含与 Gattling 阶段状态相关的更新。由此可确认样本包含多阶段加载和运行时链；Infantry 类型是否经过该 loader、其射击调用是否推进阶段仍未确认。
+
+在 `0x5200B0` 附近的 Infantry 更新候选窗口中，反汇编访问 Infantry 实例偏移 `+0x2FC`，并在条件路径引用类型偏移 `+0x684` 回填弹药值。这支持 Ammo 回填逻辑位于 Infantry 更新路径中的判断，但窗口尚未证明函数完整边界、计时器 `+0x6D4` 的精确语义或 `Reload`/`ManualReload` 的完整行为；这些仍需 Ghidra 交叉引用或运行时证据。
+
+已找到直接调度证据：`0x0051BF0B` 的 `call 0x005200B0` 位于 Infantry 更新代码窗口，调用者将 Infantry 对象指针作为 `this` 传入。`0x005200B0` 读取 `this+0x6D4` 并依条件递减；计时到期且 `this+0x2FC` 为零时，经虚表 `+0x2AC` 的布尔结果门控，把 `type+0x684` 写回 `this+0x2FC`。因此 Ammo 回填是 Infantry 更新路径中直接可见的行为。计时字段的确切规则语义以及它是否覆盖所有 `Reload`、`EmptyReload`、`ManualReload` 情形仍未证实。
+
+Gattling 运行时窗口 `0x00737063–0x00737140` 从对象 `+0x6C4` 取得类型，通过虚表 `+0x84` 再检查类型 `+0xCD5`，之后调用 `0x70DE70`、`0x70E000`、`0x70DDF0` 阶段辅助路径，并在条件满足时递增对象 `+0x148`。这段代码按共享 Techno 对象/类型接口工作。相同布局头文件显示 `InfantryClass` 继承 `FootClass`，并列出 Infantry、Foot、Techno 的 vtable 地址；但我们尚未从当前 EXE 虚表内容确认 Infantry 调度会到达这一具体状态机入口。因此 Infantry 复用 Gattling 仍是可行性判断，不是已验证结论。
+
+byte-check `doc/gamemd_infantry_gattling_ammo_extension_bytecheck.json` 覆盖 loader、多阶段运行时，以及 Infantry 更新调用和 Ammo 回填窗口，共 32 条反汇编指令记录，`mismatches=0`。这确认字节身份，不自动确认函数命名或语义。
+
+REA 6.7.0 CLI 能启动，但当前 Ghidra 未配置、Java 21 不可发现；REA `execute-rizin-command` 也返回 `ERR_REA_WINDOWS_NATIVE`，因此本次没有伪称获得 Ghidra/Rizin 反编译结果。为推进静态工作，使用 `Ares/small_Ares/yrpp4ida.h` 对照当前样本的反汇编偏移。该头文件是类布局/字段索引证据，不替代目标 EXE 的伪代码或运行时证据；任何具体字段映射仍以本文件已 byte-check 的写读偏移为主。
+
+- `TechnoClass` 定义包含 `CurrentGattlingStage`（约 9186 行）、`ForceShielded`（约 9203 行）、`ReloadTimer`（约 9213 行）与 `Ammo`（约 9264 行）。这表明步兵基类对象布局中存在可复用的盖特阶段、强制护盾状态、装弹计时和弹药字段候选。原版 EXE 已确认 Gattling 状态链和通用 Ammo/Reload 路径；Infantry 是否进入各自的阶段更新、护盾伤害分流仍需从真实调用图确认。
+- `TechnoTypeClass` 包含 `SensorsSight`、`InitialAmmo`、`Ammo`、`Reload`、`EmptyReload`、`ReloadIncrement`、`DeployFireWeapon`、`DeployFire`、`MobileFire`（约 9614–9655 行）。规则键与加载偏移已在本报告其他节中 byte-check；尚需追踪 InfantryType loader 和传感器/火控消费者，不能从字段存在直接推导规则可用。
+- `InfantryClass : FootClass` 自有类型指针、当前 `SequenceAnim`、恐慌计时、爬行状态和 `ShouldDeploy`；其虚表在 `FootClass` 后新增 `IsDeployed`、`PlayAnim`（约 11103–11124 行）。`InfantryTypeClass` 含序列指针与 `Deployer`、`DeployedCrushable`（约 11127–11167 行）。结合序列表中的 `Deploy/Deployed/DeployedFire/DeployedIdle/Undeploy/SecondaryFire`，部署移动有原生状态/动画入口可研究，但移动仍需协调 destination、locomotor、占格和开火门控。
+- 低改动优先级候选：让步兵进入原生 Gattling stage 更新；复用 Ammo/Reload；放宽 deployed 的 destination/locomotor 条件；将 JumpJet 步兵纳入 SensorsSight 与隐形筛选链。高改动候选：护盾吸收/受伤特效需确认 damage 路径及现有 `ForceShielded` 语义；捡枪需要物品实体、拾取判定、冲突处理、销毁、存档和联机同步，当前没有证据显示存在原生地面武器生命周期。
+
+本轮运行 `tools/audit_infantry_evidence.py` 复核 9 份报告、61 条指令记录，全部 `mismatches=0`，SHA 均匹配当前 gamemd.exe `0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba`。
+
+另新增 `tools/export_infantry_crossrefs.py` 与输出 `doc/gamemd_infantry_crossrefs.json`，对完整反汇编文本中的关键字段位移建立可复现的读写候选索引。抽样结果：Infantry 状态字节 `+0x6DB` 命中 25 条（构造写入与目的地/火控读取均出现）；火控 latch `+0x68D` 命中 21 条；类型 `IsGattling +0xCD5` 命中 34 条读取；`SensorsSight +0x5F0` 命中 20 条，含类型加载写和传感器运行时读；类型 Ammo 阈值 `+0x684` 命中 75 条；实例 Ammo `+0x2FC` 命中 157 条（排除 ESP 栈局部访问）；ManualReload `+0xD24` 命中 6 条。计数是反汇编文本中的操作数位移匹配，不是函数/对象类型归属证明；字段名仍是由布局头文件和已核验规则加载链提供的注释提示。
+
+### Gattling 类型定义的进一步核对
+
+头文件 `Ares/small_Ares/yrpp4ida.h` 的 `TechnoTypeClass` 段还明确列出 `Sensors`、`IsGattling`、`WeaponStages`、`WeaponStage[6]`、`EliteStage[6]`、`RateUp`、`RateDown` 和 `ManualReload`（约 9727–9763 行）；`TechnoClass` 段列出 `CurrentGattlingStage`、`GattlingValue`、`GattlingSoundController` 与播放状态（约 9186、9334–9338 行）。与当前 EXE 中已 byte-check 的 `IsGattling +0xCD5` 读取、Gattling 运行时分支 `0x737063–0x737140` 及火控公共入口相结合，结论从“只有可复用状态候选”提高为：**原版数据模型和运行时确实包含多阶段 Gattling；把 InfantryType 配置成盖特步兵属于高度可行的复用方向，可能不需要新增盖特阶段实例字段。** 尚缺的决定性验证是完整类型加载器/类别分派以及 Infantry 射击路径是否到达阶段推进函数；故当前不能保证仅改规则就能用，也不应把 Ares/Phobos 扩展标志当成原版支持证明。
