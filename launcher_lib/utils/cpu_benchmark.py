@@ -5,10 +5,13 @@ import math
 import os
 from pathlib import Path
 import threading
+import time
+from launcher_lib.utils.game_process import is_game_process_running
 from contextlib import contextmanager
 
 
-BENCHMARK_VERSION = 4
+BENCHMARK_VERSION = 5
+_PauseProbe = ctypes.CFUNCTYPE(ctypes.c_int)
 SCORE_WINDOW_SECONDS = 0.15
 # Fixed arithmetic means from docs/cpu_counts_20261024.json; do not recalibrate
 # per player or round these to the two decimals shown in conversation.
@@ -46,7 +49,7 @@ def _load_native():
     if library.waw_cpu_benchmark_version() != BENCHMARK_VERSION:
         raise RuntimeError('CPU benchmark DLL version mismatch')
     library.waw_cpu_benchmark_counts.argtypes = [
-        ctypes.c_uint32, ctypes.c_double, ctypes.POINTER(_NativeCounts)]
+        ctypes.c_uint32, ctypes.c_double, _PauseProbe, ctypes.POINTER(_NativeCounts)]
     library.waw_cpu_benchmark_counts.restype = ctypes.c_int
     return library
 
@@ -80,11 +83,11 @@ def score_from_counts(means):
     return max(1, min(2147483647, int(score)))
 
 
-def measure_cpu0_details(round_seconds=SCORE_WINDOW_SECONDS):
+def measure_cpu0_details(round_seconds=SCORE_WINDOW_SECONDS, cancel_event=None):
     """Native 150 ms counts, per-task arithmetic means, then equal-weight score."""
     if round_seconds != SCORE_WINDOW_SECONDS:
         raise ValueError('Scoring requires the fixed 150 ms window; use raw counts for diagnostics')
-    result = measure_cpu0_counts(round_seconds)
+    result = measure_cpu0_counts(round_seconds, cancel_event=cancel_event)
     result.update(version=BENCHMARK_VERSION, rounds=result['rounds_per_task'],
                   score=score_from_counts(result['means']),
                   spread=[(max(row)-min(row))/mean if mean else 0
@@ -92,8 +95,8 @@ def measure_cpu0_details(round_seconds=SCORE_WINDOW_SECONDS):
     return result
 
 
-def measure_cpu0_score():
-    result = measure_cpu0_details()
+def measure_cpu0_score(cancel_event=None):
+    result = measure_cpu0_details(cancel_event=cancel_event)
     logging.info('[CPU benchmark] native_v%s cpu=%s score=%s counts=%s means=%s spread=%s',
                  result['version'], result['cpu'], result['score'],
                  result['counts'], result['means'], result['spread'])
@@ -102,7 +105,7 @@ def measure_cpu0_score():
     return int(result['score'])
 
 
-def measure_cpu0_counts(seconds=0.15):
+def measure_cpu0_counts(seconds=0.15, cancel_event=None):
     """Raw complete batches within each deadline; three-round arithmetic means.
 
     This collection path does not use reference throughput or decide a score.
@@ -110,10 +113,29 @@ def measure_cpu0_counts(seconds=0.15):
     with _benchmark_lock:
         library = _load_native()
         function = library.waw_cpu_benchmark_counts
-        function.argtypes = [ctypes.c_uint32, ctypes.c_double, ctypes.POINTER(_NativeCounts)]
+        function.argtypes = [ctypes.c_uint32, ctypes.c_double, _PauseProbe, ctypes.POINTER(_NativeCounts)]
         function.restype = ctypes.c_int
         result = _NativeCounts()
-        status = function(ctypes.sizeof(result), seconds, ctypes.byref(result))
+        next_probe = 0.0
+        game_running = False
+        errors = []
+        def should_pause():
+            nonlocal next_probe, game_running
+            try:
+                if cancel_event is not None and cancel_event.is_set():
+                    return 1
+                now = time.monotonic()
+                if now >= next_probe:
+                    game_running = is_game_process_running()
+                    next_probe = now + 0.5
+                return int(game_running)
+            except Exception as exc:
+                errors.append(exc)
+                return 1
+        pause = _PauseProbe(should_pause)
+        status = function(ctypes.sizeof(result), seconds, pause, ctypes.byref(result))
+        if errors:
+            raise RuntimeError('Game process probe failed') from errors[0]
         if status == 5:
             raise CpuBenchmarkDeferred('Game running; CPU count measurement deferred')
         if status:

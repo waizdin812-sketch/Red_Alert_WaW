@@ -1,8 +1,7 @@
-// WAW CPU counts v4. Windows baseline ISA, static CRT, no engine dependencies.
+// WAW CPU counts v5. Game state is supplied by the shared Python detector.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
-#include <tlhelp32.h>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -12,7 +11,8 @@
 #include <vector>
 
 namespace {
-constexpr uint32_t Version = 4;
+constexpr uint32_t Version = 5;
+using PauseProbe = int(__cdecl*)();
 constexpr size_t Kinds = 3;
 constexpr size_t Rounds = 3;
 thread_local volatile uint64_t Sink = 0;
@@ -203,14 +203,16 @@ double now_seconds() {
     return value.QuadPart / frequency;
 }
 
-void warm_up(Workloads& work, size_t kind, double seconds, uint64_t& checksum) {
+bool warm_up(Workloads& work, size_t kind, double seconds, uint64_t& checksum, PauseProbe pause) {
     const double start = now_seconds();
     double elapsed;
     do {
+        if (pause()) return false;
         checksum = checksum * 33 + work.batch(kind);
         elapsed = now_seconds() - start;
     } while (elapsed < seconds);
     Sink = checksum;
+    return true;
 }
 
 class ThreadAffinity {
@@ -245,28 +247,6 @@ bool on_cpu0() {
     return cpu.Group == 0 && cpu.Number == 0;
 }
 
-int game_status() {
-    // Do not contend with an actual match for its only permitted processor.
-    const HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    if (snapshot == INVALID_HANDLE_VALUE) return 6;
-    PROCESSENTRY32W entry{}; entry.dwSize = sizeof(entry);
-    int status = 0;
-    if (!Process32FirstW(snapshot, &entry)) {
-        CloseHandle(snapshot);
-        return 6;
-    }
-    do {
-        if (_wcsicmp(entry.szExeFile, L"gamemd.exe") == 0
-                || _wcsicmp(entry.szExeFile, L"game.exe") == 0
-                || _wcsicmp(entry.szExeFile, L"YURI.exe") == 0
-                || _wcsicmp(entry.szExeFile, L"ra2.exe") == 0
-                || _wcsicmp(entry.szExeFile, L"ra2md.exe") == 0) {
-            status = 5; break;
-        }
-    } while (Process32NextW(snapshot, &entry));
-    CloseHandle(snapshot);
-    return status;
-}
 }
 
 extern "C" __declspec(dllexport) uint32_t waw_cpu_benchmark_version() { return Version; }
@@ -289,26 +269,28 @@ struct WawCpuCounts {
 static_assert(sizeof(WawCpuCounts) == 168, "unexpected raw count ABI layout");
 
 extern "C" __declspec(dllexport) int waw_cpu_benchmark_counts(
-        uint32_t result_size, double seconds, WawCpuCounts* result) {
-    if (!result || result_size != sizeof(WawCpuCounts) || !std::isfinite(seconds)
+        uint32_t result_size, double seconds, PauseProbe pause, WawCpuCounts* result) {
+    if (!result || !pause || result_size != sizeof(WawCpuCounts) || !std::isfinite(seconds)
             || seconds < 0.01 || seconds > 2.0) return 1;
     *result = {};
     ThreadAffinity affinity;
     if (!affinity.valid()) return 2;
     try {
-        if (const int status = game_status()) return status;
+        if (pause()) return 5;
         Workloads work;
         uint64_t checksum = 0;
         // Same warm-up as the existing workloads; no warm-up counts included.
-        for (size_t kind = 0; kind < Kinds; ++kind) warm_up(work, kind, 0.06, checksum);
+        for (size_t kind = 0; kind < Kinds; ++kind)
+            if (!warm_up(work, kind, 0.06, checksum, pause)) return 5;
         for (size_t round = 0; round < Rounds; ++round) {
             for (size_t kind = 0; kind < Kinds; ++kind) {
                 if (!on_cpu0()) return 2;
-                if (const int status = game_status()) return status;
+                if (pause()) return 5;
                 const size_t index = kind * Rounds + round;
                 const double start = now_seconds();
                 double elapsed;
                 do {
+                    if (pause()) { *result = {}; return 5; }
                     checksum = checksum * 33 + work.batch(kind);
                     elapsed = now_seconds() - start;
                     // Only complete batches finished by the deadline count.

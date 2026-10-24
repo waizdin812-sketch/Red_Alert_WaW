@@ -67,6 +67,7 @@ from launcher_lib.core.config import (
     MIX_UI_SOUND_FALLBACK_FILES,
     MIX_UI_SOUND_NAMES,
     MULTIPLAYER_PING_INTERVAL_MS,
+    MULTIPLAYER_CPU_INTERVAL_MS,
     MAP_SECTION_TITLE_FONT_SIZE,
     CONFIG_SECTION_TITLE_FONT_SIZE,
 )
@@ -654,8 +655,8 @@ def _set_combo_readonly(combo, readonly: bool):
 
 
 class MultiPlayerWindow(QWidget):
-    _ping_result_signal = pyqtSignal(str, int)
-    _cpu_result_signal = pyqtSignal(int)
+    _ping_result_signal = pyqtSignal(int, object)
+    _cpu_result_signal = pyqtSignal(int, int)
     """多人游戏窗口 - 包含大厅和房间两层"""
 
     # 信号：用户开始游戏时发射，父窗口据此启动 GameDetectThread（一次性模式）
@@ -743,6 +744,10 @@ class MultiPlayerWindow(QWidget):
         self._room_players = {}  # {player_id: {'name', 'ip', 'ready', 'config'}}
         self._cpu_score = 0
         self._cpu_test_started = False
+        self._cpu_session_id = 0
+        self._metrics_paused = True
+        self._ping_inflight = False
+        self._cpu_cancel_event = None
         self._room_settings = {}  # 房主的游戏设置
         self._settings_signals_connected = False
         self._available_rooms = {}  # 大厅中发现的可用房间
@@ -2255,6 +2260,9 @@ class MultiPlayerWindow(QWidget):
         self._ping_timer = QTimer(self)
         self._ping_timer.setInterval(MULTIPLAYER_PING_INTERVAL_MS)
         self._ping_timer.timeout.connect(self._update_all_pings)
+        self._cpu_timer = QTimer(self)
+        self._cpu_timer.setInterval(MULTIPLAYER_CPU_INTERVAL_MS)
+        self._cpu_timer.timeout.connect(self._run_cpu_benchmark)
         self._ping_result_signal.connect(self._on_ping_result)
         self._cpu_result_signal.connect(self._on_cpu_score)
 
@@ -2774,6 +2782,7 @@ class MultiPlayerWindow(QWidget):
         if hasattr(self, '_lobby_status'):
             self._lobby_status.setText('正在创建房间，请稍候...')
 
+        self._begin_cpu_benchmark_session()
         self._is_host = True
         self._is_in_room = True
         self._my_player_id = f'host_{self.player_name}'
@@ -2917,6 +2926,7 @@ class MultiPlayerWindow(QWidget):
                 return
 
         self._ensure_room_page()
+        self._begin_cpu_benchmark_session()
         self._is_host = False
         self._is_in_room = True
         self._my_player_id = f'client_{uuid.uuid4().hex}'
@@ -4075,35 +4085,47 @@ class MultiPlayerWindow(QWidget):
         # 注意：不在此处重复广播 settings_sync，
         # _on_host_settings_changed 已经调用了 _broadcast_settings()，避免客户端收到两次推送
 
+    def _begin_cpu_benchmark_session(self):
+        """Each create/join has its own score; invalidate workers from old rooms."""
+        if getattr(self, "_cpu_cancel_event", None) is not None:
+            self._cpu_cancel_event.set()
+        self._ping_inflight = False
+        self._cpu_session_id += 1
+        self._cpu_score = 0
+        self._cpu_test_started = False
+
     def _run_cpu_benchmark(self):
-        """Run the native CPU0 estimate off the GUI thread and cache its integer."""
-        if self._cpu_test_started or self._cpu_score > 0:
+        """Schedule periodic CPU work outside the GUI thread."""
+        if (not self._is_in_room or self._room_game_status != 'waiting'
+                or self._cpu_test_started):
             return
         self._cpu_test_started = True
+        session_id = self._cpu_session_id
+        cancel_event = threading.Event()
+        self._cpu_cancel_event = cancel_event
         def measure():
             from launcher_lib.utils.cpu_benchmark import measure_cpu0_score, CpuBenchmarkDeferred
             try:
-                score = measure_cpu0_score()
+                score = measure_cpu0_score(cancel_event=cancel_event)
             except CpuBenchmarkDeferred:
                 score = -1  # Internal retry sentinel; never displayed or sent.
             except Exception:
                 logging.exception('CPU0 benchmark failed; no unpinned score reported')
                 score = 0
             try:
-                self._cpu_result_signal.emit(score)
+                self._cpu_result_signal.emit(session_id, score)
             except RuntimeError:
                 # The room may be destroyed while the native worker finishes.
                 pass
         threading.Thread(target=measure, daemon=True).start()
 
-    def _on_cpu_score(self, score):
-        if score < 0:
-            self._cpu_test_started = False
-            QTimer.singleShot(3000, self._retry_cpu_benchmark)
+    def _on_cpu_score(self, session_id, score):
+        if not self._is_in_room or session_id != self._cpu_session_id:
+            return
+        self._cpu_test_started = False
+        if self._room_game_status != 'waiting' or score <= 0:
             return
         self._cpu_score = int(score)
-        # Do not retry a failed affinity setup on every player-grid refresh.
-        self._cpu_test_started = self._cpu_score <= 0
         if self._my_player_id in self._room_players:
             self._room_players[self._my_player_id]['cpu_score'] = self._cpu_score
         if self._room_client:
@@ -4113,8 +4135,8 @@ class MultiPlayerWindow(QWidget):
         if self._is_host:
             self._broadcast_player_list()
 
-    def _retry_cpu_benchmark(self):
-        if self._is_in_room:
+    def _retry_cpu_benchmark(self, session_id):
+        if self._is_in_room and session_id == self._cpu_session_id:
             self._run_cpu_benchmark()
 
     def _ping_ip(self, ip):
@@ -4155,26 +4177,61 @@ class MultiPlayerWindow(QWidget):
                 self._slot_rows[index]['ping'].set_ping(ms)
                 return
 
-    def _on_ping_result(self, player_id, ms):
-        if self._is_in_room:
-            self._apply_ping_result(player_id, ms)
+    def _on_ping_result(self, session_id, results):
+        if session_id != self._cpu_session_id:
+            return
+        self._ping_inflight = False
+        if self._is_in_room and self._room_game_status == 'waiting':
+            for player_id, ms in results.items():
+                self._apply_ping_result(player_id, ms)
 
     def _update_all_pings(self):
-        if not self._is_in_room:
+        if (not self._is_in_room or self._room_game_status != 'waiting'
+                or self._ping_inflight):
             return
-        self._apply_ping_result(self._my_player_id, 0)
-        for pid, info in list(self._room_players.items()):
-            if pid == self._my_player_id:
-                continue
-            # AI rows have no player id and therefore remain at the default 0 ms.
-            ip = info.get('ip', '')
-            if ip:
-                threading.Thread(
-                    target=lambda p=pid, address=ip: self._ping_result_signal.emit(p, self._ping_ip(address)),
-                    daemon=True,
-                ).start()
+        session_id = self._cpu_session_id
+        peers = [(pid, info.get('ip')) for pid, info in self._room_players.items()
+                 if pid != self._my_player_id and info.get('ip')]
+        my_id = self._my_player_id
+        self._ping_inflight = True
+        def probe():
+            results = {}
+            try:
+                if not is_game_process_running():
+                    results[my_id] = 0
+                    with ThreadPoolExecutor(max_workers=8) as pool:
+                        values = pool.map(self._ping_ip, [ip for _, ip in peers])
+                        results.update((pid, ms) for (pid, _), ms in zip(peers, values))
+            except Exception:
+                logging.exception('Room ping probe failed')
+            try:
+                self._ping_result_signal.emit(session_id, results)
+            except RuntimeError:
+                pass
+        threading.Thread(target=probe, name='RoomPing', daemon=True).start()
+
+    def _pause_room_metrics(self):
+        self._stop_ping_timer()
+        self._stop_cpu_timer()
+        if not getattr(self, '_metrics_paused', True):
+            self._metrics_paused = True
+            if self._cpu_cancel_event is not None:
+                self._cpu_cancel_event.set()
+            self._cpu_session_id += 1
+            self._cpu_test_started = False
+            self._ping_inflight = False
+
+    def _sync_room_metric_timers(self):
+        if self._is_in_room and self._room_game_status == 'waiting':
+            self._metrics_paused = False
+            self._start_ping_timer()
+            self._start_cpu_timer()
+        else:
+            self._pause_room_metrics()
 
     def _start_ping_timer(self):
+        if self._room_game_status != 'waiting':
+            return
         if not self._ping_timer.isActive():
             self._ping_timer.start()
             QTimer.singleShot(0, self._update_all_pings)
@@ -4182,6 +4239,15 @@ class MultiPlayerWindow(QWidget):
     def _stop_ping_timer(self):
         if getattr(self, '_ping_timer', None) is not None and self._ping_timer.isActive():
             self._ping_timer.stop()
+
+    def _start_cpu_timer(self):
+        if self._room_game_status == 'waiting' and not self._cpu_timer.isActive():
+            self._cpu_timer.start()
+            QTimer.singleShot(0, self._run_cpu_benchmark)
+
+    def _stop_cpu_timer(self):
+        if getattr(self, '_cpu_timer', None) is not None and self._cpu_timer.isActive():
+            self._cpu_timer.stop()
 
     MAX_SLOT_COUNT = 8  # 统一槽位数（最多8人图）
 
@@ -4751,9 +4817,7 @@ class MultiPlayerWindow(QWidget):
         # Visibility and style changes alter the grid's true minimum height.
         # Measure on the next event-loop turn, after embedding/repolishing.
         QTimer.singleShot(0, self._sync_player_area_height)
-        if self._is_in_room:
-            self._start_ping_timer()
-            self._run_cpu_benchmark()
+        self._sync_room_metric_timers()
 
     def _refresh_observer_statuses(self):
         """Render each observer's name together with their ready-state icon."""
@@ -5863,23 +5927,6 @@ class MultiPlayerWindow(QWidget):
 
     def _start_game_process_monitor(self):
         """启动 gamemd.exe 进程监控定时器，每2秒检查一次"""
-        try:
-            import psutil
-            rows = []
-            for proc in psutil.process_iter(['pid', 'name', 'exe']):
-                if (proc.info.get('name') or '').lower() != 'gamemd.exe':
-                    continue
-                try:
-                    modules = [m.path for m in proc.memory_maps()
-                               if 'cncnet' in (m.path or '').lower() or
-                               'syringe' in (m.path or '').lower()]
-                except (psutil.AccessDenied, psutil.NoSuchProcess):
-                    modules = []
-                rows.append({'pid': proc.pid, 'exe': proc.info.get('exe'),
-                             'modules': modules})
-            logging.info('[MP][PROCESS_RUNTIME] gamemd=%s', rows)
-        except Exception:
-            logging.exception('[MP][PROCESS_RUNTIME] process inspection failed')
         if hasattr(self, '_game_proc_timer') and self._game_proc_timer is not None:
             self._game_proc_timer.stop()
         self._game_proc_timer = QTimer(self)
@@ -5891,21 +5938,23 @@ class MultiPlayerWindow(QWidget):
         logging.info('[MultiPlayerWindow] 游戏进程监控已启动')
 
     def _check_game_process(self):
-        """检查 gamemd.exe 进程是否存在，消失则视为游戏结束"""
-        try:
-            game_root = os.path.normcase(os.path.abspath(self.realpath))
-            alive = is_game_process_running(('gamemd.exe',), game_root=game_root)
-        except Exception:
-            # psutil 不可用时用 tasklist 命令兜底
-            try:
-                result = subprocess.run(
-                    ['tasklist', '/FI', 'IMAGENAME eq gamemd.exe', '/NH'],
-                    capture_output=True, text=True, timeout=3
-                )
-                alive = 'gamemd.exe' in result.stdout.lower()
-            except Exception:
-                return  # 检测失败，跳过本次
+        """Schedule scanning and diagnostics outside the GUI thread."""
+        if getattr(self, '_game_probe_inflight', False):
+            return
+        from launcher_lib.core.background_assets import BackgroundAssets
+        self._game_probe_inflight = True
+        epoch = self._game_monitor_started_at
+        def finished(alive, error):
+            self._game_probe_inflight = False
+            if (error is not None or epoch != self._game_monitor_started_at
+                    or getattr(self, '_game_proc_timer', None) is None):
+                return
+            self._apply_game_process_state(alive)
+        BackgroundAssets(self, self._probe_game_process, finished, 'GameProcessProbe')
 
+    def _probe_game_process(self):
+        from launcher_lib.utils.game_process import iter_game_processes
+        alive = is_game_process_running(game_root=self.realpath)
         runtime_log = getattr(self, '_mp_runtime_log', None)
         if runtime_log:
             try:
@@ -5913,10 +5962,8 @@ class MultiPlayerWindow(QWidget):
                 root = os.path.normcase(os.path.abspath(self.realpath))
                 files = [os.path.join(self.realpath, name) for name in
                          ('gamemd.exe', 'CnCNet-Spawner-NP2.dll', 'spawn.ini', 'spawnmap.ini', 'DEBUG.txt')]
-                for proc in psutil.process_iter(['pid', 'name', 'exe']):
-                    if (proc.info.get('name') or '').lower() != 'gamemd.exe':
-                        continue
-                    exe = proc.info.get('exe') or ''
+                for proc in iter_game_processes(game_root=self.realpath):
+                    exe = proc.exe()
                     if os.path.normcase(os.path.abspath(exe)).startswith(root):
                         snapshot = runtime_snapshot(
                             proc.pid, self.realpath,
@@ -5957,6 +6004,9 @@ class MultiPlayerWindow(QWidget):
             except Exception:
                 logging.exception('[MP][DIAGNOSTIC] process snapshot failed')
 
+        return alive
+
+    def _apply_game_process_state(self, alive):
         state = process_monitor_state(
             alive,
             getattr(self, '_game_process_seen', False),
@@ -6033,6 +6083,7 @@ class MultiPlayerWindow(QWidget):
     def _set_game_ui_locked(self, locked):
         """Visually and functionally lock the launcher while a match runs."""
         if locked:
+            self._pause_room_metrics()
             from PyQt5.QtWidgets import QGraphicsOpacityEffect
             effect = QGraphicsOpacityEffect(self)
             effect.setOpacity(0.42)
@@ -6266,7 +6317,8 @@ class MultiPlayerWindow(QWidget):
         logging.info('[MultiPlayerWindow] 清理房间资源...')
         step_started_at = time.perf_counter()
         self._is_in_room = False
-        self._stop_ping_timer()
+        self._begin_cpu_benchmark_session()
+        self._pause_room_metrics()
         self._my_ready = False
         if hasattr(self, '_btn_create_room'):
             self._btn_create_room.setEnabled(True)

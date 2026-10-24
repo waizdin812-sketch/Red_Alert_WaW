@@ -62,7 +62,7 @@ def test_native_active_game_has_distinct_deferred_result(monkeypatch):
 @pytest.mark.parametrize('field,value', [('processor', 1), ('rounds', 1),
                                        ('version', 99), ('elapsed', float('nan'))])
 def test_invalid_native_results_are_rejected(monkeypatch, field, value):
-    def native_run(size, seconds, pointer):
+    def native_run(size, seconds, pause, pointer):
         result = pointer._obj
         result.version, result.processor, result.rounds = 1, 0, 3
         result.elapsed[:] = [0.151] * 9
@@ -80,53 +80,143 @@ def test_invalid_native_results_are_rejected(monkeypatch, field, value):
 def _room_methods():
     path = Path(__file__).resolve().parents[1] / 'launcher_lib/ui/multiplayer_window.py'
     tree = ast.parse(path.read_text(encoding='utf-8'))
-    names = {'_run_cpu_benchmark', '_on_cpu_score', '_retry_cpu_benchmark'}
+    names = {'_run_cpu_benchmark', '_on_cpu_score', '_retry_cpu_benchmark',
+             '_begin_cpu_benchmark_session'}
     nodes = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name in names]
     namespace = dict(threading=threading, logging=Mock(), QTimer=SimpleNamespace(singleShot=Mock()))
     exec(compile(ast.Module(body=nodes, type_ignores=[]), str(path), 'exec'), namespace)
     return namespace
 
 
-def test_room_keeps_integer_cache_and_network_contract(monkeypatch):
+def test_room_retests_on_new_entry(monkeypatch):
     namespace = _room_methods()
     measured = Mock(return_value=6123)
     monkeypatch.setattr(bench, 'measure_cpu0_score', measured)
     received = []
     room = SimpleNamespace(_cpu_test_started=False, _cpu_score=0,
-                           _cpu_result_signal=SimpleNamespace(emit=received.append))
+                           _cpu_session_id=1, _is_in_room=True, _room_game_status='waiting',
+                           _cpu_result_signal=SimpleNamespace(emit=lambda *args: received.append(args)))
     namespace['_run_cpu_benchmark'](room)
     deadline = time.monotonic() + 3
     while not received and time.monotonic() < deadline:
         time.sleep(0.005)
-    assert received == [6123]
+    assert received == [(1, 6123)]
     room._my_player_id = 'me'
     room._room_players = {'me': {}}
     room._room_client = Mock()
     room._refresh_player_grid = Mock()
     room._broadcast_player_list = Mock()
     room._is_host = True
-    namespace['_on_cpu_score'](room, received[0])
-    namespace['_run_cpu_benchmark'](room)
+    namespace['_on_cpu_score'](room, *received[0])
     assert room._cpu_score == 6123
     assert room._room_players['me']['cpu_score'] == 6123
     room._room_client.send_cpu_score.assert_called_once_with(6123)
     room._broadcast_player_list.assert_called_once()
     measured.assert_called_once()
+    namespace['_begin_cpu_benchmark_session'](room)
+    assert room._cpu_score == 0 and not room._cpu_test_started
+    namespace['_run_cpu_benchmark'](room)
+    deadline = time.monotonic() + 3
+    while len(received) < 2 and time.monotonic() < deadline:
+        time.sleep(0.005)
+    assert received == [(1, 6123), (2, 6123)]
+    assert measured.call_count == 2
 
 
 def test_deferred_sentinel_is_not_displayed_or_transmitted():
     namespace = _room_methods()
     room = SimpleNamespace(_cpu_test_started=True, _cpu_score=0,
+                           _cpu_session_id=1, _is_in_room=True, _room_game_status='waiting',
                            _retry_cpu_benchmark=Mock())
-    namespace['_on_cpu_score'](room, -1)
+    namespace['_on_cpu_score'](room, 1, -1)
     assert room._cpu_score == 0 and not room._cpu_test_started
-    namespace['QTimer'].singleShot.assert_called_once_with(3000, room._retry_cpu_benchmark)
+    namespace['QTimer'].singleShot.assert_not_called()
     room._is_in_room = False
-    namespace['_retry_cpu_benchmark'](room)
+    namespace['_retry_cpu_benchmark'](room, 1)
     room._is_in_room = True
     room._run_cpu_benchmark = Mock()
-    namespace['_retry_cpu_benchmark'](room)
+    namespace['_retry_cpu_benchmark'](room, 1)
     room._run_cpu_benchmark.assert_called_once()
+
+
+@pytest.mark.parametrize('old_score', [-1, 0, 5000])
+def test_old_room_result_and_retry_cannot_modify_new_room(old_score):
+    namespace = _room_methods()
+    room = SimpleNamespace(_cpu_test_started=True, _cpu_score=0, _cpu_session_id=2,
+                           _is_in_room=True, _run_cpu_benchmark=Mock())
+    namespace['_on_cpu_score'](room, 1, old_score)
+    namespace['_retry_cpu_benchmark'](room, 1)
+    assert room._cpu_score == 0 and room._cpu_test_started
+    room._run_cpu_benchmark.assert_not_called()
+    namespace['QTimer'].singleShot.assert_not_called()
+
+
+def test_leaving_room_discards_pending_result_and_gaming_does_not_start_test():
+    namespace = _room_methods()
+    room = SimpleNamespace(_cpu_test_started=True, _cpu_score=0, _cpu_session_id=1,
+                           _is_in_room=False, _room_game_status='waiting')
+    namespace['_on_cpu_score'](room, 1, 5000)
+    namespace['_run_cpu_benchmark'](room)
+    room._is_in_room = True
+    room._room_game_status = 'gaming'
+    room._cpu_test_started = False
+    assert room._cpu_score == 0 and not room._cpu_test_started
+
+
+def test_real_qt_signal_ignores_worker_finishing_after_room_changed(monkeypatch):
+    from PyQt5 import QtCore, QtWidgets
+    from launcher_lib.ui import multiplayer_window as mp
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    monkeypatch.setattr(mp.MultiPlayerWindow, '_start_room_discovery', lambda self: None)
+    monkeypatch.setattr(mp.MultiPlayerWindow, '_check_audio_allow', lambda self: False)
+    window = mp.MultiPlayerWindow(resource_paths={})
+    window._ensure_room_page()
+    monkeypatch.setattr(window, '_refresh_player_grid', Mock())
+    monkeypatch.setattr(window, '_broadcast_player_list', Mock())
+    entered, release, returned = threading.Event(), threading.Event(), threading.Event()
+    calls = []
+    delivered = []
+    window._cpu_result_signal.connect(lambda session, score: delivered.append((session, score)))
+
+    def measure(cancel_event=None):
+        calls.append(True)
+        if len(calls) == 1:
+            entered.set()
+            assert release.wait(3)
+            returned.set()
+            return 5000
+        return 6200
+
+    monkeypatch.setattr(bench, 'measure_cpu0_score', measure)
+
+    def pump_until(predicate):
+        loop = QtCore.QEventLoop()
+        timer = QtCore.QTimer()
+        timer.timeout.connect(lambda: loop.quit() if predicate() else None)
+        timer.start(5)
+        QtCore.QTimer.singleShot(3000, loop.quit)
+        if not predicate():
+            loop.exec_()
+        timer.stop()
+        assert predicate()
+
+    try:
+        window._is_in_room = True
+        window._begin_cpu_benchmark_session()
+        window._run_cpu_benchmark()
+        pump_until(entered.is_set)
+        window._begin_cpu_benchmark_session()
+        window._run_cpu_benchmark()
+        pump_until(lambda: window._cpu_score == 6200)
+        release.set()
+        pump_until(lambda: returned.is_set() and len(delivered) == 2)
+        app.processEvents()
+        assert window._cpu_score == 6200
+        assert delivered == [(2, 6200), (1, 5000)]
+        assert len(calls) == 2
+    finally:
+        release.set()
+        window.close()
 
 
 @pytest.fixture
@@ -147,9 +237,9 @@ def test_native_workloads_have_repeatable_known_results(native):
 def test_native_rejects_wrong_abi_and_duration(native):
     result = bench._NativeCounts()
     assert ctypes.sizeof(result) == 168
-    assert native.waw_cpu_benchmark_counts(0, 0.15, ctypes.byref(result)) == 1
-    assert native.waw_cpu_benchmark_counts(168, float('nan'), ctypes.byref(result)) == 1
-    assert native.waw_cpu_benchmark_counts(168, 0, ctypes.byref(result)) == 1
+    assert native.waw_cpu_benchmark_counts(0, 0.15, bench._PauseProbe(lambda: 0), ctypes.byref(result)) == 1
+    assert native.waw_cpu_benchmark_counts(168, float('nan'), bench._PauseProbe(lambda: 0), ctypes.byref(result)) == 1
+    assert native.waw_cpu_benchmark_counts(168, 0, bench._PauseProbe(lambda: 0), ctypes.byref(result)) == 1
     assert list(result.counts) == [0] * 9
 
 
@@ -178,7 +268,7 @@ def test_invalid_counts_cannot_become_a_score(means):
 
 
 def test_raw_count_report_uses_arithmetic_mean_without_reference_score(monkeypatch):
-    def run(size, seconds, pointer):
+    def run(size, seconds, pause, pointer):
         result = pointer._obj
         assert size == 168 and seconds == 0.15
         result.version, result.rounds, result.processor = 1, 3, 0

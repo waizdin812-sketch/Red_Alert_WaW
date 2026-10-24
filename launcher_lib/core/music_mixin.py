@@ -7,7 +7,6 @@ import os
 import filecmp
 import json
 import logging
-import csv
 import subprocess
 import time
 import threading
@@ -55,31 +54,13 @@ class _GameProcessProbeJob(QtCore.QRunnable):
         try:
             self.probe.finished.emit(game_running)
         except (AttributeError, RuntimeError):
-            # The window can be destroyed while tasklist is still returning.
+            # The window can be destroyed while the process probe is returning.
             pass
 
 
 def _game_process_running_for_music(game_root=None):
-    """Query Windows once without holding the Python GIL through a psutil scan."""
-    if os.name != 'nt':
-        return is_game_process_running(game_root=game_root)
-    try:
-        result = subprocess.run(
-            ['tasklist', '/FO', 'CSV', '/NH'], capture_output=True,
-            timeout=3, creationflags=subprocess.CREATE_NO_WINDOW,
-        )
-        if result.returncode == 0:
-            names = {'gamemd.exe', 'yuri.exe', 'ra2md.exe'}
-            if game_root:
-                return is_game_process_running(
-                    process_names=names, game_root=game_root)
-            return any(row and row[0].lower() in names
-                       for row in csv.reader(result.stdout.decode('utf-8', errors='replace').splitlines()))
-    except (OSError, subprocess.TimeoutExpired):
-        pass
-        return is_game_process_running(
-            process_names=('gamemd.exe', 'yuri.exe', 'ra2md.exe'),
-            game_root=game_root)
+    """Use the shared process detector; callers already run this in a worker."""
+    return is_game_process_running(game_root=game_root)
 
 
 class _HomepageFramePlayer(QtCore.QObject):
