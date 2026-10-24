@@ -440,7 +440,8 @@ def create_qt_sound_pools(
         sound_names: Sequence[str],
         fallback_paths: Optional[Sequence[str]] = None,
         pool_size: int = 4,
-        volume: int = 60):
+        volume: int = 60,
+        prepared_wavs=None):
     """Create QMediaPlayer pools backed by in-memory WAV data from MIX.
 
     Returns ``(pools, buffers)``. The caller must retain the buffers for as
@@ -453,9 +454,10 @@ def create_qt_sound_pools(
     fallback_paths = fallback_paths or ()
     pools = []
     buffers = []
-    wav_by_name: Mapping[str, bytes] = {}
+    wav_by_name: Mapping[str, bytes] = prepared_wavs if prepared_wavs is not None else {}
     try:
-        wav_by_name = load_mix_wav_bytes(mix_lang, sound_names)
+        if prepared_wavs is None:
+            wav_by_name = load_mix_wav_bytes(mix_lang, sound_names)
     except Exception:
         logging.exception('[MixResources] 从 MIX 加载界面音效失败，将使用本地 WAV')
 

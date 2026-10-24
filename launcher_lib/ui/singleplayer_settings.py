@@ -115,20 +115,10 @@ class SinglePlayerSettings(ResponsivePage):
         self._user_config = user_config
 
         # ── 状态（供父窗口轮询） ──
-        map_mode = str(self._config_get(
-            'singleplayer_random_map_mode', 'all'))
-        country_mode = str(self._config_get(
-            'singleplayer_random_country_mode', 'all'))
-        saved_pool = self._config_get(
-            'singleplayer_random_country_pool', [])
-        self.map_random_mode = (
-            map_mode if map_mode in self.MAP_RANDOM_MODES else 'all')
-        self.country_random_mode = (
-            country_mode if country_mode in self.COUNTRY_RANDOM_MODES else 'all')
-        self.country_random_custom_pool = [
-            name for name in saved_pool
-            if isinstance(name, str) and name in self.country_mapping
-        ] if isinstance(saved_pool, list) else []
+        state = read_random_settings(user_config, country_mapping)
+        self.map_random_mode = state.map_random_mode
+        self.country_random_mode = state.country_random_mode
+        self.country_random_custom_pool = state.country_random_custom_pool
 
         self._init_ui()
 
@@ -414,3 +404,16 @@ class SinglePlayerSettings(ResponsivePage):
         desc_lbl.setWordWrap(True)
         layout.addWidget(desc_lbl)
         return group
+
+
+def read_random_settings(user_config, country_mapping):
+    get = user_config.get if user_config is not None else lambda key, default: default
+    map_mode = str(get('singleplayer_random_map_mode', 'all'))
+    country_mode = str(get('singleplayer_random_country_mode', 'all'))
+    pool = get('singleplayer_random_country_pool', [])
+    from types import SimpleNamespace
+    return SimpleNamespace(
+        map_random_mode=map_mode if map_mode in SinglePlayerSettings.MAP_RANDOM_MODES else 'all',
+        country_random_mode=country_mode if country_mode in SinglePlayerSettings.COUNTRY_RANDOM_MODES else 'all',
+        country_random_custom_pool=[name for name in pool
+            if isinstance(name, str) and name in country_mapping] if isinstance(pool, list) else [])

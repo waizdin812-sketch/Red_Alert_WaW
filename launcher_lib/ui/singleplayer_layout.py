@@ -54,7 +54,8 @@ def _combo(combo, height, pixels):
 
 
 def layout_singleplayer(page, size):
-    if not hasattr(page, '_configuration_splitter') or getattr(page, '_laying_out', False):
+    if (getattr(page, '_content_loading', False)
+            or not hasattr(page, '_configuration_splitter') or getattr(page, '_laying_out', False)):
         return
     page._laying_out = True
     try:

@@ -274,7 +274,7 @@ def parse_map_data(map_data):
     }
 
 
-def build_preview_pixmap(preview_size, preview_pack_lines):
+def build_preview_pixmap(preview_size, preview_pack_lines, as_image=False):
     """
     从预览数据构建 QPixmap。
     
@@ -303,17 +303,8 @@ def build_preview_pixmap(preview_size, preview_pack_lines):
         return None
 
     # 构建 QImage（数据为 RGB 顺序存储）
-    img = QImage(width, height, QImage.Format_RGB32)
-    idx = 0
-    for y in range(height):
-        for x in range(width):
-            r = pixel_data[idx]
-            g = pixel_data[idx + 1]
-            b = pixel_data[idx + 2]
-            idx += 3
-            img.setPixel(x, y, QtGui.qRgb(r, g, b))
-
-    return QPixmap.fromImage(img)
+    img = QImage(bytes(pixel_data), width, height, width * 3, QImage.Format_RGB888).copy()
+    return img if as_image else QPixmap.fromImage(img)
 
 
 def map_tile_to_preview_pixel(tile_x, tile_y, map_width, map_height, preview_width, preview_height):
@@ -450,7 +441,7 @@ def draw_waypoints_on_preview(pixmap, waypoints_section,
     return pixmap
 
 
-def get_map_preview_with_positions(mix_reader, section_name):
+def get_map_preview_with_positions(mix_reader, section_name, as_image=False):
     """
     从 mix 文件中读取地图，提取预览图并绘制位置标记。
     这是一个高层封装函数，供单人和多人窗口直接调用。
@@ -486,7 +477,8 @@ def get_map_preview_with_positions(mix_reader, section_name):
         info = parse_map_data(map_data)
 
         # 构建预览图
-        pixmap = build_preview_pixmap(info['preview_size'], info['preview_pack_lines'])
+        pixmap = build_preview_pixmap(info['preview_size'], info['preview_pack_lines'],
+                                      as_image=as_image)
         if pixmap is None:
             return None
 

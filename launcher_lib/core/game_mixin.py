@@ -88,10 +88,13 @@ class GameMixin:
             country_mapping=self.country_mapping,
             mix_lang=self.mix_lang,
             mix99=self.mix99,
-            mix_localmd=self.mix_localmd,
+            mix_localmd=getattr(self, '_mix_localmd', None),
             preloading=preloading,
+            deferred=not preloading,
+            resource_paths=getattr(self, '_multiplayer_resource_paths', {}),
         )
         self._singleplayer_window.game_start_requested.connect(self._on_singleplayer_start)
+        self._singleplayer_window.content_ready.connect(self._on_singleplayer_content_ready)
         self._singleplayer_debug_log('窗口构造完成并连接信号')
         return self._singleplayer_window
 
@@ -287,6 +290,7 @@ class GameMixin:
         # too, before the GUI completion callback injects the palette.
         _ = self.cameo_pal
         from launcher_lib.ui.multiplayer_window import MultiPlayerWindow
+        from launcher_lib.ui.singleplayer_window import SinglePlayerWindow
         reader = self.mix_localmd
         self._multiplayer_resource_paths = {
             name: get_mix_image_path(reader, name) for name in (
@@ -300,6 +304,10 @@ class GameMixin:
         path = get_multiplayer_room_background_path()
         self._multiplayer_resource_paths['_room_background_image'] = (
             QImage(path) if path else QImage())
+        from launcher_lib.utils.mix_resources import get_custom_match_lobby_background_path
+        path = (get_custom_match_lobby_background_path()
+                or os.path.join(self.realpath, 'image', 'optionsbg.png'))
+        self._multiplayer_resource_paths['_singleplayer_background_image'] = QImage(path)
         log_info('[performance] stage=multiplayer.assets_worker elapsed=%.1fms' %
                  ((time.perf_counter() - started_at) * 1000), force=True)
 
@@ -629,41 +637,77 @@ class GameMixin:
                          mp._lobby_connected, mp._lobby_player_list.count())
 
     def start_singleplayer(self):
-        """打开单人游戏（遭遇战）配置 —— 嵌入主窗口内，而非弹出独立对话框"""
-        self._singleplayer_debug_log('用户点击单人游戏按钮：进入 start_singleplayer（嵌入模式）')
-        log_info('[game_mixin.py] GameMixin.start_singleplayer: 嵌入单人游戏', force=True)
+        """Show a navigable page first; prepare skirmish controls afterwards."""
+        if self.first_run == '1':
+            self.update_game()
+            return
+        if is_contain_chinese_space(self.realpath):
+            QMessageBox.critical(self, '运行错误',
+                f'请将世界战火放置在不含中文的路径下。当前路径: {self.realpath}')
+            return
+        sp = self._singleplayer_window
+        if sp is not None and getattr(sp, '_content_error', False):
+            sp.deleteLater()
+            self._singleplayer_window = None
+            self._embedded_singleplayer = False
+        if self._singleplayer_window is not None:
+            self._embed_singleplayer()
+            return
+        if getattr(self, '_pending_singleplayer_open', False):
+            self._main_stack.setCurrentIndex(1)
+            return
+        self._pending_singleplayer_open = True
+        self._singleplayer_waited_for_mix = False
+        landing = QWidget(self._singleplayer_embed_page)
+        layout = QVBoxLayout(landing)
+        back = QtWidgets.QPushButton('← 返回主菜单', landing)
+        back.clicked.connect(self._exit_embedded_singleplayer)
+        layout.addWidget(back, alignment=QtCore.Qt.AlignLeft)
+        text = QtWidgets.QLabel('正在准备单人游戏…', landing)
+        self._singleplayer_loading_label = text
+        text.setAlignment(QtCore.Qt.AlignCenter)
+        layout.addWidget(text, 1)
+        self._clear_layout(self._singleplayer_embed_layout)
+        self._singleplayer_embed_layout.addWidget(landing)
+        self._main_stack.setCurrentIndex(1)
+        self.sound_play()
+        # Give the landing page a paint before any module/controls are created.
+        QtCore.QTimer.singleShot(50, self._finish_singleplayer_open)
+
+    def _finish_singleplayer_open(self):
+        if (not getattr(self, '_pending_singleplayer_open', False)
+                or self._main_stack.currentIndex() != 1):
+            self._pending_singleplayer_open = False
+            return
+        if not getattr(self, '_mix_ready', False):
+            if not getattr(self, '_mix_loading', False):
+                if self._singleplayer_waited_for_mix:
+                    self._pending_singleplayer_open = False
+                    self._singleplayer_loading_label.setText('游戏数据加载失败，请返回后重试')
+                    QMessageBox.information(self, '提示', '游戏数据加载失败，请重试或检查安装。')
+                    return
+                self._start_deferred_mix_loading()
+            self._singleplayer_waited_for_mix = True
+            QtCore.QTimer.singleShot(100, self._finish_singleplayer_open)
+            return
         try:
-            # 首次运行时按钮实际用于“安装游戏”，应直接进入下载页面，
-            # 不应先检查尚未存在的 MIX 数据。
-            if self.first_run == '1':
-                self._singleplayer_debug_log('检测到首次运行，转入 update_game')
-                self.update_game()
-                return
-            self._singleplayer_debug_log('开始检查 MIX 数据')
-            if not self._ensure_mix_data_ready():
-                self._singleplayer_debug_log('MIX 数据未就绪，返回')
-                if getattr(self, '_mix_loading', False):
-                    QtCore.QTimer.singleShot(100, self.start_singleplayer)
-                else:
-                    QMessageBox.information(self, '提示', '游戏数据不完整，请先安装游戏。')
-                return
-            self.sound_play()
-            # 检查中文路径
-            if is_contain_chinese_space(self.realpath):
-                QMessageBox.critical(
-                    self, "运行错误", f"请将世界战火放置在不含中文的路径下。当前路径: {self.realpath}")
-                return
-            # 首次点击时创建窗口
             self.get_player_id()
             self._create_singleplayer_window()
             self._singleplayer_window.update_player_name(self.player_id)
-            # 嵌入主窗口
             self._embed_singleplayer()
-        except Exception as e:
-            self._singleplayer_debug_log(f'打开窗口异常：{repr(e)}')
-            log_error('[game_mixin.py] GameMixin.start_singleplayer: 嵌入单人游戏窗口错误')
-            logging.critical(repr(e))
-            error_msg(e)
+        except Exception:
+            self._singleplayer_loading_label.setText('单人游戏加载失败，请返回后重试')
+            if self._singleplayer_window is not None:
+                self._singleplayer_window._content_error = True
+            logging.exception('[SinglePlayerWindow] 无法打开单人游戏页')
+        finally:
+            self._pending_singleplayer_open = False
+
+    def _on_singleplayer_content_ready(self):
+        sp = self._singleplayer_window
+        if sp is not None:
+            sp.update_player_name(self.player_id)
+            sp._sync_participant_area_height()
 
     def _embed_singleplayer(self):
         """将已创建的单人游戏窗口嵌入主窗口的 stacked widget 页面 1"""
@@ -753,8 +797,9 @@ class GameMixin:
         # before the embedded page paints its first visible frame.
         self._singleplayer_embed_layout.activate()
         embed_layout.activate()
-        sp._sync_participant_area_height()
-        sp._log_participant_geometry('embed-sync')
+        if getattr(sp, '_content_ready', False):
+            sp._sync_participant_area_height()
+            sp._log_participant_geometry('embed-sync')
 
         # 5. 手动触发首次显示逻辑（原 QDialog.showEvent 中的内容）
         if not getattr(sp, '_has_been_shown', False):
@@ -784,6 +829,7 @@ class GameMixin:
     def _exit_embedded_singleplayer(self):
         """从单人游戏嵌入页面返回主菜单"""
         self._singleplayer_debug_log('返回主菜单')
+        self._pending_singleplayer_open = False
         self._main_stack.setCurrentIndex(0)
         # 不销毁窗口，保持用户之前的选择
 

@@ -7,6 +7,9 @@
 - 右下角：开始游戏按钮
 """
 import os
+import time
+import threading
+from types import SimpleNamespace, MethodType
 import logging
 import base64
 import configparser
@@ -33,9 +36,11 @@ import subprocess
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, decode_format5, draw_waypoints_on_full_map
 from launcher_lib.utils.mix_resources import (
     create_qt_sound_pools,
+    load_mix_wav_bytes,
     get_custom_match_lobby_background_path,
     get_mix_image_path,
 )
+from launcher_lib.core.background_assets import BackgroundAssets
 from launcher_lib.core.logger import log_info
 from launcher_lib.core.config import (
     MIX_UI_CHECKBOX_CHECKED_PCX,
@@ -61,7 +66,7 @@ from launcher_lib.core.singleplayer_slots import (
     _ai_house_numbers,
     _singleplayer_ai_capacity,
 )
-from launcher_lib.ui.singleplayer_settings import SinglePlayerSettings
+from launcher_lib.ui.singleplayer_settings import SinglePlayerSettings, read_random_settings
 from launcher_lib.ui.singleplayer_layout import layout_singleplayer
 from launcher_lib.utils.spawn_history import load_spawn_cache, parse_spawn_cache, save_spawn_cache
 
@@ -700,6 +705,7 @@ class SinglePlayerWindow(QWidget):
 
     # 信号：用户点击"开始游戏"时发射，携带配置字典
     game_start_requested = pyqtSignal(dict)
+    content_ready = pyqtSignal()
 
     def set_embedded_mode(self, enabled=True):
         self._embedded_mode = bool(enabled)
@@ -850,10 +856,13 @@ class SinglePlayerWindow(QWidget):
     MAX_AI_COUNT = 7
 
     def __init__(self, parent=None, map_value=None, csf_value=None, country_mapping=None, mix_lang=None, mix99=None,
-                 mix_localmd=None, preloading=False):
+                 mix_localmd=None, preloading=False, deferred=False, resource_paths=None):
         super().__init__(parent)
         self.setProperty('responsivePageManaged', True)
         self._debug_log(f'开始构造 SinglePlayerWindow，preloading={preloading}')
+        self._content_loading = deferred
+        self._content_ready = False
+        self.realpath = getattr(parent, 'realpath', os.getcwd())
         self._preloading = preloading
         self._user_config = getattr(parent, 'user_config', None)
         self._has_been_shown = False  # 用于区分首次 show 和重新打开，重新打开时需重置 UI
@@ -867,15 +876,20 @@ class SinglePlayerWindow(QWidget):
         self.mix_lang = mix_lang  # langmd.mix 的 MixReader 实例（保留兼容）
         self.mix99 = mix99  # expandmd99.mix 的 MixReader 实例，用于读取 mpmodesmd.ini
         self.mix_localmd = mix_localmd
+        image_path = (resource_paths.get if resource_paths is not None else
+                      lambda name: get_mix_image_path(self.mix_localmd, name))
+        background = resource_paths.get('_singleplayer_background_image') if resource_paths else None
+        if background is not None:
+            self._options_bg_pixmap = QPixmap.fromImage(background)
         self._combo_style = get_skirmish_combo_style(
-            get_mix_image_path(self.mix_localmd, MIX_UI_COMBO_ARROW_PCX))
+            image_path(MIX_UI_COMBO_ARROW_PCX))
         self._checkbox_style = get_skirmish_checkbox_style(
-            get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CHECKED_PCX),
-            get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CLEAR_PCX))
+            image_path(MIX_UI_CHECKBOX_CHECKED_PCX),
+            image_path(MIX_UI_CHECKBOX_CLEAR_PCX))
         self._slider_style = get_skirmish_slider_style(
-            get_mix_image_path(self.mix_localmd, MIX_UI_SLIDER_GRIP_PCX))
-        self._track_value_background_path = get_mix_image_path(
-            self.mix_localmd, MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX)
+            image_path(MIX_UI_SLIDER_GRIP_PCX))
+        self._track_value_background_path = image_path(
+            MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX)
         self._track_value_style = get_skirmish_track_value_style(
             self._track_value_background_path)
         self._mix_maps = None  # 地图 MIX 读取器（expandmd96/94.mix），按需加载
@@ -925,21 +939,9 @@ class SinglePlayerWindow(QWidget):
 
         # 音效播放器池（每个音效4个播放器轮换，避免mp3解码延迟导致音效丢失）
         # 音效1=下拉框, 2=地图列表, 3=单选框, 4=slider, 5=按钮
-        _POOL_SIZE = 4  # 每个音效的播放器数量
         self._sound_pools = []   # list of list: [[p0,p1,p2,p3], [p0,p1,p2,p3], ...]
         self._sound_buffers = []  # QMediaPlayer 异步读取期间必须保持 QBuffer 存活
         self._sound_pool_idx = [0, 0, 0, 0, 0]  # 每个音效当前轮到哪个播放器
-        try:
-            self._sound_pools, self._sound_buffers = create_qt_sound_pools(
-                self,
-                self.mix_lang,
-                MIX_UI_SOUND_NAMES,
-                fallback_paths=MIX_UI_SOUND_FALLBACK_FILES,
-                pool_size=_POOL_SIZE,
-                volume=60,
-            )
-        except Exception as _e:
-            logging.warning(f'[SinglePlayerWindow] 音效初始化失败: {_e}')
         self._sound_players = []  # 兼容旧代码（不再使用）
         self._current_preview_pixmap = None
 
@@ -972,14 +974,128 @@ class SinglePlayerWindow(QWidget):
             if cname not in self._country_side_map:
                 self._country_side_map.setdefault(side, []).append(cname)
 
-        # 初始化UI
-        self._init_ui()
-        self._debug_log(f'_init_ui 完成，map_count={self.map_list_widget.count()}，size={self.size().width()}x{self.size().height()}')
+        self._preview_pending = set()
+        self._preview_data_lock = threading.Lock()
+        context = SimpleNamespace(realpath=self.realpath, _mix_maps=None)
+        for name in ('_get_mix_maps', '_read_map_data', '_render_full_map', '_render_terrain_map'):
+            setattr(context, name, MethodType(getattr(type(self), name), context))
+        context._get_tile_color = self._get_tile_color
+        renderer_url = self._get_maprender_url()
+        context._get_maprender_url = lambda: renderer_url
+        self._preview_data_context = context
+        if deferred:
+            layout = QVBoxLayout(self)
+            self._loading_label = QLabel('正在准备单人游戏…', self)
+            self._loading_label.setAlignment(Qt.AlignCenter)
+            layout.addWidget(self._loading_label)
+            self._build_steps = self._iter_init_ui()
+            self._build_timer = QTimer(self)
+            self._build_timer.setInterval(8)
+            self._build_timer.timeout.connect(self._advance_content_build)
+            QTimer.singleShot(50, self._start_content_build)
+        else:
+            self._init_ui()
+            self._finish_content_build()
 
-        # 默认选中第一张地图，但延迟到事件循环以确保布局完成后再触发选中
-        if self.map_list_widget.count() > 0:
-            QtCore.QTimer.singleShot(0, self._select_initial_map)
-            QtCore.QTimer.singleShot(0, self._restore_saved_spawn_config)
+    def _advance_content_build(self):
+        # Returning to the menu pauses work instead of moving the startup freeze there.
+        if not self.isVisible():
+            return
+        started = time.perf_counter()
+        try:
+            message = next(self._build_steps)
+            if message:
+                self._loading_label.setText(message)
+        except StopIteration:
+            if not getattr(self, '_finishing_content', False):
+                self._finishing_content = True
+                self._build_steps = self._iter_finish_content()
+            else:
+                self._build_timer.stop()
+        except Exception:
+            self._build_timer.stop()
+            self._content_loading = False
+            self._content_error = True
+            self._root_stack.hide()
+            self._loading_label.setText('单人游戏加载失败，请返回后重试')
+            self._loading_label.show()
+            logging.exception('[SinglePlayerWindow] 页面分步构建失败')
+        finally:
+            log_info('[performance] stage=singleplayer.build_slice elapsed=%.1fms' %
+                     ((time.perf_counter() - started) * 1000), force=True)
+
+    def _finish_content_build(self):
+        for _step in self._iter_finish_content():
+            pass
+
+    def _iter_finish_content(self):
+        self._content_loading = False
+        label = getattr(self, '_loading_label', None)
+        if label is not None:
+            label.hide()
+        self._root_stack.setEnabled(False)
+        self._root_stack.show()
+        self._sound_enabled = False
+        yield
+        layout_singleplayer(self, self.size())
+        yield
+        self.update_player_name(getattr(self.parent(), 'player_id', ''))
+        self._select_initial_map()
+        yield
+        self._restore_saved_spawn_config()
+        yield
+        self._content_ready = True
+        self._root_stack.setEnabled(True)
+        self._sound_enabled = True
+        self.content_ready.emit()
+        # WAV extraction runs in a worker; create a single player per GUI tick.
+        BackgroundAssets(self, lambda: load_mix_wav_bytes(self.mix_lang, MIX_UI_SOUND_NAMES),
+                         self._prepare_sound_players, name='WAWSinglePlayerSounds')
+
+    def _prepare_sound_players(self, wavs, error):
+        self._prepared_sound_wavs = wavs or {}
+        self._sound_pools = [[] for _ in MIX_UI_SOUND_NAMES]
+        self._sound_build_index = 0
+        self._sound_build_timer = QTimer(self)
+        self._sound_build_timer.setInterval(16)
+        self._sound_build_timer.timeout.connect(self._build_sound_player)
+        if self.isVisible():
+            self._sound_build_timer.start()
+
+    def _start_content_build(self):
+        if self.isVisible() and not self._content_ready:
+            self._build_timer.start()
+
+    def hideEvent(self, event):
+        for name in ('_build_timer', '_sound_build_timer'):
+            timer = getattr(self, name, None)
+            if timer is not None:
+                timer.stop()
+        super().hideEvent(event)
+
+    def _build_sound_player(self):
+        if not self.isVisible():
+            return
+        index = self._sound_build_index
+        if index >= len(MIX_UI_SOUND_NAMES) * 4:
+            self._sound_build_timer.stop()
+            self._prepared_sound_wavs = None
+            return
+        sound = index // 4
+        try:
+            pools, buffers = create_qt_sound_pools(
+                self, self.mix_lang, [MIX_UI_SOUND_NAMES[sound]],
+                fallback_paths=[MIX_UI_SOUND_FALLBACK_FILES[sound]], pool_size=1,
+                prepared_wavs=self._prepared_sound_wavs)
+        except Exception:
+            self._sound_build_timer.stop()
+            self._sound_build_index = len(MIX_UI_SOUND_NAMES) * 4
+            self._prepared_sound_wavs = None
+            logging.exception('[SinglePlayerWindow] 音效播放器准备失败')
+            return
+        self._sound_pools[sound].extend(pools[0])
+        self._sound_buffers.extend(buffers)
+        self._sound_build_index += 1
 
     def _select_initial_map(self):
         """在布局完成后选择首张地图，避免初始化信号触发用户音效。"""
@@ -1006,6 +1122,8 @@ class SinglePlayerWindow(QWidget):
 
     def _refresh_initial_preview(self):
         """首张地图预览必须在实际控件尺寸可用后再缩放。"""
+        if not self._content_ready:
+            return
         if not hasattr(self, 'map_preview_label'):
             self._debug_log('首图刷新跳过：预览控件不存在')
             return
@@ -1020,7 +1138,7 @@ class SinglePlayerWindow(QWidget):
 
     def show(self):
         """重写 show()：若是重新打开窗口（非首次），先重置 UI 到默认状态，避免上次配置残留。"""
-        if self._has_been_shown:
+        if self._has_been_shown and self._content_ready:
             self._reset_ui_to_defaults()
             self._restore_saved_spawn_config()
         super().show()
@@ -1318,6 +1436,11 @@ class SinglePlayerWindow(QWidget):
     def showEvent(self, event):
         self._debug_log(f'showEvent 进入，size={self.size().width()}x{self.size().height()}，geometry={self.geometry().getRect()}')
         super().showEvent(event)
+        if hasattr(self, '_build_timer') and not self._content_ready:
+            QTimer.singleShot(50, self._start_content_build)
+        sounds = getattr(self, '_sound_build_timer', None)
+        if sounds is not None and self._sound_build_index < len(MIX_UI_SOUND_NAMES) * 4:
+            sounds.start()
         was_first_show = not self._has_been_shown
         self._has_been_shown = True
         self._preloading = False
@@ -1327,7 +1450,7 @@ class SinglePlayerWindow(QWidget):
         # layout restores the correct position.
         if not getattr(self, '_embedded_mode', False):
             self._center_on_screen()
-        if was_first_show:
+        if was_first_show and self._content_ready:
             # 首次 show 触发初始预览；重新打开时 _reset_ui_to_defaults 已处理预览
             QtCore.QTimer.singleShot(0, self._refresh_initial_preview)
         self._debug_log(f'showEvent 完成，geometry={self.geometry().getRect()}，visible={self.isVisible()}')
@@ -1335,6 +1458,8 @@ class SinglePlayerWindow(QWidget):
     def resizeEvent(self, event):
         """窗口尺寸变化时重新按预览控件尺寸缩放地图图片。"""
         super().resizeEvent(event)
+        if getattr(self, '_content_loading', False):
+            return
         if self._participant_popup_open():
             self._layout_deferred = True
             return
@@ -1433,6 +1558,8 @@ class SinglePlayerWindow(QWidget):
                 return
             i = max(0, min(idx - 1, len(self._sound_pools) - 1))
             pool = self._sound_pools[i]
+            if not pool:
+                return
             # 停止所有播放器（清除任何未完成的播放），然后用第一个立即播放
             player_index = self._sound_pool_idx[i] % len(pool)
             self._sound_pool_idx[i] = (player_index + 1) % len(pool)
@@ -1575,16 +1702,22 @@ class SinglePlayerWindow(QWidget):
         return default_url
 
     def _init_ui(self):
+        for _step in self._iter_init_ui():
+            pass
+
+    def _iter_init_ui(self):
         """初始化界面布局"""
         # ── QStackedWidget 根容器：page0=正常单人界面, page1=随机设置 ──
         self._root_stack = QStackedWidget(self)
-        root_layout = QVBoxLayout(self)
+        if self._content_loading:
+            self._root_stack.hide()
+        root_layout = self.layout() or QVBoxLayout(self)
         root_layout.setContentsMargins(0, 0, 0, 0)
         root_layout.setSpacing(0)
         root_layout.addWidget(self._root_stack)
 
         # ====== Page 0: 正常单人游戏配置界面 ======
-        page0 = QWidget()
+        page0 = QWidget(self._root_stack)
         page0.setObjectName('singlePlayerConfigurationPage')
         page0.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         page0.setMinimumSize(0, 0)
@@ -1710,6 +1843,7 @@ class SinglePlayerWindow(QWidget):
         self.mode_filter_combo.currentIndexChanged.connect(self._on_mode_filter_changed)
         self.player_filter_combo.currentIndexChanged.connect(self._on_player_filter_changed)
 
+        yield
         # ========== 右侧：配置 + 预览 ==========
         right_widget = QWidget()
         right_widget.setAttribute(Qt.WA_TranslucentBackground)
@@ -1894,6 +2028,7 @@ class SinglePlayerWindow(QWidget):
         for i in range(self.MAX_AI_COUNT):
             row_widgets = self._create_ai_row(i)
             self.ai_rows.append(row_widgets)
+            yield '正在准备玩家配置（%d/%d）…' % (i + 1, self.MAX_AI_COUNT)
 
         # 设置每列的伸缩比例（通过调整这些数字可以改变各列的宽度占比）
         # 默认示例：左侧玩家列较窄，国家列稍宽，其余列为默认
@@ -2116,6 +2251,7 @@ class SinglePlayerWindow(QWidget):
         config_group.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         right_layout.addWidget(config_group, 0)
 
+        yield
         # ------ 右下：地图预览 ------
         preview_group = QGroupBox("地图预览")
         self._preview_group = preview_group
@@ -2181,6 +2317,7 @@ class SinglePlayerWindow(QWidget):
         preview_group.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         preview_container.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
 
+        yield
         # ------ 右下角：开始游戏按钮 ------
         btn_layout = QHBoxLayout()
         btn_layout.setContentsMargins(0, 0, SINGLEPLAYER_ACTION_BUTTON_RIGHT_MARGIN, 0)
@@ -2254,6 +2391,7 @@ class SinglePlayerWindow(QWidget):
         right_layout.setStretch(1, 1)
         right_layout.setStretch(2, 0)
 
+        yield
         # ========== 组装左右布局 ==========
         splitter = QSplitter(Qt.Horizontal)
         splitter.addWidget(left_widget)
@@ -2294,32 +2432,35 @@ class SinglePlayerWindow(QWidget):
         # Configuration is the default page.
         self._root_stack.addWidget(self._configuration_scroll)  # index 0
 
-        # ====== Page 1: 随机设置页面 ======
-        self._random_settings = SinglePlayerSettings(
-            self.country_mapping, self._country_side_map,
-            self._country_id_to_name, self._max_country_id,
-            user_config=self._user_config,
-            parent=self,
-        )
-        self._random_settings.close_requested.connect(self._on_settings_close)
-        self._root_stack.addWidget(self._random_settings)  # index 1
-
-        # ====== Page 2: 存档读取页面 ======
-        from launcher_lib.ui.singleplayer_save_load import SaveLoadPage
-        self._save_load_page = SaveLoadPage()
-        self._save_load_page.back_requested.connect(self._on_save_load_back)
-        self._save_load_page.game_start_requested.connect(self.game_start_requested.emit)
-        self._root_stack.addWidget(self._save_load_page)  # index 2
+        yield
+        # Keep preferences available without constructing the hidden settings/save pages.
+        self._random_settings = read_random_settings(self._user_config, self.country_mapping)
+        self._random_settings_placeholder = QWidget(self._root_stack)
+        self._root_stack.addWidget(self._random_settings_placeholder)
+        self._save_load_page = None
+        self._save_load_placeholder = QWidget(self._root_stack)
+        self._root_stack.addWidget(self._save_load_placeholder)
         self._root_stack.setCurrentIndex(0)
         self._layout_timer = QTimer(self)
         self._layout_timer.setSingleShot(True)
         self._layout_timer.timeout.connect(self._layout_after_combo_change)
         for combo in self.participant_container.findChildren(QComboBox):
             combo.currentTextChanged.connect(lambda _text: self._layout_timer.start(0))
-        layout_singleplayer(self, self.size())
+
 
     def _show_save_load_page(self):
         """点击"载入储存游戏"按钮：切换到存档读取页面并刷新列表"""
+        if self._save_load_page is None:
+            from launcher_lib.ui.singleplayer_save_load import SaveLoadPage
+            page = self._save_load_page = SaveLoadPage()
+            page.back_requested.connect(self._on_save_load_back)
+            page.game_start_requested.connect(self.game_start_requested.emit)
+            self._root_stack.removeWidget(self._save_load_placeholder)
+            self._save_load_placeholder.deleteLater()
+            self._root_stack.insertWidget(2, page)
+            metrics = getattr(self, '_theme_metrics', None)
+            if metrics is not None:
+                page.apply_visual_metrics(metrics)
         self._root_stack.setCurrentIndex(2)
         host = self.window()
         back_btn = getattr(host, '_singleplayer_embed_back_btn', None)
@@ -2405,6 +2546,18 @@ class SinglePlayerWindow(QWidget):
 
     def _open_random_settings(self):
         """打开随机设置页面"""
+        if not isinstance(self._random_settings, SinglePlayerSettings):
+            page = self._random_settings = SinglePlayerSettings(
+                self.country_mapping, self._country_side_map,
+                self._country_id_to_name, self._max_country_id,
+                user_config=self._user_config, parent=self._root_stack)
+            page.close_requested.connect(self._on_settings_close)
+            self._root_stack.removeWidget(self._random_settings_placeholder)
+            self._random_settings_placeholder.deleteLater()
+            self._root_stack.insertWidget(1, page)
+            metrics = getattr(self, '_theme_metrics', None)
+            if metrics is not None:
+                page.apply_visual_metrics(metrics)
         self._root_stack.setCurrentIndex(1)
 
     def _create_ai_row(self, index):
@@ -2840,7 +2993,11 @@ class SinglePlayerWindow(QWidget):
             self._current_preview_pixmap = preview_pixmap
             self._rescale_current_preview()
         else:
-            self.map_preview_label.setText(f"暂无预览\n{map_name}")
+            self._current_preview_pixmap = None
+            self.map_preview_label.setPixmap(QPixmap())
+            pending = section_name in self._preview_pending
+            self.map_preview_label.setText(
+                ('正在加载地图预览…\n' if pending else '暂无预览\n') + str(map_name))
             self.map_preview_label.setStyleSheet(
                 "background-color: rgba(26, 26, 46, 0); border-radius: 4px; "
                 "color: #888; font-size: 14pt;")
@@ -2875,7 +3032,8 @@ class SinglePlayerWindow(QWidget):
             from launcher_lib.utils.basereader import MixReader
             readers = []
             loaded_paths = []
-            for mix_path in ('expandmd96.mix', 'expandmd94.mix'):
+            for filename in ('expandmd96.mix', 'expandmd94.mix'):
+                mix_path = os.path.join(getattr(self, 'realpath', os.getcwd()), filename)
                 if not os.path.exists(mix_path):
                     logging.warning(
                         f'[SinglePlayerWindow] {mix_path} 不存在: '
@@ -2946,39 +3104,51 @@ class SinglePlayerWindow(QWidget):
         return out_path
 
     def _get_map_preview(self, section_name):
-        """
-        从 expandmd96.mix 中读取地图文件，提取预览图并绘制位置标记。
-        使用公共模块 launcher_lib.utils.map_preview 实现。
-        返回 QPixmap，失败时返回 None。
-        """
-        # 检查缓存
         if section_name in self._preview_cache:
+            self._preview_cache.move_to_end(section_name)
             return self._preview_cache[section_name]
-
-        # 按需加载 expandmd96.mix
-        mix_maps = self._get_mix_maps()
-        if not mix_maps:
+        if section_name in self._preview_pending:
             return None
+        failures = getattr(self, '_preview_failures', set())
+        if section_name in failures:
+            return None
+        self._preview_pending.add(section_name)
+        context, lock = self._preview_data_context, self._preview_data_lock
 
-        # 使用公共模块获取带位置标记的预览图。部分地图的 PreviewPack
-        # 使用当前纯 Python 解压器无法处理的 LZO 变体，此时回退到已有
-        # CNCMaps 渲染器，确保资源存在时仍能显示缩略图。
-        pixmap = get_map_preview_with_positions(mix_maps, section_name)
-        if pixmap is None:
-            try:
-                rendered = self._render_full_map(section_name)
-                if rendered is not None and not rendered.isNull():
-                    pixmap = rendered.scaled(
-                        400, 300, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-            except Exception as exc:
-                logging.warning(
-                    f'[SinglePlayerWindow] 地图预览回退渲染失败 ({section_name}): {exc}')
-        if pixmap:
-            # LRU 淘汰：超过上限时移除最早插入的项
-            while len(self._preview_cache) >= self._preview_cache_maxlen:
-                self._preview_cache.popitem(last=False)
-            self._preview_cache[section_name] = pixmap
-        return pixmap
+        def load():
+            with lock:
+                readers = context._get_mix_maps()
+                if not readers:
+                    return None
+                image = get_map_preview_with_positions(readers, section_name, as_image=True)
+                if image is None:
+                    image = context._render_full_map(section_name, as_image=True)
+                    if image is not None:
+                        image = image.scaled(400, 300, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+                return image
+
+        def finished(image, error):
+            self._preview_pending.discard(section_name)
+            if image is not None and not image.isNull():
+                while len(self._preview_cache) >= self._preview_cache_maxlen:
+                    self._preview_cache.popitem(last=False)
+                self._preview_cache[section_name] = QPixmap.fromImage(image)
+            else:
+                if not hasattr(self, '_preview_failures'):
+                    self._preview_failures = set()
+                self._preview_failures.add(section_name)
+            row = self.map_list_widget.currentRow()
+            if 0 <= row < len(getattr(self, 'filtered_maps', [])):
+                selected = self.filtered_maps[row]
+                if selected.get('section') == section_name:
+                    pixmap = self._preview_cache.get(section_name)
+                    if pixmap is not None:
+                        self._current_preview_pixmap = pixmap
+                        self._rescale_current_preview()
+                    else:
+                        self.map_preview_label.setText('暂无预览\n' + selected.get('name', ''))
+        BackgroundAssets(self, load, finished, name='WAWSinglePlayerPreview')
+        return None
 
     def _color_icon_for_name(self, name):
             """Return a QIcon showing a small rectangular color swatch for the given color name.
@@ -3123,7 +3293,7 @@ class SinglePlayerWindow(QWidget):
                 pass
 
     
-    def _render_full_map(self, section_name):
+    def _render_full_map(self, section_name, as_image=False):
         """
         渲染完整的详细地图。
         优先尝试调用外部 CNCMaps.Renderer.exe 渲染器生成高质量渲染图；
@@ -3221,7 +3391,7 @@ class SinglePlayerWindow(QWidget):
                 result = subprocess.run(cmd, capture_output=True, timeout=60)
 
                 if os.path.exists(tmp_out):
-                    pixmap = QPixmap(tmp_out)
+                    pixmap = QImage(tmp_out) if as_image else QPixmap(tmp_out)
                     # 清理临时文件
                     try:
                         os.remove(tmp_map)
@@ -3242,7 +3412,7 @@ class SinglePlayerWindow(QWidget):
                         pass
 
         # 后备方案：基于 IsoMapPack5 生成简化地形色块渲染图
-        return self._render_terrain_map(map_data)
+        return self._render_terrain_map(map_data, as_image=as_image)
 
     # ================================================================
     # 颜色/位置 combo 填充 helper（消除 _recompute_uniques 中的重复代码）
@@ -3384,7 +3554,7 @@ class SinglePlayerWindow(QWidget):
 
         
 
-    def _render_terrain_map(self, map_data):
+    def _render_terrain_map(self, map_data, as_image=False):
         """
         基于 IsoMapPack5 地形数据生成简化的地形色块渲染图。
         解析地形 tile 数据，根据 tile 类型用不同颜色表示：
@@ -3489,8 +3659,7 @@ class SinglePlayerWindow(QWidget):
                 img.setPixel(screen_x, screen_y, color)
 
             # 缩放到合理的显示尺寸
-            pixmap = QPixmap.fromImage(img)
-            return pixmap
+            return img if as_image else QPixmap.fromImage(img)
 
         except Exception as e:
             logging.error(f'[SinglePlayerWindow] 地形渲染失败: {e}')

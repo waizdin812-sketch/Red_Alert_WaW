@@ -1,0 +1,157 @@
+import os
+import threading
+
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+
+import pytest
+from PyQt5 import QtCore, QtGui, QtWidgets
+
+from launcher_lib.core import game_mixin
+from launcher_lib.ui import singleplayer_window as sp
+from launcher_lib.ui.singleplayer_settings import SinglePlayerSettings, read_random_settings
+from launcher_lib.utils import map_preview
+
+
+@pytest.fixture
+def app():
+    return QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+
+def wait_until(predicate, timeout=5000):
+    loop = QtCore.QEventLoop()
+    timer = QtCore.QTimer()
+    timer.timeout.connect(lambda: loop.quit() if predicate() else None)
+    timer.start(5)
+    QtCore.QTimer.singleShot(timeout, loop.quit)
+    if not predicate():
+        loop.exec_()
+    assert predicate()
+
+
+def test_preview_image_preserves_rgb_with_unaligned_row_width(monkeypatch):
+    raw = bytes([255, 0, 0, 0, 255, 0, 0, 0, 255] * 2)
+    monkeypatch.setattr(map_preview, 'decode_format5', lambda *args: raw)
+    image = map_preview.build_preview_pixmap((3, 2), ['AA=='], as_image=True)
+    assert image.pixelColor(0, 0).getRgb()[:3] == (255, 0, 0)
+    assert image.pixelColor(1, 1).getRgb()[:3] == (0, 255, 0)
+    assert image.pixelColor(2, 1).getRgb()[:3] == (0, 0, 255)
+
+
+def test_deferred_page_builds_over_multiple_gui_turns_and_subpages_stay_lazy(app, monkeypatch):
+    monkeypatch.setattr(sp, 'load_mix_wav_bytes', lambda *args: {})
+    monkeypatch.setattr(sp, 'create_qt_sound_pools', lambda *args, **kwargs: ([[]], []))
+    monkeypatch.setattr(sp.SinglePlayerWindow, '_restore_saved_spawn_config', lambda self: None)
+    monkeypatch.setattr(sp.SinglePlayerWindow, '_get_mix_maps', lambda self: None)
+    window = sp.SinglePlayerWindow(deferred=True, resource_paths={})
+    assert not window._content_ready
+    assert not hasattr(window, 'map_list_widget')
+    ticks = []
+    timer = QtCore.QTimer()
+    timer.timeout.connect(lambda: ticks.append(1))
+    timer.start(1)
+    window.show()
+    wait_until(lambda: window._content_ready)
+    timer.stop()
+    assert len(ticks) >= 5
+    assert not isinstance(window._random_settings, QtWidgets.QWidget)
+    assert window._save_load_page is None
+    window._open_random_settings()
+    assert isinstance(window._random_settings, SinglePlayerSettings)
+    assert window._root_stack.currentIndex() == 1
+    assert window._root_stack.count() == 3
+    window._root_stack.setCurrentIndex(0)
+    window._show_save_load_page()
+    assert window._save_load_page is not None
+    assert window._root_stack.currentIndex() == 2
+    assert window._root_stack.count() == 3
+    window.close()
+
+
+def test_lazy_settings_preserve_saved_random_rules():
+    config = {'singleplayer_random_map_mode': '4',
+              'singleplayer_random_country_mode': 'custom',
+              'singleplayer_random_country_pool': ['a', 'missing']}
+    state = read_random_settings(config, {'a': {}})
+    assert state.map_random_mode == '4'
+    assert state.country_random_mode == 'custom'
+    assert state.country_random_custom_pool == ['a']
+
+
+def test_async_preview_reads_off_gui_and_stale_result_does_not_replace_selection(app, monkeypatch):
+    monkeypatch.setattr(sp, 'load_mix_wav_bytes', lambda *args: {})
+    monkeypatch.setattr(sp.SinglePlayerWindow, '_restore_saved_spawn_config', lambda self: None)
+    monkeypatch.setattr(sp.SinglePlayerWindow, '_get_mix_maps', lambda self: object())
+    monkeypatch.setattr(sp.SinglePlayerWindow, '_build_map_list', lambda self: [
+        {'name': 'A', 'section': 'a', 'gamemode': '', 'gamemodes': [], 'maxplayers': 8},
+        {'name': 'B', 'section': 'b', 'gamemode': '', 'gamemodes': [], 'maxplayers': 8}])
+    released = threading.Event()
+    calls = []
+
+    def load(reader, section, as_image=False):
+        assert as_image
+        assert QtCore.QThread.currentThread() != app.thread()
+        calls.append(section)
+        if section == 'a':
+            assert released.wait(2)
+        image = QtGui.QImage(4, 4, QtGui.QImage.Format_RGB32)
+        image.fill(QtGui.QColor('red' if section == 'a' else 'blue'))
+        return image
+
+    monkeypatch.setattr(sp, 'get_map_preview_with_positions', load)
+    window = sp.SinglePlayerWindow(deferred=True, resource_paths={})
+    window.show()
+    wait_until(lambda: window._content_ready)
+    window.map_list_widget.setCurrentRow(1)
+    # Several refreshes must share the same pending request.
+    window._get_map_preview('b')
+    window._get_map_preview('b')
+    QtCore.QTimer.singleShot(20, released.set)
+    wait_until(lambda: not window._preview_pending)
+    assert calls.count('a') == calls.count('b') == 1
+    assert window._current_preview_pixmap.toImage().pixelColor(0, 0).name() == '#0000ff'
+    window.close()
+
+
+def test_back_cancels_pending_launcher_open(app, monkeypatch):
+    class Launcher(game_mixin.GameMixin, QtWidgets.QWidget):
+        def sound_play(self):
+            pass
+
+    window = Launcher()
+    window.first_run, window.realpath = '0', 'D:/game'
+    window._singleplayer_window = None
+    window._main_stack = QtWidgets.QStackedWidget(window)
+    window._main_stack.addWidget(QtWidgets.QWidget())
+    window._singleplayer_embed_page = QtWidgets.QWidget()
+    window._singleplayer_embed_layout = QtWidgets.QVBoxLayout(window._singleplayer_embed_page)
+    window._main_stack.addWidget(window._singleplayer_embed_page)
+    window._create_singleplayer_window = lambda: pytest.fail('cancelled navigation resumed')
+    window._ensure_mix_data_ready = lambda: pytest.fail('UI must not synchronously load MIX')
+    window._mix_ready = window._mix_loading = False
+    loads = []
+
+    def load_mix():
+        loads.append(True)
+        window._mix_loading = True
+
+    window._start_deferred_mix_loading = load_mix
+    window.start_singleplayer()
+    assert window._main_stack.currentIndex() == 1
+    window._finish_singleplayer_open()
+    assert loads == [True]
+    window._exit_embedded_singleplayer()
+    done = []
+    QtCore.QTimer.singleShot(80, lambda: done.append(True))
+    wait_until(lambda: bool(done))
+    assert window._main_stack.currentIndex() == 0
+    window._mix_ready = True
+    window.get_player_id = lambda: None
+
+    def fail_build():
+        raise RuntimeError('broken content')
+
+    window._create_singleplayer_window = fail_build
+    window.start_singleplayer()
+    wait_until(lambda: not window._pending_singleplayer_open)
+    assert '加载失败' in window._singleplayer_loading_label.text()
+    window.close()
