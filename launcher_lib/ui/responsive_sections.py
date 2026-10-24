@@ -5,8 +5,9 @@ from launcher_lib.core.performance_diagnostics import slow_stage
 
 
 class ResponsiveSections(QtWidgets.QWidget):
-    def __init__(self, orientation, titles, parent=None):
+    def __init__(self, orientation, titles, parent=None, defer_layout=False):
         super().__init__(parent)
+        self._construction_pending = defer_layout
         self._titles = titles
         self._panes = []
         self._changing = False
@@ -28,6 +29,10 @@ class ResponsiveSections(QtWidgets.QWidget):
 
     def sizeHint(self):
         return self.minimumSizeHint()
+
+    def finish_construction(self):
+        self._construction_pending = False
+        self.updateGeometry()
 
     def _remember_tab(self, index):
         if not self._changing and index >= 0:
@@ -80,6 +85,8 @@ class ResponsiveSections(QtWidgets.QWidget):
         self.setHandleWidth(max(1, metrics.scaled_spacing(4)))
 
     def _minimums(self):
+        if self._construction_pending:
+            return [QtCore.QSize(0, 0) for _pane in self._panes]
         minima = []
         for pane in self._panes:
             hint = pane.minimumSizeHint().expandedTo(pane.minimumSize())
@@ -94,7 +101,7 @@ class ResponsiveSections(QtWidgets.QWidget):
 
     @slow_stage('launcher.responsive_reflow')
     def reflow(self):
-        if self._changing or len(self._panes) < 2:
+        if self._construction_pending or self._changing or len(self._panes) < 2:
             return
         horizontal = self.orientation() == QtCore.Qt.Horizontal
         minima = [m.width() if horizontal else m.height() for m in self._minimums()]

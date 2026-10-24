@@ -400,70 +400,34 @@ class KanbanniangStyle(QDialog):
             return
         window._kbn_switching = True
 
-        # ---- 切换期间先停动画定时器，避免 change_kbn_image 边读边写 _pixmap_cache 踩空 ----
-        timer_was_running = False
-        try:
-            if hasattr(window, 'kbn_timer') and window.kbn_timer.isActive():
-                window.kbn_timer.stop()
-                timer_was_running = True
-        except Exception:
-            pass
+        selection = window.kbn_temp_selected.copy()
 
-        try:
-            # 获取新看板娘的类型和ID
-            kbn_type = window.kbn_temp_selected[0]
-            number = window.kbn_temp_selected[1]
-            heroname = window.kbn_temp_selected[2]
-
-            # 确保新选中的看板娘动画帧已加载（懒加载保护）
-            window._ensure_kbn_loaded(kbn_type, heroname, number)
-
-            # 修改看板娘
-            window.kbn_path = window.kbn_image_paths[kbn_type][heroname][number][0]
-            window.kbn_total_frames = len(window.kbn_image_paths[kbn_type][heroname][number])
-            h, w, ch = window.kbn_path.shape
-            image = QtGui.QImage(window.kbn_path.data, w, h, ch*w, QtGui.QImage.Format_RGBA8888).copy()
-            pixmap = QtGui.QPixmap.fromImage(image)
-
-            if not pixmap.isNull():
-                width = pixmap.width()
-                height = pixmap.height()
-                window.kbn_width = window.kbn_height * width / height
-            if window.kbn_windowset:
-                window.kbny = window.size().height() - window.kbn_height
-            else:
-                window.kbny = window.available_height - window.kbn_height
-            window.kbn_label.setPixmap(pixmap)
-            window.kbn_label.setGeometry(window.kbnx, window.kbny, window.kbn_width, window.kbn_height)
-
-            # 记录变量
-            window.kbn_selected = window.kbn_temp_selected.copy()
-
-            # 重建 QPixmap 缓存（切换了看板娘动画）
-            window._build_pixmap_cache()
-            # 切换完成后把播放索引归零，避免用旧索引访问新缓存时越界
-            window.current_kbn_index = 0
-
-            # 关闭窗口
-            self._leave_selector()
-            window.kbn_frame.hide()
-
-            # 更新本地数据（通过统一配置）
-            window.user_config.set_kbn_selected(kbn_type, number, heroname)
-            window.user_config.save()
-        finally:
-            # ---- 无论是否异常，都要恢复 timer 和释放锁 ----
+        def finished(success):
             try:
-                if timer_was_running and hasattr(window, 'kbn_timer'):
-                    window.kbn_timer.start(160)
-            except Exception:
-                pass
+                if success:
+                    self._leave_selector()
+                    window.kbn_frame.hide()
+                    window.user_config.set_kbn_selected(
+                        selection[0], selection[1], selection[2])
+                    window.user_config.save()
+            finally:
+                window._kbn_switching = False
+
+        # Continue displaying the old animation while the new one decodes.
+        try:
+            window._request_kbn_animation(selection, finished)
+        except Exception:
             window._kbn_switching = False
+            raise
 
     # =========================
     # Cancel
     # =========================
     def no_function(self):
+        if getattr(window, '_kbn_switching', False):
+            window._kbn_load_generation += 1
+            window._kbn_frames_loading = False
+            window._kbn_switching = False
         window.kbn_frame.hide()
         self._leave_selector()
         window.kbn_temp_selected = window.kbn_selected.copy()

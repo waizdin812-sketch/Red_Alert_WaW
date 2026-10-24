@@ -462,14 +462,17 @@ class PingWidget(QLabel):
 
 class RoomBackgroundPage(QWidget):
     """Room-page surface that paints the shared skirmish background behind widgets."""
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, background_image=None):
         super().__init__(parent)
         # Do not inherit the launcher's window-color fill.  paintEvent below
         # paints this full surface with the stock multiplayer-room SHP.
         self.setAutoFillBackground(False)
         self.setAttribute(Qt.WA_OpaquePaintEvent)
-        image_path = get_multiplayer_room_background_path()
-        self._background_pixmap = QPixmap(image_path) if image_path else QPixmap()
+        if background_image is not None:
+            self._background_pixmap = QPixmap.fromImage(background_image)
+        else:
+            image_path = get_multiplayer_room_background_path()
+            self._background_pixmap = QPixmap(image_path) if image_path else QPixmap()
 
     def paint_shared_background(self, painter, top_offset=0, canvas_size=None):
         """Draw the room background using the embedded page's shared coordinates."""
@@ -660,7 +663,7 @@ class MultiPlayerWindow(QWidget):
 
     def __init__(self, parent=None, map_value=None, csf_value=None,
                  country_mapping=None, mix_lang=None, mix99=None, player_name='', display_name='',
-                 n2n_ip=None, mix_localmd=None):
+                 n2n_ip=None, mix_localmd=None, resource_paths=None):
         super().__init__(parent)
         # Keep all game artifacts relative to the launcher installation, not
         # the shell's current directory. Embedded windows do not inherit a
@@ -676,22 +679,27 @@ class MultiPlayerWindow(QWidget):
         self.mix_lang = mix_lang
         self.mix99 = mix99
         self.mix_localmd = mix_localmd
+        self._room_background_image = (resource_paths.get('_room_background_image')
+                                       if resource_paths is not None else None)
+        # The launcher supplies predecoded PNG paths. Standalone callers can
+        # still use the legacy reader API; an empty dict means fallback styles.
+        image_path = (resource_paths.get if resource_paths is not None else
+                      lambda name: get_mix_image_path(self.mix_localmd, name))
         self._room_combo_style = get_skirmish_combo_style(
-            get_mix_image_path(self.mix_localmd, MIX_UI_COMBO_ARROW_PCX))
+            image_path(MIX_UI_COMBO_ARROW_PCX))
         # 国家列 combo 专属样式：下拉列表每项上下内边距由 config 控制，
         # 使其下拉列表比其它列更紧凑（模板默认 4px，config 默认 1px）。
         self._room_country_combo_style = self._room_combo_style + (
             '\nQComboBox QAbstractItemView::item { padding: %dpx 8px; min-height: 0px; }'
             % launcher_config.MULTIPLAYER_ROOM_COUNTRY_COMBO_ITEM_PADDING)
         self._checkbox_style = get_skirmish_checkbox_style(
-            get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CHECKED_PCX),
-            get_mix_image_path(self.mix_localmd, MIX_UI_CHECKBOX_CLEAR_PCX)).replace(
+            image_path(MIX_UI_CHECKBOX_CHECKED_PCX),
+            image_path(MIX_UI_CHECKBOX_CLEAR_PCX)).replace(
                 'font-size: 13pt',
                 'font-size: %.6fpt' % launcher_config.MULTIPLAYER_ROOM_OPTION_CHECK_FONT_SIZE)
         self._slider_style = get_skirmish_slider_style(
-            get_mix_image_path(self.mix_localmd, MIX_UI_SLIDER_GRIP_PCX))
-        self._track_value_background_path = get_mix_image_path(
-            self.mix_localmd, MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX)
+            image_path(MIX_UI_SLIDER_GRIP_PCX))
+        self._track_value_background_path = image_path(MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX)
         self._track_value_style = get_skirmish_track_value_style(
             self._track_value_background_path)
         self.player_name = player_name or '玩家'
@@ -854,6 +862,8 @@ class MultiPlayerWindow(QWidget):
     def apply_visual_metrics(self, metrics):
         """Apply shared baseline metrics to both multiplayer page surfaces."""
         self._theme_metrics = metrics
+        if getattr(self, '_room_build_steps', None) is not None:
+            return  # Apply the latest metrics once all room controls exist.
         for button in (getattr(self, '_btn_create_room', None),
                        getattr(self, '_btn_refresh', None),
                        getattr(self, '_btn_join_room', None),
@@ -1004,7 +1014,8 @@ class MultiPlayerWindow(QWidget):
                 self._player_grid.minimumSize().width() + metrics.scaled_spacing(16))
             for sections in room_page.findChildren(ResponsiveSections):
                 sections.apply_visual_metrics(metrics)
-                sections.reflow()
+                if room_page.isVisible():
+                    sections.reflow()
             # “选择地图”与“玩家与AI配置”标题字号由 config 控制，
             # 其余房间内 label 仍统一按 10pt 基准缩放。
             title_labels = (
@@ -1271,11 +1282,17 @@ class MultiPlayerWindow(QWidget):
 
     def relayout_for_size(self, size):
         """Keep stacked pages expanding after host layout changes."""
+        if getattr(self, '_room_build_steps', None) is not None:
+            return
         for page in (getattr(self, '_lobby_page', None),
                      getattr(self, '_room_page', None)):
             if page is not None:
                 page.setMinimumSize(0, 0)
                 page.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        room_page = getattr(self, '_room_page', None)
+        if room_page is None or not room_page.isVisible():
+            return  # Hidden room geometry is not the lobby's layout work.
+        metrics = getattr(self, '_theme_metrics', None)
         room_splitter = getattr(self, '_room_splitter', None)
         if room_splitter is not None:
             room_splitter.reflow()
@@ -1334,9 +1351,9 @@ class MultiPlayerWindow(QWidget):
                          else QBoxLayout.TopToBottom)
             if sliders_layout.direction() != direction:
                 sliders_layout.setDirection(direction)
+            padding = launcher_config.MULTIPLAYER_ROOM_SLIDERS_RIGHT_PADDING
             sliders_layout.setContentsMargins(
-                0, 0, metrics.scaled_spacing(
-                    launcher_config.MULTIPLAYER_ROOM_SLIDERS_RIGHT_PADDING), 0)
+                0, 0, metrics.scaled_spacing(padding) if metrics is not None else padding, 0)
         observer_layout = getattr(self, '_room_observer_layout', None)
         if observer_layout is not None:
             # 观察者行右边界相对玩家表格右边界内缩的间距由 config 控制
@@ -1550,8 +1567,13 @@ class MultiPlayerWindow(QWidget):
     def _ensure_room_page(self):
         if self._room_page is not None:
             return self._room_page
+        if getattr(self, '_room_build_steps', None) is not None:
+            raise RuntimeError('Room preparation is still in progress')
         started_at = time.perf_counter()
         page = self._create_room_page()
+        return self._attach_room_page(page, started_at)
+
+    def _attach_room_page(self, page, started_at):
         page.setProperty('responsivePageManaged', True)
         self._stacked.addWidget(page)
         self._room_page = page
@@ -1562,6 +1584,73 @@ class MultiPlayerWindow(QWidget):
                      (time.perf_counter() - started_at) * 1000,
                      len(page.findChildren(QWidget)))
         return page
+
+    def prepare_room_page(self, callback=None):
+        """After lobby entry, build hidden controls one short stage per tick."""
+        if self._room_page is not None:
+            if callback:
+                QTimer.singleShot(0, callback)
+            return
+        if callback is not None:
+            if getattr(self, '_room_ready_action', None) is not None:
+                return
+            self._room_ready_action = callback
+            self._btn_create_room.setEnabled(False)
+            self._btn_join_room.setEnabled(False)
+            self._lobby_status.setText('正在准备房间界面，请稍候…')
+        if getattr(self, '_room_build_steps', None) is not None:
+            return
+        self._room_build_started_at = time.perf_counter()
+        self._room_build_steps = self._iter_room_page_build()
+        self._room_build_timer = QTimer(self)
+        self._room_build_timer.setInterval(8)
+        self._room_build_timer.timeout.connect(self._advance_room_build)
+        self._room_build_timer.start()
+
+    def _advance_room_build(self):
+        started_at = time.perf_counter()
+        try:
+            try:
+                next(self._room_build_steps)
+            except StopIteration as result:
+                self._room_build_timer.stop()
+                self._room_build_steps = None
+                self._attach_room_page(result.value, self._room_build_started_at)
+                self._room_build_page = None
+                action = getattr(self, '_room_ready_action', None)
+                self._room_ready_action = None
+                if action:
+                    self._set_lobby_connection_state(self._lobby_connected)
+                    QTimer.singleShot(0, action)
+        except Exception:
+            self._room_build_timer.stop()
+            steps = self._room_build_steps
+            self._room_build_steps = None
+            if steps is not None:
+                steps.close()
+            page = getattr(self, '_room_build_page', None)
+            if page is not None:
+                self._stacked.removeWidget(page)
+                page.deleteLater()
+            self._room_page = self._room_build_page = None
+            self._room_ready_action = None
+            self._set_lobby_connection_state(self._lobby_connected)
+            self._lobby_status.setText('房间界面准备失败，请重试')
+            logging.exception('[MultiPlayerWindow] 房间界面分阶段准备失败')
+        finally:
+            elapsed = (time.perf_counter() - started_at) * 1000
+            logging.info('[performance] stage=multiplayer.room_build_slice elapsed=%.1fms', elapsed)
+
+    def _resume_room_action(self, action, host_ip=None):
+        # A disconnect, navigation or selection change during preparation must
+        # not create/join a room after the user has moved on.
+        if not self._lobby_connected or not self._lobby_page.isVisible():
+            return
+        if host_ip is not None:
+            item = self._room_list_widget.currentItem()
+            if item is None or item.data(Qt.UserRole) != host_ip:
+                return
+        action()
 
     def _show_room_page(self):
         self._ensure_room_page()
@@ -1936,14 +2025,24 @@ class MultiPlayerWindow(QWidget):
             player_list.addItem(item)
 
     def _create_room_page(self):
+        steps = self._iter_room_page_build()
+        while True:
+            try:
+                next(steps)
+            except StopIteration as result:
+                return result.value
+
+    def _iter_room_page_build(self):
         """创建房间页面（复用 SinglePlayerWindow 的布局风格）"""
-        page = RoomBackgroundPage()
+        page = RoomBackgroundPage(self._stacked, background_image=self._room_background_image)
+        page.hide()
+        self._room_build_page = page
         main_layout = QHBoxLayout(page)
         main_layout.setContentsMargins(10, 0, 10, 10)
         main_layout.setSpacing(10)
 
         # ========== 左侧：地图选择 ==========
-        left_widget = QWidget()
+        left_widget = QWidget(page)
         left_widget.setStyleSheet("background: transparent;")
         left_layout = QVBoxLayout(left_widget)
         left_layout.setContentsMargins(
@@ -1956,7 +2055,7 @@ class MultiPlayerWindow(QWidget):
         left_layout.addWidget(map_label)
 
         # 游戏模式筛选
-        mode_row = QWidget()
+        mode_row = QWidget(page)
         mode_row.setStyleSheet("background: transparent;")
         mode_row_layout = QHBoxLayout(mode_row)
         mode_row_layout.setContentsMargins(0, 0, 0, 0)
@@ -1978,7 +2077,7 @@ class MultiPlayerWindow(QWidget):
         left_layout.addWidget(mode_row)
 
         # 人数筛选
-        player_row = QWidget()
+        player_row = QWidget(page)
         player_row.setStyleSheet("background: transparent;")
         player_row_layout = QHBoxLayout(player_row)
         player_row_layout.setContentsMargins(0, 0, 0, 0)
@@ -2040,7 +2139,7 @@ class MultiPlayerWindow(QWidget):
 
         # Keep map/filter controls and chat in independent vertical panes so
         # the chat editor can never consume the map list's geometry.
-        map_widget = QWidget()
+        map_widget = QWidget(page)
         map_widget.setStyleSheet("background: transparent;")
         map_layout = QVBoxLayout(map_widget)
         map_layout.setContentsMargins(0, 0, 0, 0)
@@ -2052,7 +2151,7 @@ class MultiPlayerWindow(QWidget):
                 map_layout.addWidget(item.widget(), stretch=stretch)
             elif item.layout() is not None:
                 map_layout.addLayout(item.layout(), stretch=0)
-        left_splitter = ResponsiveSections(Qt.Vertical, ['地图', '聊天'])
+        left_splitter = ResponsiveSections(Qt.Vertical, ['地图', '聊天'], parent=page, defer_layout=True)
         left_splitter.addWidget(map_widget)
         left_splitter.addWidget(chat_group)
         map_ratio = self._room_left_map_ratio()
@@ -2065,8 +2164,10 @@ class MultiPlayerWindow(QWidget):
         left_splitter.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         left_layout.addWidget(left_splitter, stretch=1)
 
+        yield
+
         # ========== 右侧：配置 + 玩家列表 + 地图预览 ==========
-        right_widget = QWidget()
+        right_widget = QWidget(page)
         right_widget.setStyleSheet("background: transparent;")
         right_layout = QVBoxLayout(right_widget)
         right_layout.setContentsMargins(
@@ -2103,7 +2204,7 @@ class MultiPlayerWindow(QWidget):
         config_layout.setSizeConstraint(QLayout.SetNoConstraint)
         config_layout.setContentsMargins(0, 0, 0, 0)
         config_layout.setSpacing(0)
-        config_header_widget = QWidget()
+        config_header_widget = QWidget(page)
         self._room_config_header_widget = config_header_widget
         config_header_widget.setStyleSheet("background: transparent;")
         config_header = QHBoxLayout(config_header_widget)
@@ -2119,7 +2220,7 @@ class MultiPlayerWindow(QWidget):
         config_layout.addWidget(config_header_widget)
 
         # 玩家表格（使用 QGridLayout）
-        self._player_grid_container = QWidget()
+        self._player_grid_container = QWidget(page)
         self._player_grid_container.setStyleSheet("background: transparent;")
         # 外层垂直布局：玩家表格在上、观察者行在下，使观察者行的 label 与玩家表格
         # （国家配置 combo 所在区域）同宽，并与右侧“游戏选项”模块并列（与单人一致）。
@@ -2149,7 +2250,7 @@ class MultiPlayerWindow(QWidget):
         # 延迟列 PingWidget 列表（字号由 config 控制，经 apply_ping_metrics 缩放）
         self._room_ping_widgets = []
         # 一次性创建所有固定行（8行统一槽位），后续只更新值，不重建
-        self._init_player_grid_rows()
+        yield from self._iter_player_grid_rows()
 
         self._ping_timer = QTimer(self)
         self._ping_timer.setInterval(MULTIPLAYER_PING_INTERVAL_MS)
@@ -2172,7 +2273,7 @@ class MultiPlayerWindow(QWidget):
             pass
 
         # 右侧复选框列（与单人游戏一致）
-        checks_widget = QWidget()
+        checks_widget = QWidget(page)
         checks_widget.setStyleSheet("background: transparent;")
         checks_layout = QVBoxLayout(checks_widget)
         checks_layout.setContentsMargins(6, 0, 6, 4)
@@ -2195,12 +2296,13 @@ class MultiPlayerWindow(QWidget):
         checks_layout.addStretch()
 
         # 上半部分：左侧玩家表格 + 右侧复选框（水平并排，与单人一致）
-        horiz_widget = QWidget()
+        horiz_widget = QWidget(page)
         horiz_widget.setStyleSheet("background: transparent;")
         horiz_layout = QHBoxLayout(horiz_widget)
         horiz_layout.setContentsMargins(0, 0, 0, 0)
         horiz_layout.setSpacing(8)
-        self._room_player_sections = ResponsiveSections(Qt.Horizontal, ['玩家', '游戏选项'])
+        self._room_player_sections = ResponsiveSections(Qt.Horizontal, ['玩家', '游戏选项'], parent=page, defer_layout=True)
+        yield
         self._room_player_sections.addWidget(self._player_grid_container)
         self._room_player_sections.addWidget(checks_widget)
         self._room_player_sections.setStretchFactor(0, 3)
@@ -2210,11 +2312,12 @@ class MultiPlayerWindow(QWidget):
         self._player_area_layout = horiz_layout
         self._room_checks_widget = checks_widget
         self._sync_player_area_height()
+        yield
         config_layout.addWidget(horiz_widget)
 
         # Keep a visible separation between the country/player table and the
         # observer row while leaving the header spacing unchanged.
-        observer_row = QWidget()
+        observer_row = QWidget(page)
         self._room_observer_row = observer_row
         observer_row.setStyleSheet("background: transparent;")
         observer_layout = QHBoxLayout(observer_row)
@@ -2230,7 +2333,7 @@ class MultiPlayerWindow(QWidget):
         observer_title = QLabel('观察者:')
         observer_title.setStyleSheet(f'color: {LAUNCHER_LABEL_COLOR};')
         observer_title.setFont(QFont(LAUNCHER_LABEL_FONT, 11))
-        self._observer_names_label = QWidget()
+        self._observer_names_label = QWidget(page)
         self._observer_names_label.setObjectName('observerStatusContainer')
         self._observer_names_label.setStyleSheet(
             'QWidget#observerStatusContainer { border: 2px solid #FFFFFF; border-radius: 4px; }')
@@ -2252,7 +2355,7 @@ class MultiPlayerWindow(QWidget):
         config_layout.addSpacing(10)
 
         # 下半部分：三个 slider 同一行（与单人游戏一致）
-        sliders_row = QWidget()
+        sliders_row = QWidget(page)
         self._room_sliders_widget = sliders_row
         sliders_row.setStyleSheet("background: transparent;")
         sliders_row_layout = QHBoxLayout(sliders_row)
@@ -2269,7 +2372,7 @@ class MultiPlayerWindow(QWidget):
             lbl.setStyleSheet(f'color: {LAUNCHER_LABEL_COLOR};')
             lbl.setFont(QFont(LAUNCHER_LABEL_FONT, 11))
 
-            slider_box = QWidget()
+            slider_box = QWidget(page)
             slider_box.setStyleSheet(SLIDER_BOX_STYLE)
             slider_box_layout = QHBoxLayout(slider_box)
             slider_box_layout.setContentsMargins(6, 0, 6, 0)
@@ -2300,7 +2403,7 @@ class MultiPlayerWindow(QWidget):
             slider.valueChanged.connect(_on_change)
             slider.clicked.connect(lambda: self._play_sound(4))
 
-            item = QWidget()
+            item = QWidget(page)
             item_layout = QHBoxLayout(item)
             item_layout.setContentsMargins(0, 0, 0, 0)
             item_layout.setSpacing(0)
@@ -2329,6 +2432,8 @@ class MultiPlayerWindow(QWidget):
 
         config_layout.addWidget(sliders_row)
 
+        yield
+
         # ------ 地图预览（独占右下角）------
         preview_group = QGroupBox("地图预览")
         preview_group.setFont(QFont(LAUNCHER_LABEL_FONT, 12, QFont.Bold))
@@ -2337,7 +2442,7 @@ class MultiPlayerWindow(QWidget):
         preview_layout.setContentsMargins(5, 5, 5, 5)
 
         # 用 QWidget 容器叠加 hint label 在地图左上角（不占额外行高）
-        room_preview_container = QWidget()
+        room_preview_container = QWidget(page)
         room_preview_container.setStyleSheet("background: transparent;")
         room_preview_container_layout = QVBoxLayout(room_preview_container)
         room_preview_container_layout.setContentsMargins(0, 0, 0, 0)
@@ -2368,7 +2473,8 @@ class MultiPlayerWindow(QWidget):
         config_scroll.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self._room_config_scroll = config_scroll
 
-        right_splitter = ResponsiveSections(Qt.Vertical, ['房间配置', '地图预览'])
+        right_splitter = ResponsiveSections(Qt.Vertical, ['房间配置', '地图预览'], parent=page, defer_layout=True)
+        yield
         right_splitter.addWidget(config_scroll)
         right_splitter.addWidget(preview_group)
         right_splitter.setStretchFactor(0, 1)
@@ -2378,6 +2484,8 @@ class MultiPlayerWindow(QWidget):
         self._room_right_splitter = right_splitter
         right_splitter.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         right_layout.addWidget(right_splitter, stretch=1)
+
+        yield
 
         # ------ 底部按钮栏 ------
         bottom_row = QHBoxLayout()
@@ -2424,19 +2532,26 @@ class MultiPlayerWindow(QWidget):
 
         right_layout.addLayout(bottom_row)
 
+        yield
+
         # 使用 QSplitter 分割左右
-        splitter = ResponsiveSections(Qt.Horizontal, ['地图与聊天', '玩家与设置'])
+        splitter = ResponsiveSections(Qt.Horizontal, ['地图与聊天', '玩家与设置'], parent=page, defer_layout=True)
+        splitter.setStyleSheet("QSplitter::handle { background-color: #440000; width: 2px; }")
         splitter._selected = 1
         splitter.addWidget(left_widget)
+        yield
         splitter.addWidget(right_widget)
         splitter.setStretchFactor(0, max(1, int(round(self._room_left_width_ratio() * 100))))
         splitter.setStretchFactor(
             1, max(1, int(round((1 - self._room_left_width_ratio()) * 100))))
         self._room_splitter = splitter
         left_widget.setMinimumWidth(0)
-        splitter.setStyleSheet("QSplitter::handle { background-color: #440000; width: 2px; }")
         main_layout.addWidget(splitter)
 
+        yield
+        for sections in page.findChildren(ResponsiveSections):
+            sections.finish_construction()
+            yield
         return page
 
     # ============================================================
@@ -2618,6 +2733,12 @@ class MultiPlayerWindow(QWidget):
             else:
                 _msg_information(self, "提示", "您当前已在房间中，不能创建新房间。")
             return
+        if self._room_page is None:
+            if not self._room_name_input.text().strip():
+                _msg_warning(self, '提示', '请输入房间名称')
+                return
+            self.prepare_room_page(lambda: self._resume_room_action(self._on_create_room))
+            return
         parent = self.parent()
         selected_adapter = getattr(parent, '_edge_adapter_name', None) if parent else None
         if selected_adapter:
@@ -2774,6 +2895,10 @@ class MultiPlayerWindow(QWidget):
             return
         if room_state == 'full':
             _msg_information(self, "提示", "该房间已满，无法加入")
+            return
+
+        if self._room_page is None:
+            self.prepare_room_page(lambda: self._resume_room_action(self._on_join_room, host_ip))
             return
 
         room_password = ''
@@ -4048,6 +4173,10 @@ class MultiPlayerWindow(QWidget):
     MAX_SLOT_COUNT = 8  # 统一槽位数（最多8人图）
 
     def _init_player_grid_rows(self):
+        for _step in self._iter_player_grid_rows():
+            pass
+
+    def _iter_player_grid_rows(self):
         """一次性创建所有固定行（8行统一槽位），每行可为空/真人/AI，后续只更新值，不重建控件。"""
         _p = self._player_grid_container
 
@@ -4184,6 +4313,7 @@ class MultiPlayerWindow(QWidget):
                     w.hide()
 
             self._slot_rows.append(widgets)
+            yield
 
     def _sync_player_area_height(self):
         """Match the player-area container to its visible post-polish content."""
@@ -4801,20 +4931,21 @@ class MultiPlayerWindow(QWidget):
             except Exception:
                 pass
 
+            cache = getattr(self, '_country_combo_flag_cache', None)
+            if cache is None:
+                cache = self._country_combo_flag_cache = {}
             for i, name in enumerate(self.country_list):
-                try:
-                    img_path = os.path.join('image', 'flag', f"{name}_large.png")
-                    if os.path.exists(img_path):
-                        model.setData(model.index(i, 0), img_path, Qt.UserRole + 1)
-                        try:
-                            pm = QPixmap(img_path)
-                            if not pm.isNull():
-                                pm = pm.scaled(icon_size, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-                                combo.setItemIcon(i, QIcon(pm))
-                        except Exception:
-                            pass
-                except Exception:
-                    continue
+                if name not in cache:
+                    path = os.path.join(self.realpath, 'image', 'flag', f'{name}_large.png')
+                    pixmap = QPixmap(path) if os.path.isfile(path) else QPixmap()
+                    icon = (QIcon(pixmap.scaled(icon_size, Qt.KeepAspectRatio,
+                                               Qt.SmoothTransformation))
+                            if not pixmap.isNull() else None)
+                    cache[name] = (path, icon)
+                path, icon = cache[name]
+                if icon is not None:
+                    model.setData(model.index(i, 0), path, Qt.UserRole + 1)
+                    combo.setItemIcon(i, icon)
         except Exception as e:
             logging.warning(f'[MultiPlayerWindow] 设置国旗图标失败: {e}')
 

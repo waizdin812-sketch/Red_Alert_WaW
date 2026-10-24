@@ -272,14 +272,45 @@ class GameMixin:
         log_info('[performance] stage=multiplayer.first_mount elapsed=%.1fms' %
                  (elapsed * 1000), force=True)
 
+    def _prepare_multiplayer_assets(self):
+        """Worker-only preparation; no QWidget or QPixmap is created here."""
+        from launcher_lib.utils.mix_resources import (
+            get_mix_image_path, get_multiplayer_room_background_path,
+        )
+        from launcher_lib.core.config import (
+            MIX_UI_COMBO_ARROW_PCX, MIX_UI_CHECKBOX_CHECKED_PCX,
+            MIX_UI_CHECKBOX_CLEAR_PCX, MIX_UI_SLIDER_GRIP_PCX,
+            MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX,
+        )
+        started_at = time.perf_counter()
+        # This property may read ra2.mix/cache.mix. Resolve it in this worker
+        # too, before the GUI completion callback injects the palette.
+        _ = self.cameo_pal
+        from launcher_lib.ui.multiplayer_window import MultiPlayerWindow
+        reader = self.mix_localmd
+        self._multiplayer_resource_paths = {
+            name: get_mix_image_path(reader, name) for name in (
+                MIX_UI_COMBO_ARROW_PCX, MIX_UI_CHECKBOX_CHECKED_PCX,
+                MIX_UI_CHECKBOX_CLEAR_PCX, MIX_UI_SLIDER_GRIP_PCX,
+                MIX_UI_DIFFICULTY_SLIDER_GRIP_PCX,
+            )
+        }
+        # Room background SHP extraction and PNG decoding are also data work.
+        from PyQt5.QtGui import QImage
+        path = get_multiplayer_room_background_path()
+        self._multiplayer_resource_paths['_room_background_image'] = (
+            QImage(path) if path else QImage())
+        log_info('[performance] stage=multiplayer.assets_worker elapsed=%.1fms' %
+                 ((time.perf_counter() - started_at) * 1000), force=True)
+
     def _schedule_multiplayer_warmup(self):
-        """Prepare the expensive lobby UI in small UI-thread slices after startup."""
+        """Build just the lobby as soon as its background data is ready."""
         if (getattr(self, '_multiplayer_window', None) is not None
                 or getattr(self, '_multiplayer_warmup_scheduled', False)
                 or getattr(self, 'first_run', '0') == '1'):
             return
         self._multiplayer_warmup_scheduled = True
-        QtCore.QTimer.singleShot(1500, self._warmup_multiplayer_window)
+        QtCore.QTimer.singleShot(0, self._warmup_multiplayer_window)
 
     def _warmup_multiplayer_window(self):
         if getattr(self, '_multiplayer_window', None) is not None:
@@ -316,7 +347,9 @@ class GameMixin:
             country_mapping=self.country_mapping,
             mix_lang=self.mix_lang,
             mix99=self.mix99,
-            mix_localmd=self.mix_localmd,
+            # Never trigger a lazy archive read from this GUI callback.
+            mix_localmd=getattr(self, '_mix_localmd', None),
+            resource_paths=getattr(self, '_multiplayer_resource_paths', {}),
             player_name=getattr(self, 'player_id', '') or '玩家',
             display_name=self.user_config.get('display_name', ''),
             n2n_ip=n2n_ip,
@@ -533,6 +566,7 @@ class GameMixin:
         self._embedded_multiplayer = True
         self._main_stack.setCurrentIndex(0)
         self.ui.tabWidget.setCurrentIndex(3)
+        mp.prepare_room_page()
 
     def _embed_multiplayer_room(self):
         mp = self._multiplayer_window
@@ -573,8 +607,14 @@ class GameMixin:
         return dispatcher
 
     def _show_multiplayer_lobby(self):
+        if not getattr(self, '_multiplayer_lobby_attached', False):
+            self._embed_multiplayer_lobby()
+            return
         self._main_stack.setCurrentIndex(0)
         self.ui.tabWidget.setCurrentIndex(3)
+        mp = getattr(self, '_multiplayer_window', None)
+        if mp is not None:
+            mp.prepare_room_page()
 
     def _on_multiplayer_network_connected(self):
         """Refresh an already-open lobby when the async n2n link succeeds."""

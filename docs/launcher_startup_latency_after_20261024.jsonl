@@ -1,0 +1,32 @@
+{"stage": "_start_homepage_playback", "ms": 29.92, "thread": "MainThread"}
+{"stage": "_prepare_multiplayer_assets", "ms": 285.62, "thread": "MixDataLoader"}
+{"stage": "_init_kanbanniang", "ms": 17.03, "thread": "MainThread"}
+{"stage": "_construct_multiplayer_window", "ms": 12.84, "thread": "MainThread"}
+{"stage": "_warmup_multiplayer_window", "ms": 13.01, "thread": "MainThread"}
+{"before_room": false, "kbn_frames": 73}
+{"stage": "room_slice", "ms": 16.23}
+{"stage": "room_slice", "ms": 16.34}
+{"stage": "room_slice", "ms": 1.64}
+{"stage": "room_slice", "ms": 1.44}
+{"stage": "room_slice", "ms": 1.74}
+{"stage": "room_slice", "ms": 1.59}
+{"stage": "room_slice", "ms": 1.51}
+{"stage": "room_slice", "ms": 1.69}
+{"stage": "room_slice", "ms": 1.84}
+{"stage": "room_slice", "ms": 1.07}
+{"stage": "room_slice", "ms": 100.72}
+{"heartbeat_gap_ms": 112.83, "at_s": 10.26}
+{"stage": "room_slice", "ms": 45.52}
+{"stage": "room_slice", "ms": 1.18}
+{"stage": "room_slice", "ms": 89.84}
+{"stage": "room_slice", "ms": 1.85}
+{"stage": "room_slice", "ms": 4.47}
+{"stage": "room_slice", "ms": 43.58}
+{"stage": "room_slice", "ms": 2.05}
+{"stage": "room_slice", "ms": 0.11}
+{"stage": "room_slice", "ms": 0.25}
+{"stage": "room_slice", "ms": 0.12}
+{"stage": "room_slice", "ms": 69.4}
+{"stage": "room_staged_build", "ms": 569.83, "widgets": 493}
+{"heartbeat_gap_ms": 128.65, "at_s": 12.11}
+{"summary": true, "seconds": 16.0, "max_gap_ms": 128.65, "over100": 2}

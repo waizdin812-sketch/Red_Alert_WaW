@@ -80,6 +80,11 @@ class InitMixin:
         def worker():
             try:
                 self._init_mix_data()
+                # Reading ra2md.mix and decoding its PCX controls must never
+                # happen as a side effect of constructing the lobby on Qt's
+                # main thread. Prepare data, not widgets, in this worker.
+                if self.rulesmd_value is not None:
+                    self._prepare_multiplayer_assets()
             except Exception as exc:
                 self._mix_load_error = exc
                 log_error(f'[init_mixin.py] 后台加载 mix 失败 - {exc}')
@@ -96,9 +101,14 @@ class InitMixin:
         """在主线程处理后台 MIX 加载结果。"""
         if self._mix_ready:
             set_context(cameo_pal=self.cameo_pal)
+            # Queue the lightweight lobby first; character decoding is async.
+            self._schedule_multiplayer_warmup()
             if not getattr(self, '_kanbanniang_initialized', False):
                 self._init_kanbanniang()
                 self._kanbanniang_initialized = True
+            elif (not getattr(self, 'kbn_total_frames', 0)
+                  and not getattr(self, '_kbn_frames_loading', False)):
+                self._reinit_kbn_after_download()
             # 单人窗口包含地图索引、预览图和大量控件，构造过程会在 Qt
             # 主线程执行并长时间阻塞所有输入（表现为下拉框点击也卡顿）。
             # 只在用户真正点击“单人游戏”时按需创建，避免启动后后台预加载
@@ -110,10 +120,6 @@ class InitMixin:
                     and getattr(self.ui, 'tabWidget', None) is not None
                     and self.ui.tabWidget.currentIndex() == 3):
                 QtCore.QTimer.singleShot(0, self._finish_multiplayer_mount)
-            # Build the map and lobby widgets during the post-startup idle
-            # period. Network connection remains independent, and the user
-            # can see the lobby immediately when opening the page.
-            self._schedule_multiplayer_warmup()
         else:
             self._multiplayer_mount_pending = False
             log_warning('[init_mixin.py] MIX 未就绪，看板娘初始化将等待首次有效点击或重新下载')

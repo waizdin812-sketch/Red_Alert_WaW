@@ -23,6 +23,7 @@ from launcher_lib.ui.dialog import BubbleWidget
 from launcher_lib.ui.kanbanniang_style import HeroCard
 from launcher_lib.core.helpers import get_shp_image, get_rgba_frame
 from launcher_lib.core.config import KBN_TIPS_INTERVAL_MS
+from launcher_lib.core.background_assets import BackgroundAssets
 from launcher_lib.styles.style import (
     kanbanniang_rightkey_button_style,
     kanbanniang_rightkey_frame_style,
@@ -37,10 +38,90 @@ from launcher_lib.core.logger import (
 _translate = QtCore.QCoreApplication.translate
 
 
+def _decode_kbn_animation(path, avatar_loader=None):
+    """Only CPU images/bytes cross the worker boundary; never create QPixmap here."""
+    frames = get_rgba_frame(path)
+    if not frames:
+        raise ValueError('看板娘视频缺失或损坏: %s' % path)
+    images = []
+    for frame in frames:
+        height, width, channels = frame.shape
+        images.append(QtGui.QImage(
+            frame.data, width, height, frame.strides[0],
+            QtGui.QImage.Format_RGBA8888).copy())
+    return frames, images, avatar_loader() if avatar_loader else None
+
 
 
 class KanbanniangMixin:
     """看板娘系统相关方法的 Mixin"""
+
+    def _request_kbn_animation(self, selection, callback=None):
+        """Decode asynchronously; a newer request supersedes an older result."""
+        selection = tuple(selection)
+        generation = getattr(self, '_kbn_load_generation', 0) + 1
+        self._kbn_load_generation = generation
+        self._kbn_frames_loading = True
+        cache = getattr(self, '_kbn_animation_cache', None)
+        if cache is None:
+            cache = self._kbn_animation_cache = {}
+        kbn_type, animation, hero = selection
+        path = os.path.join(self.paths.kbn_base_dir, kbn_type, hero, animation)
+        hero_info = (self.allheros_info or {}).get(hero)
+        # Snapshot readers; the worker does not mutate the window's dictionaries.
+        readers = self.mix95, self.mix_cameo, self.mix_cameomd
+        avatar_loader = (lambda: get_shp_image(
+            readers[0], hero_info['cameo'], readers[1], readers[2])) if hero_info else None
+
+        def finished(result, error):
+            if generation != self._kbn_load_generation:
+                return
+            self._kbn_frames_loading = False
+            if error is not None:
+                if not getattr(self, 'kbn_total_frames', 0):
+                    self._kbn_ready = False
+                log_warning('[Kanbanniang] 动画加载失败: %s' % error)
+                if callback:
+                    callback(False)
+                return
+            cache[selection] = result
+            frames, images, avatar = result
+            self.kbn_image_paths.setdefault(kbn_type, {}).setdefault(hero, {})[animation] = frames
+            self.kbn_avatar_image_paths.setdefault(kbn_type, {})[hero] = avatar
+            self.kbn_selected = list(selection)
+            self.kbn_hero_name, self.kbn_hero_index = hero, animation
+            self.kbn_path = frames[0]
+            self.kbn_total_frames = len(images)
+            self.current_kbn_index = 0
+            self._kbn_qimage_cache = images
+            # Convert only displayed frames on the GUI thread, once per frame.
+            self._pixmap_cache = [None] * len(images)
+            self._pixmap_cache[0] = QtGui.QPixmap.fromImage(images[0])
+            pixmap = self._pixmap_cache[0]
+            self.kbn_width = int(self.kbn_height * pixmap.width() / pixmap.height())
+            self.kbny = ((self.height() if self.kbn_windowset else self.available_height)
+                        - self.kbn_height)
+            self.kbn_label.setPixmap(pixmap)
+            self.kbn_label.setGeometry(int(self.kbnx), int(self.kbny),
+                                       int(self.kbn_width), int(self.kbn_height))
+            self._kbn_ready = True
+            for name in ('pushButton_60', 'pushButton_61', 'pushButton_62'):
+                getattr(self.ui, name).setDisabled(False)
+            if self.kbn_show:
+                self.kbn_label.show()
+                self.kbn_timer.start(160)
+            else:
+                self.kbn_label.hide()
+                self.kbn_timer.stop()
+            self._maybe_show_tips_after_ready()
+            if callback:
+                callback(True)
+
+        if selection in cache:
+            QtCore.QTimer.singleShot(0, lambda: finished(cache[selection], None))
+        else:
+            BackgroundAssets(self, lambda: _decode_kbn_animation(path, avatar_loader),
+                             finished, name='WAWCharacterDecode')
 
 
     def _kanbanniang_mouse_move(self, event):
@@ -69,86 +150,8 @@ class KanbanniangMixin:
                 log_info('[kanbanniang_mixin.py] KanbanniangMixin.resizeEvent: 气泡位置已更新')
         log_info('[kanbanniang_mixin.py] KanbanniangMixin.resizeEvent: 看板娘位置调整完成')
 
-    def _ensure_kbn_loaded(self, kbn_type, hero_name, animation_key=None):
-        """确保指定看板娘的数据已加载（懒加载核心方法）
-
-        如果animation_key为None，则加载该英雄的所有动画；
-        否则只加载指定的动画。同时确保头像也已加载。
-        """
-        log_info(f'[kanbanniang_mixin.py] KanbanniangMixin._ensure_kbn_loaded: 开始加载看板娘数据 - 类型:{kbn_type} 英雄:{hero_name} 动画:{animation_key}')
-        # kbn 目录不存在（首次下载前）时直接跳过，避免崩溃
-        # 注意：默认值为 False，防止 _kbn_ready 尚未赋值时误判为就绪
-        if not getattr(self, '_kbn_ready', False):
-            log_warning('[kanbanniang_mixin.py] _ensure_kbn_loaded: kbn 目录未就绪，跳过加载')
-            return
-        # kbn_json 为 None（JSON 文件不存在）时也跳过，避免崩溃
-        if not self.kbn_json:
-            log_warning('[kanbanniang_mixin.py] _ensure_kbn_loaded: kbn_json 为空，跳过加载')
-            return
-        basepath = os.path.join(self.paths.kbn_base_dir, kbn_type) + '/'
-        kbn_json_data = self.kbn_json[kbn_type]
-        
-        # 确保hero的字典结构存在
-        if hero_name not in self.kbn_image_paths[kbn_type]:
-            self.kbn_image_paths[kbn_type][hero_name] = {}
-            log_info(f'[kanbanniang_mixin.py] KanbanniangMixin._ensure_kbn_loaded: 创建英雄字典结构 - {hero_name}')
-        
-        # 加载动画帧
-        if animation_key is not None:
-            # 只加载指定动画
-            if animation_key not in self.kbn_image_paths[kbn_type][hero_name]:
-                log_info(f'[kanbanniang_mixin.py] KanbanniangMixin._ensure_kbn_loaded: 加载指定动画帧 - {animation_key}')
-                frames = get_rgba_frame(os.path.join(basepath, hero_name, animation_key))
-                if not frames:  # None 或空列表（视频文件缺失/损坏）
-                    log_warning(f'[kanbanniang_mixin.py] _ensure_kbn_loaded: 动画帧加载失败（文件缺失或损坏）- {animation_key}，跳过')
-                    return
-                self.kbn_image_paths[kbn_type][hero_name][animation_key] = frames
-                log_info(f'[kanbanniang_mixin.py] KanbanniangMixin._ensure_kbn_loaded: 动画帧加载完成 - 共{len(frames)}帧')
-        else:
-            # 加载该英雄的所有动画
-            if hero_name in kbn_json_data:
-                for subkey in kbn_json_data[hero_name]:
-                    if subkey not in self.kbn_image_paths[kbn_type][hero_name]:
-                        log_info(f'[kanbanniang_mixin.py] KanbanniangMixin._ensure_kbn_loaded: 加载动画帧 - {subkey}')
-                        frames = get_rgba_frame(os.path.join(basepath, hero_name, subkey))
-                        if not frames:  # None 或空列表（视频文件缺失/损坏）
-                            log_warning(f'[kanbanniang_mixin.py] _ensure_kbn_loaded: 动画帧加载失败（文件缺失或损坏）- {subkey}，跳过')
-                            continue
-                        self.kbn_image_paths[kbn_type][hero_name][subkey] = frames
-        
-        # 确保头像已加载
-        if hero_name not in self.kbn_avatar_image_paths[kbn_type]:
-            log_info(f'[kanbanniang_mixin.py] KanbanniangMixin._ensure_kbn_loaded: 加载头像 - {hero_name}')
-            if self.allheros_info and hero_name in self.allheros_info:
-                iconname = self.allheros_info[hero_name]['cameo']
-                self.kbn_avatar_image_paths[kbn_type][hero_name] = get_shp_image(self.mix95, iconname, self.mix_cameo, self.mix_cameomd)
-            else:
-                # mix 文件未就绪（首次下载前）或英雄不在 allheros_info 中，头像暂时置空
-                log_warning(f'[kanbanniang_mixin.py] _ensure_kbn_loaded: allheros_info 中不含 {hero_name}，头像跳过加载')
-                self.kbn_avatar_image_paths[kbn_type][hero_name] = None
-        
-        log_info('[kanbanniang_mixin.py] KanbanniangMixin._ensure_kbn_loaded: 看板娘数据加载完成')
-
-    def _build_pixmap_cache(self):
-        """为当前选中的看板娘动画预构建 QPixmap 缓存，避免每帧重复创建"""
-        log_info('[kanbanniang_mixin.py] KanbanniangMixin._build_pixmap_cache: 开始构建QPixmap缓存')
-        frames = self.kbn_image_paths.get(self.kbn_selected[0], {}).get(self.kbn_selected[2], {}).get(self.kbn_selected[1])
-        self._pixmap_cache = []
-        if not frames:  # None 或空列表（视频文件缺失/损坏）
-            log_warning('[kanbanniang_mixin.py] _build_pixmap_cache: 帧数据为空，使用空 pixmap 占位')
-            self._pixmap_cache = [QtGui.QPixmap()]
-            return
-        for i, frame in enumerate(frames):
-            h, w, ch = frame.shape
-            # 使用 .copy() 确保 QImage 拥有独立的数据副本，numpy 数组可安全释放
-            qimg = QtGui.QImage(frame.data, w, h, ch * w, QtGui.QImage.Format_RGBA8888).copy()
-            self._pixmap_cache.append(QtGui.QPixmap.fromImage(qimg))
-        if not self._pixmap_cache:  # 所有帧转换后仍为空
-            self._pixmap_cache = [QtGui.QPixmap()]
-        log_info(f'[kanbanniang_mixin.py] KanbanniangMixin._build_pixmap_cache: 已缓存 {len(self._pixmap_cache)} 帧看板娘 QPixmap')
-
     def change_kbn_image(self):
-        # ---- 越界/空缓存守护：切换看板娘的瞬间，timer 回调可能比 _build_pixmap_cache 先到 ----
+        # 切换期间只读取已提交的缓存，尚未完成的解码结果不会修改它。
         # 一旦缓存被重建、kbn_total_frames 为 0 或索引越界，直接跳过本次渲染，等下一拍即可。
         total = getattr(self, 'kbn_total_frames', 0) or 0
         cache = getattr(self, '_pixmap_cache', None)
@@ -165,6 +168,9 @@ class KanbanniangMixin:
 
         # 直接从缓存取 QPixmap，无需每帧重新创建
         pixmap = cache[self.current_kbn_index]
+        if pixmap is None:
+            pixmap = QtGui.QPixmap.fromImage(self._kbn_qimage_cache[self.current_kbn_index])
+            cache[self.current_kbn_index] = pixmap
 
         self.kbn_label.setPixmap(pixmap)
         # 仅在尺寸确实变化时才调用 setGeometry（避免无意义的布局重算）
@@ -498,9 +504,7 @@ class KanbanniangMixin:
 
         # 说明：此处不再预加载视频帧。
         # 原因：单击卡片仅表示"高亮选中"，真正应用是在 ok_function 里。
-        # 单击就调 _ensure_kbn_loaded 会同步解码 cv2 视频，主线程阻塞 100ms~2s，
-        # 用户疯狂点击时会累积阻塞并叠加状态竞态，可能导致闪退。
-        # ok_function 内部本身还会调用一次 _ensure_kbn_loaded，不会漏加载。
+        # 确认选择后由 ok_function 请求后台解码，旧动画继续播放至新缓存就绪。
 
     def kanbanniang_signin(self):
         # Sign-in is intentionally disabled in the local-only build.  The
@@ -2667,83 +2671,15 @@ class KanbanniangMixin:
         if not os.path.exists(kbn_base_dir):
             log_warning('[kanbanniang_mixin.py] _reinit_kbn_after_download: kbn 目录仍不存在，跳过')
             return
-        # 若 mix 数据尚未加载（首次安装后），先热加载，确保 allheros_info / mix95 / mix_cameo 就绪
         if self.rulesmd_value is None:
-            log_info('[kanbanniang_mixin.py] _reinit_kbn_after_download: rulesmd_value 为空，尝试热加载 mix 数据')
-            try:
-                self._init_mix_data()
-                log_info('[kanbanniang_mixin.py] _reinit_kbn_after_download: mix 数据热加载完成')
-            except Exception as _me:
-                log_error(f'[kanbanniang_mixin.py] _reinit_kbn_after_download: mix 数据热加载失败 - {_me}')
-            # 热加载 mix 后必须重新注入 cameo_pal，否则 helpers 模块的全局 pal 仍是 None，
-            # 会导致 get_shp_image 全部返回 None（头像渲染不出来）
-            try:
-                from launcher_lib.core.helpers import set_context as _set_ctx
-                _cameo_pal = self.cameo_pal
-                if _cameo_pal is not None:
-                    _set_ctx(cameo_pal=_cameo_pal)
-                    log_info('[kanbanniang_mixin.py] _reinit_kbn_after_download: cameo_pal 调色板已重新注入 helpers 模块', force=True)
-                else:
-                    log_warning('[kanbanniang_mixin.py] _reinit_kbn_after_download: cameo_pal 仍为空')
-            except Exception as _pe:
-                log_error(f'[kanbanniang_mixin.py] _reinit_kbn_after_download: 注入 cameo_pal 失败 - {_pe}')
-        # 重置图片缓存
-        self.kbn_image_paths = {'heros': {}}
-        self.kbn_avatar_image_paths = {'heros': {}}
-        self._kbn_ready = True
-        # 重新加载当前选中的动画帧
-        selected_type = self.kbn_selected[0]
-        selected_hero = self.kbn_selected[2]
-        selected_anim = self.kbn_selected[1]
-        try:
-            self._ensure_kbn_loaded(selected_type, selected_hero, selected_anim)
-            _frames = self.kbn_image_paths.get(selected_type, {}).get(selected_hero, {}).get(selected_anim)
-            if not _frames:  # 视频文件仍缺失（下载不完整）
-                log_warning('[kanbanniang_mixin.py] _reinit_kbn_after_download: 帧数据仍为空（视频文件可能下载不完整），跳过重新初始化')
-                self._kbn_ready = False
-                return
-            self.kbn_total_frames = len(_frames)
-            self.kbn_path = _frames[0]
-            self._pixmap_cache = []
-            self._build_pixmap_cache()
-            pixmap = self._pixmap_cache[0]
-            if not pixmap.isNull():
-                self.kbn_width = int(self.kbn_height * pixmap.width() / pixmap.height())
-                self.kbn_label.setPixmap(pixmap)
-                self.kbn_label.setGeometry(self.kbnx, self.kbny, self.kbn_width, self.kbn_height)
-            # 看板娘 label 显示（初始化时因无图片未 show，下载完成后补充显示）
-            if self.kbn_show and not self.kbn_label.isVisible():
-                self.kbn_label.show()
-            # 启动动画定时器
-            if not self.kbn_timer.isActive():
-                self.kbn_timer.start(160)
-            # 解冻三个看板娘控制按钮
-            self.ui.pushButton_60.setDisabled(False)
-            self.ui.pushButton_61.setDisabled(False)
-            self.ui.pushButton_62.setDisabled(False)
-            log_info('[kanbanniang_mixin.py] _reinit_kbn_after_download: 已解冻看板娘控制按钮')
-            # 重新加载文字数据（首次下载后文字文件才存在）
-            if not self.kbn_txt_data:
-                _raw = self.read_file(self.kbn_text_path, single=False)
-                if _raw:
-                    self.kbn_txt_data = [d.strip('\n') for d in _raw]
-                    log_info(f'[kanbanniang_mixin.py] _reinit_kbn_after_download: 已加载看板娘文字数据，共 {len(self.kbn_txt_data)} 条')
-            # 看板娘已显示，若小贴士素材也已就绪，则立即弹出一条（下载完成后无需重启即可看到）
-            try:
-                self._maybe_show_tips_after_ready()
-            except Exception as _te:
-                log_error(f'[kanbanniang_mixin.py] _reinit_kbn_after_download: 弹出小贴士失败 - {_te}')
-            # 若风格选择卡片尚未建立（kbn_json 首次下载完成），现在补充创建
-            if not getattr(self, '_kbn_style_cards_built', False):
-                log_info('[kanbanniang_mixin.py] _reinit_kbn_after_download: 补充创建风格选择卡片')
-                try:
-                    self._rebuild_style_cards()
-                except Exception as _ce:
-                    log_error(f'[kanbanniang_mixin.py] _reinit_kbn_after_download: 重建风格卡片失败 - {_ce}')
-            log_info('[kanbanniang_mixin.py] _reinit_kbn_after_download: 看板娘动画重新初始化完成', force=True)
-        except Exception as e:
-            log_error(f'[kanbanniang_mixin.py] _reinit_kbn_after_download: 重新初始化失败 - {e}')
-            self._kbn_ready = False
+            self._start_deferred_mix_loading()
+            return
+        if getattr(self, '_kbn_frames_loading', False):
+            return
+        self._request_kbn_animation(self.kbn_selected)
+        if not self.kbn_txt_data:
+            raw = self.read_file(self.kbn_text_path, single=False) or []
+            self.kbn_txt_data = [line.strip('\n') for line in raw]
 
     def _rebuild_style_cards(self):
         """在 kbn_json 首次下载完成后，补充创建风格选择界面的角色卡片（仅当初始化时 kbn_json 为空时调用）"""
@@ -2952,11 +2888,6 @@ class KanbanniangMixin:
         if not self._kbn_ready:
             log_warning(f'[kanbanniang_mixin.py] _init_kanbanniang: kbn 目录不存在 ({kbn_base_dir})，看板娘动画暂不可用，等待首次下载完成')
 
-        if self._kbn_ready:
-            self._ensure_kbn_loaded(selected_type, selected_hero, selected_anim)
-        # 头像懒加载：不在初始化时全量预加载，在风格选择界面打开时按需加载
-        # （_ensure_kbn_loaded 已包含当前选中英雄的头像加载逻辑）
-
         # 读取看板娘文字内容
         self.kbn_text_path = self.paths.kbn_text
         _raw_kbn_txt = self.read_file(self.kbn_text_path, single=False)
@@ -2978,29 +2909,11 @@ class KanbanniangMixin:
         self.kbn_height = int(self.kbn_scale_factor * 450)
         self.kbn_width = int(self.kbn_scale_factor * 1.5)
 
-        if self._kbn_ready:
-            _frames = self.kbn_image_paths.get(self.kbn_selected[0], {}).get(self.kbn_hero_name, {}).get(self.kbn_hero_index)
-            if _frames:  # 帧数据正常
-                self.kbn_total_frames = len(_frames)
-                self.kbn_path = _frames[self.current_kbn_index]
-            else:  # 视频文件缺失（目录存在但mp4未下载完）
-                log_warning('[kanbanniang_mixin.py] _init_kanbanniang: 帧数据为空（视频文件缺失），降级为未就绪状态')
-                self._kbn_ready = False
-                self.kbn_total_frames = 1
-                self.kbn_path = None
-            # 预构建 QPixmap 缓存（一次性转换，后续直接使用缓存）
-            self._pixmap_cache = []
-            self._build_pixmap_cache()
-            # 直接使用缓存中的第一帧，避免重复创建 pixmap
-            pixmap = self._pixmap_cache[0]
-            if not pixmap.isNull():
-                self.kbn_width = int(self.kbn_height * pixmap.width() / pixmap.height())
-        else:
-            # kbn 目录不存在时，使用空 pixmap 占位，动画定时器不启动
-            self.kbn_total_frames = 1
-            self.kbn_path = None
-            self._pixmap_cache = [QtGui.QPixmap()]
-            pixmap = QtGui.QPixmap()
+        # Keep an empty, usable shell while the worker decodes the animation.
+        self.kbn_total_frames = 0
+        self.kbn_path = None
+        self._pixmap_cache = []
+        pixmap = QtGui.QPixmap()
 
         self.kbn_label = QtWidgets.QLabel(self)
         if self.kbn_windowset:
@@ -3028,8 +2941,6 @@ class KanbanniangMixin:
 
         self.kbn_timer = QtCore.QTimer(self)
         self.kbn_timer.timeout.connect(self.change_kbn_image)
-        if self._kbn_ready:
-            self.kbn_timer.start(160)  # 约6.25FPS的帧动画
         # kbn 未就绪时不启动动画定时器，等待下载完成后重新初始化
 
         if not self.kbn_show:
@@ -3051,7 +2962,7 @@ class KanbanniangMixin:
             self.ui.pushButton_62.setText(_translate("MainWindow", "窗口内模式"))
 
         # kbn 未就绪时冻结三个看板娘控制按钮，等待下载完成后解冻
-        if not self._kbn_ready:
+        if not self.kbn_total_frames:
             self.ui.pushButton_60.setDisabled(True)
             self.ui.pushButton_61.setDisabled(True)
             self.ui.pushButton_62.setDisabled(True)
@@ -3097,6 +3008,9 @@ class KanbanniangMixin:
         # 个人中心/WAW数据库/WAW总体数据已迁移至主界面指挥中心，不再连接
         # 个人中心的信号连接延迟到首次打开时执行（懒加载兼容）
         self._record_system_signal_connected = False
+
+        if self._kbn_ready:
+            self._request_kbn_animation(self.kbn_selected)
 
         # 启动后台线程，检查并下载缺失/损坏的看板娘视频文件
         self._start_kbn_video_downloader()

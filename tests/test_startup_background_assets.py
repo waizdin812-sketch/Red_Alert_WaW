@@ -1,0 +1,194 @@
+"""Check GUI responsiveness and handoff while assets/room controls prepare."""
+import os
+import threading
+from types import SimpleNamespace
+
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+
+import numpy as np
+import pytest
+from PyQt5 import QtCore, QtGui, QtWidgets
+
+from launcher_lib.core.background_assets import BackgroundAssets
+from launcher_lib.ui import kanbanniang_mixin as kbn
+from launcher_lib.ui import multiplayer_window as mp
+
+
+@pytest.fixture
+def app():
+    return QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+
+def wait_until(predicate, timeout=5000):
+    loop = QtCore.QEventLoop()
+    poll = QtCore.QTimer()
+    poll.timeout.connect(lambda: loop.quit() if predicate() else None)
+    poll.start(5)
+    QtCore.QTimer.singleShot(timeout, loop.quit)
+    if not predicate():
+        loop.exec_()
+    assert predicate()
+
+
+def test_worker_does_not_block_gui_and_delivers_errors_on_gui(app):
+    owner = QtCore.QObject()
+    released = threading.Event()
+    observations = []
+
+    def work():
+        assert QtCore.QThread.currentThread() != app.thread()
+        assert released.wait(2)
+        raise ValueError('broken input')
+
+    BackgroundAssets(owner, work, lambda value, error: observations.append(
+        (value, error, QtCore.QThread.currentThread())))
+    QtCore.QTimer.singleShot(20, released.set)
+    wait_until(lambda: bool(observations))
+    assert observations[0][0] is None
+    assert isinstance(observations[0][1], ValueError)
+    assert observations[0][2] == app.thread()
+
+
+class Character(kbn.KanbanniangMixin, QtWidgets.QWidget):
+    def __init__(self):
+        super().__init__()
+        self.paths = SimpleNamespace(kbn_base_dir='unused')
+        self.allheros_info = {}
+        self.mix95 = self.mix_cameo = self.mix_cameomd = None
+        self.kbn_image_paths = {'heros': {}}
+        self.kbn_avatar_image_paths = {'heros': {}}
+        self.kbn_height, self.kbnx = 40, 0
+        self.kbn_windowset = self.kbn_show = True
+        self.kbn_label = QtWidgets.QLabel(self)
+        self.kbn_timer = QtCore.QTimer(self)
+        self.ui = SimpleNamespace(**{name: QtWidgets.QPushButton(self) for name in
+            ('pushButton_60', 'pushButton_61', 'pushButton_62')})
+
+    def _maybe_show_tips_after_ready(self):
+        pass
+
+
+def test_character_decodes_in_worker_and_caches_displayed_pixmaps(app, monkeypatch):
+    threads = []
+
+    def decode(_path):
+        threads.append(QtCore.QThread.currentThread())
+        return [np.zeros((4, 6, 4), dtype=np.uint8) for _ in range(3)]
+
+    monkeypatch.setattr(kbn, 'get_rgba_frame', decode)
+    window = Character()
+    done = []
+    window._request_kbn_animation(['heros', 'idle', 'tany'], done.append)
+    wait_until(lambda: bool(done))
+    assert done == [True]
+    assert threads[0] != app.thread()
+    assert window.kbn_total_frames == 3
+    assert window._pixmap_cache[1:] == [None, None]
+    window.change_kbn_image()
+    assert not window._pixmap_cache[1].isNull()
+    assert window._pixmap_cache[2] is None
+    window.close()
+
+
+def test_new_character_request_supersedes_slow_old_request(app, monkeypatch):
+    release = threading.Event()
+
+    def decode(path):
+        if path.endswith('old'):
+            assert release.wait(2)
+        return [np.zeros((4, 6, 4), dtype=np.uint8)]
+
+    monkeypatch.setattr(kbn, 'get_rgba_frame', decode)
+    window = Character()
+    stale = []
+    done = []
+    window._request_kbn_animation(['heros', 'old', 'tany'], stale.append)
+    window._request_kbn_animation(['heros', 'new', 'tany'], done.append)
+    wait_until(lambda: bool(done))
+    release.set()
+    # Drain completion of both jobs, including the obsolete result.
+    wait_until(lambda: not window.findChildren(BackgroundAssets))
+    assert window.kbn_selected == ['heros', 'new', 'tany']
+    assert stale == []
+    window.close()
+
+
+def test_broken_character_keeps_previous_animation(app, monkeypatch):
+    monkeypatch.setattr(kbn, 'get_rgba_frame',
+                        lambda path: [np.zeros((4, 6, 4), dtype=np.uint8)])
+    window = Character()
+    done = []
+    window._request_kbn_animation(['heros', 'idle', 'tany'], done.append)
+    wait_until(lambda: bool(done))
+    old = window._pixmap_cache
+    done.clear()
+    monkeypatch.setattr(kbn, 'get_rgba_frame', lambda path: None)
+    window._request_kbn_animation(['heros', 'missing', 'tany'], done.append)
+    wait_until(lambda: bool(done))
+    assert done == [False]
+    assert window.kbn_selected == ['heros', 'idle', 'tany']
+    assert window._pixmap_cache is old
+    window.close()
+
+
+def test_closed_owner_discards_background_completion(app):
+    release = threading.Event()
+    completed = threading.Event()
+    owner = QtCore.QObject()
+    called = []
+
+    def work():
+        assert release.wait(2)
+        completed.set()
+
+    BackgroundAssets(owner, work, lambda *args: called.append(args))
+    owner.deleteLater()
+    QtCore.QCoreApplication.sendPostedEvents(None, QtCore.QEvent.DeferredDelete)
+    release.set()
+    wait_until(completed.is_set)
+    assert called == []
+
+
+def test_lobby_has_no_room_and_room_stages_allow_gui_turns(app, monkeypatch):
+    monkeypatch.setattr(mp.MultiPlayerWindow, '_start_room_discovery', lambda self: None)
+    monkeypatch.setattr(mp.MultiPlayerWindow, '_check_audio_allow', lambda self: False)
+    monkeypatch.setattr(mp, 'get_mix_image_path', lambda *a: pytest.fail('GUI asset I/O'))
+    monkeypatch.setattr(mp, 'get_multiplayer_room_background_path',
+                        lambda: pytest.fail('GUI room background I/O'))
+    window = mp.MultiPlayerWindow(resource_paths={'_room_background_image': QtGui.QImage()})
+    assert window._room_page is None
+    assert not hasattr(window, '_slot_rows')
+    observed = []
+    timer = QtCore.QTimer()
+    timer.timeout.connect(lambda: observed.append(True))
+    timer.start(1)
+    finished = []
+    window.prepare_room_page(lambda: finished.append(window._room_page))
+    window.prepare_room_page(lambda: pytest.fail('duplicate action'))
+    wait_until(lambda: bool(finished), timeout=10000)
+    timer.stop()
+    assert len(observed) >= 5
+    assert len(window._slot_rows) == 8
+    assert window._ensure_room_page() is finished[0]
+    monkeypatch.setattr(window._room_splitter, 'reflow',
+                        lambda: pytest.fail('hidden room must not reflow for lobby'))
+    window.relayout_for_size(QtCore.QSize(800, 600))
+    window.close()
+
+
+def test_deferred_room_action_cannot_join_a_changed_selection(app, monkeypatch):
+    monkeypatch.setattr(mp.MultiPlayerWindow, '_start_room_discovery', lambda self: None)
+    monkeypatch.setattr(mp.MultiPlayerWindow, '_check_audio_allow', lambda self: False)
+    window = mp.MultiPlayerWindow(resource_paths={})
+    window.show()
+    window._lobby_connected = True
+    item = QtWidgets.QListWidgetItem('different room', window._room_list_widget)
+    item.setData(QtCore.Qt.UserRole, '10.0.0.2')
+    window._room_list_widget.setCurrentItem(item)
+    actions = []
+    window._resume_room_action(lambda: actions.append(True), '10.0.0.1')
+    assert actions == []
+    window._lobby_connected = False
+    window._resume_room_action(lambda: actions.append(True))
+    assert actions == []
+    window.close()
