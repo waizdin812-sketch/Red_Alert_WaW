@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from launcher_lib.ui.tech_tree_model import country_tree
-from launcher_lib.utils.formats.ini import parse_ini
+from launcher_lib.utils.basereader import MixReader
 
 
 def test_infiltration_ability_is_not_a_stolen_tech_requirement():
@@ -26,7 +26,7 @@ def test_infiltration_ability_is_not_a_stolen_tech_requirement():
 def test_alpha_team_actual_rules_and_rendered_country_trees():
     from launcher_lib.ui.tech_tree_viewer import build_tree
     root = Path(__file__).resolve().parents[1]
-    rules = parse_ini((root / 'rulesmd.ini').read_bytes())
+    rules = MixReader((root / 'expandmd99.mix').read_bytes()).findini('rulesmd.ini')
     alpha = rules['seala']
     forbidden = set(alpha['forbiddenhouses'].split(','))
     for country in alpha['owner'].split(','):

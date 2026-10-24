@@ -307,7 +307,13 @@ def build_unit_index(rules, csf):
     for kind in ('infantrytypes', 'vehicletypes', 'aircrafttypes', 'buildingtypes'):
         for uid in rules.get(kind, {}).values():
             info = rules.get(uid)
-            if info and info.get('uiname'):
+            # Disabled definitions remain in release MIX files for assets and
+            # scripts; they are not units available in that installed version.
+            try:
+                enabled = info is not None and int(info.get('techlevel', '-1')) >= 0
+            except (TypeError, ValueError):
+                enabled = False
+            if enabled and info.get('uiname'):
                 index.append((uid, display_name(uid, info, csf), kind))
     return index
 
