@@ -210,6 +210,17 @@ def display_name(uid, info, csf):
     return (value or uid).splitlines()[0]
 
 
+def flag_directory(game_root=None):
+    """External game assets first; bundled assets also work in frozen builds."""
+    candidates = []
+    if game_root:
+        candidates.append(Path(game_root) / 'image' / 'flag')
+    if getattr(sys, 'frozen', False):
+        candidates.append(Path(sys.executable).resolve().parent / 'image' / 'flag')
+    candidates.append(Path(__file__).resolve().parents[2] / 'image' / 'flag')
+    return next((path for path in candidates if path.is_dir()), candidates[-1])
+
+
 def _buildable_prerequisite_options(options, rules, csf):
     """Deduplicate same-label prerequisite buildings, preferring real entries."""
     grouped = {}
@@ -440,7 +451,7 @@ class TechTreeWindow(QMainWindow):
         super().__init__()
         from launcher_lib.ui.waw_database import STYLESHEET, UnitSearchPanel
         self.rules, self.csf, self.icons, self.flags = rules, csf, icons, flags
-        self.flags = Path(flags) if flags else Path(__file__).resolve().parents[2] / 'image' / 'flag'
+        self.flags = Path(flags) if flags else flag_directory(game_root)
         self.unit_index = build_unit_index(rules, csf)
         self.icon_loader = icon_loader
         self.setWindowTitle('WAW数据库')

@@ -11,7 +11,7 @@ a = Analysis(
     ['WAWlauncher.py'],
     pathex=[],
     binaries=[(str(native_benchmark), 'launcher_lib/native/bin')],
-    datas=[],
+    datas=[(str(Path(SPECPATH) / 'image' / 'flag'), 'image/flag')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
