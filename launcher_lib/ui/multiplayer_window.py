@@ -6301,16 +6301,18 @@ class MultiPlayerWindow(QWidget):
         self._prepared_client_game_id = None
 
         # 重置 UI
-        self._btn_ready.setText("准备")
-        self._set_ready_button_style(False)
-        self._update_mic_button_icon(muted=True)
-        self._update_speaker_button_icon(muted=False)
-        self._chat_display.clear()
+        if self._room_page is not None:
+            self._btn_ready.setText("准备")
+            self._set_ready_button_style(False)
+            self._update_mic_button_icon(muted=True)
+            self._update_speaker_button_icon(muted=False)
+            self._chat_display.clear()
         # 清理AI槽位状态
         self._ai_slot_configs = []
         self._current_room_maxplayers = 8
         # 离开房间后恢复控件为可用状态（防止下次创建房间时仍处于只读）
-        self._set_room_controls_readonly(False)
+        if self._room_page is not None:
+            self._set_room_controls_readonly(False)
         log_cleanup_timing('room_cleanup_total', cleanup_started_at)
 
     # ============================================================

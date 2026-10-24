@@ -629,19 +629,26 @@ def is_game_process_running(process_names=('gamemd.exe', 'YURI.exe'), game_root=
                        if game_root else None)
     dead_statuses = {psutil.STATUS_ZOMBIE, psutil.STATUS_STOPPED}
     try:
-        for process in psutil.process_iter(['name', 'status', 'exe', 'cwd']):
+        # On Windows status() enumerates threads. Never do this for every
+        # desktop process: its C call can hold the GIL and freeze the GUI
+        # even when this probe runs in a worker.
+        for process in psutil.process_iter(['name']):
             info = process.info
             if str(info.get('name') or '').lower() not in names:
                 continue
-            if info.get('status') in dead_statuses:
-                continue
-            if normalized_root:
-                process_root = info.get('cwd')
-                if not process_root and info.get('exe'):
-                    process_root = os.path.dirname(info['exe'])
-                if not process_root or os.path.normcase(os.path.abspath(process_root)) != normalized_root:
+            try:
+                if process.status() in dead_statuses:
                     continue
-            return True
+                if normalized_root:
+                    process_root = process.cwd()
+                    if not process_root:
+                        executable = process.exe()
+                        process_root = os.path.dirname(executable) if executable else None
+                    if not process_root or os.path.normcase(os.path.abspath(process_root)) != normalized_root:
+                        continue
+                return True
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                continue
     except Exception as exc:
         logging.error(f'检测游戏进程失败: {exc}')
     return False

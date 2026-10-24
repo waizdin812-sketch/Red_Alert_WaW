@@ -192,3 +192,19 @@ def test_deferred_room_action_cannot_join_a_changed_selection(app, monkeypatch):
     window._resume_room_action(lambda: actions.append(True))
     assert actions == []
     window.close()
+
+
+@pytest.mark.parametrize('build_steps', [0, 1, 3])
+def test_lobby_cleanup_without_completed_room(app, monkeypatch, build_steps):
+    monkeypatch.setattr(mp.MultiPlayerWindow, '_start_room_discovery', lambda self: None)
+    monkeypatch.setattr(mp.MultiPlayerWindow, '_check_audio_allow', lambda self: False)
+    window = mp.MultiPlayerWindow(resource_paths={})
+    if build_steps:
+        window.prepare_room_page()
+        window._room_build_timer.stop()
+        for _ in range(build_steps):
+            window._advance_room_build()
+    assert window._room_page is None
+    window._cleanup_room()
+    window._cleanup_room()
+    window.close()

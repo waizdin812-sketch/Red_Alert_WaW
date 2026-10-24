@@ -220,12 +220,13 @@ class GameMemoryReader:
         # self._kill_zombie_process(self.process_name)
         dead_statuses = {psutil.STATUS_ZOMBIE, psutil.STATUS_STOPPED}
         target_pid = None
-        for proc in psutil.process_iter(['pid', 'name', 'status']):
+        for proc in psutil.process_iter(['pid', 'name']):
             try:
-                if proc.info['name'] != self.process_name:
+                if (proc.info['name'] or '').lower() != self.process_name.lower():
                     continue
-                if proc.info['status'] in dead_statuses:
-                    print(f"[GameMemoryReader] 跳过不可用进程({proc.info['status']}) PID={proc.info['pid']}")
+                status = proc.status()
+                if status in dead_statuses:
+                    print(f"[GameMemoryReader] 跳过不可用进程({status}) PID={proc.info['pid']}")
                     continue
                 # 找到第一个状态正常的目标进程
                 target_pid = proc.info['pid']
@@ -237,7 +238,7 @@ class GameMemoryReader:
             return
         try:
             from pymem import Pymem
-            self.pm = Pymem.__new__(Pymem)
+            self.pm = Pymem()
             self.pm.open_process_from_id(target_pid)
             print(f"[GameMemoryReader] 已连接到游戏进程 PID={self.pm.process_id}")
         except Exception as e:

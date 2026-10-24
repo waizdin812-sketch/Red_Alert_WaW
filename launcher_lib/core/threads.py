@@ -1012,6 +1012,13 @@ class GameDetectThread(QThread):
                             break
                     if is_game_process_running((window.paths.gamemd_exe,
                                                 window.paths.yuri_exe)):
+                        # The reader is constructed before the engine starts.
+                        # Reattach here instead of cycling RUNNING with pm=None.
+                        if not self.gamemory_reader._check_pid():
+                            self.gamemory_reader._attach_process()
+                        if not self.gamemory_reader._check_pid():
+                            time.sleep(self.check_per_time)
+                            continue
                         log_info('[threads.py] GameDetectThread.run: 检测到游戏启动', force=True)
                         logging.info("检测到游戏启动")
                         logging.info("[状态机] NOT_RUNNING → RUNNING（检测到游戏进程启动）")
