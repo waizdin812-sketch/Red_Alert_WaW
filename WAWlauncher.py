@@ -6,6 +6,12 @@ _launch_perf_start = time.perf_counter()
 
 import os
 import sys
+if __name__ == '__main__':
+    from launcher_lib.core.helper_process import run_helper_mode
+    _helper_exit_code = run_helper_mode()
+    if _helper_exit_code is not None:
+        raise SystemExit(_helper_exit_code)
+
 # Keep the argument for the Windows UAC relaunch; set before core imports.
 if "--diagnostic-no-code-patches" in sys.argv:
     os.environ["WAW_DIAGNOSTIC_NO_CODE_PATCHES"] = "1"

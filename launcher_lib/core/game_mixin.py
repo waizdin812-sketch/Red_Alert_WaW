@@ -856,11 +856,15 @@ class GameMixin:
         if not self.user_config.get('score_breakdown_overlay', 0):
             return
         try:
-            script = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'utils', 'score_breakdown_overlayc.py')
+            from launcher_lib.core.helper_process import score_overlay_command
             creationflags = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+            command = score_overlay_command()
             self._score_overlay_process = subprocess.Popen(
-                [sys.executable, script], cwd=getattr(self, 'realpath', os.getcwd()),
+                command, cwd=getattr(self, 'realpath', os.getcwd()),
                 creationflags=creationflags, close_fds=True)
+            logging.info('[ScoreOverlay] child_pid=%s frozen=%s command=%s',
+                         self._score_overlay_process.pid,
+                         getattr(sys, 'frozen', False), command)
             log_info('[game_mixin.py] 实时计分覆盖层已启动')
         except Exception as exc:
             log_warning(f'[game_mixin.py] 启动实时计分覆盖层失败: {exc}')
