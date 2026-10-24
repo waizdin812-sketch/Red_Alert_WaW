@@ -977,7 +977,7 @@ class MultiPlayerWindow(QWidget):
             self._rescale_room_preview()
         if hasattr(self, '_lobby_page') and self._lobby_page.layout() is not None:
             apply_page_layout_metrics(self._lobby_page.layout(), metrics)
-        if hasattr(self, '_room_page') and self._room_page.layout() is not None:
+        if self._room_page is not None and self._room_page.layout() is not None:
             apply_page_layout_metrics(self._room_page.layout(), metrics)
             edge = metrics.scaled_spacing(10)
             self._room_page.layout().setContentsMargins(edge, 0, edge, edge)
@@ -1540,13 +1540,34 @@ class MultiPlayerWindow(QWidget):
         self._lobby_page.setProperty('responsivePageManaged', True)
         self._stacked.addWidget(self._lobby_page)
 
-        # 页面1：房间
-        self._room_page = self._create_room_page()
-        self._room_page.setProperty('responsivePageManaged', True)
-        self._stacked.addWidget(self._room_page)
+        # 房间页包含大量地图、国家、玩家配置控件，只在真正创建或加入
+        # 房间时构建。打开多人游戏大厅不需要承担这部分成本。
+        self._room_page = None
 
         # 默认显示大厅
         self._stacked.setCurrentIndex(0)
+
+    def _ensure_room_page(self):
+        if self._room_page is not None:
+            return self._room_page
+        started_at = time.perf_counter()
+        page = self._create_room_page()
+        page.setProperty('responsivePageManaged', True)
+        self._stacked.addWidget(page)
+        self._room_page = page
+        metrics = getattr(self, '_theme_metrics', None)
+        if metrics is not None:
+            self.apply_visual_metrics(metrics)
+        logging.info('[performance] stage=multiplayer.room_page_build elapsed=%.1fms widgets=%d',
+                     (time.perf_counter() - started_at) * 1000,
+                     len(page.findChildren(QWidget)))
+        return page
+
+    def _show_room_page(self):
+        self._ensure_room_page()
+        self._stacked.setCurrentWidget(self._room_page)
+        if callable(self._show_room_callback):
+            self._show_room_callback()
 
     def _create_lobby_page(self):
         """创建大厅页面 - 上方玩家列表+房间列表并排，下方大厅聊天"""
@@ -1599,7 +1620,7 @@ class MultiPlayerWindow(QWidget):
         self._btn_create_room = QPushButton("创建房间")
         self._btn_create_room.setStyleSheet(LOBBY_BUTTON_STYLE)
         apply_control_metrics(self._btn_create_room, _default_metrics(self), min_width=100)
-        self._btn_create_room.clicked.connect(self._on_create_room)
+        self._btn_create_room.clicked.connect(lambda _checked=False: self._on_create_room())
         top_row.addWidget(self._btn_create_room)
         top_row.addWidget(self._room_password_input)
         top_row.addStretch(1)
@@ -2622,6 +2643,7 @@ class MultiPlayerWindow(QWidget):
         if not room_name:
             _msg_warning(self, "提示", "请输入房间名称")
             return
+        self._ensure_room_page()
         room_password = self._room_password_input.text()
         self._room_password = room_password
         create_button = getattr(self, '_btn_create_room', None)
@@ -2724,9 +2746,7 @@ class MultiPlayerWindow(QWidget):
         # 设置选项变更时通知客户端（先连接信号再切换页面）
         self._connect_settings_signals()
 
-        self._stacked.setCurrentIndex(1)
-        if callable(self._show_room_callback):
-            self._show_room_callback()
+        self._show_room_page()
         self._add_chat_system_msg("您创建了房间，等待其他玩家加入...")
 
     def _on_join_room(self, _item=None):
@@ -2743,9 +2763,7 @@ class MultiPlayerWindow(QWidget):
             _msg_warning(self, "提示", "请选择一个有效房间")
             return
         if self._is_current_room(host_ip):
-            if callable(self._show_room_callback):
-                self._show_room_callback()
-            self._stacked.setCurrentIndex(1)
+            self._show_room_page()
             return
         if self._is_in_room:
             _msg_information(self, "提示", "您当前已在其他房间，请先离开当前房间。")
@@ -2773,10 +2791,9 @@ class MultiPlayerWindow(QWidget):
             if not ok:
                 return
 
+        self._ensure_room_page()
         self._is_host = False
         self._is_in_room = True
-        if callable(self._show_room_callback):
-            self._show_room_callback()
         self._my_player_id = f'client_{uuid.uuid4().hex}'
         self._my_ready = False
         # 客户端加入时重置槽位状态，等待房主同步
@@ -2823,7 +2840,7 @@ class MultiPlayerWindow(QWidget):
         self._set_room_controls_readonly(True)
 
         self._populate_room_map_list()
-        self._stacked.setCurrentIndex(1)
+        self._show_room_page()
         self._add_chat_system_msg("正在连接到房间...")
 
     def _on_leave_room(self):
@@ -4025,7 +4042,7 @@ class MultiPlayerWindow(QWidget):
             QTimer.singleShot(0, self._update_all_pings)
 
     def _stop_ping_timer(self):
-        if self._ping_timer.isActive():
+        if getattr(self, '_ping_timer', None) is not None and self._ping_timer.isActive():
             self._ping_timer.stop()
 
     MAX_SLOT_COUNT = 8  # 统一槽位数（最多8人图）

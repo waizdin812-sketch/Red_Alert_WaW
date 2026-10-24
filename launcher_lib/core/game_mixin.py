@@ -210,6 +210,7 @@ class GameMixin:
             QMessageBox.information(self, '提示', '游戏数据不完整，请先安装游戏。')
             self.update_game()
             return
+        click_started_at = time.perf_counter()
         self.sound_play()
         logging.critical('[TRACE] button4: opening multiplayer page')
         # If the user navigates away while an update check is still running,
@@ -217,7 +218,9 @@ class GameMixin:
         if getattr(self, '_pending_update_window_open', False):
             self._pending_update_window_open = False
             logging.info('[TRACE] button4: cancelled pending update-page navigation')
+        attach_started_at = time.perf_counter()
         self._ensure_multiplayer_page_attached()
+        attach_elapsed = time.perf_counter() - attach_started_at
         self.ui.tabWidget.setCurrentIndex(3)
         apply_qr = getattr(self, '_apply_deferred_qr_image', None)
         if callable(apply_qr):
@@ -239,11 +242,17 @@ class GameMixin:
         if dispatcher is not None:
             dispatcher.request_refresh()
             QtCore.QTimer.singleShot(0, dispatcher.request_refresh)
-        # The native multiplayer page is lazy-mounted after the launcher's
-        # initial resize pass. Re-run that pass after the tab is visible so
-        # its original controls receive the final splitter geometry and font
-        # metrics on first navigation.
-        QtCore.QTimer.singleShot(0, self._resize_after_multiplayer_mount)
+        # The page dispatcher already refreshes metrics from the page's real
+        # show/resize events. Calling the launcher's full resizeEvent here on
+        # every click re-runs scaling across unrelated pages and was visible as
+        # a pause during rapid navigation.
+        log_info(
+            '[performance] stage=multiplayer.button_navigation '
+            f'attach={attach_elapsed * 1000:.1f}ms '
+            f'synchronous={((time.perf_counter() - click_started_at) * 1000):.1f}ms '
+            f'lobby_ready={getattr(self, "_multiplayer_window", None) is not None}',
+            force=True,
+        )
 
     def _finish_multiplayer_mount(self):
         if self.ui.tabWidget.currentIndex() != 3:
@@ -259,8 +268,68 @@ class GameMixin:
         self._multiplayer_mount_pending = False
         started_at = time.perf_counter()
         self.start_game()
-        log_info('[game_mixin.py] 多人大厅构建耗时 %.4fs' %
-                 (time.perf_counter() - started_at), force=True)
+        elapsed = time.perf_counter() - started_at
+        log_info('[performance] stage=multiplayer.first_mount elapsed=%.1fms' %
+                 (elapsed * 1000), force=True)
+
+    def _schedule_multiplayer_warmup(self):
+        """Prepare the expensive lobby UI in small UI-thread slices after startup."""
+        if (getattr(self, '_multiplayer_window', None) is not None
+                or getattr(self, '_multiplayer_warmup_scheduled', False)
+                or getattr(self, 'first_run', '0') == '1'):
+            return
+        self._multiplayer_warmup_scheduled = True
+        QtCore.QTimer.singleShot(1500, self._warmup_multiplayer_window)
+
+    def _warmup_multiplayer_window(self):
+        if getattr(self, '_multiplayer_window', None) is not None:
+            return
+        if not getattr(self, '_mix_ready', False):
+            self._multiplayer_warmup_scheduled = False
+            return
+        started_at = time.perf_counter()
+        try:
+            # Reuse the regular construction path, but leave the page detached
+            # so warmup cannot steal navigation from the user.
+            self._construct_multiplayer_window()
+            elapsed = time.perf_counter() - started_at
+            mp = self._multiplayer_window
+            log_info(
+                '[performance] stage=multiplayer.warmup elapsed=%.1fms widgets=%d maps=%d' %
+                (elapsed * 1000, len(mp.findChildren(QtWidgets.QWidget)),
+                 len(getattr(mp, 'map_list', ()))), force=True)
+        except Exception:
+            self._multiplayer_warmup_scheduled = False
+            logging.exception('[game_mixin.py] 多人大厅后台预热失败')
+
+    def _construct_multiplayer_window(self):
+        """Construct/cache lobby controls without selecting the lobby page."""
+        if getattr(self, '_multiplayer_window', None) is not None:
+            return self._multiplayer_window
+        from launcher_lib.ui.multiplayer_window import MultiPlayerWindow
+        build_started_at = time.perf_counter()
+        n2n_ip = getattr(self, 'n2n_ip', None)
+        self._multiplayer_window = MultiPlayerWindow(
+            parent=self,
+            map_value=self.map_value,
+            csf_value=self.csf_value,
+            country_mapping=self.country_mapping,
+            mix_lang=self.mix_lang,
+            mix99=self.mix99,
+            mix_localmd=self.mix_localmd,
+            player_name=getattr(self, 'player_id', '') or '玩家',
+            display_name=self.user_config.get('display_name', ''),
+            n2n_ip=n2n_ip,
+        )
+        self._multiplayer_window.game_start_requested.connect(self._on_multiplayer_start)
+        self._multiplayer_window._show_room_callback = self._embed_multiplayer_room
+        self._multiplayer_window._show_lobby_callback = self._show_multiplayer_lobby
+        log_info(
+            '[performance] stage=multiplayer.widget_build elapsed=%.1fms widgets=%d maps=%d' %
+            ((time.perf_counter() - build_started_at) * 1000,
+             len(self._multiplayer_window.findChildren(QtWidgets.QWidget)),
+             len(getattr(self._multiplayer_window, 'map_list', ()))), force=True)
+        return self._multiplayer_window
 
     def _resize_after_multiplayer_mount(self):
         size = self.size()
@@ -327,12 +396,15 @@ class GameMixin:
                 self.update_game()
                 return
             logging.critical('[TRACE] start_game before _ensure_mix_data_ready')
+            stage_started_at = time.perf_counter()
             if not self._ensure_mix_data_ready():
                 if getattr(self, '_mix_loading', False):
                     self._multiplayer_mount_pending = True
                     return
                 QMessageBox.information(self, '提示', '游戏数据不完整，请先安装游戏。')
                 return
+            log_info('[performance] stage=multiplayer.mix_ready elapsed=%.1fms' %
+                     ((time.perf_counter() - stage_started_at) * 1000), force=True)
             logging.critical('[TRACE] start_game before sound_play')
             self.sound_play()
             # 检查中文路径
@@ -346,40 +418,25 @@ class GameMixin:
             log_info(f'[game_mixin.py] start_game: 虚拟IP={n2n_ip}', force=True)
 
             # 懒加载多人游戏窗口（虚拟IP变化时需要重建）
-            if (not hasattr(self, '_multiplayer_window') or self._multiplayer_window is None
-                    or getattr(self._multiplayer_window, '_my_n2n_ip', None) != n2n_ip):
-                from launcher_lib.ui.multiplayer_window import MultiPlayerWindow
-                # 关闭旧窗口
-                if self._multiplayer_window is not None:
-                    try:
-                        self._multiplayer_window.close()
-                    except Exception:
-                        pass
-                # 获取玩家名
-                player_name = getattr(self, 'player_id', '') or '玩家'
-                display_name = self.user_config.get('display_name', '')
+            if (not hasattr(self, '_multiplayer_window')
+                    or self._multiplayer_window is None):
                 logging.critical('[TRACE] start_game before MultiPlayerWindow construction')
-                self._multiplayer_window = MultiPlayerWindow(
-                    parent=self,
-                    map_value=self.map_value,
-                    csf_value=self.csf_value,
-                    country_mapping=self.country_mapping,
-                    mix_lang=self.mix_lang,
-                    mix99=self.mix99,
-                    mix_localmd=self.mix_localmd,
-                    player_name=player_name,
-                    display_name=display_name,
-                    n2n_ip=n2n_ip,
-                )
-                # 连接游戏开始信号 → 启动一次性战绩监控线程
-                self._multiplayer_window.game_start_requested.connect(self._on_multiplayer_start)
-                self._multiplayer_window._show_room_callback = self._embed_multiplayer_room
-                self._multiplayer_window._show_lobby_callback = self._show_multiplayer_lobby
+                self._construct_multiplayer_window()
                 # 嵌入主窗口
                 logging.critical('[TRACE] start_game before _embed_multiplayer_lobby')
+                embed_started_at = time.perf_counter()
                 self._embed_multiplayer_lobby()
+                log_info('[performance] stage=multiplayer.embed elapsed=%.1fms' %
+                         ((time.perf_counter() - embed_started_at) * 1000), force=True)
                 logging.critical('[TRACE] start_game after _embed_multiplayer_lobby')
             else:
+                # The lobby UI is independent of the current virtual IP.
+                # Rebuilding 500+ widgets when the network connects used to
+                # make the lobby appear only after connection and discarded
+                # the page the user had just opened. Update connection state
+                # in place instead.
+                self._multiplayer_window._my_n2n_ip = n2n_ip
+                self._multiplayer_window._set_lobby_connection_state(bool(n2n_ip))
                 # 大厅已嵌入，直接切换到多人联机页
                 if self._embedded_multiplayer and self._multiplayer_window.isVisible():
                     self._show_multiplayer_lobby()

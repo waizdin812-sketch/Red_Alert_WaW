@@ -110,6 +110,10 @@ class InitMixin:
                     and getattr(self.ui, 'tabWidget', None) is not None
                     and self.ui.tabWidget.currentIndex() == 3):
                 QtCore.QTimer.singleShot(0, self._finish_multiplayer_mount)
+            # Build the map and lobby widgets during the post-startup idle
+            # period. Network connection remains independent, and the user
+            # can see the lobby immediately when opening the page.
+            self._schedule_multiplayer_warmup()
         else:
             self._multiplayer_mount_pending = False
             log_warning('[init_mixin.py] MIX 未就绪，看板娘初始化将等待首次有效点击或重新下载')
