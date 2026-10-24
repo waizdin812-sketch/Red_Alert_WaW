@@ -68,3 +68,6 @@ WAWlauncher_1.32.spec
 game_info.dat
 game_info.json
 version.txt
+
+# Launcher spec includes required native benchmark binaries.
+!/WAWlauncher.spec

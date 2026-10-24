@@ -4076,21 +4076,31 @@ class MultiPlayerWindow(QWidget):
         # _on_host_settings_changed 已经调用了 _broadcast_settings()，避免客户端收到两次推送
 
     def _run_cpu_benchmark(self):
-        """Run one short CPU0 benchmark and cache the score."""
+        """Run the native CPU0 estimate off the GUI thread and cache its integer."""
         if self._cpu_test_started or self._cpu_score > 0:
             return
         self._cpu_test_started = True
         def measure():
-            from launcher_lib.utils.cpu_benchmark import measure_cpu0_score
+            from launcher_lib.utils.cpu_benchmark import measure_cpu0_score, CpuBenchmarkDeferred
             try:
                 score = measure_cpu0_score()
+            except CpuBenchmarkDeferred:
+                score = -1  # Internal retry sentinel; never displayed or sent.
             except Exception:
                 logging.exception('CPU0 benchmark failed; no unpinned score reported')
                 score = 0
-            self._cpu_result_signal.emit(score)
+            try:
+                self._cpu_result_signal.emit(score)
+            except RuntimeError:
+                # The room may be destroyed while the native worker finishes.
+                pass
         threading.Thread(target=measure, daemon=True).start()
 
     def _on_cpu_score(self, score):
+        if score < 0:
+            self._cpu_test_started = False
+            QTimer.singleShot(3000, self._retry_cpu_benchmark)
+            return
         self._cpu_score = int(score)
         # Do not retry a failed affinity setup on every player-grid refresh.
         self._cpu_test_started = self._cpu_score <= 0
@@ -4102,6 +4112,10 @@ class MultiPlayerWindow(QWidget):
         self._refresh_player_grid()
         if self._is_host:
             self._broadcast_player_list()
+
+    def _retry_cpu_benchmark(self):
+        if self._is_in_room:
+            self._run_cpu_benchmark()
 
     def _ping_ip(self, ip):
         try:
