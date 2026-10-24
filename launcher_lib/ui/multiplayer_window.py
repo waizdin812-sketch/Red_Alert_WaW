@@ -4076,25 +4076,24 @@ class MultiPlayerWindow(QWidget):
         # _on_host_settings_changed 已经调用了 _broadcast_settings()，避免客户端收到两次推送
 
     def _run_cpu_benchmark(self):
-        """Run one short single-core benchmark and cache the score."""
+        """Run one short CPU0 benchmark and cache the score."""
         if self._cpu_test_started or self._cpu_score > 0:
             return
         self._cpu_test_started = True
         def measure():
-            import math
-            start = time.perf_counter()
-            count = 0
-            while time.perf_counter() - start < 0.25:
-                count += 1
-                math.sqrt((count % 10000) + 0.5)
-            elapsed = max(time.perf_counter() - start, 0.001)
-            score = max(1, int(count / elapsed / 1000))
+            from launcher_lib.utils.cpu_benchmark import measure_cpu0_score
+            try:
+                score = measure_cpu0_score()
+            except Exception:
+                logging.exception('CPU0 benchmark failed; no unpinned score reported')
+                score = 0
             self._cpu_result_signal.emit(score)
         threading.Thread(target=measure, daemon=True).start()
 
     def _on_cpu_score(self, score):
         self._cpu_score = int(score)
-        self._cpu_test_started = False
+        # Do not retry a failed affinity setup on every player-grid refresh.
+        self._cpu_test_started = self._cpu_score <= 0
         if self._my_player_id in self._room_players:
             self._room_players[self._my_player_id]['cpu_score'] = self._cpu_score
         if self._room_client:
