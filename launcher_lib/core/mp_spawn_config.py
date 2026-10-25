@@ -257,7 +257,7 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
             f'MultiEngineer={settings.get("multi_engineer", "False")}',
             'AlliesAllowed=True', 'BridgeDestroy=True',
             f'BuildOffAlly={settings.get("build_off_ally", "False")}',
-            'Ra2Mode=False', 'DisableGameSpeed=True',
+            'Ra2Mode=False', 'DisableGameSpeed=False',
             f'Crates={settings.get("crates", "False")}', 'AutoSaveInterval=0',
             f'Credits={settings.get("credits", 10000)}',
             f'UnitCount={settings.get("unit_count", 0)}',

@@ -4328,7 +4328,7 @@ class SinglePlayerWindow(QWidget):
                 'BridgeDestroy=True',
                 f'BuildOffAlly={build_off_ally}',
                 'Ra2Mode=False',
-                'DisableGameSpeed=True',
+                'DisableGameSpeed=False',
                 f'Crates={crates}',
                 'AutoSaveInterval=0',
                 f'Credits={credits_val}',

@@ -5605,7 +5605,7 @@ class MultiPlayerWindow(QWidget):
                 lines.append('BridgeDestroy=True')
                 lines.append(f'BuildOffAlly={build_off_ally}')
                 lines.append('Ra2Mode=False')
-                lines.append('DisableGameSpeed=True')
+                lines.append('DisableGameSpeed=False')
                 lines.append(f'Crates={crates}')
                 lines.append('AutoSaveInterval=0')
                 lines.append(f'Credits={credits_val}')
