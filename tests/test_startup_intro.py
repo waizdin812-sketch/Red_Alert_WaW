@@ -1,0 +1,96 @@
+import os
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+
+from PyQt5.QtCore import QObject, QTimer, pyqtSignal, Qt
+from PyQt5.QtGui import QImage
+from PyQt5.QtWidgets import QApplication
+from PyQt5.QtTest import QTest
+from launcher_lib.ui.startup_intro import StartupIntro
+
+
+class FakeWorker(QObject):
+    ready = pyqtSignal(object, object)
+    finished = pyqtSignal()
+
+    def __init__(self, path, parent):
+        super().__init__(parent)
+
+    def start(self):
+        pass
+
+    def isRunning(self):
+        return False
+
+
+def make_intro():
+    app = QApplication.instance() or QApplication([])
+    intro = StartupIntro(worker_factory=FakeWorker)
+    intro.show()
+    app.processEvents()
+    image = QImage(800, 600, QImage.Format_RGB888)
+    image.fill(Qt.red)
+    intro.artwork = image
+    return app, intro
+
+
+def test_escape_skips_video_but_preserves_two_second_artwork():
+    app, intro = make_intro()
+    intro.phase = 'movie'
+    QTest.keyClick(intro.label, Qt.Key_Escape)
+    assert intro.phase == 'artwork'
+    assert intro.image_timer.interval() == 2000
+    QTest.keyClick(intro.label, Qt.Key_Escape)
+    assert intro.phase == 'artwork'
+    QTest.qWait(2150)
+    assert intro.phase == 'done'
+    assert not intro.isVisible()
+
+
+def test_end_of_movie_continues_to_artwork():
+    app, intro = make_intro()
+    class EndedCapture:
+        def read(self):
+            return False, None
+        def release(self):
+            pass
+    intro.phase = 'movie'
+    intro.capture = EndedCapture()
+    intro._next_frame()
+    assert intro.phase == 'artwork'
+    assert intro.capture is None
+    intro._finish()
+
+
+def test_escape_during_preparation_and_missing_assets():
+    app, intro = make_intro()
+    QTest.keyClick(intro, Qt.Key_Escape)
+    intro._assets_ready('unused.mp4', intro.artwork)
+    assert intro.phase == 'artwork'
+    intro._finish()
+    app, intro = make_intro()
+    intro._assets_ready(None, None)
+    assert intro.phase == 'done'
+    assert not intro.isVisible()
+
+
+def test_preparation_is_hidden_and_artwork_waits_for_launcher():
+    app = QApplication.instance() or QApplication([])
+    intro = StartupIntro(worker_factory=FakeWorker, hold_for_launcher=True)
+    app.processEvents()
+    assert not intro.isVisible()
+    assert not intro.label.text()
+    image = QImage(800, 600, QImage.Format_RGB888)
+    image.fill(Qt.red)
+    intro._assets_ready(None, image)
+    assert intro.isVisible()
+    ready = []
+    intro.ready_to_launch.connect(lambda: ready.append(True))
+    QTest.qWait(2150)
+    assert ready
+    assert intro.phase == 'ready'
+    assert intro.isVisible()
+    QTest.qWait(200)
+    assert intro.isVisible()
+    intro.dismiss()
+    assert intro.phase == 'done'
+    assert not intro.isVisible()

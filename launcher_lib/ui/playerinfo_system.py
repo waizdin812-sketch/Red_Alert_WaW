@@ -707,7 +707,6 @@ class _AvatarCropDialog(QDialog):
                 self._img_x = int(cx - (cx - self._img_x) * (new_scale / self._scale))
                 self._img_y = int(cy - (cy - self._img_y) * (new_scale / self._scale))
                 self._scale = new_scale
-                self._center_image_on_crop()
                 self._render_canvas()
                 return True
             elif event.type() == QEvent.MouseButtonPress:
@@ -736,31 +735,32 @@ class _AvatarCropDialog(QDialog):
         src_x = (self._crop_x - self._img_x) / self._scale
         src_y = (self._crop_y - self._img_y) / self._scale
         src_size = self._crop_size / self._scale
-        left = max(0, int(round(src_x)))
-        top = max(0, int(round(src_y)))
-        side = max(1, int(round(src_size)))
-        source_crop = self._orig_pixmap.copy(left, top, side, side)
-        if source_crop.isNull():
+        # Render directly from the original image at a fixed 256x256 output.
+        # QPixmap.copy() rounds the source rectangle to whole pixels first,
+        # which shifts/resizes small or fractional selections and can make
+        # the final avatar look noticeably soft. Drawing with a transform
+        # keeps the exact floating-point crop coordinates until resampling.
+        if src_size <= 0:
             return
-
-        # Preserve source pixels; upscale only when the crop is below the
-        # minimum avatar size.
-        output_size = max(256, source_crop.width(), source_crop.height())
-        final = source_crop.scaled(
-            output_size, output_size, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+        output_size = 256
+        final = QPixmap(output_size, output_size)
+        final.fill(Qt.transparent)
+        source_painter = QPainter(final)
+        source_painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
+        source_painter.drawPixmap(
+            0, 0, output_size, output_size, self._orig_pixmap,
+            src_x, src_y, src_size, src_size)
+        source_painter.end()
 
         from PyQt5.QtGui import QPainterPath
-        rounded = QPixmap(output_size, output_size)
-        rounded.fill(Qt.transparent)
-        painter = QPainter(rounded)
+        painter = QPainter(final)
         painter.setRenderHint(QPainter.Antialiasing)
         circle = QPainterPath()
         circle.addEllipse(0, 0, output_size, output_size)
         painter.setClipPath(circle)
-        painter.drawPixmap(0, 0, final)
         painter.end()
 
-        self.result_pixmap = rounded
+        self.result_pixmap = final
         self.accept()
 
 
@@ -3491,7 +3491,9 @@ class PlayinfoSystem(QWidget):
         2. user_config 中的 avatar_path（本地文件路径，旧版兼容）
         3. 默认 logo_trans.png
         """
-        size = self._avatar_label.width()  # 当前控件尺寸（64 或 70）
+        size = self._avatar_label.width()  # logical display size
+        dpr = max(1.0, self._avatar_label.devicePixelRatioF())
+        render_size = max(1, round(size * dpr))
         pixmap = None
 
         # 优先从 Base64 JPEG 加载（云端同步头像）
@@ -3522,25 +3524,27 @@ class PlayinfoSystem(QWidget):
             pixmap.fill(QColor('#16213e'))
 
         # 缩放到正方形后居中裁剪
-        pixmap = pixmap.scaled(size, size, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
-        if pixmap.width() != size or pixmap.height() != size:
-            x = (pixmap.width() - size) // 2
-            y = (pixmap.height() - size) // 2
-            pixmap = pixmap.copy(x, y, size, size)
+        pixmap = pixmap.scaled(render_size, render_size, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+        if pixmap.width() != render_size or pixmap.height() != render_size:
+            x = (pixmap.width() - render_size) // 2
+            y = (pixmap.height() - render_size) // 2
+            pixmap = pixmap.copy(x, y, render_size, render_size)
 
         # 圆形蒙版
         from PyQt5.QtGui import QPainterPath
-        rounded = QPixmap(size, size)
+        rounded = QPixmap(render_size, render_size)
         rounded.fill(Qt.transparent)
         p = QPainter(rounded)
         p.setRenderHint(QPainter.Antialiasing)
+        p.setRenderHint(QPainter.SmoothPixmapTransform, True)
         path = QPainterPath()
-        path.addEllipse(0, 0, size, size)
+        path.addEllipse(0, 0, render_size, render_size)
         p.setClipPath(path)
         p.drawPixmap(0, 0, pixmap)
         p.end()
 
         self._avatar_label.setScaledContents(False)
+        rounded.setDevicePixelRatio(dpr)
         self._avatar_label.setPixmap(rounded)
 
     def _on_change_avatar(self):

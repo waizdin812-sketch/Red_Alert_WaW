@@ -2150,6 +2150,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             _dn = self.user_config.get('display_name', '')
             if _dn and hasattr(win, 'update_display_name'):
                 win.update_display_name(_dn)
+            if hasattr(win, '_load_avatar'):
+                win._load_avatar()
 
             # 嵌入并立即显示（本地数据），让用户马上看到反馈
             self._create_embed_page(win, self._personal_center_embed_layout,
@@ -2439,6 +2441,8 @@ if __name__ == '__main__':
 
     app = QApplication(sys.argv)
     try:
+        from launcher_lib.ui.startup_intro import play_startup_intro
+        startup_intro = play_startup_intro()
         paths = PathConfig()
         window = Window(paths=paths)
         window.setWindowOpacity(0.0)
@@ -2450,6 +2454,11 @@ if __name__ == '__main__':
             window.repaint()
             app.processEvents()
         window.setWindowOpacity(1.0)
+        window.repaint()
+        app.processEvents()
+        # Keep the loading artwork over the launcher through its first visible
+        # paint and a short compositor overlap, avoiding a desktop flash.
+        QtCore.QTimer.singleShot(150, startup_intro.dismiss)
         shown_at = time.time()
         window._timings['total_to_show'] = time.perf_counter() - _launch_perf_start
         if _frozen_process_start_time is not None:

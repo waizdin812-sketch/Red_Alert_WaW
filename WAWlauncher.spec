@@ -1,6 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 import struct
 from pathlib import Path
+from PyInstaller.utils.hooks import collect_data_files
 
 native_arch = 'x64' if struct.calcsize('P') == 8 else 'x86'
 native_benchmark = Path(SPECPATH) / 'launcher_lib/native/bin' / f'waw_cpu_bench_{native_arch}.dll'
@@ -11,7 +12,7 @@ a = Analysis(
     ['WAWlauncher.py'],
     pathex=[],
     binaries=[(str(native_benchmark), 'launcher_lib/native/bin')],
-    datas=[(str(Path(SPECPATH) / 'image' / 'flag'), 'image/flag')],
+    datas=[(str(Path(SPECPATH) / 'image' / 'flag'), 'image/flag')] + collect_data_files('imageio_ffmpeg'),
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

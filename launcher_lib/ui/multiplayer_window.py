@@ -6254,9 +6254,10 @@ class MultiPlayerWindow(QWidget):
             except Exception:
                 logging.exception('[MP][DIAGNOSTIC] final snapshot failed')
         self._set_game_ui_locked(False)
-        # A finished process invalidates the current match session.  Tear down
-        # networking and return to the lobby for both host and client.
-        was_in_room = self._is_in_room
+        # A match ending must not tear down the persistent room connection.
+        # The host resets readiness; existing players and slot settings survive.
+        if not self._is_in_room:
+            return
         if self._is_host:
             # 房主：将房间状态改回「等待中」，重新广播
             self._room_game_status = 'waiting'
@@ -6268,7 +6269,7 @@ class MultiPlayerWindow(QWidget):
             self._set_room_controls_readonly(False)
             self._refresh_player_grid()
             self._btn_ready.setEnabled(True)
-            self._add_chat_system_msg("游戏已结束，房间重新开放，等待玩家加入...")
+            self._add_chat_system_msg("游戏已结束，已保留房间和玩家，请重新准备下一局。")
             # 重置所有玩家准备状态
             self._reset_all_ready_states()
         else:
@@ -6277,9 +6278,7 @@ class MultiPlayerWindow(QWidget):
             self._refresh_player_grid()
             self._btn_ready.setEnabled(True)
             self._add_chat_system_msg("游戏已结束，已返回房间")
-        if was_in_room:
-            self._cleanup_room()
-            self._return_to_lobby()
+        self._sync_room_metric_timers()
 
     def _set_game_ui_locked(self, locked):
         """Visually and functionally lock the launcher while a match runs."""

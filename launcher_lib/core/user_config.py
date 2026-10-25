@@ -60,7 +60,7 @@ _DEFAULTS = {
 'window_theme': 0,                     # 窗口风格主题 0=系统默认(原生窗口栏) 1=经典红警 2=暗夜科技 3=冰蓝极简 4=暖金复古
 
     # ---- multicpu.lst ----
-    'multicpu': 0,                         # 多核/轮核设置 0/1
+    'multicpu': 1,                         # 多核/轮核设置 0/1
 
     # ---- page.lst ----
     'page_path': '',                       # 首页自定义路径

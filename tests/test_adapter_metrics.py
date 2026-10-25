@@ -69,3 +69,38 @@ def test_button_position():
     assert layout.indexOf(host.ui.pushButton_adapter_info) == layout.indexOf(host.ui.pushButton_release_network) + 1
     assert host.ui.pushButton_adapter_info.text() == '获取网卡信息'
     host.close()
+
+
+def test_ipv4_query_excludes_hidden_and_keeps_disconnected():
+    import json
+    rows = [dict(Index=7, Name='TAP', Description='TAP-Windows Adapter V9',
+                 Status='Disconnected', Family='IPv4', Addresses='', Metric=1, Automatic='Disabled')]
+    with patch.object(backend, '_powershell', return_value=json.dumps(rows)) as run:
+        assert backend.list_adapter_metrics() == rows
+        command = run.call_args.args[0]
+        assert '(Get-NetAdapter)' in command
+        assert '-IncludeHidden' not in command
+        assert '-AddressFamily IPv4' in command
+        assert 'Status -eq' not in command
+
+
+def test_compact_columns_and_refresh_preserves_selection():
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    rows = [dict(Index=7, Name='TAP', Description='TAP-Windows Adapter V9',
+                 Status='Disconnected', Family='IPv4', Addresses='', Metric=1, Automatic='Disabled')]
+    parent = QtWidgets.QWidget()
+    parent._edge_adapter_name = 'TAP'
+    with patch.object(module, 'list_adapter_metrics', return_value=rows):
+        dialog = module.AdapterMetricsDialog(parent)
+        wait(app, dialog)
+        assert dialog.table.columnCount() == 6
+        assert dialog.table.item(0, 0).text() == 'TAP-Windows Adapter V9'
+        assert dialog.table.item(0, 1).text() == '未连接'
+        assert dialog.table.item(0, 5).text() == '当前联机'
+        dialog.table.selectRow(0)
+        dialog.refresh()
+        wait(app, dialog)
+        assert dialog.table.currentRow() == 0
+        assert dialog.apply_button.isEnabled()
+        dialog.close()
+        parent.close()

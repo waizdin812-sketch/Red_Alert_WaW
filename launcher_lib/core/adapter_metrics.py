@@ -1,4 +1,4 @@
-﻿"""Windows interface metrics, using structured PowerShell output."""
+"""Windows interface metrics, using structured PowerShell output."""
 import base64
 import json
 import subprocess
@@ -18,19 +18,15 @@ def _powershell(script):
 
 def list_adapter_metrics():
     output = _powershell(
-        '$rows = @(foreach ($a in (Get-NetAdapter -IncludeHidden)) { '
-        '$ips = @(Get-NetIPAddress -InterfaceIndex $a.ifIndex -ErrorAction SilentlyContinue); '
-        '$interfaces = @(Get-NetIPInterface -InterfaceIndex $a.ifIndex -ErrorAction SilentlyContinue); '
-        'if ($interfaces.Count -eq 0) { '
+        '$rows = @(foreach ($a in (Get-NetAdapter)) { '
+        '$i = Get-NetIPInterface -InterfaceIndex $a.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue; '
+        'if ($null -eq $i) { continue }; '
+        '$ips = @(Get-NetIPAddress -InterfaceIndex $a.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue); '
         '[pscustomobject]@{Index=[int]$a.ifIndex; Name=$a.Name; Description=$a.InterfaceDescription; '
-        'Status=[string]$a.Status; Family=""; Addresses=""; Metric=$null; Automatic=""} '
-        '} else { foreach ($i in $interfaces) { '
-        '[pscustomobject]@{Index=[int]$a.ifIndex; Name=$a.Name; Description=$a.InterfaceDescription; '
-        'Status=[string]$a.Status; Family=[string]$i.AddressFamily; '
-        'Addresses=(@($ips | Where-Object {$_.AddressFamily -eq $i.AddressFamily} | '
-        'ForEach-Object {$_.IPAddress}) -join ", "); '
+        'Status=[string]$a.Status; Family="IPv4"; '
+        'Addresses=(@($ips | ForEach-Object {$_.IPAddress}) -join ", "); '
         'Metric=[int]$i.InterfaceMetric; Automatic=[string]$i.AutomaticMetric} '
-        '} } }); ConvertTo-Json -InputObject $rows -Compress -Depth 3')
+        '}); ConvertTo-Json -InputObject $rows -Compress -Depth 3')
     return sorted(json.loads(output), key=lambda row: (row['Index'], row['Family']))
 
 

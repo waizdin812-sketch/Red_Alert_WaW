@@ -1006,16 +1006,36 @@ class GameMixin:
                     dialog.setModal(True)
                     dialog.setMinimumWidth(380)
                     form = QtWidgets.QVBoxLayout(dialog)
-                    form.addWidget(QtWidgets.QLabel('\u8bf7\u8f93\u5165\u8054\u673a\u6635\u79f0\uff081-16 \u4f4d\u82f1\u6587\u3001\u6570\u5b57\u3001\u4e0b\u5212\u7ebf\u6216\u4e2d\u5212\u7ebf\uff09\uff1a'))
-                    name_edit = QtWidgets.QLineEdit()
-                    name_edit.setText(display_name)
-                    name_edit.setMaxLength(16)
-                    form.addWidget(name_edit)
-
                     avatar_row = QtWidgets.QHBoxLayout()
                     avatar_preview = QtWidgets.QLabel()
-                    avatar_preview.setFixedSize(72, 72)
+                    avatar_preview.setFixedSize(64, 64)
                     avatar_preview.setAlignment(QtCore.Qt.AlignCenter)
+                    avatar_preview.setScaledContents(False)
+                    def set_first_avatar_preview(pixmap):
+                        dpr = max(1.0, avatar_preview.devicePixelRatioF())
+                        physical_size = max(1, round(avatar_preview.width() * dpr))
+                        scaled = pixmap.scaled(
+                            physical_size, physical_size, QtCore.Qt.KeepAspectRatio,
+                            QtCore.Qt.SmoothTransformation)
+                        # Crop a square from the center, then apply a smooth,
+                        # high-resolution circular alpha mask for the preview.
+                        side = min(scaled.width(), scaled.height())
+                        scaled = scaled.copy(
+                            (scaled.width() - side) // 2,
+                            (scaled.height() - side) // 2, side, side)
+                        rounded = QtGui.QPixmap(side, side)
+                        rounded.fill(QtCore.Qt.transparent)
+                        painter = QtGui.QPainter(rounded)
+                        painter.setRenderHint(QtGui.QPainter.Antialiasing, True)
+                        painter.setRenderHint(QtGui.QPainter.SmoothPixmapTransform, True)
+                        path = QtGui.QPainterPath()
+                        path.addEllipse(0, 0, side, side)
+                        painter.setClipPath(path)
+                        painter.drawPixmap(0, 0, scaled)
+                        painter.end()
+                        scaled = rounded
+                        scaled.setDevicePixelRatio(dpr)
+                        avatar_preview.setPixmap(scaled)
                     current_avatar = ''
                     if self.user_config:
                         current_avatar = self.user_config.get('avatar_jpeg', '') or ''
@@ -1023,16 +1043,17 @@ class GameMixin:
                         try:
                             import base64
                             avatar_image = QtGui.QImage.fromData(base64.b64decode(current_avatar))
-                            avatar_preview.setPixmap(QtGui.QPixmap.fromImage(avatar_image).scaled(
-                                72, 72, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))
+                            set_first_avatar_preview(QtGui.QPixmap.fromImage(avatar_image))
                         except Exception:
                             pass
                     if not avatar_preview.pixmap():
-                        avatar_preview.setPixmap(QtGui.QPixmap('logo_trans.png').scaled(
-                            72, 72, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))
+                        set_first_avatar_preview(QtGui.QPixmap('logo_trans.png'))
                     avatar_row.addWidget(avatar_preview)
-                    avatar_row.addWidget(QtWidgets.QLabel('\u9ed8\u8ba4\u5934\u50cf'))
-                    avatar_row.addStretch(1)
+                    name_edit = QtWidgets.QLineEdit()
+                    name_edit.setText(display_name)
+                    name_edit.setMaxLength(16)
+                    name_edit.setPlaceholderText('\u8bf7\u8f93\u5165\u8054\u673a\u6635\u79f0\uff081-16\u4f4d\u82f1\u6587\u3001\u6570\u5b57\u3001\u4e0b\u5212\u7ebf\u7b49\uff09')
+                    avatar_row.addWidget(name_edit, 1)
                     form.addLayout(avatar_row)
                     avatar_actions = QtWidgets.QHBoxLayout()
                     choose_avatar = QtWidgets.QPushButton('\u8bbe\u7f6e\u5934\u50cf\u2026')
@@ -1058,16 +1079,14 @@ class GameMixin:
                                 crop_dialog.result_pixmap.save(image_buffer, 'PNG')
                                 selected_avatar['data'] = bytes(image_buffer.data())
                                 image_buffer.close()
-                                avatar_preview.setPixmap(crop_dialog.result_pixmap.scaled(
-                                    72, 72, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))
+                                set_first_avatar_preview(crop_dialog.result_pixmap)
                         except Exception:
                             logging.exception('\u9996\u6b21\u8054\u673a\u8bbe\u7f6e\u5934\u50cf\u5931\u8d25')
 
                     choose_avatar.clicked.connect(choose_first_avatar)
                     clear_avatar.clicked.connect(lambda: (
                         selected_avatar.update(data=b''),
-                        avatar_preview.setPixmap(QtGui.QPixmap('logo_trans.png').scaled(
-                            72, 72, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))))
+                        set_first_avatar_preview(QtGui.QPixmap('logo_trans.png'))))
                     buttons = QtWidgets.QDialogButtonBox(
                         QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
                     buttons.accepted.connect(dialog.accept)
