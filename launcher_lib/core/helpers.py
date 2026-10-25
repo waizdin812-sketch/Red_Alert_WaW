@@ -1064,8 +1064,6 @@ def establish_server(server_name, server_ip, level=0, adapter_name=None):
         AppParameters = f'-c SJZHBCM3 -l {server_ip}{device_arg} -x 1 -I "{name}_{random_number}" -E -z2'
     elif base_server_name.startswith('SJZHWAW4_'):
         AppParameters = f'-c SJZHBCM4 -l {server_ip}{device_arg} -x 1 -I "{name}_{random_number}" -E -z2'
-    elif base_server_name.startswith('SJZHWAWxyz_'):
-        AppParameters = f'-c RA2WAWN -l {server_ip}{device_arg} -x 1 -I "{name}_{random_number}" -E -z2'
     logging.info(f'联机命令：edge {AppParameters}')
     AppStdout = os.path.join(AppDirectory, 'server_error.txt')
     logging.info(f'联机日志输出路径：{AppStdout}')

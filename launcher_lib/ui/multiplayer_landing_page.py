@@ -97,8 +97,8 @@ class MultiplayerLandingPageController(QObject):
 
         button_specs = (
             (self.ui.pushButton_9, 10, 110),
-            (self.ui.pushButton_59, 10, 110),
             (getattr(self.ui, 'pushButton_release_network', None), 10, 110),
+            (getattr(self.ui, 'pushButton_adapter_info', None), 10, 110),
         )
         for button, base_font, min_width in button_specs:
             if button is None:
@@ -118,7 +118,6 @@ class MultiplayerLandingPageController(QObject):
 
         for label, base_font in ((self.ui.label_7, 20),
                                  (self.ui.label_6, 20),
-                                 (self.ui.label_16, 10),
                                  (self.ui.label_8, 20),
                                  (self.ui.label_5, 24)):
             append_metric_stylesheet(

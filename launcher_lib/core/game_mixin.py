@@ -1001,17 +1001,94 @@ class GameMixin:
             if text == '连接':
                 display_name = (self.user_config.get('display_name', '') or '').strip()
                 if not re.fullmatch(r'[A-Za-z0-9_-]{1,16}', display_name):
-                    from PyQt5.QtWidgets import QInputDialog
-                    display_name, accepted = QInputDialog.getText(
-                        self, '联机昵称', '请输入联机昵称：')
-                    display_name = display_name.strip()
-                    if not accepted or not display_name:
+                    dialog = QtWidgets.QDialog(self)
+                    dialog.setWindowTitle('\u9996\u6b21\u8054\u673a\u8bbe\u7f6e')
+                    dialog.setModal(True)
+                    dialog.setMinimumWidth(380)
+                    form = QtWidgets.QVBoxLayout(dialog)
+                    form.addWidget(QtWidgets.QLabel('\u8bf7\u8f93\u5165\u8054\u673a\u6635\u79f0\uff081-16 \u4f4d\u82f1\u6587\u3001\u6570\u5b57\u3001\u4e0b\u5212\u7ebf\u6216\u4e2d\u5212\u7ebf\uff09\uff1a'))
+                    name_edit = QtWidgets.QLineEdit()
+                    name_edit.setText(display_name)
+                    name_edit.setMaxLength(16)
+                    form.addWidget(name_edit)
+
+                    avatar_row = QtWidgets.QHBoxLayout()
+                    avatar_preview = QtWidgets.QLabel()
+                    avatar_preview.setFixedSize(72, 72)
+                    avatar_preview.setAlignment(QtCore.Qt.AlignCenter)
+                    current_avatar = ''
+                    if self.user_config:
+                        current_avatar = self.user_config.get('avatar_jpeg', '') or ''
+                    if current_avatar:
+                        try:
+                            import base64
+                            avatar_image = QtGui.QImage.fromData(base64.b64decode(current_avatar))
+                            avatar_preview.setPixmap(QtGui.QPixmap.fromImage(avatar_image).scaled(
+                                72, 72, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))
+                        except Exception:
+                            pass
+                    if not avatar_preview.pixmap():
+                        avatar_preview.setPixmap(QtGui.QPixmap('logo_trans.png').scaled(
+                            72, 72, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))
+                    avatar_row.addWidget(avatar_preview)
+                    avatar_row.addWidget(QtWidgets.QLabel('\u9ed8\u8ba4\u5934\u50cf'))
+                    avatar_row.addStretch(1)
+                    form.addLayout(avatar_row)
+                    avatar_actions = QtWidgets.QHBoxLayout()
+                    choose_avatar = QtWidgets.QPushButton('\u8bbe\u7f6e\u5934\u50cf\u2026')
+                    clear_avatar = QtWidgets.QPushButton('\u4f7f\u7528\u9ed8\u8ba4\u5934\u50cf')
+                    avatar_actions.addWidget(choose_avatar)
+                    avatar_actions.addWidget(clear_avatar)
+                    avatar_actions.addStretch(1)
+                    form.addLayout(avatar_actions)
+                    selected_avatar = {'data': None}
+
+                    def choose_first_avatar():
+                        image_path, _ = QtWidgets.QFileDialog.getOpenFileName(
+                            dialog, '\u9009\u62e9\u5934\u50cf\u56fe\u7247', '',
+                            '\u56fe\u7247\u6587\u4ef6 (*.png *.jpg *.jpeg *.bmp *.webp)')
+                        if not image_path:
+                            return
+                        try:
+                            from launcher_lib.ui.playerinfo_system import _AvatarCropDialog
+                            crop_dialog = _AvatarCropDialog(image_path, dialog)
+                            if crop_dialog.exec_() == QtWidgets.QDialog.Accepted and crop_dialog.result_pixmap:
+                                image_buffer = QtCore.QBuffer()
+                                image_buffer.open(QtCore.QIODevice.WriteOnly)
+                                crop_dialog.result_pixmap.save(image_buffer, 'PNG')
+                                selected_avatar['data'] = bytes(image_buffer.data())
+                                image_buffer.close()
+                                avatar_preview.setPixmap(crop_dialog.result_pixmap.scaled(
+                                    72, 72, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))
+                        except Exception:
+                            logging.exception('\u9996\u6b21\u8054\u673a\u8bbe\u7f6e\u5934\u50cf\u5931\u8d25')
+
+                    choose_avatar.clicked.connect(choose_first_avatar)
+                    clear_avatar.clicked.connect(lambda: (
+                        selected_avatar.update(data=b''),
+                        avatar_preview.setPixmap(QtGui.QPixmap('logo_trans.png').scaled(
+                            72, 72, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))))
+                    buttons = QtWidgets.QDialogButtonBox(
+                        QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
+                    buttons.accepted.connect(dialog.accept)
+                    buttons.rejected.connect(dialog.reject)
+                    form.addWidget(buttons)
+                    if dialog.exec_() != QtWidgets.QDialog.Accepted:
+                        return
+                    display_name = name_edit.text().strip()
+                    if not display_name:
                         return
                     if not re.fullmatch(r'[A-Za-z0-9_-]{1,16}', display_name):
-                        QMessageBox.warning(self, '昵称格式错误',
-                                            '昵称只能包含英文字母、数字、下划线和中划线，长度 1-16。')
+                        QMessageBox.warning(self, '\u6635\u79f0\u683c\u5f0f\u9519\u8bef',
+                                            '\u6635\u79f0\u53ea\u80fd\u5305\u542b\u82f1\u6587\u5b57\u6bcd\u3001\u6570\u5b57\u3001\u4e0b\u5212\u7ebf\u548c\u4e2d\u5212\u7ebf\uff0c\u957f\u5ea6\u4e3a 1-16 \u4f4d\u3002')
                         return
                     self.user_config.set('display_name', display_name)
+                    if selected_avatar['data'] is not None:
+                        import base64
+                        encoded = (base64.b64encode(selected_avatar['data']).decode('ascii')
+                                   if selected_avatar['data'] else '')
+                        self.user_config.set('avatar_jpeg', encoded)
+                        self.user_config.set('avatar_path', '')
                     self.user_config.save()
 
                 # 大厅可能在注册前就已构建；连接前刷新为刚保存的昵称。
@@ -1441,7 +1518,6 @@ class GameMixin:
             data = ''.join(data)
             with open(name, 'w') as f:
                 f.write(data)
-            self.ui.label_16.setText(_translate("MainWindow", f"当前序列号：{label}"))
         except Exception as e:
             logging.error(e)
 
@@ -1678,7 +1754,6 @@ class GameMixin:
         key = key.replace('官方服务器', '')
         key = key.replace('服务器', '')
         key = key.replace('区', '')
-        key = key.replace('小鸭子', 'xyz')
         key = 'SJZH' + key
         install_dir = getattr(self, 'realpath', os.getcwd())
         key = f'{key}_{service_instance_suffix(install_dir)}'
@@ -1748,8 +1823,8 @@ class GameMixin:
         """初始化服务器配置、播放器和控件状态"""
         log_info('[game_mixin.py] GameMixin._init_server_and_controls: 开始初始化服务器配置')
         # 服务器相关设置
-        self.online_mapping = {'WAW官方服务器1区': '106.75.18.134:9527', 'WAW官方服务器2区': '106.75.18.134:9527', 'WAW官方服务器3区': '106.75.18.134:9527', 'WAW官方服务器4区': '106.75.18.134:9527', 'WAW小鸭子区': '106.75.18.134:9527'}
-        self.virture_ip_mapping = {'WAW官方服务器1区': '10.128.22', 'WAW官方服务器2区': '10.231.81', 'WAW官方服务器3区': '10.140.162', 'WAW官方服务器4区': '10.183.221', 'WAW小鸭子区': '10.209.148'}
+        self.online_mapping = {'WAW官方服务器1区': '106.75.18.134:9527', 'WAW官方服务器2区': '106.75.18.134:9527', 'WAW官方服务器3区': '106.75.18.134:9527', 'WAW官方服务器4区': '106.75.18.134:9527'}
+        self.virture_ip_mapping = {'WAW官方服务器1区': '10.128.22', 'WAW官方服务器2区': '10.231.81', 'WAW官方服务器3区': '10.140.162', 'WAW官方服务器4区': '10.183.221'}
         self.current_virture_ip = None
         self.player = QtMultimedia.QMediaPlayer()
         self.player.setVolume(100)

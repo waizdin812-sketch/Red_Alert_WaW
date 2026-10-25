@@ -329,7 +329,7 @@ class OnlineDetectThread(QThread):
                     self.ui_state.emit('connected' if window.n2n_ip else 'failed')
         except Exception as e:
             logging.critical(repr(e))
-            self.signal.emit('OnlineDetectThread Class Error: ' + str(e) + '\n请重新启动启动器，待问题解决后再尝试联机，或使用小鸭子联机')
+            self.signal.emit('OnlineDetectThread Class Error: ' + str(e) + '\n请重新启动启动器，待问题解决后再尝试联机')
 
 
 class OnlineThread(QThread):

@@ -579,18 +579,19 @@ class _AvatarCropDialog(QDialog):
         self._canvas_h = 460
 
         # 图片缩放比例（相对于原图）
-        self._scale = 1.0
-        self._fit_to_canvas()  # 初始化时让图片适应画布
-
-        # 图片左上角在画布中的位置
-        self._img_x = (self._canvas_w - int(self._orig_pixmap.width() * self._scale)) // 2
-        self._img_y = (self._canvas_h - int(self._orig_pixmap.height() * self._scale)) // 2
-
-        # 裁剪框：固定在画布中央，大小为画布短边的 70%
-        crop_size = int(min(self._canvas_w, self._canvas_h) * 0.7)
+        # A large, centered selection makes the usable crop area obvious while
+        # retaining a small margin so the circular outline remains visible.
+        crop_size = int(min(self._canvas_w, self._canvas_h) * 0.9)
         self._crop_size = crop_size
         self._crop_x = (self._canvas_w - crop_size) // 2
         self._crop_y = (self._canvas_h - crop_size) // 2
+
+        # Initialize the image transform after crop geometry exists.
+        self._scale = 1.0
+        self._fit_to_canvas()
+        self._img_x = 0
+        self._img_y = 0
+        self._center_image_on_crop()
 
         # 拖拽状态
         self._drag_start = None
@@ -602,17 +603,19 @@ class _AvatarCropDialog(QDialog):
         self._build_ui()
 
     def _fit_to_canvas(self):
-        """初始缩放：让图片短边填满裁剪框（70% 画布）"""
-        crop_size = int(min(self._canvas_w, self._canvas_h) * 0.7)
+        """Initially show the complete image inside the preview canvas."""
         w, h = self._orig_pixmap.width(), self._orig_pixmap.height()
-        if w == 0 or h == 0:
+        if w <= 0 or h <= 0:
             return
-        # 让图片的短边 >= crop_size
-        scale_w = crop_size / w
-        scale_h = crop_size / h
-        self._scale = max(scale_w, scale_h)
-        # 限制最大缩放
-        self._scale = min(self._scale, 10.0)
+        self._scale = min(self._canvas_w / w, self._canvas_h / h)
+
+    def _center_image_on_crop(self):
+        scaled_w = self._orig_pixmap.width() * self._scale
+        scaled_h = self._orig_pixmap.height() * self._scale
+        crop_cx = self._crop_x + self._crop_size / 2
+        crop_cy = self._crop_y + self._crop_size / 2
+        self._img_x = round(crop_cx - scaled_w / 2)
+        self._img_y = round(crop_cy - scaled_h / 2)
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
@@ -651,20 +654,23 @@ class _AvatarCropDialog(QDialog):
 
     def _render_canvas(self):
         """重绘画布：图片 + 半透明遮罩 + 圆形裁剪框"""
-        canvas = QPixmap(self._canvas_w, self._canvas_h)
+        dpr = max(1.0, self.devicePixelRatioF())
+        canvas = QPixmap(round(self._canvas_w * dpr), round(self._canvas_h * dpr))
+        canvas.setDevicePixelRatio(dpr)
         canvas.fill(QColor('#0d0d1a'))
         p = QPainter(canvas)
+        # QPainter already applies the pixmap's device-pixel ratio. Applying
+        # another scale here shifts the crop circle and clips its right/bottom.
         p.setRenderHint(QPainter.Antialiasing)
 
         # 绘制缩放后的图片
-        scaled_w = int(self._orig_pixmap.width() * self._scale)
-        scaled_h = int(self._orig_pixmap.height() * self._scale)
-        scaled_img = self._orig_pixmap.scaled(
-            scaled_w, scaled_h, Qt.KeepAspectRatio, Qt.SmoothTransformation
-        )
-        p.drawPixmap(self._img_x, self._img_y, scaled_img)
+        p.setRenderHint(QPainter.SmoothPixmapTransform, True)
+        p.save()
+        p.translate(self._img_x, self._img_y)
+        p.scale(self._scale, self._scale)
+        p.drawPixmap(0, 0, self._orig_pixmap)
+        p.restore()
 
-        # 半透明遮罩（裁剪框外变暗）
         from PyQt5.QtGui import QPainterPath
         mask_path = QPainterPath()
         mask_path.addRect(0, 0, self._canvas_w, self._canvas_h)
@@ -691,12 +697,17 @@ class _AvatarCropDialog(QDialog):
                 delta = event.angleDelta().y()
                 factor = 1.1 if delta > 0 else 0.9
                 new_scale = self._scale * factor
-                new_scale = max(0.05, min(new_scale, 20.0))
+                # Let the whole source fit within the canvas at minimum zoom;
+                # the circle can show the surrounding canvas background.
+                min_scale = min(self._canvas_w / self._orig_pixmap.width(),
+                                self._canvas_h / self._orig_pixmap.height())
+                new_scale = max(min_scale, min(new_scale, 20.0))
                 # 以画布中心为缩放锚点
                 cx, cy = self._canvas_w // 2, self._canvas_h // 2
                 self._img_x = int(cx - (cx - self._img_x) * (new_scale / self._scale))
                 self._img_y = int(cy - (cy - self._img_y) * (new_scale / self._scale))
                 self._scale = new_scale
+                self._center_image_on_crop()
                 self._render_canvas()
                 return True
             elif event.type() == QEvent.MouseButtonPress:
@@ -721,36 +732,33 @@ class _AvatarCropDialog(QDialog):
     def _on_confirm(self):
         """确认裁剪：从当前视图中截取圆形区域，缩放到 32×32，JPEG 压缩"""
         # 计算裁剪框在原图坐标系中的位置
+        # Map the preview crop circle back to source-image coordinates.
         src_x = (self._crop_x - self._img_x) / self._scale
         src_y = (self._crop_y - self._img_y) / self._scale
         src_size = self._crop_size / self._scale
+        left = max(0, int(round(src_x)))
+        top = max(0, int(round(src_y)))
+        side = max(1, int(round(src_size)))
+        source_crop = self._orig_pixmap.copy(left, top, side, side)
+        if source_crop.isNull():
+            return
 
-        # 从原图裁剪
-        src_rect_x = max(0, int(src_x))
-        src_rect_y = max(0, int(src_y))
-        src_rect_size = int(src_size)
-        cropped = self._orig_pixmap.copy(src_rect_x, src_rect_y, src_rect_size, src_rect_size)
-        if cropped.isNull() or cropped.width() == 0 or cropped.height() == 0:
-            # 回退：直接用画布截图
-            cropped = self._orig_pixmap.scaled(
-                self._crop_size, self._crop_size,
-                Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation
-            )
+        # Preserve source pixels; upscale only when the crop is below the
+        # minimum avatar size.
+        output_size = max(256, source_crop.width(), source_crop.height())
+        final = source_crop.scaled(
+            output_size, output_size, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
 
-        # 缩放到 32×32
-        final = cropped.scaled(32, 32, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
-
-        # 做圆形蒙版（透明背景）
         from PyQt5.QtGui import QPainterPath
-        rounded = QPixmap(32, 32)
+        rounded = QPixmap(output_size, output_size)
         rounded.fill(Qt.transparent)
-        p = QPainter(rounded)
-        p.setRenderHint(QPainter.Antialiasing)
-        path = QPainterPath()
-        path.addEllipse(0, 0, 32, 32)
-        p.setClipPath(path)
-        p.drawPixmap(0, 0, final)
-        p.end()
+        painter = QPainter(rounded)
+        painter.setRenderHint(QPainter.Antialiasing)
+        circle = QPainterPath()
+        circle.addEllipse(0, 0, output_size, output_size)
+        painter.setClipPath(circle)
+        painter.drawPixmap(0, 0, final)
+        painter.end()
 
         self.result_pixmap = rounded
         self.accept()
@@ -3494,7 +3502,7 @@ class PlayinfoSystem(QWidget):
                     import base64
                     jpeg_bytes = base64.b64decode(avatar_b64)
                     img = QImage()
-                    img.loadFromData(jpeg_bytes, 'JPEG')
+                    img.loadFromData(jpeg_bytes)
                     if not img.isNull():
                         pixmap = QPixmap.fromImage(img)
                 except Exception as e:
@@ -3532,6 +3540,7 @@ class PlayinfoSystem(QWidget):
         p.drawPixmap(0, 0, pixmap)
         p.end()
 
+        self._avatar_label.setScaledContents(False)
         self._avatar_label.setPixmap(rounded)
 
     def _on_change_avatar(self):
@@ -3548,23 +3557,23 @@ class PlayinfoSystem(QWidget):
         if dlg.exec_() != QDialog.Accepted or dlg.result_pixmap is None:
             return
 
-        cropped_pixmap = dlg.result_pixmap  # 32×32 圆形 QPixmap
+        cropped_pixmap = dlg.result_pixmap  # high-resolution circular QPixmap
 
-        # 将 32×32 QPixmap 转为 JPEG bytes（白色背景填充透明区域）
         import base64
         from PyQt5.QtCore import QBuffer, QIODevice
-        bg = QPixmap(32, 32)
-        bg.fill(QColor('#16213e'))  # 深色背景填充透明
+        avatar_size = cropped_pixmap.width()
+        bg = QPixmap(avatar_size, avatar_size)
+        bg.fill(QColor('#16213e'))
         p = QPainter(bg)
         p.drawPixmap(0, 0, cropped_pixmap)
         p.end()
         buf = QBuffer()
         buf.open(QIODevice.WriteOnly)
-        bg.save(buf, 'JPEG', 85)  # quality=85，平衡质量与体积
-        jpeg_bytes = bytes(buf.data())
+        bg.save(buf, 'PNG')
+        image_bytes = bytes(buf.data())
         buf.close()
-        avatar_b64 = base64.b64encode(jpeg_bytes).decode('ascii')
-        log_info(f'[playerinfo_system.py] _on_change_avatar: JPEG大小={len(jpeg_bytes)}字节, Base64={len(avatar_b64)}字节')
+        avatar_b64 = base64.b64encode(image_bytes).decode('ascii')
+        log_info(f'[playerinfo_system.py] _on_change_avatar: PNG bytes={len(image_bytes)}, Base64={len(avatar_b64)}')
 
         # 保存到本地 user_config
         if self._user_config:

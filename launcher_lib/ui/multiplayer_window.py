@@ -945,7 +945,7 @@ class MultiPlayerWindow(QWidget):
         lobby_chat = getattr(self, '_lobby_chat_display', None)
         if lobby_chat is not None:
             lobby_chat.setMinimumHeight(
-                lobby_chat.fontMetrics().lineSpacing() * 3
+                lobby_chat.fontMetrics().lineSpacing() * 6
                 + lobby_chat.frameWidth() * 2 + metrics.scaled_spacing(8))
         for label, base_font in getattr(self, '_multiplayer_metric_labels', ()):
             font = label.font()
@@ -1859,7 +1859,7 @@ class MultiPlayerWindow(QWidget):
         self._lobby_chat_display.setStyleSheet(LOBBY_CHAT_STYLE)
         self._lobby_chat_display.ensurePolished()
         self._lobby_chat_display.setMinimumHeight(
-            self._lobby_chat_display.fontMetrics().lineSpacing() * 3
+            self._lobby_chat_display.fontMetrics().lineSpacing() * 6
             + self._lobby_chat_display.frameWidth() * 2)
         chat_widget_layout.addWidget(self._lobby_chat_display, stretch=1)
 

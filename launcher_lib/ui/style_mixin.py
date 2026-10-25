@@ -695,10 +695,6 @@ f"    background-color: {color};\n"
         self.sound_player.setMedia(con)
         self.sound_player.setVolume(50.0)
 
-        with open('Woldata.key', 'r') as f:
-            data = f.readline()
-        label = data[-12:-10]
-        self.ui.label_16.setText(_translate("MainWindow", f"当前序列号：{label}"))
 
         # TODO: 国家介绍界面相关按钮已随 tab_22 移除，暂时注释
         # self.current_showing_index = []

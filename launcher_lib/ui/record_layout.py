@@ -317,7 +317,7 @@ def apply_record_metrics(page, metrics):
     avatar = getattr(page, '_avatar_label', None)
     if avatar is not None:
         avatar.setFixedSize(metrics.scaled_size(64), metrics.scaled_size(64))
-        avatar.setScaledContents(True)
+        avatar.setScaledContents(False)
     for label in getattr(page, '_record_filter_labels', ()):
         label.setFixedWidth(label.fontMetrics().horizontalAdvance(label.text()) + gap(6))
         label.setWordWrap(False)

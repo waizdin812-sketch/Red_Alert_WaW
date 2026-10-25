@@ -633,7 +633,7 @@ class InitMixin:
             self.ui.scrollAreaWidgetContents_2.visual_dispatcher = (
                 self._multiplayer_landing_dispatcher)
             for control in (self.ui.comboBox_2, self.ui.pushButton_8,
-                            self.ui.pushButton_9, self.ui.pushButton_59):
+                            self.ui.pushButton_9):
                 self._multiplayer_landing_dispatcher.watch(control)
             # The native multiplayer form lives inside a QScrollArea.  Its
             # contents can receive the design-time width before the splitter has
@@ -789,8 +789,8 @@ class InitMixin:
         self.ui.pushButton_55.clicked.connect(self.button55)  # 画面调整选项
         self.ui.pushButton_57.clicked.connect(self.button57)  # 画面调整选项恢复默认
         self.ui.pushButton_58.clicked.connect(self.button58)  # 恢复出厂设置
-        self.ui.pushButton_59.clicked.connect(self.button59)  # 序列号替换
         self._install_release_network_button()
+        self._install_adapter_info_button()
         self.ui.pushButton_60.clicked.connect(self.button60)  # 看板娘选择
         self.ui.pushButton_61.clicked.connect(self.button61) # 小贴士选择
         self.ui.pushButton_62.clicked.connect(self.button62) # 看板娘显示模式切换
@@ -802,15 +802,13 @@ class InitMixin:
         log_info('[init_mixin.py] InitMixin._init_event_bindings: UI 事件绑定完成')
 
     def _install_release_network_button(self):
-        """Add the global virtual-network reset action beside the serial button."""
+        """Add the global virtual-network reset action beside the reinstall button."""
         if hasattr(self.ui, 'pushButton_release_network'):
             return
         button = QtWidgets.QPushButton(self.ui.scrollAreaWidgetContents_2)
         button.setObjectName('pushButton_release_network')
         # Keep this action visually identical to the adjacent virtual-network
-        # reinstall action.  In particular, do not use pushButton_59 (the
-        # serial-number action) as its baseline: its layout/font constraints
-        # differ and produced a visibly smaller button after scaling.
+        # reinstall action, including its layout and font constraints.
         network_button = self.ui.pushButton_9
         button.setMinimumSize(network_button.minimumSize())
         button.setMaximumSize(network_button.maximumSize())
@@ -831,8 +829,41 @@ class InitMixin:
         if dispatcher is not None:
             dispatcher.watch(button)
             dispatcher.request_refresh()
-        serial_button_index = self.ui.horizontalLayout_35.indexOf(self.ui.pushButton_59)
-        self.ui.horizontalLayout_35.insertWidget(serial_button_index + 1, button)
+        network_button_index = self.ui.horizontalLayout_35.indexOf(network_button)
+        self.ui.horizontalLayout_35.insertWidget(network_button_index + 1, button)
+
+    def _install_adapter_info_button(self):
+        """Add adapter inspection beside the virtual-adapter reset action."""
+        if hasattr(self.ui, 'pushButton_adapter_info'):
+            return
+        baseline = self.ui.pushButton_release_network
+        button = QtWidgets.QPushButton('获取网卡信息', self.ui.scrollAreaWidgetContents_2)
+        button.setObjectName('pushButton_adapter_info')
+        button.setMinimumSize(baseline.minimumSize())
+        button.setMaximumSize(baseline.maximumSize())
+        button.setSizePolicy(baseline.sizePolicy())
+        button.setFont(baseline.font())
+        button.setStyleSheet(baseline.styleSheet().replace(
+            '#pushButton_release_network', '#pushButton_adapter_info'))
+        button.clicked.connect(self._show_adapter_info)
+        self.ui.pushButton_adapter_info = button
+        layout = self.ui.horizontalLayout_35
+        layout.insertWidget(layout.indexOf(baseline) + 1, button)
+        dispatcher = getattr(self, '_multiplayer_landing_dispatcher', None)
+        if dispatcher is not None:
+            dispatcher.watch(button)
+            dispatcher.request_refresh()
+
+    def _show_adapter_info(self):
+        from launcher_lib.ui.adapter_metrics_dialog import AdapterMetricsDialog
+        dialog = getattr(self, '_adapter_info_dialog', None)
+        if dialog is None:
+            dialog = self._adapter_info_dialog = AdapterMetricsDialog(self)
+        elif not dialog.isVisible():
+            dialog.refresh()
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
 
     @property
     def mix_local(self):

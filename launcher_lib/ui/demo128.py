@@ -364,7 +364,6 @@ class Ui_MainWindow(object):
         self.comboBox_2.addItem("")
         self.comboBox_2.addItem("")
         self.comboBox_2.addItem("")
-        self.comboBox_2.addItem("")
         self.horizontalLayout_6.addWidget(self.comboBox_2, 1)
         self.pushButton_8 = QtWidgets.QPushButton(self.scrollAreaWidgetContents_2)
         self.pushButton_8.setMinimumSize(QtCore.QSize(120, 0))
@@ -454,48 +453,6 @@ class Ui_MainWindow(object):
 "}")
         self.pushButton_9.setObjectName("pushButton_9")
         self.horizontalLayout_35.addWidget(self.pushButton_9)
-        self.pushButton_59 = QtWidgets.QPushButton(self.scrollAreaWidgetContents_2)
-        self.pushButton_59.setStyleSheet("#pushButton_59{\n"
-"    font: 10pt \"微软雅黑\";\n"
-"    color: #2f3640;\n"
-"    background-color: #f5f6fa;\n"
-"    border-color: #2f3640;\n"
-"    border-radius: 15px;\n"
-"    border-style: solid;\n"
-"    border-width: 2px;\n"
-"    padding: 5px;\n"
-"}\n"
-"\n"
-"/**鼠标停留在按钮上的样式**/\n"
-"#pushButton_59::hover{    \n"
-"    color: #FFFFFF;\n"
-"    background-color: #CC0000; /**#718093;**/\n"
-"    border-color: #2f3640;\n"
-"}\n"
-"\n"
-"/**鼠标按压下去的样式**/\n"
-"#pushButton_59::pressed,QPushButton::checked{\n"
-"    color: #FFFFFF;\n"
-"    background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 #273c75, stop:1 #487eb0);\n"
-"}\n"
-"\n"
-"/**按钮失能情况下样式**/\n"
-"#pushButton_59::disabled{\n"
-"    color: #FFFFFF;\n"
-"    background-color: #dcdde1;\n"
-"    border-color: #dcdde1;\n"
-"}")
-        self.pushButton_59.setObjectName("pushButton_59")
-        self.horizontalLayout_35.addWidget(self.pushButton_59)
-        spacerItem49 = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
-        self.horizontalLayout_35.addItem(spacerItem49)
-        self.label_16 = QtWidgets.QLabel(self.scrollAreaWidgetContents_2)
-        self.label_16.setMinimumSize(QtCore.QSize(0, 0))
-        self.label_16.setMaximumSize(QtCore.QSize(16777215, 16777215))
-        self.label_16.setStyleSheet("color: rgb(255, 255, 255);\n"
-"font: 10pt \"微软雅黑\";")
-        self.label_16.setObjectName("label_16")
-        self.horizontalLayout_35.addWidget(self.label_16)
         self.horizontalLayout_32.addLayout(self.horizontalLayout_35)
         self.verticalLayout_14.addLayout(self.horizontalLayout_32)
         mark_multiplayer_step('5c4b_server_actions')
@@ -1810,12 +1767,9 @@ class Ui_MainWindow(object):
         self.comboBox_2.setItemText(1, _translate("MainWindow", "WAW官方服务器2区"))
         self.comboBox_2.setItemText(2, _translate("MainWindow", "WAW官方服务器3区"))
         self.comboBox_2.setItemText(3, _translate("MainWindow", "WAW官方服务器4区"))
-        self.comboBox_2.setItemText(4, _translate("MainWindow", "WAW小鸭子区"))
         self.pushButton_8.setText(_translate("MainWindow", "连接"))
         self.pushButton_9.setText(_translate("MainWindow", "重装虚拟网卡"))
-        self.pushButton_59.setText(_translate("MainWindow", "点我更新序列号"))
-        self.label_16.setText(_translate("MainWindow", "当前序列号："))
-        self.label_8.setText(_translate("MainWindow", "<html><head/><body><p><span style=\" font-size:16pt; font-weight:600;\">若进入游戏后看不到其他玩家或无法正常联机，请尝试以下步骤：</span></p><p><span style=\" font-size:12pt;\">1. 请检查本机的网络连接是否通畅，关闭VPN、游戏加速器、虚拟局域网平台等软件。</span></p><p><span style=\" font-size:12pt;\">2. 点击链接后没反应或链接失败，一般为虚拟网卡被占用，请重启电脑再尝试。 </span></p><p><span style=\" font-size:12pt;\">3. 重启电脑、关闭所有联网应用后，若仍然无法链接，请尝试上方“重装虚拟网卡”按钮。</span></p><p><span style=\" font-size:12pt;\">4. 点击链接后立马闪退，请关闭防火墙并在杀毒中将游戏路径添加信任。</span></p><p><span style=\" font-size:12pt;\">5. 关闭防火墙、添加信任后，若仍然无法链接，请尝试在信任路径内重新安装游戏。</span></p><p><span style=\" font-size:12pt;\">6. 请勿修改Red_Alert_WaW文件夹名，以免发生错误。</span></p><p><span style=\" font-size:12pt;\">7. 若提示序列号已被占用，可点击“点我更新序列号”按钮随机更换，并重启游戏。</span></p><p><span style=\" font-size:12pt;\">8. 如果有安装网易UU加速器，请卸载UU的虚拟网卡（可在网易UU设置中找到）。</span></p><p><span style=\" font-size:12pt;\">9. 若仍无法解决问题，可参阅导航页常见问题板块，</span><a href=\"https://docs.qq.com/doc/DU2FLTU1xTVNzd0FR\"><span style=\" font-size:12pt; text-decoration: underline; color:#0000ff;\">点击访问!</span></a></p></body></html>"))
+        self.label_8.setText(_translate("MainWindow", "<html><head/><body><p><span style=\" font-size:16pt; font-weight:600;\">若进入游戏后看不到其他玩家或无法正常联机，请尝试以下步骤：</span></p><p><span style=\" font-size:12pt;\">1. 请检查本机的网络连接是否通畅，关闭VPN、游戏加速器、虚拟局域网平台等软件。</span></p><p><span style=\" font-size:12pt;\">2. 点击链接后没反应或链接失败，一般为虚拟网卡被占用，请重启电脑再尝试。 </span></p><p><span style=\" font-size:12pt;\">3. 重启电脑、关闭所有联网应用后，若仍然无法链接，请尝试上方“重装虚拟网卡”按钮。</span></p><p><span style=\" font-size:12pt;\">4. 点击链接后立马闪退，请关闭防火墙并在杀毒中将游戏路径添加信任。</span></p><p><span style=\" font-size:12pt;\">5. 关闭防火墙、添加信任后，若仍然无法链接，请尝试在信任路径内重新安装游戏。</span></p><p><span style=\" font-size:12pt;\">6. 请勿修改Red_Alert_WaW文件夹名，以免发生错误。</span></p><p><span style=\" font-size:12pt;\">7. 如果有安装网易UU加速器，请卸载UU的虚拟网卡（可在网易UU设置中找到）。</span></p><p><span style=\" font-size:12pt;\">8. 若仍无法解决问题，可参阅导航页常见问题板块，</span><a href=\"https://docs.qq.com/doc/DU2FLTU1xTVNzd0FR\"><span style=\" font-size:12pt; text-decoration: underline; color:#0000ff;\">点击访问!</span></a></p></body></html>"))
         self.label_5.setText(_translate("MainWindow", "<html><head/><body><p align=\"right\"><br/><span style=\" font-size:12pt; font-weight:600; text-decoration: underline; color:#ffff00;\">特别鸣谢</span><span style=\" font-size:12pt; text-decoration: underline; color:#ffff00;\">：EasyN2N作者——Bug侠</span></p><p align=\"right\"><span style=\" font-size:12pt; text-decoration: underline; color:#ffff00;\">WAW服务器支持——膜法指南</span></p><p align=\"right\"><br/></p></body></html>"))
         self.label_17.setText(_translate("MainWindow", "<html><head/><body><p>如自愿打赏作者<span style=\" font-weight:600; color:#ffff00;\">我爱二次元FM</span>，可扫码：</p></body></html>"))
         self.label_84.setText(_translate("MainWindow", "<html><head/><body><p><span style=\" font-size:20pt; font-weight:600;\">游戏设置</span></p></body></html>"))
