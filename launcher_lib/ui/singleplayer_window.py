@@ -3987,7 +3987,7 @@ class SinglePlayerWindow(QWidget):
         preview_dialog.exec_()
 
     @protect_start('start_btn')
-    def _on_start_game(self):
+    def _on_start_game(self, checked=False):
         """点击开始游戏按钮"""
         import random
 

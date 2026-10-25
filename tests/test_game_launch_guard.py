@@ -76,3 +76,33 @@ def test_reentrant_click_is_ignored_and_button_restored(monkeypatch, tmp_path):
     assert calls == [True]
     assert not owner._start_request_busy
     assert button.setEnabled.call_args.args == (True,)
+
+
+@pytest.mark.parametrize('page', ['multiplayer_window.py', 'singleplayer_window.py'])
+def test_production_start_handler_accepts_clicked_boolean(page, monkeypatch, tmp_path):
+    import ast
+    import inspect
+    from pathlib import Path
+    source = Path(__file__).resolve().parents[1] / 'launcher_lib/ui' / page
+    tree = ast.parse(source.read_text(encoding='utf-8-sig'))
+    node = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == '_on_start_game')
+    # Exercise the production signature through its real guard without starting a game.
+    node.body = [ast.Pass()]
+    node.decorator_list = []
+    ast.fix_missing_locations(node)
+    namespace = {}
+    exec(compile(ast.Module(body=[node], type_ignores=[]), str(source), 'exec'), namespace)
+    handler = namespace['_on_start_game']
+    button_name = '_btn_start_game' if page.startswith('multi') else 'start_btn'
+    monkeypatch.setattr(launch, 'is_game_process_running', lambda **kw: False)
+    button = Mock()
+    button.isEnabled.return_value = True
+    owner = SimpleNamespace(realpath=str(tmp_path), _update_start_button_state=Mock())
+    setattr(owner, button_name, button)
+    wrapped = launch.protect_start(button_name)(handler)
+    with __import__('unittest.mock', fromlist=['patch']).patch('PyQt5.QtWidgets.QMessageBox.warning') as warning:
+        wrapped(owner, False)
+        wrapped(owner, True)
+        wrapped(owner)
+        warning.assert_not_called()
+    assert not owner._start_request_busy

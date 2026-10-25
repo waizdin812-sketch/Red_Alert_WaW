@@ -2988,6 +2988,7 @@ class MultiPlayerWindow(QWidget):
             host_ip=(self._my_n2n_ip or '127.0.0.1'),
             max_players=getattr(self, '_current_room_maxplayers', 8),
             password=room_password,
+            game_version=self._local_game_version(),
             parent=self,
         )
         # 设置AI占位数回调，让 RoomServer 实时获取当前AI数量
@@ -3013,8 +3014,7 @@ class MultiPlayerWindow(QWidget):
             'room_id': f'{my_ip}-{time.time_ns()}-{uuid.uuid4().hex[:8]}',
             'room_name': room_name,
             'host_name': self.player_name,
-            'game_version': str(getattr(getattr(self, 'parentWidget', lambda: None)(),
-                                         'current_version', '') or ''),
+            'game_version': self._local_game_version(),
             'map_name': '未选择',
             'mode_name': '标准',
             'current_players': 1,
@@ -3056,6 +3056,15 @@ class MultiPlayerWindow(QWidget):
         self._show_room_page()
         self._add_chat_system_msg("您创建了房间，等待其他玩家加入...")
 
+    def _local_game_version(self):
+        widget = self
+        while widget is not None:
+            version = str(getattr(widget, 'current_version', '') or '').strip()
+            if version:
+                return version
+            widget = widget.parentWidget()
+        return ''
+
     def _on_join_room(self, _item=None):
         """加入选中的房间"""
         current_item = self._room_list_widget.currentItem()
@@ -3081,6 +3090,16 @@ class MultiPlayerWindow(QWidget):
             return
         if room_state == 'full':
             _msg_information(self, "提示", "该房间已满，无法加入")
+            return
+
+        local_version = self._local_game_version()
+        host_version = str(room_info.get('game_version', '') or '').strip()
+        if not local_version or not host_version or local_version != host_version:
+            logging.warning('[MP][JOIN_VERSION] local=%r host=%r host_ip=%s',
+                            local_version, host_version, host_ip)
+            _msg_warning(self, '游戏版本不一致',
+                         '无法加入房间。您的版本：%s；房主版本：%s。请切换到相同游戏版本后重试。'
+                         % (local_version or '未知', host_version or '未知'))
             return
 
         if self._room_page is None:
@@ -3125,6 +3144,7 @@ class MultiPlayerWindow(QWidget):
             my_ip=self._my_n2n_ip or '',
             room_password=room_password,
             parent=self,
+            game_version=local_version,
         )
         self._room_client.cpu_score = self._cpu_score
         self._room_client.connected.connect(self._on_client_connected)
@@ -3482,8 +3502,7 @@ class MultiPlayerWindow(QWidget):
         self._room_broadcaster.update_room_info({
             'room_name': self._room_name_input.text().strip(),
             'host_name': self.player_name,
-            'game_version': str(getattr(getattr(self, 'parentWidget', lambda: None)(),
-                                         'current_version', '') or ''),
+            'game_version': self._local_game_version(),
             'map_name': map_name,
             'current_players': len(self._room_players),
             'max_players': maxplayers,
@@ -5519,7 +5538,7 @@ class MultiPlayerWindow(QWidget):
         return True
 
     @protect_start('_btn_start_game')
-    def _on_start_game(self):
+    def _on_start_game(self, checked=False):
         """房主点击开始游戏"""
         if not self._is_host or self._room_game_status != 'waiting':
             return

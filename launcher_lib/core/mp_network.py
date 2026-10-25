@@ -345,12 +345,13 @@ class RoomServer(QThread):
     server_started = pyqtSignal()
     server_failed = pyqtSignal(str)
 
-    def __init__(self, host_ip='0.0.0.0', port=TCP_ROOM_PORT, max_players=8, password='', parent=None):
+    def __init__(self, host_ip='0.0.0.0', port=TCP_ROOM_PORT, max_players=8, password='', parent=None, game_version=''):
         super().__init__(parent)
         self.host_ip = host_ip
         self.port = port
         self.max_players = max_players
         self.password = password or ''
+        self.game_version = str(game_version or '').strip()
         self._running = False
         self._clients = {}  # {player_id: {'sock': socket, 'name': str, 'ip': str, 'ready': bool}}
         self._lock = threading.Lock()
@@ -452,6 +453,13 @@ class RoomServer(QThread):
             if request_error:
                 send_message(sock, {
                     'type': 'join_response', 'success': False, 'reason': request_error})
+                sock.close()
+                return
+            if self.game_version and msg.get('game_version') != self.game_version:
+                reason = '游戏版本不一致：房主 %s，您的版本 %s' % (
+                    self.game_version, msg.get('game_version') or '未知')
+                logging.warning('[MP][JOIN_VERSION] player=%s reason=%s', player_name, reason)
+                send_message(sock, {'type': 'join_response', 'success': False, 'reason': reason})
                 sock.close()
                 return
             if self.password and msg.get('room_password', '') != self.password:
@@ -687,7 +695,7 @@ class RoomClient(QThread):
     ready_state_updated = pyqtSignal(str, bool)  # 其他玩家准备状态变更
     ready_prompt_received = pyqtSignal(str)      # 房主提醒客户端准备
 
-    def __init__(self, host_ip, host_port=TCP_ROOM_PORT, player_id='', player_name='', my_ip='', room_password='', parent=None):
+    def __init__(self, host_ip, host_port=TCP_ROOM_PORT, player_id='', player_name='', my_ip='', room_password='', parent=None, game_version=''):
         super().__init__(parent)
         self.host_ip = host_ip
         self.host_port = host_port
@@ -695,6 +703,7 @@ class RoomClient(QThread):
         self.player_name = player_name
         self.my_ip = my_ip  # 本客户端的 n2n 虚拟 IP，主动上报给房主，避免依赖 TCP 源地址
         self.room_password = room_password or ''
+        self.game_version = str(game_version or '').strip()
         self._running = False
         self._sock = None
         self._connected_ok = False
@@ -716,6 +725,7 @@ class RoomClient(QThread):
                 'player_name': self.player_name,
                 'my_ip': self.my_ip,  # 客户端主动上报虚拟IP
                 'room_password': self.room_password,
+                'game_version': self.game_version,
                 'cpu_score': getattr(self, 'cpu_score', 0),
             }
             send_message(self._sock, join_msg)
