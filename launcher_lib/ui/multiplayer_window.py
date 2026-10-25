@@ -4302,7 +4302,8 @@ class MultiPlayerWindow(QWidget):
             slot_combo.setStyleSheet(self._room_combo_style)
             slot_combo.addItems(['无', '士官：初出茅庐', '中等：久经沙场', '困难：冷酷凶残'])
             slot_combo.activated.connect(lambda: self._play_sound(1))
-            slot_combo.currentIndexChanged.connect(lambda: self._on_slot_type_changed())
+            slot_combo.currentIndexChanged.connect(
+                lambda _index, combo=slot_combo: self._on_slot_type_changed(combo))
             self._player_grid.addWidget(slot_combo, row_idx, 0)
             widgets['slot_combo'] = slot_combo
 
@@ -6316,10 +6317,25 @@ class MultiPlayerWindow(QWidget):
         self._update_start_button_state()
         self._reset_all_ready_states()
 
-    def _on_slot_type_changed(self):
-        """slot_combo变更时（无/AI难度切换），刷新该行其他控件的启用状态并广播"""
+    def _on_slot_type_changed(self, changed_combo=None):
+        """When the host selects “无” on a player row, kick that player."""
         if not self._is_host:
             return
+        if changed_combo is not None and changed_combo.currentText() == '\u65e0':
+            for row_index, row_widgets in enumerate(self._slot_rows):
+                if row_widgets.get('slot_combo') is not changed_combo:
+                    continue
+                if row_index < len(self._slot_assignments):
+                    player_id = self._slot_assignments[row_index]
+                    if player_id and player_id != self._my_player_id:
+                        server = getattr(self, '_room_server', None)
+                        if server is not None:
+                            logging.info('[MultiPlayerWindow] Host kicked player from slot: %s', player_id)
+                            server.kick_player(player_id)
+                        else:
+                            logging.warning('[MultiPlayerWindow] Cannot kick player %s: room server unavailable', player_id)
+                        return
+                break
         self._ai_slot_configs = self._collect_ai_slot_configs()
         self._refresh_player_grid()
         self._broadcast_settings()
