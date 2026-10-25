@@ -81,8 +81,12 @@ class SinglePlayerSettings(ResponsivePage):
             button.setFixedSize(button_width, action_height)
             button.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
             font = button.font()
-            font.setPixelSize(pixels)
+            metrics = getattr(self, '_theme_metrics', None)
+            font.setPointSizeF(metrics.scaled_font(15) if metrics is not None else 15.0)
             button.setFont(font)
+            button.setStyleSheet(re.sub(r'font-size:\s*[\d.]+(?:pt|px)',
+                                        'font-size: %.6fpt' % font.pointSizeF(),
+                                        button.styleSheet()))
             button.setStyleSheet(re.sub(r'border-radius:\s*\d+px',
                                         f'border-radius: {int(config.SINGLEPLAYER_ACTION_BUTTON_BORDER_RADIUS)}px',
                                         button.styleSheet()))

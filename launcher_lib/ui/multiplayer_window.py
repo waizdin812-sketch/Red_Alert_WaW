@@ -867,6 +867,17 @@ class MultiPlayerWindow(QWidget):
     def apply_visual_metrics(self, metrics):
         """Apply shared baseline metrics to both multiplayer page surfaces."""
         self._theme_metrics = metrics
+        settings_page = getattr(self, '_room_random_settings', None)
+        if settings_page is not None:
+            settings_page.apply_visual_metrics(metrics)
+        settings_button = getattr(self, '_room_settings_btn', None)
+        if settings_button is not None:
+            settings_button.setFixedSize(
+                metrics.scaled_size(launcher_config.SINGLEPLAYER_ACTION_BUTTON_WIDTH),
+                metrics.scaled_size(launcher_config.SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN))
+            font = settings_button.font()
+            font.setPointSizeF(metrics.scaled_font(11))
+            settings_button.setFont(font)
         if getattr(self, '_room_build_steps', None) is not None:
             return  # Apply the latest metrics once all room controls exist.
         for button in (getattr(self, '_btn_create_room', None),
@@ -1537,6 +1548,7 @@ class MultiPlayerWindow(QWidget):
                     'gamemode': gamemode,
                     'gamemodes': gamemodes,
                     'maxplayers': maxplayers,
+                    'minplayers': section.get('minplayers', maxplayers),
                 })
         except Exception as e:
             logging.error(f'[MultiPlayerWindow] 构建地图列表失败: {e}')
@@ -2497,6 +2509,17 @@ class MultiPlayerWindow(QWidget):
 
         # ------ 底部按钮栏 ------
         bottom_row = QHBoxLayout()
+        self._room_settings_btn = QPushButton("⚙ 设置")
+        self._room_settings_btn.setFont(QFont("SimSun", 11))
+        self._room_settings_btn.setFixedSize(
+            launcher_config.SINGLEPLAYER_ACTION_BUTTON_WIDTH,
+            launcher_config.SINGLEPLAYER_ACTION_BUTTON_HEIGHT_MIN)
+        self._room_settings_btn.setStyleSheet(
+            "QPushButton { background: rgba(80,20,20,0.85); color: #FFD400;"
+            "border: 1px solid #800000; padding: 4px 16px; }"
+            "QPushButton:hover { background: rgba(120,30,30,0.90); }")
+        self._room_settings_btn.clicked.connect(self._open_room_random_settings)
+        bottom_row.addWidget(self._room_settings_btn)
         bottom_row.addStretch()
 
         # 麦克风按钮
@@ -5149,6 +5172,180 @@ class MultiPlayerWindow(QWidget):
                          self._room_client.isRunning())
             self._room_client.send_ready_state(self._my_ready)
 
+    def _open_room_random_settings(self):
+        """打开房间随机设置，保留当前网络连接。"""
+        from launcher_lib.ui.singleplayer_settings import SinglePlayerSettings
+        page = getattr(self, '_room_random_settings', None)
+        if page is None:
+            sides, ids = {}, {}
+            for name, info in self.country_mapping.items():
+                try:
+                    cid = int(info.get('id', -1))
+                except (TypeError, ValueError):
+                    continue
+                ids[cid] = name
+                side = ('allies' if 0 <= cid <= 4 or 12 <= cid <= 20 else
+                        'soviet' if 5 <= cid <= 8 or 21 <= cid <= 28 else
+                        'yuri' if 9 <= cid <= 11 else 'other')
+                sides.setdefault(side, []).append(name)
+            self._room_country_sides = sides
+            page = SinglePlayerSettings(self.country_mapping, sides, ids,
+                                        max(ids, default=0), parent=self._room_page)
+            self._room_random_settings = page
+            page.close_requested.connect(self._close_room_random_settings)
+            self._configure_room_settings_page(page)
+        page.apply_visual_metrics(getattr(self, '_theme_metrics', None) or _default_metrics(self))
+        self._play_sound(5)
+        # The launcher reparents _room_page out of _stacked when embedding it.
+        # Navigate inside that visible page instead of switching the hidden stack.
+        layout = self._room_page.layout()
+        if layout.indexOf(page) < 0:
+            self._room_settings_hidden_widgets = []
+            for index in range(layout.count()):
+                widget = layout.itemAt(index).widget()
+                if widget is not None and not widget.isHidden():
+                    self._room_settings_hidden_widgets.append(widget)
+                    widget.hide()
+            layout.addWidget(page)
+        page.show()
+
+    def _configure_room_settings_page(self, page):
+        from PyQt5.QtWidgets import QKeySequenceEdit
+        from PyQt5.QtGui import QKeySequence
+        from launcher_lib.ui.ingame_metrics_overlay import parse_hotkey
+        page._title_label.setText('设置')
+        page._title_label.setStyleSheet('color: #FFD400; font-size: 22pt; font-weight: 600; background: transparent;')
+        scroll = page.findChild(QScrollArea)
+        content = scroll.widget().layout()
+        heading = QLabel('随机设置')
+        heading.setStyleSheet('color: #FFD400; font-size: 14pt; font-weight: 600; background: transparent;')
+        content.insertWidget(0, heading)
+        for group in page.findChildren(QGroupBox):
+            group.setEnabled(self._is_host and self._room_game_status == 'waiting')
+        shortcut_heading = QLabel('快捷键设置')
+        shortcut_heading.setStyleSheet(heading.styleSheet())
+        shortcut_heading.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        heading.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        content.insertWidget(content.count() - 1, shortcut_heading)
+        group = QWidget()
+        group.setObjectName('roomShortcutSettings')
+        group.setStyleSheet(
+            'QWidget#roomShortcutSettings { background: transparent; }'
+            'QWidget#roomShortcutSettings QLabel { color: #e0e0e0; font-size: 13pt; background: transparent; }'
+            'QWidget#roomShortcutSettings QKeySequenceEdit { color: #FFD400; font-size: 13pt;'
+            ' background: #241414; border: 1px solid #996040; padding: 6px; }'
+            'QWidget#roomShortcutSettings QKeySequenceEdit QLineEdit { color: #FFD400;'
+            ' font-size: 13pt; background: #241414; border: none; selection-color: #ffffff;'
+            ' selection-background-color: #805020; }'
+            'QWidget#roomShortcutSettings QKeySequenceEdit QLineEdit { color: #FFD400;'
+            ' font-size: 13pt; background: #241414; border: none; }'
+            'QWidget#roomShortcutSettings QPushButton { color: #FFD400; font-size: 12pt;'
+            ' background: #501414; border: 1px solid #996040; padding: 6px 12px; }'
+            'QWidget#roomShortcutSettings QPushButton:hover { background: #782020; }')
+        layout = QVBoxLayout(group)
+        layout.setContentsMargins(0, 0, 0, 0)
+        hotkey_row = QHBoxLayout()
+        description = QLabel('显示局内延迟和 CPU（按住显示，松开隐藏）')
+        description.setStyleSheet('color: #e0e0e0; font-size: 12pt; background: transparent;')
+        description.setWordWrap(True)
+        hotkey_row.addWidget(description, 1)
+        owner = self.window()
+        config = getattr(owner, 'user_config', None)
+        self._metrics_hotkey = config.get('ingame_metrics_hotkey', 'Shift+P') if config else 'Shift+P'
+        self._speaker_hotkey = config.get('ingame_speaker_hotkey', 'Shift+O') if config else 'Shift+O'
+        editor = QKeySequenceEdit(QKeySequence(self._metrics_hotkey))
+        self._metrics_hotkey_editor = editor
+        editor.setMinimumWidth(180)
+        editor.setMaximumWidth(280)
+        hotkey_row.addWidget(editor)
+        layout.addLayout(hotkey_row)
+        speaker_row = QHBoxLayout()
+        speaker_description = QLabel('屏蔽/恢复所有队友麦克风（游戏中切换）')
+        speaker_description.setStyleSheet('color: #e0e0e0; font-size: 12pt; background: transparent;')
+        speaker_description.setWordWrap(True)
+        speaker_row.addWidget(speaker_description, 1)
+        speaker_editor = QKeySequenceEdit(QKeySequence(self._speaker_hotkey))
+        speaker_editor.setMinimumWidth(180)
+        speaker_editor.setMaximumWidth(280)
+        self._speaker_hotkey_editor = speaker_editor
+        speaker_row.addWidget(speaker_editor)
+        layout.addLayout(speaker_row)
+        def save():
+            value = editor.keySequence().toString(QKeySequence.PortableText)
+            try:
+                parse_hotkey(value)
+            except ValueError:
+                return
+            self._metrics_hotkey = value
+            if config:
+                config.set('ingame_metrics_hotkey', value)
+                config.save_if_dirty()
+            overlay = getattr(self, '_metrics_overlay', None)
+            if overlay is not None:
+                overlay.set_hotkey(value)
+        editor.editingFinished.connect(save)
+        def save_speaker_hotkey():
+            value = speaker_editor.keySequence().toString(QKeySequence.PortableText)
+            try:
+                parse_hotkey(value)
+            except ValueError:
+                return
+            self._speaker_hotkey = value
+            if config:
+                config.set('ingame_speaker_hotkey', value)
+                config.save_if_dirty()
+            overlay = getattr(self, '_metrics_overlay', None)
+            if overlay is not None:
+                overlay.set_speaker_hotkey(value)
+        speaker_editor.editingFinished.connect(save_speaker_hotkey)
+        content.insertWidget(content.count() - 1, group)
+
+    def _close_room_random_settings(self):
+        page = self._room_random_settings
+        self._room_page.layout().removeWidget(page)
+        page.hide()
+        overlay = getattr(self, '_metrics_overlay', None)
+        if overlay is not None:
+            overlay.set_active(False)
+        for widget in getattr(self, '_room_settings_hidden_widgets', ()):
+            widget.show()
+        self._room_settings_hidden_widgets = []
+
+    def _room_random_country_pool(self):
+        page = getattr(self, '_room_random_settings', None)
+        if page is None or page.country_random_mode == 'all':
+            return self._random_country_names
+        mode = page.country_random_mode
+        if mode == 'custom':
+            pool = page.country_random_custom_pool
+        else:
+            sides = {'allies_yuri': ('allies', 'yuri'),
+                     'soviet_yuri': ('soviet', 'yuri')}.get(mode, (mode,))
+            pool = [name for side in sides
+                    for name in self._room_country_sides.get(side, [])]
+        return [name for name in pool if name in self.country_mapping] or self._random_country_names
+
+    def _pick_room_random_map(self):
+        page = getattr(self, '_room_random_settings', None)
+        if page is None:
+            return True
+        from launcher_lib.ui.singleplayer_window import _map_supports_player_count
+        required = sum(not info.get('config', {}).get('is_spectator', False)
+                       for info in self._room_players.values())
+        required += sum(cfg.get('slot', '无') != '无'
+                        for cfg in self._collect_ai_slot_configs())
+        target = None if page.map_random_mode == 'all' else int(page.map_random_mode)
+        offset = 1 if str(self._room_mode_combo.currentData()) == '23' else 0
+        candidates = [i for i, entry in enumerate(self._filtered_room_maps)
+                      if int(entry.get('maxplayers', 8)) - offset >= required
+                      and _map_supports_player_count(entry, target, player_offset=offset)]
+        if not candidates:
+            _msg_warning(self, '提示', '没有符合人数要求的随机地图，请调整筛选或随机设置。')
+            return False
+        self._room_map_list.setCurrentRow(random.choice(candidates))
+        self._broadcast_settings()
+        return True
+
     def _on_start_game(self):
         """房主点击开始游戏"""
         if not self._is_host or self._room_game_status != 'waiting':
@@ -5168,6 +5365,9 @@ class MultiPlayerWindow(QWidget):
                             'type': 'ready_prompt', 'message': message})
             self._add_chat_system_msg(f"等待准备：{', '.join(unready)}")
             logging.info('[MP][READY][HOST_PROMPT] unready=%s', unready)
+            return
+
+        if not self._pick_room_random_map():
             return
 
         # 检查地图
@@ -5551,7 +5751,7 @@ class MultiPlayerWindow(QWidget):
             for idx, config in enumerate(participant_configs):
                 country_name = config.get('country', '随机')
                 if country_name == '随机':
-                    random_name = random.choice(self._random_country_names)
+                    random_name = random.choice(self._room_random_country_pool())
                     cid = int(self.country_mapping.get(random_name, {}).get('id', 0))
                 else:
                     try:
@@ -6082,6 +6282,17 @@ class MultiPlayerWindow(QWidget):
 
     def _set_game_ui_locked(self, locked):
         """Visually and functionally lock the launcher while a match runs."""
+        from launcher_lib.ui.ingame_metrics_overlay import InGameMetricsOverlay
+        overlay = getattr(self, '_metrics_overlay', None)
+        if locked and overlay is None:
+            config = getattr(self.window(), 'user_config', None)
+            hotkey = config.get('ingame_metrics_hotkey', 'Shift+P') if config else 'Shift+P'
+            overlay = self._metrics_overlay = InGameMetricsOverlay(self, hotkey)
+            config = getattr(self.window(), 'user_config', None)
+            speaker_hotkey = config.get('ingame_speaker_hotkey', 'Shift+O') if config else 'Shift+O'
+            overlay.set_speaker_hotkey(speaker_hotkey)
+        if overlay is not None:
+            overlay.set_active(locked)
         if locked:
             self._pause_room_metrics()
             from PyQt5.QtWidgets import QGraphicsOpacityEffect
@@ -6303,6 +6514,9 @@ class MultiPlayerWindow(QWidget):
             self._reset_all_ready_states()
 
     def _cleanup_room(self):
+        overlay = getattr(self, '_metrics_overlay', None)
+        if overlay is not None:
+            overlay.set_active(False)
         """清理房间资源"""
         cleanup_started_at = time.perf_counter()
 
@@ -6441,6 +6655,23 @@ class MultiPlayerWindow(QWidget):
             muted = self._voice_manager.toggle_speaker()
             self._update_speaker_button_icon(muted=muted)
             self._add_chat_system_msg(f"听筒: {'已关闭' if muted else '已开启'}")
+
+    def _toggle_all_teammates_audio(self):
+        """局内快捷键切换所有队友语音播放，不修改本机麦克风发送状态。"""
+        muted = not (self._voice_manager and self._voice_manager.is_speaker_muted())
+        self._set_all_teammates_audio_muted(muted)
+
+    def _set_all_teammates_audio_muted(self, muted):
+        if not self._audio_allow or not PYAUDIO_AVAILABLE or not self._is_in_room:
+            return
+        if self._voice_manager is None or not self._voice_manager.is_active:
+            self._start_voice_chat()
+        if not self._voice_manager or not self._voice_manager.is_active:
+            return
+        self._voice_manager.set_speaker_muted(bool(muted))
+        self._update_speaker_button_icon(muted=muted)
+        self._add_chat_system_msg(
+            f"快捷键：{'已屏蔽所有队友语音' if muted else '已恢复所有队友语音'}")
 
     def _start_voice_chat(self):
         """启动语音通信"""
