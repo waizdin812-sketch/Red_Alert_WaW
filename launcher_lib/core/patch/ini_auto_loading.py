@@ -1,3 +1,4 @@
+from .patch_io import transient_error
 """Static INI autoload payload for the verified NPSE 357/359 image."""
 import os, struct, tempfile
 from . import ini_auto_loading_payload as payload
@@ -57,7 +58,7 @@ def _off(data, va, size=1):
         if va0 <= rva and rva+size <= va0+rs and raw+rva-va0+size <= len(data): return raw+rva-va0
     raise ValueError('unmapped VA')
 
-def is_applied(path):
+def is_applied(path, strict=False):
     try:
         with open(path,'rb') as stream: data=bytearray(stream.read())
         o=_off(data,HOOK_VA,5)
@@ -76,7 +77,10 @@ def is_applied(path):
                         and struct.unpack_from('<I',data,header+36)[0] == SECTION_CHARACTERISTICS
                         and bytes(data[raw:raw+vs]) == expected)
         return False
-    except (OSError, ValueError, struct.error): return False
+    except OSError:
+        if strict: raise
+        return False
+    except (ValueError, struct.error): return False
 
 def apply(path):
     result={'success':False,'message':'','patches_applied':0}
@@ -120,6 +124,7 @@ def apply(path):
         os.replace(tmp,path)
         return {'success':True,'message':'已写入 INI 自动加载补丁','patches_applied':1}
     except Exception as e:
+        result['retryable'] = transient_error(e)
         if tmp is not None and os.path.exists(tmp):
             try: os.remove(tmp)
             except OSError: pass

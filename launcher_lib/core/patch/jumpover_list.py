@@ -1,3 +1,4 @@
+from .patch_io import replace_verified, transient_error
 """gamemd.exe 跳过菜单补丁。"""
 import os
 
@@ -6,17 +7,19 @@ _SKIP_PATCHES = [(0x001536A0, bytes.fromhex('e91b1a64'), bytes.fromhex('a138b2a8
 _MARKER_OFFSET, _MARKER = 0x001536A0, bytes.fromhex('a138b2a8')
 _JUMP_MARKER_OFFSET, _JUMP_MARKER = _MARKER_OFFSET, _MARKER
 
-def is_applied(exe_path):
+def is_applied(exe_path, strict=False):
     if not exe_path or not os.path.exists(exe_path): return False
     try:
         with open(exe_path, 'rb') as stream:
             stream.seek(_MARKER_OFFSET); return stream.read(len(_MARKER)) == _MARKER
-    except OSError: return False
+    except OSError:
+        if strict: raise
+        return False
 
 def apply(exe_path):
     result = {'success': False, 'message': '', 'patches_applied': 0}
     if not exe_path or not os.path.exists(exe_path): result['message'] = f'游戏主程序不存在: {exe_path}'; return result
-    tmp_path = exe_path + '.patch_tmp'
+    tmp_path = None
     try:
         with open(exe_path, 'rb') as stream: data = bytearray(stream.read())
         if is_applied(exe_path): return {'success': True, 'message': '游戏主程序已是跳过菜单版本，无需重复打补丁。', 'patches_applied': 0}
@@ -26,9 +29,8 @@ def apply(exe_path):
             if actual != expected:
                 result['message'] = f'补丁验证失败（偏移 0x{offset:08X}）：期望 {expected.hex()}，实际 {actual.hex()}'; return result
             data[offset:offset + len(replacement)] = replacement
-        with open(tmp_path, 'wb') as stream: stream.write(data)
-        os.replace(tmp_path, exe_path)
+        replace_verified(exe_path, data, is_applied)
         result.update(success=True, patches_applied=len(_SKIP_PATCHES), message='已成功写入跳过菜单补丁。'); return result
     except Exception as exc:
-        if os.path.exists(tmp_path): os.remove(tmp_path)
+        result['retryable'] = transient_error(exc)
         result['message'] = f'跳过菜单补丁失败: {exc}'; return result

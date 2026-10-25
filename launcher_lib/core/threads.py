@@ -197,6 +197,9 @@ class OnlineDetectThread(QThread):
         window = helpers.window
         if not window:
             return
+        if state == 'failed':
+            window.online_thread._apply_ui_state('failed')
+            return
         if state == 'reconnecting':
             window.ui.comboBox_2.setDisabled(True)
             window.ui.comboBox_2.setStyleSheet(OnlineDetectThread_style['combo_box_style'])
@@ -263,7 +266,7 @@ class OnlineDetectThread(QThread):
                     # 断网瞬间先清空 n2n_ip，让大厅感知到断网
                     window.n2n_ip = None
                     log_warning('[threads.py] OnlineDetectThread: 断网，已清空 n2n_ip')
-                    adapter_name = init_adapters_ip(None)
+                    adapter_name = helpers.prepare_current_edge_adapter(None)
                     if not adapter_name:
                         log_error('[threads.py] OnlineDetectThread: 无空闲虚拟网卡，取消自动重连')
                         self.ui_state.emit('failed')
@@ -393,6 +396,7 @@ class OnlineThread(QThread):
         if not window:
             log_error('[threads.py] OnlineThread.run: window 对象为空，线程退出')
             return
+        succeeded = False
         try:
             error_type = "START"
             self.ui_state.emit('connecting')
@@ -424,10 +428,9 @@ class OnlineThread(QThread):
                 log_info('[threads.py] OnlineThread.run: 已清空 server_error.txt')
             except Exception as _e:
                 log_warning(f'[threads.py] OnlineThread.run: 清空 server_error.txt 失败 - {_e}')
-            adapter_name = init_adapters_ip(virture_ip_mapping)
+            adapter_name = helpers.prepare_current_edge_adapter(virture_ip_mapping)
             if not adapter_name:
                 log_error('[threads.py] OnlineThread.run: 未找到空闲虚拟网卡，取消连接')
-                self.ui_state.emit('failed')
                 return
             establish_server(text, server, adapter_name=adapter_name)
             time.sleep(3)
@@ -498,23 +501,24 @@ class OnlineThread(QThread):
                     window.n2n_ip = None
                     log_error(f'[threads.py] OnlineThread.run: 解析虚拟IP失败 - {_e}')
                 if window.n2n_ip:
+                    succeeded = True
                     self.ui_state.emit('connected')
                     # 联机大厅直接使用 UDP 玩家/房间发现，不再扫描整个虚拟子网。
                     self.connection_ready.emit()
-                else:
-                    self.ui_state.emit('failed')
             else:
                 log_error('[threads.py] OnlineThread.run: 联机连接失败，建议重启或检查网络')
                 logging.error('未连接成功，建议重启启动器，或检查网络设置，重启电脑')
-                self.ui_state.emit('failed')
                 self.signal2.emit('OnlineThread Class E机')
         except Exception as e:
             logging.critical(repr(e))
-            try:
-                self.ui_state.emit('failed')
-            except Exception:
-                pass
             self.signal.emit('OnlineThread Class Error: ' + str(e) + ' ' + error_type + '\n遇到问题，无法连接，请尝试以下操作：\n1. 通过群文件导航页，将启动器更新至最新版\n2. 尝试其他WAW官方服务器分区，个别用户仅能链接一部分服务器\n3. 若仍然无法解决，请通过群文件中的导航页，阅读相关说明再尝试')
+        finally:
+            if not succeeded:
+                helpers.cleanup_current_edge_resources()
+                window.n2n_ip = None
+                window.online_server = None
+                window.current_virture_ip = None
+                self.ui_state.emit('failed')
 
 
 class GameDetectThread(QThread):

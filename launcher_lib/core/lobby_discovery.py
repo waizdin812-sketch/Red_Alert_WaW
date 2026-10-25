@@ -47,6 +47,8 @@ COMM_MAGIC = 0xAAAA
 # Keep the launcher discovery socket separate from the original YURI lobby,
 # which owns UDP 5000.
 DEFAULT_PORT = 19852
+AVATAR_PACKET_PREFIX = b'WAW-LOBBY-AVATAR\x01'
+MAX_LOBBY_AVATAR_BYTES = 4 * 1024
 
 
 class CommHeader:
@@ -186,10 +188,11 @@ class GameLobbyDiscovery(QThread):
     lobby_players_updated = pyqtSignal(dict)
     lobby_chat_received = pyqtSignal(str, str)   # (player_name, text)
     debug_packet = pyqtSignal(str, str, str)
+    lobby_avatar_received = pyqtSignal(str, bytes)
 
     def __init__(self, port=DEFAULT_PORT, my_name="WAW_Launcher",
                  bind_addr='0.0.0.0', my_ip=None, broadcast_addr='255.255.255.255',
-                 parent=None):
+                 parent=None, avatar_data=b''):
         """
         :param my_ip: 本实例的 n2n 虚拟 IP（用于精确自我排除 + 绑定发送网卡）。
                       同机多实例时，必须传入各自的虚拟IP，否则发包源IP会错乱。
@@ -205,6 +208,8 @@ class GameLobbyDiscovery(QThread):
         self.bind_addr = my_ip if my_ip else bind_addr
         self.my_ip = my_ip
         self.broadcast_addr = broadcast_addr
+        self.avatar_data = bytes(avatar_data or b'')[:MAX_LOBBY_AVATAR_BYTES]
+        self._avatar_sent_to = set()
         self._running = False
         self._sock = None       # 接收：监听所有网卡上的 UDP 19852 广播
         self._send_sock = None  # 发送：绑定本实例选择的 n2n 虚拟 IP
@@ -256,6 +261,9 @@ class GameLobbyDiscovery(QThread):
                      self.port, self.my_ip or '系统默认')
 
         # 心跳发送线程
+        if self.avatar_data:
+            self._send_avatar_broadcast()
+
         heartbeat_thread = threading.Thread(target=self._heartbeat_loop, daemon=True)
         heartbeat_thread.start()
 
@@ -304,6 +312,10 @@ class GameLobbyDiscovery(QThread):
     def _process_datagram(self, data, addr):
         """解析广播或定向数据包，并在收到心跳时直接回应发送端。"""
         src_ip, src_port = addr
+
+        if data.startswith(AVATAR_PACKET_PREFIX):
+            self._handle_avatar_packet(data)
+            return
 
         # 跳过自己发的包。不能排除全部本机 IP，否则同机双开会互相过滤。
         if src_ip == '127.0.0.1' or (self.my_ip and src_ip == self.my_ip):
@@ -356,8 +368,49 @@ class GameLobbyDiscovery(QThread):
             )
             try:
                 self._send_sock.sendto(reply, (src_ip, src_port))
+                if self.avatar_data and src_ip not in self._avatar_sent_to:
+                    self._avatar_sent_to.add(src_ip)
+                    self._send_avatar(self.my_name, self.avatar_data, (src_ip, src_port))
             except OSError as e:
                 logging.debug('[GameLobbyDiscovery] 定向在线回应失败: %s', e)
+
+    def _send_avatar(self, name, image_data, endpoint):
+        if not self._send_sock or not image_data or len(image_data) > MAX_LOBBY_AVATAR_BYTES:
+            return
+        name_data = str(name).encode('utf-8', errors='replace')[:64]
+        packet = (AVATAR_PACKET_PREFIX + struct.pack('<BH', len(name_data), len(image_data))
+                  + name_data + image_data)
+        try:
+            self._send_sock.sendto(packet, endpoint)
+        except OSError as exc:
+            logging.debug('[GameLobbyDiscovery] avatar send failed: %s', exc)
+
+    def _send_avatar_broadcast(self):
+        if not self._send_sock or not self.avatar_data:
+            return
+        name_data = self.my_name.encode('utf-8', errors='replace')[:64]
+        packet = (AVATAR_PACKET_PREFIX + struct.pack('<BH', len(name_data), len(self.avatar_data))
+                  + name_data + self.avatar_data)
+        try:
+            self._send_sock.sendto(packet, (self.broadcast_addr, self.port))
+        except OSError as exc:
+            logging.debug('[GameLobbyDiscovery] avatar broadcast failed: %s', exc)
+
+    def _handle_avatar_packet(self, data):
+        offset = len(AVATAR_PACKET_PREFIX)
+        if len(data) < offset + 3:
+            return
+        name_len, image_len = struct.unpack_from('<BH', data, offset)
+        offset += 3
+        if not name_len or not image_len or image_len > MAX_LOBBY_AVATAR_BYTES:
+            return
+        if len(data) != offset + name_len + image_len:
+            return
+        try:
+            name = data[offset:offset + name_len].decode('utf-8', errors='strict')
+        except UnicodeDecodeError:
+            return
+        self.lobby_avatar_received.emit(name, data[offset + name_len:])
 
     def _is_duplicate_packet(self, src_ip, header, command):
         """仅过滤聊天经广播和定向通道重复到达的情况。"""

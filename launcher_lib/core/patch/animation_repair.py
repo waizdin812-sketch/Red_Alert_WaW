@@ -1,3 +1,4 @@
+from .patch_io import transient_error
 """Verified animation attribution repair for the NPSE 359 executable.
 
 This patch records the firing unit id in Anim+0xD0 and its House array index
@@ -148,19 +149,24 @@ def _bridge(base, kind, resolver_va=None):
     return x.finish()[0]
 
 
-def is_applied(path):
+def is_applied(path, strict=False):
     try:
-        data = bytearray(open(path, "rb").read())
+        with open(path, "rb") as stream:
+            data = bytearray(stream.read())
         _pe, _n, _table, base, _sa, _fa, _size, sections = _layout(data)
         if base != IMAGE_BASE or struct.unpack_from("<I", data, _pe + 8)[0] != TIMESTAMP:
             return False
         return any(name.rstrip(b"\0") == SECTION_NAME.rstrip(b"\0") for name, *_ in sections)
-    except (OSError, ValueError, struct.error):
+    except OSError:
+        if strict: raise
+        return False
+    except (ValueError, struct.error):
         return False
 
 
 def apply(path):
     result = {"success": False, "message": "", "patches_applied": 0}
+    tmp = None
     try:
         with open(path, "rb") as stream:
             data = bytearray(stream.read())
@@ -205,5 +211,11 @@ def apply(path):
         os.replace(tmp, path)
         return {"success": True, "message": "已写入动画归属补丁", "patches_applied": 1}
     except Exception as exc:
+        result['retryable'] = transient_error(exc)
+        if tmp and os.path.exists(tmp):
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
         result["message"] = "动画归属补丁失败: %s" % exc
         return result

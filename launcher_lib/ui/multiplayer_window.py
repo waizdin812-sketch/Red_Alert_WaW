@@ -728,6 +728,8 @@ class MultiPlayerWindow(QWidget):
 
         # 大厅玩家列表数据
         self._lobby_players = {}  # {ip: player_name}
+        self._lobby_avatar_cache = {}
+        self._lobby_remote_avatars = {}
 
         # 语音功能
         self._voice_manager = None
@@ -1441,6 +1443,8 @@ class MultiPlayerWindow(QWidget):
             widget.setEnabled(connected)
         if not connected:
             self._lobby_players.clear()
+            self._lobby_remote_avatars.clear()
+            self._lobby_avatar_cache.clear()
             self._available_rooms.clear()
             self._room_list_widget.clear()
             self._lobby_player_list.clear()
@@ -1785,6 +1789,7 @@ class MultiPlayerWindow(QWidget):
 
         self._lobby_player_list = QListWidget()
         self._lobby_player_list.setStyleSheet(LOBBY_LIST_STYLE)
+        self._lobby_player_list.setIconSize(QSize(29, 29))
         self._lobby_player_list.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         player_panel_layout.addWidget(self._lobby_player_list, stretch=1)
 
@@ -2031,15 +2036,78 @@ class MultiPlayerWindow(QWidget):
                 if color is None and item.foreground().style() != Qt.NoBrush:
                     unchanged = False
                     break
-            if unchanged:
+            remote_avatars = getattr(self, '_lobby_remote_avatars', {})
+            if unchanged and not any(
+                    str(name) in remote_avatars for name, _color in rows):
                 return
 
         player_list.clear()
         for text, color in rows:
             item = QListWidgetItem(text)
+            if hasattr(self, '_lobby_avatar_icon'):
+                item.setIcon(self._lobby_avatar_icon(text))
             if color is not None:
                 item.setForeground(QColor(color))
             player_list.addItem(item)
+
+    def _lobby_avatar_pixmap(self, name, size=40):
+        """Return a circular lobby avatar; remote peers use the default logo."""
+        cache_key = (str(name), int(size))
+        cached = self._lobby_avatar_cache.get(cache_key)
+        if cached is not None:
+            return cached
+        source = None
+        try:
+            remote_data = self._lobby_remote_avatars.get(str(name))
+            if remote_data:
+                image = QImage.fromData(remote_data)
+                if not image.isNull():
+                    source = QPixmap.fromImage(image)
+            parent = self.parentWidget()
+            config = getattr(parent, 'user_config', None)
+            if source is None and str(name) == str(self.player_name) and config:
+                encoded = config.get('avatar_jpeg', '') or ''
+                if encoded:
+                    import base64
+                    image = QImage.fromData(base64.b64decode(encoded))
+                    if not image.isNull():
+                        source = QPixmap.fromImage(image)
+        except Exception:
+            logging.debug('[MultiPlayerWindow] local lobby avatar load failed', exc_info=True)
+        if source is None or source.isNull():
+            source = QPixmap(os.path.join(self.realpath, 'logo_trans.png'))
+        if source.isNull():
+            source = QPixmap(size, size)
+            source.fill(QColor('#16213e'))
+        source = source.scaled(size, size, Qt.KeepAspectRatioByExpanding,
+                               Qt.SmoothTransformation)
+        if source.width() != size or source.height() != size:
+            source = source.copy((source.width() - size) // 2,
+                                (source.height() - size) // 2, size, size)
+        rounded = QPixmap(size, size)
+        rounded.fill(Qt.transparent)
+        painter = QPainter(rounded)
+        painter.setRenderHint(QPainter.Antialiasing, True)
+        path = QtGui.QPainterPath()
+        path.addEllipse(0, 0, size, size)
+        painter.setClipPath(path)
+        painter.drawPixmap(0, 0, source)
+        painter.end()
+        self._lobby_avatar_cache[cache_key] = rounded
+        return rounded
+
+    def _lobby_avatar_icon(self, name):
+        return QIcon(self._lobby_avatar_pixmap(name, 40))
+
+    def _lobby_avatar_data_uri(self, name):
+        pixmap = self._lobby_avatar_pixmap(name, 32)
+        buffer = QtCore.QBuffer()
+        buffer.open(QtCore.QIODevice.WriteOnly)
+        pixmap.save(buffer, 'PNG')
+        import base64
+        encoded = base64.b64encode(bytes(buffer.data())).decode('ascii')
+        buffer.close()
+        return 'data:image/png;base64,' + encoded
 
     def _create_room_page(self):
         steps = self._iter_room_page_build()
@@ -2589,6 +2657,47 @@ class MultiPlayerWindow(QWidget):
     # 大厅逻辑
     # ============================================================
 
+    def _get_lobby_avatar_data(self):
+        """Encode the local profile as a small one-time lobby payload."""
+        try:
+            parent = self.parentWidget()
+            config = getattr(parent, 'user_config', None)
+            encoded = config.get('avatar_jpeg', '') if config else ''
+            if encoded:
+                import base64
+                source = QImage.fromData(base64.b64decode(encoded))
+                if not source.isNull():
+                    image = source.scaled(64, 64, Qt.KeepAspectRatioByExpanding,
+                                          Qt.SmoothTransformation)
+                    x = (image.width() - 64) // 2
+                    y = (image.height() - 64) // 2
+                    image = image.copy(x, y, 64, 64).convertToFormat(QImage.Format_RGB32)
+                    buffer = QtCore.QBuffer()
+                    buffer.open(QtCore.QIODevice.WriteOnly)
+                    image.save(buffer, 'JPEG', 68)
+                    payload = bytes(buffer.data())
+                    buffer.close()
+                    return payload if len(payload) <= 4 * 1024 else b''
+        except Exception:
+            logging.debug('[MultiPlayerWindow] local lobby avatar encode failed', exc_info=True)
+        return b''
+
+    def _on_lobby_avatar_received(self, player_name, image_data):
+        """Keep remote avatars in memory only while lobby discovery is active."""
+        if not player_name or player_name == self.player_name or not image_data:
+            return
+        image = QImage.fromData(image_data)
+        if image.isNull() or image.width() > 512 or image.height() > 512:
+            return
+        self._lobby_remote_avatars[str(player_name)] = bytes(image_data)
+        self._lobby_avatar_cache.clear()
+        logging.info('[MultiPlayerWindow] received lobby avatar: %s (%d bytes)',
+                     player_name, len(image_data))
+        room_list = getattr(self, '_room_list_widget', None)
+        room_item = room_list.currentItem() if room_list else None
+        if room_item is None or room_item.data(Qt.UserRole) == LOBBY_ROOM_ITEM_ID:
+            self._refresh_lobby_player_list(None)
+
     def _start_room_discovery(self):
         """启动大厅发现（UDP 双通道）
 
@@ -2612,9 +2721,11 @@ class MultiPlayerWindow(QWidget):
             my_ip=self._my_n2n_ip,
             broadcast_addr=broadcast_addr,
             parent=self,
+            avatar_data=self._get_lobby_avatar_data(),
         )
         self._game_lobby_discovery.lobby_players_updated.connect(self._on_lobby_players_updated)
         self._game_lobby_discovery.lobby_chat_received.connect(self._on_lobby_chat_received)
+        self._game_lobby_discovery.lobby_avatar_received.connect(self._on_lobby_avatar_received)
         self._game_lobby_discovery.start()
 
         # 房间发现（UDP 19850）
@@ -3480,8 +3591,13 @@ class MultiPlayerWindow(QWidget):
                 if expected_hash and local_hash != expected_hash:
                     raise ValueError('本地地图版本与房主不一致')
             if not self._ensure_gamemd_jump_patched():
+                logging.error(
+                    '[MP][PREPARE_FAILED][CLIENT] game_id=%s player_id=%s path=%s reason=%s',
+                    game_id, self._my_player_id, self.realpath,
+                    getattr(self, '_game_patch_error', '') or '未完成游戏补丁准备')
                 if self._room_client:
-                    self._room_client.send_game_prepare_failed(game_id, '未完成游戏补丁准备')
+                    self._room_client.send_game_prepare_failed(
+                        game_id, getattr(self, '_game_patch_error', '') or '未完成游戏补丁准备')
                 self._room_game_status = 'waiting'
                 self._btn_ready.setEnabled(True)
                 self._refresh_player_grid()
@@ -3490,6 +3606,9 @@ class MultiPlayerWindow(QWidget):
             if self._room_client:
                 self._room_client.send_game_ready(game_id)
         except Exception as e:
+            logging.exception(
+                '[MP][PREPARE_FAILED][CLIENT] game_id=%s player_id=%s path=%s reason=%s',
+                game_id, self._my_player_id, self.realpath, e)
             self._room_game_status = 'waiting'
             self._btn_ready.setEnabled(True)
             self._refresh_player_grid()
@@ -3548,9 +3667,16 @@ class MultiPlayerWindow(QWidget):
             user_config = window.user_config
             game_root = self.realpath
             exe_path = os.path.join(game_root, window.paths.gamemd_exe)
-            return PatchExe(exe_path, user_config, parent_widget=self).ensure()
+            self._game_patch_error = ''
+            patcher = PatchExe(exe_path, user_config, parent_widget=self)
+            success = patcher.ensure()
+            if not success:
+                self._game_patch_error = patcher.last_error or '游戏补丁准备失败'
+                logging.error('[MP][PATCH] path=%s reason=%s', exe_path, self._game_patch_error)
+            return success
         except Exception as e:
-            logging.error(f'[MultiPlayerWindow] 检查跳过菜单补丁失败: {e}')
+            self._game_patch_error = '补丁检查异常：%s' % e
+            logging.exception('[MultiPlayerWindow] 检查游戏补丁失败')
             return False
 
     def _on_kicked(self, reason):
@@ -5384,6 +5510,7 @@ class MultiPlayerWindow(QWidget):
         if not spawn_contents:
             return
         if not self._ensure_gamemd_jump_patched():
+            _msg_warning(self, '补丁准备失败', getattr(self, '_game_patch_error', '') or '游戏补丁准备失败')
             return
 
         # 配置生成成功后立即关闭新玩家入口，避免发送启动指令期间仍有人加入。
@@ -5455,6 +5582,11 @@ class MultiPlayerWindow(QWidget):
         if game_id != getattr(self, '_pending_game_id', None):
             return
         name = self._room_players.get(player_id, {}).get('name', player_id)
+        # Log before restoring state or opening the modal warning. The root
+        # logger writes and flushes each record to 报错文档.txt.
+        logging.error(
+            '[MP][PREPARE_FAILED][HOST] game_id=%s player_id=%s player_name=%r reason=%s',
+            game_id, player_id, name, reason)
         self._restore_waiting_after_start_failure()
         _msg_warning(self, "启动失败", f"{name} 未能完成游戏准备：{reason}")
 
@@ -6034,8 +6166,15 @@ class MultiPlayerWindow(QWidget):
         """添加消息到大厅聊天显示区"""
         import time as _time
         timestamp = _time.strftime('%H:%M:%S')
+        avatar_uri = self._lobby_avatar_data_uri(name)
         self._lobby_chat_display.append(
-            f'<span style="color:#FFD400;">[{timestamp}] {html.escape(str(name))}:</span> {html.escape(text)}')
+            '<table cellspacing="0" cellpadding="0"><tr>'
+            '<td valign="middle" style="padding-right:6px;">'
+            f'<img src="{avatar_uri}" width="24" height="24">'
+            '</td><td valign="middle">'
+            f'<span style="color:#FFD400;">[{timestamp}] {html.escape(str(name))}:</span> '
+            f'{html.escape(text)}'
+            '</td></tr></table>')
 
     def _add_lobby_chat_system_msg(self, text):
         """添加系统消息到大厅聊天显示区"""
@@ -6848,6 +6987,8 @@ class MultiPlayerWindow(QWidget):
             self._stacked.setCurrentIndex(0)
             # 清空残留数据
             self._lobby_players = {}
+            self._lobby_remote_avatars.clear()
+            self._lobby_avatar_cache.clear()
             self._available_rooms = {}
             self._room_list_widget.clear()
             self._lobby_player_list.clear()

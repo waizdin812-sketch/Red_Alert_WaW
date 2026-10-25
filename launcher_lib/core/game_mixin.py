@@ -994,6 +994,9 @@ class GameMixin:
         log_info('[game_mixin.py] break_connection: 已清空 n2n_ip / online_server / current_virture_ip', force=True)
 
     def button7(self):
+        if (not self.ui.pushButton_8.isEnabled()
+                or self.online_thread.isRunning()):
+            return
         # 联机
         log_info('[game_mixin.py] GameMixin.button7: 联机按钮点击')
         try:
@@ -1130,7 +1133,7 @@ class GameMixin:
                 self.online_thread.selected_server_index = self.ui.comboBox_2.currentIndex()
                 self.online_server_selection = self.ui.comboBox_2.currentText()
                 self.online_thread.selected_server_text = self.ui.comboBox_2.currentText()
-                init_adapters_ip(self.virture_ip_mapping)
+                self.online_thread._apply_ui_state('connecting')
                 self.online_thread.start()
                 # self.detect_online_thread.start()
             elif text == '断开连接':

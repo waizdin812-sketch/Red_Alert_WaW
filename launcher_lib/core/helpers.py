@@ -788,6 +788,20 @@ def cleanup_current_edge_resources(server_name=None):
     window.online_server_level = 0
 
 
+def prepare_current_edge_adapter(virtual_ip_mapping=None):
+    """Release this session's previous resources before selecting a device."""
+    cleanup_current_edge_resources()
+    if window is not None:
+        window.n2n_ip = None
+    for attempt in range(6):
+        selected = init_adapters_ip(virtual_ip_mapping)
+        if selected:
+            return selected
+        if attempt < 5:
+            time.sleep(0.2)
+    return None
+
+
 def cleanup_current_edge_resources_for_close(server_name=None):
     """Release n2n resources after the launcher window has begun closing.
 
@@ -1040,6 +1054,9 @@ def establish_server(server_name, server_ip, level=0, adapter_name=None):
     if level != 0:
         window.online_server_level = level
     base_server_name = window.get_server_name(server_name)
+    # Track the selected device even if service configuration/start raises.
+    if adapter_name:
+        window._edge_adapter_name = adapter_name
     service_name = getattr(window, '_edge_service_name', None)
     if not service_name:
         # Keep the NSSM service name stable and compatible with the original
@@ -1092,7 +1109,7 @@ def establish_server(server_name, server_ip, level=0, adapter_name=None):
     if 'SERVICE_DISABLED' in output: # 该服务已被禁用
         level += 1
         logging.info('检测到系统残余旧服务已被禁用，正在重新开启服务')
-        level = establish_server(server_name + f'_{level}', server_ip, level)
+        level = establish_server(server_name + f'_{level}', server_ip, level, adapter_name=adapter_name)
         if level == -1:
             logging.critical('联机失败')
         else:
@@ -1131,7 +1148,7 @@ def establish_server(server_name, server_ip, level=0, adapter_name=None):
         subrun(removecmd2, shell=True)
         level += 1
         logging.info('检测到系统存在残余旧服务导致无法启动，正在重新开启服务')
-        res = establish_server(server_name + f'_{level}', server_ip, level)
+        res = establish_server(server_name + f'_{level}', server_ip, level, adapter_name=adapter_name)
         if res == -1:
             logging.critical('联机失败')
     else:

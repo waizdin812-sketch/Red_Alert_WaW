@@ -4,6 +4,8 @@
 """
 
 import logging
+import time
+from .patch_io import patch_lock, transient_error
 
 from . import animation_repair, fix_rng, jumpover_list, ini_auto_loading
 
@@ -24,6 +26,7 @@ class PatchExe:
         self.exe_path = exe_path
         self.user_config = user_config
         self.parent_widget = parent_widget
+        self.last_error = ''
 
     def patch_names(self):
         if self.user_config is None:
@@ -36,32 +39,60 @@ class PatchExe:
             return list(DEFAULT_PATCH_LIST)
         return list(dict.fromkeys(str(name) for name in configured))
 
+    def _check(self, name):
+        # Read errors are not evidence that a patch is absent.
+        for attempt in range(3):
+            try:
+                return PATCHES[name].is_applied(self.exe_path, strict=True)
+            except OSError as exc:
+                if attempt == 2 or not transient_error(exc):
+                    raise
+                logging.warning('[PatchExe] read retry patch=%s attempt=%s error=%s', name, attempt + 1, exc)
+                time.sleep(.2 * (attempt + 1))
+
     def ensure(self):
+        self.last_error = ''
+        try:
+            with patch_lock(self.exe_path):
+                return self._ensure_locked()
+        except Exception as exc:
+            self.last_error = '补丁文件处理失败：%s' % exc
+            logging.exception('[PatchExe] path=%s', self.exe_path)
+            return False
+
+    def _ensure_locked(self):
         names = self.patch_names()
         unknown = [name for name in names if name not in PATCHES]
         if unknown:
-            logging.error("[PatchExe] unknown patches: %s", ", ".join(unknown))
+            self.last_error = '未知补丁配置：' + ', '.join(unknown)
             return False
-
-        results = []
+        modified = False
         for name in names:
-            feature = PATCHES[name]
-            if feature.is_applied(self.exe_path):
-                results.append((name, True, "already applied"))
+            if self._check(name):
                 continue
-            result = feature.apply(self.exe_path)
-            results.append((name, bool(result.get("success")), result.get("message", "")))
-
-        failed = [(name, message) for name, ok, message in results if not ok]
-        if failed:
-            logging.error("[PatchExe] patch installation failed: %s", failed)
-            return False
-        if any(not PATCHES[name].is_applied(self.exe_path) for name, _, _ in results):
-            logging.error("[PatchExe] post-install verification failed")
-            return False
-
+            feature = PATCHES[name]
+            for attempt in range(3):
+                result = feature.apply(self.exe_path)
+                if result.get('success'):
+                    modified = True
+                    break
+                if not result.get('retryable') or attempt == 2:
+                    self.last_error = '%s：%s' % (name, result.get('message', '补丁安装失败'))
+                    logging.error('[PatchExe] path=%s reason=%s', self.exe_path, self.last_error)
+                    return False
+                logging.warning('[PatchExe] write retry patch=%s attempt=%s result=%s', name, attempt + 1, result)
+                time.sleep(.2 * (attempt + 1))
+                if self._check(name):
+                    modified = True
+                    break
+        # No write means no second read window for already verified patches.
+        if modified:
+            for name in names:
+                if not self._check(name):
+                    self.last_error = '%s：补丁写入后复核失败，游戏文件不兼容或已被其他程序修改' % name
+                    return False
         if self.user_config is not None:
-            self.user_config.set("patch_list", names)
+            self.user_config.set('patch_list', names)
             self.user_config.save_if_dirty()
-        logging.info("[PatchExe] patches complete: %s", ", ".join(names) or "none")
+        logging.info('[PatchExe] patches complete: %s', ', '.join(names) or 'none')
         return True
