@@ -2301,7 +2301,7 @@ class MultiPlayerWindow(QWidget):
 
         self._option_checks = {}
         check_options = ['快速游戏', '基地重新部署', '升级工具箱', '超级武器', '于盟友基地建设', '自动维修建筑', '多位工程师', '观察者']
-        check_defaults = [True, True, False, False, True, True, True, False]
+        check_defaults = [True, True, False, False, True, True, False, False]
         for name, default in zip(check_options, check_defaults):
             cb = QCheckBox(name)
             cb.setChecked(default)

@@ -1405,7 +1405,7 @@ class SinglePlayerWindow(QWidget):
             '快速游戏': True, '基地重新部署': True,
             '升级工具箱': False, '超级武器': False,
             '于盟友基地建设': True, '自动维修建筑': True,
-            '多位工程师': True, '观察者': False,
+            '多位工程师': False, '观察者': False,
         }
         for name, cb in self.option_checkboxes.items():
             try:
@@ -2066,7 +2066,7 @@ class SinglePlayerWindow(QWidget):
             ("超级武器", False),
             ("于盟友基地建设", True),
             ("自动维修建筑", True),
-            ("多位工程师", True),
+            ("多位工程师", False),
             ("观察者", False),
         ]
         if self._is_inner:
