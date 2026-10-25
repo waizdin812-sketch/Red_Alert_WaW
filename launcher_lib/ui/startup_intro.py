@@ -76,7 +76,7 @@ class StartupIntro(QDialog):
 
     def __init__(self, mix_path='langmd.mix', parent=None, worker_factory=IntroAssetWorker,
                  hold_for_launcher=False):
-        super().__init__(parent, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
+        super().__init__(parent, Qt.FramelessWindowHint)
         self.hold_for_launcher = hold_for_launcher
         self.setWindowTitle('World At War')
         self.setStyleSheet('background: black; color: white;')
@@ -195,6 +195,13 @@ class StartupIntro(QDialog):
             self._worker_finished()
             return
         self.dismiss()
+
+    def handoff_to(self, window):
+        """Put the painted launcher in front before retiring the artwork."""
+        window.raise_()
+        window.activateWindow()
+        self.lower()
+        QTimer.singleShot(150, self.dismiss)
 
     def dismiss(self):
         self.hold_for_launcher = False

@@ -2456,9 +2456,8 @@ if __name__ == '__main__':
         window.setWindowOpacity(1.0)
         window.repaint()
         app.processEvents()
-        # Keep the loading artwork over the launcher through its first visible
-        # paint and a short compositor overlap, avoiding a desktop flash.
-        QtCore.QTimer.singleShot(150, startup_intro.dismiss)
+        # The painted launcher covers the artwork during the final overlap.
+        startup_intro.handoff_to(window)
         shown_at = time.time()
         window._timings['total_to_show'] = time.perf_counter() - _launch_perf_start
         if _frozen_process_start_time is not None:

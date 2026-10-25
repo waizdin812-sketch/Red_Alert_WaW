@@ -4,6 +4,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PyQt5.QtCore import QObject, QTimer, pyqtSignal, Qt
 from PyQt5.QtGui import QImage
 from PyQt5.QtWidgets import QApplication
+from PyQt5.QtWidgets import QWidget
 from PyQt5.QtTest import QTest
 from launcher_lib.ui.startup_intro import StartupIntro
 
@@ -78,6 +79,8 @@ def test_preparation_is_hidden_and_artwork_waits_for_launcher():
     intro = StartupIntro(worker_factory=FakeWorker, hold_for_launcher=True)
     app.processEvents()
     assert not intro.isVisible()
+
+
     assert not intro.label.text()
     image = QImage(800, 600, QImage.Format_RGB888)
     image.fill(Qt.red)
@@ -94,3 +97,18 @@ def test_preparation_is_hidden_and_artwork_waits_for_launcher():
     intro.dismiss()
     assert intro.phase == 'done'
     assert not intro.isVisible()
+
+
+def test_launcher_is_raised_before_artwork_is_dismissed():
+    app, intro = make_intro()
+    assert not intro.windowFlags() & Qt.WindowStaysOnTopHint
+    launcher = QWidget()
+    launcher.show()
+    app.processEvents()
+    intro.handoff_to(launcher)
+    assert launcher.isVisible()
+    assert intro.isVisible()
+    QTest.qWait(250)
+    assert launcher.isVisible()
+    assert not intro.isVisible()
+    launcher.close()
