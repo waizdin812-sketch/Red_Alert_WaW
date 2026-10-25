@@ -116,19 +116,25 @@ class VoiceSender(QThread):
         """
         super().__init__(parent)
         self.setTerminationEnabled(True)  # 允许强制终止
-        self._targets = targets or []
+        self._targets = list(targets or [])
+        self._targets_lock = threading.Lock()
+        self._muted_lock = threading.Lock()
         self._player_id = player_id.encode('utf-8')[:32]  # 限制32字节
         self._bind_ip = bind_ip
         self._running = False
         self._muted = True  # 默认静音（需要手动开麦）
+        self._sent_packets = 0
+        self._last_stats_at = time.monotonic()
 
     def set_targets(self, targets):
         """更新目标地址列表（线程安全）"""
-        self._targets = targets
+        with self._targets_lock:
+            self._targets = list(targets or [])
 
     def set_muted(self, muted):
         """设置静音状态"""
-        self._muted = muted
+        with self._muted_lock:
+            self._muted = bool(muted)
 
     @property
     def is_muted(self):
@@ -148,18 +154,21 @@ class VoiceSender(QThread):
             # PortAudio 初始化不是线程安全的，用全局锁串行化
             with _pyaudio_init_lock:
                 pa = pyaudio.PyAudio()
+                input_device = pa.get_default_input_device_info()
                 stream = pa.open(
                     format=pyaudio.paInt16,
                     channels=CHANNELS,
                     rate=SAMPLE_RATE,
                     input=True,
+                    input_device_index=input_device.get('index'),
                     frames_per_buffer=SAMPLES_PER_FRAME,
                 )
             sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             if self._bind_ip:
                 sock.bind((self._bind_ip, 0))
 
-            logging.info('[VoiceSender] 语音发送线程启动')
+            logging.info('[VoiceSender] microphone opened: name=%s index=%s targets=%s',
+                         input_device.get('name'), input_device.get('index'), len(self._targets))
 
             while self._running:
                 try:
@@ -167,11 +176,15 @@ class VoiceSender(QThread):
                     pcm_data = stream.read(SAMPLES_PER_FRAME, exception_on_overflow=False)
 
                     # 如果静音，不发送
-                    if self._muted:
+                    with self._muted_lock:
+                        muted = self._muted
+                    if muted:
                         continue
 
                     # 如果没有目标，不发送
-                    if not self._targets:
+                    with self._targets_lock:
+                        targets = list(self._targets)
+                    if not targets:
                         continue
 
                     # 编码
@@ -182,11 +195,20 @@ class VoiceSender(QThread):
                     packet = VOICE_MAGIC + codec_type + struct.pack('B', len(pid_bytes)) + pid_bytes + encoded
 
                     # 发送给所有目标
-                    for target in self._targets:
+                    for target in targets:
                         try:
                             sock.sendto(packet, target)
                         except Exception:
-                            pass
+                            logging.debug('[VoiceSender] send failed target=%s', target, exc_info=True)
+                        else:
+                            self._sent_packets += 1
+
+                    now = time.monotonic()
+                    if now - self._last_stats_at >= 10:
+                        logging.info('[VoiceSender] 10s stats: packets=%s targets=%s muted=%s',
+                                     self._sent_packets, len(targets), muted)
+                        self._sent_packets = 0
+                        self._last_stats_at = now
 
                 except IOError:
                     # 音频流溢出，跳过
@@ -196,7 +218,7 @@ class VoiceSender(QThread):
                     time.sleep(0.01)
 
         except Exception as e:
-            logging.error(f'[VoiceSender] 初始化失败: {e}')
+            logging.exception('[VoiceSender] microphone capture/send failed')
             self.error_occurred.emit(f'麦克风初始化失败: {e}')
         finally:
             if stream:
@@ -235,6 +257,11 @@ class VoiceReceiver(QThread):
         self._my_player_id = my_player_id.encode('utf-8')[:32]
         self._bind_ip = bind_ip
         self._running = False
+        self._received_packets = 0
+        self._played_packets = 0
+        self._decode_failures = 0
+        self._playback_failures = 0
+        self._last_stats_at = time.monotonic()
         self._muted = False  # 默认开启喇叭，用户可单独关闭接收
 
     def set_muted(self, muted):
@@ -280,6 +307,7 @@ class VoiceReceiver(QThread):
             while self._running:
                 try:
                     data, addr = sock.recvfrom(MAX_VOICE_PACKET)
+                    self._received_packets += 1
 
                     # 验证魔数
                     if len(data) < 8 or data[:5] != VOICE_MAGIC:
@@ -299,14 +327,29 @@ class VoiceReceiver(QThread):
 
                     # 解码并播放
                     pcm = decode_audio(audio_data, codec_type)
-                    if pcm and not self._muted:
-                        stream.write(pcm)
-                        # 发射说话信号
+                    if not pcm:
+                        self._decode_failures += 1
+                    elif not self._muted:
                         try:
+                            stream.write(pcm)
+                            self._played_packets += 1
                             self.player_speaking.emit(sender_pid.decode('utf-8'))
                         except Exception:
-                            pass
+                            self._playback_failures += 1
+                            logging.debug('[VoiceReceiver] playback failed', exc_info=True)
 
+
+                    now = time.monotonic()
+                    if now - self._last_stats_at >= 10:
+                        logging.info('[VoiceReceiver] 10s stats: received=%s decoded_failures=%s '
+                                     'played=%s playback_failures=%s muted=%s',
+                                     self._received_packets, self._decode_failures,
+                                     self._played_packets, self._playback_failures, self._muted)
+                        self._received_packets = 0
+                        self._played_packets = 0
+                        self._decode_failures = 0
+                        self._playback_failures = 0
+                        self._last_stats_at = now
                 except socket.timeout:
                     continue
                 except Exception as e:
@@ -314,7 +357,7 @@ class VoiceReceiver(QThread):
                     time.sleep(0.01)
 
         except Exception as e:
-            logging.error(f'[VoiceReceiver] 初始化失败: {e}')
+            logging.exception('[VoiceReceiver] output initialization/receive failed')
             self.error_occurred.emit(f'音频播放初始化失败: {e}')
         finally:
             if stream:
@@ -345,6 +388,7 @@ class VoiceChatManager:
         self._bind_ip = bind_ip
         self._sender = None
         self._receiver = None
+        self._targets = []
         self._is_active = False
         self._is_muted = True  # 默认关麦
         self._is_speaker_muted = False  # 默认开喇叭
@@ -376,6 +420,7 @@ class VoiceChatManager:
             return True
 
         targets = targets or []
+        self._targets = list(targets)
 
         # 启动接收线程（不传 parent，避免 Qt 跨线程 parent 问题导致主线程卡死）
         self._receiver = VoiceReceiver(my_player_id=self._player_id, bind_ip=self._bind_ip)
@@ -384,21 +429,24 @@ class VoiceChatManager:
             self._receiver.error_occurred.connect(self._parent._on_voice_error)
         self._receiver.start()
 
-        # 启动发送线程
+        # Start playback independently. Defer microphone capture until the user unmutes.
+        self._is_active = True
+        logging.info(f'[VoiceChatManager] 语音接收已启动, targets={targets}')
+        return True
+
+    def _ensure_sender(self):
+        if self._sender is not None and self._sender.isRunning():
+            self._sender.set_muted(False)
+            return
         self._sender = VoiceSender(
-            targets=targets,
+            targets=self._targets,
             player_id=self._player_id,
             bind_ip=self._bind_ip,
         )
         if self._parent and hasattr(self._parent, '_on_voice_error'):
             self._sender.error_occurred.connect(self._parent._on_voice_error)
-        self._sender.set_muted(self._is_muted)
+        self._sender.set_muted(False)
         self._sender.start()
-
-        self._is_active = True
-        logging.info(f'[VoiceChatManager] 语音通信已启动, targets={targets}')
-        return True
-
     def stop(self):
         """停止语音通信，并限时等待线程释放音频和 socket 资源。"""
         if self._sender:
@@ -416,19 +464,19 @@ class VoiceChatManager:
 
     def set_muted(self, muted):
         """设置静音状态（开/关麦）"""
-        if not muted and self._is_speaker_muted:
-            muted = True
         self._is_muted = muted
-        if self._sender:
-            self._sender.set_muted(muted)
+        if not muted and self._is_active:
+            self._ensure_sender()
+        elif self._sender:
+            self._sender.set_muted(True)
 
     def toggle_mute(self):
         """切换静音状态，返回新的静音状态"""
-        if self._is_muted and self._is_speaker_muted:
-            return True
         self._is_muted = not self._is_muted
-        if self._sender:
-            self._sender.set_muted(self._is_muted)
+        if not self._is_muted and self._is_active:
+            self._ensure_sender()
+        elif self._sender:
+            self._sender.set_muted(True)
         return self._is_muted
 
     @property
@@ -440,8 +488,6 @@ class VoiceChatManager:
         self._is_speaker_muted = muted
         if self._receiver:
             self._receiver.set_muted(muted)
-        if muted:
-            self.set_muted(True)
 
     def toggle_speaker(self):
         """切换喇叭开关，返回新的静音状态。"""
@@ -449,9 +495,9 @@ class VoiceChatManager:
         return self._is_speaker_muted
 
     def update_targets(self, targets):
-        """更新发送目标列表"""
+        self._targets = list(targets or [])
         if self._sender:
-            self._sender.set_targets(targets)
+            self._sender.set_targets(self._targets)
 
     def set_player_id(self, player_id):
         """更新玩家ID"""

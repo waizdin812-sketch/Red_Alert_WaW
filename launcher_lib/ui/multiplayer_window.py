@@ -6419,10 +6419,6 @@ class MultiPlayerWindow(QWidget):
             self._start_voice_chat()
 
         if self._voice_manager and self._voice_manager.is_active:
-            if (self._voice_manager.is_muted
-                    and self._voice_manager.is_speaker_muted):
-                self._add_chat_system_msg("语音: 请先开启听筒后再开麦")
-                return
             new_muted = self._voice_manager.toggle_mute()
             self._update_mic_button_icon(muted=new_muted)
             status = "已关麦" if new_muted else "已开麦"
@@ -6442,12 +6438,8 @@ class MultiPlayerWindow(QWidget):
         if self._voice_manager is None or not self._voice_manager.is_active:
             self._start_voice_chat()
         if self._voice_manager and self._voice_manager.is_active:
-            mic_was_open = not self._voice_manager.is_muted
             muted = self._voice_manager.toggle_speaker()
             self._update_speaker_button_icon(muted=muted)
-            if muted and mic_was_open:
-                self._update_mic_button_icon(muted=True)
-                self._add_chat_system_msg("语音: 已关麦")
             self._add_chat_system_msg(f"听筒: {'已关闭' if muted else '已开启'}")
 
     def _start_voice_chat(self):
