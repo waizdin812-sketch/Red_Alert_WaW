@@ -1,0 +1,47 @@
+diff --git a/src/dd.c b/src/dd.c
+index 2096b72..454dd17 100644
+--- a/src/dd.c
++++ b/src/dd.c
+@@ -792,7 +792,7 @@ HRESULT dd_SetDisplayMode(DWORD dwWidth, DWORD dwHeight, DWORD dwBPP, DWORD dwFl
+             }
+         }
+ 
+-        if (lock_mouse || (g_ddraw->fullscreen && real_GetForegroundWindow() == g_ddraw->hwnd))
++        if (lock_mouse || ((g_ddraw->fullscreen || g_ddraw->windowed) && real_GetForegroundWindow() == g_ddraw->hwnd))
+             mouse_lock();
+     }
+     else
+diff --git a/src/wndproc.c b/src/wndproc.c
+index 48be32d..7ed4f8e 100644
+--- a/src/wndproc.c
++++ b/src/wndproc.c
+@@ -503,11 +503,16 @@ LRESULT CALLBACK fake_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
+         {
+             if (g_ddraw->got_child_windows)
+                 RedrawWindow(hWnd, NULL, NULL, RDW_INVALIDATE | RDW_ALLCHILDREN);
+-        }
+ 
+-        //if (g_ddraw->windowed || g_ddraw->noactivateapp)
++            if (g_ddraw->windowed && real_GetForegroundWindow() == g_ddraw->hwnd)
++                mouse_lock();
++        }
++        else if (g_ddraw->windowed)
++        {
++            mouse_unlock();
++        }
+ 
+-        if (!g_ddraw->allow_wmactivate)
++        if (!g_ddraw->allow_wmactivate && !g_ddraw->windowed)
+             return 0;
+ 
+         break;
+@@ -525,7 +530,8 @@ LRESULT CALLBACK fake_WndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam
+                     mouse_lock();
+                 }
+             }
+-            else if (g_ddraw->fullscreen && real_GetForegroundWindow() == g_ddraw->hwnd)
++            else if ((g_ddraw->fullscreen || g_ddraw->windowed) &&
++                real_GetForegroundWindow() == g_ddraw->hwnd)
+             {
+                 mouse_lock();
+             }
