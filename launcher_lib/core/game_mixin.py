@@ -1208,12 +1208,8 @@ class GameMixin:
             if not os.path.exists('ddraw.ini'):
                 log_warning('[game_mixin.py] GameMixin.button13: ddraw.ini 不存在，跳过')
                 return
-            data = self.read_file('ddraw.ini')
-            data[13] = 'fullscreen=false\n'
-            data[16] = 'windowed=false\n'
-            with open('ddraw.ini', 'w', encoding='utf-8') as f:
-                for d in data:
-                    f.write(d)
+            from launcher_lib.core.display_mode import set_windowed_mode
+            set_windowed_mode('ddraw.ini', False)
             if not not_user_set:
                 log_info('[game_mixin.py] GameMixin.button13: 已设置为全屏（用户手动设置）')
                 self.user_config.mark_screen_set()
@@ -1233,12 +1229,8 @@ class GameMixin:
             if not os.path.exists('ddraw.ini'):
                 log_warning('[game_mixin.py] GameMixin.set_windowed: ddraw.ini 不存在，跳过')
                 return
-            data = self.read_file('ddraw.ini')
-            data[13] = 'fullscreen=false\n'
-            data[16] = 'windowed=true\n'
-            with open('ddraw.ini', 'w', encoding='utf-8') as f:
-                for d in data:
-                    f.write(d)
+            from launcher_lib.core.display_mode import set_windowed_mode
+            set_windowed_mode('ddraw.ini', True)
             if not not_user_set:
                 log_info('[game_mixin.py] GameMixin.set_windowed: 已设置为窗口化（用户手动设置）')
                 self.user_config.mark_screen_set()

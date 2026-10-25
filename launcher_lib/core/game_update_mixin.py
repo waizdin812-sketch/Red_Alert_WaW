@@ -64,52 +64,6 @@ class _GameDownloadWorker(QThread):
             self.error = exc
 
 
-class _GameUpdateInstallWorker(QThread):
-    progress = pyqtSignal(int)
-    status = pyqtSignal(str)
-    music_mix_updated = pyqtSignal()
-
-    def __init__(self, owner, all_names, temp_path, version, copy_func):
-        super().__init__()
-        self.owner = owner
-        self.all_names = list(all_names)
-        self.temp_path = temp_path
-        self.version = version
-        self.copy_func = copy_func
-        self.error = None
-        self.music_mix_updated.connect(owner._enable_music_after_mix_update)
-
-    def run(self):
-        try:
-            self.owner._game_update_install_files_sync(
-                self.all_names,
-                self.temp_path,
-                self.version,
-                self.progress.emit,
-                self.status.emit,
-                self.copy_func,
-            )
-        except BaseException as exc:
-            self.error = exc
-
-
-class _GameUpdateFileWorker(QThread):
-    finished_result = pyqtSignal(object)
-
-    def __init__(self, operation, *args):
-        super().__init__()
-        self.operation = operation
-        self.args = args
-        self.result = None
-        self.error = None
-
-    def run(self):
-        try:
-            self.result = self.operation(*self.args)
-        except BaseException as exc:
-            self.error = exc
-        self.finished_result.emit(self.result)
-
     async def _download_all(self):
         import asyncio
         from aiohttp import ClientSession, ClientTimeout
@@ -210,6 +164,52 @@ class _GameUpdateFileWorker(QThread):
                     / self.total_size * _DOWNLOAD_PROGRESS_END)
         self.progress.emit(min(value, _DOWNLOAD_PROGRESS_END))
 
+
+class _GameUpdateInstallWorker(QThread):
+    progress = pyqtSignal(int)
+    status = pyqtSignal(str)
+    music_mix_updated = pyqtSignal()
+
+    def __init__(self, owner, all_names, temp_path, version, copy_func):
+        super().__init__()
+        self.owner = owner
+        self.all_names = list(all_names)
+        self.temp_path = temp_path
+        self.version = version
+        self.copy_func = copy_func
+        self.error = None
+        self.music_mix_updated.connect(owner._enable_music_after_mix_update)
+
+    def run(self):
+        try:
+            self.owner._game_update_install_files_sync(
+                self.all_names,
+                self.temp_path,
+                self.version,
+                self.progress.emit,
+                self.status.emit,
+                self.copy_func,
+            )
+        except BaseException as exc:
+            self.error = exc
+
+
+class _GameUpdateFileWorker(QThread):
+    finished_result = pyqtSignal(object)
+
+    def __init__(self, operation, *args):
+        super().__init__()
+        self.operation = operation
+        self.args = args
+        self.result = None
+        self.error = None
+
+    def run(self):
+        try:
+            self.result = self.operation(*self.args)
+        except BaseException as exc:
+            self.error = exc
+        self.finished_result.emit(self.result)
 
 class GameUpdateMixin:
     """游戏更新相关方法的 Mixin，直接内嵌在主窗口 tab 中运行"""

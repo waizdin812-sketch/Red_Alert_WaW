@@ -6,7 +6,31 @@ from PyQt5.QtGui import QImage
 from PyQt5.QtWidgets import QApplication
 from PyQt5.QtWidgets import QWidget
 from PyQt5.QtTest import QTest
-from launcher_lib.ui.startup_intro import StartupIntro
+from launcher_lib.ui.startup_intro import StartupIntro, prepare_assets
+
+
+def test_bundled_intro_assets_load_without_game_mix_files(tmp_path):
+    from PyQt5.QtGui import QImage
+
+    artwork = QImage(8, 6, QImage.Format_RGB32)
+    artwork.fill(Qt.red)
+    assert artwork.save(str(tmp_path / 'startup_intro.png'))
+    (tmp_path / 'startup_intro.mp4').write_bytes(b'movie')
+    movie, loaded = prepare_assets(tmp_path)
+    assert movie == str(tmp_path / 'startup_intro.mp4')
+    assert loaded.size().width() == 8
+    assert loaded.size().height() == 6
+
+
+def test_bundled_intro_works_when_movie_is_missing(tmp_path):
+    from PyQt5.QtGui import QImage
+
+    artwork = QImage(8, 6, QImage.Format_RGB32)
+    artwork.fill(Qt.red)
+    assert artwork.save(str(tmp_path / 'startup_intro.png'))
+    movie, loaded = prepare_assets(tmp_path)
+    assert movie is None
+    assert not loaded.isNull()
 
 
 class FakeWorker(QObject):

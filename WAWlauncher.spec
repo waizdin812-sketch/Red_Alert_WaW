@@ -12,7 +12,11 @@ a = Analysis(
     ['WAWlauncher.py'],
     pathex=[],
     binaries=[(str(native_benchmark), 'launcher_lib/native/bin')],
-    datas=[(str(Path(SPECPATH) / 'image' / 'flag'), 'image/flag')] + collect_data_files('imageio_ffmpeg'),
+    datas=[
+        (str(Path(SPECPATH) / 'image' / 'flag'), 'image/flag'),
+        (str(Path(SPECPATH) / 'image' / 'startup_intro.mp4'), 'image'),
+        (str(Path(SPECPATH) / 'image' / 'startup_intro.png'), 'image'),
+    ] + collect_data_files('imageio_ffmpeg'),
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},

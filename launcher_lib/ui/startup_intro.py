@@ -1,70 +1,37 @@
 """Play the MIX intro before constructing the launcher window."""
-import hashlib
 import logging
 import os
 from pathlib import Path
-import subprocess
-import tempfile
 
 from PyQt5.QtCore import Qt, QThread, QTimer, QEvent, QEventLoop, pyqtSignal
 from PyQt5.QtGui import QImage, QPixmap
 from PyQt5.QtWidgets import QDialog, QLabel, QStackedLayout, QApplication
 
 
-def prepare_assets(mix_path):
-    from launcher_lib.utils.basereader import MixReader
-    from PIL import Image
-    reader = MixReader(Path(mix_path).read_bytes())
-    def read(name):
-        return bytes(reader.read(reader.hash_map[reader.filename_to_key(name)]))
-    shp = reader.find_shplist('glslmd.shp')
-    palette = read('glsmd.pal')
-    frame = shp['frames'][0]
-    artwork = Image.new('P', (shp['canvas_width'], shp['canvas_height']))
-    artwork.paste(Image.frombytes('P', (frame['width'], frame['height']),
-                                 bytes(frame['pixels'])), (frame['x'], frame['y']))
-    artwork.putpalette(bytes(min(255, v * 4) for v in palette[:768]))
-    rgb = artwork.convert('RGB')
-    image = QImage(rgb.tobytes(), rgb.width, rgb.height, rgb.width * 3,
-                   QImage.Format_RGB888).copy()
-    try:
-        import imageio_ffmpeg
-        movie = read('ea_wwlogo.bik')
-        cache = Path(os.environ.get('LOCALAPPDATA', tempfile.gettempdir())) / 'WAWLauncher' / 'startup'
-        cache.mkdir(parents=True, exist_ok=True)
-        target = cache / (hashlib.sha256(movie).hexdigest() + '-v2.mp4')
-        if not target.is_file() or target.stat().st_size == 0:
-            # Windows Qt does not decode Bink. Cache a viewing copy once.
-            with tempfile.TemporaryDirectory(prefix='prepare-', dir=str(cache)) as tmp:
-                source = Path(tmp) / 'intro.bik'
-                converted = Path(tmp) / 'intro.mp4'
-                source.write_bytes(movie)
-                result = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error',
-                    '-y', '-i', str(source), '-c:v', 'libx264', '-crf', '18',
-                    '-pix_fmt', 'yuv420p', '-profile:v', 'baseline',
-                    '-video_track_timescale', '15000',
-                    '-c:a', 'aac', '-movflags', '+faststart',
-                    str(converted)], capture_output=True, timeout=90,
-                    creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-                if result.returncode:
-                    raise RuntimeError(result.stderr[-1000:])
-                os.replace(str(converted), str(target))
-        return str(target), image
-    except Exception:
-        logging.exception('[StartupIntro] Video unavailable; showing loading image')
-        return None, image
+def prepare_assets(asset_dir=None):
+    """Load the bundled intro movie and artwork without requiring game files."""
+    asset_dir = Path(asset_dir) if asset_dir else Path(__file__).resolve().parents[2] / 'image'
+    movie_path = asset_dir / 'startup_intro.mp4'
+    artwork_path = asset_dir / 'startup_intro.png'
+    image = QImage(str(artwork_path))
+    if image.isNull():
+        raise FileNotFoundError(f'Startup artwork not found: {artwork_path}')
+    movie = str(movie_path) if movie_path.is_file() else None
+    if movie is None:
+        logging.warning('[StartupIntro] Intro movie not found: %s', movie_path)
+    return movie, image
 
 
 class IntroAssetWorker(QThread):
     ready = pyqtSignal(object, object)
 
-    def __init__(self, mix_path, parent=None):
+    def __init__(self, asset_dir=None, parent=None):
         super().__init__(parent)
-        self.mix_path = mix_path
+        self.asset_dir = asset_dir
 
     def run(self):
         try:
-            movie, artwork = prepare_assets(self.mix_path)
+            movie, artwork = prepare_assets(self.asset_dir)
             self.ready.emit(movie, artwork)
         except Exception:
             logging.exception('[StartupIntro] Startup assets unavailable')
@@ -74,7 +41,7 @@ class IntroAssetWorker(QThread):
 class StartupIntro(QDialog):
     ready_to_launch = pyqtSignal()
 
-    def __init__(self, mix_path='langmd.mix', parent=None, worker_factory=IntroAssetWorker,
+    def __init__(self, asset_dir=None, parent=None, worker_factory=IntroAssetWorker,
                  hold_for_launcher=False):
         super().__init__(parent, Qt.FramelessWindowHint)
         self.hold_for_launcher = hold_for_launcher
@@ -101,7 +68,7 @@ class StartupIntro(QDialog):
         height = min(600, int(screen.height() * .85), int(screen.width() * .85 * .75))
         self.resize(int(height * 4 / 3), height)
         self.move(screen.center() - self.rect().center())
-        self.worker = worker_factory(mix_path, self)
+        self.worker = worker_factory(asset_dir, self)
         self.worker.ready.connect(self._assets_ready)
         self.worker.finished.connect(self._worker_finished)
         QApplication.instance().installEventFilter(self)
@@ -221,10 +188,10 @@ class StartupIntro(QDialog):
             self.accept()
 
 
-def play_startup_intro(mix_path='langmd.mix'):
+def play_startup_intro(asset_dir=None):
     # Stay hidden during extraction/conversion. Show only a decoded video
     # frame or the actual artwork, never a preparation placeholder.
-    intro = StartupIntro(mix_path, hold_for_launcher=True)
+    intro = StartupIntro(asset_dir, hold_for_launcher=True)
     loop = QEventLoop()
     intro.ready_to_launch.connect(loop.quit)
     loop.exec_()

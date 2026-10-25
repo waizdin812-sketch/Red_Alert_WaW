@@ -40,6 +40,8 @@ def launch_syringe(root, command):
             with _lock:
                 _active.pop(root, None)
     threading.Thread(target=wait_for_exit, name='GameLaunchWait', daemon=True).start()
+    from launcher_lib.core.game_focus import trace_game_focus
+    trace_game_focus(root)
     return process
 
 

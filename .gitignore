@@ -13,6 +13,10 @@ Ares/small_Ares/build.log
 /debug
 /Saved Games
 /image
+!/image/
+/image/*
+!/image/startup_intro.mp4
+!/image/startup_intro.png
 /Rmcache
 /Shaders
 /n2n_client
