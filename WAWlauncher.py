@@ -50,13 +50,8 @@ def _get_frozen_process_start_time(launch_start_time, process=None):
 # onedir builds the current process creation time is the post-UAC launch start.
 _frozen_process_start_time = _get_frozen_process_start_time(_launch_start_time)
 
-logging.basicConfig(level=logging.INFO,
-                    format='%(asctime)s %(levelname)s %(message)s',
-                    datefmt='%Y-%m-%d %H:%M:%S',  # 返回2016/05/26 03:12:56 PM
-                    filename='报错文档.txt',
-                    filemode='w',  # 默认为 a
-                    encoding='utf-8'
-                    )
+from launcher_lib.core.session_log import configure_session_logging
+_session_log_path = configure_session_logging()
 
 if os.environ.get("WAW_DIAGNOSTIC_NO_CODE_PATCHES") == "1":
     logging.warning("[诊断模式] 已禁用启动器的击杀、计分及分数随机化代码补丁；用于联机对照测试")

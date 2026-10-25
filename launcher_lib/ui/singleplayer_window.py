@@ -7,6 +7,7 @@
 - 右下角：开始游戏按钮
 """
 import os
+from launcher_lib.core.game_launch import protect_start, launch_syringe
 import time
 import threading
 from types import SimpleNamespace, MethodType
@@ -3985,6 +3986,7 @@ class SinglePlayerWindow(QWidget):
 
         preview_dialog.exec_()
 
+    @protect_start('start_btn')
     def _on_start_game(self):
         """点击开始游戏按钮"""
         import random
@@ -4021,9 +4023,9 @@ class SinglePlayerWindow(QWidget):
 
         import os
         print("cwd =", os.getcwd())
-        subprocess.Popen(
+        self._syringe_process = launch_syringe(
+            getattr(self, 'realpath', None) or os.getcwd(),
             'Syringe.exe "gamemd.exe" -SPAWN',
-            shell=True
         )
 
     def _ensure_gamemd_jump_patched(self):

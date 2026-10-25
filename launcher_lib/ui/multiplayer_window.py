@@ -10,6 +10,7 @@ UI 风格与启动器服务器区域保持一致（深红色背景、白色微�
 """
 
 import os
+from launcher_lib.core.game_launch import protect_start, launch_syringe
 import uuid
 import json
 import configparser
@@ -34,7 +35,7 @@ from PyQt5.QtWidgets import (
     QListWidgetItem, QMessageBox, QCheckBox, QSlider,
     QStackedWidget, QLineEdit, QTextEdit, QTableWidget, QLayout,
     QTableWidgetItem, QHeaderView, QAbstractItemView,
-    QStyle, QStyledItemDelegate, QApplication,
+    QStyle, QStyleOptionViewItem, QStyledItemDelegate, QApplication,
     QToolTip, QMenu, QAction, QInputDialog
 )
 from PyQt5.QtGui import (QPixmap, QImage, QFont,
@@ -582,6 +583,30 @@ class CountryDelegate(QStyledItemDelegate):
         fm = option.fontMetrics
         height = max(self.icon_size.height() + 6, fm.height() + 8)
         return QSize(150, height)
+
+
+class RoomListDelegate(QStyledItemDelegate):
+    """Draw room title on the left and its game version on the right."""
+    def paint(self, painter, option, index):
+        painter.save()
+        rect = option.rect.adjusted(10, 0, -10, 0)
+        selected = bool(option.state & QStyle.State_Selected)
+        hovered = bool(option.state & QStyle.State_MouseOver)
+        if selected:
+            painter.fillRect(option.rect, option.palette.highlight().color())
+        elif hovered:
+            painter.fillRect(option.rect, option.palette.highlight().color().lighter(120))
+        painter.setPen(option.palette.highlightedText().color() if selected
+                       else option.palette.text().color())
+        text = index.data(Qt.DisplayRole) or ''
+        painter.drawText(rect, Qt.AlignVCenter | Qt.AlignLeft, text)
+        version = str(index.data(Qt.UserRole + 3) or '')
+        if version:
+            painter.drawText(rect, Qt.AlignVCenter | Qt.AlignRight, version)
+        painter.restore()
+
+    def sizeHint(self, option, index):
+        return QSize(150, option.fontMetrics.height() + 20)
 
 
 # ============================================================
@@ -1817,6 +1842,7 @@ class MultiPlayerWindow(QWidget):
 
         self._room_list_widget = QListWidget()
         self._room_list_widget.setStyleSheet(LOBBY_LIST_STYLE)
+        self._room_list_widget.setItemDelegate(RoomListDelegate(self._room_list_widget))
         self._room_list_widget.itemDoubleClicked.connect(self._on_join_room)
         self._room_list_widget.currentRowChanged.connect(self._on_lobby_room_selected)
         room_panel_layout.addWidget(self._room_list_widget, stretch=1)
@@ -2736,6 +2762,13 @@ class MultiPlayerWindow(QWidget):
 
         logging.info('[MultiPlayerWindow] 大厅发现已启动 (玩家:UDP19852 + 房间:UDP19850)')
 
+    @staticmethod
+    def _display_room_version(version):
+        version = str(version or '').strip()
+        if version.lower().endswith('_test'):
+            version = version[:-5]
+        return version
+
     def _on_rooms_updated(self, rooms_dict):
         """更新房间列表显示
 
@@ -2766,8 +2799,11 @@ class MultiPlayerWindow(QWidget):
             is_gaming = info.get('game_status', 'waiting') == 'gaming'
             status = 'gaming' if is_gaming else ('full' if is_full else 'waiting')
             foreground = '#666666' if is_gaming else ('#888888' if is_full else '#FFD400')
-            status_text = '进行中' if is_gaming else '等待中'
-            room_rows.append((host_ip, f'{room_name}  {status_text}',
+            status_text = '进行中' if is_gaming else '空闲'
+            version = str(info.get('game_version', '') or '').strip()
+            if version.lower().endswith('_test'):
+                version = version[:-5]
+            room_rows.append((host_ip, f'{room_name}  {status_text}', version,
                               is_full or is_gaming, status, foreground))
         room_list = self._room_list_widget
         unchanged = room_list.count() == len(room_rows) + 1
@@ -2777,12 +2813,13 @@ class MultiPlayerWindow(QWidget):
                          and lobby_item.data(Qt.UserRole) == LOBBY_ROOM_ITEM_ID
                          and lobby_item.foreground().color().name() == '#ffd400')
         if unchanged:
-            for index, (host_ip, text, not_joinable, status, foreground) in enumerate(room_rows, 1):
+            for index, (host_ip, text, version, not_joinable, status, foreground) in enumerate(room_rows, 1):
                 item = room_list.item(index)
                 if (item.data(Qt.UserRole) != host_ip
                         or item.text() != text
                         or item.data(Qt.UserRole + 1) != not_joinable
                         or item.data(Qt.UserRole + 2) != status
+                        or item.data(Qt.UserRole + 3) != version
                         or item.foreground().color().name() != foreground.lower()):
                     unchanged = False
                     break
@@ -2825,10 +2862,14 @@ class MultiPlayerWindow(QWidget):
                 # 不可进入 = 满员 或 游戏中
                 not_joinable = is_full or is_gaming
 
-                status_text = "进行中" if is_gaming else "等待中"
+                status_text = "进行中" if is_gaming else "空闲"
                 text = f"{room_name}  {status_text}"
                 item = QListWidgetItem(text)
                 item.setData(Qt.UserRole, host_ip)
+                item.setData(Qt.UserRole + 3,
+                             self._display_room_version(info.get('game_version', ''))
+                             if hasattr(self, '_display_room_version') else
+                             str(info.get('game_version', '') or '').removesuffix('_test'))
                 item.setData(Qt.UserRole + 1, not_joinable)
                 item.setData(Qt.UserRole + 2,
                              'gaming' if is_gaming else ('full' if is_full else 'waiting'))
@@ -2972,6 +3013,8 @@ class MultiPlayerWindow(QWidget):
             'room_id': f'{my_ip}-{time.time_ns()}-{uuid.uuid4().hex[:8]}',
             'room_name': room_name,
             'host_name': self.player_name,
+            'game_version': str(getattr(getattr(self, 'parentWidget', lambda: None)(),
+                                         'current_version', '') or ''),
             'map_name': '未选择',
             'mode_name': '标准',
             'current_players': 1,
@@ -3439,6 +3482,8 @@ class MultiPlayerWindow(QWidget):
         self._room_broadcaster.update_room_info({
             'room_name': self._room_name_input.text().strip(),
             'host_name': self.player_name,
+            'game_version': str(getattr(getattr(self, 'parentWidget', lambda: None)(),
+                                         'current_version', '') or ''),
             'map_name': map_name,
             'current_players': len(self._room_players),
             'max_players': maxplayers,
@@ -5473,6 +5518,7 @@ class MultiPlayerWindow(QWidget):
         self._broadcast_settings()
         return True
 
+    @protect_start('_btn_start_game')
     def _on_start_game(self):
         """房主点击开始游戏"""
         if not self._is_host or self._room_game_status != 'waiting':
@@ -5701,8 +5747,7 @@ class MultiPlayerWindow(QWidget):
             # Syringe's parser expects the historical cmd.exe command-line
             # form. Direct shell=False invocation silently skips its logger
             # and does not enter the debugger on this build.
-            proc = subprocess.Popen(command, cwd=self.realpath,
-                                    shell=True, close_fds=False)
+            proc = launch_syringe(self.realpath, command)
         except Exception:
             logging.exception('[MP][LAUNCH] failed command=%s cwd=%s', command, self.realpath)
             raise
@@ -5726,7 +5771,8 @@ class MultiPlayerWindow(QWidget):
                     ('udp1234', ['netstat', '-ano', '-p', 'udp'])):
                 result = subprocess.run(command_line, capture_output=True,
                                         text=True, errors='replace', timeout=5,
-                                        cwd=self.realpath)
+                                        cwd=self.realpath,
+                                        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
                 network[name] = {'returncode': result.returncode,
                                  'stdout': result.stdout[-20000:],
                                  'stderr': result.stderr[-4000:]}
