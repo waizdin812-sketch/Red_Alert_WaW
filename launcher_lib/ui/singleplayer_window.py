@@ -4028,6 +4028,21 @@ class SinglePlayerWindow(QWidget):
             'Syringe.exe "gamemd.exe" -SPAWN',
         )
 
+    def start_today_challenge(self, config):
+        """Generate and launch a home-page challenge without showing this UI."""
+        if not self._content_ready:
+            return False
+        if not self._generate_spawn_ini(config):
+            return False
+        if not self._ensure_gamemd_jump_patched():
+            return False
+        self.game_start_requested.emit(config)
+        self._syringe_process = launch_syringe(
+            getattr(self, 'realpath', None) or os.getcwd(),
+            'Syringe.exe "gamemd.exe" -SPAWN',
+        )
+        return True
+
     def _ensure_gamemd_jump_patched(self):
         """检查 gamemd.exe 是否已打跳过菜单补丁，未打则引导用户打补丁。
 
@@ -4261,7 +4276,7 @@ class SinglePlayerWindow(QWidget):
             # launches need the same sections embedded in the map.
             lines.append('Scenario=spawnmap.ini')
             # UIGameMode 根据当前选择的模式动态设置
-            current_mode_id_for_ui = self.mode_filter_combo.currentData()
+            current_mode_id_for_ui = config.get('mode_id') or self.mode_filter_combo.currentData()
             ui_game_mode = 'Battle'  # 默认
             if current_mode_id_for_ui and current_mode_id_for_ui in self.battle_modes:
                 ui_game_mode = self.battle_modes[current_mode_id_for_ui].get('display_name', 'Battle')
@@ -4312,13 +4327,14 @@ class SinglePlayerWindow(QWidget):
 
             # --- 地图模式 → GameMode ---
             # mode_filter_combo 的 currentData 现在直接存储 GameMode 数值（来自 mpmodesmd.ini 的 key）
-            current_mode_id = self.mode_filter_combo.currentData()
+            current_mode_id = config.get('mode_id') or self.mode_filter_combo.currentData()
             # 如果选择了"全部"（None），默认使用 GameMode=3（标准遭遇战简单）
             game_mode_val = int(current_mode_id) if current_mode_id else 3
 
             # 获取当前模式对应的 ini 文件名，写入 spawn.ini
             mode_ini_file = ''
-            if current_mode_id and current_mode_id in self.battle_modes:
+            mode_ini_file = config.get('mode_ini_file', '')
+            if not mode_ini_file and current_mode_id and current_mode_id in self.battle_modes:
                 mode_ini_file = self.battle_modes[current_mode_id].get('ini_file', '')
             self._write_spawn_map(mapid, auto_repair, mode_ini_file=mode_ini_file)
 

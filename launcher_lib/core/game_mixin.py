@@ -1354,33 +1354,64 @@ class GameMixin:
 
     def button54(self):
         # 今日推荐的立即体验
-        try:
-            datas = self.read_file(self.inifile_path)
-        except Exception as e:
-            logging.critical(repr(e))
-            logging.error('读取RA2MD.INI失败')
+        from launcher_lib.core.today_challenge import build_today_challenge_config
+
+        country_name = getattr(self, 'country_name2', None)
+        if not country_name or country_name not in self.country_mapping:
+            QMessageBox.information(self, '提示', '今日挑战国家信息不可用，请稍后重试。')
             return
-        
-        cid, ceng = self.country_mapping[self.country_name2]['id'], self.country_mapping[self.country_name]['eng']
-        
-        if 'Side=' in datas[19]:
-            b = 0
-        else:
-            b = 1
-        datas[19+b] = f'Side={ceng}\n'
-        datas[20+b] = 'SideEx=-1\n'
-        datas[24+b] = 'GameMode=5\n'
-        k = int(190 * random.random())
-        datas[25+b] = f'ScenIndex={k}\n'
-        datas[26+b] = f'GameSpeed=1\n'
-        datas[27+b] = f'Credits=30000\n'
-        datas[28+b] = f'UnitCount=15\n'
-        datas[34+b] = f'Slot01=4,{cid},-2\n'
-        logging.info('当前版本的今日推荐暂不加选地图')
-        with open(self.inifile_path, 'w') as f:
-            for d in datas:
-                f.write(d)
-        self.start_game()
+        if not getattr(self, '_mix_ready', False):
+            if not getattr(self, '_mix_loading', False):
+                self._start_deferred_mix_loading()
+            if not getattr(self, '_today_challenge_waiting_for_mix', False):
+                self._today_challenge_waiting_for_mix = True
+                QtCore.QTimer.singleShot(200, self._retry_today_challenge_after_mix)
+            return
+        try:
+            self.get_player_id()
+            sp = self._create_singleplayer_window(preloading=False)
+            if not sp._content_ready:
+                if not getattr(self, '_today_challenge_waiting_for_window', False):
+                    self._today_challenge_waiting_for_window = True
+                    sp.content_ready.connect(self._run_today_challenge)
+                return
+            self._run_today_challenge()
+        except Exception:
+            logging.exception('[今日挑战] 生成或启动挑战失败')
+            QMessageBox.warning(self, '提示', '今日挑战启动失败，请检查游戏资源后重试。')
+
+    def _retry_today_challenge_after_mix(self):
+        if not getattr(self, '_today_challenge_waiting_for_mix', False):
+            return
+        if not getattr(self, '_mix_ready', False):
+            if getattr(self, '_mix_loading', False):
+                QtCore.QTimer.singleShot(200, self._retry_today_challenge_after_mix)
+            else:
+                self._today_challenge_waiting_for_mix = False
+                QMessageBox.warning(self, '提示', '游戏数据加载失败，无法启动今日挑战。')
+            return
+        self._today_challenge_waiting_for_mix = False
+        self.button54()
+
+    def _run_today_challenge(self):
+        from launcher_lib.core.today_challenge import build_today_challenge_config
+
+        self._today_challenge_waiting_for_window = False
+        sp = self._singleplayer_window
+        if sp is None or not sp._content_ready:
+            return
+        country_name = getattr(self, 'country_name2', None)
+        config = build_today_challenge_config(
+            sp.map_list, sp.battle_modes, country_name)
+        if config is None:
+            QMessageBox.information(self, '提示', '没有找到符合“作战：困难”模式的随机双人地图。')
+            return
+        config['player']['name'] = self.player_id
+        try:
+            sp.start_today_challenge(config)
+        except Exception:
+            logging.exception('[今日挑战] 生成或启动挑战失败')
+            QMessageBox.warning(self, '提示', '今日挑战启动失败，请检查游戏资源后重试。')
 
     def button55(self):
         # 开启调整画面选项
