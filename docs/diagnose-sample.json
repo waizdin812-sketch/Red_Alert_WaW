@@ -1,0 +1,10 @@
+{
+  "tool": "diagnose_re_cases",
+  "cases": [
+    {
+      "case": "docs",
+      "status": "insufficient-sync-files",
+      "players": 0
+    }
+  ]
+}

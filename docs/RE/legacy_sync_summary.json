@@ -1,0 +1,5442 @@
+{
+  "source_archive": "RE记录文档.zip",
+  "events": 31,
+  "reports": 93,
+  "section_difference_frequency": {
+    "Building": 31,
+    "BuildingType": 31,
+    "Factory": 31,
+    "Infantry Type": 31,
+    "Unit": 31,
+    "Infantry": 24,
+    "Anim": 22,
+    "Aircraft": 21,
+    "Bullet": 20,
+    "Particle": 18,
+    "Particle System": 18,
+    "House": 10,
+    "Team": 8,
+    "Team Type": 6,
+    "Anim Type": 5,
+    "Script": 3,
+    "Voxel Anim": 2,
+    "Action": 1,
+    "Aircraft Type": 1,
+    "Building Light": 1,
+    "Event": 1,
+    "House Type": 1,
+    "Overlay Type": 1,
+    "Particle System Type": 1,
+    "Script Type": 1,
+    "Sides": 1,
+    "Smudge Type": 1,
+    "Tag Type": 1,
+    "Task Force": 1,
+    "Trigger Type": 1,
+    "Tube": 1,
+    "Unit Type": 1,
+    "Voxel Anim Type": 1,
+    "Warhead": 1,
+    "Weapon": 1
+  },
+  "cases": [
+    {
+      "archive": "SYNC353.zip",
+      "clients": 3,
+      "frames": [
+        "15970"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #299"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "703cc77128771d4b974edc9d058f038ba1d94749207f277d7e067e784e8cde79",
+          "frame": "15970"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "526e1af063b9e8700babf9f965533f38da8e49551e898dcb546599458900a720",
+          "frame": "15970"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "a9581d04f3d36302ede83adb24ae006cba117d4ef89a97166703574545089692",
+          "frame": "15970"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Building",
+        "BuildingType",
+        "Factory",
+        "Infantry Type",
+        "Unit"
+      ],
+      "section_difference_count": 6,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      e54358be",
+            "SYNC1.TXT": "00000      3d4a30ae",
+            "SYNC2.TXT": "00000      f144a6a0"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00082",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00082      0f8a47fe",
+            "SYNC1.TXT": "00082      373a7147",
+            "SYNC2.TXT": "00082      373a7147"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      fd30cd83",
+            "SYNC1.TXT": "00000      e80f65f6",
+            "SYNC2.TXT": "00000      fd30cd83"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      4651a639",
+            "SYNC1.TXT": "00000      a90310d8",
+            "SYNC2.TXT": "00000      a90310d8"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00020",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00020      4ac5e6b4",
+            "SYNC1.TXT": "00020      4ac5e6b4",
+            "SYNC2.TXT": "00020      0b3301c0"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00064",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00064      27f2cf48",
+            "SYNC1.TXT": "00064      53f23845",
+            "SYNC2.TXT": "00064      38a57a72"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC354.zip",
+      "clients": 2,
+      "frames": [
+        "92480"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #299"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "89565fce990b66a8190883e748052fbb6bf222e862cc5e4f9659097834eee380",
+          "frame": "92480"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "bde264ff9cf21438183b02d67133731da97e4de915e51ab0dfcfaf5008507d28",
+          "frame": "92480"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Unit"
+      ],
+      "section_difference_count": 11,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      2579fa2b",
+            "SYNC1.TXT": "00000      8a9a4a62"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00497",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00497      c12fd6b6",
+            "SYNC1.TXT": "00497      5c0d8806"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00004",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00004      da5f8e14",
+            "SYNC1.TXT": "00004      1f031dda"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      3cda30ed",
+            "SYNC1.TXT": "00000      fd77835b"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      ff4d210e",
+            "SYNC1.TXT": "00001      e79f8c3f"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      3ff0fc13",
+            "SYNC1.TXT": "00000      d0a24af2"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00004",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00004      98a70fbd",
+            "SYNC1.TXT": "00004      c9604a12"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00013",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00013      20b7bcd6",
+            "SYNC1.TXT": "00013      72a3b748"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00013",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00013      2571197e",
+            "SYNC1.TXT": "00013      72de0c31"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00012",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00012      3ca63374",
+            "SYNC1.TXT": "00012      92cea2e5"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      6bef2d1d",
+            "SYNC1.TXT": "00000      39d265d9"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC355.zip",
+      "clients": 2,
+      "frames": [
+        "85350"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #299"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "47f83f28bb389ac5a0bb9e169b23b86aab7650c00410421c4de9095781694572",
+          "frame": "85350"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "498d3d623241b175435f4614a6b0404046c8978be070203073d0eb0bdd5d1a09",
+          "frame": "85350"
+        }
+      ],
+      "different_sections": [
+        "Building",
+        "BuildingType",
+        "Factory",
+        "Infantry Type",
+        "Unit"
+      ],
+      "section_difference_count": 5,
+      "first_section_difference_clues": {
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00052",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00052      a5edb213",
+            "SYNC1.TXT": "00052      8c23e8c1"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      e9c9b6b6",
+            "SYNC1.TXT": "00000      c4453981"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      7b5d1ce4",
+            "SYNC1.TXT": "00000      940faa05"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      b413df81",
+            "SYNC1.TXT": "00000      de325acd"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00049",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00049      4bbcb04e",
+            "SYNC1.TXT": "00049      9e890d74"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC356.zip",
+      "clients": 3,
+      "frames": [
+        "48095"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #299"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "aef1fbd04b7c9a8d853622f7a54f1f1f31d92031bf4577f44df3904c0ff879d8",
+          "frame": "48095"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "3ba3eb506a711b0b81404fb8c06967af2ae47d0772cb160b02d64df265ae8e94",
+          "frame": "48095"
+        },
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "385467a041e900e5a4e1d1d36ef4cb1137ac964a77bf1863f83518da7ba5e5e0",
+          "frame": "48095"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "House",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Team",
+        "Unit"
+      ],
+      "section_difference_count": 13,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00003",
+            0
+          ],
+          "values": {
+            "SYNC1.TXT": "00003      6138b6a2",
+            "SYNC2.TXT": "00003      5d5dda4f",
+            "SYNC0.TXT": "00003      5d5dda4f"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00084",
+            0
+          ],
+          "values": {
+            "SYNC1.TXT": "00084      cd3db446",
+            "SYNC2.TXT": "00084      e0d7be42",
+            "SYNC0.TXT": "00084      e0d7be42"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00013",
+            0
+          ],
+          "values": {
+            "SYNC1.TXT": "00013      71e38c1c",
+            "SYNC2.TXT": "00013      ecc41f3f",
+            "SYNC0.TXT": "00013      ecc41f3f"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC1.TXT": "00000      f5bbf1d0",
+            "SYNC2.TXT": "00000      971f0a5f",
+            "SYNC0.TXT": "00000      f5bbf1d0"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00013",
+            0
+          ],
+          "values": {
+            "SYNC1.TXT": "00013      72bfe1cd",
+            "SYNC2.TXT": "00013      6ad9ed83",
+            "SYNC0.TXT": "00013      6ad9ed83"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC1.TXT": "00000      b4dd74d6",
+            "SYNC2.TXT": "00000      b4dd74d6",
+            "SYNC0.TXT": "00000      5b8fc237"
+          }
+        },
+        "House": {
+          "identity": [
+            "indexed-crc",
+            "00003",
+            0
+          ],
+          "values": {
+            "SYNC1.TXT": "00003      704ac903",
+            "SYNC2.TXT": "00003      258ac156",
+            "SYNC0.TXT": "00003      258ac156"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00037",
+            0
+          ],
+          "values": {
+            "SYNC1.TXT": "00037      1eae53de",
+            "SYNC2.TXT": "00037      cba30e6f",
+            "SYNC0.TXT": "00037      cba30e6f"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00010",
+            0
+          ],
+          "values": {
+            "SYNC1.TXT": "00010      bbf91800",
+            "SYNC2.TXT": "00010      54044fc8",
+            "SYNC0.TXT": "00010      54044fc8"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC1.TXT": "00000      20bbee4f",
+            "SYNC2.TXT": "00000      4b6c1ceb",
+            "SYNC0.TXT": "00000      4b6c1ceb"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00026",
+            0
+          ],
+          "values": {
+            "SYNC1.TXT": "00026      247f34a0",
+            "SYNC2.TXT": "00026      04fdc20b",
+            "SYNC0.TXT": "00026      04fdc20b"
+          }
+        },
+        "Team": {
+          "identity": [
+            "indexed-crc",
+            "00006",
+            0
+          ],
+          "values": {
+            "SYNC1.TXT": "00006      b26ad13b",
+            "SYNC2.TXT": "00006      a7456a05",
+            "SYNC0.TXT": "00006      a7456a05"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC1.TXT": "00001      71176670",
+            "SYNC2.TXT": "00001      179f5a54",
+            "SYNC0.TXT": "00001      179f5a54"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC357.zip",
+      "clients": 3,
+      "frames": [
+        "31160"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #299"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "fb40b00b525c9d88b2a6bfd3b4e7281713df48e4be613d9b46522357545ce32e",
+          "frame": "31160"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "96eb92c9e80297d3451dcbd88ce28c8267b4ea52f26d2dc856461a01e669dc9e",
+          "frame": "31160"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "63014c8845ba61a13afd2d50eafd26c8298403be503ace329f03e95b826d41e9",
+          "frame": "31160"
+        }
+      ],
+      "different_sections": [
+        "Building",
+        "BuildingType",
+        "Factory",
+        "Infantry",
+        "Infantry Type",
+        "Unit"
+      ],
+      "section_difference_count": 6,
+      "first_section_difference_clues": {
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00099",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00099      ee29b84f",
+            "SYNC1.TXT": "00099      ee29b84f",
+            "SYNC2.TXT": "00099      5cac0351"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00002      6806b03b",
+            "SYNC1.TXT": "00002      6806b03b",
+            "SYNC2.TXT": "00002      9ce8b91e"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      fe746eb8",
+            "SYNC1.TXT": "00000      fe746eb8",
+            "SYNC2.TXT": "00000      1126d859"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00026",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00026      84ec0753",
+            "SYNC1.TXT": "00026      f0ecf05e",
+            "SYNC2.TXT": "00026      84ec0753"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00002      15dd7c45",
+            "SYNC1.TXT": "00002      8359956b",
+            "SYNC2.TXT": "00002      15dd7c45"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00015",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00015      cd758cd2",
+            "SYNC1.TXT": "00015      07df36af",
+            "SYNC2.TXT": "00015      cd758cd2"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC358.zip",
+      "clients": 3,
+      "frames": [
+        "79145"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #299"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "8d383e6e0901b52e969ab2efc31c4d6903e16aa3bed44df3a54e0b548f2cd159",
+          "frame": "79145"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "e98d808db7239ceb75becfa24d5a6e507820d1d428b525c239fc2d43caa41aea",
+          "frame": "79145"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "3e7eaf60338378179609bf8477452c49dfb27834099d636b3c36723b0474812c",
+          "frame": "79145"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "House",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Team",
+        "Unit"
+      ],
+      "section_difference_count": 13,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00009",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00009      31c8a293",
+            "SYNC1.TXT": "00009      358fe38a",
+            "SYNC2.TXT": "00009      358fe38a"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00056",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00056      3a35681c",
+            "SYNC1.TXT": "00056      4d3abed0",
+            "SYNC2.TXT": "00056      4d3abed0"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00360",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00360      ab4fc2d9",
+            "SYNC1.TXT": "00360      5eab4e5c",
+            "SYNC2.TXT": "00360      5eab4e5c"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      7a9ffbd4",
+            "SYNC1.TXT": "00000      70808573",
+            "SYNC2.TXT": "00000      5a80b888"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      d3aff184",
+            "SYNC1.TXT": "00000      787aed6b",
+            "SYNC2.TXT": "00000      787aed6b"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      6def370d",
+            "SYNC1.TXT": "00001      ba0db755",
+            "SYNC2.TXT": "00001      6def370d"
+          }
+        },
+        "House": {
+          "identity": [
+            "indexed-crc",
+            "00006",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00006      f0a79aed",
+            "SYNC1.TXT": "00006      8d8f7e99",
+            "SYNC2.TXT": "00006      8d8f7e99"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00017",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00017      0275d214",
+            "SYNC1.TXT": "00017      eaf49520",
+            "SYNC2.TXT": "00017      eaf49520"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00006",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00006      56a87dcc",
+            "SYNC1.TXT": "00006      7345bf4d",
+            "SYNC2.TXT": "00006      62ccc0e1"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      b3e9ba91",
+            "SYNC1.TXT": "00000      f01def98",
+            "SYNC2.TXT": "00000      f01def98"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      d51b4cf9",
+            "SYNC1.TXT": "00001      f5c8e248",
+            "SYNC2.TXT": "00001      f5c8e248"
+          }
+        },
+        "Team": {
+          "identity": [
+            "indexed-crc",
+            "00052",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00052      62c22e5d",
+            "SYNC1.TXT": "00052      2d0f744a",
+            "SYNC2.TXT": "00052      2d0f744a"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      79049a4b",
+            "SYNC1.TXT": "00001      93cd28f6",
+            "SYNC2.TXT": "00001      93cd28f6"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC359.zip",
+      "clients": 4,
+      "frames": [
+        "70710"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #299"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "1a0cc3210e8376490803211e06af161c94959a72620f423cebf70b3152d94a4e",
+          "frame": "70710"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "b86864e2ace9cd7451a5420219850a121a02319f6af99816e1f1de8aead663de",
+          "frame": "70710"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "693620767b0e6a268fa86b1086b0215240c2f8aa25d7ce9452751ebd063cf2ed",
+          "frame": "70710"
+        },
+        {
+          "name": "SYNC3.TXT",
+          "sha256": "24162a9a9bc6c17072e07fea2183699b2d314722b00ee8c43f4a3231e956b9b5",
+          "frame": "70710"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Unit"
+      ],
+      "section_difference_count": 11,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00012",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00012      3c7ba30d",
+            "SYNC1.TXT": "00012      3c7ba30d",
+            "SYNC2.TXT": "00012      6e46ebc9",
+            "SYNC3.TXT": "00012      6e46ebc9"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00047",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00047      d7df4888",
+            "SYNC1.TXT": "00047      d7df4888",
+            "SYNC2.TXT": "00047      095c19d3",
+            "SYNC3.TXT": "00047      095c19d3"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00023",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00023      5019d4f0",
+            "SYNC1.TXT": "00023      5019d4f0",
+            "SYNC2.TXT": "00023      243683c1",
+            "SYNC3.TXT": "00023      243683c1"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      e7a31c37",
+            "SYNC1.TXT": "00000      e7a31c37",
+            "SYNC2.TXT": "00000      edbc6290",
+            "SYNC3.TXT": "00000      1b9a1057"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00030",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00030      f00e91f2",
+            "SYNC1.TXT": "00030      f00e91f2",
+            "SYNC2.TXT": "00030      ccfa3ec2",
+            "SYNC3.TXT": "00030      ccfa3ec2"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      45da49e6",
+            "SYNC1.TXT": "00000      aa88ff07",
+            "SYNC2.TXT": "00000      aa88ff07",
+            "SYNC3.TXT": "00000      aa88ff07"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00015",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00015      5aca0221",
+            "SYNC1.TXT": "00015      5aca0221",
+            "SYNC2.TXT": "00015      7220b36e",
+            "SYNC3.TXT": "00015      7220b36e"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      52c0dfde",
+            "SYNC1.TXT": "00000      b101d7db",
+            "SYNC2.TXT": "00000      52c0dfde",
+            "SYNC3.TXT": "00000      52c0dfde"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00003",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00003      cada0be2",
+            "SYNC1.TXT": "00003      cada0be2",
+            "SYNC2.TXT": "00003      c3c8ab9f",
+            "SYNC3.TXT": "00003      c3c8ab9f"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      84a2575a",
+            "SYNC1.TXT": "00001      84a2575a",
+            "SYNC2.TXT": "00001      a420a1f1",
+            "SYNC3.TXT": "00001      a420a1f1"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00020",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00020      ae2fe11e",
+            "SYNC1.TXT": "00020      ae2fe11e",
+            "SYNC2.TXT": "00020      fc12a9da",
+            "SYNC3.TXT": "00020      fc12a9da"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC360.zip",
+      "clients": 2,
+      "frames": [
+        "59070"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #299"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "135cb12db8b0497514288a26295c94c145032f63cda60c7d2f61da41ff724acf",
+          "frame": "59070"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "91f6e7292504859c1883ef0a73391b49ac4a0f3e353f2645263e6d5b69b70ca6",
+          "frame": "59070"
+        }
+      ],
+      "different_sections": [
+        "Building",
+        "BuildingType",
+        "Factory",
+        "Infantry Type",
+        "Unit"
+      ],
+      "section_difference_count": 5,
+      "first_section_difference_clues": {
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00047",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00047      e3c0351d",
+            "SYNC1.TXT": "00047      51458e03"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      dfc55044",
+            "SYNC1.TXT": "00000      9be735ef"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      90ad3872",
+            "SYNC1.TXT": "00000      7fff8e93"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      59dbab16",
+            "SYNC1.TXT": "00000      d629f480"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00065",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00065      54284b31",
+            "SYNC1.TXT": "00065      3abd4ace"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC361.zip",
+      "clients": 2,
+      "frames": [
+        "45250"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #299"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "44052d380690c11383695205e11b327f6093eafcb29b2cca66cfb4818a4b97ba",
+          "frame": "45250"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "b852d622b31b95685d1afeda45d0b71b395d620da9d6de5a60e0dbd0d956bf51",
+          "frame": "45250"
+        }
+      ],
+      "different_sections": [
+        "Building",
+        "BuildingType",
+        "Factory",
+        "Infantry",
+        "Infantry Type",
+        "Unit"
+      ],
+      "section_difference_count": 6,
+      "first_section_difference_clues": {
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00066",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00066      3babd672",
+            "SYNC1.TXT": "00066      031be0cb"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      7b53f390",
+            "SYNC1.TXT": "00000      5821e836"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      1af9506e",
+            "SYNC1.TXT": "00000      f5abe68f"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00128",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00128      5db8e931",
+            "SYNC1.TXT": "00128      4dc01ec0"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00012",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00012      971c8885",
+            "SYNC1.TXT": "00012      129de902"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00067",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00067      b7f85143",
+            "SYNC1.TXT": "00067      7d52eb3e"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC362.zip",
+      "clients": 3,
+      "frames": [
+        "53765"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #299"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "8742b4f909e31b9beec7ea3d075a20aad17f46a7fb3477ee51ab36d3059d18f2",
+          "frame": "53765"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "2ab11deba011304a44ada64c7f963ddd4481425e50b010615f62d242b631e6b5",
+          "frame": "53765"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "8b99e2903c5345168fb1194bd55ca5fc95dfcab5e5a1514466d682aaa1a9d0da",
+          "frame": "53765"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Factory",
+        "Infantry Type",
+        "Unit"
+      ],
+      "section_difference_count": 7,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00008",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00008      cc935d32",
+            "SYNC1.TXT": "00008      cc935d32",
+            "SYNC2.TXT": "00008      a62c7eb5"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00448",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00448      c1a6dbc5",
+            "SYNC1.TXT": "00448      4b4506ed",
+            "SYNC2.TXT": "00448      c1a6dbc5"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00222",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00222      8ca3201e",
+            "SYNC1.TXT": "00222      8ca3201e",
+            "SYNC2.TXT": "00222      b41316a7"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00021",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00021      4e351eec",
+            "SYNC1.TXT": "00021      40fa0a1e",
+            "SYNC2.TXT": "00021      accb91e0"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      3a91b402",
+            "SYNC1.TXT": "00000      3a91b402",
+            "SYNC2.TXT": "00000      d5c302e3"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00015",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00015      8d7a2f66",
+            "SYNC1.TXT": "00015      b1e170f1",
+            "SYNC2.TXT": "00015      b1e170f1"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00055",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00055      6d6f9ddd",
+            "SYNC1.TXT": "00055      13aae197",
+            "SYNC2.TXT": "00055      13aae197"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC363.zip",
+      "clients": 2,
+      "frames": [
+        "54220"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #299"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0(4).TXT",
+          "sha256": "21c12f5035564445e1a1e2a022e369cdaf2dcb9bc7747c512aa15ce8e85480d5",
+          "frame": "54220"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "f0ba3760f5306b1b0a29bfaad4e9c1ce98f13189dc3c290acc0c8655899360be",
+          "frame": "54220"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Building",
+        "BuildingType",
+        "Factory",
+        "Infantry Type",
+        "Unit"
+      ],
+      "section_difference_count": 6,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0(4).TXT": "00000      db35ebb9",
+            "SYNC1.TXT": "00000      a921a7d8"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00217",
+            0
+          ],
+          "values": {
+            "SYNC0(4).TXT": "00217      bedc1da0",
+            "SYNC1.TXT": "00217      d6286002"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00016",
+            0
+          ],
+          "values": {
+            "SYNC0(4).TXT": "00016      3c2ecd3a",
+            "SYNC1.TXT": "00016      5562c8cb"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0(4).TXT": "00000      b52057cf",
+            "SYNC1.TXT": "00000      5a72e12e"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0(4).TXT": "00000      a8631462",
+            "SYNC1.TXT": "00000      1afa70a4"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0(4).TXT": "00000      94c55c9b",
+            "SYNC1.TXT": "00000      84bdab6a"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC364.zip",
+      "clients": 3,
+      "frames": [
+        "89565"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #328"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC364_SYNC0.TXT",
+          "sha256": "0337912f2855e39ab05b8f8958f829ec3a7286695969a3a5dc000615baf31dc3",
+          "frame": "89565"
+        },
+        {
+          "name": "SYNC364_SYNC1.TXT",
+          "sha256": "4311736d7ecacf192455a99e77f657c3498b41b8d418a913c7dccc12a21e6144",
+          "frame": "89565"
+        },
+        {
+          "name": "SYNC364_SYNC2.TXT",
+          "sha256": "8adbb5f71b7e24aff92a1fcf3926056b0fe8f3df108520c12c2b963ec4672c7e",
+          "frame": "89565"
+        }
+      ],
+      "different_sections": [
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "Infantry",
+        "Infantry Type",
+        "Unit"
+      ],
+      "section_difference_count": 7,
+      "first_section_difference_clues": {
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00056",
+            0
+          ],
+          "values": {
+            "SYNC364_SYNC0.TXT": "00056      a418a197",
+            "SYNC364_SYNC1.TXT": "00056      a418a197",
+            "SYNC364_SYNC2.TXT": "00056      8dd6fb45"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC364_SYNC0.TXT": "00000      9e2a733d",
+            "SYNC364_SYNC1.TXT": "00000      6af95ba9",
+            "SYNC364_SYNC2.TXT": "00000      6dce82cc"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC364_SYNC0.TXT": "00001      7a45dd7c",
+            "SYNC364_SYNC1.TXT": "00001      a3547766",
+            "SYNC364_SYNC2.TXT": "00001      a3547766"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC364_SYNC0.TXT": "00001      1158218f",
+            "SYNC364_SYNC1.TXT": "00001      c6baa1d7",
+            "SYNC364_SYNC2.TXT": "00001      1158218f"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00116",
+            0
+          ],
+          "values": {
+            "SYNC364_SYNC0.TXT": "00116      ba19ab2a",
+            "SYNC364_SYNC1.TXT": "00116      09350201",
+            "SYNC364_SYNC2.TXT": "00116      ba19ab2a"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC364_SYNC0.TXT": "00000      c7bdfc53",
+            "SYNC364_SYNC1.TXT": "00000      c7bdfc53",
+            "SYNC364_SYNC2.TXT": "00000      07fb730c"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00021",
+            0
+          ],
+          "values": {
+            "SYNC364_SYNC0.TXT": "00021      9a114634",
+            "SYNC364_SYNC1.TXT": "00021      4cb3ba9f",
+            "SYNC364_SYNC2.TXT": "00021      9a114634"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC365.zip",
+      "clients": 2,
+      "frames": [
+        "26400",
+        "87510"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #299",
+        "NPatch Special Edition 2.0 #328"
+      ],
+      "frame_consistent": false,
+      "version_consistent": false,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "557c3d43648172f2153097637fb217f7b6457d14ee1b47d079d63b03b9620541",
+          "frame": "87510"
+        },
+        {
+          "name": "SYNC3.TXT",
+          "sha256": "c3fdaef3a6ce902e6f6fb47010045a91ce3968dcf6cb977754de13df9c024a08",
+          "frame": "26400"
+        }
+      ],
+      "different_sections": [
+        "Action",
+        "Aircraft",
+        "Aircraft Type",
+        "Anim",
+        "Anim Type",
+        "Building",
+        "Building Light",
+        "BuildingType",
+        "Bullet",
+        "Event",
+        "Factory",
+        "House",
+        "House Type",
+        "Infantry",
+        "Infantry Type",
+        "Overlay Type",
+        "Particle",
+        "Particle System",
+        "Particle System Type",
+        "Script",
+        "Script Type",
+        "Sides",
+        "Smudge Type",
+        "Tag Type",
+        "Task Force",
+        "Team",
+        "Team Type",
+        "Trigger Type",
+        "Tube",
+        "Unit",
+        "Unit Type",
+        "Voxel Anim",
+        "Voxel Anim Type",
+        "Warhead",
+        "Weapon"
+      ],
+      "section_difference_count": 35,
+      "first_section_difference_clues": {
+        "Action": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "<missing>",
+            "SYNC3.TXT": "00000      fe9cc18d"
+          }
+        },
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      19b08a27",
+            "SYNC3.TXT": "00000      38fe40c4"
+          }
+        },
+        "Aircraft Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      8639b8f4",
+            "SYNC3.TXT": "00000      63a7c693"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      8494d67b",
+            "SYNC3.TXT": "00000      b8a842a5"
+          }
+        },
+        "Anim Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      f6d2353b",
+            "SYNC3.TXT": "00000      524a6f7e"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      d328bb64",
+            "SYNC3.TXT": "00000      527ba334"
+          }
+        },
+        "Building Light": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      99cf6678",
+            "SYNC3.TXT": "00000      ad131bc7"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      381750be",
+            "SYNC3.TXT": "00000      07122941"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      6a2a3ffa",
+            "SYNC3.TXT": "00000      858861f4"
+          }
+        },
+        "Event": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "<missing>",
+            "SYNC3.TXT": "00000      9e289e3f"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      568ea0b0",
+            "SYNC3.TXT": "00000      5be416ec"
+          }
+        },
+        "House": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      c1c164ec",
+            "SYNC3.TXT": "00000      1de2a91a"
+          }
+        },
+        "House Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      f4c4d707",
+            "SYNC3.TXT": "00000      1b21f7a8"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      2a0d2187",
+            "SYNC3.TXT": "00000      188cf12a"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      7b06df66",
+            "SYNC3.TXT": "00000      a20b5c72"
+          }
+        },
+        "Overlay Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      663718c1",
+            "SYNC3.TXT": "00000      e9bfe1d9"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      13c9641a",
+            "SYNC3.TXT": "00000      add03329"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      3150375f",
+            "SYNC3.TXT": "00000      932b4871"
+          }
+        },
+        "Particle System Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      359f31ac",
+            "SYNC3.TXT": "00000      1f5f69c8"
+          }
+        },
+        "Script": {
+          "identity": [
+            "indexed-crc",
+            "00003",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00003      9b688950",
+            "SYNC3.TXT": "00003      45d3a9b3"
+          }
+        },
+        "Script Type": {
+          "identity": [
+            "indexed-crc",
+            "00085",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00085      ed779a70",
+            "SYNC3.TXT": "00085      fde08a0a"
+          }
+        },
+        "Sides": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      d6da80d2",
+            "SYNC3.TXT": "00000      7973cd18"
+          }
+        },
+        "Smudge Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      b7d8a0eb",
+            "SYNC3.TXT": "00000      ef1d2ef2"
+          }
+        },
+        "Tag Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "<missing>",
+            "SYNC3.TXT": "00000      d6d14b58"
+          }
+        },
+        "Task Force": {
+          "identity": [
+            "indexed-crc",
+            "00078",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00078      b575ac0c",
+            "SYNC3.TXT": "00078      295fee24"
+          }
+        },
+        "Team": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      4c02e13b",
+            "SYNC3.TXT": "00000      aecb36ce"
+          }
+        },
+        "Team Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      075af443",
+            "SYNC3.TXT": "00000      9cffb82c"
+          }
+        },
+        "Trigger Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "<missing>",
+            "SYNC3.TXT": "00000      a6edcc90"
+          }
+        },
+        "Tube": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "<missing>",
+            "SYNC3.TXT": "00000      b408e4b3"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      f2d86ec9",
+            "SYNC3.TXT": "00000      208a4448"
+          }
+        },
+        "Unit Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      d715b199",
+            "SYNC3.TXT": "00000      106ca620"
+          }
+        },
+        "Voxel Anim": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "<missing>",
+            "SYNC3.TXT": "00000      689a03cd"
+          }
+        },
+        "Voxel Anim Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      94d2da00",
+            "SYNC3.TXT": "00000      dafa6ff0"
+          }
+        },
+        "Warhead": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      f6da0cac",
+            "SYNC3.TXT": "00000      f784a92e"
+          }
+        },
+        "Weapon": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      1f81a1eb",
+            "SYNC3.TXT": "00000      ab608f2a"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC366.zip",
+      "clients": 4,
+      "frames": [
+        "111510"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "aa1c110afe4d7d28af558cf2dc1a2727342ee67a2bb5f7945c13c8e757610f66",
+          "frame": "111510"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "7716ff1ea97400b47a4c8f54155fddbfb1024225f5e78575df9af1ca1c77be24",
+          "frame": "111510"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "732b2485bc4baf710e49a4e1fac8d4343c0104ec0e3d507982bc17ff523f054a",
+          "frame": "111510"
+        },
+        {
+          "name": "SYNC3.TXT",
+          "sha256": "92794bd6b47347112111d60669bb1f9a9adee8d2eb2736ad84941e9d9a4f8f6e",
+          "frame": "111510"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Anim Type",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "House",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Script",
+        "Team",
+        "Team Type",
+        "Unit"
+      ],
+      "section_difference_count": 16,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      99042438",
+            "SYNC1.TXT": "00000      cb396cfc",
+            "SYNC2.TXT": "00000      cb396cfc",
+            "SYNC3.TXT": "00000      cb396cfc"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00007",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00007      0b03a223",
+            "SYNC1.TXT": "00007      51c3d2c5",
+            "SYNC2.TXT": "00007      0b03a223",
+            "SYNC3.TXT": "00007      0b03a223"
+          }
+        },
+        "Anim Type": {
+          "identity": [
+            "indexed-crc",
+            "00180",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00180      7febec0a",
+            "SYNC1.TXT": "00180      b62b1bf6",
+            "SYNC2.TXT": "00180      7febec0a",
+            "SYNC3.TXT": "00180      b62b1bf6"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      0954eba4",
+            "SYNC1.TXT": "00000      c4cd4b4c",
+            "SYNC2.TXT": "00000      c4cd4b4c",
+            "SYNC3.TXT": "00000      c4cd4b4c"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      a7a9cb1d",
+            "SYNC1.TXT": "00000      8aa57aa8",
+            "SYNC2.TXT": "00000      a15530d1",
+            "SYNC3.TXT": "00000      a11c98d0"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      e6172e6b",
+            "SYNC1.TXT": "00001      21256c0a",
+            "SYNC2.TXT": "00001      21256c0a",
+            "SYNC3.TXT": "00001      21256c0a"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      23e60c39",
+            "SYNC1.TXT": "00000      23e60c39",
+            "SYNC2.TXT": "00000      ccb4bad8",
+            "SYNC3.TXT": "00000      23e60c39"
+          }
+        },
+        "House": {
+          "identity": [
+            "indexed-crc",
+            "00005",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00005      64c417ea",
+            "SYNC1.TXT": "00005      92ddae75",
+            "SYNC2.TXT": "00005      92ddae75",
+            "SYNC3.TXT": "00005      92ddae75"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00010",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00010      88066b84",
+            "SYNC1.TXT": "00010      b4630769",
+            "SYNC2.TXT": "00010      b4630769",
+            "SYNC3.TXT": "00010      b4630769"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      193edc43",
+            "SYNC1.TXT": "00000      47458b73",
+            "SYNC2.TXT": "00000      193edc43",
+            "SYNC3.TXT": "00000      143254f2"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      4f347c7d",
+            "SYNC1.TXT": "00000      c16ae985",
+            "SYNC2.TXT": "00000      c16ae985",
+            "SYNC3.TXT": "00000      c16ae985"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      4d73d157",
+            "SYNC1.TXT": "00001      001d82b8",
+            "SYNC2.TXT": "00001      001d82b8",
+            "SYNC3.TXT": "00001      001d82b8"
+          }
+        },
+        "Script": {
+          "identity": [
+            "indexed-crc",
+            "03958",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "<missing>",
+            "SYNC1.TXT": "03958      d2590629",
+            "SYNC2.TXT": "03958      d2590629",
+            "SYNC3.TXT": "03958      d2590629"
+          }
+        },
+        "Team": {
+          "identity": [
+            "indexed-crc",
+            "00079",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "<missing>",
+            "SYNC1.TXT": "00079      f6026495",
+            "SYNC2.TXT": "00079      f6026495",
+            "SYNC3.TXT": "00079      f6026495"
+          }
+        },
+        "Team Type": {
+          "identity": [
+            "indexed-crc",
+            "00083",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00083      245e7481",
+            "SYNC1.TXT": "00083      332560c2",
+            "SYNC2.TXT": "00083      332560c2",
+            "SYNC3.TXT": "00083      332560c2"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      b99f01fa",
+            "SYNC1.TXT": "00001      df173dde",
+            "SYNC2.TXT": "00001      df173dde",
+            "SYNC3.TXT": "00001      df173dde"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC367.zip",
+      "clients": 4,
+      "frames": [
+        "74010"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC367_SYNC0.TXT",
+          "sha256": "d3d7f3a66523332777a2a74b3c00d16ec0da2b76cf6b144c789fc3ea7146d2df",
+          "frame": "74010"
+        },
+        {
+          "name": "SYNC367_SYNC1.TXT",
+          "sha256": "873fa825a46a5c5c32a8fd3170a0d1af2833ad201fa12b863b6d3ee846c92182",
+          "frame": "74010"
+        },
+        {
+          "name": "SYNC367_SYNC2.TXT",
+          "sha256": "d55ff1302bc0424997c55c04539e1f5a29a7f5d36390fd913e393164effe18f6",
+          "frame": "74010"
+        },
+        {
+          "name": "SYNC367_SYNC3.TXT",
+          "sha256": "52b6c34d2e2333e4733f83db8c801e0adba2fc4de405e94e5dd715e219ea0e0f",
+          "frame": "74010"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Unit"
+      ],
+      "section_difference_count": 11,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC367_SYNC0.TXT": "00000      03bc3b35",
+            "SYNC367_SYNC1.TXT": "00000      71a87754",
+            "SYNC367_SYNC2.TXT": "00000      03bc3b35",
+            "SYNC367_SYNC3.TXT": "00000      03bc3b35"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00058",
+            0
+          ],
+          "values": {
+            "SYNC367_SYNC0.TXT": "00058      725fe9bf",
+            "SYNC367_SYNC1.TXT": "00058      eb4f92eb",
+            "SYNC367_SYNC2.TXT": "00058      725fe9bf",
+            "SYNC367_SYNC3.TXT": "00058      725fe9bf"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00024",
+            0
+          ],
+          "values": {
+            "SYNC367_SYNC0.TXT": "00024      bd45c5a2",
+            "SYNC367_SYNC1.TXT": "00024      8dfddae9",
+            "SYNC367_SYNC2.TXT": "00024      bd45c5a2",
+            "SYNC367_SYNC3.TXT": "00024      bd45c5a2"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC367_SYNC0.TXT": "00000      8accd66d",
+            "SYNC367_SYNC1.TXT": "00000      47072653",
+            "SYNC367_SYNC2.TXT": "00000      8accd66d",
+            "SYNC367_SYNC3.TXT": "00000      8accd66d"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC367_SYNC0.TXT": "00002      7e7dbd72",
+            "SYNC367_SYNC1.TXT": "00002      8d674c4e",
+            "SYNC367_SYNC2.TXT": "00002      7e7dbd72",
+            "SYNC367_SYNC3.TXT": "00002      7e7dbd72"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC367_SYNC0.TXT": "00000      dd42036a",
+            "SYNC367_SYNC1.TXT": "00000      dd42036a",
+            "SYNC367_SYNC2.TXT": "00000      3210b58b",
+            "SYNC367_SYNC3.TXT": "00000      dd42036a"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC367_SYNC0.TXT": "00000      e573fc75",
+            "SYNC367_SYNC1.TXT": "00000      a4a124e9",
+            "SYNC367_SYNC2.TXT": "00000      e573fc75",
+            "SYNC367_SYNC3.TXT": "00000      e573fc75"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00006",
+            0
+          ],
+          "values": {
+            "SYNC367_SYNC0.TXT": "00006      cd0c6b90",
+            "SYNC367_SYNC1.TXT": "00006      75aa55fa",
+            "SYNC367_SYNC2.TXT": "00006      cd0c6b90",
+            "SYNC367_SYNC3.TXT": "00006      cd0c6b90"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC367_SYNC0.TXT": "00002      edb676fd",
+            "SYNC367_SYNC1.TXT": "00002      1701c12f",
+            "SYNC367_SYNC2.TXT": "00002      edb676fd",
+            "SYNC367_SYNC3.TXT": "00002      edb676fd"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC367_SYNC0.TXT": "00002      c505f6d9",
+            "SYNC367_SYNC1.TXT": "00002      eccd422b",
+            "SYNC367_SYNC2.TXT": "00002      c505f6d9",
+            "SYNC367_SYNC3.TXT": "00002      c505f6d9"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC367_SYNC0.TXT": "00002      5f7ac949",
+            "SYNC367_SYNC1.TXT": "00002      6691c041",
+            "SYNC367_SYNC2.TXT": "00002      5f7ac949",
+            "SYNC367_SYNC3.TXT": "00002      5f7ac949"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC368.zip",
+      "clients": 2,
+      "frames": [
+        "81710"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC368_SYNC0.TXT",
+          "sha256": "92dc99f8d999fb5268edecf9a60bbbf1bc344adc44590ae9a6be9cf6b76f865e",
+          "frame": "81710"
+        },
+        {
+          "name": "SYNC368_SYNC1.TXT",
+          "sha256": "2df96bc61ee6373e7a8d9d57423e00c80fe683b6bb453e76812f6901b0805936",
+          "frame": "81710"
+        }
+      ],
+      "different_sections": [
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Factory",
+        "Infantry",
+        "Infantry Type",
+        "Unit"
+      ],
+      "section_difference_count": 7,
+      "first_section_difference_clues": {
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00300",
+            0
+          ],
+          "values": {
+            "SYNC368_SYNC0.TXT": "00300      877e01ea",
+            "SYNC368_SYNC1.TXT": "00300      438b332a"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00030",
+            0
+          ],
+          "values": {
+            "SYNC368_SYNC0.TXT": "00030      8e0f0d94",
+            "SYNC368_SYNC1.TXT": "00030      b6bf3b2d"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC368_SYNC0.TXT": "00000      13d303e1",
+            "SYNC368_SYNC1.TXT": "00000      15ac6d6e"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC368_SYNC0.TXT": "00000      04c93dfa",
+            "SYNC368_SYNC1.TXT": "00000      eb9b8b1b"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00172",
+            0
+          ],
+          "values": {
+            "SYNC368_SYNC0.TXT": "00172      cd3c0190",
+            "SYNC368_SYNC1.TXT": "00172      49834d9a"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC368_SYNC0.TXT": "00000      56cebcca",
+            "SYNC368_SYNC1.TXT": "00000      ade5380b"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00051",
+            0
+          ],
+          "values": {
+            "SYNC368_SYNC0.TXT": "00051      e2b3f612",
+            "SYNC368_SYNC1.TXT": "00051      31b0178a"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC369.zip",
+      "clients": 3,
+      "frames": [
+        "77905"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC369_SYNC1(1).TXT",
+          "sha256": "7dccc133fe3d51bdb1f3960d054153f0a197350ae7e4a9fc7775c1fe68b157a7",
+          "frame": "77905"
+        },
+        {
+          "name": "SYNC369_SYNC2.TXT",
+          "sha256": "b336cb545a239d90c65cc28ca2c04e2153e10bd807a56fa0feb24ceb75f3998d",
+          "frame": "77905"
+        },
+        {
+          "name": "SYNC369_SYNC3.TXT",
+          "sha256": "d9e5d5d970cb0034162572acaab65cac36155acdaed2041e776d650c9542f14a",
+          "frame": "77905"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Unit"
+      ],
+      "section_difference_count": 10,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC369_SYNC1(1).TXT": "00000      c274f32c",
+            "SYNC369_SYNC2.TXT": "00000      c274f32c",
+            "SYNC369_SYNC3.TXT": "00000      6ed1e552"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00572",
+            0
+          ],
+          "values": {
+            "SYNC369_SYNC1(1).TXT": "00572      aa2e4c5c",
+            "SYNC369_SYNC2.TXT": "00572      2fd21ad1",
+            "SYNC369_SYNC3.TXT": "00572      aa2e4c5c"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00036",
+            0
+          ],
+          "values": {
+            "SYNC369_SYNC1(1).TXT": "00036      26a4cc9e",
+            "SYNC369_SYNC2.TXT": "00036      26a4cc9e",
+            "SYNC369_SYNC3.TXT": "00036      0f6a964c"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC369_SYNC1(1).TXT": "00000      61a9dd90",
+            "SYNC369_SYNC2.TXT": "00000      e1a740f8",
+            "SYNC369_SYNC3.TXT": "00000      61a9dd90"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC369_SYNC1(1).TXT": "00002      cde84354",
+            "SYNC369_SYNC2.TXT": "00002      f2947fd2",
+            "SYNC369_SYNC3.TXT": "00002      cde84354"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC369_SYNC1(1).TXT": "00001      5f532216",
+            "SYNC369_SYNC2.TXT": "00001      5f532216",
+            "SYNC369_SYNC3.TXT": "00001      88b1a24e"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC369_SYNC1(1).TXT": "00000      9b05d27b",
+            "SYNC369_SYNC2.TXT": "00000      a42ea77f",
+            "SYNC369_SYNC3.TXT": "00000      a42ea77f"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00068",
+            0
+          ],
+          "values": {
+            "SYNC369_SYNC1(1).TXT": "00068      2d81bc2e",
+            "SYNC369_SYNC2.TXT": "00068      2eea4614",
+            "SYNC369_SYNC3.TXT": "00068      2d81bc2e"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00013",
+            0
+          ],
+          "values": {
+            "SYNC369_SYNC1(1).TXT": "00013      e9b7024d",
+            "SYNC369_SYNC2.TXT": "00013      6e17272e",
+            "SYNC369_SYNC3.TXT": "00013      e9b7024d"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00099",
+            0
+          ],
+          "values": {
+            "SYNC369_SYNC1(1).TXT": "00099      59e8e44e",
+            "SYNC369_SYNC2.TXT": "00099      59e8e44e",
+            "SYNC369_SYNC3.TXT": "00099      272d9804"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC370.zip",
+      "clients": 3,
+      "frames": [
+        "67860"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC370_SYNC0(7).TXT",
+          "sha256": "eca35dc1c454aff830989f9d0eb691e8f2e0b5cbaca3d13d6589ed062f027230",
+          "frame": "67860"
+        },
+        {
+          "name": "SYNC370_SYNC2.TXT",
+          "sha256": "9da543dca3e65a274f8e376ec8ab5e0e09db92d3d97d4ccaefca07537da94f55",
+          "frame": "67860"
+        },
+        {
+          "name": "SYNC370_SYNC3.TXT",
+          "sha256": "a0240407308dda5e6fab31f9e235b4c53de6127cadaad9b062fd815d16f1741f",
+          "frame": "67860"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Unit"
+      ],
+      "section_difference_count": 11,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC370_SYNC0(7).TXT": "00000      4e3f7602",
+            "SYNC370_SYNC2.TXT": "00000      0a90c335",
+            "SYNC370_SYNC3.TXT": "00000      e29a607c"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00034",
+            0
+          ],
+          "values": {
+            "SYNC370_SYNC0(7).TXT": "00034      0c4647b2",
+            "SYNC370_SYNC2.TXT": "00034      c1eb1f3f",
+            "SYNC370_SYNC3.TXT": "00034      0c4647b2"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00018",
+            0
+          ],
+          "values": {
+            "SYNC370_SYNC0(7).TXT": "00018      c00fff39",
+            "SYNC370_SYNC2.TXT": "00018      62f5a9d8",
+            "SYNC370_SYNC3.TXT": "00018      c00fff39"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC370_SYNC0(7).TXT": "00000      fe34bb50",
+            "SYNC370_SYNC2.TXT": "00000      e183ac6b",
+            "SYNC370_SYNC3.TXT": "00000      fe34bb50"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00012",
+            0
+          ],
+          "values": {
+            "SYNC370_SYNC0(7).TXT": "00012      20e48cf6",
+            "SYNC370_SYNC2.TXT": "00012      86aeb7a6",
+            "SYNC370_SYNC3.TXT": "00012      20e48cf6"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC370_SYNC0(7).TXT": "00000      5a0b8041",
+            "SYNC370_SYNC2.TXT": "00000      b55936a0",
+            "SYNC370_SYNC3.TXT": "00000      b55936a0"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC370_SYNC0(7).TXT": "00001      fd46d0f7",
+            "SYNC370_SYNC2.TXT": "00001      52924c40",
+            "SYNC370_SYNC3.TXT": "00001      fd46d0f7"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00008",
+            0
+          ],
+          "values": {
+            "SYNC370_SYNC0(7).TXT": "00008      82ffdcd3",
+            "SYNC370_SYNC2.TXT": "00008      82ffdcd3",
+            "SYNC370_SYNC3.TXT": "00008      0b19754f"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC370_SYNC0(7).TXT": "00000      4a857f05",
+            "SYNC370_SYNC2.TXT": "00000      35387551",
+            "SYNC370_SYNC3.TXT": "00000      4a857f05"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC370_SYNC0(7).TXT": "00001      1715c445",
+            "SYNC370_SYNC2.TXT": "00001      d5502ccb",
+            "SYNC370_SYNC3.TXT": "00001      1715c445"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00003",
+            0
+          ],
+          "values": {
+            "SYNC370_SYNC0(7).TXT": "00003      a27e0dc9",
+            "SYNC370_SYNC2.TXT": "00003      7cf9f660",
+            "SYNC370_SYNC3.TXT": "00003      a27e0dc9"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC371.zip",
+      "clients": 4,
+      "frames": [
+        "69965"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "48c2859a809722ca2bf3162dc92ba1e8173c71a9ecb2a7dcaa08b7050f4dfbf9",
+          "frame": "69965"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "0c669838ac6842a0c4d223caae0ce90c1d109016e442711639dbdacf938f8f81",
+          "frame": "69965"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "000970eb8acfb60405a5f417c32b76a98460d73bdb804a7eb878766e1812396e",
+          "frame": "69965"
+        },
+        {
+          "name": "SYNC3.TXT",
+          "sha256": "a5481d43f267d9477fd4bc99349c58abba71399be16b2582e68b16568d54f304",
+          "frame": "69965"
+        }
+      ],
+      "different_sections": [
+        "Anim Type",
+        "Building",
+        "BuildingType",
+        "Factory",
+        "Infantry",
+        "Infantry Type",
+        "Unit"
+      ],
+      "section_difference_count": 7,
+      "first_section_difference_clues": {
+        "Anim Type": {
+          "identity": [
+            "indexed-crc",
+            "00180",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00180      cd26b10b",
+            "SYNC1.TXT": "00180      04e646f7",
+            "SYNC2.TXT": "00180      04e646f7",
+            "SYNC3.TXT": "00180      cd26b10b"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00023",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00023      abdef273",
+            "SYNC1.TXT": "00023      195b496d",
+            "SYNC2.TXT": "00023      195b496d",
+            "SYNC3.TXT": "00023      195b496d"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      93b403e4",
+            "SYNC1.TXT": "00000      bdc6b519",
+            "SYNC2.TXT": "00000      f0cccb0e",
+            "SYNC3.TXT": "00000      bdc6b519"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      1a6c1f5d",
+            "SYNC1.TXT": "00000      1a6c1f5d",
+            "SYNC2.TXT": "00000      1a6c1f5d",
+            "SYNC3.TXT": "00000      f53ea9bc"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      66df8248",
+            "SYNC1.TXT": "00000      b3cae12f",
+            "SYNC2.TXT": "00000      b3cae12f",
+            "SYNC3.TXT": "00000      b3cae12f"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      f4140612",
+            "SYNC1.TXT": "00001      f4140612",
+            "SYNC2.TXT": "00001      2b53265e",
+            "SYNC3.TXT": "00001      f4140612"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00021",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00021      d05ca15c",
+            "SYNC1.TXT": "00021      d05ca15c",
+            "SYNC2.TXT": "00021      d151754f",
+            "SYNC3.TXT": "00021      d05ca15c"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC374].zip",
+      "clients": 2,
+      "frames": [
+        "34270"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "a55955b9c584f78f8b66d08364b8df8c672dca7b858bede52b38507ef8e8a658",
+          "frame": "34270"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "181209efd8452338dc03c1b8b8e129cd6c49a6ea51301defcd2720e989f06716",
+          "frame": "34270"
+        }
+      ],
+      "different_sections": [
+        "Building",
+        "BuildingType",
+        "Factory",
+        "Infantry Type",
+        "Unit"
+      ],
+      "section_difference_count": 5,
+      "first_section_difference_clues": {
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00052",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00052      24ae970f",
+            "SYNC1.TXT": "00052      0d60cddd"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00002      46db0d87",
+            "SYNC1.TXT": "00002      d8c79a92"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      c1f29318",
+            "SYNC1.TXT": "00000      2ea025f9"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00021",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00021      4aac1703",
+            "SYNC1.TXT": "00021      c0ef9f30"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00142",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00142      7101932e",
+            "SYNC1.TXT": "00142      1e52b932"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC375.zip",
+      "clients": 2,
+      "frames": [
+        "58990"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "b17291ddb9068b05ae09b5c87609239ef1da928f4ef51687459c9e7440457ade",
+          "frame": "58990"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "d100ab9a05f109b23eba9f9600bca3e2277e88e69523af516104f349848e63bd",
+          "frame": "58990"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Factory",
+        "Infantry",
+        "Infantry Type",
+        "Unit"
+      ],
+      "section_difference_count": 8,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00007",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00007      711cf23c",
+            "SYNC1.TXT": "00007      87087b40"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00315",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00315      8a51aceb",
+            "SYNC1.TXT": "00315      d6afdb73"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00019",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00019      7a7d0d64",
+            "SYNC1.TXT": "00019      c8f8b67a"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00021",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00021      caab1399",
+            "SYNC1.TXT": "00021      9d48a1a7"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      552713b6",
+            "SYNC1.TXT": "00000      ba75a557"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      10558029",
+            "SYNC1.TXT": "00000      3d39faa5"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00003",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00003      69ac37ef",
+            "SYNC1.TXT": "00003      e397dfd8"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      eb68ad61",
+            "SYNC1.TXT": "00000      fb105a90"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC376].zip",
+      "clients": 3,
+      "frames": [
+        "60335"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "c97b4bfe7f7578d62a09a678f01e213d3f95b872a6f86cfb9ab74170e19dd217",
+          "frame": "60335"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "f55b601f49ec93009c7dbe9d4952ef1215c500e0ee098be9991805072bb7b6db",
+          "frame": "60335"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "7b1e721bfdff5620168b932677e0591944dafc67dfb4f9795fa8b7e753481709",
+          "frame": "60335"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Script",
+        "Team",
+        "Team Type",
+        "Unit"
+      ],
+      "section_difference_count": 14,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      554c8a0c",
+            "SYNC1.TXT": "00000      6929e6e1",
+            "SYNC2.TXT": "00000      6929e6e1"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00025",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00025      6bb24559",
+            "SYNC1.TXT": "00025      cf5facf0",
+            "SYNC2.TXT": "00025      cf5facf0"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00081",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00081      f66b2470",
+            "SYNC1.TXT": "00081      0e584238",
+            "SYNC2.TXT": "00081      0e584238"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      52ee92df",
+            "SYNC1.TXT": "00000      58f1ec78",
+            "SYNC2.TXT": "00000      58f1ec78"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      67bffd2b",
+            "SYNC1.TXT": "00001      63b60e78",
+            "SYNC2.TXT": "00001      63b60e78"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      7dc199a9",
+            "SYNC1.TXT": "00000      7dc199a9",
+            "SYNC2.TXT": "00000      92932f48"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      49b7e4bb",
+            "SYNC1.TXT": "00001      e663780c",
+            "SYNC2.TXT": "00001      e663780c"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      780562ba",
+            "SYNC1.TXT": "00001      a35aa66e",
+            "SYNC2.TXT": "00001      780562ba"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      3d157719",
+            "SYNC1.TXT": "00000      e1eeba2f",
+            "SYNC2.TXT": "00000      e1eeba2f"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      daf30d87",
+            "SYNC1.TXT": "00001      50f94a06",
+            "SYNC2.TXT": "00001      50f94a06"
+          }
+        },
+        "Script": {
+          "identity": [
+            "indexed-crc",
+            "01536",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "<missing>",
+            "SYNC1.TXT": "01536      4d128026",
+            "SYNC2.TXT": "01536      4d128026"
+          }
+        },
+        "Team": {
+          "identity": [
+            "indexed-crc",
+            "00115",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "<missing>",
+            "SYNC1.TXT": "00115      8fc1f3fc",
+            "SYNC2.TXT": "00115      8fc1f3fc"
+          }
+        },
+        "Team Type": {
+          "identity": [
+            "indexed-crc",
+            "00178",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00178      b1a06a37",
+            "SYNC1.TXT": "00178      28420c36",
+            "SYNC2.TXT": "00178      28420c36"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      511b1845",
+            "SYNC1.TXT": "00000      4163efb4",
+            "SYNC2.TXT": "00000      4163efb4"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC377.zip",
+      "clients": 4,
+      "frames": [
+        "85975"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "223b4165f820d745e24a3af41447c4383742c035986d2f17b82351206513cbc0",
+          "frame": "85975"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "0000795b0b8ba337dd757ad61f0e826a3605ec94f87be9d29321b033278f54fe",
+          "frame": "85975"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "7513f5bf4b1f95d392cb4ba3569900c34ac77279da336f0301e772f520141b69",
+          "frame": "85975"
+        },
+        {
+          "name": "SYNC3.TXT",
+          "sha256": "d4f3d1888631c25fcfafbd23364ca25b622700a35c99ff18461f564066b229fe",
+          "frame": "85975"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "House",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Team Type",
+        "Unit"
+      ],
+      "section_difference_count": 13,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      a089dd21",
+            "SYNC1.TXT": "00000      a089dd21",
+            "SYNC2.TXT": "00000      24ba05ca",
+            "SYNC3.TXT": "00000      a089dd21"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00059",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00059      9890300f",
+            "SYNC1.TXT": "00059      9890300f",
+            "SYNC2.TXT": "00059      486665e4",
+            "SYNC3.TXT": "00059      9890300f"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00010",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00010      2f8568b2",
+            "SYNC1.TXT": "00010      2f8568b2",
+            "SYNC2.TXT": "00010      13fa95d0",
+            "SYNC3.TXT": "00010      2f8568b2"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      f0cbd1e5",
+            "SYNC1.TXT": "00000      5254a4be",
+            "SYNC2.TXT": "00000      42a5b843",
+            "SYNC3.TXT": "00000      f0cbd1e5"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00002      5e82e13e",
+            "SYNC1.TXT": "00002      5e82e13e",
+            "SYNC2.TXT": "00002      5c5ce619",
+            "SYNC3.TXT": "00002      5e82e13e"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      d4b086fd",
+            "SYNC1.TXT": "00000      d4b086fd",
+            "SYNC2.TXT": "00000      b0d1eb34",
+            "SYNC3.TXT": "00000      3be2301c"
+          }
+        },
+        "House": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      75f951f0",
+            "SYNC1.TXT": "00001      75f951f0",
+            "SYNC2.TXT": "00001      10add2d0",
+            "SYNC3.TXT": "00001      75f951f0"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00009",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00009      b3b068b5",
+            "SYNC1.TXT": "00009      b3b068b5",
+            "SYNC2.TXT": "00009      8882ac38",
+            "SYNC3.TXT": "00009      b3b068b5"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00003",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00003      8325b687",
+            "SYNC1.TXT": "00003      8325b687",
+            "SYNC2.TXT": "00003      ed05dbfc",
+            "SYNC3.TXT": "00003      8325b687"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      e30f9073",
+            "SYNC1.TXT": "00000      e30f9073",
+            "SYNC2.TXT": "00000      979779fc",
+            "SYNC3.TXT": "00000      e30f9073"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      6326d917",
+            "SYNC1.TXT": "00001      6326d917",
+            "SYNC2.TXT": "00001      4aee6de5",
+            "SYNC3.TXT": "00001      6326d917"
+          }
+        },
+        "Team Type": {
+          "identity": [
+            "indexed-crc",
+            "00142",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00142      310b5751",
+            "SYNC1.TXT": "00142      310b5751",
+            "SYNC2.TXT": "00142      a8e93150",
+            "SYNC3.TXT": "00142      310b5751"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00002      f4030c09",
+            "SYNC1.TXT": "00002      f4030c09",
+            "SYNC2.TXT": "00002      7a04e2d3",
+            "SYNC3.TXT": "00002      f4030c09"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC378.zip",
+      "clients": 2,
+      "frames": [
+        "110560"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "4d146feeb54588f659300f578584584b61ef52d91c4265c67aac03971f540f77",
+          "frame": "110560"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "6dc054ad982bd6d10f50fc79cdfe4dd80b21f5f39e224236f6fab59aea29478b",
+          "frame": "110560"
+        }
+      ],
+      "different_sections": [
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "House",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Unit"
+      ],
+      "section_difference_count": 11,
+      "first_section_difference_clues": {
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00025",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00025      c9493076",
+            "SYNC2.TXT": "00025      4df03186"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00058",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00058      e81abe16",
+            "SYNC2.TXT": "00058      4ae0e8f7"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      9c217fb9",
+            "SYNC2.TXT": "00000      5453ac34"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00014",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00014      45da8f41",
+            "SYNC2.TXT": "00014      9610ff04"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00004",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00004      49b981ce",
+            "SYNC2.TXT": "00004      a6eb372f"
+          }
+        },
+        "House": {
+          "identity": [
+            "indexed-crc",
+            "00004",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00004      808c190a",
+            "SYNC2.TXT": "00004      caaa74d6"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00002      4dfbef01",
+            "SYNC2.TXT": "00002      353136db"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00009",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00009      2a3f8984",
+            "SYNC2.TXT": "00009      58c6f1a1"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      3b618854",
+            "SYNC2.TXT": "00001      3867b32b"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      1f12e4d2",
+            "SYNC2.TXT": "00001      3f7ef837"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      0af75be6",
+            "SYNC2.TXT": "00000      83a83188"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC379.zip",
+      "clients": 4,
+      "frames": [
+        "54140"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "47258e68c1eb700dabb84e1fac690515881ab3037774e5ccf2b09d17c8ae9359",
+          "frame": "54140"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "60fd3dd422de5c3a7261cb3ddc7f1c5906495b8fbe14c5bd5de573cf510a4d95",
+          "frame": "54140"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "7eab095d9f85e9578da59061f7e3421c261ab3c93c6e5d7de4b2686e9dcd8795",
+          "frame": "54140"
+        },
+        {
+          "name": "SYNC3.TXT",
+          "sha256": "e7f6a99ec87643196603753dbffb2bfbc109663857271cbc87c070f5ca2d3abd",
+          "frame": "54140"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "House",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Team",
+        "Unit"
+      ],
+      "section_difference_count": 13,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      a3949a4b",
+            "SYNC1.TXT": "00000      0f318c35",
+            "SYNC2.TXT": "00000      a3949a4b",
+            "SYNC3.TXT": "00000      a3949a4b"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00036",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00036      b868cdb6",
+            "SYNC1.TXT": "00036      b868cdb6",
+            "SYNC2.TXT": "00036      9217bdf2",
+            "SYNC3.TXT": "00036      b868cdb6"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00058",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00058      29c9cc87",
+            "SYNC1.TXT": "00058      1179fa3e",
+            "SYNC2.TXT": "00058      1179fa3e",
+            "SYNC3.TXT": "00058      1179fa3e"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      83a0515a",
+            "SYNC1.TXT": "00000      24733b43",
+            "SYNC2.TXT": "00000      24733b43",
+            "SYNC3.TXT": "00000      c44c16df"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00007",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00007      17ef016b",
+            "SYNC1.TXT": "00007      17ef016b",
+            "SYNC2.TXT": "00007      165afc76",
+            "SYNC3.TXT": "00007      17ef016b"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      d05fedce",
+            "SYNC1.TXT": "00000      d05fedce",
+            "SYNC2.TXT": "00000      d05fedce",
+            "SYNC3.TXT": "00000      3f0d5b2f"
+          }
+        },
+        "House": {
+          "identity": [
+            "indexed-crc",
+            "00005",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00005      c4d003be",
+            "SYNC1.TXT": "00005      c4d003be",
+            "SYNC2.TXT": "00005      f3c70c3b",
+            "SYNC3.TXT": "00005      c4d003be"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00002      d35a9725",
+            "SYNC1.TXT": "00002      d35a9725",
+            "SYNC2.TXT": "00002      97f52212",
+            "SYNC3.TXT": "00002      d35a9725"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      391991bd",
+            "SYNC1.TXT": "00000      30bfef0c",
+            "SYNC2.TXT": "00000      35a5e016",
+            "SYNC3.TXT": "00000      391991bd"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      9e6647c2",
+            "SYNC1.TXT": "00000      9e6647c2",
+            "SYNC2.TXT": "00000      3c11f879",
+            "SYNC3.TXT": "00000      9e6647c2"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00010",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00010      fbba7f53",
+            "SYNC1.TXT": "00010      fbba7f53",
+            "SYNC2.TXT": "00010      1e7a2c84",
+            "SYNC3.TXT": "00010      fbba7f53"
+          }
+        },
+        "Team": {
+          "identity": [
+            "indexed-crc",
+            "00046",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00046      7c1050a7",
+            "SYNC1.TXT": "00046      7c1050a7",
+            "SYNC2.TXT": "00046      6761ed29",
+            "SYNC3.TXT": "00046      7c1050a7"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      b8567018",
+            "SYNC1.TXT": "00001      b8567018",
+            "SYNC2.TXT": "00001      529fc2a5",
+            "SYNC3.TXT": "00001      b8567018"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC380.zip",
+      "clients": 4,
+      "frames": [
+        "40695"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "ea92da5d59da0e75283ebf4e79b7d9f01658a06df3dc183002225a592130aa09",
+          "frame": "40695"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "eb6e6aa20abd0056a5dce4341d614a390b256466418be7ff20b6b4e519751bd1",
+          "frame": "40695"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "8d46eccbe5e99928bdd5ac1da449eb1300b6deb861513bd60e57dea6279aa8d0",
+          "frame": "40695"
+        },
+        {
+          "name": "SYNC3.TXT",
+          "sha256": "8bca9e69090f1980a88551181b32f2d03843e4a09accd11dab75736f036a4c8a",
+          "frame": "40695"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "House",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Unit"
+      ],
+      "section_difference_count": 12,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      3fac1cbd",
+            "SYNC1.TXT": "00000      3fac1cbd",
+            "SYNC2.TXT": "00000      3fac1cbd",
+            "SYNC3.TXT": "00000      65ab2071"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00049",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00049      b94a2cb9",
+            "SYNC1.TXT": "00049      d9b71452",
+            "SYNC2.TXT": "00049      d9b71452",
+            "SYNC3.TXT": "00049      d9b71452"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00076",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00076      48d0002a",
+            "SYNC1.TXT": "00076      48d0002a",
+            "SYNC2.TXT": "00076      611e5af8",
+            "SYNC3.TXT": "00076      48d0002a"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      c8a4f98f",
+            "SYNC1.TXT": "00000      81a67900",
+            "SYNC2.TXT": "00000      0306d6ee",
+            "SYNC3.TXT": "00000      d1d62b67"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00002      8d2fdb9b",
+            "SYNC1.TXT": "00002      673d4d29",
+            "SYNC2.TXT": "00002      673d4d29",
+            "SYNC3.TXT": "00002      673d4d29"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      97c0e2e9",
+            "SYNC1.TXT": "00000      97c0e2e9",
+            "SYNC2.TXT": "00000      97c0e2e9",
+            "SYNC3.TXT": "00000      78925408"
+          }
+        },
+        "House": {
+          "identity": [
+            "indexed-crc",
+            "00006",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00006      b84ffc2e",
+            "SYNC1.TXT": "00006      3b987aa7",
+            "SYNC2.TXT": "00006      3b987aa7",
+            "SYNC3.TXT": "00006      3b987aa7"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00007",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00007      fab4b5d2",
+            "SYNC1.TXT": "00007      2fb9e863",
+            "SYNC2.TXT": "00007      2fb9e863",
+            "SYNC3.TXT": "00007      2fb9e863"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      a31a16da",
+            "SYNC1.TXT": "00000      d504c051",
+            "SYNC2.TXT": "00000      d504c051",
+            "SYNC3.TXT": "00000      d504c051"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00003",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00003      56255b4f",
+            "SYNC1.TXT": "00003      22bdb2c0",
+            "SYNC2.TXT": "00003      22bdb2c0",
+            "SYNC3.TXT": "00003      22bdb2c0"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      c1bc2dd0",
+            "SYNC1.TXT": "00001      6e15601a",
+            "SYNC2.TXT": "00001      6e15601a",
+            "SYNC3.TXT": "00001      6e15601a"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00004",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00004      56630247",
+            "SYNC1.TXT": "00004      6a066eaa",
+            "SYNC2.TXT": "00004      6a066eaa",
+            "SYNC3.TXT": "00004      6a066eaa"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC381.zip",
+      "clients": 3,
+      "frames": [
+        "53505"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "cce017c3a41d79c3f44b1bd91d574db880d144c3ba5f7bf84b61c9cda97a28de",
+          "frame": "53505"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "40a7cb23f0a842100b67f38f5dd0f9a7723249db4b783bb1c26178ad03ba18c1",
+          "frame": "53505"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "59a11b5f7a81c2acba19be0b7bb5d64d3166d3e6e8b51277a5d7c68079f811d5",
+          "frame": "53505"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Team",
+        "Team Type",
+        "Unit"
+      ],
+      "section_difference_count": 13,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      f33e116d",
+            "SYNC1.TXT": "00001      b791a45a",
+            "SYNC2.TXT": "00001      b791a45a"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00040",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00040      18226019",
+            "SYNC1.TXT": "00040      a329c2f8",
+            "SYNC2.TXT": "00040      a329c2f8"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00029",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00029      9a271553",
+            "SYNC1.TXT": "00029      6214731b",
+            "SYNC2.TXT": "00029      6214731b"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      92bff377",
+            "SYNC1.TXT": "00000      d8bd2560",
+            "SYNC2.TXT": "00000      baa4677f"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      43c9fb1c",
+            "SYNC1.TXT": "00000      0b58ca65",
+            "SYNC2.TXT": "00000      0b58ca65"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      7709e67a",
+            "SYNC1.TXT": "00000      7709e67a",
+            "SYNC2.TXT": "00000      985b509b"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      049b4933",
+            "SYNC1.TXT": "00000      89fb2e99",
+            "SYNC2.TXT": "00000      89fb2e99"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00003",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00003      6e064961",
+            "SYNC1.TXT": "00003      b212e6e4",
+            "SYNC2.TXT": "00003      b212e6e4"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      3ae80c8f",
+            "SYNC1.TXT": "00001      a4470d61",
+            "SYNC2.TXT": "00001      a4470d61"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00009",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00009      32194d55",
+            "SYNC1.TXT": "00009      f7faa633",
+            "SYNC2.TXT": "00009      f7faa633"
+          }
+        },
+        "Team": {
+          "identity": [
+            "indexed-crc",
+            "00009",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00009      8f5ab209",
+            "SYNC1.TXT": "00009      317b1ce5",
+            "SYNC2.TXT": "00009      317b1ce5"
+          }
+        },
+        "Team Type": {
+          "identity": [
+            "indexed-crc",
+            "00005",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00005      ea3d307f",
+            "SYNC1.TXT": "00005      71987c10",
+            "SYNC2.TXT": "00005      71987c10"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      a76d715f",
+            "SYNC1.TXT": "00000      dfa7a885",
+            "SYNC2.TXT": "00000      dfa7a885"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC382.zip",
+      "clients": 3,
+      "frames": [
+        "58485"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "a140947cf037646f80a089e85e39d00c7855e934f5a9163e1a518f9824ec8a98",
+          "frame": "58485"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "01cccd9ff6c5c25f9452253053fdad4c6a72c45f4d605dd116c8142e24940dc9",
+          "frame": "58485"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "e042bcab839053e1f8bd40d8b8208f2f11aa0b96e3ce9e2feec3ba689feed1a9",
+          "frame": "58485"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Anim Type",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "House",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Unit"
+      ],
+      "section_difference_count": 13,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00004",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00004      b379f31d",
+            "SYNC1.TXT": "00004      3e1994b7",
+            "SYNC2.TXT": "00004      3e1994b7"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00038",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00038      57a20f01",
+            "SYNC1.TXT": "00038      92f31a1d",
+            "SYNC2.TXT": "00038      92f31a1d"
+          }
+        },
+        "Anim Type": {
+          "identity": [
+            "indexed-crc",
+            "00180",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00180      3badbd6e",
+            "SYNC1.TXT": "00180      f26d4a92",
+            "SYNC2.TXT": "00180      3badbd6e"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00051",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00051      1d778c1f",
+            "SYNC1.TXT": "00051      cad8a4a7",
+            "SYNC2.TXT": "00051      cad8a4a7"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      5b518794",
+            "SYNC1.TXT": "00000      5b518794",
+            "SYNC2.TXT": "00000      1f73e23f"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00002      7d8c2813",
+            "SYNC1.TXT": "00002      df80d717",
+            "SYNC2.TXT": "00002      df80d717"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      919612c8",
+            "SYNC1.TXT": "00000      919612c8",
+            "SYNC2.TXT": "00000      7ec4a429"
+          }
+        },
+        "House": {
+          "identity": [
+            "indexed-crc",
+            "00003",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00003      a601eb18",
+            "SYNC1.TXT": "00003      4f133421",
+            "SYNC2.TXT": "00003      4f133421"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00046",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00046      bad2cdf6",
+            "SYNC1.TXT": "00046      e8ef8532",
+            "SYNC2.TXT": "00046      e8ef8532"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      b9acbdbe",
+            "SYNC1.TXT": "00000      cb07f13e",
+            "SYNC2.TXT": "00000      657c44b6"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      e89b8e77",
+            "SYNC1.TXT": "00000      69dbcd0c",
+            "SYNC2.TXT": "00000      69dbcd0c"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      5bf4791e",
+            "SYNC1.TXT": "00001      086510fa",
+            "SYNC2.TXT": "00001      086510fa"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      9a18ff7e",
+            "SYNC1.TXT": "00000      deb74a49",
+            "SYNC2.TXT": "00000      deb74a49"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC383.zip",
+      "clients": 4,
+      "frames": [
+        "49245"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "6ade80ff435adf76b91f81ef3cae6ea44bb65e4e9b61bc79446cbff31daf2569",
+          "frame": "49245"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "a5f3ec27856f7b2d2031a780682089891d969c6891190a09043d36023c557085",
+          "frame": "49245"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "ecb6cce0b7e3de082f0b4691e8db48beb37e27b51260d70ad4054f5f877ab4ee",
+          "frame": "49245"
+        },
+        {
+          "name": "SYNC3.TXT",
+          "sha256": "cd0194f6d746c4ca264e9090d32353be0cf1b847b97520555f9b197e496c952b",
+          "frame": "49245"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "House",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Team",
+        "Team Type",
+        "Unit",
+        "Voxel Anim"
+      ],
+      "section_difference_count": 15,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      ae4285e8",
+            "SYNC1.TXT": "00000      a8d34517",
+            "SYNC2.TXT": "00000      a8d34517",
+            "SYNC3.TXT": "00000      a8d34517"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00072",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00072      c0844333",
+            "SYNC1.TXT": "00072      b12f277f",
+            "SYNC2.TXT": "00072      b12f277f",
+            "SYNC3.TXT": "00072      c0844333"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00023",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00023      f5ee244a",
+            "SYNC1.TXT": "00023      22410cf2",
+            "SYNC2.TXT": "00023      22410cf2",
+            "SYNC3.TXT": "00023      f5ee244a"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      b4fa25df",
+            "SYNC1.TXT": "00000      396e16af",
+            "SYNC2.TXT": "00000      b4fa25df",
+            "SYNC3.TXT": "00000      b4fa25df"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00016",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00016      51daaee7",
+            "SYNC1.TXT": "00016      56cd1456",
+            "SYNC2.TXT": "00016      56cd1456",
+            "SYNC3.TXT": "00016      51daaee7"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      3af43845",
+            "SYNC1.TXT": "00000      3af43845",
+            "SYNC2.TXT": "00000      d5a68ea4",
+            "SYNC3.TXT": "00000      3af43845"
+          }
+        },
+        "House": {
+          "identity": [
+            "indexed-crc",
+            "00007",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00007      0c51a7c3",
+            "SYNC1.TXT": "00007      ddbf5c3b",
+            "SYNC2.TXT": "00007      ddbf5c3b",
+            "SYNC3.TXT": "00007      0c51a7c3"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      23b14fad",
+            "SYNC1.TXT": "00001      08bdec35",
+            "SYNC2.TXT": "00001      08bdec35",
+            "SYNC3.TXT": "00001      23b14fad"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00004",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00004      ec202087",
+            "SYNC1.TXT": "00004      30c3e718",
+            "SYNC2.TXT": "00004      ec202087",
+            "SYNC3.TXT": "00004      ec202087"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      46763199",
+            "SYNC1.TXT": "00000      37e49597",
+            "SYNC2.TXT": "00000      37e49597",
+            "SYNC3.TXT": "00000      46763199"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      9599ce50",
+            "SYNC1.TXT": "00001      3bf15fc1",
+            "SYNC2.TXT": "00001      3bf15fc1",
+            "SYNC3.TXT": "00001      9599ce50"
+          }
+        },
+        "Team": {
+          "identity": [
+            "indexed-crc",
+            "00035",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00035      c9ff78c8",
+            "SYNC1.TXT": "00035      3c8f18ba",
+            "SYNC2.TXT": "00035      3c8f18ba",
+            "SYNC3.TXT": "00035      c9ff78c8"
+          }
+        },
+        "Team Type": {
+          "identity": [
+            "indexed-crc",
+            "00353",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00353      fb902e90",
+            "SYNC1.TXT": "00353      eceb3ad3",
+            "SYNC2.TXT": "00353      eceb3ad3",
+            "SYNC3.TXT": "00353      fb902e90"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00009",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00009      610fd616",
+            "SYNC1.TXT": "00009      0787ea32",
+            "SYNC2.TXT": "00009      0787ea32",
+            "SYNC3.TXT": "00009      610fd616"
+          }
+        },
+        "Voxel Anim": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      dce8c094",
+            "SYNC1.TXT": "00000      13908da5",
+            "SYNC2.TXT": "00000      13908da5",
+            "SYNC3.TXT": "00000      dce8c094"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC384.zip",
+      "clients": 4,
+      "frames": [
+        "68660"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "4e56db213932cc29acb7b5b95877509ca72e52beb5fd3b4498a0b2f6f48abdb0",
+          "frame": "68660"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "528a00764975bfcca79312b8cee0197c265f591baaf990d01dc42601d273a97a",
+          "frame": "68660"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "9cb9770183c0fcc637692f8a05d2a94f0dffb185498c86a9df6b60461003f683",
+          "frame": "68660"
+        },
+        {
+          "name": "SYNC3.TXT",
+          "sha256": "6322824c3bab9b7415dd43f09a36e9b89cb5721881706244b46252291663bf4e",
+          "frame": "68660"
+        }
+      ],
+      "different_sections": [
+        "Anim",
+        "Anim Type",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "Infantry",
+        "Infantry Type",
+        "Unit"
+      ],
+      "section_difference_count": 9,
+      "first_section_difference_clues": {
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00503",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00503      52dc94d2",
+            "SYNC1.TXT": "00503      67fefb5d",
+            "SYNC2.TXT": "00503      67fefb5d",
+            "SYNC3.TXT": "00503      67fefb5d"
+          }
+        },
+        "Anim Type": {
+          "identity": [
+            "indexed-crc",
+            "00180",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00180      e95e53b8",
+            "SYNC1.TXT": "00180      209ea444",
+            "SYNC2.TXT": "00180      e95e53b8",
+            "SYNC3.TXT": "00180      e95e53b8"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00068",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00068      713fe45b",
+            "SYNC1.TXT": "00068      58f1be89",
+            "SYNC2.TXT": "00068      58f1be89",
+            "SYNC3.TXT": "00068      58f1be89"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      4dce6a3c",
+            "SYNC1.TXT": "00000      b0a5ce28",
+            "SYNC2.TXT": "00000      4dce6a3c",
+            "SYNC3.TXT": "00000      e179bbfc"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00022",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00022      ceff1f4a",
+            "SYNC1.TXT": "00022      4f84cdce",
+            "SYNC2.TXT": "00022      4f84cdce",
+            "SYNC3.TXT": "00022      4f84cdce"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      f3e9a2e1",
+            "SYNC1.TXT": "00000      f3e9a2e1",
+            "SYNC2.TXT": "00000      1cbb1400",
+            "SYNC3.TXT": "00000      f3e9a2e1"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00049",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00049      e7ccfe3e",
+            "SYNC1.TXT": "00049      c02a9c37",
+            "SYNC2.TXT": "00049      e7ccfe3e",
+            "SYNC3.TXT": "00049      e7ccfe3e"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00001",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00001      ff23144e",
+            "SYNC1.TXT": "00001      ff23144e",
+            "SYNC2.TXT": "00001      ff23144e",
+            "SYNC3.TXT": "00001      50b9a3b2"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00027",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00027      d588810b",
+            "SYNC1.TXT": "00027      d588810b",
+            "SYNC2.TXT": "00027      35d9d759",
+            "SYNC3.TXT": "00027      d588810b"
+          }
+        }
+      }
+    },
+    {
+      "archive": "SYNC385.zip",
+      "clients": 4,
+      "frames": [
+        "45360"
+      ],
+      "versions": [
+        "NPatch Special Edition 2.0 #330"
+      ],
+      "frame_consistent": true,
+      "version_consistent": true,
+      "client_files": [
+        {
+          "name": "SYNC0.TXT",
+          "sha256": "6433dcedd410acda199b471e02308698ff789dab14893eda1be758e86898bb77",
+          "frame": "45360"
+        },
+        {
+          "name": "SYNC1.TXT",
+          "sha256": "b1fc9d7309fa43b8ac202ad10479050451fc76b5ba757bafcd79f9dcee50f20f",
+          "frame": "45360"
+        },
+        {
+          "name": "SYNC2.TXT",
+          "sha256": "ad18d5b20c02aa2a1049a7d8968050f91763add79f25fc5a537c88f916ad25bd",
+          "frame": "45360"
+        },
+        {
+          "name": "SYNC3.TXT",
+          "sha256": "a534de0ef23297d275a1cb38f84086c767bb70c5e7fc09ef4dd081fee35d1bcb",
+          "frame": "45360"
+        }
+      ],
+      "different_sections": [
+        "Aircraft",
+        "Anim",
+        "Building",
+        "BuildingType",
+        "Bullet",
+        "Factory",
+        "Infantry",
+        "Infantry Type",
+        "Particle",
+        "Particle System",
+        "Unit"
+      ],
+      "section_difference_count": 11,
+      "first_section_difference_clues": {
+        "Aircraft": {
+          "identity": [
+            "indexed-crc",
+            "00010",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00010      24d0193b",
+            "SYNC1.TXT": "00010      24d0193b",
+            "SYNC2.TXT": "00010      24d0193b",
+            "SYNC3.TXT": "00010      18b575d6"
+          }
+        },
+        "Anim": {
+          "identity": [
+            "indexed-crc",
+            "00054",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00054      4bfc5634",
+            "SYNC1.TXT": "00054      4bfc5634",
+            "SYNC2.TXT": "00054      4bfc5634",
+            "SYNC3.TXT": "00054      a347492c"
+          }
+        },
+        "Building": {
+          "identity": [
+            "indexed-crc",
+            "00157",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00157      ee4bcdeb",
+            "SYNC1.TXT": "00157      ee4bcdeb",
+            "SYNC2.TXT": "00157      ee4bcdeb",
+            "SYNC3.TXT": "00157      0f75edec"
+          }
+        },
+        "BuildingType": {
+          "identity": [
+            "indexed-crc",
+            "00050",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00050      d4ed9ccf",
+            "SYNC1.TXT": "00050      d4ed9ccf",
+            "SYNC2.TXT": "00050      d4c49db8",
+            "SYNC3.TXT": "00050      d4ed9ccf"
+          }
+        },
+        "Bullet": {
+          "identity": [
+            "indexed-crc",
+            "00004",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00004      7e42d19d",
+            "SYNC1.TXT": "00004      7e42d19d",
+            "SYNC2.TXT": "00004      7e42d19d",
+            "SYNC3.TXT": "00004      2aafc168"
+          }
+        },
+        "Factory": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      2f11953f",
+            "SYNC1.TXT": "00000      2f11953f",
+            "SYNC2.TXT": "00000      c04323de",
+            "SYNC3.TXT": "00000      2f11953f"
+          }
+        },
+        "Infantry": {
+          "identity": [
+            "indexed-crc",
+            "00003",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00003      f294e98d",
+            "SYNC1.TXT": "00003      f294e98d",
+            "SYNC2.TXT": "00003      f294e98d",
+            "SYNC3.TXT": "00003      5d40753a"
+          }
+        },
+        "Infantry Type": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      5e263390",
+            "SYNC1.TXT": "00000      23a4cd44",
+            "SYNC2.TXT": "00000      c773b38b",
+            "SYNC3.TXT": "00000      c773b38b"
+          }
+        },
+        "Particle": {
+          "identity": [
+            "indexed-crc",
+            "00000",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00000      242b42c3",
+            "SYNC1.TXT": "00000      242b42c3",
+            "SYNC2.TXT": "00000      242b42c3",
+            "SYNC3.TXT": "00000      cb16e723"
+          }
+        },
+        "Particle System": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00002      92420fff",
+            "SYNC1.TXT": "00002      92420fff",
+            "SYNC2.TXT": "00002      92420fff",
+            "SYNC3.TXT": "00002      3c2a9e6e"
+          }
+        },
+        "Unit": {
+          "identity": [
+            "indexed-crc",
+            "00002",
+            0
+          ],
+          "values": {
+            "SYNC0.TXT": "00002      fd64ec1b",
+            "SYNC1.TXT": "00002      fd64ec1b",
+            "SYNC2.TXT": "00002      fd64ec1b",
+            "SYNC3.TXT": "00002      c48fe513"
+          }
+        }
+      }
+    }
+  ],
+  "limits": [
+    "Historical cases predate gamemd.exe version 359; exact originating binary hashes are not available here.",
+    "Different SYNC sections indicate end-state divergence, not causality or earliest divergence.",
+    "SYNC365 is excluded from pattern counts because its reports mix frame numbers and NPatch versions."
+  ],
+  "cases_excluded_from_pattern_counts": [
+    {
+      "archive": "SYNC365.zip",
+      "reason": "mixed frame/version"
+    }
+  ],
+  "pattern_population": {
+    "valid_same_frame_same_version_events": 30,
+    "section_difference_frequency": {
+      "Building": 30,
+      "BuildingType": 30,
+      "Factory": 30,
+      "Infantry Type": 30,
+      "Unit": 30,
+      "Infantry": 23,
+      "Anim": 21,
+      "Aircraft": 20,
+      "Bullet": 19,
+      "Particle": 17,
+      "Particle System": 17,
+      "House": 9,
+      "Team": 7,
+      "Team Type": 5,
+      "Anim Type": 4,
+      "Script": 2,
+      "Voxel Anim": 1
+    }
+  }
+}

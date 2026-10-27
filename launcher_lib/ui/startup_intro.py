@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 from PyQt5.QtCore import Qt, QThread, QTimer, QEvent, QEventLoop, pyqtSignal
-from PyQt5.QtGui import QImage, QPixmap
+from PyQt5.QtGui import QImage, QPixmap, QPainter, QFont, QColor
 from PyQt5.QtWidgets import QDialog, QLabel, QStackedLayout, QApplication
 
 
@@ -20,6 +20,41 @@ def prepare_assets(asset_dir=None):
     if movie is None:
         logging.warning('[StartupIntro] Intro movie not found: %s', movie_path)
     return movie, image
+
+
+def _startup_credits():
+    """Load the SHP loading-screen credits from the bundled src directory."""
+    root = Path(__file__).resolve().parents[2]
+    bundle_root = Path(getattr(__import__('sys'), '_MEIPASS', root))
+    for path in (root / 'src' / 'startup_credits.txt',
+                 bundle_root / 'src' / 'startup_credits.txt'):
+        if path.is_file():
+            try:
+                return path.read_text(encoding='utf-8').splitlines()
+            except Exception:
+                logging.exception('[StartupIntro] Could not read startup credits: %s', path)
+    return []
+
+
+def _paint_credits(pixmap):
+    lines = [line.strip() for line in _startup_credits() if line.strip()]
+    if not lines:
+        return
+    painter = QPainter(pixmap)
+    try:
+        painter.setRenderHint(QPainter.TextAntialiasing, True)
+        painter.setPen(QColor(255, 255, 255))
+        font = QFont('Microsoft YaHei', max(10, round(pixmap.height() / 55)))
+        font.setBold(True)
+        painter.setFont(font)
+        line_height = max(18, round(pixmap.height() / 30))
+        first_y = pixmap.height() - line_height * len(lines) - 8
+        for index, line in enumerate(lines):
+            painter.drawText(10, first_y + index * line_height,
+                             pixmap.width() - 20, line_height,
+                             Qt.AlignLeft | Qt.AlignVCenter, line)
+    finally:
+        painter.end()
 
 
 class IntroAssetWorker(QThread):
@@ -130,8 +165,10 @@ class StartupIntro(QDialog):
 
     def _scale_artwork(self):
         if self.artwork is not None and not self.artwork.isNull():
-            self.label.setPixmap(QPixmap.fromImage(self.artwork).scaled(
-                self.label.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
+            pixmap = QPixmap.fromImage(self.artwork).scaled(
+                self.label.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            _paint_credits(pixmap)
+            self.label.setPixmap(pixmap)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

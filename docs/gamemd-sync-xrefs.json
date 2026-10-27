@@ -1,0 +1,236 @@
+{
+  "binary": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\gamemd.exe",
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "image_base": "0x400000",
+  "keyword_strings": [
+    {
+      "string": "GetAsyncKeyState",
+      "string_va": "0x810252",
+      "text_pointer_refs": []
+    },
+    {
+      "string": "FRAMESYNC",
+      "string_va": "0x820af0",
+      "text_pointer_refs": []
+    },
+    {
+      "string": ".?AVMultiplayerSyncCommandClass@@",
+      "string_va": "0x826ea0",
+      "text_pointer_refs": []
+    },
+    {
+      "string": "ExtraSyncChecking",
+      "string_va": "0x827938",
+      "text_pointer_refs": [
+        {
+          "operand_va": "0x537ab1",
+          "instruction_candidate_va": "0x537ab0",
+          "bytes": "b838798200",
+          "decoded": {
+            "mnemonic": "mov",
+            "op_str": "eax, 0x827938",
+            "size": 5
+          },
+          "references_string": true
+        }
+      ]
+    },
+    {
+      "string": "Extra sync info OFF",
+      "string_va": "0x8279c4",
+      "text_pointer_refs": [
+        {
+          "operand_va": "0x537b18",
+          "instruction_candidate_va": "0x537b17",
+          "bytes": "b9c4798200",
+          "decoded": {
+            "mnemonic": "mov",
+            "op_str": "ecx, 0x8279c4",
+            "size": 5
+          },
+          "references_string": true
+        }
+      ]
+    },
+    {
+      "string": "Extra sync info ON",
+      "string_va": "0x8279d8",
+      "text_pointer_refs": [
+        {
+          "operand_va": "0x537b11",
+          "instruction_candidate_va": "0x537b10",
+          "bytes": "b9d8798200",
+          "decoded": {
+            "mnemonic": "mov",
+            "op_str": "ecx, 0x8279d8",
+            "size": 5
+          },
+          "references_string": true
+        }
+      ]
+    },
+    {
+      "string": "TXT_OUT_OF_SYNC",
+      "string_va": "0x837de8",
+      "text_pointer_refs": [
+        {
+          "operand_va": "0x64ccf3",
+          "instruction_candidate_va": "0x64ccf2",
+          "bytes": "b9e87d8300",
+          "decoded": {
+            "mnemonic": "mov",
+            "op_str": "ecx, 0x837de8",
+            "size": 5
+          },
+          "references_string": true
+        }
+      ]
+    },
+    {
+      "string": "SYNC%01d.TXT",
+      "string_va": "0x838eb0",
+      "text_pointer_refs": [
+        {
+          "operand_va": "0x64dec5",
+          "instruction_candidate_va": "0x64dec4",
+          "bytes": "68b08e8300",
+          "decoded": {
+            "mnemonic": "push",
+            "op_str": "0x838eb0",
+            "size": 5
+          },
+          "references_string": true
+        }
+      ]
+    },
+    {
+      "string": "SYNC%01d_%03d.TXT",
+      "string_va": "0x839194",
+      "text_pointer_refs": [
+        {
+          "operand_va": "0x651717",
+          "instruction_candidate_va": "0x651716",
+          "bytes": "6894918300",
+          "decoded": {
+            "mnemonic": "push",
+            "op_str": "0x839194",
+            "size": 5
+          },
+          "references_string": true
+        }
+      ]
+    },
+    {
+      "string": "PrintCRC",
+      "string_va": "0x83efdc",
+      "text_pointer_refs": [
+        {
+          "operand_va": "0x698c5b",
+          "instruction_candidate_va": "0x698c5a",
+          "bytes": "68dcef8300",
+          "decoded": {
+            "mnemonic": "push",
+            "op_str": "0x83efdc",
+            "size": 5
+          },
+          "references_string": true
+        }
+      ]
+    },
+    {
+      "string": "SyncBug",
+      "string_va": "0x83f040",
+      "text_pointer_refs": [
+        {
+          "operand_va": "0x698a42",
+          "instruction_candidate_va": "0x698a41",
+          "bytes": "6840f08300",
+          "decoded": {
+            "mnemonic": "push",
+            "op_str": "0x83f040",
+            "size": 5
+          },
+          "references_string": true
+        },
+        {
+          "operand_va": "0x698a6b",
+          "instruction_candidate_va": "0x698a6a",
+          "bytes": "6840f08300",
+          "decoded": {
+            "mnemonic": "push",
+            "op_str": "0x83f040",
+            "size": 5
+          },
+          "references_string": true
+        },
+        {
+          "operand_va": "0x698b7c",
+          "instruction_candidate_va": "0x698b7b",
+          "bytes": "6840f08300",
+          "decoded": {
+            "mnemonic": "push",
+            "op_str": "0x83f040",
+            "size": 5
+          },
+          "references_string": true
+        },
+        {
+          "operand_va": "0x698bbb",
+          "instruction_candidate_va": "0x698bba",
+          "bytes": "6840f08300",
+          "decoded": {
+            "mnemonic": "push",
+            "op_str": "0x83f040",
+            "size": 5
+          },
+          "references_string": true
+        },
+        {
+          "operand_va": "0x698be9",
+          "instruction_candidate_va": "0x698be8",
+          "bytes": "6840f08300",
+          "decoded": {
+            "mnemonic": "push",
+            "op_str": "0x83f040",
+            "size": 5
+          },
+          "references_string": true
+        },
+        {
+          "operand_va": "0x698c60",
+          "instruction_candidate_va": "0x698c5f",
+          "bytes": "6840f08300",
+          "decoded": {
+            "mnemonic": "push",
+            "op_str": "0x83f040",
+            "size": 5
+          },
+          "references_string": true
+        }
+      ]
+    },
+    {
+      "string": "FiringSyncFrame%d",
+      "string_va": "0x845cb0",
+      "text_pointer_refs": [
+        {
+          "operand_va": "0x747ac4",
+          "instruction_candidate_va": "0x747ac3",
+          "bytes": "68b05c8400",
+          "decoded": {
+            "mnemonic": "push",
+            "op_str": "0x845cb0",
+            "size": 5
+          },
+          "references_string": true
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Only NUL-delimited ASCII strings are searched.",
+    "Literal pointer references and Capstone local decoding are static candidates; function boundaries and semantic roles are not established.",
+    "The disassembly text records only instruction rows it produced; omitted addresses may be data, padding, or unlisted instruction regions.",
+    "Indirect/encoded references are omitted; validate call paths and function boundaries with a native analysis provider."
+  ]
+}

@@ -1,0 +1,397 @@
+{
+  "disassembly": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\Ares\\small_Ares\\gamemd.disasm.txt",
+  "disassembly_sha256": "aad0ff0fefdef251c9e17e52332e3a403f4eada59b9c8fb40f4587699cd9b214",
+  "range": {
+    "start": "0x698700",
+    "end": "0x698ca8"
+  },
+  "instruction_count": 413,
+  "calls_and_jumps": [
+    {
+      "line": 955536,
+      "va": 6915876,
+      "text": "  00698724: E8 37 E2 E8 FF     call        00526960"
+    },
+    {
+      "line": 955544,
+      "va": 6915908,
+      "text": "  00698744: E8 CE 06 13 00     call        007C8E17"
+    },
+    {
+      "line": 955556,
+      "va": 6915947,
+      "text": "  0069876B: E8 50 E5 E8 FF     call        00526CC0"
+    },
+    {
+      "line": 955560,
+      "va": 6915963,
+      "text": "  0069877B: E8 90 02 E9 FF     call        00528A10"
+    },
+    {
+      "line": 955565,
+      "va": 6915981,
+      "text": "  0069878D: E8 30 15 13 00     call        007C9CC2"
+    },
+    {
+      "line": 955573,
+      "va": 6916002,
+      "text": "  006987A2: E8 B9 C8 09 00     call        00735060"
+    },
+    {
+      "line": 955575,
+      "va": 6916008,
+      "text": "  006987A8: E8 29 55 14 00     call        007DDCD6"
+    },
+    {
+      "line": 955577,
+      "va": 6916016,
+      "text": "  006987B0: EB 04              jmp         006987B6"
+    },
+    {
+      "line": 955581,
+      "va": 6916028,
+      "text": "  006987BC: E8 01 15 13 00     call        007C9CC2"
+    },
+    {
+      "line": 955601,
+      "va": 6916078,
+      "text": "  006987EE: E8 D1 47 14 00     call        007DCFC4"
+    },
+    {
+      "line": 955604,
+      "va": 6916088,
+      "text": "  006987F8: EB 07              jmp         00698801"
+    },
+    {
+      "line": 955609,
+      "va": 6916103,
+      "text": "  00698807: E8 B6 14 13 00     call        007C9CC2"
+    },
+    {
+      "line": 955616,
+      "va": 6916122,
+      "text": "  0069881A: E8 11 1D 13 00     call        007CA530"
+    },
+    {
+      "line": 955618,
+      "va": 6916130,
+      "text": "  00698822: EB 02              jmp         00698826"
+    },
+    {
+      "line": 955622,
+      "va": 6916140,
+      "text": "  0069882C: E8 91 14 13 00     call        007C9CC2"
+    },
+    {
+      "line": 955627,
+      "va": 6916153,
+      "text": "  00698839: E8 BF 13 13 00     call        007C9BFD"
+    },
+    {
+      "line": 955631,
+      "va": 6916167,
+      "text": "  00698847: EB 06              jmp         0069884F"
+    },
+    {
+      "line": 955636,
+      "va": 6916181,
+      "text": "  00698855: E8 68 14 13 00     call        007C9CC2"
+    },
+    {
+      "line": 955641,
+      "va": 6916194,
+      "text": "  00698862: E8 96 13 13 00     call        007C9BFD"
+    },
+    {
+      "line": 955644,
+      "va": 6916205,
+      "text": "  0069886D: EB 03              jmp         00698872"
+    },
+    {
+      "line": 955648,
+      "va": 6916216,
+      "text": "  00698878: E8 45 14 13 00     call        007C9CC2"
+    },
+    {
+      "line": 955653,
+      "va": 6916229,
+      "text": "  00698885: E8 73 13 13 00     call        007C9BFD"
+    },
+    {
+      "line": 955656,
+      "va": 6916240,
+      "text": "  00698890: EB 03              jmp         00698895"
+    },
+    {
+      "line": 955660,
+      "va": 6916251,
+      "text": "  0069889B: E8 22 14 13 00     call        007C9CC2"
+    },
+    {
+      "line": 955665,
+      "va": 6916264,
+      "text": "  006988A8: E8 50 13 13 00     call        007C9BFD"
+    },
+    {
+      "line": 955668,
+      "va": 6916275,
+      "text": "  006988B3: EB 03              jmp         006988B8"
+    },
+    {
+      "line": 955672,
+      "va": 6916286,
+      "text": "  006988BE: E8 FF 13 13 00     call        007C9CC2"
+    },
+    {
+      "line": 955699,
+      "va": 6916354,
+      "text": "  00698902: E8 19 04 13 00     call        007C8D20"
+    },
+    {
+      "line": 955707,
+      "va": 6916378,
+      "text": "  0069891A: EB 03              jmp         0069891F"
+    },
+    {
+      "line": 955713,
+      "va": 6916395,
+      "text": "  0069892B: EB 03              jmp         00698930"
+    },
+    {
+      "line": 955717,
+      "va": 6916407,
+      "text": "  00698937: E8 86 13 13 00     call        007C9CC2"
+    },
+    {
+      "line": 955722,
+      "va": 6916420,
+      "text": "  00698944: E8 B4 12 13 00     call        007C9BFD"
+    },
+    {
+      "line": 955725,
+      "va": 6916431,
+      "text": "  0069894F: EB 07              jmp         00698958"
+    },
+    {
+      "line": 955730,
+      "va": 6916447,
+      "text": "  0069895F: E8 5E 13 13 00     call        007C9CC2"
+    },
+    {
+      "line": 955735,
+      "va": 6916460,
+      "text": "  0069896C: E8 8C 12 13 00     call        007C9BFD"
+    },
+    {
+      "line": 955738,
+      "va": 6916471,
+      "text": "  00698977: EB 07              jmp         00698980"
+    },
+    {
+      "line": 955743,
+      "va": 6916487,
+      "text": "  00698987: E8 36 13 13 00     call        007C9CC2"
+    },
+    {
+      "line": 955762,
+      "va": 6916533,
+      "text": "  006989B5: EB 04              jmp         006989BB"
+    },
+    {
+      "line": 955781,
+      "va": 6916596,
+      "text": "  006989F4: FF 56 08           call        dword ptr [esi+8]"
+    },
+    {
+      "line": 955804,
+      "va": 6916683,
+      "text": "  00698A4B: E8 80 EC E8 FF     call        005276D0"
+    },
+    {
+      "line": 955814,
+      "va": 6916724,
+      "text": "  00698A74: E8 97 FF E8 FF     call        00528A10"
+    },
+    {
+      "line": 955819,
+      "va": 6916742,
+      "text": "  00698A86: E8 95 02 13 00     call        007C8D20"
+    },
+    {
+      "line": 955825,
+      "va": 6916764,
+      "text": "  00698A9C: E9 C6 00 00 00     jmp         00698B67"
+    },
+    {
+      "line": 955830,
+      "va": 6916782,
+      "text": "  00698AAE: E8 6D 02 13 00     call        007C8D20"
+    },
+    {
+      "line": 955836,
+      "va": 6916804,
+      "text": "  00698AC4: E9 9E 00 00 00     jmp         00698B67"
+    },
+    {
+      "line": 955841,
+      "va": 6916822,
+      "text": "  00698AD6: E8 45 02 13 00     call        007C8D20"
+    },
+    {
+      "line": 955847,
+      "va": 6916844,
+      "text": "  00698AEC: EB 79              jmp         00698B67"
+    },
+    {
+      "line": 955852,
+      "va": 6916859,
+      "text": "  00698AFB: E8 20 02 13 00     call        007C8D20"
+    },
+    {
+      "line": 955858,
+      "va": 6916881,
+      "text": "  00698B11: EB 54              jmp         00698B67"
+    },
+    {
+      "line": 955863,
+      "va": 6916896,
+      "text": "  00698B20: E8 FB 01 13 00     call        007C8D20"
+    },
+    {
+      "line": 955869,
+      "va": 6916918,
+      "text": "  00698B36: EB 2F              jmp         00698B67"
+    },
+    {
+      "line": 955874,
+      "va": 6916933,
+      "text": "  00698B45: E8 D6 01 13 00     call        007C8D20"
+    },
+    {
+      "line": 955880,
+      "va": 6916955,
+      "text": "  00698B5B: EB 0A              jmp         00698B67"
+    },
+    {
+      "line": 955891,
+      "va": 6916997,
+      "text": "  00698B85: E8 86 FE E8 FF     call        00528A10"
+    },
+    {
+      "line": 955902,
+      "va": 6917030,
+      "text": "  00698BA6: E8 85 19 13 00     call        007CA530"
+    },
+    {
+      "line": 955908,
+      "va": 6917055,
+      "text": "  00698BBF: E8 0C EB E8 FF     call        005276D0"
+    },
+    {
+      "line": 955922,
+      "va": 6917112,
+      "text": "  00698BF8: E8 13 FE E8 FF     call        00528A10"
+    },
+    {
+      "line": 955931,
+      "va": 6917140,
+      "text": "  00698C14: E8 17 19 13 00     call        007CA530"
+    },
+    {
+      "line": 955946,
+      "va": 6917194,
+      "text": "  00698C4A: E8 51 CB EC FF     call        005657A0"
+    },
+    {
+      "line": 955952,
+      "va": 6917225,
+      "text": "  00698C69: E8 62 EA E8 FF     call        005276D0"
+    },
+    {
+      "line": 955959,
+      "va": 6917256,
+      "text": "  00698C88: E8 C3 21 DA FF     call        0043AE50"
+    },
+    {
+      "line": 955963,
+      "va": 6917273,
+      "text": "  00698C99: E8 E2 8E D9 FF     call        00431B80"
+    }
+  ],
+  "sync_string_operands": [
+    {
+      "line": 955531,
+      "va": 6915857,
+      "text": "  00698711: 68 50 F0 83 00     push        83F050h"
+    },
+    {
+      "line": 955554,
+      "va": 6915937,
+      "text": "  00698761: 68 50 F0 83 00     push        83F050h"
+    },
+    {
+      "line": 955558,
+      "va": 6915953,
+      "text": "  00698771: 68 50 F0 83 00     push        83F050h"
+    },
+    {
+      "line": 955801,
+      "va": 6916668,
+      "text": "  00698A3C: 68 48 F0 83 00     push        83F048h"
+    },
+    {
+      "line": 955802,
+      "va": 6916673,
+      "text": "  00698A41: 68 40 F0 83 00     push        83F040h"
+    },
+    {
+      "line": 955810,
+      "va": 6916704,
+      "text": "  00698A60: 68 38 F0 83 00     push        83F038h"
+    },
+    {
+      "line": 955812,
+      "va": 6916714,
+      "text": "  00698A6A: 68 40 F0 83 00     push        83F040h"
+    },
+    {
+      "line": 955817,
+      "va": 6916736,
+      "text": "  00698A80: 68 2C F0 83 00     push        83F02Ch"
+    },
+    {
+      "line": 955889,
+      "va": 6916987,
+      "text": "  00698B7B: 68 40 F0 83 00     push        83F040h"
+    },
+    {
+      "line": 955907,
+      "va": 6917050,
+      "text": "  00698BBA: 68 40 F0 83 00     push        83F040h"
+    },
+    {
+      "line": 955919,
+      "va": 6917096,
+      "text": "  00698BE8: 68 40 F0 83 00     push        83F040h"
+    },
+    {
+      "line": 955949,
+      "va": 6917210,
+      "text": "  00698C5A: 68 DC EF 83 00     push        83EFDCh"
+    },
+    {
+      "line": 955950,
+      "va": 6917215,
+      "text": "  00698C5F: 68 40 F0 83 00     push        83F040h"
+    }
+  ],
+  "observations": [
+    "The selected region contains a loop from 0x69873d back to 0x69873d that collects per-entry state before the final report branch.",
+    "At 0x698a2d the code tests byte [0x00a8d5f8] bit 2; the taken branch calls 0x005276d0 and 0x00528a10 with SyncBug-related strings.",
+    "At 0x698c35 the code compares words [0x00b057e0] and [0x00b057e2]; a mismatch reaches 0x005276d0 with PrintCRC and SyncBug strings."
+  ],
+  "limitations": [
+    "This is a bounded textual disassembly extraction, not a provider-confirmed function dossier.",
+    "Global addresses and call targets require symbol/type recovery and runtime correlation before assigning causal meaning."
+  ]
+}

@@ -16,6 +16,7 @@ a = Analysis(
         (str(Path(SPECPATH) / 'image' / 'flag'), 'image/flag'),
         (str(Path(SPECPATH) / 'image' / 'startup_intro.mp4'), 'image'),
         (str(Path(SPECPATH) / 'image' / 'startup_intro.png'), 'image'),
+        (str(Path(SPECPATH) / 'src' / 'startup_credits.txt'), 'src'),
     ] + collect_data_files('imageio_ffmpeg'),
     hiddenimports=[],
     hookspath=[],
