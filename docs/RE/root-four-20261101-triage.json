@@ -1,0 +1,3830 @@
+{
+  "schema": "re-sync-triage-v1",
+  "reports": [
+    {
+      "file": "SYNC0.TXT",
+      "path": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\SYNC0.TXT",
+      "sha256": "a251fb645ace366352a396d7f67517076e1bcc04614ec54b4e6b35e9df350539",
+      "bytes": 712467,
+      "metadata": {
+        "version": "NPatch Special Edition 2.0 #352",
+        "short version": "NPSE 2.0 #352",
+        "release build": "25 by gsmallwoo - 10/30/2001 - 17:31:36",
+        "frames": "55365",
+        "framesendrate": "5",
+        "random number": "1929782873",
+        "my frame": "55365"
+      },
+      "event": {
+        "type": 28,
+        "frame": 55365,
+        "id": 2,
+        "crc": "36ee6ded",
+        "commandcount": 8248,
+        "delay": 15
+      },
+      "warnings": [],
+      "mtime_ns": 1793020835581249400,
+      "offending_crc_lookup": {
+        "status": "version-semantics-unverified",
+        "reported_version": "NPatch Special Edition 2.0 #352",
+        "event_frame": 55365,
+        "delay": 15,
+        "semantics": "Raw type28 fields only; EXE359 event_frame-delay mapping is not applied"
+      }
+    },
+    {
+      "file": "SYNC1.TXT",
+      "path": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\SYNC1.TXT",
+      "sha256": "51dfdadf4ce1cc06acfb0791abdc8a4608c0f8065bc1c6457c93734e48cc0bd2",
+      "bytes": 712469,
+      "metadata": {
+        "version": "NPatch Special Edition 2.0 #352",
+        "short version": "NPSE 2.0 #352",
+        "release build": "25 by gsmallwoo - 10/30/2001 - 17:31:36",
+        "frames": "55365",
+        "framesendrate": "5",
+        "random number": "1929782873",
+        "my frame": "55365"
+      },
+      "event": {
+        "type": 28,
+        "frame": 55365,
+        "id": 2,
+        "crc": "36ee6ded",
+        "commandcount": 8248,
+        "delay": 15
+      },
+      "warnings": [],
+      "mtime_ns": 1793020835359702100,
+      "offending_crc_lookup": {
+        "status": "version-semantics-unverified",
+        "reported_version": "NPatch Special Edition 2.0 #352",
+        "event_frame": 55365,
+        "delay": 15,
+        "semantics": "Raw type28 fields only; EXE359 event_frame-delay mapping is not applied"
+      }
+    },
+    {
+      "file": "SYNC2.TXT",
+      "path": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\SYNC2.TXT",
+      "sha256": "a98550e1e22b2b67dcbe17764189d80741ab841b8f2cddae741b75e62b71cbc1",
+      "bytes": 712466,
+      "metadata": {
+        "version": "NPatch Special Edition 2.0 #352",
+        "short version": "NPSE 2.0 #352",
+        "release build": "25 by gsmallwoo - 10/30/2001 - 17:31:36",
+        "frames": "55365",
+        "framesendrate": "5",
+        "random number": "1929782873",
+        "my frame": "55365"
+      },
+      "event": {
+        "type": 28,
+        "frame": 55365,
+        "id": 0,
+        "crc": "3f7e8d6d",
+        "commandcount": 5039,
+        "delay": 15
+      },
+      "warnings": [],
+      "mtime_ns": 1793020835154502600,
+      "offending_crc_lookup": {
+        "status": "version-semantics-unverified",
+        "reported_version": "NPatch Special Edition 2.0 #352",
+        "event_frame": 55365,
+        "delay": 15,
+        "semantics": "Raw type28 fields only; EXE359 event_frame-delay mapping is not applied"
+      }
+    },
+    {
+      "file": "SYNC3.TXT",
+      "path": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\SYNC3.TXT",
+      "sha256": "b4543cd511cb40bc6361e54126058be871045725f434228f19890cac44b7b846",
+      "bytes": 712469,
+      "metadata": {
+        "version": "NPatch Special Edition 2.0 #352",
+        "short version": "NPSE 2.0 #352",
+        "release build": "25 by gsmallwoo - 10/30/2001 - 17:31:36",
+        "frames": "55365",
+        "framesendrate": "5",
+        "random number": "1929782873",
+        "my frame": "55365"
+      },
+      "event": {
+        "type": 28,
+        "frame": 55365,
+        "id": 2,
+        "crc": "36ee6ded",
+        "commandcount": 8248,
+        "delay": 15
+      },
+      "warnings": [],
+      "mtime_ns": 1793020836325143200,
+      "offending_crc_lookup": {
+        "status": "version-semantics-unverified",
+        "reported_version": "NPatch Special Edition 2.0 #352",
+        "event_frame": 55365,
+        "delay": 15,
+        "semantics": "Raw type28 fields only; EXE359 event_frame-delay mapping is not applied"
+      }
+    }
+  ],
+  "ring": {
+    "common_slots": 256,
+    "missing_slots": {
+      "SYNC0.TXT": [],
+      "SYNC1.TXT": [],
+      "SYNC2.TXT": [],
+      "SYNC3.TXT": []
+    },
+    "same_report_frame": true,
+    "differing_slots": 18,
+    "differences": [
+      {
+        "slot": 52,
+        "candidate_frame": 55348,
+        "groups": [
+          {
+            "value": "a45e1680",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "a02dd3b5",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 53,
+        "candidate_frame": 55349,
+        "groups": [
+          {
+            "value": "04f502a6",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "2d097891",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 54,
+        "candidate_frame": 55350,
+        "groups": [
+          {
+            "value": "3f7e8d6d",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "36ee6ded",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 55,
+        "candidate_frame": 55351,
+        "groups": [
+          {
+            "value": "91000f5d",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "7544fee8",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 56,
+        "candidate_frame": 55352,
+        "groups": [
+          {
+            "value": "61089652",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "0baf4297",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 57,
+        "candidate_frame": 55353,
+        "groups": [
+          {
+            "value": "79e7db78",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "d3290214",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 58,
+        "candidate_frame": 55354,
+        "groups": [
+          {
+            "value": "42814c04",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "cd4963ff",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 59,
+        "candidate_frame": 55355,
+        "groups": [
+          {
+            "value": "260d6d63",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "90162fe6",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 60,
+        "candidate_frame": 55356,
+        "groups": [
+          {
+            "value": "bf550181",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "c5f8ff75",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 61,
+        "candidate_frame": 55357,
+        "groups": [
+          {
+            "value": "461c4cf4",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "6a5bf658",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 62,
+        "candidate_frame": 55358,
+        "groups": [
+          {
+            "value": "c931e419",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "86454f0e",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 63,
+        "candidate_frame": 55359,
+        "groups": [
+          {
+            "value": "296bfe3d",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "52a43958",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 64,
+        "candidate_frame": 55360,
+        "groups": [
+          {
+            "value": "c4fad28c",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "a910c132",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 65,
+        "candidate_frame": 55361,
+        "groups": [
+          {
+            "value": "f800f4d3",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "fb825270",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 66,
+        "candidate_frame": 55362,
+        "groups": [
+          {
+            "value": "a687b786",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "932af18c",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 67,
+        "candidate_frame": 55363,
+        "groups": [
+          {
+            "value": "d8d10182",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "7a5f08b4",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 68,
+        "candidate_frame": 55364,
+        "groups": [
+          {
+            "value": "f5a03723",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "86cb8310",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      },
+      {
+        "slot": 69,
+        "candidate_frame": 55365,
+        "groups": [
+          {
+            "value": "f61513ca",
+            "reports": [
+              "SYNC0.TXT",
+              "SYNC1.TXT",
+              "SYNC3.TXT"
+            ]
+          },
+          {
+            "value": "6f38328d",
+            "reports": [
+              "SYNC2.TXT"
+            ]
+          }
+        ]
+      }
+    ],
+    "chronology_assumption": "Candidate frames assume each slot holds its latest frame <= report frame. Snapshot write timing/initialization is not established by plain SYNC; these are not proven timestamps.",
+    "earliest_retained_difference_is_root_cause": false
+  },
+  "sections": {
+    "Action CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "d86731ca80e9da5c999a4cb4dc92502989cd6f9c256b1e3670bd70bd84b52059",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 2,
+        "SYNC1.TXT": 2,
+        "SYNC2.TXT": 2,
+        "SYNC3.TXT": 2
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Aircraft CRCs": {
+      "different": true,
+      "groups": [
+        {
+          "value": "df86f06857c06cc4a9076b5bcd666c9b9e978b13131d386eddd7798bb6a4a86a",
+          "reports": [
+            "SYNC0.TXT"
+          ]
+        },
+        {
+          "value": "5a8ce2f913dc512d8b964cd572315de9d68b510b1a3abe8da494591d55bd7650",
+          "reports": [
+            "SYNC1.TXT",
+            "SYNC3.TXT"
+          ]
+        },
+        {
+          "value": "9240cf28ebcadfb323351d0119ed30683cc24884e0cb05a024cacedc1883e686",
+          "reports": [
+            "SYNC2.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 88,
+        "SYNC1.TXT": 88,
+        "SYNC2.TXT": 88,
+        "SYNC3.TXT": 88
+      },
+      "ordinal_mismatch_count": 86,
+      "examples": [
+        {
+          "ordinal": 2,
+          "values": {
+            "SYNC0.TXT": "00000      2831dfba",
+            "SYNC1.TXT": "00000      2ea01f45",
+            "SYNC2.TXT": "00000      2ea01f45",
+            "SYNC3.TXT": "00000      2ea01f45"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 9593,
+            "SYNC1.TXT": 9593,
+            "SYNC2.TXT": 9593,
+            "SYNC3.TXT": 9593
+          }
+        },
+        {
+          "ordinal": 3,
+          "values": {
+            "SYNC0.TXT": "00001      1a2ae718",
+            "SYNC1.TXT": "00001      340411e2",
+            "SYNC2.TXT": "00001      340411e2",
+            "SYNC3.TXT": "00001      340411e2"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 9594,
+            "SYNC1.TXT": 9594,
+            "SYNC2.TXT": 9594,
+            "SYNC3.TXT": 9594
+          }
+        },
+        {
+          "ordinal": 4,
+          "values": {
+            "SYNC0.TXT": "00002      6e82b555",
+            "SYNC1.TXT": "00002      283cb608",
+            "SYNC2.TXT": "00002      283cb608",
+            "SYNC3.TXT": "00002      283cb608"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 9595,
+            "SYNC1.TXT": 9595,
+            "SYNC2.TXT": 9595,
+            "SYNC3.TXT": 9595
+          }
+        },
+        {
+          "ordinal": 5,
+          "values": {
+            "SYNC0.TXT": "00003      133d0b7e",
+            "SYNC1.TXT": "00003      41a7b976",
+            "SYNC2.TXT": "00003      41a7b976",
+            "SYNC3.TXT": "00003      41a7b976"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 9596,
+            "SYNC1.TXT": 9596,
+            "SYNC2.TXT": 9596,
+            "SYNC3.TXT": 9596
+          }
+        },
+        {
+          "ordinal": 6,
+          "values": {
+            "SYNC0.TXT": "00004      c085ce35",
+            "SYNC1.TXT": "00004      498aff67",
+            "SYNC2.TXT": "00004      498aff67",
+            "SYNC3.TXT": "00004      498aff67"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 9597,
+            "SYNC1.TXT": 9597,
+            "SYNC2.TXT": 9597,
+            "SYNC3.TXT": 9597
+          }
+        },
+        {
+          "ordinal": 7,
+          "values": {
+            "SYNC0.TXT": "00005      5a51b3ee",
+            "SYNC1.TXT": "00005      96c77692",
+            "SYNC2.TXT": "00005      96c77692",
+            "SYNC3.TXT": "00005      96c77692"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 9598,
+            "SYNC1.TXT": 9598,
+            "SYNC2.TXT": 9598,
+            "SYNC3.TXT": 9598
+          }
+        }
+      ]
+    },
+    "Aircraft Type CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "79133b92ec1f7030817c09c95220643f48f24c59a85236a02116419354e41639",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 86,
+        "SYNC1.TXT": 86,
+        "SYNC2.TXT": 86,
+        "SYNC3.TXT": 86
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Anim CRCs": {
+      "different": true,
+      "groups": [
+        {
+          "value": "e5194dbbcdfd3f8782e890390e1ff5269b6ba0f13f2de257d83c639f1e7f0e91",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC3.TXT"
+          ]
+        },
+        {
+          "value": "163cb4b4dc726bb2267ba54c0c0f1c25f5ff76471a02cc56222178408dc57702",
+          "reports": [
+            "SYNC2.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 463,
+        "SYNC1.TXT": 463,
+        "SYNC2.TXT": 463,
+        "SYNC3.TXT": 463
+      },
+      "ordinal_mismatch_count": 18,
+      "examples": [
+        {
+          "ordinal": 445,
+          "values": {
+            "SYNC0.TXT": "00443      19e8af7b",
+            "SYNC1.TXT": "00443      19e8af7b",
+            "SYNC2.TXT": "00443      046cbd63",
+            "SYNC3.TXT": "00443      19e8af7b"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 10128,
+            "SYNC1.TXT": 10128,
+            "SYNC2.TXT": 10128,
+            "SYNC3.TXT": 10128
+          }
+        },
+        {
+          "ordinal": 446,
+          "values": {
+            "SYNC0.TXT": "00444      07516637",
+            "SYNC1.TXT": "00444      07516637",
+            "SYNC2.TXT": "00444      f6884137",
+            "SYNC3.TXT": "00444      07516637"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 10129,
+            "SYNC1.TXT": 10129,
+            "SYNC2.TXT": 10129,
+            "SYNC3.TXT": 10129
+          }
+        },
+        {
+          "ordinal": 447,
+          "values": {
+            "SYNC0.TXT": "00445      25705940",
+            "SYNC1.TXT": "00445      25705940",
+            "SYNC2.TXT": "00445      6ac93673",
+            "SYNC3.TXT": "00445      25705940"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 10130,
+            "SYNC1.TXT": 10130,
+            "SYNC2.TXT": 10130,
+            "SYNC3.TXT": 10130
+          }
+        },
+        {
+          "ordinal": 448,
+          "values": {
+            "SYNC0.TXT": "00446      355506b8",
+            "SYNC1.TXT": "00446      355506b8",
+            "SYNC2.TXT": "00446      b36765ee",
+            "SYNC3.TXT": "00446      355506b8"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 10131,
+            "SYNC1.TXT": 10131,
+            "SYNC2.TXT": 10131,
+            "SYNC3.TXT": 10131
+          }
+        },
+        {
+          "ordinal": 449,
+          "values": {
+            "SYNC0.TXT": "00447      3eb44a1d",
+            "SYNC1.TXT": "00447      3eb44a1d",
+            "SYNC2.TXT": "00447      b6924fc1",
+            "SYNC3.TXT": "00447      3eb44a1d"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 10132,
+            "SYNC1.TXT": 10132,
+            "SYNC2.TXT": 10132,
+            "SYNC3.TXT": 10132
+          }
+        },
+        {
+          "ordinal": 450,
+          "values": {
+            "SYNC0.TXT": "00448      eeb3e9c1",
+            "SYNC1.TXT": "00448      eeb3e9c1",
+            "SYNC2.TXT": "00448      f958dc8d",
+            "SYNC3.TXT": "00448      eeb3e9c1"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 10133,
+            "SYNC1.TXT": 10133,
+            "SYNC2.TXT": 10133,
+            "SYNC3.TXT": 10133
+          }
+        }
+      ]
+    },
+    "Anim Type CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "666e306190e412989ab63c70adec135f8adadfb12f6efc1f8f0df25de85d0220",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 1946,
+        "SYNC1.TXT": 1946,
+        "SYNC2.TXT": 1946,
+        "SYNC3.TXT": 1946
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Building CRCs": {
+      "different": true,
+      "groups": [
+        {
+          "value": "d12a5fb97f38dc07707d79fcac37835cd75f3098e8b32fbcefeddcb9b083c30c",
+          "reports": [
+            "SYNC0.TXT"
+          ]
+        },
+        {
+          "value": "7a98ec4cd1747cd1ef3026c60cd1c74407de449d6eff17f0667a0f71a3915ab5",
+          "reports": [
+            "SYNC1.TXT"
+          ]
+        },
+        {
+          "value": "78316109bfcb7f5f779e412061e8619256e2adc1bde98593b6ce22207dcf60f3",
+          "reports": [
+            "SYNC2.TXT"
+          ]
+        },
+        {
+          "value": "6a07d46ce4f14f616ee5a0197e8f7a8b983e05ea5644d0eef21b6bb39d4ab78e",
+          "reports": [
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 381,
+        "SYNC1.TXT": 381,
+        "SYNC2.TXT": 381,
+        "SYNC3.TXT": 381
+      },
+      "ordinal_mismatch_count": 348,
+      "examples": [
+        {
+          "ordinal": 33,
+          "values": {
+            "SYNC0.TXT": "00031      14fc92ea",
+            "SYNC1.TXT": "00031      14fc92ea",
+            "SYNC2.TXT": "00031      14fc92ea",
+            "SYNC3.TXT": "00031      a67929f4"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 9149,
+            "SYNC1.TXT": 9149,
+            "SYNC2.TXT": 9149,
+            "SYNC3.TXT": 9149
+          }
+        },
+        {
+          "ordinal": 34,
+          "values": {
+            "SYNC0.TXT": "00032      6dd30cb7",
+            "SYNC1.TXT": "00032      6dd30cb7",
+            "SYNC2.TXT": "00032      6dd30cb7",
+            "SYNC3.TXT": "00032      bb385ac0"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 9150,
+            "SYNC1.TXT": 9150,
+            "SYNC2.TXT": 9150,
+            "SYNC3.TXT": 9150
+          }
+        },
+        {
+          "ordinal": 35,
+          "values": {
+            "SYNC0.TXT": "00033      2a6ef9df",
+            "SYNC1.TXT": "00033      429a847d",
+            "SYNC2.TXT": "00033      2a6ef9df",
+            "SYNC3.TXT": "00033      e389fd04"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 9151,
+            "SYNC1.TXT": 9151,
+            "SYNC2.TXT": 9151,
+            "SYNC3.TXT": 9151
+          }
+        },
+        {
+          "ordinal": 36,
+          "values": {
+            "SYNC0.TXT": "00034      38fd1061",
+            "SYNC1.TXT": "00034      da8bdd7a",
+            "SYNC2.TXT": "00034      38fd1061",
+            "SYNC3.TXT": "00034      2cf60891"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 9152,
+            "SYNC1.TXT": 9152,
+            "SYNC2.TXT": 9152,
+            "SYNC3.TXT": 9152
+          }
+        },
+        {
+          "ordinal": 37,
+          "values": {
+            "SYNC0.TXT": "00035      60e58eef",
+            "SYNC1.TXT": "00035      05449fc5",
+            "SYNC2.TXT": "00035      60e58eef",
+            "SYNC3.TXT": "00035      3fdedd29"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 9153,
+            "SYNC1.TXT": 9153,
+            "SYNC2.TXT": 9153,
+            "SYNC3.TXT": 9153
+          }
+        },
+        {
+          "ordinal": 38,
+          "values": {
+            "SYNC0.TXT": "00036      141c85fa",
+            "SYNC1.TXT": "00036      500dbe74",
+            "SYNC2.TXT": "00036      141c85fa",
+            "SYNC3.TXT": "00036      4568333d"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 9154,
+            "SYNC1.TXT": 9154,
+            "SYNC2.TXT": 9154,
+            "SYNC3.TXT": 9154
+          }
+        }
+      ]
+    },
+    "Building Light CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "65af8c0cb1b25e1f0e261f1aabc103ec4196183d9a4df23f2e29bccbba85676a",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 9,
+        "SYNC1.TXT": 9,
+        "SYNC2.TXT": 9,
+        "SYNC3.TXT": 9
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "BuildingType CRCs": {
+      "different": true,
+      "groups": [
+        {
+          "value": "d4c1f31c010f9eab68935d82ce798ac9bc46ed5e211743cc6b2f6beb8feccb1e",
+          "reports": [
+            "SYNC0.TXT"
+          ]
+        },
+        {
+          "value": "a2ecbdac269cb5b3818442051648afead62bd63a4dba236fef661851038ab5bf",
+          "reports": [
+            "SYNC1.TXT"
+          ]
+        },
+        {
+          "value": "8954eced4c06827b25f6f63bcaf2b506ed9b580c4590620139a2b310c86b13c8",
+          "reports": [
+            "SYNC2.TXT"
+          ]
+        },
+        {
+          "value": "cd6fcd0c5778c1f385d00a8432880ce2482f8642244b10748cd0d56080394ed7",
+          "reports": [
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 1484,
+        "SYNC1.TXT": 1484,
+        "SYNC2.TXT": 1484,
+        "SYNC3.TXT": 1484
+      },
+      "ordinal_mismatch_count": 1482,
+      "examples": [
+        {
+          "ordinal": 2,
+          "values": {
+            "SYNC0.TXT": "00000      55e073aa",
+            "SYNC1.TXT": "00000      888e0d6b",
+            "SYNC2.TXT": "00000      88086860",
+            "SYNC3.TXT": "00000      17e69aba"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 7630,
+            "SYNC1.TXT": 7630,
+            "SYNC2.TXT": 7630,
+            "SYNC3.TXT": 7630
+          }
+        },
+        {
+          "ordinal": 3,
+          "values": {
+            "SYNC0.TXT": "00001      8d8c811f",
+            "SYNC1.TXT": "00001      f5438b6b",
+            "SYNC2.TXT": "00001      f61ae96a",
+            "SYNC3.TXT": "00001      d29a9dbf"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 7631,
+            "SYNC1.TXT": 7631,
+            "SYNC2.TXT": 7631,
+            "SYNC3.TXT": 7631
+          }
+        },
+        {
+          "ordinal": 4,
+          "values": {
+            "SYNC0.TXT": "00002      9ed35914",
+            "SYNC1.TXT": "00002      0cd9bdba",
+            "SYNC2.TXT": "00002      94519a3d",
+            "SYNC3.TXT": "00002      2bbf4b2e"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 7632,
+            "SYNC1.TXT": 7632,
+            "SYNC2.TXT": 7632,
+            "SYNC3.TXT": 7632
+          }
+        },
+        {
+          "ordinal": 5,
+          "values": {
+            "SYNC0.TXT": "00003      6459241f",
+            "SYNC1.TXT": "00003      4db801fa",
+            "SYNC2.TXT": "00003      5abd9d87",
+            "SYNC3.TXT": "00003      58c3cadd"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 7633,
+            "SYNC1.TXT": 7633,
+            "SYNC2.TXT": 7633,
+            "SYNC3.TXT": 7633
+          }
+        },
+        {
+          "ordinal": 6,
+          "values": {
+            "SYNC0.TXT": "00004      8e3d4339",
+            "SYNC1.TXT": "00004      485c618d",
+            "SYNC2.TXT": "00004      75e2b68a",
+            "SYNC3.TXT": "00004      c3f4c384"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 7634,
+            "SYNC1.TXT": 7634,
+            "SYNC2.TXT": 7634,
+            "SYNC3.TXT": 7634
+          }
+        },
+        {
+          "ordinal": 7,
+          "values": {
+            "SYNC0.TXT": "00005      33996597",
+            "SYNC1.TXT": "00005      fa5b52bb",
+            "SYNC2.TXT": "00005      b3400c24",
+            "SYNC3.TXT": "00005      4cb81032"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 7635,
+            "SYNC1.TXT": 7635,
+            "SYNC2.TXT": 7635,
+            "SYNC3.TXT": 7635
+          }
+        }
+      ]
+    },
+    "Bullet CRCs": {
+      "different": true,
+      "groups": [
+        {
+          "value": "e02631b8f2a507eba898fd5ae01934b957937d2e098d5258bc3b9db7f55e9e82",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC3.TXT"
+          ]
+        },
+        {
+          "value": "021850d5aed27cb3773fc07191fd29ea38b2443e73df19b5f1fc81cf878feddd",
+          "reports": [
+            "SYNC2.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 42,
+        "SYNC1.TXT": 42,
+        "SYNC2.TXT": 42,
+        "SYNC3.TXT": 42
+      },
+      "ordinal_mismatch_count": 3,
+      "examples": [
+        {
+          "ordinal": 39,
+          "values": {
+            "SYNC0.TXT": "00037      18a60630",
+            "SYNC1.TXT": "00037      18a60630",
+            "SYNC2.TXT": "00037      7c9bf446",
+            "SYNC3.TXT": "00037      18a60630"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 20417,
+            "SYNC1.TXT": 20417,
+            "SYNC2.TXT": 20417,
+            "SYNC3.TXT": 20417
+          }
+        },
+        {
+          "ordinal": 40,
+          "values": {
+            "SYNC0.TXT": "00038      01b6982a",
+            "SYNC1.TXT": "00038      01b6982a",
+            "SYNC2.TXT": "00038      82e61a6d",
+            "SYNC3.TXT": "00038      01b6982a"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 20418,
+            "SYNC1.TXT": 20418,
+            "SYNC2.TXT": 20418,
+            "SYNC3.TXT": 20418
+          }
+        },
+        {
+          "ordinal": 41,
+          "values": {
+            "SYNC0.TXT": "00039      1a880b91",
+            "SYNC1.TXT": "00039      1a880b91",
+            "SYNC2.TXT": "00039      3123cd79",
+            "SYNC3.TXT": "00039      1a880b91"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 20419,
+            "SYNC1.TXT": 20419,
+            "SYNC2.TXT": 20419,
+            "SYNC3.TXT": 20419
+          }
+        }
+      ]
+    },
+    "Bullet Type's": {
+      "different": false,
+      "groups": [
+        {
+          "value": "470f391152762f91dcd775f02c04196d0c4ca2c679ab2e0d8b0e22e476798dd0",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 329,
+        "SYNC1.TXT": 329,
+        "SYNC2.TXT": 329,
+        "SYNC3.TXT": 329
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Em Pulse CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "d86731ca80e9da5c999a4cb4dc92502989cd6f9c256b1e3670bd70bd84b52059",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 2,
+        "SYNC1.TXT": 2,
+        "SYNC2.TXT": 2,
+        "SYNC3.TXT": 2
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Event CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "d86731ca80e9da5c999a4cb4dc92502989cd6f9c256b1e3670bd70bd84b52059",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 2,
+        "SYNC1.TXT": 2,
+        "SYNC2.TXT": 2,
+        "SYNC3.TXT": 2
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Factory CRCs": {
+      "different": true,
+      "groups": [
+        {
+          "value": "8d2cee61d43a9864a209727cf539bc46f5de94cca0aff91ceca0f4ffe6064efe",
+          "reports": [
+            "SYNC0.TXT"
+          ]
+        },
+        {
+          "value": "df9f577e35ecf1e1246a444f21d98bad3188335498963a0083e215720f1f92e8",
+          "reports": [
+            "SYNC1.TXT"
+          ]
+        },
+        {
+          "value": "12bb0d5f61ba61cdfe55a5cccb4943697d6b6faf0e7a7ef810c0488cf919df81",
+          "reports": [
+            "SYNC2.TXT"
+          ]
+        },
+        {
+          "value": "743bf10ec47de6b4d5e0ef61bf7e5df3c9f51843e091f396cecf069e9e0988ad",
+          "reports": [
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 25,
+        "SYNC1.TXT": 25,
+        "SYNC2.TXT": 25,
+        "SYNC3.TXT": 25
+      },
+      "ordinal_mismatch_count": 23,
+      "examples": [
+        {
+          "ordinal": 2,
+          "values": {
+            "SYNC0.TXT": "00000      675deffa",
+            "SYNC1.TXT": "00000      880f591b",
+            "SYNC2.TXT": "00000      880f591b",
+            "SYNC3.TXT": "00000      880f591b"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 17281,
+            "SYNC1.TXT": 17281,
+            "SYNC2.TXT": 17281,
+            "SYNC3.TXT": 17281
+          }
+        },
+        {
+          "ordinal": 3,
+          "values": {
+            "SYNC0.TXT": "00001      b909c607",
+            "SYNC1.TXT": "00001      c6c05d94",
+            "SYNC2.TXT": "00001      1122ddcc",
+            "SYNC3.TXT": "00001      c6c05d94"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 17282,
+            "SYNC1.TXT": 17282,
+            "SYNC2.TXT": 17282,
+            "SYNC3.TXT": 17282
+          }
+        },
+        {
+          "ordinal": 4,
+          "values": {
+            "SYNC0.TXT": "00002      83aca6b0",
+            "SYNC1.TXT": "00002      01847cad",
+            "SYNC2.TXT": "00002      0d9a4c8e",
+            "SYNC3.TXT": "00002      64e347eb"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 17283,
+            "SYNC1.TXT": 17283,
+            "SYNC2.TXT": 17283,
+            "SYNC3.TXT": 17283
+          }
+        },
+        {
+          "ordinal": 5,
+          "values": {
+            "SYNC0.TXT": "00003      e5cd16c2",
+            "SYNC1.TXT": "00003      f14e9fcd",
+            "SYNC2.TXT": "00003      af7b3712",
+            "SYNC3.TXT": "00003      5325f08f"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 17284,
+            "SYNC1.TXT": 17284,
+            "SYNC2.TXT": 17284,
+            "SYNC3.TXT": 17284
+          }
+        },
+        {
+          "ordinal": 6,
+          "values": {
+            "SYNC0.TXT": "00004      d1c1a7b0",
+            "SYNC1.TXT": "00004      8d02cd33",
+            "SYNC2.TXT": "00004      75fab729",
+            "SYNC3.TXT": "00004      809fb6eb"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 17285,
+            "SYNC1.TXT": 17285,
+            "SYNC2.TXT": 17285,
+            "SYNC3.TXT": 17285
+          }
+        },
+        {
+          "ordinal": 7,
+          "values": {
+            "SYNC0.TXT": "00005      cb05c846",
+            "SYNC1.TXT": "00005      42317b51",
+            "SYNC2.TXT": "00005      3c8a37af",
+            "SYNC3.TXT": "00005      c062e1c2"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 17286,
+            "SYNC1.TXT": 17286,
+            "SYNC2.TXT": 17286,
+            "SYNC3.TXT": 17286
+          }
+        }
+      ]
+    },
+    "House CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "d4672d347aff8c55b3c6192312021d750432d6d52a452e71d319a05a7168a512",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 12,
+        "SYNC1.TXT": 12,
+        "SYNC2.TXT": 12,
+        "SYNC3.TXT": 12
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "House Type CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "6c958c77dd275e43a65ebe89509e55fc391910af17378012188a5832ea1fe50a",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 37,
+        "SYNC1.TXT": 37,
+        "SYNC2.TXT": 37,
+        "SYNC3.TXT": 37
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Infantry CRCs": {
+      "different": true,
+      "groups": [
+        {
+          "value": "c5c9ebf6d6f80ef01d70b5ffbba6900d52c247e4399cf155054a471aa8f9146f",
+          "reports": [
+            "SYNC0.TXT"
+          ]
+        },
+        {
+          "value": "d1b5bc1562a6ad16ae44ba620e1571e7983e59caab4775a8fef42e725db33883",
+          "reports": [
+            "SYNC1.TXT"
+          ]
+        },
+        {
+          "value": "ed01eaf61468dd5b8978ee08fd6d4a12e4a9512b0022ddd284dc92a71198fbfd",
+          "reports": [
+            "SYNC2.TXT"
+          ]
+        },
+        {
+          "value": "7e3fa7d946ede9e1cbc0017bc56aefeac36fe78e204f850c1770bb99b2214719",
+          "reports": [
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 913,
+        "SYNC1.TXT": 913,
+        "SYNC2.TXT": 913,
+        "SYNC3.TXT": 913
+      },
+      "ordinal_mismatch_count": 653,
+      "examples": [
+        {
+          "ordinal": 260,
+          "values": {
+            "SYNC0.TXT": "00258      9a0033eb",
+            "SYNC1.TXT": "00258      1ebf7fe1",
+            "SYNC2.TXT": "00258      1ebf7fe1",
+            "SYNC3.TXT": "00258      1ebf7fe1"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6971,
+            "SYNC1.TXT": 6971,
+            "SYNC2.TXT": 6971,
+            "SYNC3.TXT": 6971
+          }
+        },
+        {
+          "ordinal": 261,
+          "values": {
+            "SYNC0.TXT": "00259      c7f9c780",
+            "SYNC1.TXT": "00259      f95039be",
+            "SYNC2.TXT": "00259      f95039be",
+            "SYNC3.TXT": "00259      f95039be"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6972,
+            "SYNC1.TXT": 6972,
+            "SYNC2.TXT": 6972,
+            "SYNC3.TXT": 6972
+          }
+        },
+        {
+          "ordinal": 262,
+          "values": {
+            "SYNC0.TXT": "00260      bd7478c0",
+            "SYNC1.TXT": "00260      aef67179",
+            "SYNC2.TXT": "00260      aef67179",
+            "SYNC3.TXT": "00260      aef67179"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6973,
+            "SYNC1.TXT": 6973,
+            "SYNC2.TXT": 6973,
+            "SYNC3.TXT": 6973
+          }
+        },
+        {
+          "ordinal": 263,
+          "values": {
+            "SYNC0.TXT": "00261      5c324b33",
+            "SYNC1.TXT": "00261      506f7d29",
+            "SYNC2.TXT": "00261      d5ea1ca7",
+            "SYNC3.TXT": "00261      506f7d29"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6974,
+            "SYNC1.TXT": 6974,
+            "SYNC2.TXT": 6974,
+            "SYNC3.TXT": 6974
+          }
+        },
+        {
+          "ordinal": 264,
+          "values": {
+            "SYNC0.TXT": "00262      fab765d0",
+            "SYNC1.TXT": "00262      7cc87d6e",
+            "SYNC2.TXT": "00262      670887a1",
+            "SYNC3.TXT": "00262      7cc87d6e"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6975,
+            "SYNC1.TXT": 6975,
+            "SYNC2.TXT": 6975,
+            "SYNC3.TXT": 6975
+          }
+        },
+        {
+          "ordinal": 265,
+          "values": {
+            "SYNC0.TXT": "00263      dac8cacc",
+            "SYNC1.TXT": "00263      50abe0eb",
+            "SYNC2.TXT": "00263      394ea3be",
+            "SYNC3.TXT": "00263      50abe0eb"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6976,
+            "SYNC1.TXT": 6976,
+            "SYNC2.TXT": 6976,
+            "SYNC3.TXT": 6976
+          }
+        }
+      ]
+    },
+    "Infantry Type CRCs": {
+      "different": true,
+      "groups": [
+        {
+          "value": "a5a25546540a803c78af2a12080005cd50cb2c2514ec793733d977003bf6534d",
+          "reports": [
+            "SYNC0.TXT"
+          ]
+        },
+        {
+          "value": "8c935a0bf56119d127e46d006e3fe79de0919e234822fb7c5ba49e9670e41af5",
+          "reports": [
+            "SYNC1.TXT"
+          ]
+        },
+        {
+          "value": "f241868e4350f88291e7b90eba3176f8b39fb7b641d2af8b9057049cbe0c8714",
+          "reports": [
+            "SYNC2.TXT"
+          ]
+        },
+        {
+          "value": "7ec43ad0ea12bedea7f22ac1e94877e0942ad2d79344c6e7dfa7729279ade979",
+          "reports": [
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 284,
+        "SYNC1.TXT": 284,
+        "SYNC2.TXT": 284,
+        "SYNC3.TXT": 284
+      },
+      "ordinal_mismatch_count": 282,
+      "examples": [
+        {
+          "ordinal": 2,
+          "values": {
+            "SYNC0.TXT": "00000      f4b573d0",
+            "SYNC1.TXT": "00000      2f4de5e7",
+            "SYNC2.TXT": "00000      e2dd264e",
+            "SYNC3.TXT": "00000      c6c29849"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6425,
+            "SYNC1.TXT": 6425,
+            "SYNC2.TXT": 6425,
+            "SYNC3.TXT": 6425
+          }
+        },
+        {
+          "ordinal": 3,
+          "values": {
+            "SYNC0.TXT": "00001      5bb29ab6",
+            "SYNC1.TXT": "00001      995720aa",
+            "SYNC2.TXT": "00001      125dc736",
+            "SYNC3.TXT": "00001      00ddd83b"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6426,
+            "SYNC1.TXT": 6426,
+            "SYNC2.TXT": 6426,
+            "SYNC3.TXT": 6426
+          }
+        },
+        {
+          "ordinal": 4,
+          "values": {
+            "SYNC0.TXT": "00002      8d03f668",
+            "SYNC1.TXT": "00002      fb69ef7c",
+            "SYNC2.TXT": "00002      b0f35cb9",
+            "SYNC3.TXT": "00002      b4929bc0"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6427,
+            "SYNC1.TXT": 6427,
+            "SYNC2.TXT": 6427,
+            "SYNC3.TXT": 6427
+          }
+        },
+        {
+          "ordinal": 5,
+          "values": {
+            "SYNC0.TXT": "00003      964c9504",
+            "SYNC1.TXT": "00003      77034f95",
+            "SYNC2.TXT": "00003      e36cdcb1",
+            "SYNC3.TXT": "00003      ca8c5bb1"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6428,
+            "SYNC1.TXT": 6428,
+            "SYNC2.TXT": 6428,
+            "SYNC3.TXT": 6428
+          }
+        },
+        {
+          "ordinal": 6,
+          "values": {
+            "SYNC0.TXT": "00004      b5656e60",
+            "SYNC1.TXT": "00004      29d71a56",
+            "SYNC2.TXT": "00004      1007b7e7",
+            "SYNC3.TXT": "00004      6e0bcd48"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6429,
+            "SYNC1.TXT": 6429,
+            "SYNC2.TXT": 6429,
+            "SYNC3.TXT": 6429
+          }
+        },
+        {
+          "ordinal": 7,
+          "values": {
+            "SYNC0.TXT": "00005      18603f61",
+            "SYNC1.TXT": "00005      8aa515a9",
+            "SYNC2.TXT": "00005      72b0f4b3",
+            "SYNC3.TXT": "00005      6a243e40"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6430,
+            "SYNC1.TXT": 6430,
+            "SYNC2.TXT": 6430,
+            "SYNC3.TXT": 6430
+          }
+        }
+      ]
+    },
+    "Light Source CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "6c1853c7cf0e5ce4d0bdbfbf63e240637fd1977de1bd88d79c2edfd960c97ce0",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 4,
+        "SYNC1.TXT": 4,
+        "SYNC2.TXT": 4,
+        "SYNC3.TXT": 4
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Overlay Type CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "4b7c94ebf3df91965bda654002c6aebfb2f5c4bce504756646d618227f66b9b8",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 260,
+        "SYNC1.TXT": 260,
+        "SYNC2.TXT": 260,
+        "SYNC3.TXT": 260
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Particle CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "02b1df0c2be7820455af6fc55e00648c8f59a7158a153d64096da1741a1139e1",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 118,
+        "SYNC1.TXT": 118,
+        "SYNC2.TXT": 118,
+        "SYNC3.TXT": 118
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Particle System CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "bd5220f0f14c94308fd4daa64facaca60808b04d51a3351499a36e5c581546ed",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 30,
+        "SYNC1.TXT": 30,
+        "SYNC2.TXT": 30,
+        "SYNC3.TXT": 30
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Particle System Type CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "3c0e3bdaae7abc25151b0507706f6efd398a6dc33470956348d0d9eeffa46045",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 37,
+        "SYNC1.TXT": 37,
+        "SYNC2.TXT": 37,
+        "SYNC3.TXT": 37
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Particle Type CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "2001a336ca8634c49fedee2a892c882d73d5be132e1ab37539c6d7c84d87a1e3",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 51,
+        "SYNC1.TXT": 51,
+        "SYNC2.TXT": 51,
+        "SYNC3.TXT": 51
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Script CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "759ad618f71e67963f19f61fd58b90cf72292f7b8080cf48a96c66deea584670",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 2081,
+        "SYNC1.TXT": 2081,
+        "SYNC2.TXT": 2081,
+        "SYNC3.TXT": 2081
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Script Type CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "e74572bb841c644c92b44579d9b522111c7eb6eedd8634556081e8b89b5ccdc3",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 414,
+        "SYNC1.TXT": 414,
+        "SYNC2.TXT": 414,
+        "SYNC3.TXT": 414
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Sides CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "f89ea6e1fb55c2e4ac5896d0747b932bfbec5445dc4c5bb5bbc5f487ba8bd83b",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 7,
+        "SYNC1.TXT": 7,
+        "SYNC2.TXT": 7,
+        "SYNC3.TXT": 7
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Smudge Type CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "fad0325a01014f3e958a430b5998ee35e97161a9d3f5aca99d2cbfc03b6144e9",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 48,
+        "SYNC1.TXT": 48,
+        "SYNC2.TXT": 48,
+        "SYNC3.TXT": 48
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Tag CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "d86731ca80e9da5c999a4cb4dc92502989cd6f9c256b1e3670bd70bd84b52059",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 2,
+        "SYNC1.TXT": 2,
+        "SYNC2.TXT": 2,
+        "SYNC3.TXT": 2
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Tag Type CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "d86731ca80e9da5c999a4cb4dc92502989cd6f9c256b1e3670bd70bd84b52059",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 2,
+        "SYNC1.TXT": 2,
+        "SYNC2.TXT": 2,
+        "SYNC3.TXT": 2
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Task Force CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "24b8b7389abf32531d2e4bd62faf2e47e6e847b04c67adf1baa08ff03b1e5aca",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 929,
+        "SYNC1.TXT": 929,
+        "SYNC2.TXT": 929,
+        "SYNC3.TXT": 929
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Team CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "1b339572606c881cb99308830757a4ad29a657d84d9e96189eec6db98fab1ca4",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 61,
+        "SYNC1.TXT": 61,
+        "SYNC2.TXT": 61,
+        "SYNC3.TXT": 61
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Team Type CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "4511d08cb2f22a8715149fd7af8d0e03abb8db28251402aba59933af428c9398",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 1638,
+        "SYNC1.TXT": 1638,
+        "SYNC2.TXT": 1638,
+        "SYNC3.TXT": 1638
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Tiberium CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "223243f139189730be7561e20fed824cacd0cb63c9368ba64b5f98326556f928",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 6,
+        "SYNC1.TXT": 6,
+        "SYNC2.TXT": 6,
+        "SYNC3.TXT": 6
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Trigger CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "d86731ca80e9da5c999a4cb4dc92502989cd6f9c256b1e3670bd70bd84b52059",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 2,
+        "SYNC1.TXT": 2,
+        "SYNC2.TXT": 2,
+        "SYNC3.TXT": 2
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Trigger Type CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "d86731ca80e9da5c999a4cb4dc92502989cd6f9c256b1e3670bd70bd84b52059",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 2,
+        "SYNC1.TXT": 2,
+        "SYNC2.TXT": 2,
+        "SYNC3.TXT": 2
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Tube CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "d86731ca80e9da5c999a4cb4dc92502989cd6f9c256b1e3670bd70bd84b52059",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 2,
+        "SYNC1.TXT": 2,
+        "SYNC2.TXT": 2,
+        "SYNC3.TXT": 2
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Unit CRCs": {
+      "different": true,
+      "groups": [
+        {
+          "value": "4bbcc385333336109e23bd8258c107760b7dfac461cdad21531aba0d4ffd2d98",
+          "reports": [
+            "SYNC0.TXT"
+          ]
+        },
+        {
+          "value": "4c490981a9dd7cb269bb946d7a4e09b652daee01d79e7e67c446b927c80bb0da",
+          "reports": [
+            "SYNC1.TXT"
+          ]
+        },
+        {
+          "value": "7bca8d25c459b8f60e22f2bfec76ccacb8e1a4aa7e5164709dee5d88929e6c0a",
+          "reports": [
+            "SYNC2.TXT"
+          ]
+        },
+        {
+          "value": "e953e38392165ba1b9f8c0337dc47d9711944902fcc3377411e1b3f2ede0c5c0",
+          "reports": [
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 293,
+        "SYNC1.TXT": 293,
+        "SYNC2.TXT": 293,
+        "SYNC3.TXT": 293
+      },
+      "ordinal_mismatch_count": 286,
+      "examples": [
+        {
+          "ordinal": 7,
+          "values": {
+            "SYNC0.TXT": "00005      d6653d3d",
+            "SYNC1.TXT": "00005      74e896a7",
+            "SYNC2.TXT": "00005      d6653d3d",
+            "SYNC3.TXT": "00005      d6653d3d"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6133,
+            "SYNC1.TXT": 6133,
+            "SYNC2.TXT": 6133,
+            "SYNC3.TXT": 6133
+          }
+        },
+        {
+          "ordinal": 8,
+          "values": {
+            "SYNC0.TXT": "00006      436efece",
+            "SYNC1.TXT": "00006      1481de69",
+            "SYNC2.TXT": "00006      436efece",
+            "SYNC3.TXT": "00006      436efece"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6134,
+            "SYNC1.TXT": 6134,
+            "SYNC2.TXT": 6134,
+            "SYNC3.TXT": 6134
+          }
+        },
+        {
+          "ordinal": 9,
+          "values": {
+            "SYNC0.TXT": "00007      9864fa68",
+            "SYNC1.TXT": "00007      f1325f0f",
+            "SYNC2.TXT": "00007      9864fa68",
+            "SYNC3.TXT": "00007      9864fa68"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6135,
+            "SYNC1.TXT": 6135,
+            "SYNC2.TXT": 6135,
+            "SYNC3.TXT": 6135
+          }
+        },
+        {
+          "ordinal": 10,
+          "values": {
+            "SYNC0.TXT": "00008      851416ca",
+            "SYNC1.TXT": "00008      e62b9e4e",
+            "SYNC2.TXT": "00008      851416ca",
+            "SYNC3.TXT": "00008      851416ca"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6136,
+            "SYNC1.TXT": 6136,
+            "SYNC2.TXT": 6136,
+            "SYNC3.TXT": 6136
+          }
+        },
+        {
+          "ordinal": 11,
+          "values": {
+            "SYNC0.TXT": "00009      28fca03b",
+            "SYNC1.TXT": "00009      1283ea83",
+            "SYNC2.TXT": "00009      28fca03b",
+            "SYNC3.TXT": "00009      28fca03b"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6137,
+            "SYNC1.TXT": 6137,
+            "SYNC2.TXT": 6137,
+            "SYNC3.TXT": 6137
+          }
+        },
+        {
+          "ordinal": 12,
+          "values": {
+            "SYNC0.TXT": "00010      d84b8230",
+            "SYNC1.TXT": "00010      994ee6e6",
+            "SYNC2.TXT": "00010      d84b8230",
+            "SYNC3.TXT": "00010      d84b8230"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 6138,
+            "SYNC1.TXT": 6138,
+            "SYNC2.TXT": 6138,
+            "SYNC3.TXT": 6138
+          }
+        }
+      ]
+    },
+    "Unit Type CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "cf3ce255e53dca8ef05d8cd42aec3f88f589bc4982c9e481d4116e4656c8e7d1",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 733,
+        "SYNC1.TXT": 733,
+        "SYNC2.TXT": 733,
+        "SYNC3.TXT": 733
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Voxel Anim CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "59f7db384393274951d089217df0133db8d18e71d3da8bf85ef067e1b6f67788",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 4,
+        "SYNC1.TXT": 4,
+        "SYNC2.TXT": 4,
+        "SYNC3.TXT": 4
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Voxel Anim Type CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "f7ebd3508a92144a6fe9216ff0fcdc26baccffc7ab5114750ae7c2efe515f7ec",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 16,
+        "SYNC1.TXT": 16,
+        "SYNC2.TXT": 16,
+        "SYNC3.TXT": 16
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Warhead CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "4a9b6a8920702eec3a4be1919415e24c9dea84de436e54cc4408c5a2405767d5",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 750,
+        "SYNC1.TXT": 750,
+        "SYNC2.TXT": 750,
+        "SYNC3.TXT": 750
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Waypoint Path CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "69496aa193c7706041b0a11d984655c4f7ac9c6dce54fb59280144093f3d8e7a",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 14,
+        "SYNC1.TXT": 14,
+        "SYNC2.TXT": 14,
+        "SYNC3.TXT": 14
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Weapon CRCs": {
+      "different": false,
+      "groups": [
+        {
+          "value": "24cd8a68a8448c51c9c1806145eb51f771ebe0b3d398aa4a52696ad607e533f3",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 1699,
+        "SYNC1.TXT": 1699,
+        "SYNC2.TXT": 1699,
+        "SYNC3.TXT": 1699
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    }
+  },
+  "state_blocks": {
+    "Alliance (6) Aircraft": {
+      "different": false,
+      "groups": [
+        {
+          "value": "5e72798d4f83fdccbd9d8bcd5b0600d7fd2e4192ab2adb04ce136d5c0a0d0801",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 3,
+        "SYNC1.TXT": 3,
+        "SYNC2.TXT": 3,
+        "SYNC3.TXT": 3
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Alliance (6) Buildings": {
+      "different": false,
+      "groups": [
+        {
+          "value": "860372b8a0b9d0b5ec5d57455110517d4aeac3b1f132393dfbdccaa1c414bd54",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 30,
+        "SYNC1.TXT": 30,
+        "SYNC2.TXT": 30,
+        "SYNC3.TXT": 30
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Alliance (6) Infantry": {
+      "different": false,
+      "groups": [
+        {
+          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 0,
+        "SYNC1.TXT": 0,
+        "SYNC2.TXT": 0,
+        "SYNC3.TXT": 0
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Alliance (6) Units": {
+      "different": false,
+      "groups": [
+        {
+          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 0,
+        "SYNC1.TXT": 0,
+        "SYNC2.TXT": 0,
+        "SYNC3.TXT": 0
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Asians (7) Aircraft": {
+      "different": false,
+      "groups": [
+        {
+          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 0,
+        "SYNC1.TXT": 0,
+        "SYNC2.TXT": 0,
+        "SYNC3.TXT": 0
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Asians (7) Buildings": {
+      "different": false,
+      "groups": [
+        {
+          "value": "efb385f3111147090cd7300336f6ec659df6f23e8339c36e1ed832e9d756a9fd",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 44,
+        "SYNC1.TXT": 44,
+        "SYNC2.TXT": 44,
+        "SYNC3.TXT": 44
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Asians (7) Infantry": {
+      "different": false,
+      "groups": [
+        {
+          "value": "1989fe25629f348e9ba707e1af8e074c1e2f4f464cf1da47a45edf7336deee25",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 522,
+        "SYNC1.TXT": 522,
+        "SYNC2.TXT": 522,
+        "SYNC3.TXT": 522
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Asians (7) Units": {
+      "different": false,
+      "groups": [
+        {
+          "value": "ae4d8f10f57c3ce416624a81b6f53294d84303b95d59db46e8be6a73bfcf7c8d",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 5,
+        "SYNC1.TXT": 5,
+        "SYNC2.TXT": 5,
+        "SYNC3.TXT": 5
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "British (2) Aircraft": {
+      "different": false,
+      "groups": [
+        {
+          "value": "5e165d49c3f5780ffcc5ac6b14210a4433e0287ea6923ec68d7054c2d27e9cc8",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 4,
+        "SYNC1.TXT": 4,
+        "SYNC2.TXT": 4,
+        "SYNC3.TXT": 4
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "British (2) Buildings": {
+      "different": false,
+      "groups": [
+        {
+          "value": "bb39fcc91bddaa34b4c5986756d37abe3cd54515fb30973c7272297fba0f46ff",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 30,
+        "SYNC1.TXT": 30,
+        "SYNC2.TXT": 30,
+        "SYNC3.TXT": 30
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "British (2) Infantry": {
+      "different": false,
+      "groups": [
+        {
+          "value": "48525719de05e617450ea03015c610c19193ce17dc26cd2e494ba83ed731a492",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 75,
+        "SYNC1.TXT": 75,
+        "SYNC2.TXT": 75,
+        "SYNC3.TXT": 75
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "British (2) Units": {
+      "different": false,
+      "groups": [
+        {
+          "value": "9e332288ca285051ddd1738afb32123e68d849f1a21d681fffca1d5d500fe899",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 61,
+        "SYNC1.TXT": 61,
+        "SYNC2.TXT": 61,
+        "SYNC3.TXT": 61
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Canadians (5) Aircraft": {
+      "different": false,
+      "groups": [
+        {
+          "value": "66ccdfcc6ad319d9887772067332eb9376dafdcd486aee701a23526b24744a6d",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 9,
+        "SYNC1.TXT": 9,
+        "SYNC2.TXT": 9,
+        "SYNC3.TXT": 9
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Canadians (5) Buildings": {
+      "different": false,
+      "groups": [
+        {
+          "value": "d3534c7f00e43dcef61b45dd05298522f9efba5d0cdd634e5b3ee8934e0f27e0",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 81,
+        "SYNC1.TXT": 81,
+        "SYNC2.TXT": 81,
+        "SYNC3.TXT": 81
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Canadians (5) Infantry": {
+      "different": false,
+      "groups": [
+        {
+          "value": "aa4411416a9acf0fc7f45bf9b8223cea1d6b6c38b57630b217c2a1e818d035e5",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 90,
+        "SYNC1.TXT": 90,
+        "SYNC2.TXT": 90,
+        "SYNC3.TXT": 90
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Canadians (5) Units": {
+      "different": false,
+      "groups": [
+        {
+          "value": "fec9cced00379a9cda19122a576a24d175e338edb201dd7cff147308520e2291",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 88,
+        "SYNC1.TXT": 88,
+        "SYNC2.TXT": 88,
+        "SYNC3.TXT": 88
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Confederation (1) Aircraft": {
+      "different": false,
+      "groups": [
+        {
+          "value": "666f40f77ad4738547913b384e95e5da7dffd581738a861c582a7f8f420b95b4",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 14,
+        "SYNC1.TXT": 14,
+        "SYNC2.TXT": 14,
+        "SYNC3.TXT": 14
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Confederation (1) Buildings": {
+      "different": false,
+      "groups": [
+        {
+          "value": "417c8afad8291f323397dca54e442ad7b6efcf31137b04f9237b7cf5503800e4",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 31,
+        "SYNC1.TXT": 31,
+        "SYNC2.TXT": 31,
+        "SYNC3.TXT": 31
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Confederation (1) Infantry": {
+      "different": false,
+      "groups": [
+        {
+          "value": "882efb4996a6a33a16eea9aedc9ffe7157e815c38c99732068d5e571eff09131",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 26,
+        "SYNC1.TXT": 26,
+        "SYNC2.TXT": 26,
+        "SYNC3.TXT": 26
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Confederation (1) Units": {
+      "different": false,
+      "groups": [
+        {
+          "value": "cbdba71f9356c424fbc694197af1b989e16eff0335f7975afb42186dc977e705",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 24,
+        "SYNC1.TXT": 24,
+        "SYNC2.TXT": 24,
+        "SYNC3.TXT": 24
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "LOGIC LAYER": {
+      "different": true,
+      "groups": [
+        {
+          "value": "01b94e4556c3fcd6c654e8647af03b0e310baa558a621ce5c4874f753e6a1283",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC3.TXT"
+          ]
+        },
+        {
+          "value": "24b15554caa00df1da4033ab199315c86389c13152b63438b7d146a32c015f63",
+          "reports": [
+            "SYNC2.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 1629,
+        "SYNC1.TXT": 1629,
+        "SYNC2.TXT": 1629,
+        "SYNC3.TXT": 1629
+      },
+      "ordinal_mismatch_count": 20,
+      "examples": [
+        {
+          "ordinal": 1064,
+          "values": {
+            "SYNC0.TXT": "Object 1064: ca60a59 Unit      (Type:7(FTIGER)) Owner: Nordiceurope",
+            "SYNC1.TXT": "Object 1064: ca60a59 Unit      (Type:7(FTIGER)) Owner: Nordiceurope",
+            "SYNC2.TXT": "Object 1064: cae0a51 Unit      (Type:7(FTIGER)) Owner: Nordiceurope",
+            "SYNC3.TXT": "Object 1064: ca60a59 Unit      (Type:7(FTIGER)) Owner: Nordiceurope"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 4753,
+            "SYNC1.TXT": 4753,
+            "SYNC2.TXT": 4753,
+            "SYNC3.TXT": 4753
+          }
+        },
+        {
+          "ordinal": 1096,
+          "values": {
+            "SYNC0.TXT": "Object 1096: c8c0a59 Unit      (Type:7(FTIGER)) Owner: Nordiceurope",
+            "SYNC1.TXT": "Object 1096: c8c0a59 Unit      (Type:7(FTIGER)) Owner: Nordiceurope",
+            "SYNC2.TXT": "Object 1096: c8c0a40 Unit      (Type:7(FTIGER)) Owner: Nordiceurope",
+            "SYNC3.TXT": "Object 1096: c8c0a59 Unit      (Type:7(FTIGER)) Owner: Nordiceurope"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 4785,
+            "SYNC1.TXT": 4785,
+            "SYNC2.TXT": 4785,
+            "SYNC3.TXT": 4785
+          }
+        },
+        {
+          "ordinal": 1125,
+          "values": {
+            "SYNC0.TXT": "Object 1125: c8c0a59 Infantry  (Type:4(PHK)) Owner: Nordiceurope",
+            "SYNC1.TXT": "Object 1125: c8c0a59 Infantry  (Type:4(PHK)) Owner: Nordiceurope",
+            "SYNC2.TXT": "Object 1125: c8c0a40 Infantry  (Type:4(PHK)) Owner: Nordiceurope",
+            "SYNC3.TXT": "Object 1125: c8c0a59 Infantry  (Type:4(PHK)) Owner: Nordiceurope"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 4814,
+            "SYNC1.TXT": 4814,
+            "SYNC2.TXT": 4814,
+            "SYNC3.TXT": 4814
+          }
+        },
+        {
+          "ordinal": 1130,
+          "values": {
+            "SYNC0.TXT": "Object 1130: c8c0a59 Infantry  (Type:4(PHK)) Owner: Nordiceurope",
+            "SYNC1.TXT": "Object 1130: c8c0a59 Infantry  (Type:4(PHK)) Owner: Nordiceurope",
+            "SYNC2.TXT": "Object 1130: c8c0a40 Infantry  (Type:4(PHK)) Owner: Nordiceurope",
+            "SYNC3.TXT": "Object 1130: c8c0a59 Infantry  (Type:4(PHK)) Owner: Nordiceurope"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 4819,
+            "SYNC1.TXT": 4819,
+            "SYNC2.TXT": 4819,
+            "SYNC3.TXT": 4819
+          }
+        },
+        {
+          "ordinal": 1131,
+          "values": {
+            "SYNC0.TXT": "Object 1131: c8c0a59 Infantry  (Type:4(PHK)) Owner: Nordiceurope",
+            "SYNC1.TXT": "Object 1131: c8c0a59 Infantry  (Type:4(PHK)) Owner: Nordiceurope",
+            "SYNC2.TXT": "Object 1131: c8c0a40 Infantry  (Type:4(PHK)) Owner: Nordiceurope",
+            "SYNC3.TXT": "Object 1131: c8c0a59 Infantry  (Type:4(PHK)) Owner: Nordiceurope"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 4820,
+            "SYNC1.TXT": 4820,
+            "SYNC2.TXT": 4820,
+            "SYNC3.TXT": 4820
+          }
+        },
+        {
+          "ordinal": 1132,
+          "values": {
+            "SYNC0.TXT": "Object 1132: c8c0a59 Infantry  (Type:4(PHK)) Owner: Nordiceurope",
+            "SYNC1.TXT": "Object 1132: c8c0a59 Infantry  (Type:4(PHK)) Owner: Nordiceurope",
+            "SYNC2.TXT": "Object 1132: c8c0a40 Infantry  (Type:4(PHK)) Owner: Nordiceurope",
+            "SYNC3.TXT": "Object 1132: c8c0a59 Infantry  (Type:4(PHK)) Owner: Nordiceurope"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 4821,
+            "SYNC1.TXT": 4821,
+            "SYNC2.TXT": 4821,
+            "SYNC3.TXT": 4821
+          }
+        }
+      ]
+    },
+    "Laplata (3) Aircraft": {
+      "different": false,
+      "groups": [
+        {
+          "value": "83026329399c3d1ec95e69a3a94fbfff295fe441aedc65672f5c278ba18ba83e",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 53,
+        "SYNC1.TXT": 53,
+        "SYNC2.TXT": 53,
+        "SYNC3.TXT": 53
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Laplata (3) Buildings": {
+      "different": false,
+      "groups": [
+        {
+          "value": "6d943f524f161da70e86fc0624b232a317666d81a927753ee82359c02d1cc89e",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 33,
+        "SYNC1.TXT": 33,
+        "SYNC2.TXT": 33,
+        "SYNC3.TXT": 33
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Laplata (3) Infantry": {
+      "different": false,
+      "groups": [
+        {
+          "value": "bfbe276349b31b506f51902d64c9765ed882ea8fb330a6d808f70add8b3215b6",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 2,
+        "SYNC1.TXT": 2,
+        "SYNC2.TXT": 2,
+        "SYNC3.TXT": 2
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Laplata (3) Units": {
+      "different": false,
+      "groups": [
+        {
+          "value": "be6e02a355ad0aa72d6b6576640ae50594c3ff4ce2e974b29f2b3d5d46f4ca47",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 39,
+        "SYNC1.TXT": 39,
+        "SYNC2.TXT": 39,
+        "SYNC3.TXT": 39
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "MAP LAYER 0": {
+      "different": false,
+      "groups": [
+        {
+          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 0,
+        "SYNC1.TXT": 0,
+        "SYNC2.TXT": 0,
+        "SYNC3.TXT": 0
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "MAP LAYER 1": {
+      "different": false,
+      "groups": [
+        {
+          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 0,
+        "SYNC1.TXT": 0,
+        "SYNC2.TXT": 0,
+        "SYNC3.TXT": 0
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "MAP LAYER 2": {
+      "different": true,
+      "groups": [
+        {
+          "value": "2c29e656f18d7be0ffd95e0471686130a9bc4bc37485a3c46730d025b97e6903",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC3.TXT"
+          ]
+        },
+        {
+          "value": "51e496f2f083d2c79ad247990f88731e83f30b97026ba6ea9ffcc7bb9b5cc4a5",
+          "reports": [
+            "SYNC2.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 1358,
+        "SYNC1.TXT": 1358,
+        "SYNC2.TXT": 1358,
+        "SYNC3.TXT": 1358
+      },
+      "ordinal_mismatch_count": 20,
+      "examples": [
+        {
+          "ordinal": 734,
+          "values": {
+            "SYNC0.TXT": "Object 734: c7e0a4e Unit\t(Type:7(FTIGER)) Owner: Nordiceurope(0)",
+            "SYNC1.TXT": "Object 734: c7e0a4e Unit\t(Type:7(FTIGER)) Owner: Nordiceurope(0)",
+            "SYNC2.TXT": "Object 734: c730a59 Unit\t(Type:7(FTIGER)) Owner: Nordiceurope(0)",
+            "SYNC3.TXT": "Object 734: c7e0a4e Unit\t(Type:7(FTIGER)) Owner: Nordiceurope(0)"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 2728,
+            "SYNC1.TXT": 2728,
+            "SYNC2.TXT": 2728,
+            "SYNC3.TXT": 2728
+          }
+        },
+        {
+          "ordinal": 736,
+          "values": {
+            "SYNC0.TXT": "Object 736: ad90c0c Building\t(Type:553(NASAMUP)) Owner: Nordiceurope(0)",
+            "SYNC1.TXT": "Object 736: ad90c0c Building\t(Type:553(NASAMUP)) Owner: Nordiceurope(0)",
+            "SYNC2.TXT": "Object 736: c8c0a40 Unit\t(Type:7(FTIGER)) Owner: Nordiceurope(0)",
+            "SYNC3.TXT": "Object 736: ad90c0c Building\t(Type:553(NASAMUP)) Owner: Nordiceurope(0)"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 2730,
+            "SYNC1.TXT": 2730,
+            "SYNC2.TXT": 2730,
+            "SYNC3.TXT": 2730
+          }
+        },
+        {
+          "ordinal": 737,
+          "values": {
+            "SYNC0.TXT": "Object 737: cbf0a26 ParticleSystem\t(Type:0(SmallGreySSys2)) Owner: NONE",
+            "SYNC1.TXT": "Object 737: cbf0a26 ParticleSystem\t(Type:0(SmallGreySSys2)) Owner: NONE",
+            "SYNC2.TXT": "Object 737: ad90c0c Building\t(Type:553(NASAMUP)) Owner: Nordiceurope(0)",
+            "SYNC3.TXT": "Object 737: cbf0a26 ParticleSystem\t(Type:0(SmallGreySSys2)) Owner: NONE"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 2731,
+            "SYNC1.TXT": 2731,
+            "SYNC2.TXT": 2731,
+            "SYNC3.TXT": 2731
+          }
+        },
+        {
+          "ordinal": 738,
+          "values": {
+            "SYNC0.TXT": "Object 738: cc00a26 Unit\t(Type:339(LC)) Owner: Laplata(3)",
+            "SYNC1.TXT": "Object 738: cc00a26 Unit\t(Type:339(LC)) Owner: Laplata(3)",
+            "SYNC2.TXT": "Object 738: cbf0a26 ParticleSystem\t(Type:0(SmallGreySSys2)) Owner: NONE",
+            "SYNC3.TXT": "Object 738: cc00a26 Unit\t(Type:339(LC)) Owner: Laplata(3)"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 2732,
+            "SYNC1.TXT": 2732,
+            "SYNC2.TXT": 2732,
+            "SYNC3.TXT": 2732
+          }
+        },
+        {
+          "ordinal": 739,
+          "values": {
+            "SYNC0.TXT": "Object 739: ca60a40 Unit\t(Type:7(FTIGER)) Owner: Nordiceurope(0)",
+            "SYNC1.TXT": "Object 739: ca60a40 Unit\t(Type:7(FTIGER)) Owner: Nordiceurope(0)",
+            "SYNC2.TXT": "Object 739: cc00a26 Unit\t(Type:339(LC)) Owner: Laplata(3)",
+            "SYNC3.TXT": "Object 739: ca60a40 Unit\t(Type:7(FTIGER)) Owner: Nordiceurope(0)"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 2733,
+            "SYNC1.TXT": 2733,
+            "SYNC2.TXT": 2733,
+            "SYNC3.TXT": 2733
+          }
+        },
+        {
+          "ordinal": 740,
+          "values": {
+            "SYNC0.TXT": "Object 740: d59098c Terrain\t(Type:14(TREE01)) Owner: NONE",
+            "SYNC1.TXT": "Object 740: d59098c Terrain\t(Type:14(TREE01)) Owner: NONE",
+            "SYNC2.TXT": "Object 740: ca60a40 Unit\t(Type:7(FTIGER)) Owner: Nordiceurope(0)",
+            "SYNC3.TXT": "Object 740: d59098c Terrain\t(Type:14(TREE01)) Owner: NONE"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 2734,
+            "SYNC1.TXT": 2734,
+            "SYNC2.TXT": 2734,
+            "SYNC3.TXT": 2734
+          }
+        }
+      ]
+    },
+    "MAP LAYER 3": {
+      "different": true,
+      "groups": [
+        {
+          "value": "8df119e6c2ab9903d4dd75c2e1a250bcfac29f1359162c3d13257ea8485c8636",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC3.TXT"
+          ]
+        },
+        {
+          "value": "679e83ff1fe22f4fa983e089bb3a99572b9a7320cfbdb94455ca52c32610442c",
+          "reports": [
+            "SYNC2.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 242,
+        "SYNC1.TXT": 242,
+        "SYNC2.TXT": 242,
+        "SYNC3.TXT": 242
+      },
+      "ordinal_mismatch_count": 73,
+      "examples": [
+        {
+          "ordinal": 169,
+          "values": {
+            "SYNC0.TXT": "Object 169: 73a0956 Bullet\t(Type:0(PIATP)) Owner: NONE",
+            "SYNC1.TXT": "Object 169: 73a0956 Bullet\t(Type:0(PIATP)) Owner: NONE",
+            "SYNC2.TXT": "Object 170: 73a0956 Bullet\t(Type:0(PIATP)) Owner: NONE",
+            "SYNC3.TXT": "Object 169: 73a0956 Bullet\t(Type:0(PIATP)) Owner: NONE"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 3522,
+            "SYNC1.TXT": 3522,
+            "SYNC2.TXT": 3522,
+            "SYNC3.TXT": 3522
+          }
+        },
+        {
+          "ordinal": 170,
+          "values": {
+            "SYNC0.TXT": "Object 170: 7280946 Bullet\t(Type:0(CannonInviso)) Owner: NONE",
+            "SYNC1.TXT": "Object 170: 7280946 Bullet\t(Type:0(CannonInviso)) Owner: NONE",
+            "SYNC2.TXT": "Object 171: 7280946 Bullet\t(Type:0(CannonInviso)) Owner: NONE",
+            "SYNC3.TXT": "Object 170: 7280946 Bullet\t(Type:0(CannonInviso)) Owner: NONE"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 3523,
+            "SYNC1.TXT": 3523,
+            "SYNC2.TXT": 3523,
+            "SYNC3.TXT": 3523
+          }
+        },
+        {
+          "ordinal": 171,
+          "values": {
+            "SYNC0.TXT": "Object 171: 7c30936 Bullet\t(Type:0(PIATP)) Owner: NONE",
+            "SYNC1.TXT": "Object 171: 7c30936 Bullet\t(Type:0(PIATP)) Owner: NONE",
+            "SYNC2.TXT": "Object 172: 7c30936 Bullet\t(Type:0(PIATP)) Owner: NONE",
+            "SYNC3.TXT": "Object 171: 7c30936 Bullet\t(Type:0(PIATP)) Owner: NONE"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 3524,
+            "SYNC1.TXT": 3524,
+            "SYNC2.TXT": 3524,
+            "SYNC3.TXT": 3524
+          }
+        },
+        {
+          "ordinal": 172,
+          "values": {
+            "SYNC0.TXT": "Object 172: c5e0a3c Bullet\t(Type:0(AAHeatSeeker2)) Owner: NONE",
+            "SYNC1.TXT": "Object 172: c5e0a3c Bullet\t(Type:0(AAHeatSeeker2)) Owner: NONE",
+            "SYNC2.TXT": "Object 173: c5e0a3c Bullet\t(Type:0(AAHeatSeeker2)) Owner: NONE",
+            "SYNC3.TXT": "Object 172: c5e0a3c Bullet\t(Type:0(AAHeatSeeker2)) Owner: NONE"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 3525,
+            "SYNC1.TXT": 3525,
+            "SYNC2.TXT": 3525,
+            "SYNC3.TXT": 3525
+          }
+        },
+        {
+          "ordinal": 173,
+          "values": {
+            "SYNC0.TXT": "Object 173: c5d0a31 Bullet\t(Type:0(AAHeatSeeker2)) Owner: NONE",
+            "SYNC1.TXT": "Object 173: c5d0a31 Bullet\t(Type:0(AAHeatSeeker2)) Owner: NONE",
+            "SYNC2.TXT": "Object 174: c5d0a31 Bullet\t(Type:0(AAHeatSeeker2)) Owner: NONE",
+            "SYNC3.TXT": "Object 173: c5d0a31 Bullet\t(Type:0(AAHeatSeeker2)) Owner: NONE"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 3526,
+            "SYNC1.TXT": 3526,
+            "SYNC2.TXT": 3526,
+            "SYNC3.TXT": 3526
+          }
+        },
+        {
+          "ordinal": 174,
+          "values": {
+            "SYNC0.TXT": "Object 174: bf30959 Anim\t(Type:218(XGRYMED2)) Owner: NONE",
+            "SYNC1.TXT": "Object 174: bf30959 Anim\t(Type:218(XGRYMED2)) Owner: NONE",
+            "SYNC2.TXT": "Object 175: bf30959 Anim\t(Type:218(XGRYMED2)) Owner: NONE",
+            "SYNC3.TXT": "Object 174: bf30959 Anim\t(Type:218(XGRYMED2)) Owner: NONE"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 3527,
+            "SYNC1.TXT": 3527,
+            "SYNC2.TXT": 3527,
+            "SYNC3.TXT": 3527
+          }
+        }
+      ]
+    },
+    "MAP LAYER 4": {
+      "different": false,
+      "groups": [
+        {
+          "value": "392cda2da96d780de4db0aedc19d37717cc05e29e14e85f805222f51448329c2",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 92,
+        "SYNC1.TXT": 92,
+        "SYNC2.TXT": 92,
+        "SYNC3.TXT": 92
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Neutral (8) Aircraft": {
+      "different": false,
+      "groups": [
+        {
+          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 0,
+        "SYNC1.TXT": 0,
+        "SYNC2.TXT": 0,
+        "SYNC3.TXT": 0
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Neutral (8) Buildings": {
+      "different": false,
+      "groups": [
+        {
+          "value": "bfdc7c0f99f8b66ba6dfbb69f868fbe8a637ad03ec7470ea421efe52846c781f",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 6,
+        "SYNC1.TXT": 6,
+        "SYNC2.TXT": 6,
+        "SYNC3.TXT": 6
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Neutral (8) Infantry": {
+      "different": false,
+      "groups": [
+        {
+          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 0,
+        "SYNC1.TXT": 0,
+        "SYNC2.TXT": 0,
+        "SYNC3.TXT": 0
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Neutral (8) Units": {
+      "different": false,
+      "groups": [
+        {
+          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 0,
+        "SYNC1.TXT": 0,
+        "SYNC2.TXT": 0,
+        "SYNC3.TXT": 0
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Nordiceurope (0) Aircraft": {
+      "different": false,
+      "groups": [
+        {
+          "value": "28c1f58bfd66915283a0f5a3da6efbbbf9e348df3614be479071c2645c261250",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 2,
+        "SYNC1.TXT": 2,
+        "SYNC2.TXT": 2,
+        "SYNC3.TXT": 2
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Nordiceurope (0) Buildings": {
+      "different": false,
+      "groups": [
+        {
+          "value": "5fcd668cbe829bf58debbecd3a0c3f27b8d3bf13dc6185faaa254b66899c34fd",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 37,
+        "SYNC1.TXT": 37,
+        "SYNC2.TXT": 37,
+        "SYNC3.TXT": 37
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Nordiceurope (0) Infantry": {
+      "different": true,
+      "groups": [
+        {
+          "value": "da6feb4488bbbac251a943858b05bca29bc126f49788a62782bc792aa3506587",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC3.TXT"
+          ]
+        },
+        {
+          "value": "d8ed0adbd15a3ec6f7b744ec5d01920b6c51b2a545a23c5fb2f266dc3a6a446d",
+          "reports": [
+            "SYNC2.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 67,
+        "SYNC1.TXT": 67,
+        "SYNC2.TXT": 67,
+        "SYNC3.TXT": 67
+      },
+      "ordinal_mismatch_count": 12,
+      "examples": [
+        {
+          "ordinal": 33,
+          "values": {
+            "SYNC0.TXT": "COORD:26496,32128  Facing:32  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC1.TXT": "COORD:26496,32128  Facing:32  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC2.TXT": "COORD:26240,32128  Facing:32  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC3.TXT": "COORD:26496,32128  Facing:32  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 318,
+            "SYNC1.TXT": 318,
+            "SYNC2.TXT": 318,
+            "SYNC3.TXT": 318
+          }
+        },
+        {
+          "ordinal": 46,
+          "values": {
+            "SYNC0.TXT": "COORD:26496,32128  Facing:160  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC1.TXT": "COORD:26496,32128  Facing:160  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC2.TXT": "COORD:26240,32128  Facing:160  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC3.TXT": "COORD:26496,32128  Facing:160  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 331,
+            "SYNC1.TXT": 331,
+            "SYNC2.TXT": 331,
+            "SYNC3.TXT": 331
+          }
+        },
+        {
+          "ordinal": 51,
+          "values": {
+            "SYNC0.TXT": "COORD:26496,32128  Facing:224  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC1.TXT": "COORD:26496,32128  Facing:224  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC2.TXT": "COORD:26240,32128  Facing:224  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC3.TXT": "COORD:26496,32128  Facing:224  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 336,
+            "SYNC1.TXT": 336,
+            "SYNC2.TXT": 336,
+            "SYNC3.TXT": 336
+          }
+        },
+        {
+          "ordinal": 52,
+          "values": {
+            "SYNC0.TXT": "COORD:26496,32128  Facing:192  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC1.TXT": "COORD:26496,32128  Facing:192  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC2.TXT": "COORD:26240,32128  Facing:192  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC3.TXT": "COORD:26496,32128  Facing:192  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 337,
+            "SYNC1.TXT": 337,
+            "SYNC2.TXT": 337,
+            "SYNC3.TXT": 337
+          }
+        },
+        {
+          "ordinal": 53,
+          "values": {
+            "SYNC0.TXT": "COORD:26496,32384  Facing:128  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC1.TXT": "COORD:26496,32384  Facing:128  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC2.TXT": "COORD:26419,32461  Facing:128  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC3.TXT": "COORD:26496,32384  Facing:128  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 338,
+            "SYNC1.TXT": 338,
+            "SYNC2.TXT": 338,
+            "SYNC3.TXT": 338
+          }
+        },
+        {
+          "ordinal": 54,
+          "values": {
+            "SYNC0.TXT": "COORD:26496,32384  Facing:224  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC1.TXT": "COORD:26496,32384  Facing:224  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC2.TXT": "COORD:26419,32461  Facing:224  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)",
+            "SYNC3.TXT": "COORD:26496,32384  Facing:224  Mission:5  Type:4(PHK)  TarCom:None(0,0)  Speed:0  NavCom:None(0,0)"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 339,
+            "SYNC1.TXT": 339,
+            "SYNC2.TXT": 339,
+            "SYNC3.TXT": 339
+          }
+        }
+      ]
+    },
+    "Nordiceurope (0) Units": {
+      "different": true,
+      "groups": [
+        {
+          "value": "9f84b203fce79784f437c4fd364bc0c45e836e369a22f272f33671702f8aa14a",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC3.TXT"
+          ]
+        },
+        {
+          "value": "d759ed29404aebc933712b89c953e68f4d403d333b5d82d3306deff1102d744b",
+          "reports": [
+            "SYNC2.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 27,
+        "SYNC1.TXT": 27,
+        "SYNC2.TXT": 27,
+        "SYNC3.TXT": 27
+      },
+      "ordinal_mismatch_count": 5,
+      "examples": [
+        {
+          "ordinal": 19,
+          "values": {
+            "SYNC0.TXT": "COORD:26496,32384  Facing:160  Facing2:151  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(25216,34432)  TrkNum:-1  TrkInd:0  SpdAcc:0",
+            "SYNC1.TXT": "COORD:26496,32384  Facing:160  Facing2:151  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(25216,34432)  TrkNum:-1  TrkInd:0  SpdAcc:0",
+            "SYNC2.TXT": "COORD:26419,32461  Facing:160  Facing2:150  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(25216,34432)  TrkNum:45  TrkInd:9  SpdAcc:5",
+            "SYNC3.TXT": "COORD:26496,32384  Facing:160  Facing2:151  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(25216,34432)  TrkNum:-1  TrkInd:0  SpdAcc:0"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 1225,
+            "SYNC1.TXT": 1225,
+            "SYNC2.TXT": 1225,
+            "SYNC3.TXT": 1225
+          }
+        },
+        {
+          "ordinal": 20,
+          "values": {
+            "SYNC0.TXT": "COORD:26496,32128  Facing:160  Facing2:151  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(25216,34176)  TrkNum:-1  TrkInd:0  SpdAcc:0",
+            "SYNC1.TXT": "COORD:26496,32128  Facing:160  Facing2:151  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(25216,34176)  TrkNum:-1  TrkInd:0  SpdAcc:0",
+            "SYNC2.TXT": "COORD:26240,32128  Facing:187  Facing2:149  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(24960,34432)  TrkNum:-1  TrkInd:0  SpdAcc:0",
+            "SYNC3.TXT": "COORD:26496,32128  Facing:160  Facing2:151  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(25216,34176)  TrkNum:-1  TrkInd:0  SpdAcc:0"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 1226,
+            "SYNC1.TXT": 1226,
+            "SYNC2.TXT": 1226,
+            "SYNC3.TXT": 1226
+          }
+        },
+        {
+          "ordinal": 21,
+          "values": {
+            "SYNC0.TXT": "COORD:26240,32640  Facing:160  Facing2:148  Mission:2  Type:7(FTIGER)  TarCom:Infantry(25408,34240)  NavCom:Cell(24960,34688)  TrkNum:-1  TrkInd:0  SpdAcc:0",
+            "SYNC1.TXT": "COORD:26240,32640  Facing:160  Facing2:148  Mission:2  Type:7(FTIGER)  TarCom:Infantry(25408,34240)  NavCom:Cell(24960,34688)  TrkNum:-1  TrkInd:0  SpdAcc:0",
+            "SYNC2.TXT": "COORD:26401,32802  Facing:96  Facing2:153  Mission:2  Type:7(FTIGER)  TarCom:Infantry(25408,34240)  NavCom:Cell(24960,34944)  TrkNum:29  TrkInd:20  SpdAcc:3",
+            "SYNC3.TXT": "COORD:26240,32640  Facing:160  Facing2:148  Mission:2  Type:7(FTIGER)  TarCom:Infantry(25408,34240)  NavCom:Cell(24960,34688)  TrkNum:-1  TrkInd:0  SpdAcc:0"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 1227,
+            "SYNC1.TXT": 1227,
+            "SYNC2.TXT": 1227,
+            "SYNC3.TXT": 1227
+          }
+        },
+        {
+          "ordinal": 23,
+          "values": {
+            "SYNC0.TXT": "COORD:26240,32384  Facing:160  Facing2:151  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(24960,34432)  TrkNum:-1  TrkInd:0  SpdAcc:0",
+            "SYNC1.TXT": "COORD:26240,32384  Facing:160  Facing2:151  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(24960,34432)  TrkNum:-1  TrkInd:0  SpdAcc:0",
+            "SYNC2.TXT": "COORD:26240,32384  Facing:187  Facing2:149  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(24960,34688)  TrkNum:-1  TrkInd:0  SpdAcc:0",
+            "SYNC3.TXT": "COORD:26240,32384  Facing:160  Facing2:151  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(24960,34432)  TrkNum:-1  TrkInd:0  SpdAcc:0"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 1229,
+            "SYNC1.TXT": 1229,
+            "SYNC2.TXT": 1229,
+            "SYNC3.TXT": 1229
+          }
+        },
+        {
+          "ordinal": 24,
+          "values": {
+            "SYNC0.TXT": "COORD:26387,31981  Facing:160  Facing2:150  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(25216,33920)  TrkNum:45  TrkInd:13  SpdAcc:5",
+            "SYNC1.TXT": "COORD:26387,31981  Facing:160  Facing2:150  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(25216,33920)  TrkNum:45  TrkInd:13  SpdAcc:5",
+            "SYNC2.TXT": "COORD:26496,31872  Facing:160  Facing2:151  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(25216,33920)  TrkNum:-1  TrkInd:0  SpdAcc:0",
+            "SYNC3.TXT": "COORD:26387,31981  Facing:160  Facing2:150  Mission:2  Type:7(FTIGER)  TarCom:None(0,0)  NavCom:Cell(25216,33920)  TrkNum:45  TrkInd:13  SpdAcc:5"
+          },
+          "source_lines": {
+            "SYNC0.TXT": 1230,
+            "SYNC1.TXT": 1230,
+            "SYNC2.TXT": 1230,
+            "SYNC3.TXT": 1230
+          }
+        }
+      ]
+    },
+    "Special (9) Aircraft": {
+      "different": false,
+      "groups": [
+        {
+          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 0,
+        "SYNC1.TXT": 0,
+        "SYNC2.TXT": 0,
+        "SYNC3.TXT": 0
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Special (9) Buildings": {
+      "different": false,
+      "groups": [
+        {
+          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 0,
+        "SYNC1.TXT": 0,
+        "SYNC2.TXT": 0,
+        "SYNC3.TXT": 0
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Special (9) Infantry": {
+      "different": false,
+      "groups": [
+        {
+          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 0,
+        "SYNC1.TXT": 0,
+        "SYNC2.TXT": 0,
+        "SYNC3.TXT": 0
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "Special (9) Units": {
+      "different": false,
+      "groups": [
+        {
+          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 0,
+        "SYNC1.TXT": 0,
+        "SYNC2.TXT": 0,
+        "SYNC3.TXT": 0
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "YuriCountry (4) Aircraft": {
+      "different": false,
+      "groups": [
+        {
+          "value": "1781f6ec6e08c43ff3f162671ccc59062c395d9baf7b80bb19b48d8ef8f11899",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 1,
+        "SYNC1.TXT": 1,
+        "SYNC2.TXT": 1,
+        "SYNC3.TXT": 1
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "YuriCountry (4) Buildings": {
+      "different": false,
+      "groups": [
+        {
+          "value": "3fc6e60addcf0000d6b032783f67511852de075db365ae4eb4759a254db04697",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 87,
+        "SYNC1.TXT": 87,
+        "SYNC2.TXT": 87,
+        "SYNC3.TXT": 87
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "YuriCountry (4) Infantry": {
+      "different": false,
+      "groups": [
+        {
+          "value": "3359985aad7112707ba09a59ec23ce78f55c498f961fa171e5b5dd68068f1722",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 129,
+        "SYNC1.TXT": 129,
+        "SYNC2.TXT": 129,
+        "SYNC3.TXT": 129
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    },
+    "YuriCountry (4) Units": {
+      "different": false,
+      "groups": [
+        {
+          "value": "2c06839a7eb15f43fc897bae327fc20ad0467c102753e3d51eac2a70f549606d",
+          "reports": [
+            "SYNC0.TXT",
+            "SYNC1.TXT",
+            "SYNC2.TXT",
+            "SYNC3.TXT"
+          ]
+        }
+      ],
+      "row_counts": {
+        "SYNC0.TXT": 47,
+        "SYNC1.TXT": 47,
+        "SYNC2.TXT": 47,
+        "SYNC3.TXT": 47
+      },
+      "ordinal_mismatch_count": 0,
+      "examples": []
+    }
+  },
+  "root_cause_confirmed": false,
+  "status": "snapshot-clues-only",
+  "limitations": [
+    "User groups these files as one match; no match_id or per-client binary/configuration manifests supplied.",
+    "Section and state examples use ordinal alignment, not stable cross-client object identity; insertions shift rows.",
+    "Same CRC/hash cannot establish full state equality; different snapshot rows cannot identify the first writer.",
+    "Offending event sender is not necessarily the faulty client; majority agreement is not correctness.",
+    "Printed Random Number is not an initial seed and can be affected by the diagnostic path.",
+    "Build label and file modification time do not establish incident time.",
+    "Legacy category overlap is a search clue, not a shared root cause or proof of a fix."
+  ]
+}

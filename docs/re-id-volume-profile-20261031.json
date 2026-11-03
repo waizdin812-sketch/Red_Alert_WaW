@@ -1,0 +1,228 @@
+{
+  "clients": [
+    {
+      "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\capture-565057a56463",
+      "events_bytes": 52135597,
+      "assignments": 92924,
+      "frame_zero": 92650,
+      "top_callers": [
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x7bd95\"}",
+          75558
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x27750\"}",
+          4024
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x5e2ed\"}",
+          3300
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x1fc3b8\"}",
+          2728
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x371e96\"}",
+          1937
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3471de\"}",
+          928
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x35d0da\"}",
+          870
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x31bc1e\"}",
+          840
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x2cb016\"}",
+          560
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x123807\"}",
+          443
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x6bd05\"}",
+          344
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x1fe310\"}",
+          276
+        ]
+      ],
+      "top_vtables": [
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3e4eec\"}",
+          75558
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3e3608\"}",
+          4024
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3e4570\"}",
+          3300
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3ef3d4\"}",
+          2728
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3f73b8\"}",
+          1937
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3f6218\"}",
+          928
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3f6b30\"}",
+          870
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3f522c\"}",
+          840
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3f3fe8\"}",
+          560
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3eb610\"}",
+          443
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3e4948\"}",
+          344
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3ef600\"}",
+          276
+        ]
+      ],
+      "loader_issues": [],
+      "command_links": 24,
+      "command_origin_statuses": {
+        "matches-last-observed-assignment": 24
+      },
+      "limitation": "Full recording intervals may differ; counts and throughput are not causal or controlled performance comparisons."
+    },
+    {
+      "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\capture-565057a56463",
+      "events_bytes": 51911079,
+      "assignments": 92928,
+      "frame_zero": 92650,
+      "top_callers": [
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x7bd95\"}",
+          75558
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x27750\"}",
+          4024
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x5e2ed\"}",
+          3300
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x1fc3b8\"}",
+          2728
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x371e96\"}",
+          1937
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3471de\"}",
+          928
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x35d0da\"}",
+          870
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x31bc1e\"}",
+          840
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x2cb016\"}",
+          560
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x123807\"}",
+          443
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x6bd05\"}",
+          344
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x1fe310\"}",
+          276
+        ]
+      ],
+      "top_vtables": [
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3e4eec\"}",
+          75558
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3e3608\"}",
+          4024
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3e4570\"}",
+          3300
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3ef3d4\"}",
+          2728
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3f73b8\"}",
+          1937
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3f6218\"}",
+          928
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3f6b30\"}",
+          870
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3f522c\"}",
+          840
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3f3fe8\"}",
+          560
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3eb610\"}",
+          443
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3e4948\"}",
+          344
+        ],
+        [
+          "{\"module\": \"gamemd.exe\", \"rva\": \"0x3ef600\"}",
+          276
+        ]
+      ],
+      "loader_issues": [],
+      "command_links": 24,
+      "command_origin_statuses": {
+        "matches-last-observed-assignment": 24
+      },
+      "limitation": "Full recording intervals may differ; counts and throughput are not causal or controlled performance comparisons."
+    }
+  ]
+}

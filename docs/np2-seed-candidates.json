@@ -1,0 +1,567 @@
+{
+  "sha256": "a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a",
+  "image_base": "0x10000000",
+  "targets": {
+    "0xa8ed94": "game-seed",
+    "0xa8ed98": "alternate-seed",
+    "0x10026e84": "Seed",
+    "0x1002546c": "Settings",
+    "0x10026b7c": "Settings",
+    "0x10030e80": "Settings"
+  },
+  "confirmed_chain": {
+    "seed_read": {
+      "rva": "0x687d",
+      "default_field": "EBX+0x1f4",
+      "key": "Seed",
+      "section": "Settings",
+      "reader_rva": "0x19b0",
+      "reader_target": "gamemd!0x5276d0",
+      "result_store": "EBX+0x1f4"
+    },
+    "seed_handoff": {
+      "function_rva": "0xa130",
+      "source": "EBX+0x1f4",
+      "target_slot": "[0x100321c8]",
+      "target_value": "gamemd!0xa8ed94",
+      "store_rva": "0xa16c",
+      "operation": "[target]=source"
+    }
+  },
+  "candidates": [
+    {
+      "rva": "0x65a9",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x65c6",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x65de",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x65f5",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x660e",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6627",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6640",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6659",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6672",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6689",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x66a2",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x66b9",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x66d0",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x66e5",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6700",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6719",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6732",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x674b",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6767",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6785",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x67d5",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x67f9",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6814",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x682b",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6848",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6865",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x687d",
+      "bytes": "68846e0210",
+      "mnemonic": "push",
+      "operands": "0x10026e84",
+      "targets": [
+        "Seed"
+      ]
+    },
+    {
+      "rva": "0x6882",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x689f",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x68be",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x68db",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x68f8",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x691c",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6938",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6958",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x699e",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x69bb",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x69d8",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x69f5",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6a12",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6a2f",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6a4e",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6a6d",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6a8a",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6aa7",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6d50",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6d6f",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6d8e",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6dad",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6dcc",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6deb",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6e0a",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6e29",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6e48",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    },
+    {
+      "rva": "0x6e67",
+      "bytes": "687c6b0210",
+      "mnemonic": "push",
+      "operands": "0x10026b7c",
+      "targets": [
+        "Settings"
+      ]
+    }
+  ],
+  "exports": [
+    {
+      "name": "InitBootstrapMixFiles_CustomMixes",
+      "rva": "0x5d40"
+    },
+    {
+      "name": "LoadGame_AfterInit",
+      "rva": "0xaab0"
+    },
+    {
+      "name": "MPGameMode__AssignStartingPositions_SetObserverSpawn",
+      "rva": "0x3290"
+    },
+    {
+      "name": "MapGeneratorClass_Init_RandomMap",
+      "rva": "0x6440"
+    },
+    {
+      "name": "ReadScenario_InitSomeThings_SpecialHouseIsAlly",
+      "rva": "0xab10"
+    },
+    {
+      "name": "SidebarClass__InitIO",
+      "rva": "0x33f0"
+    },
+    {
+      "name": "SidebarClass__InitIO_ShowHouseOnObserverSidebar1",
+      "rva": "0x3410"
+    },
+    {
+      "name": "SidebarClass__InitIO_ShowHouseOnObserverSidebar2",
+      "rva": "0x3430"
+    },
+    {
+      "name": "WinMain_SpawnerInit",
+      "rva": "0xab70"
+    }
+  ],
+  "limitation": "Linear executable-section scan; candidates need anchored control-flow verification; indirect references may be absent."
+}

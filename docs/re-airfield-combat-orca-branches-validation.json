@@ -1,0 +1,3433 @@
+{
+  "scope": "Single-client synthetic native command; not multiplayer RE reproduction",
+  "root_cause_confirmed": false,
+  "issues": [],
+  "intervention_frame": 421,
+  "target": "0x18301c70",
+  "attackers": [
+    "0x180421f0",
+    "0x1805e9c8",
+    "0x1805f2c0",
+    "0x18072738",
+    "0x18300a80",
+    "0x18301378"
+  ],
+  "accepted_commands": 6,
+  "attributed_hits": 74,
+  "first_hit": {
+    "kind": "damage-enter",
+    "frame": 429,
+    "thread": 5412,
+    "event_seq": null,
+    "parent_damage_seq": null,
+    "area_seq": 43269,
+    "name": "Building.ReceiveDamage",
+    "site": {
+      "module": "gamemd.exe",
+      "rva": "0x42230"
+    },
+    "caller": {
+      "module": "gamemd.exe",
+      "rva": "0x89abc"
+    },
+    "object": {
+      "pointer": "0x18301c70",
+      "candidate_id": 1098436,
+      "vtable": {
+        "module": "gamemd.exe",
+        "rva": "0x3e3ebc"
+      },
+      "health": 2500,
+      "type_pointer": "0xb513a80",
+      "type_id_candidate": "GAAIRC",
+      "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+    },
+    "inputs": {
+      "damage_pointer": "0x1aced4",
+      "distance": 0,
+      "warhead_pointer": "0xf2219a0",
+      "attacker_pointer": "0x1805f2c0",
+      "ignore_defenses": false,
+      "prevent_passenger_escape": false,
+      "attacking_house_pointer": "0x16d8eb00",
+      "damage": 90
+    },
+    "seq": 43270
+  },
+  "last_hit": {
+    "kind": "damage-enter",
+    "frame": 1211,
+    "thread": 5412,
+    "event_seq": null,
+    "parent_damage_seq": null,
+    "area_seq": 67710,
+    "name": "Building.ReceiveDamage",
+    "site": {
+      "module": "gamemd.exe",
+      "rva": "0x42230"
+    },
+    "caller": {
+      "module": "gamemd.exe",
+      "rva": "0x89abc"
+    },
+    "object": {
+      "pointer": "0x18301c70",
+      "candidate_id": 1098436,
+      "vtable": {
+        "module": "gamemd.exe",
+        "rva": "0x3e3ebc"
+      },
+      "health": 28,
+      "type_pointer": "0xb513a80",
+      "type_id_candidate": "GAAIRC",
+      "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+    },
+    "inputs": {
+      "damage_pointer": "0x1aced4",
+      "distance": 0,
+      "warhead_pointer": "0xf2219a0",
+      "attacker_pointer": "0x18300a80",
+      "ignore_defenses": false,
+      "prevent_passenger_escape": false,
+      "attacking_house_pointer": "0x16d8eb00",
+      "damage": 90
+    },
+    "seq": 67711
+  },
+  "health_first": 2500,
+  "health_min": 28,
+  "health_decrease_observed": true,
+  "damage_result_counts": {
+    "0": 0,
+    "1": 71,
+    "2": 1,
+    "3": 1,
+    "4": 1,
+    "5": 0
+  },
+  "branch_counts": {
+    "building-base-damage-result": 74,
+    "building-linked-damage-path": 1,
+    "building-linked-distance": 1,
+    "building-linked-iteration-end": 1,
+    "building-linked-relationship": 1,
+    "building-radio-candidate": 296,
+    "building-radio-capacity": 74
+  },
+  "radio_capacities": [
+    4
+  ],
+  "nonnull_radio_links": [
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 429,
+      "thread": 5412,
+      "damage_seq": 43270,
+      "area_seq": 43269,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 43272
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 431,
+      "thread": 5412,
+      "damage_seq": 43341,
+      "area_seq": 43340,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 43343
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 434,
+      "thread": 5412,
+      "damage_seq": 43446,
+      "area_seq": 43445,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 43448
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 435,
+      "thread": 5412,
+      "damage_seq": 43497,
+      "area_seq": 43496,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 43499
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 437,
+      "thread": 5412,
+      "damage_seq": 43577,
+      "area_seq": 43576,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 43579
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 458,
+      "thread": 5412,
+      "damage_seq": 44234,
+      "area_seq": 44233,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 44236
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 494,
+      "thread": 5412,
+      "damage_seq": 45252,
+      "area_seq": 45251,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 45254
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 496,
+      "thread": 5412,
+      "damage_seq": 45335,
+      "area_seq": 45334,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 45337
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 499,
+      "thread": 5412,
+      "damage_seq": 45449,
+      "area_seq": 45448,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 45451
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 500,
+      "thread": 5412,
+      "damage_seq": 45548,
+      "area_seq": 45547,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 45550
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 502,
+      "thread": 5412,
+      "damage_seq": 45620,
+      "area_seq": 45619,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 45622
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 521,
+      "thread": 5412,
+      "damage_seq": 46242,
+      "area_seq": 46241,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 46244
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 559,
+      "thread": 5412,
+      "damage_seq": 47356,
+      "area_seq": 47355,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 47358
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 561,
+      "thread": 5412,
+      "damage_seq": 47427,
+      "area_seq": 47426,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 47429
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 564,
+      "thread": 5412,
+      "damage_seq": 47519,
+      "area_seq": 47518,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 47521
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 565,
+      "thread": 5412,
+      "damage_seq": 47563,
+      "area_seq": 47562,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 47565
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 567,
+      "thread": 5412,
+      "damage_seq": 47634,
+      "area_seq": 47633,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 47636
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 586,
+      "thread": 5412,
+      "damage_seq": 48233,
+      "area_seq": 48232,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 48235
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 624,
+      "thread": 5412,
+      "damage_seq": 49327,
+      "area_seq": 49326,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 49329
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 626,
+      "thread": 5412,
+      "damage_seq": 49399,
+      "area_seq": 49398,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 49401
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 629,
+      "thread": 5412,
+      "damage_seq": 49494,
+      "area_seq": 49493,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 49496
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 630,
+      "thread": 5412,
+      "damage_seq": 49536,
+      "area_seq": 49535,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 49538
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 632,
+      "thread": 5412,
+      "damage_seq": 49604,
+      "area_seq": 49603,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 49606
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 651,
+      "thread": 5412,
+      "damage_seq": 50205,
+      "area_seq": 50204,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 50207
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 689,
+      "thread": 5412,
+      "damage_seq": 51482,
+      "area_seq": 51481,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 51484
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 691,
+      "thread": 5412,
+      "damage_seq": 51560,
+      "area_seq": 51559,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 51562
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 694,
+      "thread": 5412,
+      "damage_seq": 51668,
+      "area_seq": 51667,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 51670
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 695,
+      "thread": 5412,
+      "damage_seq": 51715,
+      "area_seq": 51714,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 51717
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 697,
+      "thread": 5412,
+      "damage_seq": 51798,
+      "area_seq": 51797,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 51800
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 716,
+      "thread": 5412,
+      "damage_seq": 52407,
+      "area_seq": 52406,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 52409
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 754,
+      "thread": 5412,
+      "damage_seq": 53498,
+      "area_seq": 53497,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 53500
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 756,
+      "thread": 5412,
+      "damage_seq": 53563,
+      "area_seq": 53562,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 53565
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 759,
+      "thread": 5412,
+      "damage_seq": 53662,
+      "area_seq": 53661,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 53664
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 760,
+      "thread": 5412,
+      "damage_seq": 53703,
+      "area_seq": 53702,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 53705
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 762,
+      "thread": 5412,
+      "damage_seq": 53777,
+      "area_seq": 53776,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 53779
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 781,
+      "thread": 5412,
+      "damage_seq": 54332,
+      "area_seq": 54331,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 54334
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 819,
+      "thread": 5412,
+      "damage_seq": 55434,
+      "area_seq": 55433,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 55436
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 821,
+      "thread": 5412,
+      "damage_seq": 55509,
+      "area_seq": 55508,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 55511
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 825,
+      "thread": 5412,
+      "damage_seq": 55642,
+      "area_seq": 55641,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 55644
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 826,
+      "thread": 5412,
+      "damage_seq": 55689,
+      "area_seq": 55688,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 55691
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 828,
+      "thread": 5412,
+      "damage_seq": 55768,
+      "area_seq": 55767,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 55770
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 846,
+      "thread": 5412,
+      "damage_seq": 56391,
+      "area_seq": 56390,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 56393
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 884,
+      "thread": 5412,
+      "damage_seq": 57536,
+      "area_seq": 57535,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 57538
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 886,
+      "thread": 5412,
+      "damage_seq": 57600,
+      "area_seq": 57599,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 57602
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 888,
+      "thread": 5412,
+      "damage_seq": 57667,
+      "area_seq": 57666,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 57669
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 890,
+      "thread": 5412,
+      "damage_seq": 57739,
+      "area_seq": 57738,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 57741
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 891,
+      "thread": 5412,
+      "damage_seq": 57782,
+      "area_seq": 57781,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 57784
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 911,
+      "thread": 5412,
+      "damage_seq": 58348,
+      "area_seq": 58347,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 58350
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 949,
+      "thread": 5412,
+      "damage_seq": 59430,
+      "area_seq": 59429,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 59432
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 951,
+      "thread": 5412,
+      "damage_seq": 59505,
+      "area_seq": 59504,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 59507
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 954,
+      "thread": 5412,
+      "damage_seq": 59614,
+      "area_seq": 59613,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 59616
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 955,
+      "thread": 5412,
+      "damage_seq": 59654,
+      "area_seq": 59653,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 59656
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 957,
+      "thread": 5412,
+      "damage_seq": 59722,
+      "area_seq": 59721,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 59724
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 976,
+      "thread": 5412,
+      "damage_seq": 60290,
+      "area_seq": 60289,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 60292
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1014,
+      "thread": 5412,
+      "damage_seq": 61558,
+      "area_seq": 61557,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 61560
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1016,
+      "thread": 5412,
+      "damage_seq": 61627,
+      "area_seq": 61626,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 61629
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1019,
+      "thread": 5412,
+      "damage_seq": 61735,
+      "area_seq": 61734,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 61737
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1020,
+      "thread": 5412,
+      "damage_seq": 61778,
+      "area_seq": 61777,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 61780
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1022,
+      "thread": 5412,
+      "damage_seq": 61852,
+      "area_seq": 61851,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 61854
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1041,
+      "thread": 5412,
+      "damage_seq": 62432,
+      "area_seq": 62431,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 62434
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1079,
+      "thread": 5412,
+      "damage_seq": 63564,
+      "area_seq": 63563,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 63566
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1081,
+      "thread": 5412,
+      "damage_seq": 63637,
+      "area_seq": 63636,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 63639
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1084,
+      "thread": 5412,
+      "damage_seq": 63737,
+      "area_seq": 63736,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 63739
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1085,
+      "thread": 5412,
+      "damage_seq": 63784,
+      "area_seq": 63783,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 63786
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1087,
+      "thread": 5412,
+      "damage_seq": 63857,
+      "area_seq": 63856,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 63859
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1106,
+      "thread": 5412,
+      "damage_seq": 64452,
+      "area_seq": 64451,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 64454
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1144,
+      "thread": 5412,
+      "damage_seq": 65589,
+      "area_seq": 65588,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 65591
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1146,
+      "thread": 5412,
+      "damage_seq": 65668,
+      "area_seq": 65667,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 65670
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1149,
+      "thread": 5412,
+      "damage_seq": 65765,
+      "area_seq": 65764,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 65767
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1150,
+      "thread": 5412,
+      "damage_seq": 65809,
+      "area_seq": 65808,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 65811
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1152,
+      "thread": 5412,
+      "damage_seq": 65889,
+      "area_seq": 65888,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 65891
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1171,
+      "thread": 5412,
+      "damage_seq": 66495,
+      "area_seq": 66494,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 66497
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1209,
+      "thread": 5412,
+      "damage_seq": 67650,
+      "area_seq": 67649,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 67652
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-radio-candidate",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x42301"
+      },
+      "frame": 1211,
+      "thread": 5412,
+      "damage_seq": 67711,
+      "area_seq": 67710,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "index": 0,
+      "link_pointer": "0x160cc7e8",
+      "link": {
+        "pointer": "0x160cc7e8",
+        "candidate_id": 1098435,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e22a4"
+        },
+        "health": 150
+      },
+      "seq": 67713
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-linked-relationship",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x833d9c"
+      },
+      "frame": 1211,
+      "thread": 5412,
+      "damage_seq": 67711,
+      "area_seq": 67710,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "link_pointer": "0x160cc7e8",
+      "related_pointer": "0x0",
+      "distance_input": 128,
+      "seq": 67769
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-linked-distance",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x833da5"
+      },
+      "frame": 1211,
+      "thread": 5412,
+      "damage_seq": 67711,
+      "area_seq": 67710,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "link_pointer": "0x160cc7e8",
+      "distance_input": 128,
+      "seq": 67770
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-linked-damage-path",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x425b6"
+      },
+      "frame": 1211,
+      "thread": 5412,
+      "damage_seq": 67711,
+      "area_seq": 67710,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "link_pointer": "0x160cc7e8",
+      "seq": 67771
+    },
+    {
+      "kind": "damage-branch",
+      "name": "building-linked-iteration-end",
+      "site": {
+        "module": "gamemd.exe",
+        "rva": "0x425f4"
+      },
+      "frame": 1211,
+      "thread": 5412,
+      "damage_seq": 67711,
+      "area_seq": 67710,
+      "event_seq": null,
+      "object_pointer": "0x18301c70",
+      "building_pointer": "0x18301c70",
+      "link_pointer": "0x160cc7e8",
+      "seq": 67779
+    }
+  ],
+  "deletion": [
+    {
+      "kind": "map-load",
+      "name": "building-delete",
+      "thread": 5412,
+      "frame": 1212,
+      "site": 4562720,
+      "input_seq": null,
+      "object": {
+        "pointer": "0x18301c70",
+        "candidate_id": 1098436,
+        "vtable": {
+          "module": "gamemd.exe",
+          "rva": "0x3e3ebc"
+        },
+        "health": 0,
+        "type_pointer": "0xb513a80",
+        "type_id_candidate": "GAAIRC",
+        "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+      },
+      "caller": {
+        "module": "gamemd.exe",
+        "rva": "0x325d7d"
+      },
+      "seq": 67866
+    }
+  ],
+  "aircraft": {
+    "issues": [],
+    "association_observation": {
+      "kind": "fixture-docking-observation",
+      "frame": 421,
+      "plane": "0x160cc7e8",
+      "airport": "0x18301c70",
+      "coordinates": [
+        12160,
+        32896,
+        208
+      ],
+      "stationary_since_frame": 301,
+      "plane_mission": 5,
+      "radio_plane": {
+        "capacity": 1,
+        "links": [
+          "0x18301c70"
+        ]
+      },
+      "radio_airport": {
+        "capacity": 4,
+        "links": [
+          "0x160cc7e8",
+          "0x0",
+          "0x0",
+          "0x0"
+        ]
+      },
+      "scope": "Reciprocal radio links and stationary coordinates; further landing semantics require verification",
+      "seq": 42970
+    },
+    "damage_paths": [
+      {
+        "path": "airport-linked",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 1211,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": 67711,
+          "area_seq": 67710,
+          "name": "Aircraft.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x165c0"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x425f4"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1098435,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e22a4"
+            },
+            "health": 150
+          },
+          "inputs": {
+            "damage_pointer": "0x1ace18",
+            "distance": 0,
+            "warhead_pointer": "0xf221120",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": true,
+            "prevent_passenger_escape": true,
+            "attacking_house_pointer": "0x0",
+            "damage": 1500
+          },
+          "seq": 67772
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 1211,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 67710,
+          "damage_seq": 67772,
+          "result": 4,
+          "seq": 67778
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 3077,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 143198,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 1889,
+            "warhead_pointer": "0xf26c9a0",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 143462
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 3077,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 143198,
+          "damage_seq": 143462,
+          "result": 0,
+          "seq": 143466
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 3681,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 172443,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 1889,
+            "warhead_pointer": "0xf26c9a0",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 172715
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 3681,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 172443,
+          "damage_seq": 172715,
+          "result": 0,
+          "seq": 172719
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 4030,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 195843,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 746,
+            "warhead_pointer": "0xf26c780",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 195878
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 4030,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 195843,
+          "damage_seq": 195878,
+          "result": 0,
+          "seq": 195882
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 4285,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 214200,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 1889,
+            "warhead_pointer": "0xf26c9a0",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 214474
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 4285,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 214200,
+          "damage_seq": 214474,
+          "result": 0,
+          "seq": 214478
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 4889,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 260322,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 1889,
+            "warhead_pointer": "0xf26c9a0",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 260603
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 4889,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 260322,
+          "damage_seq": 260603,
+          "result": 0,
+          "seq": 260607
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 5054,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 274007,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 746,
+            "warhead_pointer": "0xf26c780",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 274040
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 5054,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 274007,
+          "damage_seq": 274040,
+          "result": 0,
+          "seq": 274044
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 5493,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 310804,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 1889,
+            "warhead_pointer": "0xf26c9a0",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 311089
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 5493,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 310804,
+          "damage_seq": 311089,
+          "result": 0,
+          "seq": 311093
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 6078,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 359916,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 746,
+            "warhead_pointer": "0xf26c780",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 359947
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 6078,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 359916,
+          "damage_seq": 359947,
+          "result": 0,
+          "seq": 359951
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 6097,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 361626,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 1889,
+            "warhead_pointer": "0xf26c9a0",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 361915
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 6097,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 361626,
+          "damage_seq": 361915,
+          "result": 0,
+          "seq": 361919
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 6701,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 412947,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 1889,
+            "warhead_pointer": "0xf26c9a0",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 413207
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 6701,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 412947,
+          "damage_seq": 413207,
+          "result": 0,
+          "seq": 413211
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 7102,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 449138,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 746,
+            "warhead_pointer": "0xf26c780",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 449169
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 7102,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 449138,
+          "damage_seq": 449169,
+          "result": 0,
+          "seq": 449173
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 7305,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 467334,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 1889,
+            "warhead_pointer": "0xf26c9a0",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 467602
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 7305,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 467334,
+          "damage_seq": 467602,
+          "result": 0,
+          "seq": 467606
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 7909,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 526857,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 1889,
+            "warhead_pointer": "0xf26c9a0",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 527141
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 7909,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 526857,
+          "damage_seq": 527141,
+          "result": 0,
+          "seq": 527145
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 8126,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 551174,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 746,
+            "warhead_pointer": "0xf26c780",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 551207
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 8126,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 551174,
+          "damage_seq": 551207,
+          "result": 0,
+          "seq": 551211
+        }
+      },
+      {
+        "path": "area-direct",
+        "entry": {
+          "kind": "damage-enter",
+          "frame": 8513,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 596277,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1099156,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 500,
+            "type_pointer": "0x1046f168",
+            "type_id_candidate": "NALASR01",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1ad0e4",
+            "distance": 1889,
+            "warhead_pointer": "0xf26c9a0",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x0",
+            "damage": 1
+          },
+          "seq": 596553
+        },
+        "leave": {
+          "kind": "damage-leave",
+          "frame": 8513,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 596277,
+          "damage_seq": 596553,
+          "result": 0,
+          "seq": 596557
+        }
+      }
+    ],
+    "linked_death_chains": [
+      {
+        "parent": {
+          "kind": "damage-enter",
+          "frame": 1211,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": null,
+          "area_seq": 67710,
+          "name": "Building.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42230"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "object": {
+            "pointer": "0x18301c70",
+            "candidate_id": 1098436,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 28,
+            "type_pointer": "0xb513a80",
+            "type_id_candidate": "GAAIRC",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "inputs": {
+            "damage_pointer": "0x1aced4",
+            "distance": 0,
+            "warhead_pointer": "0xf2219a0",
+            "attacker_pointer": "0x18300a80",
+            "ignore_defenses": false,
+            "prevent_passenger_escape": false,
+            "attacking_house_pointer": "0x16d8eb00",
+            "damage": 90
+          },
+          "seq": 67711
+        },
+        "parent_leave": {
+          "kind": "damage-leave",
+          "frame": 1211,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 67710,
+          "damage_seq": 67711,
+          "result": 4,
+          "seq": 67857
+        },
+        "aircraft_entry": {
+          "kind": "damage-enter",
+          "frame": 1211,
+          "thread": 5412,
+          "event_seq": null,
+          "parent_damage_seq": 67711,
+          "area_seq": 67710,
+          "name": "Aircraft.ReceiveDamage",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x165c0"
+          },
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x425f4"
+          },
+          "object": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1098435,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e22a4"
+            },
+            "health": 150
+          },
+          "inputs": {
+            "damage_pointer": "0x1ace18",
+            "distance": 0,
+            "warhead_pointer": "0xf221120",
+            "attacker_pointer": "0x0",
+            "ignore_defenses": true,
+            "prevent_passenger_escape": true,
+            "attacking_house_pointer": "0x0",
+            "damage": 1500
+          },
+          "seq": 67772
+        },
+        "aircraft_leave": {
+          "kind": "damage-leave",
+          "frame": 1211,
+          "thread": 5412,
+          "event_seq": null,
+          "area_seq": 67710,
+          "damage_seq": 67772,
+          "result": 4,
+          "seq": 67778
+        },
+        "radio_link": {
+          "kind": "damage-branch",
+          "name": "building-radio-candidate",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x42301"
+          },
+          "frame": 1211,
+          "thread": 5412,
+          "damage_seq": 67711,
+          "area_seq": 67710,
+          "event_seq": null,
+          "object_pointer": "0x18301c70",
+          "building_pointer": "0x18301c70",
+          "index": 0,
+          "link_pointer": "0x160cc7e8",
+          "link": {
+            "pointer": "0x160cc7e8",
+            "candidate_id": 1098435,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e22a4"
+            },
+            "health": 150
+          },
+          "seq": 67713
+        },
+        "building_base_result": {
+          "kind": "damage-branch",
+          "name": "building-base-damage-result",
+          "site": {
+            "module": "gamemd.exe",
+            "rva": "0x4242a"
+          },
+          "frame": 1211,
+          "thread": 5412,
+          "damage_seq": 67711,
+          "area_seq": 67710,
+          "event_seq": null,
+          "object_pointer": "0x18301c70",
+          "building_pointer": "0x18301c70",
+          "result": 4,
+          "health": 0,
+          "seq": 67768
+        },
+        "aircraft_rng": [
+          {
+            "kind": "rng",
+            "mode": "ranged-step",
+            "frame": 1211,
+            "thread": 5412,
+            "event_seq": null,
+            "caller": {
+              "module": "gamemd.exe",
+              "rva": "0x82e846"
+            },
+            "damage_seq": 67772,
+            "area_seq": 67710,
+            "state_seq": 19,
+            "state_epoch": 1,
+            "low": 0,
+            "high": 2147483646,
+            "disabled": 0,
+            "i": 57,
+            "j": 160,
+            "a": 3328513318,
+            "b": 2003732989,
+            "result": 2970328283,
+            "seq": 67775
+          },
+          {
+            "kind": "rng-range-result",
+            "frame": 1211,
+            "thread": 5412,
+            "event_seq": null,
+            "caller": {
+              "module": "gamemd.exe",
+              "rva": "0x82e846"
+            },
+            "damage_seq": 67772,
+            "area_seq": 67710,
+            "low": 0,
+            "high": 2147483646,
+            "result": 822844635,
+            "seq": 67776
+          },
+          {
+            "kind": "rng",
+            "mode": "direct",
+            "frame": 1211,
+            "thread": 5412,
+            "state_seq": 19,
+            "state_epoch": 1,
+            "event_seq": null,
+            "damage_seq": 67772,
+            "area_seq": 67710,
+            "caller": {
+              "module": "gamemd.exe",
+              "rva": "0x1664e"
+            },
+            "disabled": 0,
+            "i": 58,
+            "j": 161,
+            "a": 1681062298,
+            "b": 341237632,
+            "result": 1885611546,
+            "seq": 67777
+          }
+        ],
+        "observed_branches": [
+          {
+            "kind": "damage-branch",
+            "name": "building-linked-relationship",
+            "site": {
+              "module": "gamemd.exe",
+              "rva": "0x833d9c"
+            },
+            "frame": 1211,
+            "thread": 5412,
+            "damage_seq": 67711,
+            "area_seq": 67710,
+            "event_seq": null,
+            "object_pointer": "0x18301c70",
+            "building_pointer": "0x18301c70",
+            "link_pointer": "0x160cc7e8",
+            "related_pointer": "0x0",
+            "distance_input": 128,
+            "seq": 67769
+          },
+          {
+            "kind": "damage-branch",
+            "name": "building-linked-distance",
+            "site": {
+              "module": "gamemd.exe",
+              "rva": "0x833da5"
+            },
+            "frame": 1211,
+            "thread": 5412,
+            "damage_seq": 67711,
+            "area_seq": 67710,
+            "event_seq": null,
+            "object_pointer": "0x18301c70",
+            "building_pointer": "0x18301c70",
+            "link_pointer": "0x160cc7e8",
+            "distance_input": 128,
+            "seq": 67770
+          },
+          {
+            "kind": "damage-branch",
+            "name": "building-linked-damage-path",
+            "site": {
+              "module": "gamemd.exe",
+              "rva": "0x425b6"
+            },
+            "frame": 1211,
+            "thread": 5412,
+            "damage_seq": 67711,
+            "area_seq": 67710,
+            "event_seq": null,
+            "object_pointer": "0x18301c70",
+            "building_pointer": "0x18301c70",
+            "link_pointer": "0x160cc7e8",
+            "seq": 67771
+          },
+          {
+            "kind": "damage-branch",
+            "name": "aircraft-base-damage-result",
+            "site": {
+              "module": "gamemd.exe",
+              "rva": "0x165f1"
+            },
+            "frame": 1211,
+            "thread": 5412,
+            "damage_seq": 67772,
+            "area_seq": 67710,
+            "event_seq": null,
+            "object_pointer": "0x160cc7e8",
+            "result": 4,
+            "health": 0,
+            "seq": 67773
+          },
+          {
+            "kind": "damage-branch",
+            "name": "aircraft-death-extension-entry",
+            "site": {
+              "module": "gamemd.exe",
+              "rva": "0x82e82f"
+            },
+            "frame": 1211,
+            "thread": 5412,
+            "damage_seq": 67772,
+            "area_seq": 67710,
+            "event_seq": null,
+            "object_pointer": "0x160cc7e8",
+            "aircraft_pointer": "0x160cc7e8",
+            "seq": 67774
+          },
+          {
+            "kind": "damage-branch",
+            "name": "building-linked-iteration-end",
+            "site": {
+              "module": "gamemd.exe",
+              "rva": "0x425f4"
+            },
+            "frame": 1211,
+            "thread": 5412,
+            "damage_seq": 67711,
+            "area_seq": 67710,
+            "event_seq": null,
+            "object_pointer": "0x18301c70",
+            "building_pointer": "0x18301c70",
+            "link_pointer": "0x160cc7e8",
+            "seq": 67779
+          }
+        ]
+      }
+    ]
+  },
+  "capture": "D:\\wenjian\\moxing\\qt5\\waw-re-validation-20261027-gated3\\capture-d3f37fc9f452",
+  "rows": 634460,
+  "dropped": 0,
+  "probe_errors": 0,
+  "trace_issues": [],
+  "manifest_intervention": "native-fixture-attack",
+  "archives": {
+    "probe.js": {
+      "expected": "be4296d59850ed34431b0f54aa46d56d66f56b27685f73874687e66c307d5d14",
+      "actual": "be4296d59850ed34431b0f54aa46d56d66f56b27685f73874687e66c307d5d14",
+      "verified": true
+    },
+    "probe-config.json": {
+      "expected": "0344dd25da05a502227a695fa276160cf506184a4be81e33ab225f9f84790eb5",
+      "actual": "0344dd25da05a502227a695fa276160cf506184a4be81e33ab225f9f84790eb5",
+      "verified": true
+    }
+  },
+  "validated": true
+}

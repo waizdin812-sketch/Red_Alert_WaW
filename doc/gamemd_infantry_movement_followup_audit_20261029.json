@@ -1,0 +1,89 @@
+{
+  "schema": "infantry-movement-followup-audit-v1",
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "files": [
+    {
+      "path": "doc\\gamemd_infantry_movement_followup_base_20261029.json",
+      "sha256": "c93805db51fe00b46bff40295a2c16fd2f08ad8440628b5a02ea105a4cb442f8",
+      "walk_count": 3,
+      "issues": []
+    },
+    {
+      "path": "doc\\gamemd_infantry_movement_followup_slots_20261029.json",
+      "sha256": "1738b9fac06ca8eea271989bf47aa39aca19c750d2c5103dafc225daec36050f",
+      "walk_count": 0,
+      "issues": []
+    },
+    {
+      "path": "doc\\gamemd_infantry_movement_followup_loco_20261029.json",
+      "sha256": "6b2649ebc0a7e461b0fd5c9c5a56ecda1571cc06fddd6e6bfcbd92e703c1392a",
+      "walk_count": 5,
+      "issues": []
+    },
+    {
+      "path": "doc\\gamemd_infantry_movement_followup_process_20261029.json",
+      "sha256": "1290fce436eaf280ce112718ad81dd100738c1a32976f7772ed1892a0a75f621",
+      "walk_count": 1,
+      "issues": []
+    },
+    {
+      "path": "doc\\gamemd_infantry_movement_followup_dispatch_20261029.json",
+      "sha256": "1d70f634cba1a6c72b1058640a27621e4b72a4fcc1e5fa31f8ae87b52aebfe73",
+      "walk_count": 4,
+      "issues": []
+    },
+    {
+      "path": "doc\\gamemd_infantry_movement_followup_animation_20261029.json",
+      "sha256": "b5d33dd37b3afd803253b346db01325ff80ee8af01b86d112b3f6410c185bcac",
+      "walk_count": 5,
+      "issues": []
+    },
+    {
+      "path": "doc\\gamemd_infantry_movement_followup_verified_dispatch_20261029.json",
+      "sha256": "8a726254faa0cd95d9757e76d9080af6077363dd41bebf45880e672e940d54f0",
+      "walk_count": 5,
+      "issues": [
+        {
+          "va": "0x520b27",
+          "reason": "indirect jump not resolved"
+        }
+      ]
+    },
+    {
+      "path": "doc\\gamemd_infantry_movement_followup_occupation_20261029.json",
+      "sha256": "0cea0fd9e8253d27398b0b9adc733b482b5be967c3e7cad32d5966a8deef9c49",
+      "walk_count": 1,
+      "issues": []
+    },
+    {
+      "path": "doc\\gamemd_infantry_movement_followup_side_effects_20261029.json",
+      "sha256": "5e0767f5657d1be96a05b7c47f195629e38847199cc37c3ffbbcbb6c97c62aa4",
+      "walk_count": 2,
+      "issues": []
+    },
+    {
+      "path": "doc\\gamemd_infantry_movement_followup_emulation_final_20261029.json",
+      "sha256": "4c04bc12c658e35d2510af321ea62d71393e9c453b509b692991833511a85857",
+      "cases": 17
+    }
+  ],
+  "unique_byte_addresses": 11163,
+  "failures": [],
+  "speed_threshold": {
+    "va": "0x7e3860",
+    "bytes": "9a9999999999b93f",
+    "double": 0.1
+  },
+  "excluded_exploratory_files": [
+    "candidates",
+    "command",
+    "sequence",
+    "emulation",
+    "emulation_verified"
+  ],
+  "limitations": [
+    "Earlier exploratory windows include unaligned starts; they are not final evidence.",
+    "0x520B27 indirect switch remains an explicit CFG issue; tables and real CPU emulation supplement it.",
+    "Byte verification and synthetic emulation do not prove complete engine execution."
+  ]
+}

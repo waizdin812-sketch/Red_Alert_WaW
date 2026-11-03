@@ -1,0 +1,67 @@
+{
+  "status": "runtime-exception-observed",
+  "workspace": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored",
+  "match_id": "loopback-7c8afc2d17c5463ab7621092fa928690",
+  "limitations": [
+    "Two local processes, not two physical computers.",
+    "Synthetic client0 native outgoing commands; requires proof of execution on both clients.",
+    "Prototype overhead not measured."
+  ],
+  "clients": [],
+  "output_directory": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\experiment-032df297b23c",
+  "reused": true,
+  "combat_fixture": true,
+  "controlled_intervention": {
+    "kind": "native-outgoing-attack",
+    "sender": "client0",
+    "observer": "client1",
+    "direct_simulation_commands": false,
+    "historical_re_reproduction": false
+  },
+  "prelaunch_spawn_sha256": [
+    "48bcdad2dc5d8a29506018d71a7991e706727c79c65ba655f749e42249945d72",
+    "1fd57631bd81f443a0974071d9f45a0047991a7bb181241235820b9173a87978"
+  ],
+  "gate_sha256": "c2642b577db1a5184dc42137e9f083120ec59b2da65188e00ce8221908081794",
+  "test_only_instance_override": {
+    "site": "0x6bbe56",
+    "resume": "0x6bbee3",
+    "reason": "Permit two owned game copies on the same Windows desktop"
+  },
+  "stop_requested_time": 1793202269.237873,
+  "error": "TimeoutError()",
+  "cleanup": {
+    "remaining_owned_pids": [],
+    "errors": []
+  },
+  "injector_exceptions": {
+    "client0": [
+      "[23:45:11] SyringeDebugger::HandleException: Exception (Code: 0xC0000005 at 0x00000000)!"
+    ],
+    "client1": []
+  },
+  "sync_artifacts": {
+    "client0": [
+      {
+        "name": "SYNC0.TXT",
+        "size": 315094,
+        "sha256": "c158a9691586ac4152515705c094c6fdca59b27f5892654d2ea247b5b5e61967"
+      }
+    ],
+    "client1": [
+      {
+        "name": "SYNC1.TXT",
+        "size": 314737,
+        "sha256": "812bef58d98251881d603b62f951a67fc3195daa93576bf0501607a2f85b187c"
+      }
+    ]
+  },
+  "restored_inputs": {
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\spawn.ini": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\spawnmap.ini": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\WawReGate.dll": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\spawn.ini": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\spawnmap.ini": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\WawReGate.dll": true
+  }
+}

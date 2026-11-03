@@ -1,0 +1,28 @@
+{
+  "source": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW",
+  "clone": "D:\\wenjian\\moxing\\qt5\\waw-re-validation-20261027-gated2",
+  "files": 52,
+  "exe_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "status": "failed",
+  "mode": "owned-local-single-player-syringe-initialization-gate",
+  "limitations": [
+    "Gate waits at 0x52BA60 for at most 30 seconds; earlier process startup and unrelated paths are not captured.",
+    "Single client only, no multiplayer or root-cause validation.",
+    "Windowed GDI and muted cloned settings differ from user presentation settings."
+  ],
+  "gate_dll_sha256": "ca648d5bdd93d7f864132e788784243da09982c108036ad64bd5ae6c9b819133",
+  "game_pid": 31264,
+  "error": "[WinError 5] 拒绝访问。: 'D:\\\\wenjian\\\\moxing\\\\qt5\\\\waw-re-validation-20261027-gated2\\\\capture\\\\manifest.tmp' -> 'D:\\\\wenjian\\\\moxing\\\\qt5\\\\waw-re-validation-20261027-gated2\\\\capture\\\\manifest.json'",
+  "cleanup": {
+    "remaining_owned_pids": [],
+    "errors": []
+  },
+  "artifacts_directory": "D:\\wenjian\\moxing\\qt5\\waw-re-validation-20261027-gated2",
+  "artifact_hashes": {
+    "syringe.log": "cb6d5d982bf3f3de1dc1e4ccb2b15cc1bfdeb62243dfc7753ffbf774ad358416",
+    "DEBUG.txt": "d714ab970fdaea96f49edf1ed2601c8500b154d239a9cb73a124d2400d006d72",
+    "spawn.ini": "9d678e73b3049a3a0db1614e2d67e2f0d870cc691ce55a231d5d1dce52b3016d",
+    "spawnmap.ini": "2ad8d53d31ce59cd997257253e9990bb573f9cd8b92a573f8b3f52f94a64f945"
+  },
+  "injector_exceptions": []
+}

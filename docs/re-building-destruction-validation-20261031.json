@@ -1,0 +1,72 @@
+{
+  "capture": "d596818b36f3",
+  "clients": [
+    {
+      "client": 0,
+      "links": [
+        {
+          "destruction": {
+            "pointer": "0x18c5be38",
+            "candidate_id": 1098436,
+            "before_seq": 241406,
+            "after_seq": 241407,
+            "frame": 737,
+            "delete_requested": true,
+            "caller": {
+              "module": "gamemd.exe",
+              "rva": "0x325d7d"
+            }
+          },
+          "assignment": {
+            "pointer": "0x18c5be38",
+            "assigned_id": 1098436,
+            "old_id": 4294967295,
+            "before_seq": 210303,
+            "after_seq": 210304,
+            "frame": 0,
+            "observed_assignment_epoch": 1,
+            "previous_assignment_seq": null
+          },
+          "id_matches": true
+        }
+      ],
+      "issues": [],
+      "root_cause_confirmed": false,
+      "limitation": "Only building deleting wrapper observed; does not prove all destruction/free paths or allocator result."
+    },
+    {
+      "client": 1,
+      "links": [
+        {
+          "destruction": {
+            "pointer": "0x129a0320",
+            "candidate_id": 1098436,
+            "before_seq": 241399,
+            "after_seq": 241400,
+            "frame": 737,
+            "delete_requested": true,
+            "caller": {
+              "module": "gamemd.exe",
+              "rva": "0x325d7d"
+            }
+          },
+          "assignment": {
+            "pointer": "0x129a0320",
+            "assigned_id": 1098436,
+            "old_id": 4294967295,
+            "before_seq": 210303,
+            "after_seq": 210304,
+            "frame": 0,
+            "observed_assignment_epoch": 1,
+            "previous_assignment_seq": null
+          },
+          "id_matches": true
+        }
+      ],
+      "issues": [],
+      "root_cause_confirmed": false,
+      "limitation": "Only building deleting wrapper observed; does not prove all destruction/free paths or allocator result."
+    }
+  ],
+  "root_cause_confirmed": false
+}

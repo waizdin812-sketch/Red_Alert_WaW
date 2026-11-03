@@ -1,0 +1,70 @@
+{
+  "kind": "owned-real-game-local-validation",
+  "capture_path": "D:\\wenjian\\moxing\\qt5\\waw-re-validation-20261027-gated2\\capture",
+  "capture_scope": "local-validation",
+  "participants": 1,
+  "status": "recording",
+  "rows": 39012,
+  "dropped": 0,
+  "probe_errors": 0,
+  "issues": [
+    "manifest count mismatch"
+  ],
+  "initialization_origins": [
+    {
+      "status": "preceding-initialization-candidate",
+      "write_before_seq": 11,
+      "write_after_seq": 12,
+      "write_kind": "rng-copy-after",
+      "matches_first_use": true,
+      "meaning": "Local address and full state correlation only; object lifetime, intervening writes and runtime patches remain unproven.",
+      "copy_site": {
+        "module": "gamemd.exe",
+        "rva": "0x12fe2c"
+      },
+      "copy_confirmed": true,
+      "initializer_matches_copy_source": true,
+      "initializer": {
+        "before_seq": 9,
+        "after_seq": 10,
+        "seed": 10517187,
+        "caller": {
+          "module": "gamemd.exe",
+          "rva": "0x12fe1c"
+        },
+        "is_scenario_at_entry": false
+      }
+    }
+  ],
+  "random_continuity": [],
+  "snapshots": [
+    {
+      "kind": "rng-state",
+      "frame": 0,
+      "thread": 18100,
+      "event_seq": null,
+      "epoch": 1,
+      "reason": "first-observed-use",
+      "mode": "ranged-step",
+      "caller": {
+        "module": "gamemd.exe",
+        "rva": "0xf6354"
+      },
+      "pointer": "0x48defb0",
+      "disabled": 0,
+      "i": 0,
+      "j": 103,
+      "seq": 15
+    }
+  ],
+  "hashes": {
+    "manifest.json": "a36021a5f4405ca9657d8e03b47d752bcfe87c044d03a91db7abebbbfb7d86b4",
+    "events.jsonl": "800f2abbf28cdfb2837c4148c2e37babec60556e08e657cd9a6068d2aa657cf6"
+  },
+  "limitations": [
+    "Single-client run, not multiplayer RE reproduction.",
+    "No main CRC hook events in this run.",
+    "Bounded gate at 0x52BA60 does not capture earlier startup.",
+    "State/address correlation does not prove full lifetime or root cause."
+  ]
+}

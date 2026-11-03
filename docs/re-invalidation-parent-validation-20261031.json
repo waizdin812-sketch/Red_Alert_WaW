@@ -1,0 +1,196 @@
+{
+  "capture": "b022900da62c",
+  "clients": [
+    {
+      "client": 0,
+      "chains": [
+        {
+          "before_seq": 241275,
+          "after_seq": 241288,
+          "frame": 736,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x1f5316"
+          },
+          "expired": {
+            "pointer": "0x17a9be38",
+            "candidate_id": 1098436
+          },
+          "removed_low_byte": 1,
+          "target_call_sequences": [
+            241276,
+            241278,
+            241280,
+            241282,
+            241284,
+            241286
+          ],
+          "rng_sequences": []
+        },
+        {
+          "before_seq": 241289,
+          "after_seq": 241290,
+          "frame": 736,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x1f5316"
+          },
+          "expired": {
+            "pointer": "0x17a9be38",
+            "candidate_id": 1098436
+          },
+          "removed_low_byte": 1,
+          "target_call_sequences": [],
+          "rng_sequences": []
+        },
+        {
+          "before_seq": 241409,
+          "after_seq": 241410,
+          "frame": 736,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x1f661b"
+          },
+          "expired": {
+            "pointer": "0x17a9be38",
+            "candidate_id": 1098436
+          },
+          "removed_low_byte": 1,
+          "target_call_sequences": [],
+          "rng_sequences": []
+        },
+        {
+          "before_seq": 241411,
+          "after_seq": 241412,
+          "frame": 736,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x1f5316"
+          },
+          "expired": {
+            "pointer": "0x17a9be38",
+            "candidate_id": 1098436
+          },
+          "removed_low_byte": 1,
+          "target_call_sequences": [],
+          "rng_sequences": []
+        },
+        {
+          "before_seq": 241427,
+          "after_seq": 241428,
+          "frame": 737,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x3bd6c"
+          },
+          "expired": {
+            "pointer": "0x17a9be38",
+            "candidate_id": 1098436
+          },
+          "removed_low_byte": 1,
+          "target_call_sequences": [],
+          "rng_sequences": []
+        }
+      ],
+      "issues": [],
+      "root_cause_confirmed": false,
+      "scope": "Observed network targets only; no proof of all notifications, object lifetimes, or upstream causal fault."
+    },
+    {
+      "client": 1,
+      "chains": [
+        {
+          "before_seq": 241268,
+          "after_seq": 241281,
+          "frame": 736,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x1f5316"
+          },
+          "expired": {
+            "pointer": "0x1b46be38",
+            "candidate_id": 1098436
+          },
+          "removed_low_byte": 1,
+          "target_call_sequences": [
+            241269,
+            241271,
+            241273,
+            241275,
+            241277,
+            241279
+          ],
+          "rng_sequences": []
+        },
+        {
+          "before_seq": 241282,
+          "after_seq": 241283,
+          "frame": 736,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x1f5316"
+          },
+          "expired": {
+            "pointer": "0x1b46be38",
+            "candidate_id": 1098436
+          },
+          "removed_low_byte": 1,
+          "target_call_sequences": [],
+          "rng_sequences": []
+        },
+        {
+          "before_seq": 241402,
+          "after_seq": 241403,
+          "frame": 736,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x1f661b"
+          },
+          "expired": {
+            "pointer": "0x1b46be38",
+            "candidate_id": 1098436
+          },
+          "removed_low_byte": 1,
+          "target_call_sequences": [],
+          "rng_sequences": []
+        },
+        {
+          "before_seq": 241404,
+          "after_seq": 241405,
+          "frame": 736,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x1f5316"
+          },
+          "expired": {
+            "pointer": "0x1b46be38",
+            "candidate_id": 1098436
+          },
+          "removed_low_byte": 1,
+          "target_call_sequences": [],
+          "rng_sequences": []
+        },
+        {
+          "before_seq": 241420,
+          "after_seq": 241421,
+          "frame": 737,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x3bd6c"
+          },
+          "expired": {
+            "pointer": "0x1b46be38",
+            "candidate_id": 1098436
+          },
+          "removed_low_byte": 1,
+          "target_call_sequences": [],
+          "rng_sequences": []
+        }
+      ],
+      "issues": [],
+      "root_cause_confirmed": false,
+      "scope": "Observed network targets only; no proof of all notifications, object lifetimes, or upstream causal fault."
+    }
+  ],
+  "root_cause_confirmed": false
+}

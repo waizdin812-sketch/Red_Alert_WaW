@@ -1,0 +1,353 @@
+{
+  "area_groups": [
+    {
+      "key": [
+        "gamemd.exe",
+        "0x2464c",
+        1,
+        "0x0",
+        "0x100ec9a0"
+      ],
+      "count": 13
+    },
+    {
+      "key": [
+        "gamemd.exe",
+        "0x69a88",
+        50,
+        "0x1a7bfb88",
+        "0x100a19a0"
+      ],
+      "count": 12
+    },
+    {
+      "key": [
+        "gamemd.exe",
+        "0x69a88",
+        50,
+        "0x1a7beaa8",
+        "0x100a19a0"
+      ],
+      "count": 8
+    },
+    {
+      "key": [
+        "gamemd.exe",
+        "0x69a88",
+        50,
+        "0x16e859b8",
+        "0x100a19a0"
+      ],
+      "count": 7
+    },
+    {
+      "key": [
+        "gamemd.exe",
+        "0x2464c",
+        1,
+        "0x0",
+        "0x100ec780"
+      ],
+      "count": 6
+    },
+    {
+      "key": [
+        "gamemd.exe",
+        "0x23eb0",
+        20,
+        "0x0",
+        "0x100a1bc0"
+      ],
+      "count": 5
+    },
+    {
+      "key": [
+        "gamemd.exe",
+        "0x69a88",
+        50,
+        "0x1a7ba9d8",
+        "0x100a19a0"
+      ],
+      "count": 4
+    },
+    {
+      "key": [
+        "gamemd.exe",
+        "0x23eb0",
+        10,
+        "0x0",
+        "0x100a1bc0"
+      ],
+      "count": 2
+    }
+  ],
+  "damage_groups": [
+    {
+      "key": [
+        "Building.ReceiveDamage",
+        "gamemd.exe",
+        "0x89abc",
+        1,
+        "0x0"
+      ],
+      "count": 883
+    }
+  ],
+  "objects": [
+    {
+      "pointer": "0x16d87b40",
+      "candidate_id": 1098535,
+      "count": 214,
+      "health_values": [
+        6000
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x16dc0800",
+      "candidate_id": 1098540,
+      "count": 78,
+      "health_values": [
+        1500
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x16cd1c68",
+      "candidate_id": 1098551,
+      "count": 52,
+      "health_values": [
+        1000
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x16e39b88",
+      "candidate_id": 1098574,
+      "count": 66,
+      "health_values": [
+        1000
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x1a48d010",
+      "candidate_id": 1098579,
+      "count": 180,
+      "health_values": [
+        2000
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x16e84b98",
+      "candidate_id": 1098617,
+      "count": 17,
+      "health_values": [
+        500
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x16e818e8",
+      "candidate_id": 1098603,
+      "count": 102,
+      "health_values": [
+        1500
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x16e80b28",
+      "candidate_id": 1098678,
+      "count": 10,
+      "health_values": [
+        900
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x16e869d8",
+      "candidate_id": 1098948,
+      "count": 14,
+      "health_values": [
+        500
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x1a7a8bc0",
+      "candidate_id": 1098898,
+      "count": 14,
+      "health_values": [
+        500
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x16e83000",
+      "candidate_id": 1098693,
+      "count": 51,
+      "health_values": [
+        3000
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x1a7a92e8",
+      "candidate_id": 1098915,
+      "count": 9,
+      "health_values": [
+        500
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x16e862b0",
+      "candidate_id": 1098938,
+      "count": 9,
+      "health_values": [
+        500
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x1a7bf460",
+      "candidate_id": 1099018,
+      "count": 13,
+      "health_values": [
+        500
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x1a7be380",
+      "candidate_id": 1098965,
+      "count": 8,
+      "health_values": [
+        500
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x16dbb540",
+      "candidate_id": 1099096,
+      "count": 7,
+      "health_values": [
+        500
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x16dbd9a8",
+      "candidate_id": 1099129,
+      "count": 6,
+      "health_values": [
+        500
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x16dbe0f0",
+      "candidate_id": 1099184,
+      "count": 6,
+      "health_values": [
+        800
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x16dbbc88",
+      "candidate_id": 1099286,
+      "count": 5,
+      "health_values": [
+        800
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x16dbadf8",
+      "candidate_id": 1099193,
+      "count": 5,
+      "health_values": [
+        900
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x1a7c5f68",
+      "candidate_id": 1099311,
+      "count": 5,
+      "health_values": [
+        900
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x1a7c5820",
+      "candidate_id": 1099297,
+      "count": 5,
+      "health_values": [
+        900
+      ],
+      "damage_values": [
+        1
+      ]
+    },
+    {
+      "pointer": "0x1a7c33b8",
+      "candidate_id": 1099454,
+      "count": 7,
+      "health_values": [
+        2500
+      ],
+      "damage_values": [
+        1
+      ]
+    }
+  ],
+  "attributed_damage_examples": [],
+  "limitation": "Non-null attacker is not proof of fixture unit identity; type/owner confirmation still required."
+}

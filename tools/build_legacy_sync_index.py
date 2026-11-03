@@ -44,11 +44,15 @@ def parse_report(name: str, raw: bytes) -> dict:
 
 def build(path: str) -> dict:
     events = []
+    excluded_members = []
     with zipfile.ZipFile(path) as archive:
         for event_name in sorted(n for n in archive.namelist() if n.lower().endswith(".zip")):
             reports = []
             with zipfile.ZipFile(archive.open(event_name)) as event_zip:
                 for member in sorted(n for n in event_zip.namelist() if PurePosixPath(n).name.lower().startswith("sync") and not n.endswith("/")):
+                    if not member.lower().endswith('.txt'):
+                        excluded_members.append({'archive':event_name,'member':member,'reason':'not a text report'})
+                        continue
                     reports.append(parse_report(PurePosixPath(member).name, event_zip.read(member)))
             frames = sorted({r["metadata"].get("frames") for r in reports if r["metadata"].get("frames")})
             versions = sorted({r["metadata"].get("version") or r["metadata"].get("short version") for r in reports if r["metadata"].get("version") or r["metadata"].get("short version")})
@@ -60,8 +64,8 @@ def build(path: str) -> dict:
                 "report_count": len(reports),
                 "frames": frames,
                 "versions": versions,
-                "frame_consistent": len(frames) <= 1,
-                "version_consistent": len(versions) <= 1,
+                "frame_consistent": len(reports)>=2 and len(frames)==1 and all(r['metadata'].get('frames') for r in reports),
+                "version_consistent": len(reports)>=2 and len(versions)==1 and all(r['metadata'].get('version') or r['metadata'].get('short version') for r in reports),
                 "different_sections": differing,
             })
     valid = [e for e in events if e["frame_consistent"] and e["version_consistent"]]
@@ -70,12 +74,13 @@ def build(path: str) -> dict:
         "source_archive": path,
         "events": len(events),
         "reports": sum(e["report_count"] for e in events),
-        "report_count_note": "Counts every SYNC-prefixed report member found in each nested ZIP (94); the prior summary counted 93 under its narrower filename/path filter. No source reports were modified.",
+        "report_count_note": "Only SYNC-prefixed .txt members count as reports. The previous 94 count incorrectly included SYNC355.0.jpg; there are 93 text reports. See excluded_members.",
+        "excluded_members": excluded_members,
         "interpretation": "Legacy end-state section differences are cross-version search clues. They do not establish the first divergence, root cause, or whether version 359 fixed an issue.",
         "pattern_population": {"same_frame_same_version_events": len(valid), "section_difference_frequency": dict(sorted(frequencies.items(), key=lambda item: (-item[1], item[0])))},
         "events_detail": events,
         "triage_join": {
-            "rule": "Join a 359 runtime case using the first mismatching Framesync event frame from x32dbg, then use historical report Frames and differing_sections as candidate state categories to inspect. A matching frame is a prioritization clue only; runs and binaries are not equivalent.",
+            "rule": "Align runtime records only within the SAME match using CRC source frame (event_frame-delay), not report frame or event frame alone. Never join different matches by frame number. Historical sections suggest investigation categories only.",
             "runtime_fields": ["frame", "event_frame", "event_slot", "event_type", "event_id", "local_crc", "event_crc", "first_divergence", "crc_checkpoints"],
             "decision": "Mark a legacy pattern as persisting in 359 only after the same category is observed in 359 runtime evidence and a controlled reproduction; mark fixed only after a comparable controlled test no longer reproduces it.",
         },

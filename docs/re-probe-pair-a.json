@@ -1,0 +1,21 @@
+{
+  "status": "failed",
+  "workspace": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-a",
+  "match_id": "loopback-c49c008e6bb74bea802acbf4b8a81d70",
+  "limitations": [
+    "Two local processes, not two physical computers.",
+    "No player input or induced divergence; not a root-cause validation.",
+    "Prototype overhead not measured."
+  ],
+  "clients": [],
+  "gate_sha256": "84f6467878af9c1648a5c47845c119091ed26a4f369def617dae3d1d89c37023",
+  "error": "RuntimeError('Initialization gate did not become ready: 0x102')",
+  "cleanup": {
+    "remaining_owned_pids": [],
+    "errors": []
+  },
+  "injector_exceptions": {
+    "client0": [],
+    "client1": []
+  }
+}

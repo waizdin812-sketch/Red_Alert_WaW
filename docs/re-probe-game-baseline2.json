@@ -1,0 +1,26 @@
+{
+  "source": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW",
+  "clone": "D:\\wenjian\\moxing\\qt5\\waw-re-validation-20261027-baseline2",
+  "files": 52,
+  "exe_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "status": "baseline-process-alive",
+  "mode": "owned-local-single-player-syringe-baseline",
+  "limitations": [
+    "Polling attach may miss all initialization; this is not an early-capture gate.",
+    "Single client only, no multiplayer or root-cause validation.",
+    "Windowed GDI and muted cloned settings differ from user presentation settings."
+  ],
+  "game_pid": 6872,
+  "cleanup": {
+    "remaining_owned_pids": [],
+    "errors": []
+  },
+  "artifacts_directory": "D:\\wenjian\\moxing\\qt5\\waw-re-validation-20261027-baseline2",
+  "artifact_hashes": {
+    "syringe.log": "b5ee5576b1e787b0795edaf95f933c7e0ad5090c6b5a0692d7b83aa17e8714eb",
+    "DEBUG.txt": "2397c4429a1fb62fa40deef069a3b30969f3c501bdbbcbe2db5af1a9423851e8",
+    "spawn.ini": "9d678e73b3049a3a0db1614e2d67e2f0d870cc691ce55a231d5d1dce52b3016d",
+    "spawnmap.ini": "2ad8d53d31ce59cd997257253e9990bb573f9cd8b92a573f8b3f52f94a64f945"
+  },
+  "injector_exceptions": []
+}

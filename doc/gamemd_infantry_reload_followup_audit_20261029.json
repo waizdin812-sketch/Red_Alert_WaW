@@ -1,0 +1,204 @@
+{
+  "schema": "infantry-reload-followup-audit-v1",
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "unique_byte_addresses": 28081,
+  "failures": [],
+  "files": [
+    {
+      "path": "doc\\gamemd_infantry_reload_dispatch_followup_20261029.json",
+      "sha256": "82fa23d68a7731d9680d91aeb2efcf55cbd6f86f68319bca8cd81f709b024d6f",
+      "selected": {
+        "walks": [],
+        "windows": [],
+        "slots": [
+          "0x7eb0b4",
+          "0x7eb47c",
+          "0x7f49bc",
+          "0x7f4d84"
+        ],
+        "strings": []
+      }
+    },
+    {
+      "path": "doc\\gamemd_infantry_reload_inherited_followup_20261029.json",
+      "sha256": "46fbfff70c3577ffd3938ef1f44265dbd60dfc8a39d4c78b2d626f55ca0ada14",
+      "selected": {
+        "walks": [
+          "0x51b350"
+        ],
+        "windows": [],
+        "slots": [],
+        "strings": [],
+        "ghidra_instruction_records": 3434
+      }
+    },
+    {
+      "path": "doc\\gamemd_infantry_reload_initialization_followup_20261029.json",
+      "sha256": "3f16f54d18f38d21f3e430df43fe4c726571c817be4511026da84cedc5c608f6",
+      "selected": {
+        "walks": [
+          "0x4da530",
+          "0x521960"
+        ],
+        "windows": [
+          "0x517d51",
+          "0x713343"
+        ],
+        "slots": [
+          "0x7eb078",
+          "0x7eb070"
+        ],
+        "strings": [
+          "0x844138"
+        ]
+      }
+    },
+    {
+      "path": "doc\\gamemd_infantry_reload_save_followup_20261029.json",
+      "sha256": "b50a4b9aa25f7ee765c8dfb1744606f0279322d2935a061c66ae0db6b523a827",
+      "selected": {
+        "walks": [
+          "0x517cc0",
+          "0x521b00",
+          "0x4db3c0"
+        ],
+        "windows": [
+          "0x517a50"
+        ],
+        "slots": [
+          "0x7eb07c"
+        ],
+        "strings": []
+      }
+    },
+    {
+      "path": "doc\\gamemd_infantry_reload_update_verified_followup_20261029.json",
+      "sha256": "72286fbece2b27d78bc4240f639c8cd60112f55bcceb4842bb1436b04d7e6e22",
+      "selected": {
+        "walks": [
+          "0x4db690",
+          "0x70bf50",
+          "0x701900",
+          "0x51bab0",
+          "0x6f9e50"
+        ],
+        "windows": [],
+        "slots": [
+          "0x7eb088"
+        ],
+        "strings": []
+      }
+    },
+    {
+      "path": "doc\\gamemd_infantry_reload_stream_followup_20261029.json",
+      "sha256": "3895ac78feffd7a8fd73a583130cfa30ce93b6af6471b3a45d352212eb0a450d",
+      "selected": {
+        "walks": [
+          "0x70c250",
+          "0x65ab80",
+          "0x5232f0"
+        ],
+        "windows": [],
+        "slots": [],
+        "strings": []
+      }
+    },
+    {
+      "path": "doc\\gamemd_infantry_reload_rawstream_followup_20261029.json",
+      "sha256": "6362bbc5ab1bd276b893f63200c3a247c21069cafd33a1441ffe8a2b9da50507",
+      "selected": {
+        "walks": [
+          "0x65ac40",
+          "0xc32670"
+        ],
+        "windows": [],
+        "slots": [],
+        "strings": []
+      }
+    },
+    {
+      "path": "doc\\gamemd_infantry_reload_persistence_followup_20261029.json",
+      "sha256": "9229b0149ce3f2f36678a302acefd4d9730e2dfd5881424561a31847c34bda50",
+      "selected": {
+        "walks": [
+          "0x410320",
+          "0x410380"
+        ],
+        "windows": [
+          "0x6f2ce7"
+        ],
+        "slots": [],
+        "strings": []
+      }
+    },
+    {
+      "path": "doc\\gamemd_infantry_reload_rules_followup_20261029.json",
+      "sha256": "a38b8fe8e0e77297ecda04471dca0bba9eb127cb4f36737bd0e3f95e8c3dc47f",
+      "selected": {
+        "walks": [],
+        "windows": [
+          "0x714179",
+          "0x7148b8",
+          "0x517b3d"
+        ],
+        "slots": [],
+        "strings": [
+          "0x843db8",
+          "0x843a28",
+          "0x843a08"
+        ]
+      }
+    },
+    {
+      "path": "doc\\gamemd_infantry_reload_followup_emulation_20261029.json",
+      "sha256": "1318ac74f3b67cedf9d8f949a958dc52f452fc0e87529aad0e239ab8d06f8f90",
+      "cases": 10
+    }
+  ],
+  "bounded_negative_search": [
+    {
+      "entry": "0x51bab0",
+      "instructions": 381,
+      "direct_reload_calls": 0
+    },
+    {
+      "entry": "0x4da530",
+      "instructions": 768,
+      "direct_reload_calls": 0
+    },
+    {
+      "entry": "0x6f9e50",
+      "instructions": 1687,
+      "direct_reload_calls": 0
+    },
+    {
+      "entry": "0x51b350",
+      "instructions": 561,
+      "direct_reload_calls": 0
+    }
+  ],
+  "unresolved_flow_boundaries": [
+    {
+      "path": "doc\\gamemd_infantry_reload_update_verified_followup_20261029.json",
+      "entry": "0x701900",
+      "issues": [
+        {
+          "va": "0x702049",
+          "reason": "indirect jump not resolved"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    "reload_update_followup: entire exploratory file, especially unaligned 0x701B10 walk",
+    "reload_dispatch_followup: 0x51BA00 exploratory window",
+    "reload_rawstream_followup: 0x6F2BEF exploratory window",
+    "reload_initialization_followup: 0x517BA0 mid-function exploratory walk",
+    "reload_update_verified_followup: 0x701B09 partial-tail exploratory window"
+  ],
+  "limitations": [
+    "Negative search covers direct function bodies, not recursive/dynamic callee closure.",
+    "0x701900 has an unresolved indirect branch at 0x702049.",
+    "Synthetic stream roundtrip is not full saved-game or network validation."
+  ]
+}

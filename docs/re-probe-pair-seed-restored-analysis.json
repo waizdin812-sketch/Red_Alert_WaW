@@ -1,0 +1,22 @@
+{
+  "verdict": "no-shared-crc-difference-observed",
+  "root_cause_confirmed": false,
+  "clients": [
+    "client0",
+    "client1"
+  ],
+  "coverage_issues": [],
+  "observations": [],
+  "next_steps": [],
+  "first_observed_crc_difference": null,
+  "mismatch_events": [
+    {
+      "client": "client0",
+      "events": []
+    },
+    {
+      "client": "client1",
+      "events": []
+    }
+  ]
+}

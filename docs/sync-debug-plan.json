@@ -1,162 +1,478 @@
 {
+  "schema_version": 2,
   "target": "gamemd.exe",
-  "image_base": "0x00400000",
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "image_base": "0x400000",
   "breakpoints": [
     {
-      "address": "0x0069873D",
-      "role": "state-collection-loop",
+      "address": "0x004521C0",
+      "rva": "0x521c0",
+      "file_offset": 336320,
+      "bytes": "c6816006000000",
+      "size": 7,
+      "instruction": "mov byte ptr [ecx + 0x660], 0",
+      "role": "temporal-power-off-store",
+      "phase": "before-instruction",
       "record": [
-        "frame counter",
-        "current object/index registers",
-        "command queue pointer"
+        "old=u8(ECX+0x660); proposed=0; confirm at 0x4521C7"
+      ]
+    },
+    {
+      "address": "0x00452210",
+      "rva": "0x52210",
+      "file_offset": 336400,
+      "bytes": "c6816006000001",
+      "size": 7,
+      "instruction": "mov byte ptr [ecx + 0x660], 1",
+      "role": "temporal-power-on-store",
+      "phase": "before-instruction",
+      "record": [
+        "old=u8(ECX+0x660); proposed=1; confirm at 0x452217"
+      ]
+    },
+    {
+      "address": "0x00452287",
+      "rva": "0x52287",
+      "file_offset": 336519,
+      "bytes": "888660060000",
+      "size": 6,
+      "instruction": "mov byte ptr [esi + 0x660], al",
+      "role": "online-power-store",
+      "phase": "before-instruction",
+      "record": [
+        "old=u8(ESI+0x660); proposed=AL; confirm at 0x45228D"
+      ]
+    },
+    {
+      "address": "0x00452393",
+      "rva": "0x52393",
+      "file_offset": 336787,
+      "bytes": "c6866006000000",
+      "size": 7,
+      "instruction": "mov byte ptr [esi + 0x660], 0",
+      "role": "offline-power-store",
+      "phase": "before-instruction",
+      "record": [
+        "old=u8(ESI+0x660); proposed=0; confirm at 0x45239A"
+      ]
+    },
+    {
+      "address": "0x005F7900",
+      "rva": "0x1f7900",
+      "file_offset": 2062592,
+      "bytes": "83ec08",
+      "size": 3,
+      "instruction": "sub esp, 8",
+      "role": "find-factory-entry",
+      "phase": "before-instruction",
+      "record": [
+        "ECX=type; stack+4/+8/+12=flags; stack+16=house; returns Building pointer or null"
+      ]
+    },
+    {
+      "address": "0x005F7933",
+      "rva": "0x1f7933",
+      "file_offset": 2062643,
+      "bytes": "8a8681000000",
+      "size": 6,
+      "instruction": "mov al, byte ptr [esi + 0x81]",
+      "role": "factory-status-input",
+      "phase": "before-instruction",
+      "record": [
+        "candidate=ESI; index=EBP; byte[ESI+0x81]!=0 rejects"
+      ]
+    },
+    {
+      "address": "0x005F794E",
+      "rva": "0x1f794e",
+      "file_offset": 2062670,
+      "bytes": "3981b80e0000",
+      "size": 6,
+      "instruction": "cmp dword ptr [ecx + 0xeb8], eax",
+      "role": "factory-category-input",
+      "phase": "before-instruction",
+      "record": [
+        "u32(ECX+0xEB8)!=EAX rejects"
+      ]
+    },
+    {
+      "address": "0x005F7962",
+      "rva": "0x1f7962",
+      "file_offset": 2062690,
+      "bytes": "8a8660060000",
+      "size": 6,
+      "instruction": "mov al, byte ptr [esi + 0x660]",
+      "role": "factory-power-input",
+      "phase": "before-instruction",
+      "record": [
+        "byte[ESI+0x660]==0 rejects when requirePower path is taken"
+      ]
+    },
+    {
+      "address": "0x005F797A",
+      "rva": "0x1f797a",
+      "file_offset": 2062714,
+      "bytes": "83f813",
+      "size": 3,
+      "instruction": "cmp eax, 0x13",
+      "role": "factory-mission-return",
+      "phase": "before-instruction",
+      "record": [
+        "EAX==0x13 rejects; value returned by candidate virtual+0x184"
+      ]
+    },
+    {
+      "address": "0x005F7983",
+      "rva": "0x1f7983",
+      "file_offset": 2062723,
+      "bytes": "83beb400000013",
+      "size": 7,
+      "instruction": "cmp dword ptr [esi + 0xb4], 0x13",
+      "role": "factory-mission-field",
+      "phase": "before-instruction",
+      "record": [
+        "u32(ESI+0xB4)==0x13 rejects"
+      ]
+    },
+    {
+      "address": "0x005F79A8",
+      "rva": "0x1f79a8",
+      "file_offset": 2062760,
+      "bytes": "85c0",
+      "size": 2,
+      "instruction": "test eax, eax",
+      "role": "factory-canbuild-return",
+      "phase": "before-instruction",
+      "record": [
+        "signed EAX<=0 rejects; return from 0x4F7870"
+      ]
+    },
+    {
+      "address": "0x005F79BB",
+      "rva": "0x1f79bb",
+      "file_offset": 2062779,
+      "bytes": "8b4c2410",
+      "size": 4,
+      "instruction": "mov ecx, dword ptr [esp + 0x10]",
+      "role": "factory-owner-mask",
+      "phase": "before-instruction",
+      "record": [
+        "u32(ESP+0x10)&EAX==0 rejects; both masks from virtual+0x70"
+      ]
+    },
+    {
+      "address": "0x004FA42A",
+      "rva": "0xfa42a",
+      "file_offset": 1025066,
+      "bytes": "8be8",
+      "size": 2,
+      "instruction": "mov ebp, eax",
+      "role": "produce-eligibility-call-input",
+      "phase": "before-instruction",
+      "record": [
+        "EAX=resolved type object before MOV EBP,EAX",
+        "virtual target=u32(u32(EAX)+0x94), call occurs at 0x4FA438",
+        "owner=EDI; args pushed after observation: owner,1,1,0"
+      ]
+    },
+    {
+      "address": "0x004FA43E",
+      "rva": "0xfa43e",
+      "file_offset": 1025086,
+      "bytes": "85c0",
+      "size": 2,
+      "instruction": "test eax, eax",
+      "role": "produce-eligibility-result",
+      "phase": "before-instruction",
+      "record": [
+        "EAX=return from object virtual method +0x94 at 0x4FA438",
+        "next conditional at 0x4FA445: EAX!=0 goes to 0x4FA46A",
+        "EAX==0 falls through 0x4FA447; remaining inputs/writers not yet traced"
+      ]
+    },
+    {
+      "address": "0x004C6CB0",
+      "rva": "0xc6cb0",
+      "file_offset": 814256,
+      "bytes": "81ec70030000",
+      "size": 6,
+      "instruction": "sub esp, 0x370",
+      "role": "event-dispatch-entry",
+      "phase": "before-instruction",
+      "record": [
+        "event=ECX",
+        "type=u8(event)",
+        "executed=u8(event+1)",
+        "house=s8(event+2)",
+        "event_frame=u32(event+3)",
+        "payload=104 opaque bytes at event+7; do not compare unused bytes as semantic state"
       ]
     },
     {
       "address": "0x0064C6F0",
-      "role": "framesync-event-crc-compare",
+      "rva": "0x24c6f0",
+      "file_offset": 2410224,
+      "bytes": "3bd6",
+      "size": 2,
+      "instruction": "cmp edx, esi",
+      "role": "framesync-compare",
+      "phase": "before-instruction",
       "record": [
-        "EAX event-ring record pointer/index derivation",
-        "EDX=[0x00B04474+(((event_frame-event_slot)&0xff)*4)]",
-        "ESI=[event_record+0x07]",
-        "event frame [record+0x03]",
-        "event slot byte [record+0x0D]",
-        "event type [record]",
-        "event ID [record+0x02]",
-        "current frame [0x00A8ED84]",
-        "EFLAGS",
-        "call stack"
+        "local_crc=EDX",
+        "event_crc=ESI",
+        "record=0x8B4204+3*EAX",
+        "event_frame=u32(record+3)",
+        "delay=u8(record+0xD)",
+        "crc_source_frame=event_frame-delay",
+        "sender=u8(record+2)",
+        "event_type=u8(record)",
+        "current_frame=u32(0xA8ED84)"
       ]
     },
     {
       "address": "0x0064C6F2",
-      "role": "framesync-event-crc-mismatch-branch",
+      "rva": "0x24c6f2",
+      "file_offset": 2410226,
+      "bytes": "0f8569050000",
+      "size": 6,
+      "instruction": "jne 0x64cc61",
+      "role": "framesync-branch",
+      "phase": "before-instruction",
       "record": [
-        "same fields as 0x0064C6F0",
-        "branch outcome / next instruction"
+        "ZF after comparison; ZF=0 takes mismatch path"
       ]
     },
     {
       "address": "0x0064DAB0",
-      "role": "per-frame-state-crc-calculation",
+      "rva": "0x24dab0",
+      "file_offset": 2415280,
+      "bytes": "8b0df83da800",
+      "size": 6,
+      "instruction": "mov ecx, dword ptr [0xa83df8]",
+      "role": "main-crc-entry",
+      "phase": "before-instruction",
       "record": [
-        "frame [0x00A8ED84]",
-        "result [0x00AC51FC]",
-        "call stack",
-        "CRC checkpoint after each major collection loop; see crc_checkpoint_sites",
-        "tracked object/global inputs if practical"
+        "current_frame; accumulator is NOT a result at entry"
+      ]
+    },
+    {
+      "address": "0x0064DB4A",
+      "rva": "0x24db4a",
+      "file_offset": 2415434,
+      "bytes": "a3fc51ac00",
+      "size": 5,
+      "instruction": "mov dword ptr [0xac51fc], eax",
+      "role": "collection-1-store",
+      "phase": "before-instruction",
+      "record": [
+        "old=u32(0xAC51FC)",
+        "new=EAX",
+        "ESI; logical object identity still needs verification"
+      ]
+    },
+    {
+      "address": "0x0064DC0E",
+      "rva": "0x24dc0e",
+      "file_offset": 2415630,
+      "bytes": "a3fc51ac00",
+      "size": 5,
+      "instruction": "mov dword ptr [0xac51fc], eax",
+      "role": "collection-2-store",
+      "phase": "before-instruction",
+      "record": [
+        "old=u32(0xAC51FC)",
+        "new=EAX",
+        "EBX"
+      ]
+    },
+    {
+      "address": "0x0064DCA6",
+      "rva": "0x24dca6",
+      "file_offset": 2415782,
+      "bytes": "a3fc51ac00",
+      "size": 5,
+      "instruction": "mov dword ptr [0xac51fc], eax",
+      "role": "collection-3-store",
+      "phase": "before-instruction",
+      "record": [
+        "old=u32(0xAC51FC)",
+        "new=EAX",
+        "ESI"
+      ]
+    },
+    {
+      "address": "0x0064DCDD",
+      "rva": "0x24dcdd",
+      "file_offset": 2415837,
+      "bytes": "a3fc51ac00",
+      "size": 5,
+      "instruction": "mov dword ptr [0xac51fc], eax",
+      "role": "collection-4-store",
+      "phase": "before-instruction",
+      "record": [
+        "old=u32(0xAC51FC)",
+        "new=EAX",
+        "EDI"
+      ]
+    },
+    {
+      "address": "0x0064DD73",
+      "rva": "0x24dd73",
+      "file_offset": 2415987,
+      "bytes": "890dfc51ac00",
+      "size": 6,
+      "instruction": "mov dword ptr [0xac51fc], ecx",
+      "role": "layer-store",
+      "phase": "before-instruction",
+      "record": [
+        "old=u32(0xAC51FC)",
+        "new=ECX",
+        "EBP",
+        "EDI"
+      ]
+    },
+    {
+      "address": "0x0064DE1F",
+      "rva": "0x24de1f",
+      "file_offset": 2416159,
+      "bytes": "890dfc51ac00",
+      "size": 6,
+      "instruction": "mov dword ptr [0xac51fc], ecx",
+      "role": "logic-store",
+      "phase": "before-instruction",
+      "record": [
+        "old=u32(0xAC51FC)",
+        "new=ECX",
+        "EBP"
       ]
     },
     {
       "address": "0x0064DE3F",
-      "role": "player-diagnostic-state-capture",
+      "rva": "0x24de3f",
+      "file_offset": 2416191,
+      "bytes": "e83ce90000",
+      "size": 5,
+      "instruction": "call 0x65c780",
+      "role": "scenario-random-call",
+      "phase": "before-instruction",
       "record": [
-        "player index and object pointer",
-        "per-player CRC accumulator [0x00AC51FC]",
-        "player identity/house",
-        "report-side diagnostic only; not a component of the main frame CRC"
+        "state=ECX",
+        "old_accumulator=u32(0xAC51FC)",
+        "indices=u32(ECX+4),u32(ECX+8); read only"
+      ]
+    },
+    {
+      "address": "0x0064DE44",
+      "rva": "0x24de44",
+      "file_offset": 2416196,
+      "bytes": "8b15fc51ac00",
+      "size": 6,
+      "instruction": "mov edx, dword ptr [0xac51fc]",
+      "role": "scenario-random-return",
+      "phase": "before-instruction",
+      "record": [
+        "random_return=EAX",
+        "old_accumulator=u32(0xAC51FC)"
+      ]
+    },
+    {
+      "address": "0x0064DE54",
+      "rva": "0x24de54",
+      "file_offset": 2416212,
+      "bytes": "890dfc51ac00",
+      "size": 6,
+      "instruction": "mov dword ptr [0xac51fc], ecx",
+      "role": "random-contribution-store",
+      "phase": "before-instruction",
+      "record": [
+        "old=u32(0xAC51FC)",
+        "new=ECX=ROL32(old,1)+EAX modulo 2^32"
+      ]
+    },
+    {
+      "address": "0x0064DE70",
+      "rva": "0x24de70",
+      "file_offset": 2416240,
+      "bytes": "e81b2c0000",
+      "size": 5,
+      "instruction": "call 0x650a90",
+      "role": "diagnostic-capture-call",
+      "phase": "before-instruction",
+      "record": [
+        "history_index=ECX",
+        "main_crc=u32(0xAC51FC)"
       ]
     },
     {
       "address": "0x0064731C",
-      "role": "framesync-crc-ring-buffer-store",
+      "rva": "0x24731c",
+      "file_offset": 2388764,
+      "bytes": "e88f670000",
+      "size": 5,
+      "instruction": "call 0x64dab0",
+      "role": "main-crc-call",
+      "phase": "before-instruction",
       "record": [
-        "frame [0x00A8ED84]",
-        "CRC [0x00AC51FC]",
-        "ring index frame&0xff",
-        "stored value [0x00B04474+index*4]"
+        "current_frame; NOT a ring store"
       ]
     },
     {
-      "address": "0x0064DEA0",
-      "role": "sync-report-writer-entry",
+      "address": "0x00647334",
+      "rva": "0x247334",
+      "file_offset": 2388788,
+      "bytes": "8914857444b000",
+      "size": 7,
+      "instruction": "mov dword ptr [eax*4 + 0xb04474], edx",
+      "role": "crc-ring-store",
+      "phase": "before-instruction",
       "record": [
-        "ECX",
-        "[0x00A83D4C]",
-        "DWORD [[0x00A83D4C]+0x30]",
-        "frame counter",
-        "caller return address"
+        "ring_index=EAX",
+        "new_ring_crc=EDX",
+        "old_ring_crc=u32(0xB04474+4*EAX)"
       ]
     },
     {
-      "address": "0x0064DEC4",
-      "role": "sync-report-filename-format-call-1",
+      "address": "0x00650AB7",
+      "rva": "0x250ab7",
+      "file_offset": 2427575,
+      "bytes": "e8c4bc0000",
+      "size": 5,
+      "instruction": "call 0x65c780",
+      "role": "diagnostic-random-call-branch-0",
+      "phase": "before-instruction",
       "record": [
-        "format string at 0x838EB0",
-        "DWORD [[0x00A83D4C]+0x30]",
-        "output buffer pointer",
-        "stack arguments"
+        "state=ECX; advances state unless disabled"
       ]
     },
     {
-      "address": "0x006516F0",
-      "role": "sync-report-writer-2-entry",
+      "address": "0x00650AF2",
+      "rva": "0x250af2",
+      "file_offset": 2427634,
+      "bytes": "e889bc0000",
+      "size": 5,
+      "instruction": "call 0x65c780",
+      "role": "diagnostic-random-call-branch-1",
+      "phase": "before-instruction",
       "record": [
-        "ECX/EDI",
-        "EDX",
-        "DWORD [[0x00A83D4C]+0x30]",
-        "frame counter",
-        "caller return address"
+        "state=ECX; advances state unless disabled"
       ]
-    },
-    {
-      "address": "0x00651716",
-      "role": "sync-report-filename-format-call-2",
-      "record": [
-        "format string at 0x839194",
-        "EDI",
-        "DWORD [[0x00A83D4C]+0x30]",
-        "output buffer pointer",
-        "stack arguments"
-      ]
-    }
-  ],
-  "crc_checkpoint_sites": [
-    {
-      "address": "0x0064DAB0",
-      "label": "reset and begin frame CRC; object collection [0x00A83DEC/count 0x00A83DF8]"
-    },
-    {
-      "address": "0x0064DAF?",
-      "label": "after second object collection [0x008B410C/count 0x008B4118]; resolve exact instruction in debugger before use"
-    },
-    {
-      "address": "0x0064DB?",
-      "label": "after third object collection [0x00A8EB44/count 0x00A8EB50]; resolve exact instruction in debugger before use"
-    },
-    {
-      "address": "0x0064DB?",
-      "label": "after global/player-byte and object-category loops; resolve exact instruction in debugger before use"
-    },
-    {
-      "address": "0x0064DE3F",
-      "label": "FUN_00650A90 enters per-player report accumulator; separate from main frame CRC"
     }
   ],
   "capture_protocol": [
-    "Run all clients with identical binary/configuration manifests.",
-    "At every breakpoint record the same frame and register/memory fields on every client.",
-    "The first breakpoint whose values differ is evidence of the earliest observable divergence.",
-    "Do not patch or continue past a report call until the register and stack snapshot is saved."
+    "Developer observation plan only; measure runtime overhead before player deployment.",
+    "Validate runtime base, disk hash AND loaded bytes; Syringe/other hooks can change memory.",
+    "Breakpoints stop BEFORE instructions: store registers contain proposed new values, memory contains old values.",
+    "Never call target RNG or CRC functions to inspect them: they advance scenario random state.",
+    "Align match, CRC source frame, sender and logical object identity; pointers are process-local.",
+    "Preserve execution sequence. Sorting addresses is not execution order. Missing hits are coverage uncertainty."
   ],
-  "interpretation": {
-    "0x0064C6F0": "Actual CMP EDX,ESI in FUN_0064C380: EDX is the locally computed per-frame CRC ring entry [0x00B04474+((event frame-event slot)&0xff)*4]; ESI is the CRC carried in the type-0x1c event record at +0x07.",
-    "0x0064C6F2": "JNZ to 0x0064CC61 enters report generation after the per-frame CRC mismatch.",
-    "0x0064DAB0": "FUN_0064DAB0 calculates the state CRC in [0x00AC51FC]; called by the frame-sync paths before storing the CRC ring entry.",
-    "0x0064DE3F": "Calls FUN_00650A90 after the main frame CRC calculation. FUN_00650A90 resets [0x00AC51FC] per player and calculates report-side House/Infantry/Building/Aircraft CRCs; these are diagnostic section accumulators and do not feed back into the already calculated main frame CRC.",
-    "crc_checkpoint_sites": "The function has sequential aggregation loops and report labels; checkpoint boundaries must be resolved against exact instruction addresses in the matching binary before setting live breakpoints. Do not treat guessed addresses as valid breakpoints.",
-    "0x0064731C": "Stores [0x00AC51FC] into [0x00B04474+(frame&0xff)*4].",
-    "0x0064CCF2": "Loads TXT_OUT_OF_SYNC later in the mismatch/report path; it is a notification result point, not the trigger comparison.",
-    "0x0064DEA0": "SYNC report writer entry; the filename format call is at 0x0064DEC4 (0x0064DEC5 is inside its immediate operand).",
-    "0x006516F0": "Second SYNC report writer; at 0x00651716 it formats SYNC%01d_%03d.TXT using EDI and [0x00A83D4C]+0x30. Their semantic identities require runtime validation."
-  },
   "excluded_candidates": {
-    "0x00698A2D": "TEST AL,2 in a configuration/debug-option loading path; not a validated runtime RE check.",
-    "0x00698C35": "conditional JNE, not a comparison. Nearby CMP instructions at 0x00698C24 and 0x00698C37 compare values while parsing PrintCRC configuration; not validated game-state sync checks.",
-    "0x00698A41/0x00698C5A": "nearby calls are part of SyncBug/PrintCRC option parsing/report setup and remain unvalidated as runtime RE events."
+    "0x0069873D": "No validated simulation role",
+    "0x0064DE4A": "MOV ECX,EDX, not an accumulator store"
   },
   "limitations": [
-    "Addresses are valid for gamemd.exe SHA-256 0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba only.",
-    "The plan does not attach to or execute the game and cannot prove runtime behavior by itself.",
-    "ASLR, a different patch build, or a different executable requires regenerating addresses."
+    "Static sites do not establish any incident root cause.",
+    "Object identity and incoming event semantics still need runtime verification.",
+    "No multiplayer recorder performance or compatibility test performed."
   ]
 }

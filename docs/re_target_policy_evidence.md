@@ -1,0 +1,27 @@
+# Target policy branch instrumentation — 2026-10-31
+
+Authoritative static basis: matching EXE359 SHA and direct control-flow export docs/mission-setter-walk-20261031.json. The target extension first checks a virtual +0x2C return against 1/15; qualifying non-null target+0x11C may replace the requested target. Later it checks the selected target virtual +0x2C return against 1/2/6, then virtual +0x160 low byte. Only when those checks pass does it call 0x4F9A50 with ECX=[original EDI+0x21C] and stack argument=[selected target+0x21C]. AL==0 then executes zero store [ESI+0x2B4] at 0xC2B348. Field names/enum meanings and callee internals remain hypotheses, not established here. In particular, do not assume ECX comes from the attacking receiver.
+
+Added isolated-fixture hooks at 0xC2B33F (five-byte call), 0xC2B348 (ten-byte zero store), and 0xC2B352 (pop/pop/jump). These windows are byte-checked and nonoverlapping with existing hooks. At extension exit EAX has not yet been restored; AL still carries the predicate result on the recorded owner-call path. Other exit paths are ignored unless a matching call context was captured. Records preserve local call/event/thread/receiver, raw owner pointers, input/current target, predicate low byte, optional clear and resulting target. No extra game function is invoked by the observation callbacks.
+
+tools/re_target_policy_evidence.py checks call/site/context links, predicate/clear agreement and final value. General loader preserves these rows and checks links; first-CRC-cutoff reports expose target_policy_evidence. Candidate identity and owner pointer lifetime are not proven. There is no root-cause claim.
+
+## Native experiment
+
+docs/re-network-target-policy-20261031.json, capture b46b147c6b2a: two owned local processes, six client0 native network Attack commands, aircraft-present neutral-airport fixture. Shared frames 0–1240 (1241 frames) all CRC-equal. No injector exceptions, all owned processes stopped, inputs restored, experiment validator passed. Aircraft association snapshot still has no reciprocal link, so this is not a docked-aircraft scenario.
+
+Both endpoints have 24 call pairs and six ordinary target stores. **Neither endpoint entered the new owner-call path**: zero policy/clear chains. docs/re-target-policy-validation-20261031.json records that absence. This run establishes installation compatibility in this scenario only; it does not dynamically validate the new branch or explain any RE. Synthetic tests cover clear/non-clear and invalid records but are not native branch coverage.
+
+Next: instrument the preceding type-return and virtual +0x160 checks, identify their concrete methods in the actual EXE, and design a legal synced scenario reaching the branch. Avoid repeating identical baselines. Redirect store and object lifetime remain separately pending. Production capture/host integration and real RE causal proof are still incomplete.
+
+## Follow-up: why this fixture skips the policy
+
+Actual captured airport damage object has vtable RVA 0x3E3EBC. File-backed slots in the matching EXE resolve +0x2C to 0x459EC0 (returns constant 6) and +0x160 to 0x41BF40. Evidence: target-policy-methods-20261031.json and target-policy-gates-20261031.json. The latter method reads target+0x18C, target+0x194 and global frame 0xA8ED84; its signed 32-bit timer computation returns whether remaining time is positive. Local YRpp calls this IsIronCurtained; machine behavior, not the name, is the evidence used.
+
+0x4F9A50 independently checks pointer equality, then indices at +0x30, then the receiver bitset at +0x5788 against a shifted bit. Local YRpp calls this IsAlliedWith. Crucial: this extension passes the ORIGINAL TARGET's +0x21C as receiver and SELECTED TARGET's +0x21C as argument, not the attacker's owner. If there was no redirection and owner pointers are stable/non-null, these pointers are equal, and the function returns true. Therefore merely activating the timer on the same nonredirected airport is not enough to reach the clear branch. Do not waste another unchanged baseline or call this an attacker-alliance bug.
+
+Added a byte-verified 0x41BF40 function hook, filtered by active network target call and exact return address 0xC2B328. Entry captures start/duration/frame and return captures AL; it does not call game functions or modify timer state. General loader retains and validates these pairs. tools/re_target_timer.py independently models the audited signed arithmetic, including wraparound.
+
+Native run docs/re-network-target-timer-20261031.json, capture 5705cefa574c: shared frames 0–1215 (1216 frames) all equal, no native exceptions, inputs restored, owned processes cleaned. Both clients have six predicate pairs at frame 72: start=0, duration=0, clock=72, native AL=0, independently predicted AL=0. See re-target-timer-validation-20261031.json. This establishes why these calls skip the owner-policy path. It does not establish any real RE cause, nor validate the true/clear path.
+
+Next actionable work: audit original-target +0x11C redirection ownership/lifetime and its actual writers. A clear-path scenario needs a qualifying redirected target plus active timer and a failing relation check; it should be produced via normal synced game behavior, not by injecting state and calling it a real reproduction. Object lifecycle remains a general diagnostic requirement, independent of this narrow branch.

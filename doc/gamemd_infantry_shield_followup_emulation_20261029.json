@@ -1,0 +1,915 @@
+{
+  "schema": "infantry-shield-followup-emulation-v1",
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "unicorn_version": "2.1.4",
+  "passed": 14,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "generic_timer_force_0",
+      "entry": "0x70e2b0",
+      "arguments": [
+        240,
+        572662306,
+        0
+      ],
+      "actual": {
+        "timer_start": 110,
+        "timer_duration": 240,
+        "force_shield": 0,
+        "captured_damage": []
+      },
+      "passed": true,
+      "stubs": [],
+      "executed_addresses": [
+        "0x70e2b0",
+        "0x70e2b5",
+        "0x70e2b8",
+        "0x70e2bc",
+        "0x70e2bd",
+        "0x70e2c3",
+        "0x70e2c9",
+        "0x70e2cd",
+        "0x70e2d0",
+        "0x70e2d2",
+        "0x70e2d8",
+        "0x70e2db",
+        "0x70e2df",
+        "0x70e2e1",
+        "0x70e2e2",
+        "0x70e2f4",
+        "0x70e2fa",
+        "0x70e2fd"
+      ]
+    },
+    {
+      "name": "infantry_application_force_0",
+      "entry": "0x522600",
+      "arguments": [
+        240,
+        572662306,
+        0
+      ],
+      "actual": {
+        "timer_start": 100,
+        "timer_duration": 60,
+        "force_shield": 0,
+        "captured_damage": [
+          {
+            "damage": 125,
+            "distance": 0,
+            "warhead": "0x20008000",
+            "attacker": "0x0",
+            "ignore_defenses": 1,
+            "prevent_escape": 0,
+            "source_house": "0x22222222"
+          }
+        ]
+      },
+      "passed": true,
+      "stubs": [
+        "ReceiveDamage capture only; damage body not executed"
+      ],
+      "executed_addresses": [
+        "0x522600",
+        "0x522601",
+        "0x522607",
+        "0x52260d",
+        "0x52260f",
+        "0x522613",
+        "0x522617",
+        "0x522618",
+        "0x52261e",
+        "0x522620",
+        "0x522622",
+        "0x522628",
+        "0x52262a",
+        "0x52262b",
+        "0x52262f",
+        "0x522631",
+        "0x522632",
+        "0x21000000",
+        "0x522638",
+        "0x522639"
+      ]
+    },
+    {
+      "name": "generic_timer_force_1",
+      "entry": "0x70e2b0",
+      "arguments": [
+        240,
+        572662306,
+        1
+      ],
+      "actual": {
+        "timer_start": 110,
+        "timer_duration": 240,
+        "force_shield": 1,
+        "captured_damage": []
+      },
+      "passed": true,
+      "stubs": [],
+      "executed_addresses": [
+        "0x70e2b0",
+        "0x70e2b5",
+        "0x70e2b8",
+        "0x70e2bc",
+        "0x70e2bd",
+        "0x70e2c3",
+        "0x70e2c9",
+        "0x70e2cd",
+        "0x70e2d0",
+        "0x70e2d2",
+        "0x70e2d8",
+        "0x70e2db",
+        "0x70e2df",
+        "0x70e2e1",
+        "0x70e2e2",
+        "0x70e2e4",
+        "0x70e2ee",
+        "0x70e2f1"
+      ]
+    },
+    {
+      "name": "infantry_application_force_1",
+      "entry": "0x522600",
+      "arguments": [
+        240,
+        572662306,
+        1
+      ],
+      "actual": {
+        "timer_start": 100,
+        "timer_duration": 60,
+        "force_shield": 0,
+        "captured_damage": [
+          {
+            "damage": 125,
+            "distance": 0,
+            "warhead": "0x20008000",
+            "attacker": "0x0",
+            "ignore_defenses": 1,
+            "prevent_escape": 0,
+            "source_house": "0x22222222"
+          }
+        ]
+      },
+      "passed": true,
+      "stubs": [
+        "ReceiveDamage capture only; damage body not executed"
+      ],
+      "executed_addresses": [
+        "0x522600",
+        "0x522601",
+        "0x522607",
+        "0x52260d",
+        "0x52260f",
+        "0x522613",
+        "0x522617",
+        "0x522618",
+        "0x52261e",
+        "0x522620",
+        "0x522622",
+        "0x522628",
+        "0x52262a",
+        "0x52262b",
+        "0x52262f",
+        "0x522631",
+        "0x522632",
+        "0x21000000",
+        "0x522638",
+        "0x522639"
+      ]
+    },
+    {
+      "name": "iron_hit_20",
+      "entry": "0x701a3b",
+      "inputs": {
+        "damage": 20,
+        "force": 0,
+        "now": 110,
+        "ignore_defenses": 0,
+        "timer_start": 100,
+        "timer_duration": 60
+      },
+      "blocked": true,
+      "damage_after": 0,
+      "timer_after": [
+        100,
+        60
+      ],
+      "health_after": 100,
+      "effect_calls": [
+        {
+          "strength_arg": 40,
+          "warhead": "0x20008000",
+          "coords": [
+            256,
+            512,
+            0
+          ],
+          "force_effect": 1,
+          "effect_flags": 1
+        }
+      ],
+      "passed": true,
+      "stubs": [
+        "0x48A620 effect capture; rendering/allocator not executed"
+      ],
+      "executed_addresses": [
+        "0x701a3b",
+        "0x701a3d",
+        "0x701a3f",
+        "0x41bf40",
+        "0x41bf46",
+        "0x41bf4c",
+        "0x41bf4f",
+        "0x41bf51",
+        "0x41bf57",
+        "0x41bf59",
+        "0x41bf5b",
+        "0x41bf5d",
+        "0x41bf5f",
+        "0x41bf61",
+        "0x41bf63",
+        "0x41bf66",
+        "0x41bf68",
+        "0x701a45",
+        "0x701a47",
+        "0x701a49",
+        "0x701a50",
+        "0x701a52",
+        "0x701a54",
+        "0x701a58",
+        "0x701a5a",
+        "0x701a5c",
+        "0x701a63",
+        "0x701a69",
+        "0x701a6b",
+        "0x701a6d",
+        "0x701a6f",
+        "0x701a75",
+        "0x701a78",
+        "0x701a7f",
+        "0x701a81",
+        "0x701a83",
+        "0x701a85",
+        "0x701a88",
+        "0x701a8b",
+        "0x701a8e",
+        "0x701a90",
+        "0x701a93",
+        "0x48a620",
+        "0x701a98",
+        "0x701a9e",
+        "0x701aa0",
+        "0x701aa1",
+        "0x701aa2",
+        "0x701aa3",
+        "0x701aa4",
+        "0x701aaa"
+      ]
+    },
+    {
+      "name": "force_hit_20",
+      "entry": "0x701a3b",
+      "inputs": {
+        "damage": 20,
+        "force": 1,
+        "now": 110,
+        "ignore_defenses": 0,
+        "timer_start": 100,
+        "timer_duration": 60
+      },
+      "blocked": true,
+      "damage_after": 0,
+      "timer_after": [
+        100,
+        60
+      ],
+      "health_after": 100,
+      "effect_calls": [
+        {
+          "strength_arg": 40,
+          "warhead": "0x20008000",
+          "coords": [
+            256,
+            512,
+            0
+          ],
+          "force_effect": 1,
+          "effect_flags": 6
+        }
+      ],
+      "passed": true,
+      "stubs": [
+        "0x48A620 effect capture; rendering/allocator not executed"
+      ],
+      "executed_addresses": [
+        "0x701a3b",
+        "0x701a3d",
+        "0x701a3f",
+        "0x41bf40",
+        "0x41bf46",
+        "0x41bf4c",
+        "0x41bf4f",
+        "0x41bf51",
+        "0x41bf57",
+        "0x41bf59",
+        "0x41bf5b",
+        "0x41bf5d",
+        "0x41bf5f",
+        "0x41bf61",
+        "0x41bf63",
+        "0x41bf66",
+        "0x41bf68",
+        "0x701a45",
+        "0x701a47",
+        "0x701a49",
+        "0x701a50",
+        "0x701a52",
+        "0x701a54",
+        "0x701a58",
+        "0x701a5a",
+        "0x701a5c",
+        "0x701a63",
+        "0x701a65",
+        "0x701a67",
+        "0x701a6b",
+        "0x701a6d",
+        "0x701a6f",
+        "0x701a75",
+        "0x701a78",
+        "0x701a7f",
+        "0x701a81",
+        "0x701a83",
+        "0x701a85",
+        "0x701a88",
+        "0x701a8b",
+        "0x701a8e",
+        "0x701a90",
+        "0x701a93",
+        "0x48a620",
+        "0x701a98",
+        "0x701a9e",
+        "0x701aa0",
+        "0x701aa1",
+        "0x701aa2",
+        "0x701aa3",
+        "0x701aa4",
+        "0x701aaa"
+      ]
+    },
+    {
+      "name": "force_large_hit",
+      "entry": "0x701a3b",
+      "inputs": {
+        "damage": 50000,
+        "force": 1,
+        "now": 110,
+        "ignore_defenses": 0,
+        "timer_start": 100,
+        "timer_duration": 60
+      },
+      "blocked": true,
+      "damage_after": 0,
+      "timer_after": [
+        100,
+        60
+      ],
+      "health_after": 100,
+      "effect_calls": [
+        {
+          "strength_arg": 100000,
+          "warhead": "0x20008000",
+          "coords": [
+            256,
+            512,
+            0
+          ],
+          "force_effect": 1,
+          "effect_flags": 6
+        }
+      ],
+      "passed": true,
+      "stubs": [
+        "0x48A620 effect capture; rendering/allocator not executed"
+      ],
+      "executed_addresses": [
+        "0x701a3b",
+        "0x701a3d",
+        "0x701a3f",
+        "0x41bf40",
+        "0x41bf46",
+        "0x41bf4c",
+        "0x41bf4f",
+        "0x41bf51",
+        "0x41bf57",
+        "0x41bf59",
+        "0x41bf5b",
+        "0x41bf5d",
+        "0x41bf5f",
+        "0x41bf61",
+        "0x41bf63",
+        "0x41bf66",
+        "0x41bf68",
+        "0x701a45",
+        "0x701a47",
+        "0x701a49",
+        "0x701a50",
+        "0x701a52",
+        "0x701a54",
+        "0x701a58",
+        "0x701a5a",
+        "0x701a5c",
+        "0x701a63",
+        "0x701a65",
+        "0x701a67",
+        "0x701a6b",
+        "0x701a6d",
+        "0x701a6f",
+        "0x701a75",
+        "0x701a78",
+        "0x701a7f",
+        "0x701a81",
+        "0x701a83",
+        "0x701a85",
+        "0x701a88",
+        "0x701a8b",
+        "0x701a8e",
+        "0x701a90",
+        "0x701a93",
+        "0x48a620",
+        "0x701a98",
+        "0x701a9e",
+        "0x701aa0",
+        "0x701aa1",
+        "0x701aa2",
+        "0x701aa3",
+        "0x701aa4",
+        "0x701aaa"
+      ]
+    },
+    {
+      "name": "force_flag_other",
+      "entry": "0x701a3b",
+      "inputs": {
+        "damage": 20,
+        "force": 2,
+        "now": 110,
+        "ignore_defenses": 0,
+        "timer_start": 100,
+        "timer_duration": 60
+      },
+      "blocked": true,
+      "damage_after": 0,
+      "timer_after": [
+        100,
+        60
+      ],
+      "health_after": 100,
+      "effect_calls": [
+        {
+          "strength_arg": 40,
+          "warhead": "0x20008000",
+          "coords": [
+            256,
+            512,
+            0
+          ],
+          "force_effect": 1,
+          "effect_flags": 1
+        }
+      ],
+      "passed": true,
+      "stubs": [
+        "0x48A620 effect capture; rendering/allocator not executed"
+      ],
+      "executed_addresses": [
+        "0x701a3b",
+        "0x701a3d",
+        "0x701a3f",
+        "0x41bf40",
+        "0x41bf46",
+        "0x41bf4c",
+        "0x41bf4f",
+        "0x41bf51",
+        "0x41bf57",
+        "0x41bf59",
+        "0x41bf5b",
+        "0x41bf5d",
+        "0x41bf5f",
+        "0x41bf61",
+        "0x41bf63",
+        "0x41bf66",
+        "0x41bf68",
+        "0x701a45",
+        "0x701a47",
+        "0x701a49",
+        "0x701a50",
+        "0x701a52",
+        "0x701a54",
+        "0x701a58",
+        "0x701a5a",
+        "0x701a5c",
+        "0x701a63",
+        "0x701a69",
+        "0x701a6b",
+        "0x701a6d",
+        "0x701a6f",
+        "0x701a75",
+        "0x701a78",
+        "0x701a7f",
+        "0x701a81",
+        "0x701a83",
+        "0x701a85",
+        "0x701a88",
+        "0x701a8b",
+        "0x701a8e",
+        "0x701a90",
+        "0x701a93",
+        "0x48a620",
+        "0x701a98",
+        "0x701a9e",
+        "0x701aa0",
+        "0x701aa1",
+        "0x701aa2",
+        "0x701aa3",
+        "0x701aa4",
+        "0x701aaa"
+      ]
+    },
+    {
+      "name": "ignore_defenses_bypasses",
+      "entry": "0x701a3b",
+      "inputs": {
+        "damage": 20,
+        "force": 1,
+        "now": 110,
+        "ignore_defenses": 1,
+        "timer_start": 100,
+        "timer_duration": 60
+      },
+      "blocked": false,
+      "damage_after": 20,
+      "timer_after": [
+        100,
+        60
+      ],
+      "health_after": 100,
+      "effect_calls": [],
+      "passed": true,
+      "stubs": [
+        "0x48A620 effect capture; rendering/allocator not executed"
+      ],
+      "executed_addresses": [
+        "0x701a3b",
+        "0x701a3d",
+        "0x701a3f",
+        "0x41bf40",
+        "0x41bf46",
+        "0x41bf4c",
+        "0x41bf4f",
+        "0x41bf51",
+        "0x41bf57",
+        "0x41bf59",
+        "0x41bf5b",
+        "0x41bf5d",
+        "0x41bf5f",
+        "0x41bf61",
+        "0x41bf63",
+        "0x41bf66",
+        "0x41bf68",
+        "0x701a45",
+        "0x701a47",
+        "0x701a49",
+        "0x701a50",
+        "0x701a52",
+        "0x701aad"
+      ]
+    },
+    {
+      "name": "healing_bypasses",
+      "entry": "0x701a3b",
+      "inputs": {
+        "damage": -20,
+        "force": 0,
+        "now": 110,
+        "ignore_defenses": 0,
+        "timer_start": 100,
+        "timer_duration": 60
+      },
+      "blocked": false,
+      "damage_after": 4294967276,
+      "timer_after": [
+        100,
+        60
+      ],
+      "health_after": 100,
+      "effect_calls": [],
+      "passed": true,
+      "stubs": [
+        "0x48A620 effect capture; rendering/allocator not executed"
+      ],
+      "executed_addresses": [
+        "0x701a3b",
+        "0x701a3d",
+        "0x701a3f",
+        "0x41bf40",
+        "0x41bf46",
+        "0x41bf4c",
+        "0x41bf4f",
+        "0x41bf51",
+        "0x41bf57",
+        "0x41bf59",
+        "0x41bf5b",
+        "0x41bf5d",
+        "0x41bf5f",
+        "0x41bf61",
+        "0x41bf63",
+        "0x41bf66",
+        "0x41bf68",
+        "0x701a45",
+        "0x701a47",
+        "0x701a49",
+        "0x701a50",
+        "0x701a52",
+        "0x701a54",
+        "0x701a58",
+        "0x701a5a",
+        "0x701aad"
+      ]
+    },
+    {
+      "name": "last_tick_still_blocks",
+      "entry": "0x701a3b",
+      "inputs": {
+        "damage": 20,
+        "force": 0,
+        "now": 159,
+        "ignore_defenses": 0,
+        "timer_start": 100,
+        "timer_duration": 60
+      },
+      "blocked": true,
+      "damage_after": 0,
+      "timer_after": [
+        100,
+        60
+      ],
+      "health_after": 100,
+      "effect_calls": [
+        {
+          "strength_arg": 40,
+          "warhead": "0x20008000",
+          "coords": [
+            256,
+            512,
+            0
+          ],
+          "force_effect": 1,
+          "effect_flags": 1
+        }
+      ],
+      "passed": true,
+      "stubs": [
+        "0x48A620 effect capture; rendering/allocator not executed"
+      ],
+      "executed_addresses": [
+        "0x701a3b",
+        "0x701a3d",
+        "0x701a3f",
+        "0x41bf40",
+        "0x41bf46",
+        "0x41bf4c",
+        "0x41bf4f",
+        "0x41bf51",
+        "0x41bf57",
+        "0x41bf59",
+        "0x41bf5b",
+        "0x41bf5d",
+        "0x41bf5f",
+        "0x41bf61",
+        "0x41bf63",
+        "0x41bf66",
+        "0x41bf68",
+        "0x701a45",
+        "0x701a47",
+        "0x701a49",
+        "0x701a50",
+        "0x701a52",
+        "0x701a54",
+        "0x701a58",
+        "0x701a5a",
+        "0x701a5c",
+        "0x701a63",
+        "0x701a69",
+        "0x701a6b",
+        "0x701a6d",
+        "0x701a6f",
+        "0x701a75",
+        "0x701a78",
+        "0x701a7f",
+        "0x701a81",
+        "0x701a83",
+        "0x701a85",
+        "0x701a88",
+        "0x701a8b",
+        "0x701a8e",
+        "0x701a90",
+        "0x701a93",
+        "0x48a620",
+        "0x701a98",
+        "0x701a9e",
+        "0x701aa0",
+        "0x701aa1",
+        "0x701aa2",
+        "0x701aa3",
+        "0x701aa4",
+        "0x701aaa"
+      ]
+    },
+    {
+      "name": "expired_does_not_block",
+      "entry": "0x701a3b",
+      "inputs": {
+        "damage": 20,
+        "force": 0,
+        "now": 160,
+        "ignore_defenses": 0,
+        "timer_start": 100,
+        "timer_duration": 60
+      },
+      "blocked": false,
+      "damage_after": 20,
+      "timer_after": [
+        100,
+        60
+      ],
+      "health_after": 100,
+      "effect_calls": [],
+      "passed": true,
+      "stubs": [
+        "0x48A620 effect capture; rendering/allocator not executed"
+      ],
+      "executed_addresses": [
+        "0x701a3b",
+        "0x701a3d",
+        "0x701a3f",
+        "0x41bf40",
+        "0x41bf46",
+        "0x41bf4c",
+        "0x41bf4f",
+        "0x41bf51",
+        "0x41bf57",
+        "0x41bf59",
+        "0x41bf5b",
+        "0x41bf69",
+        "0x41bf6b",
+        "0x41bf6d",
+        "0x41bf6f",
+        "0x41bf72",
+        "0x41bf74",
+        "0x701a45",
+        "0x701a47",
+        "0x701aad"
+      ]
+    },
+    {
+      "name": "zero_duration_does_not_block",
+      "entry": "0x701a3b",
+      "inputs": {
+        "damage": 20,
+        "force": 0,
+        "now": 110,
+        "ignore_defenses": 0,
+        "timer_start": 100,
+        "timer_duration": 0
+      },
+      "blocked": false,
+      "damage_after": 20,
+      "timer_after": [
+        100,
+        0
+      ],
+      "health_after": 100,
+      "effect_calls": [],
+      "passed": true,
+      "stubs": [
+        "0x48A620 effect capture; rendering/allocator not executed"
+      ],
+      "executed_addresses": [
+        "0x701a3b",
+        "0x701a3d",
+        "0x701a3f",
+        "0x41bf40",
+        "0x41bf46",
+        "0x41bf4c",
+        "0x41bf4f",
+        "0x41bf51",
+        "0x41bf57",
+        "0x41bf59",
+        "0x41bf5b",
+        "0x41bf69",
+        "0x41bf6b",
+        "0x41bf6d",
+        "0x41bf6f",
+        "0x41bf72",
+        "0x41bf74",
+        "0x701a45",
+        "0x701a47",
+        "0x701aad"
+      ]
+    },
+    {
+      "name": "stopped_timer_positive_blocks",
+      "entry": "0x701a3b",
+      "inputs": {
+        "damage": 20,
+        "force": 0,
+        "now": 110,
+        "ignore_defenses": 0,
+        "timer_start": -1,
+        "timer_duration": 10
+      },
+      "blocked": true,
+      "damage_after": 0,
+      "timer_after": [
+        4294967295,
+        10
+      ],
+      "health_after": 100,
+      "effect_calls": [
+        {
+          "strength_arg": 40,
+          "warhead": "0x20008000",
+          "coords": [
+            256,
+            512,
+            0
+          ],
+          "force_effect": 1,
+          "effect_flags": 1
+        }
+      ],
+      "passed": true,
+      "stubs": [
+        "0x48A620 effect capture; rendering/allocator not executed"
+      ],
+      "executed_addresses": [
+        "0x701a3b",
+        "0x701a3d",
+        "0x701a3f",
+        "0x41bf40",
+        "0x41bf46",
+        "0x41bf4c",
+        "0x41bf4f",
+        "0x41bf6b",
+        "0x41bf6d",
+        "0x41bf6f",
+        "0x41bf72",
+        "0x41bf74",
+        "0x701a45",
+        "0x701a47",
+        "0x701a49",
+        "0x701a50",
+        "0x701a52",
+        "0x701a54",
+        "0x701a58",
+        "0x701a5a",
+        "0x701a5c",
+        "0x701a63",
+        "0x701a69",
+        "0x701a6b",
+        "0x701a6d",
+        "0x701a6f",
+        "0x701a75",
+        "0x701a78",
+        "0x701a7f",
+        "0x701a81",
+        "0x701a83",
+        "0x701a85",
+        "0x701a88",
+        "0x701a8b",
+        "0x701a8e",
+        "0x701a90",
+        "0x701a93",
+        "0x48a620",
+        "0x701a98",
+        "0x701a9e",
+        "0x701aa0",
+        "0x701aa1",
+        "0x701aa2",
+        "0x701aa3",
+        "0x701aa4",
+        "0x701aaa"
+      ]
+    }
+  ],
+  "limitations": [
+    "Damage test enters 0x701A3B with constructed prologue frame; earlier armor/extension transformations are not executed.",
+    "Unblocked test stops before remaining damage logic; does not assert final damage or death.",
+    "Infantry application captures ReceiveDamage arguments; does not assert death.",
+    "No game execution, EXE patch, save/load, multiplayer, or naturally reachable timer setup proof."
+  ]
+}

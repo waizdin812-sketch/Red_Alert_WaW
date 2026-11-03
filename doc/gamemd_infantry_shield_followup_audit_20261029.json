@@ -1,0 +1,106 @@
+{
+  "schema": "infantry-shield-followup-audit-v1",
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "files": [
+    {
+      "path": "doc\\gamemd_infantry_shield_followup_entry_20261029.json",
+      "sha256": "2eea2858151829bfe8cee89cba7bc235a36c31bb252c1b066a23ec6001530630",
+      "issues": [
+        {
+          "va": "0xb95f32",
+          "reason": "indirect jump not resolved"
+        }
+      ]
+    },
+    {
+      "path": "doc\\gamemd_infantry_shield_followup_slots_20261029.json",
+      "sha256": "3eabbfbe8e1b67479b1e2368bf649895f99dbfa093270a81ebcd0ad0fb5cd650",
+      "issues": []
+    },
+    {
+      "path": "doc\\gamemd_infantry_shield_followup_foot_damage_20261029.json",
+      "sha256": "7582b66c6bec616788c31acce64405c4e45424b4b266bec681a62ac5c2a6a064",
+      "issues": []
+    },
+    {
+      "path": "doc\\gamemd_infantry_shield_followup_techno_damage_20261029.json",
+      "sha256": "bb5a880fcbfa000d9bb4922a80b2a759dbd9bf57b28051f7d9e45a999fe69ea5",
+      "issues": [
+        {
+          "va": "0x702049",
+          "reason": "indirect jump not resolved"
+        }
+      ]
+    },
+    {
+      "path": "doc\\gamemd_infantry_shield_followup_invulnerability_20261029.json",
+      "sha256": "6665957f5ae4c1eee5248c1b4f986f28de98c7debb4cb2b85b72f9f407c47219",
+      "issues": [
+        {
+          "va": "0x70e3b6",
+          "reason": "indirect jump not resolved"
+        }
+      ]
+    },
+    {
+      "path": "doc\\gamemd_infantry_shield_followup_timer_effect_20261029.json",
+      "sha256": "2efb82b23416aba693470b6e9574905202696bd8e20e4cd70f1a22ea6e5753e2",
+      "issues": []
+    },
+    {
+      "path": "doc\\gamemd_infantry_shield_followup_health_20261029.json",
+      "sha256": "41fdc4f699a0cd1723f6e4c4da36e06809bd6061f42393d093490f8e9164949f",
+      "issues": []
+    },
+    {
+      "path": "doc\\gamemd_infantry_shield_followup_state_machine_20261029.json",
+      "sha256": "9e372ec3deb28000528f195d3e0914933a12316fce47a5c9e81864091fa94ec5",
+      "issues": [
+        {
+          "va": "0x70e5c6",
+          "reason": "indirect jump not resolved"
+        }
+      ]
+    },
+    {
+      "path": "doc\\gamemd_infantry_shield_followup_render_dispatch_20261029.json",
+      "sha256": "00414a4ab055078b494b283bf78a4638ec68c20d5357038bc26e18df023cb5ac",
+      "issues": []
+    },
+    {
+      "path": "doc\\gamemd_infantry_shield_followup_render_wrapper_20261029.json",
+      "sha256": "71c27097d80803f2b31f08ffee14abc01de838816e09f767752b40c33895a898",
+      "issues": []
+    },
+    {
+      "path": "doc\\gamemd_infantry_shield_followup_render_core_20261029.json",
+      "sha256": "e17801af53ccf814e83acfae95ca2f6fafc1ab6263a3b3b3017a50f654a5088f",
+      "issues": [
+        {
+          "va": "0x705e3e",
+          "reason": "indirect jump not resolved"
+        },
+        {
+          "va": "0x7063f8",
+          "reason": "indirect jump not resolved"
+        },
+        {
+          "va": "0x706664",
+          "reason": "indirect jump not resolved"
+        }
+      ]
+    },
+    {
+      "path": "doc\\gamemd_infantry_shield_followup_emulation_20261029.json",
+      "sha256": "7c11ecd7e4dd87e1bd90fe55a3d2ad40cdadc2a79f80c4eb70129116e7142be4",
+      "cases": 14
+    }
+  ],
+  "unique_byte_addresses": 15825,
+  "failures": [],
+  "emulation_cases": 14,
+  "limitations": [
+    "Raw candidates are retained as search leads, not proof of instruction boundaries.",
+    "Byte and synthetic CPU checks do not prove game runtime, save/load or multiplayer behavior."
+  ]
+}

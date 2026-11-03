@@ -65,11 +65,11 @@ public class TraceSyncPath extends ghidra.app.script.GhidraScript {
       println("\nREFERENCES TO " + addr + ":\n" + refsTo(addr));
     }
     println("\nFUN_0064DAB0 INSTRUCTION MAP:");
-    dumpInstructions(0x0064DAB0L, 0x0064DE45L);
+    dumpInstructions(0x0064DAB0L, 0x0064DE7CL);
     println("\nFUN_00650A90 INSTRUCTION MAP:");
     dumpInstructions(0x00650A90L, 0x006516EFL);
     println("\nFUN_0065C780 INSTRUCTION MAP:");
-    dumpInstructions(0x0065C780L, 0x0065C7C0L);
+    dumpInstructions(0x0065C780L, 0x0065C7D0L);
     Address cursor = currentProgram.getImageBase().add(0x0064c68fL - base);
     Address end = currentProgram.getImageBase().add(0x0064c720L - base);
     Instruction ins = currentProgram.getListing().getInstructionAt(cursor);

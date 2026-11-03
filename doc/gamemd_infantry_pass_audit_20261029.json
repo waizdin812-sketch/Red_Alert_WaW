@@ -1,0 +1,87 @@
+{
+  "schema": "infantry-pass-audit-v1",
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "unique_file_backed_byte_addresses_checked": 22051,
+  "failures": [],
+  "artifacts": [
+    {
+      "path": "doc\\gamemd_infantry_ammo_emulation_20261029.json",
+      "sha256": "62db94bf348543207ecc46ac3e2db2bd67fbe470d0e2b04284ca329462286831"
+    },
+    {
+      "path": "doc\\gamemd_infantry_ammo_gates_cfg_20261029.json",
+      "sha256": "232e6431cc61d780b2e49ff525c265472ecd08db7dab7edd9e33d2b32ae53f23"
+    },
+    {
+      "path": "doc\\gamemd_infantry_ammo_ghidra_bytecheck_20261029.json",
+      "sha256": "fb576cf1261cfd1ad737a4f20a2f8754fb6fefd64451a9caa360b2862bf89d43"
+    },
+    {
+      "path": "doc\\gamemd_infantry_ammo_movement_emulation_20261029.json",
+      "sha256": "864272a92362912bf0cbf69227872188db965b3d38dba70e8775e3cec3b7d713"
+    },
+    {
+      "path": "doc\\gamemd_infantry_ammo_patch_probe_20261029.json",
+      "sha256": "9953fe35e906fc1453ba334bb1c888f4bb33cf0304920f40f0741b4cf9d76980"
+    },
+    {
+      "path": "doc\\gamemd_infantry_canfire_cfg_20261029.json",
+      "sha256": "9e7ece5ea277d3a852186de2ac487ad24e52a6387d502faab2d44debb68b9b26"
+    },
+    {
+      "path": "doc\\gamemd_infantry_canfire_rea_20261029.json",
+      "sha256": "9c25c11054037edb899503840534948599e2ad0a169d671280675ea64975394d"
+    },
+    {
+      "path": "doc\\gamemd_infantry_capacity_movement_gate_20261029.json",
+      "sha256": "dc062633f957f9f1888e5ea6edfdd2cfa3a6cb040728812a7d8e68c2117883ef"
+    },
+    {
+      "path": "doc\\gamemd_infantry_deployer_loader_20261029.json",
+      "sha256": "8f6b50e8e4e689df94cca1615f1a6c7fa88107c17edf518b21b9c7aac150c7fa"
+    },
+    {
+      "path": "doc\\gamemd_infantry_fire_cfg_20261029.json",
+      "sha256": "cc9c33fba1773261942d88272ed16519165be2c798e8ae00baef4064497c103b"
+    },
+    {
+      "path": "doc\\gamemd_infantry_movement_cfg_20261029.json",
+      "sha256": "672b97975a3585f36069ea02622d0fc093f72de283e2228fa21976da0048582a"
+    },
+    {
+      "path": "doc\\gamemd_infantry_movement_dispatch_20261029.json",
+      "sha256": "9cbf4436a2bbce6709619157f5fdaf8552636738d90a3a909c3c20671e58a5f5"
+    },
+    {
+      "path": "doc\\gamemd_infantry_posture_loader_20261029.json",
+      "sha256": "a95630fd1867212cc84a0ba971ba910754eb0177fabd8ee9b12f60edd0ea7c17"
+    },
+    {
+      "path": "doc\\gamemd_infantry_reload_loader_probe_20261029.json",
+      "sha256": "134a69116c29d86cb06f17fba29a6ba0928f7f39d3cef7d39b9e56cc105a7b7b"
+    },
+    {
+      "path": "tools\\TraceInfantryEvidence.java",
+      "sha256": "3cff0668d5e7441900e8ce9924b9766d8a97bf36c3b5e4db8ef0872e221242e2"
+    },
+    {
+      "path": "tools\\export_infantry_pe_evidence.py",
+      "sha256": "04d5c3827ee8dc9d3a030523b8ae4170512cae0d98d951cdcd44b49f782cdb0d"
+    },
+    {
+      "path": "tools\\validate_infantry_ammo_emulation.py",
+      "sha256": "107ef0d769d18d123ebab179975c6e4f77cd8fbaa0b93a5f666c8071fbea2c14"
+    },
+    {
+      "path": "tools\\export_infantry_feature_matrix.py",
+      "sha256": "2cd3a36edfe128e4da7969199f4f4ed8006d52ad1ac1c365abb40cfa572d5fda"
+    },
+    {
+      "path": "doc\\gamemd_infantry_findings_20261029.md",
+      "sha256": "56da13cc2b969e6b7fd1a09997564942220c1d8dad941699c872514b748a7f02"
+    }
+  ],
+  "goal_status": "active",
+  "game_runtime_validation": false,
+  "limitation": "Verifies saved-byte identity, traversal structure and recorded case consistency; not control-flow feasibility or gameplay."
+}

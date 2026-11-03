@@ -1,0 +1,147 @@
+"""Explicit, experimental early RE capture for one normal multiplayer client."""
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import os
+from pathlib import Path
+import shutil
+import threading
+import time
+import uuid
+
+import psutil
+
+from .re_case_bundle import build_bundle, load_client, sha256
+from .re_start_gate import StartGate, capture_gate_binary
+from .record_re_flight import record
+
+
+class CaptureLaunch:
+    def __init__(self, root, match_id, player_id, participants, on_bundle_ready=None):
+        self.root = Path(root).resolve()
+        if not match_id or not player_id or type(participants) is not int or participants < 2:
+            raise ValueError('RE capture requires match, player and at least two humans')
+        self.match_id = str(match_id)
+        self.client_id = str(player_id)
+        self.participants = participants
+        self.on_bundle_ready = on_bundle_ready
+        self.directory = self.root / 'doc' / 're-captures' / uuid.uuid4().hex
+        self.capture = self.directory / 'capture'
+        self.bundle = self.directory / (self.client_id + '.zip')
+        self.gate_file = self.root / 'WawReCaptureGate.dll'
+        self.gate = None
+        self.game = None
+        self.thread = None
+        self._gate_hash = None
+        self._installed_gate = False
+
+    def launch(self, launch_fn):
+        self.directory.mkdir(parents=True, exist_ok=False)
+        try:
+            self.gate = StartGate()
+            env = dict(os.environ, WAW_RE_GATE_TOKEN=self.gate.token)
+            def prepare_gate():
+                if self.gate_file.exists() or (self.root / 'WawReGate.dll').exists():
+                    raise FileExistsError('Game directory already contains an RE startup gate')
+                compiled = capture_gate_binary(self.root)
+                self._gate_hash = hashlib.sha256(compiled.read_bytes()).hexdigest()
+                self._installed_gate = True
+                with compiled.open('rb') as source, self.gate_file.open('xb') as target:
+                    shutil.copyfileobj(source, target)
+            process = launch_fn(env, prepare_gate, self._remove_owned_gate)
+        except BaseException as exc:
+            if self.gate is not None:
+                self.gate.close()
+            self._remove_owned_gate()
+            self._write_result({'match_id': self.match_id, 'client_id': self.client_id,
+                                'participants': self.participants, 'status': 'launch-failed',
+                                'error': str(exc)})
+            raise
+        self.thread = threading.Thread(target=self._capture, args=(process,),
+                                       name='WAWRECapture', daemon=True)
+        self.thread.start()
+        return process
+
+    def _find_game(self, process):
+        parent = psutil.Process(process.pid)
+        deadline = time.monotonic() + 15
+        while time.monotonic() < deadline:
+            try:
+                for child in parent.children(recursive=True):
+                    if (child.name().lower() == 'gamemd.exe' and
+                            Path(child.exe()).resolve() == self.root / 'gamemd.exe'):
+                        return child
+            except psutil.NoSuchProcess:
+                break
+            time.sleep(0.05)
+        raise RuntimeError('Owned gamemd.exe did not appear before capture deadline')
+
+    def _capture(self, process):
+        outcome = {'match_id': self.match_id, 'client_id': self.client_id,
+                   'participants': self.participants, 'status': 'starting'}
+        try:
+            self.game = self._find_game(process)
+            self.gate.wait_ready()
+            manifest = record(self.game.pid, self.match_id, self.client_id,
+                              self.participants, self.capture,
+                              expected_create_time=self.game.create_time(),
+                              on_ready=lambda: dict(kind='launcher-early-capture',
+                                                    site='0x52ba60', **self.gate.release()))
+            outcome['status'] = manifest['status']
+            outcome['capture'] = str(self.capture)
+            build_bundle([self.capture], self.bundle)
+            outcome['bundle'] = str(self.bundle)
+            if self.on_bundle_ready is not None:
+                client = load_client(self.capture)
+                metadata = {
+                    'match_id': self.match_id,
+                    'client_id': self.client_id,
+                    'status': manifest['status'],
+                    'directory_name': self.bundle.name,
+                    'bytes': self.bundle.stat().st_size,
+                    'bundle_sha256': sha256(self.bundle),
+                    'manifest_sha256': client['manifest_sha256'],
+                    'events_sha256': client['events_sha256'],
+                }
+                try:
+                    notified = self.on_bundle_ready(self.bundle, metadata)
+                    outcome['host_notified'] = bool(notified)
+                except BaseException as exc:
+                    outcome['host_notify_error'] = str(exc)
+                    logging.exception('[RE capture] bundle ready notification failed')
+        except BaseException as exc:
+            outcome.update(status='failed', error=str(exc))
+            logging.exception('[RE capture] failed match=%s client=%s', self.match_id, self.client_id)
+            try:
+                self.gate.release()
+            except Exception:
+                pass
+        finally:
+            try:
+                self._write_result(outcome)
+            finally:
+                try:
+                    if self.game is not None:
+                        while self.game.is_running():
+                            time.sleep(0.5)
+                    else:
+                        process.wait()
+                finally:
+                    self.gate.close()
+                    self._remove_owned_gate()
+
+    def _write_result(self, result):
+        (self.directory / 'result.json').write_text(
+            json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+    def _remove_owned_gate(self):
+        if not self._installed_gate or not self.gate_file.is_file():
+            return
+        if (not self._gate_hash or
+                hashlib.sha256(self.gate_file.read_bytes()).hexdigest() == self._gate_hash):
+            try:
+                self.gate_file.unlink()
+            except OSError:
+                logging.exception('[RE capture] could not remove owned gate %s', self.gate_file)

@@ -1,0 +1,1424 @@
+{
+  "status": "multiplayer-crc-observed",
+  "workspace": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored",
+  "match_id": "loopback-069b3eb3da774661bd815fb70d64c800",
+  "limitations": [
+    "Two local processes, not two physical computers.",
+    "Synthetic client0 native outgoing commands; requires proof of execution on both clients.",
+    "Prototype overhead not measured."
+  ],
+  "clients": [
+    {
+      "client": 0,
+      "pid": 9508,
+      "capture_directory": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\capture-e39630d9021c",
+      "manifest": {
+        "schema": 1,
+        "profile": "359-rng-crc-events-v12-area-damage",
+        "match_id": "loopback-069b3eb3da774661bd815fb70d64c800",
+        "client_id": "client0",
+        "damage_capture": true,
+        "map_load_capture": true,
+        "test_intervention": "native-network-fixture",
+        "network_fixture_role": "sender",
+        "area_capture": true,
+        "participants": 2,
+        "exe_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+        "pid": 9508,
+        "objects": false,
+        "capture_scope": "local-validation",
+        "attachment_mode": "gate-requested",
+        "initialization_capture_guaranteed": false,
+        "created_time": 1793423507.2676132,
+        "start_frame": 0,
+        "status": "stopped",
+        "dropped": 0,
+        "probe_errors": 0,
+        "rows": 56837,
+        "module_hashes": {
+          "windows.storage.dll": "a0d41fcfd66f4fbba8dbb84776c7d344f66969ce8b6edac19b3ac1dd737a628a",
+          "dnsapi.dll": "c7e1006f7bcbdff6d3668d10b9756a9734c53ccc47783f8908f68b60d0341bbb",
+          "user32.dll": "f285937030bcb325cad39ee5be4818f6666241229adeadea4ff1ae469dfd7ef3",
+          "ntdll.dll": "651ac9041af8e6b5ebd331d53163244c0a27d36d1433f0f15cac1f28c5f2e82c",
+          "shcore.dll": "60fa3face0cfeccd442ef8c10f0d98f7991998784d21c8f7b77fc1048b222c95",
+          "powrprof.dll": "096b3c77ad7fece122be0362c72530b1edc024fe7107d1d40d8bcd8fa5428a0e",
+          "wsock32.dll": "17578d25126133588f0f15b18ced2958c56960695728f21e1b51df36cf928ed8",
+          "cfgmgr32.dll": "fea3f02ba1a9ac87f7ec53932a5821d3d894d70c828a441c8767059efa53f5c5",
+          "clbcatq.dll": "48a18351e09d5da0a7b45eb81bc7819488b160fb71f8979129ff5a4bd34d2595",
+          "textinputframework.dll": "29b8e6b039e8de5b3aa68d6d64f8a7868a69bd8f137b885f326810aabfc5d076",
+          "msvcrt.dll": "fc1447db4e4814cbcb002179a8003a41f383fc417879f628727043cab8c25093",
+          "oleaut32.dll": "e3fcdbbf040fd1e3c3504876cf060ac3908c134ac81b3d0c57f0f735769280ea",
+          "comctl32.dll": "edcc46516586b3a11ba583d0a1e288a081d48db00361c28dfbcb5177e5ba7b9c",
+          "wtsapi32.dll": "9bc998a7b2e3eca0941bf7b5449049b3aa0ef67a840baf78a7b04dbc323595c4",
+          "imm32.dll": "7e45f12c1c555e2407c5ca082bd925b34655278fde4dbfac53a0468cc1e77411",
+          "gamemd.exe": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+          "wawregate.dll": "e1f68ab5d2a9a76075d7b9b5830bc81f9b37e443bbed7ae4fb3e07bb3b56fe2f",
+          "rpcrt4.dll": "c060f02c11fb19c9c8a30b5077a87cdb17d4be40f08070a539ec73eb53402775",
+          "windows.staterepositorycore.dll": "153c79f36f5c9d8b541cdd5c2cc838ab430aba0298ee81ceaca641ba82bf9370",
+          "crypt32.dll": "71da5f9806f7aaf9e081c1df28b13182d2643b7f3534173f868ba65287612bbb",
+          "glu32.dll": "3120ba185c4505b0864fe4c113caff3fd0bbf0e231f8a95c89caf9b74e957a54",
+          "sechost.dll": "b4a345ad9af0635f50e27eea8ae0ff37255dca90e6d5991bdbc4806fb02aaa72",
+          "setupapi.dll": "9cca168a1a95fef4a69b8cb0f1e310b793563833658169cacaf3ad67382ba2c7",
+          "umpdc.dll": "b3407a812c7f34ac6b5beefb2a78e8f2d7c4376f7c7012f880aab4fe07235e4e",
+          "ntmarta.dll": "f2bfd7121052ddfa5affae30efa070ac98052d76e6a5723f31ff75171c561974",
+          "rsaenh.dll": "731771049467b6d01c7028a1269df17da37af8d323621e01a32856e306795400",
+          "shlwapi.dll": "77b883ae848e1209b17ded14e6558656651f84d47cd656d1d3c118cc5409ed5b",
+          "dsound.dll": "bae8c927341e624aa65438be3add29a38c1d3021b23ea517b9c5ba4f60363dc1",
+          "nvoglv32.dll": "bb8271e745e407c85324d4f54a9d411dd2b429a4609497466c372ab7d4a9f3df",
+          "kernel.appcore.dll": "ed6d62f2555d260547cc94a5cdfe2a6fcb684f18b8e182f78f9e4de224321fc9",
+          "bcryptprimitives.dll": "f0dba794068893c9616b0b54bef1be8f904be89eb2cb09b575d3d7fb1b5000f8",
+          "cryptbase.dll": "09c2d3e0f1c3d86f4a69496acf6d0c0901715ee2f02f20afc10d6dc9e639b03f",
+          "msasn1.dll": "a28902ae7ad6ff2d1b904f73c7ca22dbbf11a36cee70b5b22dd605364dd0fa2e",
+          "imagehlp.dll": "58117bbc51c4a56b6c4789e190f33a540b7734e394ada9652e2832e3d2e16588",
+          "nvspcap.dll": null,
+          "kernelbase.dll": "5c29b73622ce0976e1ada566f31f2197ba0f8beaea89c3ec033366126172c3d0",
+          "bcrypt.dll": "d0fc7863d7b034da33f34dc82b96a8604572598a217668a43fc9eca3a8e2a8e1",
+          "ole32.dll": "1053ffb858cddbe29eaaa6a5b0836b88c7cd11fbd58605288600e507c06db443",
+          "msctf.dll": "e8f3fe84ee46760e6e9eb914d61f88125d699047ad0e17b9283fb553927417be",
+          "winmm.dll": "b9035da2ee058fe565ecb3c0064f46f2d09bde01f29e423ffe6b33e15c773f04",
+          "binkw32.dll": "1fd7ef7873c8a3be7e2f127b306d0d24d7d88e20cf9188894eff87b5af0d495f",
+          "kernel32.dll": "e132eba4166256e2f414b91fe7d5386590bc5ea8626aee5af9c9738383cf2ae1",
+          "version.dll": "cea99f212af557a9613150c5509631403ed0f05f5d9a06ac42039bd59b40e39a",
+          "dxcore.dll": "df9b1da21162c1dba8399c755805b66d2bfde06e55313c73b1360bbed2e2f71d",
+          "gdi32full.dll": "52de3e02898e9c0e243d08d5c51d54871e9bce90de883eff7df29a30fc8aeac9",
+          "cryptnet.dll": "e478dd3d872606a1b0cbb4b50bed941ea8aca92b71df4178ca7b164aafb7428a",
+          "nvgpucomp32.dll": "e8d3d6e2d7d2986c4e559fd366db7b39608e5c221650aeb3c12bd8d7682e2c2d",
+          "profapi.dll": "8983b0b95ce9e3282d3a09890316fc7290ba1ad45624167c576fbc691fbe66b0",
+          "winmmbase.dll": "b24557b5cb282fb416b23af5c66a8252d3cf829d5a0d4f7eb631bae83ed7b0c6",
+          "dsparse.dll": "c78ac36d970b6fa79206a161d4ded0886879c4df80791dd22650a8a7afd9c2eb",
+          "combase.dll": "087f72ecc0c979a3b784ab319285ab64d053dfc0c274df5b28fd40cf204a234f",
+          "cryptsp.dll": "a00222ccee9f6fbbfd3f34437cc54f4bfbe9025e3f3399a9c2cedc88c37c3f46",
+          "msdmo.dll": "32e85193f2c39c0ac0bc51bd9be213fe85c892be41f4cdd4af2d25ff8f60a997",
+          "gdi32.dll": "772c73e294a4c5f5e0d4146288af95287a85c074d3aee3fa9f320dc010d7dbfe",
+          "resampledmo.dll": "34ff43dbbb2fdfc02626c0a6f1ad924fbe5dbdc4f474fccc2814a01ba3c1c1b0",
+          "uxtheme.dll": "e5087142f87989c7430d82a65616817a2515a79fa582549ba48a1dd6ac1b7200",
+          "win32u.dll": "d46a695db805e808efa63d1095ce3e1b6be9c0155dad405d444530efc1ed0362",
+          "shell32.dll": "c55a5f3b6ef059871fe2a0c8d82f086e0998d1154023e3ecf49698b97f9341f6",
+          "advapi32.dll": "b864e1468a01a44f1901e03c05c1029e71655dd9abddd6d840bcfff5e7227d44",
+          "iphlpapi.dll": "8521026d021cc5193a7cd7c0256bd14c7ab39738d22c019e6d544b37deee12c0",
+          "opengl32.dll": "659be03cf2b88b5063a35b2637d9ef38122d7f6f30dafff118fa41b273aa5ece",
+          "dwmapi.dll": "733c4dbf3e3fc521199ae57a5adc0b780d8c63d3de96676670cbf6d27cfed5e2",
+          "nsi.dll": "c98f7e9c1e7c08c7877d47b6205220afc661321d06b9a43f98c3c158628f8d91",
+          "blowfish.dll": "68e4896b1fc0e5828162fbefe1bfb2cc7a1dd4ac34957b5b0194550e36fe7992",
+          "sxs.dll": "bbcc45057e7baf30632eda64354bbc945e82de55696952914938a6a2d43c1858",
+          "devobj.dll": "39ce6ba5957b16d36ad8ee09224126a1d194f2e9b1bfc048a269a9ba1d9feb50",
+          "cncnet-spawner-np2.dll": "a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a",
+          "drvstore.dll": "f9301cab112ebf2971af6f4e70b3f9d263204861219ce4933f80d53d99c806ee",
+          "psapi.dll": "6c8ebe6621224d11ded0c920873d67b5255fd515e8c4ea803cd587c8232bee5c",
+          "ddraw.dll": "a81db2d4009dace3f3060dd62d7ec1ae4842173d99c8b500e3fb2692e50c7d53",
+          "ws2_32.dll": "b123b00c46c415d7baeaada58c29c3e6920895db836ee4c0cfee49d738af60ad",
+          "wldp.dll": "5f09d68230309d09c6c0123dbccf85a6f9b70d5ec8bcbe69613d9f2c6e6fe24b",
+          "msvcp_win.dll": "b9dacd83201e59bb74e5282d8f0dcc8c428525409b4bc458a39eb8d2a9373a9a",
+          "wintrust.dll": "a24ff2ace63b7facf6f62cd024a596083342eebc6a8d3748ff98938b6de93a0e",
+          "sspicli.dll": "5aa8f7bbcc7a8a422d14612d9ca1f8a50acd6030eb4bff204a205fec76f27a59",
+          "ucrtbase.dll": "dedb7611e1abc1ff3852dcac3d4c93a048d729e25b061973b9969f22698f14ca"
+        },
+        "limitations": [
+          "Prototype overhead unmeasured in multiplayer.",
+          "RNG table snapshot is first observed use, not the seed; same-address resets and concurrent writes are not fully captured.",
+          "Scenario RNG, main CRC, mismatch; optional first three CRC collections.",
+          "Seed write at 0x52FDF4 is captured before and at the following instruction; other static A8ED94 writers remain unhooked.",
+          "Object ID offset follows matching local headers; cross-client lifetime identity is not independently proven.",
+          "Native event dispatch entry/return captured; extension bypass paths and other state writers remain unobserved.",
+          "Event payload is opaque; unused bytes are not semantic differences.",
+          "Optional damage capture covers DamageArea and Building/Aircraft entry/return; individual AOE enumeration, other damage targets, branch exits and object lifetime identity remain unobserved."
+        ],
+        "probe_source_sha256": "d02db6c389b093c12a85e8d631f6a66df29fcacbaddd9704d85417ab5759a786",
+        "probe_config_sha256": "831ce221f3b6531f2d0dbf20f30d0e2207ad50c65af6111c468302bf96e494b7",
+        "modules": [
+          {
+            "name": "windows.storage.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\windows.storage.dll",
+            "base": "0x743d0000",
+            "size": 7462912
+          },
+          {
+            "name": "DNSAPI.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\DNSAPI.dll",
+            "base": "0x72550000",
+            "size": 1101824
+          },
+          {
+            "name": "USER32.dll",
+            "path": "C:\\WINDOWS\\System32\\USER32.dll",
+            "base": "0x76f80000",
+            "size": 2019328
+          },
+          {
+            "name": "ntdll.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\ntdll.dll",
+            "base": "0x77770000",
+            "size": 1835008
+          },
+          {
+            "name": "shcore.dll",
+            "path": "C:\\WINDOWS\\System32\\shcore.dll",
+            "base": "0x76c70000",
+            "size": 872448
+          },
+          {
+            "name": "powrprof.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\powrprof.dll",
+            "base": "0x74290000",
+            "size": 348160
+          },
+          {
+            "name": "WSOCK32.dll",
+            "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\WSOCK32.dll",
+            "base": "0x10000000",
+            "size": 65536
+          },
+          {
+            "name": "cfgmgr32.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\cfgmgr32.dll",
+            "base": "0x722d0000",
+            "size": 262144
+          },
+          {
+            "name": "clbcatq.dll",
+            "path": "C:\\WINDOWS\\System32\\clbcatq.dll",
+            "base": "0x76960000",
+            "size": 561152
+          },
+          {
+            "name": "textinputframework.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\textinputframework.dll",
+            "base": "0x6fe90000",
+            "size": 1056768
+          },
+          {
+            "name": "msvcrt.dll",
+            "path": "C:\\WINDOWS\\System32\\msvcrt.dll",
+            "base": "0x77180000",
+            "size": 815104
+          },
+          {
+            "name": "OLEAUT32.dll",
+            "path": "C:\\WINDOWS\\System32\\OLEAUT32.dll",
+            "base": "0x76b30000",
+            "size": 655360
+          },
+          {
+            "name": "COMCTL32.dll",
+            "path": "C:\\WINDOWS\\WinSxS\\x86_microsoft.windows.common-controls_6595b64144ccf1df_5.82.26100.8521_none_cf9e08b68ea73d80\\COMCTL32.dll",
+            "base": "0x70370000",
+            "size": 593920
+          },
+          {
+            "name": "WTSAPI32.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\WTSAPI32.dll",
+            "base": "0x742f0000",
+            "size": 135168
+          },
+          {
+            "name": "IMM32.dll",
+            "path": "C:\\WINDOWS\\System32\\IMM32.dll",
+            "base": "0x75360000",
+            "size": 151552
+          },
+          {
+            "name": "gamemd.exe",
+            "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\gamemd.exe",
+            "base": "0x400000",
+            "size": 8699904
+          },
+          {
+            "name": "WawReGate.dll",
+            "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\WawReGate.dll",
+            "base": "0x613e0000",
+            "size": 122880
+          },
+          {
+            "name": "RPCRT4.dll",
+            "path": "C:\\WINDOWS\\System32\\RPCRT4.dll",
+            "base": "0x75390000",
+            "size": 770048
+          },
+          {
+            "name": "windows.staterepositorycore.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\windows.staterepositorycore.dll",
+            "base": "0x6fd50000",
+            "size": 94208
+          },
+          {
+            "name": "CRYPT32.dll",
+            "path": "C:\\WINDOWS\\System32\\CRYPT32.dll",
+            "base": "0x75e90000",
+            "size": 1110016
+          },
+          {
+            "name": "GLU32.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\GLU32.dll",
+            "base": "0x5e2d0000",
+            "size": 483328
+          },
+          {
+            "name": "sechost.dll",
+            "path": "C:\\WINDOWS\\System32\\sechost.dll",
+            "base": "0x77380000",
+            "size": 544768
+          },
+          {
+            "name": "SETUPAPI.dll",
+            "path": "C:\\WINDOWS\\System32\\SETUPAPI.dll",
+            "base": "0x763a0000",
+            "size": 4526080
+          },
+          {
+            "name": "UMPDC.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\UMPDC.dll",
+            "base": "0x73b60000",
+            "size": 61440
+          },
+          {
+            "name": "ntmarta.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\ntmarta.dll",
+            "base": "0x750b0000",
+            "size": 167936
+          },
+          {
+            "name": "rsaenh.dll",
+            "path": "C:\\WINDOWS\\system32\\rsaenh.dll",
+            "base": "0x74350000",
+            "size": 204800
+          },
+          {
+            "name": "shlwapi.dll",
+            "path": "C:\\WINDOWS\\System32\\shlwapi.dll",
+            "base": "0x769f0000",
+            "size": 335872
+          },
+          {
+            "name": "DSOUND.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\DSOUND.dll",
+            "base": "0x5f5c0000",
+            "size": 483328
+          },
+          {
+            "name": "nvoglv32.dll",
+            "path": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvlt.inf_amd64_9312b88fbd16aa94\\nvoglv32.dll",
+            "base": "0x5b610000",
+            "size": 25022464
+          },
+          {
+            "name": "kernel.appcore.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\kernel.appcore.dll",
+            "base": "0x750e0000",
+            "size": 86016
+          },
+          {
+            "name": "bcryptPrimitives.dll",
+            "path": "C:\\WINDOWS\\System32\\bcryptPrimitives.dll",
+            "base": "0x76a50000",
+            "size": 499712
+          },
+          {
+            "name": "cryptbase.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\cryptbase.dll",
+            "base": "0x74f40000",
+            "size": 40960
+          },
+          {
+            "name": "msasn1.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\msasn1.dll",
+            "base": "0x743b0000",
+            "size": 57344
+          },
+          {
+            "name": "imagehlp.dll",
+            "path": "C:\\WINDOWS\\System32\\imagehlp.dll",
+            "base": "0x76d60000",
+            "size": 110592
+          },
+          {
+            "name": "nvspcap.dll",
+            "path": "C:\\WINDOWS\\system32\\nvspcap.dll",
+            "base": "0x62ad0000",
+            "size": 2269184
+          },
+          {
+            "name": "KERNELBASE.dll",
+            "path": "C:\\WINDOWS\\System32\\KERNELBASE.dll",
+            "base": "0x77410000",
+            "size": 2985984
+          },
+          {
+            "name": "bcrypt.dll",
+            "path": "C:\\WINDOWS\\System32\\bcrypt.dll",
+            "base": "0x74320000",
+            "size": 114688
+          },
+          {
+            "name": "ole32.dll",
+            "path": "C:\\WINDOWS\\System32\\ole32.dll",
+            "base": "0x76120000",
+            "size": 1404928
+          },
+          {
+            "name": "MSCTF.dll",
+            "path": "C:\\WINDOWS\\System32\\MSCTF.dll",
+            "base": "0x75ad0000",
+            "size": 1142784
+          },
+          {
+            "name": "WINMM.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\WINMM.dll",
+            "base": "0x63c80000",
+            "size": 212992
+          },
+          {
+            "name": "binkw32.dll",
+            "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\binkw32.dll",
+            "base": "0x14d0000",
+            "size": 356352
+          },
+          {
+            "name": "KERNEL32.DLL",
+            "path": "C:\\WINDOWS\\System32\\KERNEL32.DLL",
+            "base": "0x75fb0000",
+            "size": 983040
+          },
+          {
+            "name": "VERSION.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\VERSION.dll",
+            "base": "0x75140000",
+            "size": 32768
+          },
+          {
+            "name": "dxcore.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\dxcore.dll",
+            "base": "0x69090000",
+            "size": 221184
+          },
+          {
+            "name": "gdi32full.dll",
+            "path": "C:\\WINDOWS\\System32\\gdi32full.dll",
+            "base": "0x76800000",
+            "size": 962560
+          },
+          {
+            "name": "cryptnet.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\cryptnet.dll",
+            "base": "0x68480000",
+            "size": 176128
+          },
+          {
+            "name": "nvgpucomp32.dll",
+            "path": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvlt.inf_amd64_9312b88fbd16aa94\\nvgpucomp32.dll",
+            "base": "0x65e70000",
+            "size": 38436864
+          },
+          {
+            "name": "profapi.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\profapi.dll",
+            "base": "0x74ef0000",
+            "size": 122880
+          },
+          {
+            "name": "winmmbase.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\winmmbase.dll",
+            "base": "0x61f50000",
+            "size": 151552
+          },
+          {
+            "name": "DSPARSE.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\DSPARSE.dll",
+            "base": "0x72540000",
+            "size": 40960
+          },
+          {
+            "name": "combase.dll",
+            "path": "C:\\WINDOWS\\System32\\combase.dll",
+            "base": "0x75bf0000",
+            "size": 2719744
+          },
+          {
+            "name": "CRYPTSP.dll",
+            "path": "C:\\WINDOWS\\System32\\CRYPTSP.dll",
+            "base": "0x74390000",
+            "size": 81920
+          },
+          {
+            "name": "msdmo.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\msdmo.dll",
+            "base": "0x705b0000",
+            "size": 36864
+          },
+          {
+            "name": "GDI32.dll",
+            "path": "C:\\WINDOWS\\System32\\GDI32.dll",
+            "base": "0x77250000",
+            "size": 139264
+          },
+          {
+            "name": "ResampleDmo.DLL",
+            "path": "C:\\WINDOWS\\SYSTEM32\\ResampleDmo.DLL",
+            "base": "0x5e820000",
+            "size": 651264
+          },
+          {
+            "name": "uxtheme.dll",
+            "path": "C:\\WINDOWS\\system32\\uxtheme.dll",
+            "base": "0x70f70000",
+            "size": 516096
+          },
+          {
+            "name": "win32u.dll",
+            "path": "C:\\WINDOWS\\System32\\win32u.dll",
+            "base": "0x77280000",
+            "size": 114688
+          },
+          {
+            "name": "SHELL32.dll",
+            "path": "C:\\WINDOWS\\System32\\SHELL32.dll",
+            "base": "0x75460000",
+            "size": 6729728
+          },
+          {
+            "name": "ADVAPI32.dll",
+            "path": "C:\\WINDOWS\\System32\\ADVAPI32.dll",
+            "base": "0x752c0000",
+            "size": 544768
+          },
+          {
+            "name": "IPHLPAPI.DLL",
+            "path": "C:\\WINDOWS\\SYSTEM32\\IPHLPAPI.DLL",
+            "base": "0x740e0000",
+            "size": 155648
+          },
+          {
+            "name": "OPENGL32.DLL",
+            "path": "C:\\WINDOWS\\SYSTEM32\\OPENGL32.DLL",
+            "base": "0x5e540000",
+            "size": 929792
+          },
+          {
+            "name": "dwmapi.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\dwmapi.dll",
+            "base": "0x68bf0000",
+            "size": 151552
+          },
+          {
+            "name": "NSI.dll",
+            "path": "C:\\WINDOWS\\System32\\NSI.dll",
+            "base": "0x772b0000",
+            "size": 28672
+          },
+          {
+            "name": "blowfish.dll",
+            "path": "D:\\wenjian\\moxing\\qt5\\waw_setup_test\\blowfish.dll",
+            "base": "0x11000000",
+            "size": 233472
+          },
+          {
+            "name": "sxs.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\sxs.dll",
+            "base": "0x5e710000",
+            "size": 544768
+          },
+          {
+            "name": "devobj.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\devobj.dll",
+            "base": "0x68320000",
+            "size": 151552
+          },
+          {
+            "name": "CnCNet-Spawner-NP2.dll",
+            "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\CnCNet-Spawner-NP2.dll",
+            "base": "0x5e7a0000",
+            "size": 483328
+          },
+          {
+            "name": "drvstore.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\drvstore.dll",
+            "base": "0x68350000",
+            "size": 1224704
+          },
+          {
+            "name": "PSAPI.DLL",
+            "path": "C:\\WINDOWS\\System32\\PSAPI.DLL",
+            "base": "0x76d50000",
+            "size": 24576
+          },
+          {
+            "name": "DDRAW.dll",
+            "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\DDRAW.dll",
+            "base": "0x5ffa0000",
+            "size": 372736
+          },
+          {
+            "name": "WS2_32.dll",
+            "path": "C:\\WINDOWS\\System32\\WS2_32.dll",
+            "base": "0x760b0000",
+            "size": 434176
+          },
+          {
+            "name": "wldp.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\wldp.dll",
+            "base": "0x720a0000",
+            "size": 409600
+          },
+          {
+            "name": "msvcp_win.dll",
+            "path": "C:\\WINDOWS\\System32\\msvcp_win.dll",
+            "base": "0x76be0000",
+            "size": 544768
+          },
+          {
+            "name": "WINTRUST.dll",
+            "path": "C:\\WINDOWS\\System32\\WINTRUST.dll",
+            "base": "0x76d80000",
+            "size": 425984
+          },
+          {
+            "name": "SspiCli.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\SspiCli.dll",
+            "base": "0x75100000",
+            "size": 180224
+          },
+          {
+            "name": "ucrtbase.dll",
+            "path": "C:\\WINDOWS\\System32\\ucrtbase.dll",
+            "base": "0x76280000",
+            "size": 1114112
+          }
+        ],
+        "module_identity_scope": "Disk hashes before hooks, matched to loaded path/base/size at start; later loads and in-memory modifications are not fully tracked.",
+        "launch_gate": {
+          "kind": "owned-loopback-pair",
+          "site": "0x52ba60",
+          "release_after_hooks": true,
+          "release_acknowledged": true,
+          "timeout_observed": false
+        },
+        "last_seq": 56837,
+        "lifecycle": [
+          {
+            "phase": "before-freeze-retain-hooks",
+            "time": 1793423538.0571256,
+            "monotonic": 3188.734,
+            "native_exceptions": []
+          },
+          {
+            "phase": "after-freeze-retain-hooks",
+            "time": 1793423538.0811162,
+            "monotonic": 3188.75,
+            "native_exceptions": []
+          }
+        ],
+        "hooks_retained_for_owned_process_termination": true,
+        "artifacts": [
+          {
+            "name": "DEBUG.txt",
+            "sha256": "2c481b951af0acfcb0bfbabf715ac50524bc09d3f78ab50a756e3fe6c2e2b75b",
+            "size": 75158,
+            "mtime_ns": 1793423538071582300,
+            "stable_during_read": true,
+            "match_attribution": "unverified; may predate this capture"
+          },
+          {
+            "name": "spawn.ini",
+            "sha256": "3a8129599a83c0e9fc31c56dd86f49ab060ab71a74870e3c9877c95345a54445",
+            "size": 913,
+            "mtime_ns": 1793423504450879100,
+            "stable_during_read": true,
+            "match_attribution": "unverified; may predate this capture"
+          },
+          {
+            "name": "spawnmap.ini",
+            "sha256": "a6f96fd5add158637d1d275236552ed67cb2a373186f0b5acd91f562a0cbe28b",
+            "size": 313514,
+            "mtime_ns": 1793423504430000900,
+            "stable_during_read": true,
+            "match_attribution": "unverified; may predate this capture"
+          },
+          {
+            "name": "SYNC0.TXT",
+            "sha256": "c158a9691586ac4152515705c094c6fdca59b27f5892654d2ea247b5b5e61967",
+            "size": 315094,
+            "mtime_ns": 1793195561542139900,
+            "stable_during_read": true,
+            "match_attribution": "unverified; may predate this capture"
+          }
+        ]
+      },
+      "events": {
+        "rng-init-before": 5,
+        "rng-init-after": 5,
+        "seed-write-before": 1,
+        "seed-write-after": 1,
+        "rng-copy-before": 2,
+        "rng-copy-after": 2,
+        "seed-read-bypass": 1,
+        "seed-read-at-join": 1,
+        "rng-state": 1,
+        "rng": 26429,
+        "rng-range-result": 28795,
+        "map-load": 28,
+        "crc": 771,
+        "fixture-intervention": 7,
+        "event-enter": 53,
+        "event-leave": 53,
+        "area-enter": 65,
+        "damage-enter": 63,
+        "damage-branch": 378,
+        "damage-leave": 63,
+        "area-leave": 65,
+        "map-object-state": 48
+      },
+      "frame_range": [
+        0,
+        770
+      ],
+      "crc_frames": 771
+    },
+    {
+      "client": 1,
+      "pid": 3844,
+      "capture_directory": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\capture-e39630d9021c",
+      "manifest": {
+        "schema": 1,
+        "profile": "359-rng-crc-events-v12-area-damage",
+        "match_id": "loopback-069b3eb3da774661bd815fb70d64c800",
+        "client_id": "client1",
+        "damage_capture": true,
+        "map_load_capture": true,
+        "test_intervention": "native-network-fixture",
+        "network_fixture_role": "observer",
+        "area_capture": true,
+        "participants": 2,
+        "exe_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+        "pid": 3844,
+        "objects": false,
+        "capture_scope": "local-validation",
+        "attachment_mode": "gate-requested",
+        "initialization_capture_guaranteed": false,
+        "created_time": 1793423507.436476,
+        "start_frame": 0,
+        "status": "stopped",
+        "dropped": 0,
+        "probe_errors": 0,
+        "rows": 56954,
+        "module_hashes": {
+          "windows.storage.dll": "a0d41fcfd66f4fbba8dbb84776c7d344f66969ce8b6edac19b3ac1dd737a628a",
+          "dnsapi.dll": "c7e1006f7bcbdff6d3668d10b9756a9734c53ccc47783f8908f68b60d0341bbb",
+          "user32.dll": "f285937030bcb325cad39ee5be4818f6666241229adeadea4ff1ae469dfd7ef3",
+          "ntdll.dll": "651ac9041af8e6b5ebd331d53163244c0a27d36d1433f0f15cac1f28c5f2e82c",
+          "shcore.dll": "60fa3face0cfeccd442ef8c10f0d98f7991998784d21c8f7b77fc1048b222c95",
+          "wsock32.dll": "17578d25126133588f0f15b18ced2958c56960695728f21e1b51df36cf928ed8",
+          "powrprof.dll": "096b3c77ad7fece122be0362c72530b1edc024fe7107d1d40d8bcd8fa5428a0e",
+          "clbcatq.dll": "48a18351e09d5da0a7b45eb81bc7819488b160fb71f8979129ff5a4bd34d2595",
+          "cfgmgr32.dll": "fea3f02ba1a9ac87f7ec53932a5821d3d894d70c828a441c8767059efa53f5c5",
+          "textinputframework.dll": "29b8e6b039e8de5b3aa68d6d64f8a7868a69bd8f137b885f326810aabfc5d076",
+          "msvcrt.dll": "fc1447db4e4814cbcb002179a8003a41f383fc417879f628727043cab8c25093",
+          "oleaut32.dll": "e3fcdbbf040fd1e3c3504876cf060ac3908c134ac81b3d0c57f0f735769280ea",
+          "wtsapi32.dll": "9bc998a7b2e3eca0941bf7b5449049b3aa0ef67a840baf78a7b04dbc323595c4",
+          "comctl32.dll": "edcc46516586b3a11ba583d0a1e288a081d48db00361c28dfbcb5177e5ba7b9c",
+          "imm32.dll": "7e45f12c1c555e2407c5ca082bd925b34655278fde4dbfac53a0468cc1e77411",
+          "gamemd.exe": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+          "rpcrt4.dll": "c060f02c11fb19c9c8a30b5077a87cdb17d4be40f08070a539ec73eb53402775",
+          "dsound.dll": "bae8c927341e624aa65438be3add29a38c1d3021b23ea517b9c5ba4f60363dc1",
+          "windows.staterepositorycore.dll": "153c79f36f5c9d8b541cdd5c2cc838ab430aba0298ee81ceaca641ba82bf9370",
+          "crypt32.dll": "71da5f9806f7aaf9e081c1df28b13182d2643b7f3534173f868ba65287612bbb",
+          "glu32.dll": "3120ba185c4505b0864fe4c113caff3fd0bbf0e231f8a95c89caf9b74e957a54",
+          "setupapi.dll": "9cca168a1a95fef4a69b8cb0f1e310b793563833658169cacaf3ad67382ba2c7",
+          "umpdc.dll": "b3407a812c7f34ac6b5beefb2a78e8f2d7c4376f7c7012f880aab4fe07235e4e",
+          "rsaenh.dll": "731771049467b6d01c7028a1269df17da37af8d323621e01a32856e306795400",
+          "ntmarta.dll": "f2bfd7121052ddfa5affae30efa070ac98052d76e6a5723f31ff75171c561974",
+          "shlwapi.dll": "77b883ae848e1209b17ded14e6558656651f84d47cd656d1d3c118cc5409ed5b",
+          "sechost.dll": "b4a345ad9af0635f50e27eea8ae0ff37255dca90e6d5991bdbc4806fb02aaa72",
+          "nvoglv32.dll": "bb8271e745e407c85324d4f54a9d411dd2b429a4609497466c372ab7d4a9f3df",
+          "kernel.appcore.dll": "ed6d62f2555d260547cc94a5cdfe2a6fcb684f18b8e182f78f9e4de224321fc9",
+          "bcryptprimitives.dll": "f0dba794068893c9616b0b54bef1be8f904be89eb2cb09b575d3d7fb1b5000f8",
+          "cryptbase.dll": "09c2d3e0f1c3d86f4a69496acf6d0c0901715ee2f02f20afc10d6dc9e639b03f",
+          "msasn1.dll": "a28902ae7ad6ff2d1b904f73c7ca22dbbf11a36cee70b5b22dd605364dd0fa2e",
+          "imagehlp.dll": "58117bbc51c4a56b6c4789e190f33a540b7734e394ada9652e2832e3d2e16588",
+          "nvspcap.dll": null,
+          "kernelbase.dll": "5c29b73622ce0976e1ada566f31f2197ba0f8beaea89c3ec033366126172c3d0",
+          "bcrypt.dll": "d0fc7863d7b034da33f34dc82b96a8604572598a217668a43fc9eca3a8e2a8e1",
+          "ole32.dll": "1053ffb858cddbe29eaaa6a5b0836b88c7cd11fbd58605288600e507c06db443",
+          "binkw32.dll": "1fd7ef7873c8a3be7e2f127b306d0d24d7d88e20cf9188894eff87b5af0d495f",
+          "msctf.dll": "e8f3fe84ee46760e6e9eb914d61f88125d699047ad0e17b9283fb553927417be",
+          "version.dll": "cea99f212af557a9613150c5509631403ed0f05f5d9a06ac42039bd59b40e39a",
+          "kernel32.dll": "e132eba4166256e2f414b91fe7d5386590bc5ea8626aee5af9c9738383cf2ae1",
+          "winmm.dll": "b9035da2ee058fe565ecb3c0064f46f2d09bde01f29e423ffe6b33e15c773f04",
+          "dxcore.dll": "df9b1da21162c1dba8399c755805b66d2bfde06e55313c73b1360bbed2e2f71d",
+          "gdi32full.dll": "52de3e02898e9c0e243d08d5c51d54871e9bce90de883eff7df29a30fc8aeac9",
+          "cryptnet.dll": "e478dd3d872606a1b0cbb4b50bed941ea8aca92b71df4178ca7b164aafb7428a",
+          "nvgpucomp32.dll": "e8d3d6e2d7d2986c4e559fd366db7b39608e5c221650aeb3c12bd8d7682e2c2d",
+          "profapi.dll": "8983b0b95ce9e3282d3a09890316fc7290ba1ad45624167c576fbc691fbe66b0",
+          "wawregate.dll": "e1f68ab5d2a9a76075d7b9b5830bc81f9b37e443bbed7ae4fb3e07bb3b56fe2f",
+          "winmmbase.dll": "b24557b5cb282fb416b23af5c66a8252d3cf829d5a0d4f7eb631bae83ed7b0c6",
+          "dsparse.dll": "c78ac36d970b6fa79206a161d4ded0886879c4df80791dd22650a8a7afd9c2eb",
+          "combase.dll": "087f72ecc0c979a3b784ab319285ab64d053dfc0c274df5b28fd40cf204a234f",
+          "cryptsp.dll": "a00222ccee9f6fbbfd3f34437cc54f4bfbe9025e3f3399a9c2cedc88c37c3f46",
+          "msdmo.dll": "32e85193f2c39c0ac0bc51bd9be213fe85c892be41f4cdd4af2d25ff8f60a997",
+          "gdi32.dll": "772c73e294a4c5f5e0d4146288af95287a85c074d3aee3fa9f320dc010d7dbfe",
+          "resampledmo.dll": "34ff43dbbb2fdfc02626c0a6f1ad924fbe5dbdc4f474fccc2814a01ba3c1c1b0",
+          "uxtheme.dll": "e5087142f87989c7430d82a65616817a2515a79fa582549ba48a1dd6ac1b7200",
+          "win32u.dll": "d46a695db805e808efa63d1095ce3e1b6be9c0155dad405d444530efc1ed0362",
+          "shell32.dll": "c55a5f3b6ef059871fe2a0c8d82f086e0998d1154023e3ecf49698b97f9341f6",
+          "ddraw.dll": "a81db2d4009dace3f3060dd62d7ec1ae4842173d99c8b500e3fb2692e50c7d53",
+          "advapi32.dll": "b864e1468a01a44f1901e03c05c1029e71655dd9abddd6d840bcfff5e7227d44",
+          "iphlpapi.dll": "8521026d021cc5193a7cd7c0256bd14c7ab39738d22c019e6d544b37deee12c0",
+          "opengl32.dll": "659be03cf2b88b5063a35b2637d9ef38122d7f6f30dafff118fa41b273aa5ece",
+          "dwmapi.dll": "733c4dbf3e3fc521199ae57a5adc0b780d8c63d3de96676670cbf6d27cfed5e2",
+          "nsi.dll": "c98f7e9c1e7c08c7877d47b6205220afc661321d06b9a43f98c3c158628f8d91",
+          "blowfish.dll": "68e4896b1fc0e5828162fbefe1bfb2cc7a1dd4ac34957b5b0194550e36fe7992",
+          "sxs.dll": "bbcc45057e7baf30632eda64354bbc945e82de55696952914938a6a2d43c1858",
+          "devobj.dll": "39ce6ba5957b16d36ad8ee09224126a1d194f2e9b1bfc048a269a9ba1d9feb50",
+          "drvstore.dll": "f9301cab112ebf2971af6f4e70b3f9d263204861219ce4933f80d53d99c806ee",
+          "cncnet-spawner-np2.dll": "a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a",
+          "psapi.dll": "6c8ebe6621224d11ded0c920873d67b5255fd515e8c4ea803cd587c8232bee5c",
+          "ws2_32.dll": "b123b00c46c415d7baeaada58c29c3e6920895db836ee4c0cfee49d738af60ad",
+          "wldp.dll": "5f09d68230309d09c6c0123dbccf85a6f9b70d5ec8bcbe69613d9f2c6e6fe24b",
+          "msvcp_win.dll": "b9dacd83201e59bb74e5282d8f0dcc8c428525409b4bc458a39eb8d2a9373a9a",
+          "wintrust.dll": "a24ff2ace63b7facf6f62cd024a596083342eebc6a8d3748ff98938b6de93a0e",
+          "sspicli.dll": "5aa8f7bbcc7a8a422d14612d9ca1f8a50acd6030eb4bff204a205fec76f27a59",
+          "ucrtbase.dll": "dedb7611e1abc1ff3852dcac3d4c93a048d729e25b061973b9969f22698f14ca"
+        },
+        "limitations": [
+          "Prototype overhead unmeasured in multiplayer.",
+          "RNG table snapshot is first observed use, not the seed; same-address resets and concurrent writes are not fully captured.",
+          "Scenario RNG, main CRC, mismatch; optional first three CRC collections.",
+          "Seed write at 0x52FDF4 is captured before and at the following instruction; other static A8ED94 writers remain unhooked.",
+          "Object ID offset follows matching local headers; cross-client lifetime identity is not independently proven.",
+          "Native event dispatch entry/return captured; extension bypass paths and other state writers remain unobserved.",
+          "Event payload is opaque; unused bytes are not semantic differences.",
+          "Optional damage capture covers DamageArea and Building/Aircraft entry/return; individual AOE enumeration, other damage targets, branch exits and object lifetime identity remain unobserved."
+        ],
+        "probe_source_sha256": "d02db6c389b093c12a85e8d631f6a66df29fcacbaddd9704d85417ab5759a786",
+        "probe_config_sha256": "1ce74d567209654f7419552f7078ac591ba53038f842b329cceeeea57f79ad8f",
+        "modules": [
+          {
+            "name": "windows.storage.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\windows.storage.dll",
+            "base": "0x743d0000",
+            "size": 7462912
+          },
+          {
+            "name": "DNSAPI.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\DNSAPI.dll",
+            "base": "0x72550000",
+            "size": 1101824
+          },
+          {
+            "name": "USER32.dll",
+            "path": "C:\\WINDOWS\\System32\\USER32.dll",
+            "base": "0x76f80000",
+            "size": 2019328
+          },
+          {
+            "name": "ntdll.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\ntdll.dll",
+            "base": "0x77770000",
+            "size": 1835008
+          },
+          {
+            "name": "shcore.dll",
+            "path": "C:\\WINDOWS\\System32\\shcore.dll",
+            "base": "0x76c70000",
+            "size": 872448
+          },
+          {
+            "name": "WSOCK32.dll",
+            "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\WSOCK32.dll",
+            "base": "0x10000000",
+            "size": 65536
+          },
+          {
+            "name": "powrprof.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\powrprof.dll",
+            "base": "0x74290000",
+            "size": 348160
+          },
+          {
+            "name": "clbcatq.dll",
+            "path": "C:\\WINDOWS\\System32\\clbcatq.dll",
+            "base": "0x76960000",
+            "size": 561152
+          },
+          {
+            "name": "cfgmgr32.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\cfgmgr32.dll",
+            "base": "0x722d0000",
+            "size": 262144
+          },
+          {
+            "name": "textinputframework.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\textinputframework.dll",
+            "base": "0x6fe90000",
+            "size": 1056768
+          },
+          {
+            "name": "msvcrt.dll",
+            "path": "C:\\WINDOWS\\System32\\msvcrt.dll",
+            "base": "0x77180000",
+            "size": 815104
+          },
+          {
+            "name": "OLEAUT32.dll",
+            "path": "C:\\WINDOWS\\System32\\OLEAUT32.dll",
+            "base": "0x76b30000",
+            "size": 655360
+          },
+          {
+            "name": "WTSAPI32.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\WTSAPI32.dll",
+            "base": "0x742f0000",
+            "size": 135168
+          },
+          {
+            "name": "COMCTL32.dll",
+            "path": "C:\\WINDOWS\\WinSxS\\x86_microsoft.windows.common-controls_6595b64144ccf1df_5.82.26100.8521_none_cf9e08b68ea73d80\\COMCTL32.dll",
+            "base": "0x70370000",
+            "size": 593920
+          },
+          {
+            "name": "IMM32.dll",
+            "path": "C:\\WINDOWS\\System32\\IMM32.dll",
+            "base": "0x75360000",
+            "size": 151552
+          },
+          {
+            "name": "gamemd.exe",
+            "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\gamemd.exe",
+            "base": "0x400000",
+            "size": 8699904
+          },
+          {
+            "name": "RPCRT4.dll",
+            "path": "C:\\WINDOWS\\System32\\RPCRT4.dll",
+            "base": "0x75390000",
+            "size": 770048
+          },
+          {
+            "name": "DSOUND.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\DSOUND.dll",
+            "base": "0x5f5c0000",
+            "size": 483328
+          },
+          {
+            "name": "windows.staterepositorycore.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\windows.staterepositorycore.dll",
+            "base": "0x6fd50000",
+            "size": 94208
+          },
+          {
+            "name": "CRYPT32.dll",
+            "path": "C:\\WINDOWS\\System32\\CRYPT32.dll",
+            "base": "0x75e90000",
+            "size": 1110016
+          },
+          {
+            "name": "GLU32.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\GLU32.dll",
+            "base": "0x5e2d0000",
+            "size": 483328
+          },
+          {
+            "name": "SETUPAPI.dll",
+            "path": "C:\\WINDOWS\\System32\\SETUPAPI.dll",
+            "base": "0x763a0000",
+            "size": 4526080
+          },
+          {
+            "name": "UMPDC.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\UMPDC.dll",
+            "base": "0x73b60000",
+            "size": 61440
+          },
+          {
+            "name": "rsaenh.dll",
+            "path": "C:\\WINDOWS\\system32\\rsaenh.dll",
+            "base": "0x74350000",
+            "size": 204800
+          },
+          {
+            "name": "ntmarta.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\ntmarta.dll",
+            "base": "0x750b0000",
+            "size": 167936
+          },
+          {
+            "name": "shlwapi.dll",
+            "path": "C:\\WINDOWS\\System32\\shlwapi.dll",
+            "base": "0x769f0000",
+            "size": 335872
+          },
+          {
+            "name": "sechost.dll",
+            "path": "C:\\WINDOWS\\System32\\sechost.dll",
+            "base": "0x77380000",
+            "size": 544768
+          },
+          {
+            "name": "nvoglv32.dll",
+            "path": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvlt.inf_amd64_9312b88fbd16aa94\\nvoglv32.dll",
+            "base": "0x5b610000",
+            "size": 25022464
+          },
+          {
+            "name": "kernel.appcore.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\kernel.appcore.dll",
+            "base": "0x750e0000",
+            "size": 86016
+          },
+          {
+            "name": "bcryptPrimitives.dll",
+            "path": "C:\\WINDOWS\\System32\\bcryptPrimitives.dll",
+            "base": "0x76a50000",
+            "size": 499712
+          },
+          {
+            "name": "cryptbase.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\cryptbase.dll",
+            "base": "0x74f40000",
+            "size": 40960
+          },
+          {
+            "name": "msasn1.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\msasn1.dll",
+            "base": "0x743b0000",
+            "size": 57344
+          },
+          {
+            "name": "imagehlp.dll",
+            "path": "C:\\WINDOWS\\System32\\imagehlp.dll",
+            "base": "0x76d60000",
+            "size": 110592
+          },
+          {
+            "name": "nvspcap.dll",
+            "path": "C:\\WINDOWS\\system32\\nvspcap.dll",
+            "base": "0x62ad0000",
+            "size": 2269184
+          },
+          {
+            "name": "KERNELBASE.dll",
+            "path": "C:\\WINDOWS\\System32\\KERNELBASE.dll",
+            "base": "0x77410000",
+            "size": 2985984
+          },
+          {
+            "name": "bcrypt.dll",
+            "path": "C:\\WINDOWS\\System32\\bcrypt.dll",
+            "base": "0x74320000",
+            "size": 114688
+          },
+          {
+            "name": "ole32.dll",
+            "path": "C:\\WINDOWS\\System32\\ole32.dll",
+            "base": "0x76120000",
+            "size": 1404928
+          },
+          {
+            "name": "binkw32.dll",
+            "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\binkw32.dll",
+            "base": "0x14d0000",
+            "size": 356352
+          },
+          {
+            "name": "MSCTF.dll",
+            "path": "C:\\WINDOWS\\System32\\MSCTF.dll",
+            "base": "0x75ad0000",
+            "size": 1142784
+          },
+          {
+            "name": "VERSION.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\VERSION.dll",
+            "base": "0x75140000",
+            "size": 32768
+          },
+          {
+            "name": "KERNEL32.DLL",
+            "path": "C:\\WINDOWS\\System32\\KERNEL32.DLL",
+            "base": "0x75fb0000",
+            "size": 983040
+          },
+          {
+            "name": "WINMM.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\WINMM.dll",
+            "base": "0x63c80000",
+            "size": 212992
+          },
+          {
+            "name": "dxcore.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\dxcore.dll",
+            "base": "0x69090000",
+            "size": 221184
+          },
+          {
+            "name": "gdi32full.dll",
+            "path": "C:\\WINDOWS\\System32\\gdi32full.dll",
+            "base": "0x76800000",
+            "size": 962560
+          },
+          {
+            "name": "cryptnet.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\cryptnet.dll",
+            "base": "0x68480000",
+            "size": 176128
+          },
+          {
+            "name": "nvgpucomp32.dll",
+            "path": "C:\\WINDOWS\\System32\\DriverStore\\FileRepository\\nvlt.inf_amd64_9312b88fbd16aa94\\nvgpucomp32.dll",
+            "base": "0x65e70000",
+            "size": 38436864
+          },
+          {
+            "name": "profapi.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\profapi.dll",
+            "base": "0x74ef0000",
+            "size": 122880
+          },
+          {
+            "name": "WawReGate.dll",
+            "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\WawReGate.dll",
+            "base": "0x61280000",
+            "size": 122880
+          },
+          {
+            "name": "winmmbase.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\winmmbase.dll",
+            "base": "0x61f50000",
+            "size": 151552
+          },
+          {
+            "name": "DSPARSE.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\DSPARSE.dll",
+            "base": "0x72540000",
+            "size": 40960
+          },
+          {
+            "name": "combase.dll",
+            "path": "C:\\WINDOWS\\System32\\combase.dll",
+            "base": "0x75bf0000",
+            "size": 2719744
+          },
+          {
+            "name": "CRYPTSP.dll",
+            "path": "C:\\WINDOWS\\System32\\CRYPTSP.dll",
+            "base": "0x74390000",
+            "size": 81920
+          },
+          {
+            "name": "msdmo.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\msdmo.dll",
+            "base": "0x705b0000",
+            "size": 36864
+          },
+          {
+            "name": "GDI32.dll",
+            "path": "C:\\WINDOWS\\System32\\GDI32.dll",
+            "base": "0x77250000",
+            "size": 139264
+          },
+          {
+            "name": "ResampleDmo.DLL",
+            "path": "C:\\WINDOWS\\SYSTEM32\\ResampleDmo.DLL",
+            "base": "0x5e820000",
+            "size": 651264
+          },
+          {
+            "name": "uxtheme.dll",
+            "path": "C:\\WINDOWS\\system32\\uxtheme.dll",
+            "base": "0x70f70000",
+            "size": 516096
+          },
+          {
+            "name": "win32u.dll",
+            "path": "C:\\WINDOWS\\System32\\win32u.dll",
+            "base": "0x77280000",
+            "size": 114688
+          },
+          {
+            "name": "SHELL32.dll",
+            "path": "C:\\WINDOWS\\System32\\SHELL32.dll",
+            "base": "0x75460000",
+            "size": 6729728
+          },
+          {
+            "name": "DDRAW.dll",
+            "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\DDRAW.dll",
+            "base": "0x5e6b0000",
+            "size": 372736
+          },
+          {
+            "name": "ADVAPI32.dll",
+            "path": "C:\\WINDOWS\\System32\\ADVAPI32.dll",
+            "base": "0x752c0000",
+            "size": 544768
+          },
+          {
+            "name": "IPHLPAPI.DLL",
+            "path": "C:\\WINDOWS\\SYSTEM32\\IPHLPAPI.DLL",
+            "base": "0x740e0000",
+            "size": 155648
+          },
+          {
+            "name": "OPENGL32.DLL",
+            "path": "C:\\WINDOWS\\SYSTEM32\\OPENGL32.DLL",
+            "base": "0x5e540000",
+            "size": 929792
+          },
+          {
+            "name": "dwmapi.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\dwmapi.dll",
+            "base": "0x68bf0000",
+            "size": 151552
+          },
+          {
+            "name": "NSI.dll",
+            "path": "C:\\WINDOWS\\System32\\NSI.dll",
+            "base": "0x772b0000",
+            "size": 28672
+          },
+          {
+            "name": "blowfish.dll",
+            "path": "D:\\wenjian\\moxing\\qt5\\waw_setup_test\\blowfish.dll",
+            "base": "0x11000000",
+            "size": 233472
+          },
+          {
+            "name": "sxs.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\sxs.dll",
+            "base": "0x5e710000",
+            "size": 544768
+          },
+          {
+            "name": "devobj.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\devobj.dll",
+            "base": "0x68320000",
+            "size": 151552
+          },
+          {
+            "name": "drvstore.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\drvstore.dll",
+            "base": "0x68350000",
+            "size": 1224704
+          },
+          {
+            "name": "CnCNet-Spawner-NP2.dll",
+            "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\CnCNet-Spawner-NP2.dll",
+            "base": "0x5e630000",
+            "size": 483328
+          },
+          {
+            "name": "PSAPI.DLL",
+            "path": "C:\\WINDOWS\\System32\\PSAPI.DLL",
+            "base": "0x76d50000",
+            "size": 24576
+          },
+          {
+            "name": "WS2_32.dll",
+            "path": "C:\\WINDOWS\\System32\\WS2_32.dll",
+            "base": "0x760b0000",
+            "size": 434176
+          },
+          {
+            "name": "wldp.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\wldp.dll",
+            "base": "0x720a0000",
+            "size": 409600
+          },
+          {
+            "name": "msvcp_win.dll",
+            "path": "C:\\WINDOWS\\System32\\msvcp_win.dll",
+            "base": "0x76be0000",
+            "size": 544768
+          },
+          {
+            "name": "WINTRUST.dll",
+            "path": "C:\\WINDOWS\\System32\\WINTRUST.dll",
+            "base": "0x76d80000",
+            "size": 425984
+          },
+          {
+            "name": "SspiCli.dll",
+            "path": "C:\\WINDOWS\\SYSTEM32\\SspiCli.dll",
+            "base": "0x75100000",
+            "size": 180224
+          },
+          {
+            "name": "ucrtbase.dll",
+            "path": "C:\\WINDOWS\\System32\\ucrtbase.dll",
+            "base": "0x76280000",
+            "size": 1114112
+          }
+        ],
+        "module_identity_scope": "Disk hashes before hooks, matched to loaded path/base/size at start; later loads and in-memory modifications are not fully tracked.",
+        "launch_gate": {
+          "kind": "owned-loopback-pair",
+          "site": "0x52ba60",
+          "release_after_hooks": true,
+          "release_acknowledged": true,
+          "timeout_observed": false
+        },
+        "last_seq": 56954,
+        "lifecycle": [
+          {
+            "phase": "before-freeze-retain-hooks",
+            "time": 1793423538.064604,
+            "monotonic": 3188.734,
+            "native_exceptions": []
+          },
+          {
+            "phase": "after-freeze-retain-hooks",
+            "time": 1793423538.0781264,
+            "monotonic": 3188.75,
+            "native_exceptions": []
+          }
+        ],
+        "hooks_retained_for_owned_process_termination": true,
+        "artifacts": [
+          {
+            "name": "DEBUG.txt",
+            "sha256": "25822b8fd93a4eb8bdcb1ed7ef9b0711dc65b8c00b8d5146d10d97dc607a17d8",
+            "size": 74725,
+            "mtime_ns": 1793423538071582300,
+            "stable_during_read": true,
+            "match_attribution": "unverified; may predate this capture"
+          },
+          {
+            "name": "spawn.ini",
+            "sha256": "0c63d7ecc26f3d6cccae9ed3997a967db4fedf0ea1af60f199fa31a365ce1456",
+            "size": 914,
+            "mtime_ns": 1793423504475081500,
+            "stable_during_read": true,
+            "match_attribution": "unverified; may predate this capture"
+          },
+          {
+            "name": "spawnmap.ini",
+            "sha256": "a6f96fd5add158637d1d275236552ed67cb2a373186f0b5acd91f562a0cbe28b",
+            "size": 313514,
+            "mtime_ns": 1793423504450879100,
+            "stable_during_read": true,
+            "match_attribution": "unverified; may predate this capture"
+          },
+          {
+            "name": "SYNC1.TXT",
+            "sha256": "812bef58d98251881d603b62f951a67fc3195daa93576bf0501607a2f85b187c",
+            "size": 314737,
+            "mtime_ns": 1793195561480022700,
+            "stable_during_read": true,
+            "match_attribution": "unverified; may predate this capture"
+          }
+        ]
+      },
+      "events": {
+        "rng-init-before": 5,
+        "rng-init-after": 5,
+        "seed-write-before": 1,
+        "seed-write-after": 1,
+        "rng-copy-before": 2,
+        "rng-copy-after": 2,
+        "seed-read-bypass": 1,
+        "seed-read-at-join": 1,
+        "rng-state": 1,
+        "rng": 26530,
+        "rng-range-result": 28809,
+        "map-load": 28,
+        "crc": 774,
+        "event-enter": 56,
+        "event-leave": 56,
+        "area-enter": 65,
+        "damage-enter": 63,
+        "damage-branch": 378,
+        "damage-leave": 63,
+        "area-leave": 65,
+        "map-object-state": 48
+      },
+      "frame_range": [
+        0,
+        773
+      ],
+      "crc_frames": 774
+    }
+  ],
+  "output_directory": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\experiment-e39630d9021c",
+  "reused": true,
+  "combat_fixture": true,
+  "aircraft_fixture": true,
+  "controlled_intervention": {
+    "kind": "native-outgoing-attack",
+    "sender": "client0",
+    "observer": "client1",
+    "direct_simulation_commands": false,
+    "historical_re_reproduction": false
+  },
+  "prelaunch_spawn_sha256": [
+    "3a8129599a83c0e9fc31c56dd86f49ab060ab71a74870e3c9877c95345a54445",
+    "0c63d7ecc26f3d6cccae9ed3997a967db4fedf0ea1af60f199fa31a365ce1456"
+  ],
+  "gate_sha256": "e1f68ab5d2a9a76075d7b9b5830bc81f9b37e443bbed7ae4fb3e07bb3b56fe2f",
+  "test_only_instance_override": {
+    "site": "0x6bbe56",
+    "resume": "0x6bbee3",
+    "reason": "Permit two owned game copies on the same Windows desktop"
+  },
+  "stop_requested_time": 1793423538.0571256,
+  "recorder_return_times": {
+    "0": 1793423538.1056175,
+    "1": 1793423538.2953575
+  },
+  "common_crc_frames": 771,
+  "common_crc_frame_range": [
+    0,
+    770
+  ],
+  "equal_common_crc_frames": 771,
+  "analysis_verdict": "insufficient-evidence",
+  "first_observed_crc_difference": null,
+  "coverage_issues": [
+    "test interventions are not observational multiplayer evidence"
+  ],
+  "cleanup": {
+    "remaining_owned_pids": [],
+    "errors": []
+  },
+  "injector_exceptions": {
+    "client0": [],
+    "client1": []
+  },
+  "sync_artifacts": {
+    "client0": [
+      {
+        "name": "SYNC0.TXT",
+        "size": 315094,
+        "sha256": "c158a9691586ac4152515705c094c6fdca59b27f5892654d2ea247b5b5e61967"
+      }
+    ],
+    "client1": [
+      {
+        "name": "SYNC1.TXT",
+        "size": 314737,
+        "sha256": "812bef58d98251881d603b62f951a67fc3195daa93576bf0501607a2f85b187c"
+      }
+    ]
+  },
+  "restored_inputs": {
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\spawn.ini": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\spawnmap.ini": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\WawReGate.dll": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\spawn.ini": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\spawnmap.ini": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\WawReGate.dll": true
+  },
+  "fixture_validation": {
+    "validated": true,
+    "trace_validated": true,
+    "experiment_validated": true,
+    "runtime_checked": true,
+    "runtime_issues": [],
+    "issues": [],
+    "root_cause_confirmed": false,
+    "scope": "Owned loopback experiment; no historical RE cause or physical-machine coverage",
+    "common_crc_frames": 771,
+    "crc_range": [
+      0,
+      770
+    ],
+    "first_crc_difference": null
+  }
+}

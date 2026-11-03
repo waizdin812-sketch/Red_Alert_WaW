@@ -1,0 +1,191 @@
+{
+  "clients": [
+    {
+      "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\capture-565057a56463",
+      "assignments": 92924,
+      "reassignment_events": 50774,
+      "issues": [],
+      "command_links": [
+        {
+          "call_seq": 218173,
+          "assignment": {
+            "pointer": "0x1f5ec868",
+            "assigned_id": 1098429,
+            "old_id": 4294967295,
+            "before_seq": 210259,
+            "after_seq": 210260,
+            "frame": 0,
+            "observed_assignment_epoch": 1,
+            "previous_assignment_seq": null
+          },
+          "id_matches": true
+        },
+        {
+          "call_seq": 218187,
+          "assignment": {
+            "pointer": "0x1f8a2358",
+            "assigned_id": 1098430,
+            "old_id": 4294967295,
+            "before_seq": 210265,
+            "after_seq": 210266,
+            "frame": 0,
+            "observed_assignment_epoch": 1,
+            "previous_assignment_seq": null
+          },
+          "id_matches": true
+        },
+        {
+          "call_seq": 218201,
+          "assignment": {
+            "pointer": "0x1f8a2c50",
+            "assigned_id": 1098431,
+            "old_id": 4294967295,
+            "before_seq": 210271,
+            "after_seq": 210272,
+            "frame": 0,
+            "observed_assignment_epoch": 1,
+            "previous_assignment_seq": null
+          },
+          "id_matches": true
+        },
+        {
+          "call_seq": 218215,
+          "assignment": {
+            "pointer": "0x1f8a3548",
+            "assigned_id": 1098432,
+            "old_id": 4294967295,
+            "before_seq": 210277,
+            "after_seq": 210278,
+            "frame": 0,
+            "observed_assignment_epoch": 1,
+            "previous_assignment_seq": null
+          },
+          "id_matches": true
+        },
+        {
+          "call_seq": 218229,
+          "assignment": {
+            "pointer": "0x1f8a3e40",
+            "assigned_id": 1098433,
+            "old_id": 4294967295,
+            "before_seq": 210283,
+            "after_seq": 210284,
+            "frame": 0,
+            "observed_assignment_epoch": 1,
+            "previous_assignment_seq": null
+          },
+          "id_matches": true
+        },
+        {
+          "call_seq": 218243,
+          "assignment": {
+            "pointer": "0x1f8a4738",
+            "assigned_id": 1098434,
+            "old_id": 4294967295,
+            "before_seq": 210289,
+            "after_seq": 210290,
+            "frame": 0,
+            "observed_assignment_epoch": 1,
+            "previous_assignment_seq": null
+          },
+          "id_matches": true
+        }
+      ],
+      "limitation": "Epoch counts observed assignments only; no proof of allocation, destruction, all ID writers or save/load identity."
+    },
+    {
+      "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\capture-565057a56463",
+      "assignments": 92928,
+      "reassignment_events": 50762,
+      "issues": [],
+      "command_links": [
+        {
+          "call_seq": 218166,
+          "assignment": {
+            "pointer": "0x1ec25090",
+            "assigned_id": 1098429,
+            "old_id": 4294967295,
+            "before_seq": 210259,
+            "after_seq": 210260,
+            "frame": 0,
+            "observed_assignment_epoch": 1,
+            "previous_assignment_seq": null
+          },
+          "id_matches": true
+        },
+        {
+          "call_seq": 218180,
+          "assignment": {
+            "pointer": "0x1ec41e90",
+            "assigned_id": 1098430,
+            "old_id": 4294967295,
+            "before_seq": 210265,
+            "after_seq": 210266,
+            "frame": 0,
+            "observed_assignment_epoch": 1,
+            "previous_assignment_seq": null
+          },
+          "id_matches": true
+        },
+        {
+          "call_seq": 218194,
+          "assignment": {
+            "pointer": "0x1eec23b0",
+            "assigned_id": 1098431,
+            "old_id": 4294967295,
+            "before_seq": 210271,
+            "after_seq": 210272,
+            "frame": 0,
+            "observed_assignment_epoch": 1,
+            "previous_assignment_seq": null
+          },
+          "id_matches": true
+        },
+        {
+          "call_seq": 218208,
+          "assignment": {
+            "pointer": "0x1eec2ca8",
+            "assigned_id": 1098432,
+            "old_id": 4294967295,
+            "before_seq": 210277,
+            "after_seq": 210278,
+            "frame": 0,
+            "observed_assignment_epoch": 1,
+            "previous_assignment_seq": null
+          },
+          "id_matches": true
+        },
+        {
+          "call_seq": 218222,
+          "assignment": {
+            "pointer": "0x1eec35a0",
+            "assigned_id": 1098433,
+            "old_id": 4294967295,
+            "before_seq": 210283,
+            "after_seq": 210284,
+            "frame": 0,
+            "observed_assignment_epoch": 1,
+            "previous_assignment_seq": null
+          },
+          "id_matches": true
+        },
+        {
+          "call_seq": 218236,
+          "assignment": {
+            "pointer": "0x1eec3e98",
+            "assigned_id": 1098434,
+            "old_id": 4294967295,
+            "before_seq": 210289,
+            "after_seq": 210290,
+            "frame": 0,
+            "observed_assignment_epoch": 1,
+            "previous_assignment_seq": null
+          },
+          "id_matches": true
+        }
+      ],
+      "limitation": "Epoch counts observed assignments only; no proof of allocation, destruction, all ID writers or save/load identity."
+    }
+  ],
+  "root_cause_confirmed": false
+}

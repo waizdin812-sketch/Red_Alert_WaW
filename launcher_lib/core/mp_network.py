@@ -16,6 +16,7 @@
 - ready_state: 准备状态变更
 - game_prepare: 准备游戏（附带 spawn.ini 和地图指令）
 - game_ready/game_prepare_failed: 客户端准备结果
+- re_evidence_ready/re_evidence_request: RE 证据元数据与收集请求（不传输大日志）
 - game_launch/game_cancel: 房主统一启动或取消
 - chat_message: 聊天消息
 - player_left: 玩家离开
@@ -30,6 +31,12 @@ import time
 import logging
 import ipaddress
 import re
+import base64
+import hashlib
+import os
+import tempfile
+import uuid
+from pathlib import Path
 
 from PyQt5.QtCore import QThread, pyqtSignal, QTimer
 
@@ -44,7 +51,9 @@ BROADCAST_INTERVAL = 1.0    # 广播间隔（秒）
 HEARTBEAT_INTERVAL = 3.0    # 心跳间隔（秒）
 HEARTBEAT_TIMEOUT = 10.0    # 心跳超时（秒）
 MAX_MSG_SIZE = 65536        # 最大消息大小
-ROOM_PROTOCOL_VERSION = 2
+MAX_RE_EVIDENCE_BYTES = 256 * 1024 * 1024
+RE_EVIDENCE_CHUNK_BYTES = 32 * 1024
+ROOM_PROTOCOL_VERSION = 3
 
 
 # ============================================================
@@ -342,10 +351,13 @@ class RoomServer(QThread):
     chat_received = pyqtSignal(str, str)  # 聊天消息 (player_name, message)
     game_ready = pyqtSignal(str, str)     # (player_id, game_id)
     game_prepare_failed = pyqtSignal(str, str, str)  # (player_id, game_id, reason)
+    re_evidence_ready = pyqtSignal(str, dict)  # (player_id, validated metadata)
+    re_evidence_received = pyqtSignal(str, dict, str)  # (player_id, metadata, bundle path)
+    re_evidence_rejected = pyqtSignal(str, str)  # (player_id, reason)
     server_started = pyqtSignal()
     server_failed = pyqtSignal(str)
 
-    def __init__(self, host_ip='0.0.0.0', port=TCP_ROOM_PORT, max_players=8, password='', parent=None, game_version=''):
+    def __init__(self, host_ip='0.0.0.0', port=TCP_ROOM_PORT, max_players=8, password='', parent=None, game_version='', evidence_root=None):
         super().__init__(parent)
         self.host_ip = host_ip
         self.port = port
@@ -356,6 +368,10 @@ class RoomServer(QThread):
         self._clients = {}  # {player_id: {'sock': socket, 'name': str, 'ip': str, 'ready': bool}}
         self._lock = threading.Lock()
         self._send_locks = {}
+        self.evidence_root = Path(evidence_root or (Path.cwd() / 'doc' / 're-captures' / 'received')).resolve()
+        self._re_evidence_metadata = {}
+        self._re_evidence_requests = {}
+        self._re_evidence_uploads = {}
         self._ai_count_callback = None  # 可设置为一个返回当前AI占位数的回调函数
         self._game_status = 'waiting'
 
@@ -557,6 +573,18 @@ class RoomServer(QThread):
                     self.game_ready.emit(player_id, msg.get('game_id', ''))
                 elif msg_type == 'game_prepare_failed':
                     self.game_prepare_failed.emit(player_id, msg.get('game_id', ''), msg.get('reason', '客户端准备失败'))
+                elif msg_type == 're_evidence_ready':
+                    metadata = msg.get('metadata', {})
+                    if (self._valid_re_evidence_metadata(metadata) and
+                            metadata.get('client_id') == player_id):
+                        with self._lock:
+                            self._re_evidence_metadata[player_id] = dict(metadata)
+                        self.re_evidence_ready.emit(player_id, metadata)
+                    else:
+                        logging.warning('[MP][RE_EVIDENCE_DROP] player_id=%s reason=invalid_or_unbound_metadata', player_id)
+                elif msg_type in ('re_evidence_upload_begin', 're_evidence_upload_chunk',
+                                  're_evidence_upload_end'):
+                    self._handle_re_evidence_upload(player_id, sock, msg)
 
         except Exception as e:
             logging.debug(f'[RoomServer] 客户端处理异常: {e}')
@@ -570,6 +598,7 @@ class RoomServer(QThread):
                         self._clients.pop(player_id, None)
                         self._send_locks.pop(player_id, None)
                 if removed:
+                    self._clear_re_evidence_player(player_id)
                     self.player_left.emit(player_id)
             try:
                 sock.close()
@@ -598,6 +627,209 @@ class RoomServer(QThread):
         if sock:
             return self._send(player_id, sock, msg_dict)
         return False
+
+    def request_re_evidence(self, player_id, match_id):
+        """Request a bounded, hash-checked upload for previously announced evidence."""
+        if not isinstance(match_id, str) or not match_id.strip():
+            return False
+        with self._lock:
+            metadata = self._re_evidence_metadata.get(player_id)
+            if (not metadata or metadata.get('match_id') != match_id.strip() or
+                    metadata.get('status') != 'mismatch-frozen' or
+                    player_id not in self._clients):
+                return False
+            request_id = uuid.uuid4().hex
+            self._re_evidence_requests[player_id] = {
+                'match_id': match_id.strip(), 'request_id': request_id,
+                'metadata': dict(metadata),
+            }
+        sent = self.send_to_player(player_id, {
+            'type': 're_evidence_request', 'match_id': match_id.strip()[:128],
+            'request_id': request_id, 'bytes': metadata['bytes'],
+            'bundle_sha256': metadata['bundle_sha256']})
+        if not sent:
+            with self._lock:
+                self._re_evidence_requests.pop(player_id, None)
+        return sent
+
+    def _clear_re_evidence_player(self, player_id):
+        with self._lock:
+            self._re_evidence_metadata.pop(player_id, None)
+            self._re_evidence_requests.pop(player_id, None)
+            state = self._re_evidence_uploads.pop(player_id, None)
+        if state:
+            try:
+                state['stream'].close()
+            except Exception:
+                pass
+            try:
+                state['part_path'].unlink()
+            except OSError:
+                pass
+
+    def _handle_re_evidence_upload(self, player_id, sock, message):
+        kind = message.get('type')
+        reason = None
+        if kind == 're_evidence_upload_begin':
+            with self._lock:
+                request = self._re_evidence_requests.get(player_id)
+                existing = self._re_evidence_uploads.get(player_id)
+            if not request or existing:
+                reason = 'no_active_request_or_upload'
+            elif (message.get('match_id') != request['match_id'] or
+                  message.get('request_id') != request['request_id']):
+                reason = 'request_identity_mismatch'
+            else:
+                metadata = request['metadata']
+                size, digest = message.get('bytes'), message.get('bundle_sha256')
+                if (type(size) is not int or size <= 0 or
+                        size != metadata.get('bytes') or size > MAX_RE_EVIDENCE_BYTES or
+                        digest != metadata.get('bundle_sha256')):
+                    reason = 'declared_bundle_mismatch_or_too_large'
+                else:
+                    match_dir = self.evidence_root / hashlib.sha256(
+                        request['match_id'].encode('utf-8')).hexdigest()[:32]
+                    match_dir.mkdir(parents=True, exist_ok=True)
+                    part_path = match_dir / ('.' + player_id + '.' + request['request_id'] + '.part')
+                    try:
+                        stream = part_path.open('xb')
+                        state = dict(request_id=request['request_id'], match_id=request['match_id'],
+                                     metadata=metadata, size=size, expected_sha256=digest,
+                                     part_path=part_path, stream=stream, received=0, next_index=0,
+                                     digest=hashlib.sha256())
+                        with self._lock:
+                            self._re_evidence_uploads[player_id] = state
+                    except OSError as exc:
+                        reason = 'cannot_create_upload_file:' + str(exc)
+        else:
+            with self._lock:
+                state = self._re_evidence_uploads.get(player_id)
+            if not state or message.get('request_id') != state['request_id']:
+                reason = 'upload_state_missing_or_request_mismatch'
+            elif kind == 're_evidence_upload_chunk':
+                index, encoded = message.get('index'), message.get('data')
+                if type(index) is not int or index != state['next_index'] or not isinstance(encoded, str):
+                    reason = 'chunk_order_or_format_invalid'
+                else:
+                    try:
+                        chunk = base64.b64decode(encoded, validate=True)
+                    except (ValueError, base64.binascii.Error):
+                        chunk = b''
+                        reason = 'chunk_base64_invalid'
+                    if reason is None and (not chunk or len(chunk) > RE_EVIDENCE_CHUNK_BYTES or
+                                           state['received'] + len(chunk) > state['size']):
+                        reason = 'chunk_size_invalid'
+                    if reason is None:
+                        state['stream'].write(chunk)
+                        state['digest'].update(chunk)
+                        state['received'] += len(chunk)
+                        state['next_index'] += 1
+            elif kind == 're_evidence_upload_end':
+                if (message.get('match_id') != state['match_id'] or
+                        type(message.get('chunks')) is not int or
+                        message['chunks'] != state['next_index'] or
+                        message.get('bytes') != state['received'] or
+                        state['received'] != state['size'] or
+                        state['digest'].hexdigest() != state['expected_sha256']):
+                    reason = 'final_size_chunk_count_or_hash_mismatch'
+                else:
+                    state['stream'].flush()
+                    os.fsync(state['stream'].fileno())
+                    state['stream'].close()
+                    reason = self._validate_and_publish_re_evidence(player_id, state)
+                    if reason is None:
+                        with self._lock:
+                            self._re_evidence_uploads.pop(player_id, None)
+                            self._re_evidence_requests.pop(player_id, None)
+                        self.re_evidence_received.emit(player_id, dict(state['metadata']),
+                                                       str(state['final_path']))
+                        return True
+            else:
+                reason = 'unknown_upload_message'
+
+        if reason is not None:
+            logging.warning('[MP][RE_EVIDENCE_REJECT] player_id=%s reason=%s', player_id, reason)
+            self._clear_re_evidence_player_upload(player_id)
+            self.re_evidence_rejected.emit(player_id, reason)
+            return False
+        return True
+
+    def _validate_and_publish_re_evidence(self, player_id, state):
+        from tools.re_case_bundle import import_bundle, load_client
+        part_path = state['part_path']
+        metadata = state['metadata']
+        match_dir = part_path.parent
+        final_path = match_dir / (player_id + '.zip')
+        if final_path.exists():
+            return 'bundle_already_received'
+        try:
+            with tempfile.TemporaryDirectory(prefix='.validate-', dir=match_dir) as temporary:
+                staged = Path(temporary) / 'bundle'
+                import_bundle(part_path, staged, max_bytes=MAX_RE_EVIDENCE_BYTES)
+                clients = sorted((staged / 'clients').iterdir())
+                if len(clients) != 1:
+                    return 'expected_one_player_per_upload'
+                actual = load_client(clients[0])
+                if (actual['client_id'] != player_id or actual['match_id'] != state['match_id'] or
+                        actual['status'] != 'mismatch-frozen' or
+                        actual['manifest_sha256'] != metadata.get('manifest_sha256') or
+                        actual['events_sha256'] != metadata.get('events_sha256')):
+                    return 'bundle_manifest_identity_or_hash_mismatch'
+            os.replace(part_path, final_path)
+            state['final_path'] = final_path
+            return None
+        except Exception as exc:
+            logging.exception('[MP][RE_EVIDENCE_VALIDATE] player_id=%s', player_id)
+            return 'bundle_validation_failed:' + str(exc)[:200]
+
+    def _clear_re_evidence_player_upload(self, player_id):
+        with self._lock:
+            state = self._re_evidence_uploads.pop(player_id, None)
+            self._re_evidence_requests.pop(player_id, None)
+        if state:
+            try:
+                state['stream'].close()
+            except Exception:
+                pass
+            try:
+                state['part_path'].unlink()
+            except OSError:
+                pass
+
+    def announce_re_evidence(self, player_id, metadata):
+        """Host-side registration for the local player's completed bundle."""
+        if (not self._valid_re_evidence_metadata(metadata) or
+                metadata.get('client_id') != player_id):
+            return False
+        with self._lock:
+            self._re_evidence_metadata[player_id] = dict(metadata)
+        return True
+
+    @staticmethod
+    def _valid_re_evidence_metadata(metadata):
+        if not isinstance(metadata, dict):
+            return False
+        allowed = {'match_id', 'client_id', 'status', 'directory_name',
+                   'bytes', 'bundle_sha256', 'manifest_sha256', 'events_sha256', 'files'}
+        if set(metadata) - allowed:
+            return False
+        for key in ('match_id', 'client_id', 'status', 'directory_name'):
+            value = metadata.get(key)
+            if value is not None and (not isinstance(value, str) or len(value) > 128):
+                return False
+        for key in ('bytes',):
+            if key in metadata and (not isinstance(metadata[key], int) or not 0 <= metadata[key] <= MAX_RE_EVIDENCE_BYTES):
+                return False
+        for key in ('bundle_sha256', 'manifest_sha256', 'events_sha256'):
+            if key in metadata and (not isinstance(metadata[key], str) or len(metadata[key]) != 64):
+                return False
+        files = metadata.get('files')
+        if files is not None and (not isinstance(files, list) or len(files) > 4096):
+            return False
+        return bool(str(metadata.get('match_id', '')).strip() and
+                    str(metadata.get('client_id', '')).strip() and
+                    isinstance(metadata.get('bytes'), int) and
+                    isinstance(metadata.get('bundle_sha256'), str))
 
     @staticmethod
     def _valid_player_config(config):
@@ -694,6 +926,8 @@ class RoomClient(QThread):
     kicked = pyqtSignal(str)               # 被踢出 (原因)
     ready_state_updated = pyqtSignal(str, bool)  # 其他玩家准备状态变更
     ready_prompt_received = pyqtSignal(str)      # 房主提醒客户端准备
+    re_evidence_requested = pyqtSignal(dict)     # 房主请求上传指定 match 的证据
+    re_evidence_upload_finished = pyqtSignal(str, bool, str)
 
     def __init__(self, host_ip, host_port=TCP_ROOM_PORT, player_id='', player_name='', my_ip='', room_password='', parent=None, game_version=''):
         super().__init__(parent)
@@ -709,6 +943,7 @@ class RoomClient(QThread):
         self._connected_ok = False
         self._game_start_ids = set()
         self._send_lock = threading.Lock()
+        self._upload_lock = threading.Lock()
 
     def run(self):
         self._running = True
@@ -792,6 +1027,14 @@ class RoomClient(QThread):
                     self.ready_state_updated.emit(msg.get('player_id', ''), msg.get('ready', False))
                 elif msg_type == 'ready_prompt':
                     self.ready_prompt_received.emit(msg.get('message', '房主提醒您准备'))
+                elif msg_type == 're_evidence_request':
+                    match_id = msg.get('match_id', '')
+                    if (isinstance(match_id, str) and match_id.strip() and
+                            isinstance(msg.get('request_id'), str) and
+                            type(msg.get('bytes')) is int and
+                            0 < msg['bytes'] <= MAX_RE_EVIDENCE_BYTES and
+                            isinstance(msg.get('bundle_sha256'), str)):
+                        self.re_evidence_requested.emit(dict(msg))
                 elif msg_type == 'heartbeat_ack':
                     pass
 
@@ -862,6 +1105,72 @@ class RoomClient(QThread):
     def send_game_prepare_failed(self, game_id, reason):
         if self._sock:
             self._send({'type': 'game_prepare_failed', 'game_id': game_id, 'reason': str(reason)[:256]})
+
+    def send_re_evidence_ready(self, metadata):
+        """Notify the host that this client's evidence directory is ready.
+
+        ``metadata`` contains hashes and a local directory name only; file
+        transfer is intentionally outside the room control protocol.
+        """
+        if not isinstance(metadata, dict):
+            return False
+        if self._sock:
+            return self._send({'type': 're_evidence_ready', 'metadata': dict(metadata)})
+        return False
+
+    def upload_re_evidence(self, request, bundle_path):
+        """Send one announced bundle in bounded chunks without blocking Qt."""
+        if not isinstance(request, dict) or not self._sock:
+            return False
+        path = Path(bundle_path)
+        if not path.is_file():
+            self.re_evidence_upload_finished.emit(
+                str(request.get('match_id', '')), False, 'bundle_missing')
+            return False
+        worker = threading.Thread(target=self._upload_re_evidence_worker,
+                                  args=(dict(request), path),
+                                  name='WAWREUpload', daemon=True)
+        worker.start()
+        return True
+
+    def _upload_re_evidence_worker(self, request, path):
+        match_id = request.get('match_id', '')
+        request_id = request.get('request_id', '')
+        size = path.stat().st_size
+        digest = hashlib.sha256()
+        with path.open('rb') as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                digest.update(chunk)
+        actual_hash = digest.hexdigest()
+        if (size != request.get('bytes') or size > MAX_RE_EVIDENCE_BYTES or
+                actual_hash != request.get('bundle_sha256')):
+            self.re_evidence_upload_finished.emit(match_id, False, 'bundle_size_or_hash_changed')
+            return
+        count = 0
+        try:
+            with self._upload_lock:
+                sent = self._send({
+                    'type': 're_evidence_upload_begin', 'match_id': match_id,
+                    'request_id': request_id, 'bytes': size, 'bundle_sha256': actual_hash,
+                })
+                if not sent:
+                    raise ConnectionError('begin_send_failed')
+                with path.open('rb') as stream:
+                    for chunk in iter(lambda: stream.read(RE_EVIDENCE_CHUNK_BYTES), b''):
+                        if not self._send({
+                                'type': 're_evidence_upload_chunk',
+                                'request_id': request_id, 'index': count,
+                                'data': base64.b64encode(chunk).decode('ascii')}):
+                            raise ConnectionError('chunk_send_failed')
+                        count += 1
+                if not self._send({
+                        'type': 're_evidence_upload_end', 'match_id': match_id,
+                        'request_id': request_id, 'chunks': count, 'bytes': size}):
+                    raise ConnectionError('end_send_failed')
+        except Exception as exc:
+            self.re_evidence_upload_finished.emit(match_id, False, str(exc)[:200])
+            return
+        self.re_evidence_upload_finished.emit(match_id, True, 'sent; awaiting host validation')
 
     def _send(self, msg):
         with self._send_lock:
