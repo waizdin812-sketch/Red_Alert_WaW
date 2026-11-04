@@ -7,7 +7,7 @@
 import os
 
 # 当前启动器自身版本。窗口标题、更新检查和日志统一使用这一处配置。
-LAUNCHER_VERSION = '1.44'
+LAUNCHER_VERSION = '1.45'
 
 # Timeline design viewport in logical pixels at 2560x1600 / 150%.
 TIMELINE_PAGE_BASE_WIDTH = 1000

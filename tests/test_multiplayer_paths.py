@@ -16,7 +16,8 @@ def method(name, **globals_):
     tree = ast.parse(SOURCE.read_text(encoding='utf-8'))
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'MultiPlayerWindow')
     node = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == name)
-    namespace = dict(os=os, logging=logging, hashlib=hashlib,
+    import time
+    namespace = dict(os=os, logging=logging, hashlib=hashlib, time=time,
                      apply_map_directives=apply_map_directives, log_spawn_endpoints=log_spawn_endpoints)
     from launcher_lib.core.mp_spawn_config import (validate_multiplayer_port,
         validate_peer_routes, MULTIPLAYER_GAME_PORT)
@@ -59,26 +60,20 @@ def test_map_and_client_prepare_share_installation_root(tmp_path, monkeypatch):
     critical.assert_not_called()
 
 
-def test_host_and_client_launch_use_same_root(tmp_path, monkeypatch):
+def test_host_launch_starts_synchronized_countdown(tmp_path, monkeypatch):
     root = tmp_path / 'game'
     root.mkdir()
     elsewhere = tmp_path / 'elsewhere'
     elsewhere.mkdir()
     monkeypatch.chdir(elsewhere)
-    for host in (True, False):
-        timer = Mock()
-        critical = Mock()
-        window = SimpleNamespace(realpath=str(root), _pending_game_id='match1',
-            _prepared_client_game_id='match1', _room_settings={},
-            _collect_room_settings=lambda: {}, game_start_requested=Mock(),
-            _room_server=Mock(), _set_game_ui_locked=Mock(),
-            _restore_waiting_after_start_failure=Mock(), _start_game_process_monitor=Mock(),
-            _launch_syringe_with_diagnostics=Mock(), _log_multiplayer_key_report=Mock())
-        record = method('_log_multiplayer_runtime_files')
-        window._log_multiplayer_runtime_files = lambda game_id: record(window, game_id)
-        launch = method('_launch_host_game' if host else '_on_game_launching',
-                        QTimer=timer, _msg_critical=critical)
-        launch(window, 'match1')
-        window._launch_syringe_with_diagnostics.assert_called_once_with('match1')
-        timer.singleShot.assert_called_once_with(2000, window._start_game_process_monitor)
-        critical.assert_not_called()
+    window = SimpleNamespace(_pending_game_id='match1', _room_server=Mock(),
+                             _begin_launch_countdown=Mock())
+    launch = method('_launch_host_game')
+    launch(window, 'match1')
+    window._room_server.broadcast_to_all.assert_called_once()
+    message = window._room_server.broadcast_to_all.call_args.args[0]
+    assert message['type'] == 'game_countdown'
+    assert message['game_id'] == 'match1'
+    window._begin_launch_countdown.assert_called_once()
+    assert window._begin_launch_countdown.call_args.args[0] == 'match1'
+    assert window._begin_launch_countdown.call_args.kwargs == {'host': True}

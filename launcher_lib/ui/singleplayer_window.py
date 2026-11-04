@@ -35,6 +35,7 @@ from PyQt5.QtGui import QPixmap, QImage, QFont, QColor, QPainter, QIcon, QPen, Q
 import subprocess
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, decode_format5, draw_waypoints_on_full_map
+from launcher_lib.utils.local_maps import discover_local_yrm_maps, read_local_map
 from launcher_lib.utils.mix_resources import (
     create_qt_sound_pools,
     load_mix_wav_bytes,
@@ -1609,6 +1610,8 @@ class SinglePlayerWindow(QWidget):
                     'minplayers': minplayers,
                     'maxplayers': maxplayers,
                 })
+            result.extend(discover_local_yrm_maps(
+                getattr(self, 'realpath', None) or os.getcwd()))
         except Exception as e:
             logging.error(f'[SinglePlayerWindow] 构建地图列表失败: {e}')
         return result
@@ -2691,7 +2694,7 @@ class SinglePlayerWindow(QWidget):
         for entry in self.map_list:
             gamemodes = [g for g in entry.get('gamemodes', [])]
             # 按 map_mode 过滤：地图的 gamemodes 列表中需要包含该 map_mode（或其带难度后缀的变体）
-            if map_mode_filter:
+            if map_mode_filter and not entry.get('is_local'):
                 # 检查地图的 gamemodes 是否包含该 map_mode 或以该 map_mode 开头的变体
                 matched = any(g == map_mode_filter or g.startswith(map_mode_filter + '_') for g in gamemodes)
                 if not matched:
@@ -3058,6 +3061,10 @@ class SinglePlayerWindow(QWidget):
 
     def _read_map_data(self, section_name):
         """Return raw map bytes and extension for the selected map section."""
+        entry = next((item for item in getattr(self, 'map_list', [])
+                      if item.get('section') == section_name and item.get('is_local')), None)
+        if entry:
+            return read_local_map(entry), '.yrm'
         mix_maps = self._get_mix_maps()
         if not mix_maps:
             return None, None

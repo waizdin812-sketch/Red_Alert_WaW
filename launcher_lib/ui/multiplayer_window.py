@@ -22,6 +22,7 @@ import subprocess
 import socket
 import html
 import hashlib
+import base64
 import threading
 import math
 from concurrent.futures import ThreadPoolExecutor
@@ -74,6 +75,7 @@ from launcher_lib.core.config import (
 )
 
 from launcher_lib.utils.map_preview import get_map_preview_with_positions, draw_waypoints_on_full_map
+from launcher_lib.utils.local_maps import discover_local_yrm_maps, read_local_map
 
 _MAP_PREVIEW_EXECUTOR = ThreadPoolExecutor(
     max_workers=1, thread_name_prefix='WAWMapPreview')
@@ -317,6 +319,8 @@ class ZoomableImageWidget(QWidget):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        if hasattr(self, '_launch_countdown_overlay'):
+            self._set_launch_countdown_geometry()
         if self._scale == self._fit_scale or self._fit_scale == 1.0:
             self._fit_to_view()
             self.update()
@@ -1579,6 +1583,7 @@ class MultiPlayerWindow(QWidget):
                     'maxplayers': maxplayers,
                     'minplayers': section.get('minplayers', maxplayers),
                 })
+            result.extend(discover_local_yrm_maps(self.realpath))
         except Exception as e:
             logging.error(f'[MultiPlayerWindow] 构建地图列表失败: {e}')
         return result
@@ -3153,6 +3158,7 @@ class MultiPlayerWindow(QWidget):
         self._room_client.settings_received.connect(self._on_settings_received)
         self._room_client.player_list_updated.connect(self._on_player_list_received)
         self._room_client.game_preparing.connect(self._on_game_starting)
+        self._room_client.game_countdown.connect(self._on_game_countdown)
         self._room_client.game_launching.connect(self._on_game_launching)
         self._room_client.game_cancelled.connect(self._on_game_cancelled)
         self._room_client.room_waiting.connect(self._on_room_waiting)
@@ -3644,11 +3650,27 @@ class MultiPlayerWindow(QWidget):
 
             # 检查 gamemd.exe 是否已打跳过菜单补丁（未打则引导用户打补丁）
             if map_directives:
-                map_path = self._write_multiplayer_spawn_map(
-                    map_directives.get('map_section', ''),
-                    bool(map_directives.get('auto_repair', False)),
-                    map_directives.get('mode_ini_file'),
-                )
+                local_payload = map_directives.get('local_map_b64')
+                if local_payload:
+                    self._add_chat_system_msg(
+                        f"正在接收房主自制地图 {map_directives.get('local_map_name', '')} …")
+                    raw = base64.b64decode(local_payload.encode('ascii'), validate=True)
+                    expected = map_directives.get('local_map_sha256', '')
+                    if expected and hashlib.sha256(raw).hexdigest() != expected:
+                        raise ValueError('自制地图传输校验失败')
+                    output = apply_map_directives(
+                        raw, bool(map_directives.get('auto_repair', False)), mode_ini_bytes=None)
+                    map_path = os.path.join(self.realpath, 'spawnmap.ini')
+                    with open(map_path, 'wb') as stream:
+                        stream.write(output)
+                    self._add_chat_system_msg(
+                        f"自制地图 {map_directives.get('local_map_name', '')} 传输完成")
+                else:
+                    map_path = self._write_multiplayer_spawn_map(
+                        map_directives.get('map_section', ''),
+                        bool(map_directives.get('auto_repair', False)),
+                        map_directives.get('mode_ini_file'),
+                    )
                 with open(map_path, 'rb') as stream:
                     local_hash = hashlib.sha256(stream.read()).hexdigest()
                 expected_hash = map_directives.get('spawnmap_sha256', '')
@@ -3685,19 +3707,13 @@ class MultiPlayerWindow(QWidget):
         if game_id != getattr(self, '_prepared_client_game_id', None):
             logging.warning('[MultiPlayerWindow] 忽略未准备的启动指令: %s', game_id)
             return
-        self._prepared_client_game_id = None
-        self._set_game_ui_locked(True)
-        try:
-            self._log_multiplayer_runtime_files(game_id)
-            config = dict(self._room_settings or {})
-            self.game_start_requested.emit(config)
-            self._log_multiplayer_key_report(game_id)
-            self._launch_syringe_with_diagnostics(game_id)
-            QTimer.singleShot(2000, self._start_game_process_monitor)
-        except Exception as exc:
-            _msg_critical(self, "错误", f"启动游戏失败: {exc}")
+        # Backward compatibility with a host running an older launcher.
+        self._on_game_countdown(game_id, time.time() + 0.1)
 
     def _on_game_cancelled(self, game_id, reason):
+        if game_id == getattr(self, '_launch_countdown_game_id', None):
+            self._cancel_launch_countdown()
+            self._set_game_ui_locked(False)
         if game_id != getattr(self, '_prepared_client_game_id', None):
             return
         self._prepared_client_game_id = None
@@ -3791,7 +3807,7 @@ class MultiPlayerWindow(QWidget):
             if mode_data:
                 mode_info = self.battle_modes.get(mode_data, {})
                 map_mode = mode_info.get('map_mode', '')
-                if map_mode and map_mode not in entry.get('gamemodes', []):
+                if map_mode and not entry.get('is_local') and map_mode not in entry.get('gamemodes', []):
                     continue
             # 人数过滤
             if player_data and entry.get('maxplayers', 8) != player_data:
@@ -5598,6 +5614,17 @@ class MultiPlayerWindow(QWidget):
             'auto_repair': bool(self._option_checks.get('自动维修建筑') and self._option_checks['自动维修建筑'].isChecked()),
             'mode_ini_file': self.battle_modes.get(self._room_mode_combo.currentData(), {}).get('ini_file', ''),
         }
+        if map_entry.get('is_local'):
+            local_bytes = read_local_map(map_entry)
+            if not local_bytes:
+                self._restore_waiting_after_start_failure()
+                _msg_critical(self, '启动失败', '无法读取房主选择的自制地图文件')
+                return
+            map_directives.update({
+                'local_map_name': os.path.basename(map_entry.get('local_path', '')),
+                'local_map_b64': base64.b64encode(local_bytes).decode('ascii'),
+                'local_map_sha256': hashlib.sha256(local_bytes).hexdigest(),
+            })
         try:
             with open(os.path.join(self.realpath, 'spawnmap.ini'), 'rb') as stream:
                 map_directives['spawnmap_sha256'] = hashlib.sha256(stream.read()).hexdigest()
@@ -5606,6 +5633,8 @@ class MultiPlayerWindow(QWidget):
             _msg_critical(self, "错误", f"无法校验本地地图：{exc}")
             return
         try:
+            if map_directives.get('local_map_b64'):
+                self._add_chat_system_msg('正在传输自制地图给房间玩家（100%）')
             # 发送给每个客户端各自的 spawn.ini。
             for pid, content in spawn_contents.items():
                 if pid == self._my_player_id:
@@ -5665,6 +5694,7 @@ class MultiPlayerWindow(QWidget):
             })
         self._pending_game_id = None
         self._pending_game_players = set()
+        self._cancel_launch_countdown()
         self._room_game_status = 'waiting'
         if self._room_server:
             self._room_server.set_game_status('waiting')
@@ -5685,6 +5715,120 @@ class MultiPlayerWindow(QWidget):
     def _launch_host_game(self, game_id):
         if game_id != getattr(self, '_pending_game_id', None):
             return
+        # Give every prepared player the same visible three-second warning.
+        # The absolute deadline compensates for small network delivery delays.
+        start_at = time.time() + 3.0
+        if self._room_server:
+            self._room_server.broadcast_to_all({
+                'type': 'game_countdown', 'game_id': game_id, 'start_at': start_at,
+            })
+        self._begin_launch_countdown(game_id, start_at, host=True)
+
+    def _on_game_countdown(self, game_id, start_at):
+        if game_id != getattr(self, '_prepared_client_game_id', None):
+            return
+        self._begin_launch_countdown(game_id, start_at, host=False)
+
+    def _begin_launch_countdown(self, game_id, start_at, host):
+        self._cancel_launch_countdown()
+        self._launch_countdown_game_id = game_id
+        self._launch_countdown_end = float(start_at)
+        overlay = QLabel(self.window())
+        overlay.setAttribute(Qt.WA_TransparentForMouseEvents)
+        overlay.setAlignment(Qt.AlignCenter)
+        overlay.setStyleSheet(
+            'QLabel { background-color: rgba(0, 0, 0, 175); color: #FFD400; '
+            'font-family: Microsoft YaHei; font-size: 150pt; font-weight: bold; '
+            'border: 3px solid #FFD400; border-radius: 24px; }')
+        overlay.setText('3')
+        overlay.resize(300, 260)
+        overlay.show()
+        overlay.raise_()
+        self._launch_countdown_overlay = overlay
+        self._set_launch_countdown_geometry()
+        self._room_game_status = 'gaming'
+        self._set_game_ui_locked(True)
+        timer = QTimer(self)
+        timer.setInterval(50)
+        timer.timeout.connect(lambda gid=game_id, is_host=host: self._tick_launch_countdown(gid, is_host))
+        self._launch_countdown_timer = timer
+        self._tick_launch_countdown(game_id, host)
+        timer.start()
+
+    def _set_launch_countdown_geometry(self):
+        overlay = getattr(self, '_launch_countdown_overlay', None)
+        if overlay is None:
+            return
+        target = self.window()
+        overlay.setGeometry(target.width() // 2 - 150, target.height() // 2 - 130, 300, 260)
+
+    def _tick_launch_countdown(self, game_id, host):
+        if game_id != self._launch_countdown_game_id:
+            return
+        remaining = self._launch_countdown_end - time.time()
+        if remaining <= 0:
+            self._cancel_launch_countdown()
+            if host:
+                self._perform_host_game_launch(game_id)
+            else:
+                self._perform_client_game_launch(game_id)
+            return
+        number = max(1, int(remaining) + (1 if remaining % 1 > 0 else 0))
+        overlay = self._launch_countdown_overlay
+        if overlay is not None and overlay.text() != str(number):
+            overlay.setText(str(number))
+            self._play_countdown_sound()
+
+    def _play_countdown_sound(self):
+        """Play a short clock-like tick without depending on external assets."""
+        try:
+            import math
+            import struct
+            from PyQt5.QtCore import QBuffer, QByteArray, QIODevice
+            from PyQt5.QtMultimedia import QAudioFormat, QSoundEffect
+            effect = getattr(self, '_countdown_sound_effect', None)
+            if effect is None:
+                effect = self._countdown_sound_effect = QSoundEffect(self)
+                sample_rate = 22050
+                samples = []
+                for i in range(int(sample_rate * 0.075)):
+                    envelope = max(0.0, 1.0 - i / (sample_rate * 0.075))
+                    value = int(10000 * envelope * math.sin(2 * math.pi * 1500 * i / sample_rate))
+                    samples.append(struct.pack('<h', value))
+                pcm = b''.join(samples)
+                wav = (b'RIFF' + struct.pack('<I', 36 + len(pcm)) + b'WAVEfmt ' +
+                       struct.pack('<IHHIIHH', 16, 1, 1, sample_rate, sample_rate * 2, 2, 16) +
+                       b'data' + struct.pack('<I', len(pcm)) + pcm)
+                audio_format = QAudioFormat()
+                audio_format.setCodec('audio/pcm')
+                audio_format.setSampleRate(sample_rate)
+                audio_format.setChannelCount(1)
+                audio_format.setSampleSize(16)
+                audio_format.setSampleType(QAudioFormat.SignedInt)
+                audio_format.setByteOrder(QAudioFormat.LittleEndian)
+                buffer = QBuffer(self)
+                buffer.setData(QByteArray(wav))
+                buffer.open(QIODevice.ReadOnly)
+                effect.setSourceDevice(buffer, QtCore.QUrl('audio:countdown-tick'), audio_format)
+                effect.setVolume(0.65)
+                self._countdown_sound_buffer = buffer
+            effect.play()
+        except Exception:
+            QApplication.beep()
+
+    def _cancel_launch_countdown(self):
+        timer = getattr(self, '_launch_countdown_timer', None)
+        if timer is not None:
+            timer.stop()
+            timer.deleteLater()
+        self._launch_countdown_timer = None
+        overlay = getattr(self, '_launch_countdown_overlay', None)
+        if overlay is not None:
+            overlay.deleteLater()
+        self._launch_countdown_overlay = None
+        self._launch_countdown_game_id = None
+
+    def _perform_host_game_launch(self, game_id):
         try:
             self._log_multiplayer_runtime_files(game_id)
             config = dict(self._collect_room_settings())
@@ -5703,6 +5847,20 @@ class MultiPlayerWindow(QWidget):
             })
         self._pending_game_id = None
         QTimer.singleShot(2000, self._start_game_process_monitor)
+
+    def _perform_client_game_launch(self, game_id):
+        if game_id != getattr(self, '_prepared_client_game_id', None):
+            return
+        self._prepared_client_game_id = None
+        try:
+            self._log_multiplayer_runtime_files(game_id)
+            config = dict(self._room_settings or {})
+            self.game_start_requested.emit(config)
+            self._log_multiplayer_key_report(game_id)
+            self._launch_syringe_with_diagnostics(game_id)
+            QTimer.singleShot(2000, self._start_game_process_monitor)
+        except Exception as exc:
+            _msg_critical(self, '错误', f'启动游戏失败: {exc}')
 
     def _log_multiplayer_key_report(self, game_id):
         try:
@@ -5830,6 +5988,22 @@ class MultiPlayerWindow(QWidget):
         if not map_section:
             raise ValueError('缺少地图标识')
         try:
+            local_entry = next((item for item in self.map_list
+                                if item.get('section') == map_section and item.get('is_local')), None)
+            if local_entry:
+                raw = read_local_map(local_entry)
+                if not raw:
+                    raise FileNotFoundError(f'无法读取自制地图: {map_section}.yrm')
+                mode_ini_bytes = None
+                if mode_ini_file and self.mix99:
+                    try:
+                        mode_ini_bytes = self.mix99.extract_raw(mode_ini_file)
+                    except (KeyError, AttributeError):
+                        logging.warning('[MultiPlayerWindow] mode INI not found in mix99: %s', mode_ini_file)
+                out_path = os.path.join(self.realpath, 'spawnmap.ini')
+                with open(out_path, 'wb') as stream:
+                    stream.write(apply_map_directives(raw, auto_repair, mode_ini_bytes=mode_ini_bytes))
+                return out_path
             mix_maps = self._get_mix_maps()
             if not mix_maps or not hasattr(mix_maps, 'hash_map'):
                 raise FileNotFoundError('地图包不可用')
@@ -6798,6 +6972,7 @@ class MultiPlayerWindow(QWidget):
         self._pending_game_id = None
         self._pending_game_players = set()
         self._prepared_client_game_id = None
+        self._cancel_launch_countdown()
 
         # 重置 UI
         if self._room_page is not None:
@@ -7080,6 +7255,7 @@ class MultiPlayerWindow(QWidget):
             )
 
         logging.info('[MultiPlayerWindow] 窗口关闭，清理所有网络资源...')
+        self._cancel_launch_countdown()
         # 停止网络状态监控定时器
         step_started_at = time.perf_counter()
         if hasattr(self, '_net_check_timer') and self._net_check_timer is not None:
