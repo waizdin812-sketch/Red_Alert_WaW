@@ -39,6 +39,7 @@ def test_map_and_client_prepare_share_installation_root(tmp_path, monkeypatch):
     mix = SimpleNamespace(hash_map={'test.map': 'entry'},
                           filename_to_key=lambda name: name, read=lambda entry: raw)
     window = SimpleNamespace(realpath=str(root), _my_n2n_ip='10.0.0.1',
+                             _my_player_id='client-1', map_list=[],
                              _get_mix_maps=lambda: mix, mix99=None)
     write_map = method('_write_multiplayer_spawn_map')
     window._write_multiplayer_spawn_map = lambda *args: write_map(window, *args)
