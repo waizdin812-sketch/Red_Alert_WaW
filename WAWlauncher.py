@@ -651,7 +651,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.ui.pushButton_50.setParent(card)
         card.home_button = self.ui.pushButton_50
         self.ui.pushButton_50.show()
-        self.ui.verticalLayout_6.replaceWidget(frame, card)
+        slot = QWidget(frame.parentWidget())
+        slot.setSizePolicy(frame.sizePolicy())
+        slot.setObjectName('home_profile_layout_slot')
+        self.ui.verticalLayout_6.replaceWidget(frame, slot)
+        card.attach_layout_slot(slot)
+        self._home_profile_slot = slot
         frame.hide()
         frame.setObjectName('retired_home_artwork')
         frame.setStyleSheet('')

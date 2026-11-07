@@ -13,9 +13,43 @@ class HomeProfileCard(QtWidgets.QFrame):
         self._name = '指挥官'
         self.home_button = None
         self._art_style = ''
+        self._layout_slot = None
+        self._overhang = 0
         self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
-        self.customContextMenuRequested.connect(self.profile_menu_requested)
-        self.setToolTip('右键更换头像或修改昵称')
+        self.customContextMenuRequested.connect(self._profile_context_menu)
+
+    def _profile_context_menu(self, pos):
+        portrait, _ = self.card_geometry()
+        hit = QtGui.QPainterPath()
+        hit.addEllipse(portrait)
+        if hit.contains(QtCore.QPointF(pos)):
+            self.profile_menu_requested.emit(pos)
+
+    def attach_layout_slot(self, slot):
+        # A sibling canvas may extend into the sidebar's left margin without
+        # reducing the image width or being clipped by the layout slot.
+        self._layout_slot = slot
+        slot.installEventFilter(self)
+        self._sync_slot_geometry()
+
+    def eventFilter(self, obj, event):
+        if obj is self._layout_slot:
+            if event.type() in (QtCore.QEvent.Move, QtCore.QEvent.Resize, QtCore.QEvent.Show):
+                self._sync_slot_geometry()
+            elif event.type() == QtCore.QEvent.Hide:
+                self.hide()
+        return super().eventFilter(obj, event)
+
+    def _sync_slot_geometry(self):
+        slot = self._layout_slot
+        if slot is None:
+            return
+        side = min(slot.width() * .30, slot.height() * .54)
+        self._overhang = max(0, min(round(side * .12), slot.x() - 2))
+        self.setGeometry(slot.x()-self._overhang, slot.y(),
+                         slot.width()+self._overhang, slot.height())
+        self.setVisible(not slot.isHidden())
+        self.raise_()
 
     def setStyleSheet(self, style):
         # Theme code still supplies the original artwork. Paint it ourselves
@@ -36,10 +70,11 @@ class HomeProfileCard(QtWidgets.QFrame):
 
     def card_geometry(self):
         w, h = self.width(), self.height()
-        side = max(1., min(w * .30, h * .54))
+        side = max(1., min((w-self._overhang) * .30, h * .54))
         inset = max(2., side * .12)
         portrait = QtCore.QRectF(3, 3, side, side)
-        body = QtCore.QRectF(inset, inset, max(1., w-inset-3), max(1., h-inset-3))
+        body = QtCore.QRectF(self._overhang + .6, inset,
+                             max(1., w-self._overhang-1.2), max(1., h-inset-3))
         return portrait, body
 
     def resizeEvent(self, event):
@@ -65,10 +100,6 @@ class HomeProfileCard(QtWidgets.QFrame):
         p.fillRect(body, QtGui.QColor('#16202c'))
         if not self._art.isNull():
             p.drawPixmap(body, self._art, QtCore.QRectF(self._art.rect()))
-        shade = QtGui.QLinearGradient(body.topLeft(), body.bottomRight())
-        shade.setColorAt(0, QtGui.QColor(6, 12, 22, 175))
-        shade.setColorAt(1, QtGui.QColor(6, 12, 22, 75))
-        p.fillRect(body, shade)
         p.restore()
         p.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255, 160), 1.2))
         p.drawPath(card)
