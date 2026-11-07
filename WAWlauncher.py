@@ -121,7 +121,8 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QMessageBox, QWidget,
                              QHBoxLayout, QVBoxLayout, QPushButton, QLabel,
-                             QStackedWidget, QDialog, QProgressBar)
+                             QStackedWidget, QDialog, QProgressBar, QMenu,
+                             QFileDialog, QInputDialog)
 try:
     from PyQt5.QtWebEngineWidgets import QWebEngineView
 except ImportError:  # Optional dependency; UI scaling tests do not need WebEngine.
@@ -134,6 +135,9 @@ from launcher_lib.styles.style import SCALE_FACTOR
 from launcher_lib.ui.ui_scaling import ThemeMetrics, VisualScale, scaled_size
 from launcher_lib.ui.page_contract import PageHostDispatcher
 from launcher_lib.core.performance_diagnostics import slow_stage
+from launcher_lib.ui.home_profile_card import HomeProfileCard
+
+
 logging.info('[UI字体诊断] SCALE_FACTOR=%s, UI_FONT_BASE_POINT_SIZE=%s',
              SCALE_FACTOR, UI_FONT_BASE_POINT_SIZE)
 WIKI_EXTERNAL_URL = 'https://wawwiki.pages.dev/'
@@ -331,6 +335,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5] 开始创建UI组件', force=True)
         ui_started_at = time.perf_counter()
         self._init_ui_components()
+        self._setup_home_profile_header()
         log_info('[WAWlauncher_1.32.py] Window.__init__: [步骤5] UI组件创建完成', force=True)
         self._timings['5_ui_components'] = time.perf_counter() - ui_started_at
         self._tick = time.perf_counter()
@@ -631,7 +636,92 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if image_path:
             if os.path.isfile(image_path):
                 label.setStyleSheet(f'image: url({image_path});')
-            label.setProperty('deferredQrImage', None)
+
+    def _setup_home_profile_header(self):
+        """Install the overlapping profile card over the home artwork."""
+        frame = getattr(self.ui, 'frame_5', None)
+        if frame is None or getattr(self, '_home_profile_card', None) is not None:
+            return
+        # Replace the artwork widget itself, not an overlay above its image.
+        card = HomeProfileCard(frame.parentWidget())
+        card.setObjectName(frame.objectName())
+        card.setSizePolicy(frame.sizePolicy())
+        card.setStyleSheet(frame.styleSheet())
+        self.ui.horizontalLayout.removeWidget(self.ui.pushButton_50)
+        self.ui.pushButton_50.setParent(card)
+        card.home_button = self.ui.pushButton_50
+        self.ui.pushButton_50.show()
+        self.ui.verticalLayout_6.replaceWidget(frame, card)
+        frame.hide()
+        frame.setObjectName('retired_home_artwork')
+        frame.setStyleSheet('')
+        # Theme switching already targets ui.frame_5; route it to the card.
+        self.ui.frame_5 = card
+        card.show()
+        card.profile_menu_requested.connect(self._show_home_profile_menu)
+        self._home_profile_card = card
+        self._home_profile_avatar = card
+        self._home_profile_name = card
+        self._refresh_home_profile_header()
+
+    def _refresh_home_profile_header(self):
+        card = getattr(self, '_home_profile_card', None)
+        if card is None:
+            return
+        import base64
+        image = QtGui.QPixmap()
+        encoded = self.user_config.get('avatar_jpeg', '') or ''
+        if encoded:
+            try:
+                image = QtGui.QPixmap.fromImage(QtGui.QImage.fromData(base64.b64decode(encoded)))
+            except Exception:
+                image = QtGui.QPixmap()
+        if image.isNull():
+            image = QtGui.QPixmap(os.path.join(self.realpath, 'logo_trans.png'))
+        side = max(128, round(card.height() * .54))
+        dpr = max(1.0, card.devicePixelRatioF())
+        render_side = max(128, round(side * dpr))
+        image = image.scaled(render_side, render_side, Qt.KeepAspectRatioByExpanding,
+                             Qt.SmoothTransformation)
+        if image.width() != side or image.height() != side:
+            image = image.copy((image.width() - render_side) // 2,
+                               (image.height() - render_side) // 2,
+                               render_side, render_side)
+        image.setDevicePixelRatio(dpr)
+        display_name = self.user_config.get('display_name', '') or '未设置昵称'
+        card.set_profile(display_name, image)
+
+    def _show_home_profile_menu(self, _pos):
+        menu = QMenu(self)
+        change_avatar = menu.addAction('更换头像')
+        change_name = menu.addAction('修改昵称')
+        action = menu.exec_(QtGui.QCursor.pos())
+        if action == change_avatar:
+            path, _ = QFileDialog.getOpenFileName(self, '选择头像图片', '',
+                                                  '图片文件 (*.png *.jpg *.jpeg *.bmp *.webp)')
+            if path:
+                from launcher_lib.ui.playerinfo_system import _AvatarCropDialog
+                dlg = _AvatarCropDialog(path, self)
+                if dlg.exec_() == QDialog.Accepted and dlg.result_pixmap is not None:
+                    buffer = QtCore.QBuffer()
+                    buffer.open(QtCore.QIODevice.WriteOnly)
+                    dlg.result_pixmap.save(buffer, 'PNG')
+                    import base64
+                    self.user_config.set('avatar_jpeg', base64.b64encode(bytes(buffer.data())).decode('ascii'))
+                    self.user_config.set('avatar_path', '')
+                    self.user_config.save_if_dirty()
+                    self._refresh_home_profile_header()
+        elif action == change_name:
+            current = self.user_config.get('display_name', '') or ''
+            value, ok = QInputDialog.getText(self, '修改昵称', '新昵称：', text=current)
+            if ok and value.strip():
+                value = value.strip()
+                if re.match(r'^[A-Za-z0-9_\-\u4e00-\u9fff]+$', value):
+                    units = sum(2 if '\u4e00' <= ch <= '\u9fff' else 1 for ch in value)
+                    if units <= 16:
+                        self.user_config.set('display_name', value)
+                        self.user_config.save_if_dirty()
+                        self._refresh_home_profile_header()
 
     def _initialize_first_show_geometry(self):
         """Run the complete resize pipeline once after the first real show."""
