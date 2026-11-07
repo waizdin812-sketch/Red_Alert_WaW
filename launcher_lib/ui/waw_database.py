@@ -2798,7 +2798,8 @@ class WAWDatabaseWindow(QWidget):
                     if (not _has_chinese_character(cn_name) or
                             cn_name in non_unitlock_names):
                         continue
-                if unit_info.get('techlevel', '') == '-1':
+                if (unit_info.get('techlevel', '') == '-1' and
+                        unit_id.lower() not in {'yrtrk', 'yc1', 'slav'}):
                     continue
                 # 注意：此前曾用 _compute_unit_tech_level 返回空字符串来过滤"科技等级未知"的单位，
                 # 但该函数只识别常规阵营建筑（T1~T5 白名单），对 CAHERO02 这类特殊地图科技建筑

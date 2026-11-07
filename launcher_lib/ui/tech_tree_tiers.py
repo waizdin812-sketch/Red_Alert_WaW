@@ -8,6 +8,9 @@ first table column, not the earlier stage at which they can be constructed.
 # In WAW TECH means barracks; BARRACKS/PROC/FACTORY mean war factories.
 GROUP_TIERS = dict(power='T1', tech='T1', barracks='T1', proc='T1',
                    factory='T1', radar='T2', unitlock='T100')
+# These units are spawned by Yuri's support mechanics rather than built through
+# a normal factory, but are still documented on the Yuri technology tree.
+SPECIAL_TECH_TREE_UNITS = {'yrtrk': 'T4', 'yc1': 'T4', 'slav': 'T3'}
 for _uid in 'garefn narefn yarefn gapile nahand yabrck gaweap naweap yaweap gayard nayard yayard'.split():
     GROUP_TIERS[_uid] = 'T1'
 
@@ -91,6 +94,9 @@ def compute_tech_level(unit_id, info, rules, tiers):
     """Resolve explicit gates or inherited prerequisites identically in both UIs."""
     if not info:
         return ''
+    special = SPECIAL_TECH_TREE_UNITS.get(str(unit_id).lower())
+    if special:
+        return special
 
     def resolve(uid, current, visiting):
         if uid in tiers:

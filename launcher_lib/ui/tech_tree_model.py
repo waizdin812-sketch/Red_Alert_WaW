@@ -5,6 +5,7 @@ import re
 
 TYPE_KEYS = ('buildingtypes', 'infantrytypes', 'vehicletypes', 'aircrafttypes')
 NON_PRODUCTION_UNITS = frozenset({'pzkts', 'pzktsat'})
+SPECIAL_TECH_TREE_UNITS = frozenset({'yrtrk', 'yc1', 'slav'})
 
 
 def tokens(value):
@@ -61,7 +62,7 @@ def country_tree(rules, country):
 
     candidates = {uid for uid in types if uid not in NON_PRODUCTION_UNITS and
                   allowed(rules.get(uid, {})) and
-                  buildable(rules[uid]) and
+                  (buildable(rules[uid]) or uid in SPECIAL_TECH_TREE_UNITS) and
                   not requires_stolen_tech(rules[uid])}
     # Infiltrate=yes describes an agent's ability to enter enemy buildings;
     # it does not require stolen technology (e.g. SEALA and normal spies).

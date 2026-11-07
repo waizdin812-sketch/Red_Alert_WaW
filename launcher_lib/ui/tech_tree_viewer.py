@@ -321,7 +321,9 @@ def build_unit_index(rules, csf):
             # Disabled definitions remain in release MIX files for assets and
             # scripts; they are not units available in that installed version.
             try:
-                enabled = info is not None and int(info.get('techlevel', '-1')) >= 0
+                enabled = (info is not None and
+                           (int(info.get('techlevel', '-1')) >= 0 or
+                            uid.lower() in {'yrtrk', 'yc1', 'slav'}))
             except (TypeError, ValueError):
                 enabled = False
             if enabled and info.get('uiname'):
