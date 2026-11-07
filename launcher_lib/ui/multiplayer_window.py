@@ -2994,6 +2994,8 @@ class MultiPlayerWindow(QWidget):
         self._current_room_maxplayers = 8  # 创建房间时默认8，地图选择后更新
         self._ai_slot_configs = []  # 初始化AI槽位配置（兼容旧广播格式）
         self._my_ready = True  # 房主默认准备
+        self._preferred_identity_applied = False
+        self._preferred_identity = self._load_last_multiplayer_identity()
 
         logging.info(f'[MultiPlayerWindow] 创建房间: name={room_name}, '
                      f'player_id={self._my_player_id}, n2n_ip={self._my_n2n_ip}')
@@ -3083,6 +3085,7 @@ class MultiPlayerWindow(QWidget):
         self._restore_last_room_settings()
         # 初始化玩家行（在 populate 之后，此时 _current_room_maxplayers 已正确设置）
         self._refresh_player_grid()
+        self._apply_last_multiplayer_identity()
 
         # 设置选项变更时通知客户端（先连接信号再切换页面）
         self._connect_settings_signals()
@@ -3161,6 +3164,8 @@ class MultiPlayerWindow(QWidget):
         self._is_in_room = True
         self._my_player_id = f'client_{uuid.uuid4().hex}'
         self._my_ready = False
+        self._preferred_identity_applied = False
+        self._preferred_identity = self._load_last_multiplayer_identity()
         # 客户端加入时重置槽位状态，等待房主同步
         self._slot_assignments = [None] * 8
         self._ai_slot_configs = []
@@ -3828,6 +3833,7 @@ class MultiPlayerWindow(QWidget):
             if synced_maxp is not None:
                 self._current_room_maxplayers = synced_maxp
         self._refresh_player_grid()
+        self._apply_last_multiplayer_identity()
         # A complete player snapshot may supersede an earlier ready delta.
         # Recompute here so the host button always reflects authoritative state.
         self._update_start_button_state()
@@ -5500,6 +5506,7 @@ class MultiPlayerWindow(QWidget):
             self._refresh_player_grid()
             return
         config = self._get_my_config()
+        self._save_last_multiplayer_identity(config)
         # 更新本地
         if self._my_player_id in self._room_players:
             self._room_players[self._my_player_id]['config'] = config
@@ -5512,6 +5519,65 @@ class MultiPlayerWindow(QWidget):
             # 房主直接广播
             self._broadcast_player_list()
             self._reset_all_ready_states()
+
+    def _multiplayer_identity_path(self):
+        root = getattr(self, 'realpath', os.getcwd())
+        return os.path.join(root, '.temp', 'multiplayer_last_identity.json')
+
+    def _load_last_multiplayer_identity(self):
+        try:
+            with open(self._multiplayer_identity_path(), 'r', encoding='utf-8') as stream:
+                data = json.load(stream)
+            if isinstance(data, dict):
+                return {'country': str(data.get('country', '随机')),
+                        'color': str(data.get('color', '随机'))}
+        except (OSError, ValueError, TypeError):
+            pass
+        return {'country': '随机', 'color': '随机'}
+
+    def _save_last_multiplayer_identity(self, config):
+        try:
+            path = self._multiplayer_identity_path()
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, 'w', encoding='utf-8') as stream:
+                json.dump({'country': config.get('country', '随机'),
+                           'color': config.get('color', '随机')},
+                          stream, ensure_ascii=False)
+        except OSError:
+            logging.debug('[MultiPlayerWindow] 保存联机临时国家颜色失败', exc_info=True)
+
+    def _apply_last_multiplayer_identity(self):
+        if (getattr(self, '_preferred_identity_applied', False)
+                or not getattr(self, '_preferred_identity', None)):
+            return
+        row_index = next((i for i, pid in enumerate(self._slot_assignments)
+                          if pid == self._my_player_id), -1)
+        if row_index < 0 or row_index >= len(self._slot_rows):
+            return
+        row = self._slot_rows[row_index]
+        occupied = {info.get('config', {}).get('color')
+                    for pid, info in self._room_players.items()
+                    if pid != self._my_player_id}
+        preferred = self._preferred_identity
+        country = preferred.get('country', '随机')
+        color = preferred.get('color', '随机')
+        country_combo = row['country_combo']
+        color_combo = row['color_combo']
+        country_combo.blockSignals(True)
+        country_combo.setCurrentText(country if country in self.country_list else '随机')
+        color_combo.blockSignals(True)
+        chosen = color if color not in occupied and color in color_mapping else None
+        if chosen is None:
+            chosen = next((color_name for color_name in color_mapping
+                           if color_name not in occupied), '随机')
+        for index in range(color_combo.count()):
+            if color_combo.itemData(index, Qt.UserRole) == chosen:
+                color_combo.setCurrentIndex(index)
+                break
+        color_combo.blockSignals(False)
+        country_combo.blockSignals(False)
+        self._preferred_identity_applied = True
+        self._on_my_config_changed()
 
     def _is_ai_slot_control(self, widget):
         """Return whether a signal sender belongs to an unassigned AI row."""
