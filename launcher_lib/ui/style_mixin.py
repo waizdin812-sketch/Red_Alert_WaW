@@ -646,6 +646,7 @@ f"    background-color: {color};\n"
                 (self.ui.pushButton_3,  'achievement'),  # 成就奖励 ← 游戏说明
                 (self.ui.pushButton,    'database'),     # WAW数据库 ← 运行设置
                 (self.ui.pushButton_5,  'wiki'),         # WAW WIKI  ← 多人联机
+                (self.ui.pushButton_6,  'intro'),        # WAW详细介绍
                 (self.ui.pushButton_12, 'global'),       # 总体数据  ← 检查更新
                 (self.ui.pushButton_6,  'bulletin'),     # 留言板    ← 第六个主按钮
             ]

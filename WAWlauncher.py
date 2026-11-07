@@ -419,6 +419,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._kbn_style_embed_layout.setContentsMargins(0, 0, 0, 0)
         self._kbn_style_embed_layout.setSpacing(0)
         self._main_stack.addWidget(self._kbn_style_embed_page)  # index 9
+        # WAW详细介绍嵌入页（内嵌网页）
+        self._waw_intro_embed_page = QWidget()
+        self._waw_intro_embed_layout = QVBoxLayout(self._waw_intro_embed_page)
+        self._waw_intro_embed_layout.setContentsMargins(0, 0, 0, 0)
+        self._waw_intro_embed_layout.setSpacing(0)
+        self._main_stack.addWidget(self._waw_intro_embed_page)
         self._main_stack.setCurrentIndex(0)  # 默认显示主菜单
         assembly_tick = self._record_startup_detail('5.5c_stack_assembly', assembly_tick)
 
@@ -480,6 +486,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             ('pushButton_4',  'personal',    '本地战绩',  self._embed_personal_center),
             ('pushButton',    'database',    'WAW数据库', self._embed_waw_database),
             ('pushButton_5',  'wiki',        'WAW WIKI', self._embed_waw_wiki),
+            ('pushButton_6',  'intro',       'WAW详细介绍', self._embed_waw_intro),
         ]
         self._commander_sub_btns = {}
         for main_name, btn_id, text, slot in _sub_map:
@@ -2214,6 +2221,19 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             webview, self._waw_wiki_embed_layout,
             self._waw_wiki_embed_page, 'WAW WIKI')
         self._main_stack.setCurrentIndex(5)
+
+    def _embed_waw_intro(self):
+        """以与 WAW WIKI 相同的内嵌浏览器展示详细介绍。"""
+        self.sound_play()
+        if hasattr(self, 'kbn_frame'):
+            self.kbn_frame.hide()
+        webview = QWebEngineView()
+        from PyQt5.QtCore import QUrl
+        webview.setUrl(QUrl('https://docs.qq.com/doc/DU1pKbVZ6UUdTbU9B'))
+        self._create_embed_page(
+            webview, self._waw_intro_embed_layout,
+            self._waw_intro_embed_page, 'WAW详细介绍')
+        self._main_stack.setCurrentWidget(self._waw_intro_embed_page)
 
     def _embed_waw_global_data(self):
         """嵌入 WAW 总体数据页面。"""
