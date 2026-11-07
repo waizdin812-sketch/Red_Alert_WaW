@@ -17,6 +17,7 @@ import threading
 import time
 import logging
 import zlib
+from array import array
 
 from PyQt5.QtCore import QThread, pyqtSignal
 
@@ -66,11 +67,11 @@ def encode_audio(pcm_data):
     return compressed, b'Z'  # Zlib
 
 
-def decode_audio(data, codec_type):
+def decode_audio(data, codec_type, decoder=None):
     """解码音频帧"""
     if codec_type == b'O' and OPUS_AVAILABLE:
         try:
-            decoder = _get_opus_decoder()
+            decoder = decoder or _get_opus_decoder()
             return decoder.decode(data, SAMPLES_PER_FRAME)
         except Exception:
             return None
@@ -80,6 +81,40 @@ def decode_audio(data, codec_type):
         except Exception:
             return None
     return None
+
+
+class VoicePlaybackBuffer:
+    """Bounded per-speaker buffers mixed at the output device's clock rate."""
+
+    def __init__(self):
+        self._buffers = {}
+        self._lock = threading.Lock()
+
+    def clear(self):
+        with self._lock:
+            self._buffers.clear()
+
+    def push(self, player_id, pcm):
+        if len(pcm) != FRAME_SIZE_BYTES:
+            return
+        with self._lock:
+            buffer = self._buffers.setdefault(player_id, bytearray())
+            buffer.extend(pcm)
+            # Prefer recent speech over an ever-growing delayed backlog.
+            del buffer[:-FRAME_SIZE_BYTES * 4]
+
+    def read(self, frame_count):
+        mixed = [0] * frame_count
+        size = frame_count * BYTES_PER_SAMPLE
+        with self._lock:
+            for player_id, buffer in list(self._buffers.items()):
+                samples = array('h', buffer[:size])
+                del buffer[:size]
+                for index, value in enumerate(samples):
+                    mixed[index] += value
+                if not buffer:
+                    del self._buffers[player_id]
+        return array('h', (max(-32768, min(32767, value)) for value in mixed)).tobytes()
 
 
 # Opus 编解码器缓存（线程局部）
@@ -262,11 +297,27 @@ class VoiceReceiver(QThread):
         self._decode_failures = 0
         self._playback_failures = 0
         self._last_stats_at = time.monotonic()
-        self._muted = False  # 默认开启喇叭，用户可单独关闭接收
+        self._muted = True  # 默认关闭，只有用户手动开启才播放
+        self._playback = VoicePlaybackBuffer()
+        self._decoders = {}
 
     def set_muted(self, muted):
         """设置是否播放收到的语音。"""
         self._muted = muted
+        self._playback.clear()
+
+    def _output_callback(self, in_data, frame_count, time_info, status):
+        pcm = (bytes(frame_count * BYTES_PER_SAMPLE) if self._muted
+               else self._playback.read(frame_count))
+        return pcm, pyaudio.paContinue
+
+    def _decode_packet(self, sender_pid, audio_data, codec_type):
+        decoder = None
+        if codec_type == b'O' and OPUS_AVAILABLE:
+            if sender_pid not in self._decoders:
+                self._decoders[sender_pid] = opuslib.Decoder(SAMPLE_RATE, CHANNELS)
+            decoder = self._decoders[sender_pid]
+        return decode_audio(audio_data, codec_type, decoder=decoder)
 
     def set_my_player_id(self, player_id):
         self._my_player_id = player_id.encode('utf-8')[:32]
@@ -291,6 +342,7 @@ class VoiceReceiver(QThread):
                     rate=SAMPLE_RATE,
                     output=True,
                     frames_per_buffer=SAMPLES_PER_FRAME,
+                    stream_callback=self._output_callback,
                 )
             sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -326,12 +378,14 @@ class VoiceReceiver(QThread):
                         continue
 
                     # 解码并播放
-                    pcm = decode_audio(audio_data, codec_type)
+                    if self._muted:
+                        continue
+                    pcm = self._decode_packet(sender_pid, audio_data, codec_type)
                     if not pcm:
                         self._decode_failures += 1
                     elif not self._muted:
                         try:
-                            stream.write(pcm)
+                            self._playback.push(sender_pid, pcm)
                             self._played_packets += 1
                             self.player_speaking.emit(sender_pid.decode('utf-8'))
                         except Exception:
@@ -391,7 +445,7 @@ class VoiceChatManager:
         self._targets = []
         self._is_active = False
         self._is_muted = True  # 默认关麦
-        self._is_speaker_muted = False  # 默认开喇叭
+        self._is_speaker_muted = True  # 默认关闭，手动开启
 
     @property
     def is_available(self):
@@ -431,6 +485,8 @@ class VoiceChatManager:
 
         # Start playback independently. Defer microphone capture until the user unmutes.
         self._is_active = True
+        if not self._is_muted:
+            self._ensure_sender()
         logging.info(f'[VoiceChatManager] 语音接收已启动, targets={targets}')
         return True
 

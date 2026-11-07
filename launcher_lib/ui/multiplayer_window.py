@@ -768,6 +768,8 @@ class MultiPlayerWindow(QWidget):
 
         # 语音功能
         self._voice_manager = None
+        self._voice_mic_muted = True
+        self._voice_speaker_muted = True
         self._audio_allow = self._check_audio_allow()
 
         # 房间状态
@@ -2646,7 +2648,7 @@ class MultiPlayerWindow(QWidget):
                                        launcher_config.MULTIPLAYER_ROOM_MIC_BUTTON_SIZE)
         self._btn_speaker.setToolTip("点击开启 / 关闭听筒")
         self._btn_speaker.clicked.connect(self._on_toggle_speaker)
-        self._update_speaker_button_icon(muted=False)
+        self._update_speaker_button_icon(muted=self._voice_speaker_muted)
         if not self._audio_allow:
             self._btn_speaker.setEnabled(False)
             self._btn_speaker.setToolTip("语音功能已被管理员禁用")
@@ -3816,6 +3818,7 @@ class MultiPlayerWindow(QWidget):
         # A complete player snapshot may supersede an earlier ready delta.
         # Recompute here so the host button always reflects authoritative state.
         self._update_start_button_state()
+        self._update_voice_targets()
 
     def _on_game_starting(self, game_id, spawn_ini_content, map_directives=None):
         """收到游戏准备指令；此阶段不启动游戏进程。"""
@@ -7231,8 +7234,8 @@ class MultiPlayerWindow(QWidget):
         if self._room_page is not None:
             self._btn_ready.setText("准备")
             self._set_ready_button_style(False)
-            self._update_mic_button_icon(muted=True)
-            self._update_speaker_button_icon(muted=False)
+            self._update_mic_button_icon(muted=self._voice_mic_muted)
+            self._update_speaker_button_icon(muted=self._voice_speaker_muted)
             self._chat_display.clear()
         # 清理AI槽位状态
         self._ai_slot_configs = []
@@ -7281,6 +7284,7 @@ class MultiPlayerWindow(QWidget):
 
         if self._voice_manager and self._voice_manager.is_active:
             new_muted = self._voice_manager.toggle_mute()
+            self._voice_mic_muted = new_muted
             self._update_mic_button_icon(muted=new_muted)
             status = "已关麦" if new_muted else "已开麦"
             self._add_chat_system_msg(f"语音: {status}")
@@ -7300,12 +7304,13 @@ class MultiPlayerWindow(QWidget):
             self._start_voice_chat()
         if self._voice_manager and self._voice_manager.is_active:
             muted = self._voice_manager.toggle_speaker()
+            self._voice_speaker_muted = muted
             self._update_speaker_button_icon(muted=muted)
             self._add_chat_system_msg(f"听筒: {'已关闭' if muted else '已开启'}")
 
     def _toggle_all_teammates_audio(self):
         """局内快捷键切换所有队友语音播放，不修改本机麦克风发送状态。"""
-        muted = not (self._voice_manager and self._voice_manager.is_speaker_muted())
+        muted = not self._voice_speaker_muted
         self._set_all_teammates_audio_muted(muted)
 
     def _set_all_teammates_audio_muted(self, muted):
@@ -7316,6 +7321,7 @@ class MultiPlayerWindow(QWidget):
         if not self._voice_manager or not self._voice_manager.is_active:
             return
         self._voice_manager.set_speaker_muted(bool(muted))
+        self._voice_speaker_muted = bool(muted)
         self._update_speaker_button_icon(muted=muted)
         self._add_chat_system_msg(
             f"快捷键：{'已屏蔽所有队友语音' if muted else '已恢复所有队友语音'}")
@@ -7323,6 +7329,8 @@ class MultiPlayerWindow(QWidget):
     def _start_voice_chat(self):
         """启动语音通信"""
         if not self._audio_allow or not PYAUDIO_AVAILABLE:
+            return
+        if self._voice_manager and self._voice_manager.is_active:
             return
 
         # 收集房间内其他玩家的 IP
@@ -7333,6 +7341,8 @@ class MultiPlayerWindow(QWidget):
             bind_ip=self._my_n2n_ip or '',
             parent=self,
         )
+        self._voice_manager.set_muted(self._voice_mic_muted)
+        self._voice_manager.set_speaker_muted(self._voice_speaker_muted)
         success = self._voice_manager.start(targets=targets)
         if success:
             logging.info('[MultiPlayerWindow] 语音通信已启动')
@@ -7350,7 +7360,7 @@ class MultiPlayerWindow(QWidget):
         self._add_chat_system_msg(f"语音不可用: {reason}")
         self._update_mic_button_icon(muted=True)
 
-    def _update_speaker_button_icon(self, muted=False):
+    def _update_speaker_button_icon(self, muted=True):
         """更新喇叭按钮图标。"""
         if not hasattr(self, '_btn_speaker'):
             return
