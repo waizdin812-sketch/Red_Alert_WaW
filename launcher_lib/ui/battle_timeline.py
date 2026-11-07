@@ -553,15 +553,12 @@ def build_timeline_model(data, player_key=None, view_mode='build_loss', rulesmd_
             'total': money_source.get('score_trend') or money_source.get('score') or [],
         }
     score_total = list(score_breakdown.get('total') or [])
-    gameover_info = data.get('gameover_player_info') or {}
-    player_name = money_source.get('player_name') or money_source.get('country')
-    if not player_name:
-        player_name = next(
-            (record.get('player_name') for record in (data.get('player_records') or {}).values()
-             if isinstance(record, dict) and record.get('is_current_player_controlled')),
-            None,
-        )
-    final_score = (gameover_info.get(player_name, {}) or {}).get('score') if player_name else None
+    from launcher_lib.utils.battle_record_identity import settlement_by_player
+    matches = settlement_by_player(data)
+    player_keys = [key for key, record in (data.get('player_records') or {}).items()
+                   if (record is selected_player if isinstance(selected_player, dict)
+                       else record.get('is_current_player_controlled'))]
+    final_score = matches.get(player_keys[0], {}).get('score') if len(player_keys) == 1 else None
     if final_score is not None:
         try:
             final_score = float(final_score)

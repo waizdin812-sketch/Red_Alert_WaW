@@ -311,12 +311,9 @@ class KanbanniangMixin:
         local_games = len(deduped)
         local_wins = sum(1 for d in deduped if d.get('victory_label', False))
         max_score = 0
+        from launcher_lib.utils.battle_record_identity import local_player_score
         for d in deduped:
-            for key in d.get('gameover_player_info') or {}:
-                score = d['gameover_player_info'][key].get('score', 0)
-                if score > max_score:
-                    max_score = score
-                break
+            max_score = max(max_score, local_player_score(d))
         self.user_config.update_battle_stats(
             max_score=max_score,
             total_wins=local_wins,
@@ -2319,9 +2316,8 @@ class KanbanniangMixin:
             old_mode = self.kbn_windowset
             checkbox = getattr(self, '_kbn_mode_checkbox', None)
             if checkbox is not None:
-                # The persisted value 1 means embedded/window mode; a checked
-                # box explicitly selects desktop mode.
-                new_mode = 0 if checkbox.isChecked() else 1
+                # Checked means embedded/window mode, matching the setting label.
+                new_mode = int(checkbox.isChecked())
             else:
                 new_mode = 0 if old_mode else 1
 
@@ -2353,7 +2349,7 @@ class KanbanniangMixin:
             self.user_config.save()
             if checkbox is not None:
                 checkbox.blockSignals(True)
-                checkbox.setChecked(not bool(new_mode))
+                checkbox.setChecked(bool(new_mode))
                 checkbox.blockSignals(False)
 
             logging.info(f'看板娘显示模式已切换为: {mode_name}')
@@ -2368,6 +2364,16 @@ class KanbanniangMixin:
             logging.critical(repr(e))
             from launcher_lib.core.helpers import error_msg
             error_msg(e)
+
+        finally:
+            # Clicking toggles QCheckBox before the confirmation dialog opens.
+            # On cancel, loading failure, or error, restore the committed mode.
+            checkbox = getattr(self, '_kbn_mode_checkbox', None)
+            if checkbox is not None:
+                blocked = checkbox.blockSignals(True)
+                checkbox.setChecked(bool(getattr(
+                    self, 'kbn_windowset', self.user_config.get('kbn_windowset', 1))))
+                checkbox.blockSignals(blocked)
 
     # ============================================================
     # 看板娘 JSON 远程更新 & 视频后台下载

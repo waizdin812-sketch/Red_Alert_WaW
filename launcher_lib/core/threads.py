@@ -944,6 +944,7 @@ class GameDetectThread(QThread):
                     'map_position': player_snapshot.get('map_position'),
                     'player_type': player_snapshot.get('player_type', ''),
                     'is_human': player_snapshot.get('is_human', False),
+                    'is_spectator': player_snapshot.get('is_spectator', False),
                     'is_current_player_controlled': player_snapshot.get('is_current_player_controlled', False),
                     'start_time': None,
                     'end_time': None,
@@ -956,6 +957,11 @@ class GameDetectThread(QThread):
                     'aircraft': {},
                     'building': {},
                 })
+                # Initial identity reads can precede complete House setup.
+                for field in ('player_name', 'country', 'map_position', 'player_type',
+                              'is_human', 'is_spectator', 'is_current_player_controlled'):
+                    if field in player_snapshot:
+                        player_summary[field] = player_snapshot[field]
                 self._update_summary({
                     'current_time': current_time,
                     'current_money': player_snapshot.get('current_money', 0),
@@ -1228,24 +1234,16 @@ class GameDetectThread(QThread):
                         self.game_summary['gameover_player_info'] = self.gamemory_reader.get_gameover_player_info()
                         self.game_summary['end_game_time'] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-                        gameover_info = self.game_summary.get('gameover_player_info') or {}
+                        from launcher_lib.utils.battle_record_identity import settlement_by_player, local_player_score
+                        matched_settlements = settlement_by_player(self.game_summary)
                         final_frame = self.game_summary.get('end_time') or 0
-                        current_player_name = ''
-                        for player_summary in self.game_summary.get('player_records', {}).values():
-                            player_name = player_summary.get('player_name', '')
-                            player_score = (gameover_info.get(player_name) or {}).get('score')
+                        for player_key, player_summary in self.game_summary.get('player_records', {}).items():
+                            player_score = matched_settlements.get(player_key, {}).get('score')
                             if player_score is not None:
                                 trend = player_summary.setdefault('score_trend', [])
                                 if not trend or trend[-1][1] != player_score:
                                     trend.append([final_frame, player_score])
-                            if player_summary.get('is_current_player_controlled'):
-                                current_player_name = player_name
-                        final_score = (gameover_info.get(current_player_name) or {}).get('score')
-                        if final_score is None:
-                            final_score = next((
-                                stats.get('score') for stats in gameover_info.values()
-                                if isinstance(stats, dict) and stats.get('score') is not None
-                            ), None)
+                        final_score = local_player_score(self.game_summary)
                         if final_score is not None:
                             trend = self.game_summary.setdefault('score_trend', [])
                             if not trend or trend[-1][1] != final_score:
@@ -1277,10 +1275,7 @@ class GameDetectThread(QThread):
                         try:
                             summary = self.game_summary
                             # 计算本局评分
-                            this_score = 0
-                            for key in (summary.get('gameover_player_info') or {}):
-                                this_score = summary['gameover_player_info'][key].get('score', 0)
-                                break
+                            this_score = local_player_score(summary)
                             # 更新最高评分
                             window.user_config.update_battle_stats(max_score=this_score)
                             # 重新从 global_battle_data 统计总场数/胜场

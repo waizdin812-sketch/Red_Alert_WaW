@@ -72,8 +72,9 @@ class SettingsPageController:
         checkbox.setStyleSheet(ui.checkBox_2.styleSheet())
         checkbox.setMinimumHeight(checkbox.sizeHint().height())
         # Stored value 1 is embedded/window mode, 0 is desktop mode.
-        checkbox.setChecked(not bool(getattr(self.host, 'kbn_windowset', 1)))
-        checkbox.stateChanged.connect(self.host.button62)
+        checkbox.setChecked(bool(getattr(
+            self.host, 'kbn_windowset', self.host.user_config.get('kbn_windowset', 1))))
+        checkbox.clicked.connect(self.host.button62)
         ui.horizontalLayout_28.addWidget(checkbox)
         self.host._kbn_mode_checkbox = checkbox
         self._kbn_mode_checkbox_text = checkbox.text()

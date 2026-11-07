@@ -603,12 +603,14 @@ class GameMemoryReader:
         # print(hex(val))
         all_players_address = {}
         for i in range(8):
-            player_address = self.pm.read_int(val + i * 4)
-            # print(hex(player_address))
             try:
+                player_address = self.pm.read_int(val + i * 4)
+                if player_address < 0x10000:
+                    continue
                 is_human, is_current_player_controlled, is_spectator, country_index, housetypeclass_address, country, player_type, map_position, player_name = self.get_current_player_country(player_address)
-            except:
-                break
+            except Exception:
+                # A stale/empty slot must not hide later human or AI houses.
+                continue
             if country in ['Civilian', 'Special']:
                 continue
             all_players_address[player_address] = {
@@ -1309,61 +1311,19 @@ class GameMemoryReader:
 
 
     def get_player_name(self, player_address):
+        """House and result names are bounded UTF-16LE buffers, not ANSI."""
         if not self._check_pymem():
             return None
-        
-        # 首先尝试使用read_string方法
-        bias = 0x2
-        index = 0
-        name = ''
-        
+        raw = bytearray()
         try:
-            while True:
-                each_str = self.pm.read_string(player_address + index * bias)
-                if each_str is None or each_str == '':
+            for index in range(23):
+                pair = self.pm.read_bytes(player_address + index * 2, 2)
+                if pair == b'\x00\x00':
                     break
-                name += each_str
-                index += 1
-            # 如果成功读取到非空字符串，直接返回
-            if name:
-                return name
+                raw.extend(pair)
         except Exception:
             pass
-        
-        # 如果read_string失败，尝试读取原始字节并使用UTF-16 LE解码
-        index = 0
-        raw_data = []
-        
-        while True:
-            try:
-                byte_data = self.pm.read_bytes(player_address + index * bias, 2)
-                if not byte_data or byte_data == b'\x00\x00':
-                    break
-                raw_data.extend(byte_data)
-                index += 1
-            except Exception:
-                break
-        
-        # 尝试UTF-16 LE编码
-        if raw_data:
-            try:
-                name = bytes(raw_data).decode('utf-16-le')
-                name = ''.join([c for c in name if c.isprintable() or c in ' '])
-                name = name.strip()
-            except UnicodeDecodeError:
-                # 尝试其他编码
-                encodings = ['utf-16', 'gbk', 'gb2312', 'utf-8', 'ansi']
-                for encoding in encodings:
-                    try:
-                        name = bytes(raw_data).decode(encoding)
-                        name = ''.join([c for c in name if c.isprintable() or c in ' '])
-                        name = name.strip()
-                        if name:
-                            break
-                    except UnicodeDecodeError:
-                        continue
-        
-        return name
+        return raw.decode('utf-16-le', errors='replace').strip()
 
     def get_gameover_player_info(self, player_AI_num=8):
         if not self._check_pymem():
@@ -1373,7 +1333,6 @@ class GameMemoryReader:
         index = 0
         name_list = [None, None, None, 'lost_num', 'destroy_num', 'build_num', 'score']
         player_list = {}
-        ai_index = 1
         while index < player_AI_num:
             over_flag = 0
             for i in range(7):
@@ -1382,10 +1341,12 @@ class GameMemoryReader:
                     if not player_name:
                         over_flag = 1
                         break
-                    if player_name == 'WAW指揮官':
-                        player_name = f'WAW指揮官{ai_index}'
-                        ai_index += 1
-                    player_list[player_name] = {}
+                    original_name = player_name
+                    suffix = 2
+                    while player_name in player_list:
+                        player_name = f'{original_name}#{suffix}'
+                        suffix += 1
+                    player_list[player_name] = {'player_name': original_name}
                 elif name_list[i] is not None:
                     player_info = pm.read_int(base_address + index * 0x70 + i * 0x10)
                     player_list[player_name][name_list[i]] = player_info
@@ -1741,6 +1702,7 @@ class GameMemoryReader:
                 'country': player_info.get('country_name', ''),
                 'map_position': player_info.get('map_position'),
                 'player_type': player_info.get('player_type', ''),
+                'is_spectator': bool(player_info.get('is_spectator', False)),
                 'is_human': bool(player_info.get('is_human', False)),
                 'is_current_player_controlled': bool(player_info.get('is_current_player_controlled', False)),
                 'current_money': self.get_money(player_address),

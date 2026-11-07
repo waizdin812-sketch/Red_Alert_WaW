@@ -1,4 +1,5 @@
 import os
+from launcher_lib.utils.battle_record_identity import format_score, local_player_score
 import sys
 import json
 import hashlib
@@ -1933,12 +1934,7 @@ class PlayinfoSystem(QWidget):
                 # 简略战绩：直接用 _slim_score
                 total_values.append(d.get('_slim_score', 0))
             else:
-                for key in d.get('gameover_player_info', {}):
-                    score = d['gameover_player_info'][key].get("score", 0)
-                    total_values.append(score)
-                    break
-                else:
-                    total_values.append(0)
+                total_values.append(local_player_score(d))
             
         total_value = sum(total_values) / len(stats_data) if stats_data else 0
         self.stat_value.setText(f"评分\n{total_value:.2f}")
@@ -2326,7 +2322,7 @@ class PlayinfoSystem(QWidget):
         self._score_display_layout.addWidget(label, 1)
 
     def _create_score_card(self, row):
-        role_colors = {'玩家自己': '#4fc3f7', '队友': '#81c784', 'AI': '#ffb74d'}
+        role_colors = {'玩家自己': '#4fc3f7', '其他玩家': '#81c784', 'AI': '#ffb74d'}
         accent = role_colors.get(row['role'], '#e8e8f0')
         card = QFrame()
         card.setObjectName('scoreCard')
@@ -2354,10 +2350,10 @@ class PlayinfoSystem(QWidget):
         grid.setHorizontalSpacing(18)
         grid.setVerticalSpacing(6)
         values = [
-            ('建造', f"{row['build_num']:,}"), ('损失', f"{row['lost_num']:,}"),
-            ('摧毁', f"{row['destroy_num']:,}"), ('采矿', f"${row['mining_score']:,}"),
-            ('建造价值', f"${row['build_value']:,}"), ('损失价值', f"${row['loss_value']:,}"),
-            ('总分', f"{row['total_score']:,}"),
+            ('建造', f"{format_score(row['build_num'])}"), ('损失', f"{format_score(row['lost_num'])}"),
+            ('摧毁', f"{format_score(row['destroy_num'])}"), ('采矿', f"${format_score(row['mining_score'])}"),
+            ('建造价值', f"${format_score(row['build_value'])}"), ('损失价值', f"${format_score(row['loss_value'])}"),
+            ('总分', f"{format_score(row['total_score'])}"),
         ]
         for index, (name, value) in enumerate(values):
             cell = QLabel(f"{name}\n{value}")
@@ -2371,7 +2367,7 @@ class PlayinfoSystem(QWidget):
 
     def _create_score_table(self, rows):
         """Render one header row followed by exactly one row per player."""
-        role_colors = {'玩家自己': '#4fc3f7', '队友': '#81c784', 'AI': '#ffb74d'}
+        role_colors = {'玩家自己': '#4fc3f7', '其他玩家': '#81c784', 'AI': '#ffb74d'}
         table = ResponsiveScoreTable()
         table.setObjectName('scoreTable')
         table.setStyleSheet("""
@@ -2391,9 +2387,9 @@ class PlayinfoSystem(QWidget):
             grid.addWidget(label, 0, col)
         for row_idx, row in enumerate(rows, 1):
             values = [
-                f"{row['name']}", f"{row['build_num']:,}", f"{row['lost_num']:,}",
-                f"{row['destroy_num']:,}", f"{row['mining_score']:,}", f"{row['build_value']:,}",
-                f"{row['loss_value']:,}", f"{row['kill_score']:,}", f"{row['total_score']:,}",
+                f"{row['role']} · {row['name']}", f"{format_score(row['build_num'])}", f"{format_score(row['lost_num'])}",
+                f"{format_score(row['destroy_num'])}", f"{format_score(row['mining_score'])}", f"{format_score(row['build_value'])}",
+                f"{format_score(row['loss_value'])}", f"{format_score(row['kill_score'])}", f"{format_score(row['total_score'])}",
             ]
             for col, value in enumerate(values):
                 label = QLabel(value)
@@ -2440,10 +2436,11 @@ class PlayinfoSystem(QWidget):
 
     def _build_player_score_rows(self, data):
         """提取单局各玩家（自己/队友/AI）的分数统计"""
-        gameover_info = data.get('gameover_player_info') or {}
+        from launcher_lib.utils.battle_record_identity import is_participant, settlement_by_player
         player_records = data.get('player_records') or {}
         if not isinstance(player_records, dict):
             return []
+        matched_settlements = settlement_by_player(data)
 
         # unit_id -> cost 映射（优先用顶层数据中已注入的 cost）
         cost_map = {}
@@ -2461,15 +2458,14 @@ class PlayinfoSystem(QWidget):
         for key, record in player_records.items():
             if not isinstance(record, dict):
                 continue
-            player_type = str(record.get('player_type') or '').strip().casefold()
-            if player_type not in ('computer', '<human player>'):
+            if not is_participant(record):
                 continue
             is_current = bool(record.get('is_current_player_controlled'))
             is_human = bool(record.get('is_human'))
             if is_current:
                 role = '玩家自己'
             elif is_human:
-                role = '队友'
+                role = '其他玩家'
             else:
                 role = 'AI'
             # AI player_name is usually only a difficulty label (and repeats).
@@ -2478,12 +2474,12 @@ class PlayinfoSystem(QWidget):
             name = (self._country_display_name(record.get('country'))
                     if role == 'AI' else lookup_name)
 
-            # gameover_player_info is keyed by the original player_name.
-            go = gameover_info.get(lookup_name) or gameover_info.get(name) or {}
-            build_num = int(go.get('build_num', 0) or 0)
-            lost_num = int(go.get('lost_num', 0) or 0)
-            destroy_num = int(go.get('destroy_num', 0) or 0)
-            total_score = int(go.get('score', 0) or 0)
+            # Never assign one name-keyed settlement row to multiple houses.
+            go = matched_settlements.get(key, {})
+            build_num = go.get('build_num')
+            lost_num = go.get('lost_num')
+            destroy_num = go.get('destroy_num')
+            total_score = go.get('score')
 
             build_value = 0
             loss_value = 0
@@ -2506,11 +2502,12 @@ class PlayinfoSystem(QWidget):
                         build_value += cost
 
             sb = record.get('score_breakdown') or {}
-            kill_score = self._last_trend_value(sb.get('kill'))
-            mining_score = self._last_trend_value(sb.get('mining'))
+            kill_score = self._last_trend_value(sb['kill']) if sb.get('kill') else None
+            mining_score = self._last_trend_value(sb['mining']) if sb.get('mining') else None
             # 总分优先用结算面板权威值，缺失则回退到分数账本
-            if total_score == 0:
-                total_score = self._last_trend_value(sb.get('total'))
+            if total_score is None:
+                trend = sb.get('total') or record.get('score_trend')
+                total_score = self._last_trend_value(trend) if trend else None
 
             rows.append({
                 'role': role,
@@ -2525,14 +2522,14 @@ class PlayinfoSystem(QWidget):
                 'total_score': total_score,
             })
 
-        order = {'玩家自己': 0, '队友': 1, 'AI': 2}
+        order = {'玩家自己': 0, '其他玩家': 1, 'AI': 2}
         rows.sort(key=lambda r: (order.get(r['role'], 3), r['name']))
         return rows
 
     def _render_player_score_rows(self, rows):
         """把玩家分数统计渲染成富文本 HTML 表格"""
         from html import escape as _html_escape
-        role_colors = {'玩家自己': '#4fc3f7', '队友': '#81c784', 'AI': '#ffb74d'}
+        role_colors = {'玩家自己': '#4fc3f7', '其他玩家': '#81c784', 'AI': '#ffb74d'}
         header = (
             '<table align="center" cellspacing="0" cellpadding="4" style="border-collapse:collapse;'
             'font-size:12pt;color:#e8e8f0;">'
@@ -2547,14 +2544,14 @@ class PlayinfoSystem(QWidget):
             body.append(
                 '<tr>'
                 f'<td style="color:{color};font-weight:bold;">{row["role"]} · {_html_escape(row["name"])}</td>'
-                f'<td align="center">{row["build_num"]:,}</td>'
-                f'<td align="center">{row["lost_num"]:,}</td>'
-                f'<td align="center">{row["destroy_num"]:,}</td>'
-                f'<td align="right">{row["build_value"]:,}</td>'
-                f'<td align="right">{row["loss_value"]:,}</td>'
-                f'<td align="right">{row["kill_score"]:,}</td>'
-                f'<td align="right">{row["mining_score"]:,}</td>'
-                f'<td align="right" style="color:#FFD700;font-weight:bold;">{row["total_score"]:,}</td>'
+                f'<td align="center">{format_score(row["build_num"])}</td>'
+                f'<td align="center">{format_score(row["lost_num"])}</td>'
+                f'<td align="center">{format_score(row["destroy_num"])}</td>'
+                f'<td align="right">{format_score(row["build_value"])}</td>'
+                f'<td align="right">{format_score(row["loss_value"])}</td>'
+                f'<td align="right">{format_score(row["kill_score"])}</td>'
+                f'<td align="right">{format_score(row["mining_score"])}</td>'
+                f'<td align="right" style="color:#FFD700;font-weight:bold;">{format_score(row["total_score"])}</td>'
                 '</tr>'
             )
         return header + ''.join(body) + '</table>'
@@ -4132,10 +4129,7 @@ class PlayinfoSystem(QWidget):
                         # 简略战绩：直接用 _slim_score
                         max_score = max(max_score, d.get('_slim_score', 0))
                     else:
-                        for key in d.get('gameover_player_info', {}):
-                            sc = d['gameover_player_info'][key].get('score', 0)
-                            max_score = max(max_score, sc)
-                            break
+                        max_score = max(max_score, local_player_score(d))
                 if max_score < cval:
                     return False
         return True
