@@ -631,6 +631,13 @@ class RoomListDelegate(QStyledItemDelegate):
         painter.setPen(option.palette.highlightedText().color() if selected
                        else option.palette.text().color())
         text = index.data(Qt.DisplayRole) or ''
+        icon = index.data(Qt.DecorationRole)
+        if isinstance(icon, QIcon) and not icon.isNull():
+            side = min(29, rect.height() - 4)
+            icon.paint(painter, QtCore.QRect(rect.left(),
+                                             rect.center().y() - side // 2,
+                                             side, side))
+            rect.setLeft(rect.left() + side + 6)
         painter.drawText(rect, Qt.AlignVCenter | Qt.AlignLeft, text)
         version = str(index.data(Qt.UserRole + 3) or '')
         if version:
@@ -2924,6 +2931,8 @@ class MultiPlayerWindow(QWidget):
                 text = f"{room_name}  {status_text}"
                 item = QListWidgetItem(text)
                 item.setData(Qt.UserRole, host_ip)
+                item.setData(Qt.UserRole + 4, host_name)
+                item.setIcon(self._lobby_avatar_icon(host_name))
                 item.setData(Qt.UserRole + 3,
                              self._display_room_version(info.get('game_version', ''))
                              if hasattr(self, '_display_room_version') else
