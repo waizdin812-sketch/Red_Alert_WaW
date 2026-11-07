@@ -974,7 +974,7 @@ class PlayinfoSystem(QWidget):
         self._music_dl_thread = None        # 当前下载线程（同时只允许一个）
         self._user_code = user_code or ''       # 用户码，用于拉取云端简略战绩
 
-        self.setWindowTitle("本地战绩")
+        self.setWindowTitle("个人战绩")
         icon = QIcon()
         icon.addPixmap(QPixmap("./logo_trans.png"), QIcon.Normal, QIcon.Off)
         self.setWindowIcon(icon)

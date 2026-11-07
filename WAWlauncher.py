@@ -483,7 +483,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
         # 功能按钮复用主界面的按钮槽位。
         _sub_map = [
-            ('pushButton_4',  'personal',    '本地战绩',  self._embed_personal_center),
+            ('pushButton_4',  'personal',    '个人战绩',  self._embed_personal_center),
             ('pushButton',    'database',    'WAW数据库', self._embed_waw_database),
             ('pushButton_5',  'wiki',        'WAW WIKI', self._embed_waw_wiki),
             ('pushButton_6',  'intro',       'WAW详细介绍', self._embed_waw_intro),
@@ -2186,7 +2186,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
             # 嵌入并立即显示（本地数据），让用户马上看到反馈
             self._create_embed_page(win, self._personal_center_embed_layout,
-                                    self._personal_center_embed_page, '本地战绩')
+                                    self._personal_center_embed_page, '个人战绩')
             self._main_stack.setCurrentIndex(2)
 
         except Exception as e:
