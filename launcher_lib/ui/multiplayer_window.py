@@ -2339,6 +2339,12 @@ class MultiPlayerWindow(QWidget):
         config_title.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
         config_header.addWidget(config_title)
         config_header.addStretch()
+        self._room_metrics_hint_label = QLabel(page)
+        self._room_metrics_hint_label.setStyleSheet(
+            'QLabel { color: #d8c27a; background: transparent; padding: 2px 8px; }')
+        self._room_metrics_hint_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self._update_room_shortcut_hints()
+        config_header.addWidget(self._room_metrics_hint_label)
         config_header.addWidget(self._btn_leave_room)
         config_header_widget.setMinimumHeight(self._btn_leave_room.sizeHint().height())
         config_layout.addWidget(config_header_widget)
@@ -2628,6 +2634,13 @@ class MultiPlayerWindow(QWidget):
         self._room_settings_btn.clicked.connect(self._open_room_random_settings)
         bottom_row.addWidget(self._room_settings_btn)
         bottom_row.addStretch()
+
+        self._room_speaker_hint_label = QLabel()
+        self._room_speaker_hint_label.setStyleSheet(
+            'QLabel { color: #d8c27a; background: transparent; padding: 0 4px; }')
+        self._room_speaker_hint_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self._update_room_shortcut_hints()
+        bottom_row.addWidget(self._room_speaker_hint_label)
 
         # 麦克风按钮
         self._btn_mic = QPushButton()
@@ -5617,6 +5630,19 @@ class MultiPlayerWindow(QWidget):
             layout.addWidget(page)
         page.show()
 
+    def _update_room_shortcut_hints(self):
+        """Keep room help text synchronized with the configured hotkeys."""
+        owner = self.window()
+        config = getattr(owner, 'user_config', None)
+        metrics = (config.get('ingame_metrics_hotkey', 'Shift+P')
+                   if config else getattr(self, '_metrics_hotkey', 'Shift+P'))
+        speaker = (config.get('ingame_speaker_hotkey', 'Shift+O')
+                   if config else getattr(self, '_speaker_hotkey', 'Shift+O'))
+        if hasattr(self, '_room_metrics_hint_label'):
+            self._room_metrics_hint_label.setText(f'局内按 {metrics} 显示延迟和 CPU')
+        if hasattr(self, '_room_speaker_hint_label'):
+            self._room_speaker_hint_label.setText(f'局内 {speaker} 屏蔽/恢复麦克风')
+
     def _configure_room_settings_page(self, page):
         from PyQt5.QtWidgets import QKeySequenceEdit
         from PyQt5.QtGui import QKeySequence
@@ -5691,6 +5717,7 @@ class MultiPlayerWindow(QWidget):
             overlay = getattr(self, '_metrics_overlay', None)
             if overlay is not None:
                 overlay.set_hotkey(value)
+            self._update_room_shortcut_hints()
         editor.editingFinished.connect(save)
         def save_speaker_hotkey():
             value = speaker_editor.keySequence().toString(QKeySequence.PortableText)
@@ -5705,6 +5732,7 @@ class MultiPlayerWindow(QWidget):
             overlay = getattr(self, '_metrics_overlay', None)
             if overlay is not None:
                 overlay.set_speaker_hotkey(value)
+            self._update_room_shortcut_hints()
         speaker_editor.editingFinished.connect(save_speaker_hotkey)
         content.insertWidget(content.count() - 1, group)
 
