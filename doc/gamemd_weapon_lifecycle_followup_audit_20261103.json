@@ -1,0 +1,235 @@
+{
+  "schema": "weapon-lifecycle-followup-audit-v1",
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "unique_byte_addresses": 10272,
+  "failures": [],
+  "files": [
+    {
+      "path": "doc\\gamemd_weapon_lifecycle_followup_dispatch_20261029.json",
+      "sha256": "c30bf1d04d14e5dc5b30519a2edf8d923db9e6e2ff8beecbb094c2fb6d1e4e88",
+      "selected": {
+        "walks": [],
+        "windows_as_raw_bytes_only": [],
+        "slots": [
+          "0x7eb3cc",
+          "0x7eb3d0",
+          "0x7eb36c",
+          "0x7eb22c",
+          "0x7eb230",
+          "0x7eb240",
+          "0x7eb198",
+          "0x7eb1b0"
+        ],
+        "strings": []
+      }
+    },
+    {
+      "path": "doc\\gamemd_weapon_lifecycle_followup_deploy_transport_20261029.json",
+      "sha256": "de93270931f9fc50fbcaf5e62f98539f2ed6a2e84cab2ea1b66383fd18d7429b",
+      "selected": {
+        "walks": [
+          "0x4d74e0",
+          "0x4c65e0",
+          "0x6e6ab0"
+        ],
+        "windows_as_raw_bytes_only": [
+          "0x82091c",
+          "0x54c9e1",
+          "0x4c8134"
+        ],
+        "slots": [],
+        "strings": []
+      }
+    },
+    {
+      "path": "doc\\gamemd_weapon_lifecycle_followup_command_crate_cfg_20261029.json",
+      "sha256": "c0d6598f82fef8eb50a9da728cfa33d71d1e86df7b726a486578ff943847064c",
+      "selected": {
+        "walks": [
+          "0x6ffe00",
+          "0x6ffbe0",
+          "0x700d50",
+          "0x51f250",
+          "0x481a00"
+        ],
+        "windows_as_raw_bytes_only": [],
+        "slots": [],
+        "strings": []
+      }
+    },
+    {
+      "path": "doc\\gamemd_weapon_lifecycle_followup_branches_20261029.json",
+      "sha256": "a27311f0716dbbe9d22c7061858952716ff8195b2737f03ea0ce234fe86557ca",
+      "selected": {
+        "walks": [
+          "0x4c76bc",
+          "0x51f190",
+          "0x483125",
+          "0x482041",
+          "0x56c020"
+        ],
+        "windows_as_raw_bytes_only": [
+          "0x4c8134",
+          "0x4833f0",
+          "0x4833c8",
+          "0x54c9c8"
+        ],
+        "slots": [],
+        "strings": [
+          "0x81ce5c",
+          "0x81cff0"
+        ]
+      }
+    },
+    {
+      "path": "doc\\gamemd_weapon_lifecycle_followup_input_event_20261029.json",
+      "sha256": "38d006cea81a70b64e24acf514b73c5945a4f7ad2b8962e1abcb136743a22f9c",
+      "selected": {
+        "walks": [
+          "0x4d7d50",
+          "0x4c6cb0"
+        ],
+        "windows_as_raw_bytes_only": [],
+        "slots": [
+          "0x7eb19c",
+          "0x7eb084",
+          "0x7eb074"
+        ],
+        "strings": []
+      }
+    },
+    {
+      "path": "doc\\gamemd_weapon_lifecycle_followup_ghidra_bytecheck_20261029.json",
+      "sha256": "009f4592ee8a7b2359b636bbcbe429f107d72234fbac5754854ea7ae07c5f750",
+      "selected": {
+        "walks": [],
+        "windows_as_raw_bytes_only": [],
+        "slots": [],
+        "strings": [],
+        "ghidra_records": 2211
+      }
+    }
+  ],
+  "walks": {
+    "0x4d74e0": 39,
+    "0x4c65e0": 35,
+    "0x6e6ab0": 41,
+    "0x6ffe00": 55,
+    "0x6ffbe0": 171,
+    "0x700d50": 256,
+    "0x51f250": 48,
+    "0x481a00": 241,
+    "0x4c76bc": 106,
+    "0x51f190": 42,
+    "0x483125": 180,
+    "0x482041": 409,
+    "0x56c020": 159,
+    "0x4d7d50": 64,
+    "0x4c6cb0": 21
+  },
+  "direct_pe_anchors": [
+    {
+      "va": "0x4c8134",
+      "bytes": "bc764c00",
+      "target": "0x4c76bc",
+      "label": "event 9 switch branch"
+    },
+    {
+      "va": "0x4833f0",
+      "bytes": "25314800",
+      "target": "0x483125",
+      "label": "crate effect 11 firepower branch"
+    },
+    {
+      "va": "0x4833c8",
+      "bytes": "41204800",
+      "target": "0x482041",
+      "label": "crate effect 1 unit branch"
+    },
+    {
+      "va": "0x820940",
+      "bytes": "8c0b8200",
+      "target": "0x820b8c",
+      "ascii": "DEPLOY",
+      "string_bytes": "4445504c4f5900"
+    }
+  ],
+  "unresolved_flow_boundaries": [
+    {
+      "file": "doc\\gamemd_weapon_lifecycle_followup_deploy_transport_20261029.json",
+      "entry": "0x4d74e0",
+      "issues": [
+        {
+          "va": "0x4d753c",
+          "reason": "indirect jump not resolved"
+        }
+      ]
+    },
+    {
+      "file": "doc\\gamemd_weapon_lifecycle_followup_command_crate_cfg_20261029.json",
+      "entry": "0x481a00",
+      "issues": [
+        {
+          "va": "0x481de0",
+          "reason": "indirect jump not resolved"
+        },
+        {
+          "va": "0x481c17",
+          "reason": "indirect jump not resolved"
+        }
+      ]
+    },
+    {
+      "file": "doc\\gamemd_weapon_lifecycle_followup_branches_20261029.json",
+      "entry": "0x51f190",
+      "issues": [
+        {
+          "va": "0x51f1b4",
+          "reason": "indirect jump not resolved"
+        }
+      ]
+    },
+    {
+      "file": "doc\\gamemd_weapon_lifecycle_followup_input_event_20261029.json",
+      "entry": "0x4d7d50",
+      "issues": [
+        {
+          "va": "0x4d7de0",
+          "reason": "indirect jump not resolved"
+        }
+      ]
+    },
+    {
+      "file": "doc\\gamemd_weapon_lifecycle_followup_input_event_20261029.json",
+      "entry": "0x4c6cb0",
+      "issues": [
+        {
+          "va": "0x4c6cd7",
+          "reason": "indirect jump not resolved"
+        }
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "path": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\tools\\audit_weapon_lifecycle_followup.py",
+      "sha256": "1ffdfe49d5d4580786eb77b84a6c2e5c4417bd9f46367c8ebd9f9f97d1cda671"
+    },
+    {
+      "path": "tools\\export_infantry_pe_evidence.py",
+      "sha256": "04d5c3827ee8dc9d3a030523b8ae4170512cae0d98d951cdcd44b49f782cdb0d"
+    },
+    {
+      "path": "doc\\gamemd_weapon_lifecycle_followup_20261103.md",
+      "sha256": "fbe24981296ac023202b3197bbc885af7a0c132b9db5facffea56c7799a897f0"
+    }
+  ],
+  "limitations": [
+    "No gameplay execution or synthetic CPU emulation in this audit.",
+    "CFG follows direct jumps, not recursive call or dynamic dispatch closure.",
+    "0x54C9C8 is an unaligned exploratory window: bytes verified, decoded semantics excluded.",
+    "Data windows and pointer tables are not instruction evidence.",
+    "No global absence claim for weapon selection or pickup; unresolved switches remain.",
+    "Current PE contains extension sections; clean-original attribution is not established."
+  ]
+}

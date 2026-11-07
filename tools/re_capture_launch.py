@@ -13,7 +13,7 @@ import uuid
 
 import psutil
 
-from .re_case_bundle import build_bundle, load_client, sha256
+from .re_case_bundle import build_bundle, load_client, sha256, valid_client_id
 from .re_start_gate import StartGate, capture_gate_binary
 from .record_re_flight import record
 
@@ -21,7 +21,9 @@ from .record_re_flight import record
 class CaptureLaunch:
     def __init__(self, root, match_id, player_id, participants, on_bundle_ready=None):
         self.root = Path(root).resolve()
-        if not match_id or not player_id or type(participants) is not int or participants < 2:
+        if (not isinstance(match_id, str) or not 1 <= len(match_id) <= 128 or
+                match_id != match_id.strip() or not valid_client_id(player_id) or
+                type(participants) is not int or not 2 <= participants <= 8):
             raise ValueError('RE capture requires match, player and at least two humans')
         self.match_id = str(match_id)
         self.client_id = str(player_id)

@@ -28,6 +28,8 @@ class AnalysisWorker(QtCore.QThread):
 
 
 class REDiagnosisDialog(QtWidgets.QDialog):
+    analysis_completed = QtCore.pyqtSignal()
+
     def __init__(self,parent=None):
         super().__init__(parent)
         self.setWindowTitle('RE 记录分析')
@@ -38,6 +40,10 @@ class REDiagnosisDialog(QtWidgets.QDialog):
         intro=QtWidgets.QLabel('添加同一对局各玩家的运行记录目录，然后生成诊断报告。\n每个目录需包含 manifest.json 与 events.jsonl；只有 SYNC 文件无法还原未记录的执行过程。')
         intro.setWordWrap(True)
         layout.addWidget(intro)
+        self.collection_status=QtWidgets.QLabel()
+        self.collection_status.setWordWrap(True)
+        self.collection_status.hide()
+        layout.addWidget(self.collection_status)
         self.clients=QtWidgets.QListWidget()
         layout.addWidget(self.clients)
         buttons=QtWidgets.QHBoxLayout()
@@ -152,6 +158,7 @@ class REDiagnosisDialog(QtWidgets.QDialog):
         self.worker=None
         if worker: worker.deleteLater()
         self.set_busy(False)
+        self.analysis_completed.emit()
 
     def open_report(self):
         if self.report_path:

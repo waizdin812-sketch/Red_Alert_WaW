@@ -16,7 +16,8 @@
 - ready_state: 准备状态变更
 - game_prepare: 准备游戏（附带 spawn.ini 和地图指令）
 - game_ready/game_prepare_failed: 客户端准备结果
-- re_evidence_ready/re_evidence_request: RE 证据元数据与收集请求（不传输大日志）
+- re_evidence_ready/re_evidence_request: RE 证据元数据与收集请求
+- re_evidence_upload_begin/chunk/end/result: 有界分块传包与房主校验结果
 - game_launch/game_cancel: 房主统一启动或取消
 - chat_message: 聊天消息
 - player_left: 玩家离开
@@ -53,6 +54,9 @@ HEARTBEAT_TIMEOUT = 10.0    # 心跳超时（秒）
 MAX_MSG_SIZE = 65536        # 最大消息大小
 MAX_RE_EVIDENCE_BYTES = 256 * 1024 * 1024
 RE_EVIDENCE_CHUNK_BYTES = 32 * 1024
+RE_EVIDENCE_TERMINAL_STATUSES = frozenset({
+    'mismatch-frozen', 'stopped', 'size-limit', 'detached-incomplete', 'failed',
+})
 ROOM_PROTOCOL_VERSION = 3
 
 
@@ -578,7 +582,7 @@ class RoomServer(QThread):
                     if (self._valid_re_evidence_metadata(metadata) and
                             metadata.get('client_id') == player_id):
                         with self._lock:
-                            self._re_evidence_metadata[player_id] = dict(metadata)
+                            self._re_evidence_metadata[(player_id, metadata['match_id'])] = dict(metadata)
                         self.re_evidence_ready.emit(player_id, metadata)
                     else:
                         logging.warning('[MP][RE_EVIDENCE_DROP] player_id=%s reason=invalid_or_unbound_metadata', player_id)
@@ -633,11 +637,13 @@ class RoomServer(QThread):
         if not isinstance(match_id, str) or not match_id.strip():
             return False
         with self._lock:
-            metadata = self._re_evidence_metadata.get(player_id)
+            metadata = self._re_evidence_metadata.get((player_id, match_id.strip()))
             if (not metadata or metadata.get('match_id') != match_id.strip() or
-                    metadata.get('status') != 'mismatch-frozen' or
+                    metadata.get('status') not in RE_EVIDENCE_TERMINAL_STATUSES or
                     player_id not in self._clients):
                 return False
+            if player_id in self._re_evidence_requests or player_id in self._re_evidence_uploads:
+                return False  # A new match must not replace an in-flight request.
             request_id = uuid.uuid4().hex
             self._re_evidence_requests[player_id] = {
                 'match_id': match_id.strip(), 'request_id': request_id,
@@ -654,7 +660,9 @@ class RoomServer(QThread):
 
     def _clear_re_evidence_player(self, player_id):
         with self._lock:
-            self._re_evidence_metadata.pop(player_id, None)
+            for key in list(self._re_evidence_metadata):
+                if key[0] == player_id:
+                    self._re_evidence_metadata.pop(key, None)
             self._re_evidence_requests.pop(player_id, None)
             state = self._re_evidence_uploads.pop(player_id, None)
         if state:
@@ -771,7 +779,8 @@ class RoomServer(QThread):
                     return 'expected_one_player_per_upload'
                 actual = load_client(clients[0])
                 if (actual['client_id'] != player_id or actual['match_id'] != state['match_id'] or
-                        actual['status'] != 'mismatch-frozen' or
+                        actual['status'] != metadata.get('status') or
+                        actual['status'] not in RE_EVIDENCE_TERMINAL_STATUSES or
                         actual['manifest_sha256'] != metadata.get('manifest_sha256') or
                         actual['events_sha256'] != metadata.get('events_sha256')):
                     return 'bundle_manifest_identity_or_hash_mismatch'
@@ -802,7 +811,7 @@ class RoomServer(QThread):
                 metadata.get('client_id') != player_id):
             return False
         with self._lock:
-            self._re_evidence_metadata[player_id] = dict(metadata)
+            self._re_evidence_metadata[(player_id, metadata['match_id'])] = dict(metadata)
         return True
 
     @staticmethod
@@ -817,19 +826,20 @@ class RoomServer(QThread):
             value = metadata.get(key)
             if value is not None and (not isinstance(value, str) or len(value) > 128):
                 return False
-        for key in ('bytes',):
-            if key in metadata and (not isinstance(metadata[key], int) or not 0 <= metadata[key] <= MAX_RE_EVIDENCE_BYTES):
-                return False
+        if type(metadata.get('bytes')) is not int or not 0 < metadata['bytes'] <= MAX_RE_EVIDENCE_BYTES:
+            return False
+        if metadata.get('status') not in RE_EVIDENCE_TERMINAL_STATUSES:
+            return False
         for key in ('bundle_sha256', 'manifest_sha256', 'events_sha256'):
-            if key in metadata and (not isinstance(metadata[key], str) or len(metadata[key]) != 64):
+            if (not isinstance(metadata.get(key), str) or
+                    re.fullmatch(r'[0-9a-f]{64}', metadata[key]) is None):
                 return False
         files = metadata.get('files')
         if files is not None and (not isinstance(files, list) or len(files) > 4096):
             return False
-        return bool(str(metadata.get('match_id', '')).strip() and
-                    str(metadata.get('client_id', '')).strip() and
-                    isinstance(metadata.get('bytes'), int) and
-                    isinstance(metadata.get('bundle_sha256'), str))
+        match_id, client_id = metadata.get('match_id'), metadata.get('client_id')
+        return bool(isinstance(match_id, str) and match_id and match_id == match_id.strip() and
+                    isinstance(client_id, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,80}', client_id))
 
     @staticmethod
     def _valid_player_config(config):
@@ -1107,12 +1117,8 @@ class RoomClient(QThread):
             self._send({'type': 'game_prepare_failed', 'game_id': game_id, 'reason': str(reason)[:256]})
 
     def send_re_evidence_ready(self, metadata):
-        """Notify the host that this client's evidence directory is ready.
-
-        ``metadata`` contains hashes and a local directory name only; file
-        transfer is intentionally outside the room control protocol.
-        """
-        if not isinstance(metadata, dict):
+        """Announce a sealed bundle; transfer starts only upon the host's request."""
+        if not RoomServer._valid_re_evidence_metadata(metadata):
             return False
         if self._sock:
             return self._send({'type': 're_evidence_ready', 'metadata': dict(metadata)})

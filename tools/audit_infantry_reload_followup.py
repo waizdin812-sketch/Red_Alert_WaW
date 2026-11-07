@@ -24,6 +24,7 @@ def main():
     pe = pefile.PE(data=raw, fast_load=True)
     base = pe.OPTIONAL_HEADER.ImageBase
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    decoder.detail = True
     covered, files, unresolved, failures, all_walks = set(), [], [], [], {}
     specs = {
         'dispatch': {'slots': True},
@@ -107,9 +108,15 @@ def main():
     negative = []
     for entry in ('0x51bab0', '0x4da530', '0x6f9e50', '0x51b350'):
         walk = all_walks[entry]
-        matches = [i for i in walk['instructions'] if i.get('call_target') in ('0x6fb010', '0x6fb080')
-                   or (i.get('call_target') == 'indirect'
-                       and any(m['displacement'] == 0x424 for m in i['memory_operands']))]
+        matches = []
+        for row in walk['instructions']:
+            instruction = next(decoder.disasm(bytes.fromhex(row['bytes']), int(row['va'], 0), count=1))
+            if instruction.id != capstone.x86.X86_INS_CALL:
+                continue
+            if any((op.type == capstone.x86.X86_OP_IMM and op.imm in (0x6fb010, 0x6fb080))
+                   or (op.type == capstone.x86.X86_OP_MEM and op.mem.disp == 0x424)
+                   for op in instruction.operands):
+                matches.append(row['va'])
         assert not matches
         negative.append({'entry': entry, 'instructions': walk['instruction_count'], 'direct_reload_calls': len(matches)})
     path = Path('doc/gamemd_infantry_reload_followup_emulation_20261029.json')
@@ -119,7 +126,14 @@ def main():
     for row in data['cases']:
         assert row['passed'] and all(row['actual'][k] == v for k, v in row['expected'].items())
     files.append({'path': str(path), 'sha256': hashlib.sha256(blob).hexdigest(), 'cases': 10})
-    result = {'schema': 'infantry-reload-followup-audit-v1', 'binary_sha256': digest,
+    provenance = []
+    for source_path in (Path(__file__), Path('tools/export_infantry_pe_evidence.py'),
+                        Path('tools/validate_infantry_reload_followup.py'),
+                        Path('doc/gamemd_infantry_reload_followup_20261029.md')):
+        provenance.append({'path': source_path.as_posix(),
+                           'sha256': hashlib.sha256(source_path.read_bytes()).hexdigest()})
+    result = {'schema': 'infantry-reload-followup-audit-v2', 'binary_sha256': digest,
+              'provenance': provenance,
               'unique_byte_addresses': len(covered), 'failures': failures, 'files': files,
               'bounded_negative_search': negative, 'unresolved_flow_boundaries': unresolved,
               'excluded': ['reload_update_followup: entire exploratory file, especially unaligned 0x701B10 walk',

@@ -20,7 +20,13 @@ m=[
   'correction':'instance+0x6DB is crawling/prone-related, not deployment; +0x674 is locomotor interface',
   'remaining':['preserve deployment mode during locomotion and firing',
                'occupation/collision and exit-state cleanup', 'gameplay/save/network validation']},
- {'feature':'shield','status':'infantry_damage_split_unconfirmed','evidence':['Shield/ForceShield strings only']},
+ {'feature':'shield','status':'timed_invulnerability_damage_gate_confirmed_consumable_shield_unimplemented',
+  'evidence':['Infantry +0x160 -> 0x41BF40 uses timer +0x18C/+0x194',
+              '0x701900 positive damage interception and ForceShield effect parameter',
+              '0x70E5A0 tint stage updates; 14 scoped CPU cases',
+              'doc/gamemd_infantry_shield_followup_20261029.md'],
+  'remaining':['consumable shield state and armor/defense priority',
+               'actual rendering, lifecycle, save and network validation']},
  {'feature':'ammo_reload','status':'initialization_decrement_empty_gate_helpers_and_raw_stream_confirmed_normal_tick_scheduling_unconfirmed',
   'evidence':['0x517CC0: InitialAmmo=-1 falls back to Ammo capacity',
               'Infantry +0x390 -> 0x70D670 decrement; 0x6FCA0D empty-ammo gate',
@@ -40,15 +46,24 @@ m=[
   'remaining':['all compensation paths and concrete locomotor visibility override',
                'balanced add/remove through landing/crash/death/load/owner change',
                'gameplay/save/network validation']},
- {'feature':'multi_weapon','status':'infantry_selection_slots_observed_active_multislot_switch_unconfirmed','evidence':['Infantry slot +0x2E4 -> 0x5218E0','Infantry +0x3F8 -> 0x70E140','0x5206B0 selects primary/secondary firing frames','0x7415A9 is a Unit reference, not an Infantry dispatch proof'],'remaining':['complete Infantry selection','more than two player-selected slots','HUD/input/network']},
- {'feature':'weapon_pickup','status':'native_lifecycle_unconfirmed_in_audited_paths','evidence':['no verified ground-object/pickup/save chain in current evidence; not an exhaustive absence claim']},
+ {'feature':'multi_weapon','status':'slot_selection_and_deploy_event_confirmed_active_inventory_unconfirmed',
+  'evidence':['Infantry +0x2E4 -> 0x5218E0; +0x3F8 -> 0x70E140',
+              '0x6FFE00 object event producer; full queue can return 1 without insertion',
+              'event 9 DEPLOY is not arbitrary weapon selection',
+              'doc/gamemd_weapon_lifecycle_followup_20261103.md'],
+  'remaining':['player-selected inventory state and selection priorities','HUD/input/event execution/save/network']},
+ {'feature':'weapon_pickup','status':'crate_reward_branches_confirmed_weapon_inventory_lifecycle_unconfirmed',
+  'evidence':['0x483125 crate branch changes firepower multiplier, not weapon inventory',
+              '0x482041 creates a unit, not a weapon transfer to an existing soldier',
+              'doc/gamemd_weapon_lifecycle_followup_20261103.md'],
+  'remaining':['ground-item identity, deterministic ownership transfer, death drops, save/network']},
 ]
 
 def main():
     digest = hashlib.sha256(Path('gamemd.exe').read_bytes()).hexdigest()
     if digest != '0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba':
         raise ValueError('Current binary differs from the reviewed sample')
-    result = {'binary_sha256':digest, 'review_date':'2026-10-29', 'goal_status':'active',
+    result = {'binary_sha256':digest, 'review_date':'2026-11-03', 'goal_status':'active',
               'game_runtime_validated':False, 'feature_patches_written':False,
               'authority':'current-PE bytes, Ghidra observations and scoped synthetic CPU emulation',
               'report':'doc/gamemd_infantry_findings_20261029.md',

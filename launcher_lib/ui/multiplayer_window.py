@@ -3547,28 +3547,67 @@ class MultiPlayerWindow(QWidget):
         self._add_chat_system_msg("已成功加入房间！")
 
     def _on_local_re_bundle_ready(self, match_id, bundle_path, metadata):
-        self._re_evidence_received[match_id] = {
-            'bundles': {metadata['client_id']: bundle_path},
-            'metadata': {metadata['client_id']: metadata},
-        }
+        case = self._re_evidence_pending.get(match_id)
+        if (case is None or metadata.get('match_id') != match_id or
+                metadata.get('client_id') != case['local_player_id']):
+            return
+        evidence = self._re_evidence_received.setdefault(
+            match_id, {'bundles': {}, 'metadata': {}})
+        evidence['bundles'][metadata['client_id']] = bundle_path
+        evidence['metadata'][metadata['client_id']] = dict(metadata)
+        if not self._re_collection_is_current(case):
+            return
         if self._is_host:
-            if self._room_server:
-                self._room_server.announce_re_evidence(self._my_player_id, metadata)
-                self._merge_received_re_evidence(match_id)
+            self._note_re_mismatch(match_id, metadata)
+            self._request_available_re_evidence(match_id)
+            self._merge_received_re_evidence(match_id)
         else:
             self._announce_completed_re_evidence(match_id)
+
+    def _re_collection_is_current(self, case):
+        connection = self._room_server if self._is_host else self._room_client
+        return (self._is_in_room and connection is not None and
+                case.get('connection') is connection and
+                case.get('local_player_id') == self._my_player_id)
+
+    def _note_re_mismatch(self, match_id, metadata):
+        case = self._re_evidence_pending[match_id]
+        if metadata.get('status') != 'mismatch-frozen' or case.get('mismatch_observed'):
+            return
+        case['mismatch_observed'] = True
+        self._add_chat_system_msg('检测到 RE，正在收集本局各玩家记录。')
+        QTimer.singleShot(30000, lambda: self._on_re_collection_deadline(match_id, case))
+
+    def _on_re_collection_deadline(self, match_id, case):
+        if (self._re_evidence_pending.get(match_id) is not case or
+                not self._re_collection_is_current(case)):
+            return
+        case['collection_closed'] = True
+        self._merge_received_re_evidence(match_id)
+
+    def _request_available_re_evidence(self, match_id):
+        case = self._re_evidence_pending[match_id]
+        if not case.get('mismatch_observed') or not self._re_collection_is_current(case):
+            return
+        bundles = self._re_evidence_received.get(match_id, {}).get('bundles', {})
+        for player_id in case['ready']:
+            if player_id in bundles or player_id in case['requested']:
+                continue
+            if self._room_server.request_re_evidence(player_id, match_id):
+                case['requested'].add(player_id)
 
     def _announce_completed_re_evidence(self, match_id=None):
         match_id = str(match_id or getattr(self, '_mp_runtime_game_id', ''))
         evidence = self._re_evidence_received.get(match_id)
-        if not evidence or match_id in self._re_evidence_announced:
+        case = self._re_evidence_pending.get(match_id)
+        if (not evidence or not case or match_id in self._re_evidence_announced or
+                not self._re_collection_is_current(case)):
             return
-        metadata = next(iter(evidence['metadata'].values()))
+        metadata = evidence['metadata'].get(case['local_player_id'])
+        if metadata is None:
+            return
         if self._is_host:
-            if self._room_server and self._room_server.announce_re_evidence(
-                    self._my_player_id, metadata):
-                self._re_evidence_announced.add(match_id)
-                self._merge_received_re_evidence(match_id)
+            self._merge_received_re_evidence(match_id)
         elif self._room_client and self._room_client.send_re_evidence_ready(metadata):
             self._re_evidence_announced.add(match_id)
             logging.info('[MP][RE_EVIDENCE_READY] match=%s player=%s',
@@ -3579,28 +3618,35 @@ class MultiPlayerWindow(QWidget):
             return
         match_id = metadata.get('match_id', '')
         case = self._re_evidence_pending.get(match_id)
-        if case is None or player_id not in case['expected']:
+        if (case is None or player_id not in case['expected'] or
+                metadata.get('client_id') != player_id or
+                not self._re_collection_is_current(case)):
             logging.warning('[MP][RE_EVIDENCE_REQUEST_DROP] player=%s match=%s reason=unknown_match_or_player',
                             player_id, match_id)
             return
-        if not self._room_server or not self._room_server.request_re_evidence(player_id, match_id):
-            logging.warning('[MP][RE_EVIDENCE_REQUEST_FAIL] player=%s match=%s', player_id, match_id)
+        case['ready'][player_id] = dict(metadata)
+        self._note_re_mismatch(match_id, metadata)
+        self._request_available_re_evidence(match_id)
 
     def _on_re_evidence_requested(self, request):
         client = self._room_client
-        session = self._re_capture_session
-        if (client is None or session is None or
-                request.get('match_id') != session.match_id or
-                not session.bundle.is_file()):
+        match_id = request.get('match_id')
+        case = self._re_evidence_pending.get(match_id)
+        evidence = self._re_evidence_received.get(match_id, {})
+        bundle_path = evidence.get('bundles', {}).get(self._my_player_id)
+        if (client is None or case is None or not bundle_path or
+                not self._re_collection_is_current(case)):
             logging.warning('[MP][RE_EVIDENCE_UPLOAD_DROP] match=%s reason=bundle_not_ready',
                             request.get('match_id'))
             return
-        client.upload_re_evidence(request, session.bundle)
+        client.upload_re_evidence(request, bundle_path)
 
     def _on_re_evidence_received(self, player_id, metadata, bundle_path):
         match_id = metadata.get('match_id', '')
         case = self._re_evidence_pending.get(match_id)
-        if case is None or player_id not in case['expected']:
+        if (case is None or player_id not in case['expected'] or
+                metadata.get('client_id') != player_id or
+                not self._re_collection_is_current(case)):
             logging.warning('[MP][RE_EVIDENCE_RECEIVE_DROP] player=%s match=%s reason=unknown_match_or_player',
                             player_id, match_id)
             return
@@ -3608,14 +3654,21 @@ class MultiPlayerWindow(QWidget):
             match_id, {'bundles': {}, 'metadata': {}})
         evidence['bundles'][player_id] = bundle_path
         evidence['metadata'][player_id] = metadata
-        case['received'].add(player_id)
+        case['requested'].discard(player_id)
+        self._note_re_mismatch(match_id, metadata)
         self._add_chat_system_msg('RE 记录已收到：%d/%d 名玩家' %
                                   (len(evidence['bundles']), case['participants']))
         self._merge_received_re_evidence(match_id)
+        # Requests from another match may have waited for this peer's upload.
+        for pending_match, pending_case in self._re_evidence_pending.items():
+            if self._re_collection_is_current(pending_case):
+                self._request_available_re_evidence(pending_match)
 
     def _on_re_evidence_rejected(self, player_id, reason):
         logging.warning('[MP][RE_EVIDENCE_REJECTED] player=%s reason=%s', player_id, reason)
         if self._is_host:
+            for case in self._re_evidence_pending.values():
+                case.get('requested', set()).discard(player_id)
             self._add_chat_system_msg('玩家 %s 的 RE 记录未通过完整性校验。' % player_id)
 
     def _on_re_evidence_upload_finished(self, match_id, success, detail):
@@ -3625,25 +3678,43 @@ class MultiPlayerWindow(QWidget):
     def _merge_received_re_evidence(self, match_id):
         case = self._re_evidence_pending.get(match_id)
         evidence = self._re_evidence_received.get(match_id)
-        if (not self._is_host or not case or case.get('analysis_started') or
-                ((len(evidence['bundles']) if evidence else 0) < case['participants'] and
-                 not case.get('collection_closed'))):
+        if (not self._is_host or not case or not case.get('mismatch_observed') or
+                not self._re_collection_is_current(case)):
             return
         evidence = evidence or {'bundles': {}, 'metadata': {}}
+        expected = case['expected'] | {case['local_player_id']}
+        missing = expected - set(evidence['bundles'])
+        if missing and not case.get('collection_closed'):
+            return
         from launcher_lib.ui.re_diagnosis import REDiagnosisDialog
-        case['analysis_started'] = True
-        dialog = REDiagnosisDialog(self)
-        dialog.output_root.setText(os.path.join(
-            self.realpath, 'doc', 're-captures', 'host-reports'))
+        dialog = case.get('dialog')
+        if dialog is None:
+            dialog = REDiagnosisDialog(self)
+            dialog.output_root.setText(os.path.join(
+                self.realpath, 'doc', 're-captures', 'host-reports'))
+            dialog.analysis_completed.connect(lambda: self._merge_received_re_evidence(match_id))
+            case['dialog'] = dialog
+        dialog.collection_status.setText(
+            '已收集 %d/%d 名玩家记录。%s' % (len(evidence['bundles']), len(expected),
+            ('缺少：' + '、'.join(sorted(missing)) + '；后续记录到达后自动更新。') if missing else
+            '已收齐玩家包；记录覆盖是否完整仍以分析报告为准。'))
+        dialog.collection_status.show()
+        if dialog.worker is not None:
+            return  # Completion signal rechecks evidence arriving during analysis.
+        signature = tuple((pid, evidence['metadata'][pid].get('bundle_sha256'),
+                           evidence['bundles'][pid]) for pid in sorted(evidence['bundles']))
+        if case.get('analysis_signature') == signature:
+            return
+        dialog.clients.clear()
         for player_id in sorted(evidence['bundles']):
             dialog.clients.addItem(evidence['bundles'][player_id])
-        case['dialog'] = dialog
         dialog.show()
-        if len(evidence['bundles']) >= 2:
-            dialog.start_analysis()
-        else:
+        case['analysis_signature'] = signature
+        if len(evidence['bundles']) < 2:
             dialog.status.setText('只收到 %d 名玩家记录（本局 %d 人）；证据不足，无法完成跨端因果对比。' %
                                   (len(evidence['bundles']), case['participants']))
+        else:
+            dialog.start_analysis()
 
     def _on_room_server_failed(self, reason):
         """房间 TCP 端口绑定失败时撤销房间，避免继续广播假房间。"""
@@ -5880,12 +5951,15 @@ class MultiPlayerWindow(QWidget):
         # keep the current NP2-compatible argument set otherwise.
         command = f'Syringe.exe "{target}" -SPAWN -LOG'
         try:
-            if self._is_host and self._room_server:
+            connection = self._room_server if self._is_host else self._room_client
+            if connection is not None:
                 self._re_evidence_pending[str(game_id)] = {
                     'expected': set(self._room_players) - {self._my_player_id},
+                    'local_player_id': self._my_player_id,
+                    'connection': connection,
                     'participants': len(self._room_players),
-                    'received': set(),
-                    'analysis_started': False,
+                    'ready': {}, 'requested': set(),
+                    'mismatch_observed': False,
                     'collection_closed': False,
                 }
                 self._re_evidence_received.setdefault(
@@ -6577,11 +6651,9 @@ class MultiPlayerWindow(QWidget):
         """游戏进程结束后的处理"""
         logging.info('[MultiPlayerWindow] gamemd.exe 进程已结束，游戏结束')
         ended_match_id = str(getattr(self, '_mp_runtime_game_id', ''))
-        if ended_match_id in self._re_evidence_pending:
-            self._re_evidence_pending[ended_match_id]['collection_closed'] = True
+        pending = getattr(self, '_re_evidence_pending', {})
+        if ended_match_id in pending:
             self._announce_completed_re_evidence(ended_match_id)
-            QTimer.singleShot(30000, lambda match=ended_match_id:
-                              self._merge_received_re_evidence(match))
         runtime_log = getattr(self, '_mp_runtime_log', None)
         syringe = getattr(self, '_syringe_process', None)
         if runtime_log:

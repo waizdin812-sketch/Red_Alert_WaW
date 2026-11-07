@@ -35,7 +35,7 @@ def test_re_evidence_request_uses_control_message_only():
         'match_id': 'match-1', 'client_id': 'p1', 'status': 'mismatch-frozen',
         'bytes': 42, 'bundle_sha256': 'c' * 64,
     }
-    server._re_evidence_metadata['p1'] = metadata
+    server._re_evidence_metadata[('p1', 'match-1')] = metadata
     server._clients['p1'] = {'sock': object()}
     assert server.request_re_evidence("p1", "match-1")
     assert sent[0][0] == 'p1'
@@ -74,7 +74,7 @@ def test_tcp_upload_is_staged_verified_and_published(tmp_path):
     capture, bundle = _make_bundle(tmp_path)
     metadata = _metadata(capture, bundle)
     server = RoomServer(evidence_root=tmp_path / 'received')
-    server._re_evidence_metadata['client_123'] = metadata
+    server._re_evidence_metadata[('client_123', metadata['match_id'])] = metadata
     server._re_evidence_requests['client_123'] = {
         'match_id': metadata['match_id'], 'request_id': 'request-1',
         'metadata': metadata,
@@ -117,7 +117,7 @@ def test_upload_rejects_wrong_identity_order_and_hash(tmp_path, failure):
     capture, bundle = _make_bundle(tmp_path)
     metadata = _metadata(capture, bundle)
     server = RoomServer(evidence_root=tmp_path / 'received')
-    server._re_evidence_metadata['client_123'] = metadata
+    server._re_evidence_metadata[('client_123', metadata['match_id'])] = metadata
     server._re_evidence_requests['client_123'] = {
         'match_id': metadata['match_id'], 'request_id': 'request-1',
         'metadata': metadata,
