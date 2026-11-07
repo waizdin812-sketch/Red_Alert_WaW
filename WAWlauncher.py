@@ -472,10 +472,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._re_diagnosis_btn.setObjectName('pushButton_re_diagnosis')
         self._re_diagnosis_btn.setToolTip('导入联机玩家记录并生成 RE 分析报告')
         self._re_diagnosis_btn.clicked.connect(self._open_re_diagnosis)
-        self.ui.verticalLayout.insertItem(idx_update + 3, _sp())
-        self.ui.verticalLayout.insertWidget(idx_update + 4, self._re_diagnosis_btn)
+        self._re_diagnosis_btn.hide()
+        self.ui.verticalLayout.insertWidget(idx_update + 1, self._re_diagnosis_btn)
 
-        # 六个功能按钮分别复用主界面的前六个按钮槽位。
+        # 功能按钮复用主界面的按钮槽位。
         _sub_map = [
             ('pushButton_4',  'personal',    '本地战绩',  self._embed_personal_center),
             ('pushButton',    'database',    'WAW数据库', self._embed_waw_database),
@@ -491,6 +491,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             main_idx = self.ui.verticalLayout.indexOf(getattr(self.ui, main_name))
             self.ui.verticalLayout.insertWidget(main_idx + 1, btn)
             self._commander_sub_btns[btn_id] = btn
+        self._commander_sub_btns['re_diagnosis'] = self._re_diagnosis_btn
 
         # 3) 返回主页按钮：对齐单人游戏按钮
         self._commander_return_btn = QPushButton('返回主页')
@@ -1902,9 +1903,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 btn.hide()
         if hasattr(self, '_commander_btn') and self._commander_btn:
             self._commander_btn.hide()
-        if getattr(self, '_re_diagnosis_btn', None):
-            self._re_diagnosis_btn.hide()
-
         # 显示指挥官子按钮；它们已经位于对应的布局槽位。
         for btn in self._commander_sub_btns.values():
             btn.show()
@@ -1932,9 +1930,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
                 btn.show()
         if hasattr(self, '_commander_btn') and self._commander_btn:
             self._commander_btn.show()
-        if getattr(self, '_re_diagnosis_btn', None):
-            self._re_diagnosis_btn.show()
-
         # 隐藏指挥官子按钮
         for btn in self._commander_sub_btns.values():
             btn.hide()
