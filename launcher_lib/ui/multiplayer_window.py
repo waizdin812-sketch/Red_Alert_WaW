@@ -513,6 +513,34 @@ class SoundComboBox(QComboBox):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._sound_func = None
+        self._room_avatar_mode = False
+        self._room_avatar_pixmap = QPixmap()
+
+    def set_room_avatar_display(self, pixmap):
+        self._room_avatar_mode = True
+        self._room_avatar_pixmap = pixmap
+        self.update()
+
+    def paintEvent(self, event):
+        if not self._room_avatar_mode:
+            return super().paintEvent(event)
+        painter = QPainter(self)
+        option = QStyleOptionViewItem()
+        option.initFrom(self)
+        option.rect = self.rect()
+        self.style().drawPrimitive(QStyle.PE_Widget, option, painter, self)
+        icon_side = min(self.iconSize().width(), self.height() - 2)
+        x = 2
+        y = max(0, (self.height() - icon_side) // 2)
+        if not self._room_avatar_pixmap.isNull() and icon_side > 0:
+            painter.drawPixmap(x, y, icon_side, icon_side, self._room_avatar_pixmap)
+        # Keep a small, explicit 2px gap between the avatar and name.
+        text_x = x + icon_side + 2
+        painter.setFont(self.font())
+        painter.setPen(self.palette().color(self.foregroundRole()))
+        painter.drawText(text_x, 0, max(0, self.width() - text_x), self.height(),
+                         Qt.AlignVCenter | Qt.AlignLeft, self.currentText())
+        painter.end()
 
     def set_sound_func(self, fn):
         self._sound_func = fn
@@ -4978,13 +5006,25 @@ class MultiPlayerWindow(QWidget):
                 else:
                     slot_combo.setItemText(0, display_name)
                 slot_combo.setCurrentIndex(0)
-                slot_combo.setEnabled(False)
+                old_side = max(24, round(slot_combo.fontMetrics().height() * 1.2))
+                side = max(1, round(old_side * 0.98))
+                slot_combo.setIconSize(QSize(side, side))
+                slot_combo.set_room_avatar_display(self._lobby_avatar_pixmap(display_name, 40))
+                slot_combo.setEnabled(True)
+                _set_combo_readonly(slot_combo, True)
                 slot_combo.blockSignals(False)
                 slot_combo.show()
                 if is_me:
-                    slot_combo.setStyleSheet(self._room_combo_style + ' QComboBox { color: #FFD400; font-weight: bold; }')
+                    slot_combo.setStyleSheet(
+                        self._room_combo_style +
+                        ' QComboBox::drop-down { width: 0px; border: 0px; }'
+                        ' QComboBox::down-arrow { image: none; width: 0px; height: 0px; }'
+                        ' QComboBox { color: #FFD400; font-weight: bold; }')
                 else:
-                    slot_combo.setStyleSheet(self._room_combo_style)
+                    slot_combo.setStyleSheet(
+                        self._room_combo_style +
+                        ' QComboBox::drop-down { width: 0px; border: 0px; }'
+                        ' QComboBox::down-arrow { image: none; width: 0px; height: 0px; }')
 
                 # 国家：自己用可操作combo，他人用禁用combo（保持外框显示，彩色国旗）
                 current_country = config.get('country', '随机')
