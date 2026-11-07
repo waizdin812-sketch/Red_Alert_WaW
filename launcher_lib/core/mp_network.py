@@ -399,6 +399,12 @@ class RoomServer(QThread):
                 and not self._clients[player_id].get('ready', False)
             )
 
+    def reset_ready_states(self):
+        """Clear server-side readiness when a persistent room returns to waiting."""
+        with self._lock:
+            for info in self._clients.values():
+                info['ready'] = False
+
     def _join_rejection_reason_locked(self, player_id):
         if self._game_status == 'gaming':
             return '房间正在进行中'

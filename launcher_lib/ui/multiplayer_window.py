@@ -3941,6 +3941,9 @@ class MultiPlayerWindow(QWidget):
             return
         self._announce_completed_re_evidence()
         self._room_game_status = 'waiting'
+        self._my_ready = False
+        self._btn_ready.setText('准备')
+        self._set_ready_button_style(False)
         self._btn_ready.setEnabled(True)
         self._refresh_player_grid()
 
@@ -5583,6 +5586,8 @@ class MultiPlayerWindow(QWidget):
         # 更新本地状态
         if self._my_player_id in self._room_players:
             self._room_players[self._my_player_id]['ready'] = self._my_ready
+        if self._my_ready and not self._is_host and self._room_client:
+            self._room_client.send_config_update(self._get_my_config())
         self._set_room_controls_readonly(not self._is_host)
         self._refresh_player_grid()
 
@@ -6925,6 +6930,7 @@ class MultiPlayerWindow(QWidget):
             self._room_game_status = 'waiting'
             if self._room_server:
                 self._room_server.set_game_status('waiting')
+                self._room_server.reset_ready_states()
             self._update_broadcaster_info()
             if self._room_server:
                 self._room_server.broadcast_to_all({'type': 'room_waiting'})
@@ -6937,6 +6943,10 @@ class MultiPlayerWindow(QWidget):
         else:
             # 客户端：游戏结束，仍留在房间页面
             self._room_game_status = 'waiting'
+            self._my_ready = False
+            self._btn_ready.setText('准备')
+            if hasattr(self, '_set_ready_button_style'):
+                self._set_ready_button_style(False)
             self._refresh_player_grid()
             self._btn_ready.setEnabled(True)
             self._add_chat_system_msg("游戏已结束，已返回房间")
