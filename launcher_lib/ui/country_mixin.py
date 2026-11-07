@@ -183,6 +183,13 @@ class CountryMixin:
 
     def _load_conutry_info_impl(self, name, type):
         self.current_country = name  # 记录目前玩家所在的国家页面
+        display_names = {
+            '法兰西共和国': '法兰西与西非', '德意志联邦': '德意志帝国',
+            '苏维埃北非': '红海酋长国', '阿拉伯联盟': '新月抵抗联盟',
+            '苏维埃巴尔干': '巴尔干邦联国', '共产国际': '随机隐秘部队',
+            '北欧联合政府': '北海联合政府',
+        }
+        display_name = display_names.get(name, name)
         self.currnet_country_type = type
         if type == 0:
             color = 'rgb(0, 191, 250)'
@@ -192,7 +199,7 @@ class CountryMixin:
             color = 'rgb(128, 0, 128)'
         # 标题
         self.ui.label_65.setText(_translate(
-            "MainWindow", f"<html><head/><body><p>{name}</p></body></html>"))
+            "MainWindow", f"<html><head/><body><p>{display_name}</p></body></html>"))
         # 简介
         with open(os.path.join(self.paths.country_image_dir, f'{name}/text.txt'), 'r', encoding='utf-8') as f:
             intro = f.readline().strip('\n')
@@ -200,7 +207,7 @@ class CountryMixin:
             "MainWindow", f"<html><head/><body><p>{intro}</p></body></html>"))
         # 国旗上方文字
         self.ui.label_77.setText(_translate(
-            "MainWindow", f"<html><head/><body><p align=\"center\"><span style=\" font-size:{17*SCALE_FACTOR}pt; font-family:\'微软雅黑\'; color:#ffffff;\">{name}</span></p></body></html>"))
+            "MainWindow", f"<html><head/><body><p align=\"center\"><span style=\" font-size:{17*SCALE_FACTOR}pt; font-family:\'微软雅黑\'; color:#ffffff;\">{display_name}</span></p></body></html>"))
         self.ui.label_77.setStyleSheet(f"background-color: {color};")
         # 国旗
         self.ui.graphicsView_3.setStyleSheet(

@@ -15,6 +15,20 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtGui import QFont
 import re
 from launcher_lib.core import config
+
+
+def country_side_for_id(country_id):
+    try:
+        country_id = int(country_id)
+    except (TypeError, ValueError):
+        return 'other'
+    if country_id <= 4 or 12 <= country_id <= 20:
+        return 'allies'
+    if 5 <= country_id <= 8 or 21 <= country_id <= 30:
+        return 'soviet'
+    if 9 <= country_id <= 11:
+        return 'yuri'
+    return 'other'
 from launcher_lib.ui.metrics_widgets import apply_control_metrics, apply_page_layout_metrics
 from launcher_lib.ui.page_contract import ResponsivePage
 

@@ -107,6 +107,7 @@ def test_unchanged_room_beacons_skip_rebuild_but_visible_change_rebuilds_and_res
         _lobby_player_list=player_list,
         _lobby_status=status,
         _btn_join_room=join_button,
+        _lobby_avatar_icon=lambda name: __import__('PyQt5.QtGui', fromlist=['QIcon']).QIcon(),
         _on_lobby_room_selected=selected.append,
     )
     rooms = {

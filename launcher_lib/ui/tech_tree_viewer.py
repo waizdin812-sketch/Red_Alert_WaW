@@ -131,6 +131,8 @@ def _tokens(value):
 def country_faction(rules, country):
     """Return the visual faction for a country from the rules [Sides] map."""
     country = str(country or '').lower()
+    if country == 'neutral':
+        return 'soviet'
     aliases = {
         'gdi': 'allied', 'allied': 'allied', 'allies': 'allied',
         'nod': 'soviet', 'soviet': 'soviet',
@@ -491,9 +493,15 @@ class TechTreeWindow(QMainWindow):
         self.country.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         countries = [str(v) for v in rules.get('countries', {}).values()]
         countries = [c for c in countries if c.lower() not in ('neutral', 'special')]
+        countries.append('Neutral')
+        from launcher_lib.core.config import PathConfig
+        country_names = {entry['eng'].lower(): name
+                         for name, entry in PathConfig().country_mapping.items()}
         for cid in countries or ['allied']:
             info = rules.get(cid.lower(), {})
-            self.country.addItem(display_name(cid, info, csf), cid)
+            label = ('中东地方武装' if cid.lower() == 'neutral' else
+                     country_names.get(cid.lower(), display_name(cid, info, csf)))
+            self.country.addItem(label, cid)
         self.country.currentTextChanged.connect(self.render)
         top.addWidget(self.country)
         self.search = UnitSearchPanel(self.unit_index, '搜索单位名称或 ID')

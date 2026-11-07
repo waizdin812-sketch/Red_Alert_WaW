@@ -61,6 +61,7 @@ from launcher_lib.core.helpers import (
 from launcher_lib.core.performance_diagnostics import slow_stage
 from launcher_lib.core.voice_chat import VoiceChatManager, VOICE_UDP_PORT, PYAUDIO_AVAILABLE
 from launcher_lib.core.config import (
+    COUNTRY_FLAG_NAMES,
     MIX_UI_CHECKBOX_CHECKED_PCX,
     MIX_UI_CHECKBOX_CLEAR_PCX,
     MIX_UI_COMBO_ARROW_PCX,
@@ -843,7 +844,8 @@ class MultiPlayerWindow(QWidget):
         # omit it from manually editable room combo boxes.
         self._random_country_names = list(self.country_mapping.keys())
         self.country_list = ['随机'] + [
-            name for name in self._random_country_names if name != '共产国际'
+            name for name in self._random_country_names
+            if self.country_mapping[name].get('eng') != 'Communist'
         ]
 
         # 音效播放器池（每个音效4个播放器轮换，避免mp3解码延迟导致音效丢失）
@@ -2785,6 +2787,12 @@ class MultiPlayerWindow(QWidget):
         logging.info('[MultiPlayerWindow] received lobby avatar: %s (%d bytes)',
                      player_name, len(image_data))
         room_list = getattr(self, '_room_list_widget', None)
+        if room_list is not None:
+            for index in range(room_list.count()):
+                item = room_list.item(index)
+                if item.data(Qt.UserRole + 4) == str(player_name):
+                    item.setIcon(self._lobby_avatar_icon(str(player_name)))
+            room_list.viewport().update()
         room_item = room_list.currentItem() if room_list else None
         if room_item is None or room_item.data(Qt.UserRole) == LOBBY_ROOM_ITEM_ID:
             self._refresh_lobby_player_list(None)
@@ -3237,6 +3245,7 @@ class MultiPlayerWindow(QWidget):
         self._room_client.kicked.connect(self._on_kicked)
         self._room_client.ready_state_updated.connect(self._on_remote_ready_changed)
         self._room_client.ready_prompt_received.connect(self._on_ready_prompt_received)
+        self._room_client.network_warning_received.connect(self._on_network_warning_received)
         self._room_client.re_evidence_requested.connect(self._on_re_evidence_requested)
         self._room_client.re_evidence_upload_finished.connect(
             self._on_re_evidence_upload_finished)
@@ -3474,6 +3483,7 @@ class MultiPlayerWindow(QWidget):
         row = self._room_map_list.currentRow()
         if 0 <= row < len(self._filtered_room_maps):
             settings['map_section'] = self._filtered_room_maps[row].get('section', '')
+            settings['map_name'] = self._filtered_room_maps[row].get('name', '')
         self._room_server.broadcast_to_all({'type': 'settings_sync', 'settings': settings})
         logging.info('[MultiPlayerWindow] 广播游戏设置同步')
 
@@ -3569,9 +3579,11 @@ class MultiPlayerWindow(QWidget):
         if not self._room_broadcaster:
             return
         map_name = '未选择'
+        map_section = ''
         row = self._room_map_list.currentRow()
         if row >= 0 and row < len(self._filtered_room_maps):
             map_name = self._filtered_room_maps[row]['name']
+            map_section = self._filtered_room_maps[row].get('section', '')
         # 必须使用 n2n 虚拟 IP，与 RoomServer 绑定的 IP 保持一致
         my_ip = self._my_n2n_ip or '127.0.0.1'
         maxplayers = getattr(self, '_current_room_maxplayers', 8)
@@ -3584,6 +3596,7 @@ class MultiPlayerWindow(QWidget):
             'host_name': self.player_name,
             'game_version': self._local_game_version(),
             'map_name': map_name,
+            'map_section': map_section,
             'current_players': len(self._room_players),
             'max_players': maxplayers,
             'ai_count': ai_count,
@@ -4048,6 +4061,12 @@ class MultiPlayerWindow(QWidget):
         QTimer.singleShot(1500, lambda: self._set_ready_button_style(False)
                           if not self._my_ready else None)
 
+    def _on_network_warning_received(self, message):
+        if not self._is_in_room or not message:
+            return
+        self._add_chat_system_msg(message)
+        _msg_warning(self, '网络连接提醒', message)
+
     # ============================================================
     # 房间 UI 操作
     # ============================================================
@@ -4055,6 +4074,10 @@ class MultiPlayerWindow(QWidget):
     @slow_stage('launcher.room_map_list_populate')
     def _populate_room_map_list(self):
         """填充房间内的地图列表"""
+        old_row = self._room_map_list.currentRow()
+        old_maps = getattr(self, '_filtered_room_maps', [])
+        previous_section = (old_maps[old_row].get('section', '')
+                            if 0 <= old_row < len(old_maps) else '')
         # blockSignals 避免 clear()/addItem() 触发 currentRowChanged → 意外音效2
         self._room_map_list.blockSignals(True)
         self._room_map_list.clear()
@@ -4088,10 +4111,12 @@ class MultiPlayerWindow(QWidget):
             self._current_room_maxplayers = -1
             # blockSignals 避免 setCurrentRow 触发 currentRowChanged → 意外音效2
             self._room_map_list.blockSignals(True)
-            self._room_map_list.setCurrentRow(0)
+            target_row = next((i for i, entry in enumerate(self._filtered_room_maps)
+                               if previous_section and entry.get('section') == previous_section), 0)
+            self._room_map_list.setCurrentRow(target_row)
             self._room_map_list.blockSignals(False)
             # 手动触发地图选中逻辑（信号被阻断，需手动调用）
-            self._on_room_map_selected(0)
+            self._on_room_map_selected(target_row)
 
     def _on_room_filter_changed(self):
         """房间内地图筛选变更"""
@@ -4579,6 +4604,7 @@ class MultiPlayerWindow(QWidget):
         if getattr(self, "_cpu_cancel_event", None) is not None:
             self._cpu_cancel_event.set()
         self._ping_inflight = False
+        self._room_ping_results = {}
         self._cpu_session_id += 1
         self._cpu_score = 0
         self._cpu_test_started = False
@@ -4671,6 +4697,7 @@ class MultiPlayerWindow(QWidget):
             return
         self._ping_inflight = False
         if self._is_in_room and self._room_game_status == 'waiting':
+            self._room_ping_results = dict(results)
             for player_id, ms in results.items():
                 self._apply_ping_result(player_id, ms)
 
@@ -5515,7 +5542,8 @@ class MultiPlayerWindow(QWidget):
                 cache = self._country_combo_flag_cache = {}
             for i, name in enumerate(self.country_list):
                 if name not in cache:
-                    path = os.path.join(self.realpath, 'image', 'flag', f'{name}_large.png')
+                    asset_name = COUNTRY_FLAG_NAMES.get(name, name)
+                    path = os.path.join(self.realpath, 'image', 'flag', f'{asset_name}_large.png')
                     pixmap = QPixmap(path) if os.path.isfile(path) else QPixmap()
                     icon = (QIcon(pixmap.scaled(icon_size, Qt.KeepAspectRatio,
                                                Qt.SmoothTransformation))
@@ -5533,7 +5561,8 @@ class MultiPlayerWindow(QWidget):
         if not country_name or country_name == '随机':
             return None
         try:
-            img_path = os.path.join('image', 'flag', f"{country_name}_large.png")
+            asset_name = COUNTRY_FLAG_NAMES.get(country_name, country_name)
+            img_path = os.path.join('image', 'flag', f"{asset_name}_large.png")
             if os.path.exists(img_path):
                 pm = QPixmap(img_path)
                 if not pm.isNull():
@@ -5715,7 +5744,7 @@ class MultiPlayerWindow(QWidget):
 
     def _open_room_random_settings(self):
         """打开房间随机设置，保留当前网络连接。"""
-        from launcher_lib.ui.singleplayer_settings import SinglePlayerSettings
+        from launcher_lib.ui.singleplayer_settings import SinglePlayerSettings, country_side_for_id
         page = getattr(self, '_room_random_settings', None)
         if page is None:
             sides, ids = {}, {}
@@ -5725,9 +5754,7 @@ class MultiPlayerWindow(QWidget):
                 except (TypeError, ValueError):
                     continue
                 ids[cid] = name
-                side = ('allies' if 0 <= cid <= 4 or 12 <= cid <= 20 else
-                        'soviet' if 5 <= cid <= 8 or 21 <= cid <= 28 else
-                        'yuri' if 9 <= cid <= 11 else 'other')
+                side = country_side_for_id(cid)
                 sides.setdefault(side, []).append(name)
             self._room_country_sides = sides
             page = SinglePlayerSettings(self.country_mapping, sides, ids,
@@ -5910,6 +5937,17 @@ class MultiPlayerWindow(QWidget):
 
         logging.info(f'[MultiPlayerWindow] 房主点击开始游戏: '
                      f'共 {len(self._room_players)} 名玩家')
+
+        ping_results = getattr(self, '_room_ping_results', {})
+        waiting = [info['name'] for pid, info in self._room_players.items()
+                   if pid != self._my_player_id and ping_results.get(pid, -1) < 0]
+        if waiting:
+            message = ('、'.join(waiting) + ' 玩家网络较差，处于等待中，请退出房间重连服务器。')
+            if self._room_server:
+                self._room_server.broadcast_to_all({
+                    'type': 'network_warning', 'message': message})
+            self._on_network_warning_received(message)
+            return
 
         unready = [info['name'] for pid, info in self._room_players.items()
                    if pid != self._my_player_id and not info.get('ready', False)]
@@ -7247,12 +7285,31 @@ class MultiPlayerWindow(QWidget):
         if map_section:
             map_row = next((idx for idx, entry in enumerate(self._filtered_room_maps)
                             if entry.get('section') == map_section), -1)
+            if map_row < 0:
+                host_map = next((entry for entry in self.map_list
+                                 if entry.get('section') == map_section), None)
+                if host_map is not None:
+                    self._filtered_room_maps.append(host_map)
+                    map_row = len(self._filtered_room_maps) - 1
+                    map_item = QListWidgetItem(host_map.get('name', map_section))
+                    map_item.setForeground(QColor('#888888'))
+                    self._room_map_list.addItem(map_item)
+                    logging.warning('[MultiPlayerWindow] 房主地图不符合本地模式筛选，已按 map_section 显示: %s',
+                                    map_section)
         if 0 <= map_row < self._room_map_list.count():
             self._room_map_list.blockSignals(True)
             self._room_map_list.setCurrentRow(map_row)
             self._room_map_list.blockSignals(False)
+        elif map_section:
+            self._room_map_list.blockSignals(True)
+            self._room_map_list.setCurrentRow(-1)
+            self._room_map_list.blockSignals(False)
+            logging.warning('[MultiPlayerWindow] 本地未找到房主地图: %s', map_section)
         # 手动触发地图预览更新（信号被阻断，需手动调用）
         self._update_room_map_preview(self._room_map_list.currentRow())
+        if map_section and map_row < 0:
+            self._room_map_preview_label.setText(
+                '本地未找到房主地图\n' + str(settings.get('map_name') or map_section))
 
         # 选项（阻塞信号，避免触发 _on_host_settings_changed 导致循环广播和 UI 跳动）
         options = settings.get('options', {})

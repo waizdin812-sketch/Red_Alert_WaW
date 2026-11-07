@@ -6,6 +6,13 @@
 """
 import os
 
+COUNTRY_FLAG_NAMES = {
+    '法兰西与西非': '法兰西共和国', '德意志帝国': '德意志联邦',
+    '红海酋长国': '苏维埃北非', '新月抵抗联盟': '阿拉伯联盟',
+    '巴尔干邦联国': '苏维埃巴尔干', '北海联合政府': '北欧联合政府',
+    '随机隐秘部队': '共产国际',
+}
+
 # 当前启动器自身版本。窗口标题、更新检查和日志统一使用这一处配置。
 LAUNCHER_VERSION = '1.45'
 
@@ -541,11 +548,11 @@ class PathConfig:
         self.country_mapping = {
             '美利坚合众国': {'id': 0, 'eng': 'Americans'},
             '西太平洋公约': {'id': 1, 'eng': 'Alliance'},
-            '法兰西共和国': {'id': 2, 'eng': 'French'},
-            '德意志联邦': {'id': 3, 'eng': 'Germans'},
+            '法兰西与西非': {'id': 2, 'eng': 'French'},
+            '德意志帝国': {'id': 3, 'eng': 'Germans'},
             '联合王国': {'id': 4, 'eng': 'British'},
-            '苏维埃北非': {'id': 5, 'eng': 'Africans'},
-            '阿拉伯联盟': {'id': 6, 'eng': 'Arabs'},
+            '红海酋长国': {'id': 5, 'eng': 'Africans'},
+            '新月抵抗联盟': {'id': 6, 'eng': 'Arabs'},
             '拉丁革命联盟': {'id': 7, 'eng': 'Confederation'},
             '苏维埃俄罗斯': {'id': 8, 'eng': 'Russians'},
             '尤里心灵军团': {'id': 9, 'eng': 'YuriCountry'},
@@ -555,13 +562,13 @@ class PathConfig:
             '民主阿非利加': {'id': 13, 'eng': 'Demoafrica'},
             '加拿大': {'id': 14, 'eng': 'Canadians'},
             '多瑙河联邦': {'id': 15, 'eng': 'Danube'},
-            '北欧联合政府': {'id': 16, 'eng': 'Nordiceurope'},
+            '北海联合政府': {'id': 16, 'eng': 'Nordiceurope'},
             '巴西共和国': {'id': 17, 'eng': 'Brasil'},
             '印度共和国': {'id': 18, 'eng': 'India'},
             '地中海共同体': {'id': 19, 'eng': 'Mediterranean'},
             '东欧自由阵线': {'id': 20, 'eng': 'Freeeuro'},
             '东欧革命阵线': {'id': 21, 'eng': 'Revoeuro'},
-            '苏维埃巴尔干': {'id': 22, 'eng': 'Balkan'},
+            '巴尔干邦联国': {'id': 22, 'eng': 'Balkan'},
             '苏维埃乌克兰': {'id': 23, 'eng': 'Ukraine'},
             '苏维埃阿拉什': {'id': 24, 'eng': 'Arash'},
             '苏维埃高加索': {'id': 25, 'eng': 'Caucasus'},
@@ -570,7 +577,7 @@ class PathConfig:
             '拉普拉塔同盟': {'id': 28, 'eng': 'Laplata'},
             '暹罗王国': {'id': 29, 'eng': 'Siam'},
             '奥斯曼土耳其': {'id': 30, 'eng': 'Osman'},
-            '共产国际': {'id': 31, 'eng': 'Communist'},
+            '随机隐秘部队': {'id': 31, 'eng': 'Communist'},
         }
 
     # ============================================================

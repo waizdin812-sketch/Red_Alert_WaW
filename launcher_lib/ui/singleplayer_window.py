@@ -45,6 +45,7 @@ from launcher_lib.utils.mix_resources import (
 from launcher_lib.core.background_assets import BackgroundAssets
 from launcher_lib.core.logger import log_info
 from launcher_lib.core.config import (
+    COUNTRY_FLAG_NAMES,
     MIX_UI_CHECKBOX_CHECKED_PCX,
     MIX_UI_CHECKBOX_CLEAR_PCX,
     MIX_UI_COMBO_ARROW_PCX,
@@ -958,21 +959,15 @@ class SinglePlayerWindow(QWidget):
         self._map_random_enabled = False        # 开启地图随机
         # 国家随机
         self._country_random_enabled = True     # 默认开启
-        # 阵营分组（基于 ID 范围划分：0-4,12-20 盟军；5-8,21-28 苏军；9-11 尤里）
+        # 阵营分组（基于注册 ID）
         self._country_side_map = {}
+        from launcher_lib.ui.singleplayer_settings import country_side_for_id
         for cname, cinfo in self.country_mapping.items():
             try:
                 cid = int(cinfo.get('id', -1))
             except Exception:
                 cid = -1
-            if cid <= 4 or (12 <= cid <= 20):
-                side = 'allies'
-            elif cid <= 8 or (21 <= cid <= 28):
-                side = 'soviet'
-            elif 9 <= cid <= 11:
-                side = 'yuri'
-            else:
-                side = 'other'
+            side = country_side_for_id(cid)
             if cname not in self._country_side_map:
                 self._country_side_map.setdefault(side, []).append(cname)
 
@@ -3278,7 +3273,8 @@ class SinglePlayerWindow(QWidget):
 
             for i, name in enumerate(self.country_list):
                 try:
-                    img_path = os.path.join('image', 'flag', f"{name}_large.png")
+                    asset_name = COUNTRY_FLAG_NAMES.get(name, name)
+                    img_path = os.path.join('image', 'flag', f"{asset_name}_large.png")
                     if os.path.exists(img_path):
                         # store image path in a role the delegate can read
                         model.setData(model.index(i, 0), img_path, Qt.UserRole + 1)

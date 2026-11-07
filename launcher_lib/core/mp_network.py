@@ -948,6 +948,7 @@ class RoomClient(QThread):
     kicked = pyqtSignal(str)               # 被踢出 (原因)
     ready_state_updated = pyqtSignal(str, bool)  # 其他玩家准备状态变更
     ready_prompt_received = pyqtSignal(str)      # 房主提醒客户端准备
+    network_warning_received = pyqtSignal(str)
     re_evidence_requested = pyqtSignal(dict)     # 房主请求上传指定 match 的证据
     re_evidence_upload_finished = pyqtSignal(str, bool, str)
 
@@ -1051,6 +1052,8 @@ class RoomClient(QThread):
                     self.ready_state_updated.emit(msg.get('player_id', ''), msg.get('ready', False))
                 elif msg_type == 'ready_prompt':
                     self.ready_prompt_received.emit(msg.get('message', '房主提醒您准备'))
+                elif msg_type == 'network_warning':
+                    self.network_warning_received.emit(msg.get('message', ''))
                 elif msg_type == 're_evidence_request':
                     match_id = msg.get('match_id', '')
                     if (isinstance(match_id, str) and match_id.strip() and

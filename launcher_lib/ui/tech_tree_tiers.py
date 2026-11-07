@@ -8,6 +8,9 @@ first table column, not the earlier stage at which they can be constructed.
 # In WAW TECH means barracks; BARRACKS/PROC/FACTORY mean war factories.
 GROUP_TIERS = dict(power='T1', tech='T1', barracks='T1', proc='T1',
                    factory='T1', radar='T2', unitlock='T100')
+GROUP_TIERS.update(cac01='T1', cap01='T1', cab01='T1', calr='T1',
+                   caw01='T1', cak01='T1', cam01='T1', caf01='T1',
+                   caa01='T2', cad01='T2', cat01='T3', cag01='T3', cas01='T4')
 # These units are spawned by Yuri's support mechanics rather than built through
 # a normal factory, but are still documented on the Yuri technology tree.
 SPECIAL_TECH_TREE_UNITS = {'yrtrk': 'T4', 'yc1': 'T4', 'slav': 'T3'}

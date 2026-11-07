@@ -19,8 +19,13 @@ def country_tree(rules, country):
     sides = {side for side, houses in rules.get('sides', {}).items()
              if country in tokens(houses)}
     identities = {country} | sides
+    neutral_tree = country == 'neutral'
 
     def allowed(info):
+        if neutral_tree:
+            return (str(info.get('name', '')).lower().startswith('middle east ')
+                    and ('neutral' in tokens(info.get('owner'))
+                         or tokens(info.get('prerequisite')) == ['cac01']))
         owners = set(tokens(info.get('owner')))
         required = set(tokens(info.get('requiredhouses')))
         forbidden = set(tokens(info.get('forbiddenhouses')))
