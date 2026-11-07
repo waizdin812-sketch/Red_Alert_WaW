@@ -97,11 +97,6 @@ def measure_cpu0_details(round_seconds=SCORE_WINDOW_SECONDS, cancel_event=None):
 
 def measure_cpu0_score(cancel_event=None):
     result = measure_cpu0_details(cancel_event=cancel_event)
-    logging.info('[CPU benchmark] native_v%s cpu=%s score=%s counts=%s means=%s spread=%s',
-                 result['version'], result['cpu'], result['score'],
-                 result['counts'], result['means'], result['spread'])
-    if max(result['spread']) > 0.25:
-        logging.warning('[CPU benchmark] sample spread exceeds 25%; background load may affect score')
     return int(result['score'])
 
 

@@ -3746,7 +3746,10 @@ class MultiPlayerWindow(QWidget):
 
     def _on_settings_received(self, settings):
         """收到房主的设置同步"""
-        logging.info(f'[MultiPlayerWindow] 收到房间设置同步: mode_id={settings.get("mode_id")}')
+        settings_signature = json.dumps(settings, sort_keys=True, ensure_ascii=False)
+        if settings_signature != getattr(self, '_logged_room_settings', None):
+            logging.info(f'[MultiPlayerWindow] 收到房间设置同步: mode_id={settings.get("mode_id")}')
+            self._logged_room_settings = settings_signature
         self._room_settings = settings
         # 更新本地 UI（只读模式下仅显示）
         self._apply_received_settings(settings)
@@ -3760,7 +3763,14 @@ class MultiPlayerWindow(QWidget):
                 self._current_room_maxplayers = int(snapshot['maxplayers'])
             if 'ai_slots' in snapshot:
                 self._ai_slot_configs = snapshot.get('ai_slots') or []
-        logging.info(f'[MultiPlayerWindow] 收到玩家列表: {len(players)} 人')
+        # Periodic CPU scores change without any actual room/player action.
+        player_signature = json.dumps([
+            {key: value for key, value in player.items() if key != 'cpu_score'}
+            for player in players
+        ], sort_keys=True, ensure_ascii=False)
+        if player_signature != getattr(self, '_logged_room_players', None):
+            logging.info(f'[MultiPlayerWindow] 收到玩家列表: {len(players)} 人（玩家或准备/配置状态变化）')
+            self._logged_room_players = player_signature
         self._room_players = {}
         for p in players:
             self._room_players[p['player_id']] = {
