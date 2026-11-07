@@ -370,6 +370,10 @@ class InitMixin:
         # 重新加载 mix 数据
         try:
             self._init_mix_data()
+            # A download can complete after the initial deferred worker. Keep
+            # the first post-download single-player opening from racing the
+            # MIX-derived UI sprite preparation.
+            self._prepare_multiplayer_assets()
             # 图标渲染通过 helpers 的全局上下文读取 cameo.pal。
             # 首次下载前该上下文为空，热重载后必须同步新加载的调色板，
             # 否则数据库只能在重启启动器后显示科技树图标。

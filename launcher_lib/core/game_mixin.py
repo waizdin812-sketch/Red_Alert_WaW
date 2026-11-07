@@ -690,6 +690,18 @@ class GameMixin:
             self._singleplayer_waited_for_mix = True
             QtCore.QTimer.singleShot(100, self._finish_singleplayer_open)
             return
+        # _mix_ready only covers rules/CSF parsing.  The skirmish page also
+        # needs the MIX-derived control sprites and background prepared by the
+        # deferred asset worker; constructing before them yields blank controls
+        # on the first launch after download, while a restart appears to fix it.
+        if (not getattr(self, '_multiplayer_resource_paths', None)
+                and hasattr(self, 'cameo_pal')):
+            try:
+                self._prepare_multiplayer_assets()
+            except Exception:
+                logging.exception('[SinglePlayerWindow] 单人页素材准备失败')
+                self._singleplayer_loading_label.setText('单人游戏素材加载失败，请返回后重试')
+                return
         try:
             self.get_player_id()
             self._create_singleplayer_window()
