@@ -2489,18 +2489,7 @@ if __name__ == '__main__':
         startup_intro = play_startup_intro()
         paths = PathConfig()
         window = Window(paths=paths)
-        window.setWindowOpacity(0.0)
-        show_started_at = time.perf_counter()
-        window.show()
-        window._timings['show_call'] = time.perf_counter() - show_started_at
-        app.processEvents()
-        if not getattr(window, '_first_paint_recorded', False):
-            window.repaint()
-            app.processEvents()
-        window.setWindowOpacity(1.0)
-        window.repaint()
-        app.processEvents()
-        # The painted launcher covers the artwork during the final overlap.
+        # Keep the launcher hidden until the startup artwork has faded and closed.
         startup_intro.handoff_to(window)
         shown_at = time.time()
         window._timings['total_to_show'] = time.perf_counter() - _launch_perf_start

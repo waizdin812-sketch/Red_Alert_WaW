@@ -123,16 +123,23 @@ def test_preparation_is_hidden_and_artwork_waits_for_launcher():
     assert not intro.isVisible()
 
 
-def test_launcher_is_raised_before_artwork_is_dismissed():
+def test_artwork_fades_to_black_before_launcher_is_revealed():
     app, intro = make_intro()
     assert not intro.windowFlags() & Qt.WindowStaysOnTopHint
     launcher = QWidget()
     launcher.show()
     app.processEvents()
     intro.handoff_to(launcher)
-    assert launcher.isVisible()
+    assert not launcher.isVisible()
     assert intro.isVisible()
-    QTest.qWait(250)
+    QTest.qWait(400)
+    assert intro.isVisible()
+    assert not launcher.isVisible()
+    assert 0 < intro._artwork_opacity.opacity() < 1
+    QTest.qWait(450)
+    assert intro._artwork_opacity.opacity() == 0
+    assert not launcher.isVisible()
+    QTest.qWait(150)
     assert launcher.isVisible()
     assert not intro.isVisible()
     launcher.close()

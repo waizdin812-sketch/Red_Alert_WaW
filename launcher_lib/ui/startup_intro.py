@@ -3,9 +3,9 @@ import logging
 import os
 from pathlib import Path
 
-from PyQt5.QtCore import Qt, QThread, QTimer, QEvent, QEventLoop, pyqtSignal
+from PyQt5.QtCore import Qt, QThread, QTimer, QEvent, QEventLoop, pyqtSignal, QPropertyAnimation, QEasingCurve
 from PyQt5.QtGui import QImage, QPixmap, QPainter, QFont, QColor
-from PyQt5.QtWidgets import QDialog, QLabel, QStackedLayout, QApplication
+from PyQt5.QtWidgets import QDialog, QLabel, QStackedLayout, QApplication, QGraphicsOpacityEffect
 
 
 def prepare_assets(asset_dir=None):
@@ -38,8 +38,6 @@ def _startup_credits():
 
 def _paint_credits(pixmap):
     lines = [line.strip() for line in _startup_credits() if line.strip()]
-    if not lines:
-        return
     painter = QPainter(pixmap)
     try:
         painter.setRenderHint(QPainter.TextAntialiasing, True)
@@ -47,6 +45,10 @@ def _paint_credits(pixmap):
         font = QFont('Microsoft YaHei', max(10, round(pixmap.height() / 55)))
         font.setBold(True)
         painter.setFont(font)
+        margin = max(10, round(pixmap.height() / 40))
+        painter.drawText(margin, margin, pixmap.width() - margin * 2,
+                         max(24, round(pixmap.height() / 25)),
+                         Qt.AlignLeft | Qt.AlignTop, '载入中...')
         line_height = max(18, round(pixmap.height() / 30))
         first_y = pixmap.height() - line_height * len(lines) - 8
         for index, line in enumerate(lines):
@@ -90,6 +92,15 @@ class StartupIntro(QDialog):
         self.frame_timer.timeout.connect(self._next_frame)
         self.label = QLabel(self)
         self.label.setAlignment(Qt.AlignCenter)
+        self._artwork_opacity = QGraphicsOpacityEffect(self.label)
+        self._artwork_opacity.setOpacity(1.0)
+        self.label.setGraphicsEffect(self._artwork_opacity)
+        self._fade_animation = QPropertyAnimation(self._artwork_opacity, b'opacity', self)
+        self._fade_animation.setDuration(800)
+        self._fade_animation.setStartValue(1.0)
+        self._fade_animation.setEndValue(0.0)
+        self._fade_animation.setEasingCurve(QEasingCurve.InOutQuad)
+        self._fade_animation.finished.connect(self._finish_handoff)
         self.stack = QStackedLayout(self)
         self.stack.setContentsMargins(0, 0, 0, 0)
         self.stack.addWidget(self.label)
@@ -201,11 +212,24 @@ class StartupIntro(QDialog):
         self.dismiss()
 
     def handoff_to(self, window):
-        """Put the painted launcher in front before retiring the artwork."""
-        window.raise_()
-        window.activateWindow()
-        self.lower()
-        QTimer.singleShot(150, self.dismiss)
+        """Fade the artwork to solid black before revealing the ready launcher."""
+        if self.phase in ('fading', 'done'):
+            return
+        self._handoff_window = window
+        window.hide()
+        self.phase = 'fading'
+        self.raise_()
+        self._fade_animation.start()
+
+    def _finish_handoff(self):
+        # Keep one fully black frame visible before retiring the intro.
+        QTimer.singleShot(80, self._reveal_launcher)
+
+    def _reveal_launcher(self):
+        self.dismiss()
+        self._handoff_window.show()
+        self._handoff_window.raise_()
+        self._handoff_window.activateWindow()
 
     def dismiss(self):
         self.hold_for_launcher = False
