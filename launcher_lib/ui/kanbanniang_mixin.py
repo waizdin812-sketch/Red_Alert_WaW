@@ -1084,9 +1084,9 @@ class KanbanniangMixin:
 
         layout_create.addWidget(QLabel('您的昵称：'))
         nickname_input = QLineEdit()
-        nickname_input.setPlaceholderText('请输入昵称（英文字母+数字+下划线+中划线，1~16位）')
+        nickname_input.setPlaceholderText('请输入昵称（中文按2字符计算，总长度不超过16）')
         layout_create.addWidget(nickname_input)
-        nickname_hint = QLabel('⚠️ 昵称只能包含英文字母、数字和下划线，注册后暂不可修改')
+        nickname_hint = QLabel('⚠️ 昵称只能包含中英文、数字、下划线和中划线，中文按2字符计算，总长度不超过16')
         nickname_hint.setObjectName('hint')
         nickname_hint.setWordWrap(True)
         layout_create.addWidget(nickname_hint)
@@ -1352,9 +1352,11 @@ class KanbanniangMixin:
                 return
             import re as _re2
             nickname = nickname_input.text().strip()
-            if not _re2.match(r'^[A-Za-z0-9_-]{1,16}$', nickname):
+            if (not _re2.fullmatch(r'[\u4e00-\u9fffA-Za-z0-9_-]+', nickname)
+                    or sum(2 if '\u4e00' <= char <= '\u9fff' else 1
+                           for char in nickname) > 16):
                 result_label.setStyleSheet('color: #ff8888;')
-                result_label.setText('❌ 昵称格式不正确，只能包含英文字母、数字、下划线和中划线（1~16位）')
+                result_label.setText('❌ 昵称格式不正确，只能包含中英文、数字、下划线和中划线，中文按2字符计算，总长度不超过16')
                 return
 
             # 邮箱验证码校验

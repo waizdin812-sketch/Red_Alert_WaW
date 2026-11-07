@@ -878,7 +878,10 @@ class RoomServer(QThread):
         if not isinstance(player_id, str) or not re.fullmatch(r'client_[0-9a-f]{32}', player_id):
             return '玩家身份无效'
         name = message.get('player_name', '')
-        if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,16}', name):
+        if (not isinstance(name, str)
+                or not re.fullmatch(r'[\u4e00-\u9fffA-Za-z0-9_-]+', name)
+                or sum(2 if '\u4e00' <= char <= '\u9fff' else 1
+                       for char in name) > 16):
             return '玩家昵称无效，请先设置有效昵称'
         return None
 

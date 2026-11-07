@@ -1015,9 +1015,11 @@ class GameMixin:
             text = self.ui.pushButton_8.text()
             if text == '连接':
                 display_name = (self.user_config.get('display_name', '') or '').strip()
-                if not re.fullmatch(r'[A-Za-z0-9_-]{1,16}', display_name):
+                if (not re.fullmatch(r'[\u4e00-\u9fffA-Za-z0-9_-]+', display_name)
+                        or sum(2 if '\u4e00' <= char <= '\u9fff' else 1
+                               for char in display_name) > 16):
                     dialog = QtWidgets.QDialog(self)
-                    dialog.setWindowTitle('\u9996\u6b21\u8054\u673a\u8bbe\u7f6e')
+                    dialog.setWindowTitle('设置您的用户名和头像')
                     dialog.setModal(True)
                     dialog.setMinimumWidth(380)
                     form = QtWidgets.QVBoxLayout(dialog)
@@ -1067,7 +1069,7 @@ class GameMixin:
                     name_edit = QtWidgets.QLineEdit()
                     name_edit.setText(display_name)
                     name_edit.setMaxLength(16)
-                    name_edit.setPlaceholderText('\u8bf7\u8f93\u5165\u8054\u673a\u6635\u79f0\uff081-16\u4f4d\u82f1\u6587\u3001\u6570\u5b57\u3001\u4e0b\u5212\u7ebf\u7b49\uff09')
+                    name_edit.setPlaceholderText('请输入联机昵称（中文按2字符计算，总长度不超过16）')
                     avatar_row.addWidget(name_edit, 1)
                     form.addLayout(avatar_row)
                     avatar_actions = QtWidgets.QHBoxLayout()
@@ -1112,9 +1114,11 @@ class GameMixin:
                     display_name = name_edit.text().strip()
                     if not display_name:
                         return
-                    if not re.fullmatch(r'[A-Za-z0-9_-]{1,16}', display_name):
+                    if (not re.fullmatch(r'[\u4e00-\u9fffA-Za-z0-9_-]+', display_name)
+                            or sum(2 if '\u4e00' <= char <= '\u9fff' else 1
+                                   for char in display_name) > 16):
                         QMessageBox.warning(self, '\u6635\u79f0\u683c\u5f0f\u9519\u8bef',
-                                            '\u6635\u79f0\u53ea\u80fd\u5305\u542b\u82f1\u6587\u5b57\u6bcd\u3001\u6570\u5b57\u3001\u4e0b\u5212\u7ebf\u548c\u4e2d\u5212\u7ebf\uff0c\u957f\u5ea6\u4e3a 1-16 \u4f4d\u3002')
+                                            '昵称只能包含中英文、数字、下划线和中划线，中文按2字符计算，总长度不超过16。')
                         return
                     self.user_config.set('display_name', display_name)
                     if selected_avatar['data'] is not None:
