@@ -6831,6 +6831,29 @@ class MultiPlayerWindow(QWidget):
                 self._add_chat_system_msg("未检测到游戏进程，请检查启动日志。")
             self._on_game_process_ended()
 
+    def _reset_start_positions_after_match(self):
+        """Reset the authoritative room snapshot before reopening room controls."""
+        if not self._is_host:
+            return
+        for info in self._room_players.values():
+            info['config'] = dict(info.get('config', {}), position='随机')
+        # Reset only human rows. AI positions remain as configured for the last
+        # match and continue to come from _ai_slot_configs.
+        for row_index, row in enumerate(self._slot_rows):
+            assigned = (self._slot_assignments[row_index]
+                        if row_index < len(self._slot_assignments) else None)
+            if assigned is None or assigned not in self._room_players:
+                continue
+            combo = row['position']
+            blocked = combo.blockSignals(True)
+            try:
+                combo.setCurrentIndex(0)
+            finally:
+                combo.blockSignals(blocked)
+        self._refresh_player_grid()
+        # player_list includes both human configs and the complete AI snapshot.
+        self._broadcast_player_list()
+
     def _on_game_process_ended(self):
         """游戏进程结束后的处理"""
         logging.info('[MultiPlayerWindow] gamemd.exe 进程已结束，游戏结束')
@@ -6862,10 +6885,11 @@ class MultiPlayerWindow(QWidget):
                 logging.exception('[MP][DIAGNOSTIC] final snapshot failed')
         self._set_game_ui_locked(False)
         # A match ending must not tear down the persistent room connection.
-        # The host resets readiness; existing players and slot settings survive.
+        # Keep players and settings, but release last match's starting positions.
         if not self._is_in_room:
             return
         if self._is_host:
+            self._reset_start_positions_after_match()
             # 房主：将房间状态改回「等待中」，重新广播
             self._room_game_status = 'waiting'
             if self._room_server:
