@@ -51,7 +51,9 @@ TCP_ROOM_PORT = 19851       # 房间内 TCP 通信端口
 BROADCAST_INTERVAL = 1.0    # 广播间隔（秒）
 HEARTBEAT_INTERVAL = 3.0    # 心跳间隔（秒）
 HEARTBEAT_TIMEOUT = 10.0    # 心跳超时（秒）
-MAX_MSG_SIZE = 65536        # 最大消息大小
+# A custom YRM map is carried in the preparation message as base64.  Maps are
+# commonly larger than the old 64 KiB control-message limit.
+MAX_MSG_SIZE = 16 * 1024 * 1024
 MAX_RE_EVIDENCE_BYTES = 256 * 1024 * 1024
 RE_EVIDENCE_CHUNK_BYTES = 32 * 1024
 RE_EVIDENCE_TERMINAL_STATUSES = frozenset({
@@ -929,6 +931,7 @@ class RoomClient(QThread):
     # snapshot dict containing players plus authoritative room slot settings.
     player_list_updated = pyqtSignal(object) # 收到玩家列表更新
     game_preparing = pyqtSignal(str, str, dict)
+    game_countdown = pyqtSignal(str, float)
     game_launching = pyqtSignal(str)
     game_cancelled = pyqtSignal(str, str)
     room_waiting = pyqtSignal()
@@ -1024,6 +1027,8 @@ class RoomClient(QThread):
                     self._dispatch_message(msg)
                 elif msg_type == 'game_launch':
                     self._dispatch_message(msg)
+                elif msg_type == 'game_countdown':
+                    self._dispatch_message(msg)
                 elif msg_type == 'game_cancel':
                     self._dispatch_message(msg)
                 elif msg_type == 'room_waiting':
@@ -1078,6 +1083,8 @@ class RoomClient(QThread):
             game_id = msg.get('game_id', '')
             if game_id:
                 self.game_launching.emit(game_id)
+        elif msg_type == 'game_countdown':
+            self.game_countdown.emit(msg.get('game_id', ''), msg.get('start_at', 0))
         elif msg_type == 'game_cancel':
             game_id = msg.get('game_id', '')
             if game_id:

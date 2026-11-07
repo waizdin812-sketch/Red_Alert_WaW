@@ -243,7 +243,7 @@ class UserConfig:
         self._migrate_single_value(p.force_window_lst, 'force_windowed', int, 0)
 
         # ---- multicpu.lst ----
-        self._migrate_single_value(p.multicpu_lst, 'multicpu', int, 0)
+        self._migrate_single_value(p.multicpu_lst, 'multicpu', int, 1)
 
         # ---- page.lst ----
         self._migrate_single_value(p.page_lst, 'page_path', str, '')
