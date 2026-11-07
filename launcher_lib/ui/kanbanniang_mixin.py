@@ -182,22 +182,18 @@ class KanbanniangMixin:
 
     def kanbanniang_wheel(self, event):
         delta = event.angleDelta().y()
-
-        kbn_original_height = self.kbn_height
-        if delta > 0:
-            self.kbn_height += 50
-        else:
-            self.kbn_height -= 50
-
-        # ✅ 先限制范围
-        self.kbn_height = max(200, min(1200, self.kbn_height))
-
-        # ✅ 等比例计算宽度
-        scale = self.kbn_height / kbn_original_height
-        self.kbn_width = int(self.kbn_width * scale)
-
-        # ✅ 更新位置（保持脚不动）
-        self.kbny = self.available_height - self.kbn_height
+        if not delta:
+            return
+        cw, ch = self._get_container_size()
+        aspect = self.kbn_width / max(1, self.kbn_height)
+        bottom = self.kbny + self.kbn_height
+        # Use the active container, not desktop coordinates for a child widget.
+        max_height = max(1, min(1200, ch, int(cw / max(aspect, 0.001))))
+        min_height = min(200, max_height)
+        self.kbn_height = max(min_height, min(max_height, self.kbn_height + (50 if delta > 0 else -50)))
+        self.kbn_width = max(1, min(cw, int(self.kbn_height * aspect)))
+        self.kbnx = int(max(0, min(self.kbnx, cw - self.kbn_width)))
+        self.kbny = int(max(0, min(bottom - self.kbn_height, ch - self.kbn_height)))
 
         # ✅ 一次性更新 geometry
         self.kbn_label.setGeometry(self.kbnx, self.kbny, self.kbn_width, self.kbn_height)
@@ -257,10 +253,9 @@ class KanbanniangMixin:
                 delta_x = x - self.mouse_start_x
                 delta_y = y - self.mouse_start_y
                 # 看板娘位置偏移
-                if not (self.kbnx + delta_x < 0 or self.kbnx + delta_x + self.kbn_width > self.size().width()):
-                    self.kbnx += delta_x
-                if not (self.kbny + delta_y < 0 or self.kbny + delta_y + self.kbn_height > self.size().height()):
-                    self.kbny += delta_y
+                cw, ch = self._get_container_size()
+                self.kbnx = int(max(0, min(self.kbnx + delta_x, max(0, cw - self.kbn_width))))
+                self.kbny = int(max(0, min(self.kbny + delta_y, max(0, ch - self.kbn_height))))
                 # 拖动时更新气泡位置
                 if self.kbn_bubble.isVisibleBubble():
                     cw, ch = self._get_container_size()
