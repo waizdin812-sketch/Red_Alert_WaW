@@ -560,6 +560,7 @@ f"    background-color: {color};\n"
 
         # ---- 同步指挥中心按钮样式（跟随 pushButton_singleplayer 主题）----
         self._sync_commander_button_styles()
+        self._sync_re_diagnosis_button_style()
 
         self.sound_name = self.paths.sound_file(self.ui_state)
         con = QtMultimedia.QMediaContent(QUrl.fromLocalFile(self.sound_name))

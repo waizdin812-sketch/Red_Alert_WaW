@@ -60,6 +60,44 @@ def test_running_game_is_never_launched_again(monkeypatch, tmp_path):
     popen.assert_not_called()
 
 
+def test_launch_forwards_explicit_capture_environment(monkeypatch,tmp_path):
+    @contextlib.contextmanager
+    def guard(path):
+        yield
+    process=Mock(pid=77)
+    process.wait.return_value=0
+    popen=Mock(return_value=process)
+    monkeypatch.setattr(launch,'patch_lock',guard)
+    monkeypatch.setattr(launch,'is_game_process_running',lambda **kw:False)
+    monkeypatch.setattr(launch.subprocess,'Popen',popen)
+    launch.launch_syringe(str(tmp_path),'command',env={'WAW_RE_GATE_TOKEN':'token'})
+    assert popen.call_args.kwargs['env']=={'WAW_RE_GATE_TOKEN':'token'}
+
+
+def test_capture_gate_setup_and_failed_cleanup_run_inside_launch_guard(monkeypatch,tmp_path):
+    active=[]
+    @contextlib.contextmanager
+    def guard(path):
+        active.append('locked')
+        try: yield
+        finally: active.clear()
+    monkeypatch.setattr(launch,'patch_lock',guard)
+    monkeypatch.setattr(launch,'is_game_process_running',lambda **kw:False)
+    def fail(*args,**kwargs):
+        assert active==['locked','prepared']
+        raise OSError('syringe failed')
+    monkeypatch.setattr(launch.subprocess,'Popen',fail)
+    def prepare():
+        assert active==['locked']
+        active.append('prepared')
+    def cleanup():
+        assert active==['locked','prepared']
+        active.append('cleaned')
+    with pytest.raises(OSError,match='syringe failed'):
+        launch.launch_syringe(str(tmp_path),'command',before_spawn=prepare,launch_failed=cleanup)
+    assert active==[]
+
+
 def test_reentrant_click_is_ignored_and_button_restored(monkeypatch, tmp_path):
     monkeypatch.setattr(launch, 'is_game_process_running', lambda **kw: False)
     calls = []

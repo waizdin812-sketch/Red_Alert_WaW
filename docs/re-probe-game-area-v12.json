@@ -1,0 +1,30 @@
+{
+  "source": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW",
+  "clone": "D:\\wenjian\\moxing\\qt5\\waw-re-validation-20261027-gated3",
+  "reused": true,
+  "exe_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "capture_directory": "D:\\wenjian\\moxing\\qt5\\waw-re-validation-20261027-gated3\\capture-77de79ab86b2",
+  "damage_enabled": true,
+  "status": "failed",
+  "mode": "owned-local-single-player-syringe-initialization-gate",
+  "limitations": [
+    "Gate waits at 0x52BA60 for at most 30 seconds; earlier process startup and unrelated paths are not captured.",
+    "Single client only, no multiplayer or root-cause validation.",
+    "Windowed GDI and muted cloned settings differ from user presentation settings."
+  ],
+  "gate_dll_sha256": "43ea063a57ed8d0e8666fb579fe43c40f7c18412f936e70a44d43523748ebb95",
+  "game_pid": 11552,
+  "error": "Initialization gate release was not acknowledged; expired=False",
+  "cleanup": {
+    "remaining_owned_pids": [],
+    "errors": []
+  },
+  "artifacts_directory": "D:\\wenjian\\moxing\\qt5\\waw-re-validation-20261027-gated3",
+  "artifact_hashes": {
+    "syringe.log": "d419c25019b7962b5fc0c1ac4fe18ee0ea21558a61bd30fd49ee70af7531309d",
+    "DEBUG.txt": "a9f408c6218d927f276c84fc83b4bbb0256156e91af7d792332fb733d00178d4",
+    "spawn.ini": "9d678e73b3049a3a0db1614e2d67e2f0d870cc691ce55a231d5d1dce52b3016d",
+    "spawnmap.ini": "2ad8d53d31ce59cd997257253e9990bb573f9cd8b92a573f8b3f52f94a64f945"
+  },
+  "injector_exceptions": []
+}

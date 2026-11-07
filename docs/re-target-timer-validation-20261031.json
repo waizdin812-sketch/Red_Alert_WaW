@@ -1,0 +1,128 @@
+{
+  "capture": "5705cefa574c",
+  "clients": [
+    {
+      "client": 0,
+      "pairs": [
+        {
+          "before_seq": 32872,
+          "after_seq": 32873,
+          "start": 0,
+          "duration": 0,
+          "clock": 72,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "before_seq": 32886,
+          "after_seq": 32887,
+          "start": 0,
+          "duration": 0,
+          "clock": 72,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "before_seq": 32900,
+          "after_seq": 32901,
+          "start": 0,
+          "duration": 0,
+          "clock": 72,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "before_seq": 32914,
+          "after_seq": 32915,
+          "start": 0,
+          "duration": 0,
+          "clock": 72,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "before_seq": 32928,
+          "after_seq": 32929,
+          "start": 0,
+          "duration": 0,
+          "clock": 72,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "before_seq": 32942,
+          "after_seq": 32943,
+          "start": 0,
+          "duration": 0,
+          "clock": 72,
+          "expected": 0,
+          "actual": 0
+        }
+      ],
+      "issues": [],
+      "root_cause_confirmed": false
+    },
+    {
+      "client": 1,
+      "pairs": [
+        {
+          "before_seq": 32865,
+          "after_seq": 32866,
+          "start": 0,
+          "duration": 0,
+          "clock": 72,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "before_seq": 32879,
+          "after_seq": 32880,
+          "start": 0,
+          "duration": 0,
+          "clock": 72,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "before_seq": 32893,
+          "after_seq": 32894,
+          "start": 0,
+          "duration": 0,
+          "clock": 72,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "before_seq": 32907,
+          "after_seq": 32908,
+          "start": 0,
+          "duration": 0,
+          "clock": 72,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "before_seq": 32921,
+          "after_seq": 32922,
+          "start": 0,
+          "duration": 0,
+          "clock": 72,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "before_seq": 32935,
+          "after_seq": 32936,
+          "start": 0,
+          "duration": 0,
+          "clock": 72,
+          "expected": 0,
+          "actual": 0
+        }
+      ],
+      "issues": [],
+      "root_cause_confirmed": false
+    }
+  ],
+  "root_cause_confirmed": false
+}

@@ -12,7 +12,7 @@ _lock = threading.Lock()
 _active = {}
 
 
-def launch_syringe(root, command):
+def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=None):
     root = os.path.normcase(os.path.abspath(root))
     with _lock:
         previous = _active.get(root)
@@ -25,8 +25,18 @@ def launch_syringe(root, command):
         try:
             if is_game_process_running(game_root=root):
                 raise RuntimeError('当前目录的游戏已经运行。')
-            process = subprocess.Popen(command, cwd=root, shell=True, close_fds=False)
+            if before_spawn is not None:
+                before_spawn()
+            kwargs = dict(cwd=root, shell=True, close_fds=False)
+            if env is not None:
+                kwargs['env'] = env
+            process = subprocess.Popen(command, **kwargs)
         except BaseException:
+            if launch_failed is not None:
+                try:
+                    launch_failed()
+                except Exception:
+                    logging.exception('[GameLaunch] failed launch cleanup root=%s', root)
             guard.__exit__(None, None, None)
             raise
         _active[root] = process

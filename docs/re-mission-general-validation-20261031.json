@@ -1,0 +1,2284 @@
+{
+  "clients": [
+    {
+      "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\capture-8206e2cafdac",
+      "load_issues": [],
+      "client": "client0",
+      "observed_calls": 24,
+      "evidence_present": true,
+      "issues": [],
+      "calls": [
+        {
+          "name": "convert",
+          "event_seq": 32864,
+          "before_seq": 32865,
+          "after_seq": 32866,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0xdf0e0"
+          },
+          "receiver": {
+            "pointer": "0x18315090",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": null,
+          "argument_raw": 11026140,
+          "returned_object": {
+            "pointer": "0x18315090",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "converted_mission": 1,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "queue",
+          "event_seq": 32864,
+          "before_seq": 32867,
+          "after_seq": 32868,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x1b35e0"
+          },
+          "receiver": {
+            "pointer": "0x18315090",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": {
+            "mission": 1,
+            "force": 0
+          },
+          "argument_raw": 1,
+          "returned_object": {
+            "pointer": "0x18315090",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "target",
+          "event_seq": 32864,
+          "before_seq": 32869,
+          "after_seq": 32872,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x2fcdb0"
+          },
+          "receiver": {
+            "pointer": "0x18315090",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "argument_raw": 384155192,
+          "returned_object": {
+            "pointer": "0x18315090",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "ordinary_target_store": {
+            "old": {
+              "candidate_id": null,
+              "is_null": true
+            },
+            "proposed": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "actual": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final_changed_after_store": false
+          },
+          "store_coverage": "confirmed-ordinary-store",
+          "store_sequences": [
+            32870,
+            32871
+          ]
+        },
+        {
+          "name": "destination",
+          "event_seq": 32864,
+          "before_seq": 32873,
+          "after_seq": 32874,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x341970"
+          },
+          "receiver": {
+            "pointer": "0x18315090",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x0",
+            "candidate_id": null,
+            "force": 1
+          },
+          "argument_raw": 0,
+          "returned_object": {
+            "pointer": "0x18315090",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "convert",
+          "event_seq": 32876,
+          "before_seq": 32877,
+          "after_seq": 32878,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0xdf0e0"
+          },
+          "receiver": {
+            "pointer": "0x18331e90",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": null,
+          "argument_raw": 11026251,
+          "returned_object": {
+            "pointer": "0x18331e90",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "converted_mission": 1,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "queue",
+          "event_seq": 32876,
+          "before_seq": 32879,
+          "after_seq": 32880,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x1b35e0"
+          },
+          "receiver": {
+            "pointer": "0x18331e90",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": {
+            "mission": 1,
+            "force": 0
+          },
+          "argument_raw": 1,
+          "returned_object": {
+            "pointer": "0x18331e90",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "target",
+          "event_seq": 32876,
+          "before_seq": 32881,
+          "after_seq": 32884,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x2fcdb0"
+          },
+          "receiver": {
+            "pointer": "0x18331e90",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "argument_raw": 384155192,
+          "returned_object": {
+            "pointer": "0x18331e90",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "ordinary_target_store": {
+            "old": {
+              "candidate_id": null,
+              "is_null": true
+            },
+            "proposed": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "actual": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final_changed_after_store": false
+          },
+          "store_coverage": "confirmed-ordinary-store",
+          "store_sequences": [
+            32882,
+            32883
+          ]
+        },
+        {
+          "name": "destination",
+          "event_seq": 32876,
+          "before_seq": 32885,
+          "after_seq": 32886,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x341970"
+          },
+          "receiver": {
+            "pointer": "0x18331e90",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x0",
+            "candidate_id": null,
+            "force": 1
+          },
+          "argument_raw": 0,
+          "returned_object": {
+            "pointer": "0x18331e90",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "convert",
+          "event_seq": 32888,
+          "before_seq": 32889,
+          "after_seq": 32890,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0xdf0e0"
+          },
+          "receiver": {
+            "pointer": "0x185b3358",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": null,
+          "argument_raw": 11026362,
+          "returned_object": {
+            "pointer": "0x185b3358",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "converted_mission": 1,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "queue",
+          "event_seq": 32888,
+          "before_seq": 32891,
+          "after_seq": 32892,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x1b35e0"
+          },
+          "receiver": {
+            "pointer": "0x185b3358",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": {
+            "mission": 1,
+            "force": 0
+          },
+          "argument_raw": 1,
+          "returned_object": {
+            "pointer": "0x185b3358",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "target",
+          "event_seq": 32888,
+          "before_seq": 32893,
+          "after_seq": 32896,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x2fcdb0"
+          },
+          "receiver": {
+            "pointer": "0x185b3358",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "argument_raw": 384155192,
+          "returned_object": {
+            "pointer": "0x185b3358",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "ordinary_target_store": {
+            "old": {
+              "candidate_id": null,
+              "is_null": true
+            },
+            "proposed": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "actual": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final_changed_after_store": false
+          },
+          "store_coverage": "confirmed-ordinary-store",
+          "store_sequences": [
+            32894,
+            32895
+          ]
+        },
+        {
+          "name": "destination",
+          "event_seq": 32888,
+          "before_seq": 32897,
+          "after_seq": 32898,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x341970"
+          },
+          "receiver": {
+            "pointer": "0x185b3358",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x0",
+            "candidate_id": null,
+            "force": 1
+          },
+          "argument_raw": 0,
+          "returned_object": {
+            "pointer": "0x185b3358",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "convert",
+          "event_seq": 32900,
+          "before_seq": 32901,
+          "after_seq": 32902,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0xdf0e0"
+          },
+          "receiver": {
+            "pointer": "0x185b3c50",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": null,
+          "argument_raw": 11026473,
+          "returned_object": {
+            "pointer": "0x185b3c50",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "converted_mission": 1,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "queue",
+          "event_seq": 32900,
+          "before_seq": 32903,
+          "after_seq": 32904,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x1b35e0"
+          },
+          "receiver": {
+            "pointer": "0x185b3c50",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": {
+            "mission": 1,
+            "force": 0
+          },
+          "argument_raw": 1,
+          "returned_object": {
+            "pointer": "0x185b3c50",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "target",
+          "event_seq": 32900,
+          "before_seq": 32905,
+          "after_seq": 32908,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x2fcdb0"
+          },
+          "receiver": {
+            "pointer": "0x185b3c50",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "argument_raw": 384155192,
+          "returned_object": {
+            "pointer": "0x185b3c50",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "ordinary_target_store": {
+            "old": {
+              "candidate_id": null,
+              "is_null": true
+            },
+            "proposed": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "actual": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final_changed_after_store": false
+          },
+          "store_coverage": "confirmed-ordinary-store",
+          "store_sequences": [
+            32906,
+            32907
+          ]
+        },
+        {
+          "name": "destination",
+          "event_seq": 32900,
+          "before_seq": 32909,
+          "after_seq": 32910,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x341970"
+          },
+          "receiver": {
+            "pointer": "0x185b3c50",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x0",
+            "candidate_id": null,
+            "force": 1
+          },
+          "argument_raw": 0,
+          "returned_object": {
+            "pointer": "0x185b3c50",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "convert",
+          "event_seq": 32912,
+          "before_seq": 32913,
+          "after_seq": 32914,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0xdf0e0"
+          },
+          "receiver": {
+            "pointer": "0x185b4548",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": null,
+          "argument_raw": 11026584,
+          "returned_object": {
+            "pointer": "0x185b4548",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "converted_mission": 1,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "queue",
+          "event_seq": 32912,
+          "before_seq": 32915,
+          "after_seq": 32916,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x1b35e0"
+          },
+          "receiver": {
+            "pointer": "0x185b4548",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": {
+            "mission": 1,
+            "force": 0
+          },
+          "argument_raw": 1,
+          "returned_object": {
+            "pointer": "0x185b4548",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "target",
+          "event_seq": 32912,
+          "before_seq": 32917,
+          "after_seq": 32920,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x2fcdb0"
+          },
+          "receiver": {
+            "pointer": "0x185b4548",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "argument_raw": 384155192,
+          "returned_object": {
+            "pointer": "0x185b4548",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "ordinary_target_store": {
+            "old": {
+              "candidate_id": null,
+              "is_null": true
+            },
+            "proposed": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "actual": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final_changed_after_store": false
+          },
+          "store_coverage": "confirmed-ordinary-store",
+          "store_sequences": [
+            32918,
+            32919
+          ]
+        },
+        {
+          "name": "destination",
+          "event_seq": 32912,
+          "before_seq": 32921,
+          "after_seq": 32922,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x341970"
+          },
+          "receiver": {
+            "pointer": "0x185b4548",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x0",
+            "candidate_id": null,
+            "force": 1
+          },
+          "argument_raw": 0,
+          "returned_object": {
+            "pointer": "0x185b4548",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "convert",
+          "event_seq": 32924,
+          "before_seq": 32925,
+          "after_seq": 32926,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0xdf0e0"
+          },
+          "receiver": {
+            "pointer": "0x185b4e40",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": null,
+          "argument_raw": 11026695,
+          "returned_object": {
+            "pointer": "0x185b4e40",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "converted_mission": 1,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "queue",
+          "event_seq": 32924,
+          "before_seq": 32927,
+          "after_seq": 32928,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x1b35e0"
+          },
+          "receiver": {
+            "pointer": "0x185b4e40",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": {
+            "mission": 1,
+            "force": 0
+          },
+          "argument_raw": 1,
+          "returned_object": {
+            "pointer": "0x185b4e40",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "target",
+          "event_seq": 32924,
+          "before_seq": 32929,
+          "after_seq": 32932,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x2fcdb0"
+          },
+          "receiver": {
+            "pointer": "0x185b4e40",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "argument_raw": 384155192,
+          "returned_object": {
+            "pointer": "0x185b4e40",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "ordinary_target_store": {
+            "old": {
+              "candidate_id": null,
+              "is_null": true
+            },
+            "proposed": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "actual": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final_changed_after_store": false
+          },
+          "store_coverage": "confirmed-ordinary-store",
+          "store_sequences": [
+            32930,
+            32931
+          ]
+        },
+        {
+          "name": "destination",
+          "event_seq": 32924,
+          "before_seq": 32933,
+          "after_seq": 32934,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x341970"
+          },
+          "receiver": {
+            "pointer": "0x185b4e40",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x0",
+            "candidate_id": null,
+            "force": 1
+          },
+          "argument_raw": 0,
+          "returned_object": {
+            "pointer": "0x185b4e40",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        }
+      ],
+      "root_cause_confirmed": false,
+      "limitations": [
+        "Recorded call subsets only; missing ordinary stores do not prove a different branch.",
+        "Pointers and sequence numbers are local; candidate IDs lack lifetime/generation proof.",
+        "Final target changes do not identify the unobserved intervening writer.",
+        "No causal attribution from this local summary alone."
+      ]
+    },
+    {
+      "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\capture-8206e2cafdac",
+      "load_issues": [],
+      "client": "client1",
+      "observed_calls": 24,
+      "evidence_present": true,
+      "issues": [],
+      "calls": [
+        {
+          "name": "convert",
+          "event_seq": 32857,
+          "before_seq": 32858,
+          "after_seq": 32859,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0xdf0e0"
+          },
+          "receiver": {
+            "pointer": "0x1834c868",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": null,
+          "argument_raw": 11026140,
+          "returned_object": {
+            "pointer": "0x1834c868",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "converted_mission": 1,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "queue",
+          "event_seq": 32857,
+          "before_seq": 32860,
+          "after_seq": 32861,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x1b35e0"
+          },
+          "receiver": {
+            "pointer": "0x1834c868",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": {
+            "mission": 1,
+            "force": 0
+          },
+          "argument_raw": 1,
+          "returned_object": {
+            "pointer": "0x1834c868",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "target",
+          "event_seq": 32857,
+          "before_seq": 32862,
+          "after_seq": 32865,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x2fcdb0"
+          },
+          "receiver": {
+            "pointer": "0x1834c868",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "argument_raw": 384155192,
+          "returned_object": {
+            "pointer": "0x1834c868",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "ordinary_target_store": {
+            "old": {
+              "candidate_id": null,
+              "is_null": true
+            },
+            "proposed": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "actual": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final_changed_after_store": false
+          },
+          "store_coverage": "confirmed-ordinary-store",
+          "store_sequences": [
+            32863,
+            32864
+          ]
+        },
+        {
+          "name": "destination",
+          "event_seq": 32857,
+          "before_seq": 32866,
+          "after_seq": 32867,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x341970"
+          },
+          "receiver": {
+            "pointer": "0x1834c868",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x0",
+            "candidate_id": null,
+            "force": 1
+          },
+          "argument_raw": 0,
+          "returned_object": {
+            "pointer": "0x1834c868",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "convert",
+          "event_seq": 32869,
+          "before_seq": 32870,
+          "after_seq": 32871,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0xdf0e0"
+          },
+          "receiver": {
+            "pointer": "0x18602358",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": null,
+          "argument_raw": 11026251,
+          "returned_object": {
+            "pointer": "0x18602358",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "converted_mission": 1,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "queue",
+          "event_seq": 32869,
+          "before_seq": 32872,
+          "after_seq": 32873,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x1b35e0"
+          },
+          "receiver": {
+            "pointer": "0x18602358",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": {
+            "mission": 1,
+            "force": 0
+          },
+          "argument_raw": 1,
+          "returned_object": {
+            "pointer": "0x18602358",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "target",
+          "event_seq": 32869,
+          "before_seq": 32874,
+          "after_seq": 32877,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x2fcdb0"
+          },
+          "receiver": {
+            "pointer": "0x18602358",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "argument_raw": 384155192,
+          "returned_object": {
+            "pointer": "0x18602358",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "ordinary_target_store": {
+            "old": {
+              "candidate_id": null,
+              "is_null": true
+            },
+            "proposed": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "actual": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final_changed_after_store": false
+          },
+          "store_coverage": "confirmed-ordinary-store",
+          "store_sequences": [
+            32875,
+            32876
+          ]
+        },
+        {
+          "name": "destination",
+          "event_seq": 32869,
+          "before_seq": 32878,
+          "after_seq": 32879,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x341970"
+          },
+          "receiver": {
+            "pointer": "0x18602358",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x0",
+            "candidate_id": null,
+            "force": 1
+          },
+          "argument_raw": 0,
+          "returned_object": {
+            "pointer": "0x18602358",
+            "candidate_id": 1098430,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "convert",
+          "event_seq": 32881,
+          "before_seq": 32882,
+          "after_seq": 32883,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0xdf0e0"
+          },
+          "receiver": {
+            "pointer": "0x183bb508",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": null,
+          "argument_raw": 11026362,
+          "returned_object": {
+            "pointer": "0x183bb508",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "converted_mission": 1,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "queue",
+          "event_seq": 32881,
+          "before_seq": 32884,
+          "after_seq": 32885,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x1b35e0"
+          },
+          "receiver": {
+            "pointer": "0x183bb508",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": {
+            "mission": 1,
+            "force": 0
+          },
+          "argument_raw": 1,
+          "returned_object": {
+            "pointer": "0x183bb508",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "target",
+          "event_seq": 32881,
+          "before_seq": 32886,
+          "after_seq": 32889,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x2fcdb0"
+          },
+          "receiver": {
+            "pointer": "0x183bb508",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "argument_raw": 384155192,
+          "returned_object": {
+            "pointer": "0x183bb508",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "ordinary_target_store": {
+            "old": {
+              "candidate_id": null,
+              "is_null": true
+            },
+            "proposed": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "actual": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final_changed_after_store": false
+          },
+          "store_coverage": "confirmed-ordinary-store",
+          "store_sequences": [
+            32887,
+            32888
+          ]
+        },
+        {
+          "name": "destination",
+          "event_seq": 32881,
+          "before_seq": 32890,
+          "after_seq": 32891,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x341970"
+          },
+          "receiver": {
+            "pointer": "0x183bb508",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x0",
+            "candidate_id": null,
+            "force": 1
+          },
+          "argument_raw": 0,
+          "returned_object": {
+            "pointer": "0x183bb508",
+            "candidate_id": 1098431,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "convert",
+          "event_seq": 32893,
+          "before_seq": 32894,
+          "after_seq": 32895,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0xdf0e0"
+          },
+          "receiver": {
+            "pointer": "0x183bbe00",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": null,
+          "argument_raw": 11026473,
+          "returned_object": {
+            "pointer": "0x183bbe00",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "converted_mission": 1,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "queue",
+          "event_seq": 32893,
+          "before_seq": 32896,
+          "after_seq": 32897,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x1b35e0"
+          },
+          "receiver": {
+            "pointer": "0x183bbe00",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": {
+            "mission": 1,
+            "force": 0
+          },
+          "argument_raw": 1,
+          "returned_object": {
+            "pointer": "0x183bbe00",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "target",
+          "event_seq": 32893,
+          "before_seq": 32898,
+          "after_seq": 32901,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x2fcdb0"
+          },
+          "receiver": {
+            "pointer": "0x183bbe00",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "argument_raw": 384155192,
+          "returned_object": {
+            "pointer": "0x183bbe00",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "ordinary_target_store": {
+            "old": {
+              "candidate_id": null,
+              "is_null": true
+            },
+            "proposed": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "actual": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final_changed_after_store": false
+          },
+          "store_coverage": "confirmed-ordinary-store",
+          "store_sequences": [
+            32899,
+            32900
+          ]
+        },
+        {
+          "name": "destination",
+          "event_seq": 32893,
+          "before_seq": 32902,
+          "after_seq": 32903,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x341970"
+          },
+          "receiver": {
+            "pointer": "0x183bbe00",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x0",
+            "candidate_id": null,
+            "force": 1
+          },
+          "argument_raw": 0,
+          "returned_object": {
+            "pointer": "0x183bbe00",
+            "candidate_id": 1098432,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "convert",
+          "event_seq": 32905,
+          "before_seq": 32906,
+          "after_seq": 32907,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0xdf0e0"
+          },
+          "receiver": {
+            "pointer": "0x18602c50",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": null,
+          "argument_raw": 11026584,
+          "returned_object": {
+            "pointer": "0x18602c50",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "converted_mission": 1,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "queue",
+          "event_seq": 32905,
+          "before_seq": 32908,
+          "after_seq": 32909,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x1b35e0"
+          },
+          "receiver": {
+            "pointer": "0x18602c50",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": {
+            "mission": 1,
+            "force": 0
+          },
+          "argument_raw": 1,
+          "returned_object": {
+            "pointer": "0x18602c50",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "target",
+          "event_seq": 32905,
+          "before_seq": 32910,
+          "after_seq": 32913,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x2fcdb0"
+          },
+          "receiver": {
+            "pointer": "0x18602c50",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "argument_raw": 384155192,
+          "returned_object": {
+            "pointer": "0x18602c50",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "ordinary_target_store": {
+            "old": {
+              "candidate_id": null,
+              "is_null": true
+            },
+            "proposed": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "actual": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final_changed_after_store": false
+          },
+          "store_coverage": "confirmed-ordinary-store",
+          "store_sequences": [
+            32911,
+            32912
+          ]
+        },
+        {
+          "name": "destination",
+          "event_seq": 32905,
+          "before_seq": 32914,
+          "after_seq": 32915,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x341970"
+          },
+          "receiver": {
+            "pointer": "0x18602c50",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x0",
+            "candidate_id": null,
+            "force": 1
+          },
+          "argument_raw": 0,
+          "returned_object": {
+            "pointer": "0x18602c50",
+            "candidate_id": 1098433,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "convert",
+          "event_seq": 32917,
+          "before_seq": 32918,
+          "after_seq": 32919,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0xdf0e0"
+          },
+          "receiver": {
+            "pointer": "0x18603548",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": null,
+          "argument_raw": 11026695,
+          "returned_object": {
+            "pointer": "0x18603548",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "converted_mission": 1,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "queue",
+          "event_seq": 32917,
+          "before_seq": 32920,
+          "after_seq": 32921,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x1b35e0"
+          },
+          "receiver": {
+            "pointer": "0x18603548",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": -1
+          },
+          "argument": {
+            "mission": 1,
+            "force": 0
+          },
+          "argument_raw": 1,
+          "returned_object": {
+            "pointer": "0x18603548",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        },
+        {
+          "name": "target",
+          "event_seq": 32917,
+          "before_seq": 32922,
+          "after_seq": 32925,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x2fcdb0"
+          },
+          "receiver": {
+            "pointer": "0x18603548",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "argument_raw": 384155192,
+          "returned_object": {
+            "pointer": "0x18603548",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436
+          },
+          "ordinary_target_store": {
+            "old": {
+              "candidate_id": null,
+              "is_null": true
+            },
+            "proposed": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "actual": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final": {
+              "candidate_id": 1098436,
+              "is_null": false
+            },
+            "final_changed_after_store": false
+          },
+          "store_coverage": "confirmed-ordinary-store",
+          "store_sequences": [
+            32923,
+            32924
+          ]
+        },
+        {
+          "name": "destination",
+          "event_seq": 32917,
+          "before_seq": 32926,
+          "after_seq": 32927,
+          "frame": 72,
+          "method": {
+            "module": "gamemd.exe",
+            "rva": "0x341970"
+          },
+          "receiver": {
+            "pointer": "0x18603548",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "argument": {
+            "pointer": "0x0",
+            "candidate_id": null,
+            "force": 1
+          },
+          "argument_raw": 0,
+          "returned_object": {
+            "pointer": "0x18603548",
+            "candidate_id": 1098434,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "mission": 0,
+            "queued_mission": 1
+          },
+          "converted_mission": null,
+          "final_target": null,
+          "ordinary_target_store": null,
+          "store_coverage": "not-observed",
+          "store_sequences": []
+        }
+      ],
+      "root_cause_confirmed": false,
+      "limitations": [
+        "Recorded call subsets only; missing ordinary stores do not prove a different branch.",
+        "Pointers and sequence numbers are local; candidate IDs lack lifetime/generation proof.",
+        "Final target changes do not identify the unobserved intervening writer.",
+        "No causal attribution from this local summary alone."
+      ]
+    }
+  ],
+  "general_verdict": {
+    "verdict": "insufficient-evidence",
+    "root_cause_confirmed": false,
+    "clients": [
+      "client0",
+      "client1"
+    ],
+    "coverage_issues": [
+      "test interventions are not observational multiplayer evidence"
+    ],
+    "observations": [],
+    "next_steps": []
+  },
+  "root_cause_confirmed": false
+}

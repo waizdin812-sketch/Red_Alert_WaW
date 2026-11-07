@@ -1,0 +1,2073 @@
+{
+  "schema": "infantry-isolated-cpu-emulation-v1",
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "unicorn_version": "2.1.4",
+  "cases": [
+    {
+      "name": "decrement_-1",
+      "entry": "0x70d670",
+      "mode": "normal",
+      "state": {
+        "ammo": -1
+      },
+      "expected": {
+        "ammo": -1
+      },
+      "actual": {
+        "ammo": -1,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": -1,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x70d670",
+        "0x70d676",
+        "0x70d678",
+        "0x70d681"
+      ]
+    },
+    {
+      "name": "decrement_0",
+      "entry": "0x70d670",
+      "mode": "normal",
+      "state": {
+        "ammo": 0
+      },
+      "expected": {
+        "ammo": 0
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 0,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x70d670",
+        "0x70d676",
+        "0x70d678",
+        "0x70d681"
+      ]
+    },
+    {
+      "name": "decrement_1",
+      "entry": "0x70d670",
+      "mode": "normal",
+      "state": {
+        "ammo": 1
+      },
+      "expected": {
+        "ammo": 0
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 0,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x70d670",
+        "0x70d676",
+        "0x70d678",
+        "0x70d67a",
+        "0x70d67b",
+        "0x70d681"
+      ]
+    },
+    {
+      "name": "decrement_5",
+      "entry": "0x70d670",
+      "mode": "normal",
+      "state": {
+        "ammo": 5
+      },
+      "expected": {
+        "ammo": 4
+      },
+      "actual": {
+        "ammo": 4,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 4,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x70d670",
+        "0x70d676",
+        "0x70d678",
+        "0x70d67a",
+        "0x70d67b",
+        "0x70d681"
+      ]
+    },
+    {
+      "name": "empty_gate_-1",
+      "entry": "0x6fca0d",
+      "mode": "empty-gate",
+      "state": {
+        "ammo": -1
+      },
+      "expected": {
+        "blocked_for_empty": false
+      },
+      "actual": {
+        "ammo": -1,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": -1,
+        "stop": "0x6fca26",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x6fca0d",
+        "0x6fca13",
+        "0x6fca15",
+        "0x6fca26"
+      ]
+    },
+    {
+      "name": "empty_gate_0",
+      "entry": "0x6fca0d",
+      "mode": "empty-gate",
+      "state": {
+        "ammo": 0
+      },
+      "expected": {
+        "blocked_for_empty": true
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 0,
+        "stop": "0x6fca17",
+        "blocked_for_empty": true,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x6fca0d",
+        "0x6fca13",
+        "0x6fca15",
+        "0x6fca17"
+      ]
+    },
+    {
+      "name": "empty_gate_1",
+      "entry": "0x6fca0d",
+      "mode": "empty-gate",
+      "state": {
+        "ammo": 1
+      },
+      "expected": {
+        "blocked_for_empty": false
+      },
+      "actual": {
+        "ammo": 1,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 1,
+        "stop": "0x6fca26",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x6fca0d",
+        "0x6fca13",
+        "0x6fca15",
+        "0x6fca26"
+      ]
+    },
+    {
+      "name": "fire_counter_7",
+      "entry": "0x51df60",
+      "mode": "fire-result-stub",
+      "state": {
+        "fraidycat": 1,
+        "fire_result": 1
+      },
+      "expected": {
+        "counter": 300,
+        "latch": 0
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 300,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 1,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 0
+      },
+      "passed": true,
+      "stub_calls": [
+        "0x6FDD50 synthetic return; no fire body executed",
+        "vtable+0x184",
+        "vtable+0x184"
+      ],
+      "executed_addresses": [
+        "0x51df60",
+        "0x51df64",
+        "0x51df65",
+        "0x51df67",
+        "0x51df68",
+        "0x51df6c",
+        "0x51df6d",
+        "0x51df6e",
+        "0x51df70",
+        "0x51df77",
+        "0x6fdd50",
+        "0x51df7c",
+        "0x51df7e",
+        "0x51df80",
+        "0x51df82",
+        "0x51df88",
+        "0x51df8a",
+        "0x51df8c",
+        "0x51df92",
+        "0x51df98",
+        "0x51df9a",
+        "0x51df9c",
+        "0x51dfa2",
+        "0x51dfa4",
+        "0x51dfa6",
+        "0x51dfa8",
+        "0x51dfaa",
+        "0x51dfb4",
+        "0x21000040",
+        "0x21000045",
+        "0x51dfba",
+        "0x51dfbd",
+        "0x51dfbf",
+        "0x51dfc1",
+        "0x51dfc3",
+        "0x21000040",
+        "0x21000045",
+        "0x51dfc9",
+        "0x51dfcc",
+        "0x51dfdc",
+        "0x51dfde",
+        "0x51dfdf",
+        "0x51dfe0"
+      ]
+    },
+    {
+      "name": "fire_counter_8",
+      "entry": "0x51df60",
+      "mode": "fire-result-stub",
+      "state": {
+        "fraidycat": 0,
+        "fire_result": 1
+      },
+      "expected": {
+        "counter": 0,
+        "latch": 0
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 1,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 0
+      },
+      "passed": true,
+      "stub_calls": [
+        "0x6FDD50 synthetic return; no fire body executed"
+      ],
+      "executed_addresses": [
+        "0x51df60",
+        "0x51df64",
+        "0x51df65",
+        "0x51df67",
+        "0x51df68",
+        "0x51df6c",
+        "0x51df6d",
+        "0x51df6e",
+        "0x51df70",
+        "0x51df77",
+        "0x6fdd50",
+        "0x51df7c",
+        "0x51df7e",
+        "0x51df80",
+        "0x51df82",
+        "0x51df88",
+        "0x51df8a",
+        "0x51df8c",
+        "0x51df92",
+        "0x51df98",
+        "0x51df9a",
+        "0x51dfdc",
+        "0x51dfde",
+        "0x51dfdf",
+        "0x51dfe0"
+      ]
+    },
+    {
+      "name": "fire_counter_9",
+      "entry": "0x51df60",
+      "mode": "fire-result-stub",
+      "state": {
+        "fraidycat": 1,
+        "fire_result": 1,
+        "ammo": 1
+      },
+      "expected": {
+        "counter": 0,
+        "latch": 0
+      },
+      "actual": {
+        "ammo": 1,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 1,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 0
+      },
+      "passed": true,
+      "stub_calls": [
+        "0x6FDD50 synthetic return; no fire body executed"
+      ],
+      "executed_addresses": [
+        "0x51df60",
+        "0x51df64",
+        "0x51df65",
+        "0x51df67",
+        "0x51df68",
+        "0x51df6c",
+        "0x51df6d",
+        "0x51df6e",
+        "0x51df70",
+        "0x51df77",
+        "0x6fdd50",
+        "0x51df7c",
+        "0x51df7e",
+        "0x51df80",
+        "0x51df82",
+        "0x51df88",
+        "0x51df8a",
+        "0x51df8c",
+        "0x51df92",
+        "0x51df98",
+        "0x51df9a",
+        "0x51df9c",
+        "0x51dfa2",
+        "0x51dfa4",
+        "0x51dfdc",
+        "0x51dfde",
+        "0x51dfdf",
+        "0x51dfe0"
+      ]
+    },
+    {
+      "name": "fire_counter_10",
+      "entry": "0x51df60",
+      "mode": "fire-result-stub",
+      "state": {
+        "fraidycat": 1,
+        "fire_result": 0
+      },
+      "expected": {
+        "counter": 0,
+        "latch": 0
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 0,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 0
+      },
+      "passed": true,
+      "stub_calls": [
+        "0x6FDD50 synthetic return; no fire body executed"
+      ],
+      "executed_addresses": [
+        "0x51df60",
+        "0x51df64",
+        "0x51df65",
+        "0x51df67",
+        "0x51df68",
+        "0x51df6c",
+        "0x51df6d",
+        "0x51df6e",
+        "0x51df70",
+        "0x51df77",
+        "0x6fdd50",
+        "0x51df7c",
+        "0x51df7e",
+        "0x51df80",
+        "0x51dfdc",
+        "0x51dfde",
+        "0x51dfdf",
+        "0x51dfe0"
+      ]
+    },
+    {
+      "name": "fire_counter_11",
+      "entry": "0x51df60",
+      "mode": "fire-result-stub",
+      "state": {
+        "fraidycat": 1,
+        "fire_result": 1,
+        "object81": 1
+      },
+      "expected": {
+        "counter": 0,
+        "latch": 0
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 1,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 0
+      },
+      "passed": true,
+      "stub_calls": [
+        "0x6FDD50 synthetic return; no fire body executed"
+      ],
+      "executed_addresses": [
+        "0x51df60",
+        "0x51df64",
+        "0x51df65",
+        "0x51df67",
+        "0x51df68",
+        "0x51df6c",
+        "0x51df6d",
+        "0x51df6e",
+        "0x51df70",
+        "0x51df77",
+        "0x6fdd50",
+        "0x51df7c",
+        "0x51df7e",
+        "0x51df80",
+        "0x51df82",
+        "0x51df88",
+        "0x51df8a",
+        "0x51dfdc",
+        "0x51dfde",
+        "0x51dfdf",
+        "0x51dfe0"
+      ]
+    },
+    {
+      "name": "refill_12",
+      "entry": "0x5200b0",
+      "mode": "refill-prefix",
+      "state": {
+        "counter": 1
+      },
+      "expected": {
+        "ammo": 6,
+        "counter": 0
+      },
+      "actual": {
+        "ammo": 6,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 536879104,
+        "stop": "0x52010b",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x2ac"
+      ],
+      "executed_addresses": [
+        "0x5200b0",
+        "0x5200b1",
+        "0x5200b3",
+        "0x5200b9",
+        "0x5200bb",
+        "0x5200c1",
+        "0x5200c7",
+        "0x5200cd",
+        "0x5200cf",
+        "0x5200d1",
+        "0x5200d7",
+        "0x5200dd",
+        "0x5200df",
+        "0x5200e1",
+        "0x5200e7",
+        "0x5200e9",
+        "0x5200eb",
+        "0x5200ed",
+        "0x5200ef",
+        "0x21000020",
+        "0x21000025",
+        "0x5200f5",
+        "0x5200f7",
+        "0x5200f9",
+        "0x5200ff",
+        "0x520105",
+        "0x52010b"
+      ]
+    },
+    {
+      "name": "refill_13",
+      "entry": "0x5200b0",
+      "mode": "refill-prefix",
+      "state": {
+        "counter": 0
+      },
+      "expected": {
+        "ammo": 0,
+        "counter": 0
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 0,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x5200b0",
+        "0x5200b1",
+        "0x5200b3",
+        "0x5200b9",
+        "0x5200bb",
+        "0x5201dc",
+        "0x5201e2",
+        "0x5201e8",
+        "0x5201ea",
+        "0x52025a",
+        "0x52025b"
+      ]
+    },
+    {
+      "name": "refill_14",
+      "entry": "0x5200b0",
+      "mode": "refill-prefix",
+      "state": {
+        "counter": 2
+      },
+      "expected": {
+        "ammo": 0,
+        "counter": 1
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 1,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 1,
+        "stop": "0x52010b",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x5200b0",
+        "0x5200b1",
+        "0x5200b3",
+        "0x5200b9",
+        "0x5200bb",
+        "0x5200c1",
+        "0x5200c7",
+        "0x5200cd",
+        "0x5200cf",
+        "0x5200d1",
+        "0x5200d7",
+        "0x5200dd",
+        "0x5200df",
+        "0x52010b"
+      ]
+    },
+    {
+      "name": "refill_15",
+      "entry": "0x5200b0",
+      "mode": "refill-prefix",
+      "state": {
+        "counter": 1,
+        "fearless": 1
+      },
+      "expected": {
+        "ammo": 0,
+        "counter": 1
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 1,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 1,
+        "stop": "0x52010b",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x5200b0",
+        "0x5200b1",
+        "0x5200b3",
+        "0x5200b9",
+        "0x5200bb",
+        "0x5200c1",
+        "0x5200c7",
+        "0x5200cd",
+        "0x5200cf",
+        "0x5200d7",
+        "0x5200dd",
+        "0x5200df",
+        "0x52010b"
+      ]
+    },
+    {
+      "name": "refill_16",
+      "entry": "0x5200b0",
+      "mode": "refill-prefix",
+      "state": {
+        "counter": 1,
+        "weapon_gate": 0
+      },
+      "expected": {
+        "ammo": 0,
+        "counter": 0
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 0,
+        "stop": "0x52010b",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x2ac"
+      ],
+      "executed_addresses": [
+        "0x5200b0",
+        "0x5200b1",
+        "0x5200b3",
+        "0x5200b9",
+        "0x5200bb",
+        "0x5200c1",
+        "0x5200c7",
+        "0x5200cd",
+        "0x5200cf",
+        "0x5200d1",
+        "0x5200d7",
+        "0x5200dd",
+        "0x5200df",
+        "0x5200e1",
+        "0x5200e7",
+        "0x5200e9",
+        "0x5200eb",
+        "0x5200ed",
+        "0x5200ef",
+        "0x21000020",
+        "0x21000025",
+        "0x5200f5",
+        "0x5200f7",
+        "0x52010b"
+      ]
+    },
+    {
+      "name": "refill_17",
+      "entry": "0x5200b0",
+      "mode": "refill-prefix",
+      "state": {
+        "counter": 1,
+        "ammo": 2
+      },
+      "expected": {
+        "ammo": 2,
+        "counter": 0
+      },
+      "actual": {
+        "ammo": 2,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 2,
+        "stop": "0x52010b",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x5200b0",
+        "0x5200b1",
+        "0x5200b3",
+        "0x5200b9",
+        "0x5200bb",
+        "0x5200c1",
+        "0x5200c7",
+        "0x5200cd",
+        "0x5200cf",
+        "0x5200d1",
+        "0x5200d7",
+        "0x5200dd",
+        "0x5200df",
+        "0x5200e1",
+        "0x5200e7",
+        "0x5200e9",
+        "0x52010b"
+      ]
+    },
+    {
+      "name": "generic_reload_tick_18",
+      "entry": "0x6fb010",
+      "mode": "normal",
+      "state": {
+        "ammo": 1
+      },
+      "expected": {
+        "ammo": 2,
+        "timer_start": 110,
+        "timer_duration": 32
+      },
+      "actual": {
+        "ammo": 2,
+        "counter": 0,
+        "timer_start": 110,
+        "timer_duration": 32,
+        "eax": 32,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x84",
+        "vtable+0x124",
+        "vtable+0x84",
+        "vtable+0x84",
+        "vtable+0x84",
+        "vtable+0x84"
+      ],
+      "executed_addresses": [
+        "0x6fb010",
+        "0x6fb011",
+        "0x6fb013",
+        "0x6fb014",
+        "0x6fb016",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb01c",
+        "0x6fb022",
+        "0x6fb025",
+        "0x6fb027",
+        "0x6fb02d",
+        "0x6fb02f",
+        "0x6fb031",
+        "0x6fb037",
+        "0x6fb03d",
+        "0x6fb040",
+        "0x6fb042",
+        "0x6fb048",
+        "0x6fb04a",
+        "0x6fb04c",
+        "0x6fb054",
+        "0x6fb056",
+        "0x6fb057",
+        "0x6fb059",
+        "0x6fb05b",
+        "0x6fb061",
+        "0x21000060",
+        "0x21000065",
+        "0x6fb067",
+        "0x6fb069",
+        "0x6fb080",
+        "0x6fb083",
+        "0x6fb084",
+        "0x6fb086",
+        "0x6fb088",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb08e",
+        "0x6fb094",
+        "0x6fb09a",
+        "0x6fb09c",
+        "0x6fb0a2",
+        "0x6fb0a4",
+        "0x6fb0e6",
+        "0x6fb0e8",
+        "0x6fb0e9",
+        "0x6fb0ea",
+        "0x6fb0ec",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb0f2",
+        "0x6fb0f8",
+        "0x6fb0fa",
+        "0x6fb0fc",
+        "0x6fb101",
+        "0x6fb11e",
+        "0x6fb120",
+        "0x6fb122",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb128",
+        "0x6fb12e",
+        "0x6fb130",
+        "0x6fb133",
+        "0x6fb135",
+        "0x6fb138",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb13e",
+        "0x6fb144",
+        "0x6fb14a",
+        "0x6fb14c",
+        "0x6fb152",
+        "0x6fb153",
+        "0x6fb154",
+        "0x6fb156",
+        "0x6fb15a",
+        "0x6fb15d",
+        "0x6fb160",
+        "0x6fb161",
+        "0x6fb164",
+        "0x6fb06e",
+        "0x6fb06f",
+        "0x6fb070"
+      ]
+    },
+    {
+      "name": "generic_reload_tick_19",
+      "entry": "0x6fb010",
+      "mode": "normal",
+      "state": {
+        "ammo": 1,
+        "now": 109
+      },
+      "expected": {
+        "ammo": 1,
+        "timer_duration": 10
+      },
+      "actual": {
+        "ammo": 1,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 1,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x84"
+      ],
+      "executed_addresses": [
+        "0x6fb010",
+        "0x6fb011",
+        "0x6fb013",
+        "0x6fb014",
+        "0x6fb016",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb01c",
+        "0x6fb022",
+        "0x6fb025",
+        "0x6fb027",
+        "0x6fb02d",
+        "0x6fb02f",
+        "0x6fb031",
+        "0x6fb037",
+        "0x6fb03d",
+        "0x6fb040",
+        "0x6fb042",
+        "0x6fb048",
+        "0x6fb04a",
+        "0x6fb04c",
+        "0x6fb04e",
+        "0x6fb050",
+        "0x6fb052",
+        "0x6fb06e",
+        "0x6fb06f",
+        "0x6fb070"
+      ]
+    },
+    {
+      "name": "generic_reload_tick_20",
+      "entry": "0x6fb010",
+      "mode": "normal",
+      "state": {
+        "ammo": 6
+      },
+      "expected": {
+        "ammo": 6,
+        "timer_duration": 10
+      },
+      "actual": {
+        "ammo": 6,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 6,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x84"
+      ],
+      "executed_addresses": [
+        "0x6fb010",
+        "0x6fb011",
+        "0x6fb013",
+        "0x6fb014",
+        "0x6fb016",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb01c",
+        "0x6fb022",
+        "0x6fb025",
+        "0x6fb027",
+        "0x6fb02d",
+        "0x6fb02f",
+        "0x6fb06e",
+        "0x6fb06f",
+        "0x6fb070"
+      ]
+    },
+    {
+      "name": "generic_reload_tick_21",
+      "entry": "0x6fb010",
+      "mode": "normal",
+      "state": {
+        "ammo": -1,
+        "capacity": -1
+      },
+      "expected": {
+        "ammo": -1,
+        "timer_duration": 10
+      },
+      "actual": {
+        "ammo": -1,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": -1,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x84"
+      ],
+      "executed_addresses": [
+        "0x6fb010",
+        "0x6fb011",
+        "0x6fb013",
+        "0x6fb014",
+        "0x6fb016",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb01c",
+        "0x6fb022",
+        "0x6fb025",
+        "0x6fb06e",
+        "0x6fb06f",
+        "0x6fb070"
+      ]
+    },
+    {
+      "name": "generic_reload_timer_22",
+      "entry": "0x6fb080",
+      "mode": "normal",
+      "state": {
+        "ammo": 0
+      },
+      "expected": {
+        "timer_duration": 60,
+        "timer_start": 110
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 110,
+        "timer_duration": 60,
+        "eax": 60,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x84",
+        "vtable+0x84",
+        "vtable+0x84"
+      ],
+      "executed_addresses": [
+        "0x6fb080",
+        "0x6fb083",
+        "0x6fb084",
+        "0x6fb086",
+        "0x6fb088",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb08e",
+        "0x6fb094",
+        "0x6fb09a",
+        "0x6fb09c",
+        "0x6fb0a2",
+        "0x6fb0a4",
+        "0x6fb0a6",
+        "0x6fb0a8",
+        "0x6fb0aa",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb0b0",
+        "0x6fb0b7",
+        "0x6fb0b9",
+        "0x6fb0bb",
+        "0x6fb0bd",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb0c3",
+        "0x6fb0c9",
+        "0x6fb0cf",
+        "0x6fb0d5",
+        "0x6fb0d7",
+        "0x6fb0db",
+        "0x6fb0de",
+        "0x6fb0e1",
+        "0x6fb0e2",
+        "0x6fb0e5"
+      ]
+    },
+    {
+      "name": "generic_reload_timer_23",
+      "entry": "0x6fb080",
+      "mode": "normal",
+      "state": {
+        "ammo": 0,
+        "empty_reload": -1
+      },
+      "expected": {
+        "timer_duration": 32,
+        "timer_start": 110
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 110,
+        "timer_duration": 32,
+        "eax": 32,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x84",
+        "vtable+0x84",
+        "vtable+0x84",
+        "vtable+0x84",
+        "vtable+0x84"
+      ],
+      "executed_addresses": [
+        "0x6fb080",
+        "0x6fb083",
+        "0x6fb084",
+        "0x6fb086",
+        "0x6fb088",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb08e",
+        "0x6fb094",
+        "0x6fb09a",
+        "0x6fb09c",
+        "0x6fb0a2",
+        "0x6fb0a4",
+        "0x6fb0a6",
+        "0x6fb0a8",
+        "0x6fb0aa",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb0b0",
+        "0x6fb0b7",
+        "0x6fb0e6",
+        "0x6fb0e8",
+        "0x6fb0e9",
+        "0x6fb0ea",
+        "0x6fb0ec",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb0f2",
+        "0x6fb0f8",
+        "0x6fb0fa",
+        "0x6fb0fc",
+        "0x6fb101",
+        "0x6fb11e",
+        "0x6fb120",
+        "0x6fb122",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb128",
+        "0x6fb12e",
+        "0x6fb130",
+        "0x6fb133",
+        "0x6fb135",
+        "0x6fb138",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb13e",
+        "0x6fb144",
+        "0x6fb14a",
+        "0x6fb14c",
+        "0x6fb152",
+        "0x6fb153",
+        "0x6fb154",
+        "0x6fb156",
+        "0x6fb15a",
+        "0x6fb15d",
+        "0x6fb160",
+        "0x6fb161",
+        "0x6fb164"
+      ]
+    },
+    {
+      "name": "generic_reload_timer_24",
+      "entry": "0x6fb080",
+      "mode": "normal",
+      "state": {
+        "ammo": 4,
+        "divisor": 2
+      },
+      "expected": {
+        "timer_duration": 38,
+        "timer_start": 110
+      },
+      "actual": {
+        "ammo": 4,
+        "counter": 0,
+        "timer_start": 110,
+        "timer_duration": 38,
+        "eax": 38,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x84",
+        "vtable+0x84",
+        "vtable+0x84",
+        "vtable+0x84",
+        "vtable+0x84"
+      ],
+      "executed_addresses": [
+        "0x6fb080",
+        "0x6fb083",
+        "0x6fb084",
+        "0x6fb086",
+        "0x6fb088",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb08e",
+        "0x6fb094",
+        "0x6fb09a",
+        "0x6fb09c",
+        "0x6fb0a2",
+        "0x6fb0a4",
+        "0x6fb0e6",
+        "0x6fb0e8",
+        "0x6fb0e9",
+        "0x6fb0ea",
+        "0x6fb0ec",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb0f2",
+        "0x6fb0f8",
+        "0x6fb0fa",
+        "0x6fb103",
+        "0x6fb105",
+        "0x6fb107",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb10d",
+        "0x6fb10f",
+        "0x6fb115",
+        "0x6fb116",
+        "0x6fb11c",
+        "0x6fb11e",
+        "0x6fb120",
+        "0x6fb122",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb128",
+        "0x6fb12e",
+        "0x6fb130",
+        "0x6fb133",
+        "0x6fb135",
+        "0x6fb138",
+        "0x21000000",
+        "0x21000005",
+        "0x6fb13e",
+        "0x6fb144",
+        "0x6fb14a",
+        "0x6fb14c",
+        "0x6fb152",
+        "0x6fb153",
+        "0x6fb154",
+        "0x6fb156",
+        "0x6fb15a",
+        "0x6fb15d",
+        "0x6fb160",
+        "0x6fb161",
+        "0x6fb164"
+      ]
+    },
+    {
+      "name": "deployed_28_1",
+      "entry": "0x5228d0",
+      "mode": "normal",
+      "state": {
+        "sequence": 28,
+        "deployer": 1
+      },
+      "expected": {
+        "eax": 1
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 1,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x5228d0",
+        "0x5228d6",
+        "0x5228dc",
+        "0x5228de",
+        "0x5228e0",
+        "0x5228e6",
+        "0x5228e9",
+        "0x5228eb",
+        "0x5228ee",
+        "0x5228fa",
+        "0x5228ff"
+      ]
+    },
+    {
+      "name": "deployed_27_1",
+      "entry": "0x5228d0",
+      "mode": "normal",
+      "state": {
+        "sequence": 27,
+        "deployer": 1
+      },
+      "expected": {
+        "eax": 1
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 1,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x5228d0",
+        "0x5228d6",
+        "0x5228dc",
+        "0x5228de",
+        "0x5228e0",
+        "0x5228e6",
+        "0x5228e9",
+        "0x5228fa",
+        "0x5228ff"
+      ]
+    },
+    {
+      "name": "deployed_29_1",
+      "entry": "0x5228d0",
+      "mode": "normal",
+      "state": {
+        "sequence": 29,
+        "deployer": 1
+      },
+      "expected": {
+        "eax": 1
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 1,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x5228d0",
+        "0x5228d6",
+        "0x5228dc",
+        "0x5228de",
+        "0x5228e0",
+        "0x5228e6",
+        "0x5228e9",
+        "0x5228eb",
+        "0x5228ee",
+        "0x5228f0",
+        "0x5228f3",
+        "0x5228fa",
+        "0x5228ff"
+      ]
+    },
+    {
+      "name": "deployed_30_1",
+      "entry": "0x5228d0",
+      "mode": "normal",
+      "state": {
+        "sequence": 30,
+        "deployer": 1
+      },
+      "expected": {
+        "eax": 1
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 1,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x5228d0",
+        "0x5228d6",
+        "0x5228dc",
+        "0x5228de",
+        "0x5228e0",
+        "0x5228e6",
+        "0x5228e9",
+        "0x5228eb",
+        "0x5228ee",
+        "0x5228f0",
+        "0x5228f3",
+        "0x5228f5",
+        "0x5228f8",
+        "0x5228fa",
+        "0x5228ff"
+      ]
+    },
+    {
+      "name": "deployed_31_1",
+      "entry": "0x5228d0",
+      "mode": "normal",
+      "state": {
+        "sequence": 31,
+        "deployer": 1
+      },
+      "expected": {
+        "eax": 0
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 0,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x5228d0",
+        "0x5228d6",
+        "0x5228dc",
+        "0x5228de",
+        "0x5228e0",
+        "0x5228e6",
+        "0x5228e9",
+        "0x5228eb",
+        "0x5228ee",
+        "0x5228f0",
+        "0x5228f3",
+        "0x5228f5",
+        "0x5228f8",
+        "0x522900",
+        "0x522902"
+      ]
+    },
+    {
+      "name": "deployed_28_0",
+      "entry": "0x5228d0",
+      "mode": "normal",
+      "state": {
+        "sequence": 28,
+        "deployer": 0
+      },
+      "expected": {
+        "eax": 0
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 0,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x5228d0",
+        "0x5228d6",
+        "0x5228dc",
+        "0x5228de",
+        "0x522900",
+        "0x522902"
+      ]
+    },
+    {
+      "name": "deployed_5_1",
+      "entry": "0x5228d0",
+      "mode": "normal",
+      "state": {
+        "sequence": 5,
+        "deployer": 1
+      },
+      "expected": {
+        "eax": 0
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 0,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x5228d0",
+        "0x5228d6",
+        "0x5228dc",
+        "0x5228de",
+        "0x5228e0",
+        "0x5228e6",
+        "0x5228e9",
+        "0x5228eb",
+        "0x5228ee",
+        "0x5228f0",
+        "0x5228f3",
+        "0x5228f5",
+        "0x5228f8",
+        "0x522900",
+        "0x522902"
+      ]
+    },
+    {
+      "name": "deployed_8_1",
+      "entry": "0x5228d0",
+      "mode": "normal",
+      "state": {
+        "sequence": 8,
+        "deployer": 1
+      },
+      "expected": {
+        "eax": 0
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 0,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [],
+      "executed_addresses": [
+        "0x5228d0",
+        "0x5228d6",
+        "0x5228dc",
+        "0x5228de",
+        "0x5228e0",
+        "0x5228e6",
+        "0x5228e9",
+        "0x5228eb",
+        "0x5228ee",
+        "0x5228f0",
+        "0x5228f3",
+        "0x5228f5",
+        "0x5228f8",
+        "0x522900",
+        "0x522902"
+      ]
+    },
+    {
+      "name": "movement_gate_27_1_0",
+      "entry": "0x51aa40",
+      "mode": "movement-prefix",
+      "state": {
+        "sequence": 27,
+        "owner_gate": 1,
+        "crawling": 0
+      },
+      "expected": {
+        "movement_early_return": true
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 27,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": true,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x3c",
+        "0x50B730 synthetic owner predicate"
+      ],
+      "executed_addresses": [
+        "0x51aa40",
+        "0x51aa43",
+        "0x51aa44",
+        "0x51aa45",
+        "0x51aa47",
+        "0x51aa48",
+        "0x51aa49",
+        "0x51aa4c",
+        "0x21000080",
+        "0x21000085",
+        "0x51aa4f",
+        "0x51aa51",
+        "0x50b730",
+        "0x51aa56",
+        "0x51aa58",
+        "0x51aa5a",
+        "0x51aa60",
+        "0x51aa63",
+        "0x51b1d7",
+        "0x51b1d8",
+        "0x51b1d9",
+        "0x51b1da",
+        "0x51b1db",
+        "0x51b1de"
+      ]
+    },
+    {
+      "name": "movement_gate_28_1_0",
+      "entry": "0x51aa40",
+      "mode": "movement-prefix",
+      "state": {
+        "sequence": 28,
+        "owner_gate": 1,
+        "crawling": 0
+      },
+      "expected": {
+        "movement_early_return": true
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 28,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": true,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x3c",
+        "0x50B730 synthetic owner predicate"
+      ],
+      "executed_addresses": [
+        "0x51aa40",
+        "0x51aa43",
+        "0x51aa44",
+        "0x51aa45",
+        "0x51aa47",
+        "0x51aa48",
+        "0x51aa49",
+        "0x51aa4c",
+        "0x21000080",
+        "0x21000085",
+        "0x51aa4f",
+        "0x51aa51",
+        "0x50b730",
+        "0x51aa56",
+        "0x51aa58",
+        "0x51aa5a",
+        "0x51aa60",
+        "0x51aa63",
+        "0x51aa69",
+        "0x51aa6c",
+        "0x51b1d7",
+        "0x51b1d8",
+        "0x51b1d9",
+        "0x51b1da",
+        "0x51b1db",
+        "0x51b1de"
+      ]
+    },
+    {
+      "name": "movement_gate_29_1_0",
+      "entry": "0x51aa40",
+      "mode": "movement-prefix",
+      "state": {
+        "sequence": 29,
+        "owner_gate": 1,
+        "crawling": 0
+      },
+      "expected": {
+        "movement_early_return": true
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 29,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": true,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x3c",
+        "0x50B730 synthetic owner predicate"
+      ],
+      "executed_addresses": [
+        "0x51aa40",
+        "0x51aa43",
+        "0x51aa44",
+        "0x51aa45",
+        "0x51aa47",
+        "0x51aa48",
+        "0x51aa49",
+        "0x51aa4c",
+        "0x21000080",
+        "0x21000085",
+        "0x51aa4f",
+        "0x51aa51",
+        "0x50b730",
+        "0x51aa56",
+        "0x51aa58",
+        "0x51aa5a",
+        "0x51aa60",
+        "0x51aa63",
+        "0x51aa69",
+        "0x51aa6c",
+        "0x51aa72",
+        "0x51aa75",
+        "0x51b1d7",
+        "0x51b1d8",
+        "0x51b1d9",
+        "0x51b1da",
+        "0x51b1db",
+        "0x51b1de"
+      ]
+    },
+    {
+      "name": "movement_gate_30_1_0",
+      "entry": "0x51aa40",
+      "mode": "movement-prefix",
+      "state": {
+        "sequence": 30,
+        "owner_gate": 1,
+        "crawling": 0
+      },
+      "expected": {
+        "movement_early_return": true
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 30,
+        "stop": "0x21000f00",
+        "blocked_for_empty": false,
+        "movement_early_return": true,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x3c",
+        "0x50B730 synthetic owner predicate"
+      ],
+      "executed_addresses": [
+        "0x51aa40",
+        "0x51aa43",
+        "0x51aa44",
+        "0x51aa45",
+        "0x51aa47",
+        "0x51aa48",
+        "0x51aa49",
+        "0x51aa4c",
+        "0x21000080",
+        "0x21000085",
+        "0x51aa4f",
+        "0x51aa51",
+        "0x50b730",
+        "0x51aa56",
+        "0x51aa58",
+        "0x51aa5a",
+        "0x51aa60",
+        "0x51aa63",
+        "0x51aa69",
+        "0x51aa6c",
+        "0x51aa72",
+        "0x51aa75",
+        "0x51aa7b",
+        "0x51aa7e",
+        "0x51b1d7",
+        "0x51b1d8",
+        "0x51b1d9",
+        "0x51b1da",
+        "0x51b1db",
+        "0x51b1de"
+      ]
+    },
+    {
+      "name": "movement_gate_31_1_0",
+      "entry": "0x51aa40",
+      "mode": "movement-prefix",
+      "state": {
+        "sequence": 31,
+        "owner_gate": 1,
+        "crawling": 0
+      },
+      "expected": {
+        "movement_early_return": false
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 31,
+        "stop": "0x51aa84",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x3c",
+        "0x50B730 synthetic owner predicate"
+      ],
+      "executed_addresses": [
+        "0x51aa40",
+        "0x51aa43",
+        "0x51aa44",
+        "0x51aa45",
+        "0x51aa47",
+        "0x51aa48",
+        "0x51aa49",
+        "0x51aa4c",
+        "0x21000080",
+        "0x21000085",
+        "0x51aa4f",
+        "0x51aa51",
+        "0x50b730",
+        "0x51aa56",
+        "0x51aa58",
+        "0x51aa5a",
+        "0x51aa60",
+        "0x51aa63",
+        "0x51aa69",
+        "0x51aa6c",
+        "0x51aa72",
+        "0x51aa75",
+        "0x51aa7b",
+        "0x51aa7e",
+        "0x51aa84"
+      ]
+    },
+    {
+      "name": "movement_gate_28_0_0",
+      "entry": "0x51aa40",
+      "mode": "movement-prefix",
+      "state": {
+        "sequence": 28,
+        "owner_gate": 0,
+        "crawling": 0
+      },
+      "expected": {
+        "movement_early_return": false
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 0,
+        "stop": "0x51aa84",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x3c",
+        "0x50B730 synthetic owner predicate"
+      ],
+      "executed_addresses": [
+        "0x51aa40",
+        "0x51aa43",
+        "0x51aa44",
+        "0x51aa45",
+        "0x51aa47",
+        "0x51aa48",
+        "0x51aa49",
+        "0x51aa4c",
+        "0x21000080",
+        "0x21000085",
+        "0x51aa4f",
+        "0x51aa51",
+        "0x50b730",
+        "0x51aa56",
+        "0x51aa58",
+        "0x51aa84"
+      ]
+    },
+    {
+      "name": "movement_gate_5_1_1",
+      "entry": "0x51aa40",
+      "mode": "movement-prefix",
+      "state": {
+        "sequence": 5,
+        "owner_gate": 1,
+        "crawling": 1
+      },
+      "expected": {
+        "movement_early_return": false
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 5,
+        "stop": "0x51aa84",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x3c",
+        "0x50B730 synthetic owner predicate"
+      ],
+      "executed_addresses": [
+        "0x51aa40",
+        "0x51aa43",
+        "0x51aa44",
+        "0x51aa45",
+        "0x51aa47",
+        "0x51aa48",
+        "0x51aa49",
+        "0x51aa4c",
+        "0x21000080",
+        "0x21000085",
+        "0x51aa4f",
+        "0x51aa51",
+        "0x50b730",
+        "0x51aa56",
+        "0x51aa58",
+        "0x51aa5a",
+        "0x51aa60",
+        "0x51aa63",
+        "0x51aa69",
+        "0x51aa6c",
+        "0x51aa72",
+        "0x51aa75",
+        "0x51aa7b",
+        "0x51aa7e",
+        "0x51aa84"
+      ]
+    },
+    {
+      "name": "movement_gate_8_1_1",
+      "entry": "0x51aa40",
+      "mode": "movement-prefix",
+      "state": {
+        "sequence": 8,
+        "owner_gate": 1,
+        "crawling": 1
+      },
+      "expected": {
+        "movement_early_return": false
+      },
+      "actual": {
+        "ammo": 0,
+        "counter": 0,
+        "timer_start": 100,
+        "timer_duration": 10,
+        "eax": 8,
+        "stop": "0x51aa84",
+        "blocked_for_empty": false,
+        "movement_early_return": false,
+        "latch": 1
+      },
+      "passed": true,
+      "stub_calls": [
+        "vtable+0x3c",
+        "0x50B730 synthetic owner predicate"
+      ],
+      "executed_addresses": [
+        "0x51aa40",
+        "0x51aa43",
+        "0x51aa44",
+        "0x51aa45",
+        "0x51aa47",
+        "0x51aa48",
+        "0x51aa49",
+        "0x51aa4c",
+        "0x21000080",
+        "0x21000085",
+        "0x51aa4f",
+        "0x51aa51",
+        "0x50b730",
+        "0x51aa56",
+        "0x51aa58",
+        "0x51aa5a",
+        "0x51aa60",
+        "0x51aa63",
+        "0x51aa69",
+        "0x51aa6c",
+        "0x51aa72",
+        "0x51aa75",
+        "0x51aa7b",
+        "0x51aa7e",
+        "0x51aa84"
+      ]
+    }
+  ],
+  "passed": 41,
+  "total": 41,
+  "limitations": [
+    "Synthetic objects and stubs; no actual game process, combat, save/load or multiplayer.",
+    "Slices verify machine-code branch behavior under declared input states only.",
+    "The 0x6FDD50 stub does not validate complete firing or natural timer activation.",
+    "Generic reload helper tests do not establish Infantry scheduling of those helpers.",
+    "Movement tests stub owner predicate and stop at first accepted branch; they do not move a unit.",
+    "Refill-prefix mode may stop before unrelated animation and locomotor logic."
+  ]
+}

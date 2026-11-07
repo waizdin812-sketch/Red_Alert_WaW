@@ -1,0 +1,28 @@
+{
+  "source": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW",
+  "clone": "D:\\wenjian\\moxing\\qt5\\waw-re-validation-20261027-baseline",
+  "files": 37,
+  "exe_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "status": "baseline-process-alive",
+  "mode": "owned-local-single-player-syringe-baseline",
+  "limitations": [
+    "Polling attach may miss all initialization; this is not an early-capture gate.",
+    "Single client only, no multiplayer or root-cause validation.",
+    "Windowed GDI and muted cloned settings differ from user presentation settings."
+  ],
+  "game_pid": 3776,
+  "cleanup": {
+    "remaining_owned_pids": [],
+    "errors": []
+  },
+  "artifacts_directory": "D:\\wenjian\\moxing\\qt5\\waw-re-validation-20261027-baseline",
+  "artifact_hashes": {
+    "syringe.log": "1bb341414ac0e3e2bdf2ee86b058aba18e19f8e49f1eb3dafbf7ed325893302a",
+    "DEBUG.txt": "1ac688e9b6db16ef8e2f86a0978555650515cf261d7e3158c142f2dcf91cee2c",
+    "spawn.ini": "4bf4c57156e64bf641a43a99b76911eb7ab7190e23c1d06839f9616e55808322",
+    "spawnmap.ini": "2ad8d53d31ce59cd997257253e9990bb573f9cd8b92a573f8b3f52f94a64f945"
+  },
+  "injector_exceptions": [
+    "[23:23:12] SyringeDebugger::HandleException: Exception (Code: 0xC0000005 at 0x004F4792)!"
+  ]
+}

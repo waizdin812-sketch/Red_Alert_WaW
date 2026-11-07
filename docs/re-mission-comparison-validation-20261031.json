@@ -1,0 +1,16 @@
+{
+  "capture": "8206e2cafdac",
+  "scope": "archived artificial network fixture, not real RE",
+  "paths": [
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\capture-8206e2cafdac",
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\capture-8206e2cafdac"
+  ],
+  "comparison": {
+    "status": "observed-stages-equal",
+    "boundary": null,
+    "issues": [],
+    "compared_calls": 24,
+    "root_cause_confirmed": false,
+    "identity_scope": "Candidate IDs only; object lifetimes/generations unverified."
+  }
+}

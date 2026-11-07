@@ -1,0 +1,68 @@
+[
+  {
+    "client": "client0",
+    "issues": [],
+    "origin": {
+      "status": "preceding-initialization-candidate",
+      "write_before_seq": 11,
+      "write_after_seq": 12,
+      "write_kind": "rng-copy-after",
+      "matches_first_use": true,
+      "meaning": "Local address and full state correlation only; object lifetime, intervening writes and runtime patches remain unproven.",
+      "copy_site": {
+        "module": "gamemd.exe",
+        "rva": "0x12fe2c"
+      },
+      "copy_confirmed": true,
+      "initializer_matches_copy_source": true,
+      "initializer": {
+        "before_seq": 9,
+        "after_seq": 10,
+        "seed": 585333145,
+        "caller": {
+          "module": "gamemd.exe",
+          "rva": "0x12fe1c"
+        },
+        "is_scenario_at_entry": false
+      }
+    },
+    "continuity": [],
+    "hashes": {
+      "manifest.json": "69ac956289014c06737c9f917d25b76bc75183b29d1c34a852fb21f0a3fd5d02",
+      "events.jsonl": "07ce18cf3147c48cf4ad9dc85af9adfb571642f48194648e71814759bf3378ce"
+    }
+  },
+  {
+    "client": "client1",
+    "issues": [],
+    "origin": {
+      "status": "preceding-initialization-candidate",
+      "write_before_seq": 11,
+      "write_after_seq": 12,
+      "write_kind": "rng-copy-after",
+      "matches_first_use": true,
+      "meaning": "Local address and full state correlation only; object lifetime, intervening writes and runtime patches remain unproven.",
+      "copy_site": {
+        "module": "gamemd.exe",
+        "rva": "0x12fe2c"
+      },
+      "copy_confirmed": true,
+      "initializer_matches_copy_source": true,
+      "initializer": {
+        "before_seq": 9,
+        "after_seq": 10,
+        "seed": 585333145,
+        "caller": {
+          "module": "gamemd.exe",
+          "rva": "0x12fe1c"
+        },
+        "is_scenario_at_entry": false
+      }
+    },
+    "continuity": [],
+    "hashes": {
+      "manifest.json": "e69c51d1bc4d09448aa10622176e1542144fff77e3f1d42b047642e8df66f405",
+      "events.jsonl": "c166ddfe171078be7ed3d0062fd52321bd58b9ea186d98dc3a65bd4dde3f704f"
+    }
+  }
+]

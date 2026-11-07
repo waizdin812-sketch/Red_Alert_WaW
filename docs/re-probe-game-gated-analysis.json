@@ -1,0 +1,137 @@
+{
+  "status": "stopped",
+  "rows": 39285,
+  "issues": [],
+  "frame_range": [
+    0,
+    94
+  ],
+  "counts": {
+    "rng": 8874,
+    "rng-state": 1,
+    "rng-init-before": 5,
+    "rng-init-after": 5,
+    "rng-copy-before": 2,
+    "rng-copy-after": 2
+  },
+  "initializers": [
+    {
+      "kind": "rng-init-before",
+      "frame": 0,
+      "thread": 9740,
+      "event_seq": null,
+      "pointer": "0x482efb0",
+      "seed": 0,
+      "caller": {
+        "module": "gamemd.exe",
+        "rva": "0x2832d4"
+      },
+      "is_scenario_at_entry": false,
+      "seq": 1
+    },
+    {
+      "kind": "rng-init-before",
+      "frame": 0,
+      "thread": 9740,
+      "event_seq": null,
+      "pointer": "0x1aa13c",
+      "seed": 10316015,
+      "caller": {
+        "module": "gamemd.exe",
+        "rva": "0x12fe1c"
+      },
+      "is_scenario_at_entry": false,
+      "seq": 3
+    },
+    {
+      "kind": "rng-init-before",
+      "frame": 0,
+      "thread": 9740,
+      "event_seq": null,
+      "pointer": "0x1aa13c",
+      "seed": 10316015,
+      "caller": {
+        "module": "gamemd.exe",
+        "rva": "0x12fe43"
+      },
+      "is_scenario_at_entry": false,
+      "seq": 7
+    },
+    {
+      "kind": "rng-init-before",
+      "frame": 0,
+      "thread": 9740,
+      "event_seq": null,
+      "pointer": "0x1ad03c",
+      "seed": 10316281,
+      "caller": {
+        "module": "gamemd.exe",
+        "rva": "0x12fe1c"
+      },
+      "is_scenario_at_entry": false,
+      "seq": 9
+    },
+    {
+      "kind": "rng-init-before",
+      "frame": 0,
+      "thread": 9740,
+      "event_seq": null,
+      "pointer": "0x1ad03c",
+      "seed": 10316281,
+      "caller": {
+        "module": "gamemd.exe",
+        "rva": "0x12fe43"
+      },
+      "is_scenario_at_entry": false,
+      "seq": 13
+    }
+  ],
+  "snapshots": [
+    {
+      "kind": "rng-state",
+      "frame": 0,
+      "thread": 9740,
+      "event_seq": null,
+      "epoch": 1,
+      "reason": "first-observed-use",
+      "mode": "ranged-step",
+      "caller": {
+        "module": "gamemd.exe",
+        "rva": "0xf6354"
+      },
+      "pointer": "0x482efb0",
+      "disabled": 0,
+      "i": 0,
+      "j": 103,
+      "seq": 15
+    }
+  ],
+  "origins": [
+    {
+      "status": "preceding-initialization-candidate",
+      "write_before_seq": 11,
+      "write_after_seq": 12,
+      "write_kind": "rng-copy-after",
+      "matches_first_use": true,
+      "meaning": "Local address and full state correlation only; object lifetime, intervening writes and runtime patches remain unproven.",
+      "copy_site": {
+        "module": "gamemd.exe",
+        "rva": "0x12fe2c"
+      },
+      "copy_confirmed": true,
+      "initializer_matches_copy_source": true,
+      "initializer": {
+        "before_seq": 9,
+        "after_seq": 10,
+        "seed": 10316281,
+        "caller": {
+          "module": "gamemd.exe",
+          "rva": "0x12fe1c"
+        },
+        "is_scenario_at_entry": false
+      }
+    }
+  ],
+  "continuity": [],
+  "events_sha256": "234f8c7b928eac8de56d3d615562f86eecb5b1d8176114a570043fdced218862"
+}

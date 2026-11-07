@@ -1,0 +1,18 @@
+[
+  {
+    "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed1\\client0\\capture",
+    "match_id": "loopback-c76fe75399124ce0a803ee74fa4c561b",
+    "client_id": "client0",
+    "status": "mismatch-frozen",
+    "manifest_sha256": "4f66a437f5266f27c34c0439c0ab54589a6970d8e27ef4c4aa73107f8678d893",
+    "events_sha256": "ab623ef84b126c60aa94a8bb2ba0fde8c6aa1df4672243cbc505ec5e676d3c07"
+  },
+  {
+    "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed1\\client1\\capture",
+    "match_id": "loopback-c76fe75399124ce0a803ee74fa4c561b",
+    "client_id": "client1",
+    "status": "mismatch-frozen",
+    "manifest_sha256": "2dc9f560e44fee97c62dd2551e7f7c6d558c03d03de9736f17affca9bad9836f",
+    "events_sha256": "a30b331ec0401b231533b5d7bb7164fa3b1cf9ce8ecef6866a17742a49453fdb"
+  }
+]

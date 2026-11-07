@@ -1,8 +1,15 @@
 {
   "source_archive": "docs/RE/RE记录文档.zip",
   "events": 31,
-  "reports": 94,
-  "report_count_note": "Counts every SYNC-prefixed report member found in each nested ZIP (94); the prior summary counted 93 under its narrower filename/path filter. No source reports were modified.",
+  "reports": 93,
+  "report_count_note": "Only SYNC-prefixed .txt members count as reports. The previous 94 count incorrectly included SYNC355.0.jpg; there are 93 text reports. See excluded_members.",
+  "excluded_members": [
+    {
+      "archive": "SYNC355.zip",
+      "member": "SYNC355.0.jpg",
+      "reason": "not a text report"
+    }
+  ],
   "interpretation": "Legacy end-state section differences are cross-version search clues. They do not establish the first divergence, root cause, or whether version 359 fixed an issue.",
   "pattern_population": {
     "same_frame_same_version_events": 30,
@@ -12,43 +19,18 @@
       "Factory": 30,
       "Infantry Type": 30,
       "Unit": 30,
-      "Infantry": 24,
-      "Anim": 22,
-      "Aircraft": 21,
-      "Bullet": 20,
-      "Particle": 18,
-      "Particle System": 18,
-      "House": 10,
-      "Team": 8,
-      "Team Type": 6,
-      "Anim Type": 5,
-      "Script": 3,
-      "Voxel Anim": 2,
-      "Action": 1,
-      "Aircraft Type": 1,
-      "Building Light": 1,
-      "Em Pulse": 1,
-      "Event": 1,
-      "House Type": 1,
-      "Light Source": 1,
-      "Overlay Type": 1,
-      "Particle System Type": 1,
-      "Particle Type": 1,
-      "Script Type": 1,
-      "Sides": 1,
-      "Smudge Type": 1,
-      "Tag": 1,
-      "Tag Type": 1,
-      "Task Force": 1,
-      "Tiberium": 1,
-      "Trigger": 1,
-      "Trigger Type": 1,
-      "Tube": 1,
-      "Unit Type": 1,
-      "Voxel Anim Type": 1,
-      "Warhead": 1,
-      "Waypoint Path": 1,
-      "Weapon": 1
+      "Infantry": 23,
+      "Anim": 21,
+      "Aircraft": 20,
+      "Bullet": 19,
+      "Particle": 17,
+      "Particle System": 17,
+      "House": 9,
+      "Team": 7,
+      "Team Type": 5,
+      "Anim Type": 4,
+      "Script": 2,
+      "Voxel Anim": 1
     }
   },
   "events_detail": [
@@ -481,15 +463,9 @@
             "Tiberium": "6815002d48d9c1cde75b706043d523e6b2fa65347e6fcfc4ad4382f76f569078",
             "Em Pulse": "d86731ca80e9da5c999a4cb4dc92502989cd6f9c256b1e3670bd70bd84b52059"
           }
-        },
-        {
-          "file": "SYNC355.0.jpg",
-          "sha256": "a4ca370ee63eab3fb57c5f345ea8868d45203c9110cfd92fb9f3814c1a6e7616",
-          "metadata": {},
-          "sections": {}
         }
       ],
-      "report_count": 3,
+      "report_count": 2,
       "frames": [
         "endRate: 5"
       ],
@@ -499,48 +475,11 @@
       "frame_consistent": true,
       "version_consistent": true,
       "different_sections": [
-        "Action",
-        "Aircraft",
-        "Aircraft Type",
-        "Anim",
-        "Anim Type",
         "Building",
-        "Building Light",
         "BuildingType",
-        "Bullet",
-        "Em Pulse",
-        "Event",
         "Factory",
-        "House",
-        "House Type",
-        "Infantry",
         "Infantry Type",
-        "Light Source",
-        "Overlay Type",
-        "Particle",
-        "Particle System",
-        "Particle System Type",
-        "Particle Type",
-        "Script",
-        "Script Type",
-        "Sides",
-        "Smudge Type",
-        "Tag",
-        "Tag Type",
-        "Task Force",
-        "Team",
-        "Team Type",
-        "Tiberium",
-        "Trigger",
-        "Trigger Type",
-        "Tube",
-        "Unit",
-        "Unit Type",
-        "Voxel Anim",
-        "Voxel Anim Type",
-        "Warhead",
-        "Waypoint Path",
-        "Weapon"
+        "Unit"
       ]
     },
     {
@@ -5946,7 +5885,7 @@
     }
   ],
   "triage_join": {
-    "rule": "Join a 359 runtime case using the first mismatching Framesync event frame from x32dbg, then use historical report Frames and differing_sections as candidate state categories to inspect. A matching frame is a prioritization clue only; runs and binaries are not equivalent.",
+    "rule": "Align runtime records only within the SAME match using CRC source frame (event_frame-delay), not report frame or event frame alone. Never join different matches by frame number. Historical sections suggest investigation categories only.",
     "runtime_fields": [
       "frame",
       "event_frame",

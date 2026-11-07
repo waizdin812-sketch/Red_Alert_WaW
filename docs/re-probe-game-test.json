@@ -1,0 +1,20 @@
+{
+  "source": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW",
+  "clone": "D:\\wenjian\\moxing\\qt5\\waw-re-validation-20261027-v10",
+  "files": 37,
+  "exe_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "status": "failed",
+  "mode": "owned-local-single-player-syringe-polling-attach",
+  "limitations": [
+    "Polling attach may miss all initialization; this is not an early-capture gate.",
+    "Single client only, no multiplayer or root-cause validation.",
+    "Windowed GDI and muted cloned settings differ from user presentation settings."
+  ],
+  "game_pid": 13028,
+  "error": "process with pid 13028 either refused to load frida-agent, or terminated during injection",
+  "cleanup": {
+    "remaining_owned_pids": [],
+    "errors": []
+  },
+  "artifacts_directory": "D:\\wenjian\\moxing\\qt5\\waw-re-validation-20261027-v10"
+}

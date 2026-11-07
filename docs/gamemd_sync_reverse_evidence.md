@@ -1,5 +1,7 @@
 # gamemd.exe SYNC / RE 静态逆向证据（Ghidra 12.1.4）
 
+> 2026-10-27 独立字节复核更正：本文部分旧结论已撤回，不得直接作为 hook 依据。0x64731C 是调用，环形 CRC 写入在 0x647334；0x64DE54 是最终累加器写回，0x64DE70 调用 0x650A90；0x650A90 会推进 Scenario.Random，连续指令没有支持“重置主累加器”的旧说法。历史报告实际为 93 份，旧 94 份误计了一张 JPG。请以 docs/re_flight_recorder.md、sync-binary-audit.json 和重新生成的 sync-debug-plan.json 为准。下文保留供审计旧结论，不代表全部已验证。
+
 目标：根目录 `gamemd.exe`，SHA-256 `0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba`，PE 基址 `0x00400000`。由 Ghidra 12.1.4 headless 导入分析；分析日志有若干异常函数流/外部符号警告，因此下列关键地址以原始反汇编和 Ghidra xref 交叉确认。完整局部反编译保存在本文件后续区段。
 
 ## SYNC 生成路径

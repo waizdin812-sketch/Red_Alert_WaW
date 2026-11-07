@@ -1,5 +1,7 @@
 # gamemd.exe 步兵逻辑逆向分析（静态证据版）
 
+> **2026-10-29 更新与纠错优先级**：本文件保留历史推断，不能把全文当作统一结论。最新样本证据见 [阶段总报告](gamemd_infantry_findings_20261029.md) 及五个后续专题：盖特 [gatling](gamemd_infantry_gatling_followup_20261029.md)、部署移动 [movement](gamemd_infantry_movement_followup_20261029.md)、装弹 [reload](gamemd_infantry_reload_followup_20261029.md)、护盾 [shield](gamemd_infantry_shield_followup_20261029.md)、飞行传感器 [flight sensors](gamemd_flight_sensors_followup_20261029.md)。当前已确认扣弹和空弹门、盖特阶段选择器和类型加载、部署移动的动画状态丢失风险、铁幕式时间无敌、JumpJet选定路径的传感器迁移缺口；正常步进装弹调度、独立可消耗护盾、完整飞行补偿、多武器输入/捡枪仍未完成。EXE 未改写，尚无完整游戏、存档、联机验证。
+
 ## 目标与样本
 
 > **范围修正（按用户要求）**：最终实现只能写入 `gamemd.exe` 本身，不能依赖 Ares、Phobos 或任何外部 DLL。Ares/Phobos 代码在本文中仅作为类布局、旧版地址命名和可能的语义对照，不能证明当前 `gamemd.exe` 已具备对应功能。凡是没有在当前 exe 的反汇编/数据/运行时中确认的能力，一律标为未知或需要新增机器码。

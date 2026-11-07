@@ -1,0 +1,1012 @@
+{
+  "capture": "b022900da62c",
+  "clients": [
+    {
+      "client": "client0",
+      "origins": [
+        {
+          "notification_seq": 241275,
+          "frame": 736,
+          "status": "observed-synchronous-damage-context",
+          "damage_context": {
+            "chain": [
+              {
+                "kind": "damage-enter",
+                "frame": 736,
+                "thread": 22412,
+                "event_seq": null,
+                "parent_damage_seq": null,
+                "area_seq": 241268,
+                "name": "Building.ReceiveDamage",
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x42230"
+                },
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89abc"
+                },
+                "object": {
+                  "pointer": "0x17a9be38",
+                  "candidate_id": 1098436,
+                  "vtable": {
+                    "module": "gamemd.exe",
+                    "rva": "0x3e3ebc"
+                  },
+                  "health": 20,
+                  "type_pointer": "0xab93a80",
+                  "type_id_candidate": "GAAIRC",
+                  "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+                },
+                "inputs": {
+                  "damage_pointer": "0x1aced4",
+                  "distance": 0,
+                  "warhead_pointer": "0x111229a0",
+                  "attacker_pointer": "0x1cbc4e40",
+                  "ignore_defenses": false,
+                  "prevent_passenger_escape": false,
+                  "attacking_house_pointer": "0x17a1dbf0",
+                  "damage": 90
+                },
+                "seq": 241269,
+                "area_context": {
+                  "chain": [
+                    {
+                      "kind": "area-enter",
+                      "frame": 736,
+                      "thread": 22412,
+                      "event_seq": null,
+                      "parent_area_seq": null,
+                      "damage_seq": null,
+                      "caller": {
+                        "module": "gamemd.exe",
+                        "rva": "0x69a88"
+                      },
+                      "site": {
+                        "module": "gamemd.exe",
+                        "rva": "0x89280"
+                      },
+                      "inputs": {
+                        "coordinates_pointer": "0x1ad058",
+                        "damage": 90,
+                        "source_pointer": "0x1cbc4e40",
+                        "warhead_pointer": "0x111229a0",
+                        "affects_tiberium": true,
+                        "source_house_pointer": "0x17a1dbf0",
+                        "coordinates": [
+                          12160,
+                          33024,
+                          208
+                        ]
+                      },
+                      "seq": 241268
+                    }
+                  ],
+                  "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+                },
+                "return_seq": 241413,
+                "return_result": 4
+              }
+            ],
+            "meaning": "Observed synchronous damage calls enclosing this RNG use. Local pointers and candidate IDs do not establish cross-client object lifetime identity; nesting alone does not prove the desync cause."
+          },
+          "area_context": {
+            "chain": [
+              {
+                "kind": "area-enter",
+                "frame": 736,
+                "thread": 22412,
+                "event_seq": null,
+                "parent_area_seq": null,
+                "damage_seq": null,
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x69a88"
+                },
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89280"
+                },
+                "inputs": {
+                  "coordinates_pointer": "0x1ad058",
+                  "damage": 90,
+                  "source_pointer": "0x1cbc4e40",
+                  "warhead_pointer": "0x111229a0",
+                  "affects_tiberium": true,
+                  "source_house_pointer": "0x17a1dbf0",
+                  "coordinates": [
+                    12160,
+                    33024,
+                    208
+                  ]
+                },
+                "seq": 241268
+              }
+            ],
+            "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+          }
+        },
+        {
+          "notification_seq": 241289,
+          "frame": 736,
+          "status": "observed-synchronous-damage-context",
+          "damage_context": {
+            "chain": [
+              {
+                "kind": "damage-enter",
+                "frame": 736,
+                "thread": 22412,
+                "event_seq": null,
+                "parent_damage_seq": null,
+                "area_seq": 241268,
+                "name": "Building.ReceiveDamage",
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x42230"
+                },
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89abc"
+                },
+                "object": {
+                  "pointer": "0x17a9be38",
+                  "candidate_id": 1098436,
+                  "vtable": {
+                    "module": "gamemd.exe",
+                    "rva": "0x3e3ebc"
+                  },
+                  "health": 20,
+                  "type_pointer": "0xab93a80",
+                  "type_id_candidate": "GAAIRC",
+                  "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+                },
+                "inputs": {
+                  "damage_pointer": "0x1aced4",
+                  "distance": 0,
+                  "warhead_pointer": "0x111229a0",
+                  "attacker_pointer": "0x1cbc4e40",
+                  "ignore_defenses": false,
+                  "prevent_passenger_escape": false,
+                  "attacking_house_pointer": "0x17a1dbf0",
+                  "damage": 90
+                },
+                "seq": 241269,
+                "area_context": {
+                  "chain": [
+                    {
+                      "kind": "area-enter",
+                      "frame": 736,
+                      "thread": 22412,
+                      "event_seq": null,
+                      "parent_area_seq": null,
+                      "damage_seq": null,
+                      "caller": {
+                        "module": "gamemd.exe",
+                        "rva": "0x69a88"
+                      },
+                      "site": {
+                        "module": "gamemd.exe",
+                        "rva": "0x89280"
+                      },
+                      "inputs": {
+                        "coordinates_pointer": "0x1ad058",
+                        "damage": 90,
+                        "source_pointer": "0x1cbc4e40",
+                        "warhead_pointer": "0x111229a0",
+                        "affects_tiberium": true,
+                        "source_house_pointer": "0x17a1dbf0",
+                        "coordinates": [
+                          12160,
+                          33024,
+                          208
+                        ]
+                      },
+                      "seq": 241268
+                    }
+                  ],
+                  "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+                },
+                "return_seq": 241413,
+                "return_result": 4
+              }
+            ],
+            "meaning": "Observed synchronous damage calls enclosing this RNG use. Local pointers and candidate IDs do not establish cross-client object lifetime identity; nesting alone does not prove the desync cause."
+          },
+          "area_context": {
+            "chain": [
+              {
+                "kind": "area-enter",
+                "frame": 736,
+                "thread": 22412,
+                "event_seq": null,
+                "parent_area_seq": null,
+                "damage_seq": null,
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x69a88"
+                },
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89280"
+                },
+                "inputs": {
+                  "coordinates_pointer": "0x1ad058",
+                  "damage": 90,
+                  "source_pointer": "0x1cbc4e40",
+                  "warhead_pointer": "0x111229a0",
+                  "affects_tiberium": true,
+                  "source_house_pointer": "0x17a1dbf0",
+                  "coordinates": [
+                    12160,
+                    33024,
+                    208
+                  ]
+                },
+                "seq": 241268
+              }
+            ],
+            "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+          }
+        },
+        {
+          "notification_seq": 241409,
+          "frame": 736,
+          "status": "observed-synchronous-damage-context",
+          "damage_context": {
+            "chain": [
+              {
+                "kind": "damage-enter",
+                "frame": 736,
+                "thread": 22412,
+                "event_seq": null,
+                "parent_damage_seq": null,
+                "area_seq": 241268,
+                "name": "Building.ReceiveDamage",
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x42230"
+                },
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89abc"
+                },
+                "object": {
+                  "pointer": "0x17a9be38",
+                  "candidate_id": 1098436,
+                  "vtable": {
+                    "module": "gamemd.exe",
+                    "rva": "0x3e3ebc"
+                  },
+                  "health": 20,
+                  "type_pointer": "0xab93a80",
+                  "type_id_candidate": "GAAIRC",
+                  "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+                },
+                "inputs": {
+                  "damage_pointer": "0x1aced4",
+                  "distance": 0,
+                  "warhead_pointer": "0x111229a0",
+                  "attacker_pointer": "0x1cbc4e40",
+                  "ignore_defenses": false,
+                  "prevent_passenger_escape": false,
+                  "attacking_house_pointer": "0x17a1dbf0",
+                  "damage": 90
+                },
+                "seq": 241269,
+                "area_context": {
+                  "chain": [
+                    {
+                      "kind": "area-enter",
+                      "frame": 736,
+                      "thread": 22412,
+                      "event_seq": null,
+                      "parent_area_seq": null,
+                      "damage_seq": null,
+                      "caller": {
+                        "module": "gamemd.exe",
+                        "rva": "0x69a88"
+                      },
+                      "site": {
+                        "module": "gamemd.exe",
+                        "rva": "0x89280"
+                      },
+                      "inputs": {
+                        "coordinates_pointer": "0x1ad058",
+                        "damage": 90,
+                        "source_pointer": "0x1cbc4e40",
+                        "warhead_pointer": "0x111229a0",
+                        "affects_tiberium": true,
+                        "source_house_pointer": "0x17a1dbf0",
+                        "coordinates": [
+                          12160,
+                          33024,
+                          208
+                        ]
+                      },
+                      "seq": 241268
+                    }
+                  ],
+                  "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+                },
+                "return_seq": 241413,
+                "return_result": 4
+              }
+            ],
+            "meaning": "Observed synchronous damage calls enclosing this RNG use. Local pointers and candidate IDs do not establish cross-client object lifetime identity; nesting alone does not prove the desync cause."
+          },
+          "area_context": {
+            "chain": [
+              {
+                "kind": "area-enter",
+                "frame": 736,
+                "thread": 22412,
+                "event_seq": null,
+                "parent_area_seq": null,
+                "damage_seq": null,
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x69a88"
+                },
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89280"
+                },
+                "inputs": {
+                  "coordinates_pointer": "0x1ad058",
+                  "damage": 90,
+                  "source_pointer": "0x1cbc4e40",
+                  "warhead_pointer": "0x111229a0",
+                  "affects_tiberium": true,
+                  "source_house_pointer": "0x17a1dbf0",
+                  "coordinates": [
+                    12160,
+                    33024,
+                    208
+                  ]
+                },
+                "seq": 241268
+              }
+            ],
+            "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+          }
+        },
+        {
+          "notification_seq": 241411,
+          "frame": 736,
+          "status": "observed-synchronous-damage-context",
+          "damage_context": {
+            "chain": [
+              {
+                "kind": "damage-enter",
+                "frame": 736,
+                "thread": 22412,
+                "event_seq": null,
+                "parent_damage_seq": null,
+                "area_seq": 241268,
+                "name": "Building.ReceiveDamage",
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x42230"
+                },
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89abc"
+                },
+                "object": {
+                  "pointer": "0x17a9be38",
+                  "candidate_id": 1098436,
+                  "vtable": {
+                    "module": "gamemd.exe",
+                    "rva": "0x3e3ebc"
+                  },
+                  "health": 20,
+                  "type_pointer": "0xab93a80",
+                  "type_id_candidate": "GAAIRC",
+                  "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+                },
+                "inputs": {
+                  "damage_pointer": "0x1aced4",
+                  "distance": 0,
+                  "warhead_pointer": "0x111229a0",
+                  "attacker_pointer": "0x1cbc4e40",
+                  "ignore_defenses": false,
+                  "prevent_passenger_escape": false,
+                  "attacking_house_pointer": "0x17a1dbf0",
+                  "damage": 90
+                },
+                "seq": 241269,
+                "area_context": {
+                  "chain": [
+                    {
+                      "kind": "area-enter",
+                      "frame": 736,
+                      "thread": 22412,
+                      "event_seq": null,
+                      "parent_area_seq": null,
+                      "damage_seq": null,
+                      "caller": {
+                        "module": "gamemd.exe",
+                        "rva": "0x69a88"
+                      },
+                      "site": {
+                        "module": "gamemd.exe",
+                        "rva": "0x89280"
+                      },
+                      "inputs": {
+                        "coordinates_pointer": "0x1ad058",
+                        "damage": 90,
+                        "source_pointer": "0x1cbc4e40",
+                        "warhead_pointer": "0x111229a0",
+                        "affects_tiberium": true,
+                        "source_house_pointer": "0x17a1dbf0",
+                        "coordinates": [
+                          12160,
+                          33024,
+                          208
+                        ]
+                      },
+                      "seq": 241268
+                    }
+                  ],
+                  "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+                },
+                "return_seq": 241413,
+                "return_result": 4
+              }
+            ],
+            "meaning": "Observed synchronous damage calls enclosing this RNG use. Local pointers and candidate IDs do not establish cross-client object lifetime identity; nesting alone does not prove the desync cause."
+          },
+          "area_context": {
+            "chain": [
+              {
+                "kind": "area-enter",
+                "frame": 736,
+                "thread": 22412,
+                "event_seq": null,
+                "parent_area_seq": null,
+                "damage_seq": null,
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x69a88"
+                },
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89280"
+                },
+                "inputs": {
+                  "coordinates_pointer": "0x1ad058",
+                  "damage": 90,
+                  "source_pointer": "0x1cbc4e40",
+                  "warhead_pointer": "0x111229a0",
+                  "affects_tiberium": true,
+                  "source_house_pointer": "0x17a1dbf0",
+                  "coordinates": [
+                    12160,
+                    33024,
+                    208
+                  ]
+                },
+                "seq": 241268
+              }
+            ],
+            "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+          }
+        },
+        {
+          "notification_seq": 241427,
+          "frame": 737,
+          "status": "no-active-recorded-damage",
+          "damage_context": null,
+          "area_context": null
+        }
+      ],
+      "issues": [],
+      "root_cause_confirmed": false,
+      "meaning": "Same-thread entry/return nesting only; incomplete function coverage and upstream fault remain unproven."
+    },
+    {
+      "client": "client1",
+      "origins": [
+        {
+          "notification_seq": 241268,
+          "frame": 736,
+          "status": "observed-synchronous-damage-context",
+          "damage_context": {
+            "chain": [
+              {
+                "kind": "damage-enter",
+                "frame": 736,
+                "thread": 23768,
+                "event_seq": null,
+                "parent_damage_seq": null,
+                "area_seq": 241261,
+                "name": "Building.ReceiveDamage",
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x42230"
+                },
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89abc"
+                },
+                "object": {
+                  "pointer": "0x1b46be38",
+                  "candidate_id": 1098436,
+                  "vtable": {
+                    "module": "gamemd.exe",
+                    "rva": "0x3e3ebc"
+                  },
+                  "health": 20,
+                  "type_pointer": "0xb3e5288",
+                  "type_id_candidate": "GAAIRC",
+                  "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+                },
+                "inputs": {
+                  "damage_pointer": "0x1aced4",
+                  "distance": 0,
+                  "warhead_pointer": "0xe4529a0",
+                  "attacker_pointer": "0x1c993548",
+                  "ignore_defenses": false,
+                  "prevent_passenger_escape": false,
+                  "attacking_house_pointer": "0x1b3edbf0",
+                  "damage": 90
+                },
+                "seq": 241262,
+                "area_context": {
+                  "chain": [
+                    {
+                      "kind": "area-enter",
+                      "frame": 736,
+                      "thread": 23768,
+                      "event_seq": null,
+                      "parent_area_seq": null,
+                      "damage_seq": null,
+                      "caller": {
+                        "module": "gamemd.exe",
+                        "rva": "0x69a88"
+                      },
+                      "site": {
+                        "module": "gamemd.exe",
+                        "rva": "0x89280"
+                      },
+                      "inputs": {
+                        "coordinates_pointer": "0x1ad058",
+                        "damage": 90,
+                        "source_pointer": "0x1c993548",
+                        "warhead_pointer": "0xe4529a0",
+                        "affects_tiberium": true,
+                        "source_house_pointer": "0x1b3edbf0",
+                        "coordinates": [
+                          12160,
+                          33024,
+                          208
+                        ]
+                      },
+                      "seq": 241261
+                    }
+                  ],
+                  "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+                },
+                "return_seq": 241406,
+                "return_result": 4
+              }
+            ],
+            "meaning": "Observed synchronous damage calls enclosing this RNG use. Local pointers and candidate IDs do not establish cross-client object lifetime identity; nesting alone does not prove the desync cause."
+          },
+          "area_context": {
+            "chain": [
+              {
+                "kind": "area-enter",
+                "frame": 736,
+                "thread": 23768,
+                "event_seq": null,
+                "parent_area_seq": null,
+                "damage_seq": null,
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x69a88"
+                },
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89280"
+                },
+                "inputs": {
+                  "coordinates_pointer": "0x1ad058",
+                  "damage": 90,
+                  "source_pointer": "0x1c993548",
+                  "warhead_pointer": "0xe4529a0",
+                  "affects_tiberium": true,
+                  "source_house_pointer": "0x1b3edbf0",
+                  "coordinates": [
+                    12160,
+                    33024,
+                    208
+                  ]
+                },
+                "seq": 241261
+              }
+            ],
+            "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+          }
+        },
+        {
+          "notification_seq": 241282,
+          "frame": 736,
+          "status": "observed-synchronous-damage-context",
+          "damage_context": {
+            "chain": [
+              {
+                "kind": "damage-enter",
+                "frame": 736,
+                "thread": 23768,
+                "event_seq": null,
+                "parent_damage_seq": null,
+                "area_seq": 241261,
+                "name": "Building.ReceiveDamage",
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x42230"
+                },
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89abc"
+                },
+                "object": {
+                  "pointer": "0x1b46be38",
+                  "candidate_id": 1098436,
+                  "vtable": {
+                    "module": "gamemd.exe",
+                    "rva": "0x3e3ebc"
+                  },
+                  "health": 20,
+                  "type_pointer": "0xb3e5288",
+                  "type_id_candidate": "GAAIRC",
+                  "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+                },
+                "inputs": {
+                  "damage_pointer": "0x1aced4",
+                  "distance": 0,
+                  "warhead_pointer": "0xe4529a0",
+                  "attacker_pointer": "0x1c993548",
+                  "ignore_defenses": false,
+                  "prevent_passenger_escape": false,
+                  "attacking_house_pointer": "0x1b3edbf0",
+                  "damage": 90
+                },
+                "seq": 241262,
+                "area_context": {
+                  "chain": [
+                    {
+                      "kind": "area-enter",
+                      "frame": 736,
+                      "thread": 23768,
+                      "event_seq": null,
+                      "parent_area_seq": null,
+                      "damage_seq": null,
+                      "caller": {
+                        "module": "gamemd.exe",
+                        "rva": "0x69a88"
+                      },
+                      "site": {
+                        "module": "gamemd.exe",
+                        "rva": "0x89280"
+                      },
+                      "inputs": {
+                        "coordinates_pointer": "0x1ad058",
+                        "damage": 90,
+                        "source_pointer": "0x1c993548",
+                        "warhead_pointer": "0xe4529a0",
+                        "affects_tiberium": true,
+                        "source_house_pointer": "0x1b3edbf0",
+                        "coordinates": [
+                          12160,
+                          33024,
+                          208
+                        ]
+                      },
+                      "seq": 241261
+                    }
+                  ],
+                  "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+                },
+                "return_seq": 241406,
+                "return_result": 4
+              }
+            ],
+            "meaning": "Observed synchronous damage calls enclosing this RNG use. Local pointers and candidate IDs do not establish cross-client object lifetime identity; nesting alone does not prove the desync cause."
+          },
+          "area_context": {
+            "chain": [
+              {
+                "kind": "area-enter",
+                "frame": 736,
+                "thread": 23768,
+                "event_seq": null,
+                "parent_area_seq": null,
+                "damage_seq": null,
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x69a88"
+                },
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89280"
+                },
+                "inputs": {
+                  "coordinates_pointer": "0x1ad058",
+                  "damage": 90,
+                  "source_pointer": "0x1c993548",
+                  "warhead_pointer": "0xe4529a0",
+                  "affects_tiberium": true,
+                  "source_house_pointer": "0x1b3edbf0",
+                  "coordinates": [
+                    12160,
+                    33024,
+                    208
+                  ]
+                },
+                "seq": 241261
+              }
+            ],
+            "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+          }
+        },
+        {
+          "notification_seq": 241402,
+          "frame": 736,
+          "status": "observed-synchronous-damage-context",
+          "damage_context": {
+            "chain": [
+              {
+                "kind": "damage-enter",
+                "frame": 736,
+                "thread": 23768,
+                "event_seq": null,
+                "parent_damage_seq": null,
+                "area_seq": 241261,
+                "name": "Building.ReceiveDamage",
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x42230"
+                },
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89abc"
+                },
+                "object": {
+                  "pointer": "0x1b46be38",
+                  "candidate_id": 1098436,
+                  "vtable": {
+                    "module": "gamemd.exe",
+                    "rva": "0x3e3ebc"
+                  },
+                  "health": 20,
+                  "type_pointer": "0xb3e5288",
+                  "type_id_candidate": "GAAIRC",
+                  "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+                },
+                "inputs": {
+                  "damage_pointer": "0x1aced4",
+                  "distance": 0,
+                  "warhead_pointer": "0xe4529a0",
+                  "attacker_pointer": "0x1c993548",
+                  "ignore_defenses": false,
+                  "prevent_passenger_escape": false,
+                  "attacking_house_pointer": "0x1b3edbf0",
+                  "damage": 90
+                },
+                "seq": 241262,
+                "area_context": {
+                  "chain": [
+                    {
+                      "kind": "area-enter",
+                      "frame": 736,
+                      "thread": 23768,
+                      "event_seq": null,
+                      "parent_area_seq": null,
+                      "damage_seq": null,
+                      "caller": {
+                        "module": "gamemd.exe",
+                        "rva": "0x69a88"
+                      },
+                      "site": {
+                        "module": "gamemd.exe",
+                        "rva": "0x89280"
+                      },
+                      "inputs": {
+                        "coordinates_pointer": "0x1ad058",
+                        "damage": 90,
+                        "source_pointer": "0x1c993548",
+                        "warhead_pointer": "0xe4529a0",
+                        "affects_tiberium": true,
+                        "source_house_pointer": "0x1b3edbf0",
+                        "coordinates": [
+                          12160,
+                          33024,
+                          208
+                        ]
+                      },
+                      "seq": 241261
+                    }
+                  ],
+                  "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+                },
+                "return_seq": 241406,
+                "return_result": 4
+              }
+            ],
+            "meaning": "Observed synchronous damage calls enclosing this RNG use. Local pointers and candidate IDs do not establish cross-client object lifetime identity; nesting alone does not prove the desync cause."
+          },
+          "area_context": {
+            "chain": [
+              {
+                "kind": "area-enter",
+                "frame": 736,
+                "thread": 23768,
+                "event_seq": null,
+                "parent_area_seq": null,
+                "damage_seq": null,
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x69a88"
+                },
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89280"
+                },
+                "inputs": {
+                  "coordinates_pointer": "0x1ad058",
+                  "damage": 90,
+                  "source_pointer": "0x1c993548",
+                  "warhead_pointer": "0xe4529a0",
+                  "affects_tiberium": true,
+                  "source_house_pointer": "0x1b3edbf0",
+                  "coordinates": [
+                    12160,
+                    33024,
+                    208
+                  ]
+                },
+                "seq": 241261
+              }
+            ],
+            "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+          }
+        },
+        {
+          "notification_seq": 241404,
+          "frame": 736,
+          "status": "observed-synchronous-damage-context",
+          "damage_context": {
+            "chain": [
+              {
+                "kind": "damage-enter",
+                "frame": 736,
+                "thread": 23768,
+                "event_seq": null,
+                "parent_damage_seq": null,
+                "area_seq": 241261,
+                "name": "Building.ReceiveDamage",
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x42230"
+                },
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89abc"
+                },
+                "object": {
+                  "pointer": "0x1b46be38",
+                  "candidate_id": 1098436,
+                  "vtable": {
+                    "module": "gamemd.exe",
+                    "rva": "0x3e3ebc"
+                  },
+                  "health": 20,
+                  "type_pointer": "0xb3e5288",
+                  "type_id_candidate": "GAAIRC",
+                  "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+                },
+                "inputs": {
+                  "damage_pointer": "0x1aced4",
+                  "distance": 0,
+                  "warhead_pointer": "0xe4529a0",
+                  "attacker_pointer": "0x1c993548",
+                  "ignore_defenses": false,
+                  "prevent_passenger_escape": false,
+                  "attacking_house_pointer": "0x1b3edbf0",
+                  "damage": 90
+                },
+                "seq": 241262,
+                "area_context": {
+                  "chain": [
+                    {
+                      "kind": "area-enter",
+                      "frame": 736,
+                      "thread": 23768,
+                      "event_seq": null,
+                      "parent_area_seq": null,
+                      "damage_seq": null,
+                      "caller": {
+                        "module": "gamemd.exe",
+                        "rva": "0x69a88"
+                      },
+                      "site": {
+                        "module": "gamemd.exe",
+                        "rva": "0x89280"
+                      },
+                      "inputs": {
+                        "coordinates_pointer": "0x1ad058",
+                        "damage": 90,
+                        "source_pointer": "0x1c993548",
+                        "warhead_pointer": "0xe4529a0",
+                        "affects_tiberium": true,
+                        "source_house_pointer": "0x1b3edbf0",
+                        "coordinates": [
+                          12160,
+                          33024,
+                          208
+                        ]
+                      },
+                      "seq": 241261
+                    }
+                  ],
+                  "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+                },
+                "return_seq": 241406,
+                "return_result": 4
+              }
+            ],
+            "meaning": "Observed synchronous damage calls enclosing this RNG use. Local pointers and candidate IDs do not establish cross-client object lifetime identity; nesting alone does not prove the desync cause."
+          },
+          "area_context": {
+            "chain": [
+              {
+                "kind": "area-enter",
+                "frame": 736,
+                "thread": 23768,
+                "event_seq": null,
+                "parent_area_seq": null,
+                "damage_seq": null,
+                "caller": {
+                  "module": "gamemd.exe",
+                  "rva": "0x69a88"
+                },
+                "site": {
+                  "module": "gamemd.exe",
+                  "rva": "0x89280"
+                },
+                "inputs": {
+                  "coordinates_pointer": "0x1ad058",
+                  "damage": 90,
+                  "source_pointer": "0x1c993548",
+                  "warhead_pointer": "0xe4529a0",
+                  "affects_tiberium": true,
+                  "source_house_pointer": "0x1b3edbf0",
+                  "coordinates": [
+                    12160,
+                    33024,
+                    208
+                  ]
+                },
+                "seq": 241261
+              }
+            ],
+            "meaning": "Observed DamageArea ancestry only; each sequence identifies a local invocation, not a synchronized attack identity or proof of splash causation."
+          }
+        },
+        {
+          "notification_seq": 241420,
+          "frame": 737,
+          "status": "no-active-recorded-damage",
+          "damage_context": null,
+          "area_context": null
+        }
+      ],
+      "issues": [],
+      "root_cause_confirmed": false,
+      "meaning": "Same-thread entry/return nesting only; incomplete function coverage and upstream fault remain unproven."
+    }
+  ],
+  "root_cause_confirmed": false
+}

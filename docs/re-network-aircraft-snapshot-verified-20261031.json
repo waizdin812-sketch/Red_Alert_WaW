@@ -1,0 +1,2188 @@
+{
+  "aircraft_association": [
+    {
+      "client": 0,
+      "status": "no-reciprocal-link-at-snapshot",
+      "reciprocal_link": false,
+      "frame": 60,
+      "source_seq": 32514,
+      "coordinates": [
+        12928,
+        33408,
+        208
+      ],
+      "mission": 0
+    },
+    {
+      "client": 1,
+      "status": "no-reciprocal-link-at-snapshot",
+      "reciprocal_link": false,
+      "frame": 60,
+      "source_seq": 32514,
+      "coordinates": [
+        12928,
+        33408,
+        208
+      ],
+      "mission": 0
+    }
+  ],
+  "association_snapshot_required": true,
+  "association_limit": "One frame only; reciprocal radio link does not prove landing or causal history.",
+  "validated": true,
+  "trace_validated": true,
+  "experiment_validated": true,
+  "runtime_checked": true,
+  "runtime_issues": [],
+  "issues": [],
+  "root_cause_confirmed": false,
+  "scope": "Owned loopback experiment; no historical RE cause or physical-machine coverage",
+  "clients": [
+    {
+      "client": 0,
+      "rows": 61872,
+      "status": "stopped",
+      "command_count": 6,
+      "dispatches": [
+        {
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": [
+              1098429,
+              52
+            ],
+            "mission": 1,
+            "target": [
+              1098436,
+              52
+            ],
+            "destination": [
+              0,
+              0
+            ],
+            "follow": [
+              0,
+              0
+            ],
+            "planning": false
+          }
+        },
+        {
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": [
+              1098430,
+              52
+            ],
+            "mission": 1,
+            "target": [
+              1098436,
+              52
+            ],
+            "destination": [
+              0,
+              0
+            ],
+            "follow": [
+              0,
+              0
+            ],
+            "planning": false
+          }
+        },
+        {
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": [
+              1098431,
+              52
+            ],
+            "mission": 1,
+            "target": [
+              1098436,
+              52
+            ],
+            "destination": [
+              0,
+              0
+            ],
+            "follow": [
+              0,
+              0
+            ],
+            "planning": false
+          }
+        },
+        {
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": [
+              1098432,
+              52
+            ],
+            "mission": 1,
+            "target": [
+              1098436,
+              52
+            ],
+            "destination": [
+              0,
+              0
+            ],
+            "follow": [
+              0,
+              0
+            ],
+            "planning": false
+          }
+        },
+        {
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": [
+              1098433,
+              52
+            ],
+            "mission": 1,
+            "target": [
+              1098436,
+              52
+            ],
+            "destination": [
+              0,
+              0
+            ],
+            "follow": [
+              0,
+              0
+            ],
+            "planning": false
+          }
+        },
+        {
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": [
+              1098434,
+              52
+            ],
+            "mission": 1,
+            "target": [
+              1098436,
+              52
+            ],
+            "destination": [
+              0,
+              0
+            ],
+            "follow": [
+              0,
+              0
+            ],
+            "planning": false
+          }
+        }
+      ],
+      "airport": [
+        {
+          "kind": "map-load",
+          "name": "building-placement-result",
+          "thread": 15088,
+          "frame": 0,
+          "site": 4520959,
+          "input_seq": null,
+          "success": true,
+          "object": {
+            "pointer": "0x16e5be38",
+            "candidate_id": 1098436,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 2500,
+            "type_pointer": "0xab73a80",
+            "type_id_candidate": "GAAIRC",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "coordinates": [
+            11904,
+            32896,
+            0
+          ],
+          "seq": 25256
+        }
+      ],
+      "damage": [
+        {
+          "frame": 81,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 2500,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 83,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 2460,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 86,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 2420,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 87,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 2380,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 89,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 2340,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 110,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 2300,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 146,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 2260,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 148,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 2220,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 151,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 2180,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 152,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 2140,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 154,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 2100,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 173,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 2060,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 211,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 2020,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 213,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 1980,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 216,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 1940,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 217,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 1900,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 219,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 1860,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 238,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 1820,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 276,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 1780,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 278,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 1740,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 281,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 1700,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 282,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 1660,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 284,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 1620,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 303,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 1580,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 341,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 1540,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 343,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 1500,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 346,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 1460,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 347,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 1420,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 349,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 1380,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 368,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 1340,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 406,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 1300,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 408,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 1260,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 2
+        },
+        {
+          "frame": 412,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 1220,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 413,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 1180,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 414,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 1140,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 433,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 1100,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 471,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 1060,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 473,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 1020,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 476,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 980,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 477,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 940,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 479,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 900,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 498,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 860,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 536,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 820,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 538,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 780,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 541,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 740,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 542,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 700,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 544,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 660,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 3
+        },
+        {
+          "frame": 563,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 620,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 601,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 580,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 603,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 540,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 606,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 500,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 607,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 460,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 609,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 420,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 628,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 380,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 666,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 340,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 668,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 300,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 671,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 260,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 672,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 220,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 674,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 180,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 693,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 140,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 731,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 100,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 733,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 60,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 736,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 20,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 4
+        }
+      ],
+      "aircraft_presence": [
+        {
+          "kind": "map-load",
+          "name": "aircraft-placement-result",
+          "thread": 15088,
+          "frame": 0,
+          "site": 4305825,
+          "input_seq": null,
+          "success": true,
+          "object": {
+            "pointer": "0x17e65738",
+            "candidate_id": 1098435,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e22a4"
+            },
+            "health": 150,
+            "type_pointer": "0xb67c950",
+            "type_id_candidate": "ORCA",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "coordinates": [
+            12928,
+            33408,
+            0
+          ],
+          "seq": 25249
+        }
+      ],
+      "aircraft_observations": [
+        {
+          "kind": "fixture-aircraft-observation",
+          "phase": "network-runtime",
+          "frame": 60,
+          "role": "sender",
+          "aircraft": "0x17e65738",
+          "airport": "0x16e5be38",
+          "aircraft_radio": {
+            "capacity": 1,
+            "links": [
+              "0x0"
+            ]
+          },
+          "airport_radio": {
+            "capacity": 4,
+            "links": [
+              "0x0",
+              "0x0",
+              "0x0",
+              "0x0"
+            ]
+          },
+          "aircraft_mission": 0,
+          "aircraft_coordinates": [
+            12928,
+            33408,
+            208
+          ],
+          "scope": "Observation only; no direct association or mission-state writes",
+          "seq": 32514
+        }
+      ]
+    },
+    {
+      "client": 1,
+      "rows": 61695,
+      "status": "stopped",
+      "command_count": 0,
+      "dispatches": [
+        {
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": [
+              1098429,
+              52
+            ],
+            "mission": 1,
+            "target": [
+              1098436,
+              52
+            ],
+            "destination": [
+              0,
+              0
+            ],
+            "follow": [
+              0,
+              0
+            ],
+            "planning": false
+          }
+        },
+        {
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": [
+              1098430,
+              52
+            ],
+            "mission": 1,
+            "target": [
+              1098436,
+              52
+            ],
+            "destination": [
+              0,
+              0
+            ],
+            "follow": [
+              0,
+              0
+            ],
+            "planning": false
+          }
+        },
+        {
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": [
+              1098431,
+              52
+            ],
+            "mission": 1,
+            "target": [
+              1098436,
+              52
+            ],
+            "destination": [
+              0,
+              0
+            ],
+            "follow": [
+              0,
+              0
+            ],
+            "planning": false
+          }
+        },
+        {
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": [
+              1098432,
+              52
+            ],
+            "mission": 1,
+            "target": [
+              1098436,
+              52
+            ],
+            "destination": [
+              0,
+              0
+            ],
+            "follow": [
+              0,
+              0
+            ],
+            "planning": false
+          }
+        },
+        {
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": [
+              1098433,
+              52
+            ],
+            "mission": 1,
+            "target": [
+              1098436,
+              52
+            ],
+            "destination": [
+              0,
+              0
+            ],
+            "follow": [
+              0,
+              0
+            ],
+            "planning": false
+          }
+        },
+        {
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": [
+              1098434,
+              52
+            ],
+            "mission": 1,
+            "target": [
+              1098436,
+              52
+            ],
+            "destination": [
+              0,
+              0
+            ],
+            "follow": [
+              0,
+              0
+            ],
+            "planning": false
+          }
+        }
+      ],
+      "airport": [
+        {
+          "kind": "map-load",
+          "name": "building-placement-result",
+          "thread": 14776,
+          "frame": 0,
+          "site": 4520959,
+          "input_seq": null,
+          "success": true,
+          "object": {
+            "pointer": "0x16f2be38",
+            "candidate_id": 1098436,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e3ebc"
+            },
+            "health": 2500,
+            "type_pointer": "0xb3e0a70",
+            "type_id_candidate": "GAAIRC",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "coordinates": [
+            11904,
+            32896,
+            0
+          ],
+          "seq": 25256
+        }
+      ],
+      "damage": [
+        {
+          "frame": 81,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 2500,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 83,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 2460,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 86,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 2420,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 87,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 2380,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 89,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 2340,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 110,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 2300,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 146,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 2260,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 148,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 2220,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 151,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 2180,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 152,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 2140,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 154,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 2100,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 173,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 2060,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 211,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 2020,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 213,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 1980,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 216,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 1940,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 217,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 1900,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 219,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 1860,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 238,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 1820,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 276,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 1780,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 278,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 1740,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 281,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 1700,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 282,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 1660,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 284,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 1620,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 303,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 1580,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 341,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 1540,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 343,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 1500,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 346,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 1460,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 347,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 1420,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 349,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 1380,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 368,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 1340,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 406,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 1300,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 408,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 1260,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 2
+        },
+        {
+          "frame": 412,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 1220,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 413,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 1180,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 414,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 1140,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 433,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 1100,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 471,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 1060,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 473,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 1020,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 476,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 980,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 477,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 940,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 479,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 900,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 498,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 860,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 536,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 820,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 538,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 780,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 541,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 740,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 542,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 700,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 544,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 660,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 3
+        },
+        {
+          "frame": 563,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 620,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 601,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 580,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 603,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 540,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 606,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 500,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 607,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 460,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 609,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 420,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 628,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 380,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 666,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 340,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 668,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 300,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 671,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 260,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 672,
+          "object_id": 1098436,
+          "attacker_id": 1098431,
+          "health": 220,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 674,
+          "object_id": 1098436,
+          "attacker_id": 1098430,
+          "health": 180,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 693,
+          "object_id": 1098436,
+          "attacker_id": 1098429,
+          "health": 140,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 731,
+          "object_id": 1098436,
+          "attacker_id": 1098432,
+          "health": 100,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 733,
+          "object_id": 1098436,
+          "attacker_id": 1098433,
+          "health": 60,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 1
+        },
+        {
+          "frame": 736,
+          "object_id": 1098436,
+          "attacker_id": 1098434,
+          "health": 20,
+          "damage": 90,
+          "distance": 0,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x89abc"
+          },
+          "result": 4
+        }
+      ],
+      "aircraft_presence": [
+        {
+          "kind": "map-load",
+          "name": "aircraft-placement-result",
+          "thread": 14776,
+          "frame": 0,
+          "site": 4305825,
+          "input_seq": null,
+          "success": true,
+          "object": {
+            "pointer": "0x1920d160",
+            "candidate_id": 1098435,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3e22a4"
+            },
+            "health": 150,
+            "type_pointer": "0xbeee660",
+            "type_id_candidate": "ORCA",
+            "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+          },
+          "coordinates": [
+            12928,
+            33408,
+            0
+          ],
+          "seq": 25249
+        }
+      ],
+      "aircraft_observations": [
+        {
+          "kind": "fixture-aircraft-observation",
+          "phase": "network-runtime",
+          "frame": 60,
+          "role": "observer",
+          "aircraft": "0x1920d160",
+          "airport": "0x16f2be38",
+          "aircraft_radio": {
+            "capacity": 1,
+            "links": [
+              "0x0"
+            ]
+          },
+          "airport_radio": {
+            "capacity": 4,
+            "links": [
+              "0x0",
+              "0x0",
+              "0x0",
+              "0x0"
+            ]
+          },
+          "aircraft_mission": 0,
+          "aircraft_coordinates": [
+            12928,
+            33408,
+            208
+          ],
+          "scope": "Observation only; no direct association or mission-state writes",
+          "seq": 32514
+        }
+      ]
+    }
+  ],
+  "common_crc_frames": 899,
+  "crc_range": [
+    0,
+    898
+  ],
+  "first_crc_difference": null
+}

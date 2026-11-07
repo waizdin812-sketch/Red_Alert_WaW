@@ -1,0 +1,183 @@
+{
+  "experiment_validated": true,
+  "issues": [],
+  "clients": [
+    {
+      "client": "client0",
+      "assignments": [
+        {
+          "frame": 128,
+          "before_seq": 219780,
+          "after_seq": 219781,
+          "object_id": 1098429,
+          "source_id": 1098430,
+          "method_context": {
+            "pointer": "0x21b60558",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "caller": {
+              "module": "gamemd.exe",
+              "rva": "0xb2215"
+            },
+            "method": {
+              "module": "gamemd.exe",
+              "rva": "0x339ec0"
+            },
+            "argument_raw": 2,
+            "frame": 128,
+            "thread": 28076,
+            "event_seq": null
+          }
+        }
+      ],
+      "dispatches": [
+        {
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": [
+              1098429,
+              52
+            ],
+            "mission": 7,
+            "target": [
+              1098430,
+              52
+            ],
+            "destination": [
+              1098430,
+              52
+            ],
+            "follow": [
+              0,
+              0
+            ],
+            "planning": false
+          }
+        }
+      ],
+      "objects": {
+        "HTNK": {
+          "pointer": "0x21b60558",
+          "candidate_id": 1098429,
+          "vtable": {
+            "module": "gamemd.exe",
+            "rva": "0x3f5c70"
+          },
+          "health": 400,
+          "type_pointer": "0xee0e5c0",
+          "type_id_candidate": "HTNK",
+          "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+        },
+        "SAPC": {
+          "pointer": "0x21b71f60",
+          "candidate_id": 1098430,
+          "vtable": {
+            "module": "gamemd.exe",
+            "rva": "0x3f5c70"
+          },
+          "health": 400,
+          "type_pointer": "0xee16d90",
+          "type_id_candidate": "SAPC",
+          "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+        }
+      }
+    },
+    {
+      "client": "client1",
+      "assignments": [
+        {
+          "frame": 128,
+          "before_seq": 219778,
+          "after_seq": 219779,
+          "object_id": 1098429,
+          "source_id": 1098430,
+          "method_context": {
+            "pointer": "0x215d5090",
+            "candidate_id": 1098429,
+            "vtable": {
+              "module": "gamemd.exe",
+              "rva": "0x3f5c70"
+            },
+            "caller": {
+              "module": "gamemd.exe",
+              "rva": "0xb2215"
+            },
+            "method": {
+              "module": "gamemd.exe",
+              "rva": "0x339ec0"
+            },
+            "argument_raw": 2,
+            "frame": 128,
+            "thread": 25916,
+            "event_seq": null
+          }
+        }
+      ],
+      "dispatches": [
+        {
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": [
+              1098429,
+              52
+            ],
+            "mission": 7,
+            "target": [
+              1098430,
+              52
+            ],
+            "destination": [
+              1098430,
+              52
+            ],
+            "follow": [
+              0,
+              0
+            ],
+            "planning": false
+          }
+        }
+      ],
+      "objects": {
+        "HTNK": {
+          "pointer": "0x215d5090",
+          "candidate_id": 1098429,
+          "vtable": {
+            "module": "gamemd.exe",
+            "rva": "0x3f5c70"
+          },
+          "health": 400,
+          "type_pointer": "0xf4ce5c0",
+          "type_id_candidate": "HTNK",
+          "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+        },
+        "SAPC": {
+          "pointer": "0x215f1e90",
+          "candidate_id": 1098430,
+          "vtable": {
+            "module": "gamemd.exe",
+            "rva": "0x3f5c70"
+          },
+          "health": 400,
+          "type_pointer": "0xf4d4f80",
+          "type_id_candidate": "SAPC",
+          "type_id_scope": "Local YRpp AbstractTypeClass.ID layout candidate; not cross-client lifetime identity"
+        }
+      }
+    }
+  ],
+  "common_crc_frames": 1940,
+  "crc_range": [
+    0,
+    1939
+  ],
+  "root_cause_confirmed": false,
+  "limitation": "Same-machine controlled transport Enter only; pointer assignment is not complete passenger lifecycle or airport RE proof."
+}

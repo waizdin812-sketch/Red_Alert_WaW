@@ -1,0 +1,167 @@
+{
+  "status": "passed",
+  "exe_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "cases": [
+    {
+      "matches_field_118": false,
+      "distance_input": -1,
+      "type_flag_16cb": 0,
+      "path": "damage-linked-object",
+      "exit": "0x4425b6"
+    },
+    {
+      "matches_field_118": false,
+      "distance_input": -1,
+      "type_flag_16cb": 1,
+      "path": "damage-linked-object",
+      "exit": "0x4425b6"
+    },
+    {
+      "matches_field_118": false,
+      "distance_input": 0,
+      "type_flag_16cb": 0,
+      "path": "damage-linked-object",
+      "exit": "0x4425b6"
+    },
+    {
+      "matches_field_118": false,
+      "distance_input": 0,
+      "type_flag_16cb": 1,
+      "path": "damage-linked-object",
+      "exit": "0x4425b6"
+    },
+    {
+      "matches_field_118": false,
+      "distance_input": 255,
+      "type_flag_16cb": 0,
+      "path": "damage-linked-object",
+      "exit": "0x4425b6"
+    },
+    {
+      "matches_field_118": false,
+      "distance_input": 255,
+      "type_flag_16cb": 1,
+      "path": "damage-linked-object",
+      "exit": "0x4425b6"
+    },
+    {
+      "matches_field_118": false,
+      "distance_input": 256,
+      "type_flag_16cb": 0,
+      "path": "send-leave-command",
+      "exit": "0x44259d"
+    },
+    {
+      "matches_field_118": false,
+      "distance_input": 256,
+      "type_flag_16cb": 1,
+      "path": "damage-linked-object",
+      "exit": "0x4425b6"
+    },
+    {
+      "matches_field_118": false,
+      "distance_input": 257,
+      "type_flag_16cb": 0,
+      "path": "send-leave-command",
+      "exit": "0x44259d"
+    },
+    {
+      "matches_field_118": false,
+      "distance_input": 257,
+      "type_flag_16cb": 1,
+      "path": "damage-linked-object",
+      "exit": "0x4425b6"
+    },
+    {
+      "matches_field_118": true,
+      "distance_input": -1,
+      "type_flag_16cb": 0,
+      "path": "skip-current-link",
+      "exit": "0x4425f4"
+    },
+    {
+      "matches_field_118": true,
+      "distance_input": -1,
+      "type_flag_16cb": 1,
+      "path": "skip-current-link",
+      "exit": "0x4425f4"
+    },
+    {
+      "matches_field_118": true,
+      "distance_input": 0,
+      "type_flag_16cb": 0,
+      "path": "skip-current-link",
+      "exit": "0x4425f4"
+    },
+    {
+      "matches_field_118": true,
+      "distance_input": 0,
+      "type_flag_16cb": 1,
+      "path": "skip-current-link",
+      "exit": "0x4425f4"
+    },
+    {
+      "matches_field_118": true,
+      "distance_input": 255,
+      "type_flag_16cb": 0,
+      "path": "skip-current-link",
+      "exit": "0x4425f4"
+    },
+    {
+      "matches_field_118": true,
+      "distance_input": 255,
+      "type_flag_16cb": 1,
+      "path": "skip-current-link",
+      "exit": "0x4425f4"
+    },
+    {
+      "matches_field_118": true,
+      "distance_input": 256,
+      "type_flag_16cb": 0,
+      "path": "skip-current-link",
+      "exit": "0x4425f4"
+    },
+    {
+      "matches_field_118": true,
+      "distance_input": 256,
+      "type_flag_16cb": 1,
+      "path": "skip-current-link",
+      "exit": "0x4425f4"
+    },
+    {
+      "matches_field_118": true,
+      "distance_input": 257,
+      "type_flag_16cb": 0,
+      "path": "skip-current-link",
+      "exit": "0x4425f4"
+    },
+    {
+      "matches_field_118": true,
+      "distance_input": 257,
+      "type_flag_16cb": 1,
+      "path": "skip-current-link",
+      "exit": "0x4425f4"
+    }
+  ],
+  "code": [
+    {
+      "address": "0xc33d90",
+      "bytes": "508d8e14010000e8b4f683ff3bc7580f844fe880ff3d000100000f8c06e880ffe9d8e780ff"
+    },
+    {
+      "address": "0x473450",
+      "bytes": "8b4104c3"
+    },
+    {
+      "address": "0x44258d",
+      "bytes": "8b8e200500008a81cb16000084c075198b16576a178bceff9278020000c7870005000000000000eb3e"
+    }
+  ],
+  "evidence_kind": "controlled-machine-code-emulation",
+  "limitations": [
+    "Synthetic memory/inputs; no multiplayer, game state, or RE reproduced.",
+    "Begins after distance calculation; does not prove its result or field values in a real match.",
+    "Stops before damage/send/skip handlers; their side effects remain unexecuted.",
+    "Negative input checks signed branch semantics only, not expected game distance."
+  ]
+}

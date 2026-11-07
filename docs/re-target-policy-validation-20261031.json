@@ -1,0 +1,32 @@
+{
+  "capture": "b46b147c6b2a",
+  "clients": [
+    {
+      "client": 0,
+      "counts": {
+        "mission-call-before": 24,
+        "mission-call-after": 24,
+        "mission-target-write-before": 6,
+        "mission-target-write-after": 6
+      },
+      "chains": [],
+      "issues": [],
+      "root_cause_confirmed": false,
+      "limitations": "Owner pointers local only; callee internals and lifetime identity remain unproven."
+    },
+    {
+      "client": 1,
+      "counts": {
+        "mission-call-before": 24,
+        "mission-call-after": 24,
+        "mission-target-write-before": 6,
+        "mission-target-write-after": 6
+      },
+      "chains": [],
+      "issues": [],
+      "root_cause_confirmed": false,
+      "limitations": "Owner pointers local only; callee internals and lifetime identity remain unproven."
+    }
+  ],
+  "root_cause_confirmed": false
+}

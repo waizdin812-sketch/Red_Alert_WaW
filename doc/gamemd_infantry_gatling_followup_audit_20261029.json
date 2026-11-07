@@ -1,0 +1,288 @@
+{
+  "schema": "infantry-gatling-followup-audit-v1",
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "inputs": [
+    {
+      "path": "doc\\gamemd_infantry_gatling_followup_closed_branches_20261029.json",
+      "sha256": "07fc7c5866b71cbcd556257d7e631e5447cd1fb0648a1d81464b101cd13e44a3"
+    },
+    {
+      "path": "doc\\gamemd_infantry_gatling_followup_dispatch_20261029.json",
+      "sha256": "b8e47f8cd2fca6ad856509845ba128aae684a53b88d0067db485ac925aff534e"
+    },
+    {
+      "path": "doc\\gamemd_infantry_gatling_followup_fixture_dependencies_20261029.json",
+      "sha256": "9238d25d848926a27f49e83338953930921db4abb7b4c8aa8014df10bb42743d"
+    },
+    {
+      "path": "doc\\gamemd_infantry_gatling_followup_loader_cfg_20261029.json",
+      "sha256": "37c2f9e93e7b830288b9883bcba133896fa5c66a6fafb040c0f9f9d2fbf1e863"
+    },
+    {
+      "path": "doc\\gamemd_infantry_gatling_followup_reset_20261029.json",
+      "sha256": "fcb29bcaf81ce3eba99fac33beaede1d13acb5d70cd2dd39dfb091f99cafa1a0"
+    },
+    {
+      "path": "doc\\gamemd_infantry_gatling_followup_seeds_20261029.json",
+      "sha256": "a8cb9a6dc7dd2496e959e3b9e4674f7d66e7d988fda57936f17f0a708a28e0bb"
+    },
+    {
+      "path": "doc\\gamemd_infantry_gatling_followup_selection_20261029.json",
+      "sha256": "c89c220c008e99bd2e1246b184921fb8e1d09405d0862addecda882ca93d83c3"
+    },
+    {
+      "path": "doc\\gamemd_infantry_gatling_followup_special_selection_20261029.json",
+      "sha256": "ce73424cd7d21731218739a397d844f3684dd88cf46ae951b9d7600d36cd1bae"
+    },
+    {
+      "path": "doc\\gamemd_infantry_gatling_followup_unit_identity_20261029.json",
+      "sha256": "d26bbecc8bfc731a8186e5991becfea509ce6cc58c7aef7ade9b10211f0ccd96"
+    },
+    {
+      "path": "doc\\gamemd_infantry_gatling_followup_unit_update_20261029.json",
+      "sha256": "3ee148cb5e1274711b998947dba97d06880a6dd60a2b439a2336800d8ac307d4"
+    }
+  ],
+  "unique_verified_byte_addresses": 37525,
+  "failures": [],
+  "rel32_candidates": [
+    {
+      "va": "0x43fe7f",
+      "target": "0x70ddf0",
+      "opcode": "call",
+      "bytes": "e86cdf2c00",
+      "section": ".text"
+    },
+    {
+      "va": "0x43ff19",
+      "target": "0x70de40",
+      "opcode": "call",
+      "bytes": "e822df2c00",
+      "section": ".text"
+    },
+    {
+      "va": "0x43ff20",
+      "target": "0x70ddf0",
+      "opcode": "call",
+      "bytes": "e8cbde2c00",
+      "section": ".text"
+    },
+    {
+      "va": "0x43ff67",
+      "target": "0x70ddd0",
+      "opcode": "call",
+      "bytes": "e864de2c00",
+      "section": ".text"
+    },
+    {
+      "va": "0x43ff82",
+      "target": "0x70ddf0",
+      "opcode": "call",
+      "bytes": "e869de2c00",
+      "section": ".text"
+    },
+    {
+      "va": "0x4496da",
+      "target": "0x70e000",
+      "opcode": "call",
+      "bytes": "e821492c00",
+      "section": ".text"
+    },
+    {
+      "va": "0x44b12c",
+      "target": "0x70e000",
+      "opcode": "call",
+      "bytes": "e8cf2e2c00",
+      "section": ".text"
+    },
+    {
+      "va": "0x44b1c6",
+      "target": "0x70de70",
+      "opcode": "call",
+      "bytes": "e8a52c2c00",
+      "section": ".text"
+    },
+    {
+      "va": "0x44b21d",
+      "target": "0x70de70",
+      "opcode": "call",
+      "bytes": "e84e2c2c00",
+      "section": ".text"
+    },
+    {
+      "va": "0x44b26c",
+      "target": "0x70e000",
+      "opcode": "call",
+      "bytes": "e88f2d2c00",
+      "section": ".text"
+    },
+    {
+      "va": "0x44b2ac",
+      "target": "0x70e000",
+      "opcode": "call",
+      "bytes": "e84f2d2c00",
+      "section": ".text"
+    },
+    {
+      "va": "0x44b6ef",
+      "target": "0x70de70",
+      "opcode": "call",
+      "bytes": "e87c272c00",
+      "section": ".text"
+    },
+    {
+      "va": "0x51a2b6",
+      "target": "0x70de00",
+      "opcode": "call",
+      "bytes": "e8453b1f00",
+      "section": ".text"
+    },
+    {
+      "va": "0x51a2be",
+      "target": "0x70ddd0",
+      "opcode": "call",
+      "bytes": "e80d3b1f00",
+      "section": ".text"
+    },
+    {
+      "va": "0x51a414",
+      "target": "0x70de00",
+      "opcode": "call",
+      "bytes": "e8e7391f00",
+      "section": ".text"
+    },
+    {
+      "va": "0x51a41c",
+      "target": "0x70ddd0",
+      "opcode": "call",
+      "bytes": "e8af391f00",
+      "section": ".text"
+    },
+    {
+      "va": "0x71b10b",
+      "target": "0x70e000",
+      "opcode": "call",
+      "bytes": "e8f02effff",
+      "section": ".text"
+    },
+    {
+      "va": "0x73708a",
+      "target": "0x70de70",
+      "opcode": "call",
+      "bytes": "e8e16dfdff",
+      "section": ".text"
+    },
+    {
+      "va": "0x7370a9",
+      "target": "0x70e000",
+      "opcode": "call",
+      "bytes": "e8526ffdff",
+      "section": ".text"
+    },
+    {
+      "va": "0x7370c4",
+      "target": "0x70ddf0",
+      "opcode": "call",
+      "bytes": "e8276dfdff",
+      "section": ".text"
+    },
+    {
+      "va": "0x737116",
+      "target": "0x70e000",
+      "opcode": "call",
+      "bytes": "e8e56efdff",
+      "section": ".text"
+    },
+    {
+      "va": "0x737131",
+      "target": "0x70ddf0",
+      "opcode": "call",
+      "bytes": "e8ba6cfdff",
+      "section": ".text"
+    },
+    {
+      "va": "0x73a2a8",
+      "target": "0x70de00",
+      "opcode": "call",
+      "bytes": "e8533bfdff",
+      "section": ".text"
+    },
+    {
+      "va": "0x73a2b1",
+      "target": "0x70ddd0",
+      "opcode": "call",
+      "bytes": "e81a3bfdff",
+      "section": ".text"
+    },
+    {
+      "va": "0x73a706",
+      "target": "0x70de00",
+      "opcode": "call",
+      "bytes": "e8f536fdff",
+      "section": ".text"
+    },
+    {
+      "va": "0x73a70f",
+      "target": "0x70ddd0",
+      "opcode": "call",
+      "bytes": "e8bc36fdff",
+      "section": ".text"
+    }
+  ],
+  "unit_error_dispatch": {
+    "jump_va": "0x736E77",
+    "table_va": "0x737148",
+    "table_entries": [
+      "0x736ee9",
+      "0x737063",
+      "0x736f78",
+      "0x737063",
+      "0x737063",
+      "0x736e7e",
+      "0x737054",
+      "0x737063",
+      "0x73704b",
+      "0x737023",
+      "0x737063",
+      "0x73704b"
+    ],
+    "instruction_count_union": 268,
+    "unresolved_successors": [],
+    "scope": "12 entries from unsigned error-code <=11 guard; no dynamic index proof"
+  },
+  "scheduler_direct_call_scan": [
+    {
+      "entry": "0x51bab0",
+      "source": "doc\\gamemd_infantry_reload_update_verified_followup_20261029.json",
+      "instructions": 381,
+      "issues": [],
+      "direct_rise_decay_calls": []
+    },
+    {
+      "entry": "0x6f9e50",
+      "source": "doc\\gamemd_infantry_reload_update_verified_followup_20261029.json",
+      "instructions": 1687,
+      "issues": [],
+      "direct_rise_decay_calls": []
+    },
+    {
+      "entry": "0x4da530",
+      "source": "doc\\gamemd_infantry_reload_initialization_followup_20261029.json",
+      "instructions": 768,
+      "issues": [],
+      "direct_rise_decay_calls": []
+    }
+  ],
+  "emulation": {
+    "path": "doc\\gamemd_infantry_gatling_followup_emulation_20261029.json",
+    "sha256": "1b60a014a14a3af300c761c9ed52663cbba88662fb3eba810dc77d861e15d404",
+    "passed": 25,
+    "count": 25
+  },
+  "limitations": [
+    "Rel32 byte scan includes possible embedded-data/interior-instruction false positives and excludes indirect calls.",
+    "Absence of direct rise/decay calls in selected scheduler bodies is bounded; callees and virtual dispatch are not recursively covered.",
+    "Window byte verification does not establish instruction alignment. Early exploratory windows at 0x5237D0 and 0x51A280 are not cited as instruction evidence; aligned replacements and constructor CFG are used.",
+    "All findings apply to current extended PE; no clean-official attribution, complete gameplay, save/load, networking, or patch validation."
+  ]
+}

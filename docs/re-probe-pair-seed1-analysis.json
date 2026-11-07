@@ -1,0 +1,1985 @@
+{
+  "verdict": "execution-divergence-localized",
+  "root_cause_confirmed": false,
+  "clients": [
+    "client0",
+    "client1"
+  ],
+  "coverage_issues": [],
+  "observations": [
+    {
+      "kind": "random-input-state-divergence",
+      "frame": 0,
+      "ordinal": 0,
+      "values": [
+        {
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0xf6354"
+          },
+          "disabled": 0,
+          "i": 0,
+          "j": 103,
+          "a": 3627583192,
+          "b": 2034328303,
+          "mode": "ranged-step",
+          "low": 450,
+          "high": 1800,
+          "result": 2709120055
+        },
+        {
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0xf6354"
+          },
+          "disabled": 0,
+          "i": 0,
+          "j": 103,
+          "a": 502930296,
+          "b": 3835055436,
+          "mode": "ranged-step",
+          "low": 450,
+          "high": 1800,
+          "result": 4184626740
+        }
+      ],
+      "event_contexts": [
+        null,
+        null
+      ],
+      "meaning": "First unequal recorded RNG ordinal; added/removed calls can shift later ordinals. Originating writer not proven."
+    }
+  ],
+  "next_steps": [
+    "Different initializer seed arguments reproduce the observed initial states. Trace seed configuration reads and upstream writes; verify with an independent controlled reversal.",
+    "Resolve recorded caller module+RVA in the exact binary.",
+    "Instrument caller branch inputs, logical object identity and upstream writers.",
+    "Validate with a controlled reproduction; suppressing the popup is not a fix."
+  ],
+  "first_observed_crc_difference": {
+    "frame": 0,
+    "values": [
+      [
+        3592281186
+      ],
+      [
+        3428538072
+      ]
+    ]
+  },
+  "mismatch_events": [
+    {
+      "client": "client0",
+      "events": [
+        {
+          "kind": "mismatch",
+          "frame": 256,
+          "event_frame": 256,
+          "delay": 12,
+          "source_frame": 244,
+          "sender": 1,
+          "event_type": 28,
+          "local_crc": 587304474,
+          "remote_crc": 1802304466,
+          "seq": 40266
+        }
+      ]
+    },
+    {
+      "client": "client1",
+      "events": [
+        {
+          "kind": "mismatch",
+          "frame": 256,
+          "event_frame": 256,
+          "delay": 12,
+          "source_frame": 244,
+          "sender": 0,
+          "event_type": 28,
+          "local_crc": 1802304466,
+          "remote_crc": 587304474,
+          "seq": 40199
+        }
+      ]
+    }
+  ],
+  "object_boundary": null,
+  "rng_initial_boundary": {
+    "evidence_sequences": [
+      15,
+      15
+    ],
+    "initialization_origins": [
+      {
+        "status": "preceding-initialization-candidate",
+        "write_before_seq": 11,
+        "write_after_seq": 12,
+        "write_kind": "rng-copy-after",
+        "matches_first_use": true,
+        "meaning": "Local address and full state correlation only; object lifetime, intervening writes and runtime patches remain unproven.",
+        "copy_site": {
+          "module": "gamemd.exe",
+          "rva": "0x12fe2c"
+        },
+        "copy_confirmed": true,
+        "initializer_matches_copy_source": true,
+        "initializer": {
+          "before_seq": 9,
+          "after_seq": 10,
+          "seed": 585333145,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x12fe1c"
+          },
+          "is_scenario_at_entry": false
+        },
+        "seed_expansion": {
+          "model": "exe359-65c6d0",
+          "seed": 585333145,
+          "matches": true,
+          "differing_slot_count": 0,
+          "differing_slots": [],
+          "meaning": "Offline instruction-derived seed expansion; does not establish the source of the seed input."
+        }
+      },
+      {
+        "status": "preceding-initialization-candidate",
+        "write_before_seq": 11,
+        "write_after_seq": 12,
+        "write_kind": "rng-copy-after",
+        "matches_first_use": true,
+        "meaning": "Local address and full state correlation only; object lifetime, intervening writes and runtime patches remain unproven.",
+        "copy_site": {
+          "module": "gamemd.exe",
+          "rva": "0x12fe2c"
+        },
+        "copy_confirmed": true,
+        "initializer_matches_copy_source": true,
+        "initializer": {
+          "before_seq": 9,
+          "after_seq": 10,
+          "seed": 585333146,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x12fe1c"
+          },
+          "is_scenario_at_entry": false
+        },
+        "seed_expansion": {
+          "model": "exe359-65c6d0",
+          "seed": 585333146,
+          "matches": true,
+          "differing_slot_count": 0,
+          "differing_slots": [],
+          "meaning": "Offline instruction-derived seed expansion; does not establish the source of the seed input."
+        }
+      }
+    ],
+    "meaning": "First observed use only, not constructor/seed state. No unrecorded execution is recovered.",
+    "seed_input_boundary": {
+      "kind": "different-seed-inputs-explain-initial-rng-state",
+      "seeds": [
+        585333145,
+        585333146
+      ],
+      "callers": [
+        {
+          "module": "gamemd.exe",
+          "rva": "0x12fe1c"
+        },
+        {
+          "module": "gamemd.exe",
+          "rva": "0x12fe1c"
+        }
+      ],
+      "initializer_sequences": [
+        9,
+        9
+      ],
+      "meaning": "Recorded distinct seed arguments reproduce each full initialized table; observed copy and first-use states match.",
+      "remaining_unknown": "Why the seed arguments differ: configuration reader, upstream writer and interventions require separate evidence.",
+      "root_cause_confirmed": false
+    },
+    "kind": "rng-state-different-at-first-observed-use",
+    "frame": 0,
+    "headers": [
+      {
+        "disabled": 0,
+        "i": 0,
+        "j": 103
+      },
+      {
+        "disabled": 0,
+        "i": 0,
+        "j": 103
+      }
+    ],
+    "differing_slot_count": 250,
+    "differing_slots": [
+      {
+        "index": 0,
+        "values": [
+          3627583192,
+          502930296
+        ]
+      },
+      {
+        "index": 1,
+        "values": [
+          2182571315,
+          2748259026
+        ]
+      },
+      {
+        "index": 2,
+        "values": [
+          1245176150,
+          1476129856
+        ]
+      },
+      {
+        "index": 3,
+        "values": [
+          634938738,
+          234114681
+        ]
+      },
+      {
+        "index": 4,
+        "values": [
+          3002949965,
+          4009283211
+        ]
+      },
+      {
+        "index": 5,
+        "values": [
+          3202069425,
+          2434284029
+        ]
+      },
+      {
+        "index": 6,
+        "values": [
+          4186294654,
+          666926565
+        ]
+      },
+      {
+        "index": 7,
+        "values": [
+          4088139072,
+          128696099
+        ]
+      },
+      {
+        "index": 8,
+        "values": [
+          3170929867,
+          3817999255
+        ]
+      },
+      {
+        "index": 9,
+        "values": [
+          2499339108,
+          3165593151
+        ]
+      },
+      {
+        "index": 10,
+        "values": [
+          3127597241,
+          4180514656
+        ]
+      },
+      {
+        "index": 11,
+        "values": [
+          849267992,
+          3857033043
+        ]
+      },
+      {
+        "index": 12,
+        "values": [
+          374675971,
+          1162389267
+        ]
+      },
+      {
+        "index": 13,
+        "values": [
+          636760425,
+          1762671197
+        ]
+      },
+      {
+        "index": 14,
+        "values": [
+          2723708590,
+          2654305991
+        ]
+      },
+      {
+        "index": 15,
+        "values": [
+          1751548803,
+          2636666352
+        ]
+      },
+      {
+        "index": 16,
+        "values": [
+          2281432950,
+          1525084945
+        ]
+      },
+      {
+        "index": 17,
+        "values": [
+          3002692319,
+          3659770799
+        ]
+      },
+      {
+        "index": 18,
+        "values": [
+          893955552,
+          3257804960
+        ]
+      },
+      {
+        "index": 19,
+        "values": [
+          3731087941,
+          540663031
+        ]
+      },
+      {
+        "index": 20,
+        "values": [
+          104681724,
+          126092075
+        ]
+      },
+      {
+        "index": 21,
+        "values": [
+          2058643953,
+          2725804224
+        ]
+      },
+      {
+        "index": 22,
+        "values": [
+          256094623,
+          2281106206
+        ]
+      },
+      {
+        "index": 23,
+        "values": [
+          305314569,
+          2813369896
+        ]
+      },
+      {
+        "index": 24,
+        "values": [
+          2127408078,
+          3334558200
+        ]
+      },
+      {
+        "index": 25,
+        "values": [
+          3523136513,
+          3688512761
+        ]
+      },
+      {
+        "index": 26,
+        "values": [
+          1521881392,
+          2335575326
+        ]
+      },
+      {
+        "index": 27,
+        "values": [
+          3103307667,
+          1113918183
+        ]
+      },
+      {
+        "index": 28,
+        "values": [
+          1241758662,
+          1616539870
+        ]
+      },
+      {
+        "index": 29,
+        "values": [
+          330655844,
+          2886903653
+        ]
+      },
+      {
+        "index": 30,
+        "values": [
+          3846965278,
+          2488473475
+        ]
+      },
+      {
+        "index": 31,
+        "values": [
+          2798498646,
+          3144559290
+        ]
+      },
+      {
+        "index": 32,
+        "values": [
+          3337857685,
+          88882982
+        ]
+      },
+      {
+        "index": 33,
+        "values": [
+          668894217,
+          2583173650
+        ]
+      },
+      {
+        "index": 34,
+        "values": [
+          723185729,
+          27468777
+        ]
+      },
+      {
+        "index": 35,
+        "values": [
+          132694475,
+          1883500652
+        ]
+      },
+      {
+        "index": 36,
+        "values": [
+          3217601682,
+          3025977540
+        ]
+      },
+      {
+        "index": 37,
+        "values": [
+          280794801,
+          3997349052
+        ]
+      },
+      {
+        "index": 38,
+        "values": [
+          1783965296,
+          2111930861
+        ]
+      },
+      {
+        "index": 39,
+        "values": [
+          3742574983,
+          3842727577
+        ]
+      },
+      {
+        "index": 40,
+        "values": [
+          1343342512,
+          1723240587
+        ]
+      },
+      {
+        "index": 41,
+        "values": [
+          3668487572,
+          3037178028
+        ]
+      },
+      {
+        "index": 42,
+        "values": [
+          4035184843,
+          1936806142
+        ]
+      },
+      {
+        "index": 43,
+        "values": [
+          4023172244,
+          1587203363
+        ]
+      },
+      {
+        "index": 44,
+        "values": [
+          1383775929,
+          966783979
+        ]
+      },
+      {
+        "index": 45,
+        "values": [
+          1646881837,
+          3866593112
+        ]
+      },
+      {
+        "index": 46,
+        "values": [
+          3466899023,
+          3084861369
+        ]
+      },
+      {
+        "index": 47,
+        "values": [
+          1339405979,
+          586793818
+        ]
+      },
+      {
+        "index": 48,
+        "values": [
+          458305140,
+          4163695076
+        ]
+      },
+      {
+        "index": 49,
+        "values": [
+          1173379871,
+          21038933
+        ]
+      },
+      {
+        "index": 50,
+        "values": [
+          2448485173,
+          3529934136
+        ]
+      },
+      {
+        "index": 51,
+        "values": [
+          4195961149,
+          514083896
+        ]
+      },
+      {
+        "index": 52,
+        "values": [
+          44982086,
+          402926019
+        ]
+      },
+      {
+        "index": 53,
+        "values": [
+          2140040541,
+          163414917
+        ]
+      },
+      {
+        "index": 54,
+        "values": [
+          879261316,
+          1054529171
+        ]
+      },
+      {
+        "index": 55,
+        "values": [
+          1751982821,
+          1453409609
+        ]
+      },
+      {
+        "index": 56,
+        "values": [
+          853772214,
+          3265270149
+        ]
+      },
+      {
+        "index": 57,
+        "values": [
+          224188906,
+          2872295319
+        ]
+      },
+      {
+        "index": 58,
+        "values": [
+          1676582853,
+          3180366911
+        ]
+      },
+      {
+        "index": 59,
+        "values": [
+          3223954723,
+          3757419034
+        ]
+      },
+      {
+        "index": 60,
+        "values": [
+          2922522267,
+          505856035
+        ]
+      },
+      {
+        "index": 61,
+        "values": [
+          2191863701,
+          4237802422
+        ]
+      },
+      {
+        "index": 62,
+        "values": [
+          1348896257,
+          3605810861
+        ]
+      },
+      {
+        "index": 63,
+        "values": [
+          1544183542,
+          594758942
+        ]
+      },
+      {
+        "index": 64,
+        "values": [
+          2633612809,
+          2727596123
+        ]
+      },
+      {
+        "index": 65,
+        "values": [
+          252783716,
+          2786327700
+        ]
+      },
+      {
+        "index": 66,
+        "values": [
+          4142731584,
+          3360264981
+        ]
+      },
+      {
+        "index": 67,
+        "values": [
+          3367437807,
+          2392887292
+        ]
+      },
+      {
+        "index": 68,
+        "values": [
+          2314354894,
+          3362369000
+        ]
+      },
+      {
+        "index": 69,
+        "values": [
+          646348811,
+          1901288192
+        ]
+      },
+      {
+        "index": 70,
+        "values": [
+          4132004783,
+          1840355488
+        ]
+      },
+      {
+        "index": 71,
+        "values": [
+          3100037923,
+          1254109782
+        ]
+      },
+      {
+        "index": 72,
+        "values": [
+          279869704,
+          1805125886
+        ]
+      },
+      {
+        "index": 73,
+        "values": [
+          1092197865,
+          403365800
+        ]
+      },
+      {
+        "index": 74,
+        "values": [
+          3896300258,
+          2766806926
+        ]
+      },
+      {
+        "index": 75,
+        "values": [
+          3457257187,
+          1639065930
+        ]
+      },
+      {
+        "index": 76,
+        "values": [
+          898225398,
+          3808064725
+        ]
+      },
+      {
+        "index": 77,
+        "values": [
+          3021949997,
+          480069245
+        ]
+      },
+      {
+        "index": 78,
+        "values": [
+          3580527500,
+          3703993051
+        ]
+      },
+      {
+        "index": 79,
+        "values": [
+          1477575056,
+          2409704419
+        ]
+      },
+      {
+        "index": 80,
+        "values": [
+          3796817737,
+          274131604
+        ]
+      },
+      {
+        "index": 81,
+        "values": [
+          2217033450,
+          1109489726
+        ]
+      },
+      {
+        "index": 82,
+        "values": [
+          2911942325,
+          1780864458
+        ]
+      },
+      {
+        "index": 83,
+        "values": [
+          678444502,
+          797219592
+        ]
+      },
+      {
+        "index": 84,
+        "values": [
+          2865821172,
+          1452009649
+        ]
+      },
+      {
+        "index": 85,
+        "values": [
+          2234956772,
+          309101560
+        ]
+      },
+      {
+        "index": 86,
+        "values": [
+          474765948,
+          2171011784
+        ]
+      },
+      {
+        "index": 87,
+        "values": [
+          2727714370,
+          3403574777
+        ]
+      },
+      {
+        "index": 88,
+        "values": [
+          225782630,
+          143280312
+        ]
+      },
+      {
+        "index": 89,
+        "values": [
+          4264250218,
+          371814090
+        ]
+      },
+      {
+        "index": 90,
+        "values": [
+          2127741637,
+          3590630022
+        ]
+      },
+      {
+        "index": 91,
+        "values": [
+          3158044860,
+          3777419857
+        ]
+      },
+      {
+        "index": 92,
+        "values": [
+          3409207920,
+          2462384096
+        ]
+      },
+      {
+        "index": 93,
+        "values": [
+          4093157275,
+          3879453462
+        ]
+      },
+      {
+        "index": 94,
+        "values": [
+          3363273576,
+          945143862
+        ]
+      },
+      {
+        "index": 95,
+        "values": [
+          3473553041,
+          3642689315
+        ]
+      },
+      {
+        "index": 96,
+        "values": [
+          1081592600,
+          1951964013
+        ]
+      },
+      {
+        "index": 97,
+        "values": [
+          3632450030,
+          3107915767
+        ]
+      },
+      {
+        "index": 98,
+        "values": [
+          1680378433,
+          1589170298
+        ]
+      },
+      {
+        "index": 99,
+        "values": [
+          879539023,
+          2514699815
+        ]
+      },
+      {
+        "index": 100,
+        "values": [
+          4039634144,
+          3342051618
+        ]
+      },
+      {
+        "index": 101,
+        "values": [
+          3971117647,
+          1103882792
+        ]
+      },
+      {
+        "index": 102,
+        "values": [
+          1990880802,
+          1603561722
+        ]
+      },
+      {
+        "index": 103,
+        "values": [
+          2034328303,
+          3835055436
+        ]
+      },
+      {
+        "index": 104,
+        "values": [
+          2520069147,
+          3404731776
+        ]
+      },
+      {
+        "index": 105,
+        "values": [
+          2165386066,
+          874130465
+        ]
+      },
+      {
+        "index": 106,
+        "values": [
+          4253328902,
+          3170641147
+        ]
+      },
+      {
+        "index": 107,
+        "values": [
+          1260314004,
+          2379980324
+        ]
+      },
+      {
+        "index": 108,
+        "values": [
+          3186015390,
+          783642689
+        ]
+      },
+      {
+        "index": 109,
+        "values": [
+          2775413120,
+          2217858500
+        ]
+      },
+      {
+        "index": 110,
+        "values": [
+          1474125171,
+          871153987
+        ]
+      },
+      {
+        "index": 111,
+        "values": [
+          1558170654,
+          3089457921
+        ]
+      },
+      {
+        "index": 112,
+        "values": [
+          89154481,
+          1163087346
+        ]
+      },
+      {
+        "index": 113,
+        "values": [
+          3784462674,
+          1380121403
+        ]
+      },
+      {
+        "index": 114,
+        "values": [
+          3669917583,
+          1253088015
+        ]
+      },
+      {
+        "index": 115,
+        "values": [
+          3079024402,
+          2179751701
+        ]
+      },
+      {
+        "index": 116,
+        "values": [
+          2239836995,
+          964930696
+        ]
+      },
+      {
+        "index": 117,
+        "values": [
+          788128558,
+          1854899961
+        ]
+      },
+      {
+        "index": 118,
+        "values": [
+          3779389395,
+          949433107
+        ]
+      },
+      {
+        "index": 119,
+        "values": [
+          2140286178,
+          1724252631
+        ]
+      },
+      {
+        "index": 120,
+        "values": [
+          4058549255,
+          262963763
+        ]
+      },
+      {
+        "index": 121,
+        "values": [
+          1492257069,
+          2372683113
+        ]
+      },
+      {
+        "index": 122,
+        "values": [
+          3531357935,
+          1087457496
+        ]
+      },
+      {
+        "index": 123,
+        "values": [
+          1012394647,
+          3141626731
+        ]
+      },
+      {
+        "index": 124,
+        "values": [
+          3389943827,
+          1370285428
+        ]
+      },
+      {
+        "index": 125,
+        "values": [
+          3069673185,
+          1868707356
+        ]
+      },
+      {
+        "index": 126,
+        "values": [
+          2445229892,
+          3512874533
+        ]
+      },
+      {
+        "index": 127,
+        "values": [
+          2297317292,
+          3035712067
+        ]
+      },
+      {
+        "index": 128,
+        "values": [
+          64280390,
+          3044379877
+        ]
+      },
+      {
+        "index": 129,
+        "values": [
+          384351455,
+          3763874829
+        ]
+      },
+      {
+        "index": 130,
+        "values": [
+          3232401665,
+          558072874
+        ]
+      },
+      {
+        "index": 131,
+        "values": [
+          1609487656,
+          3688147340
+        ]
+      },
+      {
+        "index": 132,
+        "values": [
+          2818635511,
+          1332705551
+        ]
+      },
+      {
+        "index": 133,
+        "values": [
+          3636663234,
+          68968923
+        ]
+      },
+      {
+        "index": 134,
+        "values": [
+          3646524941,
+          2739188286
+        ]
+      },
+      {
+        "index": 135,
+        "values": [
+          3653641542,
+          3870356043
+        ]
+      },
+      {
+        "index": 136,
+        "values": [
+          1049567716,
+          3598648574
+        ]
+      },
+      {
+        "index": 137,
+        "values": [
+          121176189,
+          4040869844
+        ]
+      },
+      {
+        "index": 138,
+        "values": [
+          1264674456,
+          3148776915
+        ]
+      },
+      {
+        "index": 139,
+        "values": [
+          625542926,
+          71191590
+        ]
+      },
+      {
+        "index": 140,
+        "values": [
+          2269190524,
+          3278036347
+        ]
+      },
+      {
+        "index": 141,
+        "values": [
+          313982209,
+          3151009009
+        ]
+      },
+      {
+        "index": 142,
+        "values": [
+          3493326305,
+          4256867470
+        ]
+      },
+      {
+        "index": 143,
+        "values": [
+          3158919898,
+          3274127819
+        ]
+      },
+      {
+        "index": 144,
+        "values": [
+          3481098639,
+          1371962312
+        ]
+      },
+      {
+        "index": 145,
+        "values": [
+          2945796835,
+          2556440501
+        ]
+      },
+      {
+        "index": 146,
+        "values": [
+          3353194800,
+          1609896306
+        ]
+      },
+      {
+        "index": 147,
+        "values": [
+          2572747046,
+          2384324487
+        ]
+      },
+      {
+        "index": 148,
+        "values": [
+          2776842835,
+          2589574042
+        ]
+      },
+      {
+        "index": 149,
+        "values": [
+          3765678876,
+          1363151009
+        ]
+      },
+      {
+        "index": 150,
+        "values": [
+          1403081294,
+          1641775743
+        ]
+      },
+      {
+        "index": 151,
+        "values": [
+          74853013,
+          262792568
+        ]
+      },
+      {
+        "index": 152,
+        "values": [
+          777544926,
+          2987029234
+        ]
+      },
+      {
+        "index": 153,
+        "values": [
+          2730658650,
+          3160646576
+        ]
+      },
+      {
+        "index": 154,
+        "values": [
+          1979311089,
+          874004974
+        ]
+      },
+      {
+        "index": 155,
+        "values": [
+          906115536,
+          1335549662
+        ]
+      },
+      {
+        "index": 156,
+        "values": [
+          1826738612,
+          2431016017
+        ]
+      },
+      {
+        "index": 157,
+        "values": [
+          1192455309,
+          2566792825
+        ]
+      },
+      {
+        "index": 158,
+        "values": [
+          2976479532,
+          3924009740
+        ]
+      },
+      {
+        "index": 159,
+        "values": [
+          1932066888,
+          2513784998
+        ]
+      },
+      {
+        "index": 160,
+        "values": [
+          2034309831,
+          2110598779
+        ]
+      },
+      {
+        "index": 161,
+        "values": [
+          2791719941,
+          1347460166
+        ]
+      },
+      {
+        "index": 162,
+        "values": [
+          1132410002,
+          284325873
+        ]
+      },
+      {
+        "index": 163,
+        "values": [
+          868994243,
+          1155546638
+        ]
+      },
+      {
+        "index": 164,
+        "values": [
+          1920386372,
+          2308711579
+        ]
+      },
+      {
+        "index": 165,
+        "values": [
+          4112762335,
+          2743652302
+        ]
+      },
+      {
+        "index": 166,
+        "values": [
+          3189747508,
+          3163108427
+        ]
+      },
+      {
+        "index": 167,
+        "values": [
+          2294938672,
+          1779155735
+        ]
+      },
+      {
+        "index": 168,
+        "values": [
+          3523919641,
+          2196611703
+        ]
+      },
+      {
+        "index": 169,
+        "values": [
+          3720673891,
+          3634752148
+        ]
+      },
+      {
+        "index": 170,
+        "values": [
+          3568137151,
+          117765277
+        ]
+      },
+      {
+        "index": 171,
+        "values": [
+          1374571157,
+          1410898350
+        ]
+      },
+      {
+        "index": 172,
+        "values": [
+          2825367270,
+          4208128009
+        ]
+      },
+      {
+        "index": 173,
+        "values": [
+          2931339963,
+          2534862115
+        ]
+      },
+      {
+        "index": 174,
+        "values": [
+          3453154475,
+          2809808406
+        ]
+      },
+      {
+        "index": 175,
+        "values": [
+          3182252080,
+          2866842491
+        ]
+      },
+      {
+        "index": 176,
+        "values": [
+          2769731854,
+          4076917230
+        ]
+      },
+      {
+        "index": 177,
+        "values": [
+          2943422267,
+          3328381468
+        ]
+      },
+      {
+        "index": 178,
+        "values": [
+          2271484339,
+          685390660
+        ]
+      },
+      {
+        "index": 179,
+        "values": [
+          3391957538,
+          4261831190
+        ]
+      },
+      {
+        "index": 180,
+        "values": [
+          639785782,
+          661816342
+        ]
+      },
+      {
+        "index": 181,
+        "values": [
+          167805909,
+          312525342
+        ]
+      },
+      {
+        "index": 182,
+        "values": [
+          1043628293,
+          1649700849
+        ]
+      },
+      {
+        "index": 183,
+        "values": [
+          4281958790,
+          4099462863
+        ]
+      },
+      {
+        "index": 184,
+        "values": [
+          241031755,
+          4135112328
+        ]
+      },
+      {
+        "index": 185,
+        "values": [
+          2276962623,
+          866752969
+        ]
+      },
+      {
+        "index": 186,
+        "values": [
+          3603698941,
+          1966901187
+        ]
+      },
+      {
+        "index": 187,
+        "values": [
+          3677345850,
+          1834446219
+        ]
+      },
+      {
+        "index": 188,
+        "values": [
+          2590522850,
+          1386478952
+        ]
+      },
+      {
+        "index": 189,
+        "values": [
+          1470184296,
+          3331759957
+        ]
+      },
+      {
+        "index": 190,
+        "values": [
+          1175758364,
+          1167059308
+        ]
+      },
+      {
+        "index": 191,
+        "values": [
+          1891548381,
+          2334252390
+        ]
+      },
+      {
+        "index": 192,
+        "values": [
+          1932575124,
+          689033229
+        ]
+      },
+      {
+        "index": 193,
+        "values": [
+          2546915415,
+          3459152279
+        ]
+      },
+      {
+        "index": 194,
+        "values": [
+          1628222477,
+          3787522941
+        ]
+      },
+      {
+        "index": 195,
+        "values": [
+          1446617225,
+          1559920699
+        ]
+      },
+      {
+        "index": 196,
+        "values": [
+          308705426,
+          3404788239
+        ]
+      },
+      {
+        "index": 197,
+        "values": [
+          2452862398,
+          3902974491
+        ]
+      },
+      {
+        "index": 198,
+        "values": [
+          1377238787,
+          742246071
+        ]
+      },
+      {
+        "index": 199,
+        "values": [
+          2712859152,
+          2275001704
+        ]
+      },
+      {
+        "index": 200,
+        "values": [
+          1834665458,
+          1424280985
+        ]
+      },
+      {
+        "index": 201,
+        "values": [
+          367934666,
+          3113906583
+        ]
+      },
+      {
+        "index": 202,
+        "values": [
+          1297268518,
+          1164638652
+        ]
+      },
+      {
+        "index": 203,
+        "values": [
+          3053616895,
+          2858315033
+        ]
+      },
+      {
+        "index": 204,
+        "values": [
+          1489770755,
+          627477524
+        ]
+      },
+      {
+        "index": 205,
+        "values": [
+          418744549,
+          1219809546
+        ]
+      },
+      {
+        "index": 206,
+        "values": [
+          2107865858,
+          455533153
+        ]
+      },
+      {
+        "index": 207,
+        "values": [
+          1924602407,
+          1590715934
+        ]
+      },
+      {
+        "index": 208,
+        "values": [
+          2062975796,
+          3863626382
+        ]
+      },
+      {
+        "index": 209,
+        "values": [
+          2079069718,
+          2893521141
+        ]
+      },
+      {
+        "index": 210,
+        "values": [
+          3075159817,
+          1586984688
+        ]
+      },
+      {
+        "index": 211,
+        "values": [
+          3681307833,
+          3188585165
+        ]
+      },
+      {
+        "index": 212,
+        "values": [
+          3694344379,
+          789171315
+        ]
+      },
+      {
+        "index": 213,
+        "values": [
+          2652259273,
+          4046358882
+        ]
+      },
+      {
+        "index": 214,
+        "values": [
+          3559135874,
+          1040136814
+        ]
+      },
+      {
+        "index": 215,
+        "values": [
+          486514029,
+          1145008431
+        ]
+      },
+      {
+        "index": 216,
+        "values": [
+          2116534701,
+          2325427953
+        ]
+      },
+      {
+        "index": 217,
+        "values": [
+          2606155387,
+          2904090569
+        ]
+      },
+      {
+        "index": 218,
+        "values": [
+          2756214059,
+          1370615398
+        ]
+      },
+      {
+        "index": 219,
+        "values": [
+          2003247377,
+          430772886
+        ]
+      },
+      {
+        "index": 220,
+        "values": [
+          70680893,
+          225232444
+        ]
+      },
+      {
+        "index": 221,
+        "values": [
+          776826496,
+          2288315558
+        ]
+      },
+      {
+        "index": 222,
+        "values": [
+          1203458565,
+          1838114502
+        ]
+      },
+      {
+        "index": 223,
+        "values": [
+          2755899936,
+          3885502535
+        ]
+      },
+      {
+        "index": 224,
+        "values": [
+          3624574905,
+          1791937582
+        ]
+      },
+      {
+        "index": 225,
+        "values": [
+          974364203,
+          442687609
+        ]
+      },
+      {
+        "index": 226,
+        "values": [
+          200706837,
+          4244998391
+        ]
+      },
+      {
+        "index": 227,
+        "values": [
+          572582013,
+          932573241
+        ]
+      },
+      {
+        "index": 228,
+        "values": [
+          3522259024,
+          1671658694
+        ]
+      },
+      {
+        "index": 229,
+        "values": [
+          4172435377,
+          4218366755
+        ]
+      },
+      {
+        "index": 230,
+        "values": [
+          3335068640,
+          2235103856
+        ]
+      },
+      {
+        "index": 231,
+        "values": [
+          1530174802,
+          3520439778
+        ]
+      },
+      {
+        "index": 232,
+        "values": [
+          2615815844,
+          3328585268
+        ]
+      },
+      {
+        "index": 233,
+        "values": [
+          3797229069,
+          1939294954
+        ]
+      },
+      {
+        "index": 234,
+        "values": [
+          3349417007,
+          4107610641
+        ]
+      },
+      {
+        "index": 235,
+        "values": [
+          3246501250,
+          1512196084
+        ]
+      },
+      {
+        "index": 236,
+        "values": [
+          2021767251,
+          3168187296
+        ]
+      },
+      {
+        "index": 237,
+        "values": [
+          3349105426,
+          4292038210
+        ]
+      },
+      {
+        "index": 238,
+        "values": [
+          2078756642,
+          1241002956
+        ]
+      },
+      {
+        "index": 239,
+        "values": [
+          1289686829,
+          2613952424
+        ]
+      },
+      {
+        "index": 240,
+        "values": [
+          2625839272,
+          3401597557
+        ]
+      },
+      {
+        "index": 241,
+        "values": [
+          1613182486,
+          1998143568
+        ]
+      },
+      {
+        "index": 242,
+        "values": [
+          1324465757,
+          1176862293
+        ]
+      },
+      {
+        "index": 243,
+        "values": [
+          2579951819,
+          2408069054
+        ]
+      },
+      {
+        "index": 244,
+        "values": [
+          651837913,
+          4137142354
+        ]
+      },
+      {
+        "index": 245,
+        "values": [
+          774303593,
+          3986203202
+        ]
+      },
+      {
+        "index": 246,
+        "values": [
+          2698103686,
+          3834231604
+        ]
+      },
+      {
+        "index": 247,
+        "values": [
+          2066659801,
+          1919203122
+        ]
+      },
+      {
+        "index": 248,
+        "values": [
+          3948624101,
+          3955217594
+        ]
+      },
+      {
+        "index": 249,
+        "values": [
+          3059103214,
+          2581327071
+        ]
+      }
+    ],
+    "next_step": "Trace seeding/loading and state writes before this observation; equal snapshots do not prove equal full game state."
+  },
+  "event_boundary": null,
+  "event_branch_boundary": null,
+  "factory_boundary": null,
+  "random_state_continuity": [
+    {
+      "client": "client0",
+      "findings": []
+    },
+    {
+      "client": "client1",
+      "findings": []
+    }
+  ]
+}

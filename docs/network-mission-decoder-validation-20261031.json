@@ -1,0 +1,338 @@
+{
+  "clients": [
+    {
+      "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\capture-1d0e188c5f84",
+      "client_id": "client0",
+      "match_id": "loopback-3d77e400da014e96b15d2f7f6d2bfd25",
+      "manifest_sha256": "85ef07eb7e14af675b8e0a7e2aa3377a01d4ef4f39500fd6fcd26758120b5c3f",
+      "events_sha256": "29c7e5b4069f6df4f5c080ce0e8a0ac78c1907f3ecd8eb4dfabcd568d87cf5d4",
+      "commands": [
+        {
+          "seq": 32864,
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": {
+              "id": 1098429,
+              "kind": 52
+            },
+            "mission": 1,
+            "target": {
+              "id": 1098436,
+              "kind": 52
+            },
+            "destination": {
+              "id": 0,
+              "kind": 0
+            },
+            "follow": {
+              "id": 0,
+              "kind": 0
+            },
+            "planning": false
+          }
+        },
+        {
+          "seq": 32866,
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": {
+              "id": 1098430,
+              "kind": 52
+            },
+            "mission": 1,
+            "target": {
+              "id": 1098436,
+              "kind": 52
+            },
+            "destination": {
+              "id": 0,
+              "kind": 0
+            },
+            "follow": {
+              "id": 0,
+              "kind": 0
+            },
+            "planning": false
+          }
+        },
+        {
+          "seq": 32868,
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": {
+              "id": 1098431,
+              "kind": 52
+            },
+            "mission": 1,
+            "target": {
+              "id": 1098436,
+              "kind": 52
+            },
+            "destination": {
+              "id": 0,
+              "kind": 0
+            },
+            "follow": {
+              "id": 0,
+              "kind": 0
+            },
+            "planning": false
+          }
+        },
+        {
+          "seq": 32870,
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": {
+              "id": 1098432,
+              "kind": 52
+            },
+            "mission": 1,
+            "target": {
+              "id": 1098436,
+              "kind": 52
+            },
+            "destination": {
+              "id": 0,
+              "kind": 0
+            },
+            "follow": {
+              "id": 0,
+              "kind": 0
+            },
+            "planning": false
+          }
+        },
+        {
+          "seq": 32872,
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": {
+              "id": 1098433,
+              "kind": 52
+            },
+            "mission": 1,
+            "target": {
+              "id": 1098436,
+              "kind": 52
+            },
+            "destination": {
+              "id": 0,
+              "kind": 0
+            },
+            "follow": {
+              "id": 0,
+              "kind": 0
+            },
+            "planning": false
+          }
+        },
+        {
+          "seq": 32874,
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": {
+              "id": 1098434,
+              "kind": 52
+            },
+            "mission": 1,
+            "target": {
+              "id": 1098436,
+              "kind": 52
+            },
+            "destination": {
+              "id": 0,
+              "kind": 0
+            },
+            "follow": {
+              "id": 0,
+              "kind": 0
+            },
+            "planning": false
+          }
+        }
+      ]
+    },
+    {
+      "path": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\capture-1d0e188c5f84",
+      "client_id": "client1",
+      "match_id": "loopback-3d77e400da014e96b15d2f7f6d2bfd25",
+      "manifest_sha256": "19dcbdf3d97f0f4966fb10887cd9e98ae8eadcadcfe29bd3487a7b87ad6b339a",
+      "events_sha256": "35062379eb58e48ac1bea66292594a31064e0495d7f67b67f27e65a9cc7260eb",
+      "commands": [
+        {
+          "seq": 32857,
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": {
+              "id": 1098429,
+              "kind": 52
+            },
+            "mission": 1,
+            "target": {
+              "id": 1098436,
+              "kind": 52
+            },
+            "destination": {
+              "id": 0,
+              "kind": 0
+            },
+            "follow": {
+              "id": 0,
+              "kind": 0
+            },
+            "planning": false
+          }
+        },
+        {
+          "seq": 32859,
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": {
+              "id": 1098430,
+              "kind": 52
+            },
+            "mission": 1,
+            "target": {
+              "id": 1098436,
+              "kind": 52
+            },
+            "destination": {
+              "id": 0,
+              "kind": 0
+            },
+            "follow": {
+              "id": 0,
+              "kind": 0
+            },
+            "planning": false
+          }
+        },
+        {
+          "seq": 32861,
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": {
+              "id": 1098431,
+              "kind": 52
+            },
+            "mission": 1,
+            "target": {
+              "id": 1098436,
+              "kind": 52
+            },
+            "destination": {
+              "id": 0,
+              "kind": 0
+            },
+            "follow": {
+              "id": 0,
+              "kind": 0
+            },
+            "planning": false
+          }
+        },
+        {
+          "seq": 32863,
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": {
+              "id": 1098432,
+              "kind": 52
+            },
+            "mission": 1,
+            "target": {
+              "id": 1098436,
+              "kind": 52
+            },
+            "destination": {
+              "id": 0,
+              "kind": 0
+            },
+            "follow": {
+              "id": 0,
+              "kind": 0
+            },
+            "planning": false
+          }
+        },
+        {
+          "seq": 32865,
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": {
+              "id": 1098433,
+              "kind": 52
+            },
+            "mission": 1,
+            "target": {
+              "id": 1098436,
+              "kind": 52
+            },
+            "destination": {
+              "id": 0,
+              "kind": 0
+            },
+            "follow": {
+              "id": 0,
+              "kind": 0
+            },
+            "planning": false
+          }
+        },
+        {
+          "seq": 32867,
+          "frame": 72,
+          "event_frame": 72,
+          "house": 0,
+          "fields": {
+            "source": {
+              "id": 1098434,
+              "kind": 52
+            },
+            "mission": 1,
+            "target": {
+              "id": 1098436,
+              "kind": 52
+            },
+            "destination": {
+              "id": 0,
+              "kind": 0
+            },
+            "follow": {
+              "id": 0,
+              "kind": 0
+            },
+            "planning": false
+          }
+        }
+      ]
+    }
+  ],
+  "same_semantic_dispatches": true,
+  "matched_six_attack_commands": true,
+  "scope": "Archived attack commands only; Enter/docking and upstream cause are not validated.",
+  "root_cause_confirmed": false
+}

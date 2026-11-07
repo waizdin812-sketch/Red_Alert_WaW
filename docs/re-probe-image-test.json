@@ -1,0 +1,754 @@
+{
+  "schema": 1,
+  "profile": "359-rng-crc-events-v10",
+  "exe_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "objects": true,
+  "probe_sha256": "f24bf5d85436044124973b5c47682125a1f5e54a9464b4fdedcd4ef6879ab50a",
+  "frida_version": "17.24.3",
+  "mode": "owned-spawn-never-resumed",
+  "status": "installation-and-restoration-verified",
+  "hook_windows": 37,
+  "limitations": [
+    "No simulation or hook callbacks exercised.",
+    "No launcher DLL injection or post-initialization patch compatibility validated.",
+    "No multiplayer latency, overhead or root cause verified."
+  ],
+  "pid": 32284,
+  "process_created": 1793114080.642234,
+  "before": [
+    {
+      "va": 6670032,
+      "expected": "83ec1433c053894c240c",
+      "actual": "83ec1433c053894c240c"
+    },
+    {
+      "va": 6609584,
+      "expected": "8b0df83da80083ec14",
+      "actual": "8b0df83da80083ec14"
+    },
+    {
+      "va": 6670208,
+      "expected": "803900740333c0c3",
+      "actual": "803900740333c0c3"
+    },
+    {
+      "va": 6604528,
+      "expected": "3bd60f8569050000",
+      "actual": "3bd60f8569050000"
+    },
+    {
+      "va": 6670304,
+      "expected": "8b4424048bd18b4c2408",
+      "actual": "8b4424048bd18b4c2408"
+    },
+    {
+      "va": 6670411,
+      "expected": "89308b42048b4a08",
+      "actual": "89308b42048b4a08"
+    },
+    {
+      "va": 5008560,
+      "expected": "81ec7003000033c0",
+      "actual": "81ec7003000033c0"
+    },
+    {
+      "va": 5219370,
+      "expected": "8be8576a016a018b4500",
+      "actual": "8be8576a016a018b4500"
+    },
+    {
+      "va": 5219390,
+      "expected": "85c0c644241c007523",
+      "actual": "85c0c644241c007523"
+    },
+    {
+      "va": 6256896,
+      "expected": "83ec08535556578bf9",
+      "actual": "83ec08535556578bf9"
+    },
+    {
+      "va": 5439020,
+      "expected": "b9fd000000f3a58b1594eda800",
+      "actual": "b9fd000000f3a58b1594eda800"
+    },
+    {
+      "va": 5439027,
+      "expected": "8b1594eda8008d4c241c",
+      "actual": "8b1594eda8008d4c241c"
+    },
+    {
+      "va": 5439099,
+      "expected": "b9fd000000f3a58b1594eda800",
+      "actual": "b9fd000000f3a58b1594eda800"
+    },
+    {
+      "va": 5439106,
+      "expected": "8b1594eda8008d4c241c",
+      "actual": "8b1594eda8008d4c241c"
+    },
+    {
+      "va": 6256947,
+      "expected": "8a868100000084c0",
+      "actual": "8a868100000084c0"
+    },
+    {
+      "va": 6256974,
+      "expected": "3981b80e00000f85fd000000",
+      "actual": "3981b80e00000f85fd000000"
+    },
+    {
+      "va": 6256994,
+      "expected": "8a866006000084c0",
+      "actual": "8a866006000084c0"
+    },
+    {
+      "va": 6257018,
+      "expected": "83f8130f84d4000000",
+      "actual": "83f8130f84d4000000"
+    },
+    {
+      "va": 6257027,
+      "expected": "83beb4000000130f84c7000000",
+      "actual": "83beb4000000130f84c7000000"
+    },
+    {
+      "va": 6257064,
+      "expected": "85c00f8ea7000000",
+      "actual": "85c00f8ea7000000"
+    },
+    {
+      "va": 6257083,
+      "expected": "8b4c241085c10f8490000000",
+      "actual": "8b4c241085c10f8490000000"
+    },
+    {
+      "va": 6609622,
+      "expected": "8d889c0000008bb89c000000",
+      "actual": "8d889c0000008bb89c000000"
+    },
+    {
+      "va": 6609738,
+      "expected": "a3fc51ac003bf10f8c77ffffff",
+      "actual": "a3fc51ac003bf10f8c77ffffff"
+    },
+    {
+      "va": 6609776,
+      "expected": "8d979c0000008baf9c000000",
+      "actual": "8d979c0000008baf9c000000"
+    },
+    {
+      "va": 6609934,
+      "expected": "a3fc51ac000f8c4effffff",
+      "actual": "a3fc51ac000f8c4effffff"
+    },
+    {
+      "va": 6609970,
+      "expected": "8d909c0000008bb89c000000",
+      "actual": "8d909c0000008bb89c000000"
+    },
+    {
+      "va": 6610086,
+      "expected": "a3fc51ac003bf10f8c76ffffff",
+      "actual": "a3fc51ac003bf10f8c76ffffff"
+    },
+    {
+      "va": 4530624,
+      "expected": "c681600600000056",
+      "actual": "c681600600000056"
+    },
+    {
+      "va": 4530631,
+      "expected": "5681c15c050000ba15000000",
+      "actual": "5681c15c050000ba15000000"
+    },
+    {
+      "va": 4530704,
+      "expected": "c681600600000153",
+      "actual": "c681600600000153"
+    },
+    {
+      "va": 4530711,
+      "expected": "5381c15c050000ba15000000",
+      "actual": "5381c15c050000ba15000000"
+    },
+    {
+      "va": 4530823,
+      "expected": "888660060000888680000000",
+      "actual": "888660060000888680000000"
+    },
+    {
+      "va": 4530829,
+      "expected": "888680000000888178570000",
+      "actual": "888680000000888178570000"
+    },
+    {
+      "va": 4531091,
+      "expected": "c6866006000000888680000000",
+      "actual": "c6866006000000888680000000"
+    },
+    {
+      "va": 4531098,
+      "expected": "888680000000888178570000",
+      "actual": "888680000000888178570000"
+    },
+    {
+      "va": 4530784,
+      "expected": "568bf18a8660060000",
+      "actual": "568bf18a8660060000"
+    },
+    {
+      "va": 4531040,
+      "expected": "568bf18a8660060000",
+      "actual": "568bf18a8660060000"
+    }
+  ],
+  "install_seconds": 0.0035409999999997943,
+  "start_frame": 0,
+  "modules": [
+    {
+      "name": "KERNELBASE.dll",
+      "path": "C:\\WINDOWS\\System32\\KERNELBASE.dll",
+      "base": "0x76770000",
+      "size": 2985984
+    },
+    {
+      "name": "RPCRT4.dll",
+      "path": "C:\\WINDOWS\\System32\\RPCRT4.dll",
+      "base": "0x75820000",
+      "size": 770048
+    },
+    {
+      "name": "UMPDC.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\UMPDC.dll",
+      "base": "0x73980000",
+      "size": 61440
+    },
+    {
+      "name": "DSOUND.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\DSOUND.dll",
+      "base": "0x68de0000",
+      "size": 483328
+    },
+    {
+      "name": "msdmo.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\msdmo.dll",
+      "base": "0x709c0000",
+      "size": 36864
+    },
+    {
+      "name": "GDI32.dll",
+      "path": "C:\\WINDOWS\\System32\\GDI32.dll",
+      "base": "0x76740000",
+      "size": 139264
+    },
+    {
+      "name": "ntmarta.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\ntmarta.dll",
+      "base": "0x75060000",
+      "size": 167936
+    },
+    {
+      "name": "advapi32.dll",
+      "path": "C:\\WINDOWS\\System32\\advapi32.dll",
+      "base": "0x75f90000",
+      "size": 544768
+    },
+    {
+      "name": "combase.dll",
+      "path": "C:\\WINDOWS\\System32\\combase.dll",
+      "base": "0x759d0000",
+      "size": 2719744
+    },
+    {
+      "name": "USER32.dll",
+      "path": "C:\\WINDOWS\\System32\\USER32.dll",
+      "base": "0x76540000",
+      "size": 2019328
+    },
+    {
+      "name": "netutils.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\netutils.dll",
+      "base": "0x72de0000",
+      "size": 45056
+    },
+    {
+      "name": "srvcli.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\srvcli.dll",
+      "base": "0x72620000",
+      "size": 122880
+    },
+    {
+      "name": "MPR.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\MPR.dll",
+      "base": "0x718f0000",
+      "size": 102400
+    },
+    {
+      "name": "UxTheme.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\UxTheme.dll",
+      "base": "0x74c50000",
+      "size": 516096
+    },
+    {
+      "name": "msvcrt.dll",
+      "path": "C:\\WINDOWS\\System32\\msvcrt.dll",
+      "base": "0x77640000",
+      "size": 815104
+    },
+    {
+      "name": "COMCTL32.dll",
+      "path": "C:\\WINDOWS\\WinSxS\\x86_microsoft.windows.common-controls_6595b64144ccf1df_5.82.26100.8521_none_cf9e08b68ea73d80\\COMCTL32.dll",
+      "base": "0x70010000",
+      "size": 593920
+    },
+    {
+      "name": "ole32.dll",
+      "path": "C:\\WINDOWS\\System32\\ole32.dll",
+      "base": "0x77440000",
+      "size": 1404928
+    },
+    {
+      "name": "dwmapi.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\dwmapi.dll",
+      "base": "0x68d70000",
+      "size": 151552
+    },
+    {
+      "name": "PSAPI.DLL",
+      "path": "C:\\WINDOWS\\System32\\PSAPI.DLL",
+      "base": "0x76120000",
+      "size": 24576
+    },
+    {
+      "name": "msvcp_win.dll",
+      "path": "C:\\WINDOWS\\System32\\msvcp_win.dll",
+      "base": "0x75790000",
+      "size": 544768
+    },
+    {
+      "name": "win32u.dll",
+      "path": "C:\\WINDOWS\\System32\\win32u.dll",
+      "base": "0x751d0000",
+      "size": 114688
+    },
+    {
+      "name": "WS2_32.dll",
+      "path": "C:\\WINDOWS\\System32\\WS2_32.dll",
+      "base": "0x76340000",
+      "size": 434176
+    },
+    {
+      "name": "gdi32full.dll",
+      "path": "C:\\WINDOWS\\System32\\gdi32full.dll",
+      "base": "0x76130000",
+      "size": 962560
+    },
+    {
+      "name": "CRYPT32.dll",
+      "path": "C:\\WINDOWS\\System32\\CRYPT32.dll",
+      "base": "0x77270000",
+      "size": 1110016
+    },
+    {
+      "name": "powrprof.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\powrprof.dll",
+      "base": "0x74080000",
+      "size": 348160
+    },
+    {
+      "name": "DSPARSE.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\DSPARSE.dll",
+      "base": "0x721e0000",
+      "size": 40960
+    },
+    {
+      "name": "USERENV.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\USERENV.dll",
+      "base": "0x751a0000",
+      "size": 167936
+    },
+    {
+      "name": "cfgmgr32.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\cfgmgr32.dll",
+      "base": "0x71e00000",
+      "size": 262144
+    },
+    {
+      "name": "ResampleDmo.DLL",
+      "path": "C:\\WINDOWS\\SYSTEM32\\ResampleDmo.DLL",
+      "base": "0x61ab0000",
+      "size": 651264
+    },
+    {
+      "name": "winmmbase.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\winmmbase.dll",
+      "base": "0x68db0000",
+      "size": 151552
+    },
+    {
+      "name": "sechost.dll",
+      "path": "C:\\WINDOWS\\System32\\sechost.dll",
+      "base": "0x775b0000",
+      "size": 544768
+    },
+    {
+      "name": "DDRAW.dll",
+      "path": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\DDRAW.dll",
+      "base": "0x6f4c0000",
+      "size": 372736
+    },
+    {
+      "name": "SHLWAPI.dll",
+      "path": "C:\\WINDOWS\\System32\\SHLWAPI.dll",
+      "base": "0x75ec0000",
+      "size": 335872
+    },
+    {
+      "name": "NSI.dll",
+      "path": "C:\\WINDOWS\\System32\\NSI.dll",
+      "base": "0x75290000",
+      "size": 28672
+    },
+    {
+      "name": "shcore.dll",
+      "path": "C:\\WINDOWS\\System32\\shcore.dll",
+      "base": "0x758f0000",
+      "size": 872448
+    },
+    {
+      "name": "IPHLPAPI.DLL",
+      "path": "C:\\WINDOWS\\SYSTEM32\\IPHLPAPI.DLL",
+      "base": "0x73e20000",
+      "size": 155648
+    },
+    {
+      "name": "OLEAUT32.dll",
+      "path": "C:\\WINDOWS\\System32\\OLEAUT32.dll",
+      "base": "0x77390000",
+      "size": 655360
+    },
+    {
+      "name": "WINMM.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\WINMM.dll",
+      "base": "0x64440000",
+      "size": 212992
+    },
+    {
+      "name": "samcli.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\samcli.dll",
+      "base": "0x6f950000",
+      "size": 90112
+    },
+    {
+      "name": "WSOCK32.dll",
+      "path": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\WSOCK32.dll",
+      "base": "0x10000000",
+      "size": 65536
+    },
+    {
+      "name": "DNSAPI.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\DNSAPI.dll",
+      "base": "0x721f0000",
+      "size": 1101824
+    },
+    {
+      "name": "apphelp.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\apphelp.dll",
+      "base": "0x74b50000",
+      "size": 716800
+    },
+    {
+      "name": "ntdll.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\ntdll.dll",
+      "base": "0x77720000",
+      "size": 1835008
+    },
+    {
+      "name": "windows.storage.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\windows.storage.dll",
+      "base": "0x74380000",
+      "size": 7462912
+    },
+    {
+      "name": "VERSION.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\VERSION.dll",
+      "base": "0x750f0000",
+      "size": 32768
+    },
+    {
+      "name": "WINSPOOL.DRV",
+      "path": "C:\\WINDOWS\\SYSTEM32\\WINSPOOL.DRV",
+      "base": "0x68e60000",
+      "size": 565248
+    },
+    {
+      "name": "AcGenral.DLL",
+      "path": "C:\\WINDOWS\\SYSTEM32\\AcGenral.DLL",
+      "base": "0x6f540000",
+      "size": 2568192
+    },
+    {
+      "name": "SHELL32.dll",
+      "path": "C:\\WINDOWS\\System32\\SHELL32.dll",
+      "base": "0x76b90000",
+      "size": 6729728
+    },
+    {
+      "name": "KERNEL32.DLL",
+      "path": "C:\\WINDOWS\\System32\\KERNEL32.DLL",
+      "base": "0x76020000",
+      "size": 983040
+    },
+    {
+      "name": "gamemd.exe",
+      "path": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\gamemd.exe",
+      "base": "0x400000",
+      "size": 8699904
+    },
+    {
+      "name": "MSACM32.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\MSACM32.dll",
+      "base": "0x6f520000",
+      "size": 106496
+    },
+    {
+      "name": "SspiCli.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\SspiCli.dll",
+      "base": "0x750b0000",
+      "size": 180224
+    },
+    {
+      "name": "binkw32.dll",
+      "path": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\binkw32.dll",
+      "base": "0x1330000",
+      "size": 356352
+    },
+    {
+      "name": "ucrtbase.dll",
+      "path": "C:\\WINDOWS\\System32\\ucrtbase.dll",
+      "base": "0x763b0000",
+      "size": 1114112
+    },
+    {
+      "name": "urlmon.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\urlmon.dll",
+      "base": "0x72c40000",
+      "size": 1671168
+    },
+    {
+      "name": "iertutil.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\iertutil.dll",
+      "base": "0x72870000",
+      "size": 2347008
+    },
+    {
+      "name": "IMM32.DLL",
+      "path": "C:\\WINDOWS\\System32\\IMM32.DLL",
+      "base": "0x752a0000",
+      "size": 151552
+    },
+    {
+      "name": "kernel.appcore.dll",
+      "path": "C:\\WINDOWS\\SYSTEM32\\kernel.appcore.dll",
+      "base": "0x75090000",
+      "size": 86016
+    }
+  ],
+  "stopped": {
+    "rows": [],
+    "seq": 0,
+    "dropped": 0,
+    "errors": 0,
+    "frozen": true,
+    "freeze_reason": "manual"
+  },
+  "after": [
+    {
+      "va": 6670032,
+      "expected": "83ec1433c053894c240c",
+      "actual": "83ec1433c053894c240c"
+    },
+    {
+      "va": 6609584,
+      "expected": "8b0df83da80083ec14",
+      "actual": "8b0df83da80083ec14"
+    },
+    {
+      "va": 6670208,
+      "expected": "803900740333c0c3",
+      "actual": "803900740333c0c3"
+    },
+    {
+      "va": 6604528,
+      "expected": "3bd60f8569050000",
+      "actual": "3bd60f8569050000"
+    },
+    {
+      "va": 6670304,
+      "expected": "8b4424048bd18b4c2408",
+      "actual": "8b4424048bd18b4c2408"
+    },
+    {
+      "va": 6670411,
+      "expected": "89308b42048b4a08",
+      "actual": "89308b42048b4a08"
+    },
+    {
+      "va": 5008560,
+      "expected": "81ec7003000033c0",
+      "actual": "81ec7003000033c0"
+    },
+    {
+      "va": 5219370,
+      "expected": "8be8576a016a018b4500",
+      "actual": "8be8576a016a018b4500"
+    },
+    {
+      "va": 5219390,
+      "expected": "85c0c644241c007523",
+      "actual": "85c0c644241c007523"
+    },
+    {
+      "va": 6256896,
+      "expected": "83ec08535556578bf9",
+      "actual": "83ec08535556578bf9"
+    },
+    {
+      "va": 5439020,
+      "expected": "b9fd000000f3a58b1594eda800",
+      "actual": "b9fd000000f3a58b1594eda800"
+    },
+    {
+      "va": 5439027,
+      "expected": "8b1594eda8008d4c241c",
+      "actual": "8b1594eda8008d4c241c"
+    },
+    {
+      "va": 5439099,
+      "expected": "b9fd000000f3a58b1594eda800",
+      "actual": "b9fd000000f3a58b1594eda800"
+    },
+    {
+      "va": 5439106,
+      "expected": "8b1594eda8008d4c241c",
+      "actual": "8b1594eda8008d4c241c"
+    },
+    {
+      "va": 6256947,
+      "expected": "8a868100000084c0",
+      "actual": "8a868100000084c0"
+    },
+    {
+      "va": 6256974,
+      "expected": "3981b80e00000f85fd000000",
+      "actual": "3981b80e00000f85fd000000"
+    },
+    {
+      "va": 6256994,
+      "expected": "8a866006000084c0",
+      "actual": "8a866006000084c0"
+    },
+    {
+      "va": 6257018,
+      "expected": "83f8130f84d4000000",
+      "actual": "83f8130f84d4000000"
+    },
+    {
+      "va": 6257027,
+      "expected": "83beb4000000130f84c7000000",
+      "actual": "83beb4000000130f84c7000000"
+    },
+    {
+      "va": 6257064,
+      "expected": "85c00f8ea7000000",
+      "actual": "85c00f8ea7000000"
+    },
+    {
+      "va": 6257083,
+      "expected": "8b4c241085c10f8490000000",
+      "actual": "8b4c241085c10f8490000000"
+    },
+    {
+      "va": 6609622,
+      "expected": "8d889c0000008bb89c000000",
+      "actual": "8d889c0000008bb89c000000"
+    },
+    {
+      "va": 6609738,
+      "expected": "a3fc51ac003bf10f8c77ffffff",
+      "actual": "a3fc51ac003bf10f8c77ffffff"
+    },
+    {
+      "va": 6609776,
+      "expected": "8d979c0000008baf9c000000",
+      "actual": "8d979c0000008baf9c000000"
+    },
+    {
+      "va": 6609934,
+      "expected": "a3fc51ac000f8c4effffff",
+      "actual": "a3fc51ac000f8c4effffff"
+    },
+    {
+      "va": 6609970,
+      "expected": "8d909c0000008bb89c000000",
+      "actual": "8d909c0000008bb89c000000"
+    },
+    {
+      "va": 6610086,
+      "expected": "a3fc51ac003bf10f8c76ffffff",
+      "actual": "a3fc51ac003bf10f8c76ffffff"
+    },
+    {
+      "va": 4530624,
+      "expected": "c681600600000056",
+      "actual": "c681600600000056"
+    },
+    {
+      "va": 4530631,
+      "expected": "5681c15c050000ba15000000",
+      "actual": "5681c15c050000ba15000000"
+    },
+    {
+      "va": 4530704,
+      "expected": "c681600600000153",
+      "actual": "c681600600000153"
+    },
+    {
+      "va": 4530711,
+      "expected": "5381c15c050000ba15000000",
+      "actual": "5381c15c050000ba15000000"
+    },
+    {
+      "va": 4530823,
+      "expected": "888660060000888680000000",
+      "actual": "888660060000888680000000"
+    },
+    {
+      "va": 4530829,
+      "expected": "888680000000888178570000",
+      "actual": "888680000000888178570000"
+    },
+    {
+      "va": 4531091,
+      "expected": "c6866006000000888680000000",
+      "actual": "c6866006000000888680000000"
+    },
+    {
+      "va": 4531098,
+      "expected": "888680000000888178570000",
+      "actual": "888680000000888178570000"
+    },
+    {
+      "va": 4530784,
+      "expected": "568bf18a8660060000",
+      "actual": "568bf18a8660060000"
+    },
+    {
+      "va": 4531040,
+      "expected": "568bf18a8660060000",
+      "actual": "568bf18a8660060000"
+    }
+  ],
+  "script_errors": [],
+  "owned_process_terminated": true
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "flight-sensors-pass-audit-v1",
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "failures": [],
+  "unique_file_backed_byte_addresses_checked": 11808,
+  "known_coverage_limits": [
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_jumpjet_20261029.json",
+      "entry": "0x54aec0",
+      "issues": [
+        {
+          "va": "0x54b03c",
+          "reason": "indirect jump not resolved"
+        }
+      ],
+      "resolution": "Seven exact switch-table pointer values preserved separately; base walker does not follow table branches."
+    }
+  ],
+  "artifact_sha256": [
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_aligned_20261029.json",
+      "sha256": "dd30f73cf6ee6ab57f36b137e6ae7832077983cd9157dedeb72430763864cdbb"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_cells_20261029.json",
+      "sha256": "162d8cd961319d23916b386d11f1e7fe4dd37ef2758a75e50348a4cd023aa6e8"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_dispatch_20261029.json",
+      "sha256": "f04e67a116b72744e0a829a04b08e9cd5d0d328b65085087fc7e47f492e33109"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_emulation_20261029.json",
+      "sha256": "7761ac477fe4750cf497ca58b1fe72c2c517e7598f68a44e7d1a8c069dde4d08"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_entries_20261029.json",
+      "sha256": "8df603b4b9111313d64dcda8580705a1ed11aaacdbdc3c75bd2bca1cb02edb07"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_jumpjet_20261029.json",
+      "sha256": "9549f71db68f02b769c9e331ee61651075c2d70cfe53a09d3312b223be5b806e"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_map_20261029.json",
+      "sha256": "7662273caeab5c4a05089ba0072196f6c86007eba681fac46f47402a65393b86"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_position_20261029.json",
+      "sha256": "20402f0581a18e50d98f4b241170b6c373198a11fcac8d5bbd320652cc00a8ab"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_setters_20261029.json",
+      "sha256": "322a194136698e796e6908c413b3f0ab1d8b5957b15b9e696cad9bdeaad0bd75"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_switch_20261029.json",
+      "sha256": "3ad2704db39a610fa2d11d0cce749fc42ea408a0e5d219644b2764c21cdea339"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_target_emulation_20261029.json",
+      "sha256": "9da2c8c4d1eccac316970ddc8b880e6b70462a2bad27ab0590d3af0636ea8e18"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_targetgate_20261029.json",
+      "sha256": "8e0facca5e8349737a9c126218cffea98c410beb8bd85aa8e309766557438147"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_visibility_20261029.json",
+      "sha256": "4df0eb1301b785ee540dfd7351d192bcbebe16b3e0db734bd6615424be8943c8"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_visibility_emulation_20261029.json",
+      "sha256": "33332a8a69d810324265e0f6566ee60d370b6cb3d13dfb1275f1089e2de47c08"
+    },
+    {
+      "path": "tools\\validate_flight_sensors_followup.py",
+      "sha256": "6c1a2646dd3acf2895cf891ebb11d4ba57f6c241caa1af6dd6122c5285771229"
+    },
+    {
+      "path": "tools\\audit_flight_sensors_followup.py",
+      "sha256": "f78bd26f1d8192efe363cb5986fbb2ab839fb168e005bcee61c71f3672d3563b"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_20261029.md",
+      "sha256": "aa15a9e8a00a788a29cf1f95fe6b9a42719a2281d276b43acfa75ce439d82de6"
+    },
+    {
+      "path": "doc\\gamemd_flight_sensors_followup_ghidra_20261029.txt",
+      "sha256": "7ae9dd5d98eded60f9bec96488676817f11273b5b47e895074101fa9bbb39ced"
+    }
+  ],
+  "game_runtime_validated": false,
+  "exe_modified": false,
+  "note": "Byte identity and saved test consistency only. Unaligned probe windows are retained and excluded from semantic claims in the report."
+}

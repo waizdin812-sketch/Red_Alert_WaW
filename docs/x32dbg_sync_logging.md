@@ -1,5 +1,7 @@
 # x32dbg / WinDbg 动态记录格式
 
+> 2026-10-27：下列旧断点角色与全字段比较方法已发现错误，不能直接用于因果分析。新计划为 docs/sync-debug-plan.json；字节证据为 docs/sync-binary-audit.json；可执行原型及更正见 docs/re_flight_recorder.md。0x64731C 是 CALL，入表点是 0x647334；0x64DE3F 调用 RNG，0x64DE70 才调用诊断捕获函数。断点发生在指令执行前，裸指针/线程号不能跨端直接相等比较。
+
 本文地址对应 `gamemd.exe` SHA-256 `0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba`。确认模块基址为 `0x00400000` 后设置断点：
 
 ```text

@@ -1,0 +1,204 @@
+{
+  "exe_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "entry": "0x65c6d0",
+  "kind": "offline-original-instruction-emulation",
+  "tested_seeds": 32,
+  "all_match": true,
+  "results": [
+    {
+      "seed": 0,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "21362fb77baa7d0adeffaad8ef8beca11761826b6b9a0e8131f8753bab40a3c5"
+    },
+    {
+      "seed": 1,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "1d43b1e6be5d4177a00358673a6edd40a7fb7b034f62d97fccf20c08ac6bb016"
+    },
+    {
+      "seed": 585333145,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "44d55b5dcb940042f5e8a44eddca4acce2889e191c08b87bc992b28df10f47bc"
+    },
+    {
+      "seed": 585333146,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "7c3f6a37ece361171ab5bdb4adcdd7804661e514f9a28154bbdf556593369f81"
+    },
+    {
+      "seed": 2147483647,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "a2c744757f561d9a0ebdbbb5c300817d8d3597bdc1351caa2ce4790fd3e1363d"
+    },
+    {
+      "seed": 2147483648,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "930fd1435e0326160a67467d77351d11f93e33482ccb0b39c69da7980554e8b2"
+    },
+    {
+      "seed": 4294967295,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "b5ef3a10ec88cf6033db2d2361f4fc3536e42054febff271e4a2b362555919a9"
+    },
+    {
+      "seed": 399615071,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "aab9ec716d4d8ac798ccf1ab190f69dfaa2356eb75f22a55235215f68f6caa27"
+    },
+    {
+      "seed": 4102771631,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "87bf484dd34606cc6d0a8ba3bc7dfe2c5f223bf54e240db69f162335e402f4d9"
+    },
+    {
+      "seed": 2168952424,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "acf6958c2540db5b3bb88e1056e68c38d700fd7c9990d44066b10083dc4b96c8"
+    },
+    {
+      "seed": 1732979232,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "4f81562dc1e2f760d9dfe6466b387346eb22467f8c7d5b9f12164a9cf29f45a8"
+    },
+    {
+      "seed": 2505341267,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "7ecb2fd170f44dcc4cd05d3ab8d818fd3b4b24606e06e567d99516ababe3a551"
+    },
+    {
+      "seed": 2105453473,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "a9bebb13cac868e28a1dc3286f2699c65b4dff7f50cad15f379e61ee7a48e9e6"
+    },
+    {
+      "seed": 3722330735,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "167774c960a6c09c5fe14e1f20dbc965d66aa4926bf12fc2d7ade4d8af6767c7"
+    },
+    {
+      "seed": 2421938595,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "b32ed3fee362e9ee1626ba869478d46148fef324ef67637185badc99666854ff"
+    },
+    {
+      "seed": 1268740838,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "e8d77ebe2bac0cbb4bd936919d0b5963e764e2ddc18b838de2a771c16d430934"
+    },
+    {
+      "seed": 3226362342,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "25ab3f07343b8a98baf30b303354d3943e1a8c8aa2abb621173e7e3bdcdcb5da"
+    },
+    {
+      "seed": 1792755731,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "464067af5fa452f63a52171fc374670a97c9156a557add708fb70a729b9233b1"
+    },
+    {
+      "seed": 3429786209,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "26369b25e5158192ea18a81659e6995625315988b7aa2b804d9850b698535a4f"
+    },
+    {
+      "seed": 98440974,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "ed22fa04a939d6e49675a0ac4850f2f18aec1fb3ae5c520895b0c2425ce8ba6b"
+    },
+    {
+      "seed": 2149250275,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "d2463c8517cab119f8a33a3dbf68b801d5784fef174ff53c772d7e6afbb1fb69"
+    },
+    {
+      "seed": 390743004,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "b2a9ec07d741ead59f1b4910fb4a9997acf33d68f7ee35cf1880ed652d745f12"
+    },
+    {
+      "seed": 2904510750,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "ae491e6f66a31bafe3bc321c5e9e1fd9ef1a9e13b14a58a1051359443c664ccb"
+    },
+    {
+      "seed": 3481400711,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "d3b0e8b9c699733b00fdcfefe612b9e6102bd4b3204f8a49187f9b5957d6324b"
+    },
+    {
+      "seed": 428837209,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "32304e7dabda1cc9d09d0565f8d6de128e29d4317b81fe1e727f08171ef2fffe"
+    },
+    {
+      "seed": 3794977014,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "148ee5bff779b1de08d36b3c7530b13d2603b6e488f0cd8cb785ea5edc1a4328"
+    },
+    {
+      "seed": 841074541,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "c47c0428614ed51ad8c6dd957d81b58895304da99f6fea7ebc81929f936348ea"
+    },
+    {
+      "seed": 142769775,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "7751f2caeb8acd0a6f1b10bb76491c2a8feabac735487edd867fe6f1b319baba"
+    },
+    {
+      "seed": 4278886542,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "cb26add6ac148d7a328f9642f3e7505e67d25b5ec9ac4b80918781eeae2abd6b"
+    },
+    {
+      "seed": 3384754834,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "bf8926c3afe81459852efbe21fb0520226d4398eb18658697839c266a247f125"
+    },
+    {
+      "seed": 2719278209,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "793765676bdcbbcde57377a171c7a245f5bad0502efb4aa5f76a7ea344d9da19"
+    },
+    {
+      "seed": 3732265630,
+      "matches": true,
+      "returned_esp": 33587208,
+      "table_sha256": "9a6218b159f621c2833128e1613d031e600058dcc9dd40ef8c6703c86a41d9c0"
+    }
+  ],
+  "limitations": [
+    "Self-contained initializer only; does not emulate the whole game or diagnose historical RE."
+  ]
+}

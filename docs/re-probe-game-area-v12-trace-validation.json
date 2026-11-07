@@ -1,0 +1,29 @@
+{
+  "capture": "D:\\wenjian\\moxing\\qt5\\waw-re-validation-20261027-gated3\\capture-ae1c4d099c87",
+  "status": "stopped",
+  "profile": "359-rng-crc-events-v12-area-damage",
+  "rows": 44606,
+  "dropped": 0,
+  "probe_errors": 0,
+  "issues": [],
+  "launch_gate": {
+    "kind": "syringe-diagnostic-gate",
+    "site": "0x52ba60",
+    "release_after_hooks": true,
+    "release_acknowledged": true,
+    "timeout_observed": false,
+    "scope": "Local diagnostic run; acknowledgement precedes game initialization"
+  },
+  "observed_kinds": [
+    "rng",
+    "rng-copy-after",
+    "rng-copy-before",
+    "rng-init-after",
+    "rng-init-before",
+    "rng-range-result",
+    "rng-state",
+    "seed-write-after",
+    "seed-write-before"
+  ],
+  "scope": "Single trace structural validation; not cross-client causality or complete capture proof."
+}
