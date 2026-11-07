@@ -79,17 +79,15 @@ UNIT_ATTRS = [
 
 
 def get_harvester_capacity(unit_info, rulesmd_value):
-    """Return the configured harvester bail capacity, or None for non-harvesters."""
+    """Return ore capacity in credits (unit Storage * 25), when configured."""
     if str(unit_info.get('harvester', '')).strip().lower() not in ('yes', 'true', '1'):
         return None
 
-    general = rulesmd_value.get('general', {}) if isinstance(rulesmd_value, dict) else {}
-    raw_capacity = general.get('bailcount', '') if isinstance(general, dict) else ''
     try:
-        capacity = int(str(raw_capacity).strip()) if str(raw_capacity).strip() else 7
+        storage = int(str(unit_info.get('storage', '')).strip())
     except (TypeError, ValueError):
-        capacity = 7
-    return capacity
+        return None
+    return storage * 25 if storage >= 0 else None
 
 # 武器属性
 WEAPON_ATTRS = [
@@ -2391,14 +2389,12 @@ class UnitAttributeCard(QFrame):
             self.attrs_table.item(row, 1).setData(Qt.UserRole, obj_name)
             row += 1
 
-        # BailCount is a global [General] setting rather than a unit property.
-        # Show it only for units that actually harvest, using the engine default
-        # when the rules omit the optional key.
+        # Each harvester's Storage determines its ore capacity in credits.
         harvester_capacity = get_harvester_capacity(unit_info, rulesmd_value)
         if harvester_capacity is not None:
             self.attrs_table.insertRow(row)
             self.attrs_table.setItem(row, 0, QTableWidgetItem('采矿容量'))
-            self.attrs_table.setItem(row, 1, QTableWidgetItem(f'{harvester_capacity} 个矿包'))
+            self.attrs_table.setItem(row, 1, QTableWidgetItem(str(harvester_capacity)))
             self.attrs_table.item(row, 0).setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
             self.attrs_table.item(row, 1).setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
             row += 1
