@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from launcher_lib.ui.tech_tree_viewer import build_unit_index, build_tree
+from launcher_lib.ui.tech_tree_tiers import build_tech_level_map
 
 
 def test_search_excludes_disabled_and_missing_techlevel_definitions():
@@ -12,6 +13,13 @@ def test_search_excludes_disabled_and_missing_techlevel_definitions():
              'invalid': {'uiname': 'name:invalid', 'techlevel': 'bad'},
              'missing': {'uiname': 'name:missing'}}
     assert [uid for uid, _, _ in build_unit_index(rules, {})] == ['mdaa']
+
+
+def test_yuri_psychic_sensor_is_t2_for_all_yuri_countries():
+    tiers = build_tech_level_map({})
+    assert tiers['napsis'] == 'T2'
+    for unit_id in ('yapsyt', 'yapsyt2', 'yapsyt3'):
+        assert tiers[unit_id] == 'T2'
 
 
 @pytest.mark.parametrize('channel,version,enabled', [

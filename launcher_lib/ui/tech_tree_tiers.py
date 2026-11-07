@@ -22,6 +22,9 @@ GATE_EVIDENCE = (
      'amradr gaairc frar gerr sfr danr indr ausr brar ukr japr norr canr itar frer naradr gpad jppad rusguard tesla ivan shk v3 lthyd tthyd jihad tbomb hyd nbomb arbflag terror2 tivan sovmor'),
     ('T2.5', 'rulesmd', 'naairc'),
     ('T3', '4,8,56,111', 'gatech natech yatech gaspysat jpowr'),
+    # Yuri's Psychic Sensor is the T2 detector for all three Yuri countries.
+    # Keep this after the shared T3 satellite entries so the explicit stage wins.
+    ('T2', 'rulesmd', 'yapsyt yapsyt2 yapsyt3 yapsyt4 yapsyt5 yapsyt6 yapsytu'),
     ('T3.5', '5,8,25,57,82,89', 'garobo garobojp gaeast nanrct nanrctb'),
     ('T4', '5,54,57,77,82,103,112', 'alliedcalab gaorep naplus uaab yrppt gaauto gatnksch1 gatnksch2 gatnksch3 gatnksch4 gatnksch5'),
     ('T5', '15,19', 'gatnksch1 gatnksch2 gatnksch3 gatnksch4 gatnksch5 gaauto'),
@@ -40,6 +43,9 @@ GATE_EVIDENCE = (
      'eanweap eagweap naindp naindplt natemp nadefend narepair naauto naautoall nactc yabios yafort yrcc htnkd k234 ktiger lowewt pz38t'),
     ('T3.5', '89', 'naautok naautom naautov'),
     ('T3.5', 'various', 'napsis'),
+    # NAPSIS is the Yuri Psychic Sensor (心灵感应器), a T2 building.
+    # This explicit later entry overrides the historical generic T3.5 mapping.
+    ('T2', 'rulesmd', 'napsis'),
     # Soviet paratrooper base and its selectable upgrade variants.
     ('T3.5', 'various', 'napara napara1 napara2 napara3 napara4 napara5 napara6 napara7 napara8 napara9'),
     ('T2', 'various', 'ccomand engineer jihad terror2 tivan sovmor arbflag'),
