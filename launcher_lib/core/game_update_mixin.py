@@ -851,33 +851,80 @@ class GameUpdateMixin:
                 os.remove(os.path.join(base_path, filename))
 
     def _game_update_get_all_list(self, label, current_version, test_version):
-        names = self._game_update_read_file(
+        lines = self._game_update_read_file(
             os.path.join(self.paths.temp_dir, f'{label}/{self.paths.update_list_filename}')
         )
-        names = [n.strip('\n') for n in names]
-        tes_list = {}
-        index = 0
-        flag = 0
-        lens = len(names)
-        while index < len(names):
-            if names[index][0] == '#' and names[index][1:] == current_version:
-                flag = 1
-                index += 1
-                while names[index][0] != '#':
-                    index += 1
-            elif names[index][0] == '#' and flag == 1:
-                index += 1
-                while index < lens and names[index] != '' and names[index][0] != '#':
-                    name, size = names[index].split(' ')
-                    try:
-                        tes_list[name] = int(size)
-                    except Exception as e:
-                        logging.error('_game_update_get_all_list int error')
-                        logging.error(e)
-                    index += 1
-            else:
-                index += 1
-        return tes_list
+        if not lines:
+            return {}
+
+        sections = []
+        current_section = None
+        for raw_line in lines:
+            line = raw_line.strip()
+            if not line:
+                continue
+            if line.startswith('#'):
+                current_section = {'version': line[1:], 'files': []}
+                sections.append(current_section)
+                continue
+            if current_section is None:
+                continue
+            fields = line.split()
+            if len(fields) != 2:
+                logging.warning('忽略格式错误的更新清单行: %s', line)
+                continue
+            name, size_text = fields
+            try:
+                size = int(size_text)
+            except ValueError:
+                logging.warning('忽略大小无效的更新清单行: %s', line)
+                continue
+            current_section['files'].append((name, size))
+
+        versions = [section['version'] for section in sections]
+        try:
+            start = versions.index(current_version) + 1
+        except ValueError:
+            logging.warning('更新清单中找不到当前版本 %s', current_version)
+            return {}
+
+        selected_sections = []
+        target_found = False
+        for section in sections[start:]:
+            selected_sections.append(section)
+            if section['version'] == test_version:
+                target_found = True
+                break
+        if not target_found:
+            logging.warning('更新清单中找不到目标版本 %s', test_version)
+            return {}
+
+        # Update sections are deltas. Keep the latest entry for ordinary files,
+        # and replace an older expandmdN MIX representation as a unit when a
+        # later section changes between ZIP, whole MIX, and split MIX formats.
+        files = {}
+        mix_group_seen_in_section = set()
+        for section in selected_sections:
+            mix_group_seen_in_section.clear()
+            for name, size in section['files']:
+                match = re.fullmatch(r'(expandmd\d+)(?:_(\d+))?\.(mix|zip)', name, re.IGNORECASE)
+                if match:
+                    group = match.group(1).casefold()
+                    if group not in mix_group_seen_in_section:
+                        mix_group_seen_in_section.add(group)
+                        for old_name in list(files):
+                            old_match = re.fullmatch(
+                                r'(expandmd\d+)(?:_\d+)?\.(?:mix|zip)',
+                                old_name, re.IGNORECASE)
+                            if old_match and old_match.group(1).casefold() == group:
+                                del files[old_name]
+                files[name] = size
+
+        logging.info(
+            '更新清单范围 current=%s target=%s sections=%s files=%d',
+            current_version, test_version,
+            [section['version'] for section in selected_sections], len(files))
+        return files
 
     # ------------------------------------------------------------------
     # 下载版本切换辅助文件
