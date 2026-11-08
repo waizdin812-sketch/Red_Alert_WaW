@@ -6371,19 +6371,35 @@ class MultiPlayerWindow(QWidget):
                     ('ipconfig', ['ipconfig', '/all']),
                     ('routes', ['route', 'print']),
                     ('udp1234', ['netstat', '-ano', '-p', 'udp'])):
-                result = subprocess.run(command_line, capture_output=True,
-                                        text=True, errors='replace', timeout=5,
-                                        cwd=self.realpath,
-                                        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-                network[name] = {'returncode': result.returncode,
-                                 'stdout': result.stdout[-20000:],
-                                 'stderr': result.stderr[-4000:]}
+                try:
+                    result = subprocess.run(
+                        command_line, capture_output=True, text=True,
+                        errors='replace', timeout=5, cwd=self.realpath,
+                        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+                    network[name] = {'returncode': result.returncode,
+                                     'stdout': result.stdout[-20000:],
+                                     'stderr': result.stderr[-4000:]}
+                except subprocess.TimeoutExpired as exc:
+                    network[name] = {
+                        'timeout': True, 'timeout_seconds': 5,
+                        'stdout': str(exc.stdout or '')[-20000:],
+                        'stderr': str(exc.stderr or '')[-4000:],
+                    }
+                    logging.warning(
+                        '[MP][DIAGNOSTIC] network context command timed out '
+                        'name=%s command=%s timeout_seconds=5', name,
+                        command_line)
+                except OSError as exc:
+                    network[name] = {'error': str(exc), 'errno': exc.errno}
+                    logging.warning(
+                        '[MP][DIAGNOSTIC] network context command failed '
+                        'name=%s command=%s error=%s', name, command_line, exc)
             append_snapshot(self._mp_runtime_log, {
                 'event': 'network-context', 'timestamp': time.time(),
                 'game_id': str(game_id), 'network': network,
             })
-        except Exception:
-            logging.exception('[MP][DIAGNOSTIC] network context failed')
+        except Exception as exc:
+            logging.warning('[MP][DIAGNOSTIC] network context collection failed: %s', exc)
         runtime_log = self._mp_runtime_log
         game_root = self.realpath
 
