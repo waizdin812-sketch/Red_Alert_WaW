@@ -2412,6 +2412,10 @@ class MultiPlayerWindow(QWidget):
         self._slot_rows = []  # 统一槽位行，固定8行，每行可为空/真人/AI，初始化后不再重建
         self._slot_assignments = [None] * 8  # 每行的分配：None=空/AI，player_id=真人
         self._current_room_maxplayers = 8  # 当前地图最大人数，默认8
+        self._authoritative_map_section = ''
+        self._authoritative_map_name = ''
+        self._room_map_sync_retries = 0
+        self._room_map_sync_warning_shown = False
         # 状态列 label 列表（对勾字符与字号由 config 控制）
         self._room_status_labels = []
         # 延迟列 PingWidget 列表（字号由 config 控制，经 apply_ping_metrics 缩放）
@@ -3484,6 +3488,9 @@ class MultiPlayerWindow(QWidget):
         if 0 <= row < len(self._filtered_room_maps):
             settings['map_section'] = self._filtered_room_maps[row].get('section', '')
             settings['map_name'] = self._filtered_room_maps[row].get('name', '')
+        else:
+            settings['map_section'] = getattr(self, '_authoritative_map_section', '')
+            settings['map_name'] = getattr(self, '_authoritative_map_name', '')
         self._room_server.broadcast_to_all({'type': 'settings_sync', 'settings': settings})
         logging.info('[MultiPlayerWindow] 广播游戏设置同步')
 
@@ -4135,6 +4142,9 @@ class MultiPlayerWindow(QWidget):
         # 根据地图 maxplayers 更新槽位数（始终执行，不再判断是否变化）
         if row >= 0 and hasattr(self, '_filtered_room_maps') and row < len(self._filtered_room_maps):
             entry = self._filtered_room_maps[row]
+            if self._is_host:
+                self._authoritative_map_section = entry.get('section', '')
+                self._authoritative_map_name = entry.get('name', '')
             try:
                 new_maxp = int(entry.get('maxplayers', 8))
             except Exception:
@@ -7292,6 +7302,21 @@ class MultiPlayerWindow(QWidget):
 
         map_row = settings.get('map_row', 0)
         map_section = settings.get('map_section', '')
+        map_name = settings.get('map_name', '')
+        self._authoritative_map_section = str(map_section or '')
+        self._authoritative_map_name = str(map_name or '')
+        if not map_section:
+            self._room_map_list.clearSelection()
+            self._room_map_preview_label.setText(
+                '未收到房主地图信息，请检查网络后重新连接房间')
+            if not self._room_map_sync_warning_shown:
+                self._room_map_sync_warning_shown = True
+                self._add_chat_system_msg(
+                    '未收到房主地图同步信息，请检查网络后重新连接房间。')
+            logging.error(
+                '[MultiPlayerWindow] settings_sync missing authoritative map: '
+                'map_section=%r map_name=%r map_row=%r', map_section, map_name, map_row)
+            return
         if map_section:
             map_row = next((idx for idx, entry in enumerate(self._filtered_room_maps)
                             if entry.get('section') == map_section), -1)
@@ -7323,6 +7348,7 @@ class MultiPlayerWindow(QWidget):
                     self._room_map_list.addItem(map_item)
         if 0 <= map_row < self._room_map_list.count():
             self._room_map_sync_retries = 0
+            self._room_map_sync_warning_shown = False
             self._room_map_list.blockSignals(True)
             self._room_map_list.setCurrentRow(map_row)
             self._room_map_list.blockSignals(False)
