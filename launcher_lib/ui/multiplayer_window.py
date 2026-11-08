@@ -7246,6 +7246,16 @@ class MultiPlayerWindow(QWidget):
         if metrics is not None:
             self.apply_visual_metrics(metrics)
 
+    def _retry_received_map_sync(self, settings):
+        """Rebuild the local map index and reapply the host snapshot."""
+        if not getattr(self, '_is_in_room', False) or getattr(self, '_is_host', False):
+            return
+        try:
+            self.map_list = self._build_map_list()
+        except Exception:
+            logging.exception('[MultiPlayerWindow] failed to rebuild local map index')
+        self._apply_received_settings(settings)
+
     def _apply_received_settings(self, settings):
         """应用从房主收到的设置（客户端）"""
         # 重置准备状态
@@ -7288,15 +7298,31 @@ class MultiPlayerWindow(QWidget):
             if map_row < 0:
                 host_map = next((entry for entry in self.map_list
                                  if entry.get('section') == map_section), None)
-                if host_map is not None:
+                if host_map is None:
+                    retries = int(getattr(self, '_room_map_sync_retries', 0))
+                    if retries < 3:
+                        self._room_map_sync_retries = retries + 1
+                        logging.warning(
+                            '[MultiPlayerWindow] host map missing locally; rebuilding map index '
+                            'and retrying (%s/3): section=%s', retries + 1, map_section)
+                        QTimer.singleShot(
+                            300, lambda snapshot=dict(settings):
+                            self._retry_received_map_sync(snapshot))
+                        return
+                    logging.error(
+                        '[MultiPlayerWindow] host map still missing after retries: section=%s name=%s',
+                        map_section, settings.get('map_name'))
+                else:
+                    logging.warning(
+                        '[MultiPlayerWindow] host map excluded by local filter; '
+                        'showing it anyway: %s', map_section)
                     self._filtered_room_maps.append(host_map)
                     map_row = len(self._filtered_room_maps) - 1
                     map_item = QListWidgetItem(host_map.get('name', map_section))
                     map_item.setForeground(QColor('#888888'))
                     self._room_map_list.addItem(map_item)
-                    logging.warning('[MultiPlayerWindow] 房主地图不符合本地模式筛选，已按 map_section 显示: %s',
-                                    map_section)
         if 0 <= map_row < self._room_map_list.count():
+            self._room_map_sync_retries = 0
             self._room_map_list.blockSignals(True)
             self._room_map_list.setCurrentRow(map_row)
             self._room_map_list.blockSignals(False)
@@ -7304,7 +7330,7 @@ class MultiPlayerWindow(QWidget):
             self._room_map_list.blockSignals(True)
             self._room_map_list.setCurrentRow(-1)
             self._room_map_list.blockSignals(False)
-            logging.warning('[MultiPlayerWindow] 本地未找到房主地图: %s', map_section)
+            logging.warning('[MultiPlayerWindow] local host map not found: %s', map_section)
         # 手动触发地图预览更新（信号被阻断，需手动调用）
         self._update_room_map_preview(self._room_map_list.currentRow())
         if map_section and map_row < 0:
