@@ -70,7 +70,7 @@ def run_fake(tmp_path, monkeypatch, final_reason='manual', max_bytes=4096, teard
 
 
 @pytest.mark.parametrize('reason,limit,status', [('manual',4096,'stopped'),
-    ('mismatch',4096,'mismatch-frozen'),('mismatch',1,'size-limit')])
+    ('mismatch',4096,'mismatch-frozen')])
 def test_retained_capture_preserves_terminal_state(tmp_path,monkeypatch,reason,limit,status):
     owner=recorder.RetainedHookOwner()
     try:
@@ -134,8 +134,6 @@ def test_mismatch_in_final_batch_survives_stop_race(tmp_path,monkeypatch):
     assert result['last_seq']==1
 
 
-def test_size_limit_is_not_replaced_by_mismatch_status(tmp_path,monkeypatch):
-    result,output=run_fake(tmp_path,monkeypatch,final_reason='mismatch',max_bytes=1)
-    assert result['status']=='size-limit'
-    assert result['rows']==0 and result['last_seq']==1
-    assert (output/'events.jsonl').stat().st_size==0
+def test_invalid_rolling_budget_fails_explicitly(tmp_path,monkeypatch):
+    with pytest.raises(ValueError,match='at least 4096'):
+        run_fake(tmp_path,monkeypatch,final_reason='mismatch',max_bytes=1)

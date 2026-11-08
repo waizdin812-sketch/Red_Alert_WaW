@@ -25,6 +25,7 @@ a = Analysis(
         (str(Path(SPECPATH) / 'image' / 'startup_intro.png'), 'image'),
         (str(Path(SPECPATH) / 'src' / 'startup_credits.txt'), 'src'),
         (str(Path(SPECPATH) / 'tools' / 're_flight_probe.js'), 'tools'),
+        (str(Path(SPECPATH) / 'tools' / 're_production_probe.js'), 'tools'),
         (str(re_demo / 'player0.zip'), 'debug/re-seed-demo-20261031-v6'),
         (str(re_demo / 'player1.zip'), 'debug/re-seed-demo-20261031-v6'),
     ] + collect_data_files('imageio_ffmpeg'),

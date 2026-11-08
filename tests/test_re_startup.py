@@ -35,7 +35,8 @@ def test_ready_callback_runs_after_hooks_and_output_creation(tmp_path,monkeypatc
         calls.append('start')
         return dict(frame=0,modules=modules)
     def ready():
-        assert (destination/'events.jsonl').is_file()
+        assert (destination/'detail-segments').is_dir()
+        assert (destination/'initialization.jsonl').is_file()
         assert json.loads((destination/'manifest.json').read_text())['status']=='recording'
         calls.append('ready');stop.set()
         return {'released':True}

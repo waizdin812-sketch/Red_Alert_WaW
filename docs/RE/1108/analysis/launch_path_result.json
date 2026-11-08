@@ -1,0 +1,111 @@
+{
+  "gamemd.exe": {
+    "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+    "size": 5570560,
+    "hook_count": 0,
+    "relevant_hooks": [],
+    "factory_bytes": "a184eda8005657508bf168a0238200e89cc4f3ff8b4e50516880238200e88ec4f3ff8b4e5883c4108b11ff522c50686c2382"
+  },
+  "YURI.exe": {
+    "sha256": "7c7359d070f0cc6000fef936dff80873ab742211e3b3910f744597370fc03c81",
+    "size": 319488,
+    "hook_count": 0,
+    "relevant_hooks": []
+  },
+  "CnCNet-Spawner-NP2.dll": {
+    "sha256": "a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a",
+    "size": 394240,
+    "hook_count": 164,
+    "relevant_hooks": [
+      {
+        "address": "0x727b44",
+        "size": 6,
+        "name": "TriggerTypeClass_ComputeCRC_FixCrash"
+      },
+      {
+        "address": "0x6be068",
+        "size": 7,
+        "name": "TopLevelExceptionHandler"
+      }
+    ]
+  },
+  "Ares/old_dll/CnCNet-Spawner_1.39.dll": {
+    "sha256": "0f47643aaaaf8a8ee50a47fe16a75e0b302671f89010a0319c4db0c88ceae4b5",
+    "size": 394240,
+    "hook_count": 164,
+    "relevant_hooks": [
+      {
+        "address": "0x727b44",
+        "size": 6,
+        "name": "TriggerTypeClass_ComputeCRC_FixCrash"
+      },
+      {
+        "address": "0x6be068",
+        "size": 7,
+        "name": "TopLevelExceptionHandler"
+      }
+    ]
+  },
+  "exceptions": [
+    {
+      "archive": "except43.zip",
+      "name": "except.txt",
+      "evidence": [
+        "Exception occurred at 004CA458",
+        "Eip:004CA458\tEsp:001ACCA0\tEbp:1F86A010",
+        "Eax:00000001\tEbx:00000000\tEcx:00000000",
+        "Bytes at CS:EIP (004CA458)  : 8B 11 FF 52 2C 50 68 6C 23 82 00 E8 78 C4 F3 FF 8B 4E 58 83 C4 08 8B 01 FF 50 40 50 68 54 23 82 ",
+        "001ACCA8: 0064FFCC",
+        "001AD0F4: 0064CCBF"
+      ]
+    },
+    {
+      "archive": "except44.zip",
+      "name": "excepta.txt",
+      "evidence": [
+        "Exception occurred at 004CA458",
+        "Eip:004CA458\tEsp:0019CC98\tEbp:1A1341B0",
+        "Eax:00000001\tEbx:00000000\tEcx:00000000",
+        "Bytes at CS:EIP (004CA458)  : 8B 11 FF 52 2C 50 68 6C 23 82 00 E8 78 C4 F3 FF 8B 4E 58 83 C4 08 8B 01 FF 50 40 50 68 54 23 82 ",
+        "0019CCA0: 0064FFCC",
+        "0019D0F0: 0064CCBF"
+      ]
+    },
+    {
+      "archive": "except44.zip",
+      "name": "exceptb.txt",
+      "evidence": [
+        "Exception occurred at 004CA458",
+        "Eip:004CA458\tEsp:0019CCA0\tEbp:2449C920",
+        "Eax:00000001\tEbx:00000000\tEcx:00000000",
+        "Bytes at CS:EIP (004CA458)  : 8B 11 FF 52 2C 50 68 6C 23 82 00 E8 78 C4 F3 FF 8B 4E 58 83 C4 08 8B 01 FF 50 40 50 68 54 23 82 ",
+        "0019CCA8: 0064FFCC",
+        "0019D0F4: 0064CCBF"
+      ]
+    },
+    {
+      "archive": "except45.zip",
+      "name": "except (1).txt",
+      "evidence": [
+        "Exception occurred at 004CA458",
+        "Eip:004CA458\tEsp:0019CC98\tEbp:11A1DB40",
+        "Eax:00000001\tEbx:00000000\tEcx:00000000",
+        "Bytes at CS:EIP (004CA458)  : 8B 11 FF 52 2C 50 68 6C 23 82 00 E8 78 C4 F3 FF 8B 4E 58 83 C4 08 8B 01 FF 50 40 50 68 54 23 82 ",
+        "0019CCA0: 0064FFCC",
+        "0019D0F0: 0064CCBF"
+      ]
+    },
+    {
+      "archive": "except45.zip",
+      "name": "except.txt",
+      "evidence": [
+        "Exception occurred at 004CA458",
+        "Eip:004CA458\tEsp:0019CC98\tEbp:0607D010",
+        "Eax:00000001\tEbx:00000000\tEcx:00000000",
+        "Bytes at CS:EIP (004CA458)  : 8B 11 FF 52 2C 50 68 6C 23 82 00 E8 78 C4 F3 FF 8B 4E 58 83 C4 08 8B 01 FF 50 40 50 68 54 23 82 ",
+        "0019CCA0: 0064FFCC",
+        "0019D0F0: 0064CCBF"
+      ]
+    }
+  ]
+}

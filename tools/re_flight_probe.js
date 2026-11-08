@@ -164,6 +164,7 @@ function install() {
       throw new Error('loaded bytes differ at '+item.va.toString(16)+'; possible existing hook or different image');
   }
   try {
+    if(CONFIG.productionFunctions) installProduction();
     for(const site of CONFIG.damageBranchSites||[]) {
       hooks.push(Interceptor.attach(at(site.va),function(){if(!frozen) guarded(()=>{
         const c=this.context,damage=activeDamage();

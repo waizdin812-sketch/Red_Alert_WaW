@@ -63,6 +63,35 @@ def test_existing_gate_is_never_overwritten(tmp_path,monkeypatch):
     assert (tmp_path/'WawReCaptureGate.dll').read_bytes()==b'user-file'
 
 
+def test_recorder_failure_preserves_partial_bundle_after_game_exit(tmp_path,monkeypatch):
+    session=capture.CaptureLaunch(tmp_path,'match','player',2)
+    session.directory.mkdir(parents=True)
+    calls=[]
+    session.gate=SimpleNamespace(wait_ready=lambda:None,release=lambda:calls.append('release'),
+                                 close=lambda:calls.append('close'))
+    running=iter([True,False,False])
+    game=SimpleNamespace(pid=42,create_time=lambda:1.0,is_running=lambda:next(running))
+    monkeypatch.setattr(session,'_find_game',lambda _:game)
+    monkeypatch.setattr(capture.time,'sleep',lambda _:calls.append('wait-exit'))
+    def failed_record(*args,**kwargs):
+        session.capture.mkdir()
+        (session.capture/'manifest.json').write_text(json.dumps(dict(
+            client_id='player',match_id='match',participants=2,status='failed')))
+        (session.capture/'events.jsonl').write_text('')
+        raise RuntimeError('drain failed')
+    monkeypatch.setattr(capture,'record',failed_record)
+    def bundle(inputs,output):
+        assert 'wait-exit' in calls
+        assert json.loads((session.capture/'manifest.json').read_text())['status']=='failed'
+        output.write_bytes(b'partial')
+    monkeypatch.setattr(capture,'build_bundle',bundle)
+    session._capture(SimpleNamespace(wait=lambda:None))
+    result=json.loads((session.directory/'result.json').read_text())
+    assert result['status']=='failed' and result['error']=='drain failed'
+    assert session.bundle.read_bytes()==b'partial'
+    assert calls[-1]=='close'
+
+
 def test_failed_launch_records_error_and_removes_owned_gate(tmp_path,monkeypatch):
     root=tmp_path/'game';root.mkdir()
     binary=tmp_path/'source-gate.dll';binary.write_bytes(b'gate')

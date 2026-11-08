@@ -1,0 +1,7 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "cases": 64,
+  "registers_flags_stack_and_factory_match": true,
+  "original_completed_called_once": true,
+  "limitation": "Controlled x86 emulation; type getter and missing-key INI reader mocked. Not a live multiplayer reproduction or full INI-reader side-effect proof."
+}

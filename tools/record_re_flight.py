@@ -12,10 +12,14 @@ import time
 from pathlib import Path
 if __package__:
     from .audit_sync_binary import audit, SHA256
+    from .re_production_probe import production_configuration
+    from .re_rolling_store import RollingCapture
 else:
     from audit_sync_binary import audit, SHA256
+    from re_production_probe import production_configuration
+    from re_rolling_store import RollingCapture
 
-PROFILE = '359-rng-crc-events-v10'
+PROFILE = '359-rng-crc-events-v13-production'
 DAMAGE_PROFILE = '359-rng-crc-events-v12-area-damage'
 
 def validate_fixture_options(local_validation,participants,map_load,damage,fixture_attack):
@@ -164,6 +168,10 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
         raise RuntimeError('Selected process identity changed before recorder preflight')
     binary=audit(exe)
     config=configuration(binary,65536,objects,damage)
+    if binary and binary.get('sha256') == SHA256:
+        production = production_configuration(exe)
+        config.update(production)
+        config['sites'].extend(production['productionAuditSites'])
     config['fixtureRequireAircraft']=fixture_aircraft
     if network_fixture is not None:
         # Full ID instrumentation emits ~218k startup rows before frame60.
@@ -227,7 +235,6 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
     session=None
     script=None
     hooks_retained=False
-    total_bytes=0
     def lifecycle(phase):
         entry={'phase':phase,'time':time.time(),'monotonic':time.monotonic()}
         if local_validation:
@@ -246,6 +253,9 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
         session=frida.attach(pid)
         session.on('detached',lambda *args:detached.set())
         source=Path(__file__).with_name('re_flight_probe.js').read_text(encoding='utf-8')
+        if config.get('productionFunctions'):
+            source+=chr(10)+Path(__file__).with_name('re_production_probe.js').read_text(encoding='utf-8')
+            manifest['production_coverage']=config['productionCoverage']
         if fixture_attack:
             source+='\n'+Path(__file__).with_name('re_fixture_attack.js').read_text(encoding='utf-8')
         if network_fixture:
@@ -278,28 +288,24 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
                 manifest['module_hashes'][module['name'].lower()]=None
         manifest['module_identity_scope']='Disk hashes before hooks, matched to loaded path/base/size at start; later loads and in-memory modifications are not fully tracked.'
         save()
-        with (output/'events.jsonl').open('x',encoding='utf-8',newline='\n') as stream:
+        with RollingCapture(output, max_bytes) as stream:
+            manifest['retention']=stream.metadata()
+            save()
             # Explicit launch gate may resume only after hooks and output exist.
             if on_ready is not None:
                 manifest['launch_gate']=on_ready()
                 save()
             def consume(batch):
-                nonlocal total_bytes
                 manifest['dropped']=batch['dropped']
                 manifest['probe_errors']=max(manifest['probe_errors'],batch['errors'])
                 manifest['last_seq']=batch['seq']
                 for row in batch['rows']:
-                    line=json.dumps(row,separators=(',',':'))+'\n'
-                    encoded_size=len(line.encode('utf-8'))
-                    if total_bytes+encoded_size>max_bytes:
-                        manifest['status']='size-limit'
-                        stop_event.set()
-                        return
-                    stream.write(line)
-                    total_bytes+=encoded_size
-                    manifest['rows']+=1
+                    stream.append(row)
                 stream.flush()
-                if batch.get('freeze_reason')=='mismatch' and manifest['status']!='size-limit':
+                manifest['retention']=stream.metadata()
+                manifest['rows']=stream.detail.rows
+                manifest['retained_first_seq']=stream.detail.metadata()['first_seq']
+                if batch.get('freeze_reason')=='mismatch':
                     manifest['status']='mismatch-frozen'
             try:
                 while not stop_event.is_set() and not detached.is_set():
@@ -336,8 +342,11 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
                         manifest['status']='stopped'
                 elif manifest['status']=='recording':
                     manifest['status']='detached-incomplete'
+        manifest['retention']=stream.metadata()
     except Exception as exc:
         manifest.update(status='failed',error=str(exc))
+        if 'stream' in locals():
+            manifest['retention']=stream.metadata()
         raise
     finally:
         if session is not None and not detached.is_set() and not hooks_retained:

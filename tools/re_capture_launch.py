@@ -38,8 +38,11 @@ class CaptureLaunch:
         self.thread = None
         self._gate_hash = None
         self._installed_gate = False
+        self._artifact_baseline = {}
 
     def launch(self, launch_fn):
+        from .re_capture_artifacts import baseline
+        self._artifact_baseline = baseline(self.root)
         self.directory.mkdir(parents=True, exist_ok=False)
         try:
             self.gate = StartGate()
@@ -86,13 +89,35 @@ class CaptureLaunch:
         try:
             self.game = self._find_game(process)
             self.gate.wait_ready()
-            manifest = record(self.game.pid, self.match_id, self.client_id,
-                              self.participants, self.capture,
-                              expected_create_time=self.game.create_time(),
-                              on_ready=lambda: dict(kind='launcher-early-capture',
-                                                    site='0x52ba60', **self.gate.release()))
+            try:
+                manifest = record(self.game.pid, self.match_id, self.client_id,
+                                  self.participants, self.capture,
+                                  expected_create_time=self.game.create_time(),
+                                  on_ready=lambda: dict(kind='launcher-early-capture',
+                                                        site='0x52ba60', **self.gate.release()))
+            except Exception as exc:
+                # A failed recorder can still have valuable, finalized evidence.
+                # Preserve it as failed; never relabel it a complete capture.
+                if not all((self.capture/name).is_file() for name in ('manifest.json','events.jsonl')):
+                    raise
+                logging.exception('[RE capture] preserving partial recording')
+                manifest = json.loads((self.capture/'manifest.json').read_text(encoding='utf-8'))
+                manifest.update(status='failed', error=str(exc))
+                from .record_re_flight import save_manifest
+                save_manifest(self.capture, manifest)
+                outcome['error'] = str(exc)
+                try:
+                    self.gate.release()
+                except Exception:
+                    pass
             outcome['status'] = manifest['status']
             outcome['capture'] = str(self.capture)
+            # The mismatch hook fires before SYNC/except finish writing.
+            # Keep the persisted trace, and package only after target exit.
+            while self.game.is_running():
+                time.sleep(0.5)
+            from .re_capture_artifacts import append_final
+            append_final(self.root, self.capture, self._artifact_baseline)
             build_bundle([self.capture], self.bundle)
             outcome['bundle'] = str(self.bundle)
             if self.on_bundle_ready is not None:

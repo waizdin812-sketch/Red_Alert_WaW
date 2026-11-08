@@ -16,6 +16,8 @@ if __package__:
     from .re_invalidation_context import KINDS as NOTIFY_KINDS, summarize as notification_summary, damage_origins
     from .re_rng_evidence import valid_snapshot, validate_links, initial_boundary, validate_initialization
     from .re_seed_artifact import seed_artifact_evidence
+    from .re_difference_inventory import KINDS as PRODUCTION_KINDS, inventory
+    from .re_history_summary import compare_summaries
 else:
     from re_association_evidence import KINDS as ASSOCIATION_KINDS, summarize as association_summary, assignment_origins
     from re_damage_evidence import DamageLinks, damage_context, damage_summary, area_context
@@ -29,6 +31,8 @@ else:
     from re_invalidation_context import KINDS as NOTIFY_KINDS, summarize as notification_summary, damage_origins
     from re_rng_evidence import valid_snapshot, validate_links, initial_boundary, validate_initialization
     from re_seed_artifact import seed_artifact_evidence
+    from re_difference_inventory import KINDS as PRODUCTION_KINDS, inventory
+    from re_history_summary import compare_summaries
 
 
 def filter_predicate(op,left,right):
@@ -52,10 +56,15 @@ def load_case(path):
            'event-branch','event-call-input','factory-enter','factory-check','factory-leave',
            'field-write-before','field-write-after','writer-enter','writer-leave',
            'mission-timer-before','mission-timer-after') + MISSION_KINDS + POLICY_KINDS + ID_KINDS + DESTRUCTION_KINDS + INVALIDATION_KINDS + NOTIFY_KINDS + ASSOCIATION_KINDS
+    kinds += PRODUCTION_KINDS
     frames=defaultdict(lambda: {k:[] for k in kinds})
     mismatches=[]
     issues=[]
-    previous=0
+    retention=meta.get('retention',{})
+    rotated=retention.get('detail',{}).get('evicted_rows',0)>0
+    previous=(meta.get('retained_first_seq') or 1)-1 if rotated else 0
+    if rotated: issues.append('rolling retention: earlier detail evicted; context may begin inside a call')
+    if retention.get('detail',{}).get('oversized_rows'): issues.append('oversized detail records omitted')
     previous_crc_frame=None
     count=0
     event_stacks=defaultdict(list)
@@ -154,7 +163,7 @@ def load_case(path):
     if seed_writes: issues.append('unconfirmed seed write')
     if writers and meta.get('status')=='stopped': issues.append('capture stopped inside writer function')
     issues.extend(damage_links.finish(meta.get('status')))
-    issues.extend(validate_links(frames,meta.get('profile') in ('359-rng-crc-events-v9','359-rng-crc-events-v10','359-rng-crc-events-v11-damage','359-rng-crc-events-v12-area-damage')))
+    issues.extend(validate_links(frames,meta.get('profile') in ('359-rng-crc-events-v9','359-rng-crc-events-v10','359-rng-crc-events-v11-damage','359-rng-crc-events-v12-area-damage','359-rng-crc-events-v13-production')))
     issues.extend(validate_initialization(frames))
     issues.extend(mission_summary((meta,frames))['issues'])
     policy_rows=sorted((r for f in frames.values() for kind in MISSION_KINDS+POLICY_KINDS
@@ -456,6 +465,8 @@ def analyze(paths):
             'clients':[m['client_id'] for m in metas], 'coverage_issues':[],
             'observations':[], 'next_steps':[]}
     issues=result['coverage_issues']
+    result['retention']=[dict(client=m['client_id'],retention=m.get('retention',{}),
+                             production_coverage=m.get('production_coverage')) for m in metas]
     if any(m.get('test_intervention') or m.get('observed_test_intervention') for m in metas):
         issues.append('test interventions are not observational multiplayer evidence')
         return result
@@ -466,6 +477,10 @@ def analyze(paths):
         if any(m.get(key) is None for m in metas) or len({m.get(key) for m in metas})!=1: issues.append('incompatible '+key)
     if len(set(result['clients']))!=len(paths): issues.append('duplicate client identity')
     if issues: return result
+    result['difference_inventory']=inventory(cases)
+    result['summary_history']=compare_summaries(paths)
+    result['semantic_coverage_warnings']=[item['client']+': unsupported event semantics (see difference inventory)'
+        for item in result['difference_inventory']['unsupported_events'] if item['events']]
     if len(paths)!=metas[0]['participants']: issues.append('missing participants')
     if len({m.get('objects',False) for m in metas})!=1: issues.append('different object capture profiles')
     for m,_,_,gaps in cases:

@@ -1,0 +1,22 @@
+[
+  {
+    "pending_commands": 0,
+    "enqueue_path": true,
+    "destination": "0x6ab242"
+  },
+  {
+    "pending_commands": 127,
+    "enqueue_path": true,
+    "destination": "0x6ab242"
+  },
+  {
+    "pending_commands": 128,
+    "enqueue_path": false,
+    "destination": "0x6ab28f"
+  },
+  {
+    "pending_commands": 129,
+    "enqueue_path": false,
+    "destination": "0x6ab28f"
+  }
+]

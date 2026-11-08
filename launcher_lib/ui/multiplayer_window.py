@@ -2726,7 +2726,7 @@ class MultiPlayerWindow(QWidget):
         bottom_row.addWidget(self._btn_start_game)
 
         self._re_capture_check = QCheckBox('记录 RE')
-        self._re_capture_check.setToolTip('从开局记录本机联机状态；实验功能，可能影响游戏性能')
+        self._re_capture_check.setToolTip('本机记录 RE：256 MiB 有界滚动保留近期详细过程、较长摘要与开局信息；容量满后轮换旧记录而不停采。每位玩家需分别开启；实验功能，可能影响性能。')
         bottom_row.addWidget(self._re_capture_check)
 
         right_layout.addLayout(bottom_row)
@@ -3674,10 +3674,10 @@ class MultiPlayerWindow(QWidget):
 
     def _note_re_mismatch(self, match_id, metadata):
         case = self._re_evidence_pending[match_id]
-        if metadata.get('status') != 'mismatch-frozen' or case.get('mismatch_observed'):
+        if metadata.get('status') not in ('mismatch-frozen','detached-incomplete','failed') or case.get('mismatch_observed'):
             return
         case['mismatch_observed'] = True
-        self._add_chat_system_msg('检测到 RE，正在收集本局各玩家记录。')
+        self._add_chat_system_msg('检测到失步或采集异常结束，正在收集本局记录；异常结束不一定是 RE。')
         QTimer.singleShot(30000, lambda: self._on_re_collection_deadline(match_id, case))
 
     def _on_re_collection_deadline(self, match_id, case):

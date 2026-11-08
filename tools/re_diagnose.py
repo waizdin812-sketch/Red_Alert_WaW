@@ -52,6 +52,15 @@ def render_report(result,sources):
         '<section class="status"><h2>'+escape(verdict)+'</h2>',
         '<p>本工具区分状态差异、执行分叉与已确认根因。当前分析器不作根因确诊；必须继续验证上游写入、对象生命周期和可重复实验。</p></section>']
     first=result.get('first_observed_crc_difference')
+    if result.get('retention'):
+        pieces.append('<section><h2>滚动保留范围与生产覆盖</h2><p>早期详细记录可能已轮换；开局与摘要另行保留。没有报告差异不代表未覆盖状态一致。</p>'+details(result['retention'])+'</section>')
+    if result.get('summary_history'):
+        pieces.append('<section><h2>较早 CRC 摘要对照</h2><p>摘要可以提示差异早于详细窗口，不能还原已经轮换的操作。</p>'+details(result['summary_history'])+'</section>')
+    if result.get('difference_inventory'):
+        inv=result['difference_inventory']
+        pieces.append('<section><h2>已保留操作与生产差异索引</h2><p>发现 '+str(inv['total'])+' 项，展示 '+str(inv['shown'])+' 项，省略 '+str(inv['omitted'])+' 项。序号错位可能产生连续差异，未解析字节不同不等于有效参数不同。</p>'+details(inv)+'</section>')
+    if result.get('semantic_coverage_warnings'):
+        pieces.append('<section><h2>未解析操作：不能认为参数一致</h2>'+details(result['semantic_coverage_warnings'])+'</section>')
     pieces.append('<section><h2>对局与记录范围</h2><p>客户端：'+escape('、'.join(result.get('clients',[])))+'</p>')
     pieces.append('<p>'+('最早共同记录到 CRC 不同的帧：'+escape(first['frame']) if first else '没有得到可对齐的 CRC 分叉帧。')+'</p>')
     pieces.append('<p class="muted">“最早观察到”不是证明整个对局的最初原因；晚启动、遗漏记录、存读档和未覆盖路径会限制判断。</p>')

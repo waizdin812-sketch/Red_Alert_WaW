@@ -12,6 +12,7 @@ else:
 
 SUPPORTED_PROFILES={'359-rng-crc-events-v4','359-rng-crc-events-v5','359-rng-crc-events-v6','359-rng-crc-events-v7','359-rng-crc-events-v8','359-rng-crc-events-v9','359-rng-crc-events-v10','359-rng-crc-events-v11-damage'}
 SUPPORTED_PROFILES.add('359-rng-crc-events-v12-area-damage')
+SUPPORTED_PROFILES.add('359-rng-crc-events-v13-production')
 
 
 def mission_fields(raw):
@@ -33,7 +34,7 @@ def decode_event(row,meta):
     if meta.get('exe_sha256')!=SHA256 or meta.get('profile') not in SUPPORTED_PROFILES:
         return {'status':'unsupported-binary-or-profile'}
     kind=row.get('event_type')
-    names={4:'MegaMission',0x0B:'Place',0x0E:'Produce',0x0F:'Suspend',0x10:'Abandon',0x17:'SellCell',0x2E:'AbandonAll'}
+    names={4:'MegaMission',0x0B:'Place',0x0E:'Produce',0x0F:'Suspend',0x10:'Abandon',0x17:'SellCell',0x26:'ProduceBulk',0x2E:'AbandonAll'}
     if kind not in names:
         return {'status':'unsupported-event-type','event_type':kind}
     try:
@@ -58,6 +59,7 @@ def decode_event(row,meta):
                 'naval':struct.unpack_from('<I',raw,8)[0]!=0}
         evidence=['0x4C6970..0x4C69DC','0x4C70E1..0x4C718C']
         if kind==0x0E: evidence.append('0xB9EE80..0xB9EEA7')
+        if kind==0x26: evidence.extend(['0xB9EE00','0xB9EE30','0xB9EEB0'])
         if kind==0x0B:
             fields.update(cell_x=struct.unpack_from('<h',raw,12)[0],
                           cell_y=struct.unpack_from('<h',raw,14)[0])
