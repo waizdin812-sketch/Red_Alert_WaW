@@ -1353,6 +1353,8 @@ class MultiPlayerWindow(QWidget):
         combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
 
     def _set_ready_button_style(self, ready):
+        if ready:
+            self._stop_ready_prompt()
         button = getattr(self, '_btn_ready', None)
         if button is None:
             return
@@ -4060,14 +4062,42 @@ class MultiPlayerWindow(QWidget):
 
     def _on_ready_prompt_received(self, message):
         """房主尝试开始但仍有人未准备时，提醒当前客户端。"""
-        if self._is_host or self._my_ready:
+        if (self._is_host or self._my_ready or not self._is_in_room
+                or self._room_game_status != 'waiting'):
             return
-        self._btn_ready.setStyleSheet(
-            READY_BUTTON_STYLE + ' QPushButton { border: 2px solid #FF5555; }')
         self._btn_ready.setToolTip(message or '房主提醒您准备')
         self._add_chat_system_msg(message or '房主提醒您准备')
-        QTimer.singleShot(1500, lambda: self._set_ready_button_style(False)
-                          if not self._my_ready else None)
+        timer = getattr(self, '_ready_prompt_timer', None)
+        if timer is None:
+            timer = self._ready_prompt_timer = QTimer(self)
+            timer.setInterval(450)
+            timer.timeout.connect(self._tick_ready_prompt)
+        self._ready_prompt_bright = False
+        self._tick_ready_prompt()
+        timer.start()
+
+    def _tick_ready_prompt(self):
+        """Keep reminding the unready player until they ready up or leave."""
+        if (not self._is_in_room or self._is_host or self._my_ready
+                or self._room_game_status != 'waiting'):
+            self._stop_ready_prompt()
+            return
+        self._ready_prompt_bright = not self._ready_prompt_bright
+        self._set_ready_button_style(False)
+        if self._ready_prompt_bright:
+            button = self._btn_ready
+            button.setStyleSheet(button.styleSheet() +
+                '\nQPushButton { background: #FFD400; color: #210000; '
+                'border-color: #FFFFFF; }')
+
+    def _stop_ready_prompt(self):
+        timer = getattr(self, '_ready_prompt_timer', None)
+        if timer is None or not timer.isActive():
+            return
+        timer.stop()
+        self._ready_prompt_bright = False
+        self._btn_ready.setToolTip('')
+        self._set_ready_button_style(False)
 
     def _on_network_warning_received(self, message):
         if not self._is_in_room or not message:
@@ -7159,6 +7189,8 @@ class MultiPlayerWindow(QWidget):
 
     def _set_game_ui_locked(self, locked):
         """Visually and functionally lock the launcher while a match runs."""
+        if locked:
+            self._stop_ready_prompt()
         from launcher_lib.ui.ingame_metrics_overlay import InGameMetricsOverlay
         overlay = getattr(self, '_metrics_overlay', None)
         if locked and overlay is None:
@@ -7467,6 +7499,7 @@ class MultiPlayerWindow(QWidget):
             self._reset_all_ready_states()
 
     def _cleanup_room(self):
+        self._stop_ready_prompt()
         overlay = getattr(self, '_metrics_overlay', None)
         if overlay is not None:
             overlay.set_active(False)
