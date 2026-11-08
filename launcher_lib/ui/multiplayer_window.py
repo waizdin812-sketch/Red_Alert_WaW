@@ -3156,6 +3156,8 @@ class MultiPlayerWindow(QWidget):
 
     def _on_join_room(self, _item=None):
         """加入选中的房间"""
+        if getattr(self, '_join_process_check_running', False):
+            return
         current_item = self._room_list_widget.currentItem()
         if not current_item:
             _msg_warning(self, "提示", "请先选择一个房间")
@@ -3190,6 +3192,17 @@ class MultiPlayerWindow(QWidget):
                          '无法加入房间。您的版本：%s；房主版本：%s。请切换到相同游戏版本后重试。'
                          % (local_version or '未知', host_version or '未知'))
             return
+
+        from launcher_lib.utils.game_process import prepare_game_processes_for_room_join
+        self._join_process_check_running = True
+        try:
+            _run_operation_responsively(prepare_game_processes_for_room_join, self.realpath)
+        except Exception as exc:
+            logging.warning('[MP][JOIN_PROCESS] room join blocked: %s', exc)
+            _msg_warning(self, '暂时无法加入房间', str(exc))
+            return
+        finally:
+            self._join_process_check_running = False
 
         if self._room_page is None:
             self.prepare_room_page(lambda: self._resume_room_action(self._on_join_room, host_ip))
