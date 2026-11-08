@@ -3,6 +3,7 @@ from unittest.mock import Mock
 from launcher_lib.core import helpers
 import ast
 from pathlib import Path
+import pytest
 
 
 def test_reconnect_releases_only_owned_resources_before_selection(monkeypatch):
@@ -74,3 +75,36 @@ def test_repeated_click_does_not_enter_connection_flow():
     owner = SimpleNamespace(ui=SimpleNamespace(pushButton_8=button), online_thread=worker)
     ns['button7'](owner)
     button.text.assert_not_called()
+
+
+@pytest.mark.parametrize('network,blocked', [(False, False), (True, True), (False, True)])
+def test_disconnect_still_cleans_up_when_connection_is_not_allowed(network, blocked):
+    source = Path('launcher_lib/core/game_mixin.py')
+    tree = ast.parse(source.read_text(encoding='utf-8'))
+    node = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == 'button7')
+    critical, cleanup = Mock(), Mock()
+    ns = dict(logging=Mock(), log_info=Mock(), QMessageBox=SimpleNamespace(critical=critical),
+              break_connection_button_style='', break_connection_combo_box_style='',
+              break_connection_button_style_reset='', break_connection_combo_box_style_reset='',
+              terminate_edge_process_gracefully=cleanup, init_adapters_ip=Mock(),
+              time=SimpleNamespace(sleep=Mock()), QApplication=Mock(),
+              _translate=lambda context, text: text, error_msg=Mock())
+    exec(compile(ast.Module(body=[node], type_ignores=[]), str(source), 'exec'), ns)
+    button = Mock()
+    button.isEnabled.return_value = True
+    button.text.return_value = '断开连接'
+    window = SimpleNamespace(
+        ui=SimpleNamespace(pushButton_8=button, comboBox_2=Mock(), label_2=Mock()),
+        online_thread=Mock(isRunning=Mock(return_value=False)), detect_online_thread=Mock(),
+        connect_network=network, player_id='player', bad_ids=['player'] if blocked else [],
+        online_server='server', virture_ip_mapping={}, n2n_ip='10.0.0.1',
+        current_virture_ip='10.0.0', _multiplayer_window=Mock())
+    ns['button7'](window)
+    critical.assert_not_called()
+    ns['error_msg'].assert_not_called()
+    cleanup.assert_called_once_with('server')
+    window._multiplayer_window.handle_server_disconnected.assert_called_once()
+    assert window.online_server is None
+    assert window.n2n_ip is None
+    assert window.current_virture_ip is None
+    button.setText.assert_called_with('连接')

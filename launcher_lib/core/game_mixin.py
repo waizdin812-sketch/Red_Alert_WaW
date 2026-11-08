@@ -1140,7 +1140,9 @@ class GameMixin:
                     if multiplayer._room_name_input.text() == old_default_room_name:
                         multiplayer._room_name_input.setText(f"{display_name}的房间")
 
-            if not self.connect_network or self.player_id in self.bad_ids:
+            # Disconnect must remain available even after connectivity or
+            # connection eligibility changes during an established session.
+            if text == '连接' and (not self.connect_network or self.player_id in self.bad_ids):
                 QMessageBox.critical(self, "网络无法连接", f"网络无法连接，请检查您的网络或关闭加速器，并重新启动启动器")
                 return
 
