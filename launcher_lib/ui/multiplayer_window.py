@@ -2404,7 +2404,7 @@ class MultiPlayerWindow(QWidget):
         self._player_grid_vbox.addLayout(self._player_grid)
 
         # 表头
-        headers = ['玩家', '国家', '颜色', '小队', '位置', '状态', 'CPU', '延迟']
+        headers = ['玩家', '国家', '颜色', '位置', '小队', '状态', 'CPU', '延迟']
         for col, h in enumerate(headers):
             lbl = QLabel(h)
             lbl.setFont(QFont(LAUNCHER_LABEL_FONT, 10, QFont.Bold))
@@ -2436,8 +2436,8 @@ class MultiPlayerWindow(QWidget):
         self._cpu_result_signal.connect(self._on_cpu_score)
 
         # 设置每列的伸缩比例（与单人游戏一致，多出状态列）
-        # 前 5 个 combo 列（玩家/国家/颜色/小队/位置）的宽度比例由 config 控制。
-        # 列索引: 0=玩家,1=国家,2=颜色,3=小队,4=位置,5=状态,6=CPU,7=延迟
+        # 前 5 个 combo 列（玩家/国家/颜色/位置/小队）的宽度比例由 config 控制。
+        # 列索引: 0=玩家,1=国家,2=颜色,3=位置,4=小队,5=状态,6=CPU,7=延迟
         try:
             stretches = (list(launcher_config.MULTIPLAYER_ROOM_COMBO_LIST_WIDTH_FACTOR)
                          + [0, 0, 0])
@@ -4896,7 +4896,7 @@ class MultiPlayerWindow(QWidget):
             self._player_grid.addWidget(color_label, row_idx, 2)
             widgets['color_label'] = color_label
 
-            # ---- 第3列：小队 ----
+            # ---- 第4列：小队 ----
             team_combo = SoundComboBox(_p)
             team_combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
             team_combo.set_sound_func(self._play_sound)
@@ -4905,10 +4905,10 @@ class MultiPlayerWindow(QWidget):
             team_combo.activated.connect(lambda: self._play_sound(1))
             team_combo.currentIndexChanged.connect(lambda: self._on_my_config_changed())
             team_combo.currentIndexChanged.connect(lambda: self._on_ai_slot_changed())
-            self._player_grid.addWidget(team_combo, row_idx, 3)
+            self._player_grid.addWidget(team_combo, row_idx, 4)
             widgets['team'] = team_combo
 
-            # ---- 第4列：位置 ----
+            # ---- 第3列：位置 ----
             pos_combo = SoundComboBox(_p)
             pos_combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
             pos_combo.set_sound_func(self._play_sound)
@@ -4920,7 +4920,7 @@ class MultiPlayerWindow(QWidget):
             pos_combo.currentIndexChanged.connect(lambda: self._on_my_config_changed())
             pos_combo.currentIndexChanged.connect(lambda: self._on_ai_slot_changed())
             pos_combo.currentIndexChanged.connect(lambda: self._recompute_uniques())
-            self._player_grid.addWidget(pos_combo, row_idx, 4)
+            self._player_grid.addWidget(pos_combo, row_idx, 3)
             widgets['position'] = pos_combo
 
             # ---- 第5列：状态 ----

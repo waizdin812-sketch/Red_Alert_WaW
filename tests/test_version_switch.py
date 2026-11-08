@@ -3,10 +3,20 @@
 import json
 import shutil
 import zipfile
+import pytest
 
 from launcher_lib.core.helpers import mergeFile, save_manifest
 from launcher_lib.core import game_update_mixin as update_module
 from launcher_lib.core.game_update_mixin import GameUpdateMixin
+
+
+@pytest.fixture(autouse=True)
+def isolate_install_destination(tmp_path, monkeypatch):
+    # The installer writes relative destinations into the current directory.
+    # Never allow synthetic test archives to overwrite the developer's game.
+    game_root = tmp_path / 'game_root'
+    game_root.mkdir()
+    monkeypatch.chdir(game_root)
 
 
 def test_split_mix_is_materialized_and_can_be_manifested_for_switch(tmp_path):

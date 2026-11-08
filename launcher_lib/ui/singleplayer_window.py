@@ -1923,8 +1923,8 @@ class SinglePlayerWindow(QWidget):
         except Exception:
             pass
 
-        # 表头：合并玩家与难度为一列，列为：玩家, 国家, 颜色, 小队, 位置
-        headers = ['玩家', '国家', '颜色', '小队', '位置']
+        # 表头：合并玩家与难度为一列，列为：玩家, 国家, 颜色, 位置, 小队
+        headers = ['玩家', '国家', '颜色', '位置', '小队']
         for col, h in enumerate(headers):
             lbl = QLabel(h)
             lbl.setFont(QFont("SimSun", 10, QFont.Bold))
@@ -1998,23 +1998,23 @@ class SinglePlayerWindow(QWidget):
         except Exception:
             pass
 
-        # 玩家小队列（索引 3）
+        # 玩家小队列（索引 4）
         self.player_team_combo = SoundComboBox()
         self.player_team_combo.set_sound_func(self._play_sound)
         self.player_team_combo.addItems(self.TEAMS)
         self.player_team_combo.setStyleSheet(self._combo_style)
-        self.participant_grid.addWidget(self.player_team_combo, 1, 3)
+        self.participant_grid.addWidget(self.player_team_combo, 1, 4)
         try:
             self.player_team_combo.activated.connect(lambda _: self._play_sound(1))
         except Exception:
             pass
 
-        # 玩家位置列（索引 4）
+        # 玩家位置列（索引 3）
         self.player_position_combo = SoundComboBox()
         self.player_position_combo.set_sound_func(self._play_sound)
         self._populate_position_combo(self.player_position_combo, maxp=8)
         self.player_position_combo.setStyleSheet(self._combo_style)
-        self.participant_grid.addWidget(self.player_position_combo, 1, 4)
+        self.participant_grid.addWidget(self.player_position_combo, 1, 3)
         # 当玩家位置改变时，刷新其它行的可选项以避免重复
         try:
             self.player_position_combo.activated.connect(lambda _: self._play_sound(1))
@@ -2032,7 +2032,7 @@ class SinglePlayerWindow(QWidget):
         # 设置每列的伸缩比例（通过调整这些数字可以改变各列的宽度占比）
         # 默认示例：左侧玩家列较窄，国家列稍宽，其余列为默认
         try:
-            # 列索引: 0=玩家,1=国家,2=颜色,3=小队,4=位置
+            # 列索引: 0=玩家,1=国家,2=颜色,3=位置,4=小队
             # QGridLayout.setColumnStretch 接受整数权重，浮点会被转换为 int 导致相等或为 0。
             # 把比例放大为整数权重来保持近似比例（例如原始 [1.0,1.4,0.7,0.7,0.7]）
             stretches = SINGLEPLAYER_COMBO_LIST_WIDTH_FACTOR
@@ -2606,14 +2606,14 @@ class SinglePlayerWindow(QWidget):
         team_combo.set_sound_func(self._play_sound)
         team_combo.addItems(self.TEAMS)
         team_combo.setStyleSheet(self._combo_style)
-        self.participant_grid.addWidget(team_combo, row, 3)
+        self.participant_grid.addWidget(team_combo, row, 4)
 
         # 位置
         pos_combo = SoundComboBox()
         pos_combo.set_sound_func(self._play_sound)
         self._populate_position_combo(pos_combo, maxp=8)
         pos_combo.setStyleSheet(self._combo_style)
-        self.participant_grid.addWidget(pos_combo, row, 4)
+        self.participant_grid.addWidget(pos_combo, row, 3)
         # 当该行位置变化时，刷新其他行的位置可选项
         try:
             pos_combo.activated.connect(lambda _idx, p=pos_combo: self._play_sound(1))
