@@ -25,6 +25,7 @@ import hashlib
 import base64
 import threading
 import math
+import shutil
 from concurrent.futures import ThreadPoolExecutor
 
 from PyQt5 import QtCore, QtGui
@@ -7053,6 +7054,30 @@ class MultiPlayerWindow(QWidget):
         # player_list includes both human configs and the complete AI snapshot.
         self._broadcast_player_list()
 
+    def _archive_multiplayer_runtime_artifacts(self, game_id):
+        """Copy per-match diagnostics before the next launch can overwrite them."""
+        if not game_id:
+            return
+        token = re.sub(r'[^A-Za-z0-9_.-]', '_', str(game_id))
+        archive_dir = os.path.join(self.realpath, 'doc', 'mp_evidence', token)
+        try:
+            os.makedirs(archive_dir, exist_ok=True)
+            copied = []
+            missing = []
+            for name in ('DEBUG.txt', 'syringe.log', 'except.txt', 'spawn.ini', 'spawnmap.ini'):
+                source = os.path.join(self.realpath, name)
+                destination = os.path.join(archive_dir, name)
+                if os.path.isfile(source):
+                    shutil.copy2(source, destination)
+                    copied.append(name)
+                else:
+                    missing.append(name)
+            logging.info('[MP][EVIDENCE_ARCHIVE] game_id=%s dir=%s copied=%s missing=%s',
+                         game_id, archive_dir, copied, missing)
+        except Exception:
+            logging.exception('[MP][EVIDENCE_ARCHIVE] failed game_id=%s dir=%s',
+                              game_id, archive_dir)
+
     def _on_game_process_ended(self):
         """游戏进程结束后的处理"""
         logging.info('[MultiPlayerWindow] gamemd.exe 进程已结束，游戏结束')
@@ -7062,6 +7087,7 @@ class MultiPlayerWindow(QWidget):
             self._announce_completed_re_evidence(ended_match_id)
         runtime_log = getattr(self, '_mp_runtime_log', None)
         syringe = getattr(self, '_syringe_process', None)
+        self._archive_multiplayer_runtime_artifacts(ended_match_id)
         if runtime_log:
             try:
                 syringe_log = os.path.join(self.realpath, 'syringe.log')
