@@ -3401,6 +3401,9 @@ class MultiPlayerWindow(QWidget):
             return None
         if position != '随机' and position not in {str(value) for value in range(1, 9)}:
             return None
+        # A delayed client update may still refer to the previous, larger map.
+        if position != '随机' and int(position) > self._current_room_maxplayers:
+            position = '随机'
         return {'country': country, 'color': color, 'team': team, 'position': position,
                 'is_spectator': bool(config.get('is_spectator', False))}
 
@@ -4178,6 +4181,24 @@ class MultiPlayerWindow(QWidget):
             # 房主修改设置时，重置所有客户端的准备状态
             self._reset_all_ready_states()
 
+    def _reset_out_of_range_room_positions(self, capacity):
+        """Keep authoritative positions consistent with the selected map UI."""
+        allowed = {'随机', *(str(value) for value in range(1, int(capacity) + 1))}
+        changed = False
+        for player_id, info in self._room_players.items():
+            config = info.get('config', {})
+            position = config.get('position', '随机')
+            if str(position) not in allowed:
+                info['config'] = dict(config, position='随机')
+                logging.info('[MP][MAP_POSITION_RESET] player=%s old=%s capacity=%s',
+                             player_id, position, capacity)
+                changed = True
+        for config in getattr(self, '_ai_slot_configs', []):
+            if config and str(config.get('position', '随机')) not in allowed:
+                config['position'] = '随机'
+                changed = True
+        return changed
+
     @slow_stage('launcher.room_map_select')
     def _on_room_map_selected(self, row):
         """房间内地图选中变更"""
@@ -4209,6 +4230,7 @@ class MultiPlayerWindow(QWidget):
                     else:
                         new_configs.append({})  # 用空字典代替 None，表示默认"无"
                 self._ai_slot_configs = new_configs
+                self._reset_out_of_range_room_positions(new_maxp)
             self._refresh_player_grid()
         if self._is_host and row >= 0:
             self._broadcast_settings()
@@ -6780,6 +6802,9 @@ class MultiPlayerWindow(QWidget):
     def _generate_multiplayer_spawn_ini(self, map_entry):
         """Generate the authoritative per-player spawn.ini set."""
         try:
+            capacity = int(map_entry.get('maxplayers', self._current_room_maxplayers))
+            if self._reset_out_of_range_room_positions(capacity):
+                self._refresh_player_grid()
             players = [
                 {
                     'player_id': pid,
