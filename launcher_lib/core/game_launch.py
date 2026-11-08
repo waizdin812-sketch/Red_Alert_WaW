@@ -4,6 +4,7 @@ import logging
 import os
 import subprocess
 import threading
+import time
 
 from launcher_lib.utils.game_process import is_game_process_running
 from launcher_lib.core.patch.patch_io import patch_lock
@@ -45,6 +46,9 @@ def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=
             code = process.wait()
             logging.info('[GameLaunch] injector exited pid=%s code=%s root=%s',
                          process.pid, code, root)
+            while is_game_process_running(game_root=root):
+                time.sleep(0.5)
+            logging.info('[GameLaunch] game process exited root=%s', root)
         finally:
             guard.__exit__(None, None, None)
             with _lock:

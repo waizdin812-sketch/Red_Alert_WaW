@@ -34,6 +34,43 @@ def test_duplicate_launch_blocked_until_injector_exits(monkeypatch, tmp_path):
     assert released.wait(3)
 
 
+def test_guard_remains_held_after_injector_detaches_until_game_exits(monkeypatch, tmp_path):
+    injector_exit = threading.Event()
+    game_exit = threading.Event()
+    game_running = threading.Event()
+    released = threading.Event()
+
+    @contextlib.contextmanager
+    def guard(path):
+        try:
+            yield
+        finally:
+            released.set()
+
+    process = Mock(pid=456)
+    process.wait.side_effect = lambda: injector_exit.wait(3)
+
+    def start_process(*args, **kwargs):
+        game_running.set()
+        return process
+
+    monkeypatch.setattr(launch, 'patch_lock', guard)
+    monkeypatch.setattr(launch.subprocess, 'Popen', start_process)
+    monkeypatch.setattr(launch, 'is_game_process_running',
+                        lambda **kw: game_running.is_set())
+    monkeypatch.setattr(launch.time, 'sleep', lambda seconds: game_exit.wait(3))
+
+    launch.launch_syringe(str(tmp_path), 'command')
+    injector_exit.set()
+    assert not released.wait(0.1)
+    with pytest.raises(RuntimeError):
+        launch.launch_syringe(str(tmp_path), 'command')
+
+    game_running.clear()
+    game_exit.set()
+    assert released.wait(3)
+
+
 def test_process_creation_error_releases_guard(monkeypatch, tmp_path):
     released = []
     @contextlib.contextmanager
