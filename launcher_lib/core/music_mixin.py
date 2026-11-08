@@ -10,6 +10,8 @@ import logging
 import subprocess
 import time
 import threading
+import random
+import re
 from pathlib import Path
 
 from PyQt5 import QtCore, QtGui, QtWidgets
@@ -191,15 +193,40 @@ class MusicMixin:
         base = Path(str(name or '')).stem
         return base or '暂无音乐'
 
-    @classmethod
-    def _find_today_country_track_index(cls, tracks, country_name):
-        target = cls._music_track_title_from_name(country_name)
+    def _country_music_maps(self):
+        """Build English/Chinese music maps from the single-player config."""
+        mapping = getattr(self, 'country_mapping', {}) or {}
+        english_to_chinese = {}
+        chinese_to_english = {}
+        for chinese, info in mapping.items():
+            english = str(info.get('eng', '')).strip()
+            if not english:
+                continue
+            english_to_chinese[english.casefold()] = str(chinese)
+            chinese_to_english[str(chinese)] = english
+        return english_to_chinese, chinese_to_english
+
+    def _music_track_display_title(self, name):
+        """Display the configured Chinese country name and archive suffix."""
+        base = self._music_track_title_from_name(name)
+        match = re.fullmatch(r'(.+?)(\d+)', base)
+        stem, suffix = (match.group(1), match.group(2)) if match else (base, '')
+        english_to_chinese, _ = self._country_music_maps()
+        return english_to_chinese.get(stem.casefold(), stem) + suffix
+
+    def _find_today_country_track_index(self, tracks, country_name):
+        """Pick a random version of today's configured country track."""
+        _, chinese_to_english = self._country_music_maps()
+        target = chinese_to_english.get(str(country_name), str(country_name))
         if not target:
             return -1
+        matching = []
         for index, track in enumerate(tracks):
-            if cls._music_track_title_from_name(track.get('name')) == target:
-                return index
-        return -1
+            stem = self._music_track_title_from_name(track.get('name'))
+            if stem.casefold() == target.casefold() or re.fullmatch(
+                    re.escape(target) + r'\d+', stem, re.IGNORECASE):
+                matching.append(index)
+        return random.choice(matching) if matching else -1
 
     def _is_legacy_default_homepage(self, media_path):
         """Recognize the old copied default GIF without replacing custom GIFs."""
@@ -413,7 +440,7 @@ class MusicMixin:
                 name = path.name
                 tracks.append({
                     'name': name,
-                    'title': self._music_track_title_from_name(name),
+                    'title': self._music_track_display_title(name),
                     'path': str(path),
                 })
         except OSError as exc:
@@ -426,70 +453,78 @@ class MusicMixin:
         return []
 
     def _discover_today_music_tracks(self):
-        """Extract all playable MP3 files from ``expandmd93.mix``.
-
-        The loose ``src/music`` directory is retained as a one-track
-        compatibility fallback for older or incomplete installations.
-        """
-        mix_path = os.path.join(self.realpath, 'expandmd93.mix')
+        """Extract MP3 tracks from the sequential expandmd93 archives."""
         temp_dir = getattr(getattr(self, 'paths', None), 'temp_dir', '.temp')
         cache_dir = os.path.join(self.realpath, temp_dir, 'expandmd93_music')
         manifest_path = os.path.join(cache_dir, 'manifest.json')
         global_db_path = os.path.join(self.realpath, temp_dir, 'global mix database.dat')
+        mix_paths = []
+        primary = os.path.join(self.realpath, 'expandmd93.mix')
+        if not os.path.isfile(primary):
+            return self._discover_default_music_tracks()
+        mix_paths.append(('93', primary))
+        suffix = 2
+        while True:
+            path = os.path.join(self.realpath, f'expandmd93{suffix}.mix')
+            if not os.path.isfile(path):
+                break
+            mix_paths.append((f'93{suffix}', path))
+            suffix += 1
         try:
-            stat = os.stat(mix_path)
-            source = {'size': stat.st_size, 'mtime_ns': stat.st_mtime_ns}
+            sources = []
+            for tag, path in mix_paths:
+                stat = os.stat(path)
+                sources.append({'tag': tag, 'size': stat.st_size, 'mtime_ns': stat.st_mtime_ns})
             if os.path.isfile(manifest_path):
                 with open(manifest_path, 'r', encoding='utf-8') as manifest_file:
                     manifest = json.load(manifest_file)
                 tracks = manifest.get('tracks', [])
-                if (manifest.get('source') == source
-                        and tracks
+                if (manifest.get('sources') == sources and tracks
                         and all(os.path.isfile(track.get('path', '')) for track in tracks)):
+                    for track in tracks:
+                        track['title'] = self._music_track_display_title(track.get('name', ''))
                     return tracks
 
             from launcher_lib.utils.basereader import MixReader
-
-            reader = MixReader(open(mix_path, 'rb').read())
             if not os.path.isfile(global_db_path):
                 try:
                     ensure_global_mix_database(global_db_path, GLOBAL_MIX_DATABASE_URL)
                 except Exception as exc:
                     log_warning(f'[music_mixin.py] global mix database unavailable: {exc}')
-            # A local name database is metadata only.  A database from an
-            # older Westwood game (or a malformed one) must not prevent us
-            # from extracting the MP3 payloads; hashes are valid fallback
-            # names and can still be played.
-            try:
-                resolved_names = resolve_mix_names(reader, Path(global_db_path))
-            except (OSError, ValueError, UnicodeError) as exc:
-                log_warning(f'[music_mixin.py] mix name database unavailable: {exc}')
-                resolved_names = {}
             os.makedirs(cache_dir, exist_ok=True)
             tracks = []
-            for entry in reader.entries:
-                data = reader.read(entry)
-                if len(data) < 2 or data[0] != 0xff or data[1] & 0xe0 != 0xe0:
-                    continue
-                archive_name = resolved_names.get(entry.hash, f'{entry.hash:08X}.mp3')
-                cache_name = f'{entry.hash:08X}.mp3'
-                destination = os.path.join(cache_dir, cache_name)
-                temporary = destination + '.part'
-                with open(temporary, 'wb') as output:
-                    output.write(data)
-                os.replace(temporary, destination)
-                tracks.append({
-                    'hash': f'{entry.hash:08X}',
-                    'name': archive_name,
-                    'title': MusicMixin._music_track_title_from_name(archive_name),
-                    'path': destination,
-                })
-
+            for tag, path in mix_paths:
+                reader = MixReader(open(path, 'rb').read())
+                try:
+                    resolved_names = resolve_mix_names(reader, Path(global_db_path))
+                except (OSError, ValueError, UnicodeError) as exc:
+                    log_warning(f'[music_mixin.py] mix name database unavailable: {exc}')
+                    resolved_names = {}
+                for entry in reader.entries:
+                    data = reader.read(entry)
+                    is_mp3 = (data.startswith(b'ID3') or
+                              (len(data) >= 2 and data[0] == 0xff
+                               and data[1] & 0xe0 == 0xe0))
+                    if not is_mp3:
+                        continue
+                    archive_name = resolved_names.get(entry.hash, f'{entry.hash:08X}.mp3')
+                    cache_name = f'{tag}_{entry.hash:08X}.mp3'
+                    destination = os.path.join(cache_dir, cache_name)
+                    temporary = destination + '.part'
+                    with open(temporary, 'wb') as output:
+                        output.write(data)
+                    os.replace(temporary, destination)
+                    tracks.append({
+                        'hash': f'{entry.hash:08X}', 'archive': tag,
+                        'name': archive_name,
+                        'title': self._music_track_display_title(archive_name),
+                        'path': destination,
+                    })
             with open(manifest_path, 'w', encoding='utf-8') as manifest_file:
-                json.dump({'source': source, 'tracks': tracks}, manifest_file, ensure_ascii=False)
+                json.dump({'sources': sources, 'tracks': tracks}, manifest_file, ensure_ascii=False)
             return tracks or self._discover_default_music_tracks()
         except (OSError, ValueError, json.JSONDecodeError) as exc:
-            log_warning(f'[music_mixin.py] expandmd93.mix load failed: {exc}')
+            log_warning(f'[music_mixin.py] expandmd93 music load failed: {exc}')
             return self._discover_default_music_tracks()
 
     def _replace_today_music_playlist(self):
