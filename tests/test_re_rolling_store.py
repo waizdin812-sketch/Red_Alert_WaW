@@ -4,6 +4,14 @@ from tools.analyze_re_flight import analyze
 from tools.re_event_payload import decode_event, SHA256
 from tools.re_difference_inventory import inventory
 
+
+def test_production_writes_and_lifetime_remain_in_summary(tmp_path):
+    kinds=['factory-lifetime','production-write-before','production-write-after']
+    with RollingCapture(tmp_path,8192) as store:
+        for seq,kind in enumerate(kinds,1):store.append(dict(kind=kind,seq=seq,frame=0))
+    rows=[json.loads(line) for line in (tmp_path/'summary.jsonl').read_text().splitlines()]
+    assert [r['kind'] for r in rows]==kinds
+
 def test_long_match_keeps_tail_and_initialization_with_bounded_bytes(tmp_path):
     with RollingCapture(tmp_path,8192) as store:
         store.append(dict(seq=1,frame=0,kind='seed-write-before',proposed_value=123))

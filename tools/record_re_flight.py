@@ -119,7 +119,7 @@ _retained_hook_owners = set()
 
 
 class RetainedHookOwner:
-    """Hold native handles until the harness proves its owned process exited."""
+    """Hold native handles until the launcher/harness proves its target exited."""
     def __init__(self):
         self.handles = None
 
@@ -142,12 +142,17 @@ class RetainedHookOwner:
 
 def record(pid: int, match_id: str, client_id: str, participants: int,
            output: Path, stop_event=None, max_bytes=256*1024*1024, objects=False, on_ready=None,
-           local_validation=False, expected_create_time=None, damage=False, map_load=False, fixture_attack=False, fixture_aircraft=False, network_fixture=None, teardown_observe=False, retain_hooks_on_stop=False, retained_hook_owner=None, fixture_transport=False) -> dict:
+           local_validation=False, expected_create_time=None, damage=False, map_load=False, fixture_attack=False, fixture_aircraft=False, network_fixture=None, teardown_observe=False, retain_hooks_on_stop=False, retained_hook_owner=None, fixture_transport=False, production_fixture=None) -> dict:
     """Blocking worker API; invoke off the Qt GUI thread. Returns saved manifest."""
     validate_fixture_options(local_validation,participants,map_load,damage,fixture_attack)
+    if production_fixture is not None and not (local_validation and participants==2 and
+            production_fixture in ('sender','observer') and not network_fixture and not fixture_attack):
+        raise ValueError('Production requests require an explicit isolated two-client experiment')
     if fixture_transport and (network_fixture is None or fixture_aircraft):
         raise ValueError('Transport requires isolated network fixture without aircraft')
-    if (teardown_observe or retain_hooks_on_stop) and not local_validation: raise ValueError('Teardown options are isolated-test only')
+    if teardown_observe and not local_validation: raise ValueError('Staged teardown is isolated-test only')
+    if retain_hooks_on_stop and not local_validation and expected_create_time is None:
+        raise ValueError('Retained launcher hooks require expected process creation time')
     if retain_hooks_on_stop and (not isinstance(retained_hook_owner, RetainedHookOwner) or retained_hook_owner.handles is not None):
         raise ValueError('Retained hooks require an unused explicit owned-process handle owner')
     if teardown_observe and retain_hooks_on_stop:
@@ -168,11 +173,24 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
         raise RuntimeError('Selected process identity changed before recorder preflight')
     binary=audit(exe)
     config=configuration(binary,65536,objects,damage)
+    config['retainHooksOnFailure']=retain_hooks_on_stop
     if binary and binary.get('sha256') == SHA256:
         production = production_configuration(exe)
         config.update(production)
         config['sites'].extend(production['productionAuditSites'])
+        if retain_hooks_on_stop:
+            if __package__:
+                from .re_production_writes import configuration as production_write_configuration
+            else:
+                from re_production_writes import configuration as production_write_configuration
+            detail=production_write_configuration(exe)
+            config.update(detail)
+            config['sites'].extend(detail['productionWriteAuditSites'])
     config['fixtureRequireAircraft']=fixture_aircraft
+    if production_fixture is not None:
+        from tools.re_production_fixture import configuration as production_fixture_configuration
+        config['productionFixture']=production_fixture_configuration(exe,production_fixture)
+        config['sites'].extend(dict(va=s['va'],bytes=s['bytes']) for s in config['productionFixture']['targets'].values())
     if network_fixture is not None:
         # Full ID instrumentation emits ~218k startup rows before frame60.
         # Bound isolated experiment buffering explicitly; production stays 65536.
@@ -212,7 +230,8 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
     manifest={'schema':1,'profile':DAMAGE_PROFILE if damage else PROFILE,'match_id':match_id,'client_id':client_id,
               'damage_capture':damage,
               'map_load_capture':map_load,
-              'test_intervention': 'native-network-fixture' if network_fixture else 'native-fixture-attack' if fixture_attack else None,
+              'test_intervention': 'production-queue-fixture' if production_fixture else 'native-network-fixture' if network_fixture else 'native-fixture-attack' if fixture_attack else None,
+              'production_fixture_role':production_fixture,
               'network_fixture_role':network_fixture,
               'network_fixture_scenario':'transport' if fixture_transport else 'combat' if network_fixture else None,
               'area_capture':damage,
@@ -235,6 +254,7 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
     session=None
     script=None
     hooks_retained=False
+    hook_start_attempted=False
     def lifecycle(phase):
         entry={'phase':phase,'time':time.time(),'monotonic':time.monotonic()}
         if local_validation:
@@ -256,8 +276,13 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
         if config.get('productionFunctions'):
             source+=chr(10)+Path(__file__).with_name('re_production_probe.js').read_text(encoding='utf-8')
             manifest['production_coverage']=config['productionCoverage']
+        if config.get('productionWrites'):
+            source+=chr(10)+Path(__file__).with_name('re_production_writes.js').read_text(encoding='utf-8')
+            manifest['production_write_coverage']=config['productionWriteCoverage']
         if fixture_attack:
             source+='\n'+Path(__file__).with_name('re_fixture_attack.js').read_text(encoding='utf-8')
+        if production_fixture:
+            source+=chr(10)+Path(__file__).with_name('re_production_fixture.js').read_text(encoding='utf-8')
         if network_fixture:
             source+='\n'+Path(__file__).with_name('re_network_fixture.js').read_text(encoding='utf-8')
             source+='\n'+Path(__file__).with_name('re_mission_probe.js').read_text(encoding='utf-8')
@@ -279,6 +304,9 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
                 manifest['module_hashes'][module['name'].lower()]=hashlib.sha256(Path(module['path']).read_bytes()).hexdigest()
             except OSError:
                 manifest['module_hashes'][module['name'].lower()]=None
+        # A failed RPC can follow partial native installation. Keep its script
+        # alive too; a missing success response does not prove no hooks exist.
+        hook_start_attempted=True
         started=script.exports_sync.start()
         manifest.update(start_frame=started['frame'],status='recording',modules=started['modules'])
         before={(m['name'].lower(),m['path'],m['base'],m['size']) for m in inspected['modules']}
@@ -349,6 +377,12 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
             manifest['retention']=stream.metadata()
         raise
     finally:
+        if (retain_hooks_on_stop and hook_start_attempted and session is not None and
+                not detached.is_set() and not hooks_retained):
+            # Even a failed freeze/drain must not unload an active trampoline.
+            retained_hook_owner.retain(proc,session,script,detached)
+            hooks_retained=True
+            manifest['hooks_retained_for_owned_process_termination']=True
         if session is not None and not detached.is_set() and not hooks_retained:
             try:
                 lifecycle('before-session-detach')
@@ -380,6 +414,31 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
         save()
     return manifest
 
+
+def record_until_exit(pid, match_id, client_id, participants, output, **options):
+    """Standalone owner: freeze at RE/stop, keep native hooks until game exit.
+
+    The output manifest is saved when recording ends. The worker deliberately
+    stays alive afterward so returning from a CLI cannot unload live hooks.
+    """
+    import psutil
+    process=psutil.Process(pid)
+    options.setdefault('expected_create_time',process.create_time())
+    owner=RetainedHookOwner()
+    try:
+        return record(pid,match_id,client_id,participants,output,
+                      retain_hooks_on_stop=True,retained_hook_owner=owner,**options)
+    finally:
+        if owner.handles is not None:
+            while process.is_running():
+                try:
+                    time.sleep(0.5)
+                except KeyboardInterrupt:
+                    # A second Ctrl+C must not accidentally unload live hooks.
+                    continue
+            owner.release_after_exit()
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pid',required=True,type=int)
@@ -390,6 +449,6 @@ def main():
     parser.add_argument('--objects',action='store_true',help='also capture first three object CRC collections; higher overhead')
     parser.add_argument('--damage',action='store_true',help='experimental nested Building/Aircraft damage capture; overhead unmeasured')
     args=parser.parse_args()
-    print(json.dumps(record(args.pid,args.match,args.client,args.participants,args.output,objects=args.objects,damage=args.damage),ensure_ascii=False))
+    print(json.dumps(record_until_exit(args.pid,args.match,args.client,args.participants,args.output,objects=args.objects,damage=args.damage),ensure_ascii=False))
 
 if __name__=='__main__': main()

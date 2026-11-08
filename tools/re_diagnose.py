@@ -34,6 +34,59 @@ def details(value):
     return '<details><summary>查看原始证据字段</summary><pre>'+escape(json.dumps(value,ensure_ascii=False,indent=2))+'</pre></details>'
 
 
+def production_section(evidence):
+    labels = {
+        'production-observed-input-divergence': '进入函数前，已观测输入就不同',
+        'production-call-transition-divergence': '已观测入口状态相同，函数返回后出现不同',
+        'production-call-alignment-unresolved': '缺少对应调用或重复调用，无法唯一对齐',
+        'production-call-evidence-incomplete': '记录关联或版本证据不足',
+    }
+    pieces = ['<section><h2>生产命令 → 函数调用 → 字段变化</h2>',
+              '<p>仅比较首个共同 CRC 分歧之前完整保留的调用。按命令、调用路径和候选工厂身份关联；重复或缺失调用不会强行按行号配对。候选 ID 尚未证明生命周期一致。</p>',
+              '<p>“入口相同”仅指已记录字段；函数参数、内部全局状态和精确写入指令可能尚未覆盖。这里定位观察边界，不确诊根因。</p>',
+              '<p>发现 ' + escape(evidence['total']) + ' 项；展示 ' + escape(min(50, evidence['shown'])) +
+              ' 项，完整已保留字段见报告 JSON。</p>']
+    for item in evidence['findings'][:50]:
+        anchor = item['anchor']
+        pieces.append('<h3>帧 ' + escape(anchor.get('frame')) + ' · ' +
+                      escape(' → '.join(str(n) for n in anchor['call_path'])) + '</h3>')
+        pieces.append('<p>' + escape(labels[item['classification']]) + '；候选工厂 ' +
+                      escape(anchor.get('factory_id')) + '。</p>')
+        records = item.get('evidence', [])
+        if records:
+            pieces.append('<table><tr><th>玩家 / 本地记录序号</th><th>命令 / 调用来源</th><th>调用期间的字段变化</th></tr>')
+        for record in records:
+            chain = ' → '.join(str(e['decoded'].get('event_name', e['event_type'])) +
+                               '（事件 seq ' + str(e['seq']) + '）' for e in record['event_chain'])
+            changes = record['changes']
+            text = '<br>'.join(escape(c['field']) + ': ' + escape(json.dumps(c['before'], ensure_ascii=False)) +
+                               ' → ' + escape(json.dumps(c['after'], ensure_ascii=False)) for c in changes[:20])
+            pieces.append('<tr><td>' + escape(record['client']) + '<br>' + escape(record['entry_seq']) +
+                          ' → ' + escape(record['leave_seq']) + '</td><td>' + escape(chain or '未处于已记录命令中') +
+                          '<br>' + escape(location(record['caller'])) + '</td><td>' +
+                          (text or '已记录字段无变化') + ('<br>其余字段见原始证据' if len(changes)>20 else '') + '</td></tr>')
+        if records:
+            pieces.append('</table>')
+        pieces.append(details(item))
+    if not evidence['total']:
+        pieces.append('<p>在可配对的已保留调用中未发现差异；这不证明未观测生产状态一致。</p>')
+    pieces.append(details(dict(clients=evidence['clients'], issues=evidence['issues'], scope=evidence['scope'])))
+    pieces.append('</section>')
+    return ''.join(pieces)
+
+
+def production_write_section(evidence):
+    pieces=['<section><h2>生产字段的实际写入与工厂生命周期</h2>',
+        '<p>已配对确认写入 '+escape(evidence['matched_writes'])+' 次；差异或证据不足 '+escape(evidence['total'])+' 项。</p>',
+        '<p>记录指定机器指令块的写入前值、输入操作数和后续实际值，并关联已观测的工厂创建与销毁。未覆盖所有写入；产品对象指针只比较空/非空。定时更新没有活动命令时，不把最近的一条命令当作直接原因。</p>']
+    for item in evidence['findings'][:30]:
+        anchor=item['anchor'];pieces.append('<h3>帧 '+escape(anchor.get('frame'))+' · '+escape(anchor.get('name'))+'</h3>')
+        pieces.append('<p>'+escape(item['classification'])+'；指令位置 '+escape(location(anchor.get('site')))+'</p>'+details(item))
+    if evidence['issues']:pieces.append(details(evidence['issues']))
+    pieces.append('<p>写入位置和输入差异是进一步溯源的证据，仍不等于已证明最早根因。</p></section>')
+    return ''.join(pieces)
+
+
 def render_report(result,sources):
     verdict={
         'execution-divergence-localized':'已定位记录中的执行分叉；根因尚未确认',
@@ -52,6 +105,16 @@ def render_report(result,sources):
         '<section class="status"><h2>'+escape(verdict)+'</h2>',
         '<p>本工具区分状态差异、执行分叉与已确认根因。当前分析器不作根因确诊；必须继续验证上游写入、对象生命周期和可重复实验。</p></section>']
     first=result.get('first_observed_crc_difference')
+    origins = [{'client': s['client_id'], 'origin': s['evidence_origin']}
+               for s in sources if s.get('evidence_origin')]
+    if origins:
+        pieces.append('<section class="status"><h2>记录来源说明</h2>' +
+                      '<ul>' + ''.join('<li>' + escape(o['client']) + '：' + escape(o['origin']) + '</li>'
+                                       for o in origins) + '</ul></section>')
+    if result.get('production_evidence'):
+        pieces.append(production_section(result['production_evidence']))
+    if result.get('production_write_evidence'):
+        pieces.append(production_write_section(result['production_write_evidence']))
     if result.get('retention'):
         pieces.append('<section><h2>滚动保留范围与生产覆盖</h2><p>早期详细记录可能已轮换；开局与摘要另行保留。没有报告差异不代表未覆盖状态一致。</p>'+details(result['retention'])+'</section>')
     if result.get('summary_history'):
@@ -202,7 +265,7 @@ def analyze_to_report(paths,output):
         meta=json.loads((path/'manifest.json').read_text(encoding='utf-8'))
         sources.append(dict(path=str(path),match_id=meta.get('match_id'),client_id=meta.get('client_id'),
             status=meta.get('status'),manifest_sha256=manifest_hash,
-            events_sha256=file_hash(path/'events.jsonl')))
+            events_sha256=file_hash(path/'events.jsonl'), evidence_origin=meta.get('evidence_origin')))
     result=analyze(paths)
     # Detect a capture still changing while analysis is running; do not publish a
     # report whose source fingerprints describe a different byte stream.

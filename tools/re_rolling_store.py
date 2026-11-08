@@ -7,6 +7,7 @@ import shutil
 INITIAL_KINDS = {'rng-init-before', 'rng-init-after', 'rng-copy-before', 'rng-copy-after',
                  'seed-write-before', 'seed-write-after', 'rng-state'}
 SUMMARY_KINDS = {'crc', 'mismatch', 'probe-error', 'production-enter', 'production-leave',
+                 'production-write-before', 'production-write-after', 'factory-lifetime',
                  'autoload-enter', 'autoload-exit', 'autoload-query', 'input-queue-check'}
 
 class SegmentLog:

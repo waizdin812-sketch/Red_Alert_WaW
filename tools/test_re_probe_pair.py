@@ -57,6 +57,18 @@ def summarize_capture(directory):
                 crc_frames=len(crcs)),crcs
 
 
+def sync_inventory(directory):
+    return {p.name:dict(name=p.name,size=p.stat().st_size,mtime_ns=p.stat().st_mtime_ns,
+                       sha256=hashlib.sha256(p.read_bytes()).hexdigest())
+            for p in directory.glob('SYNC*.TXT')}
+
+
+def sync_changes(before, after):
+    return [dict(row,changed_since_launch=before.get(name)!=row,
+                 attribution='created-or-changed' if before.get(name)!=row else 'unchanged-preexisting')
+            for name,row in sorted(after.items())]
+
+
 def validate_pair_reuse(source,workspace):
     from .audit_sync_binary import audit
     source=source.resolve();workspace=workspace.resolve()
@@ -76,10 +88,12 @@ def validate_pair_reuse(source,workspace):
     return directories
 
 
-def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,teardown_observe=False,aircraft=False,transport=False):
+def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,teardown_observe=False,aircraft=False,transport=False,production=False):
     workspace=workspace.resolve()
     if transport and (not combat or aircraft): raise ValueError('Transport requires combat harness without aircraft')
     if combat and seed_delta: raise ValueError('Combat fixture must use equal seeds')
+    if production and (combat or seed_delta or aircraft or transport):
+        raise ValueError('Production fixture requires equal seeds and its own scenario')
     if reuse: validate_pair_reuse(source,workspace)
     else: workspace.mkdir(parents=True,exist_ok=False)
     run_id=uuid.uuid4().hex[:12]
@@ -91,13 +105,14 @@ def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,tea
                              'Prototype overhead not measured.'],clients=[])
     report.update(output_directory=str(output_root),reused=reuse,combat_fixture=combat,aircraft_fixture=aircraft)
     report['transport_fixture']=transport
+    report['production_fixture']=production
     report['controlled_intervention']={'kind':'client1-spawn-seed-delta','delta':seed_delta,
         'baseline_seed':585333145,'experimental':bool(seed_delta),
         'meaning':'Deliberate test configuration change; never evidence of a historical RE cause.'}
     report['limitations'][1]='No player input; any seed intervention is explicitly labelled and is not a historical RE reproduction.'
     directories=[workspace/('client'+str(i)) for i in range(2)]
     captures=[d/('capture-'+run_id if reuse else 'capture') for d in directories]
-    originals={}
+    originals={};sync_before={}
     gates=[]; parents=[]; owned={}; streams=[]; futures=[]; pool=None
     from .record_re_flight import RetainedHookOwner
     hook_owners=[RetainedHookOwner(),RetainedHookOwner()]
@@ -109,6 +124,7 @@ def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,tea
         if not reuse:
             for directory in directories: prepare(source,directory)
         for i,directory in enumerate(directories):
+            sync_before[directory.name]=sync_inventory(directory)
             backup=output_root/('original-client'+str(i));backup.mkdir()
             if (directory/'syringe.log').is_file():
                 shutil.copy2(directory/'syringe.log',backup/'previous-syringe.log')
@@ -117,6 +133,18 @@ def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,tea
                 originals[path]=path.read_bytes() if path.is_file() else None
                 if originals[path] is not None: (backup/name).write_bytes(originals[path])
         pair_configs(directories,ports,int(uuid.uuid4().hex[:6],16),seed_delta)
+        if production:
+            from .test_re_airfield_combat import section
+            raw=originals[directories[0]/'spawnmap.ini']
+            # The game creates each player's starting MCV even with UnitCount=0.
+            # Additional preplaced MCVs can obstruct its deployment footprint.
+            for name in ('Units','Structures','Aircraft','Infantry'):raw=section(raw,name,[])
+            for d in directories:
+                (d/'spawnmap.ini').write_bytes(raw)
+                set_ini_values(d/'spawn.ini','Settings',{'GameSpeed':'0','UnitCount':'0','ShortGame':'No'})
+            report['controlled_intervention']={'kind':'production-queue-fixture','sender':'client0',
+                'observer':'client1','direct_factory_state_writes':False,'historical_re_reproduction':False}
+            report['limitations'][1]='Native constructors and mirrored OutList append; test-generated requests, not user UI clicks or a historical RE.'
         if combat:
             from .test_re_airfield_combat import section
             raw=originals[directories[0]/'spawnmap.ini']
@@ -173,12 +201,13 @@ def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,tea
                             release_after_hooks=True,**gates[i].release())
             return record(games[i].pid,report['match_id'],'client'+str(i),2,
                           captures[i],stop_event=stop,on_ready=ready,expected_create_time=games[i].create_time(),
-                          local_validation=combat,damage=combat,map_load=combat,fixture_aircraft=aircraft,
+                          local_validation=combat or production,damage=combat,map_load=combat,fixture_aircraft=aircraft,
                           fixture_transport=transport,
                           teardown_observe=teardown_observe,
-                          retain_hooks_on_stop=combat and not teardown_observe,
+                          retain_hooks_on_stop=not teardown_observe,
                           retained_hook_owner=hook_owners[i],
-                          network_fixture=('sender' if i==0 else 'observer') if combat else None)
+                          network_fixture=('sender' if i==0 else 'observer') if combat else None,
+                          production_fixture=('sender' if i==0 else 'observer') if production else None)
         futures=[pool.submit(capture,i) for i in range(2)]
         deadline=time.monotonic()+seconds
         while time.monotonic()<deadline:
@@ -205,6 +234,16 @@ def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,tea
         report['first_observed_crc_difference']=comparison.get('first_observed_crc_difference')
         report['coverage_issues']=comparison['coverage_issues']
         report['status']='multiplayer-crc-observed' if common else 'no-common-crc-observed'
+        if not teardown_observe:
+            # Do not immediately kill the clients and hide delayed teardown faults.
+            observed_at=time.monotonic()
+            time.sleep(2)
+            report['retained_stop_observation']={
+                'seconds':time.monotonic()-observed_at,
+                'clients_alive':[game.is_running() for game in games],
+                'owners_retained':[owner.handles is not None for owner in hook_owners]}
+            if not all(report['retained_stop_observation']['clients_alive']):
+                report['status']='client-exited-after-freeze'
     except Exception as exc:
         report.update(status='failed',error=repr(exc))
     finally:
@@ -236,9 +275,8 @@ def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,tea
                 exceptions=[line for line in path.read_text(encoding='utf-8',errors='replace').splitlines()
                             if 'Exception (Code:' in line]
                 report.setdefault('injector_exceptions',{})[directory.name]=exceptions
-            report.setdefault('sync_artifacts',{})[directory.name]=[
-                dict(name=p.name,size=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest())
-                for p in directory.glob('SYNC*.TXT')]
+            report.setdefault('sync_artifacts',{})[directory.name]=sync_changes(
+                sync_before.get(directory.name,{}),sync_inventory(directory))
         if any(report.get('injector_exceptions',{}).values()):
             report['status']='runtime-exception-observed'
         if report['cleanup']['remaining_owned_pids'] or errors:
@@ -261,6 +299,12 @@ def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,tea
                 report['fixture_validation']={k:v for k,v in validation.items() if k!='clients'}
             except Exception as exc:
                 report['fixture_validation']={'experiment_validated':False,'error':repr(exc)}
+        if production and len(report['clients'])==2:
+            from .validate_re_production_fixture import validate
+            try:
+                report['fixture_validation']=validate(captures,report)
+            except Exception as exc:
+                report['fixture_validation']={'experiment_validated':False,'error':repr(exc)}
         (output_root/'run.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     return report
 
@@ -274,6 +318,7 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--reuse',action='store_true')
     parser.add_argument('--combat',action='store_true')
+    parser.add_argument('--production',action='store_true',help='Isolated network deployment and production requests')
     parser.add_argument('--transport',action='store_true',help='Isolated HTNK entering SAPC via native network mission')
     parser.add_argument('--aircraft',action='store_true',
                         help='Add one neutral ORCA to the owned network fixture; no docking claim')
@@ -284,10 +329,10 @@ def main():
     if not 10<=args.seconds<=120: parser.error('seconds must be 10..120')
     if args.aircraft and not args.combat: parser.error('aircraft requires combat fixture')
     if args.teardown_observe and not args.combat: parser.error('teardown observation requires isolated combat fixture')
-    result=run(args.source.resolve(),args.workspace,args.seconds,args.ports,args.seed_delta,args.reuse,args.combat,args.teardown_observe,args.aircraft,args.transport)
+    result=run(args.source.resolve(),args.workspace,args.seconds,args.ports,args.seed_delta,args.reuse,args.combat,args.teardown_observe,args.aircraft,args.transport,args.production)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps({k:v for k,v in result.items() if k!='clients'},ensure_ascii=False))
-    if args.combat:
+    if args.combat or args.production:
         return 0 if result.get('fixture_validation',{}).get('experiment_validated') else 1
     return 0 if result['status']=='multiplayer-crc-observed' and not result.get('coverage_issues') else 1
 

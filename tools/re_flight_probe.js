@@ -655,11 +655,21 @@ function install() {
     }));
     if(CONFIG.fixtureAttack) installFixtureAttack();
     if(CONFIG.networkFixture) installNetworkFixture();
+    if(CONFIG.productionWrites) installProductionWrites();
+    if(CONFIG.productionFixture) installProductionFixture();
     if(CONFIG.missionSites) installMissionTransitions();
     Interceptor.flush();
     installed = true;
     return {frame:currentFrame(), modules:modules()};
-  } catch (e) { for (const h of hooks) h.detach(); Interceptor.flush(); throw e; }
+  } catch (e) {
+    frozen=true;
+    if(freezeReason===null) freezeReason='installation-error';
+    if(!CONFIG.retainHooksOnFailure) {
+      for (const h of hooks) h.detach();
+      Interceptor.flush();
+    }
+    throw e;
+  }
 }
 rpc.exports = {
   verify() { return CONFIG.sites.map(s=>({va:s.va,expected:s.bytes,

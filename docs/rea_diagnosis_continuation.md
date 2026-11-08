@@ -1,3 +1,11 @@
+## 2026-11-08：最新承接入口
+
+先读 [生产指令写入与停止录制修正](re_production_writes_20261108.md)。133 对真实写入和工厂地址复用已核验；新增低 8 位语义比较修正、部分安装失败保留 owner、普通/种子失步冻结实验。最新生产 ZIP 重导入验证 2,410 个共同帧一致。自然 RE 根因未确诊，goal active；下面为此前记录。
+
+后续已完成 [真实双进程生产链验证](re_production_live_validation_20261108.md)，先读此文。展开/生产/暂停/恢复/取消/再次生产及完成待放置均有双方实录；CRC 0–2405 全同。报告与两份 ZIP 在 debug/re-production-live-20261108/。没有自然 RE 根因结论；goal 继续 active。下面段落保留此前状态。
+
+先读 [本轮续作记录](re_production_continuation_20261108.md)。用户 `2ab54f2` 的工厂生产采集、滚动记录和 UI 改动已作为基线保留；新增生产命令—调用—前后字段解释模块与报告。扩大回归384通过，最后来源标记修改后的定向24通过。已生成新版目录式启动器及四人合成分析示例（明确非游戏实录）；未确诊自然 RE。实际 EXE 按钮验收被桌面工具连接故障阻塞，打包内容/资源一致性和进程存活检查已完成。后续优先真实双端生产/取消场景、具体字段写入者和生命周期身份；不要从旧段落误判为已完成通用根因分析。
+
 ## 2026-10-31: Native two-client transport assignment observed
 
 New --combat --transport fixture: one REProbe0 HTNK and SAPC, original rules unchanged (HTNK size4; SAPC passengers16/sizelimit8). Only sender queues native mission7, both target AND destination carrier. Initial d71645b749ec used null destination: command executed but no assignment, correctly FAILED. Corrected a8a1f4e495b7 succeeds: both command frame72, assignment frame128 at73A768, confirmed next instruction; IDs1098429->1098430, old0. Actual UpdatePosition caller4B2215, arg2, event_seq=null (delayed action), so do NOT label nearest earlier network event as proven direct parent.1940 shared CRC frames0..1939 equal; zero capture errors, clean native exception checks, owned process cleanup/input restoration passed.

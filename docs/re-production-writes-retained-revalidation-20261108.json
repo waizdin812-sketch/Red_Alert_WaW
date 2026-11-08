@@ -1,0 +1,19 @@
+{
+  "imported_and_revalidated": true,
+  "issues": [],
+  "matched_writes": 133,
+  "store_findings": 0,
+  "crc_frames": 2410,
+  "ordinary_verdict": "insufficient-evidence",
+  "retained_stop_observation": {
+    "seconds": 2.0160000000032596,
+    "clients_alive": [
+      true,
+      true
+    ],
+    "owners_retained": [
+      true,
+      true
+    ]
+  }
+}

@@ -17,6 +17,7 @@ def test_finished_match_preserves_room(host):
         _refresh_player_grid=Mock(), _add_chat_system_msg=Mock(),
         _reset_all_ready_states=Mock(), _cleanup_room=Mock(),
         _reset_start_positions_after_match=Mock(),
+        _archive_multiplayer_runtime_artifacts=Mock(),
         _return_to_lobby=Mock(), _sync_room_metric_timers=Mock())
     for _ in range(2):
         room._room_game_status='gaming'
@@ -29,6 +30,7 @@ def test_finished_match_preserves_room(host):
     room._return_to_lobby.assert_not_called()
     room._set_game_ui_locked.assert_called_with(False)
     room._sync_room_metric_timers.assert_called()
+    assert room._archive_multiplayer_runtime_artifacts.call_count == 2
     if host:
         assert room._reset_start_positions_after_match.call_count == 2
         server.set_game_status.assert_called_with('waiting')

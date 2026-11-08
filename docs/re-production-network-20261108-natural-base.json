@@ -1,0 +1,68 @@
+{
+  "status": "failed",
+  "workspace": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored",
+  "match_id": "loopback-8c3234fb0238429bb6a32e325ce8b082",
+  "limitations": [
+    "Two local processes, not two physical computers.",
+    "Native constructors and mirrored OutList append; test-generated requests, not user UI clicks or a historical RE.",
+    "Prototype overhead not measured."
+  ],
+  "clients": [],
+  "output_directory": "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\experiment-969cd927eca3",
+  "reused": true,
+  "combat_fixture": false,
+  "aircraft_fixture": false,
+  "transport_fixture": false,
+  "production_fixture": true,
+  "controlled_intervention": {
+    "kind": "production-queue-fixture",
+    "sender": "client0",
+    "observer": "client1",
+    "direct_factory_state_writes": false,
+    "historical_re_reproduction": false
+  },
+  "prelaunch_spawn_sha256": [
+    "f016d728fe9222d58c3b36a858dc8194c91a48c4876f21e3ec4cacb6e97fb70c",
+    "2cadbbd1ed9958920cd9969c7e6f80d6341e0d1e5ef47b36c3c7fcee9b4f6906"
+  ],
+  "gate_sha256": "ed2989e27cb8c72b4f6eefb3170b09604289bf54eb899c4bc425aadc232a8561",
+  "test_only_instance_override": {
+    "site": "0x6bbe56",
+    "resume": "0x6bbee3",
+    "reason": "Permit two owned game copies on the same Windows desktop"
+  },
+  "stop_requested_time": 1794140925.2497225,
+  "error": "RPCException('loaded bytes differ at 4c76c4; possible existing hook or different image', 'Error', 'Error: loaded bytes differ at 4c76c4; possible existing hook or different image\\n    at install (/script1.js:165:22)\\n    at call (native)\\n    at handleRpcMessage (/frida/runtime/message-dispatcher.js:45:44)\\n    at handleMessage (/frida/runtime/message-dispatcher.js:25:23)')",
+  "cleanup": {
+    "remaining_owned_pids": [],
+    "errors": []
+  },
+  "injector_exceptions": {
+    "client0": [],
+    "client1": []
+  },
+  "sync_artifacts": {
+    "client0": [
+      {
+        "name": "SYNC0.TXT",
+        "size": 315094,
+        "sha256": "c158a9691586ac4152515705c094c6fdca59b27f5892654d2ea247b5b5e61967"
+      }
+    ],
+    "client1": [
+      {
+        "name": "SYNC1.TXT",
+        "size": 314737,
+        "sha256": "812bef58d98251881d603b62f951a67fc3195daa93576bf0501607a2f85b187c"
+      }
+    ]
+  },
+  "restored_inputs": {
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\spawn.ini": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\spawnmap.ini": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client0\\WawReGate.dll": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\spawn.ini": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\spawnmap.ini": true,
+    "D:\\wenjian\\moxing\\qt5\\waw-re-pair-20261027-seed-restored\\client1\\WawReGate.dll": true
+  }
+}

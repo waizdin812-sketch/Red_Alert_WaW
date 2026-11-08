@@ -28,6 +28,8 @@ def test_gated_capture_launch_records_and_cleans_gate(tmp_path,monkeypatch):
     def record(pid,match,client,participants,output,**kwargs):
         assert (pid,match,participants)==(42,'match-1',2)
         assert kwargs['expected_create_time']==1.0
+        assert kwargs['retain_hooks_on_stop'] is True
+        assert isinstance(kwargs['retained_hook_owner'],capture.RetainedHookOwner)
         assert calls==['ready']
         assert kwargs['on_ready']()['release_acknowledged']
         output.mkdir()
@@ -72,7 +74,10 @@ def test_recorder_failure_preserves_partial_bundle_after_game_exit(tmp_path,monk
     running=iter([True,False,False])
     game=SimpleNamespace(pid=42,create_time=lambda:1.0,is_running=lambda:next(running))
     monkeypatch.setattr(session,'_find_game',lambda _:game)
-    monkeypatch.setattr(capture.time,'sleep',lambda _:calls.append('wait-exit'))
+    # Replacing time.sleep on the shared stdlib module also affects unrelated
+    # background threads, which can append after gate.close during the suite.
+    monkeypatch.setattr(capture,'time',SimpleNamespace(sleep=lambda _:calls.append('wait-exit'),
+                                                     monotonic=capture.time.monotonic))
     def failed_record(*args,**kwargs):
         session.capture.mkdir()
         (session.capture/'manifest.json').write_text(json.dumps(dict(

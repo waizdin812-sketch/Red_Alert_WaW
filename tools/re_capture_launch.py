@@ -15,7 +15,7 @@ import psutil
 
 from .re_case_bundle import build_bundle, load_client, sha256, valid_client_id
 from .re_start_gate import StartGate, capture_gate_binary
-from .record_re_flight import record
+from .record_re_flight import record, RetainedHookOwner
 
 
 class CaptureLaunch:
@@ -84,6 +84,7 @@ class CaptureLaunch:
         raise RuntimeError('Owned gamemd.exe did not appear before capture deadline')
 
     def _capture(self, process):
+        hook_owner=RetainedHookOwner()
         outcome = {'match_id': self.match_id, 'client_id': self.client_id,
                    'participants': self.participants, 'status': 'starting'}
         try:
@@ -93,6 +94,7 @@ class CaptureLaunch:
                 manifest = record(self.game.pid, self.match_id, self.client_id,
                                   self.participants, self.capture,
                                   expected_create_time=self.game.create_time(),
+                                  retain_hooks_on_stop=True,retained_hook_owner=hook_owner,
                                   on_ready=lambda: dict(kind='launcher-early-capture',
                                                         site='0x52ba60', **self.gate.release()))
             except Exception as exc:
@@ -156,8 +158,11 @@ class CaptureLaunch:
                     else:
                         process.wait()
                 finally:
-                    self.gate.close()
-                    self._remove_owned_gate()
+                    try:
+                        hook_owner.release_after_exit()
+                    finally:
+                        self.gate.close()
+                        self._remove_owned_gate()
 
     def _write_result(self, result):
         (self.directory / 'result.json').write_text(

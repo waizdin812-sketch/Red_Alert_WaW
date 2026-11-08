@@ -18,6 +18,8 @@ if __package__:
     from .re_seed_artifact import seed_artifact_evidence
     from .re_difference_inventory import KINDS as PRODUCTION_KINDS, inventory
     from .re_history_summary import compare_summaries
+    from .re_production_evidence import compare_production
+    from .re_production_write_evidence import KINDS as PRODUCTION_WRITE_KINDS, compare_writes
 else:
     from re_association_evidence import KINDS as ASSOCIATION_KINDS, summarize as association_summary, assignment_origins
     from re_damage_evidence import DamageLinks, damage_context, damage_summary, area_context
@@ -33,6 +35,8 @@ else:
     from re_seed_artifact import seed_artifact_evidence
     from re_difference_inventory import KINDS as PRODUCTION_KINDS, inventory
     from re_history_summary import compare_summaries
+    from re_production_evidence import compare_production
+    from re_production_write_evidence import KINDS as PRODUCTION_WRITE_KINDS, compare_writes
 
 
 def filter_predicate(op,left,right):
@@ -57,6 +61,7 @@ def load_case(path):
            'field-write-before','field-write-after','writer-enter','writer-leave',
            'mission-timer-before','mission-timer-after') + MISSION_KINDS + POLICY_KINDS + ID_KINDS + DESTRUCTION_KINDS + INVALIDATION_KINDS + NOTIFY_KINDS + ASSOCIATION_KINDS
     kinds += PRODUCTION_KINDS
+    kinds += PRODUCTION_WRITE_KINDS
     frames=defaultdict(lambda: {k:[] for k in kinds})
     mismatches=[]
     issues=[]
@@ -515,6 +520,10 @@ def analyze(paths):
     end_crcs=[c[1][end]['crc'] for c in cases]
     end_occurrence=next(i for i in range(len(end_crcs[0])) if any(r[i]['crc']!=end_crcs[0][i]['crc'] for r in end_crcs[1:]))
     limits=[r[end_occurrence]['seq'] for r in end_crcs]
+    result['production_evidence']=compare_production(cases,limits)
+    issues.extend(result['production_evidence']['issues'])
+    result['production_write_evidence']=compare_writes(cases,limits)
+    issues.extend(result['production_write_evidence']['issues'])
     result['damage_evidence']=[damage_summary(c,limit) for c,limit in zip(cases,limits)]
     result['association_assignment_origins']=[assignment_origins(c,limit) for c,limit in zip(cases,limits)]
     result['association_evidence']=[dict(client=c[0]['client_id'],**association_summary(sorted(

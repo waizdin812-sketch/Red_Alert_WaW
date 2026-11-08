@@ -3,7 +3,7 @@
 
 This developer fallback waits for a NEW process in the requested directory.
 Polling may miss initialization. Timeout bounds discovery only; recording
-ends on mismatch, process exit, manual interruption, or recorder size limit.
+freezes on mismatch or manual interruption, and retains hooks until game exit.
 The production startup path still needs the native initialization gate.
 """
 from __future__ import annotations
@@ -17,9 +17,9 @@ from pathlib import Path
 import psutil
 
 try:
-    from .record_re_flight import record
+    from .record_re_flight import record_until_exit as record
 except ImportError:  # direct script invocation
-    from record_re_flight import record
+    from record_re_flight import record_until_exit as record
 
 
 def find_gamemd(root: Path, *, created_after=None):
