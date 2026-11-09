@@ -8,11 +8,68 @@
 import base64
 import logging
 import os
+import shutil
+import subprocess
+import tempfile
+import zipfile
+from urllib.request import urlretrieve
 
 from PyQt5 import QtCore
+from PyQt5 import QtWidgets
 from PyQt5.QtCore import Qt, QSize
 from PyQt5.QtGui import QImage, QPixmap, QColor, QPainter, QPen, QBrush, QFont, QIcon
 import PyQt5.QtGui as QtGui
+
+
+def _renderer_executable(renderer_dir):
+    for root, _, files in os.walk(renderer_dir):
+        if 'CNCMaps.Renderer.exe' in files:
+            return os.path.join(root, 'CNCMaps.Renderer.exe')
+    return None
+
+
+def render_map_thumbnail(map_data, map_ext, section_name, preview_size,
+                         mix_dir, renderer_url):
+    """Render a map-sized PNG thumbnail with CNCMaps.Renderer."""
+    renderer_dir = os.path.abspath(os.path.join('.temp', 'renderer'))
+    os.makedirs(renderer_dir, exist_ok=True)
+    exe = _renderer_executable(renderer_dir)
+    if exe is None:
+        archive = os.path.join(renderer_dir, 'CNCMaps.Renderer.zip.part')
+        try:
+            urlretrieve(renderer_url, archive)
+            with zipfile.ZipFile(archive) as zf:
+                root = os.path.abspath(renderer_dir)
+                for member in zf.infolist():
+                    target = os.path.abspath(os.path.join(renderer_dir, member.filename))
+                    if os.path.commonpath([root, target]) != root:
+                        raise zipfile.BadZipFile('renderer archive contains an unsafe path')
+                zf.extractall(renderer_dir)
+        finally:
+            try:
+                os.remove(archive)
+            except OSError:
+                pass
+        exe = _renderer_executable(renderer_dir)
+    if exe is None:
+        raise FileNotFoundError('CNCMaps.Renderer.exe not found')
+    tmp_dir = tempfile.mkdtemp(prefix='waw_map_thumb_')
+    try:
+        map_path = os.path.join(tmp_dir, section_name + map_ext)
+        with open(map_path, 'wb') as stream:
+            stream.write(map_data)
+        cmd = build_map_thumbnail_command(exe, map_path, section_name,
+                                          tmp_dir, os.path.abspath(mix_dir),
+                                          preview_size)
+        result = subprocess.run(cmd, capture_output=True, timeout=60,
+                                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        output = os.path.join(tmp_dir, 'thumb_' + section_name + '.png')
+        if result.returncode != 0 or not os.path.isfile(output):
+            raise RuntimeError(result.stderr.decode(errors='ignore').strip() or
+                               f'renderer exited with {result.returncode}')
+        return QImage(output), parse_map_data(map_data)
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 def minilzo_decompress(src, output_size):
@@ -274,6 +331,19 @@ def parse_map_data(map_data):
     }
 
 
+def build_map_thumbnail_command(renderer_exe, map_path, output_name,
+                                output_dir, mix_dir, preview_size):
+    """Build CNCMaps.Renderer arguments for a map-sized PNG thumbnail."""
+    width, height = preview_size
+    if width <= 0 or height <= 0:
+        raise ValueError('preview dimensions must be positive')
+    return [
+        renderer_exe, '-i', map_path, '-o', output_name, '-d', output_dir,
+        '-Y', '-m', mix_dir, '-n', '-z', f'({width},{height})',
+        '--thumb-png',
+    ]
+
+
 def build_preview_pixmap(preview_size, preview_pack_lines, as_image=False):
     """
     从预览数据构建 QPixmap。
@@ -439,6 +509,66 @@ def draw_waypoints_on_preview(pixmap, waypoints_section,
 
     painter.end()
     return pixmap
+
+
+class MapPreviewWidget(QtWidgets.QLabel):
+    """Scales the rendered base image first, then paints animated spawn markers."""
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._source = QPixmap()
+        self._info = None
+        self._phase = 0.0
+        self._timer = QtCore.QTimer(self)
+        self._timer.timeout.connect(self._animate)
+        self._timer.start(50)
+
+    def set_preview(self, pixmap, info=None):
+        self._source = pixmap or QPixmap()
+        self._info = info
+        self.update()
+
+    def _animate(self):
+        self._phase = (self._phase + 0.08) % (2 * 3.141592653589793)
+        if self._source and not self._source.isNull():
+            self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
+        painter.setRenderHint(QPainter.Antialiasing, True)
+        painter.fillRect(self.rect(), QColor(26, 26, 46, 0))
+        if self._source.isNull():
+            super().paintEvent(event)
+            painter.end()
+            return
+        target = self._source.scaled(self.contentsRect().size(), Qt.KeepAspectRatio,
+                                     Qt.SmoothTransformation)
+        x = (self.width() - target.width()) // 2
+        y = (self.height() - target.height()) // 2
+        painter.drawPixmap(x, y, target)
+        info = self._info or {}
+        w, h = target.width(), target.height()
+        for number, tx, ty in _waypoint_positions(info):
+            px, py = map_tile_to_preview_pixel(tx, ty, info.get('map_width', 0),
+                                               info.get('map_height', 0), w, h)
+            px += x; py += y
+            radius = max(8, min(w, h) * 0.045)
+            pulse = 1.0 + 0.12 * __import__('math').sin(self._phase)
+            r = radius * pulse
+            painter.setPen(QPen(QColor(255, 210, 40, 220), 2))
+            painter.setBrush(QBrush(QColor(0, 0, 0, 190)))
+            painter.drawEllipse(QtCore.QPointF(px, py), r, r)
+            painter.setPen(QPen(Qt.white))
+            painter.setFont(QFont('Arial', max(8, int(radius * .9)), QFont.Bold))
+            painter.drawText(QtCore.QRectF(px-r, py-r, 2*r, 2*r), Qt.AlignCenter, str(number))
+        painter.end()
+
+
+def _waypoint_positions(info):
+    points = info.get('waypoints_section') or {}
+    count = info.get('num_starting_points') or min(8, len(points))
+    return [(i + 1, points[i] % 1000, points[i] // 1000)
+            for i in range(count) if i in points]
 
 
 def get_map_preview_with_positions(mix_reader, section_name, as_image=False):

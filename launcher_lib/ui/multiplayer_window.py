@@ -76,7 +76,8 @@ from launcher_lib.core.config import (
     CONFIG_SECTION_TITLE_FONT_SIZE,
 )
 
-from launcher_lib.utils.map_preview import get_map_preview_with_positions, draw_waypoints_on_full_map
+from launcher_lib.utils.map_preview import (get_map_preview_with_positions, draw_waypoints_on_full_map,
+    MapPreviewWidget, parse_map_data, render_map_thumbnail)
 from launcher_lib.utils.local_maps import discover_local_yrm_maps, read_local_map
 
 _MAP_PREVIEW_EXECUTOR = ThreadPoolExecutor(
@@ -96,7 +97,37 @@ def _load_map_preview_from_mix(section_name):
     if not readers:
         return None
     mix_maps = _CompositeMixReader(readers)
-    return get_map_preview_with_positions(mix_maps, section_name)
+    local_entry = next((entry for entry in discover_local_yrm_maps(os.getcwd())
+                        if entry.get('section') == section_name), None)
+    if local_entry:
+        map_data = (read_local_map(local_entry), '.yrm')
+    else:
+        map_data = _read_map_data_from_mix(mix_maps, section_name)
+    if not map_data:
+        return None
+    data, ext = map_data
+    info = parse_map_data(data)
+    if info.get('preview_size'):
+        try:
+            image, info = render_map_thumbnail(data, ext, section_name,
+                info['preview_size'], os.getcwd(),
+                'https://gitee.com/ccworld/maprander/releases/download/cc/CNCMaps.Renderer.zip')
+            return image, info
+        except Exception:
+            logging.exception('[MultiPlayerWindow] 地图小预览渲染失败: %s', section_name)
+    image = get_map_preview_with_positions(mix_maps, section_name)
+    return (image, info) if image else None
+
+
+def _read_map_data_from_mix(mix_maps, section_name):
+    for ext in ('.yrm', '.map'):
+        try:
+            key = mix_maps.filename_to_key(section_name + ext)
+            if key in mix_maps.hash_map:
+                return mix_maps.read(mix_maps.hash_map[key]), ext
+        except Exception:
+            continue
+    return None
 
 
 class _MapPreviewNotifier(QObject):
@@ -2624,7 +2655,7 @@ class MultiPlayerWindow(QWidget):
         room_preview_container_layout = QVBoxLayout(room_preview_container)
         room_preview_container_layout.setContentsMargins(0, 0, 0, 0)
 
-        self._room_map_preview_label = QLabel(room_preview_container)
+        self._room_map_preview_label = MapPreviewWidget(room_preview_container)
         self._room_map_preview_label.setAlignment(Qt.AlignCenter)
         self._room_map_preview_label.setMinimumSize(0, 0)
         self._room_map_preview_label.setSizePolicy(QSizePolicy.Ignored,
@@ -4241,6 +4272,7 @@ class MultiPlayerWindow(QWidget):
     def _update_room_map_preview(self, row):
         """更新房间内的地图预览图"""
         if row < 0 or not hasattr(self, '_filtered_room_maps') or row >= len(self._filtered_room_maps):
+            self._room_map_preview_label.set_preview(QPixmap())
             self._room_map_preview_label.setPixmap(QPixmap())
             self._room_map_preview_label.setText("选择地图后显示预览")
             self._room_map_preview_label.setStyleSheet(ROOM_MAP_PREVIEW_STYLE)
@@ -4254,6 +4286,8 @@ class MultiPlayerWindow(QWidget):
         preview_pixmap = self._get_map_preview(section_name)
         if preview_pixmap:
             self._room_preview_source_pixmap = preview_pixmap
+            info = self._preview_info_cache.get(section_name) if hasattr(self, '_preview_info_cache') else None
+            self._room_map_preview_label.set_preview(preview_pixmap, info)
             # 延迟一帧执行，确保布局已完成渲染，size() 返回真实尺寸
             QTimer.singleShot(0, self._rescale_room_preview)
         else:
@@ -4273,8 +4307,7 @@ class MultiPlayerWindow(QWidget):
         target_size = label.contentsRect().size()
         if target_size.width() < 1 or target_size.height() < 1:
             return
-        label.setPixmap(pixmap.scaled(target_size, Qt.KeepAspectRatio,
-                                      Qt.SmoothTransformation))
+        label.update()
         label.setStyleSheet(ROOM_MAP_PREVIEW_IMAGE_STYLE)
 
     @slow_stage('launcher.map_preview_load')
@@ -4288,6 +4321,10 @@ class MultiPlayerWindow(QWidget):
         if not hasattr(self, '_preview_cache'):
             self._preview_cache = {}
         if section_name in self._preview_cache:
+            if hasattr(self, '_preview_info_cache'):
+                self._room_map_preview_label.set_preview(
+                    self._preview_cache[section_name],
+                    self._preview_info_cache.get(section_name))
             return self._preview_cache[section_name]
 
         if QApplication.instance() is not None:
@@ -4302,26 +4339,22 @@ class MultiPlayerWindow(QWidget):
                     self._map_preview_notifier.completed.emit(name, completed))
             return None
 
-        mix_maps = self._get_mix_maps()
-        if not mix_maps:
-            return None
-
-        # 使用公共模块获取带位置标记的预览图
-        pixmap = get_map_preview_with_positions(mix_maps, section_name)
-        if pixmap:
-            self._preview_cache[section_name] = pixmap
-        return pixmap
+        return None
 
     def _finish_map_preview(self, section_name, future):
         """Cache a background preview and update it only if still selected."""
         self._pending_preview_sections.discard(section_name)
         try:
-            pixmap = future.result()
+            result = future.result()
         except Exception:
             logging.exception('[MultiPlayerWindow] 地图预览后台加载失败: %s', section_name)
-            pixmap = None
+            result = None
+        pixmap, info = result if result is not None else (None, None)
         if pixmap:
             self._preview_cache[section_name] = pixmap
+            if not hasattr(self, '_preview_info_cache'):
+                self._preview_info_cache = {}
+            self._preview_info_cache[section_name] = info
         row = self._room_map_list.currentRow() if hasattr(self, '_room_map_list') else -1
         if 0 <= row < len(getattr(self, '_filtered_room_maps', [])):
             selected = self._filtered_room_maps[row].get('section', '')

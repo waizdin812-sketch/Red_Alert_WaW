@@ -34,7 +34,8 @@ from PyQt5.QtWidgets import (
 from PyQt5.QtGui import QPixmap, QImage, QFont, QColor, QPainter, QIcon, QPen, QBrush
 import subprocess
 
-from launcher_lib.utils.map_preview import get_map_preview_with_positions, decode_format5, draw_waypoints_on_full_map
+from launcher_lib.utils.map_preview import (get_map_preview_with_positions, decode_format5,
+    draw_waypoints_on_full_map, parse_map_data, render_map_thumbnail, MapPreviewWidget)
 from launcher_lib.utils.local_maps import discover_local_yrm_maps, read_local_map
 from launcher_lib.utils.mix_resources import (
     create_qt_sound_pools,
@@ -1520,6 +1521,9 @@ class SinglePlayerWindow(QWidget):
         pixmap = self._current_preview_pixmap
         if pixmap is None or pixmap.isNull() or not hasattr(self, 'map_preview_label'):
             return
+        if isinstance(self.map_preview_label, MapPreviewWidget):
+            self.map_preview_label.update()
+            return
         target_size = self.map_preview_label.size()
         if target_size.width() < 32 or target_size.height() < 32:
             target_size = self.map_preview_label.parentWidget().size()
@@ -1529,8 +1533,7 @@ class SinglePlayerWindow(QWidget):
             f'刷新预览实际尺寸：label={self.map_preview_label.size().width()}x'
             f'{self.map_preview_label.size().height()}，target={target_size.width()}x{target_size.height()}，'
             f'pixmap={pixmap.width()}x{pixmap.height()}')
-        self.map_preview_label.setPixmap(pixmap.scaled(
-            target_size, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        self.map_preview_label.update()
 
     def _center_on_screen(self):
         """显示前按当前窗口尺寸居中，避免预加载实例沿用异常的左上角位置。"""
@@ -2279,7 +2282,7 @@ class SinglePlayerWindow(QWidget):
         preview_container_layout = QVBoxLayout(preview_container)
         preview_container_layout.setContentsMargins(0, 0, 0, 0)
 
-        self.map_preview_label = QLabel(preview_container)
+        self.map_preview_label = MapPreviewWidget(preview_container)
         self.map_preview_label.setAlignment(Qt.AlignCenter)
         self.map_preview_label.setMinimumSize(0, 0)
         # A pixmap changes QLabel.sizeHint().  Ignore that hint so a preview
@@ -2990,9 +2993,11 @@ class SinglePlayerWindow(QWidget):
         preview_pixmap = self._get_map_preview(section_name)
         if preview_pixmap:
             self._current_preview_pixmap = preview_pixmap
-            self._rescale_current_preview()
+            self.map_preview_label.set_preview(
+                preview_pixmap, getattr(self, '_preview_info_cache', {}).get(section_name))
         else:
             self._current_preview_pixmap = None
+            self.map_preview_label.set_preview(QPixmap())
             self.map_preview_label.setPixmap(QPixmap())
             pending = section_name in self._preview_pending
             self.map_preview_label.setText(
@@ -3117,25 +3122,37 @@ class SinglePlayerWindow(QWidget):
             return None
         self._preview_pending.add(section_name)
         context, lock = self._preview_data_context, self._preview_data_lock
-
         def load():
             with lock:
+                map_data, map_ext = context._read_map_data(section_name)
+                if not map_data:
+                    readers = context._get_mix_maps()
+                    image = get_map_preview_with_positions(readers, section_name, as_image=True)
+                    return (image, None) if image is not None else None
+                info = parse_map_data(map_data)
+                if info.get('preview_size'):
+                    try:
+                        image, info = render_map_thumbnail(
+                            map_data, map_ext, section_name, info['preview_size'],
+                            context.realpath, context._get_maprender_url())
+                        return image, info
+                    except Exception:
+                        logging.exception('[SinglePlayerWindow] 渲染地图小预览失败: %s', section_name)
+                # Maps without Preview.Size retain the old embedded preview as fallback.
                 readers = context._get_mix_maps()
-                if not readers:
-                    return None
-                image = get_map_preview_with_positions(readers, section_name, as_image=True)
-                if image is None:
-                    image = context._render_full_map(section_name, as_image=True)
-                    if image is not None:
-                        image = image.scaled(400, 300, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-                return image
+                image = get_map_preview_with_positions(readers, section_name, as_image=True) if readers else None
+                return (image, info) if image is not None else None
 
-        def finished(image, error):
+        def finished(result, error):
             self._preview_pending.discard(section_name)
+            image, info = result if result is not None else (None, None)
             if image is not None and not image.isNull():
                 while len(self._preview_cache) >= self._preview_cache_maxlen:
                     self._preview_cache.popitem(last=False)
                 self._preview_cache[section_name] = QPixmap.fromImage(image)
+                if not hasattr(self, '_preview_info_cache'):
+                    self._preview_info_cache = {}
+                self._preview_info_cache[section_name] = info
             else:
                 if not hasattr(self, '_preview_failures'):
                     self._preview_failures = set()
@@ -3147,7 +3164,8 @@ class SinglePlayerWindow(QWidget):
                     pixmap = self._preview_cache.get(section_name)
                     if pixmap is not None:
                         self._current_preview_pixmap = pixmap
-                        self._rescale_current_preview()
+                        self.map_preview_label.set_preview(
+                            pixmap, getattr(self, '_preview_info_cache', {}).get(section_name))
                     else:
                         self.map_preview_label.setText('暂无预览\n' + selected.get('name', ''))
         BackgroundAssets(self, load, finished, name='WAWSinglePlayerPreview')
