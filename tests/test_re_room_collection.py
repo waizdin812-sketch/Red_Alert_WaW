@@ -35,7 +35,7 @@ def pump(app, predicate, seconds=10):
 class CollectionWindow(QtWidgets.QWidget):
     # Run the real room methods without loading maps, graphics or launching a game.
     for _name in (
-            '_on_local_re_bundle_ready', '_re_collection_is_current',
+            '_on_local_re_bundle_ready', '_re_collection_is_current', '_archive_re_player_bundle',
             '_note_re_mismatch', '_on_re_collection_deadline',
             '_request_available_re_evidence', '_announce_completed_re_evidence',
             '_on_re_evidence_ready', '_on_re_evidence_requested',
@@ -225,3 +225,21 @@ def test_stale_room_callback_cannot_request_or_open_analysis(tmp_path, app):
     assert 'dialog' not in case
     assert host._re_evidence_received['old']['bundles']  # Local evidence is preserved.
     host.close()
+
+
+def test_four_player_normal_finish_archives_all_players(tmp_path, app, room):
+    host, peers, server, clients = room
+    begin(host, peers, 'recorded-normal')
+    for window in [host] + peers:
+        case = window._re_evidence_pending['recorded-normal']
+        case['capture_enabled'] = True
+        case['player_names'] = {w._my_player_id: '玩家' for w in [host] + peers}
+        window._on_local_re_bundle_ready('recorded-normal', *bundle(
+            tmp_path, window._my_player_id, 'recorded-normal', status='stopped'))
+    output = tmp_path / 'doc' / 're-records' / 'recorded-normal'
+    pump(app, lambda: output.exists() and len(list(output.glob('玩家_*/manifest.json'))) == 4)
+    assert len(host._re_evidence_received['recorded-normal']['bundles']) == 4
+    assert 'dialog' not in host._re_evidence_pending['recorded-normal']
+    for path in output.glob('玩家_*'):
+        assert (path / 'payload.bin').is_file()
+        assert (path / 'events.jsonl').is_file()

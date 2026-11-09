@@ -2757,7 +2757,9 @@ class MultiPlayerWindow(QWidget):
         bottom_row.addWidget(self._btn_start_game)
 
         self._re_capture_check = QCheckBox('记录 RE')
-        self._re_capture_check.setToolTip('本机记录 RE：256 MiB 有界滚动保留近期详细过程、较长摘要与开局信息；容量满后轮换旧记录而不停采。每位玩家需分别开启；实验功能，可能影响性能。')
+        self._re_capture_check.setToolTip('房主统一开启全员 RE 记录；战后自动上传至房主 doc/re-records 下，按本局和玩家分目录保存。256 MiB 滚动采集，可能影响性能。')
+        self._re_capture_check.setVisible(False)
+        self._re_capture_check.toggled.connect(self._on_options_changed)
         bottom_row.addWidget(self._re_capture_check)
 
         right_layout.addLayout(bottom_row)
@@ -3073,7 +3075,7 @@ class MultiPlayerWindow(QWidget):
         self._begin_cpu_benchmark_session()
         self._is_host = True
         self._is_in_room = True
-        self._my_player_id = f'host_{self.player_name}'
+        self._my_player_id = 'host_' + uuid.uuid4().hex
         self._current_room_maxplayers = 8  # 创建房间时默认8，地图选择后更新
         self._ai_slot_configs = []  # 初始化AI槽位配置（兼容旧广播格式）
         self._my_ready = True  # 房主默认准备
@@ -3157,6 +3159,7 @@ class MultiPlayerWindow(QWidget):
         self._room_title_label.setText(f"房间: {room_name} (房主)")
         self._room_password_input.setReadOnly(True)
         self._btn_ready.setVisible(False)  # 房主不需要准备按钮
+        self._re_capture_check.setVisible(True)
         self._btn_start_game.setVisible(True)
         self._btn_start_game.setEnabled(False)
 
@@ -3306,6 +3309,7 @@ class MultiPlayerWindow(QWidget):
         room_name = room_info.get('room_name', '未知房间')
         self._room_title_label.setText(f"房间: {room_name}")
         self._btn_ready.setVisible(True)
+        self._re_capture_check.setVisible(False)
         self._btn_start_game.setVisible(False)  # 客户端没有开始按钮
 
         # 客户端的地图/选项区域设为只读
@@ -3547,6 +3551,7 @@ class MultiPlayerWindow(QWidget):
     def _collect_room_settings(self):
         """收集当前房间的游戏设置"""
         settings = {
+            're_capture_enabled': self._re_capture_check.isChecked(),
             'mode_id': self._room_mode_combo.currentData(),
             'player_filter': self._room_player_filter.currentData(),
             'map_row': self._room_map_list.currentRow(),
@@ -3691,11 +3696,25 @@ class MultiPlayerWindow(QWidget):
         if not self._re_collection_is_current(case):
             return
         if self._is_host:
+            self._archive_re_player_bundle(match_id, metadata['client_id'], bundle_path)
             self._note_re_mismatch(match_id, metadata)
             self._request_available_re_evidence(match_id)
             self._merge_received_re_evidence(match_id)
         else:
             self._announce_completed_re_evidence(match_id)
+
+    def _archive_re_player_bundle(self, match_id, player_id, bundle_path):
+        case = self._re_evidence_pending[match_id]
+        player_name = case.get('player_names', {}).get(player_id, player_id)
+        root = os.path.join(self.realpath, 'doc', 're-records')
+        def archive():
+            try:
+                from launcher_lib.utils.re_records import archive_player_record
+                output = archive_player_record(root, match_id, player_name, player_id, bundle_path)
+                logging.info('[MP][RE_ARCHIVED] player=%s path=%s', player_id, output)
+            except Exception:
+                logging.exception('[MP][RE_ARCHIVE_FAILED] match=%s player=%s', match_id, player_id)
+        threading.Thread(target=archive, name='REArchive', daemon=True).start()
 
     def _re_collection_is_current(self, case):
         connection = self._room_server if self._is_host else self._room_client
@@ -3720,7 +3739,7 @@ class MultiPlayerWindow(QWidget):
 
     def _request_available_re_evidence(self, match_id):
         case = self._re_evidence_pending[match_id]
-        if not case.get('mismatch_observed') or not self._re_collection_is_current(case):
+        if not (case.get('capture_enabled') or case.get('mismatch_observed')) or not self._re_collection_is_current(case):
             return
         bundles = self._re_evidence_received.get(match_id, {}).get('bundles', {})
         for player_id in case['ready']:
@@ -3787,6 +3806,7 @@ class MultiPlayerWindow(QWidget):
             match_id, {'bundles': {}, 'metadata': {}})
         evidence['bundles'][player_id] = bundle_path
         evidence['metadata'][player_id] = metadata
+        self._archive_re_player_bundle(match_id, player_id, bundle_path)
         case['requested'].discard(player_id)
         self._note_re_mismatch(match_id, metadata)
         self._add_chat_system_msg('RE 记录已收到：%d/%d 名玩家' %
@@ -3878,6 +3898,7 @@ class MultiPlayerWindow(QWidget):
             logging.info(f'[MultiPlayerWindow] 收到房间设置同步: mode_id={settings.get("mode_id")}')
             self._logged_room_settings = settings_signature
         self._room_settings = settings
+        self._re_capture_check.setChecked(bool(settings.get('re_capture_enabled', False)))
         # 更新本地 UI（只读模式下仅显示）
         self._apply_received_settings(settings)
 
@@ -3962,6 +3983,7 @@ class MultiPlayerWindow(QWidget):
             self._btn_ready.setEnabled(True)
             self._refresh_player_grid()
             return
+        self._match_re_capture_enabled = bool((map_directives or {}).get('re_capture_enabled', False))
         self._add_chat_system_msg("游戏即将开始！")
         self._room_game_status = 'gaming'
         self._set_game_ui_locked(True)
@@ -6105,7 +6127,9 @@ class MultiPlayerWindow(QWidget):
         self._pending_game_players = {
             pid for pid in spawn_contents if pid != self._my_player_id
         }
+        self._match_re_capture_enabled = self._re_capture_check.isChecked()
         map_directives = {
+            're_capture_enabled': self._match_re_capture_enabled,
             'map_section': map_entry.get('section', ''),
             'auto_repair': bool(self._option_checks.get('自动维修建筑') and self._option_checks['自动维修建筑'].isChecked()),
             'mode_ini_file': self.battle_modes.get(self._room_mode_combo.currentData(), {}).get('ini_file', ''),
@@ -6424,6 +6448,8 @@ class MultiPlayerWindow(QWidget):
                     'local_player_id': self._my_player_id,
                     'connection': connection,
                     'participants': len(self._room_players),
+                    'capture_enabled': bool(getattr(self, '_match_re_capture_enabled', False)),
+                    'player_names': {pid: info.get('name', pid) for pid, info in self._room_players.items()},
                     'ready': {}, 'requested': set(),
                     'mismatch_observed': False,
                     'collection_closed': False,
@@ -6433,8 +6459,7 @@ class MultiPlayerWindow(QWidget):
             # Syringe's parser expects the historical cmd.exe command-line
             # form. Direct shell=False invocation silently skips its logger
             # and does not enter the debugger on this build.
-            capture_check = getattr(self, '_re_capture_check', None)
-            if capture_check is not None and capture_check.isChecked():
+            if getattr(self, '_match_re_capture_enabled', False):
                 from tools.re_capture_launch import CaptureLaunch
                 session = CaptureLaunch(self.realpath, game_id, self._my_player_id,
                                         len(self._room_players),
@@ -7379,6 +7404,7 @@ class MultiPlayerWindow(QWidget):
 
     def _set_room_controls_readonly(self, readonly):
         """设置房间内控件为只读（客户端模式）"""
+        self._re_capture_check.setEnabled(self._is_host and not readonly)
         self._room_mode_combo.setEnabled(not readonly)
         self._room_player_filter.setEnabled(not readonly)
         self._room_map_list.setEnabled(not readonly)
