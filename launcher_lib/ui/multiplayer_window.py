@@ -3090,7 +3090,7 @@ class MultiPlayerWindow(QWidget):
                 'ip': self._my_n2n_ip or '127.0.0.1',
             'ready': True,
             'cpu_score': self._cpu_score,
-                'config': {'country': '随机', 'color': '随机', 'team': '无', 'position': '随机'},
+                'config': {'country': '随机', 'color': '随机', 'team': 'A', 'position': '随机'},
             }
         }
         # 初始化槽位分配：房主占据第0行
@@ -3348,7 +3348,7 @@ class MultiPlayerWindow(QWidget):
             'ip': player_info['ip'],
             'ready': False,
             'cpu_score': player_info.get('cpu_score', 0),
-            'config': {'country': '随机', 'color': '随机', 'team': '无', 'position': '随机'},
+            'config': {'country': '随机', 'color': '随机', 'team': 'A', 'position': '随机'},
         }
         # 找第一个真正空的槽位（None 且 slot_combo 为"无"）分配给新玩家
         # 注意：None 同时代表"空行"和"AI行"，必须额外检查 slot_combo 排除 AI 行
@@ -5820,7 +5820,7 @@ class MultiPlayerWindow(QWidget):
                 'position': row_widgets['position'].currentText(),
                 'is_spectator': bool(self._option_checks.get('观察者') and self._option_checks['观察者'].isChecked()),
             }
-        return {'country': '随机', 'color': '随机', 'team': '无', 'position': '随机',
+        return {'country': '随机', 'color': '随机', 'team': 'A', 'position': '随机',
                 'is_spectator': bool(self._option_checks.get('观察者') and self._option_checks['观察者'].isChecked())}
 
     def _on_toggle_ready(self):
@@ -7314,6 +7314,18 @@ class MultiPlayerWindow(QWidget):
                         else:
                             logging.warning('[MultiPlayerWindow] Cannot kick player %s: room server unavailable', player_id)
                         return
+                break
+        if changed_combo is not None and changed_combo.currentText() != '无':
+            for row_index, row_widgets in enumerate(self._slot_rows):
+                if row_widgets.get('slot_combo') is not changed_combo:
+                    continue
+                previous = next((cfg for cfg in self._ai_slot_configs
+                                 if cfg and cfg.get('row_index') == row_index), None)
+                if previous is None or previous.get('slot', '无') == '无':
+                    team_combo = row_widgets['team']
+                    blocked = team_combo.blockSignals(True)
+                    team_combo.setCurrentText('D')
+                    team_combo.blockSignals(blocked)
                 break
         self._ai_slot_configs = self._collect_ai_slot_configs()
         self._refresh_player_grid()

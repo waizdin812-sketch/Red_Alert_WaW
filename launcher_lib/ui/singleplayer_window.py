@@ -1390,7 +1390,7 @@ class SinglePlayerWindow(QWidget):
             self.player_country_combo.setCurrentIndex(1)
         if len(self.color_list) > 0:
             self.player_color_combo.setCurrentIndex(1)
-        self.player_team_combo.setCurrentIndex(0)
+        self.player_team_combo.setCurrentText('A')
         self.player_position_combo.setCurrentIndex(0)
 
         # 3. 滑动条
@@ -2005,6 +2005,7 @@ class SinglePlayerWindow(QWidget):
         self.player_team_combo = SoundComboBox()
         self.player_team_combo.set_sound_func(self._play_sound)
         self.player_team_combo.addItems(self.TEAMS)
+        self.player_team_combo.setCurrentText('A')
         self.player_team_combo.setStyleSheet(self._combo_style)
         self.participant_grid.addWidget(self.player_team_combo, 1, 4)
         try:
@@ -2637,6 +2638,8 @@ class SinglePlayerWindow(QWidget):
             try:
                 text = w['slot'].currentText()
                 disabled = (text == '无')
+                if not disabled and not w['team'].isEnabled():
+                    w['team'].setCurrentText('D')
                 for key in ('country', 'color', 'team', 'position'):
                     try:
                         w[key].setEnabled(not disabled)
