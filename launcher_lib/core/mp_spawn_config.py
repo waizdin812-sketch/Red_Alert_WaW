@@ -262,7 +262,7 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
             f'Credits={settings.get("credits", 10000)}',
             f'UnitCount={settings.get("unit_count", 0)}',
             f'GameSpeed={settings.get("game_speed", 2)}', 'Bases=Yes', 'FogOfWar=No',
-            'SidebarHack=Yes', 'ReconnectTimeout=1400',
+            'SidebarHack=Yes', 'ReconnectTimeout=2800',
             f'Superweapons={settings.get("superweapons", "False")}',
             'AINamesByDifficulty=Yes', 'Observer.ShowAIOnSidebar=Yes',
             'SpecialHouseIsAlly=No', 'DefeatedBecomesObserver=Yes',

@@ -84,9 +84,15 @@ def test_character_decodes_in_worker_and_caches_displayed_pixmaps(app, monkeypat
     assert threads[0] != app.thread()
     assert window.kbn_total_frames == 3
     assert window._pixmap_cache[1:] == [None, None]
+    window._kbn_clock = SimpleNamespace(isValid=lambda: True, elapsed=lambda: 160)
     window.change_kbn_image()
+    assert window._pixmap_cache[0] is None
     assert not window._pixmap_cache[1].isNull()
     assert window._pixmap_cache[2] is None
+    window._kbn_clock = SimpleNamespace(isValid=lambda: True, elapsed=lambda: 320)
+    window.change_kbn_image()
+    assert window._pixmap_cache[1] is None
+    assert not window._pixmap_cache[2].isNull()
     window.close()
 
 
@@ -208,3 +214,21 @@ def test_lobby_cleanup_without_completed_room(app, monkeypatch, build_steps):
     window._cleanup_room()
     window._cleanup_room()
     window.close()
+
+
+def test_character_hiding_stops_playback_and_showing_restarts(app, monkeypatch):
+    monkeypatch.setattr(kbn, 'get_rgba_frame',
+                        lambda path: [np.zeros((4, 6, 4), dtype=np.uint8)])
+    window = Character()
+    window.show()
+    done = []
+    window._request_kbn_animation(['heros', 'idle', 'tany'], done.append)
+    wait_until(lambda: bool(done))
+    assert window.kbn_timer.isActive()
+    window.kbn_label.hide()
+    assert not window.kbn_timer.isActive()
+    window.kbn_label.show()
+    assert window.kbn_timer.isActive()
+    window.close()
+
+

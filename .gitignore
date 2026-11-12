@@ -74,3 +74,6 @@ version.txt
 
 # Launcher spec includes required native benchmark binaries.
 !/WAWlauncher.spec
+
+# Bundled transparent Seedance character animation.
+!/image/kbn_seedance/

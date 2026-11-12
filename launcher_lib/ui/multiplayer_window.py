@@ -6750,7 +6750,7 @@ class MultiPlayerWindow(QWidget):
                 lines.append('Bases=Yes')
                 lines.append('FogOfWar=No')
                 lines.append('SidebarHack=Yes')
-                lines.append('ReconnectTimeout=1400')
+                lines.append('ReconnectTimeout=2800')
                 lines.append(f'Superweapons={superweapons}')
                 lines.append('AINamesByDifficulty=Yes')
                 lines.append('Observer.ShowAIOnSidebar=Yes')

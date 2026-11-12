@@ -1,0 +1,11 @@
+{
+  "source": "seedance_8077931.mp4",
+  "source_sha256": "33145d728c8f4c21ec563585809a2f785159d449834502b2d359ad7cbb32ab35",
+  "fps": 24,
+  "frames": 241,
+  "matting_model": "ZhengPeng7/BiRefNet",
+  "processing": "Offline per-frame alpha, soft-alpha remap (a-0.02)/0.96, white-edge decontamination using background 252. RGB and alpha synchronized. No inference required at runtime.",
+  "note": "Fine hair edges and temporal consistency require visual acceptance on Windows.",
+  "rgb.mp4_sha256": "3b18567b0baa9d4e41b0ee75ff126e8c707f7ac571b1dbf09e09e6067ab45527",
+  "mask.mp4_sha256": "68334a0ead2548b32b6007df70a05481cfa34190841012c35e71d0a55ee65a4a"
+}

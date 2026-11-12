@@ -21,7 +21,9 @@ from PyQt5.QtCore import Qt, QUrl
 
 from launcher_lib.ui.dialog import BubbleWidget
 from launcher_lib.ui.kanbanniang_style import HeroCard
-from launcher_lib.core.helpers import get_shp_image, get_rgba_frame
+from launcher_lib.core.helpers import get_shp_image
+from launcher_lib.core.kbn_media import (load_rgba_frames as get_rgba_frame, media_fps,
+                                         animation_frame)
 from launcher_lib.core.config import KBN_TIPS_INTERVAL_MS
 from launcher_lib.core.background_assets import BackgroundAssets
 from launcher_lib.styles.style import (
@@ -49,8 +51,19 @@ def _decode_kbn_animation(path, avatar_loader=None):
         images.append(QtGui.QImage(
             frame.data, width, height, frame.strides[0],
             QtGui.QImage.Format_RGBA8888).copy())
-    return frames, images, avatar_loader() if avatar_loader else None
+    return frames[:1], images, avatar_loader() if avatar_loader else None, media_fps(path)
 
+
+
+class _KbnPlaybackVisibility(QtCore.QObject):
+    def eventFilter(self, watched, event):
+        owner = self.parent()
+        if event.type() == QtCore.QEvent.Hide:
+            owner.kbn_timer.stop()
+        elif (event.type() == QtCore.QEvent.Show
+              and getattr(owner, 'kbn_total_frames', 0) and owner.kbn_show):
+            owner._start_kbn_playback()
+        return False
 
 
 class KanbanniangMixin:
@@ -66,6 +79,8 @@ class KanbanniangMixin:
         if cache is None:
             cache = self._kbn_animation_cache = {}
         kbn_type, animation, hero = selection
+        # Production assets always come from the cloud cache populated by the
+        # JSON-described downloader. The bundled Seedance files are test-only.
         path = os.path.join(self.paths.kbn_base_dir, kbn_type, hero, animation)
         hero_info = (self.allheros_info or {}).get(hero)
         # Snapshot readers; the worker does not mutate the window's dictionaries.
@@ -84,17 +99,20 @@ class KanbanniangMixin:
                 if callback:
                     callback(False)
                 return
+            cache.clear()  # Only the selected animation remains resident.
             cache[selection] = result
-            frames, images, avatar = result
-            self.kbn_image_paths.setdefault(kbn_type, {}).setdefault(hero, {})[animation] = frames
+            frames, images, avatar, fps = result
+            self.kbn_image_paths = {kbn_type: {hero: {animation: frames}}}
             self.kbn_avatar_image_paths.setdefault(kbn_type, {})[hero] = avatar
             self.kbn_selected = list(selection)
             self.kbn_hero_name, self.kbn_hero_index = hero, animation
             self.kbn_path = frames[0]
             self.kbn_total_frames = len(images)
             self.current_kbn_index = 0
+            self._kbn_last_pixmap_index = 0
             self._kbn_qimage_cache = images
-            # Convert only displayed frames on the GUI thread, once per frame.
+            self._kbn_fps = fps
+            # Only the currently displayed pixmap is retained on the GUI thread.
             self._pixmap_cache = [None] * len(images)
             self._pixmap_cache[0] = QtGui.QPixmap.fromImage(images[0])
             pixmap = self._pixmap_cache[0]
@@ -104,12 +122,15 @@ class KanbanniangMixin:
             self.kbn_label.setPixmap(pixmap)
             self.kbn_label.setGeometry(int(self.kbnx), int(self.kbny),
                                        int(self.kbn_width), int(self.kbn_height))
+            if not hasattr(self, '_kbn_visibility_filter'):
+                self._kbn_visibility_filter = _KbnPlaybackVisibility(self)
+                self.kbn_label.installEventFilter(self._kbn_visibility_filter)
             self._kbn_ready = True
             for name in ('pushButton_60', 'pushButton_61', 'pushButton_62'):
                 getattr(self.ui, name).setDisabled(False)
             if self.kbn_show:
                 self.kbn_label.show()
-                self.kbn_timer.start(160)
+                self._start_kbn_playback()
             else:
                 self.kbn_label.hide()
                 self.kbn_timer.stop()
@@ -123,6 +144,14 @@ class KanbanniangMixin:
             BackgroundAssets(self, lambda: _decode_kbn_animation(path, avatar_loader),
                              finished, name='WAWCharacterDecode')
 
+
+    def _start_kbn_playback(self):
+        self._kbn_clock = QtCore.QElapsedTimer()
+        self._kbn_clock.start()
+        fps = getattr(self, '_kbn_fps', 6.25)
+        # Poll at <=30 FPS; elapsed time skips overdue frames instead of slowing down.
+        self.kbn_timer.setTimerType(Qt.PreciseTimer)
+        self.kbn_timer.start(max(34, int(1000 / fps)))
 
     def _kanbanniang_mouse_move(self, event):
         self.kanbanniang_function(event)
@@ -159,14 +188,21 @@ class KanbanniangMixin:
             return
 
         # 切换索引
-        self.current_kbn_index += 1
-        self.current_kbn_index %= total
+        clock = getattr(self, '_kbn_clock', None)
+        if clock is not None and clock.isValid():
+            self.current_kbn_index = animation_frame(clock.elapsed(), self._kbn_fps, total)
+        else:
+            self.current_kbn_index = (self.current_kbn_index + 1) % total
+        previous = getattr(self, '_kbn_last_pixmap_index', 0)
+        if previous != self.current_kbn_index and previous < len(cache):
+            cache[previous] = None
+        self._kbn_last_pixmap_index = self.current_kbn_index
 
         # 再次防御：索引不应越过缓存长度（缓存可能略小于 total，极少出现但要兜底）
         if self.current_kbn_index >= len(cache):
             self.current_kbn_index = 0
 
-        # 直接从缓存取 QPixmap，无需每帧重新创建
+        # Retain one display pixmap; the QImage sequence owns the frame cache.
         pixmap = cache[self.current_kbn_index]
         if pixmap is None:
             pixmap = QtGui.QPixmap.fromImage(self._kbn_qimage_cache[self.current_kbn_index])
@@ -2243,7 +2279,7 @@ class KanbanniangMixin:
                 new_text = '关闭看板娘'
                 self.kbn_show = 1
                 self.kbn_label.show()
-                self.kbn_timer.start(160)  # 恢复动画定时器
+                self._start_kbn_playback()  # 恢复动画定时器
                 logging.info('开启看板娘')
             else:
                 new_text = '开启看板娘'
@@ -2804,6 +2840,7 @@ class KanbanniangMixin:
 
         # 读取所有类型的看板娘
         self.kbn_types = ['heros']
+        self.kbn_json = None
         self.kbn_image_paths = {'heros': {}}
         self.kbn_avatar_image_paths = {'heros': {}}
 
