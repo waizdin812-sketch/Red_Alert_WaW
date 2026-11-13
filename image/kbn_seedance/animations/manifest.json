@@ -1,0 +1,66 @@
+{
+  "format": "RGB + grayscale mask MP4; each individual clip is named <character>/<animation>_rgb.mp4 and <character>/<animation>_mask.mp4",
+  "resolution": "834x1112",
+  "fps": 24,
+  "source": "Original Seedance frames, no frame replacement or geometric normalization",
+  "mask": "Derived frame-by-frame from RGB white background",
+  "characters": {
+    "谭雅": {
+      "animations": [
+        "idle_breath",
+        "happy",
+        "angry",
+        "sad",
+        "talk",
+        "dual_pistols",
+        "salute",
+        "victory_fist"
+      ],
+      "rgb_pack": "谭雅/谭雅_animation_pack_rgb.mp4",
+      "mask_pack": "谭雅/谭雅_animation_pack_mask.mp4",
+      "actions": [
+        "dual_pistols",
+        "salute",
+        "victory_fist"
+      ]
+    },
+    "尤里": {
+      "animations": [
+        "idle_breath",
+        "happy",
+        "angry",
+        "sad",
+        "talk",
+        "observe",
+        "psychic_hand",
+        "staff_tap"
+      ],
+      "rgb_pack": "尤里/尤里_animation_pack_rgb.mp4",
+      "mask_pack": "尤里/尤里_animation_pack_mask.mp4",
+      "actions": [
+        "observe",
+        "psychic_hand",
+        "staff_tap"
+      ]
+    },
+    "柳德米拉": {
+      "animations": [
+        "idle_breath",
+        "happy",
+        "angry",
+        "sad",
+        "talk",
+        "aim",
+        "cap_adjust",
+        "tactical_scan"
+      ],
+      "rgb_pack": "柳德米拉/柳德米拉_animation_pack_rgb.mp4",
+      "mask_pack": "柳德米拉/柳德米拉_animation_pack_mask.mp4",
+      "actions": [
+        "aim",
+        "cap_adjust",
+        "tactical_scan"
+      ]
+    }
+  }
+}

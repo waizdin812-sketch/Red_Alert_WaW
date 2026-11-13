@@ -1,0 +1,8 @@
+file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/idle_breath_rgb.mp4'
+file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/happy_rgb.mp4'
+file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/angry_rgb.mp4'
+file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/sad_rgb.mp4'
+file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/talk_rgb.mp4'
+file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/observe_rgb.mp4'
+file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/psychic_hand_rgb.mp4'
+file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/staff_tap_rgb.mp4'

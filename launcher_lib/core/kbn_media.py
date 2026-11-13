@@ -4,9 +4,18 @@ import random
 from pathlib import Path
 
 
+def _video_paths(path):
+    """Resolve a character animation directory or a bundled Seedance clip base."""
+    base = Path(path)
+    if base.is_dir() and (base / 'rgb.mp4').is_file():
+        return base / 'rgb.mp4', base / 'mask.mp4'
+    return Path(str(base) + '_rgb.mp4'), Path(str(base) + '_mask.mp4')
+
+
 def media_fps(path):
     import cv2
-    cap = cv2.VideoCapture(str(Path(path) / 'rgb.mp4'))
+    rgb_path, _ = _video_paths(path)
+    cap = cv2.VideoCapture(str(rgb_path))
     try:
         fps = cap.get(cv2.CAP_PROP_FPS)
         return fps if math.isfinite(fps) and 0 < fps <= 240 else 6.25
@@ -33,8 +42,9 @@ def load_rgba_frames(path, budget_bytes=96 * 1024 * 1024):
     """Resize before caching; preserve frame count/timing and soft alpha."""
     import cv2
     import numpy as np
-    rgb = cv2.VideoCapture(str(Path(path) / 'rgb.mp4'))
-    mask = cv2.VideoCapture(str(Path(path) / 'mask.mp4'))
+    rgb_path, mask_path = _video_paths(path)
+    rgb = cv2.VideoCapture(str(rgb_path))
+    mask = cv2.VideoCapture(str(mask_path))
     try:
         if not rgb.isOpened() or not mask.isOpened():
             raise ValueError('角色彩色或透明度视频无法打开')

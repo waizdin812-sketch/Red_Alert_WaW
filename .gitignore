@@ -77,3 +77,5 @@ version.txt
 
 # Bundled transparent Seedance character animation.
 !/image/kbn_seedance/
+!/image/kbn_seedance/animations/
+!/image/kbn_seedance/animations/**

@@ -11,6 +11,8 @@ import datetime
 import logging
 import traceback
 import threading
+import sys
+from pathlib import Path
 
 from PyQt5 import QtCore, QtWidgets, QtGui
 try:
@@ -79,9 +81,15 @@ class KanbanniangMixin:
         if cache is None:
             cache = self._kbn_animation_cache = {}
         kbn_type, animation, hero = selection
-        # Production assets always come from the cloud cache populated by the
-        # JSON-described downloader. The bundled Seedance files are test-only.
-        path = os.path.join(self.paths.kbn_base_dir, kbn_type, hero, animation)
+        # Bundled Seedance animation clips take precedence for the three
+        # hand-authored characters; legacy/cloud styles retain their old path.
+        app_root = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[2]))
+        seedance_root = app_root / 'image' / 'kbn_seedance' / 'animations'
+        seedance_path = os.path.join(seedance_root, hero, animation)
+        if hero in ('谭雅', '尤里', '柳德米拉') and os.path.isfile(seedance_path + '_rgb.mp4'):
+            path = seedance_path
+        else:
+            path = os.path.join(self.paths.kbn_base_dir, kbn_type, hero, animation)
         hero_info = (self.allheros_info or {}).get(hero)
         # Snapshot readers; the worker does not mutate the window's dictionaries.
         readers = self.mix95, self.mix_cameo, self.mix_cameomd
@@ -146,15 +154,40 @@ class KanbanniangMixin:
 
     @staticmethod
     def _restrict_kbn_json(data):
-        """Keep only Tanya's default animation until more styles are released."""
+        """Add all bundled Seedance characters and their available animations."""
         if not isinstance(data, dict):
             return data
-        hero = data.get('heros', {}).get('tany', {})
-        key = 'AgAABTUe7oR5ZJUQ7WRMdJYF6pDkc3BO'
-        entry = hero.get(key)
-        if entry is None and hero:
-            key, entry = next(iter(hero.items()))
-        return {'heros': {'tany': {key: entry}}} if entry is not None else {'heros': {}}
+        result = dict(data)
+        heroes = dict(result.get('heros') or {})
+        manifest_path = os.path.join('.', 'image', 'kbn_seedance', 'animations', 'manifest.json')
+        try:
+            with open(manifest_path, 'r', encoding='utf-8') as manifest_file:
+                manifest = json.load(manifest_file)
+            label_by_animation = {'idle_breath': '待机呼吸', 'happy': '开心', 'laugh': '大笑',
+                                  'shy': '害羞', 'angry': '生气', 'sad': '难过', 'talk': '说话',
+                                  'salute': '敬礼', 'dual_pistols': '双枪射击', 'victory_fist': '胜利挥拳',
+                                  'psychic_hand': '精神控制', 'observe': '观察', 'staff_tap': '法杖点地',
+                                  'aim': '瞄准', 'cap_adjust': '整理军帽', 'tactical_scan': '战术观察'}
+            for hero in manifest.get('characters', {}):
+                animations = {}
+                hero_dir = os.path.join(os.path.dirname(manifest_path), hero)
+                available = [name[:-8] for name in os.listdir(hero_dir)
+                             if name.endswith('_rgb.mp4') and not name.endswith('_animation_pack_rgb.mp4')]
+                preferred_order = ('idle_breath', 'happy', 'laugh', 'shy', 'angry', 'sad', 'talk')
+                available.sort(key=lambda key: (preferred_order.index(key) if key in preferred_order else 99, key))
+                for key in available:
+                    if os.path.isfile(os.path.join(hero_dir, key + '_mask.mp4')):
+                        animations[key] = {'locked': False, 'trigger': 'idle' if key == 'idle_breath' else None,
+                                           'display_name': label_by_animation.get(key, key)}
+                if animations:
+                    cloud_animations = heroes.get(hero, {})
+                    animations.update({key: value for key, value in cloud_animations.items()
+                                       if key not in animations})
+                    heroes[hero] = animations
+        except (OSError, ValueError, TypeError) as error:
+            log_warning('[Kanbanniang] Seedance 动画清单加载失败: %s' % error)
+        result['heros'] = heroes
+        return result
 
 
     def _start_kbn_playback(self):
@@ -2229,7 +2262,13 @@ class KanbanniangMixin:
                     card = HeroCard(kbn_type, hero_name)
 
                     # 将英文ID替换为中文名显示
-                    if (self.allheros_info and hero_name in self.allheros_info
+                    seedance_names = {key: info.get('display_name', key)
+                                      for key, info in hero_lock_info.items()}
+                    seedance_hero_names = {'谭雅': '谭雅 · Seedance', '尤里': '尤里 · Seedance',
+                                           '柳德米拉': '柳德米拉 · Seedance'}
+                    if hero_name in seedance_hero_names:
+                        card.name_label.setText(seedance_hero_names[hero_name])
+                    elif (self.allheros_info and hero_name in self.allheros_info
                             and self.allheros_info[hero_name].get('name')):
                         card.name_label.setText(self.allheros_info[hero_name]['name'])
 
@@ -2271,9 +2310,9 @@ class KanbanniangMixin:
 
                         if not is_unlocked:
                             lock_text = self._get_lock_desc(lock_info)
-                            card.addAnimation(animation_key, f"动画{animate_num}", locked=True, lock_text=lock_text)
+                            card.addAnimation(animation_key, seedance_names.get(animation_key, f"动画{animate_num}"), locked=True, lock_text=lock_text)
                         else:
-                            card.addAnimation(animation_key, f"动画{animate_num}", locked=False)
+                            card.addAnimation(animation_key, seedance_names.get(animation_key, f"动画{animate_num}"), locked=False)
 
                         animate_num += 1
 
@@ -2503,7 +2542,7 @@ class KanbanniangMixin:
                             try:
                                 import json as _json
                                 with open(local_path, 'r', encoding='utf-8') as f:
-                                    self.kbn_json = _json.load(f)
+                                    self.kbn_json = self._restrict_kbn_json(_json.load(f))
                                 log_info('[kanbanniang_mixin.py] _download_kbn_json: 从本地缓存加载 kbn_json')
                             except Exception as _e:
                                 log_warning(f'[kanbanniang_mixin.py] _download_kbn_json: 加载本地缓存失败: {_e}')
@@ -2516,7 +2555,7 @@ class KanbanniangMixin:
                 try:
                     import json as _json
                     new_kbn_json = _json.loads(data.decode('utf-8'))
-                    self.kbn_json = new_kbn_json
+                    self.kbn_json = self._restrict_kbn_json(new_kbn_json)
                     log_info(f'[kanbanniang_mixin.py] _download_kbn_json: kbn_json 已热更新，本次启动即生效')
                 except Exception as parse_e:
                     log_warning(f'[kanbanniang_mixin.py] _download_kbn_json: 解析远程JSON失败，保留本地缓存版本。原因: {parse_e}')
@@ -2527,7 +2566,7 @@ class KanbanniangMixin:
                     try:
                         import json as _json
                         with open(local_path, 'r', encoding='utf-8') as f:
-                            self.kbn_json = _json.load(f)
+                            self.kbn_json = self._restrict_kbn_json(_json.load(f))
                         log_info('[kanbanniang_mixin.py] _download_kbn_json: 网络失败，已从本地缓存加载 kbn_json')
                     except Exception as _e:
                         log_warning(f'[kanbanniang_mixin.py] _download_kbn_json: 加载本地缓存也失败: {_e}')
@@ -2835,7 +2874,13 @@ class KanbanniangMixin:
             for hero_name in self.kbn_json[kbn_type]:
                 hero_lock_info = self.kbn_json[kbn_type][hero_name]
                 card = HeroCard(kbn_type, hero_name)
-                if (self.allheros_info and hero_name in self.allheros_info
+                seedance_names = {key: info.get('display_name', key)
+                                  for key, info in hero_lock_info.items()}
+                seedance_hero_names = {'谭雅': '谭雅 · Seedance', '尤里': '尤里 · Seedance',
+                                       '柳德米拉': '柳德米拉 · Seedance'}
+                if hero_name in seedance_hero_names:
+                    card.name_label.setText(seedance_hero_names[hero_name])
+                elif (self.allheros_info and hero_name in self.allheros_info
                         and self.allheros_info[hero_name].get('name')):
                     card.name_label.setText(self.allheros_info[hero_name]['name'])
                 # 头像：若缓存中没有，先从 mix 加载
@@ -2869,9 +2914,9 @@ class KanbanniangMixin:
                     is_unlocked = self._is_animation_unlocked(kbn_type, hero_name, animation_key, lock_info)
                     if not is_unlocked:
                         lock_text = self._get_lock_desc(lock_info)
-                        card.addAnimation(animation_key, f"动画{animate_num}", locked=True, lock_text=lock_text)
+                        card.addAnimation(animation_key, seedance_names.get(animation_key, f"动画{animate_num}"), locked=True, lock_text=lock_text)
                     else:
-                        card.addAnimation(animation_key, f"动画{animate_num}", locked=False)
+                        card.addAnimation(animation_key, seedance_names.get(animation_key, f"动画{animate_num}"), locked=False)
                     animate_num += 1
                 card.animationClicked.connect(self.kanbanniang_style_select)
                 card.animationDoubleClicked.connect(self.kanbanniang_style_window.animationDoubleClicked.emit)
@@ -2907,7 +2952,7 @@ class KanbanniangMixin:
         if os.path.exists(self.kbn_json_path):
             log_info('[kanbanniang_mixin.py] KanbanniangMixin._init_kanbanniang: 读取看板娘JSON配置')
             with open(self.kbn_json_path, 'r', encoding='utf-8') as f:
-                self.kbn_json = json.load(f)
+                self.kbn_json = self._restrict_kbn_json(json.load(f))
             log_info(f'[kanbanniang_mixin.py] KanbanniangMixin._init_kanbanniang: 已加载{len(self.kbn_json)}个看板娘类型')
             # 后台异步清理 kbn_unlocked 中的废弃条目，不阻塞主线程
             _kbn_json_snapshot = self.kbn_json

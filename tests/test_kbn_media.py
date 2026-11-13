@@ -35,6 +35,16 @@ def test_mismatched_videos_rejected(tmp_path):
         load_rgba_frames(tmp_path)
 
 
+def test_seedance_clip_base_resolves_rgb_and_mask_suffixes(tmp_path):
+    base = tmp_path / 'idle_breath'
+    make_clip(tmp_path / 'idle_breath_rgb.mp4', 80, count=24)
+    make_clip(tmp_path / 'idle_breath_mask.mp4', 255, count=24)
+    frames = load_rgba_frames(base, budget_bytes=100_000)
+    assert len(frames) == 24
+    assert frames[0][:, :, 3].min() > 245
+    assert media_fps(base) == pytest.approx(24)
+
+
 
 
 def test_weighted_animation_key_uses_only_eligible_entries():
