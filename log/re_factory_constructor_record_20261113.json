@@ -1,0 +1,18 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "passed": true,
+  "record": [
+    1,
+    456,
+    6,
+    536903680,
+    0,
+    0,
+    536875008,
+    0
+  ],
+  "limitations": [
+    "Synthetic epilogue execution only; constructor body not executed.",
+    "Constructor event is an observed return, not proof registry insertion succeeded."
+  ]
+}

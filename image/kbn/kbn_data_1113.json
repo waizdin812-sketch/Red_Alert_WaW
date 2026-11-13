@@ -1,0 +1,250 @@
+{
+  "heros": {
+    "tany": {
+      "idle_breath": {
+        "display_name": "待机呼吸",
+        "locked": false,
+        "trigger": "idle",
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/idle_breath_rgb.mp4",
+        "rgb_sha256": "4647669283c4b45c0786259d16cb5a3a5dc12f583b0f6131979aa08e9cf4d9a1",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/idle_breath_mask.mp4",
+        "mask_sha256": "4bb411b2eebf3f118f85248fa01cf49e05cc4213a0e1598a01b878848e6cd64b"
+      },
+      "angry": {
+        "display_name": "生气",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/angry_rgb.mp4",
+        "rgb_sha256": "2b0f38e5408b308e7d744bf831a8021ab2ea6f381d4f935bc7fae4b7d4ace8c3",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/angry_mask.mp4",
+        "mask_sha256": "54c1cb1c7cf7b916640ff872bb328c3e888cfdeacb09ea27e800f2e0a750a9e2"
+      },
+      "dual_pistols": {
+        "display_name": "双枪射击",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/dual_pistols_rgb.mp4",
+        "rgb_sha256": "0bf467dfd22d119a7c627e60ffc79bd76307d9eb6e0f0e40e0408c0537671750",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/dual_pistols_mask.mp4",
+        "mask_sha256": "5bb556943552509d4840d39dadfe36e324be832ef7c5d97727bf0df5dbf59809"
+      },
+      "happy": {
+        "display_name": "开心",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/happy_rgb.mp4",
+        "rgb_sha256": "994da9d427840ee11e124856cd7955b7b30fb7517ff84e42079960229fcca406",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/happy_mask.mp4",
+        "mask_sha256": "1eb56455635b71535be138f6ee652e2bdca06de76f9857c78b39be74e72c2903"
+      },
+      "sad": {
+        "display_name": "难过",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/sad_rgb.mp4",
+        "rgb_sha256": "2e09e3599181be56fe795c79add205493c173a65c360d25d3d9d71058a0f5d64",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/sad_mask.mp4",
+        "mask_sha256": "67476b3eb9ff1c3e453e37c86da36d587bc2603ad706995f218fac0be0866b76"
+      },
+      "salute": {
+        "display_name": "敬礼",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/salute_rgb.mp4",
+        "rgb_sha256": "e75aa17b259b874ad4a3c99f4acbf9618c6b3717815cbf26faa423e293bd2053",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/salute_mask.mp4",
+        "mask_sha256": "581fc1c9dd10f6e7865d334480c2e46e2f62ad2e265d918a0b99457285a1558f"
+      },
+      "talk": {
+        "display_name": "说话",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/talk_rgb.mp4",
+        "rgb_sha256": "034b27dcf0e22f0836f300d7bf4ad6b8a8b5f82b600ac63eeb1276671b9bd5af",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/talk_mask.mp4",
+        "mask_sha256": "63a5d485125fe28c17bf0f73542c9eb018a2f2b83eb097804450af0e14e62d85"
+      },
+      "victory_fist": {
+        "display_name": "胜利挥拳",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/victory_fist_rgb.mp4",
+        "rgb_sha256": "3471471445cb3199873e6d29bd6db322c93eb54b8fcf34c546aac0a8328edde5",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/victory_fist_mask.mp4",
+        "mask_sha256": "8af86e7f50449e25f445e43e2caa35d8fd2adfb05f09310842a084dc030de0b7"
+      }
+    },
+    "ldml": {
+      "idle_breath": {
+        "display_name": "待机呼吸",
+        "locked": false,
+        "trigger": "idle",
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/idle_breath_rgb.mp4",
+        "rgb_sha256": "726de75cf33be2cdd323c3b2de62b97daa0f427bb8664da72ff11880ac44fd66",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/idle_breath_mask.mp4",
+        "mask_sha256": "a99b06222e8595c41b944978a9ec30eae0453ead7755be18c1747472b9812a3b"
+      },
+      "aim": {
+        "display_name": "瞄准",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/aim_rgb.mp4",
+        "rgb_sha256": "be684e73629b46b401f106d5b2b8b9f8f7453ca40c4993e53873b40b53a9eef5",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/aim_mask.mp4",
+        "mask_sha256": "624409f88695d8d4f2aa50ccc5a69cc76037cdfd4d0813ead069037e37468c08"
+      },
+      "angry": {
+        "display_name": "生气",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/angry_rgb.mp4",
+        "rgb_sha256": "440edfe670a1c585934dc0e9a92e821b81a05f548860381cb8c5733ed505acb3",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/angry_mask.mp4",
+        "mask_sha256": "57b339e2e7a0a7cb94c2222a29a14babca9e6d2b5c445cb980f58ae30baa5ca0"
+      },
+      "cap_adjust": {
+        "display_name": "整理军帽",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/cap_adjust_rgb.mp4",
+        "rgb_sha256": "30a5fb7a56ca4185638dc03d4dca05528a093df84610f72753b4bd8182e40be9",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/cap_adjust_mask.mp4",
+        "mask_sha256": "24a8dc744d962503a756c2506692b58f7d592f77526f28255f88102699778268"
+      },
+      "happy": {
+        "display_name": "开心",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/happy_rgb.mp4",
+        "rgb_sha256": "59e9d5199af8befb42925c79e047f7e8a344b06e5754c5c6fc73692117ab8e79",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/happy_mask.mp4",
+        "mask_sha256": "a27864933aaca9bce1311a9745df84ec44656d577a07f16ab3571c8818156be4"
+      },
+      "sad": {
+        "display_name": "难过",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/sad_rgb.mp4",
+        "rgb_sha256": "9c28fa29f969694b5ed0a9bf407759396c9357c0356dee3c44ba74d6a712db46",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/sad_mask.mp4",
+        "mask_sha256": "30cead382bd5c8e345b8143a6f121889e95a40833e42b39a9fc234aa4601ab37"
+      },
+      "tactical_scan": {
+        "display_name": "战术观察",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/tactical_scan_rgb.mp4",
+        "rgb_sha256": "0e26d802fb322619e621524a8d202f74a98327d1a16b20645a279346a84979fb",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/tactical_scan_mask.mp4",
+        "mask_sha256": "206727ea1e65484b557d93b7c0cc0edb80551cd64d0b88c5a1794a8a565fe908"
+      },
+      "talk": {
+        "display_name": "说话",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/talk_rgb.mp4",
+        "rgb_sha256": "38686b37d2436851f156825a89178ca03f952918ce4355b167bdbe6c5b206e40",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/talk_mask.mp4",
+        "mask_sha256": "18f61b01ab7ea572b85dc4dcb19e5942aa76db7cbd7d6715353207a8d611efb9"
+      }
+    },
+    "yuripr": {
+      "idle_breath": {
+        "display_name": "待机呼吸",
+        "locked": false,
+        "trigger": "idle",
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/idle_breath_rgb.mp4",
+        "rgb_sha256": "648f183de08eded41cd223a5b3c06089b15733470d8dd7842264e1ecee1e3a5b",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/idle_breath_mask.mp4",
+        "mask_sha256": "2b8d016b3c9afd2ec1b47eeacde7a57fe1d19edf066dfafe910d35e0263278d9"
+      },
+      "angry": {
+        "display_name": "生气",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/angry_rgb.mp4",
+        "rgb_sha256": "32dec609397b002febed0fb2912fa8975630b7120f55571f60f5aadca2055707",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/angry_mask.mp4",
+        "mask_sha256": "94eec6c8f06688dae347dc75ace3f4655a8e4dfba5d423c18322644b33cc6309"
+      },
+      "happy": {
+        "display_name": "开心",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/happy_rgb.mp4",
+        "rgb_sha256": "ca83a966476b9ec2f4211c69dd0c85ea8e62b7e0285a490a2316f4aa1e50d0e2",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/happy_mask.mp4",
+        "mask_sha256": "1ce1cd3824ad1f05fad3154853f56c46c4b06360e9a825aa1865a27e88fa0393"
+      },
+      "observe": {
+        "display_name": "观察",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/observe_rgb.mp4",
+        "rgb_sha256": "0f42097b6bea135d89fb600f387903d525f079da2a0486fcdce08c0ccd6fe5a7",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/observe_mask.mp4",
+        "mask_sha256": "5f7b8ffd50b90ac40db099a0e045271ece8850eb7481c007e3f68b2b2e4c671c"
+      },
+      "psychic_hand": {
+        "display_name": "精神控制",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/psychic_hand_rgb.mp4",
+        "rgb_sha256": "6e3b68a2c292e0f1542d4ad85892bd528dae71d23951cc6241985a5d49b4eb10",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/psychic_hand_mask.mp4",
+        "mask_sha256": "41338d912bdcb04d8e6a4fb1d3326d9c1a24560ac8f473626ff6b994dce943ad"
+      },
+      "sad": {
+        "display_name": "难过",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/sad_rgb.mp4",
+        "rgb_sha256": "4a913b1a25b8859610d592a6d80f99803fa95f3738f4933f243b8fadf7564c05",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/sad_mask.mp4",
+        "mask_sha256": "2cf7522344cc35f9e63c8075c6924bbd08cf5bc619a33926b61d5952bb358df1"
+      },
+      "staff_tap": {
+        "display_name": "法杖点地",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/staff_tap_rgb.mp4",
+        "rgb_sha256": "f88e6bd8af352d41665ba04cb622a5052674aadd7cfa8643085348d76fbbe275",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/staff_tap_mask.mp4",
+        "mask_sha256": "9d37aadef2ad2409005817feb3d5a047885fab1364f32b9319a79d5f6bc77c41"
+      },
+      "talk": {
+        "display_name": "说话",
+        "locked": false,
+        "trigger": null,
+        "weight": 1,
+        "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/talk_rgb.mp4",
+        "rgb_sha256": "7bc07d144c88840f09845b3fb946ebda5106cdf73905f0ecca041975ef4ef702",
+        "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/yuripr/talk_mask.mp4",
+        "mask_sha256": "bf8916429a88960c72690d2a87640bbce7b682582635a18fcae25d256392346c"
+      }
+    }
+  }
+}

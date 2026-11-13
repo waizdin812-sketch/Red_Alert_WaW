@@ -1,0 +1,13 @@
+{
+  "directory": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\log\\factory_game_startup_1yxcrxm_",
+  "candidate_sha256": "b220342bef455046629a8e6d5cbcce66190e7a4d1ac3eaa1f29cd6f015ba0fed",
+  "status": "failed",
+  "samples": [],
+  "limitations": [
+    "One-player local startup test, not multiplayer RE reproduction.",
+    "Read-only process sampling; no forced SYNC or fixture events.",
+    "No disk dump is expected unless the game naturally enters SYNC."
+  ],
+  "error": "Owned game process did not appear",
+  "production_sha256_after": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba"
+}

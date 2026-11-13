@@ -1,8 +1,0 @@
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/谭雅/idle_breath_mask.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/谭雅/happy_mask.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/谭雅/angry_mask.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/谭雅/sad_mask.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/谭雅/talk_mask.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/谭雅/dual_pistols_mask.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/谭雅/salute_mask.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/谭雅/victory_fist_mask.mp4'

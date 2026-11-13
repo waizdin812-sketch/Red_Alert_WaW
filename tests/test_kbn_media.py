@@ -12,14 +12,14 @@ def make_clip(path, value, fps=24, count=24):
 
 
 def test_decode_preserves_alpha_and_limits_memory(tmp_path):
-    make_clip(tmp_path / 'rgb.mp4', 80)
-    make_clip(tmp_path / 'mask.mp4', 255)
-    frames = load_rgba_frames(tmp_path, budget_bytes=100_000)
+    make_clip(tmp_path / 'idle_breath_rgb.mp4', 80)
+    make_clip(tmp_path / 'idle_breath_mask.mp4', 255)
+    frames = load_rgba_frames(tmp_path / 'idle_breath', budget_bytes=100_000)
     assert len(frames) == 24
     assert sum(f.nbytes for f in frames) <= 100_000
     assert frames[0].shape[2] == 4
     assert frames[0][:, :, 3].min() > 245
-    assert media_fps(tmp_path) == pytest.approx(24)
+    assert media_fps(tmp_path / 'idle_breath') == pytest.approx(24)
 
 
 def test_animation_uses_time_and_wraps_without_slow_motion():
@@ -29,10 +29,10 @@ def test_animation_uses_time_and_wraps_without_slow_motion():
 
 
 def test_mismatched_videos_rejected(tmp_path):
-    make_clip(tmp_path / 'rgb.mp4', 80, count=24)
-    make_clip(tmp_path / 'mask.mp4', 255, count=12)
+    make_clip(tmp_path / 'idle_breath_rgb.mp4', 80, count=24)
+    make_clip(tmp_path / 'idle_breath_mask.mp4', 255, count=12)
     with pytest.raises(ValueError):
-        load_rgba_frames(tmp_path)
+        load_rgba_frames(tmp_path / 'idle_breath')
 
 
 def test_seedance_clip_base_resolves_rgb_and_mask_suffixes(tmp_path):

@@ -1,0 +1,166 @@
+{
+  "schema": "re-factory-object-write-review-v1",
+  "target": {
+    "path": "gamemd.exe",
+    "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+    "image_base": "0x400000"
+  },
+  "method": {
+    "candidate_source": "log/re_factory_object_write_candidates_fullscan_20261113.json",
+    "candidate_count": 673,
+    "analysis_provider": "REA-Clean 6.5.0 with Ghidra 12.1.4",
+    "fresh_function_dossier": "log/gamemd_rea_factory_binding_20261113.json",
+    "focused_headless_probe": {
+      "script": "tools/ghidra/FactoryLifecycleProbe.java",
+      "analysis_log": "log/ghidra_factory_lifecycle_probe_20261113.log",
+      "script_log": "log/ghidra_factory_lifecycle_probe_20261113_r3_script.log",
+      "full_auto_analysis_seconds": 233,
+      "target_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba"
+    },
+    "limits": [
+      "The Capstone linear sweep is an over-approximation and does not establish instruction ownership or reachability.",
+      "A displacement of +0x58 is not unique to FactoryClass.",
+      "Unresolved indirect calls and runtime-installed code changes are outside the static call graph.",
+      "This review does not prove that every Factory.Object write has been found."
+    ]
+  },
+  "reviewed_sites": [
+    {
+      "va": "0x4c98fd",
+      "instruction": "mov dword ptr [esi + 0x58], ebx",
+      "classification": "confirmed_factory_constructor_null_initialization",
+      "confidence": "high",
+      "context": "Factory constructor FUN_004c98b0 initializes the Object field to null.",
+      "null_guard_before_write": null,
+      "evidence": [
+        "log/re_incident_constructor_paths_20261111.json",
+        "log/re_factory_object_write_candidates_fullscan_20261113.json"
+      ]
+    },
+    {
+      "va": "0x4c9da4",
+      "instruction": "mov dword ptr [esi + 0x58], eax",
+      "classification": "confirmed_factory_object_binding",
+      "confidence": "high",
+      "function": {
+        "entry": "0x4c9c70",
+        "end_inclusive": "0x4c9e04",
+        "name": "FUN_004c9c70",
+        "callers": ["0x450343", "0xb9eeb0"]
+      },
+      "context": "A product vtable call at 0x4c9d9c returns the candidate object in EAX. The function stores it in Factory+0x58, then checks for null before object type and +0x21c reads. A null result is returned as false.",
+      "null_guard_after_write_before_object_dereference": true,
+      "evidence": [
+        "log/gamemd_rea_factory_binding_20261113.json",
+        "docs/RE/1108/analysis/factory_ghidra.txt",
+        "log/re_factory_object_write_candidates_fullscan_20261113.json"
+      ],
+      "unresolved": [
+        "Six call instructions in this function have unresolved indirect destinations in the Ghidra call inventory."
+      ]
+    },
+    {
+      "va": "0x4c9e21",
+      "instruction": "mov dword ptr [esi + 0x58], eax",
+      "classification": "confirmed_factory_object_write_reachability_unknown",
+      "confidence": "high_instruction_semantics_low_reachability",
+      "function_candidate": {
+        "entry": "0x4c9e10",
+        "observed_bytes": "83ec0c568bf1e8d50100008b44241433c98946588d562c8b801c020000894e6089466ca184eda80089028b442408894e38"
+      },
+      "context": "The routine copies an object argument from [esp+0x14] into Factory+0x58 and immediately reads [eax+0x21c] without a null check. It then updates Factory+0x60, +0x6c, +0x38, +0x24, +0x5d, and +0x70.",
+      "null_guard_after_write_before_object_dereference": false,
+      "first_operation": "Calls FUN_004c9ff0 to release or clear the previous Factory.Object before replacing it.",
+      "reachability": {
+        "ghidra_forced_function": "FUN_004c9e10, body 0x4c9e10-0x4c9e5c",
+        "static_incoming_references": [],
+        "direct_relative_call_references_found_by_read_only_scan": 0,
+        "raw_absolute_pointer_occurrences_found": 0,
+        "interpretation": "Ghidra disassembly and function creation confirm a well-formed code body, but no static caller or vtable registration is present. Runtime reachability remains unknown; do not treat this as an active lifecycle path yet."
+      },
+      "evidence": [
+        "log/ghidra_factory_lifecycle_probe_20261113_r3_script.log",
+        "log/re_factory_object_write_candidates_fullscan_20261113.json"
+      ]
+    },
+    {
+      "va": "0x4ca0ff",
+      "instruction": "mov dword ptr [esi + 0x58], edi",
+      "classification": "confirmed_factory_object_release_then_clear",
+      "confidence": "high_instruction_context_medium_caller_semantics",
+      "function": {
+        "entry": "0x4c9ff0",
+        "body_ranges": [["0x4c9ff0", "0x4ca008"], ["0x4ca115", "0x4ca11c"]]
+      },
+      "context": "The routine reads Factory+0x58; if non-null it calls the object's vtable method at +0x20 with argument 1. Whether the pointer was null or non-null, the observed branch reaches 0x4ca0ff and clears Factory+0x58.",
+      "null_guard_before_object_virtual_call": true,
+      "evidence": [
+        "docs/RE/1108/analysis/factory_ghidra.txt",
+        "log/re_factory_object_write_candidates_fullscan_20261113.json"
+      ]
+    },
+    {
+      "va": "0x4ca1ba",
+      "instruction": "mov dword ptr [ecx + 0x58], edx",
+      "classification": "confirmed_factory_object_clear_on_state_0x36",
+      "confidence": "high",
+      "context": "FUN_004ca1a0 clears Factory+0x58 only when the field is non-null and Factory state +0x24 equals 0x36, then resets state and queue-related fields.",
+      "null_guard_before_clear": true,
+      "evidence": [
+        "docs/RE/1108/analysis/factory_ghidra.txt",
+        "log/re_factory_completion_20261111.json",
+        "log/re_factory_object_write_candidates_fullscan_20261113.json"
+      ]
+    },
+    {
+      "va": "0x4ca58b",
+      "instruction": "mov dword ptr [ecx + 0x58], 0",
+      "classification": "confirmed_conditional_factory_object_unlink",
+      "confidence": "high_instruction_context_medium_caller_semantics",
+      "function_candidate": {
+        "entry": "0x4ca580",
+        "return": "ret 8"
+      },
+      "context": "The routine compares its first stack argument with the current Factory+0x58 value and clears +0x58 only when they match.",
+      "vtable_reference": {
+        "table_address": "0x7e88d0",
+        "entry_address": "0x7e88f8",
+        "slot_offset": "0x28"
+      },
+      "evidence": [
+        "log/ghidra_factory_lifecycle_probe_20261113_r3_script.log",
+        "log/re_factory_object_write_candidates_fullscan_20261113.json"
+      ]
+    }
+  ],
+  "factory_vtable_methods": [
+    {
+      "entry": "0x4ca430",
+      "function_body": ["0x4ca430", "0x4ca572"],
+      "vtable_address": "0x7e88d0",
+      "vtable_entry": "0x7e8904",
+      "slot_offset": "0x34",
+      "role": "Factory CRC diagnostic output; this is the method whose null-object dereference reaches 0x4ca458.",
+      "null_guard_for_object_field": false,
+      "evidence": ["log/ghidra_factory_lifecycle_probe_20261113_r3_script.log"]
+    },
+    {
+      "entry": "0x4ca580",
+      "function_body": ["0x4ca580", "0x4ca594"],
+      "vtable_address": "0x7e88d0",
+      "vtable_entry": "0x7e88f8",
+      "slot_offset": "0x28",
+      "role": "Conditional Factory.Object unlink when the supplied object matches the current pointer.",
+      "evidence": ["log/ghidra_factory_lifecycle_probe_20261113_r3_script.log"]
+    }
+  ],
+  "unclassified_candidates": [
+    "All remaining +0x58 writes from the 673-entry linear-sweep list.",
+    "Writes through aliases, computed pointers, helpers, vtable callbacks, or runtime code not represented as direct [base+0x58] operands."
+  ],
+  "next_required_evidence": [
+    "Determine whether 0x4c9e10 is reached through runtime-created callback state, or is an unreferenced/dead function in this executable.",
+    "Identify dynamic callers of vtable slots +0x28 and +0x34 at runtime; static data references establish table membership, not every dispatch site.",
+    "Search field writes through aliases and helper calls, then compare the resulting coverage with runtime traces before designing player capture hooks."
+  ]
+}

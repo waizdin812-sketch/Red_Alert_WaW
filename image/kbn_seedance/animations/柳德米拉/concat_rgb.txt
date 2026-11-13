@@ -1,8 +1,0 @@
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/柳德米拉/idle_breath_rgb.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/柳德米拉/happy_rgb.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/柳德米拉/angry_rgb.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/柳德米拉/sad_rgb.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/柳德米拉/talk_rgb.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/柳德米拉/aim_rgb.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/柳德米拉/cap_adjust_rgb.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/柳德米拉/tactical_scan_rgb.mp4'

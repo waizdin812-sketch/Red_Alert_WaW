@@ -1,0 +1,39 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "cases": [
+    {
+      "local_crc": 0,
+      "remote_crc": 0,
+      "target": "0x64c6f8",
+      "recorded": false,
+      "passed": true
+    },
+    {
+      "local_crc": 305419896,
+      "remote_crc": 305419896,
+      "target": "0x64c6f8",
+      "recorded": false,
+      "passed": true
+    },
+    {
+      "local_crc": 0,
+      "remote_crc": 1,
+      "target": "0x64cc61",
+      "recorded": true,
+      "passed": true
+    },
+    {
+      "local_crc": 4294967295,
+      "remote_crc": 0,
+      "target": "0x64cc61",
+      "recorded": true,
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Synthetic comparator state; no actual network CRC divergence generated.",
+    "No PE integration, dump call, event history or first-mismatch latch.",
+    "Kind7 is a distinct CRC schema; existing Factory decoder must reject it until extended.",
+    "Event frame copied; sender/type/delay and source-frame reconstruction not yet recorded."
+  ]
+}

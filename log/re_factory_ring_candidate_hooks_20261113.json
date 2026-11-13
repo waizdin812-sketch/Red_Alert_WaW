@@ -1,0 +1,123 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "candidate_sha256": "b220342bef455046629a8e6d5cbcce66190e7a4d1ac3eaa1f29cd6f015ba0fed",
+  "cases": [
+    {
+      "name": "restart",
+      "site": "0x4ca5a0",
+      "object": 0,
+      "queue": 0,
+      "flags": 514,
+      "continuation_equivalent": true
+    },
+    {
+      "name": "restart",
+      "site": "0x4ca5a0",
+      "object": 305397760,
+      "queue": 7,
+      "flags": 1539,
+      "continuation_equivalent": true
+    },
+    {
+      "name": "restart",
+      "site": "0x4ca5a0",
+      "object": 0,
+      "queue": 512,
+      "flags": 582,
+      "continuation_equivalent": true
+    },
+    {
+      "name": "abandon",
+      "site": "0x4c9ff0",
+      "object": 0,
+      "queue": 0,
+      "flags": 514,
+      "continuation_equivalent": true
+    },
+    {
+      "name": "abandon",
+      "site": "0x4c9ff0",
+      "object": 305397760,
+      "queue": 7,
+      "flags": 1539,
+      "continuation_equivalent": true
+    },
+    {
+      "name": "abandon",
+      "site": "0x4c9ff0",
+      "object": 0,
+      "queue": 512,
+      "flags": 582,
+      "continuation_equivalent": true
+    },
+    {
+      "name": "complete",
+      "site": "0x4ca1a0",
+      "object": 0,
+      "queue": 0,
+      "flags": 514,
+      "continuation_equivalent": true
+    },
+    {
+      "name": "complete",
+      "site": "0x4ca1a0",
+      "object": 305397760,
+      "queue": 7,
+      "flags": 1539,
+      "continuation_equivalent": true
+    },
+    {
+      "name": "complete",
+      "site": "0x4ca1a0",
+      "object": 0,
+      "queue": 512,
+      "flags": 582,
+      "continuation_equivalent": true
+    },
+    {
+      "name": "destruct",
+      "site": "0x4ca770",
+      "object": 0,
+      "queue": 0,
+      "flags": 514,
+      "continuation_equivalent": true
+    },
+    {
+      "name": "destruct",
+      "site": "0x4ca770",
+      "object": 305397760,
+      "queue": 7,
+      "flags": 1539,
+      "continuation_equivalent": true
+    },
+    {
+      "name": "destruct",
+      "site": "0x4ca770",
+      "object": 0,
+      "queue": 512,
+      "flags": 582,
+      "continuation_equivalent": true
+    },
+    {
+      "name": "restart-exit",
+      "raw_eax": 0,
+      "return_equivalent": true
+    },
+    {
+      "name": "restart-exit",
+      "raw_eax": 3,
+      "return_equivalent": true
+    },
+    {
+      "name": "restart-exit",
+      "raw_eax": 4294967295,
+      "return_equivalent": true
+    }
+  ],
+  "limitations": [
+    "Candidate mapped from PE when supplied; otherwise synthetic placement. No Windows loader execution.",
+    "Comparison stops after displaced prologue, not full function execution; uninitialized stack locals excluded.",
+    "Valid Factory pointer required; no lifecycle ID or nested/reentrant support.",
+    "No disk flush, event history, NP2-loaded-memory compatibility or multiplayer verification."
+  ]
+}

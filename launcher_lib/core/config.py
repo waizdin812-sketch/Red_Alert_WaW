@@ -433,8 +433,8 @@ class PathConfig:
         # ============================================================
         # image 图片资源（./image/）
         # ============================================================
-        self.kbn_json = './image/kbn/kbn_data_0411.json'        # 看板娘 JSON 配置（本地缓存）
-        self.kbn_json_url = 'https://gitee.com/ccworld/waw_assets/releases/download/v1.33-kbn-json/kbn_data_0411.json'  # 看板娘 JSON 远程地址
+        self.kbn_json = './image/kbn/kbn_data_1113.json'        # 看板娘 JSON 配置（本地缓存）
+        self.kbn_json_url = 'https://gitee.com/ccworld/waw_assets/releases/download/v1.33-kbn-json/kbn_data_1113.json'
         self.kbn_base_dir = './image/kbn/'                      # 看板娘图片根目录
         self.kbn_tips_url = 'https://gitee.com/ccworld/wawsucai/releases/download/xiaotieshi/kanbanniang.txt'  # 看板娘小贴士文字远程地址
         self.kbn_tips_image_base_url = 'https://gitee.com/ccworld/wawsucai/releases/download/xiaotieshi/'  # 看板娘小贴士图片远程前缀

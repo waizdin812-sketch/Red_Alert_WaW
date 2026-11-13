@@ -23,7 +23,6 @@ a = Analysis(
         (str(Path(SPECPATH) / 'image' / 'flag'), 'image/flag'),
         (str(Path(SPECPATH) / 'image' / 'startup_intro.mp4'), 'image'),
         (str(Path(SPECPATH) / 'image' / 'startup_intro.png'), 'image'),
-        (str(Path(SPECPATH) / 'image' / 'kbn_seedance'), 'image/kbn_seedance'),
         (str(Path(SPECPATH) / 'src' / 'startup_credits.txt'), 'src'),
         (str(Path(SPECPATH) / 'tools' / 're_flight_probe.js'), 'tools'),
         (str(Path(SPECPATH) / 'tools' / 're_production_probe.js'), 'tools'),

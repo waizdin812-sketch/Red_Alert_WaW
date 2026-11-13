@@ -1,0 +1,93 @@
+{
+  "cases": [
+    {
+      "mode": "success",
+      "bytes_written": 768,
+      "calls": [
+        "get_error",
+        "create",
+        "write",
+        "flush",
+        "close",
+        "set_error"
+      ],
+      "passed": true
+    },
+    {
+      "mode": "partial",
+      "bytes_written": 768,
+      "calls": [
+        "get_error",
+        "create",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "flush",
+        "close",
+        "set_error"
+      ],
+      "passed": true
+    },
+    {
+      "mode": "create_failure",
+      "bytes_written": 0,
+      "calls": [
+        "get_error",
+        "create",
+        "set_error"
+      ],
+      "passed": true
+    },
+    {
+      "mode": "write_failure",
+      "bytes_written": 0,
+      "calls": [
+        "get_error",
+        "create",
+        "write",
+        "close",
+        "set_error"
+      ],
+      "passed": true
+    },
+    {
+      "mode": "zero_write",
+      "bytes_written": 0,
+      "calls": [
+        "get_error",
+        "create",
+        "write",
+        "close",
+        "set_error"
+      ],
+      "passed": true
+    },
+    {
+      "mode": "flush_failure",
+      "bytes_written": 768,
+      "calls": [
+        "get_error",
+        "create",
+        "write",
+        "flush",
+        "close",
+        "set_error"
+      ],
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Windows APIs stubbed; not actual filesystem or loader validation.",
+    "Fixed CREATE_NEW filename captures only when no file exists; deployment naming unresolved.",
+    "No result status or error reporting yet; partial files possible on failure.",
+    "Not integrated into SYNC or PE candidate."
+  ]
+}

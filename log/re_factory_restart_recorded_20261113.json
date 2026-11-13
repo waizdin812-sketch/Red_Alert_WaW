@@ -1,0 +1,85 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "candidate_sha256": "b220342bef455046629a8e6d5cbcce66190e7a4d1ac3eaa1f29cd6f015ba0fed",
+  "cases": [
+    {
+      "queue_before": 1,
+      "queue_after": 0,
+      "object_after": 0,
+      "return_value": 3,
+      "end": "0x2003f000",
+      "stubs": [
+        "type lookup stub",
+        "house preparation stub",
+        "type lookup stub",
+        "GetOwners mask stub; real FindFactory with House.Buildings.Count=0",
+        "GetOwners mask stub; real FindFactory with House.Buildings.Count=0",
+        "logger stub"
+      ],
+      "ring_records": [
+        [
+          1,
+          0,
+          1,
+          536875008,
+          0,
+          1,
+          537128960,
+          0
+        ],
+        [
+          2,
+          0,
+          5,
+          536875008,
+          0,
+          0,
+          537128960,
+          3
+        ]
+      ]
+    },
+    {
+      "queue_before": 2,
+      "queue_after": 1,
+      "object_after": 0,
+      "return_value": 3,
+      "end": "0x2003f000",
+      "stubs": [
+        "type lookup stub",
+        "house preparation stub",
+        "type lookup stub",
+        "GetOwners mask stub; real FindFactory with House.Buildings.Count=0",
+        "GetOwners mask stub; real FindFactory with House.Buildings.Count=0",
+        "logger stub"
+      ],
+      "ring_records": [
+        [
+          1,
+          0,
+          1,
+          536875008,
+          0,
+          2,
+          537128960,
+          0
+        ],
+        [
+          2,
+          0,
+          5,
+          536875008,
+          0,
+          1,
+          537128960,
+          3
+        ]
+      ]
+    }
+  ],
+  "limitations": [
+    "Synthetic objects and empty House building list; not a game reproduction.",
+    "House preparation, type lookup, GetOwners, and logger stubbed; real FindFactory, queue removal and rejection return chain executed.",
+    "Factory registry, event queue, and multiplayer not executed; no NP2 causality established."
+  ]
+}

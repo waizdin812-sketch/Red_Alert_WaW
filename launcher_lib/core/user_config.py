@@ -24,7 +24,8 @@ _DEFAULTS = {
 
     # ---- kbn.lst ----
     'kbn_type': 'heros',                   # 看板娘类型
-    'kbn_animation': 'AgAABTUe7oR5ZJUQ7WRMdJYF6pDkc3BO',  # 看板娘动画key
+    'kbn_animation': 'idle_breath',         # 看板娘动画key
+    'kbn_catalog_version': 1113,
     'kbn_hero': 'tany',                    # 看板娘英雄名
     'kbn_show': 1,                         # 看板娘显示状态 0/1
     'tips_show': 1,                        # 小贴士显示状态 0/1
@@ -164,7 +165,13 @@ class UserConfig:
         """
         log_info('[user_config.py] UserConfig.load: 开始加载用户配置')
         if os.path.exists(self._json_path):
-            return self._load_from_json()
+            result = self._load_from_json()
+            if self._data.get('kbn_catalog_version') != 1113:
+                self.set_kbn_selected('heros', 'idle_breath', 'tany')
+                self.set('kbn_unlocked', {})
+                self.set('kbn_catalog_version', 1113)
+                self.save_if_dirty()
+            return result
         else:
             self._migrate_from_lst()
             self.save()  # 迁移后立即保存 JSON
@@ -193,6 +200,7 @@ class UserConfig:
         try:
             with open(self._json_path, 'r', encoding='utf-8') as f:
                 loaded = json.load(f)
+            loaded.setdefault('kbn_catalog_version', 0)
             # 合并：已有的默认值 + 文件中的值（文件优先）
             for key in _DEFAULTS:
                 if key in loaded:
@@ -222,7 +230,7 @@ class UserConfig:
         self._migrate_base_lst(p.base_lst)
 
         # ---- kbn.lst ----
-        self._migrate_kbn_lst(p.kbn_lst)
+        # Old character selections and unlock records are no longer imported.
 
         # ---- ui.lst ----
         self._migrate_single_value(p.ui_lst, 'ui_state', int, 0)
@@ -279,28 +287,6 @@ class UserConfig:
                 self._data['have_signed'] = lines[1]
         except Exception as e:
             logging.error(f'迁移 base.lst 失败: {e}')
-
-    def _migrate_kbn_lst(self, path):
-        """迁移 kbn.lst（看板娘配置，6行）"""
-        if not os.path.exists(path):
-            return
-        try:
-            with open(path, 'r', encoding='utf-8') as f:
-                lines = f.readlines()
-            lines = [l.strip('\n') for l in lines]
-            if len(lines) >= 6:
-                self._data['kbn_type'] = lines[0] or 'heros'
-                self._data['kbn_animation'] = lines[1] or 'AgAABTUe7oR5ZJUQ7WRMdJYF6pDkc3BO'
-                self._data['kbn_hero'] = lines[2] or 'tany'
-                self._data['kbn_show'] = int(lines[3]) if lines[3] else 1
-                self._data['tips_show'] = int(lines[4]) if lines[4] else 1
-                self._data['kbn_windowset'] = int(lines[5]) if lines[5] else 1
-            elif len(lines) >= 3:
-                self._data['kbn_type'] = lines[0] or 'heros'
-                self._data['kbn_animation'] = lines[1] or 'AgAABTUe7oR5ZJUQ7WRMdJYF6pDkc3BO'
-                self._data['kbn_hero'] = lines[2] or 'tany'
-        except Exception as e:
-            logging.error(f'迁移 kbn.lst 失败: {e}')
 
     def _migrate_single_value(self, path, key, type_fn, default):
         """迁移单值 .lst 文件"""

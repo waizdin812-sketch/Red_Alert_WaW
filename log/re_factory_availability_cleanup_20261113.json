@@ -1,0 +1,163 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "cases": [
+    {
+      "queue_before": 0,
+      "queue_after": 0,
+      "calls": [
+        {
+          "kind": "destructor_stub"
+        }
+      ]
+    },
+    {
+      "queue_before": 1,
+      "queue_after": 0,
+      "calls": [
+        {
+          "kind": "lookup_stub",
+          "args": [
+            1,
+            0,
+            1,
+            536903680
+          ]
+        },
+        {
+          "kind": "destructor_stub"
+        }
+      ]
+    },
+    {
+      "queue_before": 2,
+      "queue_after": 0,
+      "calls": [
+        {
+          "kind": "lookup_stub",
+          "args": [
+            1,
+            0,
+            1,
+            536903680
+          ]
+        },
+        {
+          "kind": "lookup_stub",
+          "args": [
+            1,
+            0,
+            1,
+            536903680
+          ]
+        },
+        {
+          "kind": "destructor_stub"
+        }
+      ]
+    },
+    {
+      "queue_before": 10,
+      "queue_after": 0,
+      "calls": [
+        {
+          "kind": "lookup_stub",
+          "args": [
+            1,
+            0,
+            1,
+            536903680
+          ]
+        },
+        {
+          "kind": "lookup_stub",
+          "args": [
+            1,
+            0,
+            1,
+            536903680
+          ]
+        },
+        {
+          "kind": "lookup_stub",
+          "args": [
+            1,
+            0,
+            1,
+            536903680
+          ]
+        },
+        {
+          "kind": "lookup_stub",
+          "args": [
+            1,
+            0,
+            1,
+            536903680
+          ]
+        },
+        {
+          "kind": "lookup_stub",
+          "args": [
+            1,
+            0,
+            1,
+            536903680
+          ]
+        },
+        {
+          "kind": "lookup_stub",
+          "args": [
+            1,
+            0,
+            1,
+            536903680
+          ]
+        },
+        {
+          "kind": "lookup_stub",
+          "args": [
+            1,
+            0,
+            1,
+            536903680
+          ]
+        },
+        {
+          "kind": "lookup_stub",
+          "args": [
+            1,
+            0,
+            1,
+            536903680
+          ]
+        },
+        {
+          "kind": "lookup_stub",
+          "args": [
+            1,
+            0,
+            1,
+            536903680
+          ]
+        },
+        {
+          "kind": "lookup_stub",
+          "args": [
+            1,
+            0,
+            1,
+            536903680
+          ]
+        },
+        {
+          "kind": "destructor_stub"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Synthetic House/Factory/type; current product starts null.",
+    "FindFactory returns zero through a stub; destructor invocation recorded but destructor not executed.",
+    "Actual queue pruning and final empty check executed; not a full game or network reproduction."
+  ]
+}

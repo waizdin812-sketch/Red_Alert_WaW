@@ -1,0 +1,456 @@
+{
+  "selftest": true,
+  "retained": 155,
+  "frame_range": [
+    55,
+    3625
+  ],
+  "ring_full": false,
+  "unknown_lifetime_records": 0,
+  "operation_counts": {
+    "constructor-exit": 35,
+    "abandon-entry": 54,
+    "complete-entry": 33,
+    "destructor-entry": 33
+  },
+  "null_product_counts": {
+    "constructor-exit": 35,
+    "abandon-entry": 54,
+    "destructor-entry": 33
+  },
+  "reused_addresses": {
+    "0x384ec80": 2,
+    "0x18f80d20": 20,
+    "0x18f80870": 2,
+    "0x18f850a0": 4
+  },
+  "lifetimes": [
+    {
+      "factory": "0x384ec80",
+      "lifetime": "0:1",
+      "first_frame": 55,
+      "last_frame": 542,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x384ec80",
+      "lifetime": "5:6",
+      "first_frame": 545,
+      "last_frame": 708,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0xecf9db0",
+      "lifetime": "10:11",
+      "first_frame": 713,
+      "last_frame": 876,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f7e0d0",
+      "lifetime": "15:16",
+      "first_frame": 881,
+      "last_frame": 936,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x384f010",
+      "lifetime": "20:21",
+      "first_frame": 937,
+      "last_frame": 992,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f7e410",
+      "lifetime": "25:26",
+      "first_frame": 993,
+      "last_frame": 1804,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0xecf9ec0",
+      "lifetime": "27:28",
+      "first_frame": 1177,
+      "last_frame": 1394,
+      "operations": {
+        "constructor-exit": 1,
+        "complete-entry": 1,
+        "destructor-entry": 1,
+        "abandon-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "31:32",
+      "first_frame": 1401,
+      "last_frame": 1618,
+      "operations": {
+        "constructor-exit": 1,
+        "complete-entry": 1,
+        "destructor-entry": 1,
+        "abandon-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "35:36",
+      "first_frame": 1625,
+      "last_frame": 1842,
+      "operations": {
+        "constructor-exit": 1,
+        "complete-entry": 1,
+        "destructor-entry": 1,
+        "abandon-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80870",
+      "lifetime": "39:40",
+      "first_frame": 1817,
+      "last_frame": 2034,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "44:45",
+      "first_frame": 1849,
+      "last_frame": 2066,
+      "operations": {
+        "constructor-exit": 1,
+        "complete-entry": 1,
+        "destructor-entry": 1,
+        "abandon-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80870",
+      "lifetime": "48:49",
+      "first_frame": 2041,
+      "last_frame": 2852,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "53:54",
+      "first_frame": 2073,
+      "last_frame": 2290,
+      "operations": {
+        "constructor-exit": 1,
+        "complete-entry": 1,
+        "destructor-entry": 1,
+        "abandon-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "57:58",
+      "first_frame": 2297,
+      "last_frame": 2514,
+      "operations": {
+        "constructor-exit": 1,
+        "complete-entry": 1,
+        "destructor-entry": 1,
+        "abandon-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "61:62",
+      "first_frame": 2521,
+      "last_frame": 2576,
+      "operations": {
+        "constructor-exit": 1,
+        "complete-entry": 1,
+        "destructor-entry": 1,
+        "abandon-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "65:66",
+      "first_frame": 2577,
+      "last_frame": 2632,
+      "operations": {
+        "constructor-exit": 1,
+        "complete-entry": 1,
+        "destructor-entry": 1,
+        "abandon-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "69:70",
+      "first_frame": 2633,
+      "last_frame": 2688,
+      "operations": {
+        "constructor-exit": 1,
+        "complete-entry": 1,
+        "destructor-entry": 1,
+        "abandon-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "76:77",
+      "first_frame": 2857,
+      "last_frame": 2912,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "81:82",
+      "first_frame": 2913,
+      "last_frame": 2968,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "86:87",
+      "first_frame": 2969,
+      "last_frame": 3024,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "91:92",
+      "first_frame": 3025,
+      "last_frame": 3080,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "96:97",
+      "first_frame": 3081,
+      "last_frame": 3136,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "101:102",
+      "first_frame": 3137,
+      "last_frame": 3192,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f850a0",
+      "lifetime": "103:104",
+      "first_frame": 3177,
+      "last_frame": 3232,
+      "operations": {
+        "constructor-exit": 1,
+        "complete-entry": 1,
+        "destructor-entry": 1,
+        "abandon-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "107:108",
+      "first_frame": 3193,
+      "last_frame": 3248,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f850a0",
+      "lifetime": "112:113",
+      "first_frame": 3233,
+      "last_frame": 3288,
+      "operations": {
+        "constructor-exit": 1,
+        "complete-entry": 1,
+        "destructor-entry": 1,
+        "abandon-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "116:117",
+      "first_frame": 3249,
+      "last_frame": 3304,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f850a0",
+      "lifetime": "121:122",
+      "first_frame": 3289,
+      "last_frame": 3452,
+      "operations": {
+        "constructor-exit": 1,
+        "complete-entry": 1,
+        "destructor-entry": 1,
+        "abandon-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "125:126",
+      "first_frame": 3305,
+      "last_frame": 3360,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "130:131",
+      "first_frame": 3361,
+      "last_frame": 3416,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "135:136",
+      "first_frame": 3417,
+      "last_frame": 3472,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f850a0",
+      "lifetime": "140:141",
+      "first_frame": 3457,
+      "last_frame": 3620,
+      "operations": {
+        "constructor-exit": 1,
+        "complete-entry": 1,
+        "destructor-entry": 1,
+        "abandon-entry": 1
+      }
+    },
+    {
+      "factory": "0x18f80d20",
+      "lifetime": "144:145",
+      "first_frame": 3473,
+      "last_frame": 3528,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 2,
+        "complete-entry": 1,
+        "destructor-entry": 1
+      }
+    },
+    {
+      "factory": "0x18eda510",
+      "lifetime": "149:150",
+      "first_frame": 3529,
+      "last_frame": 3529,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 1
+      }
+    },
+    {
+      "factory": "0x18ed9230",
+      "lifetime": "154:155",
+      "first_frame": 3625,
+      "last_frame": 3625,
+      "operations": {
+        "constructor-exit": 1
+      }
+    }
+  ],
+  "source_exe_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "limitations": [
+    "Lifetime IDs are capture-local constructor associations; missing/overwritten constructors remain unknown.",
+    "Destructor entry does not prove destruction completed; nested destructor calls retain the observed lifetime.",
+    "Entry snapshots alone do not establish return values or original RE cause.",
+    "A full ring may have overwritten history; exact overwrite count is not recorded.",
+    "Structural checks do not authenticate content or detect every data corruption.",
+    "Null products are observations, not fault diagnoses.",
+    "No event, registry or first-CRC-divergence evidence in this format.",
+    "Missing destructor entry is not proof of a leak."
+  ],
+  "capture_sha256": "89932473accf5eba9c53f0c4db99ec8a2c58e7947d778f93b5e2dcc950182208"
+}

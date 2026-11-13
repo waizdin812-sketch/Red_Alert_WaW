@@ -1,0 +1,14 @@
+{
+  "host": "C:\\Windows\\SysWOW64\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "native_x86": true,
+  "returncode": 0,
+  "output": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\log\\factory_dump_native_hl1elwuz\\WAW_FACTORY_00007BE4_00CD40FB.bin",
+  "bytes_written": 768,
+  "sha256": "f3a25aa93aa2fbba28d79260535bbd6a5eb0fc1c24a8b0f04e12b484c1dfe363",
+  "stdout": "Native x86 dump returned; PID=31716",
+  "limitations": [
+    "Native dump primitive only, with relocated test IAT; not the whole candidate EXE.",
+    "No game SYNC, NP2, multiplayer or original diagnostic crash executed.",
+    "Register/LastError preservation tested separately by CPU emulation, not this harness."
+  ]
+}

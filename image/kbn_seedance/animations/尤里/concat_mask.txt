@@ -1,8 +1,0 @@
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/idle_breath_mask.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/happy_mask.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/angry_mask.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/sad_mask.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/talk_mask.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/observe_mask.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/psychic_hand_mask.mp4'
-file '/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/image/kbn_seedance/animations/尤里/staff_tap_mask.mp4'

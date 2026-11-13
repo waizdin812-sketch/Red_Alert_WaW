@@ -61,3 +61,13 @@
 - `docs/RE/1108/analysis/launch_path_result.json`：历史异常栈及当前 EXE/DLL 身份摘要。
 - `Ares/yrpp-spawner/src/Spawner/Spawner.cpp`、`Spawner/ProtocolZero.cpp`、`Spawner/ProtocolZero.Hook.cpp`：公开源码机制；尚未证明源码提交与当前 DLL 完全同源。
 - 上述结论是静态二进制/源码与历史日志分析，没有进行真实双端复现；VM `WAW-Test-Windows` 当前为关机状态。
+
+## 新的 Factory 清理扩展交叉核对（2026-11-13）
+
+当前仓库 `gamemd.exe` SHA-256 为 `0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba`。只读解析其 PE 节表得到：Factory 清理函数 `0x4C9FF0` 跳转目标 `0xC2EFB4` 位于映像基址 `0x400000` 下的 RVA `0x82EFB4`，落在 `.lyd` 节（RVA `0x827000` 起、虚拟大小 `0x23000`）内。AutoLoad payload 所在 `.aloini` 节则从 RVA `0x84B000` 开始。当前二进制确实含 `.aloini`，但 `0xC2EFB4` 不在该节内；这排除了“该跳转就是 `.aloini` payload 内代码”的说法，不能据此排除该清理扩展与其它补丁/构建内容有关，也不能证明其来源或运行时行为未被 DLL 影响。
+
+这条检查没有证明 AutoLoad 无关：当前 EXE 是带定制节的组合构建，而玩家事故时使用的 EXE 哈希尚未取得；同时这段 `.lyd` 代码调用的 House 计数更新、产品对象虚调用以及后续 Factory 清空/销毁，仍可能与其它机制交互。下一步需拿到事故机器的 EXE 哈希和节表，并在同一份 EXE 上对比有无 Spawner 时 `0x4C9FF0`、`0xC2EFB4`、`0x64DEA0` 的运行时字节及首次 CRC 分歧记录。
+
+随后又将 `0xC2EFB4` 起始的 0x300 字节与仓库内 4 份 EXE 逐字节核对，窗口 SHA-256 均为 `ba5284b674cbe720e09206413ca19216cb8d873bcec15b6c7d5b987fbd8f9d0c`：当前 `gamemd.exe`、357 跳转版（`gamemd_357_jump_bfrt_非常完美.exe`）、357 AutoLoad 版（`gamemd_357_jump_iniautoload.exe`）和 359 Randomset 版（`gamemd_359_combined_randomset.exe`）。尤其是 357 跳转版已包含同一段代码，而该文件构建早于 INI AutoLoad payload；所以 `0xC2EFB4` 这段 Factory 清理扩展不是由当前 AutoLoad payload 新增的。整个 `.lyd` 节哈希在 357 与 359 文件之间不同，结论只覆盖这 0x300 字节，不能外推整节相同。上述文件均为仓库构建产物，不足以证明事故玩家使用了其中任何一个版本。
+
+当前最能解释“有 4CA458 与没看到 4CA458”的具体可检验链条仍是：Spawner/Protocol Zero 改变事件调度或启动状态，影响首次确定性分歧；随后诊断配置决定是否调用 `0064DEA0` 枚举 Factory，空 `Factory.Object` 使 `004CA458` 二次崩溃。要支持这条链，必须分别观察首次 FrameInfo CRC 分歧与是否进入 Factory 报告。没有 `4CA458` 不能单独作为没有 RE/失步的证据。

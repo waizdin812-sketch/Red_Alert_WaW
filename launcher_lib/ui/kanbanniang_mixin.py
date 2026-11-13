@@ -27,6 +27,8 @@ from launcher_lib.core.helpers import get_shp_image
 from launcher_lib.core.kbn_media import (load_rgba_frames as get_rgba_frame, media_fps,
                                          animation_frame, weighted_animation_key)
 from launcher_lib.core.config import KBN_TIPS_INTERVAL_MS
+from launcher_lib.core.kbn_catalog import (DEFAULT_SELECTION, CHARACTERS, validate_catalog,
+                                         clip_base, ensure_clip, fetch_catalog)
 from launcher_lib.core.background_assets import BackgroundAssets
 from launcher_lib.styles.style import (
     kanbanniang_rightkey_button_style,
@@ -81,15 +83,13 @@ class KanbanniangMixin:
         if cache is None:
             cache = self._kbn_animation_cache = {}
         kbn_type, animation, hero = selection
-        # Bundled Seedance animation clips take precedence for the three
-        # hand-authored characters; legacy/cloud styles retain their old path.
-        app_root = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parents[2]))
-        seedance_root = app_root / 'image' / 'kbn_seedance' / 'animations'
-        seedance_path = os.path.join(seedance_root, hero, animation)
-        if hero in ('谭雅', '尤里', '柳德米拉') and os.path.isfile(seedance_path + '_rgb.mp4'):
-            path = seedance_path
-        else:
-            path = os.path.join(self.paths.kbn_base_dir, kbn_type, hero, animation)
+        path = str(clip_base(self.paths.kbn_base_dir, hero, animation))
+        info = (self.kbn_json or {}).get(kbn_type, {}).get(hero, {}).get(animation)
+        if info is None:
+            self._kbn_frames_loading = False
+            if callback:
+                callback(False)
+            return
         hero_info = (self.allheros_info or {}).get(hero)
         # Snapshot readers; the worker does not mutate the window's dictionaries.
         readers = self.mix95, self.mix_cameo, self.mix_cameomd
@@ -149,46 +149,13 @@ class KanbanniangMixin:
         if selection in cache:
             QtCore.QTimer.singleShot(0, lambda: finished(cache[selection], None))
         else:
-            BackgroundAssets(self, lambda: _decode_kbn_animation(path, avatar_loader),
+            BackgroundAssets(self, lambda: _decode_kbn_animation(
+                ensure_clip(self.paths.kbn_base_dir, hero, animation, info), avatar_loader),
                              finished, name='WAWCharacterDecode')
 
     @staticmethod
     def _restrict_kbn_json(data):
-        """Add all bundled Seedance characters and their available animations."""
-        if not isinstance(data, dict):
-            return data
-        result = dict(data)
-        heroes = dict(result.get('heros') or {})
-        manifest_path = os.path.join('.', 'image', 'kbn_seedance', 'animations', 'manifest.json')
-        try:
-            with open(manifest_path, 'r', encoding='utf-8') as manifest_file:
-                manifest = json.load(manifest_file)
-            label_by_animation = {'idle_breath': '待机呼吸', 'happy': '开心', 'laugh': '大笑',
-                                  'shy': '害羞', 'angry': '生气', 'sad': '难过', 'talk': '说话',
-                                  'salute': '敬礼', 'dual_pistols': '双枪射击', 'victory_fist': '胜利挥拳',
-                                  'psychic_hand': '精神控制', 'observe': '观察', 'staff_tap': '法杖点地',
-                                  'aim': '瞄准', 'cap_adjust': '整理军帽', 'tactical_scan': '战术观察'}
-            for hero in manifest.get('characters', {}):
-                animations = {}
-                hero_dir = os.path.join(os.path.dirname(manifest_path), hero)
-                available = [name[:-8] for name in os.listdir(hero_dir)
-                             if name.endswith('_rgb.mp4') and not name.endswith('_animation_pack_rgb.mp4')]
-                preferred_order = ('idle_breath', 'happy', 'laugh', 'shy', 'angry', 'sad', 'talk')
-                available.sort(key=lambda key: (preferred_order.index(key) if key in preferred_order else 99, key))
-                for key in available:
-                    if os.path.isfile(os.path.join(hero_dir, key + '_mask.mp4')):
-                        animations[key] = {'locked': False, 'trigger': 'idle' if key == 'idle_breath' else None,
-                                           'display_name': label_by_animation.get(key, key)}
-                if animations:
-                    cloud_animations = heroes.get(hero, {})
-                    animations.update({key: value for key, value in cloud_animations.items()
-                                       if key not in animations})
-                    heroes[hero] = animations
-        except (OSError, ValueError, TypeError) as error:
-            log_warning('[Kanbanniang] Seedance 动画清单加载失败: %s' % error)
-        result['heros'] = heroes
-        return result
-
+        return validate_catalog(data)
 
     def _start_kbn_playback(self):
         self._kbn_clock = QtCore.QElapsedTimer()
@@ -2262,13 +2229,9 @@ class KanbanniangMixin:
                     card = HeroCard(kbn_type, hero_name)
 
                     # 将英文ID替换为中文名显示
-                    seedance_names = {key: info.get('display_name', key)
+                    animation_names = {key: info.get('display_name', key)
                                       for key, info in hero_lock_info.items()}
-                    seedance_hero_names = {'谭雅': '谭雅 · Seedance', '尤里': '尤里 · Seedance',
-                                           '柳德米拉': '柳德米拉 · Seedance'}
-                    if hero_name in seedance_hero_names:
-                        card.name_label.setText(seedance_hero_names[hero_name])
-                    elif (self.allheros_info and hero_name in self.allheros_info
+                    if (self.allheros_info and hero_name in self.allheros_info
                             and self.allheros_info[hero_name].get('name')):
                         card.name_label.setText(self.allheros_info[hero_name]['name'])
 
@@ -2310,9 +2273,9 @@ class KanbanniangMixin:
 
                         if not is_unlocked:
                             lock_text = self._get_lock_desc(lock_info)
-                            card.addAnimation(animation_key, seedance_names.get(animation_key, f"动画{animate_num}"), locked=True, lock_text=lock_text)
+                            card.addAnimation(animation_key, animation_names.get(animation_key, f"动画{animate_num}"), locked=True, lock_text=lock_text)
                         else:
-                            card.addAnimation(animation_key, seedance_names.get(animation_key, f"动画{animate_num}"), locked=False)
+                            card.addAnimation(animation_key, animation_names.get(animation_key, f"动画{animate_num}"), locked=False)
 
                         animate_num += 1
 
@@ -2512,175 +2475,46 @@ class KanbanniangMixin:
     # ============================================================
 
     def _download_kbn_json(self):
-        """从远程下载最新的 kbn_data JSON，覆盖本地缓存文件。
-        
-        异步执行（在后台线程中运行），不阻塞主线程。
-        下载完成后自动更新 self.kbn_json（如果当前仍在初始化阶段则忽略）。
-        同时通过 _kbn_json_ready_event 通知等待方（视频下载器）JSON 已就绪。
-        """
-        url = self.paths.kbn_json_url
-        local_path = self.paths.kbn_json
-        # 用于通知视频下载器：JSON 已就绪（无论成功/失败/使用本地缓存，都会 set）
-        self._kbn_json_ready_event = threading.Event()
-
-        def _do_download():
-            import urllib.request
-            log_info(f'[kanbanniang_mixin.py] _download_kbn_json: 后台开始下载远程JSON -> {url}')
-            try:
-                os.makedirs(os.path.dirname(local_path), exist_ok=True)
-                req = urllib.request.Request(url, headers={'User-Agent': 'WAWLauncher/1.0'})
-                with urllib.request.urlopen(req, timeout=10) as resp:
-                    data = resp.read()
-                # 校验：与本地文件内容一致则跳过写入和重载
-                if os.path.exists(local_path):
-                    with open(local_path, 'rb') as f:
-                        local_data = f.read()
-                    if local_data == data:
-                        log_info(f'[kanbanniang_mixin.py] _download_kbn_json: 远程JSON与本地一致，无需更新')
-                        # 本地已有缓存且一致，确保 kbn_json 已加载
-                        if self.kbn_json is None and os.path.exists(local_path):
-                            try:
-                                import json as _json
-                                with open(local_path, 'r', encoding='utf-8') as f:
-                                    self.kbn_json = self._restrict_kbn_json(_json.load(f))
-                                log_info('[kanbanniang_mixin.py] _download_kbn_json: 从本地缓存加载 kbn_json')
-                            except Exception as _e:
-                                log_warning(f'[kanbanniang_mixin.py] _download_kbn_json: 加载本地缓存失败: {_e}')
-                        return
-                # 写入本地缓存
-                with open(local_path, 'wb') as f:
-                    f.write(data)
-                log_info(f'[kanbanniang_mixin.py] _download_kbn_json: 远程JSON下载成功，已写入 {local_path}')
-                # 重新加载到内存，使本次启动立即生效
-                try:
-                    import json as _json
-                    new_kbn_json = _json.loads(data.decode('utf-8'))
-                    self.kbn_json = self._restrict_kbn_json(new_kbn_json)
-                    log_info(f'[kanbanniang_mixin.py] _download_kbn_json: kbn_json 已热更新，本次启动即生效')
-                except Exception as parse_e:
-                    log_warning(f'[kanbanniang_mixin.py] _download_kbn_json: 解析远程JSON失败，保留本地缓存版本。原因: {parse_e}')
-            except Exception as e:
-                log_warning(f'[kanbanniang_mixin.py] _download_kbn_json: 下载失败，将继续使用本地缓存。原因: {e}')
-                # 下载失败时尝试加载本地缓存
-                if self.kbn_json is None and os.path.exists(local_path):
-                    try:
-                        import json as _json
-                        with open(local_path, 'r', encoding='utf-8') as f:
-                            self.kbn_json = self._restrict_kbn_json(_json.load(f))
-                        log_info('[kanbanniang_mixin.py] _download_kbn_json: 网络失败，已从本地缓存加载 kbn_json')
-                    except Exception as _e:
-                        log_warning(f'[kanbanniang_mixin.py] _download_kbn_json: 加载本地缓存也失败: {_e}')
-            finally:
-                # 无论成功/失败，都通知等待方 JSON 处理完毕
-                self._kbn_json_ready_event.set()
-
-        t = threading.Thread(target=_do_download, name='KbnJsonDownloader', daemon=True)
-        t.start()
+        """Fetch the current list every launch and publish on the GUI thread."""
+        def finished(result, error):
+            if error is not None:
+                log_warning('[Kanbanniang] Catalog download failed: %s' % error)
+                return
+            self.kbn_json = result
+            selected = self.kbn_selected
+            if selected[1] not in result.get(selected[0], {}).get(selected[2], {}):
+                self.kbn_selected = list(DEFAULT_SELECTION)
+                self.user_config.set_kbn_selected(*self.kbn_selected)
+                self.user_config.save_if_dirty()
+            if getattr(self, '_kanbanniang_style_window', None) is not None:
+                self._rebuild_style_cards()
+            self._request_kbn_animation(self.kbn_selected)
+            self._start_kbn_video_downloader()
+        BackgroundAssets(self, lambda: fetch_catalog(self.paths.kbn_json_url,
+                                                     self.paths.kbn_json),
+                         finished, name='KbnJsonDownloader')
 
     def _start_kbn_video_downloader(self):
-        """启动后台线程，检查并下载缺失/损坏的看板娘视频文件。
-        
-        只下载：
-          1. locked=False（默认解锁）的动画
-          2. 用户已解锁（user_config 中记录）的动画
-        下载完成后校验 MD5，不一致则重新下载。
-        如果 kbn_json 尚未就绪（新用户首次启动），会等待 JSON 下载完成后再执行。
-        """
-        def _worker():
-            import urllib.request
-            log_info('[kanbanniang_mixin.py] KbnVideoDownloader: 后台视频检查线程启动')
-            # 等待 JSON 下载完成（最多等待 30 秒），新用户首次启动时 kbn_json 可能为 None
-            json_event = getattr(self, '_kbn_json_ready_event', None)
-            if json_event is not None:
-                log_info('[kanbanniang_mixin.py] KbnVideoDownloader: 等待 kbn_json 就绪...')
-                json_event.wait(timeout=30)
-            kbn_json = self.kbn_json
-            if not kbn_json:
-                log_warning('[kanbanniang_mixin.py] KbnVideoDownloader: kbn_json 仍为空（网络不可用或JSON解析失败），跳过视频下载')
-                return
-            # 确保 kbn 根目录存在（新用户首次下载前目录不存在）
-            kbn_base_dir = self.paths.kbn_base_dir
-            if not os.path.exists(kbn_base_dir):
-                log_info(f'[kanbanniang_mixin.py] KbnVideoDownloader: kbn 根目录不存在，自动创建: {kbn_base_dir}')
-                os.makedirs(kbn_base_dir, exist_ok=True)
-
-            for kbn_type in self.kbn_types:
-                type_data = kbn_json.get(kbn_type, {})
-                for hero_name, anims in type_data.items():
-                    for animation_key, info in anims.items():
-                        # 判断是否需要下载
-                        is_default_unlocked = not info.get('locked', False)
-                        is_user_unlocked = self.user_config.is_kbn_unlocked(
-                            kbn_type, hero_name, animation_key
-                        )
-                        if not is_default_unlocked and not is_user_unlocked:
-                            continue  # 仍处于锁定状态，跳过
-
-                        # 本地目录
-                        anim_dir = os.path.join(
-                            self.paths.kbn_base_dir, kbn_type, hero_name, animation_key
-                        )
-                        os.makedirs(anim_dir, exist_ok=True)
-
-                        for vid_type in ('rgb', 'mask'):
-                            url = info.get(f'{vid_type}_url')
-                            expected_md5 = info.get(f'{vid_type}_md5')
-                            if not url:
-                                continue
-                            local_file = os.path.join(anim_dir, f'{vid_type}.mp4')
-                            # 检查文件是否存在且 MD5 正确
-                            if os.path.exists(local_file):
-                                if expected_md5:
-                                    actual_md5 = self._calc_file_md5(local_file)
-                                    if actual_md5.lower() == expected_md5.lower():
-                                        log_info(f'[KbnVideoDownloader] 已存在且MD5正确，跳过: {local_file}')
-                                        continue
-                                    else:
-                                        log_warning(f'[KbnVideoDownloader] MD5不匹配，重新下载: {local_file}')
-                                else:
-                                    log_info(f'[KbnVideoDownloader] 已存在（无MD5校验），跳过: {local_file}')
-                                    continue
-                            # 下载
-                            log_info(f'[KbnVideoDownloader] 开始下载: {url} -> {local_file}')
-                            try:
-                                req = urllib.request.Request(
-                                    url, headers={'User-Agent': 'WAWLauncher/1.0'}
-                                )
-                                with urllib.request.urlopen(req, timeout=60) as resp:
-                                    with open(local_file, 'wb') as f:
-                                        while True:
-                                            chunk = resp.read(1024 * 1024)
-                                            if not chunk:
-                                                break
-                                            f.write(chunk)
-                                log_info(f'[KbnVideoDownloader] 下载完成: {local_file}')
-                                # 校验 MD5
-                                if expected_md5:
-                                    actual_md5 = self._calc_file_md5(local_file)
-                                    if actual_md5.lower() != expected_md5.lower():
-                                        log_warning(f'[KbnVideoDownloader] 下载后MD5校验失败，删除文件: {local_file}')
-                                        os.remove(local_file)
-                                    else:
-                                        log_info(f'[KbnVideoDownloader] MD5校验通过: {local_file}')
-                            except Exception as e:
-                                log_warning(f'[KbnVideoDownloader] 下载失败: {url}，原因: {e}')
-                                # 删除可能的不完整文件
-                                if os.path.exists(local_file):
-                                    try:
-                                        os.remove(local_file)
-                                    except Exception:
-                                        pass
-
-            log_info('[kanbanniang_mixin.py] KbnVideoDownloader: 后台视频检查线程结束')
-            # 如果 kbn 之前未就绪（首次下载），在主线程中重新初始化看板娘动画
-            # 注意：默认值必须为 False，防止 _kbn_ready 未赋值时误判为已就绪
-            if not getattr(self, '_kbn_ready', False):
-                log_info('[kanbanniang_mixin.py] KbnVideoDownloader: 检测到 kbn 首次下载完成，触发主线程重新初始化看板娘')
-                QtCore.QTimer.singleShot(0, self._reinit_kbn_after_download)
-
-        t = threading.Thread(target=_worker, name='KbnVideoDownloader', daemon=True)
-        t.start()
-        log_info('[kanbanniang_mixin.py] _start_kbn_video_downloader: 后台下载线程已启动')
+        """Check current clips off-thread, with the selected animation first."""
+        catalog = self.kbn_json
+        if not catalog:
+            return
+        selected = tuple(self.kbn_selected)
+        root = self.paths.kbn_base_dir
+        def worker():
+            tasks = [(kind, key, hero, info)
+                     for kind, heroes in catalog.items()
+                     for hero, entries in heroes.items()
+                     for key, info in entries.items()]
+            tasks.sort(key=lambda task: (task[0], task[1], task[2]) != selected)
+            for kind, key, hero, info in tasks:
+                if info.get('locked', False):
+                    continue
+                try:
+                    ensure_clip(root, hero, key, info)
+                except Exception as error:
+                    log_warning('[Kanbanniang] Download failed %s/%s: %s' % (hero, key, error))
+        threading.Thread(target=worker, name='KbnVideoDownloader', daemon=True).start()
 
     @staticmethod
     def _calc_file_md5(file_path):
@@ -2874,13 +2708,9 @@ class KanbanniangMixin:
             for hero_name in self.kbn_json[kbn_type]:
                 hero_lock_info = self.kbn_json[kbn_type][hero_name]
                 card = HeroCard(kbn_type, hero_name)
-                seedance_names = {key: info.get('display_name', key)
+                animation_names = {key: info.get('display_name', key)
                                   for key, info in hero_lock_info.items()}
-                seedance_hero_names = {'谭雅': '谭雅 · Seedance', '尤里': '尤里 · Seedance',
-                                       '柳德米拉': '柳德米拉 · Seedance'}
-                if hero_name in seedance_hero_names:
-                    card.name_label.setText(seedance_hero_names[hero_name])
-                elif (self.allheros_info and hero_name in self.allheros_info
+                if (self.allheros_info and hero_name in self.allheros_info
                         and self.allheros_info[hero_name].get('name')):
                     card.name_label.setText(self.allheros_info[hero_name]['name'])
                 # 头像：若缓存中没有，先从 mix 加载
@@ -2914,9 +2744,9 @@ class KanbanniangMixin:
                     is_unlocked = self._is_animation_unlocked(kbn_type, hero_name, animation_key, lock_info)
                     if not is_unlocked:
                         lock_text = self._get_lock_desc(lock_info)
-                        card.addAnimation(animation_key, seedance_names.get(animation_key, f"动画{animate_num}"), locked=True, lock_text=lock_text)
+                        card.addAnimation(animation_key, animation_names.get(animation_key, f"动画{animate_num}"), locked=True, lock_text=lock_text)
                     else:
-                        card.addAnimation(animation_key, seedance_names.get(animation_key, f"动画{animate_num}"), locked=False)
+                        card.addAnimation(animation_key, animation_names.get(animation_key, f"动画{animate_num}"), locked=False)
                     animate_num += 1
                 card.animationClicked.connect(self.kanbanniang_style_select)
                 card.animationDoubleClicked.connect(self.kanbanniang_style_window.animationDoubleClicked.emit)
@@ -2945,31 +2775,20 @@ class KanbanniangMixin:
         self.kbn_avatar_image_paths = {'heros': {}}
 
         # 尝试从远程下载最新的 JSON 配置（失败时使用本地缓存）
-        self._download_kbn_json()
 
         # 看板娘鼠标右键功能
         self.kbn_json_path = self.paths.kbn_json
-        if os.path.exists(self.kbn_json_path):
-            log_info('[kanbanniang_mixin.py] KanbanniangMixin._init_kanbanniang: 读取看板娘JSON配置')
-            with open(self.kbn_json_path, 'r', encoding='utf-8') as f:
-                self.kbn_json = self._restrict_kbn_json(json.load(f))
-            log_info(f'[kanbanniang_mixin.py] KanbanniangMixin._init_kanbanniang: 已加载{len(self.kbn_json)}个看板娘类型')
-            # 后台异步清理 kbn_unlocked 中的废弃条目，不阻塞主线程
-            _kbn_json_snapshot = self.kbn_json
-            _user_config_ref = self.user_config
-            def _cleanup_stale_unlocked():
-                _user_config_ref.cleanup_kbn_unlocked(_kbn_json_snapshot)
-            threading.Thread(target=_cleanup_stale_unlocked, daemon=True).start()
-        else:
-            log_error('[kanbanniang_mixin.py] KanbanniangMixin._init_kanbanniang: 看板娘JSON文件不存在')
+        try:
+            with open(self.kbn_json_path, 'r', encoding='utf-8') as stream:
+                self.kbn_json = validate_catalog(json.load(stream))
+        except (OSError, ValueError, TypeError):
             self.kbn_json = None
-        
+
         # 同步战绩统计到 user_config（用于解锁条件判断）
         self._sync_battle_stats()
 
         # 懒加载模式：只加载当前选中的看板娘，其余在切换时按需加载
         # 先从统一配置中读取选中信息
-        self.kbn_lst_path = self.paths.kbn_lst  # 保留兼容引用
         self.kbn_selected = self.user_config.get_kbn_selected()
         self.kbn_show = self.user_config.get('kbn_show', 1)
         self.tips_show = self.user_config.get('tips_show', 1)
@@ -2980,55 +2799,12 @@ class KanbanniangMixin:
         selected_hero = self.kbn_selected[2]
         selected_anim = self.kbn_selected[1]
 
-        # ---- 验证旧版 kbn.lst 数据是否在新版中有效 ----
-        # 如果 kbn_json 不存在则跳过验证（网络未下载时容错）
-        _kbn_valid = True
-        if self.kbn_json is not None:
-            try:
-                if selected_type not in self.kbn_json:
-                    log_warning(f'[kanbanniang_mixin.py] _init_kanbanniang: kbn_type "{selected_type}" 在新版中不存在，将重置为默认值')
-                    _kbn_valid = False
-                elif selected_hero not in self.kbn_json[selected_type]:
-                    log_warning(f'[kanbanniang_mixin.py] _init_kanbanniang: kbn_hero "{selected_hero}" 在新版中不存在，将重置为默认值')
-                    _kbn_valid = False
-                elif selected_anim not in self.kbn_json[selected_type][selected_hero]:
-                    log_warning(f'[kanbanniang_mixin.py] _init_kanbanniang: kbn_animation "{selected_anim}" 在新版中不存在，将重置为默认值')
-                    _kbn_valid = False
-                elif selected_hero not in self.allheros_info:
-                    log_warning(f'[kanbanniang_mixin.py] _init_kanbanniang: kbn_hero "{selected_hero}" 在 allheros_info 中不存在，将重置为默认值')
-                    _kbn_valid = False
-            except Exception as _e:
-                log_error(f'[kanbanniang_mixin.py] _init_kanbanniang: 验证看板娘配置时出错 - {_e}，将重置为默认值')
-                _kbn_valid = False
-
-        if not _kbn_valid:
-            # 删除旧的 kbn.lst 文件
-            kbn_lst_file = self.paths.kbn_lst
-            if os.path.exists(kbn_lst_file):
-                try:
-                    os.remove(kbn_lst_file)
-                    log_info(f'[kanbanniang_mixin.py] _init_kanbanniang: 已删除无效的旧版 kbn.lst: {kbn_lst_file}')
-                except Exception as _e:
-                    log_error(f'[kanbanniang_mixin.py] _init_kanbanniang: 删除 kbn.lst 失败 - {_e}')
-            # 重置 user_config 中的看板娘配置为默认值
-            self.user_config.set('kbn_type', 'heros')
-            self.user_config.set('kbn_animation', 'AgAABTUe7oR5ZJUQ7WRMdJYF6pDkc3BO')
-            self.user_config.set('kbn_hero', 'tany')
+        if self.kbn_json and selected_anim not in self.kbn_json.get(selected_type, {}).get(selected_hero, {}):
+            self.kbn_selected = list(DEFAULT_SELECTION)
+            self.user_config.set_kbn_selected(*self.kbn_selected)
             self.user_config.save_if_dirty()
-            # 重新读取
-            self.kbn_selected = self.user_config.get_kbn_selected()
-            selected_type = self.kbn_selected[0]
-            selected_hero = self.kbn_selected[2]
-            selected_anim = self.kbn_selected[1]
-            log_info(f'[kanbanniang_mixin.py] _init_kanbanniang: 已重置看板娘配置为默认值: {self.kbn_selected}')
+        self._kbn_ready = False
 
-        # 检查 kbn 目录是否存在（首次下载前可能不存在）
-        kbn_base_dir = self.paths.kbn_base_dir
-        self._kbn_ready = os.path.exists(kbn_base_dir)
-        if not self._kbn_ready:
-            log_warning(f'[kanbanniang_mixin.py] _init_kanbanniang: kbn 目录不存在 ({kbn_base_dir})，看板娘动画暂不可用，等待首次下载完成')
-
-        # 读取看板娘文字内容
         self.kbn_text_path = self.paths.kbn_text
         _raw_kbn_txt = self.read_file(self.kbn_text_path, single=False)
         if _raw_kbn_txt is None:
@@ -3149,11 +2925,11 @@ class KanbanniangMixin:
         # 个人中心的信号连接延迟到首次打开时执行（懒加载兼容）
         self._record_system_signal_connected = False
 
-        if self._kbn_ready:
+        if self.kbn_json:
             self._request_kbn_animation(self.kbn_selected)
 
         # 启动后台线程，检查并下载缺失/损坏的看板娘视频文件
-        self._start_kbn_video_downloader()
+        self._download_kbn_json()
 
         # 启动后台线程，检查并下载小贴士文字文件及图片（首次启动时不存在）
         self._start_kbn_tips_downloader()

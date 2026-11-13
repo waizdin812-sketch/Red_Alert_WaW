@@ -49,10 +49,18 @@ def test_worker_does_not_block_gui_and_delivers_errors_on_gui(app):
     assert observations[0][2] == app.thread()
 
 
+@pytest.fixture(autouse=True)
+def isolated_character_downloads(monkeypatch):
+    monkeypatch.setattr(kbn, 'ensure_clip',
+                        lambda root, hero, key, info: os.path.join(root, hero, key))
+
+
 class Character(kbn.KanbanniangMixin, QtWidgets.QWidget):
     def __init__(self):
         super().__init__()
         self.paths = SimpleNamespace(kbn_base_dir='unused')
+        self.kbn_json = {'heros': {'tany': {key: {'locked': False}
+                                          for key in ('idle', 'old', 'new', 'missing')}}}
         self.allheros_info = {}
         self.mix95 = self.mix_cameo = self.mix_cameomd = None
         self.kbn_image_paths = {'heros': {}}

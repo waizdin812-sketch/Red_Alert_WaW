@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "capacity": 2,
+      "initial_sequence": 0,
+      "writes": 7,
+      "retained": 2,
+      "passed": true
+    },
+    {
+      "capacity": 2,
+      "initial_sequence": 4294967292,
+      "writes": 7,
+      "retained": 2,
+      "passed": true
+    },
+    {
+      "capacity": 8,
+      "initial_sequence": 0,
+      "writes": 25,
+      "retained": 8,
+      "passed": true
+    },
+    {
+      "capacity": 8,
+      "initial_sequence": 4294967292,
+      "writes": 25,
+      "retained": 8,
+      "passed": true
+    },
+    {
+      "capacity": 256,
+      "initial_sequence": 0,
+      "writes": 769,
+      "retained": 256,
+      "passed": true
+    },
+    {
+      "capacity": 256,
+      "initial_sequence": 4294967292,
+      "writes": 769,
+      "retained": 256,
+      "passed": true
+    }
+  ],
+  "payload_hex": "9c60a10020002089c2c1e20581c2003000208d7a048d742428b907000000fcf3a58b0d0420002041890a890d042000204025ff000000a3002000208b0d0820002081f900010000730741890d08200020619dc3",
+  "limitations": [
+    "Synthetic memory only; no hooks or PE installed.",
+    "Single-thread non-reentrant writer, not crash-atomic persistence.",
+    "Sequence wraps modulo 2**32; reader must use slot order and retained count.",
+    "No hook argument capture, lifecycle IDs, first-divergence dump, or event replay yet."
+  ]
+}

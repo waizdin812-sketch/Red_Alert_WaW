@@ -1,0 +1,38 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "cases": [
+    {
+      "queue_before": 1,
+      "queue_after": 0,
+      "object_after": 0,
+      "return_value": 3,
+      "end": "0x2003f000",
+      "stubs": [
+        "type lookup stub",
+        "house preparation stub",
+        "type lookup stub",
+        "forced FindFactory=null",
+        "logger stub"
+      ]
+    },
+    {
+      "queue_before": 2,
+      "queue_after": 1,
+      "object_after": 0,
+      "return_value": 3,
+      "end": "0x2003f000",
+      "stubs": [
+        "type lookup stub",
+        "house preparation stub",
+        "type lookup stub",
+        "forced FindFactory=null",
+        "logger stub"
+      ]
+    }
+  ],
+  "limitations": [
+    "Synthetic objects and forced FindFactory rejection; not a game reproduction.",
+    "House preparation, lookup, and logger stubbed; real queue removal and rejection return chain executed.",
+    "Factory registry, event queue, and multiplayer not executed; no NP2 causality established."
+  ]
+}

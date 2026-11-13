@@ -1,0 +1,60 @@
+{
+  "input_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "candidate_sha256": "76dd939e2cf98e52543612004ded469e7ce54427f90963f311a638c4e6728746",
+  "writer": "0xc4c000",
+  "header": "0xc4d000",
+  "records": "0xc4e000",
+  "capacity": 4096,
+  "virtual_size": 139264,
+  "hooks": [
+    {
+      "site": "0x4ca5a0",
+      "kind": 1,
+      "name": "restart",
+      "trampoline": "0xc4c200",
+      "original": "568bf1578b4650",
+      "patch": "e95b1c78009090"
+    },
+    {
+      "site": "0x4c9ff0",
+      "kind": 2,
+      "name": "abandon",
+      "trampoline": "0xc4c300",
+      "original": "83ec0c568bf1",
+      "patch": "e90b23780090"
+    },
+    {
+      "site": "0x4ca1a0",
+      "kind": 3,
+      "name": "complete",
+      "trampoline": "0xc4c400",
+      "original": "83ec0c33d2",
+      "patch": "e95b227800"
+    },
+    {
+      "site": "0x4ca770",
+      "kind": 4,
+      "name": "destruct",
+      "trampoline": "0xc4c500",
+      "original": "51568bf1b201",
+      "patch": "e98b1d780090"
+    }
+  ],
+  "sync_dump": {
+    "site": "0x64dea0",
+    "original": "558bec83e4f8",
+    "patch": "e95bed5f0090",
+    "bridge": "0xc4cc00",
+    "writer": "0xc4c600",
+    "filename": "0xc4cd00",
+    "buffer": "0xc4cfc0",
+    "length": 135232,
+    "scratch": "0xc4cf80"
+  },
+  "limitations": [
+    "Isolated experimental candidate; SYNC dump included only when requested.",
+    "Records Factory entry state only; no events or lifecycle generation IDs.",
+    "Single-thread writer; writable executable experimental section.",
+    "No Windows loader, Syringe, NP2 or multiplayer validation. Not for player deployment."
+  ]
+}

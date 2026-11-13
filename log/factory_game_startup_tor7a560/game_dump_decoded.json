@@ -1,0 +1,41 @@
+{
+  "format_version": 1,
+  "selftest": true,
+  "source_exe_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "capacity": 4096,
+  "retained": 2,
+  "next_slot": 2,
+  "sequence": 2,
+  "records": [
+    {
+      "sequence": 1,
+      "frame": 55,
+      "kind": 2,
+      "operation": "abandon-entry",
+      "factory": "0x383cb20",
+      "object": "0x0",
+      "queue_count": 0,
+      "caller": "0x4c9c8e",
+      "auxiliary": 0,
+      "slot": 0
+    },
+    {
+      "sequence": 2,
+      "frame": 542,
+      "kind": 3,
+      "operation": "complete-entry",
+      "factory": "0x383cb20",
+      "object": "0x1868ab60",
+      "queue_count": 0,
+      "caller": "0x4501b4",
+      "auxiliary": 0,
+      "slot": 1
+    }
+  ],
+  "limitations": [
+    "Factory pointers identify only local addresses; reuse is not resolved.",
+    "Entry snapshots alone do not establish return values or original RE cause.",
+    "A full ring may have overwritten history; exact overwrite count is not recorded.",
+    "Structural checks do not authenticate content or detect every data corruption."
+  ]
+}

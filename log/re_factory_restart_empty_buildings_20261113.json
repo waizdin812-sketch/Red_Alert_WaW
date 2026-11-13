@@ -1,0 +1,40 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "cases": [
+    {
+      "queue_before": 1,
+      "queue_after": 0,
+      "object_after": 0,
+      "return_value": 3,
+      "end": "0x2003f000",
+      "stubs": [
+        "type lookup stub",
+        "house preparation stub",
+        "type lookup stub",
+        "GetOwners mask stub; real FindFactory with House.Buildings.Count=0",
+        "GetOwners mask stub; real FindFactory with House.Buildings.Count=0",
+        "logger stub"
+      ]
+    },
+    {
+      "queue_before": 2,
+      "queue_after": 1,
+      "object_after": 0,
+      "return_value": 3,
+      "end": "0x2003f000",
+      "stubs": [
+        "type lookup stub",
+        "house preparation stub",
+        "type lookup stub",
+        "GetOwners mask stub; real FindFactory with House.Buildings.Count=0",
+        "GetOwners mask stub; real FindFactory with House.Buildings.Count=0",
+        "logger stub"
+      ]
+    }
+  ],
+  "limitations": [
+    "Synthetic objects and empty House building list; not a game reproduction.",
+    "House preparation, type lookup, GetOwners, and logger stubbed; real FindFactory, queue removal and rejection return chain executed.",
+    "Factory registry, event queue, and multiplayer not executed; no NP2 causality established."
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "path": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\gamemd.exe",
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "image_base": "0x400000",
+  "rows": [
+    {
+      "type_candidate": "InfantryType",
+      "vtable": "0x7eb610",
+      "slots": [
+        {
+          "slot": "0x2c",
+          "target": "0x524d40",
+          "bytes": "b810000000c390"
+        },
+        {
+          "slot": "0x40",
+          "target": "0x524d60",
+          "bytes": "8b81f80d0000c3"
+        }
+      ]
+    },
+    {
+      "type_candidate": "BuildingType",
+      "vtable": "0x7e4570",
+      "slots": [
+        {
+          "slot": "0x2c",
+          "target": "0x465d90",
+          "bytes": "b807000000c390"
+        },
+        {
+          "slot": "0x40",
+          "target": "0x465db0",
+          "bytes": "8b81f80d0000c3"
+        }
+      ]
+    },
+    {
+      "type_candidate": "UnitType",
+      "vtable": "0x7f6218",
+      "slots": [
+        {
+          "slot": "0x2c",
+          "target": "0x748170",
+          "bytes": "b828000000c390"
+        },
+        {
+          "slot": "0x40",
+          "target": "0x748180",
+          "bytes": "8b81f80d0000c3"
+        }
+      ]
+    },
+    {
+      "type_candidate": "AircraftType",
+      "vtable": "0x7e2868",
+      "slots": [
+        {
+          "slot": "0x2c",
+          "target": "0x41cfb0",
+          "bytes": "b803000000c390"
+        },
+        {
+          "slot": "0x40",
+          "target": "0x41cfd0",
+          "bytes": "8b81f80d0000c3"
+        }
+      ]
+    }
+  ],
+  "scope": "Static PE reads. Table names seeded from yrpp4ida.h; no runtime reachability proof."
+}

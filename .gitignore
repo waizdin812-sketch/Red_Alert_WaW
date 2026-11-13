@@ -75,7 +75,13 @@ version.txt
 # Launcher spec includes required native benchmark binaries.
 !/WAWlauncher.spec
 
-# Bundled transparent Seedance character animation.
-!/image/kbn_seedance/
-!/image/kbn_seedance/animations/
-!/image/kbn_seedance/animations/**
+# Character sources for publishing; launcher packages download videos on demand.
+!/image/kbn/
+!/image/kbn/kbn_data_1113.json
+!/image/kbn/UPLOAD.md
+!/image/kbn/tany/
+!/image/kbn/tany/*.mp4
+!/image/kbn/ldml/
+!/image/kbn/ldml/*.mp4
+!/image/kbn/yuripr/
+!/image/kbn/yuripr/*.mp4

@@ -5,10 +5,8 @@ from pathlib import Path
 
 
 def _video_paths(path):
-    """Resolve a character animation directory or a bundled Seedance clip base."""
+    """Resolve the current <animation>_rgb/mask.mp4 layout only."""
     base = Path(path)
-    if base.is_dir() and (base / 'rgb.mp4').is_file():
-        return base / 'rgb.mp4', base / 'mask.mp4'
     return Path(str(base) + '_rgb.mp4'), Path(str(base) + '_mask.mp4')
 
 

@@ -1,0 +1,1418 @@
+{
+  "directory": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\log\\factory_game_startup_eb_dy1wx",
+  "candidate_sha256": "b6fbcbcb11896df7ec637a03b12fb3efb4acd4bfd89037ab40f5cddf3927497f",
+  "status": "sampled-live-process",
+  "samples": [
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": false,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 0,
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 306,
+      "ring": [
+        2,
+        2,
+        2
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 803,
+      "ring": [
+        12,
+        12,
+        12
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 1269,
+      "ring": [
+        28,
+        28,
+        28
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 1773,
+      "ring": [
+        36,
+        36,
+        36
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 2291,
+      "ring": [
+        57,
+        57,
+        57
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 2806,
+      "ring": [
+        73,
+        73,
+        73
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "frame": 3231,
+      "ring": [
+        109,
+        109,
+        109
+      ],
+      "np2_loaded": true,
+      "hooks": [
+        {
+          "site": "0x4ca5a0",
+          "name": "restart",
+          "matches": true
+        },
+        {
+          "site": "0x4c9ff0",
+          "name": "abandon",
+          "matches": true
+        },
+        {
+          "site": "0x4ca1a0",
+          "name": "complete",
+          "matches": true
+        },
+        {
+          "site": "0x4ca770",
+          "name": "destruct",
+          "matches": true
+        },
+        {
+          "site": "0x4ca611",
+          "name": "restart-exit",
+          "matches": true
+        },
+        {
+          "site": "0x4c99fb",
+          "name": "constructor-exit",
+          "matches": true
+        },
+        {
+          "site": "0x64dea0",
+          "name": "SYNC-entry",
+          "matches": true
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "One-player local startup test, not multiplayer RE reproduction.",
+    "Read-only process sampling; no forced SYNC or fixture events.",
+    "Self-test dump is explicitly triggered once on normal production completion; not an RE incident."
+  ],
+  "pid": 16196,
+  "np2_identity": {
+    "path": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\log\\factory_game_startup_eb_dy1wx\\CnCNet-Spawner-NP2.dll",
+    "sha256": "a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a"
+  },
+  "max_frame": 3231,
+  "memory_snapshot": {
+    "retained": 155,
+    "operations": {
+      "abandon-entry": 54,
+      "complete-entry": 33,
+      "constructor-exit": 35,
+      "destructor-entry": 33
+    },
+    "scope": "Host ReadProcessMemory snapshot, NOT a game-triggered SYNC disk dump; header stability checked, no atomic capture guarantee"
+  },
+  "game_written_dumps": [
+    {
+      "path": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\log\\factory_game_startup_eb_dy1wx\\WAW_FACTORY_00003F44_00DD6F8F.bin",
+      "bytes": 135232,
+      "retained": 3,
+      "selftest": true,
+      "source_exe_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba"
+    }
+  ],
+  "production_sha256_after": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba"
+}

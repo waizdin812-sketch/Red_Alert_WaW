@@ -1,0 +1,96 @@
+{
+  "candidate_sha256": "b220342bef455046629a8e6d5cbcce66190e7a4d1ac3eaa1f29cd6f015ba0fed",
+  "cases": [
+    {
+      "mode": "success",
+      "bytes_exported": 135232,
+      "calls": [
+        "get_error",
+        "pid",
+        "ticks",
+        "create",
+        "write",
+        "flush",
+        "close",
+        "set_error"
+      ]
+    },
+    {
+      "mode": "partial",
+      "bytes_exported": 135232,
+      "calls": [
+        "get_error",
+        "pid",
+        "ticks",
+        "create",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "write",
+        "flush",
+        "close",
+        "set_error"
+      ]
+    },
+    {
+      "mode": "create_failure",
+      "bytes_exported": 0,
+      "calls": [
+        "get_error",
+        "pid",
+        "ticks",
+        "create",
+        "set_error"
+      ]
+    },
+    {
+      "mode": "write_failure",
+      "bytes_exported": 0,
+      "calls": [
+        "get_error",
+        "pid",
+        "ticks",
+        "create",
+        "write",
+        "close",
+        "set_error"
+      ]
+    }
+  ],
+  "limitations": [
+    "Candidate PE machine code executed, Windows file APIs explicitly stubbed.",
+    "No actual filesystem write, game run, Syringe injection or multiplayer test.",
+    "Dump at SYNC entry, not proof this is the first simulation divergence.",
+    "PID/tick filename collisions fail safely with CREATE_NEW; no retry yet."
+  ]
+}

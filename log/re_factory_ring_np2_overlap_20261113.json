@@ -1,0 +1,49 @@
+{
+  "candidate_sha256": "b220342bef455046629a8e6d5cbcce66190e7a4d1ac3eaa1f29cd6f015ba0fed",
+  "np2_sha256": "a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a",
+  "declared_hooks": 164,
+  "checks": [
+    {
+      "site": "0x4ca5a0",
+      "size": 7,
+      "name": "restart",
+      "overlaps": []
+    },
+    {
+      "site": "0x4c9ff0",
+      "size": 6,
+      "name": "abandon",
+      "overlaps": []
+    },
+    {
+      "site": "0x4ca1a0",
+      "size": 5,
+      "name": "complete",
+      "overlaps": []
+    },
+    {
+      "site": "0x4ca770",
+      "size": 6,
+      "name": "destruct",
+      "overlaps": []
+    },
+    {
+      "site": "0x4ca611",
+      "size": 5,
+      "name": "restart-exit",
+      "overlaps": []
+    },
+    {
+      "site": "0x64dea0",
+      "size": 6,
+      "name": "SYNC-entry",
+      "overlaps": []
+    }
+  ],
+  "declared_overlap_count": 0,
+  "limitations": [
+    "Only declared .syhks00 overwrite spans; dynamic startup writes not enumerated.",
+    "No loaded-memory comparison or control-flow/thread-safety compatibility proof.",
+    "Zero static overlaps does not establish multiplayer safety or NP2 innocence."
+  ]
+}
