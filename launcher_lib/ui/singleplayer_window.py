@@ -38,6 +38,7 @@ from launcher_lib.utils.map_preview import (get_map_preview_with_positions, deco
     draw_waypoints_on_full_map, parse_map_data, render_map_thumbnail, MapPreviewWidget)
 from launcher_lib.utils.local_maps import discover_local_yrm_maps, read_local_map
 from launcher_lib.utils.map_cache import start_map_cache
+from launcher_lib.ui.map_search import MapSearchEdit
 from launcher_lib.utils.mix_resources import (
     create_qt_sound_pools,
     load_mix_wav_bytes,
@@ -1840,6 +1841,11 @@ class SinglePlayerWindow(QWidget):
         self.map_list_widget.currentRowChanged.connect(lambda _: self._play_sound(2))
         self.map_list_widget.currentRowChanged.connect(self._on_map_selected)
         left_layout.addWidget(self.map_list_widget)
+        self.map_search_input = MapSearchEdit(self.map_list_widget)
+        self.map_search_input.setStyleSheet(
+            'QLineEdit { color: #FFD400; background: rgba(43, 11, 11, 150); '
+            'border: 1px solid #440000; border-radius: 4px; padding: 4px; }')
+        left_layout.addWidget(self.map_search_input)
 
         # 现在 map_list_widget 已存在，连接筛选信号
         # 筛选下拉框：showPopup已有音效1，activated补充选中时音效1

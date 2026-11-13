@@ -1,8 +1,16 @@
 # gamemd.exe 步兵逆向阶段总结与暂停交接
 
+## 2026-11-13 目标恢复续作记录
+
+当前长期目标处于 active，并未暂停。旧文档以下“暂停/未经恢复授权不继续”的文字仅描述更早时点，不覆盖本次用户恢复任务。最高优先级 4CA458 事故调查继续并行，步兵专题仍按完整目标推进。
+
+REA-Clean/Ghidra 当前已由本轮 CLI 临时环境打通：项目内 `rea-clean` 包版本 6.5.0，JDK 21 位于 `D:\Application\REA-Infantry\jdk-21\PFiles64\Eclipse Adoptium\jdk-21.0.12.101-hotspot`，Ghidra 12.1.4 位于 `D:\Application\REA-Infantry\ghidra_12.1.4_PUBLIC`。运行方式是在 `rea-clean` 目录进程级设置 `GHIDRA_INSTALL_DIR`、`JAVA_HOME` 和 Java `bin` 到 PATH，再调用 `node scripts/rea.mjs function <absolute gamemd.exe> <VA> --provider ghidra --format json`。当前 MCP server 是另一个版本 `rea-agents@6.7.0`，其 Ghidra provider 仍未配置；本轮没有修改用户配置，也没有混用 Evidence。每次 CLI 函数请求都创建临时 Ghidra 工程并重做完整自动分析，冷启动约 1–2 分钟；后续可改用一份受控 Ghidra 脚本批量导出多个目标函数，避免重复导入，但要保留 Evidence 来源和函数覆盖。
+
+本轮 Ghidra Evidence：`ev_1d67e6d614e1c4f86711bf4fcdd969b334d985898d5b3436970021a64ffc945d` (`0x5200B0`)，`ev_67ec944f6497e98b9594408e1dd577d29f0e036e775f1833683f1fc7ad81f960` (`0x51BD52`)，`ev_d50ceeaa1148f6fd7898f9c434738e81afdd593e30559c30ff0d9327d4a0ff2c` (`0xC2ABB0`)；详细反编译与限制见 [`gamemd_infantry_fire_reload_chain_20261111.md`](gamemd_infantry_fire_reload_chain_20261111.md)。关键增量：当前 PE 的 `0x51BD4C` 被 EXE 内扩展节长跳转 detour 到 `0xC2ABB0`；配置键 `WholeBib` 加载到配置对象 `+0x179B`，该标志选择原更新片段或扩展更新副本。`0x5200B0` 的计时/空弹回填在原更新片段中先于 `0x5206B0` 射击更新执行；它不等同于通用 Reload，也不能外推到未修改原版 EXE。继续追踪配置默认值/实际值、扩展分支、`+0x6D4` 写入来源和 Infantry 子类虚槽，再返回其余步兵功能专题。
+
 > **恢复记录（2026-10-29）**：用户已将目标恢复为 active，后文“暂停/不继续”描述的是此前交接时点。新进展与纠错见 [2026-10-29 专题报告](gamemd_infantry_findings_20261029.md)：扣弹和空弹检查链已取得直接字节证据，300 计时回填的 Fraidycat/Fearless 条件已绑定规则名；部署与卧倒状态已区分，部署移动第一道阻断已定位。41 项局部 CPU 仿真通过。整体目标尚未完成，不将这些局部结果视为已实装补丁。
 
-按用户要求停止继续分析。本文记录暂停时的发现、证据边界和经验；整体目标尚未完成，未交付实机验证的功能补丁。本文中的后续事项仅供将来明确恢复任务时使用。
+本段以下历史记录形成于用户曾要求暂停分析的时点；该暂停后来已撤销，当前整体目标为 active。本文记录的发现和证据边界仍可参考，但不得据旧暂停指令停止当前工作；各功能未交付实机验证补丁的限制仍然有效。
 
 ## 目标和实现约束
 
@@ -80,6 +88,6 @@ Infantry 更新窗口 `0x51BF59` 直接调用 `0x5206B0`。该火控窗口通过
 - `../tools/verify_disasm_bytes.py`、`../tools/audit_infantry_evidence.py`：核对与摘要汇总工具。
 - `../Ares/small_Ares/yrpp4ida.h`：布局参考，不是当前样本伪代码。
 
-## 将来恢复的待办（当前不执行）
+## 当前待办
 
 先核对样本和工具状态，建立可重放、会报缺失地址的证据导出工具。优先闭合 `Infantry 更新 -> 射击 -> 扣弹 -> 计时 -> 回填`，识别 `+0xEBF` 的实际加载语义；随后追踪盖特辅助函数与现有 `.lyd` 补丁，区分样本扩展和原版实现。传感器、部署移动、护盾、多武器与捡枪继续按完整调用链、保存/同步和实机行为逐项核实。未经恢复授权不继续这些分析。

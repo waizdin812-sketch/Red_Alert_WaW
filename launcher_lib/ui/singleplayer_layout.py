@@ -213,6 +213,11 @@ def _layout(page, size):
     _rule(page.map_list_widget, f'QListWidget {{font-size: {pixels}px;}} QListWidget::item {{padding: {gap}px;}}')
     page.map_list_widget.setMinimumSize(0, 0)
     page.map_list_widget.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+    search = getattr(page, 'map_search_input', None)
+    if search is not None:
+        _font(search, pixels)
+        search.setFixedHeight(row)
+        _rule(search, f'QLineEdit {{font-size: {pixels}px;}}')
     for button in (page._settings_btn, page._load_save_btn, page.start_btn):
         _font(button, outer_font)
         button_width = max(

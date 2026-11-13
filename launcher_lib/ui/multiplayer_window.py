@@ -80,6 +80,7 @@ from launcher_lib.utils.map_preview import (get_map_preview_with_positions, draw
     MapPreviewWidget, parse_map_data, render_map_thumbnail)
 from launcher_lib.utils.local_maps import discover_local_yrm_maps, read_local_map
 from launcher_lib.utils.map_cache import start_map_cache
+from launcher_lib.ui.map_search import MapSearchEdit
 
 _MAP_PREVIEW_EXECUTOR = ThreadPoolExecutor(
     max_workers=1, thread_name_prefix='WAWMapPreview')
@@ -1005,6 +1006,7 @@ class MultiPlayerWindow(QWidget):
                 (getattr(self, '_room_name_input', None), LOBBY_ROOM_NAME_INPUT_STYLE),
                 (getattr(self, '_room_password_input', None), LOBBY_ROOM_NAME_INPUT_STYLE),
                 (getattr(self, '_lobby_chat_input', None), LOBBY_CHAT_INPUT_STYLE),
+                (getattr(self, '_room_map_search', None), INPUT_STYLE),
                 (getattr(self, '_chat_input', None), INPUT_STYLE)):
             if line_edit is not None:
                 apply_control_metrics(
@@ -2301,6 +2303,9 @@ class MultiPlayerWindow(QWidget):
         self._room_map_list.currentRowChanged.connect(lambda _: self._play_sound(2))
         self._room_map_list.currentRowChanged.connect(self._on_room_map_selected)
         left_layout.addWidget(self._room_map_list, stretch=1)
+        self._room_map_search = MapSearchEdit(self._room_map_list)
+        self._room_map_search.setStyleSheet(INPUT_STYLE)
+        left_layout.addWidget(self._room_map_search)
 
         # 注意：筛选下拉框切换时不播放音效，避免与地图list的currentRowChanged叠加出现双重音效
         self._room_mode_combo.currentIndexChanged.connect(self._on_room_filter_changed)

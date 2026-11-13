@@ -30,7 +30,7 @@ a = Analysis(
         (str(Path(SPECPATH) / 'tools' / 're_production_writes.js'), 'tools'),
         (str(re_demo / 'player0.zip'), 'debug/re-seed-demo-20261031-v6'),
         (str(re_demo / 'player1.zip'), 'debug/re-seed-demo-20261031-v6'),
-    ] + collect_data_files('imageio_ffmpeg'),
+    ] + collect_data_files('imageio_ffmpeg') + collect_data_files('opencc'),
     hiddenimports=['frida'],
     hookspath=[],
     hooksconfig={},
