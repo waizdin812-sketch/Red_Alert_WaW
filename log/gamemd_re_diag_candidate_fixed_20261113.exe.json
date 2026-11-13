@@ -1,0 +1,21 @@
+{
+  "input_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "candidate_sha256": "24144baa7acff5f7a68c31919e5e71dac57266e2695cadb4d914d1afd33067a4",
+  "output": "log\\gamemd_re_diag_candidate_fixed_20261113.exe",
+  "hook_va": "0x4ca452",
+  "hook_file_offset": "0xca452",
+  "hook_bytes": "e9a91b780090",
+  "section_va": "0x84c000",
+  "section_file_offset": "0x550000",
+  "payload_size": 384,
+  "section_raw_size": 4096,
+  "size_of_image": "0x84d000",
+  "checksum": "0x555d6d",
+  "message": "[WAW RE] Factory.Object=NULL; object metadata skipped; CRC semantics unchanged",
+  "limitations": [
+    "Candidate is for isolated controlled testing; not installed or multiplayer-validated.",
+    "Only 4CA430 null-object diagnostic crash is guarded; this does not record the original RE cause.",
+    "Uses the current EXE logger and preserves a two-slot stack shape at the CRC continuation.",
+    "No pre-RE rolling event history, crash-resistant capture, or second-client compatibility proof."
+  ]
+}

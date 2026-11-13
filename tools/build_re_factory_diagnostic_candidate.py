@@ -24,6 +24,10 @@ def main():
     if digest!=EXPECTED_SHA256:raise ValueError(f'Unexpected input EXE SHA256: {digest}')
     pe=pefile.PE(data=raw,fast_load=True);o=pe.OPTIONAL_HEADER;fh=pe.FILE_HEADER
     if o.Magic!=0x10b:raise ValueError('Only PE32 is supported')
+    if (fh.Characteristics & 0x0001) == 0 or o.DllCharacteristics & 0x0040:
+        raise ValueError('Position-fixed EXE without dynamic-base relocations is required')
+    if o.DATA_DIRECTORY[5].VirtualAddress or o.DATA_DIRECTORY[5].Size:
+        raise ValueError('Relocation directory is not supported by this fixed-address payload')
     file_align=o.FileAlignment;section_align=o.SectionAlignment
     table=pe.DOS_HEADER.e_lfanew+4+20+fh.SizeOfOptionalHeader
     new_header=table+fh.NumberOfSections*40
@@ -37,12 +41,14 @@ def main():
     max_va=max(s.VirtualAddress+max(s.Misc_VirtualSize,s.SizeOfRawData) for s in pe.sections)
     new_va=align(max_va,section_align)
     raw_ptr=align(len(raw),file_align)
-    message_va=new_va+0x100
-    code=payload(new_va,message_va)
+    runtime_va=o.ImageBase+new_va
+    message_va=runtime_va+0x100
+    code=payload(runtime_va,message_va)
     data=bytearray(max(0x180,len(code)))
     data[:len(code)]=code
     msg=b'[WAW RE] Factory.Object=NULL; object metadata skipped; CRC semantics unchanged\r\n\0'
-    data[message_va-new_va:message_va-new_va+len(msg)]=msg
+    message_offset=message_va-runtime_va
+    data[message_offset:message_offset+len(msg)]=msg
     raw_size=align(len(data),file_align)
     new_section=b'.wawdiag'+struct.pack('<IIIIIIHHI',len(data),new_va,raw_size,raw_ptr,0,0,0,0,0x60000020)
     image=bytearray(raw)
@@ -53,7 +59,7 @@ def main():
     struct.pack_into('<H',image,pe.DOS_HEADER.e_lfanew+4+2,fh.NumberOfSections+1)
     size_of_image=align(new_va+len(data),section_align)
     struct.pack_into('<I',image,pe.DOS_HEADER.e_lfanew+4+20+56,size_of_image)
-    jmp=relative(b'\xe9',HOOK,new_va)+b'\x90'
+    jmp=relative(b'\xe9',HOOK,runtime_va)+b'\x90'
     image[hook_offset:hook_offset+len(jmp)]=jmp
     struct.pack_into('<I',image,pe.DOS_HEADER.e_lfanew+4+20+64,0)
     candidate=pefile.PE(data=bytes(image),fast_load=False)
@@ -66,6 +72,11 @@ def main():
         raise AssertionError('Hook write verification failed')
     if bytes(candidate.get_data(new_va,len(code)))!=code:
         raise AssertionError('Payload mapping verification failed')
+    hook_target=HOOK+5+struct.unpack_from('<i',jmp,1)[0]
+    if hook_target!=o.ImageBase+section.VirtualAddress:
+        raise AssertionError(f'Hook target {hook_target:#x} is outside the new section')
+    if bytes(candidate.get_data(message_va-o.ImageBase,len(msg)))!=msg:
+        raise AssertionError('Runtime message address does not map to embedded message')
     struct.pack_into('<I',image,pe.DOS_HEADER.e_lfanew+4+20+64,pefile.PE(data=bytes(image)).generate_checksum())
     args.output.parent.mkdir(parents=True,exist_ok=True)
     with args.output.open('xb') as f:f.write(image)

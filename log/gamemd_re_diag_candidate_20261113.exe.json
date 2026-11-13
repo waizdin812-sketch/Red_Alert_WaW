@@ -12,6 +12,9 @@
   "size_of_image": "0x84d000",
   "checksum": "0x551ded",
   "message": "[WAW RE] Factory.Object=NULL; object metadata skipped; CRC semantics unchanged",
+  "audit_status": "invalid-do-not-run",
+  "audit_finding": "The hook jump targets RVA 0x84c000 as if it were a runtime VA; the section is actually loaded at 0xc4c000 (ImageBase 0x400000).",
+  "superseded_by": "gamemd_re_diag_candidate_fixed2_20261113.exe",
   "limitations": [
     "Candidate is for isolated controlled testing; not installed or multiplayer-validated.",
     "Only 4CA430 null-object diagnostic crash is guarded; this does not record the original RE cause.",

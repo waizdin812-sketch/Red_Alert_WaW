@@ -115,7 +115,7 @@ def _load_map_preview_from_mix(section_name):
             return image, info
         except Exception:
             logging.exception('[MultiPlayerWindow] 地图小预览渲染失败: %s', section_name)
-    image = get_map_preview_with_positions(mix_maps, section_name)
+    image = get_map_preview_with_positions(mix_maps, section_name, as_image=True)
     return (image, info) if image else None
 
 
@@ -4371,8 +4371,10 @@ class MultiPlayerWindow(QWidget):
         except Exception:
             logging.exception('[MultiPlayerWindow] 地图预览后台加载失败: %s', section_name)
             result = None
-        pixmap, info = result if result is not None else (None, None)
-        if pixmap:
+        image, info = result if result is not None else (None, None)
+        if image is not None and not image.isNull():
+            # Worker threads return QImage; create GUI resources on the GUI thread.
+            pixmap = QPixmap.fromImage(image)
             self._preview_cache[section_name] = pixmap
             if not hasattr(self, '_preview_info_cache'):
                 self._preview_info_cache = {}

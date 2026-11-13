@@ -7,6 +7,7 @@
 
 import base64
 import logging
+import math
 import os
 import shutil
 import subprocess
@@ -333,13 +334,13 @@ def parse_map_data(map_data):
 
 def build_map_thumbnail_command(renderer_exe, map_path, output_name,
                                 output_dir, mix_dir, preview_size):
-    """Build CNCMaps.Renderer arguments for a map-sized PNG thumbnail."""
+    """Build a PNG thumbnail at twice the map's declared preview dimensions."""
     width, height = preview_size
     if width <= 0 or height <= 0:
         raise ValueError('preview dimensions must be positive')
     return [
         renderer_exe, '-i', map_path, '-o', output_name, '-d', output_dir,
-        '-Y', '-m', mix_dir, '-n', '-z', f'({width},{height})',
+        '-Y', '-m', mix_dir, '-n', '-z', f'({width * 2},{height * 2})',
         '--thumb-png',
     ]
 
@@ -518,6 +519,8 @@ class MapPreviewWidget(QtWidgets.QLabel):
         self._source = QPixmap()
         self._info = None
         self._phase = 0.0
+        self._animation_clock = QtCore.QElapsedTimer()
+        self._animation_clock.start()
         self._timer = QtCore.QTimer(self)
         self._timer.timeout.connect(self._animate)
         self._timer.start(50)
@@ -528,40 +531,54 @@ class MapPreviewWidget(QtWidgets.QLabel):
         self.update()
 
     def _animate(self):
-        self._phase = (self._phase + 0.08) % (2 * 3.141592653589793)
+        # Complete one continuous clockwise turn every four seconds.
+        self._phase = (self._animation_clock.elapsed() % 4000) / 4000 * 2 * math.pi
         if self._source and not self._source.isNull():
             self.update()
 
     def paintEvent(self, event):
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
-        painter.setRenderHint(QPainter.Antialiasing, True)
-        painter.fillRect(self.rect(), QColor(26, 26, 46, 0))
         if self._source.isNull():
             super().paintEvent(event)
-            painter.end()
             return
-        target = self._source.scaled(self.contentsRect().size(), Qt.KeepAspectRatio,
-                                     Qt.SmoothTransformation)
-        x = (self.width() - target.width()) // 2
-        y = (self.height() - target.height()) // 2
-        painter.drawPixmap(x, y, target)
-        info = self._info or {}
-        w, h = target.width(), target.height()
-        for number, tx, ty in _waypoint_positions(info):
-            px, py = map_tile_to_preview_pixel(tx, ty, info.get('map_width', 0),
-                                               info.get('map_height', 0), w, h)
-            px += x; py += y
-            radius = max(8, min(w, h) * 0.045)
-            pulse = 1.0 + 0.12 * __import__('math').sin(self._phase)
-            r = radius * pulse
-            painter.setPen(QPen(QColor(255, 210, 40, 220), 2))
-            painter.setBrush(QBrush(QColor(0, 0, 0, 190)))
-            painter.drawEllipse(QtCore.QPointF(px, py), r, r)
-            painter.setPen(QPen(Qt.white))
-            painter.setFont(QFont('Arial', max(8, int(radius * .9)), QFont.Bold))
-            painter.drawText(QtCore.QRectF(px-r, py-r, 2*r, 2*r), Qt.AlignCenter, str(number))
-        painter.end()
+        painter = QPainter(self)
+        try:
+            painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
+            painter.setRenderHint(QPainter.Antialiasing, True)
+            painter.fillRect(self.rect(), QColor(26, 26, 46, 0))
+            target = self._source.scaled(self.contentsRect().size(), Qt.KeepAspectRatio,
+                                         Qt.SmoothTransformation)
+            x = (self.width() - target.width()) // 2
+            y = (self.height() - target.height()) // 2
+            painter.drawPixmap(x, y, target)
+            info = self._info or {}
+            w, h = target.width(), target.height()
+            for number, tx, ty in _waypoint_positions(info):
+                px, py = map_tile_to_preview_pixel(tx, ty, info.get('map_width', 0),
+                                                   info.get('map_height', 0), w, h)
+                px += x; py += y
+                radius = max(8, min(w, h) * 0.045)
+                r = radius
+                # Keep the backing and number stationary; rotate only the two arcs.
+                painter.setPen(Qt.NoPen)
+                painter.setBrush(QBrush(QColor(0, 0, 0, 190)))
+                painter.drawEllipse(QtCore.QPointF(px, py), r, r)
+                painter.save()
+                painter.translate(px, py)
+                painter.rotate(math.degrees(self._phase))
+                pen = QPen(QColor(255, 210, 40, 220), 3)
+                pen.setCapStyle(Qt.RoundCap)
+                painter.setPen(pen)
+                painter.setBrush(Qt.NoBrush)
+                arc_rect = QtCore.QRectF(-r, -r, 2*r, 2*r)
+                # 40-degree gaps at the top and bottom form two opposing C arcs.
+                painter.drawArc(arc_rect, -70 * 16, 140 * 16)
+                painter.drawArc(arc_rect, 110 * 16, 140 * 16)
+                painter.restore()
+                painter.setPen(QPen(Qt.white))
+                painter.setFont(QFont('Arial', max(8, int(radius * .9)), QFont.Bold))
+                painter.drawText(QtCore.QRectF(px-r, py-r, 2*r, 2*r), Qt.AlignCenter, str(number))
+        finally:
+            painter.end()
 
 
 def _waypoint_positions(info):

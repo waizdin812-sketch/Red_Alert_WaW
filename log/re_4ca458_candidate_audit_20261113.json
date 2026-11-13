@@ -1,0 +1,26 @@
+{
+  "original_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "candidate_sha256": "24144baa7acff5f7a68c31919e5e71dac57266e2695cadb4d914d1afd33067a4",
+  "hook_target": "0xc4c000",
+  "section_runtime_va": "0xc4c000",
+  "nonnull_logs_stack_and_virtual_call_count_match": true,
+  "original_null_fault": {
+    "expected_null_deref": true,
+    "fault": "Invalid memory read (UC_ERR_READ_UNMAPPED)"
+  },
+  "guarded_null": {
+    "logs": [
+      [
+        12894464,
+        0
+      ]
+    ],
+    "calls": [],
+    "esp_at_continuation": 805339144,
+    "expected_null_deref": false
+  },
+  "limits": [
+    "Unicorn emulates this local diagnostic path with stub logger and product virtual methods.",
+    "This does not verify live game startup, deterministic sync, NPSE acceptance, or disk durability."
+  ]
+}
