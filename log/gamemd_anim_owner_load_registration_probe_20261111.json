@@ -1,0 +1,25 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "passed": 2,
+  "cases": [
+    {
+      "saved_owner": "0x0",
+      "owner_after": 0,
+      "record": [],
+      "passed": true
+    },
+    {
+      "saved_owner": "0x12345678",
+      "owner_after": 0,
+      "record": [
+        305419896,
+        536871116
+      ],
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Synthetic preallocated relocation manager, no stubs; only original registration helper executes.",
+    "Final reference resolution, complete Load, actual save files and gameplay untested."
+  ]
+}

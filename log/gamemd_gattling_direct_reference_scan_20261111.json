@@ -1,0 +1,125 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "sections": [
+    {
+      "name": ".text",
+      "raw_bytes": 4063232,
+      "va": "0x401000"
+    },
+    {
+      "name": ".pd",
+      "raw_bytes": 65536,
+      "va": "0xb93000"
+    },
+    {
+      "name": ".lyd",
+      "raw_bytes": 143360,
+      "va": "0xc27000"
+    },
+    {
+      "name": ".rsrng",
+      "raw_bytes": 4096,
+      "va": "0xc4a000"
+    },
+    {
+      "name": ".aloini",
+      "raw_bytes": 4096,
+      "va": "0xc4b000"
+    }
+  ],
+  "candidates": [
+    {
+      "va": "0x4496da",
+      "target": "0x70e000",
+      "opcode": "0xe8",
+      "section": ".text",
+      "bytes": "e821492c00",
+      "present_in_ghidra_xrefs": true
+    },
+    {
+      "va": "0x44b12c",
+      "target": "0x70e000",
+      "opcode": "0xe8",
+      "section": ".text",
+      "bytes": "e8cf2e2c00",
+      "present_in_ghidra_xrefs": true
+    },
+    {
+      "va": "0x44b1c6",
+      "target": "0x70de70",
+      "opcode": "0xe8",
+      "section": ".text",
+      "bytes": "e8a52c2c00",
+      "present_in_ghidra_xrefs": true
+    },
+    {
+      "va": "0x44b21d",
+      "target": "0x70de70",
+      "opcode": "0xe8",
+      "section": ".text",
+      "bytes": "e84e2c2c00",
+      "present_in_ghidra_xrefs": true
+    },
+    {
+      "va": "0x44b26c",
+      "target": "0x70e000",
+      "opcode": "0xe8",
+      "section": ".text",
+      "bytes": "e88f2d2c00",
+      "present_in_ghidra_xrefs": true
+    },
+    {
+      "va": "0x44b2ac",
+      "target": "0x70e000",
+      "opcode": "0xe8",
+      "section": ".text",
+      "bytes": "e84f2d2c00",
+      "present_in_ghidra_xrefs": true
+    },
+    {
+      "va": "0x44b6ef",
+      "target": "0x70de70",
+      "opcode": "0xe8",
+      "section": ".text",
+      "bytes": "e87c272c00",
+      "present_in_ghidra_xrefs": true
+    },
+    {
+      "va": "0x71b10b",
+      "target": "0x70e000",
+      "opcode": "0xe8",
+      "section": ".text",
+      "bytes": "e8f02effff",
+      "present_in_ghidra_xrefs": true
+    },
+    {
+      "va": "0x73708a",
+      "target": "0x70de70",
+      "opcode": "0xe8",
+      "section": ".text",
+      "bytes": "e8e16dfdff",
+      "present_in_ghidra_xrefs": true
+    },
+    {
+      "va": "0x7370a9",
+      "target": "0x70e000",
+      "opcode": "0xe8",
+      "section": ".text",
+      "bytes": "e8526ffdff",
+      "present_in_ghidra_xrefs": true
+    },
+    {
+      "va": "0x737116",
+      "target": "0x70e000",
+      "opcode": "0xe8",
+      "section": ".text",
+      "bytes": "e8e56efdff",
+      "present_in_ghidra_xrefs": true
+    }
+  ],
+  "limitations": [
+    "Scans every raw executable-section byte, including embedded data and instruction interiors.",
+    "Only E8/E9 rel32, not indirect dispatch or other instruction forms.",
+    "Matching bytes do not prove instruction boundary, reachability or runtime execution."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "infantry_slots": [
+    "0x554"
+  ],
+  "relative_call_candidates": [],
+  "limitations": [
+    "Only fixed 0..0x55C vtable scan and E8/E9 encoding candidates; inline comparisons and dynamic callers excluded."
+  ]
+}

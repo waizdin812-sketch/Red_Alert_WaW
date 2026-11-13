@@ -1,0 +1,5210 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "producer_sha256": "cbde5dd2570c2532b4a4e42f00fca3171f7f73226aeb5987f8c497cef03b2875",
+  "pe_dll_characteristics": "0x0",
+  "dynamic_base_flag": false,
+  "infantry_type_vslot34": "0x524840",
+  "windows": [
+    {
+      "start": "0x64f4e7",
+      "end": "0x64f574",
+      "bytes": "681c87830056e8e6b21700682888830056e8dbb2170068f887830056e8d0b2170055e82f9617006a0ce80299170083c4203bc3740c89188958048958088be8eb0233eda158e3a80033ff3bc37e3f8b0d4ce3a800558b0cb98b11ff523483ec0c8bc58bcc8b1057891168e88783008b5004568951048b4008894108e871b21700a158e3a80083c418473bf87cc1",
+      "instructions": [
+        {
+          "va": "0x64f4e7",
+          "bytes": "681c878300",
+          "mnemonic": "push",
+          "operands": "0x83871c"
+        },
+        {
+          "va": "0x64f4ec",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi"
+        },
+        {
+          "va": "0x64f4ed",
+          "bytes": "e8e6b21700",
+          "mnemonic": "call",
+          "operands": "0x7ca7d8"
+        },
+        {
+          "va": "0x64f4f2",
+          "bytes": "6828888300",
+          "mnemonic": "push",
+          "operands": "0x838828"
+        },
+        {
+          "va": "0x64f4f7",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi"
+        },
+        {
+          "va": "0x64f4f8",
+          "bytes": "e8dbb21700",
+          "mnemonic": "call",
+          "operands": "0x7ca7d8"
+        },
+        {
+          "va": "0x64f4fd",
+          "bytes": "68f8878300",
+          "mnemonic": "push",
+          "operands": "0x8387f8"
+        },
+        {
+          "va": "0x64f502",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi"
+        },
+        {
+          "va": "0x64f503",
+          "bytes": "e8d0b21700",
+          "mnemonic": "call",
+          "operands": "0x7ca7d8"
+        },
+        {
+          "va": "0x64f508",
+          "bytes": "55",
+          "mnemonic": "push",
+          "operands": "ebp"
+        },
+        {
+          "va": "0x64f509",
+          "bytes": "e82f961700",
+          "mnemonic": "call",
+          "operands": "0x7c8b3d"
+        },
+        {
+          "va": "0x64f50e",
+          "bytes": "6a0c",
+          "mnemonic": "push",
+          "operands": "0xc"
+        },
+        {
+          "va": "0x64f510",
+          "bytes": "e802991700",
+          "mnemonic": "call",
+          "operands": "0x7c8e17"
+        },
+        {
+          "va": "0x64f515",
+          "bytes": "83c420",
+          "mnemonic": "add",
+          "operands": "esp, 0x20"
+        },
+        {
+          "va": "0x64f518",
+          "bytes": "3bc3",
+          "mnemonic": "cmp",
+          "operands": "eax, ebx"
+        },
+        {
+          "va": "0x64f51a",
+          "bytes": "740c",
+          "mnemonic": "je",
+          "operands": "0x64f528"
+        },
+        {
+          "va": "0x64f51c",
+          "bytes": "8918",
+          "mnemonic": "mov",
+          "operands": "dword ptr [eax], ebx"
+        },
+        {
+          "va": "0x64f51e",
+          "bytes": "895804",
+          "mnemonic": "mov",
+          "operands": "dword ptr [eax + 4], ebx"
+        },
+        {
+          "va": "0x64f521",
+          "bytes": "895808",
+          "mnemonic": "mov",
+          "operands": "dword ptr [eax + 8], ebx"
+        },
+        {
+          "va": "0x64f524",
+          "bytes": "8be8",
+          "mnemonic": "mov",
+          "operands": "ebp, eax"
+        },
+        {
+          "va": "0x64f526",
+          "bytes": "eb02",
+          "mnemonic": "jmp",
+          "operands": "0x64f52a"
+        },
+        {
+          "va": "0x64f528",
+          "bytes": "33ed",
+          "mnemonic": "xor",
+          "operands": "ebp, ebp"
+        },
+        {
+          "va": "0x64f52a",
+          "bytes": "a158e3a800",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [0xa8e358]"
+        },
+        {
+          "va": "0x64f52f",
+          "bytes": "33ff",
+          "mnemonic": "xor",
+          "operands": "edi, edi"
+        },
+        {
+          "va": "0x64f531",
+          "bytes": "3bc3",
+          "mnemonic": "cmp",
+          "operands": "eax, ebx"
+        },
+        {
+          "va": "0x64f533",
+          "bytes": "7e3f",
+          "mnemonic": "jle",
+          "operands": "0x64f574"
+        },
+        {
+          "va": "0x64f535",
+          "bytes": "8b0d4ce3a800",
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [0xa8e34c]"
+        },
+        {
+          "va": "0x64f53b",
+          "bytes": "55",
+          "mnemonic": "push",
+          "operands": "ebp"
+        },
+        {
+          "va": "0x64f53c",
+          "bytes": "8b0cb9",
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [ecx + edi*4]"
+        },
+        {
+          "va": "0x64f53f",
+          "bytes": "8b11",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [ecx]"
+        },
+        {
+          "va": "0x64f541",
+          "bytes": "ff5234",
+          "mnemonic": "call",
+          "operands": "dword ptr [edx + 0x34]"
+        },
+        {
+          "va": "0x64f544",
+          "bytes": "83ec0c",
+          "mnemonic": "sub",
+          "operands": "esp, 0xc"
+        },
+        {
+          "va": "0x64f547",
+          "bytes": "8bc5",
+          "mnemonic": "mov",
+          "operands": "eax, ebp"
+        },
+        {
+          "va": "0x64f549",
+          "bytes": "8bcc",
+          "mnemonic": "mov",
+          "operands": "ecx, esp"
+        },
+        {
+          "va": "0x64f54b",
+          "bytes": "8b10",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [eax]"
+        },
+        {
+          "va": "0x64f54d",
+          "bytes": "57",
+          "mnemonic": "push",
+          "operands": "edi"
+        },
+        {
+          "va": "0x64f54e",
+          "bytes": "8911",
+          "mnemonic": "mov",
+          "operands": "dword ptr [ecx], edx"
+        },
+        {
+          "va": "0x64f550",
+          "bytes": "68e8878300",
+          "mnemonic": "push",
+          "operands": "0x8387e8"
+        },
+        {
+          "va": "0x64f555",
+          "bytes": "8b5004",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [eax + 4]"
+        },
+        {
+          "va": "0x64f558",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi"
+        },
+        {
+          "va": "0x64f559",
+          "bytes": "895104",
+          "mnemonic": "mov",
+          "operands": "dword ptr [ecx + 4], edx"
+        },
+        {
+          "va": "0x64f55c",
+          "bytes": "8b4008",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [eax + 8]"
+        },
+        {
+          "va": "0x64f55f",
+          "bytes": "894108",
+          "mnemonic": "mov",
+          "operands": "dword ptr [ecx + 8], eax"
+        },
+        {
+          "va": "0x64f562",
+          "bytes": "e871b21700",
+          "mnemonic": "call",
+          "operands": "0x7ca7d8"
+        },
+        {
+          "va": "0x64f567",
+          "bytes": "a158e3a800",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [0xa8e358]"
+        },
+        {
+          "va": "0x64f56c",
+          "bytes": "83c418",
+          "mnemonic": "add",
+          "operands": "esp, 0x18"
+        },
+        {
+          "va": "0x64f56f",
+          "bytes": "47",
+          "mnemonic": "inc",
+          "operands": "edi"
+        },
+        {
+          "va": "0x64f570",
+          "bytes": "3bf8",
+          "mnemonic": "cmp",
+          "operands": "edi, eax"
+        },
+        {
+          "va": "0x64f572",
+          "bytes": "7cc1",
+          "mnemonic": "jl",
+          "operands": "0x64f535"
+        }
+      ]
+    },
+    {
+      "start": "0x64f601",
+      "end": "0x64f68e",
+      "bytes": "68b886830056e8ccb11700682888830056e8c1b1170068f887830056e8b6b1170055e8159517006a0ce8e897170083c4203bc3740c89188958048958088be8eb0233eda1783ca80033ff3bc37e3f8b0d6c3ca800558b0cb98b11ff523483ec0c8bc58bcc8b1057891168e88783008b5004568951048b4008894108e857b11700a1783ca80083c418473bf87cc1",
+      "instructions": [
+        {
+          "va": "0x64f601",
+          "bytes": "68b8868300",
+          "mnemonic": "push",
+          "operands": "0x8386b8"
+        },
+        {
+          "va": "0x64f606",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi"
+        },
+        {
+          "va": "0x64f607",
+          "bytes": "e8ccb11700",
+          "mnemonic": "call",
+          "operands": "0x7ca7d8"
+        },
+        {
+          "va": "0x64f60c",
+          "bytes": "6828888300",
+          "mnemonic": "push",
+          "operands": "0x838828"
+        },
+        {
+          "va": "0x64f611",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi"
+        },
+        {
+          "va": "0x64f612",
+          "bytes": "e8c1b11700",
+          "mnemonic": "call",
+          "operands": "0x7ca7d8"
+        },
+        {
+          "va": "0x64f617",
+          "bytes": "68f8878300",
+          "mnemonic": "push",
+          "operands": "0x8387f8"
+        },
+        {
+          "va": "0x64f61c",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi"
+        },
+        {
+          "va": "0x64f61d",
+          "bytes": "e8b6b11700",
+          "mnemonic": "call",
+          "operands": "0x7ca7d8"
+        },
+        {
+          "va": "0x64f622",
+          "bytes": "55",
+          "mnemonic": "push",
+          "operands": "ebp"
+        },
+        {
+          "va": "0x64f623",
+          "bytes": "e815951700",
+          "mnemonic": "call",
+          "operands": "0x7c8b3d"
+        },
+        {
+          "va": "0x64f628",
+          "bytes": "6a0c",
+          "mnemonic": "push",
+          "operands": "0xc"
+        },
+        {
+          "va": "0x64f62a",
+          "bytes": "e8e8971700",
+          "mnemonic": "call",
+          "operands": "0x7c8e17"
+        },
+        {
+          "va": "0x64f62f",
+          "bytes": "83c420",
+          "mnemonic": "add",
+          "operands": "esp, 0x20"
+        },
+        {
+          "va": "0x64f632",
+          "bytes": "3bc3",
+          "mnemonic": "cmp",
+          "operands": "eax, ebx"
+        },
+        {
+          "va": "0x64f634",
+          "bytes": "740c",
+          "mnemonic": "je",
+          "operands": "0x64f642"
+        },
+        {
+          "va": "0x64f636",
+          "bytes": "8918",
+          "mnemonic": "mov",
+          "operands": "dword ptr [eax], ebx"
+        },
+        {
+          "va": "0x64f638",
+          "bytes": "895804",
+          "mnemonic": "mov",
+          "operands": "dword ptr [eax + 4], ebx"
+        },
+        {
+          "va": "0x64f63b",
+          "bytes": "895808",
+          "mnemonic": "mov",
+          "operands": "dword ptr [eax + 8], ebx"
+        },
+        {
+          "va": "0x64f63e",
+          "bytes": "8be8",
+          "mnemonic": "mov",
+          "operands": "ebp, eax"
+        },
+        {
+          "va": "0x64f640",
+          "bytes": "eb02",
+          "mnemonic": "jmp",
+          "operands": "0x64f644"
+        },
+        {
+          "va": "0x64f642",
+          "bytes": "33ed",
+          "mnemonic": "xor",
+          "operands": "ebp, ebp"
+        },
+        {
+          "va": "0x64f644",
+          "bytes": "a1783ca800",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [0xa83c78]"
+        },
+        {
+          "va": "0x64f649",
+          "bytes": "33ff",
+          "mnemonic": "xor",
+          "operands": "edi, edi"
+        },
+        {
+          "va": "0x64f64b",
+          "bytes": "3bc3",
+          "mnemonic": "cmp",
+          "operands": "eax, ebx"
+        },
+        {
+          "va": "0x64f64d",
+          "bytes": "7e3f",
+          "mnemonic": "jle",
+          "operands": "0x64f68e"
+        },
+        {
+          "va": "0x64f64f",
+          "bytes": "8b0d6c3ca800",
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [0xa83c6c]"
+        },
+        {
+          "va": "0x64f655",
+          "bytes": "55",
+          "mnemonic": "push",
+          "operands": "ebp"
+        },
+        {
+          "va": "0x64f656",
+          "bytes": "8b0cb9",
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [ecx + edi*4]"
+        },
+        {
+          "va": "0x64f659",
+          "bytes": "8b11",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [ecx]"
+        },
+        {
+          "va": "0x64f65b",
+          "bytes": "ff5234",
+          "mnemonic": "call",
+          "operands": "dword ptr [edx + 0x34]"
+        },
+        {
+          "va": "0x64f65e",
+          "bytes": "83ec0c",
+          "mnemonic": "sub",
+          "operands": "esp, 0xc"
+        },
+        {
+          "va": "0x64f661",
+          "bytes": "8bc5",
+          "mnemonic": "mov",
+          "operands": "eax, ebp"
+        },
+        {
+          "va": "0x64f663",
+          "bytes": "8bcc",
+          "mnemonic": "mov",
+          "operands": "ecx, esp"
+        },
+        {
+          "va": "0x64f665",
+          "bytes": "8b10",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [eax]"
+        },
+        {
+          "va": "0x64f667",
+          "bytes": "57",
+          "mnemonic": "push",
+          "operands": "edi"
+        },
+        {
+          "va": "0x64f668",
+          "bytes": "8911",
+          "mnemonic": "mov",
+          "operands": "dword ptr [ecx], edx"
+        },
+        {
+          "va": "0x64f66a",
+          "bytes": "68e8878300",
+          "mnemonic": "push",
+          "operands": "0x8387e8"
+        },
+        {
+          "va": "0x64f66f",
+          "bytes": "8b5004",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [eax + 4]"
+        },
+        {
+          "va": "0x64f672",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi"
+        },
+        {
+          "va": "0x64f673",
+          "bytes": "895104",
+          "mnemonic": "mov",
+          "operands": "dword ptr [ecx + 4], edx"
+        },
+        {
+          "va": "0x64f676",
+          "bytes": "8b4008",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [eax + 8]"
+        },
+        {
+          "va": "0x64f679",
+          "bytes": "894108",
+          "mnemonic": "mov",
+          "operands": "dword ptr [ecx + 8], eax"
+        },
+        {
+          "va": "0x64f67c",
+          "bytes": "e857b11700",
+          "mnemonic": "call",
+          "operands": "0x7ca7d8"
+        },
+        {
+          "va": "0x64f681",
+          "bytes": "a1783ca800",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [0xa83c78]"
+        },
+        {
+          "va": "0x64f686",
+          "bytes": "83c418",
+          "mnemonic": "add",
+          "operands": "esp, 0x18"
+        },
+        {
+          "va": "0x64f689",
+          "bytes": "47",
+          "mnemonic": "inc",
+          "operands": "edi"
+        },
+        {
+          "va": "0x64f68a",
+          "bytes": "3bf8",
+          "mnemonic": "cmp",
+          "operands": "edi, eax"
+        },
+        {
+          "va": "0x64f68c",
+          "bytes": "7cc1",
+          "mnemonic": "jl",
+          "operands": "0x64f64f"
+        }
+      ]
+    },
+    {
+      "start": "0x524840",
+      "end": "0x5248b5",
+      "bytes": "56578b7c240c8bf157e852291f008b86fc0d00008bcf50e8f4d4f7ff8b8e3c0e000068e8050000518bcfe871d5f7ff8b96400e00008bcf52e8d3d4f7ff8b86440e00008bcf50e8c5d4f7ff8b8e980e0000518bcfe8b7d4f7ff8b96600e00008bcf52e8a9d4f7ff8b867c0e00008bcf50e89bd4f7ff",
+      "instructions": [
+        {
+          "va": "0x524840",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi"
+        },
+        {
+          "va": "0x524841",
+          "bytes": "57",
+          "mnemonic": "push",
+          "operands": "edi"
+        },
+        {
+          "va": "0x524842",
+          "bytes": "8b7c240c",
+          "mnemonic": "mov",
+          "operands": "edi, dword ptr [esp + 0xc]"
+        },
+        {
+          "va": "0x524846",
+          "bytes": "8bf1",
+          "mnemonic": "mov",
+          "operands": "esi, ecx"
+        },
+        {
+          "va": "0x524848",
+          "bytes": "57",
+          "mnemonic": "push",
+          "operands": "edi"
+        },
+        {
+          "va": "0x524849",
+          "bytes": "e852291f00",
+          "mnemonic": "call",
+          "operands": "0x7171a0"
+        },
+        {
+          "va": "0x52484e",
+          "bytes": "8b86fc0d0000",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esi + 0xdfc]"
+        },
+        {
+          "va": "0x524854",
+          "bytes": "8bcf",
+          "mnemonic": "mov",
+          "operands": "ecx, edi"
+        },
+        {
+          "va": "0x524856",
+          "bytes": "50",
+          "mnemonic": "push",
+          "operands": "eax"
+        },
+        {
+          "va": "0x524857",
+          "bytes": "e8f4d4f7ff",
+          "mnemonic": "call",
+          "operands": "0x4a1d50"
+        },
+        {
+          "va": "0x52485c",
+          "bytes": "8b8e3c0e0000",
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [esi + 0xe3c]"
+        },
+        {
+          "va": "0x524862",
+          "bytes": "68e8050000",
+          "mnemonic": "push",
+          "operands": "0x5e8"
+        },
+        {
+          "va": "0x524867",
+          "bytes": "51",
+          "mnemonic": "push",
+          "operands": "ecx"
+        },
+        {
+          "va": "0x524868",
+          "bytes": "8bcf",
+          "mnemonic": "mov",
+          "operands": "ecx, edi"
+        },
+        {
+          "va": "0x52486a",
+          "bytes": "e871d5f7ff",
+          "mnemonic": "call",
+          "operands": "0x4a1de0"
+        },
+        {
+          "va": "0x52486f",
+          "bytes": "8b96400e0000",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [esi + 0xe40]"
+        },
+        {
+          "va": "0x524875",
+          "bytes": "8bcf",
+          "mnemonic": "mov",
+          "operands": "ecx, edi"
+        },
+        {
+          "va": "0x524877",
+          "bytes": "52",
+          "mnemonic": "push",
+          "operands": "edx"
+        },
+        {
+          "va": "0x524878",
+          "bytes": "e8d3d4f7ff",
+          "mnemonic": "call",
+          "operands": "0x4a1d50"
+        },
+        {
+          "va": "0x52487d",
+          "bytes": "8b86440e0000",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esi + 0xe44]"
+        },
+        {
+          "va": "0x524883",
+          "bytes": "8bcf",
+          "mnemonic": "mov",
+          "operands": "ecx, edi"
+        },
+        {
+          "va": "0x524885",
+          "bytes": "50",
+          "mnemonic": "push",
+          "operands": "eax"
+        },
+        {
+          "va": "0x524886",
+          "bytes": "e8c5d4f7ff",
+          "mnemonic": "call",
+          "operands": "0x4a1d50"
+        },
+        {
+          "va": "0x52488b",
+          "bytes": "8b8e980e0000",
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [esi + 0xe98]"
+        },
+        {
+          "va": "0x524891",
+          "bytes": "51",
+          "mnemonic": "push",
+          "operands": "ecx"
+        },
+        {
+          "va": "0x524892",
+          "bytes": "8bcf",
+          "mnemonic": "mov",
+          "operands": "ecx, edi"
+        },
+        {
+          "va": "0x524894",
+          "bytes": "e8b7d4f7ff",
+          "mnemonic": "call",
+          "operands": "0x4a1d50"
+        },
+        {
+          "va": "0x524899",
+          "bytes": "8b96600e0000",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [esi + 0xe60]"
+        },
+        {
+          "va": "0x52489f",
+          "bytes": "8bcf",
+          "mnemonic": "mov",
+          "operands": "ecx, edi"
+        },
+        {
+          "va": "0x5248a1",
+          "bytes": "52",
+          "mnemonic": "push",
+          "operands": "edx"
+        },
+        {
+          "va": "0x5248a2",
+          "bytes": "e8a9d4f7ff",
+          "mnemonic": "call",
+          "operands": "0x4a1d50"
+        },
+        {
+          "va": "0x5248a7",
+          "bytes": "8b867c0e0000",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esi + 0xe7c]"
+        },
+        {
+          "va": "0x5248ad",
+          "bytes": "8bcf",
+          "mnemonic": "mov",
+          "operands": "ecx, edi"
+        },
+        {
+          "va": "0x5248af",
+          "bytes": "50",
+          "mnemonic": "push",
+          "operands": "eax"
+        },
+        {
+          "va": "0x5248b0",
+          "bytes": "e89bd4f7ff",
+          "mnemonic": "call",
+          "operands": "0x4a1d50"
+        }
+      ]
+    },
+    {
+      "start": "0x4a1d50",
+      "end": "0x4a1d67",
+      "bytes": "8b4424048d5424046a04528944240ce87c000000c20400",
+      "instructions": [
+        {
+          "va": "0x4a1d50",
+          "bytes": "8b442404",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esp + 4]"
+        },
+        {
+          "va": "0x4a1d54",
+          "bytes": "8d542404",
+          "mnemonic": "lea",
+          "operands": "edx, [esp + 4]"
+        },
+        {
+          "va": "0x4a1d58",
+          "bytes": "6a04",
+          "mnemonic": "push",
+          "operands": "4"
+        },
+        {
+          "va": "0x4a1d5a",
+          "bytes": "52",
+          "mnemonic": "push",
+          "operands": "edx"
+        },
+        {
+          "va": "0x4a1d5b",
+          "bytes": "8944240c",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0xc], eax"
+        },
+        {
+          "va": "0x4a1d5f",
+          "bytes": "e87c000000",
+          "mnemonic": "call",
+          "operands": "0x4a1de0"
+        },
+        {
+          "va": "0x4a1d64",
+          "bytes": "c20400",
+          "mnemonic": "ret",
+          "operands": "4"
+        }
+      ]
+    },
+    {
+      "start": "0x4a1de0",
+      "end": "0x4a1f48",
+      "bytes": "53558b6c240c33db563beb578bf10f844c0100008b7c24183bfb0f8e400100008b46043bc37454ba040000003bc2734b8a4d00884c30088b4e04418bc1894e043bc275318ac188460c8b4604403bc2730c8a4e08884c0608403bc272f48b0e8b4608518d4c241889442418e8600100008906895e04454f3bfb7fa58bc7c1e8028bd04885d2744f4089442414f7d88d0487894424188b068bcdf7d0bf040000008bd033db8a1981e2ff00000033d3c1e8088b1495b4f7810033c2414f75e2f7d089068b44241483c504488944241475c58b7c241833db3bfb0f8e82000000897c24148b46048a4d003bc37503895e08884c30088b4e0441bf040000008bc1894e043bc7754f8ac188460c8b4604403bc7730c8a4e08884c0608403bc772f48b56088b06895424188d4c2418f7d08bd033db8a1981e2ff00000033d3c1e8088b1495b4f7810033c2414f75e2f7d033db8906895e048b44241445488944241475828b46043bc374598a",
+      "instructions": [
+        {
+          "va": "0x4a1de0",
+          "bytes": "53",
+          "mnemonic": "push",
+          "operands": "ebx"
+        },
+        {
+          "va": "0x4a1de1",
+          "bytes": "55",
+          "mnemonic": "push",
+          "operands": "ebp"
+        },
+        {
+          "va": "0x4a1de2",
+          "bytes": "8b6c240c",
+          "mnemonic": "mov",
+          "operands": "ebp, dword ptr [esp + 0xc]"
+        },
+        {
+          "va": "0x4a1de6",
+          "bytes": "33db",
+          "mnemonic": "xor",
+          "operands": "ebx, ebx"
+        },
+        {
+          "va": "0x4a1de8",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi"
+        },
+        {
+          "va": "0x4a1de9",
+          "bytes": "3beb",
+          "mnemonic": "cmp",
+          "operands": "ebp, ebx"
+        },
+        {
+          "va": "0x4a1deb",
+          "bytes": "57",
+          "mnemonic": "push",
+          "operands": "edi"
+        },
+        {
+          "va": "0x4a1dec",
+          "bytes": "8bf1",
+          "mnemonic": "mov",
+          "operands": "esi, ecx"
+        },
+        {
+          "va": "0x4a1dee",
+          "bytes": "0f844c010000",
+          "mnemonic": "je",
+          "operands": "0x4a1f40"
+        },
+        {
+          "va": "0x4a1df4",
+          "bytes": "8b7c2418",
+          "mnemonic": "mov",
+          "operands": "edi, dword ptr [esp + 0x18]"
+        },
+        {
+          "va": "0x4a1df8",
+          "bytes": "3bfb",
+          "mnemonic": "cmp",
+          "operands": "edi, ebx"
+        },
+        {
+          "va": "0x4a1dfa",
+          "bytes": "0f8e40010000",
+          "mnemonic": "jle",
+          "operands": "0x4a1f40"
+        },
+        {
+          "va": "0x4a1e00",
+          "bytes": "8b4604",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esi + 4]"
+        },
+        {
+          "va": "0x4a1e03",
+          "bytes": "3bc3",
+          "mnemonic": "cmp",
+          "operands": "eax, ebx"
+        },
+        {
+          "va": "0x4a1e05",
+          "bytes": "7454",
+          "mnemonic": "je",
+          "operands": "0x4a1e5b"
+        },
+        {
+          "va": "0x4a1e07",
+          "bytes": "ba04000000",
+          "mnemonic": "mov",
+          "operands": "edx, 4"
+        },
+        {
+          "va": "0x4a1e0c",
+          "bytes": "3bc2",
+          "mnemonic": "cmp",
+          "operands": "eax, edx"
+        },
+        {
+          "va": "0x4a1e0e",
+          "bytes": "734b",
+          "mnemonic": "jae",
+          "operands": "0x4a1e5b"
+        },
+        {
+          "va": "0x4a1e10",
+          "bytes": "8a4d00",
+          "mnemonic": "mov",
+          "operands": "cl, byte ptr [ebp]"
+        },
+        {
+          "va": "0x4a1e13",
+          "bytes": "884c3008",
+          "mnemonic": "mov",
+          "operands": "byte ptr [eax + esi + 8], cl"
+        },
+        {
+          "va": "0x4a1e17",
+          "bytes": "8b4e04",
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [esi + 4]"
+        },
+        {
+          "va": "0x4a1e1a",
+          "bytes": "41",
+          "mnemonic": "inc",
+          "operands": "ecx"
+        },
+        {
+          "va": "0x4a1e1b",
+          "bytes": "8bc1",
+          "mnemonic": "mov",
+          "operands": "eax, ecx"
+        },
+        {
+          "va": "0x4a1e1d",
+          "bytes": "894e04",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esi + 4], ecx"
+        },
+        {
+          "va": "0x4a1e20",
+          "bytes": "3bc2",
+          "mnemonic": "cmp",
+          "operands": "eax, edx"
+        },
+        {
+          "va": "0x4a1e22",
+          "bytes": "7531",
+          "mnemonic": "jne",
+          "operands": "0x4a1e55"
+        },
+        {
+          "va": "0x4a1e24",
+          "bytes": "8ac1",
+          "mnemonic": "mov",
+          "operands": "al, cl"
+        },
+        {
+          "va": "0x4a1e26",
+          "bytes": "88460c",
+          "mnemonic": "mov",
+          "operands": "byte ptr [esi + 0xc], al"
+        },
+        {
+          "va": "0x4a1e29",
+          "bytes": "8b4604",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esi + 4]"
+        },
+        {
+          "va": "0x4a1e2c",
+          "bytes": "40",
+          "mnemonic": "inc",
+          "operands": "eax"
+        },
+        {
+          "va": "0x4a1e2d",
+          "bytes": "3bc2",
+          "mnemonic": "cmp",
+          "operands": "eax, edx"
+        },
+        {
+          "va": "0x4a1e2f",
+          "bytes": "730c",
+          "mnemonic": "jae",
+          "operands": "0x4a1e3d"
+        },
+        {
+          "va": "0x4a1e31",
+          "bytes": "8a4e08",
+          "mnemonic": "mov",
+          "operands": "cl, byte ptr [esi + 8]"
+        },
+        {
+          "va": "0x4a1e34",
+          "bytes": "884c0608",
+          "mnemonic": "mov",
+          "operands": "byte ptr [esi + eax + 8], cl"
+        },
+        {
+          "va": "0x4a1e38",
+          "bytes": "40",
+          "mnemonic": "inc",
+          "operands": "eax"
+        },
+        {
+          "va": "0x4a1e39",
+          "bytes": "3bc2",
+          "mnemonic": "cmp",
+          "operands": "eax, edx"
+        },
+        {
+          "va": "0x4a1e3b",
+          "bytes": "72f4",
+          "mnemonic": "jb",
+          "operands": "0x4a1e31"
+        },
+        {
+          "va": "0x4a1e3d",
+          "bytes": "8b0e",
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [esi]"
+        },
+        {
+          "va": "0x4a1e3f",
+          "bytes": "8b4608",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esi + 8]"
+        },
+        {
+          "va": "0x4a1e42",
+          "bytes": "51",
+          "mnemonic": "push",
+          "operands": "ecx"
+        },
+        {
+          "va": "0x4a1e43",
+          "bytes": "8d4c2418",
+          "mnemonic": "lea",
+          "operands": "ecx, [esp + 0x18]"
+        },
+        {
+          "va": "0x4a1e47",
+          "bytes": "89442418",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0x18], eax"
+        },
+        {
+          "va": "0x4a1e4b",
+          "bytes": "e860010000",
+          "mnemonic": "call",
+          "operands": "0x4a1fb0"
+        },
+        {
+          "va": "0x4a1e50",
+          "bytes": "8906",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esi], eax"
+        },
+        {
+          "va": "0x4a1e52",
+          "bytes": "895e04",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esi + 4], ebx"
+        },
+        {
+          "va": "0x4a1e55",
+          "bytes": "45",
+          "mnemonic": "inc",
+          "operands": "ebp"
+        },
+        {
+          "va": "0x4a1e56",
+          "bytes": "4f",
+          "mnemonic": "dec",
+          "operands": "edi"
+        },
+        {
+          "va": "0x4a1e57",
+          "bytes": "3bfb",
+          "mnemonic": "cmp",
+          "operands": "edi, ebx"
+        },
+        {
+          "va": "0x4a1e59",
+          "bytes": "7fa5",
+          "mnemonic": "jg",
+          "operands": "0x4a1e00"
+        },
+        {
+          "va": "0x4a1e5b",
+          "bytes": "8bc7",
+          "mnemonic": "mov",
+          "operands": "eax, edi"
+        },
+        {
+          "va": "0x4a1e5d",
+          "bytes": "c1e802",
+          "mnemonic": "shr",
+          "operands": "eax, 2"
+        },
+        {
+          "va": "0x4a1e60",
+          "bytes": "8bd0",
+          "mnemonic": "mov",
+          "operands": "edx, eax"
+        },
+        {
+          "va": "0x4a1e62",
+          "bytes": "48",
+          "mnemonic": "dec",
+          "operands": "eax"
+        },
+        {
+          "va": "0x4a1e63",
+          "bytes": "85d2",
+          "mnemonic": "test",
+          "operands": "edx, edx"
+        },
+        {
+          "va": "0x4a1e65",
+          "bytes": "744f",
+          "mnemonic": "je",
+          "operands": "0x4a1eb6"
+        },
+        {
+          "va": "0x4a1e67",
+          "bytes": "40",
+          "mnemonic": "inc",
+          "operands": "eax"
+        },
+        {
+          "va": "0x4a1e68",
+          "bytes": "89442414",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0x14], eax"
+        },
+        {
+          "va": "0x4a1e6c",
+          "bytes": "f7d8",
+          "mnemonic": "neg",
+          "operands": "eax"
+        },
+        {
+          "va": "0x4a1e6e",
+          "bytes": "8d0487",
+          "mnemonic": "lea",
+          "operands": "eax, [edi + eax*4]"
+        },
+        {
+          "va": "0x4a1e71",
+          "bytes": "89442418",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0x18], eax"
+        },
+        {
+          "va": "0x4a1e75",
+          "bytes": "8b06",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esi]"
+        },
+        {
+          "va": "0x4a1e77",
+          "bytes": "8bcd",
+          "mnemonic": "mov",
+          "operands": "ecx, ebp"
+        },
+        {
+          "va": "0x4a1e79",
+          "bytes": "f7d0",
+          "mnemonic": "not",
+          "operands": "eax"
+        },
+        {
+          "va": "0x4a1e7b",
+          "bytes": "bf04000000",
+          "mnemonic": "mov",
+          "operands": "edi, 4"
+        },
+        {
+          "va": "0x4a1e80",
+          "bytes": "8bd0",
+          "mnemonic": "mov",
+          "operands": "edx, eax"
+        },
+        {
+          "va": "0x4a1e82",
+          "bytes": "33db",
+          "mnemonic": "xor",
+          "operands": "ebx, ebx"
+        },
+        {
+          "va": "0x4a1e84",
+          "bytes": "8a19",
+          "mnemonic": "mov",
+          "operands": "bl, byte ptr [ecx]"
+        },
+        {
+          "va": "0x4a1e86",
+          "bytes": "81e2ff000000",
+          "mnemonic": "and",
+          "operands": "edx, 0xff"
+        },
+        {
+          "va": "0x4a1e8c",
+          "bytes": "33d3",
+          "mnemonic": "xor",
+          "operands": "edx, ebx"
+        },
+        {
+          "va": "0x4a1e8e",
+          "bytes": "c1e808",
+          "mnemonic": "shr",
+          "operands": "eax, 8"
+        },
+        {
+          "va": "0x4a1e91",
+          "bytes": "8b1495b4f78100",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [edx*4 + 0x81f7b4]"
+        },
+        {
+          "va": "0x4a1e98",
+          "bytes": "33c2",
+          "mnemonic": "xor",
+          "operands": "eax, edx"
+        },
+        {
+          "va": "0x4a1e9a",
+          "bytes": "41",
+          "mnemonic": "inc",
+          "operands": "ecx"
+        },
+        {
+          "va": "0x4a1e9b",
+          "bytes": "4f",
+          "mnemonic": "dec",
+          "operands": "edi"
+        },
+        {
+          "va": "0x4a1e9c",
+          "bytes": "75e2",
+          "mnemonic": "jne",
+          "operands": "0x4a1e80"
+        },
+        {
+          "va": "0x4a1e9e",
+          "bytes": "f7d0",
+          "mnemonic": "not",
+          "operands": "eax"
+        },
+        {
+          "va": "0x4a1ea0",
+          "bytes": "8906",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esi], eax"
+        },
+        {
+          "va": "0x4a1ea2",
+          "bytes": "8b442414",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esp + 0x14]"
+        },
+        {
+          "va": "0x4a1ea6",
+          "bytes": "83c504",
+          "mnemonic": "add",
+          "operands": "ebp, 4"
+        },
+        {
+          "va": "0x4a1ea9",
+          "bytes": "48",
+          "mnemonic": "dec",
+          "operands": "eax"
+        },
+        {
+          "va": "0x4a1eaa",
+          "bytes": "89442414",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0x14], eax"
+        },
+        {
+          "va": "0x4a1eae",
+          "bytes": "75c5",
+          "mnemonic": "jne",
+          "operands": "0x4a1e75"
+        },
+        {
+          "va": "0x4a1eb0",
+          "bytes": "8b7c2418",
+          "mnemonic": "mov",
+          "operands": "edi, dword ptr [esp + 0x18]"
+        },
+        {
+          "va": "0x4a1eb4",
+          "bytes": "33db",
+          "mnemonic": "xor",
+          "operands": "ebx, ebx"
+        },
+        {
+          "va": "0x4a1eb6",
+          "bytes": "3bfb",
+          "mnemonic": "cmp",
+          "operands": "edi, ebx"
+        },
+        {
+          "va": "0x4a1eb8",
+          "bytes": "0f8e82000000",
+          "mnemonic": "jle",
+          "operands": "0x4a1f40"
+        },
+        {
+          "va": "0x4a1ebe",
+          "bytes": "897c2414",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0x14], edi"
+        },
+        {
+          "va": "0x4a1ec2",
+          "bytes": "8b4604",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esi + 4]"
+        },
+        {
+          "va": "0x4a1ec5",
+          "bytes": "8a4d00",
+          "mnemonic": "mov",
+          "operands": "cl, byte ptr [ebp]"
+        },
+        {
+          "va": "0x4a1ec8",
+          "bytes": "3bc3",
+          "mnemonic": "cmp",
+          "operands": "eax, ebx"
+        },
+        {
+          "va": "0x4a1eca",
+          "bytes": "7503",
+          "mnemonic": "jne",
+          "operands": "0x4a1ecf"
+        },
+        {
+          "va": "0x4a1ecc",
+          "bytes": "895e08",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esi + 8], ebx"
+        },
+        {
+          "va": "0x4a1ecf",
+          "bytes": "884c3008",
+          "mnemonic": "mov",
+          "operands": "byte ptr [eax + esi + 8], cl"
+        },
+        {
+          "va": "0x4a1ed3",
+          "bytes": "8b4e04",
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [esi + 4]"
+        },
+        {
+          "va": "0x4a1ed6",
+          "bytes": "41",
+          "mnemonic": "inc",
+          "operands": "ecx"
+        },
+        {
+          "va": "0x4a1ed7",
+          "bytes": "bf04000000",
+          "mnemonic": "mov",
+          "operands": "edi, 4"
+        },
+        {
+          "va": "0x4a1edc",
+          "bytes": "8bc1",
+          "mnemonic": "mov",
+          "operands": "eax, ecx"
+        },
+        {
+          "va": "0x4a1ede",
+          "bytes": "894e04",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esi + 4], ecx"
+        },
+        {
+          "va": "0x4a1ee1",
+          "bytes": "3bc7",
+          "mnemonic": "cmp",
+          "operands": "eax, edi"
+        },
+        {
+          "va": "0x4a1ee3",
+          "bytes": "754f",
+          "mnemonic": "jne",
+          "operands": "0x4a1f34"
+        },
+        {
+          "va": "0x4a1ee5",
+          "bytes": "8ac1",
+          "mnemonic": "mov",
+          "operands": "al, cl"
+        },
+        {
+          "va": "0x4a1ee7",
+          "bytes": "88460c",
+          "mnemonic": "mov",
+          "operands": "byte ptr [esi + 0xc], al"
+        },
+        {
+          "va": "0x4a1eea",
+          "bytes": "8b4604",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esi + 4]"
+        },
+        {
+          "va": "0x4a1eed",
+          "bytes": "40",
+          "mnemonic": "inc",
+          "operands": "eax"
+        },
+        {
+          "va": "0x4a1eee",
+          "bytes": "3bc7",
+          "mnemonic": "cmp",
+          "operands": "eax, edi"
+        },
+        {
+          "va": "0x4a1ef0",
+          "bytes": "730c",
+          "mnemonic": "jae",
+          "operands": "0x4a1efe"
+        },
+        {
+          "va": "0x4a1ef2",
+          "bytes": "8a4e08",
+          "mnemonic": "mov",
+          "operands": "cl, byte ptr [esi + 8]"
+        },
+        {
+          "va": "0x4a1ef5",
+          "bytes": "884c0608",
+          "mnemonic": "mov",
+          "operands": "byte ptr [esi + eax + 8], cl"
+        },
+        {
+          "va": "0x4a1ef9",
+          "bytes": "40",
+          "mnemonic": "inc",
+          "operands": "eax"
+        },
+        {
+          "va": "0x4a1efa",
+          "bytes": "3bc7",
+          "mnemonic": "cmp",
+          "operands": "eax, edi"
+        },
+        {
+          "va": "0x4a1efc",
+          "bytes": "72f4",
+          "mnemonic": "jb",
+          "operands": "0x4a1ef2"
+        },
+        {
+          "va": "0x4a1efe",
+          "bytes": "8b5608",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [esi + 8]"
+        },
+        {
+          "va": "0x4a1f01",
+          "bytes": "8b06",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esi]"
+        },
+        {
+          "va": "0x4a1f03",
+          "bytes": "89542418",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0x18], edx"
+        },
+        {
+          "va": "0x4a1f07",
+          "bytes": "8d4c2418",
+          "mnemonic": "lea",
+          "operands": "ecx, [esp + 0x18]"
+        },
+        {
+          "va": "0x4a1f0b",
+          "bytes": "f7d0",
+          "mnemonic": "not",
+          "operands": "eax"
+        },
+        {
+          "va": "0x4a1f0d",
+          "bytes": "8bd0",
+          "mnemonic": "mov",
+          "operands": "edx, eax"
+        },
+        {
+          "va": "0x4a1f0f",
+          "bytes": "33db",
+          "mnemonic": "xor",
+          "operands": "ebx, ebx"
+        },
+        {
+          "va": "0x4a1f11",
+          "bytes": "8a19",
+          "mnemonic": "mov",
+          "operands": "bl, byte ptr [ecx]"
+        },
+        {
+          "va": "0x4a1f13",
+          "bytes": "81e2ff000000",
+          "mnemonic": "and",
+          "operands": "edx, 0xff"
+        },
+        {
+          "va": "0x4a1f19",
+          "bytes": "33d3",
+          "mnemonic": "xor",
+          "operands": "edx, ebx"
+        },
+        {
+          "va": "0x4a1f1b",
+          "bytes": "c1e808",
+          "mnemonic": "shr",
+          "operands": "eax, 8"
+        },
+        {
+          "va": "0x4a1f1e",
+          "bytes": "8b1495b4f78100",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [edx*4 + 0x81f7b4]"
+        },
+        {
+          "va": "0x4a1f25",
+          "bytes": "33c2",
+          "mnemonic": "xor",
+          "operands": "eax, edx"
+        },
+        {
+          "va": "0x4a1f27",
+          "bytes": "41",
+          "mnemonic": "inc",
+          "operands": "ecx"
+        },
+        {
+          "va": "0x4a1f28",
+          "bytes": "4f",
+          "mnemonic": "dec",
+          "operands": "edi"
+        },
+        {
+          "va": "0x4a1f29",
+          "bytes": "75e2",
+          "mnemonic": "jne",
+          "operands": "0x4a1f0d"
+        },
+        {
+          "va": "0x4a1f2b",
+          "bytes": "f7d0",
+          "mnemonic": "not",
+          "operands": "eax"
+        },
+        {
+          "va": "0x4a1f2d",
+          "bytes": "33db",
+          "mnemonic": "xor",
+          "operands": "ebx, ebx"
+        },
+        {
+          "va": "0x4a1f2f",
+          "bytes": "8906",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esi], eax"
+        },
+        {
+          "va": "0x4a1f31",
+          "bytes": "895e04",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esi + 4], ebx"
+        },
+        {
+          "va": "0x4a1f34",
+          "bytes": "8b442414",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esp + 0x14]"
+        },
+        {
+          "va": "0x4a1f38",
+          "bytes": "45",
+          "mnemonic": "inc",
+          "operands": "ebp"
+        },
+        {
+          "va": "0x4a1f39",
+          "bytes": "48",
+          "mnemonic": "dec",
+          "operands": "eax"
+        },
+        {
+          "va": "0x4a1f3a",
+          "bytes": "89442414",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0x14], eax"
+        },
+        {
+          "va": "0x4a1f3e",
+          "bytes": "7582",
+          "mnemonic": "jne",
+          "operands": "0x4a1ec2"
+        },
+        {
+          "va": "0x4a1f40",
+          "bytes": "8b4604",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esi + 4]"
+        },
+        {
+          "va": "0x4a1f43",
+          "bytes": "3bc3",
+          "mnemonic": "cmp",
+          "operands": "eax, ebx"
+        },
+        {
+          "va": "0x4a1f45",
+          "bytes": "7459",
+          "mnemonic": "je",
+          "operands": "0x4a1fa0"
+        }
+      ]
+    },
+    {
+      "start": "0x5237e8",
+      "end": "0x5237ee",
+      "bytes": "c70610b67e00",
+      "instructions": [
+        {
+          "va": "0x5237e8",
+          "bytes": "c70610b67e00",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esi], 0x7eb610"
+        }
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "inputs": [
+        1,
+        2,
+        3
+      ],
+      "printed": [
+        {
+          "index": 0,
+          "crc": "0x99f8b879",
+          "accumulator": "0x20001000"
+        },
+        {
+          "index": 1,
+          "crc": "0x381177c",
+          "accumulator": "0x20001000"
+        },
+        {
+          "index": 2,
+          "crc": "0xb0e02293",
+          "accumulator": "0x20001000"
+        }
+      ],
+      "expected_cumulative": [
+        "0x99f8b879",
+        "0x381177c",
+        "0xb0e02293"
+      ],
+      "independent": [
+        "0x99f8b879",
+        "0x8b4d1797",
+        "0x33f170f2"
+      ],
+      "passed": true
+    },
+    {
+      "inputs": [
+        9,
+        2,
+        3
+      ],
+      "printed": [
+        {
+          "index": 0,
+          "crc": "0x5c4c9096",
+          "accumulator": "0x20001000"
+        },
+        {
+          "index": 1,
+          "crc": "0xd0640cc9",
+          "accumulator": "0x20001000"
+        },
+        {
+          "index": 2,
+          "crc": "0xb6ec546d",
+          "accumulator": "0x20001000"
+        }
+      ],
+      "expected_cumulative": [
+        "0x5c4c9096",
+        "0xd0640cc9",
+        "0xb6ec546d"
+      ],
+      "independent": [
+        "0x5c4c9096",
+        "0x8b4d1797",
+        "0x33f170f2"
+      ],
+      "passed": true
+    }
+  ],
+  "incidents": [
+    {
+      "archive": "docs\\RE\\1108\\except43.zip",
+      "sha256": "6914ea62045310afc9fd4e4af63c3a24f66bac9ce9c53a38d79a97e60d0356ea",
+      "reports": [
+        {
+          "file": "SYNC0.TXT",
+          "sha256": "4e806e55a57369ebd71c3b141ea8c860e05fdc87d4ffec9753e2f3caa60d0cba",
+          "bytes": 390144,
+          "metadata": {
+            "version": "NPatch Special Edition 2.0 #359",
+            "short version": "NPSE 2.0 #359",
+            "release build": "25 by gsmallwoo - 10/30/2001 - 17:31:36",
+            "frames": "5108",
+            "framesendrate": "2",
+            "random number": "415346580",
+            "my frame": "5108"
+          },
+          "event": {
+            "type": 28,
+            "frame": 5108,
+            "id": 1,
+            "crc": "f65bc7af",
+            "commandcount": 327,
+            "delay": 6
+          },
+          "source_frame": 5102,
+          "source_slot": 238,
+          "local_crc": "006bda9c",
+          "event_crc": "f65bc7af",
+          "mismatch": true,
+          "last_category": "Em Pulse CRCs",
+          "tail": "      2da702c4\r\n\r\n\r\n*************** Em Pulse CRCs**************\r\n\r\nIndex     CRC\r\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n",
+          "section_count": 43,
+          "ring_count": 256,
+          "warnings": []
+        },
+        {
+          "file": "SYNC1.TXT",
+          "sha256": "ff595b5c328490e032187cd2d383f79a71ae4bbdb2d325a04060c9ea8eb7d1c0",
+          "bytes": 389971,
+          "metadata": {
+            "version": "NPatch Special Edition 2.0 #359",
+            "short version": "NPSE 2.0 #359",
+            "release build": "25 by gsmallwoo - 10/30/2001 - 17:31:36",
+            "frames": "5108",
+            "framesendrate": "2",
+            "random number": "-130129357",
+            "my frame": "5108"
+          },
+          "event": {
+            "type": 28,
+            "frame": 5108,
+            "id": 0,
+            "crc": "6bda9c",
+            "commandcount": 379,
+            "delay": 6
+          },
+          "source_frame": 5102,
+          "source_slot": 238,
+          "local_crc": "f65bc7af",
+          "event_crc": "006bda9c",
+          "mismatch": true,
+          "last_category": "Em Pulse CRCs",
+          "tail": "      2da702c4\r\n\r\n\r\n*************** Em Pulse CRCs**************\r\n\r\nIndex     CRC\r\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n",
+          "section_count": 43,
+          "ring_count": 256,
+          "warnings": []
+        }
+      ],
+      "ring": {
+        "common_slots": 256,
+        "missing_slots": {
+          "SYNC0.TXT": [],
+          "SYNC1.TXT": []
+        },
+        "same_report_frame": true,
+        "differing_slots": 8,
+        "differences": [
+          {
+            "slot": 237,
+            "candidate_frame": 5101,
+            "groups": [
+              {
+                "value": "f7cacebd",
+                "reports": [
+                  "SYNC0.TXT"
+                ]
+              },
+              {
+                "value": "048834ba",
+                "reports": [
+                  "SYNC1.TXT"
+                ]
+              }
+            ]
+          },
+          {
+            "slot": 238,
+            "candidate_frame": 5102,
+            "groups": [
+              {
+                "value": "006bda9c",
+                "reports": [
+                  "SYNC0.TXT"
+                ]
+              },
+              {
+                "value": "f65bc7af",
+                "reports": [
+                  "SYNC1.TXT"
+                ]
+              }
+            ]
+          },
+          {
+            "slot": 239,
+            "candidate_frame": 5103,
+            "groups": [
+              {
+                "value": "b09e4b59",
+                "reports": [
+                  "SYNC0.TXT"
+                ]
+              },
+              {
+                "value": "dcb04186",
+                "reports": [
+                  "SYNC1.TXT"
+                ]
+              }
+            ]
+          },
+          {
+            "slot": 240,
+            "candidate_frame": 5104,
+            "groups": [
+              {
+                "value": "6742c0e4",
+                "reports": [
+                  "SYNC0.TXT"
+                ]
+              },
+              {
+                "value": "b4486a09",
+                "reports": [
+                  "SYNC1.TXT"
+                ]
+              }
+            ]
+          },
+          {
+            "slot": 241,
+            "candidate_frame": 5105,
+            "groups": [
+              {
+                "value": "a1764134",
+                "reports": [
+                  "SYNC0.TXT"
+                ]
+              },
+              {
+                "value": "ce9fb584",
+                "reports": [
+                  "SYNC1.TXT"
+                ]
+              }
+            ]
+          },
+          {
+            "slot": 242,
+            "candidate_frame": 5106,
+            "groups": [
+              {
+                "value": "e837134c",
+                "reports": [
+                  "SYNC0.TXT"
+                ]
+              },
+              {
+                "value": "3a7b3e04",
+                "reports": [
+                  "SYNC1.TXT"
+                ]
+              }
+            ]
+          },
+          {
+            "slot": 243,
+            "candidate_frame": 5107,
+            "groups": [
+              {
+                "value": "567a93b4",
+                "reports": [
+                  "SYNC0.TXT"
+                ]
+              },
+              {
+                "value": "89f4f3e0",
+                "reports": [
+                  "SYNC1.TXT"
+                ]
+              }
+            ]
+          },
+          {
+            "slot": 244,
+            "candidate_frame": 5108,
+            "groups": [
+              {
+                "value": "411017e5",
+                "reports": [
+                  "SYNC0.TXT"
+                ]
+              },
+              {
+                "value": "c33de513",
+                "reports": [
+                  "SYNC1.TXT"
+                ]
+              }
+            ]
+          }
+        ],
+        "chronology_assumption": "Candidate frames assume each slot holds its latest frame <= report frame. Snapshot write timing/initialization is not established by plain SYNC; these are not proven timestamps.",
+        "earliest_retained_difference_is_root_cause": false
+      },
+      "section_differences": {
+        "Anim CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "e89b9b279b28207d810329e88bfb096800af15b8804e973affb4844c4c9c851c",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "3baa721abe438877ec4fbbd6ce312ea4779c344423b8a78ab45e8074eafbc4ae",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 151,
+            "SYNC1.TXT": 151
+          },
+          "ordinal_mismatch_count": 108,
+          "examples": [
+            {
+              "ordinal": 43,
+              "values": {
+                "SYNC0.TXT": "00041      9d785218",
+                "SYNC1.TXT": "00041      d037aff7"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5421,
+                "SYNC1.TXT": 5419
+              }
+            },
+            {
+              "ordinal": 44,
+              "values": {
+                "SYNC0.TXT": "00042      ce521b63",
+                "SYNC1.TXT": "00042      5f7b0f5c"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5422,
+                "SYNC1.TXT": 5420
+              }
+            },
+            {
+              "ordinal": 45,
+              "values": {
+                "SYNC0.TXT": "00043      62705e75",
+                "SYNC1.TXT": "00043      d77b713f"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5423,
+                "SYNC1.TXT": 5421
+              }
+            },
+            {
+              "ordinal": 46,
+              "values": {
+                "SYNC0.TXT": "00044      1ef971d3",
+                "SYNC1.TXT": "00044      7c5b32be"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5424,
+                "SYNC1.TXT": 5422
+              }
+            },
+            {
+              "ordinal": 47,
+              "values": {
+                "SYNC0.TXT": "00045      109e83ed",
+                "SYNC1.TXT": "00045      58ce92a0"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5425,
+                "SYNC1.TXT": 5423
+              }
+            },
+            {
+              "ordinal": 48,
+              "values": {
+                "SYNC0.TXT": "00046      83a55d06",
+                "SYNC1.TXT": "00046      2078c050"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5426,
+                "SYNC1.TXT": 5424
+              }
+            }
+          ]
+        },
+        "Building CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "839006ab6d0bc59fdf78ed94dc045d93ff22c42c1b1bd76723fac4d99b14c4ea",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "7750e5a53adf7aa16b75743ae8e6d32187895f1a8089c20b0b328dac7319a7f5",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 125,
+            "SYNC1.TXT": 125
+          },
+          "ordinal_mismatch_count": 108,
+          "examples": [
+            {
+              "ordinal": 17,
+              "values": {
+                "SYNC0.TXT": "00015      ceec220d",
+                "SYNC1.TXT": "00015      7c699913"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5165,
+                "SYNC1.TXT": 5163
+              }
+            },
+            {
+              "ordinal": 18,
+              "values": {
+                "SYNC0.TXT": "00016      f0687af9",
+                "SYNC1.TXT": "00016      6cce5f45"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5166,
+                "SYNC1.TXT": 5164
+              }
+            },
+            {
+              "ordinal": 19,
+              "values": {
+                "SYNC0.TXT": "00017      837cc910",
+                "SYNC1.TXT": "00017      376ed601"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5167,
+                "SYNC1.TXT": 5165
+              }
+            },
+            {
+              "ordinal": 20,
+              "values": {
+                "SYNC0.TXT": "00018      9d7cfb6f",
+                "SYNC1.TXT": "00018      ae8a01eb"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5168,
+                "SYNC1.TXT": 5166
+              }
+            },
+            {
+              "ordinal": 21,
+              "values": {
+                "SYNC0.TXT": "00019      e48c94ec",
+                "SYNC1.TXT": "00019      906ef550"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5169,
+                "SYNC1.TXT": 5167
+              }
+            },
+            {
+              "ordinal": 22,
+              "values": {
+                "SYNC0.TXT": "00020      e2a32fee",
+                "SYNC1.TXT": "00020      ca4f694e"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5170,
+                "SYNC1.TXT": 5168
+              }
+            }
+          ]
+        },
+        "BuildingType CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "909857de765bff0c08fd13813f1c489b28600b337a997ca27b9ef448bcc82021",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "60a6483f71ed759ebf08d8dff9a10a8c4dd6e11a5dfc139c55042cb3ebd0149a",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 1647,
+            "SYNC1.TXT": 1647
+          },
+          "ordinal_mismatch_count": 1645,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC0.TXT": "00000      be912345",
+                "SYNC1.TXT": "00000      bacd05cd"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3499,
+                "SYNC1.TXT": 3497
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC0.TXT": "00001      9b570b3e",
+                "SYNC1.TXT": "00001      138ad6f8"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3500,
+                "SYNC1.TXT": 3498
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC0.TXT": "00002      d5c1e8b2",
+                "SYNC1.TXT": "00002      80812604"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3501,
+                "SYNC1.TXT": 3499
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC0.TXT": "00003      956c1874",
+                "SYNC1.TXT": "00003      042ec0a2"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3502,
+                "SYNC1.TXT": 3500
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "00004      bbcce3a3",
+                "SYNC1.TXT": "00004      3b70dab4"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3503,
+                "SYNC1.TXT": 3501
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC0.TXT": "00005      55004c30",
+                "SYNC1.TXT": "00005      69086ae8"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3504,
+                "SYNC1.TXT": 3502
+              }
+            }
+          ]
+        },
+        "Bullet CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "dd4034d301db66d0aeb62f0b70a1d083ea583efdaa913470c1b988d3c249a3ce",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "fd387af5a8cbed6385264cd702e77333179771c63d74e5a000c37e0364b64e90",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 3,
+            "SYNC1.TXT": 3
+          },
+          "ordinal_mismatch_count": 1,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC0.TXT": "00000      b9fba100",
+                "SYNC1.TXT": "00000      b84e5c1d"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 13956,
+                "SYNC1.TXT": 13953
+              }
+            }
+          ]
+        },
+        "Factory CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "d2b07e345f6b075ec1fc5acd1fa57ddd10676d166c72325cbb0e1933960d3b72",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "f9c6c810178285f30b5e4a2d14c047e79dbd89813c448ee8caa7c2020ea2c43f",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 18,
+            "SYNC1.TXT": 17
+          },
+          "ordinal_mismatch_count": 16,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC0.TXT": "00000      f1256654",
+                "SYNC1.TXT": "00000      3d07b567"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 10789,
+                "SYNC1.TXT": 10787
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC0.TXT": "00001      d7d5cadd",
+                "SYNC1.TXT": "00001      4ec3701c"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 10790,
+                "SYNC1.TXT": 10788
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC0.TXT": "00002      da2cce85",
+                "SYNC1.TXT": "00002      15785dad"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 10791,
+                "SYNC1.TXT": 10789
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC0.TXT": "00003      b13a2fd9",
+                "SYNC1.TXT": "00003      4a2e82f9"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 10792,
+                "SYNC1.TXT": 10790
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "00004      e94f7246",
+                "SYNC1.TXT": "00004      832ae4cb"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 10793,
+                "SYNC1.TXT": 10791
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC0.TXT": "00005      00381397",
+                "SYNC1.TXT": "00005      e1e7d3f4"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 10794,
+                "SYNC1.TXT": 10792
+              }
+            }
+          ]
+        },
+        "House CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "33e7fbdb5272952a54f17ab73f0a200b7b01546488dd6ce492402693933c53fa",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "02cb54eb5cf1d9ed77877e2fd76e183041dd65a66c48a90675163f5e146b56ed",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 10,
+            "SYNC1.TXT": 10
+          },
+          "ordinal_mismatch_count": 6,
+          "examples": [
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC0.TXT": "00002      ba28b7e6",
+                "SYNC1.TXT": "00002      df152fc4"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2124,
+                "SYNC1.TXT": 2123
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC0.TXT": "00003      1c6f1b49",
+                "SYNC1.TXT": "00003      6c6ecc33"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2125,
+                "SYNC1.TXT": 2124
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "00004      843db04a",
+                "SYNC1.TXT": "00004      77d7e131"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2126,
+                "SYNC1.TXT": 2125
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC0.TXT": "00005      6b095ecc",
+                "SYNC1.TXT": "00005      ac516fa7"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2127,
+                "SYNC1.TXT": 2126
+              }
+            },
+            {
+              "ordinal": 8,
+              "values": {
+                "SYNC0.TXT": "00006      46621321",
+                "SYNC1.TXT": "00006      6966217a"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2128,
+                "SYNC1.TXT": 2127
+              }
+            },
+            {
+              "ordinal": 9,
+              "values": {
+                "SYNC0.TXT": "00007      91a33169",
+                "SYNC1.TXT": "00007      0c9be98f"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2129,
+                "SYNC1.TXT": 2128
+              }
+            }
+          ]
+        },
+        "Infantry CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "a767ca3b2e5c7153e477a5fd0b79e60f3775e99f6f24d2bcc8dfc6e67f1a7c3b",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "234d1cf95c74189e2e82e10cd5cca62e063068f39cf2aef47c021580886bdb9e",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 218,
+            "SYNC1.TXT": 218
+          },
+          "ordinal_mismatch_count": 216,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC0.TXT": "00000      3c156464",
+                "SYNC1.TXT": "00000      2c6d9395"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3277,
+                "SYNC1.TXT": 3275
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC0.TXT": "00001      8a4b3135",
+                "SYNC1.TXT": "00001      bc0bc1c9"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3278,
+                "SYNC1.TXT": 3276
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC0.TXT": "00002      1a4c5bef",
+                "SYNC1.TXT": "00002      2532f7f1"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3279,
+                "SYNC1.TXT": 3277
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC0.TXT": "00003      57afeffd",
+                "SYNC1.TXT": "00003      5cec5e88"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3280,
+                "SYNC1.TXT": 3278
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "00004      d3c894b9",
+                "SYNC1.TXT": "00004      cedc505c"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3281,
+                "SYNC1.TXT": 3279
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC0.TXT": "00005      ffed79a0",
+                "SYNC1.TXT": "00005      d17357b3"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3282,
+                "SYNC1.TXT": 3280
+              }
+            }
+          ]
+        },
+        "Infantry Type CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "68e8866b5235cce291c65e76972b1af6571e63717b01e1c30fc9161e5a50715b",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "10eb45e5c7bb9b1382bc0560ed93888421301dcf1c9322d08851650a1d243779",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 309,
+            "SYNC1.TXT": 309
+          },
+          "ordinal_mismatch_count": 307,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC0.TXT": "00000      d41891f1",
+                "SYNC1.TXT": "00000      65dcc3d6"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2964,
+                "SYNC1.TXT": 2962
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC0.TXT": "00001      cb302d91",
+                "SYNC1.TXT": "00001      980faf0d"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2965,
+                "SYNC1.TXT": 2963
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC0.TXT": "00002      9aa6e9a3",
+                "SYNC1.TXT": "00002      cd226f35"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2966,
+                "SYNC1.TXT": 2964
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC0.TXT": "00003      39f2cd3b",
+                "SYNC1.TXT": "00003      9523cdd8"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2967,
+                "SYNC1.TXT": 2965
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "00004      6fa7b868",
+                "SYNC1.TXT": "00004      bfd1112c"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2968,
+                "SYNC1.TXT": 2966
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC0.TXT": "00005      d0332718",
+                "SYNC1.TXT": "00005      e7d0e81e"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2969,
+                "SYNC1.TXT": 2967
+              }
+            }
+          ]
+        },
+        "Unit CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "c77bf7399880e6baa660df63335d5e88e85179c3c136148065c536e428a2ccad",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "f2267b5a374bc8991bd07eb209efd1d0fa7bdc05aac64ecd1e84b45ac05ad4fe",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 44,
+            "SYNC1.TXT": 43
+          },
+          "ordinal_mismatch_count": 42,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC0.TXT": "00000      28d09ac4",
+                "SYNC1.TXT": "00000      5cd06dc9"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2916,
+                "SYNC1.TXT": 2915
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC0.TXT": "00001      03a21bb6",
+                "SYNC1.TXT": "00001      2f57eff7"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2917,
+                "SYNC1.TXT": 2916
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC0.TXT": "00002      c99ba07f",
+                "SYNC1.TXT": "00002      400caa22"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2918,
+                "SYNC1.TXT": 2917
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC0.TXT": "00003      32f0ffaf",
+                "SYNC1.TXT": "00003      f811ebd3"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2919,
+                "SYNC1.TXT": 2918
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "00004      52d70053",
+                "SYNC1.TXT": "00004      20ae6703"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2920,
+                "SYNC1.TXT": 2919
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC0.TXT": "00005      8b4e8bc8",
+                "SYNC1.TXT": "00005      08a6a146"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2921,
+                "SYNC1.TXT": 2920
+              }
+            }
+          ]
+        }
+      },
+      "block_differences": {
+        "Caucasus (2) Units": {
+          "different": true,
+          "groups": [
+            {
+              "value": "8324e3071ce0d09e51ff332cef4473318d650449624553b616a4fac6cce40d09",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "b94a4badad00af17e927bb8b86a36fc4359c439a98910052f15d87cd6f604ad8",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 7,
+            "SYNC1.TXT": 6
+          },
+          "ordinal_mismatch_count": 1,
+          "examples": [
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "COORD:0,0  Facing:0  Facing2:0  Mission:-1  Type:156(MINIMCV)  TarCom:None(0,0)  NavCom:None(0,0)  TrkNum:-1  TrkInd:-1  SpdAcc:0",
+                "SYNC1.TXT": null
+              },
+              "source_lines": {
+                "SYNC0.TXT": 525,
+                "SYNC1.TXT": null
+              }
+            }
+          ]
+        },
+        "LOGIC LAYER": {
+          "different": true,
+          "groups": [
+            {
+              "value": "04fd42f345e422119ea96887e80473350d83416a8f577c7e1ce84be06f6d19d7",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "6b559b4de7d5ed3e8a00b0cdcea4a77144400ff289b522ce637f8eaa29dbfa0e",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 532,
+            "SYNC1.TXT": 532
+          },
+          "ordinal_mismatch_count": 5,
+          "examples": [
+            {
+              "ordinal": 522,
+              "values": {
+                "SYNC0.TXT": "Object 522: 7da06db Infantry  (Type:63(SHK)) Owner: Siam",
+                "SYNC1.TXT": "Object 522: 7d706db Infantry  (Type:63(SHK)) Owner: Siam"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2055,
+                "SYNC1.TXT": 2054
+              }
+            },
+            {
+              "ordinal": 526,
+              "values": {
+                "SYNC0.TXT": "Object 526: ee40ac7 Anim      (Type:9(PIFFPIFF)) Owner: NONE",
+                "SYNC1.TXT": "Object 526: ede0ac9 Anim      (Type:9(PIFFPIFF)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2059,
+                "SYNC1.TXT": 2058
+              }
+            },
+            {
+              "ordinal": 527,
+              "values": {
+                "SYNC0.TXT": "Object 527: ee30ac9 Anim      (Type:9(PIFFPIFF)) Owner: NONE",
+                "SYNC1.TXT": "Object 527: ee30ac5 Anim      (Type:9(PIFFPIFF)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2060,
+                "SYNC1.TXT": 2059
+              }
+            },
+            {
+              "ordinal": 528,
+              "values": {
+                "SYNC0.TXT": "Object 528: 7c10709 Anim      (Type:959(CHARGEMUZ)) Owner: NONE",
+                "SYNC1.TXT": "Object 528: 7c3070d Anim      (Type:959(CHARGEMUZ)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2061,
+                "SYNC1.TXT": 2060
+              }
+            },
+            {
+              "ordinal": 529,
+              "values": {
+                "SYNC0.TXT": "Object 529: ede0ad2 Anim      (Type:208(DEATH_F)) Owner: NONE",
+                "SYNC1.TXT": "Object 529: ede0ad2 Anim      (Type:205(DEATH_C)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 2062,
+                "SYNC1.TXT": 2061
+              }
+            }
+          ]
+        },
+        "MAP LAYER 2": {
+          "different": true,
+          "groups": [
+            {
+              "value": "e6d945764f4356efde9277c46bd5b9fd7dd7eaedb8773a7a1e6d860164040111",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "1d1e3a2c0776b4c8c984f78ada465c54969d8c8cf7f92db01d93e4c49879a985",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 773,
+            "SYNC1.TXT": 773
+          },
+          "ordinal_mismatch_count": 3,
+          "examples": [
+            {
+              "ordinal": 89,
+              "values": {
+                "SYNC0.TXT": "Object 89: bd902d9 Terrain\t(Type:32(TREE19)) Owner: NONE",
+                "SYNC1.TXT": "Object 89: 7d706db Infantry\t(Type:63(SHK)) Owner: Siam(4)"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 790,
+                "SYNC1.TXT": 789
+              }
+            },
+            {
+              "ordinal": 90,
+              "values": {
+                "SYNC0.TXT": "Object 90: 7da06db Infantry\t(Type:63(SHK)) Owner: Siam(4)",
+                "SYNC1.TXT": "Object 90: bd902d9 Terrain\t(Type:32(TREE19)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 791,
+                "SYNC1.TXT": 790
+              }
+            },
+            {
+              "ordinal": 535,
+              "values": {
+                "SYNC0.TXT": "Object 535: ede0ad2 Anim\t(Type:208(DEATH_F)) Owner: NONE",
+                "SYNC1.TXT": "Object 535: ede0ad2 Anim\t(Type:205(DEATH_C)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 1236,
+                "SYNC1.TXT": 1235
+              }
+            }
+          ]
+        },
+        "MAP LAYER 3": {
+          "different": true,
+          "groups": [
+            {
+              "value": "39f34086bd160d17ab2b89965317ac8fc9af4580fdf4048d46ef959aad907de0",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "4ae293a30a35d19d1dcbf7526a6ed1fca2e3133d00b8cc9a1e88a0eab5a92017",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 55,
+            "SYNC1.TXT": 55
+          },
+          "ordinal_mismatch_count": 3,
+          "examples": [
+            {
+              "ordinal": 52,
+              "values": {
+                "SYNC0.TXT": "Object 52: ee40ac7 Anim\t(Type:9(PIFFPIFF)) Owner: NONE",
+                "SYNC1.TXT": "Object 52: ede0ac9 Anim\t(Type:9(PIFFPIFF)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 1527,
+                "SYNC1.TXT": 1526
+              }
+            },
+            {
+              "ordinal": 53,
+              "values": {
+                "SYNC0.TXT": "Object 53: ee30ac9 Anim\t(Type:9(PIFFPIFF)) Owner: NONE",
+                "SYNC1.TXT": "Object 53: ee30ac5 Anim\t(Type:9(PIFFPIFF)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 1528,
+                "SYNC1.TXT": 1527
+              }
+            },
+            {
+              "ordinal": 54,
+              "values": {
+                "SYNC0.TXT": "Object 54: 7c10709 Anim\t(Type:959(CHARGEMUZ)) Owner: NONE",
+                "SYNC1.TXT": "Object 54: 7c3070d Anim\t(Type:959(CHARGEMUZ)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 1529,
+                "SYNC1.TXT": 1528
+              }
+            }
+          ]
+        },
+        "Siam (4) Infantry": {
+          "different": true,
+          "groups": [
+            {
+              "value": "d535219710bfaf79e38bc2d5c779f423c8bbdb9af830497d36c03f0f5ff83bb4",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "7b9ef46d6baea640fe28928b52f7fa8940e340a8a0c2308686a2587a94484dac",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 54,
+            "SYNC1.TXT": 54
+          },
+          "ordinal_mismatch_count": 2,
+          "examples": [
+            {
+              "ordinal": 52,
+              "values": {
+                "SYNC0.TXT": "COORD:17558,20100  Facing:72  Mission:11  Type:63(SHK)  TarCom:None(0,0)  Speed:256  NavCom:Cell(18560,20096)",
+                "SYNC1.TXT": "COORD:17552,20078  Facing:32  Mission:11  Type:63(SHK)  TarCom:None(0,0)  Speed:256  NavCom:Cell(17792,19584)"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 416,
+                "SYNC1.TXT": 416
+              }
+            },
+            {
+              "ordinal": 53,
+              "values": {
+                "SYNC0.TXT": "COORD:19054,18064  Facing:160  Mission:11  Type:63(SHK)  TarCom:None(0,0)  Speed:256  NavCom:Cell(18304,18816)",
+                "SYNC1.TXT": "COORD:19054,18064  Facing:160  Mission:11  Type:63(SHK)  TarCom:None(0,0)  Speed:256  NavCom:Cell(18560,20096)"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 417,
+                "SYNC1.TXT": 417
+              }
+            }
+          ]
+        }
+      },
+      "state_multiset_differences_ignoring_object_ordinals": {
+        "Caucasus (2) Units": {
+          "left_only": [
+            "COORD:0,0  Facing:0  Facing2:0  Mission:-1  Type:156(MINIMCV)  TarCom:None(0,0)  NavCom:None(0,0)  TrkNum:-1  TrkInd:-1  SpdAcc:0"
+          ],
+          "right_only": []
+        },
+        "MAP LAYER 3": {
+          "left_only": [
+            "ee40ac7 Anim\t(Type:9(PIFFPIFF)) Owner: NONE",
+            "ee30ac9 Anim\t(Type:9(PIFFPIFF)) Owner: NONE",
+            "7c10709 Anim\t(Type:959(CHARGEMUZ)) Owner: NONE"
+          ],
+          "right_only": [
+            "ede0ac9 Anim\t(Type:9(PIFFPIFF)) Owner: NONE",
+            "ee30ac5 Anim\t(Type:9(PIFFPIFF)) Owner: NONE",
+            "7c3070d Anim\t(Type:959(CHARGEMUZ)) Owner: NONE"
+          ]
+        },
+        "LOGIC LAYER": {
+          "left_only": [
+            "7da06db Infantry  (Type:63(SHK)) Owner: Siam",
+            "ee40ac7 Anim      (Type:9(PIFFPIFF)) Owner: NONE",
+            "ee30ac9 Anim      (Type:9(PIFFPIFF)) Owner: NONE",
+            "7c10709 Anim      (Type:959(CHARGEMUZ)) Owner: NONE",
+            "ede0ad2 Anim      (Type:208(DEATH_F)) Owner: NONE"
+          ],
+          "right_only": [
+            "7d706db Infantry  (Type:63(SHK)) Owner: Siam",
+            "ede0ac9 Anim      (Type:9(PIFFPIFF)) Owner: NONE",
+            "ee30ac5 Anim      (Type:9(PIFFPIFF)) Owner: NONE",
+            "7c3070d Anim      (Type:959(CHARGEMUZ)) Owner: NONE",
+            "ede0ad2 Anim      (Type:205(DEATH_C)) Owner: NONE"
+          ]
+        },
+        "MAP LAYER 2": {
+          "left_only": [
+            "7da06db Infantry\t(Type:63(SHK)) Owner: Siam(4)",
+            "ede0ad2 Anim\t(Type:208(DEATH_F)) Owner: NONE"
+          ],
+          "right_only": [
+            "7d706db Infantry\t(Type:63(SHK)) Owner: Siam(4)",
+            "ede0ad2 Anim\t(Type:205(DEATH_C)) Owner: NONE"
+          ]
+        },
+        "Siam (4) Infantry": {
+          "left_only": [
+            "COORD:17558,20100  Facing:72  Mission:11  Type:63(SHK)  TarCom:None(0,0)  Speed:256  NavCom:Cell(18560,20096)",
+            "COORD:19054,18064  Facing:160  Mission:11  Type:63(SHK)  TarCom:None(0,0)  Speed:256  NavCom:Cell(18304,18816)"
+          ],
+          "right_only": [
+            "COORD:17552,20078  Facing:32  Mission:11  Type:63(SHK)  TarCom:None(0,0)  Speed:256  NavCom:Cell(17792,19584)",
+            "COORD:19054,18064  Facing:160  Mission:11  Type:63(SHK)  TarCom:None(0,0)  Speed:256  NavCom:Cell(18560,20096)"
+          ]
+        }
+      },
+      "indexed_crc_differences": {
+        "Anim CRCs": {
+          "counts": [
+            149,
+            149
+          ],
+          "first_different_printed_index": 41,
+          "different_index_count": 108,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Building CRCs": {
+          "counts": [
+            123,
+            123
+          ],
+          "first_different_printed_index": 15,
+          "different_index_count": 108,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "BuildingType CRCs": {
+          "counts": [
+            1645,
+            1645
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 1645,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Bullet CRCs": {
+          "counts": [
+            1,
+            1
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 1,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Factory CRCs": {
+          "counts": [
+            16,
+            15
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 16,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "House CRCs": {
+          "counts": [
+            8,
+            8
+          ],
+          "first_different_printed_index": 2,
+          "different_index_count": 6,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Infantry CRCs": {
+          "counts": [
+            216,
+            216
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 216,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Infantry Type CRCs": {
+          "counts": [
+            307,
+            307
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 307,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Unit CRCs": {
+          "counts": [
+            42,
+            41
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 42,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        }
+      }
+    },
+    {
+      "archive": "docs\\RE\\1108\\except44.zip",
+      "sha256": "01cb43ce375ce7f9f05d8fd40492d3afce1abeb8f484227943582fd743fd6cb2",
+      "reports": [
+        {
+          "file": "SYNC2.TXT",
+          "sha256": "3b3b78f9f2aa4ab1e7f381abf8e0a7a5b32c94133103c386830617e20c70064c",
+          "bytes": 523633,
+          "metadata": {
+            "version": "NPatch Special Edition 2.0 #359",
+            "short version": "NPSE 2.0 #359",
+            "release build": "25 by gsmallwoo - 10/30/2001 - 17:31:36",
+            "frames": "7029",
+            "framesendrate": "3",
+            "random number": "142173174",
+            "my frame": "7029"
+          },
+          "event": {
+            "type": 28,
+            "frame": 7029,
+            "id": 0,
+            "crc": "eae0befe",
+            "commandcount": 574,
+            "delay": 12
+          },
+          "source_frame": 7017,
+          "source_slot": 105,
+          "local_crc": "cb59d6d0",
+          "event_crc": "eae0befe",
+          "mismatch": true,
+          "last_category": "Em Pulse CRCs",
+          "tail": "      2da702c4\r\n\r\n\r\n*************** Em Pulse CRCs**************\r\n\r\nIndex     CRC\r\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n",
+          "section_count": 43,
+          "ring_count": 256,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "archive": "docs\\RE\\1108\\except45.zip",
+      "sha256": "b2f4add8ae2941a592e95edab86287e1b71c5ffae38458ff14d4896cc0b351ab",
+      "reports": [
+        {
+          "file": "SYNC2.TXT",
+          "sha256": "1c2c0e772d4d6fb45f6ef91f2aa3921c0767b33c484c8310290035a371075ae6",
+          "bytes": 865392,
+          "metadata": {
+            "version": "NPatch Special Edition 2.0 #359",
+            "short version": "NPSE 2.0 #359",
+            "release build": "25 by gsmallwoo - 10/30/2001 - 17:31:36",
+            "frames": "42856",
+            "framesendrate": "2",
+            "random number": "1825827325",
+            "my frame": "42856"
+          },
+          "event": {
+            "type": 28,
+            "frame": 42856,
+            "id": 0,
+            "crc": "ea01183e",
+            "commandcount": 5282,
+            "delay": 6
+          },
+          "source_frame": 42850,
+          "source_slot": 98,
+          "local_crc": "ad4d4341",
+          "event_crc": "ea01183e",
+          "mismatch": true,
+          "last_category": "Em Pulse CRCs",
+          "tail": "      2da702c4\r\n\r\n\r\n*************** Em Pulse CRCs**************\r\n\r\nIndex     CRC\r\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n",
+          "section_count": 43,
+          "ring_count": 256,
+          "warnings": []
+        },
+        {
+          "file": "SYNC3.TXT",
+          "sha256": "b6a7d4a45a7704996f01a99dd31ad25e809690ab6c9ef1c6a4f06c04d64256bb",
+          "bytes": 865390,
+          "metadata": {
+            "version": "NPatch Special Edition 2.0 #359",
+            "short version": "NPSE 2.0 #359",
+            "release build": "25 by gsmallwoo - 10/30/2001 - 17:31:36",
+            "frames": "42856",
+            "framesendrate": "2",
+            "random number": "1825827325",
+            "my frame": "42856"
+          },
+          "event": {
+            "type": 28,
+            "frame": 42856,
+            "id": 0,
+            "crc": "ea01183e",
+            "commandcount": 5282,
+            "delay": 6
+          },
+          "source_frame": 42850,
+          "source_slot": 98,
+          "local_crc": "ad4d4341",
+          "event_crc": "ea01183e",
+          "mismatch": true,
+          "last_category": "Em Pulse CRCs",
+          "tail": "      2da702c4\r\n\r\n\r\n*************** Em Pulse CRCs**************\r\n\r\nIndex     CRC\r\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n",
+          "section_count": 43,
+          "ring_count": 256,
+          "warnings": []
+        }
+      ],
+      "ring": {
+        "common_slots": 256,
+        "missing_slots": {
+          "SYNC2.TXT": [],
+          "SYNC3.TXT": []
+        },
+        "same_report_frame": true,
+        "differing_slots": 0,
+        "differences": [],
+        "chronology_assumption": "Candidate frames assume each slot holds its latest frame <= report frame. Snapshot write timing/initialization is not established by plain SYNC; these are not proven timestamps.",
+        "earliest_retained_difference_is_root_cause": false
+      },
+      "section_differences": {
+        "Aircraft CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "0308db7d45d094b25326df4b8f5d574671bf42a9698cb6f05681faef7b40228a",
+              "reports": [
+                "SYNC2.TXT"
+              ]
+            },
+            {
+              "value": "b01904094cd6f961878c4444058fda5237f66ae96dc858a0ea87371cc3b318c3",
+              "reports": [
+                "SYNC3.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC2.TXT": 33,
+            "SYNC3.TXT": 33
+          },
+          "ordinal_mismatch_count": 31,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC2.TXT": "00000      67cf4767",
+                "SYNC3.TXT": "00000      ad79e366"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 11651,
+                "SYNC3.TXT": 11651
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC2.TXT": "00001      a8edcf85",
+                "SYNC3.TXT": "00001      2928bd61"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 11652,
+                "SYNC3.TXT": 11652
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC2.TXT": "00002      64e3e33f",
+                "SYNC3.TXT": "00002      7dc65fcb"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 11653,
+                "SYNC3.TXT": 11653
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC2.TXT": "00003      4bdafa2b",
+                "SYNC3.TXT": "00003      80422312"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 11654,
+                "SYNC3.TXT": 11654
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC2.TXT": "00004      b1a827c2",
+                "SYNC3.TXT": "00004      bf9bf4fa"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 11655,
+                "SYNC3.TXT": 11655
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC2.TXT": "00005      77e15310",
+                "SYNC3.TXT": "00005      4b6e16df"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 11656,
+                "SYNC3.TXT": 11656
+              }
+            }
+          ]
+        },
+        "Building CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "44b291bdc155f4d6f809f680c66bd7c332c70b94e87c981a58bd21c6e595392b",
+              "reports": [
+                "SYNC2.TXT"
+              ]
+            },
+            {
+              "value": "d01a47cb5249c5bd8f420ed214c8252c0d0d380dd751417565df8fd2e9a2c9a9",
+              "reports": [
+                "SYNC3.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC2.TXT": 554,
+            "SYNC3.TXT": 554
+          },
+          "ordinal_mismatch_count": 475,
+          "examples": [
+            {
+              "ordinal": 79,
+              "values": {
+                "SYNC2.TXT": "00077      43959fb5",
+                "SYNC3.TXT": "00077      2b61e217"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 11075,
+                "SYNC3.TXT": 11075
+              }
+            },
+            {
+              "ordinal": 80,
+              "values": {
+                "SYNC2.TXT": "00078      d20c199d",
+                "SYNC3.TXT": "00078      307ad486"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 11076,
+                "SYNC3.TXT": 11076
+              }
+            },
+            {
+              "ordinal": 81,
+              "values": {
+                "SYNC2.TXT": "00079      71d7477f",
+                "SYNC3.TXT": "00079      14765655"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 11077,
+                "SYNC3.TXT": 11077
+              }
+            },
+            {
+              "ordinal": 82,
+              "values": {
+                "SYNC2.TXT": "00080      bd12d9d4",
+                "SYNC3.TXT": "00080      f903e25a"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 11078,
+                "SYNC3.TXT": 11078
+              }
+            },
+            {
+              "ordinal": 83,
+              "values": {
+                "SYNC2.TXT": "00081      72d215a4",
+                "SYNC3.TXT": "00081      c76bf743"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 11079,
+                "SYNC3.TXT": 11079
+              }
+            },
+            {
+              "ordinal": 84,
+              "values": {
+                "SYNC2.TXT": "00082      4b61b965",
+                "SYNC3.TXT": "00082      d5688998"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 11080,
+                "SYNC3.TXT": 11080
+              }
+            }
+          ]
+        },
+        "BuildingType CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "13793d98dbe1516edad60286e8a157af8586d024dc9b39b26ecd1418f7b6b69e",
+              "reports": [
+                "SYNC2.TXT"
+              ]
+            },
+            {
+              "value": "a82f834c46deec1be0c71fd66fb191c0e54dde9b41aa99d2007b55c3d4c3107b",
+              "reports": [
+                "SYNC3.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC2.TXT": 1647,
+            "SYNC3.TXT": 1647
+          },
+          "ordinal_mismatch_count": 1645,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC2.TXT": "00000      9b14f7ae",
+                "SYNC3.TXT": "00000      b46d2264"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 9347,
+                "SYNC3.TXT": 9347
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC2.TXT": "00001      414af7f7",
+                "SYNC3.TXT": "00001      22c77e1e"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 9348,
+                "SYNC3.TXT": 9348
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC2.TXT": "00002      599123f9",
+                "SYNC3.TXT": "00002      c87d6c3b"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 9349,
+                "SYNC3.TXT": 9349
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC2.TXT": "00003      56c425cb",
+                "SYNC3.TXT": "00003      cdb66cc9"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 9350,
+                "SYNC3.TXT": 9350
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC2.TXT": "00004      05ebccef",
+                "SYNC3.TXT": "00004      f56d0289"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 9351,
+                "SYNC3.TXT": 9351
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC2.TXT": "00005      c98b010e",
+                "SYNC3.TXT": "00005      e6365762"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 9352,
+                "SYNC3.TXT": 9352
+              }
+            }
+          ]
+        },
+        "Factory CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "557c838d82c818e2bfaf745e67d2775326b9d099053d97702dbc28cf51ded796",
+              "reports": [
+                "SYNC2.TXT"
+              ]
+            },
+            {
+              "value": "a688f3841ad6b2aec6e2ad12ba4ff9d4a83ca9dd9ad91341d4d9699d4f0724e7",
+              "reports": [
+                "SYNC3.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC2.TXT": 35,
+            "SYNC3.TXT": 35
+          },
+          "ordinal_mismatch_count": 14,
+          "examples": [
+            {
+              "ordinal": 21,
+              "values": {
+                "SYNC2.TXT": "00019      15e08d04",
+                "SYNC3.TXT": "00019      8a3a0e9a"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 20170,
+                "SYNC3.TXT": 20170
+              }
+            },
+            {
+              "ordinal": 22,
+              "values": {
+                "SYNC2.TXT": "00020      18226f7d",
+                "SYNC3.TXT": "00020      54e6f1d0"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 20171,
+                "SYNC3.TXT": 20171
+              }
+            },
+            {
+              "ordinal": 23,
+              "values": {
+                "SYNC2.TXT": "00021      c4808d08",
+                "SYNC3.TXT": "00021      4c854a95"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 20172,
+                "SYNC3.TXT": 20172
+              }
+            },
+            {
+              "ordinal": 24,
+              "values": {
+                "SYNC2.TXT": "00022      900dc271",
+                "SYNC3.TXT": "00022      f9895315"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 20173,
+                "SYNC3.TXT": 20173
+              }
+            },
+            {
+              "ordinal": 25,
+              "values": {
+                "SYNC2.TXT": "00023      8245b8e3",
+                "SYNC3.TXT": "00023      8b4ec04d"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 20174,
+                "SYNC3.TXT": 20174
+              }
+            },
+            {
+              "ordinal": 26,
+              "values": {
+                "SYNC2.TXT": "00024      9888d5bf",
+                "SYNC3.TXT": "00024      7520612b"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 20175,
+                "SYNC3.TXT": 20175
+              }
+            }
+          ]
+        },
+        "Infantry Type CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "a7595d2a335af8d3611ebc7264a08c98f56b40e93c6f24290bf5a0d581d52d27",
+              "reports": [
+                "SYNC2.TXT"
+              ]
+            },
+            {
+              "value": "dd09e62b76860d0facc3c21f458e4d2f8b13d1569cd39fda603aa85eb826c36b",
+              "reports": [
+                "SYNC3.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC2.TXT": 309,
+            "SYNC3.TXT": 309
+          },
+          "ordinal_mismatch_count": 307,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC2.TXT": "00000      3184b34a",
+                "SYNC3.TXT": "00000      85dcd25a"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 8320,
+                "SYNC3.TXT": 8320
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC2.TXT": "00001      b5745e8a",
+                "SYNC3.TXT": "00001      a4a54f9c"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 8321,
+                "SYNC3.TXT": 8321
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC2.TXT": "00002      d6c56dcf",
+                "SYNC3.TXT": "00002      c4b87ce7"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 8322,
+                "SYNC3.TXT": 8322
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC2.TXT": "00003      cb2e8a35",
+                "SYNC3.TXT": "00003      1cfec6cd"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 8323,
+                "SYNC3.TXT": 8323
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC2.TXT": "00004      307c6e9e",
+                "SYNC3.TXT": "00004      ba0c4989"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 8324,
+                "SYNC3.TXT": 8324
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC2.TXT": "00005      00ef082c",
+                "SYNC3.TXT": "00005      be25265c"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 8325,
+                "SYNC3.TXT": 8325
+              }
+            }
+          ]
+        },
+        "Unit CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "7538d73a680f44ec607cb507e97862ab2d56006603bf312a9a298199840ddbb2",
+              "reports": [
+                "SYNC2.TXT"
+              ]
+            },
+            {
+              "value": "ea04135899c8efd611c70a0122ee80774b4d6d0b879b54760d12de0e13fd2b72",
+              "reports": [
+                "SYNC3.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC2.TXT": 431,
+            "SYNC3.TXT": 431
+          },
+          "ordinal_mismatch_count": 260,
+          "examples": [
+            {
+              "ordinal": 171,
+              "values": {
+                "SYNC2.TXT": "00169      7bcfb664",
+                "SYNC3.TXT": "00169      d9421dfe"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 8054,
+                "SYNC3.TXT": 8054
+              }
+            },
+            {
+              "ordinal": 172,
+              "values": {
+                "SYNC2.TXT": "00170      6c883da0",
+                "SYNC3.TXT": "00170      d1bdf524"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 8055,
+                "SYNC3.TXT": 8055
+              }
+            },
+            {
+              "ordinal": 173,
+              "values": {
+                "SYNC2.TXT": "00171      4f9409d2",
+                "SYNC3.TXT": "00171      29e7c240"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 8056,
+                "SYNC3.TXT": 8056
+              }
+            },
+            {
+              "ordinal": 174,
+              "values": {
+                "SYNC2.TXT": "00172      70d0c796",
+                "SYNC3.TXT": "00172      4388d681"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 8057,
+                "SYNC3.TXT": 8057
+              }
+            },
+            {
+              "ordinal": 175,
+              "values": {
+                "SYNC2.TXT": "00173      71150806",
+                "SYNC3.TXT": "00173      01c0dffe"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 8058,
+                "SYNC3.TXT": 8058
+              }
+            },
+            {
+              "ordinal": 176,
+              "values": {
+                "SYNC2.TXT": "00174      629f39b2",
+                "SYNC3.TXT": "00174      34edb456"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 8059,
+                "SYNC3.TXT": 8059
+              }
+            }
+          ]
+        }
+      },
+      "block_differences": {
+        "MAP LAYER 3": {
+          "different": true,
+          "groups": [
+            {
+              "value": "55b4a35b4f7e036f29adf1d111563d7e0db86eb7fafe4a184628c41641571b76",
+              "reports": [
+                "SYNC2.TXT"
+              ]
+            },
+            {
+              "value": "8f7d90d99c46e0f4a2041146c1395cb2886e39caa96c4e712af414001a30e836",
+              "reports": [
+                "SYNC3.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC2.TXT": 191,
+            "SYNC3.TXT": 191
+          },
+          "ordinal_mismatch_count": 41,
+          "examples": [
+            {
+              "ordinal": 150,
+              "values": {
+                "SYNC2.TXT": "Object 151: 126a0c27 Bullet\t(Type:0(AAHeatSeeker2)) Owner: NONE",
+                "SYNC3.TXT": "Object 150: 126a0c27 Bullet\t(Type:0(AAHeatSeeker2)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 4483,
+                "SYNC3.TXT": 4483
+              }
+            },
+            {
+              "ordinal": 151,
+              "values": {
+                "SYNC2.TXT": "Object 152: 118907a6 Anim\t(Type:959(CHARGEMUZ)) Owner: NONE",
+                "SYNC3.TXT": "Object 151: 118907a6 Anim\t(Type:959(CHARGEMUZ)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 4484,
+                "SYNC3.TXT": 4484
+              }
+            },
+            {
+              "ordinal": 152,
+              "values": {
+                "SYNC2.TXT": "Object 153: ca6119d Bullet\t(Type:0(Cannon)) Owner: NONE",
+                "SYNC3.TXT": "Object 152: ca6119d Bullet\t(Type:0(Cannon)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 4485,
+                "SYNC3.TXT": 4485
+              }
+            },
+            {
+              "ordinal": 153,
+              "values": {
+                "SYNC2.TXT": "Object 154: 13ea0c5e Particle\t(Type:0(SmallGreySmoke2)) Owner: NONE",
+                "SYNC3.TXT": "Object 153: 13ea0c5e Particle\t(Type:0(SmallGreySmoke2)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 4486,
+                "SYNC3.TXT": 4486
+              }
+            },
+            {
+              "ordinal": 154,
+              "values": {
+                "SYNC2.TXT": "Object 155: 12210e03 Particle\t(Type:0(SmallGreySmoke2)) Owner: NONE",
+                "SYNC3.TXT": "Object 154: 12210e03 Particle\t(Type:0(SmallGreySmoke2)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 4487,
+                "SYNC3.TXT": 4487
+              }
+            },
+            {
+              "ordinal": 155,
+              "values": {
+                "SYNC2.TXT": "Object 156: c7c1197 Particle\t(Type:0(SmallGreySmoke2)) Owner: NONE",
+                "SYNC3.TXT": "Object 155: c7c1197 Particle\t(Type:0(SmallGreySmoke2)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 4488,
+                "SYNC3.TXT": 4488
+              }
+            },
+            {
+              "ordinal": 156,
+              "values": {
+                "SYNC2.TXT": "Object 157: 11f70e02 Particle\t(Type:0(SmallGreySmoke2)) Owner: NONE",
+                "SYNC3.TXT": "Object 156: 11f70e02 Particle\t(Type:0(SmallGreySmoke2)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 4489,
+                "SYNC3.TXT": 4489
+              }
+            },
+            {
+              "ordinal": 157,
+              "values": {
+                "SYNC2.TXT": "Object 158: 12210e03 Particle\t(Type:0(SmallGreySmoke2)) Owner: NONE",
+                "SYNC3.TXT": "Object 157: 12210e03 Particle\t(Type:0(SmallGreySmoke2)) Owner: NONE"
+              },
+              "source_lines": {
+                "SYNC2.TXT": 4490,
+                "SYNC3.TXT": 4490
+              }
+            }
+          ]
+        }
+      },
+      "state_multiset_differences_ignoring_object_ordinals": {},
+      "indexed_crc_differences": {
+        "Aircraft CRCs": {
+          "counts": [
+            31,
+            31
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 31,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Building CRCs": {
+          "counts": [
+            552,
+            552
+          ],
+          "first_different_printed_index": 77,
+          "different_index_count": 475,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "BuildingType CRCs": {
+          "counts": [
+            1645,
+            1645
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 1645,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Factory CRCs": {
+          "counts": [
+            33,
+            33
+          ],
+          "first_different_printed_index": 19,
+          "different_index_count": 14,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Infantry Type CRCs": {
+          "counts": [
+            307,
+            307
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 307,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Unit CRCs": {
+          "counts": [
+            429,
+            429
+          ],
+          "first_different_printed_index": 169,
+          "different_index_count": 260,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        }
+      }
+    },
+    {
+      "archive": "docs\\RE\\1111\\except46.zip",
+      "sha256": "fa8b296efa4852e2be78e71369297e7eaf99ada1da7053c6d4088a0b4c813627",
+      "reports": [
+        {
+          "file": "SYNC0.TXT",
+          "sha256": "53f138bbdcb1cdf9e9de4433b9835b47542b5c8e1702eb1cd51c9191b4d0bbf1",
+          "bytes": 404424,
+          "metadata": {
+            "version": "NPatch Special Edition 2.0 #359",
+            "short version": "NPSE 2.0 #359",
+            "release build": "25 by gsmallwoo - 10/30/2001 - 17:31:36",
+            "frames": "5444",
+            "framesendrate": "2",
+            "random number": "-741153379",
+            "my frame": "5444"
+          },
+          "event": {
+            "type": 28,
+            "frame": 5444,
+            "id": 1,
+            "crc": "a082cea2",
+            "commandcount": 370,
+            "delay": 6
+          },
+          "source_frame": 5438,
+          "source_slot": 62,
+          "local_crc": "9dc3d3bf",
+          "event_crc": "a082cea2",
+          "mismatch": true,
+          "last_category": "Em Pulse CRCs",
+          "tail": "      2da702c4\r\n\r\n\r\n*************** Em Pulse CRCs**************\r\n\r\nIndex     CRC\r\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n",
+          "section_count": 43,
+          "ring_count": 256,
+          "warnings": []
+        },
+        {
+          "file": "SYNC2.TXT",
+          "sha256": "861888f6306df96153828e6417f235627f4a858761872452b7913958f40d440c",
+          "bytes": 404424,
+          "metadata": {
+            "version": "NPatch Special Edition 2.0 #359",
+            "short version": "NPSE 2.0 #359",
+            "release build": "25 by gsmallwoo - 10/30/2001 - 17:31:36",
+            "frames": "5444",
+            "framesendrate": "2",
+            "random number": "-741153379",
+            "my frame": "5444"
+          },
+          "event": {
+            "type": 28,
+            "frame": 5444,
+            "id": 1,
+            "crc": "a082cea2",
+            "commandcount": 370,
+            "delay": 6
+          },
+          "source_frame": 5438,
+          "source_slot": 62,
+          "local_crc": "9dc3d3bf",
+          "event_crc": "a082cea2",
+          "mismatch": true,
+          "last_category": "Em Pulse CRCs",
+          "tail": "      2da702c4\r\n\r\n\r\n*************** Em Pulse CRCs**************\r\n\r\nIndex     CRC\r\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n",
+          "section_count": 43,
+          "ring_count": 256,
+          "warnings": []
+        }
+      ],
+      "ring": {
+        "common_slots": 256,
+        "missing_slots": {
+          "SYNC0.TXT": [],
+          "SYNC2.TXT": []
+        },
+        "same_report_frame": true,
+        "differing_slots": 0,
+        "differences": [],
+        "chronology_assumption": "Candidate frames assume each slot holds its latest frame <= report frame. Snapshot write timing/initialization is not established by plain SYNC; these are not proven timestamps.",
+        "earliest_retained_difference_is_root_cause": false
+      },
+      "section_differences": {
+        "Building CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "91d24b68ddcbfa82586ccbe0c516ecc7664a3e03e5e87ff639e7863646e0963d",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "e57e16761f66e22a46218b75bbae00d981883464df50937f9b93eacf8d1b3ace",
+              "reports": [
+                "SYNC2.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 144,
+            "SYNC2.TXT": 144
+          },
+          "ordinal_mismatch_count": 104,
+          "examples": [
+            {
+              "ordinal": 40,
+              "values": {
+                "SYNC0.TXT": "00038      3b506ed9",
+                "SYNC2.TXT": "00038      d37b0972"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5305,
+                "SYNC2.TXT": 5305
+              }
+            },
+            {
+              "ordinal": 41,
+              "values": {
+                "SYNC0.TXT": "00039      f18d6810",
+                "SYNC2.TXT": "00039      39f895f5"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5306,
+                "SYNC2.TXT": 5306
+              }
+            },
+            {
+              "ordinal": 42,
+              "values": {
+                "SYNC0.TXT": "00040      d1e35302",
+                "SYNC2.TXT": "00040      41838f14"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5307,
+                "SYNC2.TXT": 5307
+              }
+            },
+            {
+              "ordinal": 43,
+              "values": {
+                "SYNC0.TXT": "00041      1d017d1d",
+                "SYNC2.TXT": "00041      e0c37809"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5308,
+                "SYNC2.TXT": 5308
+              }
+            },
+            {
+              "ordinal": 44,
+              "values": {
+                "SYNC0.TXT": "00042      a9e834de",
+                "SYNC2.TXT": "00042      84654ce8"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5309,
+                "SYNC2.TXT": 5309
+              }
+            },
+            {
+              "ordinal": 45,
+              "values": {
+                "SYNC0.TXT": "00043      d4b3b163",
+                "SYNC2.TXT": "00043      84073bcb"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5310,
+                "SYNC2.TXT": 5310
+              }
+            }
+          ]
+        },
+        "BuildingType CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "c1ed68707d6d52ef46b8797948d15fb1fd4bf7ed0ecf6f5461c1d2a8cda16a07",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "7a0c2b0ea6c046b4d506852642b7697ce49e5cf7c91c9a7550562768c9c66571",
+              "reports": [
+                "SYNC2.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 1647,
+            "SYNC2.TXT": 1647
+          },
+          "ordinal_mismatch_count": 1645,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC0.TXT": "00000      f249977b",
+                "SYNC2.TXT": "00000      7b9d4c11"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3616,
+                "SYNC2.TXT": 3616
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC0.TXT": "00001      e96723aa",
+                "SYNC2.TXT": "00001      61e1b7d7"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3617,
+                "SYNC2.TXT": 3617
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC0.TXT": "00002      63fc2180",
+                "SYNC2.TXT": "00002      a002d2cd"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3618,
+                "SYNC2.TXT": 3618
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC0.TXT": "00003      6b5b5ae5",
+                "SYNC2.TXT": "00003      a6c3a59f"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3619,
+                "SYNC2.TXT": 3619
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "00004      d9814dfb",
+                "SYNC2.TXT": "00004      bb890bfa"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3620,
+                "SYNC2.TXT": 3620
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC0.TXT": "00005      9f91be7d",
+                "SYNC2.TXT": "00005      be0779c8"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3621,
+                "SYNC2.TXT": 3621
+              }
+            }
+          ]
+        },
+        "Factory CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "c5373d1d0639a6d275c6014b9e07a69f8b20c28d67822e05f83266a578b7e765",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "2363229e320cd95b7be0eabdb6247f2d08ad2a018b36ee631dbde9e4bc80443c",
+              "reports": [
+                "SYNC2.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 21,
+            "SYNC2.TXT": 21
+          },
+          "ordinal_mismatch_count": 19,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC0.TXT": "00000      30735502",
+                "SYNC2.TXT": "00000      df21e3e3"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 11158,
+                "SYNC2.TXT": 11158
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC0.TXT": "00001      f75c42fb",
+                "SYNC2.TXT": "00001      8895d968"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 11159,
+                "SYNC2.TXT": 11159
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC0.TXT": "00002      c7a50786",
+                "SYNC2.TXT": "00002      458ddd9b"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 11160,
+                "SYNC2.TXT": 11160
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC0.TXT": "00003      92053deb",
+                "SYNC2.TXT": "00003      8686b4e4"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 11161,
+                "SYNC2.TXT": 11161
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "00004      76ec6d32",
+                "SYNC2.TXT": "00004      c57db150"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 11162,
+                "SYNC2.TXT": 11162
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC0.TXT": "00005      eca907e3",
+                "SYNC2.TXT": "00005      1a542f67"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 11163,
+                "SYNC2.TXT": 11163
+              }
+            }
+          ]
+        },
+        "Infantry Type CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "f8906ea2e9c11bfcf2f1f19381a3217cd539a74f5134b35740f53915462d06a1",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "e766ab2cb6173edc9743edf78fdd1868239cf05e96e0a8a9f9b6c119f72ab344",
+              "reports": [
+                "SYNC2.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 309,
+            "SYNC2.TXT": 309
+          },
+          "ordinal_mismatch_count": 307,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC0.TXT": "00000      f493541b",
+                "SYNC2.TXT": "00000      6ea74add"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3090,
+                "SYNC2.TXT": 3090
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC0.TXT": "00001      579ea227",
+                "SYNC2.TXT": "00001      4a049382"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3091,
+                "SYNC2.TXT": 3091
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC0.TXT": "00002      11bcad61",
+                "SYNC2.TXT": "00002      85ee5d58"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3092,
+                "SYNC2.TXT": 3092
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC0.TXT": "00003      087751de",
+                "SYNC2.TXT": "00003      033ee892"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3093,
+                "SYNC2.TXT": 3093
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "00004      e13ee3de",
+                "SYNC2.TXT": "00004      3ad4388a"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3094,
+                "SYNC2.TXT": 3094
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC0.TXT": "00005      7d18a165",
+                "SYNC2.TXT": "00005      4922e56b"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3095,
+                "SYNC2.TXT": 3095
+              }
+            }
+          ]
+        },
+        "Unit CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "a3caa2e0c3299b82dde0448c5129291d671f20dd13d69dc28de093886b9d99a3",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "d520b5fcb05ed421d37a41fdc2b4c92060f331720d923b44e2dafff919df547f",
+              "reports": [
+                "SYNC2.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 66,
+            "SYNC2.TXT": 66
+          },
+          "ordinal_mismatch_count": 64,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC0.TXT": "00000      34634031",
+                "SYNC2.TXT": "00000      4063b73c"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3020,
+                "SYNC2.TXT": 3020
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC0.TXT": "00001      accb207c",
+                "SYNC2.TXT": "00001      15bec9c0"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3021,
+                "SYNC2.TXT": 3021
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC0.TXT": "00002      eb74b785",
+                "SYNC2.TXT": "00002      d211fdf8"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3022,
+                "SYNC2.TXT": 3022
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC0.TXT": "00003      11dcb4a4",
+                "SYNC2.TXT": "00003      030e5c04"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3023,
+                "SYNC2.TXT": 3023
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "00004      f743c23d",
+                "SYNC2.TXT": "00004      a86e0339"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3024,
+                "SYNC2.TXT": 3024
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC0.TXT": "00005      b007804e",
+                "SYNC2.TXT": "00005      62309b08"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3025,
+                "SYNC2.TXT": 3025
+              }
+            }
+          ]
+        }
+      },
+      "block_differences": {},
+      "state_multiset_differences_ignoring_object_ordinals": {},
+      "indexed_crc_differences": {
+        "Building CRCs": {
+          "counts": [
+            142,
+            142
+          ],
+          "first_different_printed_index": 38,
+          "different_index_count": 104,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "BuildingType CRCs": {
+          "counts": [
+            1645,
+            1645
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 1645,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Factory CRCs": {
+          "counts": [
+            19,
+            19
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 19,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Infantry Type CRCs": {
+          "counts": [
+            307,
+            307
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 307,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Unit CRCs": {
+          "counts": [
+            64,
+            64
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 64,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        }
+      }
+    },
+    {
+      "archive": "docs\\RE\\1111\\except47.zip",
+      "sha256": "ee2820b25214755f6af9f8efc1c1979cb3cc3b4b451c55d460a815933ff70ae2",
+      "reports": [
+        {
+          "file": "SYNC0.TXT",
+          "sha256": "a124d8f9b9fb1d649f3e5beaebe8049a606547a83ab6da032842222a7df24e49",
+          "bytes": 415910,
+          "metadata": {
+            "version": "NPatch Special Edition 2.0 #359",
+            "short version": "NPSE 2.0 #359",
+            "release build": "25 by gsmallwoo - 10/30/2001 - 17:31:36",
+            "frames": "5020",
+            "framesendrate": "2",
+            "random number": "-1672573168",
+            "my frame": "5020"
+          },
+          "event": {
+            "type": 28,
+            "frame": 5020,
+            "id": 2,
+            "crc": "5e81f645",
+            "commandcount": 411,
+            "delay": 6
+          },
+          "source_frame": 5014,
+          "source_slot": 150,
+          "local_crc": "21a13662",
+          "event_crc": "5e81f645",
+          "mismatch": true,
+          "last_category": "Em Pulse CRCs",
+          "tail": "      2da702c4\r\n\r\n\r\n*************** Em Pulse CRCs**************\r\n\r\nIndex     CRC\r\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n",
+          "section_count": 43,
+          "ring_count": 256,
+          "warnings": []
+        },
+        {
+          "file": "SYNC1.TXT",
+          "sha256": "0f77a4d67a6bcea2ad0767f3713c537754b73d4ff8eb079295d6c81846852a6f",
+          "bytes": 415912,
+          "metadata": {
+            "version": "NPatch Special Edition 2.0 #359",
+            "short version": "NPSE 2.0 #359",
+            "release build": "25 by gsmallwoo - 10/30/2001 - 17:31:36",
+            "frames": "5020",
+            "framesendrate": "2",
+            "random number": "-1672573168",
+            "my frame": "5020"
+          },
+          "event": {
+            "type": 28,
+            "frame": 5020,
+            "id": 2,
+            "crc": "5e81f645",
+            "commandcount": 411,
+            "delay": 6
+          },
+          "source_frame": 5014,
+          "source_slot": 150,
+          "local_crc": "21a13662",
+          "event_crc": "5e81f645",
+          "mismatch": true,
+          "last_category": "Em Pulse CRCs",
+          "tail": "      2da702c4\r\n\r\n\r\n*************** Em Pulse CRCs**************\r\n\r\nIndex     CRC\r\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n",
+          "section_count": 43,
+          "ring_count": 256,
+          "warnings": []
+        }
+      ],
+      "ring": {
+        "common_slots": 256,
+        "missing_slots": {
+          "SYNC0.TXT": [],
+          "SYNC1.TXT": []
+        },
+        "same_report_frame": true,
+        "differing_slots": 0,
+        "differences": [],
+        "chronology_assumption": "Candidate frames assume each slot holds its latest frame <= report frame. Snapshot write timing/initialization is not established by plain SYNC; these are not proven timestamps.",
+        "earliest_retained_difference_is_root_cause": false
+      },
+      "section_differences": {
+        "Building CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "080ee2509d91bd23b4548275c8b416d7e74b2fcc9fd7facb2726fab72d436840",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "7d4a45c431e6c641277939e3a7ff1a8f1b0808dc63f87492f0d4332f788f2f1a",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 142,
+            "SYNC1.TXT": 142
+          },
+          "ordinal_mismatch_count": 99,
+          "examples": [
+            {
+              "ordinal": 43,
+              "values": {
+                "SYNC0.TXT": "00041      1253f896",
+                "SYNC1.TXT": "00041      81e060d1"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5509,
+                "SYNC1.TXT": 5509
+              }
+            },
+            {
+              "ordinal": 44,
+              "values": {
+                "SYNC0.TXT": "00042      b6fd6d50",
+                "SYNC1.TXT": "00042      14510862"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5510,
+                "SYNC1.TXT": 5510
+              }
+            },
+            {
+              "ordinal": 45,
+              "values": {
+                "SYNC0.TXT": "00043      9fcea4bf",
+                "SYNC1.TXT": "00043      e75a90a6"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5511,
+                "SYNC1.TXT": 5511
+              }
+            },
+            {
+              "ordinal": 46,
+              "values": {
+                "SYNC0.TXT": "00044      d8a54bf1",
+                "SYNC1.TXT": "00044      785925eb"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5512,
+                "SYNC1.TXT": 5512
+              }
+            },
+            {
+              "ordinal": 47,
+              "values": {
+                "SYNC0.TXT": "00045      cbd11ee3",
+                "SYNC1.TXT": "00045      4446a51c"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5513,
+                "SYNC1.TXT": 5513
+              }
+            },
+            {
+              "ordinal": 48,
+              "values": {
+                "SYNC0.TXT": "00046      b759c763",
+                "SYNC1.TXT": "00046      8dabe4fb"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 5514,
+                "SYNC1.TXT": 5514
+              }
+            }
+          ]
+        },
+        "BuildingType CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "8ae2bbbe811ec2ce740ffe60ecd07b0be0a1cf05c15952263ba40c1cb8fb0a32",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "260673fef5f360f2d8dafbe9ef685ca3b12aa060bb41c30ac351849939a0ad08",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 1647,
+            "SYNC1.TXT": 1647
+          },
+          "ordinal_mismatch_count": 1645,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC0.TXT": "00000      7b9d4c11",
+                "SYNC1.TXT": "00000      f249977b"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3817,
+                "SYNC1.TXT": 3817
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC0.TXT": "00001      cc0feb4a",
+                "SYNC1.TXT": "00001      e96723aa"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3818,
+                "SYNC1.TXT": 3818
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC0.TXT": "00002      286ea9ac",
+                "SYNC1.TXT": "00002      ce127d1d"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3819,
+                "SYNC1.TXT": 3819
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC0.TXT": "00003      2ee02d6e",
+                "SYNC1.TXT": "00003      d548efc7"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3820,
+                "SYNC1.TXT": 3820
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "00004      0620e6f1",
+                "SYNC1.TXT": "00004      cbffb8a7"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3821,
+                "SYNC1.TXT": 3821
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC0.TXT": "00005      34048d12",
+                "SYNC1.TXT": "00005      3f443276"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3822,
+                "SYNC1.TXT": 3822
+              }
+            }
+          ]
+        },
+        "Factory CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "7cf11a01a291edcea3a7331f4bf74343ea270566456e562dd529f1495d5effe6",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "ee5cb03327c72a947910890c9fd860cd40f58a0a3b30e4c17847569033109cd5",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 25,
+            "SYNC1.TXT": 25
+          },
+          "ordinal_mismatch_count": 21,
+          "examples": [
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC0.TXT": "00002      d18b08b2",
+                "SYNC1.TXT": "00002      b4ec33f4"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 11248,
+                "SYNC1.TXT": 11248
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC0.TXT": "00003      08739a8e",
+                "SYNC1.TXT": "00003      aa18f5cc"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 11249,
+                "SYNC1.TXT": 11249
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "00004      e4ee6a14",
+                "SYNC1.TXT": "00004      0621a72d"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 11250,
+                "SYNC1.TXT": 11250
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC0.TXT": "00005      a8a8f7c7",
+                "SYNC1.TXT": "00005      5532f6c7"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 11251,
+                "SYNC1.TXT": 11251
+              }
+            },
+            {
+              "ordinal": 8,
+              "values": {
+                "SYNC0.TXT": "00006      899425f6",
+                "SYNC1.TXT": "00006      d3ef41a1"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 11252,
+                "SYNC1.TXT": 11252
+              }
+            },
+            {
+              "ordinal": 9,
+              "values": {
+                "SYNC0.TXT": "00007      959a52f9",
+                "SYNC1.TXT": "00007      81cce413"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 11253,
+                "SYNC1.TXT": 11253
+              }
+            }
+          ]
+        },
+        "Infantry Type CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "ef0d79eb66e38545e2c3a4fd0f29b1bbb11027b0c88cb3e8d9ac5a0568734995",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "da0ac0331c156376df68c42334700068dcdcb7031241ebe6ecf1a98d875a1b6e",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 309,
+            "SYNC1.TXT": 309
+          },
+          "ordinal_mismatch_count": 307,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC0.TXT": "00000      a7420d8f",
+                "SYNC1.TXT": "00000      1fb77678"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3177,
+                "SYNC1.TXT": 3177
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC0.TXT": "00001      3dc4284c",
+                "SYNC1.TXT": "00001      88342d32"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3178,
+                "SYNC1.TXT": 3178
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC0.TXT": "00002      5091cc16",
+                "SYNC1.TXT": "00002      038e4a48"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3179,
+                "SYNC1.TXT": 3179
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC0.TXT": "00003      db3ed0d8",
+                "SYNC1.TXT": "00003      6082ccf3"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3180,
+                "SYNC1.TXT": 3180
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "00004      f0d253e3",
+                "SYNC1.TXT": "00004      ba3eb764"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3181,
+                "SYNC1.TXT": 3181
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC0.TXT": "00005      35856c4d",
+                "SYNC1.TXT": "00005      1a91e2a4"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3182,
+                "SYNC1.TXT": 3182
+              }
+            }
+          ]
+        },
+        "Unit CRCs": {
+          "different": true,
+          "groups": [
+            {
+              "value": "0f35ca838adeb55894627027c388cc8ea5366d568aa98badc8ea8781c28d3c00",
+              "reports": [
+                "SYNC0.TXT"
+              ]
+            },
+            {
+              "value": "14d5652ab384b96e689752b901e19e51d112ad4c777a5d62c12c966ae36b3159",
+              "reports": [
+                "SYNC1.TXT"
+              ]
+            }
+          ],
+          "row_counts": {
+            "SYNC0.TXT": 45,
+            "SYNC1.TXT": 45
+          },
+          "ordinal_mismatch_count": 43,
+          "examples": [
+            {
+              "ordinal": 2,
+              "values": {
+                "SYNC0.TXT": "00000      e8397200",
+                "SYNC1.TXT": "00000      9c39850d"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3128,
+                "SYNC1.TXT": 3128
+              }
+            },
+            {
+              "ordinal": 3,
+              "values": {
+                "SYNC0.TXT": "00001      3cb1296b",
+                "SYNC1.TXT": "00001      09c099dd"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3129,
+                "SYNC1.TXT": 3129
+              }
+            },
+            {
+              "ordinal": 4,
+              "values": {
+                "SYNC0.TXT": "00002      38278bf8",
+                "SYNC1.TXT": "00002      245467de"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3130,
+                "SYNC1.TXT": 3130
+              }
+            },
+            {
+              "ordinal": 5,
+              "values": {
+                "SYNC0.TXT": "00003      4ab0fce9",
+                "SYNC1.TXT": "00003      a0068458"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3131,
+                "SYNC1.TXT": 3131
+              }
+            },
+            {
+              "ordinal": 6,
+              "values": {
+                "SYNC0.TXT": "00004      bdcb0e2b",
+                "SYNC1.TXT": "00004      13d104b3"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3132,
+                "SYNC1.TXT": 3132
+              }
+            },
+            {
+              "ordinal": 7,
+              "values": {
+                "SYNC0.TXT": "00005      2a3821b8",
+                "SYNC1.TXT": "00005      8fb84124"
+              },
+              "source_lines": {
+                "SYNC0.TXT": 3133,
+                "SYNC1.TXT": 3133
+              }
+            }
+          ]
+        }
+      },
+      "block_differences": {},
+      "state_multiset_differences_ignoring_object_ordinals": {},
+      "indexed_crc_differences": {
+        "Building CRCs": {
+          "counts": [
+            140,
+            140
+          ],
+          "first_different_printed_index": 41,
+          "different_index_count": 99,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "BuildingType CRCs": {
+          "counts": [
+            1645,
+            1645
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 1645,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Factory CRCs": {
+          "counts": [
+            23,
+            23
+          ],
+          "first_different_printed_index": 2,
+          "different_index_count": 21,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Infantry Type CRCs": {
+          "counts": [
+            307,
+            307
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 307,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        },
+        "Unit CRCs": {
+          "counts": [
+            43,
+            43
+          ],
+          "first_different_printed_index": 0,
+          "different_index_count": 43,
+          "identity_limit": "Printed index is array ordinal, not stable cross-client object ID; CRC is cumulative."
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Actual PE loop and CRC helper executed; virtual object serializer replaced by explicit dword input adapter, fprintf stubbed; no live match replay.",
+    "Cumulative semantics proven for selected loop; identical structure observed BuildingType.",
+    "Object layer IDs not yet reverse-engineered as stable identity; multiset comparison preserves literal IDs.",
+    "Matching CRC cannot prove all state equal; missing participants prevent root-cause attribution.",
+    "No per-client binary/configuration manifests or pre-divergence input replay supplied."
+  ]
+}

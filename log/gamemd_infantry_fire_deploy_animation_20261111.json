@@ -1,0 +1,975 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "count": 28,
+  "passed": 28,
+  "cases": [
+    {
+      "entry": "0x5209fd",
+      "stop": "0x520a57",
+      "sequence": 0,
+      "prone": 0,
+      "calls": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 0,
+      "trace": [
+        "0x5209fd",
+        "0x520a03",
+        "0x520a0a",
+        "0x520a0c",
+        "0x520a19",
+        "0x520a1f",
+        "0x520a22",
+        "0x520a24",
+        "0x520a27",
+        "0x520a29",
+        "0x520a2c",
+        "0x520a2e",
+        "0x520a31",
+        "0x520a46",
+        "0x520a49",
+        "0x520a4b",
+        "0x520a4d",
+        "0x520a4f",
+        "0x520a51",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x5209fd",
+      "stop": "0x520a57",
+      "sequence": 0,
+      "prone": 1,
+      "calls": [
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 0,
+      "trace": [
+        "0x5209fd",
+        "0x520a03",
+        "0x520a0a",
+        "0x520a0c",
+        "0x520a0e",
+        "0x520a11",
+        "0x520a13",
+        "0x520a15",
+        "0x520a17",
+        "0x520a4f",
+        "0x520a51",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x5209fd",
+      "stop": "0x520a57",
+      "sequence": 3,
+      "prone": 0,
+      "calls": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 0,
+      "trace": [
+        "0x5209fd",
+        "0x520a03",
+        "0x520a0a",
+        "0x520a0c",
+        "0x520a19",
+        "0x520a1f",
+        "0x520a22",
+        "0x520a24",
+        "0x520a27",
+        "0x520a29",
+        "0x520a2c",
+        "0x520a2e",
+        "0x520a31",
+        "0x520a46",
+        "0x520a49",
+        "0x520a4b",
+        "0x520a4d",
+        "0x520a4f",
+        "0x520a51",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x5209fd",
+      "stop": "0x520a57",
+      "sequence": 3,
+      "prone": 1,
+      "calls": [
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 0,
+      "trace": [
+        "0x5209fd",
+        "0x520a03",
+        "0x520a0a",
+        "0x520a0c",
+        "0x520a0e",
+        "0x520a11",
+        "0x520a13",
+        "0x520a15",
+        "0x520a17",
+        "0x520a4f",
+        "0x520a51",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x5209fd",
+      "stop": "0x520a57",
+      "sequence": 27,
+      "prone": 0,
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 0,
+      "trace": [
+        "0x5209fd",
+        "0x520a03",
+        "0x520a0a",
+        "0x520a0c",
+        "0x520a19",
+        "0x520a1f",
+        "0x520a22",
+        "0x520a33",
+        "0x520a36",
+        "0x520a38",
+        "0x520a3a",
+        "0x520a3c",
+        "0x520a3e",
+        "0x51d6f0",
+        "0x520a44"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x5209fd",
+      "stop": "0x520a57",
+      "sequence": 27,
+      "prone": 1,
+      "calls": [
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 0,
+      "trace": [
+        "0x5209fd",
+        "0x520a03",
+        "0x520a0a",
+        "0x520a0c",
+        "0x520a0e",
+        "0x520a11",
+        "0x520a13",
+        "0x520a15",
+        "0x520a17",
+        "0x520a4f",
+        "0x520a51",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x5209fd",
+      "stop": "0x520a57",
+      "sequence": 28,
+      "prone": 0,
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 0,
+      "trace": [
+        "0x5209fd",
+        "0x520a03",
+        "0x520a0a",
+        "0x520a0c",
+        "0x520a19",
+        "0x520a1f",
+        "0x520a22",
+        "0x520a24",
+        "0x520a27",
+        "0x520a33",
+        "0x520a36",
+        "0x520a38",
+        "0x520a3a",
+        "0x520a3c",
+        "0x520a3e",
+        "0x51d6f0",
+        "0x520a44"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x5209fd",
+      "stop": "0x520a57",
+      "sequence": 28,
+      "prone": 1,
+      "calls": [
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 0,
+      "trace": [
+        "0x5209fd",
+        "0x520a03",
+        "0x520a0a",
+        "0x520a0c",
+        "0x520a0e",
+        "0x520a11",
+        "0x520a13",
+        "0x520a15",
+        "0x520a17",
+        "0x520a4f",
+        "0x520a51",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x5209fd",
+      "stop": "0x520a57",
+      "sequence": 29,
+      "prone": 0,
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 0,
+      "trace": [
+        "0x5209fd",
+        "0x520a03",
+        "0x520a0a",
+        "0x520a0c",
+        "0x520a19",
+        "0x520a1f",
+        "0x520a22",
+        "0x520a24",
+        "0x520a27",
+        "0x520a29",
+        "0x520a2c",
+        "0x520a33",
+        "0x520a36",
+        "0x520a38",
+        "0x520a3a",
+        "0x520a3c",
+        "0x520a3e",
+        "0x51d6f0",
+        "0x520a44"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x5209fd",
+      "stop": "0x520a57",
+      "sequence": 29,
+      "prone": 1,
+      "calls": [
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 0,
+      "trace": [
+        "0x5209fd",
+        "0x520a03",
+        "0x520a0a",
+        "0x520a0c",
+        "0x520a0e",
+        "0x520a11",
+        "0x520a13",
+        "0x520a15",
+        "0x520a17",
+        "0x520a4f",
+        "0x520a51",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x5209fd",
+      "stop": "0x520a57",
+      "sequence": 30,
+      "prone": 0,
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 0,
+      "trace": [
+        "0x5209fd",
+        "0x520a03",
+        "0x520a0a",
+        "0x520a0c",
+        "0x520a19",
+        "0x520a1f",
+        "0x520a22",
+        "0x520a24",
+        "0x520a27",
+        "0x520a29",
+        "0x520a2c",
+        "0x520a2e",
+        "0x520a31",
+        "0x520a33",
+        "0x520a36",
+        "0x520a38",
+        "0x520a3a",
+        "0x520a3c",
+        "0x520a3e",
+        "0x51d6f0",
+        "0x520a44"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x5209fd",
+      "stop": "0x520a57",
+      "sequence": 30,
+      "prone": 1,
+      "calls": [
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 0,
+      "trace": [
+        "0x5209fd",
+        "0x520a03",
+        "0x520a0a",
+        "0x520a0c",
+        "0x520a0e",
+        "0x520a11",
+        "0x520a13",
+        "0x520a15",
+        "0x520a17",
+        "0x520a4f",
+        "0x520a51",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x5209fd",
+      "stop": "0x520a57",
+      "sequence": 31,
+      "prone": 0,
+      "calls": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 0,
+      "trace": [
+        "0x5209fd",
+        "0x520a03",
+        "0x520a0a",
+        "0x520a0c",
+        "0x520a19",
+        "0x520a1f",
+        "0x520a22",
+        "0x520a24",
+        "0x520a27",
+        "0x520a29",
+        "0x520a2c",
+        "0x520a2e",
+        "0x520a31",
+        "0x520a46",
+        "0x520a49",
+        "0x520a4b",
+        "0x520a4d",
+        "0x520a4f",
+        "0x520a51",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x5209fd",
+      "stop": "0x520a57",
+      "sequence": 31,
+      "prone": 1,
+      "calls": [
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 0,
+      "trace": [
+        "0x5209fd",
+        "0x520a03",
+        "0x520a0a",
+        "0x520a0c",
+        "0x520a0e",
+        "0x520a11",
+        "0x520a13",
+        "0x520a15",
+        "0x520a17",
+        "0x520a4f",
+        "0x520a51",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x51daf0",
+      "stop": "0x51db46",
+      "sequence": 0,
+      "prone": 0,
+      "calls": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 1,
+      "trace": [
+        "0x51daf0",
+        "0x51daf3",
+        "0x51daf4",
+        "0x51daf6",
+        "0x51dafc",
+        "0x51daff",
+        "0x51db01",
+        "0x51db04",
+        "0x51db06",
+        "0x51db09",
+        "0x51db0b",
+        "0x51db0e",
+        "0x51db1a",
+        "0x51db20",
+        "0x51db22",
+        "0x51db36",
+        "0x51db38",
+        "0x51db3a",
+        "0x51db3c",
+        "0x51db3e",
+        "0x51db40",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x51daf0",
+      "stop": "0x51db46",
+      "sequence": 0,
+      "prone": 1,
+      "calls": [
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 1,
+      "trace": [
+        "0x51daf0",
+        "0x51daf3",
+        "0x51daf4",
+        "0x51daf6",
+        "0x51dafc",
+        "0x51daff",
+        "0x51db01",
+        "0x51db04",
+        "0x51db06",
+        "0x51db09",
+        "0x51db0b",
+        "0x51db0e",
+        "0x51db1a",
+        "0x51db20",
+        "0x51db22",
+        "0x51db24",
+        "0x51db26",
+        "0x51db28",
+        "0x51db2a",
+        "0x51db2c",
+        "0x51db2e",
+        "0x51d6f0",
+        "0x51db34"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x51daf0",
+      "stop": "0x51db46",
+      "sequence": 3,
+      "prone": 0,
+      "calls": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 1,
+      "trace": [
+        "0x51daf0",
+        "0x51daf3",
+        "0x51daf4",
+        "0x51daf6",
+        "0x51dafc",
+        "0x51daff",
+        "0x51db01",
+        "0x51db04",
+        "0x51db06",
+        "0x51db09",
+        "0x51db0b",
+        "0x51db0e",
+        "0x51db1a",
+        "0x51db20",
+        "0x51db22",
+        "0x51db36",
+        "0x51db38",
+        "0x51db3a",
+        "0x51db3c",
+        "0x51db3e",
+        "0x51db40",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x51daf0",
+      "stop": "0x51db46",
+      "sequence": 3,
+      "prone": 1,
+      "calls": [
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 1,
+      "trace": [
+        "0x51daf0",
+        "0x51daf3",
+        "0x51daf4",
+        "0x51daf6",
+        "0x51dafc",
+        "0x51daff",
+        "0x51db01",
+        "0x51db04",
+        "0x51db06",
+        "0x51db09",
+        "0x51db0b",
+        "0x51db0e",
+        "0x51db1a",
+        "0x51db20",
+        "0x51db22",
+        "0x51db24",
+        "0x51db26",
+        "0x51db28",
+        "0x51db2a",
+        "0x51db2c",
+        "0x51db2e",
+        "0x51d6f0",
+        "0x51db34"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x51daf0",
+      "stop": "0x51db46",
+      "sequence": 27,
+      "prone": 0,
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 1,
+      "trace": [
+        "0x51daf0",
+        "0x51daf3",
+        "0x51daf4",
+        "0x51daf6",
+        "0x51dafc",
+        "0x51daff",
+        "0x51db10",
+        "0x51db12",
+        "0x51db14",
+        "0x51db16",
+        "0x51db18",
+        "0x51db3e",
+        "0x51db40",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x51daf0",
+      "stop": "0x51db46",
+      "sequence": 27,
+      "prone": 1,
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 1,
+      "trace": [
+        "0x51daf0",
+        "0x51daf3",
+        "0x51daf4",
+        "0x51daf6",
+        "0x51dafc",
+        "0x51daff",
+        "0x51db10",
+        "0x51db12",
+        "0x51db14",
+        "0x51db16",
+        "0x51db18",
+        "0x51db3e",
+        "0x51db40",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x51daf0",
+      "stop": "0x51db46",
+      "sequence": 28,
+      "prone": 0,
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 1,
+      "trace": [
+        "0x51daf0",
+        "0x51daf3",
+        "0x51daf4",
+        "0x51daf6",
+        "0x51dafc",
+        "0x51daff",
+        "0x51db01",
+        "0x51db04",
+        "0x51db10",
+        "0x51db12",
+        "0x51db14",
+        "0x51db16",
+        "0x51db18",
+        "0x51db3e",
+        "0x51db40",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x51daf0",
+      "stop": "0x51db46",
+      "sequence": 28,
+      "prone": 1,
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 1,
+      "trace": [
+        "0x51daf0",
+        "0x51daf3",
+        "0x51daf4",
+        "0x51daf6",
+        "0x51dafc",
+        "0x51daff",
+        "0x51db01",
+        "0x51db04",
+        "0x51db10",
+        "0x51db12",
+        "0x51db14",
+        "0x51db16",
+        "0x51db18",
+        "0x51db3e",
+        "0x51db40",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x51daf0",
+      "stop": "0x51db46",
+      "sequence": 29,
+      "prone": 0,
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 1,
+      "trace": [
+        "0x51daf0",
+        "0x51daf3",
+        "0x51daf4",
+        "0x51daf6",
+        "0x51dafc",
+        "0x51daff",
+        "0x51db01",
+        "0x51db04",
+        "0x51db06",
+        "0x51db09",
+        "0x51db10",
+        "0x51db12",
+        "0x51db14",
+        "0x51db16",
+        "0x51db18",
+        "0x51db3e",
+        "0x51db40",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x51daf0",
+      "stop": "0x51db46",
+      "sequence": 29,
+      "prone": 1,
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 1,
+      "trace": [
+        "0x51daf0",
+        "0x51daf3",
+        "0x51daf4",
+        "0x51daf6",
+        "0x51dafc",
+        "0x51daff",
+        "0x51db01",
+        "0x51db04",
+        "0x51db06",
+        "0x51db09",
+        "0x51db10",
+        "0x51db12",
+        "0x51db14",
+        "0x51db16",
+        "0x51db18",
+        "0x51db3e",
+        "0x51db40",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x51daf0",
+      "stop": "0x51db46",
+      "sequence": 30,
+      "prone": 0,
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 1,
+      "trace": [
+        "0x51daf0",
+        "0x51daf3",
+        "0x51daf4",
+        "0x51daf6",
+        "0x51dafc",
+        "0x51daff",
+        "0x51db01",
+        "0x51db04",
+        "0x51db06",
+        "0x51db09",
+        "0x51db0b",
+        "0x51db0e",
+        "0x51db10",
+        "0x51db12",
+        "0x51db14",
+        "0x51db16",
+        "0x51db18",
+        "0x51db3e",
+        "0x51db40",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x51daf0",
+      "stop": "0x51db46",
+      "sequence": 30,
+      "prone": 1,
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 1,
+      "trace": [
+        "0x51daf0",
+        "0x51daf3",
+        "0x51daf4",
+        "0x51daf6",
+        "0x51dafc",
+        "0x51daff",
+        "0x51db01",
+        "0x51db04",
+        "0x51db06",
+        "0x51db09",
+        "0x51db0b",
+        "0x51db0e",
+        "0x51db10",
+        "0x51db12",
+        "0x51db14",
+        "0x51db16",
+        "0x51db18",
+        "0x51db3e",
+        "0x51db40",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x51daf0",
+      "stop": "0x51db46",
+      "sequence": 31,
+      "prone": 0,
+      "calls": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 1,
+      "trace": [
+        "0x51daf0",
+        "0x51daf3",
+        "0x51daf4",
+        "0x51daf6",
+        "0x51dafc",
+        "0x51daff",
+        "0x51db01",
+        "0x51db04",
+        "0x51db06",
+        "0x51db09",
+        "0x51db0b",
+        "0x51db0e",
+        "0x51db1a",
+        "0x51db20",
+        "0x51db22",
+        "0x51db36",
+        "0x51db38",
+        "0x51db3a",
+        "0x51db3c",
+        "0x51db3e",
+        "0x51db40",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "entry": "0x51daf0",
+      "stop": "0x51db46",
+      "sequence": 31,
+      "prone": 1,
+      "calls": [
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "flag68D_after": 1,
+      "trace": [
+        "0x51daf0",
+        "0x51daf3",
+        "0x51daf4",
+        "0x51daf6",
+        "0x51dafc",
+        "0x51daff",
+        "0x51db01",
+        "0x51db04",
+        "0x51db06",
+        "0x51db09",
+        "0x51db0b",
+        "0x51db0e",
+        "0x51db1a",
+        "0x51db20",
+        "0x51db22",
+        "0x51db24",
+        "0x51db26",
+        "0x51db28",
+        "0x51db2a",
+        "0x51db2c",
+        "0x51db2e",
+        "0x51d6f0",
+        "0x51db34"
+      ],
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Synthetic memory and stack; two bounded branches only.",
+    "Real Infantry vtable dispatch, but PlayAnim body is intercepted.",
+    "No full firing, mission lifecycle, game, save or multiplayer validation."
+  ]
+}

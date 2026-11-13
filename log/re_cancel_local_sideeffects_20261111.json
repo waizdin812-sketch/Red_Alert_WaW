@@ -1,0 +1,879 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "producer_sha256": "e4e88f21458d10453e6f984e6ffdc2e8fba1fab95bbc5f68d99f68407d6ea518",
+  "cases": [
+    {
+      "kind": "unit",
+      "local": false,
+      "calls": [
+        {
+          "phase": "shared",
+          "kind": "abandon",
+          "object": "0x20002000"
+        },
+        {
+          "phase": "shared",
+          "kind": "cost"
+        },
+        {
+          "phase": "shared",
+          "kind": "refund",
+          "value": 600
+        },
+        {
+          "phase": "shared",
+          "kind": "destructor",
+          "object": "0x20002000"
+        }
+      ],
+      "writes": [
+        {
+          "phase": "shared",
+          "address": "0x200360d8",
+          "size": 4,
+          "value": 1
+        },
+        {
+          "phase": "shared",
+          "address": "0x2002030c",
+          "size": 4,
+          "value": 10600
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001060",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001068",
+          "size": 4,
+          "value": 4294967295
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001038",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x2000102c",
+          "size": 4,
+          "value": 5101
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001030",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001034",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001024",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001070",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "shared",
+          "address": "0x2000105d",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "shared",
+          "address": "0x20025650",
+          "size": 4,
+          "value": 4294967295
+        },
+        {
+          "phase": "shared",
+          "address": "0xa8e7ac",
+          "size": 4,
+          "value": 1
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001058",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0xa8e7ac",
+          "size": 4,
+          "value": 0
+        }
+      ],
+      "rng_calls": [],
+      "final": {
+        "balance": 10600,
+        "counter": 1,
+        "object": 0,
+        "global_guard": 0,
+        "house_sha256": "c9d5ef322824f5c5a0bb9b85085c0dd9ddc87da0ce50b5d4ffad48ac1f4caf1b",
+        "factory_sha256": "6b5a0c008efbe12ff7487eac97e2b63658dd05cb882d479ad3b016cc55a613d9"
+      },
+      "passed": true
+    },
+    {
+      "kind": "unit",
+      "local": true,
+      "calls": [
+        {
+          "phase": "sidebar",
+          "kind": "abandon",
+          "object": "0x20002000"
+        },
+        {
+          "phase": "sidebar",
+          "kind": "cost"
+        },
+        {
+          "phase": "sidebar",
+          "kind": "refund",
+          "value": 600
+        },
+        {
+          "phase": "sidebar",
+          "kind": "destructor",
+          "object": "0x20002000"
+        },
+        {
+          "phase": "shared",
+          "kind": "abandon",
+          "object": "0x0"
+        }
+      ],
+      "writes": [
+        {
+          "phase": "sidebar",
+          "address": "0x200360d8",
+          "size": 4,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2002030c",
+          "size": 4,
+          "value": 10600
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001060",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001068",
+          "size": 4,
+          "value": 4294967295
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001038",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2000102c",
+          "size": 4,
+          "value": 5101
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001030",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001034",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001024",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001070",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2000105d",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20025650",
+          "size": 4,
+          "value": 4294967295
+        },
+        {
+          "phase": "sidebar",
+          "address": "0xa8e7ac",
+          "size": 4,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001058",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0xa8e7ac",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20040064",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20040068",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2004003c",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x884b8f",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2004003d",
+          "size": 1,
+          "value": 0
+        }
+      ],
+      "rng_calls": [],
+      "final": {
+        "balance": 10600,
+        "counter": 1,
+        "object": 0,
+        "global_guard": 0,
+        "house_sha256": "c9d5ef322824f5c5a0bb9b85085c0dd9ddc87da0ce50b5d4ffad48ac1f4caf1b",
+        "factory_sha256": "6b5a0c008efbe12ff7487eac97e2b63658dd05cb882d479ad3b016cc55a613d9"
+      },
+      "passed": true
+    },
+    {
+      "kind": "naval",
+      "local": false,
+      "calls": [
+        {
+          "phase": "shared",
+          "kind": "abandon",
+          "object": "0x20002000"
+        },
+        {
+          "phase": "shared",
+          "kind": "cost"
+        },
+        {
+          "phase": "shared",
+          "kind": "refund",
+          "value": 600
+        },
+        {
+          "phase": "shared",
+          "kind": "destructor",
+          "object": "0x20002000"
+        }
+      ],
+      "writes": [
+        {
+          "phase": "shared",
+          "address": "0x200360dc",
+          "size": 4,
+          "value": 1
+        },
+        {
+          "phase": "shared",
+          "address": "0x2002030c",
+          "size": 4,
+          "value": 10600
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001060",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001068",
+          "size": 4,
+          "value": 4294967295
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001038",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x2000102c",
+          "size": 4,
+          "value": 5101
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001030",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001034",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001024",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001070",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "shared",
+          "address": "0x2000105d",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "shared",
+          "address": "0x20036130",
+          "size": 4,
+          "value": 4294967295
+        },
+        {
+          "phase": "shared",
+          "address": "0xa8e7ac",
+          "size": 4,
+          "value": 1
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001058",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0xa8e7ac",
+          "size": 4,
+          "value": 0
+        }
+      ],
+      "rng_calls": [],
+      "final": {
+        "balance": 10600,
+        "counter": 1,
+        "object": 0,
+        "global_guard": 0,
+        "house_sha256": "9c77a913761c0453c33916e5685c1691149929531096d0998381fa88d7fab243",
+        "factory_sha256": "6b5a0c008efbe12ff7487eac97e2b63658dd05cb882d479ad3b016cc55a613d9"
+      },
+      "passed": true
+    },
+    {
+      "kind": "naval",
+      "local": true,
+      "calls": [
+        {
+          "phase": "sidebar",
+          "kind": "abandon",
+          "object": "0x20002000"
+        },
+        {
+          "phase": "sidebar",
+          "kind": "cost"
+        },
+        {
+          "phase": "sidebar",
+          "kind": "refund",
+          "value": 600
+        },
+        {
+          "phase": "sidebar",
+          "kind": "destructor",
+          "object": "0x20002000"
+        },
+        {
+          "phase": "shared",
+          "kind": "abandon",
+          "object": "0x0"
+        }
+      ],
+      "writes": [
+        {
+          "phase": "sidebar",
+          "address": "0x200360dc",
+          "size": 4,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2002030c",
+          "size": 4,
+          "value": 10600
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001060",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001068",
+          "size": 4,
+          "value": 4294967295
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001038",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2000102c",
+          "size": 4,
+          "value": 5101
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001030",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001034",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001024",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001070",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2000105d",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20036130",
+          "size": 4,
+          "value": 4294967295
+        },
+        {
+          "phase": "sidebar",
+          "address": "0xa8e7ac",
+          "size": 4,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001058",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0xa8e7ac",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20040064",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20040068",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2004003c",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x884b8f",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2004003d",
+          "size": 1,
+          "value": 0
+        }
+      ],
+      "rng_calls": [],
+      "final": {
+        "balance": 10600,
+        "counter": 1,
+        "object": 0,
+        "global_guard": 0,
+        "house_sha256": "9c77a913761c0453c33916e5685c1691149929531096d0998381fa88d7fab243",
+        "factory_sha256": "6b5a0c008efbe12ff7487eac97e2b63658dd05cb882d479ad3b016cc55a613d9"
+      },
+      "passed": true
+    },
+    {
+      "kind": "infantry",
+      "local": false,
+      "calls": [
+        {
+          "phase": "shared",
+          "kind": "abandon",
+          "object": "0x20002000"
+        },
+        {
+          "phase": "shared",
+          "kind": "cost"
+        },
+        {
+          "phase": "shared",
+          "kind": "refund",
+          "value": 600
+        },
+        {
+          "phase": "shared",
+          "kind": "destructor",
+          "object": "0x20002000"
+        }
+      ],
+      "writes": [
+        {
+          "phase": "shared",
+          "address": "0x200360e0",
+          "size": 4,
+          "value": 1
+        },
+        {
+          "phase": "shared",
+          "address": "0x2002030c",
+          "size": 4,
+          "value": 10600
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001060",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001068",
+          "size": 4,
+          "value": 4294967295
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001038",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x2000102c",
+          "size": 4,
+          "value": 5101
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001030",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001034",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001024",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001070",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "shared",
+          "address": "0x2000105d",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "shared",
+          "address": "0x20025654",
+          "size": 4,
+          "value": 4294967295
+        },
+        {
+          "phase": "shared",
+          "address": "0xa8e7ac",
+          "size": 4,
+          "value": 1
+        },
+        {
+          "phase": "shared",
+          "address": "0x20001058",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "shared",
+          "address": "0xa8e7ac",
+          "size": 4,
+          "value": 0
+        }
+      ],
+      "rng_calls": [],
+      "final": {
+        "balance": 10600,
+        "counter": 1,
+        "object": 0,
+        "global_guard": 0,
+        "house_sha256": "726974a5f5317d1dbf6723c607d4e50f546d3c2fcd0f2520d7d76f99510b5645",
+        "factory_sha256": "6b5a0c008efbe12ff7487eac97e2b63658dd05cb882d479ad3b016cc55a613d9"
+      },
+      "passed": true
+    },
+    {
+      "kind": "infantry",
+      "local": true,
+      "calls": [
+        {
+          "phase": "sidebar",
+          "kind": "abandon",
+          "object": "0x20002000"
+        },
+        {
+          "phase": "sidebar",
+          "kind": "cost"
+        },
+        {
+          "phase": "sidebar",
+          "kind": "refund",
+          "value": 600
+        },
+        {
+          "phase": "sidebar",
+          "kind": "destructor",
+          "object": "0x20002000"
+        },
+        {
+          "phase": "shared",
+          "kind": "abandon",
+          "object": "0x0"
+        }
+      ],
+      "writes": [
+        {
+          "phase": "sidebar",
+          "address": "0x200360e0",
+          "size": 4,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2002030c",
+          "size": 4,
+          "value": 10600
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001060",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001068",
+          "size": 4,
+          "value": 4294967295
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001038",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2000102c",
+          "size": 4,
+          "value": 5101
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001030",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001034",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001024",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001070",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2000105d",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20025654",
+          "size": 4,
+          "value": 4294967295
+        },
+        {
+          "phase": "sidebar",
+          "address": "0xa8e7ac",
+          "size": 4,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20001058",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0xa8e7ac",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20040064",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x20040068",
+          "size": 4,
+          "value": 0
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2004003c",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x884b8f",
+          "size": 1,
+          "value": 1
+        },
+        {
+          "phase": "sidebar",
+          "address": "0x2004003d",
+          "size": 1,
+          "value": 0
+        }
+      ],
+      "rng_calls": [],
+      "final": {
+        "balance": 10600,
+        "counter": 1,
+        "object": 0,
+        "global_guard": 0,
+        "house_sha256": "726974a5f5317d1dbf6723c607d4e50f546d3c2fcd0f2520d7d76f99510b5645",
+        "factory_sha256": "6b5a0c008efbe12ff7487eac97e2b63658dd05cb882d479ad3b016cc55a613d9"
+      },
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Full selected sidebar helper and Abandon byte paths executed; cost, destructor, logger and UI redraw are explicit stubs.",
+    "Destructor reentrancy/object side effects not tested; second call exact null path has no non-stack writes or dependencies.",
+    "RTTI6 tracker path is outside these three classes.",
+    "No live multiplayer reproduction or proof of incident cause."
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "producer_sha256": "9a02eed92b759f306af9b70fce9a134c98f2cab5833a25b2626d05a177060b33",
+  "cases": [
+    {
+      "name": "factory_null",
+      "entry": "0x4ca452",
+      "field": "0x58",
+      "value": "0x0",
+      "invalid_reads": [
+        {
+          "eip": "0x4ca458",
+          "address": "0x0",
+          "size": 4,
+          "access": 19
+        }
+      ],
+      "error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "written_16054": 0,
+      "passed": true
+    },
+    {
+      "name": "case48_small_pointer",
+      "entry": "0x4f5e53",
+      "field": "0x34",
+      "value": "0x21",
+      "invalid_reads": [
+        {
+          "eip": "0x4f5e5a",
+          "address": "0xe1",
+          "size": 4,
+          "access": 19
+        }
+      ],
+      "error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "written_16054": 0,
+      "passed": true
+    },
+    {
+      "name": "case48_null_skips",
+      "entry": "0x4f5e53",
+      "field": "0x34",
+      "value": "0x0",
+      "invalid_reads": [],
+      "error": null,
+      "written_16054": 0,
+      "passed": true
+    },
+    {
+      "name": "case48_valid_pointer",
+      "entry": "0x4f5e53",
+      "field": "0x34",
+      "value": "0x20018000",
+      "invalid_reads": [],
+      "error": null,
+      "written_16054": 305419896,
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Synthetic object fields; reproduces immediate fault only.",
+    "Does not identify original writer or prove incident timeline.",
+    "No executable patch or real game execution."
+  ]
+}

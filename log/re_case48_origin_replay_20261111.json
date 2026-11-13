@@ -1,0 +1,422 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "exception_sha256": "378bd99053e67f2942d93392577b55ad67487b9e8d6dacacfe1fb32b29bccd1c",
+  "producer_sha256": "5dae74f0691d02dd87eb2965f8f7f7bbf5e9c62d224dc61687d4c15738a06c22",
+  "recovered": {
+    "fault_esp": "0x19ccf4",
+    "saved_edi": "0xfffffffe",
+    "saved_esi": "0xfffffffe",
+    "saved_ebp": "0x233d0048",
+    "saved_ebx": "0xa8b2a4",
+    "constructor_return": "0x6881a5",
+    "constructor_argument": "0x21"
+  },
+  "slot_index": 2,
+  "replay": {
+    "eip": "0x4f5e5a",
+    "esp": "0x19ccf4",
+    "field34": "0x21",
+    "invalid": [
+      {
+        "eip": "0x4f5e5a",
+        "address": "0xe1",
+        "size": 4
+      }
+    ],
+    "error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+    "steps": 571
+  },
+  "stubbed_calls": [
+    {
+      "site": "0x688188",
+      "target": "0x7c8e17",
+      "stack_cleanup": 0,
+      "cleanup_verified": false,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f54a9",
+      "target": "0x410170",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f54c5",
+      "target": "0x510640",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f54e2",
+      "target": "0x510550",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f54fa",
+      "target": "0x510550",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5515",
+      "target": "0x510550",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5530",
+      "target": "0x510550",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f554b",
+      "target": "0x510550",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5566",
+      "target": "0x510550",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5581",
+      "target": "0x510550",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f559c",
+      "target": "0x510550",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f55b7",
+      "target": "0x510550",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f55d2",
+      "target": "0x510550",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f55ed",
+      "target": "0x510550",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5626",
+      "target": "0x510690",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f57ca",
+      "target": "0x510500",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f58cd",
+      "target": "0x6c95e0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f58e4",
+      "target": "0x6c95e0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f58ef",
+      "target": "0x748fd0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f58fa",
+      "target": "0x748fd0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5905",
+      "target": "0x748fd0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5910",
+      "target": "0x748fd0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f591b",
+      "target": "0x748fd0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5926",
+      "target": "0x748fd0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5931",
+      "target": "0x748fd0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f593c",
+      "target": "0x748fd0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5947",
+      "target": "0x748fd0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5952",
+      "target": "0x748fd0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5957",
+      "target": "0xc2a120",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5abb",
+      "target": "0x49f9b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5ac6",
+      "target": "0x49f9b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5ad1",
+      "target": "0x49f9b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5adc",
+      "target": "0x49f9b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5ae7",
+      "target": "0x49f9b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5af2",
+      "target": "0x49f9b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5afd",
+      "target": "0x49f9b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5b08",
+      "target": "0x49f9b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5b13",
+      "target": "0x49f9b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5b1e",
+      "target": "0x49f9b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5b29",
+      "target": "0x49f9b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5b34",
+      "target": "0x49f9b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5b5f",
+      "target": "0x5106e0",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5b82",
+      "target": "0x510780",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0xc3122e",
+      "target": "0x510550",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0xc31249",
+      "target": "0x48ded0",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0xc31264",
+      "target": "0x510550",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0xc31295",
+      "target": "0x49f9b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5c0f",
+      "target": "0x4b69b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5c0f",
+      "target": "0x4b69b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5c0f",
+      "target": "0x4b69b0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5c5a",
+      "target": "0x42e6f0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5cb3",
+      "target": "0x7c5f00",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5d63",
+      "target": "0x5105f0",
+      "stack_cleanup": 8,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5e18",
+      "target": "0x7c91d0",
+      "stack_cleanup": 0,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    },
+    {
+      "site": "0x4f5e4e",
+      "target": "0x410230",
+      "stack_cleanup": 4,
+      "cleanup_verified": true,
+      "effects": "stubbed"
+    }
+  ],
+  "limitations": [
+    "Saved-register interpretation assumes normal stack discipline and no overwrite of saved values.",
+    "Replay uses actual logged saved registers and argument but synthetic heap; array[-2]=0x21 is inferred from caller, not directly dumped memory.",
+    "Nested constructor callees are stubbed; full game, preceding normalization and network have not been reproduced.",
+    "Zero-cleanup calls without cleanup_verified rely on observed caller convention and need further checking."
+  ]
+}

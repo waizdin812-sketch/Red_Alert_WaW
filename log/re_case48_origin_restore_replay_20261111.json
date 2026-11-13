@@ -1,0 +1,37 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "producer_sha256": "eede3c069d9393d520526afee36685fa44856d2e54161170f805545c4275d782",
+  "cases": [
+    {
+      "entry": "0x685b5b",
+      "replaced_call": "0x685ba1",
+      "intervening_changes": [
+        {
+          "before_restore_country": 2,
+          "before_restore_color": 2
+        }
+      ],
+      "after_country": 4294967294,
+      "after_color": 4294967294,
+      "passed": true
+    },
+    {
+      "entry": "0x6861a6",
+      "replaced_call": "0x6861ec",
+      "intervening_changes": [
+        {
+          "before_restore_country": 2,
+          "before_restore_color": 2
+        }
+      ],
+      "after_country": 4294967294,
+      "after_color": 4294967294,
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "The 5DB680 call is replaced with a synthetic writer; no evidence it really invokes normalization.",
+    "Actual case48 stack uses 52E745, not either direct save/restore caller.",
+    "Demonstrates overwrite mechanics only, not the cause of case48."
+  ]
+}

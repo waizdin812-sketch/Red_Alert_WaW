@@ -1,0 +1,99 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "passed": 8,
+  "cases": [
+    {
+      "ammo": 3,
+      "start": 90,
+      "duration": 20,
+      "inputs": [
+        3,
+        10
+      ],
+      "crc_state": "ee3810840000000000000000",
+      "passed": true
+    },
+    {
+      "ammo": 3,
+      "start": 95,
+      "duration": 15,
+      "inputs": [
+        3,
+        10
+      ],
+      "crc_state": "ee3810840000000000000000",
+      "passed": true
+    },
+    {
+      "ammo": 4,
+      "start": 90,
+      "duration": 20,
+      "inputs": [
+        4,
+        10
+      ],
+      "crc_state": "f731d58e0000000000000000",
+      "passed": true
+    },
+    {
+      "ammo": 3,
+      "start": 90,
+      "duration": 10,
+      "inputs": [
+        3,
+        0
+      ],
+      "crc_state": "8ad8adeb0000000000000000",
+      "passed": true
+    },
+    {
+      "ammo": 3,
+      "start": 80,
+      "duration": 10,
+      "inputs": [
+        3,
+        0
+      ],
+      "crc_state": "8ad8adeb0000000000000000",
+      "passed": true
+    },
+    {
+      "ammo": 3,
+      "start": -1,
+      "duration": 0,
+      "inputs": [
+        3,
+        0
+      ],
+      "crc_state": "8ad8adeb0000000000000000",
+      "passed": true
+    },
+    {
+      "ammo": 3,
+      "start": -1,
+      "duration": 20,
+      "inputs": [
+        3,
+        20
+      ],
+      "crc_state": "4218d6340000000000000000",
+      "passed": true
+    },
+    {
+      "ammo": -1,
+      "start": 90,
+      "duration": 20,
+      "inputs": [
+        4294967295,
+        10
+      ],
+      "crc_state": "9b1f42900000000000000000",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Synthetic memory/frame, only 70C38D..70C3C6 executed.",
+    "Original CRC helpers execute; hooks observe only, no stubs.",
+    "Not whole-object/frame CRC, multiplayer, save or patch validation."
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "passed": 28,
+  "cases": [
+    {
+      "index": -2,
+      "elite": false,
+      "elite_record_filled": false,
+      "returned": "0x20002860",
+      "passed": true
+    },
+    {
+      "index": -2,
+      "elite": false,
+      "elite_record_filled": true,
+      "returned": "0x20002860",
+      "passed": true
+    },
+    {
+      "index": -2,
+      "elite": true,
+      "elite_record_filled": false,
+      "returned": "0x20002860",
+      "passed": true
+    },
+    {
+      "index": -2,
+      "elite": true,
+      "elite_record_filled": true,
+      "returned": "0x20002a5c",
+      "passed": true
+    },
+    {
+      "index": -1,
+      "elite": false,
+      "elite_record_filled": false,
+      "returned": "0x0",
+      "passed": true
+    },
+    {
+      "index": -1,
+      "elite": false,
+      "elite_record_filled": true,
+      "returned": "0x0",
+      "passed": true
+    },
+    {
+      "index": -1,
+      "elite": true,
+      "elite_record_filled": false,
+      "returned": "0x0",
+      "passed": true
+    },
+    {
+      "index": -1,
+      "elite": true,
+      "elite_record_filled": true,
+      "returned": "0x0",
+      "passed": true
+    },
+    {
+      "index": 0,
+      "elite": false,
+      "elite_record_filled": false,
+      "returned": "0x20002898",
+      "passed": true
+    },
+    {
+      "index": 0,
+      "elite": false,
+      "elite_record_filled": true,
+      "returned": "0x20002898",
+      "passed": true
+    },
+    {
+      "index": 0,
+      "elite": true,
+      "elite_record_filled": false,
+      "returned": "0x20002898",
+      "passed": true
+    },
+    {
+      "index": 0,
+      "elite": true,
+      "elite_record_filled": true,
+      "returned": "0x20002a94",
+      "passed": true
+    },
+    {
+      "index": 1,
+      "elite": false,
+      "elite_record_filled": false,
+      "returned": "0x200028b4",
+      "passed": true
+    },
+    {
+      "index": 1,
+      "elite": false,
+      "elite_record_filled": true,
+      "returned": "0x200028b4",
+      "passed": true
+    },
+    {
+      "index": 1,
+      "elite": true,
+      "elite_record_filled": false,
+      "returned": "0x200028b4",
+      "passed": true
+    },
+    {
+      "index": 1,
+      "elite": true,
+      "elite_record_filled": true,
+      "returned": "0x20002ab0",
+      "passed": true
+    },
+    {
+      "index": 5,
+      "elite": false,
+      "elite_record_filled": false,
+      "returned": "0x20002924",
+      "passed": true
+    },
+    {
+      "index": 5,
+      "elite": false,
+      "elite_record_filled": true,
+      "returned": "0x20002924",
+      "passed": true
+    },
+    {
+      "index": 5,
+      "elite": true,
+      "elite_record_filled": false,
+      "returned": "0x20002924",
+      "passed": true
+    },
+    {
+      "index": 5,
+      "elite": true,
+      "elite_record_filled": true,
+      "returned": "0x20002b20",
+      "passed": true
+    },
+    {
+      "index": 11,
+      "elite": false,
+      "elite_record_filled": false,
+      "returned": "0x200029cc",
+      "passed": true
+    },
+    {
+      "index": 11,
+      "elite": false,
+      "elite_record_filled": true,
+      "returned": "0x200029cc",
+      "passed": true
+    },
+    {
+      "index": 11,
+      "elite": true,
+      "elite_record_filled": false,
+      "returned": "0x200029cc",
+      "passed": true
+    },
+    {
+      "index": 11,
+      "elite": true,
+      "elite_record_filled": true,
+      "returned": "0x20002bc8",
+      "passed": true
+    },
+    {
+      "index": 18,
+      "elite": false,
+      "elite_record_filled": false,
+      "returned": "0x20002a90",
+      "passed": true
+    },
+    {
+      "index": 18,
+      "elite": false,
+      "elite_record_filled": true,
+      "returned": "0x20002a90",
+      "passed": true
+    },
+    {
+      "index": 18,
+      "elite": true,
+      "elite_record_filled": false,
+      "returned": "0x20002a90",
+      "passed": true
+    },
+    {
+      "index": 18,
+      "elite": true,
+      "elite_record_filled": true,
+      "returned": "0x20002c8c",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "No stubs; real getter, Infantry type getter and rank predicate execute on synthetic objects.",
+    "Indices -2 and 18 probe arithmetic only; neither is asserted valid. No weapon firing or record dereference.",
+    "No game, save, inventory, event or multiplayer validation."
+  ]
+}

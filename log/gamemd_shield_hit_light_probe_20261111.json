@@ -1,0 +1,150 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "passed": 2,
+  "cases": [
+    {
+      "coords": [
+        100,
+        200,
+        300
+      ],
+      "size": 21,
+      "initial": [
+        100,
+        200,
+        300,
+        0,
+        21,
+        0
+      ],
+      "updates": [
+        {
+          "tick": 1,
+          "radius": 8,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 2,
+          "radius": 16,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 3,
+          "radius": 24,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 4,
+          "radius": 32,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 5,
+          "radius": 40,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 6,
+          "radius": 48,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 7,
+          "radius": 56,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 8,
+          "radius": 64,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 9,
+          "radius": 72,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 10,
+          "radius": 80,
+          "reached_cleanup_branch": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "coords": [
+        400,
+        500,
+        600
+      ],
+      "size": 63,
+      "initial": [
+        400,
+        500,
+        600,
+        0,
+        63,
+        0
+      ],
+      "updates": [
+        {
+          "tick": 1,
+          "radius": 8,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 2,
+          "radius": 16,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 3,
+          "radius": 24,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 4,
+          "radius": 32,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 5,
+          "radius": 40,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 6,
+          "radius": 48,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 7,
+          "radius": 56,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 8,
+          "radius": 64,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 9,
+          "radius": 72,
+          "reached_cleanup_branch": false
+        },
+        {
+          "tick": 10,
+          "radius": 80,
+          "reached_cleanup_branch": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Synthetic object and preallocated global list; no allocation/growth exercised.",
+    "Original constructor and first nine full Update calls execute without stubs.",
+    "Tenth update stops before removal/free branch; cleanup and rendering not executed.",
+    "No real game or unit-following effect validation."
+  ]
+}

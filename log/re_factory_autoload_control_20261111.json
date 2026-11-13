@@ -1,0 +1,148 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "producer_sha256": "7f664e8508ef1c0de2ff9c605f1e420839863aa786a8cd6d5c6038fc5b8edfaa",
+  "cases": [
+    {
+      "initial_fill": "0x55",
+      "mode": "constructor",
+      "completion_calls": [],
+      "registered_in_factory_array": true,
+      "constructor_object_pointer": "0x0",
+      "report_entry": "0x4ca430",
+      "diagnostic_messages": [
+        {
+          "format": "Frame == %d\n",
+          "value": 100
+        },
+        {
+          "format": "QueuedObjects.Count() == %d\n",
+          "value": 0
+        }
+      ],
+      "invalid_reads": [
+        {
+          "eip": "0x4ca458",
+          "address": "0x0",
+          "size": 4
+        }
+      ],
+      "error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "stubbed_calls": [
+        "0x410170",
+        "0x410230",
+        "0x4068e0",
+        "0x4068e0"
+      ],
+      "passed": true
+    },
+    {
+      "initial_fill": "0xaa",
+      "mode": "constructor",
+      "completion_calls": [],
+      "registered_in_factory_array": true,
+      "constructor_object_pointer": "0x0",
+      "report_entry": "0x4ca430",
+      "diagnostic_messages": [
+        {
+          "format": "Frame == %d\n",
+          "value": 100
+        },
+        {
+          "format": "QueuedObjects.Count() == %d\n",
+          "value": 0
+        }
+      ],
+      "invalid_reads": [
+        {
+          "eip": "0x4ca458",
+          "address": "0x0",
+          "size": 4
+        }
+      ],
+      "error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "stubbed_calls": [
+        "0x410170",
+        "0x410230",
+        "0x4068e0",
+        "0x4068e0"
+      ],
+      "passed": true
+    },
+    {
+      "initial_fill": "0x55",
+      "mode": "original_completion",
+      "completion_calls": [
+        "0x4ca1a0"
+      ],
+      "registered_in_factory_array": true,
+      "constructor_object_pointer": "0x0",
+      "report_entry": "0x4ca430",
+      "diagnostic_messages": [
+        {
+          "format": "Frame == %d\n",
+          "value": 100
+        },
+        {
+          "format": "QueuedObjects.Count() == %d\n",
+          "value": 0
+        }
+      ],
+      "invalid_reads": [
+        {
+          "eip": "0x4ca458",
+          "address": "0x0",
+          "size": 4
+        }
+      ],
+      "error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "stubbed_calls": [
+        "0x410170",
+        "0x410230",
+        "0x4068e0",
+        "0x4068e0"
+      ],
+      "passed": true
+    },
+    {
+      "initial_fill": "0x55",
+      "mode": "patched_early_exit",
+      "completion_calls": [
+        "0x4ca1a0"
+      ],
+      "registered_in_factory_array": true,
+      "constructor_object_pointer": "0x0",
+      "report_entry": "0x4ca430",
+      "diagnostic_messages": [
+        {
+          "format": "Frame == %d\n",
+          "value": 100
+        },
+        {
+          "format": "QueuedObjects.Count() == %d\n",
+          "value": 0
+        }
+      ],
+      "invalid_reads": [
+        {
+          "eip": "0x4ca458",
+          "address": "0x0",
+          "size": 4
+        }
+      ],
+      "error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "stubbed_calls": [
+        "0x410170",
+        "0x410230",
+        "0x4068e0",
+        "0x4068e0"
+      ],
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Base constructor 410170, registration helper 410230 and logger 4068E0 are stubbed.",
+    "Vectors use synthetic preallocated buffers; real factory constructor and virtual target bytes execute.",
+    "Patched comparison uses null ESI to take early exit after real CompletedProduction; enabled passenger path is not tested here.",
+    "Reproduces crash from constructor-produced null, not initial multiplayer desync or whole-game runtime."
+  ]
+}

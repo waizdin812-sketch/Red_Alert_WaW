@@ -123,6 +123,37 @@ def main():
     record('last_emitter_removed_visibility_false', call(0x70D460, argument=HOUSE), 0)
     call(0x4DE940, argument=center)
     record('guarded_remove_empty_no_underflow', counts(), {})
+    # Destructor passes the empty-cell sentinel: removal resolves CURRENT XYZ,
+    # not the stored sensor cell. Exercise mismatched centers explicitly.
+    reset_counts()
+    write32(TYPE + 0x5F0, 1)
+    uc.mem_write(OBJ + 0x9C, struct.pack('<iii', 50*256, 50*256, 1500))
+    call(0x4DE7B0, argument=center)
+    uc.mem_write(OBJ + 0x55C, CELL(50, 50))
+    uc.mem_write(OBJ + 0x9C, struct.pack('<iii', 55*256, 50*256, 1500))
+    sentinel = read32(0x8B3D88)
+    call(0x4DE940, argument=sentinel)
+    record('sentinel_remove_uses_current_xyz_old_center_remains', counts(), {'50,50': 1})
+    # A second emitter at B is represented by a real add call. Removing the
+    # moved A at B consumes B's shared count; counts carry no emitter identity.
+    second_center = int.from_bytes(CELL(55, 50), 'little')
+    call(0x4DE7B0, argument=second_center)
+    call(0x4DE940, argument=sentinel)
+    record('sentinel_remove_can_consume_other_center_contribution', counts(), {'50,50': 1})
+    call(0x4DE940, argument=center)
+    record('explicit_original_center_balances_stale_contribution', counts(), {})
+    # Positive control: original Foot update(parameter=2) prefix explicitly
+    # removes at +55C and adds at current XYZ. Stop before unrelated map work.
+    write32(VT + 0x4EC, 0x4DE940)
+    write32(VT + 0x4E8, 0x4DE7B0)
+    call(0x4DE7B0, argument=center)
+    uc.mem_write(OBJ + 0x55C, CELL(50, 50))
+    call(0x4D85D0, argument=2, end=0x4D8627)
+    record('foot_update_2_prefix_migrates_sensor_center', counts(), {'55,50': 1})
+    call(0x4DE940, argument=sentinel)
+    record('migrated_center_sentinel_cleanup_balances', counts(), {})
+    write32(TYPE + 0x5F0, 2)
+    uc.mem_write(OBJ + 0x9C, struct.pack('<iii', 50*256, 50*256, 1500))
     # Real jumpjet state-3 prefix through real air-tracker call in one coarse bucket.
     # It updates +0x560 without updating the sensor grid in this bounded prefix.
     call(0x4DE7B0, argument=center)

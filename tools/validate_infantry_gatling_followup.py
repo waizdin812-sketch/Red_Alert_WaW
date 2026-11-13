@@ -31,7 +31,7 @@ def main():
     pe = pefile.PE(data=raw, fast_load=True)
     base, mapped = pe.OPTIONAL_HEADER.ImageBase, pe.get_memory_mapped_image()
     cases = []
-    def run(name, entry, stage, value, expected, frames=1, elite=False, cyclic=False, air=False, special=False, sequence=0):
+    def run(name, entry, stage, value, expected, frames=1, elite=False, cyclic=False, air=False, special=False, sequence=0, flag82=False, alternate=-1):
         u = Uc(UC_ARCH_X86, UC_MODE_32)
         u.mem_map(base, (max(len(mapped), pe.OPTIONAL_HEADER.SizeOfImage)+4095)&~4095)
         u.mem_write(base, mapped)
@@ -42,13 +42,14 @@ def main():
         w(OBJ, 0x7EB058)
         w(OBJ+0x6C0, TYPE)
         w(OBJ+0x6C4, sequence)
+        u.mem_write(OBJ+0x82, bytes([flag82]))
         w(OBJ+0x140, stage)
         w(OBJ+0x144, value)
         u.mem_write(OBJ+0x150, struct.pack('<f', 3.0 if elite else 0.0))
         u.mem_write(TYPE+0xCD5, b'\x01')
         u.mem_write(TYPE+0x6AC, bytes([special]))
         w(TYPE+0x6A8, 7)
-        w(TYPE+0xD50, -1)
+        w(TYPE+0xD50, alternate)
         w(TYPE+0xCD8, 3)
         for i, threshold in enumerate((5,40,400)):
             w(TYPE+0xCDC+4*i, threshold)
@@ -93,13 +94,22 @@ def main():
             raise AssertionError((name,actual,expected))
         if u.reg_read(UC_X86_REG_EIP)!=STOP or u.reg_read(UC_X86_REG_ESP)!=sp+8:
             raise AssertionError('Execution did not return with expected stack')
-        cases.append({'name':name,'entry':hex(entry),'state':{'stage':stage,'value':value,'frames':frames,'elite':elite,'cyclic':cyclic,'air':air,'special':special,'sequence':sequence},'actual':actual,'expected':expected,'passed':True,'stub_calls':stubs,'trace':[hex(x) for x in trace]})
+        cases.append({'name':name,'entry':hex(entry),'state':{'stage':stage,'value':value,'frames':frames,'elite':elite,'cyclic':cyclic,'air':air,'special':special,'sequence':sequence,'flag82':flag82,'alternate':alternate},'actual':actual,'expected':expected,'passed':True,'stub_calls':stubs,'trace':[hex(x) for x in trace]})
     for elite in (False,True):
         for stage in range(3):
             for air in (False,True):
                 run(f'select_stage_{stage}_air_{air}_elite_{elite}',0x5218E0,stage,99,{'stage':stage,'value':99,'weapon_index':stage*2+int(air)},elite=elite,air=air)
     run('special_deployed_selection_bypasses_gatling',0x5218E0,2,99,{'weapon_index':7,'stage':2,'value':99},special=True,sequence=28)
     run('special_standing_selection_bypasses_gatling',0x5218E0,2,99,{'weapon_index':0,'stage':2,'value':99},special=True,sequence=0)
+    for enabled in (False, True):
+        for sequence in (3, 27, 28, 29, 30, 31):
+            for air in (False, True):
+                selected = (7 if 27 <= sequence <= 30 else 0) if enabled else 4 + int(air)
+                run(f'deploy_priority_enabled_{enabled}_seq_{sequence}_air_{air}',0x5218E0,2,99,
+                    {'weapon_index':selected,'stage':2,'value':99},special=enabled,sequence=sequence,air=air)
+    for alternate in (-1, 9):
+        run(f'flag82_priority_alternate_{alternate}',0x5218E0,2,99,
+            {'weapon_index':max(0,alternate),'stage':2,'value':99},special=True,sequence=28,flag82=True,alternate=alternate)
     for name,stage,value,expected,elite,cyclic in [
         ('rise_reaches_threshold_no_stage_yet',0,4,(0,5),False,False),
         ('rise_previous_value_at_threshold',0,5,(1,6),False,False),

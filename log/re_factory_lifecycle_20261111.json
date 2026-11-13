@@ -1,0 +1,73 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "producer_sha256": "7de40b663ee9f4cab34e766a156761d076078037f6240334e8b6ddacda45fab1",
+  "cases": [
+    {
+      "initial_fill": "0x55",
+      "registered_in_factory_array": true,
+      "constructor_object_pointer": "0x0",
+      "report_entry": "0x4ca430",
+      "diagnostic_messages": [
+        {
+          "format": "Frame == %d\n",
+          "value": 100
+        },
+        {
+          "format": "QueuedObjects.Count() == %d\n",
+          "value": 0
+        }
+      ],
+      "invalid_reads": [
+        {
+          "eip": "0x4ca458",
+          "address": "0x0",
+          "size": 4
+        }
+      ],
+      "error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "stubbed_calls": [
+        "0x410170",
+        "0x410230",
+        "0x4068e0",
+        "0x4068e0"
+      ],
+      "passed": true
+    },
+    {
+      "initial_fill": "0xaa",
+      "registered_in_factory_array": true,
+      "constructor_object_pointer": "0x0",
+      "report_entry": "0x4ca430",
+      "diagnostic_messages": [
+        {
+          "format": "Frame == %d\n",
+          "value": 100
+        },
+        {
+          "format": "QueuedObjects.Count() == %d\n",
+          "value": 0
+        }
+      ],
+      "invalid_reads": [
+        {
+          "eip": "0x4ca458",
+          "address": "0x0",
+          "size": 4
+        }
+      ],
+      "error": "Invalid memory read (UC_ERR_READ_UNMAPPED)",
+      "stubbed_calls": [
+        "0x410170",
+        "0x410230",
+        "0x4068e0",
+        "0x4068e0"
+      ],
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Base constructor 410170, registration helper 410230 and logger 4068E0 are stubbed.",
+    "Vectors use synthetic preallocated buffers; real factory constructor and virtual target bytes execute.",
+    "Reproduces crash from constructor-produced null, not initial multiplayer desync or whole-game runtime."
+  ]
+}

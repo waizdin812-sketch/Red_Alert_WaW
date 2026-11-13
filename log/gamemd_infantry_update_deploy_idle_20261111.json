@@ -1,0 +1,573 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "entry": "0x51BDE7",
+  "stop": "0x51BE3E",
+  "count": 28,
+  "passed": 28,
+  "cases": [
+    {
+      "sequence": 0,
+      "flag68D": 0,
+      "target10C": "0x0",
+      "calls": [],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 0,
+      "flag68D": 0,
+      "target10C": "0x20002000",
+      "calls": [],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 0,
+      "flag68D": 1,
+      "target10C": "0x0",
+      "calls": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef",
+        "0x51bdf1",
+        "0x51bdf7",
+        "0x51bdf9",
+        "0x51bdfb",
+        "0x51be01",
+        "0x51be08",
+        "0x51be0b",
+        "0x51be0d",
+        "0x51be10",
+        "0x51be12",
+        "0x51be15",
+        "0x51be17",
+        "0x51be1a",
+        "0x51be2e",
+        "0x51be30",
+        "0x51be32",
+        "0x51be34",
+        "0x51be36",
+        "0x51be38",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 0,
+      "flag68D": 1,
+      "target10C": "0x20002000",
+      "calls": [],
+      "flag_after": 1,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef",
+        "0x51bdf1",
+        "0x51bdf7",
+        "0x51bdf9"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 3,
+      "flag68D": 0,
+      "target10C": "0x0",
+      "calls": [],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 3,
+      "flag68D": 0,
+      "target10C": "0x20002000",
+      "calls": [],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 3,
+      "flag68D": 1,
+      "target10C": "0x0",
+      "calls": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef",
+        "0x51bdf1",
+        "0x51bdf7",
+        "0x51bdf9",
+        "0x51bdfb",
+        "0x51be01",
+        "0x51be08",
+        "0x51be0b",
+        "0x51be0d",
+        "0x51be10",
+        "0x51be12",
+        "0x51be15",
+        "0x51be17",
+        "0x51be1a",
+        "0x51be2e",
+        "0x51be30",
+        "0x51be32",
+        "0x51be34",
+        "0x51be36",
+        "0x51be38",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 3,
+      "flag68D": 1,
+      "target10C": "0x20002000",
+      "calls": [],
+      "flag_after": 1,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef",
+        "0x51bdf1",
+        "0x51bdf7",
+        "0x51bdf9"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 27,
+      "flag68D": 0,
+      "target10C": "0x0",
+      "calls": [],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 27,
+      "flag68D": 0,
+      "target10C": "0x20002000",
+      "calls": [],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 27,
+      "flag68D": 1,
+      "target10C": "0x0",
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef",
+        "0x51bdf1",
+        "0x51bdf7",
+        "0x51bdf9",
+        "0x51bdfb",
+        "0x51be01",
+        "0x51be08",
+        "0x51be0b",
+        "0x51be1c",
+        "0x51be1e",
+        "0x51be20",
+        "0x51be22",
+        "0x51be24",
+        "0x51be26",
+        "0x51d6f0",
+        "0x51be2c"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 27,
+      "flag68D": 1,
+      "target10C": "0x20002000",
+      "calls": [],
+      "flag_after": 1,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef",
+        "0x51bdf1",
+        "0x51bdf7",
+        "0x51bdf9"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 28,
+      "flag68D": 0,
+      "target10C": "0x0",
+      "calls": [],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 28,
+      "flag68D": 0,
+      "target10C": "0x20002000",
+      "calls": [],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 28,
+      "flag68D": 1,
+      "target10C": "0x0",
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef",
+        "0x51bdf1",
+        "0x51bdf7",
+        "0x51bdf9",
+        "0x51bdfb",
+        "0x51be01",
+        "0x51be08",
+        "0x51be0b",
+        "0x51be0d",
+        "0x51be10",
+        "0x51be1c",
+        "0x51be1e",
+        "0x51be20",
+        "0x51be22",
+        "0x51be24",
+        "0x51be26",
+        "0x51d6f0",
+        "0x51be2c"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 28,
+      "flag68D": 1,
+      "target10C": "0x20002000",
+      "calls": [],
+      "flag_after": 1,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef",
+        "0x51bdf1",
+        "0x51bdf7",
+        "0x51bdf9"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 29,
+      "flag68D": 0,
+      "target10C": "0x0",
+      "calls": [],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 29,
+      "flag68D": 0,
+      "target10C": "0x20002000",
+      "calls": [],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 29,
+      "flag68D": 1,
+      "target10C": "0x0",
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef",
+        "0x51bdf1",
+        "0x51bdf7",
+        "0x51bdf9",
+        "0x51bdfb",
+        "0x51be01",
+        "0x51be08",
+        "0x51be0b",
+        "0x51be0d",
+        "0x51be10",
+        "0x51be12",
+        "0x51be15",
+        "0x51be1c",
+        "0x51be1e",
+        "0x51be20",
+        "0x51be22",
+        "0x51be24",
+        "0x51be26",
+        "0x51d6f0",
+        "0x51be2c"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 29,
+      "flag68D": 1,
+      "target10C": "0x20002000",
+      "calls": [],
+      "flag_after": 1,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef",
+        "0x51bdf1",
+        "0x51bdf7",
+        "0x51bdf9"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 30,
+      "flag68D": 0,
+      "target10C": "0x0",
+      "calls": [],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 30,
+      "flag68D": 0,
+      "target10C": "0x20002000",
+      "calls": [],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 30,
+      "flag68D": 1,
+      "target10C": "0x0",
+      "calls": [
+        [
+          28,
+          0,
+          0
+        ]
+      ],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef",
+        "0x51bdf1",
+        "0x51bdf7",
+        "0x51bdf9",
+        "0x51bdfb",
+        "0x51be01",
+        "0x51be08",
+        "0x51be0b",
+        "0x51be0d",
+        "0x51be10",
+        "0x51be12",
+        "0x51be15",
+        "0x51be17",
+        "0x51be1a",
+        "0x51be1c",
+        "0x51be1e",
+        "0x51be20",
+        "0x51be22",
+        "0x51be24",
+        "0x51be26",
+        "0x51d6f0",
+        "0x51be2c"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 30,
+      "flag68D": 1,
+      "target10C": "0x20002000",
+      "calls": [],
+      "flag_after": 1,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef",
+        "0x51bdf1",
+        "0x51bdf7",
+        "0x51bdf9"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 31,
+      "flag68D": 0,
+      "target10C": "0x0",
+      "calls": [],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 31,
+      "flag68D": 0,
+      "target10C": "0x20002000",
+      "calls": [],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 31,
+      "flag68D": 1,
+      "target10C": "0x0",
+      "calls": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "flag_after": 0,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef",
+        "0x51bdf1",
+        "0x51bdf7",
+        "0x51bdf9",
+        "0x51bdfb",
+        "0x51be01",
+        "0x51be08",
+        "0x51be0b",
+        "0x51be0d",
+        "0x51be10",
+        "0x51be12",
+        "0x51be15",
+        "0x51be17",
+        "0x51be1a",
+        "0x51be2e",
+        "0x51be30",
+        "0x51be32",
+        "0x51be34",
+        "0x51be36",
+        "0x51be38",
+        "0x51d6f0"
+      ],
+      "passed": true
+    },
+    {
+      "sequence": 31,
+      "flag68D": 1,
+      "target10C": "0x20002000",
+      "calls": [],
+      "flag_after": 1,
+      "trace": [
+        "0x51bde7",
+        "0x51bded",
+        "0x51bdef",
+        "0x51bdf1",
+        "0x51bdf7",
+        "0x51bdf9"
+      ],
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Synthetic object and stack; begins inside Infantry update.",
+    "Actual vtable resolves +558 to 51D6F0; PlayAnim is intercepted and its three arguments captured, its body is not executed.",
+    "No game tick, transition lifecycle, multiplayer or patch validation. Field +68D business meaning is not established."
+  ]
+}

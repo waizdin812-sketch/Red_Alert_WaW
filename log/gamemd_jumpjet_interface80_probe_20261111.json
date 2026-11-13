@@ -1,0 +1,112 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "cases": [
+    {
+      "state": 0,
+      "returned": 0,
+      "passed": true,
+      "trace": [
+        "0x54d0d0",
+        "0x54d0d4",
+        "0x54d0d7",
+        "0x54d0d9",
+        "0x54d0e5",
+        "0x54d0e7"
+      ]
+    },
+    {
+      "state": 1,
+      "returned": 1,
+      "passed": true,
+      "trace": [
+        "0x54d0d0",
+        "0x54d0d4",
+        "0x54d0d7",
+        "0x54d0d9",
+        "0x54d0db",
+        "0x54d0de",
+        "0x54d0e0",
+        "0x54d0e2"
+      ]
+    },
+    {
+      "state": 2,
+      "returned": 0,
+      "passed": true,
+      "trace": [
+        "0x54d0d0",
+        "0x54d0d4",
+        "0x54d0d7",
+        "0x54d0d9",
+        "0x54d0db",
+        "0x54d0de",
+        "0x54d0e5",
+        "0x54d0e7"
+      ]
+    },
+    {
+      "state": 3,
+      "returned": 1,
+      "passed": true,
+      "trace": [
+        "0x54d0d0",
+        "0x54d0d4",
+        "0x54d0d7",
+        "0x54d0d9",
+        "0x54d0db",
+        "0x54d0de",
+        "0x54d0e0",
+        "0x54d0e2"
+      ]
+    },
+    {
+      "state": 4,
+      "returned": 1,
+      "passed": true,
+      "trace": [
+        "0x54d0d0",
+        "0x54d0d4",
+        "0x54d0d7",
+        "0x54d0d9",
+        "0x54d0db",
+        "0x54d0de",
+        "0x54d0e0",
+        "0x54d0e2"
+      ]
+    },
+    {
+      "state": 5,
+      "returned": 1,
+      "passed": true,
+      "trace": [
+        "0x54d0d0",
+        "0x54d0d4",
+        "0x54d0d7",
+        "0x54d0d9",
+        "0x54d0db",
+        "0x54d0de",
+        "0x54d0e0",
+        "0x54d0e2"
+      ]
+    },
+    {
+      "state": 6,
+      "returned": 1,
+      "passed": true,
+      "trace": [
+        "0x54d0d0",
+        "0x54d0d4",
+        "0x54d0d7",
+        "0x54d0d9",
+        "0x54d0db",
+        "0x54d0de",
+        "0x54d0e0",
+        "0x54d0e2"
+      ]
+    }
+  ],
+  "stubs": [],
+  "limitations": [
+    "Synthetic interface state; actual ten-instruction predicate executes. No full Infantry animation eligibility or live game."
+  ]
+}

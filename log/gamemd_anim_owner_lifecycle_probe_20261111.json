@@ -1,0 +1,116 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "passed": 2,
+  "cases": [
+    {
+      "shared": false,
+      "after_rebind": {
+        "offset": [
+          -340,
+          -330,
+          -320
+        ],
+        "owner_a_flag": 0,
+        "owner_b_flag": 1
+      },
+      "detached_world": [
+        260,
+        370,
+        480
+      ],
+      "map_stubs": [
+        {
+          "address": "0x4a9770",
+          "argument": "0x20000000"
+        },
+        {
+          "address": "0x4a9720",
+          "argument": "0x20000000"
+        },
+        {
+          "address": "0x4a9770",
+          "argument": "0x20000000"
+        },
+        {
+          "address": "0x4a9720",
+          "argument": "0x20000000"
+        },
+        {
+          "address": "0x4a9770",
+          "argument": "0x20000000"
+        },
+        {
+          "address": "0x4a9720",
+          "argument": "0x20000000"
+        },
+        {
+          "address": "0x4a9770",
+          "argument": "0x20000000"
+        },
+        {
+          "address": "0x4a9720",
+          "argument": "0x20000000"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "shared": true,
+      "after_rebind": {
+        "offset": [
+          -340,
+          -330,
+          -320
+        ],
+        "owner_a_flag": 1,
+        "owner_b_flag": 1
+      },
+      "detached_world": [
+        260,
+        370,
+        480
+      ],
+      "map_stubs": [
+        {
+          "address": "0x4a9770",
+          "argument": "0x20000000"
+        },
+        {
+          "address": "0x4a9720",
+          "argument": "0x20000000"
+        },
+        {
+          "address": "0x4a9770",
+          "argument": "0x20000000"
+        },
+        {
+          "address": "0x4a9720",
+          "argument": "0x20000000"
+        },
+        {
+          "address": "0x4a9770",
+          "argument": "0x20000000"
+        },
+        {
+          "address": "0x4a9720",
+          "argument": "0x20000000"
+        },
+        {
+          "address": "0x4a9770",
+          "argument": "0x20000000"
+        },
+        {
+          "address": "0x4a9720",
+          "argument": "0x20000000"
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Synthetic objects/list; full original binding function and coordinate methods execute.",
+    "Map remove/add notifications 4A9770/4A9720 are explicit no-op stubs; map/occupation effects untested.",
+    "Actual Infantry +17C points to one-instruction RET 5F43C0, executed unchanged.",
+    "No constructor, death invalidation broadcast, rendering, save or game validation."
+  ]
+}

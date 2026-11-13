@@ -1,0 +1,46 @@
+{
+  "samples": [
+    {
+      "path": "gamemd.exe",
+      "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+      "autoload_verified": true,
+      "hook": "e9b0f97400"
+    },
+    {
+      "path": ".temp\\release\\gamemd.exe",
+      "sha256": "e438cd602f7ad03ea1bec4be9b9ae057766d14d168a6f69e869caed30b5dbf41",
+      "autoload_verified": false,
+      "hook": "e850ebfcff"
+    }
+  ],
+  "comparisons": [
+    {
+      "label": "factory_constructor",
+      "va": "0x4c98b0",
+      "size": 339,
+      "equal": true,
+      "current_sha256": "2d7a75539d1bdf6ca0acdb4cf56cfe4a58859d97e7ac693591e8df31afeb6552",
+      "cached_sha256": "2d7a75539d1bdf6ca0acdb4cf56cfe4a58859d97e7ac693591e8df31afeb6552"
+    },
+    {
+      "label": "completed_production",
+      "va": "0x4ca1a0",
+      "size": 133,
+      "equal": true,
+      "current_sha256": "35933a70494ded781dc3c48ebb30aa1a9dba096501b6dc7c0c22264f3e00b9ae",
+      "cached_sha256": "35933a70494ded781dc3c48ebb30aa1a9dba096501b6dc7c0c22264f3e00b9ae"
+    },
+    {
+      "label": "factory_diagnostic_crc",
+      "va": "0x4ca430",
+      "size": 323,
+      "equal": true,
+      "current_sha256": "62120af5e866090e0baf210a2bf12c9b0f78b9b67035c2078f6f4a3a53353b84",
+      "cached_sha256": "62120af5e866090e0baf210a2bf12c9b0f78b9b67035c2078f6f4a3a53353b84"
+    }
+  ],
+  "limitations": [
+    "Cache is a local comparison sample, not verified original game or incident participant binary.",
+    "Equal windows rule out direct changes there, not indirect autoload state effects."
+  ]
+}

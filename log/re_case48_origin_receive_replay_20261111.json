@@ -1,0 +1,35 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "producer_sha256": "76e124b6c7605081bb50ed3aa73f7ec76c50f2beeb25af7ea00880501f1e1b71",
+  "cases": [
+    {
+      "third_country": -1,
+      "third_colour": -2,
+      "ai_count": 0,
+      "passed": true
+    },
+    {
+      "third_country": -2,
+      "third_colour": -2,
+      "ai_count": 1,
+      "passed": true
+    },
+    {
+      "third_country": 0,
+      "third_colour": -2,
+      "ai_count": 1,
+      "passed": true
+    },
+    {
+      "third_country": 99,
+      "third_colour": -2,
+      "ai_count": 1,
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Tokenization and integer conversion are stubbed with declared integers.",
+    "Tests actual assignment and count logic only; packet legitimacy, sender, ordering and prior normalization not reproduced.",
+    "Synthetic eight-slot packet is not recorded traffic from case48."
+  ]
+}

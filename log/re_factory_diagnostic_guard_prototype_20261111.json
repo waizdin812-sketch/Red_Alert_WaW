@@ -1,0 +1,70 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "hook": "0x4ca452",
+  "displaced": "8b4e5883c410",
+  "prototype_cave": "0x21000000",
+  "patch_bytes": "e9a95bb32090",
+  "payload_bytes": "8b4e5883c41085c90f854aa44cdf6a006800010021e8c66840dfe95fa44cdf",
+  "cases": [
+    {
+      "patched": false,
+      "linked": true,
+      "logs": [
+        {
+          "format": "0x82236c",
+          "value": 3
+        },
+        {
+          "format": "0x822354",
+          "value": 42
+        }
+      ],
+      "methods": [
+        "0x21000200",
+        "0x21000210"
+      ],
+      "stack_after": "0x30008008",
+      "passed": true
+    },
+    {
+      "patched": true,
+      "linked": false,
+      "logs": [
+        {
+          "format": "0x21000100",
+          "value": 0
+        }
+      ],
+      "methods": [],
+      "stack_after": "0x30008008",
+      "passed": true
+    },
+    {
+      "patched": true,
+      "linked": true,
+      "logs": [
+        {
+          "format": "0x82236c",
+          "value": 3
+        },
+        {
+          "format": "0x822354",
+          "value": 42
+        }
+      ],
+      "methods": [
+        "0x21000200",
+        "0x21000210"
+      ],
+      "stack_after": "0x30008008",
+      "passed": true
+    }
+  ],
+  "passed": 3,
+  "limitations": [
+    "No PE written; cave placement is synthetic, not a deployable patch.",
+    "Original metadata branch and prototype execute with explicit logger and product-method substitutes.",
+    "Only through 4CA47E; downstream full CRC and real logger not executed.",
+    "No historical ring capture, disk persistence, NPSE compatibility or real gameplay validation."
+  ]
+}

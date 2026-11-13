@@ -1,0 +1,132 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "passed": 6,
+  "cases": [
+    {
+      "name": "remaining10a",
+      "start": 90,
+      "duration": 20,
+      "frame": 100,
+      "scalar_inputs": [
+        28,
+        10,
+        7
+      ],
+      "boolean_inputs": [
+        0,
+        1,
+        1,
+        0,
+        1
+      ],
+      "crc_state": "0d1c95550100000001000000",
+      "passed": true
+    },
+    {
+      "name": "remaining10b",
+      "start": 95,
+      "duration": 15,
+      "frame": 100,
+      "scalar_inputs": [
+        28,
+        10,
+        7
+      ],
+      "boolean_inputs": [
+        0,
+        1,
+        1,
+        0,
+        1
+      ],
+      "crc_state": "0d1c95550100000001000000",
+      "passed": true
+    },
+    {
+      "name": "at_expiry",
+      "start": 90,
+      "duration": 10,
+      "frame": 100,
+      "scalar_inputs": [
+        28,
+        0,
+        7
+      ],
+      "boolean_inputs": [
+        0,
+        1,
+        1,
+        0,
+        1
+      ],
+      "crc_state": "6cf4a2bf0100000001000000",
+      "passed": true
+    },
+    {
+      "name": "past_expiry",
+      "start": 80,
+      "duration": 10,
+      "frame": 100,
+      "scalar_inputs": [
+        28,
+        0,
+        7
+      ],
+      "boolean_inputs": [
+        0,
+        1,
+        1,
+        0,
+        1
+      ],
+      "crc_state": "6cf4a2bf0100000001000000",
+      "passed": true
+    },
+    {
+      "name": "stopped_duration20",
+      "start": -1,
+      "duration": 20,
+      "frame": 100,
+      "scalar_inputs": [
+        28,
+        20,
+        7
+      ],
+      "boolean_inputs": [
+        0,
+        1,
+        1,
+        0,
+        1
+      ],
+      "crc_state": "ef22bcb00100000001000000",
+      "passed": true
+    },
+    {
+      "name": "stopped_zero",
+      "start": -1,
+      "duration": 0,
+      "frame": 100,
+      "scalar_inputs": [
+        28,
+        0,
+        7
+      ],
+      "boolean_inputs": [
+        0,
+        1,
+        1,
+        0,
+        1
+      ],
+      "crc_state": "6cf4a2bf0100000001000000",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Synthetic objects/frame; executes suffix only, excluding parent Foot CRC.",
+    "Original scalar/boolean/CRC byte routines execute, no stubs. Hooks observe inputs only.",
+    "Captured accumulator includes pending bytes; not the final whole-object or frame CRC.",
+    "No multiplayer, save/load or new-state implementation."
+  ]
+}

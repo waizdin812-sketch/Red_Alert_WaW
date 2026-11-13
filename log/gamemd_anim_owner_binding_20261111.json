@@ -1,0 +1,1751 @@
+{
+  "schema": "infantry-pe-evidence-v1",
+  "binary_path": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\gamemd.exe",
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "image_base": "0x400000",
+  "capstone_version": "5.0.7",
+  "pefile_version": "2023.2.7",
+  "sections": [
+    {
+      "name": ".text",
+      "va": 4198400,
+      "virtual_size": 4060045,
+      "file_offset": 4096,
+      "raw_size": 4063232,
+      "executable": true
+    },
+    {
+      "name": ".rdata",
+      "va": 8261632,
+      "virtual_size": 196724,
+      "file_offset": 4067328,
+      "raw_size": 200704,
+      "executable": false
+    },
+    {
+      "name": ".data",
+      "va": 8462336,
+      "virtual_size": 3570660,
+      "file_offset": 4268032,
+      "raw_size": 442368,
+      "executable": false
+    },
+    {
+      "name": ".rsrc",
+      "va": 12034048,
+      "virtual_size": 99904,
+      "file_offset": 4710400,
+      "raw_size": 102400,
+      "executable": false
+    },
+    {
+      "name": ".pd",
+      "va": 12136448,
+      "virtual_size": 65536,
+      "file_offset": 4812800,
+      "raw_size": 65536,
+      "executable": true
+    },
+    {
+      "name": ".pdata",
+      "va": 12201984,
+      "virtual_size": 16384,
+      "file_offset": 4878336,
+      "raw_size": 16384,
+      "executable": false
+    },
+    {
+      "name": ".pdrw",
+      "va": 12218368,
+      "virtual_size": 524288,
+      "file_offset": 4894720,
+      "raw_size": 524288,
+      "executable": false
+    },
+    {
+      "name": ".lyd",
+      "va": 12742656,
+      "virtual_size": 143360,
+      "file_offset": 5419008,
+      "raw_size": 143360,
+      "executable": true
+    },
+    {
+      "name": ".rsrng",
+      "va": 12886016,
+      "virtual_size": 586,
+      "file_offset": 5562368,
+      "raw_size": 4096,
+      "executable": true
+    },
+    {
+      "name": ".aloini",
+      "va": 12890112,
+      "virtual_size": 929,
+      "file_offset": 5566464,
+      "raw_size": 4096,
+      "executable": true
+    }
+  ],
+  "windows": [],
+  "slots": [],
+  "strings": [],
+  "walks": [
+    {
+      "entry": "0x424b50",
+      "instruction_count": 104,
+      "overlapping_instruction_bytes": [],
+      "limit_hit": false,
+      "issues": [],
+      "instructions": [
+        {
+          "va": "0x424b50",
+          "file_offset": "0x24b50",
+          "section": ".text",
+          "bytes": "83ec24",
+          "mnemonic": "sub",
+          "operands": "esp, 0x24",
+          "memory_operands": [],
+          "successors": [
+            "0x424b53"
+          ]
+        },
+        {
+          "va": "0x424b53",
+          "file_offset": "0x24b53",
+          "section": ".text",
+          "bytes": "53",
+          "mnemonic": "push",
+          "operands": "ebx",
+          "memory_operands": [],
+          "successors": [
+            "0x424b54"
+          ]
+        },
+        {
+          "va": "0x424b54",
+          "file_offset": "0x24b54",
+          "section": ".text",
+          "bytes": "55",
+          "mnemonic": "push",
+          "operands": "ebp",
+          "memory_operands": [],
+          "successors": [
+            "0x424b55"
+          ]
+        },
+        {
+          "va": "0x424b55",
+          "file_offset": "0x24b55",
+          "section": ".text",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi",
+          "memory_operands": [],
+          "successors": [
+            "0x424b56"
+          ]
+        },
+        {
+          "va": "0x424b56",
+          "file_offset": "0x24b56",
+          "section": ".text",
+          "bytes": "8bf1",
+          "mnemonic": "mov",
+          "operands": "esi, ecx",
+          "memory_operands": [],
+          "successors": [
+            "0x424b58"
+          ]
+        },
+        {
+          "va": "0x424b58",
+          "file_offset": "0x24b58",
+          "section": ".text",
+          "bytes": "57",
+          "mnemonic": "push",
+          "operands": "edi",
+          "memory_operands": [],
+          "successors": [
+            "0x424b59"
+          ]
+        },
+        {
+          "va": "0x424b59",
+          "file_offset": "0x24b59",
+          "section": ".text",
+          "bytes": "8baecc000000",
+          "mnemonic": "mov",
+          "operands": "ebp, dword ptr [esi + 0xcc]",
+          "memory_operands": [
+            {
+              "base": "esi",
+              "index": null,
+              "displacement": 204,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424b5f"
+          ]
+        },
+        {
+          "va": "0x424b5f",
+          "file_offset": "0x24b5f",
+          "section": ".text",
+          "bytes": "85ed",
+          "mnemonic": "test",
+          "operands": "ebp, ebp",
+          "memory_operands": [],
+          "successors": [
+            "0x424b61"
+          ]
+        },
+        {
+          "va": "0x424b61",
+          "file_offset": "0x24b61",
+          "section": ".text",
+          "bytes": "0f849e000000",
+          "mnemonic": "je",
+          "operands": "0x424c05",
+          "memory_operands": [],
+          "successors": [
+            "0x424c05",
+            "0x424b67"
+          ]
+        },
+        {
+          "va": "0x424b67",
+          "file_offset": "0x24b67",
+          "section": ".text",
+          "bytes": "8a5e74",
+          "mnemonic": "mov",
+          "operands": "bl, byte ptr [esi + 0x74]",
+          "memory_operands": [
+            {
+              "base": "esi",
+              "index": null,
+              "displacement": 116,
+              "size": 1,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424b6a"
+          ]
+        },
+        {
+          "va": "0x424b6a",
+          "file_offset": "0x24b6a",
+          "section": ".text",
+          "bytes": "84db",
+          "mnemonic": "test",
+          "operands": "bl, bl",
+          "memory_operands": [],
+          "successors": [
+            "0x424b6c"
+          ]
+        },
+        {
+          "va": "0x424b6c",
+          "file_offset": "0x24b6c",
+          "section": ".text",
+          "bytes": "740b",
+          "mnemonic": "je",
+          "operands": "0x424b79",
+          "memory_operands": [],
+          "successors": [
+            "0x424b79",
+            "0x424b6e"
+          ]
+        },
+        {
+          "va": "0x424b6e",
+          "file_offset": "0x24b6e",
+          "section": ".text",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi",
+          "memory_operands": [],
+          "successors": [
+            "0x424b6f"
+          ]
+        },
+        {
+          "va": "0x424b6f",
+          "file_offset": "0x24b6f",
+          "section": ".text",
+          "bytes": "b9e8f78700",
+          "mnemonic": "mov",
+          "operands": "ecx, 0x87f7e8",
+          "memory_operands": [],
+          "successors": [
+            "0x424b74"
+          ]
+        },
+        {
+          "va": "0x424b74",
+          "file_offset": "0x24b74",
+          "section": ".text",
+          "bytes": "e8f74b0800",
+          "mnemonic": "call",
+          "operands": "0x4a9770",
+          "memory_operands": [],
+          "call_target": "0x4a9770",
+          "successors": [
+            "0x424b79"
+          ]
+        },
+        {
+          "va": "0x424b79",
+          "file_offset": "0x24b79",
+          "section": ".text",
+          "bytes": "8b3db8e9a800",
+          "mnemonic": "mov",
+          "operands": "edi, dword ptr [0xa8e9b8]",
+          "memory_operands": [
+            {
+              "base": null,
+              "index": null,
+              "displacement": 11069880,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424b7f"
+          ]
+        },
+        {
+          "va": "0x424b7f",
+          "file_offset": "0x24b7f",
+          "section": ".text",
+          "bytes": "33c9",
+          "mnemonic": "xor",
+          "operands": "ecx, ecx",
+          "memory_operands": [],
+          "successors": [
+            "0x424b81"
+          ]
+        },
+        {
+          "va": "0x424b81",
+          "file_offset": "0x24b81",
+          "section": ".text",
+          "bytes": "85ff",
+          "mnemonic": "test",
+          "operands": "edi, edi",
+          "memory_operands": [],
+          "successors": [
+            "0x424b83"
+          ]
+        },
+        {
+          "va": "0x424b83",
+          "file_offset": "0x24b83",
+          "section": ".text",
+          "bytes": "7e22",
+          "mnemonic": "jle",
+          "operands": "0x424ba7",
+          "memory_operands": [],
+          "successors": [
+            "0x424ba7",
+            "0x424b85"
+          ]
+        },
+        {
+          "va": "0x424b85",
+          "file_offset": "0x24b85",
+          "section": ".text",
+          "bytes": "8b15ace9a800",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [0xa8e9ac]",
+          "memory_operands": [
+            {
+              "base": null,
+              "index": null,
+              "displacement": 11069868,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424b8b"
+          ]
+        },
+        {
+          "va": "0x424b8b",
+          "file_offset": "0x24b8b",
+          "section": ".text",
+          "bytes": "8b02",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [edx]",
+          "memory_operands": [
+            {
+              "base": "edx",
+              "index": null,
+              "displacement": 0,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424b8d"
+          ]
+        },
+        {
+          "va": "0x424b8d",
+          "file_offset": "0x24b8d",
+          "section": ".text",
+          "bytes": "3bc6",
+          "mnemonic": "cmp",
+          "operands": "eax, esi",
+          "memory_operands": [],
+          "successors": [
+            "0x424b8f"
+          ]
+        },
+        {
+          "va": "0x424b8f",
+          "file_offset": "0x24b8f",
+          "section": ".text",
+          "bytes": "740e",
+          "mnemonic": "je",
+          "operands": "0x424b9f",
+          "memory_operands": [],
+          "successors": [
+            "0x424b9f",
+            "0x424b91"
+          ]
+        },
+        {
+          "va": "0x424b91",
+          "file_offset": "0x24b91",
+          "section": ".text",
+          "bytes": "8b80cc000000",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [eax + 0xcc]",
+          "memory_operands": [
+            {
+              "base": "eax",
+              "index": null,
+              "displacement": 204,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424b97"
+          ]
+        },
+        {
+          "va": "0x424b97",
+          "file_offset": "0x24b97",
+          "section": ".text",
+          "bytes": "3b86cc000000",
+          "mnemonic": "cmp",
+          "operands": "eax, dword ptr [esi + 0xcc]",
+          "memory_operands": [
+            {
+              "base": "esi",
+              "index": null,
+              "displacement": 204,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424b9d"
+          ]
+        },
+        {
+          "va": "0x424b9d",
+          "file_offset": "0x24b9d",
+          "section": ".text",
+          "bytes": "7408",
+          "mnemonic": "je",
+          "operands": "0x424ba7",
+          "memory_operands": [],
+          "successors": [
+            "0x424ba7",
+            "0x424b9f"
+          ]
+        },
+        {
+          "va": "0x424b9f",
+          "file_offset": "0x24b9f",
+          "section": ".text",
+          "bytes": "41",
+          "mnemonic": "inc",
+          "operands": "ecx",
+          "memory_operands": [],
+          "successors": [
+            "0x424ba0"
+          ]
+        },
+        {
+          "va": "0x424ba0",
+          "file_offset": "0x24ba0",
+          "section": ".text",
+          "bytes": "83c204",
+          "mnemonic": "add",
+          "operands": "edx, 4",
+          "memory_operands": [],
+          "successors": [
+            "0x424ba3"
+          ]
+        },
+        {
+          "va": "0x424ba3",
+          "file_offset": "0x24ba3",
+          "section": ".text",
+          "bytes": "3bcf",
+          "mnemonic": "cmp",
+          "operands": "ecx, edi",
+          "memory_operands": [],
+          "successors": [
+            "0x424ba5"
+          ]
+        },
+        {
+          "va": "0x424ba5",
+          "file_offset": "0x24ba5",
+          "section": ".text",
+          "bytes": "7ce4",
+          "mnemonic": "jl",
+          "operands": "0x424b8b",
+          "memory_operands": [],
+          "successors": [
+            "0x424b8b",
+            "0x424ba7"
+          ]
+        },
+        {
+          "va": "0x424ba7",
+          "file_offset": "0x24ba7",
+          "section": ".text",
+          "bytes": "3bcf",
+          "mnemonic": "cmp",
+          "operands": "ecx, edi",
+          "memory_operands": [],
+          "successors": [
+            "0x424ba9"
+          ]
+        },
+        {
+          "va": "0x424ba9",
+          "file_offset": "0x24ba9",
+          "section": ".text",
+          "bytes": "7512",
+          "mnemonic": "jne",
+          "operands": "0x424bbd",
+          "memory_operands": [],
+          "successors": [
+            "0x424bbd",
+            "0x424bab"
+          ]
+        },
+        {
+          "va": "0x424bab",
+          "file_offset": "0x24bab",
+          "section": ".text",
+          "bytes": "8b5500",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [ebp]",
+          "memory_operands": [
+            {
+              "base": "ebp",
+              "index": null,
+              "displacement": 0,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424bae"
+          ]
+        },
+        {
+          "va": "0x424bae",
+          "file_offset": "0x24bae",
+          "section": ".text",
+          "bytes": "8bcd",
+          "mnemonic": "mov",
+          "operands": "ecx, ebp",
+          "memory_operands": [],
+          "successors": [
+            "0x424bb0"
+          ]
+        },
+        {
+          "va": "0x424bb0",
+          "file_offset": "0x24bb0",
+          "section": ".text",
+          "bytes": "ff927c010000",
+          "mnemonic": "call",
+          "operands": "dword ptr [edx + 0x17c]",
+          "memory_operands": [
+            {
+              "base": "edx",
+              "index": null,
+              "displacement": 380,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "call_target": "indirect",
+          "successors": [
+            "0x424bb6"
+          ]
+        },
+        {
+          "va": "0x424bb6",
+          "file_offset": "0x24bb6",
+          "section": ".text",
+          "bytes": "c6858400000000",
+          "mnemonic": "mov",
+          "operands": "byte ptr [ebp + 0x84], 0",
+          "memory_operands": [
+            {
+              "base": "ebp",
+              "index": null,
+              "displacement": 132,
+              "size": 1,
+              "access": 2
+            }
+          ],
+          "successors": [
+            "0x424bbd"
+          ]
+        },
+        {
+          "va": "0x424bbd",
+          "file_offset": "0x24bbd",
+          "section": ".text",
+          "bytes": "8b06",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esi]",
+          "memory_operands": [
+            {
+              "base": "esi",
+              "index": null,
+              "displacement": 0,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424bbf"
+          ]
+        },
+        {
+          "va": "0x424bbf",
+          "file_offset": "0x24bbf",
+          "section": ".text",
+          "bytes": "8d4c241c",
+          "mnemonic": "lea",
+          "operands": "ecx, [esp + 0x1c]",
+          "memory_operands": [
+            {
+              "base": "esp",
+              "index": null,
+              "displacement": 28,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424bc3"
+          ]
+        },
+        {
+          "va": "0x424bc3",
+          "file_offset": "0x24bc3",
+          "section": ".text",
+          "bytes": "51",
+          "mnemonic": "push",
+          "operands": "ecx",
+          "memory_operands": [],
+          "successors": [
+            "0x424bc4"
+          ]
+        },
+        {
+          "va": "0x424bc4",
+          "file_offset": "0x24bc4",
+          "section": ".text",
+          "bytes": "8bce",
+          "mnemonic": "mov",
+          "operands": "ecx, esi",
+          "memory_operands": [],
+          "successors": [
+            "0x424bc6"
+          ]
+        },
+        {
+          "va": "0x424bc6",
+          "file_offset": "0x24bc6",
+          "section": ".text",
+          "bytes": "ff5048",
+          "mnemonic": "call",
+          "operands": "dword ptr [eax + 0x48]",
+          "memory_operands": [
+            {
+              "base": "eax",
+              "index": null,
+              "displacement": 72,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "call_target": "indirect",
+          "successors": [
+            "0x424bc9"
+          ]
+        },
+        {
+          "va": "0x424bc9",
+          "file_offset": "0x24bc9",
+          "section": ".text",
+          "bytes": "8b10",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [eax]",
+          "memory_operands": [
+            {
+              "base": "eax",
+              "index": null,
+              "displacement": 0,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424bcb"
+          ]
+        },
+        {
+          "va": "0x424bcb",
+          "file_offset": "0x24bcb",
+          "section": ".text",
+          "bytes": "89542410",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0x10], edx",
+          "memory_operands": [
+            {
+              "base": "esp",
+              "index": null,
+              "displacement": 16,
+              "size": 4,
+              "access": 2
+            }
+          ],
+          "successors": [
+            "0x424bcf"
+          ]
+        },
+        {
+          "va": "0x424bcf",
+          "file_offset": "0x24bcf",
+          "section": ".text",
+          "bytes": "8b4804",
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [eax + 4]",
+          "memory_operands": [
+            {
+              "base": "eax",
+              "index": null,
+              "displacement": 4,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424bd2"
+          ]
+        },
+        {
+          "va": "0x424bd2",
+          "file_offset": "0x24bd2",
+          "section": ".text",
+          "bytes": "894c2414",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0x14], ecx",
+          "memory_operands": [
+            {
+              "base": "esp",
+              "index": null,
+              "displacement": 20,
+              "size": 4,
+              "access": 2
+            }
+          ],
+          "successors": [
+            "0x424bd6"
+          ]
+        },
+        {
+          "va": "0x424bd6",
+          "file_offset": "0x24bd6",
+          "section": ".text",
+          "bytes": "8d4c2410",
+          "mnemonic": "lea",
+          "operands": "ecx, [esp + 0x10]",
+          "memory_operands": [
+            {
+              "base": "esp",
+              "index": null,
+              "displacement": 16,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424bda"
+          ]
+        },
+        {
+          "va": "0x424bda",
+          "file_offset": "0x24bda",
+          "section": ".text",
+          "bytes": "8b5008",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [eax + 8]",
+          "memory_operands": [
+            {
+              "base": "eax",
+              "index": null,
+              "displacement": 8,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424bdd"
+          ]
+        },
+        {
+          "va": "0x424bdd",
+          "file_offset": "0x24bdd",
+          "section": ".text",
+          "bytes": "8b06",
+          "mnemonic": "mov",
+          "operands": "eax, dword ptr [esi]",
+          "memory_operands": [
+            {
+              "base": "esi",
+              "index": null,
+              "displacement": 0,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424bdf"
+          ]
+        },
+        {
+          "va": "0x424bdf",
+          "file_offset": "0x24bdf",
+          "section": ".text",
+          "bytes": "51",
+          "mnemonic": "push",
+          "operands": "ecx",
+          "memory_operands": [],
+          "successors": [
+            "0x424be0"
+          ]
+        },
+        {
+          "va": "0x424be0",
+          "file_offset": "0x24be0",
+          "section": ".text",
+          "bytes": "8bce",
+          "mnemonic": "mov",
+          "operands": "ecx, esi",
+          "memory_operands": [],
+          "successors": [
+            "0x424be2"
+          ]
+        },
+        {
+          "va": "0x424be2",
+          "file_offset": "0x24be2",
+          "section": ".text",
+          "bytes": "8954241c",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0x1c], edx",
+          "memory_operands": [
+            {
+              "base": "esp",
+              "index": null,
+              "displacement": 28,
+              "size": 4,
+              "access": 2
+            }
+          ],
+          "successors": [
+            "0x424be6"
+          ]
+        },
+        {
+          "va": "0x424be6",
+          "file_offset": "0x24be6",
+          "section": ".text",
+          "bytes": "c786cc00000000000000",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esi + 0xcc], 0",
+          "memory_operands": [
+            {
+              "base": "esi",
+              "index": null,
+              "displacement": 204,
+              "size": 4,
+              "access": 2
+            }
+          ],
+          "successors": [
+            "0x424bf0"
+          ]
+        },
+        {
+          "va": "0x424bf0",
+          "file_offset": "0x24bf0",
+          "section": ".text",
+          "bytes": "ff90b4010000",
+          "mnemonic": "call",
+          "operands": "dword ptr [eax + 0x1b4]",
+          "memory_operands": [
+            {
+              "base": "eax",
+              "index": null,
+              "displacement": 436,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "call_target": "indirect",
+          "successors": [
+            "0x424bf6"
+          ]
+        },
+        {
+          "va": "0x424bf6",
+          "file_offset": "0x24bf6",
+          "section": ".text",
+          "bytes": "84db",
+          "mnemonic": "test",
+          "operands": "bl, bl",
+          "memory_operands": [],
+          "successors": [
+            "0x424bf8"
+          ]
+        },
+        {
+          "va": "0x424bf8",
+          "file_offset": "0x24bf8",
+          "section": ".text",
+          "bytes": "740b",
+          "mnemonic": "je",
+          "operands": "0x424c05",
+          "memory_operands": [],
+          "successors": [
+            "0x424c05",
+            "0x424bfa"
+          ]
+        },
+        {
+          "va": "0x424bfa",
+          "file_offset": "0x24bfa",
+          "section": ".text",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi",
+          "memory_operands": [],
+          "successors": [
+            "0x424bfb"
+          ]
+        },
+        {
+          "va": "0x424bfb",
+          "file_offset": "0x24bfb",
+          "section": ".text",
+          "bytes": "b9e8f78700",
+          "mnemonic": "mov",
+          "operands": "ecx, 0x87f7e8",
+          "memory_operands": [],
+          "successors": [
+            "0x424c00"
+          ]
+        },
+        {
+          "va": "0x424c00",
+          "file_offset": "0x24c00",
+          "section": ".text",
+          "bytes": "e81b4b0800",
+          "mnemonic": "call",
+          "operands": "0x4a9720",
+          "memory_operands": [],
+          "call_target": "0x4a9720",
+          "successors": [
+            "0x424c05"
+          ]
+        },
+        {
+          "va": "0x424c05",
+          "file_offset": "0x24c05",
+          "section": ".text",
+          "bytes": "8b7c2438",
+          "mnemonic": "mov",
+          "operands": "edi, dword ptr [esp + 0x38]",
+          "memory_operands": [
+            {
+              "base": "esp",
+              "index": null,
+              "displacement": 56,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424c09"
+          ]
+        },
+        {
+          "va": "0x424c09",
+          "file_offset": "0x24c09",
+          "section": ".text",
+          "bytes": "85ff",
+          "mnemonic": "test",
+          "operands": "edi, edi",
+          "memory_operands": [],
+          "successors": [
+            "0x424c0b"
+          ]
+        },
+        {
+          "va": "0x424c0b",
+          "file_offset": "0x24c0b",
+          "section": ".text",
+          "bytes": "7474",
+          "mnemonic": "je",
+          "operands": "0x424c81",
+          "memory_operands": [],
+          "successors": [
+            "0x424c81",
+            "0x424c0d"
+          ]
+        },
+        {
+          "va": "0x424c0d",
+          "file_offset": "0x24c0d",
+          "section": ".text",
+          "bytes": "8b16",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [esi]",
+          "memory_operands": [
+            {
+              "base": "esi",
+              "index": null,
+              "displacement": 0,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424c0f"
+          ]
+        },
+        {
+          "va": "0x424c0f",
+          "file_offset": "0x24c0f",
+          "section": ".text",
+          "bytes": "8d44241c",
+          "mnemonic": "lea",
+          "operands": "eax, [esp + 0x1c]",
+          "memory_operands": [
+            {
+              "base": "esp",
+              "index": null,
+              "displacement": 28,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424c13"
+          ]
+        },
+        {
+          "va": "0x424c13",
+          "file_offset": "0x24c13",
+          "section": ".text",
+          "bytes": "50",
+          "mnemonic": "push",
+          "operands": "eax",
+          "memory_operands": [],
+          "successors": [
+            "0x424c14"
+          ]
+        },
+        {
+          "va": "0x424c14",
+          "file_offset": "0x24c14",
+          "section": ".text",
+          "bytes": "8bce",
+          "mnemonic": "mov",
+          "operands": "ecx, esi",
+          "memory_operands": [],
+          "successors": [
+            "0x424c16"
+          ]
+        },
+        {
+          "va": "0x424c16",
+          "file_offset": "0x24c16",
+          "section": ".text",
+          "bytes": "ff5248",
+          "mnemonic": "call",
+          "operands": "dword ptr [edx + 0x48]",
+          "memory_operands": [
+            {
+              "base": "edx",
+              "index": null,
+              "displacement": 72,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "call_target": "indirect",
+          "successors": [
+            "0x424c19"
+          ]
+        },
+        {
+          "va": "0x424c19",
+          "file_offset": "0x24c19",
+          "section": ".text",
+          "bytes": "8b18",
+          "mnemonic": "mov",
+          "operands": "ebx, dword ptr [eax]",
+          "memory_operands": [
+            {
+              "base": "eax",
+              "index": null,
+              "displacement": 0,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424c1b"
+          ]
+        },
+        {
+          "va": "0x424c1b",
+          "file_offset": "0x24c1b",
+          "section": ".text",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi",
+          "memory_operands": [],
+          "successors": [
+            "0x424c1c"
+          ]
+        },
+        {
+          "va": "0x424c1c",
+          "file_offset": "0x24c1c",
+          "section": ".text",
+          "bytes": "8b6804",
+          "mnemonic": "mov",
+          "operands": "ebp, dword ptr [eax + 4]",
+          "memory_operands": [
+            {
+              "base": "eax",
+              "index": null,
+              "displacement": 4,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424c1f"
+          ]
+        },
+        {
+          "va": "0x424c1f",
+          "file_offset": "0x24c1f",
+          "section": ".text",
+          "bytes": "8b4808",
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [eax + 8]",
+          "memory_operands": [
+            {
+              "base": "eax",
+              "index": null,
+              "displacement": 8,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424c22"
+          ]
+        },
+        {
+          "va": "0x424c22",
+          "file_offset": "0x24c22",
+          "section": ".text",
+          "bytes": "894c2428",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0x28], ecx",
+          "memory_operands": [
+            {
+              "base": "esp",
+              "index": null,
+              "displacement": 40,
+              "size": 4,
+              "access": 2
+            }
+          ],
+          "successors": [
+            "0x424c26"
+          ]
+        },
+        {
+          "va": "0x424c26",
+          "file_offset": "0x24c26",
+          "section": ".text",
+          "bytes": "b9e8f78700",
+          "mnemonic": "mov",
+          "operands": "ecx, 0x87f7e8",
+          "memory_operands": [],
+          "successors": [
+            "0x424c2b"
+          ]
+        },
+        {
+          "va": "0x424c2b",
+          "file_offset": "0x24c2b",
+          "section": ".text",
+          "bytes": "e8404b0800",
+          "mnemonic": "call",
+          "operands": "0x4a9770",
+          "memory_operands": [],
+          "call_target": "0x4a9770",
+          "successors": [
+            "0x424c30"
+          ]
+        },
+        {
+          "va": "0x424c30",
+          "file_offset": "0x24c30",
+          "section": ".text",
+          "bytes": "c6878400000001",
+          "mnemonic": "mov",
+          "operands": "byte ptr [edi + 0x84], 1",
+          "memory_operands": [
+            {
+              "base": "edi",
+              "index": null,
+              "displacement": 132,
+              "size": 1,
+              "access": 2
+            }
+          ],
+          "successors": [
+            "0x424c37"
+          ]
+        },
+        {
+          "va": "0x424c37",
+          "file_offset": "0x24c37",
+          "section": ".text",
+          "bytes": "89becc000000",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esi + 0xcc], edi",
+          "memory_operands": [
+            {
+              "base": "esi",
+              "index": null,
+              "displacement": 204,
+              "size": 4,
+              "access": 2
+            }
+          ],
+          "successors": [
+            "0x424c3d"
+          ]
+        },
+        {
+          "va": "0x424c3d",
+          "file_offset": "0x24c3d",
+          "section": ".text",
+          "bytes": "8b17",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [edi]",
+          "memory_operands": [
+            {
+              "base": "edi",
+              "index": null,
+              "displacement": 0,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424c3f"
+          ]
+        },
+        {
+          "va": "0x424c3f",
+          "file_offset": "0x24c3f",
+          "section": ".text",
+          "bytes": "8d442428",
+          "mnemonic": "lea",
+          "operands": "eax, [esp + 0x28]",
+          "memory_operands": [
+            {
+              "base": "esp",
+              "index": null,
+              "displacement": 40,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424c43"
+          ]
+        },
+        {
+          "va": "0x424c43",
+          "file_offset": "0x24c43",
+          "section": ".text",
+          "bytes": "50",
+          "mnemonic": "push",
+          "operands": "eax",
+          "memory_operands": [],
+          "successors": [
+            "0x424c44"
+          ]
+        },
+        {
+          "va": "0x424c44",
+          "file_offset": "0x24c44",
+          "section": ".text",
+          "bytes": "8bcf",
+          "mnemonic": "mov",
+          "operands": "ecx, edi",
+          "memory_operands": [],
+          "successors": [
+            "0x424c46"
+          ]
+        },
+        {
+          "va": "0x424c46",
+          "file_offset": "0x24c46",
+          "section": ".text",
+          "bytes": "ff5248",
+          "mnemonic": "call",
+          "operands": "dword ptr [edx + 0x48]",
+          "memory_operands": [
+            {
+              "base": "edx",
+              "index": null,
+              "displacement": 72,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "call_target": "indirect",
+          "successors": [
+            "0x424c49"
+          ]
+        },
+        {
+          "va": "0x424c49",
+          "file_offset": "0x24c49",
+          "section": ".text",
+          "bytes": "8b08",
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [eax]",
+          "memory_operands": [
+            {
+              "base": "eax",
+              "index": null,
+              "displacement": 0,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424c4b"
+          ]
+        },
+        {
+          "va": "0x424c4b",
+          "file_offset": "0x24c4b",
+          "section": ".text",
+          "bytes": "8b5008",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [eax + 8]",
+          "memory_operands": [
+            {
+              "base": "eax",
+              "index": null,
+              "displacement": 8,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424c4e"
+          ]
+        },
+        {
+          "va": "0x424c4e",
+          "file_offset": "0x24c4e",
+          "section": ".text",
+          "bytes": "8b7804",
+          "mnemonic": "mov",
+          "operands": "edi, dword ptr [eax + 4]",
+          "memory_operands": [
+            {
+              "base": "eax",
+              "index": null,
+              "displacement": 4,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424c51"
+          ]
+        },
+        {
+          "va": "0x424c51",
+          "file_offset": "0x24c51",
+          "section": ".text",
+          "bytes": "2bd9",
+          "mnemonic": "sub",
+          "operands": "ebx, ecx",
+          "memory_operands": [],
+          "successors": [
+            "0x424c53"
+          ]
+        },
+        {
+          "va": "0x424c53",
+          "file_offset": "0x24c53",
+          "section": ".text",
+          "bytes": "8b4c2424",
+          "mnemonic": "mov",
+          "operands": "ecx, dword ptr [esp + 0x24]",
+          "memory_operands": [
+            {
+              "base": "esp",
+              "index": null,
+              "displacement": 36,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424c57"
+          ]
+        },
+        {
+          "va": "0x424c57",
+          "file_offset": "0x24c57",
+          "section": ".text",
+          "bytes": "8d442410",
+          "mnemonic": "lea",
+          "operands": "eax, [esp + 0x10]",
+          "memory_operands": [
+            {
+              "base": "esp",
+              "index": null,
+              "displacement": 16,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424c5b"
+          ]
+        },
+        {
+          "va": "0x424c5b",
+          "file_offset": "0x24c5b",
+          "section": ".text",
+          "bytes": "2bca",
+          "mnemonic": "sub",
+          "operands": "ecx, edx",
+          "memory_operands": [],
+          "successors": [
+            "0x424c5d"
+          ]
+        },
+        {
+          "va": "0x424c5d",
+          "file_offset": "0x24c5d",
+          "section": ".text",
+          "bytes": "8b16",
+          "mnemonic": "mov",
+          "operands": "edx, dword ptr [esi]",
+          "memory_operands": [
+            {
+              "base": "esi",
+              "index": null,
+              "displacement": 0,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "successors": [
+            "0x424c5f"
+          ]
+        },
+        {
+          "va": "0x424c5f",
+          "file_offset": "0x24c5f",
+          "section": ".text",
+          "bytes": "2bef",
+          "mnemonic": "sub",
+          "operands": "ebp, edi",
+          "memory_operands": [],
+          "successors": [
+            "0x424c61"
+          ]
+        },
+        {
+          "va": "0x424c61",
+          "file_offset": "0x24c61",
+          "section": ".text",
+          "bytes": "894c2418",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0x18], ecx",
+          "memory_operands": [
+            {
+              "base": "esp",
+              "index": null,
+              "displacement": 24,
+              "size": 4,
+              "access": 2
+            }
+          ],
+          "successors": [
+            "0x424c65"
+          ]
+        },
+        {
+          "va": "0x424c65",
+          "file_offset": "0x24c65",
+          "section": ".text",
+          "bytes": "50",
+          "mnemonic": "push",
+          "operands": "eax",
+          "memory_operands": [],
+          "successors": [
+            "0x424c66"
+          ]
+        },
+        {
+          "va": "0x424c66",
+          "file_offset": "0x24c66",
+          "section": ".text",
+          "bytes": "8bce",
+          "mnemonic": "mov",
+          "operands": "ecx, esi",
+          "memory_operands": [],
+          "successors": [
+            "0x424c68"
+          ]
+        },
+        {
+          "va": "0x424c68",
+          "file_offset": "0x24c68",
+          "section": ".text",
+          "bytes": "895c2414",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0x14], ebx",
+          "memory_operands": [
+            {
+              "base": "esp",
+              "index": null,
+              "displacement": 20,
+              "size": 4,
+              "access": 2
+            }
+          ],
+          "successors": [
+            "0x424c6c"
+          ]
+        },
+        {
+          "va": "0x424c6c",
+          "file_offset": "0x24c6c",
+          "section": ".text",
+          "bytes": "896c2418",
+          "mnemonic": "mov",
+          "operands": "dword ptr [esp + 0x18], ebp",
+          "memory_operands": [
+            {
+              "base": "esp",
+              "index": null,
+              "displacement": 24,
+              "size": 4,
+              "access": 2
+            }
+          ],
+          "successors": [
+            "0x424c70"
+          ]
+        },
+        {
+          "va": "0x424c70",
+          "file_offset": "0x24c70",
+          "section": ".text",
+          "bytes": "ff92b4010000",
+          "mnemonic": "call",
+          "operands": "dword ptr [edx + 0x1b4]",
+          "memory_operands": [
+            {
+              "base": "edx",
+              "index": null,
+              "displacement": 436,
+              "size": 4,
+              "access": 1
+            }
+          ],
+          "call_target": "indirect",
+          "successors": [
+            "0x424c76"
+          ]
+        },
+        {
+          "va": "0x424c76",
+          "file_offset": "0x24c76",
+          "section": ".text",
+          "bytes": "56",
+          "mnemonic": "push",
+          "operands": "esi",
+          "memory_operands": [],
+          "successors": [
+            "0x424c77"
+          ]
+        },
+        {
+          "va": "0x424c77",
+          "file_offset": "0x24c77",
+          "section": ".text",
+          "bytes": "b9e8f78700",
+          "mnemonic": "mov",
+          "operands": "ecx, 0x87f7e8",
+          "memory_operands": [],
+          "successors": [
+            "0x424c7c"
+          ]
+        },
+        {
+          "va": "0x424c7c",
+          "file_offset": "0x24c7c",
+          "section": ".text",
+          "bytes": "e89f4a0800",
+          "mnemonic": "call",
+          "operands": "0x4a9720",
+          "memory_operands": [],
+          "call_target": "0x4a9720",
+          "successors": [
+            "0x424c81"
+          ]
+        },
+        {
+          "va": "0x424c81",
+          "file_offset": "0x24c81",
+          "section": ".text",
+          "bytes": "5f",
+          "mnemonic": "pop",
+          "operands": "edi",
+          "memory_operands": [],
+          "successors": [
+            "0x424c82"
+          ]
+        },
+        {
+          "va": "0x424c82",
+          "file_offset": "0x24c82",
+          "section": ".text",
+          "bytes": "5e",
+          "mnemonic": "pop",
+          "operands": "esi",
+          "memory_operands": [],
+          "successors": [
+            "0x424c83"
+          ]
+        },
+        {
+          "va": "0x424c83",
+          "file_offset": "0x24c83",
+          "section": ".text",
+          "bytes": "5d",
+          "mnemonic": "pop",
+          "operands": "ebp",
+          "memory_operands": [],
+          "successors": [
+            "0x424c84"
+          ]
+        },
+        {
+          "va": "0x424c84",
+          "file_offset": "0x24c84",
+          "section": ".text",
+          "bytes": "5b",
+          "mnemonic": "pop",
+          "operands": "ebx",
+          "memory_operands": [],
+          "successors": [
+            "0x424c85"
+          ]
+        },
+        {
+          "va": "0x424c85",
+          "file_offset": "0x24c85",
+          "section": ".text",
+          "bytes": "83c424",
+          "mnemonic": "add",
+          "operands": "esp, 0x24",
+          "memory_operands": [],
+          "successors": [
+            "0x424c88"
+          ]
+        },
+        {
+          "va": "0x424c88",
+          "file_offset": "0x24c88",
+          "section": ".text",
+          "bytes": "c20400",
+          "mnemonic": "ret",
+          "operands": "4",
+          "memory_operands": [],
+          "terminal": "return",
+          "successors": []
+        }
+      ],
+      "assumptions": [
+        "Follow direct branches; explore both conditional successors without proving feasibility.",
+        "Treat calls as returning to fall-through; do not explore callee bodies.",
+        "Do not use Ghidra function boundaries or synthetic tail-call classifications.",
+        "Indirect branches, register values and runtime self-modification remain unresolved."
+      ]
+    }
+  ],
+  "ghidra_verification": null,
+  "limitations": [
+    "Linear windows are explicit byte ranges, not proven functions or paths.",
+    "Pointer values do not prove runtime dispatch or class labels.",
+    "Matching instructions do not prove decompiler control-flow completeness.",
+    "Current EXE contains extension sections; this is not a clean-original comparison."
+  ]
+}

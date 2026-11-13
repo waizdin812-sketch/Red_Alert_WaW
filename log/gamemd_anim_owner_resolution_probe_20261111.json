@@ -1,0 +1,95 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "passed": 4,
+  "cases": [
+    {
+      "name": "single",
+      "requests": [
+        10
+      ],
+      "mappings": [
+        [
+          10,
+          553648128
+        ]
+      ],
+      "resolved": [
+        553648128
+      ],
+      "passed": true
+    },
+    {
+      "name": "shared_owner",
+      "requests": [
+        10,
+        10,
+        10
+      ],
+      "mappings": [
+        [
+          10,
+          553648128
+        ]
+      ],
+      "resolved": [
+        553648128,
+        553648128,
+        553648128
+      ],
+      "passed": true
+    },
+    {
+      "name": "skip_unused_mapping",
+      "requests": [
+        20
+      ],
+      "mappings": [
+        [
+          10,
+          553648128
+        ],
+        [
+          20,
+          570425344
+        ]
+      ],
+      "resolved": [
+        570425344
+      ],
+      "passed": true
+    },
+    {
+      "name": "multiple_with_gap",
+      "requests": [
+        10,
+        10,
+        30
+      ],
+      "mappings": [
+        [
+          10,
+          553648128
+        ],
+        [
+          20,
+          570425344
+        ],
+        [
+          30,
+          587202560
+        ]
+      ],
+      "resolved": [
+        553648128,
+        553648128,
+        587202560
+      ],
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Only original merge core executes, no stubs; input tables already sorted and all requested keys present.",
+    "Synthetic field addresses/new values; no dereference of reconstructed game objects.",
+    "Sorting, container reset, missing mappings, complete Load and actual save files untested."
+  ]
+}

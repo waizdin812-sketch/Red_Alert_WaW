@@ -1,0 +1,199 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "passed": 4,
+  "cases": [
+    {
+      "bound": false,
+      "offset": [
+        10,
+        20,
+        30
+      ],
+      "observations": [
+        {
+          "owner_coords": [
+            100,
+            200,
+            0
+          ],
+          "anim_world_coords": [
+            10,
+            20,
+            30
+          ]
+        },
+        {
+          "owner_coords": [
+            400,
+            500,
+            256
+          ],
+          "anim_world_coords": [
+            10,
+            20,
+            30
+          ]
+        },
+        {
+          "owner_coords": [
+            700,
+            800,
+            512
+          ],
+          "anim_world_coords": [
+            10,
+            20,
+            30
+          ]
+        }
+      ],
+      "passed": true
+    },
+    {
+      "bound": true,
+      "offset": [
+        0,
+        0,
+        0
+      ],
+      "observations": [
+        {
+          "owner_coords": [
+            100,
+            200,
+            0
+          ],
+          "anim_world_coords": [
+            100,
+            200,
+            0
+          ]
+        },
+        {
+          "owner_coords": [
+            400,
+            500,
+            256
+          ],
+          "anim_world_coords": [
+            400,
+            500,
+            256
+          ]
+        },
+        {
+          "owner_coords": [
+            700,
+            800,
+            512
+          ],
+          "anim_world_coords": [
+            700,
+            800,
+            512
+          ]
+        }
+      ],
+      "passed": true
+    },
+    {
+      "bound": true,
+      "offset": [
+        10,
+        -20,
+        30
+      ],
+      "observations": [
+        {
+          "owner_coords": [
+            100,
+            200,
+            0
+          ],
+          "anim_world_coords": [
+            110,
+            180,
+            30
+          ]
+        },
+        {
+          "owner_coords": [
+            400,
+            500,
+            256
+          ],
+          "anim_world_coords": [
+            410,
+            480,
+            286
+          ]
+        },
+        {
+          "owner_coords": [
+            700,
+            800,
+            512
+          ],
+          "anim_world_coords": [
+            710,
+            780,
+            542
+          ]
+        }
+      ],
+      "passed": true
+    },
+    {
+      "bound": true,
+      "offset": [
+        -10,
+        20,
+        -30
+      ],
+      "observations": [
+        {
+          "owner_coords": [
+            100,
+            200,
+            0
+          ],
+          "anim_world_coords": [
+            90,
+            220,
+            -30
+          ]
+        },
+        {
+          "owner_coords": [
+            400,
+            500,
+            256
+          ],
+          "anim_world_coords": [
+            390,
+            520,
+            226
+          ]
+        },
+        {
+          "owner_coords": [
+            700,
+            800,
+            512
+          ],
+          "anim_world_coords": [
+            690,
+            820,
+            482
+          ]
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Synthetic Anim/Infantry objects, manually initialized binding and coordinates.",
+    "Original coordinate getters and real Infantry vtable execute, no stubs.",
+    "Does not execute SetOwnerObject, constructor, rendering, invalidation, save or multiplayer."
+  ]
+}

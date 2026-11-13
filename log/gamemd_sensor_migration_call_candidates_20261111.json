@@ -1,0 +1,22 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "target": "0x4d85d0",
+  "candidates": [
+    {
+      "va": "0x51a9fc",
+      "opcode": "0xe8",
+      "bytes": "e8cfdbfbff"
+    },
+    {
+      "va": "0x73a4fb",
+      "opcode": "0xe8",
+      "bytes": "e8d0e0d9ff"
+    },
+    {
+      "va": "0x73b0a0",
+      "opcode": "0xe8",
+      "bytes": "e82bd5d9ff"
+    }
+  ],
+  "limitation": "E8/E9 byte candidates only; boundaries, indirect callers and receiver identities not established."
+}

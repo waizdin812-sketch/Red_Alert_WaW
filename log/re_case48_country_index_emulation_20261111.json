@@ -1,0 +1,144 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "producer_sha256": "435d0dc2167e946240e3d5340023e3bb1e2d505a89cbc686fdd79245a5cc7b22",
+  "cases": [
+    {
+      "index": -3,
+      "skipped": true,
+      "selected_value": null,
+      "selected_address": null,
+      "trace": [
+        "0x688167",
+        "0x688169",
+        "0x68816c",
+        "0x688172",
+        "0x688175",
+        "0x6882c2"
+      ],
+      "passed": true
+    },
+    {
+      "index": -2,
+      "skipped": false,
+      "selected_value": 33,
+      "selected_address": "0x20000ff8",
+      "trace": [
+        "0x688167",
+        "0x688169",
+        "0x68816c",
+        "0x688172",
+        "0x688175",
+        "0x68817b",
+        "0x68817e",
+        "0x68817f",
+        "0x688184",
+        "0x688188",
+        "0x7c8e17",
+        "0x68818d",
+        "0x688190",
+        "0x688192",
+        "0x688194",
+        "0x68819a",
+        "0x68819d"
+      ],
+      "passed": true
+    },
+    {
+      "index": -1,
+      "skipped": true,
+      "selected_value": null,
+      "selected_address": null,
+      "trace": [
+        "0x688167",
+        "0x688169",
+        "0x68816c",
+        "0x6882c2"
+      ],
+      "passed": true
+    },
+    {
+      "index": 0,
+      "skipped": false,
+      "selected_value": 536891392,
+      "selected_address": "0x20001000",
+      "trace": [
+        "0x688167",
+        "0x688169",
+        "0x68816c",
+        "0x688172",
+        "0x688175",
+        "0x68817b",
+        "0x68817e",
+        "0x68817f",
+        "0x688184",
+        "0x688188",
+        "0x7c8e17",
+        "0x68818d",
+        "0x688190",
+        "0x688192",
+        "0x688194",
+        "0x68819a",
+        "0x68819d"
+      ],
+      "passed": true
+    },
+    {
+      "index": 1,
+      "skipped": false,
+      "selected_value": 536891392,
+      "selected_address": "0x20001004",
+      "trace": [
+        "0x688167",
+        "0x688169",
+        "0x68816c",
+        "0x688172",
+        "0x688175",
+        "0x68817b",
+        "0x68817e",
+        "0x68817f",
+        "0x688184",
+        "0x688188",
+        "0x7c8e17",
+        "0x68818d",
+        "0x688190",
+        "0x688192",
+        "0x688194",
+        "0x68819a",
+        "0x68819d"
+      ],
+      "passed": true
+    },
+    {
+      "index": 99,
+      "skipped": false,
+      "selected_value": 536891392,
+      "selected_address": "0x2000118c",
+      "trace": [
+        "0x688167",
+        "0x688169",
+        "0x68816c",
+        "0x688172",
+        "0x688175",
+        "0x68817b",
+        "0x68817e",
+        "0x68817f",
+        "0x688184",
+        "0x688188",
+        "0x7c8e17",
+        "0x68818d",
+        "0x688190",
+        "0x688192",
+        "0x688194",
+        "0x68819a",
+        "0x68819d"
+      ],
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Synthetic slot and array; allocator stubbed.",
+    "Starts after outer slot loop gate; upstream normalization not tested.",
+    "The value 0x21 before array is intentionally seeded, not observed incident memory.",
+    "No claim actual incident used index -2; fault-time EDI is not original slot index."
+  ]
+}

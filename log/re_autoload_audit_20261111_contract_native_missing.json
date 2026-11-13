@@ -1,0 +1,109 @@
+{
+  "binary_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "payload_matches_source": true,
+  "payload_bytes": 929,
+  "payload_entry": "0xc4b000",
+  "producer_sha256": "43eab65af5338c1ab390e29bff3da1b7332ed48b6d8a6c4365bd340079609366",
+  "cases": [
+    {
+      "name": "native_missing",
+      "capacity_field": 4,
+      "created": 0,
+      "passenger_count": 0,
+      "remove_returns": true,
+      "remove_call_count": 0,
+      "reads": [
+        "native AutoLoad missing"
+      ],
+      "original_completion_calls": 1,
+      "factory_object": 0,
+      "stack_preserved": true,
+      "passed": true
+    },
+    {
+      "name": "disabled",
+      "capacity_field": 4,
+      "created": 0,
+      "passenger_count": 0,
+      "remove_returns": true,
+      "remove_call_count": 0,
+      "reads": [
+        "AutoLoad"
+      ],
+      "original_completion_calls": 1,
+      "factory_object": 0,
+      "stack_preserved": true,
+      "passed": true
+    },
+    {
+      "name": "normal",
+      "capacity_field": 4,
+      "created": 3,
+      "passenger_count": 3,
+      "remove_returns": true,
+      "remove_call_count": 6,
+      "reads": [
+        "AutoLoad",
+        "AutoLoadInf"
+      ],
+      "original_completion_calls": 1,
+      "factory_object": 0,
+      "stack_preserved": true,
+      "passed": true
+    },
+    {
+      "name": "zero_capacity",
+      "capacity_field": 0,
+      "created": 2,
+      "passenger_count": 2,
+      "remove_returns": true,
+      "remove_call_count": 4,
+      "reads": [
+        "AutoLoad",
+        "AutoLoadInf"
+      ],
+      "original_completion_calls": 1,
+      "factory_object": 0,
+      "stack_preserved": true,
+      "passed": true
+    },
+    {
+      "name": "beyond_capacity",
+      "capacity_field": 4,
+      "created": 32,
+      "passenger_count": 32,
+      "remove_returns": true,
+      "remove_call_count": 64,
+      "reads": [
+        "AutoLoad",
+        "AutoLoadInf"
+      ],
+      "original_completion_calls": 1,
+      "factory_object": 0,
+      "stack_preserved": true,
+      "passed": true
+    },
+    {
+      "name": "remove_false",
+      "capacity_field": 4,
+      "created": 1,
+      "passenger_count": 1,
+      "remove_returns": false,
+      "remove_call_count": 2,
+      "reads": [
+        "AutoLoad",
+        "AutoLoadInf"
+      ],
+      "original_completion_calls": 1,
+      "factory_object": 0,
+      "stack_preserved": true,
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Executes installed payload, native CompletedProduction and native AddPassenger.",
+    "Type lookup return, ReadString, CreateObject, SetLocation and passenger virtual Remove are controlled stubs. OpenTopped disabled.",
+    "Synthetic rules/types/objects; no proof these incident games used AutoLoad or these inputs.",
+    "Excess capacity and ignored Remove failure demonstrate missing checks, not multiplayer root cause."
+  ]
+}

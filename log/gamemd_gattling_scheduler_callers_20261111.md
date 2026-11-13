@@ -1,0 +1,15 @@
+# 盖特自然调度：新增调用者分类
+
+目标SHA256：`0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba`，EXE未修改。
+
+本地Ghidra只读脚本ExportGattlingScheduler查询70DE70/70E000的当前数据库引用，含目标SHA256。升档引用：73708A、44B1C6、44B21D、44B6EF。降档引用：71B10B、4496DA、7370A9、737116、44B12C、44B26C、44B2AC。这是数据库已识别引用集合，不是全部间接调用或运行调度的穷尽证明。
+
+44B1C6、44B21D、44B6EF前置代码读取实例+520作为类型，检查类型+CD5，再把实例+C4传给70DE70。4496B0入口通过实际对象类型getter检查+CD5后在4496DA调用70E000并清零实例+C4；后续多处仍把+520当类型使用。
+
+Building参考构造入口43B740经当前字节核验：43B756将类型参数写入实例+520，43B9FA安装虚表7E3EBC；该虚表+21C正是4496B0。因此4496DA是明确的Building接口调度，不能当作Infantry自动降档证据。44B附近升档也采用该类型布局，不能剪下整个调用者套到步兵；其完整上层入口归属尚待进一步证明，不仅凭地址邻近完成分类。
+
+这里的重要进展是新增调用者有明确的另一类对象布局，盖特并非只有Unit调用，但仍没有建立Infantry自然升档链。Temporal外部效果的71B10B降档、Unit737xxx已有独立证据；不得用它们代替步兵自己的正常更新调度。
+
+证据：`gamemd_gattling_scheduler_xrefs_20261111.txt`、`gamemd_gattling_additional_callers_20261111.json`的4496B0 walk及对齐44B6D0窗口、`gamemd_gattling_building_call_aligned_20261111.json`、`gamemd_gattling_building_identity_20261111.json`、`gamemd_gattling_building_scheduler_slot_20261111.json`。最初44B19C/44B200窗口从错误指令边界起始，其前缀解码排除；44B204替代相关语义依据。`gamemd_gattling_building_vtable_20261111.json`仅保留原始数据窗口，虚表不得按其线性反汇编解释。
+
+没有真实游戏或新调度补丁。本轮不是REA MCP执行：现有本地Ghidra工程与PE导出直接使用，工具身份保持区分。
