@@ -37,10 +37,27 @@
 
 先在相同场景和文件下比较旧大厅与当前启动器。若两种方式都失步，只有新方式进入 `0064DEA0`，优先查 `EnableMPSyncDebug` 分支差异；若新方式首次失步显著更多，再保持入口一致，仅切换 Protocol 0/非 Protocol 0，并逐端保持同一配置，观察事件序列首次分歧点。只有再单独对照 `-SPAWN`、Spawner DLL 和配置项，才能归因到具体因素。不能让同一对局的不同客户端混用协议或 EXE。
 
+## 2026-11-13：Protocol Zero 优先隔离变量
+
+用户补充的观察是：使用启动器经 `Syringe.exe gamemd.exe -SPAWN` 的方式更常遇到 `4CA458`，直接双击 `YURI.exe` 进内置大厅暂未遇到。它提高了 Spawner 启动路径的嫌疑优先级，但仍是未控制场景数的相关性；“未遇到 4CA458”也不排除发生过没有走进该崩溃诊断分支的失步。
+
+本轮核对仓库配置与 Spawner 源码后，新增一个可直接隔离的变量：仓库根目录 `spawn.ini` 当前设为 `Protocol=0`、`FrameSendRate=2`。`Spawner::InitNetwork()` 在 `Protocol=0` 时启用 `ProtocolZero`，强制 `FrameSendRate=2`，并初始化动态 `MaxAhead`/延迟级别；无论 Protocol 值如何，它还会设 `ProtocolVersion=2`、`LatencyFudge=0`、`RequestedFPS=60`。Protocol Zero 的声明 hooks 会改变多人事件队列发送、事件执行/跳过、MaxAhead 与响应时间调度。因此这是比“DLL 直接改坏 Factory 对象”更具体、也更容易做对照的假设路径：它可能改变事件时序/输入到达帧，令原有确定性分歧更容易显现，但当前没有证据证明它造成任何一次首次 CRC 失配。
+
+根目录 `spawn.ini` 同时含单人对 AI 的设置，不能视作群友事故配置。源码也不等于当前 `CnCNet-Spawner-NP2.dll` 与源码逐字节同版本；164 个声明 hook 的静态表审计仍不能覆盖 hook 执行时的内存补丁及所有间接状态效应。
+
+建议按以下顺序做配对测试，并确保同一对局所有客户端协议/版本一致：
+
+1. 先固定入口为 Syringe/Spawner、固定 EXE/MIX/地图/规则/玩家操作，只比较 `Protocol=0` 与 `Protocol=2`。两侧均记录首个 FrameInfo CRC 分歧帧和 `EnableMPSyncDebug`，不能只数 `4CA458`。若仅 Protocol Zero 改变首次分歧率/位置，再追其事件队列和生产取消命令；若首次失步无差异但 4CA458 数量变化，应检查诊断分支/标志差异。
+2. 再固定实际生效的 Protocol 与网络参数，比较当前 Spawner DLL hooks 启用和不启用；记录 DLL/Syringe 哈希、加载模块、启动参数和关键地址运行时字节。此项需使用隔离测试环境，不能让混合协议客户端进入同局。
+3. 最后才比较 `YURI.exe` 内置大厅与 Syringe 入口。入口、网络初始化和 Spawner 本身同时变化，只有前两项已建立基线后，结果才有解释力。
+
+每次至少收集：完整对局所有客户端的 `gamemd.exe`、Spawner DLL 与规则/地图哈希；Syringe 实际加载模块及参数；生效的 `spawn.ini` 网络项；首次 FrameInfo CRC 失配的帧、事件类型、发起方、双方 CRC；该帧是否进入 `0064DEA0`、`EnableMPSyncDebug` 值及是否抵达 `004CA430`。旧大厅如没有 4CA458 也要有失步首帧记录，才能区分“无失步”和“无二次 IE”。
+
 ## 证据与限制
 
 - `docs/RE/1108/analysis/factory_ghidra.txt`：`FUN_0064C380` 的 CRC 分支、`B04880` 两路径及 `0064DEA0` 调用。
 - `docs/RE/1108/analysis/补充_旧大厅与Syringe及先失步后IE.md`：异常栈和报告调用链证据。
-- `docs/RE/1108/analysis/launch_path_result.json`：当前 EXE 与 NP2 DLL 身份及声明 hook 表摘要。
+- `tools/audit_re_spawner_diagnostic_hooks.py` 与 `log/re_spawner_hook_table_20261113.json`：对当前 DLL 哈希锁定后的 164 条 hook 表检查；故障和报告代码范围的直接 hook 重叠均为空。
+- `docs/RE/1108/analysis/launch_path_result.json`：历史异常栈及当前 EXE/DLL 身份摘要。
 - `Ares/yrpp-spawner/src/Spawner/Spawner.cpp`、`Spawner/ProtocolZero.cpp`、`Spawner/ProtocolZero.Hook.cpp`：公开源码机制；尚未证明源码提交与当前 DLL 完全同源。
 - 上述结论是静态二进制/源码与历史日志分析，没有进行真实双端复现；VM `WAW-Test-Windows` 当前为关机状态。

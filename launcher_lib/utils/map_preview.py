@@ -31,8 +31,16 @@ def _renderer_executable(renderer_dir):
 
 def render_map_thumbnail(map_data, map_ext, section_name, preview_size,
                          mix_dir, renderer_url):
+    """Read the shared disk cache before rendering a map preview."""
+    from .map_cache import cached_preview
+    return cached_preview(map_data, map_ext, section_name, preview_size,
+                          mix_dir, renderer_url, _render_map_thumbnail)
+
+
+def _render_map_thumbnail(map_data, map_ext, section_name, preview_size,
+                          mix_dir, renderer_url):
     """Render a map-sized PNG thumbnail with CNCMaps.Renderer."""
-    renderer_dir = os.path.abspath(os.path.join('.temp', 'renderer'))
+    renderer_dir = os.path.abspath(os.path.join(mix_dir, '.temp', 'renderer'))
     os.makedirs(renderer_dir, exist_ok=True)
     exe = _renderer_executable(renderer_dir)
     if exe is None:
@@ -68,7 +76,10 @@ def render_map_thumbnail(map_data, map_ext, section_name, preview_size,
         if result.returncode != 0 or not os.path.isfile(output):
             raise RuntimeError(result.stderr.decode(errors='ignore').strip() or
                                f'renderer exited with {result.returncode}')
-        return QImage(output), parse_map_data(map_data)
+        image = QImage(output)
+        if image.isNull():
+            raise ValueError('renderer produced an invalid PNG')
+        return image, parse_map_data(map_data)
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 

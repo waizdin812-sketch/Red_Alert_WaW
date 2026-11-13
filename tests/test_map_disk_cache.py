@@ -1,0 +1,113 @@
+import os
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+
+from concurrent.futures import ThreadPoolExecutor
+import sqlite3
+import threading
+
+from PyQt5.QtGui import QImage, QColor
+
+from launcher_lib.utils import map_cache
+from launcher_lib.utils import map_preview
+
+DATA = b'[Preview]\nSize=0,0,20,10\n[Map]\nSize=0,0,20,20\n'
+
+
+def test_lossless_roundtrip_and_invalidation(tmp_path):
+    calls = []
+    def render(*args):
+        calls.append(args)
+        image = QImage(40, 20, QImage.Format_RGBA8888)
+        image.fill(QColor(13, 57, 91, 190))
+        return image, map_preview.parse_map_data(args[0])
+    def load(data=DATA):
+        return map_cache.cached_preview(data, '.yrm', 'map-a', (20, 10),
+                                        str(tmp_path), '', render)
+    first, info = load()
+    second, again = load()
+    assert len(calls) == 1
+    assert second.size() == first.size()
+    assert second.pixelColor(10, 10) == first.pixelColor(10, 10)
+    assert info == again
+    load(DATA + b';changed')
+    assert len(calls) == 2
+    (tmp_path / 'terrain.mix').write_bytes(b'updated terrain')
+    load(DATA + b';changed')
+    assert len(calls) == 3
+    with sqlite3.connect(tmp_path / '.temp/maps/previews.sqlite3') as db:
+        assert db.execute('SELECT count(*) FROM previews').fetchone()[0] == 1
+        db.execute('UPDATE previews SET image=?', (b'corrupt',))
+    load(DATA + b';changed')
+    assert len(calls) == 4
+
+
+def test_concurrent_requests_render_once(tmp_path):
+    calls = []
+    def render(*args):
+        calls.append(1)
+        image = QImage(40, 20, QImage.Format_RGB32)
+        image.fill(QColor('green'))
+        return image, {}
+    def load(_):
+        return map_cache.cached_preview(DATA, '.yrm', 'map-a', (20, 10),
+                                        str(tmp_path), '', render)[0]
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        results = list(executor.map(load, range(4)))
+    assert len(calls) == 1
+    assert all(not image.isNull() for image in results)
+
+
+def test_warmer_is_shared_and_can_restart(monkeypatch, tmp_path):
+    started = threading.Event()
+    release = threading.Event()
+    def warm(*args):
+        started.set()
+        assert release.wait(5)
+    monkeypatch.setattr(map_cache, 'warm_previews', warm)
+    first = map_cache.start_map_cache(tmp_path, [{'section': 'a'}])
+    try:
+        assert started.wait(5)
+        assert map_cache.start_map_cache(tmp_path, [{'section': 'a'}]) is first
+    finally:
+        release.set()
+        first.join(5)
+    second = map_cache.start_map_cache(tmp_path, [{'section': 'a'}])
+    second.join(5)
+    assert second is not first
+
+
+def test_failed_render_is_not_cached(monkeypatch, tmp_path):
+    def fail(*args):
+        raise RuntimeError('renderer failed')
+    import pytest
+    with pytest.raises(RuntimeError):
+        map_cache.cached_preview(DATA, '.yrm', 'a', (20, 10), str(tmp_path), '', fail)
+    with sqlite3.connect(tmp_path / '.temp/maps/previews.sqlite3') as db:
+        assert db.execute('SELECT count(*) FROM previews').fetchone()[0] == 0
+
+
+def test_local_map_warming_without_archives(monkeypatch, tmp_path):
+    (tmp_path / 'custom.yrm').write_bytes(DATA)
+    calls = []
+    monkeypatch.setattr(map_preview, 'render_map_thumbnail',
+                        lambda *args: calls.append(args))
+    stats = map_cache.warm_previews(str(tmp_path), ['missing', 'custom', 'custom'])
+    assert stats == {'total': 2, 'ready': 1, 'failed': ['missing']}
+    assert len(calls) == 1
+    assert calls[0][2] == 'custom'
+    assert calls[0][3] == (20, 10)
+
+
+def test_cache_write_failure_still_returns_preview(monkeypatch, tmp_path):
+    from contextlib import contextmanager
+    @contextmanager
+    def unavailable(root):
+        raise sqlite3.OperationalError('read only')
+        yield
+    monkeypatch.setattr(map_cache, '_connect', unavailable)
+    image = QImage(40, 20, QImage.Format_RGB32)
+    image.fill(QColor('blue'))
+    result, _ = map_cache.cached_preview(
+        DATA, '.yrm', 'a', (20, 10), str(tmp_path), '',
+        lambda *args: (image, {}))
+    assert result.pixelColor(0, 0) == QColor('blue')

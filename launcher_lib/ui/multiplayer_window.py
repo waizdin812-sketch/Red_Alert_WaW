@@ -79,25 +79,26 @@ from launcher_lib.core.config import (
 from launcher_lib.utils.map_preview import (get_map_preview_with_positions, draw_waypoints_on_full_map,
     MapPreviewWidget, parse_map_data, render_map_thumbnail)
 from launcher_lib.utils.local_maps import discover_local_yrm_maps, read_local_map
+from launcher_lib.utils.map_cache import start_map_cache
 
 _MAP_PREVIEW_EXECUTOR = ThreadPoolExecutor(
     max_workers=1, thread_name_prefix='WAWMapPreview')
 
 
-def _load_map_preview_from_mix(section_name):
+def _load_map_preview_from_mix(section_name, root=None):
     """Load map archives and decode one preview in an isolated worker context."""
     from launcher_lib.utils.basereader import MixReader
+    root = os.path.abspath(root or os.getcwd())
 
     readers = []
     for mix_path in ('expandmd96.mix', 'expandmd94.mix'):
+        mix_path = os.path.join(root, mix_path)
         if not os.path.exists(mix_path):
             continue
         with open(mix_path, 'rb') as stream:
             readers.append(MixReader(stream.read()))
-    if not readers:
-        return None
     mix_maps = _CompositeMixReader(readers)
-    local_entry = next((entry for entry in discover_local_yrm_maps(os.getcwd())
+    local_entry = next((entry for entry in discover_local_yrm_maps(root)
                         if entry.get('section') == section_name), None)
     if local_entry:
         map_data = (read_local_map(local_entry), '.yrm')
@@ -110,7 +111,7 @@ def _load_map_preview_from_mix(section_name):
     if info.get('preview_size'):
         try:
             image, info = render_map_thumbnail(data, ext, section_name,
-                info['preview_size'], os.getcwd(),
+                info['preview_size'], root,
                 'https://gitee.com/ccworld/maprander/releases/download/cc/CNCMaps.Renderer.zip')
             return image, info
         except Exception:
@@ -1704,6 +1705,7 @@ class MultiPlayerWindow(QWidget):
         return self._attach_room_page(page, started_at)
 
     def _attach_room_page(self, page, started_at):
+        start_map_cache(self.realpath, self.map_list)
         page.setProperty('responsivePageManaged', True)
         self._stacked.addWidget(page)
         self._room_page = page
@@ -4355,7 +4357,7 @@ class MultiPlayerWindow(QWidget):
             if section_name not in self._pending_preview_sections:
                 self._pending_preview_sections.add(section_name)
                 future = _MAP_PREVIEW_EXECUTOR.submit(
-                    _load_map_preview_from_mix, section_name)
+                    _load_map_preview_from_mix, section_name, self.realpath)
                 future.add_done_callback(
                     lambda completed, name=section_name:
                     self._map_preview_notifier.completed.emit(name, completed))
@@ -7931,6 +7933,7 @@ class MultiPlayerWindow(QWidget):
     def showEvent(self, event):
         """窗口显示时，若已关闭过则重置到大厅初始状态"""
         super().showEvent(event)
+        start_map_cache(self.realpath, self.map_list)
         # 如果网络资源已被清理（关闭后重新打开），重新初始化
         if self._game_lobby_discovery is None:
             logging.info('[MultiPlayerWindow] 窗口重新打开，重置到大厅初始状态')

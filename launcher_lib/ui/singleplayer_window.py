@@ -37,6 +37,7 @@ import subprocess
 from launcher_lib.utils.map_preview import (get_map_preview_with_positions, decode_format5,
     draw_waypoints_on_full_map, parse_map_data, render_map_thumbnail, MapPreviewWidget)
 from launcher_lib.utils.local_maps import discover_local_yrm_maps, read_local_map
+from launcher_lib.utils.map_cache import start_map_cache
 from launcher_lib.utils.mix_resources import (
     create_qt_sound_pools,
     load_mix_wav_bytes,
@@ -974,7 +975,8 @@ class SinglePlayerWindow(QWidget):
 
         self._preview_pending = set()
         self._preview_data_lock = threading.Lock()
-        context = SimpleNamespace(realpath=self.realpath, _mix_maps=None)
+        context = SimpleNamespace(realpath=self.realpath, _mix_maps=None,
+                                  map_list=self.map_list)
         for name in ('_get_mix_maps', '_read_map_data', '_render_full_map', '_render_terrain_map'):
             setattr(context, name, MethodType(getattr(type(self), name), context))
         context._get_tile_color = self._get_tile_color
@@ -1434,6 +1436,7 @@ class SinglePlayerWindow(QWidget):
     def showEvent(self, event):
         self._debug_log(f'showEvent 进入，size={self.size().width()}x{self.size().height()}，geometry={self.geometry().getRect()}')
         super().showEvent(event)
+        start_map_cache(self.realpath, self.map_list, self._get_maprender_url())
         if hasattr(self, '_build_timer') and not self._content_ready:
             QTimer.singleShot(50, self._start_content_build)
         sounds = getattr(self, '_sound_build_timer', None)

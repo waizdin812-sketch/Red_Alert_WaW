@@ -4,6 +4,12 @@
 
 本次是在用户恢复长期目标后继续分析。整体任务仍为进行中；本报告只完成其中的弹药与移动入口证据推进，未生成游戏功能补丁。其他功能（盖特、护盾、飞行反隐、多武器、捡枪及更多扩展）的完整审计仍待继续。
 
+## 2026-11-13 工具链恢复与装弹路径增量
+
+此前“REA/Ghidra 未配置”的记录已过时。本轮实际通过 `rea-clean/scripts/rea.mjs`（REA-Clean 6.5.0）与 Ghidra 12.1.4、Java 21 对当前样本完成三次只读函数分析；环境变量在进程级设置，没有改动 REA 客户端注册。Ghidra/JDK 的实际路径和 provider 检查记录见本轮交接文档。当前会话 MCP 仍指向 `rea-agents@6.7.0`，Ghidra provider 未配置；CLI 6.5.0 与 MCP 6.7.0 不可混用 Evidence/cache。首次 CLI 分析耗时约数分钟，完整 PE 自动分析会扫到扩展区数据并产生错误流告警，必须检查函数范围、原始字节和 limitations。
+
+REA Evidence：`ev_1d67e6d614e1c4f86711bf4fcdd969b334d985898d5b3436970021a64ffc945d` (`0x5200B0`)，`ev_67ec944f6497e98b9594408e1dd577d29f0e036e775f1833683f1fc7ad81f960` (`0x51BD52`)，`ev_d50ceeaa1148f6fd7898f9c434738e81afdd593e30559c30ff0d9327d4a0ff2c` (`0xC2ABB0`)；详细结果与边界见 [`gamemd_infantry_fire_reload_chain_20261111.md`](gamemd_infantry_fire_reload_chain_20261111.md)。主要新增结论：`0x51BD4C` 被当前 EXE 内扩展节长跳转覆盖至 `0xC2ABB0`；扩展配置对象 `+0x179B` 由配置键 `WholeBib` 决定，选择回到原更新片段或执行扩展副本。`0x5200B0` 在原更新片段中先于射击更新运行并处理一个计时/空弹回填状态，但不能因此称为通用 Reload。当前 PE 扩展内容不能外推为官方未修改原版行为。
+
 ## 样本与证据层级
 
 - 当前仓库根目录 `gamemd.exe`：5,570,560 字节；SHA-256 `0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba`；ImageBase `0x400000`。本轮结束前再次复核该哈希，EXE 未改写。
