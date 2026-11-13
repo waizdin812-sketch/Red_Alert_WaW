@@ -1,5 +1,6 @@
 """CPU-only character media decoding, with a bounded resident frame set."""
 import math
+import random
 from pathlib import Path
 
 
@@ -15,6 +16,17 @@ def media_fps(path):
 
 def animation_frame(elapsed_ms, fps, count):
     return int(max(0, elapsed_ms) * fps / 1000) % count
+
+
+def weighted_animation_key(entries, rng=None):
+    """Choose one eligible animation key using its positive weight."""
+    rng = rng or random
+    eligible = [(key, max(0.0, float(info.get('weight', 1))))
+                for key, info in entries.items() if info.get('_eligible', True)]
+    if not eligible:
+        return None
+    return rng.choices([key for key, _ in eligible],
+                       weights=[weight for _, weight in eligible], k=1)[0]
 
 
 def load_rgba_frames(path, budget_bytes=96 * 1024 * 1024):

@@ -35,3 +35,14 @@ def test_mismatched_videos_rejected(tmp_path):
         load_rgba_frames(tmp_path)
 
 
+
+
+def test_weighted_animation_key_uses_only_eligible_entries():
+    from launcher_lib.core.kbn_media import weighted_animation_key
+    class R:
+        @staticmethod
+        def choices(keys, weights, k):
+            assert keys == ['a', 'c']
+            assert weights == [2.0, 1.0]
+            return ['c']
+    assert weighted_animation_key({'a': {'weight': 2}, 'b': {'weight': 99, '_eligible': False}, 'c': {'weight': 1}}, R()) == 'c'

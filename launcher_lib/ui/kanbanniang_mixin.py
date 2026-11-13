@@ -23,7 +23,7 @@ from launcher_lib.ui.dialog import BubbleWidget
 from launcher_lib.ui.kanbanniang_style import HeroCard
 from launcher_lib.core.helpers import get_shp_image
 from launcher_lib.core.kbn_media import (load_rgba_frames as get_rgba_frame, media_fps,
-                                         animation_frame)
+                                         animation_frame, weighted_animation_key)
 from launcher_lib.core.config import KBN_TIPS_INTERVAL_MS
 from launcher_lib.core.background_assets import BackgroundAssets
 from launcher_lib.styles.style import (
@@ -144,6 +144,18 @@ class KanbanniangMixin:
             BackgroundAssets(self, lambda: _decode_kbn_animation(path, avatar_loader),
                              finished, name='WAWCharacterDecode')
 
+    @staticmethod
+    def _restrict_kbn_json(data):
+        """Keep only Tanya's default animation until more styles are released."""
+        if not isinstance(data, dict):
+            return data
+        hero = data.get('heros', {}).get('tany', {})
+        key = 'AgAABTUe7oR5ZJUQ7WRMdJYF6pDkc3BO'
+        entry = hero.get(key)
+        if entry is None and hero:
+            key, entry = next(iter(hero.items()))
+        return {'heros': {'tany': {key: entry}}} if entry is not None else {'heros': {}}
+
 
     def _start_kbn_playback(self):
         self._kbn_clock = QtCore.QElapsedTimer()
@@ -152,6 +164,40 @@ class KanbanniangMixin:
         # Poll at <=30 FPS; elapsed time skips overdue frames instead of slowing down.
         self.kbn_timer.setTimerType(Qt.PreciseTimer)
         self.kbn_timer.start(max(34, int(1000 / fps)))
+
+    def _select_idle_animation(self):
+        """Pick the next unlocked animation with no explicit trigger by weight."""
+        kbn_type, _, hero = self.kbn_selected
+        entries = self.kbn_json.get(kbn_type, {}).get(hero, {}) if self.kbn_json else {}
+        candidates = {}
+        for key, info in entries.items():
+            if not self._is_animation_unlocked(kbn_type, hero, key, info):
+                continue
+            trigger = info.get('trigger')
+            if trigger not in (None, '', 'idle'):
+                continue
+            candidates[key] = dict(info, _eligible=True)
+        return weighted_animation_key(candidates)
+
+    def _play_selected_animation(self, selection):
+        """Load a selected animation and restart playback when it is ready."""
+        self.kbn_timer.stop()
+        self._request_kbn_animation(selection)
+
+    def _on_kbn_animation_finished(self):
+        key = self._select_idle_animation()
+        if key and key != self.kbn_selected[1]:
+            self._play_selected_animation((self.kbn_selected[0], key, self.kbn_selected[2]))
+
+    def _trigger_kbn_animation(self, zone):
+        """Play an unlocked animation whose JSON trigger matches a click zone."""
+        kbn_type, _, hero = self.kbn_selected
+        entries = self.kbn_json.get(kbn_type, {}).get(hero, {}) if self.kbn_json else {}
+        for key, info in entries.items():
+            if info.get('trigger') == zone and self._is_animation_unlocked(kbn_type, hero, key, info):
+                self._play_selected_animation((kbn_type, key, hero))
+                return True
+        return False
 
     def _kanbanniang_mouse_move(self, event):
         self.kanbanniang_function(event)
@@ -187,10 +233,15 @@ class KanbanniangMixin:
         if total <= 0 or not cache:
             return
 
-        # 切换索引
+        # Select frames from media time, then advance to a weighted idle animation.
         clock = getattr(self, '_kbn_clock', None)
         if clock is not None and clock.isValid():
-            self.current_kbn_index = animation_frame(clock.elapsed(), self._kbn_fps, total)
+            elapsed = clock.elapsed()
+            duration = total * 1000 / max(0.01, self._kbn_fps)
+            if elapsed >= duration:
+                self._on_kbn_animation_finished()
+                return
+            self.current_kbn_index = min(total - 1, animation_frame(elapsed, self._kbn_fps, total))
         else:
             self.current_kbn_index = (self.current_kbn_index + 1) % total
         previous = getattr(self, '_kbn_last_pixmap_index', 0)
@@ -254,6 +305,10 @@ class KanbanniangMixin:
             self.mouse_start_x = x
             self.mouse_start_y = y
         elif M == 1: # 鼠标左键
+            height = max(1, self.kbn_height)
+            zone = ('click_top' if y < height / 3 else
+                    ('click_bottom' if y > height * 2 / 3 else 'click_center'))
+            self._trigger_kbn_animation(zone)
             log_info('[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_start_position: 鼠标左键点击，显示气泡')
             # 选择一个气泡并显示
             self._show_bubble()
