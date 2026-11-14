@@ -4508,8 +4508,6 @@ class SinglePlayerWindow(QWidget):
             # indices below separate from the actual house numbers so the
             # alliance sections line up with HouseCountries/HouseColors.
             house_offset = 1 if is_spectator else 0
-            first_ai_house = 1 + house_offset
-            last_ai_house = first_ai_house + ai_count - 1
             ai_indices = list(ai_house_numbers)
 
             player_team = player.get('team', '')
@@ -4622,7 +4620,7 @@ class SinglePlayerWindow(QWidget):
             # Multi1 是玩家；遗漏该节会导致玩家能攻击盟友，而盟友不会把玩家
             # 视为友军，联盟关系变成单向的。
             eng = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
-            for idx in range(first_ai_house, last_ai_house + 1):
+            for idx in sorted(house_to_allies):
                 allies = house_to_allies.get(idx, [])
                 if not allies:
                     continue
