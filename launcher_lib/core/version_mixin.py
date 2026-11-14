@@ -1087,7 +1087,13 @@ class VersionMixin:
 
         # 导入自定义分辨率
         logging.info('初始化分辨率')
-        self.fixed_resolusion = list(self.paths.fixed_resolutions)
+        default_width, default_height = self._available_game_resolution()
+        self.fixed_resolusion = list(dict.fromkeys([
+            f'{default_width}x{default_height}', '1920x1080', '自定义分辨率']))
+        combo = self.ui.comboBox
+        signals_blocked = combo.blockSignals(True)
+        combo.clear()
+        combo.addItems(self.fixed_resolusion)
         data = self.read_file(self.inifile_path)
         rw, rh, rwi, rhi, data = self.get_screen_wh(data)
         self.screen_x = rw
@@ -1098,6 +1104,7 @@ class VersionMixin:
             self.ui.comboBox.addItem(reso)
         reso_index = self.fixed_resolusion.index(reso)
         self.ui.comboBox.setCurrentIndex(reso_index)
+        combo.blockSignals(signals_blocked)
         self.ui.comboBox.currentIndexChanged.connect(
             self.resolusion_indexChange)
         
