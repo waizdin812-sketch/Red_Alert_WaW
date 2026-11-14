@@ -54,6 +54,7 @@ def main():
     remover = None
     sources = sorted((ROOT / 'image/kbn').glob('*/*_rgb.mp4'),
                      key=lambda p: (p.parent.name != 'tany', p.stem != 'idle_breath_rgb', str(p)))
+    sources = [source for source in sources if source.parent.name != 'yuripr']
     state['total'] = len(sources)
     for index, rgb in enumerate(sources, 1):
         key = rgb.name[:-8]

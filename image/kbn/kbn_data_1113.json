@@ -91,7 +91,7 @@
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/idle_breath_rgb.mp4",
         "rgb_sha256": "726de75cf33be2cdd323c3b2de62b97daa0f427bb8664da72ff11880ac44fd66",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/idle_breath_mask.mp4",
-        "mask_sha256": "a99b06222e8595c41b944978a9ec30eae0453ead7755be18c1747472b9812a3b"
+        "mask_sha256": "c0c28b2715ef95be27729fcae8e43c61338809a75bfe9527a00b08dd09b09225"
       },
       "aim": {
         "display_name": "瞄准",

@@ -68,15 +68,15 @@ def main():
             time.sleep(10)
             continue
         for name, metadata in state.get('completed', {}).items():
-            if name in done:
+            if name.startswith('yuripr/') or name in done:
                 continue
             try:
                 if compose(name, metadata):
                     done.add(name)
-                    print(f'{len(done)}/24 COMPOSED {name}', flush=True)
+                    print(f'{len(done)}/16 COMPOSED {name}', flush=True)
             except Exception as error:
                 print(f'COMPOSE FAILED {name}: {error}', flush=True)
-        if state.get('status') == 'complete' and len(done) >= len(state.get('completed', {})):
+        if state.get('status') == 'complete' and len(done) >= sum(not name.startswith('yuripr/') for name in state.get('completed', {})):
             summary = {'total': len(done), 'outputs': sorted(done)}
             (OUTPUT / 'summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
             print('ALL TRANSPARENT VIDEOS COMPLETE', flush=True)
