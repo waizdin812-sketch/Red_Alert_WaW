@@ -37,7 +37,7 @@ def test_frozen_reads_external_flag_and_decodes_background(monkeypatch, tmp_path
     backdrop.close()
 
 
-def test_spec_includes_flags(tmp_path):
+def test_spec_does_not_bundle_or_copy_external_artwork(tmp_path):
     root = Path(__file__).resolve().parents[1]
     # Execute the spec with stubbed build operations, checking the actual data
     # mapping rather than a substring that could be present only in comments.
@@ -53,6 +53,4 @@ def test_spec_includes_flags(tmp_path):
                  'WAWlauncher.spec', 'exec'), namespace)
     assert not any('startup_intro' in source or source == str(root / 'image/flag')
                    for source, destination in captured['datas'])
-    assert (tmp_path / 'dist/image/flag').is_dir()
-    assert (tmp_path / 'dist/image/startup_intro.mp4').is_file()
-    assert (tmp_path / 'dist/image/startup_intro.png').is_file()
+    assert not (tmp_path / 'dist/image').exists()

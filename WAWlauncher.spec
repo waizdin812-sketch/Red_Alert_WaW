@@ -1,6 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
 import struct
-import shutil
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_data_files
 
@@ -69,10 +68,5 @@ coll = COLLECT(
     name='StartGame',
 )
 
-# User-visible artwork belongs beside the EXE, outside PyInstaller's _internal.
-if coll is not None:
-    artwork = Path(coll.name) / 'image'
-    artwork.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(Path(SPECPATH) / 'image/flag', artwork / 'flag', dirs_exist_ok=True)
-    for filename in ('startup_intro.mp4', 'startup_intro.png'):
-        shutil.copy2(Path(SPECPATH) / 'image' / filename, artwork / filename)
+# Artwork is supplied by the game installation in image/ beside StartGame.exe.
+# Runtime paths are resolved by launcher_lib.utils.bundled_assets.
