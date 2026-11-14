@@ -1,5 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 import struct
+import shutil
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_data_files
 
@@ -20,9 +21,6 @@ a = Analysis(
     binaries=[(str(native_benchmark), 'launcher_lib/native/bin'),
               (str(re_capture_gate), 'launcher_lib/native/bin')],
     datas=[
-        (str(Path(SPECPATH) / 'image' / 'flag'), 'image/flag'),
-        (str(Path(SPECPATH) / 'image' / 'startup_intro.mp4'), 'image'),
-        (str(Path(SPECPATH) / 'image' / 'startup_intro.png'), 'image'),
         (str(Path(SPECPATH) / 'src' / 'startup_credits.txt'), 'src'),
         (str(Path(SPECPATH) / 'tools' / 're_flight_probe.js'), 'tools'),
         (str(Path(SPECPATH) / 'tools' / 're_production_probe.js'), 'tools'),
@@ -70,3 +68,11 @@ coll = COLLECT(
     upx_exclude=['WawReCaptureGate.dll'],
     name='StartGame',
 )
+
+# User-visible artwork belongs beside the EXE, outside PyInstaller's _internal.
+if coll is not None:
+    artwork = Path(coll.name) / 'image'
+    artwork.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(Path(SPECPATH) / 'image/flag', artwork / 'flag', dirs_exist_ok=True)
+    for filename in ('startup_intro.mp4', 'startup_intro.png'):
+        shutil.copy2(Path(SPECPATH) / 'image' / filename, artwork / filename)

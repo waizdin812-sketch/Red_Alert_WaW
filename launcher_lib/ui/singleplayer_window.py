@@ -6,6 +6,7 @@
 - 右下：地图预览图
 - 右下角：开始游戏按钮
 """
+from launcher_lib.utils.bundled_assets import artwork_path
 import os
 from launcher_lib.core.game_launch import protect_start, launch_syringe
 import time
@@ -3304,7 +3305,7 @@ class SinglePlayerWindow(QWidget):
             for i, name in enumerate(self.country_list):
                 try:
                     asset_name = COUNTRY_FLAG_NAMES.get(name, name)
-                    img_path = os.path.join('image', 'flag', f"{asset_name}_large.png")
+                    img_path = str(artwork_path('flag', f'{asset_name}_large.png'))
                     if os.path.exists(img_path):
                         # store image path in a role the delegate can read
                         model.setData(model.index(i, 0), img_path, Qt.UserRole + 1)

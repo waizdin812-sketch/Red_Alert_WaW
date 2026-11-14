@@ -101,7 +101,7 @@
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/aim_rgb.mp4",
         "rgb_sha256": "be684e73629b46b401f106d5b2b8b9f8f7453ca40c4993e53873b40b53a9eef5",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/aim_mask.mp4",
-        "mask_sha256": "624409f88695d8d4f2aa50ccc5a69cc76037cdfd4d0813ead069037e37468c08"
+        "mask_sha256": "783491565e70307269895cac634b6cfb11f92c9f6e09f1c1f39f07bd18a8d274"
       },
       "angry": {
         "display_name": "生气",

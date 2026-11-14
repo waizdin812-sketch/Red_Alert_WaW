@@ -3,6 +3,7 @@
 
 包含国家按钮、国家信息加载、单位展示、视频教程等功能。
 """
+from launcher_lib.utils.bundled_assets import artwork_path
 import os
 import json
 import random
@@ -211,7 +212,7 @@ class CountryMixin:
         self.ui.label_77.setStyleSheet(f"background-color: {color};")
         # 国旗
         self.ui.graphicsView_3.setStyleSheet(
-            f"border-image: url(./image/flag/{name}_large.png);")
+            f"border-image: url({artwork_path('flag', name + '_large.png').as_posix()});")
 
         # 军备
         self.ui.label_66.setText(_translate(
@@ -475,7 +476,7 @@ class CountryMixin:
         day = t.day
         total =(year + month * day + seed) % 31
         total2 = (month * year * day + seed) % 31
-        imglist = os.listdir('image/flag')
+        imglist = os.listdir(artwork_path('flag'))
         try:
             imglist.remove('共产国际_large.png')
         except Exception as e:
@@ -560,7 +561,7 @@ class CountryMixin:
 
         # 今日推荐替换
         self.ui.graphicsView.setStyleSheet(
-            f"border-image: url(./image/flag/{imglist[total]});")
+            f"border-image: url({artwork_path('flag', imglist[total]).as_posix()});")
         self.ui.label_19.setText(_translate(
             "MainWindow", f"<html><head/><body><p align=\"center\">{country_name}</p></body></html>"))
         self.ui.label_19.setStyleSheet(f"font: {18*SCALE_FACTOR}pt \"微软雅黑\";\n"
@@ -572,7 +573,7 @@ class CountryMixin:
                                                f"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:\'?0?2?0?5?0?1?0?1?0?1?0?9\'; font-size:{12*SCALE_FACTOR}pt; color:#ffaa00;\">{intro1}</span></p></body></html>"))
         # 今日挑战替换
         self.ui.graphicsView_2.setStyleSheet(
-            f"border-image: url(./image/flag/{imglist[total2]});")
+            f"border-image: url({artwork_path('flag', imglist[total2]).as_posix()});")
         self.ui.label_21.setText(_translate(
             "MainWindow", f"<html><head/><body><p align=\"center\">{country_name2}</p></body></html>"))
         self.ui.label_21.setStyleSheet(f"font: {18*SCALE_FACTOR}pt \"微软雅黑\";\n"

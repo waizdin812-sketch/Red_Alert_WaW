@@ -2,6 +2,7 @@
 import logging
 import os
 from pathlib import Path
+from launcher_lib.utils.bundled_assets import artwork_path
 
 from PyQt5.QtCore import Qt, QThread, QTimer, QEvent, QEventLoop, pyqtSignal, QPropertyAnimation, QEasingCurve
 from PyQt5.QtGui import QImage, QPixmap, QPainter, QFont, QColor
@@ -10,7 +11,7 @@ from PyQt5.QtWidgets import QDialog, QLabel, QStackedLayout, QApplication, QGrap
 
 def prepare_assets(asset_dir=None):
     """Load the bundled intro movie and artwork without requiring game files."""
-    asset_dir = Path(asset_dir) if asset_dir else Path(__file__).resolve().parents[2] / 'image'
+    asset_dir = Path(asset_dir) if asset_dir else artwork_path()
     movie_path = asset_dir / 'startup_intro.mp4'
     artwork_path = asset_dir / 'startup_intro.png'
     image = QImage(str(artwork_path))

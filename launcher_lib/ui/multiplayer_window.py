@@ -9,6 +9,7 @@
 UI 风格与启动器服务器区域保持一致（深红色背景、白色微软雅黑标题、红警风格控件）
 """
 
+from launcher_lib.utils.bundled_assets import artwork_path
 import os
 from launcher_lib.core.game_launch import protect_start, launch_syringe
 import uuid
@@ -5683,7 +5684,7 @@ class MultiPlayerWindow(QWidget):
             for i, name in enumerate(self.country_list):
                 if name not in cache:
                     asset_name = COUNTRY_FLAG_NAMES.get(name, name)
-                    path = os.path.join(self.realpath, 'image', 'flag', f'{asset_name}_large.png')
+                    path = str(artwork_path('flag', f'{asset_name}_large.png'))
                     pixmap = QPixmap(path) if os.path.isfile(path) else QPixmap()
                     icon = (QIcon(pixmap.scaled(icon_size, Qt.KeepAspectRatio,
                                                Qt.SmoothTransformation))
@@ -5702,7 +5703,7 @@ class MultiPlayerWindow(QWidget):
             return None
         try:
             asset_name = COUNTRY_FLAG_NAMES.get(country_name, country_name)
-            img_path = os.path.join('image', 'flag', f"{asset_name}_large.png")
+            img_path = str(artwork_path('flag', f'{asset_name}_large.png'))
             if os.path.exists(img_path):
                 pm = QPixmap(img_path)
                 if not pm.isNull():

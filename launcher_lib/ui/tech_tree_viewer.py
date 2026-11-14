@@ -213,14 +213,12 @@ def display_name(uid, info, csf):
 
 
 def flag_directory(game_root=None):
-    """External game assets first; bundled assets also work in frozen builds."""
-    candidates = []
-    if game_root:
-        candidates.append(Path(game_root) / 'image' / 'flag')
+    from launcher_lib.utils.bundled_assets import artwork_path
     if getattr(sys, 'frozen', False):
-        candidates.append(Path(sys.executable).resolve().parent / 'image' / 'flag')
-    candidates.append(Path(__file__).resolve().parents[2] / 'image' / 'flag')
-    return next((path for path in candidates if path.is_dir()), candidates[-1])
+        return artwork_path('flag')
+    if game_root and (Path(game_root) / 'image/flag').is_dir():
+        return Path(game_root) / 'image/flag'
+    return artwork_path('flag')
 
 
 def _buildable_prerequisite_options(options, rules, csf):
