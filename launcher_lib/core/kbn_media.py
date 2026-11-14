@@ -32,6 +32,7 @@ def weighted_animation_key(entries, rng=None):
     rng = rng or random
     eligible = [(key, max(0.0, float(info.get('weight', 1))))
                 for key, info in entries.items() if info.get('_eligible', True)]
+    eligible = [(key, weight) for key, weight in eligible if math.isfinite(weight) and weight > 0]
     if not eligible:
         return None
     return rng.choices([key for key, _ in eligible],

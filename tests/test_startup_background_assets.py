@@ -145,6 +145,91 @@ def test_broken_character_keeps_previous_animation(app, monkeypatch):
     window.close()
 
 
+@pytest.mark.parametrize('next_key', ['idle', None])
+def test_finished_character_restarts_current_clip(app, monkeypatch, next_key):
+    window = Character()
+    window.kbn_selected = ['heros', 'idle', 'tany']
+    monkeypatch.setattr(window, '_select_idle_animation', lambda: next_key)
+    window._on_kbn_animation_finished()
+    assert window.kbn_timer.isActive()
+    assert window._kbn_clock.elapsed() < 1000
+    window.close()
+
+
+def test_character_keeps_playing_during_failed_transition(app, monkeypatch):
+    window = Character()
+    monkeypatch.setattr(window, '_request_kbn_animation',
+                        lambda selection, callback: callback(False))
+    window._play_selected_animation(['heros', 'missing', 'tany'])
+    assert window.kbn_timer.isActive()
+    window.close()
+
+
+def test_finished_character_does_not_replace_pending_load(app, monkeypatch):
+    window = Character()
+    window._kbn_frames_loading = True
+    def unexpected():
+        raise AssertionError('must preserve pending animation request')
+    monkeypatch.setattr(window, '_select_idle_animation', unexpected)
+    window._on_kbn_animation_finished()
+    assert window.kbn_timer.isActive()
+    window.close()
+
+
+def test_404_returns_to_cached_highest_weight_idle(app, monkeypatch):
+    from urllib.error import HTTPError
+    window = Character()
+    window.kbn_json['heros']['tany'] = {
+        'idle': {'weight': 92.5}, 'new': {'weight': 2.5},
+        'missing': {'weight': 1}, 'happy': {'trigger': 'click_top', 'weight': 999}}
+    monkeypatch.setattr(kbn, 'get_rgba_frame',
+                        lambda path, **kw: [np.zeros((4, 6, 4), dtype=np.uint8)])
+    window._request_kbn_animation(['heros', 'idle', 'tany'])
+    wait_until(lambda: getattr(window, 'kbn_total_frames', 0) == 1)
+    window._request_kbn_animation(['heros', 'new', 'tany'])
+    wait_until(lambda: window.kbn_selected[1] == 'new')
+    def fail(*args):
+        raise HTTPError('https://example/missing', 404, 'Not Found', {}, None)
+    monkeypatch.setattr(kbn, 'ensure_clip', fail)
+    window._request_kbn_animation(['heros', 'missing', 'tany'])
+    wait_until(lambda: window.kbn_selected[1] == 'idle')
+    assert window._highest_weight_idle('heros', 'tany') == 'idle'
+    window.close()
+
+
+def test_click_animation_ignores_repeated_clicks_until_finished(app, monkeypatch):
+    window = Character()
+    window.kbn_selected = ['heros', 'idle', 'tany']
+    window.kbn_json['heros']['tany']['happy'] = {'trigger': 'click_top'}
+    calls = []
+    monkeypatch.setattr(window, '_play_selected_animation', calls.append)
+    assert window._trigger_kbn_animation('click_top')
+    for _ in range(10):
+        assert not window._trigger_kbn_animation('click_top')
+    assert len(calls) == 1
+    window.close()
+
+
+@pytest.mark.parametrize('local_y,zone', [(5, 'click_top'), (60, 'click_center'), (115, 'click_bottom')])
+def test_click_zone_uses_label_coordinates(app, monkeypatch, local_y, zone):
+    window = Character()
+    window.kbn_label.setGeometry(100, 400, 80, 120)
+    class ZoneChecked(Exception):
+        pass
+    def trigger(actual):
+        assert actual == zone
+        raise ZoneChecked()
+    monkeypatch.setattr(window, '_trigger_kbn_animation', trigger)
+    event = QtGui.QMouseEvent(QtCore.QEvent.MouseButtonPress,
+        QtCore.QPointF(20, local_y), QtCore.QPointF(120, local_y + 400),
+        QtCore.QPointF(120, local_y + 800), QtCore.Qt.LeftButton, QtCore.Qt.LeftButton, QtCore.Qt.NoModifier)
+    with pytest.raises(ZoneChecked):
+        window.kanbanniang_start_position(event)
+    # A rapid second click must be consumed before triggering again.
+    window.kanbanniang_start_position(event)
+    window.close()
+
+
 def test_closed_owner_discards_background_completion(app):
     release = threading.Event()
     completed = threading.Event()

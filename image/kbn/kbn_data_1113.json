@@ -86,8 +86,8 @@
       "idle_breath": {
         "display_name": "待机呼吸",
         "locked": false,
-        "trigger": "idle",
-        "weight": 1,
+        "trigger": null,
+        "weight": 92.5,
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/idle_breath_rgb.mp4",
         "rgb_sha256": "726de75cf33be2cdd323c3b2de62b97daa0f427bb8664da72ff11880ac44fd66",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/idle_breath_mask.mp4",
@@ -97,46 +97,46 @@
         "display_name": "瞄准",
         "locked": false,
         "trigger": null,
-        "weight": 1,
+        "weight": 1.5,
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/aim_rgb.mp4",
         "rgb_sha256": "be684e73629b46b401f106d5b2b8b9f8f7453ca40c4993e53873b40b53a9eef5",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/aim_mask.mp4",
-        "mask_sha256": "624409f88695d8d4f2aa50ccc5a69cc76037cdfd4d0813ead069037e37468c08"
+        "mask_sha256": "783491565e70307269895cac634b6cfb11f92c9f6e09f1c1f39f07bd18a8d274"
       },
       "angry": {
         "display_name": "生气",
         "locked": false,
-        "trigger": null,
+        "trigger": "click_bottom",
         "weight": 1,
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/angry_rgb.mp4",
         "rgb_sha256": "440edfe670a1c585934dc0e9a92e821b81a05f548860381cb8c5733ed505acb3",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/angry_mask.mp4",
-        "mask_sha256": "57b339e2e7a0a7cb94c2222a29a14babca9e6d2b5c445cb980f58ae30baa5ca0"
+        "mask_sha256": "f34fe3d4dd82cabc0b8d38fcac3b7ecbf39f67cea4ccea25b7b448b4560bb5bc"
       },
       "cap_adjust": {
         "display_name": "整理军帽",
         "locked": false,
         "trigger": null,
-        "weight": 1,
+        "weight": 3.5,
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/cap_adjust_rgb.mp4",
         "rgb_sha256": "30a5fb7a56ca4185638dc03d4dca05528a093df84610f72753b4bd8182e40be9",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/cap_adjust_mask.mp4",
-        "mask_sha256": "24a8dc744d962503a756c2506692b58f7d592f77526f28255f88102699778268"
+        "mask_sha256": "c5cad754ed00de3c13e56ff8caeb35f8229312d7cac17b3c85a0dec5241a3e41"
       },
       "happy": {
         "display_name": "开心",
         "locked": false,
-        "trigger": null,
+        "trigger": "click_top",
         "weight": 1,
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/happy_rgb.mp4",
         "rgb_sha256": "59e9d5199af8befb42925c79e047f7e8a344b06e5754c5c6fc73692117ab8e79",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/happy_mask.mp4",
-        "mask_sha256": "a27864933aaca9bce1311a9745df84ec44656d577a07f16ab3571c8818156be4"
+        "mask_sha256": "4bdf97c31294c12b0136fdefd48aae842d73b5e38a403e1afad1e1f7a12f4ab2"
       },
       "sad": {
         "display_name": "难过",
         "locked": false,
-        "trigger": null,
+        "trigger": "click_center",
         "weight": 1,
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/sad_rgb.mp4",
         "rgb_sha256": "9c28fa29f969694b5ed0a9bf407759396c9357c0356dee3c44ba74d6a712db46",
@@ -147,7 +147,7 @@
         "display_name": "战术观察",
         "locked": false,
         "trigger": null,
-        "weight": 1,
+        "weight": 2.5,
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/tactical_scan_rgb.mp4",
         "rgb_sha256": "0e26d802fb322619e621524a8d202f74a98327d1a16b20645a279346a84979fb",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/tactical_scan_mask.mp4",
@@ -157,7 +157,7 @@
         "display_name": "说话",
         "locked": false,
         "trigger": null,
-        "weight": 1,
+        "weight": 0,
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/talk_rgb.mp4",
         "rgb_sha256": "38686b37d2436851f156825a89178ca03f952918ce4355b167bdbe6c5b206e40",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/talk_mask.mp4",

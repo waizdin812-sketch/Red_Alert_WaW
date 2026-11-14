@@ -71,6 +71,13 @@ def test_seedance_clip_base_resolves_rgb_and_mask_suffixes(tmp_path):
 
 
 
+def test_zero_weight_animation_is_never_selected():
+    from launcher_lib.core.kbn_media import weighted_animation_key
+    assert weighted_animation_key({'talk': {'weight': 0}}) is None
+    for _ in range(100):
+        assert weighted_animation_key({'talk': {'weight': 0}, 'idle': {'weight': 1}}) == 'idle'
+
+
 def test_weighted_animation_key_uses_only_eligible_entries():
     from launcher_lib.core.kbn_media import weighted_animation_key
     class R:

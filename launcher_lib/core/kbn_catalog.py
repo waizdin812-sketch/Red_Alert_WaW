@@ -79,6 +79,18 @@ def fetch_catalog(url, local_path):
     with urllib.request.urlopen(request, timeout=30) as response:
         data = validate_catalog(json.loads(response.read().decode('utf-8')))
     path = Path(local_path)
+    # Locally edited playback preferences take precedence over downloaded defaults.
+    if path.is_file():
+        try:
+            local = validate_catalog(json.loads(path.read_text(encoding='utf-8')))
+        except (ValueError, OSError):
+            local = {}
+        for hero, animations in data['heros'].items():
+            for key, info in animations.items():
+                old = local.get('heros', {}).get(hero, {}).get(key, {})
+                for field in ('trigger', 'weight'):
+                    if field in old:
+                        info[field] = old[field]
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_suffix('.json.part')
     part.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')

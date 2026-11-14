@@ -84,7 +84,7 @@ class _KbnPlaybackVisibility(QtCore.QObject):
 class KanbanniangMixin:
     """看板娘系统相关方法的 Mixin"""
 
-    def _request_kbn_animation(self, selection, callback=None):
+    def _request_kbn_animation(self, selection, callback=None, _allow_fallback=True):
         """Decode asynchronously; a newer request supersedes an older result."""
         selection = tuple(selection)
         # Physical pixels plus resize headroom; never enlarge the source video.
@@ -116,12 +116,27 @@ class KanbanniangMixin:
             if error is not None:
                 if not getattr(self, 'kbn_total_frames', 0):
                     self._kbn_ready = False
-                log_warning('[Kanbanniang] 动画加载失败: %s' % error)
+                log_warning('[Kanbanniang] 动画加载失败 %s/%s: %s' % (hero, animation, error))
                 if callback:
                     callback(False)
+                fallback = self._highest_weight_idle(kbn_type, hero) if _allow_fallback else None
+                if fallback and fallback != animation:
+                    log_info('[Kanbanniang] 加载失败回退: %s/%s -> %s' % (hero, animation, fallback))
+                    if (getattr(self, 'kbn_total_frames', 0) and
+                            tuple(self.kbn_selected) == (kbn_type, fallback, hero)):
+                        if self.kbn_show and self.kbn_label.isVisible():
+                            self._start_kbn_playback()
+                    else:
+                        self._request_kbn_animation((kbn_type, fallback, hero), _allow_fallback=False)
                 return
-            cache.clear()  # Only the selected animation remains resident.
+            # Keep the primary idle ready for immediate error recovery.
+            primary_idle = self._highest_weight_idle(kbn_type, hero)
+            for cached_key in list(cache):
+                if cached_key != (kbn_type, primary_idle, hero):
+                    del cache[cached_key]
             cache[selection] = result
+            log_info('[Kanbanniang] 播放动画: %s/%s trigger=%s weight=%s' % (
+                hero, animation, info.get('trigger'), info.get('weight', 1)))
             frames, images, avatar, fps = result
             self.kbn_image_paths = {kbn_type: {hero: {animation: frames}}}
             self.kbn_avatar_image_paths.setdefault(kbn_type, {})[hero] = avatar
@@ -179,6 +194,14 @@ class KanbanniangMixin:
         self.kbn_timer.setTimerType(Qt.PreciseTimer)
         self.kbn_timer.start(max(34, int(1000 / fps)))
 
+    def _highest_weight_idle(self, kbn_type, hero):
+        entries = (self.kbn_json or {}).get(kbn_type, {}).get(hero, {})
+        eligible = {key: info for key, info in entries.items()
+                    if info.get('trigger') in (None, '', 'idle')
+                    and float(info.get('weight', 1)) > 0
+                    and self._is_animation_unlocked(kbn_type, hero, key, info)}
+        return max(eligible, key=lambda key: float(eligible[key].get('weight', 1)), default=None)
+
     def _select_idle_animation(self):
         """Pick the next unlocked animation with no explicit trigger by weight."""
         kbn_type, _, hero = self.kbn_selected
@@ -195,20 +218,36 @@ class KanbanniangMixin:
 
     def _play_selected_animation(self, selection):
         """Load a selected animation and restart playback when it is ready."""
-        self.kbn_timer.stop()
-        self._request_kbn_animation(selection)
+        # Keep the current clip looping while downloads/decoding run.
+        def loaded(ok):
+            if not ok:
+                self._kbn_click_animation_active = False
+            if not ok and getattr(self, 'kbn_show', False):
+                self._start_kbn_playback()
+        self._request_kbn_animation(selection, loaded)
 
     def _on_kbn_animation_finished(self):
+        if getattr(self, '_kbn_frames_loading', False):
+            self._start_kbn_playback()
+            return
+        self._kbn_click_animation_active = False
         key = self._select_idle_animation()
         if key and key != self.kbn_selected[1]:
             self._play_selected_animation((self.kbn_selected[0], key, self.kbn_selected[2]))
+        else:
+            self._start_kbn_playback()
 
     def _trigger_kbn_animation(self, zone):
         """Play an unlocked animation whose JSON trigger matches a click zone."""
+        if (getattr(self, '_kbn_frames_loading', False) or
+                getattr(self, '_kbn_click_animation_active', False)):
+            return False
         kbn_type, _, hero = self.kbn_selected
         entries = self.kbn_json.get(kbn_type, {}).get(hero, {}) if self.kbn_json else {}
         for key, info in entries.items():
             if info.get('trigger') == zone and self._is_animation_unlocked(kbn_type, hero, key, info):
+                self._kbn_click_animation_active = True
+                log_info('[Kanbanniang] 点击触发: %s/%s zone=%s' % (hero, key, zone))
                 self._play_selected_animation((kbn_type, key, hero))
                 return True
         return False
@@ -319,9 +358,19 @@ class KanbanniangMixin:
             self.mouse_start_x = x
             self.mouse_start_y = y
         elif M == 1: # 鼠标左键
-            height = max(1, self.kbn_height)
-            zone = ('click_top' if y < height / 3 else
-                    ('click_bottom' if y > height * 2 / 3 else 'click_center'))
+            click_clock = getattr(self, '_kbn_click_clock', None)
+            if (getattr(self, '_kbn_frames_loading', False) or
+                    getattr(self, '_kbn_click_animation_active', False) or
+                    (click_clock is not None and click_clock.isValid() and click_clock.elapsed() < 3000)):
+                event.accept()
+                return
+            self._kbn_click_clock = QtCore.QElapsedTimer()
+            self._kbn_click_clock.start()
+            # The handler is installed on the label: use label-local coordinates.
+            local_y = event.pos().y()
+            height = max(1, self.kbn_label.height())
+            zone = ('click_top' if local_y < height / 3 else
+                    ('click_bottom' if local_y > height * 2 / 3 else 'click_center'))
             self._trigger_kbn_animation(zone)
             log_info('[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_start_position: 鼠标左键点击，显示气泡')
             # 选择一个气泡并显示
@@ -331,12 +380,6 @@ class KanbanniangMixin:
                 log_info('[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_start_position: 隐藏右键菜单')
             # 开始倒计时
             self.timer.start()
-            # 音乐播放
-            sound_name = self.paths.sound_file(self.ui_state)
-            con = QtMultimedia.QMediaContent(QUrl.fromLocalFile(sound_name))
-            self.sound_player.setMedia(con)
-            self.sound_player.setVolume(50.0)
-            self.sound_play()
         elif M == 2: # 鼠标右键
             log_info(f'[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_start_position: 鼠标右键点击，显示菜单 - 位置({x},{y})')
             event.accept()

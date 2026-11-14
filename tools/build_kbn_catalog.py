@@ -15,6 +15,8 @@ LABELS = {'idle_breath': '待机呼吸', 'happy': '开心', 'angry': '生气',
 
 
 def build(root):
+    output = root / 'kbn_data_1113.json'
+    previous = json.loads(output.read_text(encoding='utf-8')) if output.is_file() else {}
     result = {'heros': {}}
     for hero in CHARACTERS:
         entries = {}
@@ -25,6 +27,10 @@ def build(root):
                 continue
             info = {'display_name': LABELS[key], 'locked': False,
                     'trigger': 'idle' if key == 'idle_breath' else None, 'weight': 1}
+            old = previous.get('heros', {}).get(hero, {}).get(key, {})
+            for field in ('trigger', 'weight', 'locked', 'display_name'):
+                if field in old:
+                    info[field] = old[field]
             for kind in ('rgb', 'mask'):
                 path = root / hero / f'{key}_{kind}.mp4'
                 info[f'{kind}_url'] = f'https://gitee.com/ccworld/waw_assets/releases/download/{hero}/{path.name}'

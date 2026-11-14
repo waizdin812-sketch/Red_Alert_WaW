@@ -62,6 +62,20 @@ def test_catalog_downloads_each_launch_and_preserves_valid_cache(tmp_path, monke
     assert json.loads(path.read_text(encoding='utf-8')) == data
 
 
+def test_download_preserves_local_playback_weights(tmp_path, monkeypatch):
+    data = json.loads(Path('image/kbn/kbn_data_1113.json').read_text(encoding='utf-8'))
+    path = tmp_path / 'list.json'
+    path.write_text(json.dumps(data), encoding='utf-8')
+    remote = json.loads(json.dumps(data))
+    remote['heros']['ldml']['talk']['weight'] = 1
+    remote['heros']['ldml']['happy']['trigger'] = None
+    monkeypatch.setattr(catalog.urllib.request, 'urlopen',
+                        lambda *a, **kw: io.BytesIO(json.dumps(remote).encode()))
+    result = catalog.fetch_catalog('https://example/list', path)
+    assert result['heros']['ldml']['talk']['weight'] == 0
+    assert result['heros']['ldml']['happy']['trigger'] == 'click_top'
+
+
 def test_old_user_selection_is_discarded_without_touching_other_settings(tmp_path):
     path = tmp_path / 'user_config.json'
     path.write_text(json.dumps({'kbn_hero': 'old', 'kbn_animation': 'oldhash',
