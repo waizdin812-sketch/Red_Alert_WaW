@@ -1,4 +1,4 @@
-// WAW CPU counts v5. Game state is supplied by the shared Python detector.
+// WAW CPU counts v6. Python probe duration is excluded from measured work time.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
@@ -11,7 +11,7 @@
 #include <vector>
 
 namespace {
-constexpr uint32_t Version = 5;
+constexpr uint32_t Version = 6;
 using PauseProbe = int(__cdecl*)();
 constexpr size_t Kinds = 3;
 constexpr size_t Rounds = 3;
@@ -288,21 +288,23 @@ extern "C" __declspec(dllexport) int waw_cpu_benchmark_counts(
                 if (pause()) return 5;
                 const size_t index = kind * Rounds + round;
                 const double start = now_seconds();
+                double probe_time = 0;
                 double elapsed;
                 do {
+                    const double probe_start = now_seconds();
                     if (pause()) { *result = {}; return 5; }
+                    probe_time += now_seconds() - probe_start;
                     checksum = checksum * 33 + work.batch(kind);
-                    elapsed = now_seconds() - start;
-                    // Only complete batches finished by the deadline count.
-                    // A last batch crossing the deadline is discarded, not
-                    // counted as extra work within the nominal time window.
-                    if (elapsed <= seconds) ++result->counts[index];
+                    elapsed = now_seconds() - start - probe_time;
+                    // Count the crossing batch and its full duration together.
+                    // Scoring uses throughput, avoiding short-window flooring.
+                    ++result->counts[index];
                 } while (elapsed < seconds);
                 result->elapsed[index] = elapsed;
             }
         }
         Sink = checksum;
-        result->version = 1;
+        result->version = 2;
         result->rounds = Rounds;
         result->checksum = checksum;
         result->processor = 0;

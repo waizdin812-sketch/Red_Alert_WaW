@@ -64,7 +64,7 @@ def test_native_active_game_has_distinct_deferred_result(monkeypatch):
 def test_invalid_native_results_are_rejected(monkeypatch, field, value):
     def native_run(size, seconds, pause, pointer):
         result = pointer._obj
-        result.version, result.processor, result.rounds = 1, 0, 3
+        result.version, result.processor, result.rounds = 2, 0, 3
         result.elapsed[:] = [0.151] * 9
         if field == 'elapsed':
             result.elapsed[0] = value
@@ -267,11 +267,20 @@ def test_invalid_counts_cannot_become_a_score(means):
         bench.score_from_counts(means)
 
 
+def test_score_normalizes_crossing_batches_and_rejects_one_round_outlier(monkeypatch):
+    monkeypatch.setattr(bench, 'measure_cpu0_counts', lambda *a, **kw: dict(
+        rounds_per_task=3, counts=[[5, 6, 100]] * 3, means=[37] * 3,
+        elapsed_ms=[[150, 180, 150]] * 3))
+    result = bench.measure_cpu0_details()
+    assert result['score_means'] == pytest.approx([5, 5, 5])
+    assert result['score'] == bench.score_from_counts([5, 5, 5])
+
+
 def test_raw_count_report_uses_arithmetic_mean_without_reference_score(monkeypatch):
     def run(size, seconds, pause, pointer):
         result = pointer._obj
         assert size == 168 and seconds == 0.15
-        result.version, result.rounds, result.processor = 1, 3, 0
+        result.version, result.rounds, result.processor = 2, 3, 0
         result.counts[:] = [1, 2, 9, 2, 3, 10, 4, 6, 20]
         result.elapsed[:] = [0.151] * 9
         return 0
@@ -346,9 +355,9 @@ def test_real_native_run_releases_gil_and_restores_affinity(native):
     assert psutil.Process().cpu_affinity() == process_mask
     result = results[0]
     assert result['cpu'] == 0 and result['score'] > 0
-    expected = int(6000 * (result['means'][0] / (707/3)
-                          + result['means'][1] / (14/3)
-                          + result['means'][2] / (428/3)) / 3)
+    expected = int(6000 * (result['score_means'][0] / (707/3)
+                          + result['score_means'][1] / (14/3)
+                          + result['score_means'][2] / (428/3)) / 3)
     assert abs(result['score'] - expected) <= 1
 
 

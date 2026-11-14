@@ -11,7 +11,8 @@ from launcher_lib.core.user_config import UserConfig
 
 def test_manifest_has_only_current_characters_and_checksums():
     data = catalog.validate_catalog(json.loads(Path('image/kbn/kbn_data_1113.json').read_text(encoding='utf-8')))
-    assert sum(map(len, data['heros'].values())) == 24
+    assert sum(map(len, data['heros'].values())) == 16
+    assert data['heros']['yuripr'] == {}
     for hero, entries in data['heros'].items():
         for key, info in entries.items():
             for kind in ('rgb', 'mask'):

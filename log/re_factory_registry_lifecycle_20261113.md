@@ -197,3 +197,17 @@ Factory 构造时加入全局 Factory 指针数组，SYNC 报告按该数组枚�
 新增tools/prototype_crc_mismatch_ring.py，完整重放CMP，equal分支直接续接原地址；unequal分支保存现场，调用内部ring writer记录kind7专用布局（frame/kind/reserved0/localCRC/remoteCRC/eventAddress/eventFrame），恢复后跳原64CC61。没有写游戏CRC或网络事件。Unicorn四组equal/unequal（含FFFFFFFF）对照通过，核对原分支目标、所有通用寄存器、ESP、EFLAGS及仅不等时记录；证据log/re_crc_mismatch_ring_20261113.json。
 
 重要格式边界：kind7不是Factory结构，尚未接入PE或文件解码。现有decode_factory_ring改为拒绝所有未知kind，避免把CRC解释成Object/队列数；新增kind7拒绝测试，全部六组解码测试通过。未来集成必须扩展格式分派并同步报告，不可只加hook。当前仍缺sender/type/delay、source_frame计算、首次不等锁存、前史事件与转储触发；不称已经记录首次网络分歧。
+
+### CRC 独立格式与延迟来源解码
+
+新增 `tools/decode_crc_mismatch_ring.py`：CRC记录使用独立magic `WAWCRNG\0`，32字节槽不再复用Factory字段，包含 sequence/frame/local_crc/remote_crc/event_address/event_frame/kind7/sender/event_type/delay。解码计算 `source_frame=(event_frame-delay) mod 2^32`，校验容量、槽序、序号、长度和kind；普通Factory解码器继续拒绝kind7，避免格式串读。
+
+新增 `tools/test_decode_crc_mismatch_ring.py`，覆盖CRC字段、sender/type/delay、source-frame计算、坏kind和截断拒绝，测试通过。该格式仍是设计/解码层，尚未写入PE候选；已有 `prototype_crc_mismatch_ring.py` 的机器码原型仍只填旧的8DWORD布局，必须在集成时同步扩展writer，不能把新解码器用于旧原型输出。
+
+当前静态证据确认：64C6F0比较local EDX与event CRC ESI；失配分支从64CC61开始。事件记录基址为8B4204+3*EAX，event_frame位于+3，delay位于record+0xD，sender位于+2，event type位于record起始；这些来自既有audit_sync_binary和frida probe。source frame只能是端内诊断对齐键，不是跨端对象身份。仍未产生真实网络失步，未接入候选或玩家版本。
+
+### CRC 独立环形格式已具备生成/解码往返
+
+`decode_crc_mismatch_ring.py` 新增 `encode(records, capacity, source, sequence)`，严格写入WAWCRNG v1布局：7个DWORD加4个字节组成32字节槽，支持保留尾部、槽位覆盖和序号回绕。测试新增10条输入压入4槽、非零序号、事件地址字符串和event_frame回绕，解码后确认只保留最后4条、来源哈希、source_frame计算均正确；CRC解码测试共3组通过。
+
+该数据层实现尚未接入机器码。已有 `prototype_crc_mismatch_ring.py` 仍是旧Factory writer形状的原型，不能用新解码器读取；只有后续专门的CRC writer完成后才可接入PE。这样保留格式边界，避免看似“已有记录”却字段错误。尚无真实网络失步样本，未改变生产EXE。

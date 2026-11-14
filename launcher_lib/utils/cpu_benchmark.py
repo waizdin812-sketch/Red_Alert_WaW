@@ -6,11 +6,12 @@ import os
 from pathlib import Path
 import threading
 import time
+import statistics
 from launcher_lib.utils.game_process import is_game_process_running
 from contextlib import contextmanager
 
 
-BENCHMARK_VERSION = 5
+BENCHMARK_VERSION = 6
 _PauseProbe = ctypes.CFUNCTYPE(ctypes.c_int)
 SCORE_WINDOW_SECONDS = 0.15
 # Fixed arithmetic means from docs/cpu_counts_20261024.json; do not recalibrate
@@ -84,12 +85,18 @@ def score_from_counts(means):
 
 
 def measure_cpu0_details(round_seconds=SCORE_WINDOW_SECONDS, cancel_event=None):
-    """Native 150 ms counts, per-task arithmetic means, then equal-weight score."""
+    """Median native throughput per task, normalized to a 150 ms equivalent."""
     if round_seconds != SCORE_WINDOW_SECONDS:
         raise ValueError('Scoring requires the fixed 150 ms window; use raw counts for diagnostics')
     result = measure_cpu0_counts(round_seconds, cancel_event=cancel_event)
+    # Normalize full batches by measured work time; median rejects one-off stalls.
+    normalized = [[count * round_seconds * 1000 / elapsed
+                   for count, elapsed in zip(counts, times)]
+                  for counts, times in zip(result['counts'], result['elapsed_ms'])]
+    result['normalized_counts'] = normalized
+    result['score_means'] = [statistics.median(row) for row in normalized]
     result.update(version=BENCHMARK_VERSION, rounds=result['rounds_per_task'],
-                  score=score_from_counts(result['means']),
+                  score=score_from_counts(result['score_means']),
                   spread=[(max(row)-min(row))/mean if mean else 0
                           for row, mean in zip(result['counts'], result['means'])])
     return result
@@ -101,7 +108,7 @@ def measure_cpu0_score(cancel_event=None):
 
 
 def measure_cpu0_counts(seconds=0.15, cancel_event=None):
-    """Raw complete batches within each deadline; three-round arithmetic means.
+    """Raw full batches and durations, including the deadline-crossing batch.
 
     This collection path does not use reference throughput or decide a score.
     """
@@ -138,7 +145,7 @@ def measure_cpu0_counts(seconds=0.15, cancel_event=None):
                       3: 'native allocation/runtime failure', 4: 'affinity restore failed',
                       6: 'process scan failed'}
             raise RuntimeError(f'CPU count measurement failed: {errors.get(status, status)}')
-        if (result.version != 1 or result.rounds != 3 or result.processor != 0
+        if (result.version != 2 or result.rounds != 3 or result.processor != 0
                 or any(not math.isfinite(v) or v < seconds for v in result.elapsed)):
             raise RuntimeError('CPU count measurement returned invalid results')
         counts = [list(result.counts[k*3:k*3+3]) for k in range(3)]

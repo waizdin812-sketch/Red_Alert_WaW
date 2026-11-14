@@ -9,6 +9,7 @@ import urllib.request
 
 DEFAULT_SELECTION = ['heros', 'idle_breath', 'tany']
 CHARACTERS = {'tany': '谭雅', 'ldml': '柳德米拉', 'yuripr': '尤里'}
+UNAVAILABLE_PACKAGES = frozenset({'yuripr'})
 _download_lock = threading.Lock()
 
 
@@ -19,6 +20,9 @@ def validate_catalog(data):
     if not isinstance(heroes, dict) or set(heroes) != set(CHARACTERS):
         raise ValueError('看板娘角色必须为 tany、ldml、yuripr')
     for hero, animations in heroes.items():
+        if hero in UNAVAILABLE_PACKAGES:
+            heroes[hero] = {}
+            continue
         if not isinstance(animations, dict) or 'idle_breath' not in animations:
             raise ValueError('角色缺少 idle_breath')
         for key, info in animations.items():

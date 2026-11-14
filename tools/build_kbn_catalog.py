@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from launcher_lib.core.kbn_catalog import CHARACTERS, validate_catalog
+from launcher_lib.core.kbn_catalog import CHARACTERS, UNAVAILABLE_PACKAGES, validate_catalog
 
 LABELS = {'idle_breath': '待机呼吸', 'happy': '开心', 'angry': '生气',
           'sad': '难过', 'talk': '说话', 'dual_pistols': '双枪射击',
@@ -19,6 +19,9 @@ def build(root):
     previous = json.loads(output.read_text(encoding='utf-8')) if output.is_file() else {}
     result = {'heros': {}}
     for hero in CHARACTERS:
+        if hero in UNAVAILABLE_PACKAGES:
+            result['heros'][hero] = {}
+            continue
         entries = {}
         for rgb in sorted((root / hero).glob('*_rgb.mp4'),
                           key=lambda p: (not p.name.startswith('idle_breath'), p.name)):
