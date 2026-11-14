@@ -6740,7 +6740,7 @@ class MultiPlayerWindow(QWidget):
                 lines.append('DeterministicRNG=No')
                 lines.append(f'DeterministicRNGSeed={seed}')
                 lines.append('FrameSendRate=2')
-                lines.append('Protocol=0')
+                lines.append('Protocol=2')
                 lines.append(f'GameID={shared_game_id}')
                 lines.append(f'Host={"True" if is_this_host else "False"}')
                 lines.append(f'Port={MULTIPLAYER_GAME_PORT}')
