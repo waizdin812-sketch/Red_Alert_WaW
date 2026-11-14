@@ -28,6 +28,8 @@ def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=
                 raise RuntimeError('当前目录的游戏已经运行。')
             if before_spawn is not None:
                 before_spawn()
+            from launcher_lib.core.display_mode import prepare_windowed_placement
+            prepare_windowed_placement(root)
             kwargs = dict(cwd=root, shell=True, close_fds=False)
             if env is not None:
                 kwargs['env'] = env

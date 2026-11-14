@@ -1,0 +1,59 @@
+import os
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+from types import SimpleNamespace
+import pytest
+from PyQt5 import QtWidgets, QtCore
+from launcher_lib.core.game_mixin import GameMixin
+
+
+@pytest.fixture
+def setting(tmp_path):
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    path = tmp_path / 'ra2md.ini'
+    path.write_text('ScreenWidth=800\nScreenHeight=600\n')
+    combo = QtWidgets.QComboBox()
+    combo.addItems(['800x600', '1920x1080'])
+    saved = {}
+    obj = SimpleNamespace(
+        inifile_path=str(path), screen_x=800, screen_y=600,
+        fixed_resolusion=['800x600','1920x1080'], ui=SimpleNamespace(comboBox=combo),
+        user_config=SimpleNamespace(set=lambda k,v:saved.update({k:v}), save_if_dirty=lambda:None),
+        read_file=lambda p: path.read_text().splitlines(keepends=True),
+        get_screen_wh=lambda data: (800,600,0,1,data),
+        _available_game_resolution=lambda:(2560,1520))
+    obj.resolusion_setting_window = SimpleNamespace(ui=SimpleNamespace(
+        lineEdit=QtWidgets.QLineEdit(), lineEdit_2=QtWidgets.QLineEdit(),
+        label_2=QtWidgets.QLabel()), close=lambda:None)
+    return app,obj,path,saved
+
+
+def test_auto_does_not_mark_manual(setting):
+    _,obj,path,saved=setting
+    assert GameMixin.modify_resolusion(obj,'2560x1520',False,False)
+    assert 'ScreenHeight=1520' in path.read_text()
+    assert saved == {}
+    assert obj.ui.comboBox.currentText() == '2560x1520'
+
+
+def test_manual_choice_is_preserved(setting):
+    _,obj,path,saved=setting
+    assert GameMixin.modify_resolusion(obj,'1920x1080',False)
+    assert saved['resolution_user_selected'] is True
+
+
+@pytest.mark.parametrize('width,height',[('2560','1600'),('0','600'),('abc','800'),('600','400')])
+def test_invalid_input_does_not_write(setting,width,height):
+    _,obj,path,saved=setting
+    before=path.read_text()
+    obj.resolusion_setting_window.ui.lineEdit.setText(width)
+    obj.resolusion_setting_window.ui.lineEdit_2.setText(height)
+    assert not GameMixin.modify_resolusion(obj)
+    assert path.read_text() == before
+    assert obj.resolusion_setting_window.ui.label_2.text()
+    assert saved == {}
+
+
+def test_available_area_uses_physical_pixels():
+    screen=SimpleNamespace(availableGeometry=lambda:QtCore.QRect(0,0,1700,1000),devicePixelRatio=lambda:1.5)
+    obj=SimpleNamespace(screen=lambda:screen)
+    assert GameMixin._available_game_resolution(obj) == (2550,1500)

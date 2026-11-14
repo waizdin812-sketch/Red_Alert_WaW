@@ -1105,19 +1105,10 @@ class VersionMixin:
         self.screen_path = self.paths.screen_lst  # 保留兼容引用
         self.screen_set = 1 if self.user_config.get('screen_set', False) else 0        
         if not self.screen_set:
-            data = self.read_file(self.inifile_path)
             if self.desktop_width > 1080 and self.desktop_height > 1080:
-                logging.info('检测到分辨率大于1080，自动设置全屏')  
                 self.button13(True)
-                data[rwi] = f'ScreenWidth={rw}\n'
-                data[rhi] = f'ScreenHeight={rh}\n'
-                self.modify_resolusion(reso=f'{rw}x{rh}', from_selector=False)
             else:
-                logging.info('检测到分辨率不大于1080，自动设置窗口化')
                 self.set_windowed(True)
-                data[rwi] = f'ScreenWidth={self.desktop_width}\n'
-                data[rhi] = f'ScreenHeight={self.desktop_height}\n'
-                self.modify_resolusion(reso=f'{self.desktop_width}x{self.desktop_height}', from_selector=False)
-            with open(self.inifile_path, 'w') as f:
-                for d in data:
-                    f.write(d)
+        if not self.user_config.get('resolution_user_selected', False):
+            width, height = self._available_game_resolution()
+            self.modify_resolusion(f'{width}x{height}', from_selector=False, user_initiated=False)

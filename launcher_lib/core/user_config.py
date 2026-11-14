@@ -47,6 +47,7 @@ _DEFAULTS = {
     'multiplayer_last_room_settings': {},
 
     # ---- screen.lst ----
+    'resolution_user_selected': False,     # Explicit game resolution preference
     'screen_set': False,                   # 是否已设置过全屏/窗口化（原来是文件存在性判断）
 
     # ---- dpi.lst ----

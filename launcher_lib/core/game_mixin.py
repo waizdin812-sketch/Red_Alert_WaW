@@ -1445,23 +1445,11 @@ class GameMixin:
             logging.critical(repr(e))
             logging.error('读取RA2MD.INI失败')
             return
-        if self.desktop_width > 1080 and self.desktop_height > 1080:
-            logging.info('检测到分辨率大于1080，设置默认全屏')  
-            self.button13(True)
-            data[rwi] = 'ScreenWidth=1920\n'
-            data[rhi] = 'ScreenHeight=1080\n'
-            self.modify_resolusion(reso='1920x1080', from_selector=False)
-        else:
-            logging.info('检测到分辨率小于等于1080，设置默认窗口化')
-            self.set_windowed(True)
-            data[rwi] = f'ScreenWidth={self.desktop_width}\n'
-            data[rhi] = f'ScreenHeight={self.desktop_height}\n'
-            self.modify_resolusion(reso=f'{self.desktop_width}x{self.desktop_height}', from_selector=False)
-        with open(self.inifile_path, 'w') as f:
-            for d in data:
-                f.write(d)
-        logging.info('已恢复默认')
-    
+        self.user_config.set('resolution_user_selected', False)
+        self.user_config.save_if_dirty()
+        w, h = self._available_game_resolution()
+        self.modify_resolusion(f'{w}x{h}', from_selector=False, user_initiated=False)
+
     def button58(self):
         reply = QMessageBox.question(
                 self, '温馨提示', '恢复首次安装后，您已下载的游戏文件、配置信息将会清空，游戏版本将回到首次安装时的版本，您确定要恢复吗？', QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
@@ -1625,73 +1613,64 @@ class GameMixin:
             log_error(f'[game_mixin.py] 解除占用网卡失败 - {exc}')
             QMessageBox.critical(self, '解除占用网卡失败', str(exc))
 
-    def modify_resolusion(self, reso=None, from_selector=True):
-        log_info(f'[game_mixin.py] GameMixin.modify_resolusion: 修改分辨率 reso={reso} from_selector={from_selector}')
+    def _available_game_resolution(self):
+        screen = self.screen() or QApplication.primaryScreen()
+        rect = screen.availableGeometry()
+        dpr = screen.devicePixelRatio()
+        return round(rect.width() * dpr), round(rect.height() * dpr)
+
+    def modify_resolusion(self, reso=None, from_selector=True, user_initiated=True):
         if from_selector:
-            width = self.resolusion_setting_window.ui.lineEdit.text()
-            height = self.resolusion_setting_window.ui.lineEdit_2.text()
-            if not width.isdigit() or not height.isdigit():
-                self.resolusion_setting_window.ui.label_2.setText(_translate(
-                    "Dialog", "<html><head/><body><p align=\"center\">您输入的分辨率格式不正确<br/></p></body></html>"))
-                return
-            final_res = f"{width}x{height}"
-        else:
-            final_res = reso
-            width, height = reso.split('x')
-        if final_res in self.fixed_resolusion:
-            position = self.fixed_resolusion.index(final_res)
-            self.ui.comboBox.setCurrentIndex(position)
-        else:
-            if self.fixed_resolusion[-1] == '自定义分辨率':
-                self.ui.comboBox.addItem(final_res)
-                self.ui.comboBox.setCurrentIndex(
-                    self.ui.comboBox.currentIndex()+1)
-                self.fixed_resolusion.append(final_res)
+            dialog = self.resolusion_setting_window
+            reso = f'{dialog.ui.lineEdit.text().strip()}x{dialog.ui.lineEdit_2.text().strip()}'
+        limit_w, limit_h = self._available_game_resolution()
+        match = re.fullmatch(r'([0-9]+)[xX]([0-9]+)', str(reso))
+        valid = False
+        if match:
+            width, height = map(int, match.groups())
+            valid = 640 <= width <= limit_w and 480 <= height <= limit_h
+        if not valid:
+            message = f'分辨率无效：请输入 640x480 ~ {limit_w}x{limit_h}（已扣除任务栏）'
+            if from_selector:
+                self.resolusion_setting_window.ui.label_2.setText(message)
             else:
-                self.ui.comboBox.removeItem(len(self.fixed_resolusion) - 1)
-                self.ui.comboBox.addItem(final_res)
-                self.ui.comboBox.setCurrentIndex(
-                    self.ui.comboBox.currentIndex()+1)
-                self.fixed_resolusion[-1] = final_res
-        # 启动阶段会以 from_selector=False 调用，此时分辨率对话框尚未
-        # 懒加载，不能访问 resolusion_setting_window。
-        if from_selector and self.resolusion_setting_window is not None:
-            self.resolusion_setting_window.ui.label_2.setText(_translate(
-                "Dialog", "<html><head/><body><p align=\"center\"><br/></p></body></html>"))
-            self.resolusion_setting_window.close()
+                QMessageBox.warning(self, '分辨率无效', message)
+                combo = self.ui.comboBox
+                old = combo.blockSignals(True)
+                combo.setCurrentText(f'{self.screen_x}x{self.screen_y}')
+                combo.blockSignals(old)
+            return False
+        final_res = f'{width}x{height}'
         data = self.read_file(self.inifile_path)
-        rw, rh, rwi, rhi, data = self.get_screen_wh(data)
+        _, _, rwi, rhi, data = self.get_screen_wh(data)
         data[rwi] = f'ScreenWidth={width}\n'
         data[rhi] = f'ScreenHeight={height}\n'
-        with open(self.inifile_path, 'w') as f:
-            for d in data:
-                f.write(d)
-        self.screen_x = width
-        self.screen_y = height
-        log_info(f'[game_mixin.py] GameMixin.modify_resolusion: 修改分辨率成功 - {width}x{height}')
+        with open(self.inifile_path, 'w') as stream:
+            stream.writelines(data)
+        self.screen_x, self.screen_y = width, height
+        combo = self.ui.comboBox
+        old = combo.blockSignals(True)
+        if combo.findText(final_res) < 0:
+            combo.addItem(final_res)
+        combo.setCurrentText(final_res)
+        combo.blockSignals(old)
+        if final_res not in self.fixed_resolusion:
+            self.fixed_resolusion.append(final_res)
+        if user_initiated:
+            self.user_config.set('resolution_user_selected', True)
+            self.user_config.save_if_dirty()
+        if from_selector:
+            self.resolusion_setting_window.ui.label_2.clear()
+            self.resolusion_setting_window.close()
+        return True
 
     def resolusion_indexChange(self):
-        index = self.ui.comboBox.currentIndex()
-        text = self.ui.comboBox.itemText(index)
+        text = self.ui.comboBox.currentText()
         if text == '自定义分辨率':
-            log_info(
-                '[game_mixin.py] GameMixin.resolusion_indexChange: '
-                '用户点击自定义分辨率，准备加载 resolusion_setting_window',
-                force=True,
-            )
             self._ensure_resolution_setting_window().show()
         else:
-            rw, rh = text.split('x')
-            data = self.read_file(self.inifile_path)
-            _, _, rwi, rhi, data = self.get_screen_wh(data) 
-            data[rwi] = f'ScreenWidth={rw}\n'
-            data[rhi] = f'ScreenHeight={rh}\n'
-            with open(self.inifile_path, 'w') as f:
-                for d in data:
-                    f.write(d)
-            self.screen_x = rw
-            self.screen_y = rh
-    
+            self.modify_resolusion(text, from_selector=False)
+
     def click_key_indexChange(self):
         index = self.ui.comboBox_4.currentIndex()
         text = self.ui.comboBox_4.itemText(index)
