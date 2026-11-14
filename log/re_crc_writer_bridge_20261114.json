@@ -1,0 +1,44 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "cases": [
+    {
+      "event_index": 5,
+      "passed": true,
+      "row": {
+        "sequence": 1,
+        "frame": 2882400001,
+        "local_crc": 286331153,
+        "remote_crc": 572662306,
+        "event_address": "0x2000800f",
+        "event_frame": 4294967285,
+        "sender": 4,
+        "event_type": 7,
+        "delay": 19,
+        "source_frame": 4294967266,
+        "slot": 0
+      }
+    },
+    {
+      "event_index": 37,
+      "passed": true,
+      "row": {
+        "sequence": 1,
+        "frame": 2882400001,
+        "local_crc": 4294967295,
+        "remote_crc": 0,
+        "event_address": "0x2000806f",
+        "event_frame": 21,
+        "sender": 4,
+        "event_type": 7,
+        "delay": 19,
+        "source_frame": 2,
+        "slot": 0
+      }
+    }
+  ],
+  "limitations": [
+    "Synthetic bridge and generic writer; no PE or network integration.",
+    "Packed sender/type/delay is local schema and must be unpacked by decoder.",
+    "No first-mismatch latch, event history, dump trigger or cross-client alignment."
+  ]
+}

@@ -16,14 +16,15 @@ def decode(data):
     if hoff != 64 or roff != 64 + 12 or total != len(data) or total != roff + capacity * width:
         raise ValueError('Inconsistent CRC capture length/layout')
     nxt, sequence, retained = struct.unpack_from('<III', data, hoff)
-    if nxt >= capacity or retained > capacity or nxt != sequence & (capacity - 1):
+    if nxt >= capacity or retained > capacity or nxt != (sequence & (capacity - 1)):
         raise ValueError('Invalid CRC ring header')
     rows = []
     start = (nxt - retained) & (capacity - 1)
     for i in range(retained):
         slot = (start + i) & (capacity - 1)
-        seq, frame, local, remote, event, event_frame, kind, sender, event_type, delay, reserved = struct.unpack_from('<7I4B', data, roff + slot * width)
-        if kind != 7 or seq != (sequence - retained + 1 + i) & 0xFFFFFFFF:
+        seq, frame, kind, local, remote, event, event_frame, aux = struct.unpack_from('<8I', data, roff + slot * width)
+        sender, event_type, delay = aux & 0xff, (aux >> 8) & 0xff, (aux >> 16) & 0xff
+        if kind != 7 or seq != ((sequence - retained + 1 + i) & 0xFFFFFFFF):
             raise ValueError('Invalid CRC record')
         source_frame = (event_frame - delay) & 0xFFFFFFFF
         rows.append(dict(sequence=seq, frame=frame, local_crc=local, remote_crc=remote,
@@ -52,10 +53,11 @@ def encode(records, capacity=8, source=b'\0' * 32, sequence=None):
     for i, row in enumerate(records[-retained:]):
         seq = sequence - retained + 1 + i
         slot = (sequence - retained + i) & (capacity - 1)
-        struct.pack_into('<7I4B', out, roff + slot * 32, seq, row['frame'],
+        aux = row['sender'] | (row['event_type'] << 8) | (row['delay'] << 16)
+        struct.pack_into('<8I', out, roff + slot * 32, seq, row['frame'], 7,
             row['local_crc'], row['remote_crc'], int(row['event_address'], 0)
             if isinstance(row['event_address'], str) else row['event_address'],
-            row['event_frame'], 7, row['sender'], row['event_type'], row['delay'], 0)
+            row['event_frame'], aux)
     return bytes(out)
 
 

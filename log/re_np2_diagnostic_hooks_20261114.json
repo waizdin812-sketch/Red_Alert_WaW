@@ -1,0 +1,138 @@
+{
+  "dll_path": "CnCNet-Spawner-NP2.dll",
+  "sha256": "a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a",
+  "hook_count": 164,
+  "syhks00_raw_size": 3072,
+  "direct_hook_overlaps": {
+    "factory_diagnostic": [],
+    "sync_report_writer": []
+  },
+  "network_and_sync_hooks": [
+    {
+      "address": 5008584,
+      "size": 5,
+      "name": "Networking_RespondToEvent"
+    },
+    {
+      "address": 6600446,
+      "size": 6,
+      "name": "sub_64B660_GetEventSize"
+    },
+    {
+      "address": 6602365,
+      "size": 6,
+      "name": "sub_64BDD0_GetEventSize1"
+    },
+    {
+      "address": 6603534,
+      "size": 6,
+      "name": "sub_64BDD0_GetEventSize2"
+    },
+    {
+      "address": 7467426,
+      "size": 6,
+      "name": "TEventClass_Execute_AllDestroyed"
+    },
+    {
+      "address": 7502660,
+      "size": 6,
+      "name": "TriggerTypeClass_ComputeCRC_FixCrash"
+    },
+    {
+      "address": 7069800,
+      "size": 7,
+      "name": "TopLevelExceptionHandler"
+    },
+    {
+      "address": 4774270,
+      "size": 5,
+      "name": "NetworkCallBack_NetMessage_Sound"
+    },
+    {
+      "address": 4774187,
+      "size": 5,
+      "name": "NetworkCallBack_NetMessage_Print"
+    },
+    {
+      "address": 4774235,
+      "size": 6,
+      "name": "NetworkCallBack_NetMessage_SetColor"
+    },
+    {
+      "address": 5627296,
+      "size": 5,
+      "name": "MainLoop_AfterRender__ProtocolZero"
+    },
+    {
+      "address": 6585323,
+      "size": 9,
+      "name": "QueueAIMultiplayer__ProtocolZero1"
+    },
+    {
+      "address": 6586036,
+      "size": 8,
+      "name": "QueueAIMultiplayer__ProtocolZero2"
+    },
+    {
+      "address": 6585842,
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero3"
+    },
+    {
+      "address": 5013521,
+      "size": 8,
+      "name": "EventClassExecute__ProtocolZero"
+    },
+    {
+      "address": 6604184,
+      "size": 6,
+      "name": "ExecuteDoList__ProtocolZero"
+    },
+    {
+      "address": 6584093,
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero_SetTiming"
+    },
+    {
+      "address": 6585963,
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero_SetTiming"
+    },
+    {
+      "address": 6584011,
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero_ResponseTime"
+    },
+    {
+      "address": 6585541,
+      "size": 5,
+      "name": "QueueAIMultiplayer__ProtocolZero_ResponseTime"
+    },
+    {
+      "address": 5011988,
+      "size": 5,
+      "name": "EventClass_RespondToEvent_SaveGame"
+    },
+    {
+      "address": 6585064,
+      "size": 7,
+      "name": "QueueAIMultiplayer_SendStatistics_1"
+    },
+    {
+      "address": 6586940,
+      "size": 5,
+      "name": "QueueAIMultiplayer_SendStatistics_2"
+    },
+    {
+      "address": 6587005,
+      "size": 6,
+      "name": "QueueAIMultiplayer_SendStatistics_3"
+    },
+    {
+      "address": 6586505,
+      "size": 5,
+      "name": "QueueAIMultiplayer_SendStatistics_4"
+    }
+  ],
+  "coverage_note": "The result covers declared .syhks00 entry points only. It does not enumerate one-time patches applied by hook bodies, runtime code writes, or behavior indirectly affecting simulation state."
+}

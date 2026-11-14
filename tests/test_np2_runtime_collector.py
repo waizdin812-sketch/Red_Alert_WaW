@@ -3,7 +3,26 @@ import os
 import pytest
 import struct
 
-from tools.collect_np2_runtime import decode_state, ReadOnlyProcess, READ_ACCESS
+from tools.collect_np2_runtime import decode_state, ReadOnlyProcess, READ_ACCESS, read_spawn_ini_evidence
+
+
+def test_spawn_ini_evidence_records_protocol_and_hash(tmp_path):
+    config = tmp_path / 'spawn.ini'
+    config.write_text('[Settings]\nProtocol=0 ; legacy\n', encoding='utf-8')
+    evidence = read_spawn_ini_evidence(config)
+    assert evidence['exists'] is True
+    assert evidence['protocol'] == '0'
+    assert len(evidence['sha256']) == 64
+
+
+def test_spawn_ini_evidence_handles_missing_file(tmp_path):
+    evidence = read_spawn_ini_evidence(tmp_path / 'missing.ini')
+    assert evidence == {
+        'path': str(tmp_path / 'missing.ini'),
+        'exists': False,
+        'sha256': None,
+        'protocol': None,
+    }
 
 
 def test_layout_network_order_and_distinct_fields():

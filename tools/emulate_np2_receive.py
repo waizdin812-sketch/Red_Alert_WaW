@@ -81,7 +81,8 @@ def main():
     assert cases['ignore_source_port']['source_is_player_one']
     report=dict(scope='original x86 receive and CRC code, stubbed recvfrom, direct mode; no actual network traffic',
                 dll_sha256=hashlib.sha256((ROOT/'CnCNet-Spawner-NP2.dll').read_bytes()).hexdigest(),cases=cases)
-    (ROOT/'doc/multiplayer_receive_emulation.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+    output = ROOT/'log/multiplayer_receive_emulation.json'
+    output.write_text(json.dumps(report,indent=2),encoding='utf-8')
     print(json.dumps(report,indent=2))
 
 if __name__=='__main__':

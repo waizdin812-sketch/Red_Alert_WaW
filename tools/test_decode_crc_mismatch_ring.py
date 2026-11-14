@@ -11,7 +11,8 @@ def fixture(capacity=8, count=3, sequence=3):
     for i in range(count):
         seq = sequence - count + 1 + i
         slot = (sequence - count + i) & (capacity - 1)
-        struct.pack_into('<7I4B', data, roff + slot * 32, seq, 100+i, 1, 2, 0x8B4204, 0x1000+i, 7, 3, 28, 4, 0)
+        aux = 3 | (28 << 8) | (4 << 16)
+        struct.pack_into('<8I', data, roff + slot * 32, seq, 100+i, 7, 1, 2, 0x8B4204, 0x1000+i, aux)
     return data
 
 
@@ -34,7 +35,7 @@ class CrcDecodeTests(unittest.TestCase):
 
     def test_bad_kind_and_truncation(self):
         data = fixture()
-        struct.pack_into('<I', data, 76 + 24, 1)
+        struct.pack_into('<I', data, 76 + 8, 1)
         with self.assertRaises(ValueError): decode(data)
         with self.assertRaises(ValueError): decode(data[:-1])
 

@@ -19,6 +19,7 @@ def writer_bridge(address, ring_writer):
     code += b'\x8b\x57\x03'
     # pack sender | type<<8 | delay<<16 into EAX
     code += b'\x0f\xb6\x47\x00\xc1\xe0\x08\x0f\xb6\x4f\x02\x09\xc8\x0f\xb6\x4f\x0d\xc1\xe1\x10\x09\xc8'
+    code += b'\x8b\x1d' + struct.pack('<I', 0xA8ED84)  # frame for record
     # reverse cdecl args: aux,eventFrame,event,remote,local,kind,frame
     code += b'\x50\x52\x57\x56\x55\x6a\x07\x53'
     code += b'\xff\x15' + struct.pack('<I', 0x20000FF0)
@@ -61,12 +62,10 @@ def main():
         struct.pack_into('<8s6I32s', data, 0, b'WAWCRNG\0', 1, 8, 32, 64, 76, len(data), bytes(32))
         struct.pack_into('<III', data, 64, 1, 1, 1)
         data[76:108] = u.mem_read(records, 32)
-        print('raw_record', struct.unpack('<8I', bytes(data[76:108])))
-        print('header', struct.unpack_from('<III', data, 64), 'crc_tuple', struct.unpack_from('<7I4B', data, 76))
         decoded = decode(bytes(data))
         row = decoded['records'][0]
         assert row['frame'] == 0xABCDEF01 and row['local_crc'] == local and row['remote_crc'] == remote
-        assert row['event_address'] == hex(event) and row['event_frame'] == 0xFFFFFFF0 + event_index
+        assert row['event_address'] == hex(event) and row['event_frame'] == ((0xFFFFFFF0 + event_index) & 0xffffffff)
         assert (row['sender'], row['event_type'], row['delay']) == (4, 7, 19)
         cases.append(dict(event_index=event_index, passed=True, row=row))
     result = dict(sha256=digest, cases=cases, limitations=[

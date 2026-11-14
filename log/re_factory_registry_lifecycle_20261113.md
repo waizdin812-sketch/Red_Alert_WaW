@@ -211,3 +211,11 @@ Factory 构造时加入全局 Factory 指针数组，SYNC 报告按该数组枚�
 `decode_crc_mismatch_ring.py` 新增 `encode(records, capacity, source, sequence)`，严格写入WAWCRNG v1布局：7个DWORD加4个字节组成32字节槽，支持保留尾部、槽位覆盖和序号回绕。测试新增10条输入压入4槽、非零序号、事件地址字符串和event_frame回绕，解码后确认只保留最后4条、来源哈希、source_frame计算均正确；CRC解码测试共3组通过。
 
 该数据层实现尚未接入机器码。已有 `prototype_crc_mismatch_ring.py` 仍是旧Factory writer形状的原型，不能用新解码器读取；只有后续专门的CRC writer完成后才可接入PE。这样保留格式边界，避免看似“已有记录”却字段错误。尚无真实网络失步样本，未改变生产EXE。
+
+### CRC 机器码 writer 桥接验证
+
+新增 `tools/prototype_crc_writer.py`。它从CRC比较现场模拟取值：EAX为事件索引、EDX/ESI为本地/远端CRC，从8B4204+3*EAX读取事件帧、发送方、类型和delay，打包为一个辅助DWORD，调用现有通用EXE环形writer。实际槽布局为 sequence + frame + kind7 + local + remote + event address + event frame + packed aux，共32字节；这解释了为什么不能把7个普通DWORD直接塞进32字节槽。
+
+Unicorn两例（事件索引5/37，CRC边界值、event_frame 32位回绕）通过，解码器得到正确frame、local/remote、event地址、sender=4、type=7、delay=19和source_frame。结果 `log/re_crc_writer_bridge_20261114.json`。同时修正CRC解码器序号/掩码括号，新增encode/decode格式往返测试，CRC测试3组、Factory测试6组均通过。
+
+该桥接仍是合成代码，未接入64C6F0、PE候选、SYNC转储或真实网络；未实现首次失配锁存。生产EXE未修改。

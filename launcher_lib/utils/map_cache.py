@@ -23,6 +23,21 @@ _foreground_waiters = 0
 _worker_state = threading.local()
 _warm_lock = threading.Lock()
 _warm_threads = {}
+_file_hashes = {}
+_file_hash_lock = threading.Lock()
+
+
+def _content_digest(path):
+    stat = path.stat()
+    key = (str(path.resolve()), stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+    with _file_hash_lock:
+        if key not in _file_hashes:
+            digest = hashlib.sha256()
+            with path.open('rb') as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                    digest.update(chunk)
+            _file_hashes[key] = digest.digest()
+        return _file_hashes[key]
 
 
 @contextmanager
@@ -47,9 +62,9 @@ def _signature(root, data, preview_size):
     paths = list(Path(root).glob('*.mix'))
     paths += list((Path(root) / '.temp' / 'renderer').rglob('*.exe'))
     paths += list((Path(root) / '.temp' / 'renderer').rglob('*.dll'))
-    for path in sorted(paths):
-        stat = path.stat()
-        digest.update(f'{path.name}:{stat.st_size}:{stat.st_mtime_ns}'.encode())
+    for path in sorted(paths, key=lambda p: p.relative_to(root).as_posix().lower()):
+        digest.update(path.relative_to(root).as_posix().lower().encode())
+        digest.update(_content_digest(path))
     return digest.hexdigest()
 
 

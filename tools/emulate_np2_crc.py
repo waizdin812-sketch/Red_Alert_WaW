@@ -64,7 +64,8 @@ def main():
         uc.mem_write(address,original)
         call(0x1000C010)
     report = dict(identities=identities, scope='isolated original x86 functions; explicit runtime globals; one-byte mutations at hook sites; not a live match', cases=cases)
-    (ROOT/'doc/multiplayer_crc_emulation.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+    output = ROOT/'log/multiplayer_crc_emulation.json'
+    output.write_text(json.dumps(report,indent=2),encoding='utf-8')
     print(json.dumps(report,indent=2))
 
 if __name__ == '__main__':

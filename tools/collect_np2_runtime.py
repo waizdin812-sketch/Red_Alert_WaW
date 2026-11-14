@@ -12,6 +12,21 @@ import socket
 import time
 
 NP2_SHA256 = 'a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a'
+
+
+def read_spawn_ini_evidence(config_path):
+    """Return immutable on-disk evidence used to identify the active protocol."""
+    path = Path(config_path)
+    evidence = {'path': str(path), 'exists': False, 'sha256': None, 'protocol': None}
+    if not path.is_file():
+        return evidence
+    raw_config = path.read_bytes()
+    evidence.update(exists=True, sha256=hashlib.sha256(raw_config).hexdigest())
+    for line in raw_config.decode('utf-8', errors='ignore').splitlines():
+        if line.strip().lower().startswith('protocol='):
+            evidence['protocol'] = line.split('=', 1)[1].split(';', 1)[0].strip()
+            break
+    return evidence
 READ_ACCESS = 0x410  # PROCESS_QUERY_INFORMATION | PROCESS_VM_READ
 
 
@@ -104,6 +119,11 @@ def main():
     process = ReadOnlyProcess(candidates[0])
     try:
         process.ensure_alive()
+        runtime_process = psutil.Process(candidates[0])
+        try:
+            process_cwd = Path(runtime_process.cwd())
+        except (psutil.AccessDenied, psutil.NoSuchProcess, OSError):
+            process_cwd = None
         dll = pymem.process.module_from_name(process.handle, 'CnCNet-Spawner-NP2.dll')
         if dll is None:
             raise RuntimeError('NP2 module not found or enumeration failed')
@@ -111,9 +131,13 @@ def main():
         digest = hashlib.sha256(Path(filename).read_bytes()).hexdigest()
         if digest != NP2_SHA256:
             raise RuntimeError(f'Unsupported NP2 SHA256 {digest}; refusing fixed offsets')
+        config_evidence = (read_spawn_ini_evidence(process_cwd / 'spawn.ini')
+                           if process_cwd is not None else
+                           {'path': None, 'exists': False, 'sha256': None, 'protocol': None})
         def enrich(value):
             value.update(timestamp=datetime.now(timezone.utc).isoformat(),
                          pid=candidates[0], dll_path=filename, dll_sha256=digest,
+                         spawn_ini=config_evidence,
                          scope='Sequential read-only sample; disk DLL fingerprint; no packet capture')
             return value
         if args.watch_seconds > 0:
