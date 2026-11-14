@@ -3,7 +3,29 @@ import os
 import pytest
 import struct
 
-from tools.collect_np2_runtime import decode_state, ReadOnlyProcess, READ_ACCESS, read_spawn_ini_evidence
+from tools.collect_np2_runtime import (decode_state, ReadOnlyProcess, READ_ACCESS,
+                                       read_process_identity, read_spawn_ini_evidence)
+
+
+class FakeProcess:
+    def cmdline(self):
+        return ['Syringe.exe', 'gamemd.exe', '-SPAWN', '-LOG']
+
+    def ppid(self):
+        return 1234
+
+    def memory_maps(self):
+        return [type('Map', (), {'path': 'C:/gamemd.exe'})(),
+                type('Map', (), {'path': 'C:/gamemd.exe'})(),
+                type('Map', (), {'path': 'C:/CnCNet-Spawner-NP2.dll'})()]
+
+
+def test_process_identity_records_launch_path_and_unique_modules():
+    assert read_process_identity(FakeProcess()) == {
+        'command_line': ['Syringe.exe', 'gamemd.exe', '-SPAWN', '-LOG'],
+        'parent_pid': 1234,
+        'modules': ['C:/gamemd.exe', 'C:/CnCNet-Spawner-NP2.dll'],
+    }
 
 
 def test_spawn_ini_evidence_records_protocol_and_hash(tmp_path):

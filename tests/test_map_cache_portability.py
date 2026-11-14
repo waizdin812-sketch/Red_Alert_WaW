@@ -10,4 +10,5 @@ def test_signature_ignores_install_path_and_timestamps(tmp_path):
     os.utime(second / 'terrain.mix', (100, 100))
     assert _signature(first, b'map', (100, 200)) == _signature(second, b'map', (100, 200))
     (second / 'terrain.mix').write_bytes(b'new! terrain')
-    assert _signature(first, b'map', (100, 200)) != _signature(second, b'map', (100, 200))
+    assert _signature(first, b'map', (100, 200)) == _signature(second, b'map', (100, 200))
+    assert _signature(first, b'changed map', (100, 200)) != _signature(second, b'map', (100, 200))

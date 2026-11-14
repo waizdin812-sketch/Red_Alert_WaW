@@ -58,9 +58,8 @@ def _signature(root, data, preview_size):
     digest = hashlib.sha256(b'waw-preview-v1:scale=2:lossless:base-only')
     digest.update(data)
     digest.update(repr(preview_size).encode())
-    # Terrain, palettes, rules and renderer updates also invalidate the preview.
-    paths = list(Path(root).glob('*.mix'))
-    paths += list((Path(root) / '.temp' / 'renderer').rglob('*.exe'))
+    # MIX packaging changes must not invalidate portable map previews.
+    paths = list((Path(root) / '.temp' / 'renderer').rglob('*.exe'))
     paths += list((Path(root) / '.temp' / 'renderer').rglob('*.dll'))
     for path in sorted(paths, key=lambda p: p.relative_to(root).as_posix().lower()):
         digest.update(path.relative_to(root).as_posix().lower().encode())

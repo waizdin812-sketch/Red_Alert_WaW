@@ -10,8 +10,34 @@ import json
 from pathlib import Path
 import socket
 import time
+import psutil
 
 NP2_SHA256 = 'a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a'
+
+
+def read_process_identity(runtime_process):
+    """Capture launch-path evidence without reading or modifying game memory."""
+    try:
+        command_line = runtime_process.cmdline()
+    except (psutil.AccessDenied, psutil.NoSuchProcess, OSError):
+        command_line = None
+    try:
+        parent_pid = runtime_process.ppid()
+    except (psutil.AccessDenied, psutil.NoSuchProcess, OSError):
+        parent_pid = None
+    modules = []
+    try:
+        for module in runtime_process.memory_maps():
+            path = module.path
+            if path and path not in modules:
+                modules.append(path)
+    except (psutil.AccessDenied, psutil.NoSuchProcess, OSError):
+        modules = None
+    return {
+        'command_line': command_line,
+        'parent_pid': parent_pid,
+        'modules': modules,
+    }
 
 
 def read_spawn_ini_evidence(config_path):
@@ -91,13 +117,14 @@ class ReadOnlyProcess:
 
 
 def main():
-    import psutil
     import pymem.process
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--pid', type=int)
     ap.add_argument('--output', default='doc/np2_runtime_sample.json')
     ap.add_argument('--watch-seconds', type=float, default=0.0,
                     help='采样持续时间；大于0时每0.5秒记录一次运行时状态')
+    ap.add_argument('--identity-only', action='store_true',
+                    help='Record command line and modules without requiring NP2')
     args = ap.parse_args()
     candidates = []
     for p in psutil.process_iter(['pid', 'name', 'status']):
@@ -120,10 +147,27 @@ def main():
     try:
         process.ensure_alive()
         runtime_process = psutil.Process(candidates[0])
+        process_identity = read_process_identity(runtime_process)
         try:
             process_cwd = Path(runtime_process.cwd())
         except (psutil.AccessDenied, psutil.NoSuchProcess, OSError):
             process_cwd = None
+        if args.identity_only:
+            sample = {
+                'mode': 'identity-only',
+                'timestamp': datetime.now(timezone.utc).isoformat(),
+                'pid': candidates[0],
+                'process_identity': process_identity,
+                'cwd': str(process_cwd) if process_cwd is not None else None,
+                'spawn_ini': (read_spawn_ini_evidence(process_cwd / 'spawn.ini')
+                              if process_cwd is not None else None),
+                'scope': 'Sequential read-only launch-path sample; NP2 module not required',
+            }
+            output = Path(args.output)
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(json.dumps(sample, indent=2, ensure_ascii=False), encoding='utf-8')
+            print(json.dumps(sample, indent=2, ensure_ascii=False))
+            return
         dll = pymem.process.module_from_name(process.handle, 'CnCNet-Spawner-NP2.dll')
         if dll is None:
             raise RuntimeError('NP2 module not found or enumeration failed')
@@ -137,6 +181,7 @@ def main():
         def enrich(value):
             value.update(timestamp=datetime.now(timezone.utc).isoformat(),
                          pid=candidates[0], dll_path=filename, dll_sha256=digest,
+                         process_identity=process_identity,
                          spawn_ini=config_evidence,
                          scope='Sequential read-only sample; disk DLL fingerprint; no packet capture')
             return value
