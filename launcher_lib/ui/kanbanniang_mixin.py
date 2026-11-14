@@ -44,17 +44,28 @@ from launcher_lib.core.logger import (
 _translate = QtCore.QCoreApplication.translate
 
 
-def _decode_kbn_animation(path, avatar_loader=None):
+class _KbnFrameImages:
+    """Create only the requested QImage from the lossless frame spool."""
+    def __init__(self, frames):
+        self.frames = frames
+
+    def __len__(self):
+        return len(self.frames)
+
+    def __getitem__(self, index):
+        frame = self.frames[index]
+        height, width, _ = frame.shape
+        return QtGui.QImage(frame.data, width, height, frame.strides[0],
+                            QtGui.QImage.Format_RGBA8888).copy()
+
+
+def _decode_kbn_animation(path, avatar_loader=None, target_height=None):
     """Only CPU images/bytes cross the worker boundary; never create QPixmap here."""
-    frames = get_rgba_frame(path)
+    frames = (get_rgba_frame(path) if target_height is None else
+              get_rgba_frame(path, target_height=target_height))
     if not frames:
         raise ValueError('看板娘视频缺失或损坏: %s' % path)
-    images = []
-    for frame in frames:
-        height, width, channels = frame.shape
-        images.append(QtGui.QImage(
-            frame.data, width, height, frame.strides[0],
-            QtGui.QImage.Format_RGBA8888).copy())
+    images = _KbnFrameImages(frames)
     return frames[:1], images, avatar_loader() if avatar_loader else None, media_fps(path)
 
 
@@ -76,6 +87,8 @@ class KanbanniangMixin:
     def _request_kbn_animation(self, selection, callback=None):
         """Decode asynchronously; a newer request supersedes an older result."""
         selection = tuple(selection)
+        # Physical pixels plus resize headroom; never enlarge the source video.
+        target_height = max(720, int(self.kbn_height * self.devicePixelRatioF() * 1.25))
         generation = getattr(self, '_kbn_load_generation', 0) + 1
         self._kbn_load_generation = generation
         self._kbn_frames_loading = True
@@ -150,7 +163,8 @@ class KanbanniangMixin:
             QtCore.QTimer.singleShot(0, lambda: finished(cache[selection], None))
         else:
             BackgroundAssets(self, lambda: _decode_kbn_animation(
-                ensure_clip(self.paths.kbn_base_dir, hero, animation, info), avatar_loader),
+                ensure_clip(self.paths.kbn_base_dir, hero, animation, info), avatar_loader,
+                target_height=target_height),
                              finished, name='WAWCharacterDecode')
 
     @staticmethod

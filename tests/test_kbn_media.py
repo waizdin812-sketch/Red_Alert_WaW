@@ -28,6 +28,30 @@ def test_animation_uses_time_and_wraps_without_slow_motion():
     assert animation_frame(1500, 10, 100) == 15
 
 
+def test_display_quality_does_not_depend_on_animation_length(tmp_path):
+    base = tmp_path / 'idle_breath'
+    make_clip(tmp_path / 'idle_breath_rgb.mp4', 80)
+    make_clip(tmp_path / 'idle_breath_mask.mp4', 255)
+    frames = load_rgba_frames(base, budget_bytes=1024, target_height=180)
+    try:
+        assert len(frames) == 24
+        assert frames[0].shape == (180, 120, 4)
+        assert np.array_equal(frames[0], frames[-1])
+        assert frames.file._rolled  # Spill to disk rather than reducing detail.
+    finally:
+        frames.close()
+
+
+def test_display_decode_never_upscales_source(tmp_path):
+    make_clip(tmp_path / 'idle_breath_rgb.mp4', 80)
+    make_clip(tmp_path / 'idle_breath_mask.mp4', 255)
+    frames = load_rgba_frames(tmp_path / 'idle_breath', target_height=1200)
+    try:
+        assert frames[0].shape == (240, 160, 4)
+    finally:
+        frames.close()
+
+
 def test_mismatched_videos_rejected(tmp_path):
     make_clip(tmp_path / 'idle_breath_rgb.mp4', 80, count=24)
     make_clip(tmp_path / 'idle_breath_mask.mp4', 255, count=12)

@@ -1,6 +1,8 @@
 """CPU-only character media decoding, with a bounded resident frame set."""
 import math
 import random
+import tempfile
+import zlib
 from pathlib import Path
 
 
@@ -36,8 +38,37 @@ def weighted_animation_key(entries, rng=None):
                        weights=[weight for _, weight in eligible], k=1)[0]
 
 
-def load_rgba_frames(path, budget_bytes=96 * 1024 * 1024):
-    """Resize before caching; preserve frame count/timing and soft alpha."""
+class PackedFrames:
+    """Lossless frame spool: bounded RAM without sacrificing spatial detail."""
+    def __init__(self, memory_bytes):
+        self.file = tempfile.SpooledTemporaryFile(max_size=max(1, memory_bytes))
+        self.entries = []
+
+    def append(self, frame):
+        packed = zlib.compress(frame.tobytes(), 1)
+        self.entries.append((self.file.tell(), len(packed), frame.shape))
+        self.file.write(packed)
+
+    def __len__(self):
+        return len(self.entries)
+
+    def __getitem__(self, index):
+        import numpy as np
+        if isinstance(index, slice):
+            return [self[i] for i in range(*index.indices(len(self)))]
+        offset, length, shape = self.entries[index]
+        self.file.seek(offset)
+        return np.frombuffer(zlib.decompress(self.file.read(length)), dtype=np.uint8).reshape(shape)
+
+    def close(self):
+        self.file.close()
+
+    def __del__(self):
+        self.close()
+
+
+def load_rgba_frames(path, budget_bytes=96 * 1024 * 1024, target_height=None):
+    """Use display pixels when supplied; spool losslessly within bounded RAM."""
     import cv2
     import numpy as np
     rgb_path, mask_path = _video_paths(path)
@@ -55,9 +86,11 @@ def load_rgba_frames(path, budget_bytes=96 * 1024 * 1024):
         w, h = int(rgb.get(3)), int(rgb.get(4))
         if w <= 0 or h <= 0 or (w, h) != (int(mask.get(3)), int(mask.get(4))):
             raise ValueError('角色视频尺寸不匹配')
-        scale = min(1, 720 / h, math.sqrt(budget_bytes / (count * w * h * 4)))
+        scale = (min(1, max(1, target_height) / h) if target_height is not None else
+                 min(1, 720 / h, math.sqrt(budget_bytes / (count * w * h * 4))))
         size = (max(1, int(w * scale)), max(1, int(h * scale)))
-        frames, used = [], 0
+        frames = PackedFrames(min(budget_bytes, 16 * 1024 * 1024)) if target_height is not None else []
+        used = 0
         while True:
             ok1, color = rgb.read()
             ok2, alpha = mask.read()
@@ -70,7 +103,7 @@ def load_rgba_frames(path, budget_bytes=96 * 1024 * 1024):
                 alpha = cv2.resize(alpha, size, interpolation=cv2.INTER_AREA)
             frame = np.dstack((cv2.cvtColor(color, cv2.COLOR_BGR2RGB), alpha[:, :, 0]))
             used += frame.nbytes
-            if used > budget_bytes:
+            if target_height is None and used > budget_bytes:
                 raise ValueError('角色动画超出缓存预算')
             frames.append(frame)
         return frames

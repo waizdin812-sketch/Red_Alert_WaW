@@ -33,6 +33,21 @@ def test_bundled_intro_works_when_movie_is_missing(tmp_path):
     assert not loaded.isNull()
 
 
+def test_default_assets_use_image_beside_executable(tmp_path, monkeypatch):
+    import sys
+    image_dir = tmp_path / 'image'
+    image_dir.mkdir()
+    artwork = QImage(8, 6, QImage.Format_RGB32)
+    artwork.fill(Qt.red)
+    assert artwork.save(str(image_dir / 'startup_intro.png'))
+    (image_dir / 'startup_intro.mp4').write_bytes(b'movie')
+    monkeypatch.setattr(sys, 'frozen', True, raising=False)
+    monkeypatch.setattr(sys, 'executable', str(tmp_path / 'WAWlauncher.exe'))
+    movie, loaded = prepare_assets()
+    assert movie == str(image_dir / 'startup_intro.mp4')
+    assert not loaded.isNull()
+
+
 class FakeWorker(QObject):
     ready = pyqtSignal(object, object)
     finished = pyqtSignal()

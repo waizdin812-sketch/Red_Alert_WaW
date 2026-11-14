@@ -13,10 +13,10 @@ def prepare_assets(asset_dir=None):
     """Load the bundled intro movie and artwork without requiring game files."""
     asset_dir = Path(asset_dir) if asset_dir else artwork_path()
     movie_path = asset_dir / 'startup_intro.mp4'
-    artwork_path = asset_dir / 'startup_intro.png'
-    image = QImage(str(artwork_path))
+    image_path = asset_dir / 'startup_intro.png'
+    image = QImage(str(image_path))
     if image.isNull():
-        raise FileNotFoundError(f'Startup artwork not found: {artwork_path}')
+        raise FileNotFoundError(f'Startup artwork not found: {image_path}')
     movie = str(movie_path) if movie_path.is_file() else None
     if movie is None:
         logging.warning('[StartupIntro] Intro movie not found: %s', movie_path)

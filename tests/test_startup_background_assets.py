@@ -79,7 +79,7 @@ class Character(kbn.KanbanniangMixin, QtWidgets.QWidget):
 def test_character_decodes_in_worker_and_caches_displayed_pixmaps(app, monkeypatch):
     threads = []
 
-    def decode(_path):
+    def decode(_path, **kwargs):
         threads.append(QtCore.QThread.currentThread())
         return [np.zeros((4, 6, 4), dtype=np.uint8) for _ in range(3)]
 
@@ -107,7 +107,7 @@ def test_character_decodes_in_worker_and_caches_displayed_pixmaps(app, monkeypat
 def test_new_character_request_supersedes_slow_old_request(app, monkeypatch):
     release = threading.Event()
 
-    def decode(path):
+    def decode(path, **kwargs):
         if path.endswith('old'):
             assert release.wait(2)
         return [np.zeros((4, 6, 4), dtype=np.uint8)]
@@ -129,14 +129,14 @@ def test_new_character_request_supersedes_slow_old_request(app, monkeypatch):
 
 def test_broken_character_keeps_previous_animation(app, monkeypatch):
     monkeypatch.setattr(kbn, 'get_rgba_frame',
-                        lambda path: [np.zeros((4, 6, 4), dtype=np.uint8)])
+                        lambda path, **kwargs: [np.zeros((4, 6, 4), dtype=np.uint8)])
     window = Character()
     done = []
     window._request_kbn_animation(['heros', 'idle', 'tany'], done.append)
     wait_until(lambda: bool(done))
     old = window._pixmap_cache
     done.clear()
-    monkeypatch.setattr(kbn, 'get_rgba_frame', lambda path: None)
+    monkeypatch.setattr(kbn, 'get_rgba_frame', lambda path, **kwargs: None)
     window._request_kbn_animation(['heros', 'missing', 'tany'], done.append)
     wait_until(lambda: bool(done))
     assert done == [False]
@@ -226,7 +226,7 @@ def test_lobby_cleanup_without_completed_room(app, monkeypatch, build_steps):
 
 def test_character_hiding_stops_playback_and_showing_restarts(app, monkeypatch):
     monkeypatch.setattr(kbn, 'get_rgba_frame',
-                        lambda path: [np.zeros((4, 6, 4), dtype=np.uint8)])
+                        lambda path, **kwargs: [np.zeros((4, 6, 4), dtype=np.uint8)])
     window = Character()
     window.show()
     done = []
