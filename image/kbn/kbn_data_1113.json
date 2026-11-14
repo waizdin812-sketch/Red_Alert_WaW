@@ -27,9 +27,9 @@
         "trigger": null,
         "weight": 3.5,
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/dual_pistols_rgb.mp4",
-        "rgb_sha256": "0bf467dfd22d119a7c627e60ffc79bd76307d9eb6e0f0e40e0408c0537671750",
+        "rgb_sha256": "6dea6c79d87f91d2e9039cf109e5d3f56df4f0afd7c28b63af7b97ae1312f17e",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/dual_pistols_mask.mp4",
-        "mask_sha256": "5bb556943552509d4840d39dadfe36e324be832ef7c5d97727bf0df5dbf59809"
+        "mask_sha256": "213fb231404cbbc46f69a8457bd134c25fb3b231eb35a96bb7951d12837cb7ae"
       },
       "happy": {
         "display_name": "开心",
@@ -39,7 +39,7 @@
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/happy_rgb.mp4",
         "rgb_sha256": "994da9d427840ee11e124856cd7955b7b30fb7517ff84e42079960229fcca406",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/happy_mask.mp4",
-        "mask_sha256": "1eb56455635b71535be138f6ee652e2bdca06de76f9857c78b39be74e72c2903"
+        "mask_sha256": "f02bc9117e650931bebfeba85577867fff3b7c07965ef2c201fc9ac13aeb7443"
       },
       "sad": {
         "display_name": "难过",
@@ -57,9 +57,9 @@
         "trigger": null,
         "weight": 2.5,
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/salute_rgb.mp4",
-        "rgb_sha256": "e75aa17b259b874ad4a3c99f4acbf9618c6b3717815cbf26faa423e293bd2053",
+        "rgb_sha256": "c16dc45e8d9de789efc1586eeb7b9be15b62beb406950c1957224a225de9df06",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/salute_mask.mp4",
-        "mask_sha256": "581fc1c9dd10f6e7865d334480c2e46e2f62ad2e265d918a0b99457285a1558f"
+        "mask_sha256": "e5ee433587f4088b05a1a4a57e7c6796415eedc2fe758dcaba6d73a905cb3b9c"
       },
       "talk": {
         "display_name": "说话",
@@ -77,9 +77,9 @@
         "trigger": null,
         "weight": 1.5,
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/victory_fist_rgb.mp4",
-        "rgb_sha256": "3471471445cb3199873e6d29bd6db322c93eb54b8fcf34c546aac0a8328edde5",
+        "rgb_sha256": "d06fe72d4f31a766951654c9e983f1d8f1343a651a68dc3a15303a36f90eaac0",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/tany/victory_fist_mask.mp4",
-        "mask_sha256": "8af86e7f50449e25f445e43e2caa35d8fd2adfb05f09310842a084dc030de0b7"
+        "mask_sha256": "4796ed45cfbcb960d60de3a742f46ffa6b04ea96062c8fef5a394aae7db30160"
       }
     },
     "ldml": {
@@ -91,7 +91,7 @@
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/idle_breath_rgb.mp4",
         "rgb_sha256": "726de75cf33be2cdd323c3b2de62b97daa0f427bb8664da72ff11880ac44fd66",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/idle_breath_mask.mp4",
-        "mask_sha256": "c0c28b2715ef95be27729fcae8e43c61338809a75bfe9527a00b08dd09b09225"
+        "mask_sha256": "856de9e777bd685b7e610d318463f588b66d400ead25dab865645c6f1fd56dbf"
       },
       "aim": {
         "display_name": "瞄准",
@@ -99,9 +99,9 @@
         "trigger": null,
         "weight": 1.5,
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/aim_rgb.mp4",
-        "rgb_sha256": "be684e73629b46b401f106d5b2b8b9f8f7453ca40c4993e53873b40b53a9eef5",
+        "rgb_sha256": "7de7f733c2074dff376faf1122c180542d97acc2ae303097d81c41a64100b082",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/aim_mask.mp4",
-        "mask_sha256": "783491565e70307269895cac634b6cfb11f92c9f6e09f1c1f39f07bd18a8d274"
+        "mask_sha256": "a6f032b9e4d149a42427a92bb9188b790016cb9cd4f2c6520a5a7bd0e029df64"
       },
       "angry": {
         "display_name": "生气",
@@ -111,7 +111,7 @@
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/angry_rgb.mp4",
         "rgb_sha256": "440edfe670a1c585934dc0e9a92e821b81a05f548860381cb8c5733ed505acb3",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/angry_mask.mp4",
-        "mask_sha256": "f34fe3d4dd82cabc0b8d38fcac3b7ecbf39f67cea4ccea25b7b448b4560bb5bc"
+        "mask_sha256": "9ba8863d852ead581f6c3ab00816e5e1bed2369587d560aac33ed6a054a2b8ed"
       },
       "cap_adjust": {
         "display_name": "整理军帽",
@@ -121,7 +121,7 @@
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/cap_adjust_rgb.mp4",
         "rgb_sha256": "30a5fb7a56ca4185638dc03d4dca05528a093df84610f72753b4bd8182e40be9",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/cap_adjust_mask.mp4",
-        "mask_sha256": "c5cad754ed00de3c13e56ff8caeb35f8229312d7cac17b3c85a0dec5241a3e41"
+        "mask_sha256": "6dfa13f75c365e83c9da84a625fb74d856266296c474d771521b1a98f30bdaca"
       },
       "happy": {
         "display_name": "开心",
@@ -131,7 +131,7 @@
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/happy_rgb.mp4",
         "rgb_sha256": "59e9d5199af8befb42925c79e047f7e8a344b06e5754c5c6fc73692117ab8e79",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/happy_mask.mp4",
-        "mask_sha256": "4bdf97c31294c12b0136fdefd48aae842d73b5e38a403e1afad1e1f7a12f4ab2"
+        "mask_sha256": "aede9b65bcef1d65b826d71de907a3cece68b80c8c6b7f1f7b2f2ffc28850c00"
       },
       "sad": {
         "display_name": "难过",
@@ -151,7 +151,7 @@
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/tactical_scan_rgb.mp4",
         "rgb_sha256": "0e26d802fb322619e621524a8d202f74a98327d1a16b20645a279346a84979fb",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/tactical_scan_mask.mp4",
-        "mask_sha256": "206727ea1e65484b557d93b7c0cc0edb80551cd64d0b88c5a1794a8a565fe908"
+        "mask_sha256": "0a8a1530be49fa94aca4f99f08f91da62fc5df27fd0df0b01e50574cc5798dac"
       },
       "talk": {
         "display_name": "说话",
@@ -161,7 +161,7 @@
         "rgb_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/talk_rgb.mp4",
         "rgb_sha256": "38686b37d2436851f156825a89178ca03f952918ce4355b167bdbe6c5b206e40",
         "mask_url": "https://gitee.com/ccworld/waw_assets/releases/download/ldml/talk_mask.mp4",
-        "mask_sha256": "18f61b01ab7ea572b85dc4dcb19e5942aa76db7cbd7d6715353207a8d611efb9"
+        "mask_sha256": "9eaa8e881301cdb7f69925866d812aa683ded888b91e16d66cc7d0bfe9962461"
       }
     },
     "yuripr": {
