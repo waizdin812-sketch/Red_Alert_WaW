@@ -3483,10 +3483,10 @@ class MultiPlayerWindow(QWidget):
             self._btn_start_game.setEnabled(False)
             self._btn_start_game.setToolTip("游戏正在启动或进行中")
             return
-        # 至少需要2个玩家（包括房主）
-        if len(self._room_players) < 2:
+        # 允许房主独自启动，方便测试；空房间仍不可启动。
+        if not self._room_players:
             self._btn_start_game.setEnabled(False)
-            self._btn_start_game.setToolTip("至少需要2名玩家")
+            self._btn_start_game.setToolTip("房间内没有玩家")
             return
         # 房主始终可以点击；真正启动前再检查未准备玩家并提醒他们。
         all_ready = all(info['ready'] for pid, info in self._room_players.items()
@@ -6617,8 +6617,8 @@ class MultiPlayerWindow(QWidget):
                          if cfg.get('slot', '无') != '无']
             total_participants = total_players + len(active_ai)
 
-            if total_players < 2:
-                _msg_warning(self, "错误", "至少需要2名玩家")
+            if not players_ordered:
+                _msg_warning(self, "错误", "房间内没有玩家")
                 return None
 
             # 收集选项
@@ -6889,8 +6889,8 @@ class MultiPlayerWindow(QWidget):
             ]
             for player in players:
                 player['config']['is_spectator'] = bool(player['config'].get('is_spectator', False))
-            if not players or (len(players) < 2 and not active_ai):
-                raise ValueError('至少需要2名玩家')
+            if not players:
+                raise ValueError('房间内没有玩家')
 
             mode_id = self._room_mode_combo.currentData()
             mode_info = self.battle_modes.get(mode_id, {}) if mode_id else {}

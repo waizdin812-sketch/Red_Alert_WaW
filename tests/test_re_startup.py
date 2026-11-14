@@ -183,6 +183,16 @@ def test_pair_endpoints_are_reciprocal_and_shared_match_inputs_agree(tmp_path):
     assert not configs[1].getboolean('Settings','Host')
 
 
+def test_protocol_experiment_changes_only_protocol(tmp_path):
+    from tools.test_re_probe_pair import pair_configs
+    paths=[tmp_path/'a',tmp_path/'b']
+    for path in paths:path.mkdir()
+    pair_configs(paths,[23194,23195],54321,protocol=2)
+    before=[(p/'spawn.ini').read_bytes() for p in paths]
+    pair_configs(paths,[23194,23195],54321,protocol=0)
+    assert [(p/'spawn.ini').read_bytes() for p in paths]==[b.replace(b'Protocol=2',b'Protocol=0',1) for b in before]
+
+
 def test_seed_experiment_changes_only_selected_seed_field(tmp_path):
     from tools.test_re_probe_pair import pair_configs
     paths=[tmp_path/'a',tmp_path/'b']

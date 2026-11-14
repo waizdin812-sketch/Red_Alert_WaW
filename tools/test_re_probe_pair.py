@@ -27,7 +27,8 @@ from .record_re_flight import record
 from .analyze_re_flight import analyze
 
 
-def pair_configs(directories, ports, game_id, seed_delta=0):
+def pair_configs(directories, ports, game_id, seed_delta=0,protocol=2):
+    if type(protocol) is not int or protocol not in (0,2):raise ValueError('Protocol must be 0 or 2')
     if len(ports)!=2 or ports[0]==ports[1] or any(not 1024<=p<=65535 for p in ports):
         raise ValueError('Two distinct unprivileged UDP ports required')
     players=[dict(player_id=str(i),name='REProbe'+str(i),ip='127.0.0.1',
@@ -40,7 +41,7 @@ def pair_configs(directories, ports, game_id, seed_delta=0):
     for i,directory in enumerate(directories):
         path=directory/'spawn.ini'
         path.write_bytes(contents[str(i)].encode('utf-8'))
-        set_ini_values(path,'Settings',{'Port':str(ports[i])})
+        set_ini_values(path,'Settings',{'Port':str(ports[i]),'Protocol':str(protocol)})
         set_ini_values(path,'Other1',{'Port':str(ports[1-i])})
         if i==1 and seed_delta:
             set_ini_values(path,'Settings',{'Seed':str(585333145+seed_delta)})
@@ -88,8 +89,9 @@ def validate_pair_reuse(source,workspace):
     return directories
 
 
-def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,teardown_observe=False,aircraft=False,transport=False,production=False,stress_cycles=0):
+def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,teardown_observe=False,aircraft=False,transport=False,production=False,stress_cycles=0,protocol=2):
     workspace=workspace.resolve()
+    if type(protocol) is not int or protocol not in (0,2):raise ValueError('Protocol must be 0 or 2')
     if type(stress_cycles) is not int or not 0<=stress_cycles<=32 or (stress_cycles and not production):
         raise ValueError('Stress cycles require production fixture and integer 0..32')
     if transport and (not combat or aircraft): raise ValueError('Transport requires combat harness without aircraft')
@@ -108,6 +110,7 @@ def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,tea
     report.update(output_directory=str(output_root),reused=reuse,combat_fixture=combat,aircraft_fixture=aircraft)
     report['transport_fixture']=transport
     report['production_fixture']=production
+    report['requested_protocol']=protocol
     report['controlled_intervention']={'kind':'client1-spawn-seed-delta','delta':seed_delta,
         'baseline_seed':585333145,'experimental':bool(seed_delta),
         'meaning':'Deliberate test configuration change; never evidence of a historical RE cause.'}
@@ -134,7 +137,7 @@ def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,tea
                 path=directory/name
                 originals[path]=path.read_bytes() if path.is_file() else None
                 if originals[path] is not None: (backup/name).write_bytes(originals[path])
-        pair_configs(directories,ports,int(uuid.uuid4().hex[:6],16),seed_delta)
+        pair_configs(directories,ports,int(uuid.uuid4().hex[:6],16),seed_delta,protocol)
         if production:
             from .test_re_airfield_combat import section
             raw=originals[directories[0]/'spawnmap.ini']
@@ -323,6 +326,7 @@ def main():
     parser.add_argument('--combat',action='store_true')
     parser.add_argument('--production',action='store_true',help='Isolated network deployment and production requests')
     parser.add_argument('--stress-cycles',type=int,default=0)
+    parser.add_argument('--protocol',type=int,choices=(0,2),default=2)
     parser.add_argument('--transport',action='store_true',help='Isolated HTNK entering SAPC via native network mission')
     parser.add_argument('--aircraft',action='store_true',
                         help='Add one neutral ORCA to the owned network fixture; no docking claim')
@@ -333,7 +337,7 @@ def main():
     if not 10<=args.seconds<=120: parser.error('seconds must be 10..120')
     if args.aircraft and not args.combat: parser.error('aircraft requires combat fixture')
     if args.teardown_observe and not args.combat: parser.error('teardown observation requires isolated combat fixture')
-    result=run(args.source.resolve(),args.workspace,args.seconds,args.ports,args.seed_delta,args.reuse,args.combat,args.teardown_observe,args.aircraft,args.transport,args.production,args.stress_cycles)
+    result=run(args.source.resolve(),args.workspace,args.seconds,args.ports,args.seed_delta,args.reuse,args.combat,args.teardown_observe,args.aircraft,args.transport,args.production,args.stress_cycles,args.protocol)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
     summary={k:v for k,v in result.items() if k not in ('clients','fixture_validation')}
     if 'fixture_validation' in result:

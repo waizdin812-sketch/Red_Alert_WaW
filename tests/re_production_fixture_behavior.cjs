@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../tools/re_production_fixture.js'),'utf8');
-function runtime(role='sender',count=0,tail=0){
+function runtime(role='sender',count=0,tail=0,stressCycles=0){
  const memory=new Map(),writes=[],rows=[],native=[],hooks=[];let frame=60,next=0x200000;
  class P{
   constructor(n){this.n=n;}add(n){return new P(this.n+n);}isNull(){return this.n===0;}
@@ -31,7 +31,7 @@ function runtime(role='sender',count=0,tail=0){
    if(address.n===2){event.add(7).writeS32(a[3]);event.add(11).writeS32(a[4]);event.add(15).writeS32(a[5]);}
    return event;};
  }
- const cfg={role,scope:'mock test',targets:{target_constructor:{va:1},production_constructor:{va:2},
+ const cfg={role,stressCycles,scope:'mock test',targets:{target_constructor:{va:1},production_constructor:{va:2},
   placement_constructor:{va:3},pack_target:{va:4},logic:{va:5}}};
  const sandbox={CONFIG:{productionFixture:cfg},NativeFunction,Memory:{alloc:n=>{const address=next;next+=n+16;return p(address);}},
   hooks,Interceptor:{attach:(address,callback)=>{hooks.push(callback);return {}; }},frozen:false,at:p,currentFrame:()=>frame,
@@ -64,4 +64,11 @@ for(const [count,tail] of [[128,0],[0,128],[-1,0],[0,-1]]){
 r=runtime();r.duplicate();r.writes.length=0;r.tick(60);
 assert.equal(r.rows.filter(x=>x.kind==='fixture-error').length,1);assert.equal(r.native.length,0);
 r=runtime();r.sandbox.frozen=true;r.tick(60);assert.equal(r.rows.length,0);
-console.log('Production fixture: observer read-only, exact request arguments, queue wrap/refusal, unique MCV and frozen guards passed.');
+r=runtime('sender',0,0,16);r.tick(60);r.yard();r.tick(99);
+[219,264,294,329].forEach(n=>r.tick(n));
+for(let i=0;i<16;i++){r.tick(389+i*4);r.tick(391+i*4);}
+r.tick(453);
+assert.equal(r.rows.filter(x=>x.kind==='fixture-intervention').length,38);
+assert.equal(r.rows.filter(x=>x.label&&x.label.startsWith('stress-abandon-')).length,16);
+assert.equal(r.rows.at(-1).label,'produce-again');
+console.log('Production fixture: observer read-only, exact request arguments, stress schedule, queue wrap/refusal, unique MCV and frozen guards passed.');

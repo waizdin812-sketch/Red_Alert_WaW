@@ -436,10 +436,28 @@ class OnlineThread(QThread):
             if service_result == -1:
                 self.signal2.emit('联机服务启动失败，请查看 server_error.txt。')
                 return
-            error_type = '等待服务器分配并配置虚拟IP'
-            assigned_ip = helpers.wait_for_edge_address(
-                adapter_name, virture_ip_mapping[text], server_error_path)
-            ip_set_succ = bool(assigned_ip)
+            time.sleep(3)
+
+            # 检查阶段
+            error_type = '检查防火墙'
+            try:
+                firewall_status = check_firewall_status()
+            except:
+                firewall_status = False
+            if firewall_status is True:
+                logging.info('防火墙已关闭')
+            else:
+                logging.error('防火墙是否关闭未知，请自行检查，直接游戏可能导致无法联机，但可以先试试')
+
+            error_type = '三次检查连接'
+            ip_set_succ = False  # 三次检查
+            logging.info(virture_ip_mapping[text])
+            for i in range(3):
+                time.sleep(0.4)
+                selected_ip = get_adapter_ipv4(adapter_name)
+                if selected_ip.startswith(virture_ip_mapping[text] + '.'):
+                    ip_set_succ = True
+                    break
             if ip_set_succ:
                 error_type = '获取网卡信息'
                 log_info(f'[threads.py] OnlineThread.run: 联机连接成功 - {text}', force=True)
@@ -457,8 +475,34 @@ class OnlineThread(QThread):
                 logging.info('监视联机状态')
                 window.online_server = text
                 window.current_virture_ip = virture_ip_mapping[text]
-                # Already confirmed against both this adapter and this attempt's log.
-                window.n2n_ip = assigned_ip
+                # 从 server_error.txt 日志中解析 edge 分配的完整虚拟IP
+                # 日志格式：Open device [name=...][ip=10.128.22.65][ifName=...][MTU=...][mac=...]
+                try:
+                    import re as _re
+                    _server_error_path = os.path.join(window.realpath, 'server_error.txt')
+                    _ip_prefix = virture_ip_mapping[text]
+                    _n2n_ip_found = None
+                    with open(_server_error_path, 'r', encoding='utf-8', errors='ignore') as _f:
+                        for _line in _f:
+                            _m = _re.search(r'\[ip=(\d+\.\d+\.\d+\.\d+)\]', _line)
+                            if _m:
+                                _candidate = _m.group(1)
+                                if _candidate.startswith(_ip_prefix + '.'):
+                                    _n2n_ip_found = _candidate
+                                    break
+                    if _n2n_ip_found and adapter_has_ipv4(adapter_name, _n2n_ip_found):
+                        window.n2n_ip = _n2n_ip_found
+                        log_info(f'[threads.py] OnlineThread.run: 从日志解析到完整虚拟IP={_n2n_ip_found}', force=True)
+                    else:
+                        window.n2n_ip = None
+                        log_warning(
+                            '[threads.py] OnlineThread.run: 虚拟IP未配置到本实例网卡 '
+                            f'(adapter={adapter_name}, adapter_ip={get_adapter_ipv4(adapter_name)}, '
+                            f'edge_ip={_n2n_ip_found or "未解析"})'
+                        )
+                except Exception as _e:
+                    window.n2n_ip = None
+                    log_error(f'[threads.py] OnlineThread.run: 解析虚拟IP失败 - {_e}')
                 if window.n2n_ip:
                     succeeded = True
                     self.ui_state.emit('connected')
@@ -467,8 +511,7 @@ class OnlineThread(QThread):
             else:
                 log_error('[threads.py] OnlineThread.run: 联机连接失败，建议重启或检查网络')
                 logging.error('未连接成功，建议重启启动器，或检查网络设置，重启电脑')
-                self.signal2.emit(f'等待虚拟网络就绪超时（45秒）。网卡：{adapter_name}。'
-                                  '未确认服务器分配的IP已配置完成，并非已确认网卡被占用或未安装。')
+                self.signal2.emit(f'未确认虚拟网络连接成功。网卡：{adapter_name}。请查看 server_error.txt。')
         except Exception as e:
             logging.critical(repr(e))
             self.signal.emit('OnlineThread Class Error: ' + str(e) + ' ' + error_type + '\n遇到问题，无法连接，请尝试以下操作：\n1. 通过群文件导航页，将启动器更新至最新版\n2. 尝试其他WAW官方服务器分区，个别用户仅能链接一部分服务器\n3. 若仍然无法解决，请通过群文件中的导航页，阅读相关说明再尝试')

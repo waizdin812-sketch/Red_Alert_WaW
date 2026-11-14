@@ -12,6 +12,23 @@ from .re_production_write_evidence import KINDS as WRITE_KINDS, compare_writes
 LABELS=['deploy-mcv','produce','suspend','resume','abandon','produce-again']
 
 
+def labels(cycles):
+    if type(cycles) is not int or not 0<=cycles<=32:raise ValueError('Invalid stress cycles')
+    return LABELS[:-1]+[label for i in range(cycles) for label in
+        (f'stress-produce-{i}',f'stress-abandon-{i}')]+LABELS[-1:]
+
+
+def stress_cadence(requests,cycles):
+    expected=labels(cycles)
+    if [r.get('label') for r in requests]!=expected:
+        return dict(verified=False,reason='request-label-order')
+    burst=[r for r in requests if r['label'].startswith('stress-')]+requests[-1:]
+    gaps=[b['frame']-a['frame'] for a,b in zip(burst,burst[1:])]
+    return dict(verified=all(g==2 for g in gaps),cycles=cycles,
+                request_count=len(requests),burst_frame_gaps=gaps,
+                scope='Simulation-frame request cadence; not wall-clock UI input rate')
+
+
 def command(row, meta):
     if row['event_type']==9:
         raw=bytes.fromhex(row['payload_hex'])
@@ -61,7 +78,9 @@ def validate(paths, run_report):
         requests=[r for r in rows if r.get('phase')=='production-request-queued']
         if index==0:
             expected=[command(r,meta) for r in requests]
-            if [r['label'] for r in requests]!=LABELS:
+            cadence=stress_cadence(requests,meta.get('production_stress_cycles',0))
+            if not cadence['verified']:issues.append('sender stress request cadence differs')
+            if [r['label'] for r in requests]!=labels(meta.get('production_stress_cycles',0)):
                 issues.append('sender did not queue every requested production step')
             if any(not 0<=r.get('queue_count_before',-1)<128 or
                    r['queue_count_after']!=r['queue_count_before']+1 or
@@ -99,6 +118,8 @@ def validate(paths, run_report):
         issues.extend(f'client{index}: '+e for e in validate_transitions(cases[-1],events,clients[-1]))
     if len({m.get('match_id') for m in metas})!=1 or not metas[0].get('match_id'):
         issues.append('different/missing match identity')
+    if len({m.get('production_stress_cycles',0) for m in metas})!=1:
+        issues.append('different stress schedule identity')
     if any(not m.get('client_id') for m in metas) or len({m.get('client_id') for m in metas})!=2:
         issues.append('missing/duplicate client identity')
     if run_report.get('match_id')!=metas[0].get('match_id'):issues.append('run report match identity differs')
@@ -114,8 +135,9 @@ def validate(paths, run_report):
             required={'advance-progress','pay-production-cost','production-ready','create-product-link',
                       'set-production-cost','suspend-production','resume-production','cancel-clear-cost','cancel-clear-product'}
             if not required<=names:issues.append(client['client']+': missing selected production store observations')
-            if len(client['lifetimes'])!=2 or sum(l['destroy_leave_seq'] is not None for l in client['lifetimes'])!=1:
-                issues.append(client['client']+': expected two factory births and one completed destruction')
+            cycles=metas[0].get('production_stress_cycles',0)
+            if len(client['lifetimes'])!=2+cycles or sum(l['destroy_leave_seq'] is not None for l in client['lifetimes'])!=1+cycles:
+                issues.append(client['client']+': factory birth/destruction count differs from schedule')
     samples=[{r['frame']:semantic(r['factories']) for r in c['factory_samples']} for c in clients]
     shared_samples=set(samples[0])&set(samples[1])
     if not shared_samples or any(samples[0][f]!=samples[1][f] for f in shared_samples):
@@ -140,6 +162,7 @@ def validate(paths, run_report):
     if not cleanup or cleanup.get('remaining_owned_pids') or cleanup.get('errors') or not run_report.get('restored_inputs') or not all(run_report['restored_inputs'].values()):
         issues.append('cleanup or input restoration failed')
     return dict(experiment_validated=not issues,root_cause_confirmed=False,issues=list(dict.fromkeys(issues)),clients=clients,
+                stress_cadence=cadence,
                 production_comparison=comparison,
                 production_write_comparison=write_comparison,
                 common_crc_frames=len(common),crc_frame_range=[common[0],common[-1]] if common else None,
@@ -169,7 +192,7 @@ def validate_transitions(case, events, client):
             event['thread']!=entry['thread'] or event['frame']!=entry['frame']):
             issues.append('production call outside command execution')
         linked[event_seq].append(call)
-    by_label={label:linked[event['seq']] for label,event in zip(LABELS,events)}
+    by_label={label:linked[event['seq']] for label,event in zip(labels(meta.get('production_stress_cycles',0)),events)}
     success={}
     def require(label,name,predicate):
         found=[c for c in by_label.get(label,[]) if c['entry']['name']==name and
@@ -184,6 +207,11 @@ def validate_transitions(case, events, client):
     require('resume','Unsuspend',lambda a,b:a['state'].get('suspended')==1 and b['state'].get('suspended')==0)
     require('abandon','AbandonProduction',lambda a,b:a['state'].get('object') is not None and
             b['state'].get('object') is None and b['state'].get('balance')==0)
+    for i in range(meta.get('production_stress_cycles',0)):
+        require(f'stress-produce-{i}','DemandProduction',lambda a,b:a['state'].get('object') is None and
+                b['state'].get('object') is not None)
+        require(f'stress-abandon-{i}','AbandonProduction',lambda a,b:a['state'].get('object') is not None and
+                b['state'].get('object') is None and b['state'].get('balance')==0)
     samples=[r for r in rows if r.get('name')=='production-factories']
     if len({r['frame'] for r in samples})!=len(samples):issues.append('duplicate factory sample frame')
     sample_frames=sorted({r['frame'] for r in samples})

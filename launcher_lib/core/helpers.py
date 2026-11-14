@@ -656,30 +656,6 @@ def adapter_has_ipv4(adapter_name, expected_ip, adapters=None):
     return str(info.get('ip', '')).strip() == str(expected_ip).strip()
 
 
-def wait_for_edge_address(adapter_name, prefix, log_path, timeout=45, interval=0.5):
-    """Wait for the selected adapter AND the current edge log to agree."""
-    import re
-    deadline = time.monotonic() + timeout
-    last_ip = ''
-    while True:
-        last_ip = get_adapter_ipv4(adapter_name)
-        if last_ip.startswith(prefix + '.'):
-            try:
-                with open(log_path, 'r', encoding='utf-8', errors='replace') as stream:
-                    addresses = re.findall(r'\[ip=(\d+\.\d+\.\d+\.\d+)\]', stream.read())
-                if last_ip in addresses:
-                    logging.info('[EdgeConnect] ready adapter=%s ip=%s', adapter_name, last_ip)
-                    return last_ip
-            except OSError:
-                pass
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            logging.error('[EdgeConnect] timeout=%ss adapter=%s ip=%s prefix=%s log=%s',
-                          timeout, adapter_name, last_ip, prefix, log_path)
-            return None
-        time.sleep(min(interval, remaining))
-
-
 def get_adapter_ipv4(adapter_name, adapters=None):
     """Return the current IPv4 on one named adapter, or an empty string."""
     if not adapter_name:
