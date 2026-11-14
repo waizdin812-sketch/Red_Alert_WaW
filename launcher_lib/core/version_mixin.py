@@ -1094,6 +1094,7 @@ class VersionMixin:
         signals_blocked = combo.blockSignals(True)
         combo.clear()
         combo.addItems(self.fixed_resolusion)
+        combo.setItemText(0, self.fixed_resolusion[0] + '（最佳分辨率）')
         data = self.read_file(self.inifile_path)
         rw, rh, rwi, rhi, data = self.get_screen_wh(data)
         self.screen_x = rw

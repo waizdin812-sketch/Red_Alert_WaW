@@ -478,7 +478,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.ui.verticalLayout.insertItem(idx_update + 1, _sp())
         self.ui.verticalLayout.insertWidget(idx_update + 2, self._commander_btn)
 
-        self._re_diagnosis_btn = QPushButton('RE 记录分析')
+        self._re_diagnosis_btn = QPushButton('RE分析（未完善）')
         self._re_diagnosis_btn.setMinimumSize(0, 50)
         self._re_diagnosis_btn.setObjectName('pushButton_re_diagnosis')
         self._re_diagnosis_btn.setToolTip('导入联机玩家记录并生成 RE 分析报告')
@@ -504,6 +504,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             self.ui.verticalLayout.insertWidget(main_idx + 1, btn)
             self._commander_sub_btns[btn_id] = btn
         self._commander_sub_btns['re_diagnosis'] = self._re_diagnosis_btn
+        self.ui.verticalLayout.removeWidget(self._re_diagnosis_btn)
+        intro_idx = self.ui.verticalLayout.indexOf(self._commander_sub_btns['intro'])
+        self.ui.verticalLayout.insertWidget(intro_idx + 1, self._re_diagnosis_btn)
 
         # 3) 返回主页按钮：对齐单人游戏按钮
         self._commander_return_btn = QPushButton('返回主页')

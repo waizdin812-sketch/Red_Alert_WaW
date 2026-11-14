@@ -9,6 +9,7 @@
 
 from PyQt5 import QtCore, QtGui, QtWidgets
 from launcher_lib.styles.style import SCALE_FACTOR as SF
+SF = SF if SF > 0 else 1.0
 
 
 # ============================================================
@@ -217,7 +218,8 @@ class HeroCard(QtWidgets.QFrame):
         header_layout.addWidget(self.avatar_label)
 
         # 英雄名（固定宽度，超长省略）
-        self.name_label = QtWidgets.QLabel(hero_name)
+        from launcher_lib.core.kbn_catalog import CHARACTERS
+        self.name_label = QtWidgets.QLabel(CHARACTERS.get(hero_name, hero_name))
         self.name_label.setStyleSheet(_HERO_NAME_STYLE)
         self.name_label.setFixedWidth(130)
         self.name_label.setWordWrap(False)
@@ -234,14 +236,15 @@ class HeroCard(QtWidgets.QFrame):
         self._main_layout.addWidget(self._header)
 
         # 固定卡片整体宽度，保证列对齐
-        self.setFixedWidth(270)
+        self.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
 
         # ---- 动画面板（默认隐藏）----
         self._anim_panel = QtWidgets.QWidget()
         self._anim_panel.setStyleSheet("background: transparent; border: none;")
         self._anim_layout = FlowLayout(self._anim_panel, margin=4, hspacing=8, vspacing=8)
-        self._anim_panel.setVisible(False)
-        self._main_layout.addWidget(self._anim_panel)
+        self._anim_panel.setVisible(True)
+        self.arrow_label.hide()
+        header_layout.addWidget(self._anim_panel, 1)
 
     def setAvatar(self, pixmap):
         """设置头像"""
@@ -249,6 +252,9 @@ class HeroCard(QtWidgets.QFrame):
 
     def addAnimation(self, animation_key, display_text, locked=False, lock_text=""):
         """添加一个动画选项按钮"""
+        if animation_key != 'idle_breath':
+            return
+        display_text = '动画包1'
         btn = QtWidgets.QPushButton()
         btn.setFixedHeight(36)
         btn.setMinimumWidth(90)
@@ -285,6 +291,7 @@ class HeroCard(QtWidgets.QFrame):
 
     def setAnimSelected(self, animation_key):
         """设置某个动画为选中状态"""
+        animation_key = 'idle_breath'
         for key, btn in self.anim_buttons.items():
             if btn.property('locked'):
                 continue
@@ -311,13 +318,13 @@ class HeroCard(QtWidgets.QFrame):
     def toggleExpand(self):
         """切换展开/折叠"""
         self._expanded = not self._expanded
-        self._anim_panel.setVisible(self._expanded)
+        self._anim_panel.setVisible(True)
         self.arrow_label.setText("▼" if self._expanded else "▶")
 
     def setExpanded(self, expanded):
         """设置展开状态"""
         self._expanded = expanded
-        self._anim_panel.setVisible(expanded)
+        self._anim_panel.setVisible(True)
         self.arrow_label.setText("▼" if expanded else "▶")
 
     def mousePressEvent(self, event):
@@ -539,7 +546,7 @@ class Ui_Dialog(object):
         # 英雄卡片容器（改用 QGridLayout 实现等宽列对齐）
         self.heros_container = QtWidgets.QWidget()
         self.heros_container.setStyleSheet("background: transparent;")
-        self.heros_layout = _CardGridLayout(self.heros_container, cols=3, hspacing=12, vspacing=12)
+        self.heros_layout = _CardGridLayout(self.heros_container, cols=1, hspacing=12, vspacing=12)
         self.content_layout.addWidget(self.heros_container)
 
         # ---- 分类标题: 其他系列 ----
@@ -550,7 +557,9 @@ class Ui_Dialog(object):
         # 其他卡片容器（改用 QGridLayout 实现等宽列对齐）
         self.others_container = QtWidgets.QWidget()
         self.others_container.setStyleSheet("background: transparent;")
-        self.others_layout = _CardGridLayout(self.others_container, cols=3, hspacing=12, vspacing=12)
+        self.others_layout = _CardGridLayout(self.others_container, cols=1, hspacing=12, vspacing=12)
+        self.label_others.hide()
+        self.others_container.hide()
         self.content_layout.addWidget(self.others_container)
 
         # ---- 弹性空间 ----

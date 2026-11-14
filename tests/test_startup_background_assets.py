@@ -230,6 +230,21 @@ def test_click_zone_uses_label_coordinates(app, monkeypatch, local_y, zone):
     window.close()
 
 
+@pytest.mark.parametrize('clicked,expected', [(False, 'idle'), (True, 'happy')])
+def test_interaction_clip_requires_explicit_click_authorization(app, monkeypatch, clicked, expected):
+    window = Character()
+    window.kbn_json['heros']['tany'] = {
+        'idle': {'weight': 92.5}, 'happy': {'trigger': 'click_top', 'weight': 1}}
+    monkeypatch.setattr(kbn, 'get_rgba_frame',
+                        lambda path, **kw: [np.zeros((4, 6, 4), dtype=np.uint8)])
+    done = []
+    window._request_kbn_animation(['heros', 'happy', 'tany'], done.append, _click_trigger=clicked)
+    wait_until(lambda: bool(done))
+    assert done == [True]
+    assert window.kbn_selected[1] == expected
+    window.close()
+
+
 def test_closed_owner_discards_background_completion(app):
     release = threading.Event()
     completed = threading.Event()

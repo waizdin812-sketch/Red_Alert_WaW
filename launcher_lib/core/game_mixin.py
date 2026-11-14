@@ -1624,6 +1624,7 @@ class GameMixin:
             dialog = self.resolusion_setting_window
             reso = f'{dialog.ui.lineEdit.text().strip()}x{dialog.ui.lineEdit_2.text().strip()}'
         limit_w, limit_h = self._available_game_resolution()
+        reso = str(reso).removesuffix('（最佳分辨率）')
         match = re.fullmatch(r'([0-9]+)[xX]([0-9]+)', str(reso))
         valid = False
         if match:
@@ -1637,7 +1638,9 @@ class GameMixin:
                 QMessageBox.warning(self, '分辨率无效', message)
                 combo = self.ui.comboBox
                 old = combo.blockSignals(True)
-                combo.setCurrentText(f'{self.screen_x}x{self.screen_y}')
+                previous = f'{self.screen_x}x{self.screen_y}'
+                decorated = previous + '（最佳分辨率）'
+                combo.setCurrentText(decorated if combo.findText(decorated) >= 0 else previous)
                 combo.blockSignals(old)
             return False
         final_res = f'{width}x{height}'
@@ -1650,9 +1653,12 @@ class GameMixin:
         self.screen_x, self.screen_y = width, height
         combo = self.ui.comboBox
         old = combo.blockSignals(True)
-        if combo.findText(final_res) < 0:
+        display_res = final_res + '（最佳分辨率）'
+        if combo.findText(display_res) < 0:
+            display_res = final_res
+        if combo.findText(display_res) < 0:
             combo.addItem(final_res)
-        combo.setCurrentText(final_res)
+        combo.setCurrentText(display_res)
         combo.blockSignals(old)
         if final_res not in self.fixed_resolusion:
             self.fixed_resolusion.append(final_res)

@@ -84,9 +84,14 @@ class _KbnPlaybackVisibility(QtCore.QObject):
 class KanbanniangMixin:
     """看板娘系统相关方法的 Mixin"""
 
-    def _request_kbn_animation(self, selection, callback=None, _allow_fallback=True):
+    def _request_kbn_animation(self, selection, callback=None, _allow_fallback=True, _click_trigger=False):
         """Decode asynchronously; a newer request supersedes an older result."""
         selection = tuple(selection)
+        kind, key, character = selection
+        entry = (self.kbn_json or {}).get(kind, {}).get(character, {}).get(key, {})
+        if not _click_trigger and (entry.get('trigger') not in (None, '', 'idle')
+                                   or float(entry.get('weight', 1)) <= 0):
+            selection = (kind, self._highest_weight_idle(kind, character) or 'idle_breath', character)
         # Physical pixels plus resize headroom; never enlarge the source video.
         target_height = max(720, int(self.kbn_height * self.devicePixelRatioF() * 1.25))
         generation = getattr(self, '_kbn_load_generation', 0) + 1
@@ -224,7 +229,10 @@ class KanbanniangMixin:
                 self._kbn_click_animation_active = False
             if not ok and getattr(self, 'kbn_show', False):
                 self._start_kbn_playback()
-        self._request_kbn_animation(selection, loaded)
+        if getattr(self, '_kbn_click_animation_active', False):
+            self._request_kbn_animation(selection, loaded, _click_trigger=True)
+        else:
+            self._request_kbn_animation(selection, loaded)
 
     def _on_kbn_animation_finished(self):
         if getattr(self, '_kbn_frames_loading', False):
@@ -2279,7 +2287,7 @@ class KanbanniangMixin:
         else:
             self._kbn_style_cards_built = True
             for kbn_type in self.kbn_types:
-                for hero_name in self.kbn_json[kbn_type]:
+                for hero_name in sorted(self.kbn_json[kbn_type], key=lambda hero: list(CHARACTERS).index(hero)):
                     hero_lock_info = self.kbn_json[kbn_type][hero_name]
 
                     # 创建角色卡片
@@ -2545,7 +2553,8 @@ class KanbanniangMixin:
                 self.user_config.save_if_dirty()
             if getattr(self, '_kanbanniang_style_window', None) is not None:
                 self._rebuild_style_cards()
-            self._request_kbn_animation(self.kbn_selected)
+            if not getattr(self, '_kbn_frames_loading', False) and not getattr(self, 'kbn_total_frames', 0):
+                self._request_kbn_animation(self.kbn_selected)
             self._start_kbn_video_downloader()
         BackgroundAssets(self, lambda: fetch_catalog(self.paths.kbn_json_url,
                                                      self.paths.kbn_json),
@@ -2762,7 +2771,7 @@ class KanbanniangMixin:
                 if item.widget():
                     item.widget().deleteLater()
         for kbn_type in self.kbn_types:
-            for hero_name in self.kbn_json[kbn_type]:
+            for hero_name in sorted(self.kbn_json[kbn_type], key=lambda hero: list(CHARACTERS).index(hero)):
                 hero_lock_info = self.kbn_json[kbn_type][hero_name]
                 card = HeroCard(kbn_type, hero_name)
                 animation_names = {key: info.get('display_name', key)
@@ -2847,6 +2856,8 @@ class KanbanniangMixin:
         # 懒加载模式：只加载当前选中的看板娘，其余在切换时按需加载
         # 先从统一配置中读取选中信息
         self.kbn_selected = self.user_config.get_kbn_selected()
+        # Persisted selection represents the package, never an interaction clip.
+        self.kbn_selected[1] = 'idle_breath'
         self.kbn_show = self.user_config.get('kbn_show', 1)
         self.tips_show = self.user_config.get('tips_show', 1)
         self.kbn_windowset = self.user_config.get('kbn_windowset', 1)

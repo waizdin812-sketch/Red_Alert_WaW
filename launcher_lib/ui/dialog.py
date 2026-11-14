@@ -401,6 +401,11 @@ class KanbanniangStyle(QDialog):
         window._kbn_switching = True
 
         selection = window.kbn_temp_selected.copy()
+        selection[1] = 'idle_breath'
+        self.ui.pushButton.setEnabled(False)
+        self.ui.pushButton.setText('正在加载…')
+        self._leave_selector()
+        window.kbn_label.setToolTip('正在加载看板娘动画包…')
 
         def finished(success):
             try:
@@ -412,12 +417,17 @@ class KanbanniangStyle(QDialog):
                     window.user_config.save()
             finally:
                 window._kbn_switching = False
+                self.ui.pushButton.setEnabled(True)
+                self.ui.pushButton.setText('确定')
+                window.kbn_label.setToolTip('' if success else '动画包加载失败，已尝试回退待机动画，请检查日志')
 
         # Continue displaying the old animation while the new one decodes.
         try:
             window._request_kbn_animation(selection, finished)
         except Exception:
             window._kbn_switching = False
+            self.ui.pushButton.setEnabled(True)
+            self.ui.pushButton.setText('确定')
             raise
 
     # =========================
