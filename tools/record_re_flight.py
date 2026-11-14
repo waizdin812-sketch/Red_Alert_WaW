@@ -101,6 +101,7 @@ def configuration(binary: dict, capacity: int, objects=False, damage=False) -> d
             cursor+=ins['size']
         sites.append(dict(va=site['va'],bytes=code))
     return dict(module='gamemd.exe',preferredBase=0x400000,frame=0xA8ED84,
+                syncDiagnostics=dict(selector=0x64CC61,bytes='a08048b00084c07439',flag=0xB04880),
                 damageFunctions=damage_functions,
                 areaEntry=0x489280 if damage else None,
                 rngInitializer=0x65C6D0,rngCopies=rng_copies,
@@ -142,9 +143,11 @@ class RetainedHookOwner:
 
 def record(pid: int, match_id: str, client_id: str, participants: int,
            output: Path, stop_event=None, max_bytes=256*1024*1024, objects=False, on_ready=None,
-           local_validation=False, expected_create_time=None, damage=False, map_load=False, fixture_attack=False, fixture_aircraft=False, network_fixture=None, teardown_observe=False, retain_hooks_on_stop=False, retained_hook_owner=None, fixture_transport=False, production_fixture=None) -> dict:
+           local_validation=False, expected_create_time=None, damage=False, map_load=False, fixture_attack=False, fixture_aircraft=False, network_fixture=None, teardown_observe=False, retain_hooks_on_stop=False, retained_hook_owner=None, fixture_transport=False, production_fixture=None, production_stress_cycles=0) -> dict:
     """Blocking worker API; invoke off the Qt GUI thread. Returns saved manifest."""
     validate_fixture_options(local_validation,participants,map_load,damage,fixture_attack)
+    if production_stress_cycles and production_fixture is None:
+        raise ValueError('Stress cycles require isolated production fixture')
     if production_fixture is not None and not (local_validation and participants==2 and
             production_fixture in ('sender','observer') and not network_fixture and not fixture_attack):
         raise ValueError('Production requests require an explicit isolated two-client experiment')
@@ -189,7 +192,7 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
     config['fixtureRequireAircraft']=fixture_aircraft
     if production_fixture is not None:
         from tools.re_production_fixture import configuration as production_fixture_configuration
-        config['productionFixture']=production_fixture_configuration(exe,production_fixture)
+        config['productionFixture']=production_fixture_configuration(exe,production_fixture,production_stress_cycles)
         config['sites'].extend(dict(va=s['va'],bytes=s['bytes']) for s in config['productionFixture']['targets'].values())
     if network_fixture is not None:
         # Full ID instrumentation emits ~218k startup rows before frame60.
@@ -232,6 +235,7 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
               'map_load_capture':map_load,
               'test_intervention': 'production-queue-fixture' if production_fixture else 'native-network-fixture' if network_fixture else 'native-fixture-attack' if fixture_attack else None,
               'production_fixture_role':production_fixture,
+              'production_stress_cycles':production_stress_cycles,
               'network_fixture_role':network_fixture,
               'network_fixture_scenario':'transport' if fixture_transport else 'combat' if network_fixture else None,
               'area_capture':damage,

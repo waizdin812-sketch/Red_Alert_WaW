@@ -25,6 +25,31 @@ def read_process_identity(runtime_process):
         parent_pid = runtime_process.ppid()
     except (psutil.AccessDenied, psutil.NoSuchProcess, OSError):
         parent_pid = None
+    ancestry = []
+    try:
+        current = runtime_process
+        seen = set()
+        for _ in range(16):
+            pid = getattr(current, 'pid', None)
+            if pid in seen or pid in (None, 0):
+                break
+            seen.add(pid)
+            try:
+                ancestry.append({
+                    'pid': pid,
+                    'name': current.name(),
+                    'exe': current.exe(),
+                    'command_line': current.cmdline(),
+                    'parent_pid': current.ppid(),
+                })
+                ppid = current.ppid()
+                if not ppid or ppid in seen:
+                    break
+                current = psutil.Process(ppid)
+            except (psutil.AccessDenied, psutil.NoSuchProcess, OSError):
+                break
+    except (psutil.AccessDenied, psutil.NoSuchProcess, OSError):
+        ancestry = []
     modules = []
     try:
         for module in runtime_process.memory_maps():
@@ -36,6 +61,7 @@ def read_process_identity(runtime_process):
     return {
         'command_line': command_line,
         'parent_pid': parent_pid,
+        'ancestry': ancestry,
         'modules': modules,
     }
 
@@ -56,6 +82,12 @@ def read_spawn_ini_evidence(config_path):
 READ_ACCESS = 0x410  # PROCESS_QUERY_INFORMATION | PROCESS_VM_READ
 
 
+def read_sync_diagnostic_state(read):
+    """Use the same decoder as the launcher's automatic snapshots."""
+    from launcher_lib.core.sync_diagnostics import read_sync_diagnostic_state as decode
+    return decode(read)
+
+
 def decode_state(read, base):
     def number(offset, size=4, order='little'):
         return int.from_bytes(read(base + offset, size), order)
@@ -66,7 +98,8 @@ def decode_state(read, base):
         offset = 0x61CC8 + slot * 8
         port = number(offset, 2, 'big')
         peers.append(dict(slot=slot, port=port, ip=ip(offset + 4), active=bool(port)))
-    return dict(dll_base=hex(base), key=hex(number(0x6E120)),
+    return dict(sync_diagnostics=read_sync_diagnostic_state(read),
+        dll_base=hex(base), key=hex(number(0x6E120)),
         rotated_game_id=hex(number(0x6E11C)),
         raw_game_id=int.from_bytes(read(0xB779D4, 4), 'little'),
         session=int.from_bytes(read(0xA8B238, 4), 'little'),
@@ -117,15 +150,19 @@ class ReadOnlyProcess:
 
 
 def main():
-    import pymem.process
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--pid', type=int)
     ap.add_argument('--output', default='doc/np2_runtime_sample.json')
     ap.add_argument('--watch-seconds', type=float, default=0.0,
                     help='采样持续时间；大于0时每0.5秒记录一次运行时状态')
-    ap.add_argument('--identity-only', action='store_true',
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument('--identity-only', action='store_true',
                     help='Record command line and modules without requiring NP2')
+    mode.add_argument('--sync-only', action='store_true',
+                      help='Read verified EXE diagnostic selector without requiring NP2')
     args = ap.parse_args()
+    if args.sync_only and args.watch_seconds != 0:
+        ap.error('--sync-only currently supports one sample; omit --watch-seconds')
     candidates = []
     for p in psutil.process_iter(['pid', 'name', 'status']):
         if (p.info['name'] or '').lower() != 'gamemd.exe':
@@ -143,31 +180,58 @@ def main():
         candidates.append(p.info['pid'])
     if len(candidates) != 1:
         raise SystemExit(f'Expected one live gamemd.exe; candidates={candidates}')
+    runtime_process = psutil.Process(candidates[0])
+    process_identity = read_process_identity(runtime_process)
+    try:
+        process_cwd = Path(runtime_process.cwd())
+    except (psutil.AccessDenied, psutil.NoSuchProcess, OSError):
+        process_cwd = None
+    if args.identity_only:
+        sample = {
+            'mode': 'identity-only',
+            'timestamp': datetime.now(timezone.utc).isoformat(),
+            'pid': candidates[0],
+            'process_identity': process_identity,
+            'cwd': str(process_cwd) if process_cwd is not None else None,
+            'spawn_ini': (read_spawn_ini_evidence(process_cwd / 'spawn.ini')
+                          if process_cwd is not None else None),
+            'scope': 'Sequential read-only launch-path sample; NP2 module not required',
+        }
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(sample, indent=2, ensure_ascii=False), encoding='utf-8')
+        print(json.dumps(sample, indent=2, ensure_ascii=False))
+        return
     process = ReadOnlyProcess(candidates[0])
     try:
         process.ensure_alive()
-        runtime_process = psutil.Process(candidates[0])
-        process_identity = read_process_identity(runtime_process)
-        try:
-            process_cwd = Path(runtime_process.cwd())
-        except (psutil.AccessDenied, psutil.NoSuchProcess, OSError):
-            process_cwd = None
-        if args.identity_only:
-            sample = {
-                'mode': 'identity-only',
-                'timestamp': datetime.now(timezone.utc).isoformat(),
-                'pid': candidates[0],
-                'process_identity': process_identity,
-                'cwd': str(process_cwd) if process_cwd is not None else None,
-                'spawn_ini': (read_spawn_ini_evidence(process_cwd / 'spawn.ini')
-                              if process_cwd is not None else None),
-                'scope': 'Sequential read-only launch-path sample; NP2 module not required',
-            }
+        if args.sync_only:
+            import pefile
+            exe = Path(runtime_process.exe())
+            raw = exe.read_bytes()
+            digest = hashlib.sha256(raw).hexdigest()
+            expected = '0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba'
+            if digest != expected:
+                raise RuntimeError('Unsupported EXE SHA256; refusing diagnostic addresses')
+            import pymem.process
+            module = pymem.process.module_from_name(process.handle, 'gamemd.exe')
+            if module is None or module.lpBaseOfDll != 0x400000:
+                raise RuntimeError('Unverified runtime image base; refusing diagnostic addresses')
+            with pefile.PE(data=raw, fast_load=True) as image:
+                if image.OPTIONAL_HEADER.ImageBase != 0x400000:
+                    raise RuntimeError('Unsupported preferred image base')
+            sample = dict(mode='sync-only', timestamp=datetime.now(timezone.utc).isoformat(),
+                          pid=candidates[0], exe_path=str(exe), exe_sha256=digest,
+                          process_identity=process_identity,
+                          cwd=str(process_cwd) if process_cwd is not None else None,
+                          sync_diagnostics=read_sync_diagnostic_state(process.read),
+                          scope='Read-only selector observation; NP2 not required; no branch trace')
             output = Path(args.output)
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(json.dumps(sample, indent=2, ensure_ascii=False), encoding='utf-8')
             print(json.dumps(sample, indent=2, ensure_ascii=False))
             return
+        import pymem.process
         dll = pymem.process.module_from_name(process.handle, 'CnCNet-Spawner-NP2.dll')
         if dll is None:
             raise RuntimeError('NP2 module not found or enumeration failed')

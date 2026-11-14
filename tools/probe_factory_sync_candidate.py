@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import struct
+from itertools import product
 from pathlib import Path
 
 import pefile
@@ -17,7 +18,9 @@ from decode_factory_ring import decode
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('candidate', type=Path)
+    parser.add_argument('--output', type=Path, default=Path('log/re_factory_sync_candidate_20261113.json'))
     args = parser.parse_args()
+    if args.output.exists(): parser.error('Output already exists')
     raw = args.candidate.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     meta = json.loads(args.candidate.with_suffix('.exe.json').read_text(encoding='utf-8'))
@@ -29,7 +32,11 @@ def main():
     registers = (UC_X86_REG_EAX, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDX,
                  UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP, UC_X86_REG_ESP,
                  UC_X86_REG_EFLAGS)
-    for mode in ('success', 'partial', 'create_failure', 'write_failure'):
+    trigger=meta['sync_dump'].get('trigger','report-entry')
+    entry=int(meta['sync_dump']['site'],16)
+    has_metadata=bool(meta.get('mismatch_metadata'))
+    for mode, flag in product(('success', 'partial', 'create_failure', 'write_failure'),
+                              (0,1,255) if trigger=='mismatch-selector' else (0,)):
         states = []
         for patched in (False, True):
             pe = p if patched else original
@@ -44,6 +51,15 @@ def main():
             u.reg_write(UC_X86_REG_ESP, sp)
             u.reg_write(UC_X86_REG_EFLAGS, 0x603)
             w(sp, 0x12345678)
+            u.mem_write(0xB04880,bytes([flag]))
+            if has_metadata:
+                u.reg_write(UC_X86_REG_EAX,37)
+                u.reg_write(UC_X86_REG_EDX,0x12345678)
+                u.reg_write(UC_X86_REG_ESI,0x87654321)
+                event=0x8B4204+37*3
+                w(0xA8ED84,2500);w(event+3,2468)
+                u.mem_write(event,b'\x01\x00\x02')
+                u.mem_write(event+13,b'\x03')
             api = {}
             for index, (name, address) in enumerate(IAT.items()):
                 pc = 0x20001000 + index * 16
@@ -85,8 +101,9 @@ def main():
                 cpu.reg_write(UC_X86_REG_EIP, r(stack))
                 cpu.reg_write(UC_X86_REG_ESP, stack + 4 + 4 * n)
             u.hook_add(UC_HOOK_CODE, hook)
-            u.emu_start(0x64DEA0, 0x64DEA6, count=20000)
-            assert u.reg_read(UC_X86_REG_EIP) == 0x64DEA6
+            target=(0x64CCA3 if flag==0 else 0x64CC6A) if trigger=='mismatch-selector' else entry+6
+            u.emu_start(0x64C6F0 if has_metadata else entry, target, count=20000)
+            assert u.reg_read(UC_X86_REG_EIP) == target
             assert state['error'] == 1234
             states.append([u.reg_read(reg) for reg in registers])
             if patched:
@@ -95,22 +112,29 @@ def main():
                     output = bytes(state['output'])
                     assert len(output) == meta['sync_dump']['length']
                     magic, version, cap, width, hoff, roff, total, source = struct.unpack('<8s6I32s', output[:64])
-                    assert (magic, version, cap, width, hoff, total) == (b'WAWFRNG\0', 1, 4096, 32, 64, len(output))
+                    assert (magic, version, cap, width, hoff, total) == (b'WAWFRNG\0', 2 if has_metadata else 1, 4096, 32, 64, len(output))
                     assert source.hex() == meta['input_sha256']
                     assert struct.unpack_from('<III', output, hoff) == (1, 1, 1)
                     assert struct.unpack_from('<8I', output, roff) == (1, 100, 2, 0x123, 0, 4, 0x567, 0)
                     decoded = decode(output)
+                    if has_metadata:
+                        m=decoded['first_mismatch']
+                        assert (m['local_crc'],m['remote_crc'],m['frame'],m['event_frame'],
+                                m['sender'],m['event_type'],m['delay'],m['source_frame'],
+                                m['raw_enable_mp_sync_debug'])==(0x12345678,0x87654321,2500,2468,2,1,3,2465,flag)
                     assert decoded['retained'] == 1
                     assert decoded['records'][0]['operation'] == 'abandon-entry'
                 else: assert not state['output']
-                cases.append(dict(mode=mode, bytes_exported=len(state['output']), calls=state['calls']))
+                cases.append(dict(mode=mode, flag=flag, target=hex(target),
+                                  bytes_exported=len(state['output']), calls=state['calls']))
         assert states[0] == states[1], mode
-    out = Path('log/re_factory_sync_candidate_20261113.json')
-    out.write_text(json.dumps(dict(candidate_sha256=digest, cases=cases, limitations=[
+    out = args.output
+    result=dict(candidate_sha256=digest, trigger=trigger,cases=cases, limitations=[
         'Candidate PE machine code executed, Windows file APIs explicitly stubbed.',
         'No actual filesystem write, game run, Syringe injection or multiplayer test.',
-        'Dump at SYNC entry, not proof this is the first simulation divergence.',
-        'PID/tick filename collisions fail safely with CREATE_NEW; no retry yet.']), indent=2) + '\n', encoding='utf-8')
+        'Dump at selected diagnostic entry, not proof this is the first simulation divergence.',
+        'PID/tick filename collisions fail safely with CREATE_NEW; no retry yet.'])
+    with out.open('x',encoding='utf-8') as stream: json.dump(result,stream,indent=2)
     print(out)
 
 

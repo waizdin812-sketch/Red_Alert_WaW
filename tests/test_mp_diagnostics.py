@@ -2,6 +2,7 @@ import json
 import struct
 import sys
 import types
+import pytest
 
 from launcher_lib.core.mp_diagnostics import (
     NP2_SHA256, _decode_np2_state, _np2_snapshot, append_snapshot,
@@ -44,7 +45,8 @@ def test_np2_dll_offsets_and_absolute_game_addresses():
     assert state['ignore_source_port'] is True
 
 
-def test_np2_snapshot_reads_process_and_closes_handle(monkeypatch):
+@pytest.mark.parametrize('diagnostic_mode', ['valid', 'denied', 'changed-code', 'short-read'])
+def test_np2_snapshot_reads_process_and_closes_handle(monkeypatch, diagnostic_mode):
     base = 0x60000000
     memory = bytearray(0x70000)
     struct.pack_into('<II', memory, 0x6E11C, 0x78563412, 0xABCDEF01)
@@ -58,6 +60,16 @@ def test_np2_snapshot_reads_process_and_closes_handle(monkeypatch):
             assert pid == 456
 
         def read_bytes(self, address, size):
+            if address == 0x64CC61:
+                if diagnostic_mode == 'denied':
+                    raise OSError('Access denied for selector')
+                if diagnostic_mode == 'changed-code':
+                    return b'\x90' * size
+                return bytes.fromhex('a08048b00084c07439')
+            if address == 0xB04880:
+                if diagnostic_mode == 'short-read':
+                    return b''
+                return b'\x01'
             if address in globals_:
                 return struct.pack('<I', globals_[address])
             assert base <= address < base + len(memory)
@@ -81,4 +93,14 @@ def test_np2_snapshot_reads_process_and_closes_handle(monkeypatch):
     assert result['raw_game_id'] == 0x12345678
     assert result['key'] == '0xabcdef01'
     assert result['frame'] == 42
+    if diagnostic_mode == 'valid':
+        assert result['sync_diagnostics']['raw_enable_mp_sync_debug'] == 1
+        assert result['sync_diagnostics']['selected_report_if_mismatch'] == 'history-slots'
+    else:
+        diagnostic = result['sync_diagnostics']
+        assert diagnostic['available'] is False
+        assert 'raw_enable_mp_sync_debug' not in diagnostic
+        assert 'selected_report_if_mismatch' not in diagnostic
+        assert diagnostic['reason'] == ('selector-bytes-mismatch'
+                                         if diagnostic_mode == 'changed-code' else 'read-failed')
     assert closed == [True]

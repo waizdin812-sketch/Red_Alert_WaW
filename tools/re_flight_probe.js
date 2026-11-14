@@ -46,6 +46,32 @@ function callerIdentity(p) {
 function bytes(p, size) {
   return Array.from(new Uint8Array(p.readByteArray(size))).map(x => x.toString(16).padStart(2,'0')).join('');
 }
+function syncDiagnosticSnapshot() {
+  // Optional observation must never suppress the primary mismatch record.
+  const site=CONFIG.syncDiagnostics;
+  if(!site) return {available:false,reason:'not-configured'};
+  try {
+    const actual=bytes(at(site.selector),site.bytes.length/2);
+    if(actual!==site.bytes) return {available:false,reason:'selector-bytes-mismatch',actual_bytes:actual};
+    const flag=at(site.flag).readU8();
+    return {available:true,selector_verified:true,raw_enable_mp_sync_debug:flag,
+      selected_report_if_mismatch:flag?'history-slots':'current-player',
+      scope:'Sampled at CRC comparison; later diagnostic branch execution is not observed'};
+  } catch(e) { return {available:false,reason:'read-failed',error:String(e)}; }
+}
+function recordMismatch(c) {
+  if(frozen) return;
+  const local=c.edx.toUInt32(),remote=c.esi.toUInt32();
+  if(local===remote) return;
+  const record=at(CONFIG.eventBase).add(c.eax.toUInt32()*3);
+  const eventFrame=record.add(3).readU32(),delay=record.add(13).readU8();
+  append({kind:'mismatch',frame:currentFrame(),event_frame:eventFrame,delay,
+    source_frame:(eventFrame-delay)>>>0,sender:record.add(2).readU8(),
+    event_type:record.readU8(),local_crc:local,remote_crc:remote,
+    sync_diagnostics:syncDiagnosticSnapshot()});
+  frozen=true;
+  freezeReason='mismatch';
+}
 function boundedAscii(p,limit) {
   const chars=[];
   for(let i=0;i<limit;i++) { const c=p.add(i).readU8(); if(c===0) break; chars.push(c); }
@@ -640,18 +666,7 @@ function install() {
     }
     // Arbitrary-instruction callback, BEFORE CMP EDX,ESI.
     hooks.push(Interceptor.attach(at(CONFIG.compare), function () {
-      if (frozen) return;
-      guarded(() => {
-        const c = this.context, local = c.edx.toUInt32(), remote = c.esi.toUInt32();
-        if (local === remote) return;
-        const record = at(CONFIG.eventBase).add(c.eax.toUInt32()*3);
-        const eventFrame=record.add(3).readU32(), delay=record.add(13).readU8();
-        append({kind:'mismatch', frame:currentFrame(), event_frame:eventFrame, delay,
-          source_frame:(eventFrame-delay)>>>0, sender:record.add(2).readU8(),
-          event_type:record.readU8(), local_crc:local, remote_crc:remote});
-        frozen = true;
-        freezeReason = 'mismatch';
-      });
+      guarded(() => recordMismatch(this.context));
     }));
     if(CONFIG.fixtureAttack) installFixtureAttack();
     if(CONFIG.networkFixture) installNetworkFixture();

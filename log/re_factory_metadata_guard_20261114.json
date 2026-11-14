@@ -1,0 +1,41 @@
+{
+  "candidate_sha256": "bd7d2bdbbe7dcd3debb8aa1d7df8c2448a44318d5dfde9eeb801f448966b0a67",
+  "linked": {
+    "logs": [
+      [
+        8528748,
+        3
+      ],
+      [
+        8528724,
+        42
+      ]
+    ],
+    "calls": [
+      553648640,
+      553648656
+    ],
+    "esp_at_continuation": 805339144,
+    "expected_null_deref": false
+  },
+  "null": {
+    "logs": [
+      [
+        12899072,
+        0
+      ]
+    ],
+    "calls": [],
+    "esp_at_continuation": 805339144,
+    "expected_null_deref": false
+  },
+  "original_fault": {
+    "expected_null_deref": true,
+    "fault": "Invalid memory read (UC_ERR_READ_UNMAPPED)"
+  },
+  "limitations": [
+    "Actual emitted PE diagnostic code with explicit logger and product-method substitutes.",
+    "Only through 004CA47E; full report completion and real multiplayer not executed.",
+    "Guard avoids null metadata dereference; does not fix original CRC mismatch."
+  ]
+}

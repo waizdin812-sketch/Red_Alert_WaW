@@ -15,7 +15,7 @@ def decode(data, allow_selftest=False):
     selftest = magic == b'WAWFTST\0'
     if selftest and not allow_selftest:
         raise ValueError('Self-test capture; explicit allow_selftest required')
-    if magic not in (b'WAWFRNG\0', b'WAWFTST\0') or version != 1:
+    if magic not in (b'WAWFRNG\0', b'WAWFTST\0') or version not in (1,2):
         raise ValueError('Unsupported magic or version')
     if not 2 <= capacity <= 65536 or capacity & (capacity - 1):
         raise ValueError('Invalid ring capacity')
@@ -23,6 +23,19 @@ def decode(data, allow_selftest=False):
         raise ValueError('Invalid record/header layout')
     if total != len(data) or total != roff + capacity * width:
         raise ValueError('Truncated, extended or inconsistent file length')
+    mismatch=None
+    if version==2:
+        if roff<120: raise ValueError('Missing mismatch metadata space')
+        commit,frame,local,remote,event,event_frame,sender,event_type,delay,flag=struct.unpack_from('<10I',data,80)
+        if commit not in (0,1): raise ValueError('Invalid mismatch metadata commit')
+        if commit:
+            if local==remote or max(sender,event_type,delay,flag)>255:
+                raise ValueError('Invalid mismatch metadata values')
+            mismatch=dict(frame=frame,local_crc=local,remote_crc=remote,event_address=hex(event),
+                event_frame=event_frame,sender=sender,event_type=event_type,delay=delay,
+                source_frame=(event_frame-delay)&0xffffffff,raw_enable_mp_sync_debug=flag,
+                selected_report_if_mismatch='history-slots' if flag else 'current-player',
+                scope='First observed unequal CRC comparison; not the original simulation divergence or later branch trace')
     next_slot, sequence, retained = struct.unpack_from('<III', data, hoff)
     if next_slot >= capacity or retained > capacity:
         raise ValueError('Invalid runtime ring bounds')
@@ -55,6 +68,7 @@ def decode(data, allow_selftest=False):
             destructor_entry_seen=lifetime['destructor_seen'] if lifetime else None))
     return dict(format_version=version, selftest=selftest, source_exe_sha256=source.hex(), capacity=capacity,
         retained=retained, next_slot=next_slot, sequence=sequence, records=rows,
+        first_mismatch=mismatch,
         limitations=['Lifetime IDs are capture-local constructor associations; missing/overwritten constructors remain unknown.',
                      'Destructor entry does not prove destruction completed; nested destructor calls retain the observed lifetime.',
                      'Entry snapshots alone do not establish return values or original RE cause.',

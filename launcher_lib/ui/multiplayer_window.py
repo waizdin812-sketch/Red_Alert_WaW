@@ -7244,11 +7244,21 @@ class MultiPlayerWindow(QWidget):
             try:
                 syringe_log = os.path.join(self.realpath, 'syringe.log')
                 syringe_tail = ''
+                syringe_archive = None
+                syringe_sha256 = None
+                syringe_size = None
                 try:
                     with open(syringe_log, 'r', encoding='utf-8', errors='replace') as stream:
                         stream.seek(0, os.SEEK_END)
-                        stream.seek(max(0, stream.tell() - 30000), os.SEEK_SET)
+                        syringe_size = stream.tell()
+                        stream.seek(max(0, syringe_size - 30000), os.SEEK_SET)
                         syringe_tail = stream.read()
+                    with open(syringe_log, 'rb') as stream:
+                        syringe_sha256 = hashlib.sha256(stream.read()).hexdigest()
+                    token = re.sub(r'[^A-Za-z0-9_.-]', '_', str(ended_match_id))
+                    candidate = os.path.join(self.realpath, 'doc', 'mp_evidence', token, 'syringe.log')
+                    if os.path.isfile(candidate):
+                        syringe_archive = candidate
                 except OSError as exc:
                     syringe_tail = f'<unavailable: {exc}>'
                 append_snapshot(runtime_log, {
@@ -7257,6 +7267,9 @@ class MultiPlayerWindow(QWidget):
                     'syringe_pid': getattr(syringe, 'pid', None),
                     'syringe_returncode': syringe.poll() if syringe else None,
                     'syringe_log_tail': syringe_tail,
+                    'syringe_log_archive': syringe_archive,
+                    'syringe_log_size': syringe_size,
+                    'syringe_log_sha256': syringe_sha256,
                 })
             except Exception:
                 logging.exception('[MP][DIAGNOSTIC] final snapshot failed')

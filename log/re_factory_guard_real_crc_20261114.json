@@ -1,0 +1,223 @@
+{
+  "candidate_sha256": "bd7d2bdbbe7dcd3debb8aa1d7df8c2448a44318d5dfde9eeb801f448966b0a67",
+  "linked": {
+    "crc_calls": [
+      [
+        "0x410410",
+        536875008,
+        536891392
+      ],
+      [
+        "0x4a1ca0",
+        536891392,
+        1
+      ],
+      [
+        "0x4a1ca0",
+        536891392,
+        1
+      ],
+      [
+        "0x4a1d50",
+        536891392,
+        10
+      ],
+      [
+        "0x4a1d50",
+        536891392,
+        20
+      ],
+      [
+        "0x4a1d50",
+        536891392,
+        202
+      ],
+      [
+        "0x4a1d50",
+        536891392,
+        30
+      ],
+      [
+        "0x4a1d50",
+        536891392,
+        303
+      ]
+    ],
+    "logs": [
+      [
+        8528800,
+        0
+      ],
+      [
+        8528768,
+        2
+      ],
+      [
+        8528748,
+        7
+      ],
+      [
+        8528724,
+        42
+      ],
+      [
+        8528704,
+        1
+      ],
+      [
+        8528684,
+        1
+      ],
+      [
+        8528668,
+        10
+      ],
+      [
+        8528644,
+        20
+      ],
+      [
+        8528624,
+        30
+      ],
+      [
+        8528600,
+        303
+      ],
+      [
+        8528588,
+        101
+      ]
+    ],
+    "virtual_calls": [
+      "0x20006010",
+      "0x20006020",
+      "0x20006000",
+      "0x20006000",
+      "0x20006000",
+      "0x20006000"
+    ],
+    "returned": true,
+    "crc_memory": "78563412000000001122330000000000"
+  },
+  "null": {
+    "crc_calls": [
+      [
+        "0x410410",
+        536875008,
+        536891392
+      ],
+      [
+        "0x4a1ca0",
+        536891392,
+        1
+      ],
+      [
+        "0x4a1ca0",
+        536891392,
+        1
+      ],
+      [
+        "0x4a1d50",
+        536891392,
+        10
+      ],
+      [
+        "0x4a1d50",
+        536891392,
+        20
+      ],
+      [
+        "0x4a1d50",
+        536891392,
+        30
+      ],
+      [
+        "0x4a1d50",
+        536891392,
+        303
+      ]
+    ],
+    "logs": [
+      [
+        8528800,
+        0
+      ],
+      [
+        8528768,
+        2
+      ],
+      [
+        12899072,
+        0
+      ],
+      [
+        8528704,
+        1
+      ],
+      [
+        8528684,
+        1
+      ],
+      [
+        8528668,
+        10
+      ],
+      [
+        8528644,
+        20
+      ],
+      [
+        8528624,
+        30
+      ],
+      [
+        8528600,
+        303
+      ],
+      [
+        8528588,
+        101
+      ]
+    ],
+    "virtual_calls": [
+      "0x20006000",
+      "0x20006000",
+      "0x20006000"
+    ],
+    "returned": true,
+    "crc_memory": "78563412000000001122330000000000"
+  },
+  "real_crc_cases": [
+    {
+      "pending": 0,
+      "linked_crc_memory": "9b55e982030000000100000304000000",
+      "null_crc_memory": "0cfa24ed030000000100000304000000",
+      "linked_matches_original": true
+    },
+    {
+      "pending": 1,
+      "linked_crc_memory": "6613dd3d000000000001010104000000",
+      "null_crc_memory": "8fac60b7000000000001010104000000",
+      "linked_matches_original": true
+    },
+    {
+      "pending": 2,
+      "linked_crc_memory": "6215e777010000000001000004000000",
+      "null_crc_memory": "747c4135010000000001000004000000",
+      "linked_matches_original": true
+    },
+    {
+      "pending": 3,
+      "linked_crc_memory": "e9ad0bdf020000000000020004000000",
+      "null_crc_memory": "a368baa2020000000000020004000000",
+      "linked_matches_original": true
+    }
+  ],
+  "limitations": [
+    "Entire 004CA430..004CA572 body executes; base CRC, byte/DWORD CRC methods, identity virtual calls and logger are substitutes.",
+    "Additional real_crc_cases execute actual base CRC and byte/DWORD CRC routines/table; logger and identity methods remain substitutes.",
+    "CRC memory includes pending bytes; it is not a finalized main simulation CRC. Null original faults, so no unmodified-null equality claim.",
+    "No full SYNC writer, real mismatch, invalid owner pointer or multiplayer validation."
+  ]
+}

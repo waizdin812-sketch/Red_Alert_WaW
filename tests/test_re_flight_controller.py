@@ -12,6 +12,12 @@ from types import SimpleNamespace
 from tools import record_re_flight as recorder
 
 
+def test_mismatch_diagnostic_snapshot_preserves_primary_evidence():
+    node=shutil.which('node')
+    if not node: pytest.skip('Node required for isolated mismatch callbacks')
+    subprocess.run([node,str(Path(__file__).with_name('re_flight_mismatch_behavior.cjs'))],check=True)
+
+
 def test_partial_native_installation_retains_hooks_and_freezes():
     node=shutil.which('node')
     if not node: pytest.skip('Node required for isolated lifecycle callbacks')

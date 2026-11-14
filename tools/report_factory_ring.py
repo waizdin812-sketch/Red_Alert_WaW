@@ -4,7 +4,10 @@ import collections
 import hashlib
 import json
 from pathlib import Path
-from decode_factory_ring import decode
+if __package__:
+    from .decode_factory_ring import decode
+else:
+    from decode_factory_ring import decode
 
 def summarize(capture):
     rows = capture['records']
@@ -40,6 +43,7 @@ def summarize(capture):
         unmatched.extend(dict(sequence=r['sequence'], reason='missing-exit') for r in stack)
     addresses = collections.Counter(key[0] for key in lifetimes)
     return dict(selftest=capture['selftest'], retained=len(rows),
+        first_mismatch=capture.get('first_mismatch'),
         frame_range=[rows[0]['frame'], rows[-1]['frame']] if rows else None,
         ring_full=capture['retained'] == capture['capacity'],
         unknown_lifetime_records=sum(r['observed_lifetime'] is None for r in rows),
@@ -50,18 +54,30 @@ def summarize(capture):
         source_exe_sha256=capture['source_exe_sha256'],
         limitations=capture['limitations'] + [
             'Null products are observations, not fault diagnoses.',
-            'No event, registry or first-CRC-divergence evidence in this format.',
+            'No complete event execution history, registry snapshot or original divergence instruction.',
             'Missing destructor entry is not proof of a leak.'])
 
 def markdown(result):
     lines = ['# Factory observation report', '',
-        'Self-test: '+str(result['selftest'])+'; this is not evidence of a naturally occurring RE.',
+        'Self-test: '+str(result['selftest'])+'; capture provenance must be checked separately.',
         '', 'Retained records: '+str(result['retained']),
         'Frame range: '+str(result['frame_range']),
         'Unknown constructor history: '+str(result['unknown_lifetime_records']), '',
         '| Operation | Count | Null product |', '|---|---:|---:|']
     for name,count in result['operation_counts'].items():
         lines.append('| {} | {} | {} |'.format(name,count,result['null_product_counts'].get(name,0)))
+    mismatch=result.get('first_mismatch')
+    lines += ['', '## First observed mismatch', '']
+    if mismatch:
+        lines += ['Observed frame: {}; source frame: {}.'.format(mismatch['frame'],mismatch['source_frame']),
+            'Local CRC: `{:08X}`; remote CRC: `{:08X}`.'.format(mismatch['local_crc'],mismatch['remote_crc']),
+            'Sender: {}; event type: {}; event frame: {}; delay: {}.'.format(
+                mismatch['sender'],mismatch['event_type'],mismatch['event_frame'],mismatch['delay']),
+            'Native diagnostic flag: {}; expected report: {}.'.format(
+                mismatch['raw_enable_mp_sync_debug'],mismatch['selected_report_if_mismatch']),
+            mismatch['scope']]
+    else:
+        lines.append('No committed mismatch metadata in this capture; this does not prove synchronization.')
     lines += ['', '## Observed address reuse', '', '| Local address | Constructor lifetimes |', '|---|---:|']
     lines += ['| {} | {} |'.format(a,n) for a,n in result['reused_addresses'].items()]
     lines += ['', '## Restart observations', '',

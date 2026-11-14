@@ -111,7 +111,16 @@ def cached_preview(map_data, map_ext, section_name, preview_size, mix_dir,
         signature = _signature(root, map_data, preview_size)
         image = _read(root, section_name, signature)
         if image is not None:
+            logging.info('[MapCache] HIT map=%s db=%s', section_name,
+                         Path(root) / '.temp' / 'maps' / 'previews.sqlite3')
             return image, info
+        with _connect(root) as db:
+            stored = db.execute('SELECT signature FROM previews WHERE section=?',
+                                (section_name,)).fetchone()
+        logging.info('[MapCache] MISS map=%s reason=%s stored=%s expected=%s db=%s',
+                     section_name, 'signature-or-image' if stored else 'absent',
+                     stored[0] if stored else None, signature,
+                     Path(root) / '.temp' / 'maps' / 'previews.sqlite3')
     except (OSError, sqlite3.Error):
         logging.exception('[MapCache] 读取缓存失败: %s', section_name)
         signature = None
@@ -135,9 +144,11 @@ def cached_preview(map_data, map_ext, section_name, preview_size, mix_dir,
             try:
                 image = _read(root, section_name, signature)
                 if image is not None:
+                    logging.info('[MapCache] HIT after-wait map=%s', section_name)
                     return image, info
             except (OSError, sqlite3.Error):
                 logging.exception('[MapCache] 重新检查缓存失败: %s', section_name)
+        logging.info('[MapCache] RENDER map=%s', section_name)
         if preview_size:
             image, info = render(map_data, map_ext, section_name, preview_size,
                                   root, renderer_url)

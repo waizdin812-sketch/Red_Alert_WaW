@@ -6,7 +6,9 @@ import pefile
 from .audit_sync_binary import SHA256
 
 
-def configuration(exe, role):
+def configuration(exe, role, stress_cycles=0):
+    if type(stress_cycles) is not int or not 0<=stress_cycles<=32:
+        raise ValueError('stress_cycles must be an integer in 0..32')
     if role not in ('sender', 'observer'):
         raise ValueError('Production fixture role must be explicit')
     raw = Path(exe).read_bytes()
@@ -30,5 +32,5 @@ def configuration(exe, role):
             dict(address=hex(i.address),bytes=i.bytes.hex(),instruction=i.mnemonic+' '+i.op_str)
             for i in instructions])
     pe.close()
-    return dict(role=role,targets=targets,exe_sha256=SHA256,
+    return dict(role=role,targets=targets,exe_sha256=SHA256,stressCycles=stress_cycles,
         scope='Isolated test: native event constructors, then mirrored audited OutList.Add on game logic thread. No direct factory/object state changes. Not UI input or historical RE reproduction.')

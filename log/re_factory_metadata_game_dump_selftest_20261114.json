@@ -1,0 +1,48 @@
+{
+  "selftest": true,
+  "retained": 3,
+  "first_mismatch": null,
+  "frame_range": [
+    53,
+    378
+  ],
+  "ring_full": false,
+  "unknown_lifetime_records": 0,
+  "operation_counts": {
+    "constructor-exit": 1,
+    "abandon-entry": 1,
+    "complete-entry": 1
+  },
+  "null_product_counts": {
+    "constructor-exit": 1,
+    "abandon-entry": 1
+  },
+  "reused_addresses": {},
+  "lifetimes": [
+    {
+      "factory": "0x1bb60010",
+      "lifetime": "0:1",
+      "first_frame": 53,
+      "last_frame": 378,
+      "operations": {
+        "constructor-exit": 1,
+        "abandon-entry": 1,
+        "complete-entry": 1
+      }
+    }
+  ],
+  "restart_pairs": [],
+  "unmatched_restarts": [],
+  "source_exe_sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "limitations": [
+    "Lifetime IDs are capture-local constructor associations; missing/overwritten constructors remain unknown.",
+    "Destructor entry does not prove destruction completed; nested destructor calls retain the observed lifetime.",
+    "Entry snapshots alone do not establish return values or original RE cause.",
+    "A full ring may have overwritten history; exact overwrite count is not recorded.",
+    "Structural checks do not authenticate content or detect every data corruption.",
+    "Null products are observations, not fault diagnoses.",
+    "No complete event execution history, registry snapshot or original divergence instruction.",
+    "Missing destructor entry is not proof of a leak."
+  ],
+  "capture_sha256": "d5f240a9f1f12ead65f77cbaa0d443ed02a81c28c4760120de3b0dd149360d51"
+}

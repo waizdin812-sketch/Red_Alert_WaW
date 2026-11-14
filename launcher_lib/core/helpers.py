@@ -261,7 +261,8 @@ def error_msg(errors):
 
 
 def error_msg2(strings):
-    _show_copyable_msgbox("连接失败", "虚拟网卡被占用或未安装\n1. 请关闭游戏加速器、VPN、第三方局域网平台，并重启电脑\n2. 可能先前链接的WAW服务器未能成功退出，请尝试重启电脑\n3. 若上述尝试不生效，请尝试'重装虚拟网卡'按钮\n4. 若仍然无法解决，请通过群文件中的导航页，阅读相关说明再尝试")
+    _show_copyable_msgbox('连接失败', str(strings) +
+                         '\n请查看 server_error.txt 和启动器日志，确认服务、服务器响应及虚拟网卡状态。')
 
 def copyfile_force(src, dst):
     import stat
@@ -653,6 +654,30 @@ def adapter_has_ipv4(adapter_name, expected_ip, adapters=None):
         adapters = get_adapter_names_and_ipv4()
     info = adapters.get(adapter_name, {})
     return str(info.get('ip', '')).strip() == str(expected_ip).strip()
+
+
+def wait_for_edge_address(adapter_name, prefix, log_path, timeout=45, interval=0.5):
+    """Wait for the selected adapter AND the current edge log to agree."""
+    import re
+    deadline = time.monotonic() + timeout
+    last_ip = ''
+    while True:
+        last_ip = get_adapter_ipv4(adapter_name)
+        if last_ip.startswith(prefix + '.'):
+            try:
+                with open(log_path, 'r', encoding='utf-8', errors='replace') as stream:
+                    addresses = re.findall(r'\[ip=(\d+\.\d+\.\d+\.\d+)\]', stream.read())
+                if last_ip in addresses:
+                    logging.info('[EdgeConnect] ready adapter=%s ip=%s', adapter_name, last_ip)
+                    return last_ip
+            except OSError:
+                pass
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            logging.error('[EdgeConnect] timeout=%ss adapter=%s ip=%s prefix=%s log=%s',
+                          timeout, adapter_name, last_ip, prefix, log_path)
+            return None
+        time.sleep(min(interval, remaining))
 
 
 def get_adapter_ipv4(adapter_name, adapters=None):
@@ -1113,7 +1138,7 @@ def establish_server(server_name, server_ip, level=0, adapter_name=None):
         if level == -1:
             logging.critical('联机失败')
         else:
-            logging.critical('联机成功')
+            logging.info('联机服务启动请求已提交，等待虚拟IP验证')
         return level
     result = subrun( # 如果服务是开机自启，需要修改
         checkcmd2, stdout=subprocess.PIPE, text=True, shell=True)
@@ -1143,7 +1168,8 @@ def establish_server(server_name, server_ip, level=0, adapter_name=None):
     runcmd5 = f'nssm start {server_name}'
     logging.info('正在开启服务')
     runres = subrun(runcmd5, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, shell=True)
-    logging.info(runres.stderr)
+    logging.info('[EdgeConnect] service start returncode=%s stdout=%s stderr=%s',
+                 runres.returncode, runres.stdout, runres.stderr)
     if runres.returncode != 0 and ('系统找不到指定的文件' in runres.stderr or '无法启动服务' in runres.stderr): # 发生过文件错位问题
         subrun(removecmd2, shell=True)
         level += 1
@@ -1151,8 +1177,9 @@ def establish_server(server_name, server_ip, level=0, adapter_name=None):
         res = establish_server(server_name + f'_{level}', server_ip, level, adapter_name=adapter_name)
         if res == -1:
             logging.critical('联机失败')
+        return res
     else:
-        logging.critical('联机成功')
+        logging.info('联机服务启动请求已提交，等待虚拟IP验证')
         window._edge_adapter_name = adapter_name
         return level
 

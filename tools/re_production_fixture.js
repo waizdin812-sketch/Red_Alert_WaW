@@ -20,7 +20,14 @@ function installProductionFixture() {
     limbo:p.add(0x81).readU8(),guard418:p.add(0x418).readU8(),guard504:p.add(0x504).readU32()});
   const schedule=[{delay:0,type:14,label:'produce'},{delay:45,type:15,label:'suspend'},
     {delay:75,type:14,label:'resume'},{delay:110,type:16,label:'abandon'},
-    {delay:170,type:14,label:'produce-again'}];
+    ];
+  const cycles=cfg.stressCycles||0;
+  if(!Number.isInteger(cycles)||cycles<0||cycles>32)throw new Error('Invalid stress cycles');
+  for(let i=0;i<cycles;i++){
+    schedule.push({delay:170+i*4,type:14,label:'stress-produce-'+i});
+    schedule.push({delay:172+i*4,type:16,label:'stress-abandon-'+i});
+  }
+  schedule.push({delay:170+cycles*4,type:14,label:'produce-again'});
   function vector(va) {
     const p=at(va),n=p.add(16).readS32(),capacity=p.add(8).readS32(),items=p.add(4).readPointer();
     if(n<0||n>capacity||n>20000||(n&&items.isNull()))throw new Error('Invalid fixture vector '+va);

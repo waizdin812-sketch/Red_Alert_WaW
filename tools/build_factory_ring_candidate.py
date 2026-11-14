@@ -9,6 +9,8 @@ import pefile
 from prototype_factory_ring import payload
 from probe_factory_ring_hooks import SITES, trampoline, relative, restart_exit_trampoline, constructor_exit_trampoline
 from prototype_factory_ring_dump import payload as dump_payload, IAT
+from re_mismatch_metadata import trampoline as mismatch_trampoline
+from prototype_factory_diagnostic_guard import payload as guard_payload
 
 
 def align(v, a): return (v + a - 1) // a * a
@@ -18,13 +20,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--sync-dump', action='store_true')
+    parser.add_argument('--sync-trigger', choices=('report-entry','mismatch-selector'),
+                        default='report-entry',
+                        help='mismatch-selector exports before either native report branch')
     parser.add_argument('--restart-exit', action='store_true')
     parser.add_argument('--constructor-exit', action='store_true')
+    parser.add_argument('--guard-null-diagnostic',action='store_true',
+                        help='ISOLATED TEST: skip null product metadata in Factory diagnostic')
     parser.add_argument('--selftest-dump', action='store_true',
                         help='ISOLATED TEST ONLY: export once on first production completion')
     args = parser.parse_args()
     if args.selftest_dump and not args.sync_dump:
         parser.error('--selftest-dump requires --sync-dump')
+    if args.sync_trigger != 'report-entry' and not args.sync_dump:
+        parser.error('--sync-trigger requires --sync-dump')
     manifest = args.output.with_suffix(args.output.suffix + '.json')
     if args.output.resolve() == Path('gamemd.exe').resolve():
         parser.error('Production executable cannot be the output')
@@ -100,6 +109,22 @@ def main():
         hooks.append(dict(site=hex(site), kind=6, name='constructor-exit',
             trampoline=hex(address), original=displaced.hex(), patch=patch.hex()))
     dump_meta = None
+    mismatch_meta = None
+    if args.sync_dump and args.sync_trigger == 'mismatch-selector':
+        site,address,metadata=0x64C6F0,va+0x1100,header+16
+        original=bytes.fromhex('3bd60f8569050000')
+        off=p.get_offset_from_rva(site-o.ImageBase)
+        if raw[off:off+len(original)]!=original: raise ValueError('CRC comparison changed')
+        code=mismatch_trampoline(address,metadata)
+        # Space after the ring header and metadata, before records.
+        if len(code)>0x100: raise ValueError('Mismatch bridge exceeds reserved slot')
+        blob.extend(bytes(0x1200-len(blob)))
+        blob[0x1100:0x1100+len(code)]=code
+        patch=relative(b'\xe9',site,address)+b'\x90'*3
+        image[off:off+len(patch)]=patch
+        hooks.append(dict(site=hex(site),name='first-mismatch-metadata',kind=None,
+                          original=original.hex(),patch=patch.hex(),trampoline=hex(address)))
+        mismatch_meta=dict(address=hex(metadata),size=40,commit=1,scope='First observed unequal CRC comparison')
     if args.sync_dump:
         imports = {x.name.decode(): x.address for dll in p.DIRECTORY_ENTRY_IMPORT
                    for x in dll.imports if x.name}
@@ -108,9 +133,11 @@ def main():
                      pid='GetCurrentProcessId', ticks='GetTickCount')
         if any(imports.get(names[key]) != value for key, value in IAT.items()):
             raise ValueError('Dump IAT identity mismatch')
-        sync, displaced = 0x64DEA0, bytes.fromhex('558bec83e4f8')
+        sync, displaced = ((0x64CC61, bytes.fromhex('a08048b000'))
+                           if args.sync_trigger == 'mismatch-selector' else
+                           (0x64DEA0, bytes.fromhex('558bec83e4f8')))
         off = p.get_offset_from_rva(sync - o.ImageBase)
-        if raw[off:off + 6] != displaced:
+        if raw[off:off + len(displaced)] != displaced:
             raise ValueError('SYNC entry changed')
         dump_va, bridge_va, filename = va + 0x600, va + 0xC00, va + 0xD00
         start, scratch = header - 64, va + 0xF80
@@ -120,20 +147,39 @@ def main():
             raise ValueError('Dump code exceeds slot')
         blob[0x600:0x600 + len(code)] = code
         bridge = relative(b'\xe8', bridge_va, dump_va) + displaced
-        bridge += relative(b'\xe9', bridge_va + len(bridge), sync + 6)
+        bridge += relative(b'\xe9', bridge_va + len(bridge), sync + len(displaced))
         blob[0xC00:0xC00 + len(bridge)] = bridge
         path = b'WAW_FACTORY_00000000_00000000.bin\0'
         blob[0xD00:0xD00 + len(path)] = path
         # 64-byte file header, then runtime ring header and page padding/records.
         magic = b'WAWFTST\0' if args.selftest_dump else b'WAWFRNG\0'
-        file_header = struct.pack('<8s6I32s', magic, 1, capacity, 32,
+        file_header = struct.pack('<8s6I32s', magic, 2 if mismatch_meta else 1, capacity, 32,
                                   64, records - start, length, bytes.fromhex(digest))
         blob[0xFC0:0x1000] = file_header
-        patch = relative(b'\xe9', sync, bridge_va) + b'\x90'
-        image[off:off + 6] = patch
+        patch = relative(b'\xe9', sync, bridge_va) + b'\x90' * (len(displaced)-5)
+        image[off:off + len(patch)] = patch
         dump_meta = dict(site=hex(sync), original=displaced.hex(), patch=patch.hex(),
+                         trigger=args.sync_trigger,
                          bridge=hex(bridge_va), writer=hex(dump_va), filename=hex(filename),
                          buffer=hex(start), length=length, scratch=hex(scratch))
+    guard_meta=None
+    if args.guard_null_diagnostic:
+        site,address,message=0x4CA452,va+0x1200,va+0x1300
+        displaced=bytes.fromhex('8b4e5883c410')
+        off=p.get_offset_from_rva(site-o.ImageBase)
+        if raw[off:off+len(displaced)]!=displaced:raise ValueError('Diagnostic guard bytes changed')
+        code=guard_payload(address,message)
+        text=b'[WAW RE] Factory.Object=NULL; metadata skipped; mismatch remains unresolved\r\n\0'
+        if len(code)>0x100:raise ValueError('Guard overlaps message')
+        blob.extend(bytes(max(0,0x1300+len(text)-len(blob))))
+        blob[0x1200:0x1200+len(code)]=code
+        blob[0x1300:0x1300+len(text)]=text
+        patch=relative(b'\xe9',site,address)+b'\x90'
+        image[off:off+len(patch)]=patch
+        hooks.append(dict(site=hex(site),name='null-product-diagnostic-guard',kind=None,
+                          original=displaced.hex(),patch=patch.hex(),trampoline=hex(address)))
+        guard_meta=dict(site=hex(site),payload=hex(address),message=hex(message),
+                        scope='Null product metadata only; no repair of first mismatch')
     ptr = align(len(raw), o.FileAlignment)
     raw_size = align(len(blob), o.FileAlignment)
     image.extend(bytes(ptr - len(image)))
@@ -158,6 +204,8 @@ def main():
         writer=hex(va), header=hex(header), records=hex(records), capacity=capacity,
         virtual_size=virtual_size, hooks=hooks,
         sync_dump=dump_meta,
+        mismatch_metadata=mismatch_meta,
+        null_diagnostic_guard=guard_meta,
         selftest_dump=bool(args.selftest_dump),
         limitations=['Isolated experimental candidate; SYNC dump included only when requested.',
                      'Records Factory entry state only; no events or lifecycle generation IDs.',

@@ -1,0 +1,96 @@
+{
+  "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+  "kind": "static-upstream-register-provenance",
+  "instructions": [
+    {
+      "address": "0x64c6b8",
+      "bytes": "8b0dfc418b00",
+      "mnemonic": "mov",
+      "operands": "ecx, dword ptr [0x8b41fc]"
+    },
+    {
+      "address": "0x64c6be",
+      "bytes": "8d0429",
+      "mnemonic": "lea",
+      "operands": "eax, [ecx + ebp]"
+    },
+    {
+      "address": "0x64c6c1",
+      "bytes": "25ff3f0000",
+      "mnemonic": "and",
+      "operands": "eax, 0x3fff"
+    },
+    {
+      "address": "0x64c6c6",
+      "bytes": "8d14c0",
+      "mnemonic": "lea",
+      "operands": "edx, [eax + eax*8]"
+    },
+    {
+      "address": "0x64c6c9",
+      "bytes": "8d0490",
+      "mnemonic": "lea",
+      "operands": "eax, [eax + edx*4]"
+    },
+    {
+      "address": "0x64c6cc",
+      "bytes": "8a944011428b00",
+      "mnemonic": "mov",
+      "operands": "dl, byte ptr [eax + eax*2 + 0x8b4211]"
+    },
+    {
+      "address": "0x64c6d3",
+      "bytes": "8bb44007428b00",
+      "mnemonic": "mov",
+      "operands": "esi, dword ptr [eax + eax*2 + 0x8b4207]"
+    },
+    {
+      "address": "0x64c6da",
+      "bytes": "2bf2",
+      "mnemonic": "sub",
+      "operands": "esi, edx"
+    },
+    {
+      "address": "0x64c6dc",
+      "bytes": "81e6ff000000",
+      "mnemonic": "and",
+      "operands": "esi, 0xff"
+    },
+    {
+      "address": "0x64c6e2",
+      "bytes": "8b14b57444b000",
+      "mnemonic": "mov",
+      "operands": "edx, dword ptr [esi*4 + 0xb04474]"
+    },
+    {
+      "address": "0x64c6e9",
+      "bytes": "8bb4400b428b00",
+      "mnemonic": "mov",
+      "operands": "esi, dword ptr [eax + eax*2 + 0x8b420b]"
+    },
+    {
+      "address": "0x64c6f0",
+      "bytes": "3bd6",
+      "mnemonic": "cmp",
+      "operands": "edx, esi"
+    },
+    {
+      "address": "0x64c6f2",
+      "bytes": "0f8569050000",
+      "mnemonic": "jne",
+      "operands": "0x64cc61"
+    }
+  ],
+  "bindings": {
+    "event_pointer": "0x8B4204 + EAX*3",
+    "event_frame_offset": 3,
+    "remote_crc_offset": 7,
+    "delay_offset": 13,
+    "local_crc": "EDX loaded from 0xB04474 indexed by low 8 bits of event_frame-delay",
+    "remote_crc": "ESI loaded from event+7"
+  },
+  "limitations": [
+    "Static register provenance only; not a real mismatching multiplayer packet.",
+    "No proof of packet authenticity, earliest simulation divergence or multiplayer compatibility."
+  ]
+}

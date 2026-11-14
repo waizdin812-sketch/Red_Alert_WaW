@@ -88,8 +88,10 @@ def validate_pair_reuse(source,workspace):
     return directories
 
 
-def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,teardown_observe=False,aircraft=False,transport=False,production=False):
+def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,teardown_observe=False,aircraft=False,transport=False,production=False,stress_cycles=0):
     workspace=workspace.resolve()
+    if type(stress_cycles) is not int or not 0<=stress_cycles<=32 or (stress_cycles and not production):
+        raise ValueError('Stress cycles require production fixture and integer 0..32')
     if transport and (not combat or aircraft): raise ValueError('Transport requires combat harness without aircraft')
     if combat and seed_delta: raise ValueError('Combat fixture must use equal seeds')
     if production and (combat or seed_delta or aircraft or transport):
@@ -207,7 +209,8 @@ def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,tea
                           retain_hooks_on_stop=not teardown_observe,
                           retained_hook_owner=hook_owners[i],
                           network_fixture=('sender' if i==0 else 'observer') if combat else None,
-                          production_fixture=('sender' if i==0 else 'observer') if production else None)
+                          production_fixture=('sender' if i==0 else 'observer') if production else None,
+                          production_stress_cycles=stress_cycles)
         futures=[pool.submit(capture,i) for i in range(2)]
         deadline=time.monotonic()+seconds
         while time.monotonic()<deadline:
@@ -319,6 +322,7 @@ def main():
     parser.add_argument('--reuse',action='store_true')
     parser.add_argument('--combat',action='store_true')
     parser.add_argument('--production',action='store_true',help='Isolated network deployment and production requests')
+    parser.add_argument('--stress-cycles',type=int,default=0)
     parser.add_argument('--transport',action='store_true',help='Isolated HTNK entering SAPC via native network mission')
     parser.add_argument('--aircraft',action='store_true',
                         help='Add one neutral ORCA to the owned network fixture; no docking claim')
@@ -329,9 +333,15 @@ def main():
     if not 10<=args.seconds<=120: parser.error('seconds must be 10..120')
     if args.aircraft and not args.combat: parser.error('aircraft requires combat fixture')
     if args.teardown_observe and not args.combat: parser.error('teardown observation requires isolated combat fixture')
-    result=run(args.source.resolve(),args.workspace,args.seconds,args.ports,args.seed_delta,args.reuse,args.combat,args.teardown_observe,args.aircraft,args.transport,args.production)
+    result=run(args.source.resolve(),args.workspace,args.seconds,args.ports,args.seed_delta,args.reuse,args.combat,args.teardown_observe,args.aircraft,args.transport,args.production,args.stress_cycles)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
-    print(json.dumps({k:v for k,v in result.items() if k!='clients'},ensure_ascii=False))
+    summary={k:v for k,v in result.items() if k not in ('clients','fixture_validation')}
+    if 'fixture_validation' in result:
+        validation=result['fixture_validation']
+        summary['fixture_validation']={k:validation[k] for k in
+            ('experiment_validated','root_cause_confirmed','issues','common_crc_frames','crc_frame_range','differing_crc_frames','error')
+            if k in validation}
+    print(json.dumps(summary,ensure_ascii=False))
     if args.combat or args.production:
         return 0 if result.get('fixture_validation',{}).get('experiment_validated') else 1
     return 0 if result['status']=='multiplayer-crc-observed' and not result.get('coverage_issues') else 1

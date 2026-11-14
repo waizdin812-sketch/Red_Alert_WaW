@@ -24,7 +24,9 @@ from decode_factory_ring import decode
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('candidate', type=Path)
+    parser.add_argument('--output',type=Path,default=Path('log/re_factory_candidate_startup_20261113.json'))
     args = parser.parse_args()
+    if args.output.exists(): parser.error('Refusing to overwrite validation output')
     source = Path.cwd().resolve()
     meta = json.loads(args.candidate.with_suffix('.exe.json').read_text(encoding='utf-8'))
     assert hashlib.sha256(args.candidate.read_bytes()).hexdigest() == meta['candidate_sha256']
@@ -145,8 +147,9 @@ def main():
                 except psutil.NoSuchProcess: pass
         result['production_sha256_after'] = hashlib.sha256((source / 'gamemd.exe').read_bytes()).hexdigest()
         (root / 'startup_result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
-        Path('log/re_factory_candidate_startup_20261113.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+        with args.output.open('x',encoding='utf-8') as stream: json.dump(result,stream,indent=2)
     print(json.dumps({key: value for key, value in result.items() if key != 'samples'}, indent=2))
+    if result['status']=='failed': raise SystemExit(1)
 
 
 if __name__ == '__main__':

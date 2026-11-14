@@ -170,8 +170,10 @@ def _np2_snapshot(pid):
                     'dll_sha256': digest.get('sha256'),
                     'dll_error': digest.get('error')}
         base = int(module.lpBaseOfDll)
+        from launcher_lib.core.sync_diagnostics import read_sync_diagnostic_state
         return {'available': True, 'dll_base': hex(base),
                 'dll_sha256': digest['sha256'],
+                'sync_diagnostics': read_sync_diagnostic_state(process.read_bytes),
                 **_decode_np2_state(process.read_bytes, base)}
     except Exception as exc:
         return {'available': False, 'error': str(exc)}

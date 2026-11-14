@@ -43,6 +43,16 @@ def main() -> None:
         hooks.append({"address": address, "size": size,
                       "name": name.decode("ascii", "replace")})
 
+    exports = set()
+    if hasattr(pe, "DIRECTORY_ENTRY_EXPORT"):
+        exports = {
+            symbol.name.decode("ascii", "replace")
+            for symbol in pe.DIRECTORY_ENTRY_EXPORT.symbols
+            if symbol.name
+        }
+    hook_names = [hook["name"] for hook in hooks]
+    duplicate_names = sorted({name for name in hook_names if hook_names.count(name) > 1})
+
     def overlaps(hook, bounds):
         start, end = bounds
         return hook["address"] < end and hook["address"] + hook["size"] > start
@@ -51,6 +61,9 @@ def main() -> None:
         "dll_path": str(args.dll),
         "sha256": digest,
         "hook_count": len(hooks),
+        "export_count": len(exports),
+        "hook_names_missing_from_exports": sorted(set(hook_names) - exports),
+        "duplicate_hook_names": duplicate_names,
         "syhks00_raw_size": section.SizeOfRawData,
         "direct_hook_overlaps": {
             "factory_diagnostic": [h for h in hooks if overlaps(h, FACTORY_RANGE)],

@@ -1,0 +1,298 @@
+{
+  "dll_sha256": "a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a",
+  "image_base": "0x10000000",
+  "kind": "static-file-bytes",
+  "config_strings": {
+    "0x25348": "Options",
+    "0x25394": "MPDEBUG",
+    "0x26f88": "QuickMatch",
+    "0x26b7c": "Settings"
+  },
+  "pointer_rva": "0x32018",
+  "pointer_value": "0xb04880",
+  "windows": {
+    "settings_export": [
+      {
+        "va": "0x10001a20",
+        "rva": "0x1a20",
+        "bytes": "8b0dd0e20510",
+        "instruction": "mov ecx, dword ptr [0x1005e2d0]"
+      },
+      {
+        "va": "0x10001a26",
+        "rva": "0x1a26",
+        "bytes": "e8f5fdffff",
+        "instruction": "call 0x10001820"
+      },
+      {
+        "va": "0x10001a2b",
+        "rva": "0x1a2b",
+        "bytes": "8b0dd0e20510",
+        "instruction": "mov ecx, dword ptr [0x1005e2d0]"
+      },
+      {
+        "va": "0x10001a31",
+        "rva": "0x1a31",
+        "bytes": "e82afbffff",
+        "instruction": "call 0x10001560"
+      },
+      {
+        "va": "0x10001a36",
+        "rva": "0x1a36",
+        "bytes": "33c0",
+        "instruction": "xor eax, eax"
+      },
+      {
+        "va": "0x10001a38",
+        "rva": "0x1a38",
+        "bytes": "c3",
+        "instruction": "ret "
+      }
+    ],
+    "set_debug_true": [
+      {
+        "va": "0x10001560",
+        "rva": "0x1560",
+        "bytes": "83ec14",
+        "instruction": "sub esp, 0x14"
+      },
+      {
+        "va": "0x10001563",
+        "rva": "0x1563",
+        "bytes": "56",
+        "instruction": "push esi"
+      },
+      {
+        "va": "0x10001564",
+        "rva": "0x1564",
+        "bytes": "8bf1",
+        "instruction": "mov esi, ecx"
+      },
+      {
+        "va": "0x10001566",
+        "rva": "0x1566",
+        "bytes": "57",
+        "instruction": "push edi"
+      },
+      {
+        "va": "0x10001567",
+        "rva": "0x1567",
+        "bytes": "807e0400",
+        "instruction": "cmp byte ptr [esi + 4], 0"
+      },
+      {
+        "va": "0x1000156b",
+        "rva": "0x156b",
+        "bytes": "0f84c8010000",
+        "instruction": "je 0x10001739"
+      },
+      {
+        "va": "0x10001571",
+        "rva": "0x1571",
+        "bytes": "a110200310",
+        "instruction": "mov eax, dword ptr [0x10032010]"
+      },
+      {
+        "va": "0x10001576",
+        "rva": "0x1576",
+        "bytes": "8d4c2408",
+        "instruction": "lea ecx, [esp + 8]"
+      },
+      {
+        "va": "0x1000157a",
+        "rva": "0x157a",
+        "bytes": "c744240838010000",
+        "instruction": "mov dword ptr [esp + 8], 0x138"
+      },
+      {
+        "va": "0x10001582",
+        "rva": "0x1582",
+        "bytes": "c7442410192a5400",
+        "instruction": "mov dword ptr [esp + 0x10], 0x542a19"
+      },
+      {
+        "va": "0x1000158a",
+        "rva": "0x158a",
+        "bytes": "c60001",
+        "instruction": "mov byte ptr [eax], 1"
+      },
+      {
+        "va": "0x1000158d",
+        "rva": "0x158d",
+        "bytes": "a114200310",
+        "instruction": "mov eax, dword ptr [0x10032014]"
+      },
+      {
+        "va": "0x10001592",
+        "rva": "0x1592",
+        "bytes": "c60001",
+        "instruction": "mov byte ptr [eax], 1"
+      },
+      {
+        "va": "0x10001595",
+        "rva": "0x1595",
+        "bytes": "a118200310",
+        "instruction": "mov eax, dword ptr [0x10032018]"
+      },
+      {
+        "va": "0x1000159a",
+        "rva": "0x159a",
+        "bytes": "c60001",
+        "instruction": "mov byte ptr [eax], 1"
+      }
+    ],
+    "clear_debug_conditionally": [
+      {
+        "va": "0x1000a68e",
+        "rva": "0xa68e",
+        "bytes": "80bf7209000000",
+        "instruction": "cmp byte ptr [edi + 0x972], 0"
+      },
+      {
+        "va": "0x1000a695",
+        "rva": "0xa695",
+        "bytes": "7418",
+        "instruction": "je 0x1000a6af"
+      },
+      {
+        "va": "0x1000a697",
+        "rva": "0xa697",
+        "bytes": "a110200310",
+        "instruction": "mov eax, dword ptr [0x10032010]"
+      },
+      {
+        "va": "0x1000a69c",
+        "rva": "0xa69c",
+        "bytes": "c60000",
+        "instruction": "mov byte ptr [eax], 0"
+      },
+      {
+        "va": "0x1000a69f",
+        "rva": "0xa69f",
+        "bytes": "a114200310",
+        "instruction": "mov eax, dword ptr [0x10032014]"
+      },
+      {
+        "va": "0x1000a6a4",
+        "rva": "0xa6a4",
+        "bytes": "c60000",
+        "instruction": "mov byte ptr [eax], 0"
+      },
+      {
+        "va": "0x1000a6a7",
+        "rva": "0xa6a7",
+        "bytes": "a118200310",
+        "instruction": "mov eax, dword ptr [0x10032018]"
+      },
+      {
+        "va": "0x1000a6ac",
+        "rva": "0xa6ac",
+        "bytes": "c60000",
+        "instruction": "mov byte ptr [eax], 0"
+      },
+      {
+        "va": "0x1000a6af",
+        "rva": "0xa6af",
+        "bytes": "e8fceeffff",
+        "instruction": "call 0x100095b0"
+      }
+    ],
+    "read_mpdebug": [
+      {
+        "va": "0x100018a8",
+        "rva": "0x18a8",
+        "bytes": "8bcf",
+        "instruction": "mov ecx, edi"
+      },
+      {
+        "va": "0x100018aa",
+        "rva": "0x18aa",
+        "bytes": "0fb64604",
+        "instruction": "movzx eax, byte ptr [esi + 4]"
+      },
+      {
+        "va": "0x100018ae",
+        "rva": "0x18ae",
+        "bytes": "50",
+        "instruction": "push eax"
+      },
+      {
+        "va": "0x100018af",
+        "rva": "0x18af",
+        "bytes": "6894530210",
+        "instruction": "push 0x10025394"
+      },
+      {
+        "va": "0x100018b4",
+        "rva": "0x18b4",
+        "bytes": "6848530210",
+        "instruction": "push 0x10025348"
+      },
+      {
+        "va": "0x100018b9",
+        "rva": "0x18b9",
+        "bytes": "e8d2000000",
+        "instruction": "call 0x10001990"
+      },
+      {
+        "va": "0x100018be",
+        "rva": "0x18be",
+        "bytes": "884604",
+        "instruction": "mov byte ptr [esi + 4], al"
+      }
+    ],
+    "read_quickmatch": [
+      {
+        "va": "0x10006d7f",
+        "rva": "0x6d7f",
+        "bytes": "8bcf",
+        "instruction": "mov ecx, edi"
+      },
+      {
+        "va": "0x10006d81",
+        "rva": "0x6d81",
+        "bytes": "0fb68672090000",
+        "instruction": "movzx eax, byte ptr [esi + 0x972]"
+      },
+      {
+        "va": "0x10006d88",
+        "rva": "0x6d88",
+        "bytes": "50",
+        "instruction": "push eax"
+      },
+      {
+        "va": "0x10006d89",
+        "rva": "0x6d89",
+        "bytes": "68886f0210",
+        "instruction": "push 0x10026f88"
+      },
+      {
+        "va": "0x10006d8e",
+        "rva": "0x6d8e",
+        "bytes": "687c6b0210",
+        "instruction": "push 0x10026b7c"
+      },
+      {
+        "va": "0x10006d93",
+        "rva": "0x6d93",
+        "bytes": "e8f8abffff",
+        "instruction": "call 0x10001990"
+      },
+      {
+        "va": "0x10006d98",
+        "rva": "0x6d98",
+        "bytes": "888672090000",
+        "instruction": "mov byte ptr [esi + 0x972], al"
+      }
+    ]
+  },
+  "observations": [
+    "At RVA 0x1595 load pointer, RVA 0x159A write byte 1.",
+    "At RVA 0xA6A7 load pointer, RVA 0xA6AC write byte 0.",
+    "True branch guarded by config byte +4; clear branch by config byte +0x972."
+  ],
+  "limitations": [
+    "Read helper is called with section/key/default; parsing semantics not emulated.",
+    "No runtime flag observation, incident branch trace, or first-desync cause."
+  ]
+}
