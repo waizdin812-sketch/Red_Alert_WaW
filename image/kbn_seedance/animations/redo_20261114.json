@@ -1,0 +1,34 @@
+[
+  {
+    "character": "谭雅",
+    "animation": "dual_pistols",
+    "task_id": "8141072",
+    "raw_source": "/mnt/gyfs_llm/cchaocchen/seedance/out/seedance_8141072.mp4",
+    "rgb_sha256": "6dea6c79d87f91d2e9039cf109e5d3f56df4f0afd7c28b63af7b97ae1312f17e",
+    "processing": "Original RGB copied byte-for-byte; white-background mask; no frame substitution or geometric transformation"
+  },
+  {
+    "character": "谭雅",
+    "animation": "salute",
+    "task_id": "8141073",
+    "raw_source": "/mnt/gyfs_llm/cchaocchen/seedance/out/seedance_8141073.mp4",
+    "rgb_sha256": "c16dc45e8d9de789efc1586eeb7b9be15b62beb406950c1957224a225de9df06",
+    "processing": "Original RGB copied byte-for-byte; white-background mask; no frame substitution or geometric transformation"
+  },
+  {
+    "character": "谭雅",
+    "animation": "victory_fist",
+    "task_id": "8141074",
+    "raw_source": "/mnt/gyfs_llm/cchaocchen/seedance/out/seedance_8141074.mp4",
+    "rgb_sha256": "d06fe72d4f31a766951654c9e983f1d8f1343a651a68dc3a15303a36f90eaac0",
+    "processing": "Original RGB copied byte-for-byte; white-background mask; no frame substitution or geometric transformation"
+  },
+  {
+    "character": "柳德米拉",
+    "animation": "aim",
+    "task_id": "8141097",
+    "raw_source": "/mnt/gyfs_llm/cchaocchen/seedance/out/seedance_8141097.mp4",
+    "rgb_sha256": "9800c3615e18300e4a3e18891802dc12f9eee0b023edcaa68bd7d7f1e12dd352",
+    "processing": "Original RGB copied byte-for-byte; white-background mask; no frame substitution or geometric transformation"
+  }
+]

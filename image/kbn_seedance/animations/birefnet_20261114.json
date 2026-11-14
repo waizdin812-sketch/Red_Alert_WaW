@@ -1,0 +1,155 @@
+{
+  "model": "BiRefNet",
+  "weights_sha256": "9ab37426bf4de0567af6b5d21b16151357149139362e6e8992021b8ce356a154",
+  "mask_input_resolution": 1024,
+  "gaussian_blur": false,
+  "encoding": "H264 CRF12",
+  "aim_source": "/mnt/gyfs_llm/cchaocchen/seedance/out/seedance_8141550.mp4",
+  "aim_task_id": "8141550",
+  "clips": [
+    {
+      "character": "尤里",
+      "animation": "angry",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "尤里",
+      "animation": "happy",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "尤里",
+      "animation": "idle_breath",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "尤里",
+      "animation": "observe",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "尤里",
+      "animation": "psychic_hand",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "尤里",
+      "animation": "sad",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "尤里",
+      "animation": "staff_tap",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "尤里",
+      "animation": "talk",
+      "frames": 97,
+      "fps": 24.0
+    },
+    {
+      "character": "柳德米拉",
+      "animation": "aim",
+      "frames": 241,
+      "fps": 24.0
+    },
+    {
+      "character": "柳德米拉",
+      "animation": "angry",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "柳德米拉",
+      "animation": "cap_adjust",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "柳德米拉",
+      "animation": "happy",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "柳德米拉",
+      "animation": "idle_breath",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "柳德米拉",
+      "animation": "sad",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "柳德米拉",
+      "animation": "tactical_scan",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "柳德米拉",
+      "animation": "talk",
+      "frames": 97,
+      "fps": 24.0
+    },
+    {
+      "character": "谭雅",
+      "animation": "angry",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "谭雅",
+      "animation": "dual_pistols",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "谭雅",
+      "animation": "happy",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "谭雅",
+      "animation": "idle_breath",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "谭雅",
+      "animation": "sad",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "谭雅",
+      "animation": "salute",
+      "frames": 121,
+      "fps": 24.0
+    },
+    {
+      "character": "谭雅",
+      "animation": "talk",
+      "frames": 97,
+      "fps": 24.0
+    },
+    {
+      "character": "谭雅",
+      "animation": "victory_fist",
+      "frames": 121,
+      "fps": 24.0
+    }
+  ]
+}

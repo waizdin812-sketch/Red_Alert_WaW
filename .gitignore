@@ -85,3 +85,8 @@ version.txt
 !/image/kbn/ldml/*.mp4
 !/image/kbn/yuripr/
 !/image/kbn/yuripr/*.mp4
+
+
+# Seedance character assets for publishing.
+!/image/kbn_seedance/
+!/image/kbn_seedance/**
