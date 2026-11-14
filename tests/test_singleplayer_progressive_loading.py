@@ -51,6 +51,7 @@ def test_deferred_page_builds_over_multiple_gui_turns_and_subpages_stay_lazy(app
     timer.start(1)
     window.show()
     wait_until(lambda: window._content_ready)
+    assert not window.option_checkboxes['半透明迷雾'].isChecked()
     timer.stop()
     assert len(ticks) >= 5
     assert not isinstance(window._random_settings, QtWidgets.QWidget)

@@ -1245,6 +1245,7 @@ class SinglePlayerWindow(QWidget):
                 'ShortGame': '快速游戏', 'MCVRedeploy': '基地重新部署',
                 'MultiEngineer': '多位工程师', 'Superweapons': '超级武器',
                 'BuildOffAlly': '于盟友基地建设', 'Crates': '升级工具箱',
+                'FogOfWar': '半透明迷雾',
             }
             for key, name in setting_to_option.items():
                 if name in self.option_checkboxes and key in settings:
@@ -1408,6 +1409,7 @@ class SinglePlayerWindow(QWidget):
             '升级工具箱': False, '超级武器': False,
             '于盟友基地建设': True, '自动维修建筑': True,
             '多位工程师': False, '观察者': False,
+            '半透明迷雾': False,
         }
         for name, cb in self.option_checkboxes.items():
             try:
@@ -2080,6 +2082,7 @@ class SinglePlayerWindow(QWidget):
             ("于盟友基地建设", True),
             ("自动维修建筑", True),
             ("多位工程师", False),
+            ("半透明迷雾", False),
             ("观察者", False),
         ]
         if self._is_inner:
@@ -4387,7 +4390,7 @@ class SinglePlayerWindow(QWidget):
                 f'UnitCount={unit_count}',
                 f'GameSpeed={6-game_speed}',
                 'Bases=Yes',
-                'FogOfWar=No',
+                f'FogOfWar={"Yes" if cb.get("半透明迷雾") and cb["半透明迷雾"].isChecked() else "No"}',
                 'SidebarHack=Yes',
                 'ReconnectTimeout=2800',
                 'Protocol=2',
