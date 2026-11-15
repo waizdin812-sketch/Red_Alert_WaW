@@ -1128,6 +1128,11 @@ class GameMixin:
                         self.user_config.set('avatar_jpeg', encoded)
                         self.user_config.set('avatar_path', '')
                     self.user_config.save()
+                    # Match edits from the home profile menu: update the visible
+                    # card immediately, before starting any network operation.
+                    refresh_profile = getattr(self, '_refresh_home_profile_header', None)
+                    if callable(refresh_profile):
+                        refresh_profile()
 
                 # 大厅可能在注册前就已构建；连接前刷新为刚保存的昵称。
                 self.get_player_id()
