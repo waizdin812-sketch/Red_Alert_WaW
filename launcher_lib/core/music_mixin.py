@@ -563,7 +563,7 @@ class MusicMixin:
         first = tracks.pop(current if 0 <= current < len(tracks) else 0)
         rng.shuffle(tracks)
         tracks.insert(0, first)
-        # Reorder playlist items without clearing the active song or restarting audio.
+        # Move existing entries rather than discarding the playlist.
         original = list(self._today_music_tracks)
         for destination, track in enumerate(tracks):
             source = next(i for i in range(destination, len(original))
@@ -572,6 +572,7 @@ class MusicMixin:
                 self.playerlist.moveMedia(source, destination)
                 original.insert(destination, original.pop(source))
         self._today_music_tracks = tracks
+        self.playerlist.setCurrentIndex(0)
         self._music_player_track_changed(self.playerlist.currentIndex())
 
     def _music_playlist_mode_changed(self, mode):
