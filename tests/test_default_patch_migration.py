@@ -1,0 +1,23 @@
+import json
+from types import SimpleNamespace
+from launcher_lib.core.user_config import UserConfig,_DEFAULTS
+from launcher_lib.core.patch.patch_exe import DEFAULT_PATCH_LIST
+
+def test_existing_config_migrates_and_persists_once(tmp_path):
+    p=tmp_path/'user_config.json'
+    old=['jump','fix_rng','ini_auto_loading','animation_damage_record']
+    p.write_text(json.dumps(dict(patch_list=old,kbn_catalog_version=1113,custom_value=42)))
+    c=UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
+    assert c.load()
+    expected=old+['fix_invisible','ai_trigger_modify']
+    assert c.get('patch_list')==expected
+    saved=json.loads(p.read_text());assert saved['patch_list']==expected;assert saved['custom_value']==42
+    c.set('patch_list',old);c.save_if_dirty()
+    d=UserConfig(SimpleNamespace(src_dir=str(tmp_path)));d.load()
+    assert d.get('patch_list')==old
+
+def test_defaults_match_and_migration_does_not_duplicate(tmp_path):
+    assert _DEFAULTS['patch_list']==DEFAULT_PATCH_LIST
+    c=UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
+    c._migrate_default_patches();c._migrate_default_patches()
+    assert c.get('patch_list')==DEFAULT_PATCH_LIST

@@ -106,7 +106,7 @@ _DEFAULTS = {
     'user_profiles_cache': {},
 
     # ---- gamemd.exe 补丁选择 ----
-    'patch_list': ['jump', 'fix_rng', 'ini_auto_loading'],    # 启动前按名称选择要写入 gamemd.exe 的补丁
+    'patch_list': ['jump', 'fix_rng', 'ini_auto_loading', 'animation_damage_record', 'fix_invisible', 'ai_trigger_modify'],    # 启动前按名称选择要写入 gamemd.exe 的补丁
     'stretch_background_max_size': 1000000,  # StretchBackgroundLabel 最大尺寸上限
 
     # ---- WIKI 同步（编辑者侧 Gitee 令牌，用户名写死在 config）----
@@ -167,16 +167,31 @@ class UserConfig:
         log_info('[user_config.py] UserConfig.load: 开始加载用户配置')
         if os.path.exists(self._json_path):
             result = self._load_from_json()
+            self._migrate_default_patches()
             if self._data.get('kbn_catalog_version') != 1113:
                 self.set_kbn_selected('heros', 'idle_breath', 'tany')
                 self.set('kbn_unlocked', {})
                 self.set('kbn_catalog_version', 1113)
                 self.save_if_dirty()
+            self.save_if_dirty()
             return result
         else:
             self._migrate_from_lst()
+            self._migrate_default_patches()
             self.save()  # 迁移后立即保存 JSON
             return False
+
+    def _migrate_default_patches(self):
+        """Add newly default patches once; preserve later explicit opt-outs."""
+        if self._data.get('default_patch_revision', 0) >= 1:
+            return
+        names = self._data.get('patch_list')
+        names = list(names) if isinstance(names, (list, tuple)) else list(_DEFAULTS['patch_list'])
+        for name in ('fix_invisible', 'ai_trigger_modify'):
+            if name not in names:
+                names.append(name)
+        self.set('patch_list', names)
+        self.set('default_patch_revision', 1)
 
     def save(self):
         """保存配置到 JSON 文件"""

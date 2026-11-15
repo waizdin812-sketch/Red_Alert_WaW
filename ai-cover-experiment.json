@@ -1,0 +1,12 @@
+{
+  "base": 12959744,
+  "stats": 12976128,
+  "target": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW",
+  "backup": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\.ai-cover-backup",
+  "exe_sha256": "11f80f9df7737cdc27221915b030b08448324d82104cd60a314bb635b5405873",
+  "mix_sha256": "454bdd710d1ad360e98d5c8e7dcfb4af92c84b6efd409931906ff941f08f0ec4",
+  "regroup_stats": 12976160,
+  "version": "ai_trigger_modify-v1",
+  "previous_version_backup": "D:\\wenjian\\moxing\\qt5\\Red_Alert_WaW\\.temp\\ai-path-audit\\before-release-ai-20261115-175418",
+  "ini_experiments_removed": true
+}

@@ -9,9 +9,11 @@ from .patch_io import patch_lock, transient_error
 
 from . import animation_repair, fix_rng, jumpover_list, ini_auto_loading, fix_invisible
 from . import animation_damage_record
+from . import ai_trigger_modify
 
 
 PATCHES = {
+    ai_trigger_modify.NAME: ai_trigger_modify,
     animation_damage_record.NAME: animation_damage_record,
     fix_invisible.NAME: fix_invisible,
     jumpover_list.NAME: jumpover_list,
@@ -19,7 +21,8 @@ PATCHES = {
     ini_auto_loading.NAME: ini_auto_loading,
     animation_repair.NAME: animation_repair,
 }
-DEFAULT_PATCH_LIST = [jumpover_list.NAME, fix_rng.NAME]
+DEFAULT_PATCH_LIST = [jumpover_list.NAME, fix_rng.NAME, ini_auto_loading.NAME,
+                      animation_damage_record.NAME, fix_invisible.NAME, ai_trigger_modify.NAME]
 
 
 class PatchExe:
@@ -73,6 +76,12 @@ class PatchExe:
             self.last_error = '未知补丁配置：' + ', '.join(unknown)
             return False
         modified = False
+        if ai_trigger_modify.NAME not in names and self._check(ai_trigger_modify.NAME):
+            result = ai_trigger_modify.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'AI patch removal failed')
+                return False
+            modified = True
         for name in names:
             if self._check(name):
                 continue
