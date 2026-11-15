@@ -556,6 +556,11 @@ class SoundComboBox(QComboBox):
         self._room_avatar_pixmap = pixmap
         self.update()
 
+    def clear_room_avatar_display(self):
+        self._room_avatar_mode = False
+        self._room_avatar_pixmap = QPixmap()
+        self.update()
+
     def paintEvent(self, event):
         if not self._room_avatar_mode:
             return super().paintEvent(event)
@@ -5336,6 +5341,8 @@ class MultiPlayerWindow(QWidget):
                 if slot_combo.count() > 0:
                     slot_combo.setItemText(0, '无')
                 host_can_edit = self._is_host and self._room_game_status == 'waiting'
+                slot_combo.clear_room_avatar_display()
+                _set_combo_readonly(slot_combo, not host_can_edit)
                 slot_combo.setEnabled(host_can_edit)
                 slot_val = saved_cfg.get('slot', '无') if saved_cfg else '无'
                 idx = slot_combo.findText(slot_val)
@@ -5471,6 +5478,8 @@ class MultiPlayerWindow(QWidget):
                 row_widgets['name'].hide()
                 row_widgets['slot_combo'].show()
                 row_widgets['slot_combo'].blockSignals(True)
+                row_widgets['slot_combo'].clear_room_avatar_display()
+                _set_combo_readonly(row_widgets['slot_combo'], True)
                 # 恢复 index=0 为 '无'（防止被真人行改成了玩家名）
                 if row_widgets['slot_combo'].count() > 0:
                     row_widgets['slot_combo'].setItemText(0, '无')
