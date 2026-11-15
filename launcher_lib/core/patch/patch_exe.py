@@ -10,9 +10,11 @@ from .patch_io import patch_lock, transient_error
 from . import animation_repair, fix_rng, jumpover_list, ini_auto_loading, fix_invisible
 from . import animation_damage_record
 from . import ai_trigger_modify
+from . import infantry_mobile_deploy
 
 
 PATCHES = {
+    infantry_mobile_deploy.NAME: infantry_mobile_deploy,
     ai_trigger_modify.NAME: ai_trigger_modify,
     animation_damage_record.NAME: animation_damage_record,
     fix_invisible.NAME: fix_invisible,
@@ -22,7 +24,8 @@ PATCHES = {
     animation_repair.NAME: animation_repair,
 }
 DEFAULT_PATCH_LIST = [jumpover_list.NAME, fix_rng.NAME, ini_auto_loading.NAME,
-                      animation_damage_record.NAME, fix_invisible.NAME, ai_trigger_modify.NAME]
+                      animation_damage_record.NAME, fix_invisible.NAME, ai_trigger_modify.NAME,
+                      infantry_mobile_deploy.NAME]
 
 
 class PatchExe:
@@ -76,6 +79,12 @@ class PatchExe:
             self.last_error = '未知补丁配置：' + ', '.join(unknown)
             return False
         modified = False
+        if infantry_mobile_deploy.NAME not in names and self._check(infantry_mobile_deploy.NAME):
+            result = infantry_mobile_deploy.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'Infantry weapon-mode patch removal failed')
+                return False
+            modified = True
         if ai_trigger_modify.NAME not in names and self._check(ai_trigger_modify.NAME):
             result = ai_trigger_modify.remove(self.exe_path)
             if not result.get('success'):

@@ -106,7 +106,7 @@ _DEFAULTS = {
     'user_profiles_cache': {},
 
     # ---- gamemd.exe 补丁选择 ----
-    'patch_list': ['jump', 'fix_rng', 'ini_auto_loading', 'animation_damage_record', 'fix_invisible', 'ai_trigger_modify'],    # 启动前按名称选择要写入 gamemd.exe 的补丁
+    'patch_list': ['jump', 'fix_rng', 'ini_auto_loading', 'animation_damage_record', 'fix_invisible', 'ai_trigger_modify', 'infantry_mobile_deploy'],    # 启动前按名称选择要写入 gamemd.exe 的补丁
     'stretch_background_max_size': 1000000,  # StretchBackgroundLabel 最大尺寸上限
 
     # ---- WIKI 同步（编辑者侧 Gitee 令牌，用户名写死在 config）----
@@ -183,15 +183,17 @@ class UserConfig:
 
     def _migrate_default_patches(self):
         """Add newly default patches once; preserve later explicit opt-outs."""
-        if self._data.get('default_patch_revision', 0) >= 1:
+        revision = self._data.get('default_patch_revision', 0)
+        if revision >= 2:
             return
         names = self._data.get('patch_list')
         names = list(names) if isinstance(names, (list, tuple)) else list(_DEFAULTS['patch_list'])
-        for name in ('fix_invisible', 'ai_trigger_modify'):
+        additions = (('fix_invisible', 'ai_trigger_modify') if revision < 1 else ()) + ('infantry_mobile_deploy',)
+        for name in additions:
             if name not in names:
                 names.append(name)
         self.set('patch_list', names)
-        self.set('default_patch_revision', 1)
+        self.set('default_patch_revision', 2)
 
     def save(self):
         """保存配置到 JSON 文件"""

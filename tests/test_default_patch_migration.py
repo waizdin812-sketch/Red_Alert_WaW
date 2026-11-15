@@ -9,7 +9,7 @@ def test_existing_config_migrates_and_persists_once(tmp_path):
     p.write_text(json.dumps(dict(patch_list=old,kbn_catalog_version=1113,custom_value=42)))
     c=UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
     assert c.load()
-    expected=old+['fix_invisible','ai_trigger_modify']
+    expected=old+['fix_invisible','ai_trigger_modify','infantry_mobile_deploy']
     assert c.get('patch_list')==expected
     saved=json.loads(p.read_text());assert saved['patch_list']==expected;assert saved['custom_value']==42
     c.set('patch_list',old);c.save_if_dirty()
@@ -21,3 +21,16 @@ def test_defaults_match_and_migration_does_not_duplicate(tmp_path):
     c=UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
     c._migrate_default_patches();c._migrate_default_patches()
     assert c.get('patch_list')==DEFAULT_PATCH_LIST
+
+
+def test_revision_one_adds_mobile_only_and_preserves_old_opt_outs(tmp_path):
+    p=tmp_path/'user_config.json'
+    old=['jump','fix_rng']
+    p.write_text(json.dumps(dict(patch_list=old,default_patch_revision=1,kbn_catalog_version=1113)))
+    c=UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
+    assert c.load()
+    assert c.get('patch_list')==old+['infantry_mobile_deploy']
+    assert c.get('default_patch_revision')==2
+    c.set('patch_list',old);c.save_if_dirty()
+    d=UserConfig(SimpleNamespace(src_dir=str(tmp_path)));d.load()
+    assert d.get('patch_list')==old
