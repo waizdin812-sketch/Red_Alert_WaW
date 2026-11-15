@@ -3040,6 +3040,11 @@ class MultiPlayerWindow(QWidget):
         if config is None:
             return
         name = (config.get('display_name', '') or '').strip() or self.player_name
+        old_default = f"{self.display_name or self.player_name}的房间"
+        room_input = getattr(self, '_room_name_input', None)
+        if room_input is not None and (not room_input.text().strip()
+                                       or room_input.text() == old_default):
+            room_input.setText(f"{name}的房间")
         self.player_name = name
         self.display_name = name
         self._lobby_avatar_cache.clear()

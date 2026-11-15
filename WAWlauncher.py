@@ -673,6 +673,13 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self._refresh_home_profile_header()
 
     def _refresh_home_profile_header(self):
+        self.get_player_id()
+        singleplayer = getattr(self, '_singleplayer_window', None)
+        if singleplayer is not None:
+            singleplayer.update_player_name(self.player_id)
+        multiplayer = getattr(self, '_multiplayer_window', None)
+        if multiplayer is not None:
+            multiplayer.sync_local_profile()
         card = getattr(self, '_home_profile_card', None)
         if card is None:
             return
@@ -698,10 +705,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         image.setDevicePixelRatio(dpr)
         display_name = self.user_config.get('display_name', '') or '未设置昵称'
         card.set_profile(display_name, image)
-        self.get_player_id()
-        multiplayer = getattr(self, '_multiplayer_window', None)
-        if multiplayer is not None:
-            multiplayer.sync_local_profile()
 
     def _show_home_profile_menu(self, _pos):
         menu = QMenu(self)

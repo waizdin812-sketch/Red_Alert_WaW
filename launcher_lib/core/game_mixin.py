@@ -1647,8 +1647,11 @@ class GameMixin:
 
     def _available_game_resolution(self):
         screen = self.screen() or QApplication.primaryScreen()
-        rect = screen.availableGeometry()
         dpr = screen.devicePixelRatio()
+        desktop = screen.geometry()
+        # Compare physical pixels so Windows scaling does not change the rule.
+        long_edge = max(round(desktop.width() * dpr), round(desktop.height() * dpr))
+        rect = screen.availableGeometry() if long_edge >= 2560 else desktop
         return round(rect.width() * dpr), round(rect.height() * dpr)
 
     def modify_resolusion(self, reso=None, from_selector=True, user_initiated=True):
@@ -1663,7 +1666,7 @@ class GameMixin:
             width, height = map(int, match.groups())
             valid = 640 <= width <= limit_w and 480 <= height <= limit_h
         if not valid:
-            message = f'分辨率无效：请输入 640x480 ~ {limit_w}x{limit_h}（已扣除任务栏）'
+            message = f'分辨率无效：请输入 640x480 ~ {limit_w}x{limit_h}'
             if from_selector:
                 self.resolusion_setting_window.ui.label_2.setText(message)
             else:

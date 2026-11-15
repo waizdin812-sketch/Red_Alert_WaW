@@ -1127,6 +1127,8 @@ class SinglePlayerWindow(QWidget):
             self.player_name_combo.setItemText(0, name)
         else:
             self.player_name_combo.addItem(name)
+        if hasattr(self, 'observer_name_label'):
+            self.observer_name_label.setText(name)
 
     def _refresh_initial_preview(self):
         """首张地图预览必须在实际控件尺寸可用后再缩放。"""

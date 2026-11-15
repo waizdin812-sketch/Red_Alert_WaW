@@ -54,6 +54,25 @@ def test_invalid_input_does_not_write(setting,width,height):
 
 
 def test_available_area_uses_physical_pixels():
-    screen=SimpleNamespace(availableGeometry=lambda:QtCore.QRect(0,0,1700,1000),devicePixelRatio=lambda:1.5)
+    screen=SimpleNamespace(geometry=lambda:QtCore.QRect(0,0,1720,1080),
+                           availableGeometry=lambda:QtCore.QRect(0,0,1700,1000),devicePixelRatio=lambda:1.5)
     obj=SimpleNamespace(screen=lambda:screen)
     assert GameMixin._available_game_resolution(obj) == (2550,1500)
+
+
+@pytest.mark.parametrize('desktop,available,dpr,expected', [
+    ((1920,1080),(1920,1040),1,(1920,1080)),
+    ((2559,1440),(2559,1400),1,(2559,1440)),
+    ((2560,1600),(2560,1550),1,(2560,1550)),
+    ((3840,2160),(3840,2100),1,(3840,2100)),
+    ((1280,720),(1280,680),1.5,(1920,1080)),
+    ((1280,800),(1280,775),2,(2560,1550)),
+    ((1080,1920),(1080,1880),1,(1080,1920)),
+    ((1600,2560),(1600,2510),1,(1600,2510)),
+])
+def test_best_resolution_threshold(desktop, available, dpr, expected):
+    screen = SimpleNamespace(
+        geometry=lambda: QtCore.QRect(0,0,*desktop),
+        availableGeometry=lambda: QtCore.QRect(0,0,*available),
+        devicePixelRatio=lambda:dpr)
+    assert GameMixin._available_game_resolution(SimpleNamespace(screen=lambda:screen)) == expected
