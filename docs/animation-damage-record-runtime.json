@@ -1,0 +1,449 @@
+{
+  "method": "Isolated game with Frida interventions on simulation thread; enemy DOG health set to 1, source AGTNK cost 900. No experience or score written by harness. Effects constructed or bullets detonated programmatically; not an ordinary user-driven battle.",
+  "results": [
+    {
+      "case": "control-animation.json",
+      "config": {
+        "context": null,
+        "radiation": false,
+        "dead": false,
+        "weapon": null,
+        "animation": "MARINAEXP1"
+      },
+      "events": [
+        {
+          "kind": "started",
+          "frame": 50,
+          "before": {
+            "p": "0x1f1d28e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "target": "0x1e70ebd8",
+          "anim": "0x1fbf68b0",
+          "type": "0x177801c0"
+        },
+        {
+          "kind": "result",
+          "before": {
+            "p": "0x1f1d28e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "after": {
+            "p": "0x1f1d28e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "targetStillLive": false,
+          "effect": "0x1fbf68b0"
+        }
+      ]
+    },
+    {
+      "case": "final-animation.json",
+      "config": {
+        "context": "0xc5b000",
+        "radiation": false,
+        "dead": false,
+        "weapon": null,
+        "animation": "MARINAEXP1"
+      },
+      "events": [
+        {
+          "kind": "started",
+          "frame": 50,
+          "before": {
+            "p": "0x1f1e28e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "target": "0x1df79060",
+          "anim": "0x1fc05580",
+          "type": "0x177a01c0"
+        },
+        {
+          "kind": "result",
+          "before": {
+            "p": "0x1f1e28e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "after": {
+            "p": "0x1f1e28e0",
+            "health": 400,
+            "vet": 0.07407406717538834,
+            "score": 200
+          },
+          "targetStillLive": false,
+          "effect": "0x1fc05580"
+        }
+      ]
+    },
+    {
+      "case": "control-radiation.json",
+      "config": {
+        "context": null,
+        "radiation": true,
+        "dead": false,
+        "weapon": null,
+        "animation": null
+      },
+      "events": [
+        {
+          "kind": "rad-source",
+          "rad": "0x1fc07450",
+          "id": 0,
+          "token": 1,
+          "tag": 0
+        },
+        {
+          "kind": "started",
+          "frame": 50,
+          "before": {
+            "p": "0x1f1e28e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "target": "0x1e71ebd8",
+          "anim": "0x1fc07450",
+          "type": "0x177cf550"
+        },
+        {
+          "kind": "result",
+          "before": {
+            "p": "0x1f1e28e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "after": {
+            "p": "0x1f1e28e0",
+            "health": 380,
+            "vet": 0,
+            "score": 0
+          },
+          "targetStillLive": false,
+          "effect": "0x1fc07450"
+        }
+      ]
+    },
+    {
+      "case": "radiation-results-2.json",
+      "config": {
+        "context": "0xc5b000",
+        "radiation": true
+      },
+      "events": [
+        {
+          "kind": "rad-source",
+          "rad": "0x1fc34310",
+          "id": 1098661,
+          "token": 1,
+          "tag": 215
+        },
+        {
+          "kind": "started",
+          "frame": 50,
+          "before": {
+            "p": "0x1f2128e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "target": "0x1dfa9060",
+          "anim": "0x1fc34310",
+          "type": "0x1781f550"
+        },
+        {
+          "kind": "result",
+          "before": {
+            "p": "0x1f2128e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "after": {
+            "p": "0x1f2128e0",
+            "health": 380,
+            "vet": 0.07407406717538834,
+            "score": 200
+          },
+          "targetStillLive": false,
+          "effect": "0x1fc34310"
+        }
+      ]
+    },
+    {
+      "case": "final-dead-radiation.json",
+      "config": {
+        "context": "0xc5b000",
+        "radiation": true,
+        "dead": true,
+        "weapon": null,
+        "animation": null
+      },
+      "events": [
+        {
+          "kind": "rad-source",
+          "rad": "0x1fc467a0",
+          "id": 1098776,
+          "token": 1,
+          "tag": 215
+        },
+        {
+          "kind": "started",
+          "frame": 50,
+          "before": {
+            "p": "0x1dfa9060",
+            "health": 125,
+            "vet": 0,
+            "score": 0
+          },
+          "target": "0x1e75ebd8",
+          "anim": "0x1fc467a0",
+          "type": "0x1780f550"
+        },
+        {
+          "kind": "result",
+          "before": {
+            "p": "0x1dfa9060",
+            "health": 125,
+            "vet": 0,
+            "score": 0
+          },
+          "after": {
+            "score": 200
+          },
+          "targetStillLive": false,
+          "effect": "0x1fc467a0"
+        }
+      ]
+    },
+    {
+      "case": "dead-animation-results.json",
+      "config": {
+        "context": "0xc5b000",
+        "radiation": false,
+        "dead": true
+      },
+      "events": [
+        {
+          "kind": "started",
+          "frame": 50,
+          "before": {
+            "p": "0x1e71ebd8",
+            "health": 125,
+            "vet": 0,
+            "score": 0
+          },
+          "target": "0x195ccb28",
+          "anim": "0x1fc04640",
+          "type": "0x177ef550"
+        },
+        {
+          "kind": "result",
+          "before": {
+            "p": "0x1e71ebd8",
+            "health": 125,
+            "vet": 0,
+            "score": 0
+          },
+          "after": {
+            "score": 200
+          },
+          "targetStillLive": false,
+          "effect": "0x1fc04640"
+        }
+      ]
+    },
+    {
+      "case": "natural-marina-results.json",
+      "config": {
+        "context": "0xc5b000",
+        "radiation": false,
+        "dead": false,
+        "weapon": "NewMarinaGun",
+        "animation": null
+      },
+      "events": [
+        {
+          "kind": "started",
+          "frame": 50,
+          "before": {
+            "p": "0x1f3228e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "target": "0x1df59060",
+          "anim": "0x0",
+          "type": "0x177df550"
+        },
+        {
+          "kind": "result",
+          "before": {
+            "p": "0x1f3228e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "after": {
+            "p": "0x1f3228e0",
+            "health": 400,
+            "vet": 0.07407406717538834,
+            "score": 200
+          },
+          "targetStillLive": false,
+          "effect": "0x0"
+        }
+      ]
+    },
+    {
+      "case": "control-marina.json",
+      "config": {
+        "context": null,
+        "radiation": false,
+        "dead": false,
+        "weapon": "NewMarinaGun",
+        "animation": null
+      },
+      "events": [
+        {
+          "kind": "started",
+          "frame": 50,
+          "before": {
+            "p": "0x1f2028e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "target": "0x1e73ebd8",
+          "anim": "0x0",
+          "type": "0x177ef550"
+        },
+        {
+          "kind": "result",
+          "before": {
+            "p": "0x1f2028e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "after": {
+            "p": "0x1f2028e0",
+            "health": 400,
+            "vet": 0.07407406717538834,
+            "score": 200
+          },
+          "targetStillLive": false,
+          "effect": "0x0"
+        }
+      ]
+    },
+    {
+      "case": "emp-results.json",
+      "config": {
+        "context": "0xc5b000",
+        "radiation": true,
+        "dead": false,
+        "weapon": "EMPbomb",
+        "animation": null
+      },
+      "events": [
+        {
+          "kind": "rad-source",
+          "rad": "0x392e4c0",
+          "id": 1098661,
+          "token": 1,
+          "tag": 215
+        },
+        {
+          "kind": "started",
+          "frame": 50,
+          "before": {
+            "p": "0x1f1f28e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "target": "0x1df89060",
+          "anim": "0x392e4c0",
+          "type": "0x177ef550"
+        },
+        {
+          "kind": "result",
+          "before": {
+            "p": "0x1f1f28e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "after": {
+            "p": "0x1f1f28e0",
+            "health": 400,
+            "vet": 0.07407406717538834,
+            "score": 200
+          },
+          "targetStillLive": false,
+          "effect": "0x392e4c0"
+        }
+      ]
+    },
+    {
+      "case": "final-radiation.json",
+      "config": {
+        "context": "0xc5b000",
+        "radiation": true,
+        "dead": false,
+        "weapon": null,
+        "animation": null
+      },
+      "events": [
+        {
+          "kind": "rad-source",
+          "rad": "0x1fd242b0",
+          "id": 1098661,
+          "token": 1,
+          "tag": 215
+        },
+        {
+          "kind": "started",
+          "frame": 50,
+          "before": {
+            "p": "0x1f3028e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "target": "0x1e099060",
+          "anim": "0x1fd242b0",
+          "type": "0x177df550"
+        },
+        {
+          "kind": "result",
+          "before": {
+            "p": "0x1f3028e0",
+            "health": 400,
+            "vet": 0,
+            "score": 0
+          },
+          "after": {
+            "p": "0x1f3028e0",
+            "health": 380,
+            "vet": 0.07407406717538834,
+            "score": 200
+          },
+          "targetStillLive": false,
+          "effect": "0x1fd242b0"
+        }
+      ]
+    }
+  ]
+}

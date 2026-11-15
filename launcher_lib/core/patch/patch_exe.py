@@ -8,9 +8,11 @@ import time
 from .patch_io import patch_lock, transient_error
 
 from . import animation_repair, fix_rng, jumpover_list, ini_auto_loading, fix_invisible
+from . import animation_damage_record
 
 
 PATCHES = {
+    animation_damage_record.NAME: animation_damage_record,
     fix_invisible.NAME: fix_invisible,
     jumpover_list.NAME: jumpover_list,
     fix_rng.NAME: fix_rng,
@@ -64,6 +66,9 @@ class PatchExe:
     def _ensure_locked(self):
         names = self.patch_names()
         unknown = [name for name in names if name not in PATCHES]
+        if animation_damage_record.NAME in names and animation_repair.NAME in names:
+            self.last_error = 'animation_damage_record 与 animation_repair 不能同时启用'
+            return False
         if unknown:
             self.last_error = '未知补丁配置：' + ', '.join(unknown)
             return False

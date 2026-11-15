@@ -13,7 +13,7 @@ Run from the game directory with::
 
 The addresses are for the 0x400000 YR/gamemd build used by this repository.
 The script rebases them against the actual module base, verifies every patch,
-and restores the original bytes on exit.
+and shares a game-lifetime event buffer between independent readers.
 """
 
 from __future__ import annotations
@@ -233,28 +233,72 @@ class ScoreLedgerHook:
             return None
         return cave
 
-    def _recover_stale_hooks(self) -> int:
-        recovered = 0
+    def _attach_existing(self) -> bool:
+        """Recognize the complete generated hook set; never steal another reader."""
+        found = []
         for spec in PATCHES:
             target = self.va(spec.rva)
             actual = read_mem(self.handle, target, len(spec.original))
             if actual == spec.original:
+                found.append(None)
                 continue
-            if self._stale_cave_target(target, actual) is None:
-                raise RuntimeError(
-                    f"{spec.name}: bytes mismatch ({actual.hex(' ')}); "
-                    "目标地址已有未知 Hook，未覆盖。"
-                )
-            write_mem(self.handle, target, spec.original)
-            recovered += 1
-        return recovered
+            cave = self._stale_cave_target(target, actual)
+            if cave is None:
+                raise RuntimeError(f'{spec.name}: unknown score hook; not overwritten')
+            ring = struct.unpack('<I', read_mem(self.handle, cave + 3, 4))[0]
+            self.ring = ring
+            expected = self._cave_code(spec, target, cave)
+            jump = b'\xe9' + rel32(target + 5, cave) + b'\x90' * (len(spec.original)-5)
+            if actual != jump or read_mem(self.handle, cave, len(expected)) != expected:
+                self.ring = 0
+                raise RuntimeError(f'{spec.name}: incompatible score hook; not overwritten')
+            found.append(ring)
+        rings = {ring for ring in found if ring is not None}
+        if not rings:
+            self.ring = 0
+            return False
+        if None in found or len(rings) != 1:
+            self.ring = 0
+            raise RuntimeError('Incomplete or inconsistent score hook set; not overwritten')
+        self.ring = rings.pop()
+        # Each consumer has its own cursor. Replay retained history for late joiners.
+        end = struct.unpack('<I', read_mem(self.handle, self.ring, 4))[0]
+        self.read_index = max(0, end - self.SLOTS)
+        return True
 
     def install(self) -> None:
         if os.environ.get("WAW_DIAGNOSTIC_NO_CODE_PATCHES") == "1":
             raise RuntimeError("runtime code patches disabled by diagnostic mode")
-        recovered = self._recover_stale_hooks()
-        if recovered:
-            print(f"已回收 {recovered} 个上次中断遗留的分数 Hook。")
+        # A named OS mutex serializes installation across launcher/helper processes.
+        api = ctypes.WinDLL('kernel32', use_last_error=True)
+        api.GetProcessId.argtypes = [wintypes.HANDLE]
+        api.GetProcessId.restype = wintypes.DWORD
+        api.CreateMutexW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]
+        api.CreateMutexW.restype = wintypes.HANDLE
+        api.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        api.ReleaseMutex.argtypes = [wintypes.HANDLE]
+        api.CloseHandle.argtypes = [wintypes.HANDLE]
+        pid = api.GetProcessId(self.handle)
+        if not pid:
+            raise ctypes.WinError(ctypes.get_last_error())
+        mutex = api.CreateMutexW(None, False, f'Local\\WaW.ScoreLedger.{pid}')
+        if not mutex:
+            raise ctypes.WinError(ctypes.get_last_error())
+        locked = False
+        try:
+            status = api.WaitForSingleObject(mutex, 10000)
+            if status not in (0, 0x80):
+                raise RuntimeError('Score ledger installation lock timed out')
+            locked = True
+            if self._attach_existing():
+                return
+            self._install_new()
+        finally:
+            if locked:
+                api.ReleaseMutex(mutex)
+            api.CloseHandle(mutex)
+
+    def _install_new(self) -> None:
         self.ring = alloc(self.handle, self.HEADER + self.SLOTS * self.SLOT_SIZE)
         write_mem(self.handle, self.ring, b"\x00" * (self.HEADER + self.SLOTS * self.SLOT_SIZE))
         try:
@@ -271,12 +315,13 @@ class ScoreLedgerHook:
                 self.caves.append(cave)
                 self.originals.append((target, spec.original))
         except Exception:
-            self.uninstall()
+            self._rollback_install()
             raise
 
     def poll(self) -> list[tuple[int, int, int, int]]:
         write_index = struct.unpack("<I", read_mem(self.handle, self.ring, 4))[0]
         events = []
+        self.read_index = max(self.read_index, write_index - self.SLOTS)
         while self.read_index < write_index:
             slot = self.ring + self.HEADER + (self.read_index & (self.SLOTS - 1)) * self.SLOT_SIZE
             raw = read_mem(self.handle, slot, self.SLOT_SIZE)
@@ -285,6 +330,15 @@ class ScoreLedgerHook:
         return events
 
     def uninstall(self) -> None:
+        # Hooks belong to the game, not to a particular display/recorder. Leaving
+        # them resident also avoids freeing a cave while the simulation executes it.
+        # Windows releases this bounded buffer/code when the game process exits.
+        self.ring = 0
+        self.caves.clear()
+        self.originals.clear()
+        self.read_index = 0
+
+    def _rollback_install(self) -> None:
         for target, original in reversed(self.originals):
             try:
                 write_mem(self.handle, target, original)
