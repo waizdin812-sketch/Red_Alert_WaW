@@ -1399,6 +1399,7 @@ class GameMixin:
                 if not getattr(self, '_today_challenge_waiting_for_window', False):
                     self._today_challenge_waiting_for_window = True
                     sp.content_ready.connect(self._run_today_challenge)
+                sp.prepare_today_challenge()
                 return
             self._run_today_challenge()
         except Exception:
@@ -1421,10 +1422,12 @@ class GameMixin:
     def _run_today_challenge(self):
         from launcher_lib.core.today_challenge import build_today_challenge_config, canonical_country_name
 
-        self._today_challenge_waiting_for_window = False
         sp = self._singleplayer_window
         if sp is None or not sp._content_ready:
             return
+        if getattr(self, '_today_challenge_waiting_for_window', False):
+            sp.content_ready.disconnect(self._run_today_challenge)
+        self._today_challenge_waiting_for_window = False
         country_name = canonical_country_name(getattr(self, 'country_name', None), self.country_mapping)
         opponent_country = canonical_country_name(getattr(self, 'country_name2', None), self.country_mapping)
         config = build_today_challenge_config(

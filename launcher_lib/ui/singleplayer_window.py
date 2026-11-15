@@ -1000,7 +1000,7 @@ class SinglePlayerWindow(QWidget):
 
     def _advance_content_build(self):
         # Returning to the menu pauses work instead of moving the startup freeze there.
-        if not self.isVisible():
+        if not self.isVisible() and not getattr(self, '_build_for_challenge', False):
             return
         started = time.perf_counter()
         try:
@@ -1046,6 +1046,7 @@ class SinglePlayerWindow(QWidget):
         self._restore_saved_spawn_config()
         yield
         self._content_ready = True
+        self._build_for_challenge = False
         self._root_stack.setEnabled(True)
         self._sound_enabled = True
         self.content_ready.emit()
@@ -1064,8 +1065,14 @@ class SinglePlayerWindow(QWidget):
             self._sound_build_timer.start()
 
     def _start_content_build(self):
-        if self.isVisible() and not self._content_ready:
+        if (self.isVisible() or getattr(self, '_build_for_challenge', False)) and not self._content_ready:
             self._build_timer.start()
+
+    def prepare_today_challenge(self):
+        """Build the hidden page for a direct daily-challenge launch."""
+        if not self._content_ready:
+            self._build_for_challenge = True
+            self._start_content_build()
 
     def hideEvent(self, event):
         for name in ('_build_timer', '_sound_build_timer'):
