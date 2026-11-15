@@ -1,10 +1,21 @@
 """Configuration helpers for the home page's daily challenge."""
 
+from launcher_lib.core.config import COUNTRY_FLAG_NAMES
 from launcher_lib.core.mode_selection import find_default_battle_mode_id
 
 
+def canonical_country_name(name, mapping=None):
+    if mapping is None:
+        from launcher_lib.core.config import PathConfig
+        mapping = PathConfig().country_mapping
+    if name in mapping:
+        return name
+    return next((current for current in mapping
+                 if COUNTRY_FLAG_NAMES.get(current, current) == name), name)
+
+
 def build_today_challenge_config(maps, battle_modes, country_name, mode_id=None,
-                                random_choice=None):
+                                random_choice=None, opponent_country=None):
     """Build a one-human, one-AI challenge on a random two-player map."""
     import random
 
@@ -38,12 +49,12 @@ def build_today_challenge_config(maps, battle_modes, country_name, mode_id=None,
         'mode_id': str(mode_id),
         'mode_ini_file': mode.get('ini_file', ''),
         'player': {
-            'name': 'Player', 'country': country_name, 'color': '随机',
+            'name': 'Player', 'country': canonical_country_name(country_name), 'color': '随机',
             'team': '无', 'position': '1', 'is_spectator': False,
         },
         'ai_count': 1,
         'ai_configs': [{
-            'country': '随机', 'difficulty': '4', 'color': '随机',
+            'country': canonical_country_name(opponent_country) if opponent_country else '随机', 'difficulty': '4', 'color': '随机',
             'team': '无', 'position': '2',
         }],
     }

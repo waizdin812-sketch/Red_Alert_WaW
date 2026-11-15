@@ -49,7 +49,6 @@ from launcher_lib.utils.mix_resources import (
 from launcher_lib.core.background_assets import BackgroundAssets
 from launcher_lib.core.logger import log_info
 from launcher_lib.core.config import (
-    COUNTRY_FLAG_NAMES,
     MIX_UI_CHECKBOX_CHECKED_PCX,
     MIX_UI_CHECKBOX_CLEAR_PCX,
     MIX_UI_COMBO_ARROW_PCX,
@@ -3307,7 +3306,7 @@ class SinglePlayerWindow(QWidget):
 
             for i, name in enumerate(self.country_list):
                 try:
-                    asset_name = COUNTRY_FLAG_NAMES.get(name, name)
+                    asset_name = name
                     img_path = str(artwork_path('flag', f'{asset_name}_large.png'))
                     if os.path.exists(img_path):
                         # store image path in a role the delegate can read

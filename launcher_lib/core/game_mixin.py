@@ -1377,10 +1377,12 @@ class GameMixin:
 
     def button54(self):
         # 今日推荐的立即体验
-        from launcher_lib.core.today_challenge import build_today_challenge_config
+        from launcher_lib.core.today_challenge import build_today_challenge_config, canonical_country_name
 
-        country_name = getattr(self, 'country_name2', None)
-        if not country_name or country_name not in self.country_mapping:
+        country_name = canonical_country_name(getattr(self, 'country_name', None), self.country_mapping)
+        opponent_country = canonical_country_name(getattr(self, 'country_name2', None), self.country_mapping)
+        if (not country_name or country_name not in self.country_mapping
+                or not opponent_country or opponent_country not in self.country_mapping):
             QMessageBox.information(self, '提示', '今日挑战国家信息不可用，请稍后重试。')
             return
         if not getattr(self, '_mix_ready', False):
@@ -1417,15 +1419,16 @@ class GameMixin:
         self.button54()
 
     def _run_today_challenge(self):
-        from launcher_lib.core.today_challenge import build_today_challenge_config
+        from launcher_lib.core.today_challenge import build_today_challenge_config, canonical_country_name
 
         self._today_challenge_waiting_for_window = False
         sp = self._singleplayer_window
         if sp is None or not sp._content_ready:
             return
-        country_name = getattr(self, 'country_name2', None)
+        country_name = canonical_country_name(getattr(self, 'country_name', None), self.country_mapping)
+        opponent_country = canonical_country_name(getattr(self, 'country_name2', None), self.country_mapping)
         config = build_today_challenge_config(
-            sp.map_list, sp.battle_modes, country_name)
+            sp.map_list, sp.battle_modes, country_name, opponent_country=opponent_country)
         if config is None:
             QMessageBox.information(self, '提示', '没有找到符合“作战：困难”模式的随机双人地图。')
             return

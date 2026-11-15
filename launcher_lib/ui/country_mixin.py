@@ -1,9 +1,11 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """阵营/国家信息系统 Mixin
 
 包含国家按钮、国家信息加载、单位展示、视频教程等功能。
 """
 from launcher_lib.utils.bundled_assets import artwork_path
+from launcher_lib.core.config import COUNTRY_FLAG_NAMES
+from launcher_lib.core.today_challenge import canonical_country_name
 import os
 import json
 import random
@@ -184,13 +186,10 @@ class CountryMixin:
 
     def _load_conutry_info_impl(self, name, type):
         self.current_country = name  # 记录目前玩家所在的国家页面
-        display_names = {
-            '法兰西共和国': '法兰西与西非', '德意志联邦': '德意志帝国',
-            '苏维埃北非': '红海酋长国', '阿拉伯联盟': '新月抵抗联盟',
-            '苏维埃巴尔干': '巴尔干邦联国', '共产国际': '随机隐秘部队',
-            '北欧联合政府': '北海联合政府',
-        }
-        display_name = display_names.get(name, name)
+        display_name = canonical_country_name(name, self.country_mapping)
+        # Legacy detail resources retain their old keys, not their display names.
+        name = COUNTRY_FLAG_NAMES.get(display_name, display_name)
+        self.current_country = name
         self.currnet_country_type = type
         if type == 0:
             color = 'rgb(0, 191, 250)'
@@ -212,7 +211,7 @@ class CountryMixin:
         self.ui.label_77.setStyleSheet(f"background-color: {color};")
         # 国旗
         self.ui.graphicsView_3.setStyleSheet(
-            f"border-image: url({artwork_path('flag', name + '_large.png').as_posix()});")
+            f"border-image: url({artwork_path('flag', display_name + '_large.png').as_posix()});")
 
         # 军备
         self.ui.label_66.setText(_translate(
@@ -307,131 +306,131 @@ class CountryMixin:
 
     def button16(self):
         self.disable_side_main_page()
-        self.load_conutry_info('美利坚合众国', 0)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 0), 0)
 
     def button17(self):
         self.disable_side_main_page()
-        self.load_conutry_info('西太平洋公约', 0)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 1), 0)
 
     def button18(self):
         self.disable_side_main_page()
-        self.load_conutry_info('苏维埃俄罗斯', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 8), 1)
 
     def button19(self):
         self.disable_side_main_page()
-        self.load_conutry_info('尤里心灵军团', 2)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 9), 2)
 
     def button20(self):
         self.disable_side_main_page()
-        self.load_conutry_info('法兰西共和国', 0)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 2), 0)
 
     def button21(self):
         self.disable_side_main_page()
-        self.load_conutry_info('德意志联邦', 0)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 3), 0)
 
     def button22(self):
         self.disable_side_main_page()
-        self.load_conutry_info('联合王国', 0)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 4), 0)
 
     def button23(self):
         self.disable_side_main_page()
-        self.load_conutry_info('多瑙河联邦', 0)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 15), 0)
 
     def button24(self):
         self.disable_side_main_page()
-        self.load_conutry_info('澳大拉西亚', 0)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 12), 0)
 
     def button25(self):
         self.disable_side_main_page()
-        self.load_conutry_info('民主阿非利加', 0)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 13), 0)
 
     def button26(self):
         self.disable_side_main_page()
-        self.load_conutry_info('北欧联合政府', 0)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 16), 0)
 
     def button27(self):
         self.disable_side_main_page()
-        self.load_conutry_info('巴西共和国', 0)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 17), 0)
 
     def button28(self):
         self.disable_side_main_page()
-        self.load_conutry_info('印度共和国', 0)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 18), 0)
 
     def button29(self):
         self.disable_side_main_page()
-        self.load_conutry_info('地中海共同体', 0)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 19), 0)
 
     def button30(self):
         self.disable_side_main_page()
-        self.load_conutry_info('加拿大', 0)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 14), 0)
 
     def button31(self):
         self.disable_side_main_page()
-        self.load_conutry_info('东欧自由阵线', 0)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 20), 0)
 
     def button32(self):
         self.disable_side_main_page()
-        self.load_conutry_info('阿拉伯联盟', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 6), 1)
 
     def button33(self):
         self.disable_side_main_page()
-        self.load_conutry_info('尤里菁英守卫', 2)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 10), 2)
 
     def button34(self):
         self.disable_side_main_page()
-        self.load_conutry_info('尤里登月部队', 2)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 11), 2)
 
     def button35(self):
         self.disable_side_main_page()
-        self.load_conutry_info('苏维埃北非', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 5), 1)
 
     def button36(self):
         self.disable_side_main_page()
-        self.load_conutry_info('拉丁革命联盟', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 7), 1)
 
     def button37(self):
         self.disable_side_main_page()
-        self.load_conutry_info('苏维埃巴尔干', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 22), 1)
 
     def button38(self):
         self.disable_side_main_page()
-        self.load_conutry_info('苏维埃阿拉什', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 24), 1)
 
     def button39(self):
         self.disable_side_main_page()
-        self.load_conutry_info('苏维埃乌克兰', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 23), 1)
 
     def button40(self):
         self.disable_side_main_page()
-        self.load_conutry_info('苏维埃高加索', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 25), 1)
 
     def button41(self):
         self.disable_side_main_page()
-        self.load_conutry_info('人民合作组织', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 26), 1)
 
     def button42(self):
         self.disable_side_main_page()
-        self.load_conutry_info('伊比利亚公社', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 27), 1)
 
     def button43(self):
         self.disable_side_main_page()
-        self.load_conutry_info('拉普拉塔同盟', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 28), 1)
 
     def button44(self):
         self.disable_side_main_page()
-        self.load_conutry_info('暹罗王国', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 29), 1)
 
     def button45(self):
         self.disable_side_main_page()
-        self.load_conutry_info('奥斯曼土耳其', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 30), 1)
 
     def button46(self):
         self.disable_side_main_page()
-        self.load_conutry_info('东欧革命阵线', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 21), 1)
 
     def button47(self):
         self.disable_side_main_page()
-        self.load_conutry_info('共产国际', 1)
+        self.load_conutry_info(next(name for name, info in self.country_mapping.items() if info['id'] == 31), 1)
 
     def button48(self):
         # 返回按钮
@@ -474,16 +473,14 @@ class CountryMixin:
         year = t.year
         month = t.month
         day = t.day
-        total =(year + month * day + seed) % 31
-        total2 = (month * year * day + seed) % 31
-        imglist = os.listdir(artwork_path('flag'))
-        try:
-            imglist.remove('共产国际_large.png')
-        except Exception as e:
-            logging.critical(repr(e))
-            pass
-        country_name = imglist[total].split('_')[0]
-        country_name2 = imglist[total2].split('_')[0]
+        countries = [name for name, info in sorted(
+            self.country_mapping.items(), key=lambda item: item[1]['id'])
+            if info['id'] != 31]
+        if not countries:
+            raise ValueError('国家配置为空，无法生成今日推荐')
+        total = (year + month * day + seed) % len(countries)
+        total2 = (month * year * day + seed) % len(countries)
+        country_name, country_name2 = countries[total], countries[total2]
         self.country_name = country_name
         self.country_name2 = country_name2
 
@@ -497,7 +494,8 @@ class CountryMixin:
         intro1 = None
         intro2 = None
         for ci in country_introductions_temp:
-            name, intro = ci.split(' ')
+            name, intro = ci.split(' ', 1)
+            name = canonical_country_name(name, self.country_mapping)
             if name == country_name:
                 intro1 = intro
                 index1 = index
@@ -559,11 +557,13 @@ class CountryMixin:
                 logging.critical(repr(e))
                 logging.error('音乐播放异常')
 
+        display_country = canonical_country_name(country_name, self.country_mapping)
+        display_opponent = canonical_country_name(country_name2, self.country_mapping)
         # 今日推荐替换
         self.ui.graphicsView.setStyleSheet(
-            f"border-image: url({artwork_path('flag', imglist[total]).as_posix()});")
+            f"border-image: url({artwork_path('flag', country_name + '_large.png').as_posix()});")
         self.ui.label_19.setText(_translate(
-            "MainWindow", f"<html><head/><body><p align=\"center\">{country_name}</p></body></html>"))
+            "MainWindow", f"<html><head/><body><p align=\"center\">{display_country}</p></body></html>"))
         self.ui.label_19.setStyleSheet(f"font: {18*SCALE_FACTOR}pt \"微软雅黑\";\n"
                                        f"color: {color1};")
         self.ui.textBrowser.setHtml(_translate("MainWindow", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
@@ -573,9 +573,9 @@ class CountryMixin:
                                                f"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-family:\'?0?2?0?5?0?1?0?1?0?1?0?9\'; font-size:{12*SCALE_FACTOR}pt; color:#ffaa00;\">{intro1}</span></p></body></html>"))
         # 今日挑战替换
         self.ui.graphicsView_2.setStyleSheet(
-            f"border-image: url({artwork_path('flag', imglist[total2]).as_posix()});")
+            f"border-image: url({artwork_path('flag', country_name2 + '_large.png').as_posix()});")
         self.ui.label_21.setText(_translate(
-            "MainWindow", f"<html><head/><body><p align=\"center\">{country_name2}</p></body></html>"))
+            "MainWindow", f"<html><head/><body><p align=\"center\">{display_opponent}</p></body></html>"))
         self.ui.label_21.setStyleSheet(f"font: {18*SCALE_FACTOR}pt \"微软雅黑\";\n"
                                        f"color: {color2};")
         self.ui.textBrowser_5.setHtml(_translate("MainWindow", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"

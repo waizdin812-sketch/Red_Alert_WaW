@@ -63,7 +63,6 @@ from launcher_lib.core.helpers import (
 from launcher_lib.core.performance_diagnostics import slow_stage
 from launcher_lib.core.voice_chat import VoiceChatManager, VOICE_UDP_PORT, PYAUDIO_AVAILABLE
 from launcher_lib.core.config import (
-    COUNTRY_FLAG_NAMES,
     MIX_UI_CHECKBOX_CHECKED_PCX,
     MIX_UI_CHECKBOX_CLEAR_PCX,
     MIX_UI_COMBO_ARROW_PCX,
@@ -5683,7 +5682,7 @@ class MultiPlayerWindow(QWidget):
                 cache = self._country_combo_flag_cache = {}
             for i, name in enumerate(self.country_list):
                 if name not in cache:
-                    asset_name = COUNTRY_FLAG_NAMES.get(name, name)
+                    asset_name = name
                     path = str(artwork_path('flag', f'{asset_name}_large.png'))
                     pixmap = QPixmap(path) if os.path.isfile(path) else QPixmap()
                     icon = (QIcon(pixmap.scaled(icon_size, Qt.KeepAspectRatio,
@@ -5702,7 +5701,7 @@ class MultiPlayerWindow(QWidget):
         if not country_name or country_name == '随机':
             return None
         try:
-            asset_name = COUNTRY_FLAG_NAMES.get(country_name, country_name)
+            asset_name = country_name
             img_path = str(artwork_path('flag', f'{asset_name}_large.png'))
             if os.path.exists(img_path):
                 pm = QPixmap(img_path)
