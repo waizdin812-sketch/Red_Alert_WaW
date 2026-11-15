@@ -8,6 +8,7 @@ from .re_event_payload import decode_event
 from .re_difference_inventory import semantic
 from .re_production_evidence import _client_calls, _snapshot_issues, compare_production
 from .re_production_write_evidence import KINDS as WRITE_KINDS, compare_writes
+from .re_input_queue_transfer import KINDS as TRANSFER_KINDS, summarize as transfer_summary
 
 LABELS=['deploy-mcv','produce','suspend','resume','abandon','produce-again']
 
@@ -56,7 +57,7 @@ def validate(paths, run_report):
                 last=row['seq']
                 if row['kind']=='crc':crcs.setdefault(row['frame'],[]).append(row['crc'])
                 if row['kind'] in ('event-enter','event-leave','production-enter','production-leave',
-                                   'fixture-intervention','fixture-observation','fixture-error','probe-error','mismatch')+WRITE_KINDS:
+                                   'fixture-intervention','fixture-observation','fixture-error','probe-error','mismatch')+WRITE_KINDS+TRANSFER_KINDS:
                     rows.append(row)
         crc_maps.append(crcs)
         if not crcs or min(crcs)!=0 or len(crcs)!=max(crcs)+1:
@@ -97,6 +98,14 @@ def validate(paths, run_report):
         frames=defaultdict(lambda:defaultdict(list))
         for row in rows:frames[row['frame']][row['kind']].append(row)
         cases.append((meta,frames))
+        if meta.get('hook_installation',{}).get('input_queue_transfers'):
+            queue_evidence=transfer_summary([cases[-1]],[float('inf')])[0]
+            if queue_evidence['issues'] or not queue_evidence['observations']:
+                issues.append(f'client{index}: configured queue transfers missing/incomplete')
+            if any(r['classification']!='transferred-to-local-dispatch-queue' for r in queue_evidence['observations']):
+                issues.append(f'client{index}: fixture queue transfer did not complete')
+        else:
+            queue_evidence=None
         entries={r['seq']:r for r in rows if r['kind']=='production-enter'}
         linked=[]
         for row in rows:
@@ -113,6 +122,7 @@ def validate(paths, run_report):
         for name in ('DemandProduction','Suspend','Unsuspend','AbandonProduction'):
             if not names[name]:issues.append(f'client{index}: missing executed production call '+name)
         clients.append(dict(client=meta.get('client_id'),requests=requests,events=commands[-1],
+                            input_queue_transfer_evidence=queue_evidence,
                             executed_event_sequences=[r['seq'] for r in events],
                             production_calls=linked,errors=errors,event_counts=dict(Counter(r['kind'] for r in rows))))
         issues.extend(f'client{index}: '+e for e in validate_transitions(cases[-1],events,clients[-1]))

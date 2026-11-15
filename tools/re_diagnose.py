@@ -87,6 +87,35 @@ def production_write_section(evidence):
     return ''.join(pieces)
 
 
+def input_queue_section(evidence):
+    labels={
+        'rejected-at-observed-capacity-check':'容量检查拒绝，未观察到队列增长',
+        'local-queue-entry-matched-to-dispatch':'本地队列增长，随后观察到内容匹配的候选派发',
+        'queue-growth-without-matching-dispatch-before-crc':'本地队列增长，分析边界前未观察到内容匹配的派发',
+        'queue-outcome-not-established':'队列结果未证实',
+    }
+    pieces=['<section><h2>生产与取消输入的本地队列证据</h2>',
+        '<p>覆盖已插桩的普通/全部取消、普通/批量购买及通用栈事件入队函数；这些检查之前的 UI 拒绝仍未覆盖。有 CRC 分歧时只使用首差之前的记录，否则使用已保留区间。只搜索本次入队之后同事件头和完整 payload 的派发；调度改帧或未使用字节变化可能无法匹配，多个候选不强行配对，单个候选也不证明唯一身份、网络送达或根因。改帧过程另见本地队列转移证据。</p>']
+    for client in evidence:
+        pieces.append('<h3>'+escape(client.get('client') or '未知客户端')+'</h3>')
+        observations=client.get('observations',[])
+        if not observations:
+            pieces.append('<p>'+escape(client.get('absence_meaning','未保留队列结果'))+'</p>')
+            continue
+        pieces.append('<table><tr><th>帧 / 记录序号</th><th>处理器</th><th>观察结果</th><th>队列变化</th><th>匹配派发</th></tr>')
+        for row in observations:
+            delta=str(row.get('queue_count_before'))+' → '+str(row.get('queue_count_after'))
+            dispatch=', '.join('#'+str(item.get('seq'))+' 帧 '+str(item.get('frame')) for item in row.get('matching_dispatches',[])) or '未观察到'
+            if row.get('dispatch_match_count',0)>1: dispatch+='（多个候选，关联不唯一）'
+            pieces.append('<tr><td>'+escape(str(row.get('frame')))+' / #'+escape(str(row.get('result_seq')))+
+                '</td><td>'+escape(row.get('name') or '')+'</td><td>'+escape(labels.get(row.get('classification'),row.get('classification','未知')))+
+                '</td><td>'+escape(delta)+'</td><td>'+escape(dispatch)+'</td></tr>')
+        pieces.append('</table>')
+        pieces.append(details(observations))
+    pieces.append('</section>')
+    return ''.join(pieces)
+
+
 def render_report(result,sources):
     verdict={
         'execution-divergence-localized':'已定位记录中的执行分叉；根因尚未确认',
@@ -115,6 +144,11 @@ def render_report(result,sources):
         pieces.append(production_section(result['production_evidence']))
     if result.get('production_write_evidence'):
         pieces.append(production_write_section(result['production_write_evidence']))
+    if result.get('input_queue_evidence'):
+        pieces.append(input_queue_section(result['input_queue_evidence']))
+    transfers=result.get('input_queue_transfers',[])
+    if any(r.get('observations') for r in transfers):
+        pieces.append('<section><h2>本地出队与调度改帧证据</h2><p>记录 OutList 原始事件、计划帧或延迟与玩家号、改写后事件、DoList 目标槽及两侧计数。只有快照与环形指针转换均通过校验才标为已观察转移；目标队列满时单独显示。派发记录可额外核对实际队列槽，关联截止下一次已观察到的同槽转移写入；槽复用与未观察写入仍未排除。入队和派发关联是候选，不能证明唯一命令身份、网络发送、远端接收或根因。</p>'+details(transfers)+'</section>')
     if result.get('retention'):
         pieces.append('<section><h2>滚动保留范围与生产覆盖</h2><p>早期详细记录可能已轮换；开局与摘要另行保留。没有报告差异不代表未覆盖状态一致。</p>'+details(result['retention'])+'</section>')
     if result.get('summary_history'):

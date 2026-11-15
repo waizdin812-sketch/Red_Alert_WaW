@@ -224,10 +224,15 @@ def run(source,workspace,seconds,ports,seed_delta=0,reuse=False,combat=False,tea
         report['stop_requested_time']=time.time()
         stop.set()
         for i,future in enumerate(futures):
-            manifest=future.result(timeout=20)
+            # Freeze/drain and final artifact publication may outlast 20 seconds
+            # under two instrumented games. Keep a bounded, explicit stop budget.
+            report['waiting_for_recorder_client']=i
+            report['recorder_stop_timeout_seconds']=60
+            manifest=future.result(timeout=60)
             report.setdefault('recorder_return_times',{})[str(i)]=time.time()
             summary,_=summarize_capture(captures[i])
             report['clients'].append(dict(client=i,pid=games[i].pid,capture_directory=str(captures[i]),manifest=manifest,**summary))
+        report.pop('waiting_for_recorder_client',None)
         paths=captures
         comparison=analyze(paths)
         (output_root/'analysis.json').write_text(json.dumps(comparison,ensure_ascii=False,indent=2),encoding='utf-8')

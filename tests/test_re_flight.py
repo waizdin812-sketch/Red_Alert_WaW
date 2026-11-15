@@ -1,6 +1,9 @@
 import json
+from collections import defaultdict
+import pytest
 from pathlib import Path
 from tools import analyze_re_flight as module
+from tools import re_diagnose as diagnose
 
 def case(tmp,name,caller='0x10',crc=123,**overrides):
     p=tmp/name
@@ -162,6 +165,34 @@ def event_case(tmp,name,crc=123,caller='0x10',event_type=1,payload='00'*104):
     return p
 
 
+def cancel_queue_case(tmp,name,crc=123,include_dispatch=True,dispatch_after_crc=False,
+                      count=127,after=128,queued=True,payload=b'Q'*104):
+    p=case(tmp,name,rows=5 if include_dispatch else 3,last_seq=5 if include_dispatch else 3)
+    event=bytes((0x10,0,2))+(1).to_bytes(4,'little')+payload
+    check=dict(seq=1,kind='input-queue-check',frame=1,thread=name,name='cancel-one-queue',
+        queue_count=count,queue_tail=0,accepted_by_capacity=count<128,attempted_event_hex=event.hex())
+    result=dict(seq=2,kind='input-queue-result',frame=1,thread=name,name='cancel-one-queue',
+        queue_check_seq=1,queue_count_before=count,queue_count_after=after,
+        queue_count_delta=after-count,queue_tail_before=0,queue_tail_after=1 if queued else 0,
+        queue_delta_indicates_enqueue=queued,queued_event_hex=event.hex() if queued else None)
+    rows=[check,result]
+    if include_dispatch:
+        enter=dict(seq=4 if dispatch_after_crc else 3,kind='event-enter',frame=1,thread=name,
+            parent_event_seq=None,event_type=0x10,house=2,event_frame=1,executed=1,
+            caller={'module':'gamemd.exe','rva':'0x24c916'},payload_hex=payload.hex())
+        leave=dict(seq=enter['seq']+1,kind='event-leave',frame=1,thread=name,event_seq=enter['seq'])
+        crc_row=dict(seq=3 if dispatch_after_crc else 5,kind='crc',frame=1,crc=crc)
+        rows.extend([crc_row,enter,leave] if dispatch_after_crc else [enter,leave,crc_row])
+    else:
+        rows.append(dict(seq=3,kind='crc',frame=1,crc=crc))
+    rows.sort(key=lambda row:row['seq'])
+    manifest=json.loads((p/'manifest.json').read_text(encoding='utf-8'))
+    manifest.update(rows=len(rows),last_seq=len(rows))
+    (p/'manifest.json').write_text(json.dumps(manifest),encoding='utf-8')
+    (p/'events.jsonl').write_text(''.join(json.dumps(row)+chr(10) for row in rows),encoding='utf-8')
+    return p
+
+
 def test_rng_boundary_links_to_executing_event(tmp_path):
     r=module.analyze([event_case(tmp_path,'a'),event_case(tmp_path,'b',crc=456,caller='0x20')])
     contexts=r['observations'][0]['event_contexts']
@@ -172,9 +203,10 @@ def test_rng_boundary_links_to_executing_event(tmp_path):
     assert not r['root_cause_confirmed']
 
 
-def test_opaque_payload_difference_is_not_semantic_divergence(tmp_path):
+def test_opaque_payload_difference_is_reported_as_coverage_gap(tmp_path):
     r=module.analyze([event_case(tmp_path,'a'),event_case(tmp_path,'b',crc=456,payload='ff'*104)])
-    assert r['event_boundary'] is None
+    assert r['event_boundary']['kind']=='event-payload-opaque-divergence'
+    assert 'event payload differs with incomplete semantic decoder' in r['coverage_issues']
     assert r['observations']==[]
     assert r['verdict']=='insufficient-evidence'
 
@@ -208,3 +240,104 @@ def test_event_after_crc_does_not_explain_earlier_difference(tmp_path):
     r=module.analyze(paths)
     assert r['event_boundary'] is None
     assert r['observations']==[]
+
+
+def test_cancel_enqueue_is_linked_to_dispatch_before_first_crc_difference(tmp_path):
+    r=module.analyze([cancel_queue_case(tmp_path,'a'),cancel_queue_case(tmp_path,'b',crc=456)])
+    evidence=r['input_queue_evidence'][0]['observations'][0]
+    assert evidence['classification']=='local-queue-entry-matched-to-dispatch'
+    assert evidence['queue_count_before']==127 and evidence['queue_count_after']==128
+    assert evidence['matching_dispatches'][0]['seq']==3
+    report=diagnose.render_report(r,[])
+    assert '生产与取消输入的本地队列证据' in report
+    assert '本地队列增长，随后观察到内容匹配的候选派发' in report
+
+
+def test_cancel_capacity_rejection_is_reported_without_dispatch(tmp_path):
+    r=module.analyze([cancel_queue_case(tmp_path,'a',count=128,after=128,queued=False,include_dispatch=False),
+                      cancel_queue_case(tmp_path,'b',crc=456,count=128,after=128,queued=False,include_dispatch=False)])
+    assert r['input_queue_evidence'][0]['observations'][0]['classification']=='rejected-at-observed-capacity-check'
+    assert r['input_queue_evidence'][0]['observations'][0]['matching_dispatches']==[]
+
+
+def test_cancel_dispatch_after_crc_is_not_matched_as_prior_evidence(tmp_path):
+    r=module.analyze([cancel_queue_case(tmp_path,'a',dispatch_after_crc=True),
+                      cancel_queue_case(tmp_path,'b',crc=456,dispatch_after_crc=True)])
+    evidence=r['input_queue_evidence'][0]['observations'][0]
+    assert evidence['classification']=='queue-growth-without-matching-dispatch-before-crc'
+    assert evidence['matching_dispatches']==[]
+
+
+def test_malformed_cancel_snapshot_is_a_coverage_issue_not_analyzer_crash(tmp_path):
+    a=cancel_queue_case(tmp_path,'a')
+    b=cancel_queue_case(tmp_path,'b',crc=456)
+    rows=[json.loads(line) for line in (b/'events.jsonl').read_text(encoding='utf-8').splitlines()]
+    rows[1]['queued_event_hex']='zz'*111
+    (b/'events.jsonl').write_text(''.join(json.dumps(row)+chr(10) for row in rows),encoding='utf-8')
+    r=module.analyze([a,b])
+    assert any('b: invalid queued event snapshot' in issue for issue in r['coverage_issues'])
+    assert r['input_queue_evidence'][1]['observations'][0]['classification']=='queue-outcome-not-established'
+
+
+def test_stopped_capture_with_unpaired_cancel_check_is_incomplete(tmp_path):
+    a=case(tmp_path,'a')
+    rows=[dict(seq=1,kind='input-queue-check',frame=1,thread='a',name='cancel-one-queue',
+               queue_count=0,queue_tail=0,accepted_by_capacity=True),
+          dict(seq=2,kind='crc',frame=1,crc=123)]
+    (a/'manifest.json').write_text(json.dumps(dict(client_id='a',match_id='one-match',profile='test',exe_sha256='same',
+        participants=2,start_frame=0,status='stopped',rows=2,last_seq=2,dropped=0,probe_errors=0,
+        module_hashes={'gamemd.exe':'same'})),encoding='utf-8')
+    (a/'events.jsonl').write_text(''.join(json.dumps(row)+chr(10) for row in rows),encoding='utf-8')
+    r=module.analyze([a,case(tmp_path,'b',crc=456)])
+    assert any('a: capture stopped inside input queue handler' in issue for issue in r['coverage_issues'])
+    assert r['input_queue_evidence'][0]['observations'][0]['classification']=='queue-outcome-not-established'
+
+
+def queue_observations(path,rows,limit=999):
+    frames=defaultdict(lambda:defaultdict(list))
+    for row in rows: frames[row['frame']][row['kind']].append(row)
+    return module.input_queue_evidence([(json.loads((path/'manifest.json').read_text()),frames)], [limit])[0]['observations']
+
+
+def test_cancel_queue_does_not_match_an_identical_earlier_dispatch(tmp_path):
+    path=cancel_queue_case(tmp_path,'a')
+    check,result,enter,leave,crc=[json.loads(line) for line in (path/'events.jsonl').read_text().splitlines()]
+    enter['seq']=1;leave.update(seq=2,event_seq=1);check['seq']=3;result.update(seq=4,queue_check_seq=3)
+    row=queue_observations(path,[enter,leave,check,result,crc])[0]
+    assert row['classification']=='queue-growth-without-matching-dispatch-before-crc'
+    assert row['matching_dispatches']==[]
+
+
+def test_multiple_identical_cancel_dispatches_remain_candidates(tmp_path):
+    path=cancel_queue_case(tmp_path,'a')
+    rows=[json.loads(line) for line in (path/'events.jsonl').read_text().splitlines()]
+    rows.append(dict(rows[2],seq=6))
+    row=queue_observations(path,rows)[0]
+    assert row['dispatch_match_count']==2
+    assert row['dispatch_link_status']=='content-candidates-only'
+
+
+@pytest.mark.parametrize('patch', [dict(queue_check_seq=999),dict(queue_count_delta='1'),
+    dict(queue_tail_after=7),dict(queued_event_hex=' '*222),dict(return_value=False)])
+def test_invalid_queue_pairs_cannot_claim_capacity_or_dispatch_evidence(tmp_path,patch):
+    path=cancel_queue_case(tmp_path,'a')
+    rows=[json.loads(line) for line in (path/'events.jsonl').read_text().splitlines()]
+    rows[1].update(patch)
+    result=queue_observations(path,rows)
+    assert result[0]['classification']=='queue-outcome-not-established'
+    assert result[0]['matching_dispatches']==[]
+
+
+def test_equal_crc_capture_still_reports_cancel_attempts(tmp_path):
+    r=module.analyze([cancel_queue_case(tmp_path,'a'),cancel_queue_case(tmp_path,'b')])
+    assert r['verdict']=='no-shared-crc-difference-observed'
+    assert r['input_queue_evidence'][0]['analysis_boundary']=='all-retained-records'
+    assert r['input_queue_evidence'][0]['observations'][0]['matching_dispatches']
+
+
+def test_cancel_result_after_crc_is_shown_as_unconfirmed_before_boundary(tmp_path):
+    path=cancel_queue_case(tmp_path,'a')
+    rows=[json.loads(line) for line in (path/'events.jsonl').read_text().splitlines()]
+    row=queue_observations(path,rows,limit=2)[0]
+    assert row['classification']=='queue-outcome-not-established'
+    assert row['result_seq'] is None

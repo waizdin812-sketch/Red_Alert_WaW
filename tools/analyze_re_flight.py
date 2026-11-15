@@ -1,9 +1,11 @@
 """Cross-client flight evidence analysis. Never infers a root cause from CRC alone."""
 import argparse
 import json
+from bisect import bisect_right
 from collections import defaultdict
 from pathlib import Path
 if __package__:
+    from .re_input_queue_transfer import KINDS as QUEUE_TRANSFER_KINDS, queued_event, summarize as queue_transfers
     from .re_association_evidence import KINDS as ASSOCIATION_KINDS, summarize as association_summary, assignment_origins
     from .re_damage_evidence import DamageLinks, damage_context, damage_summary, area_context
     from .re_event_payload import decode_event
@@ -21,6 +23,7 @@ if __package__:
     from .re_production_evidence import compare_production
     from .re_production_write_evidence import KINDS as PRODUCTION_WRITE_KINDS, compare_writes
 else:
+    from re_input_queue_transfer import KINDS as QUEUE_TRANSFER_KINDS, queued_event, summarize as queue_transfers
     from re_association_evidence import KINDS as ASSOCIATION_KINDS, summarize as association_summary, assignment_origins
     from re_damage_evidence import DamageLinks, damage_context, damage_summary, area_context
     from re_event_payload import decode_event
@@ -51,6 +54,55 @@ def filter_predicate(op,left,right):
     raise ValueError('unknown predicate')
 
 
+def queue_check_issues(row):
+    issues=[]
+    count=row.get('queue_count');tail=row.get('queue_tail')
+    if (type(count) is not int or not 0<=count<=128 or
+            type(tail) is not int or not 0<=tail<128 or
+            type(row.get('accepted_by_capacity')) is not bool or
+            row.get('accepted_by_capacity')!=(count<128)):
+        issues.append('invalid input queue capacity check')
+    if 'attempted_event_hex' in row and queued_event(row['attempted_event_hex']) is None:
+        issues.append('invalid attempted event snapshot')
+    return issues
+
+
+def queue_pair_issues(source,row):
+    issues=[]
+    if (source is None or source['seq']>=row['seq'] or
+            any(source.get(k)!=row.get(k) for k in ('name','thread','frame','event_seq'))):
+        issues.append('invalid input queue check/result link')
+    elif (source.get('queue_count')!=row.get('queue_count_before') or
+          source.get('queue_tail')!=row.get('queue_tail_before')):
+        issues.append('input queue snapshot changed before handler entry')
+    if type(row.get('queue_delta_indicates_enqueue')) is not bool:
+        issues.append('invalid input queue outcome')
+    if 'return_value' in row and (type(row['return_value']) is not bool or
+            row['return_value'] is not row.get('queue_delta_indicates_enqueue')):
+        issues.append('input queue return disagrees with observed enqueue result')
+    before=row.get('queue_count_before');after=row.get('queue_count_after')
+    delta=row.get('queue_count_delta');tail=row.get('queue_tail_before');tail_after=row.get('queue_tail_after')
+    valid=(all(type(v) is int for v in (before,after,delta,tail,tail_after)) and
+           0<=before<=128 and 0<=after<=128 and 0<=tail<128 and 0<=tail_after<128 and after-before==delta)
+    if not valid:
+        issues.append('inconsistent input queue result')
+    else:
+        expected=before<128 and delta==1 and tail_after==(tail+1)%128
+        if row.get('queue_delta_indicates_enqueue')!=expected:
+            issues.append('inconsistent input queue result')
+        if not expected and (delta!=0 or tail_after!=tail):
+            issues.append('unexplained input queue transition')
+    raw=row.get('queued_event_hex');parsed=queued_event(raw)
+    if row.get('queue_delta_indicates_enqueue') is not (raw is not None):
+        issues.append('input queue event snapshot does not match enqueue result')
+    if raw is not None and parsed is None: issues.append('invalid queued event snapshot')
+    if source and parsed and 'attempted_event_hex' in source:
+        attempted=queued_event(source['attempted_event_hex'])
+        if attempted is not None and attempted!=parsed:
+            issues.append('queued event differs from attempted event')
+    return issues
+
+
 def load_case(path):
     path=Path(path)
     meta=json.loads((path/'manifest.json').read_text(encoding='utf-8'))
@@ -58,10 +110,12 @@ def load_case(path):
            'seed-write-before','seed-write-after','damage-enter','damage-leave','damage-branch','rng-range-result','area-enter','area-leave',
            'crc','object-input','object-contribution','event-enter','event-leave',
            'event-branch','event-call-input','factory-enter','factory-check','factory-leave',
+           'input-queue-check','input-queue-result',
            'field-write-before','field-write-after','writer-enter','writer-leave',
            'mission-timer-before','mission-timer-after') + MISSION_KINDS + POLICY_KINDS + ID_KINDS + DESTRUCTION_KINDS + INVALIDATION_KINDS + NOTIFY_KINDS + ASSOCIATION_KINDS
     kinds += PRODUCTION_KINDS
     kinds += PRODUCTION_WRITE_KINDS
+    kinds += QUEUE_TRANSFER_KINDS
     frames=defaultdict(lambda: {k:[] for k in kinds})
     mismatches=[]
     issues=[]
@@ -74,6 +128,7 @@ def load_case(path):
     count=0
     event_stacks=defaultdict(list)
     branch_inputs={}
+    input_queue_checks={}
     factories={}
     writes={}
     seed_writes={}
@@ -115,6 +170,12 @@ def load_case(path):
                 elif source.get('proposed_value')!=row.get('actual_value'):
                     issues.append('seed write confirmation differs from proposed value')
             if kind=='event-call-input': branch_inputs[row['seq']]=row
+            if kind=='input-queue-check':
+                input_queue_checks[row['seq']]=row
+                issues.extend(queue_check_issues(row))
+            if kind=='input-queue-result':
+                source=input_queue_checks.pop(row.get('queue_check_seq'),None)
+                issues.extend(queue_pair_issues(source,row))
             if kind=='factory-enter':
                 source=branch_inputs.get(row.get('input_seq'))
                 if source is None or any(source.get(k)!=row.get(k) for k in ('thread','event_seq')):
@@ -164,6 +225,8 @@ def load_case(path):
         issues.append('capture stopped inside observed virtual call')
     if meta.get('status')=='stopped' and factories:
         issues.append('capture stopped inside factory lookup')
+    if meta.get('status') in ('stopped','mismatch-frozen') and input_queue_checks:
+        issues.append('capture stopped inside input queue handler')
     if writes: issues.append('unconfirmed field write')
     if seed_writes: issues.append('unconfirmed seed write')
     if writers and meta.get('status')=='stopped': issues.append('capture stopped inside writer function')
@@ -190,6 +253,7 @@ def load_case(path):
                               for r in f[kind]),key=lambda r:r['seq'])
     issues.extend(notification_summary(notification_rows)['issues'])
     issues.extend(assignment_origins((meta,frames))['issues'])
+    issues.extend(queue_transfers([(meta,frames)],[float('inf')])[0]['issues'])
     return meta,frames,mismatches,issues
 
 
@@ -227,7 +291,26 @@ def event_boundary(cases,limits,issues):
         decoded=[decode_event(r,c[0]) if r else None for c,r in zip(cases,rows)]
         if any(d and d['status']=='invalid-payload' for d in decoded): issues.append('invalid event payload')
         if headers_equal:
-            if not all(d and d['status']=='decoded' for d in decoded): continue
+            if not all(d and d['status']=='decoded' for d in decoded):
+                # Keep opaque bytes as evidence, but never promote them to a
+                # semantic command difference.  Previously this `continue`
+                # silently discarded the only pre-CRC clue for an unknown
+                # event type or an unsupported variant.
+                raw_payloads=[r.get('payload_hex') if r else None for r in rows]
+                if all(value==raw_payloads[0] for value in raw_payloads[1:]):
+                    continue
+                differing=[]
+                for offset in range(max((len(value or '') for value in raw_payloads),default=0)//2):
+                    values_at=[value[offset*2:offset*2+2] if value is not None else None
+                               for value in raw_payloads]
+                    if len(set(values_at))>1:
+                        differing.append(offset)
+                issues.append('event payload differs with incomplete semantic decoder')
+                return {'kind':'event-payload-opaque-divergence','ordinal':ordinal,
+                        'values':values,'decoded_payloads':decoded,
+                        'payload_diff_offsets':differing[:256],
+                        'evidence_sequences':[r['seq'] if r else None for r in rows],
+                        'meaning':'Raw event bytes differ before the CRC boundary, but the event variant is not fully decoded; padding or unused bytes may be involved. Root cause remains unknown.'}
             fields_values=[d['fields'] for d in decoded]
             if all(v==fields_values[0] for v in fields_values[1:]): continue
         for row in rows:
@@ -241,6 +324,58 @@ def event_boundary(cases,limits,issues):
                 'decoded_payloads':decoded,
                 'meaning':'Dispatch order/header or verified consumed payload differs before the CRC boundary. Queue origin and upstream cause remain unproven.'}
     return None
+
+
+def input_queue_evidence(cases,limits):
+    """Report selected enqueue attempts; content matches are not delivery IDs."""
+    result=[]
+    for case,limit in zip(cases,limits):
+        meta,frames=case[0],case[1]
+        checks={r['seq']:r for frame in frames.values() for r in frame['input-queue-check'] if r['seq']<limit}
+        dispatch_index=defaultdict(list)
+        key=lambda r:tuple(r.get(k) for k in ('event_type','house','event_frame','payload_hex'))
+        for event in sorted((r for f in frames.values() for r in f['event-enter'] if r['seq']<limit),key=lambda r:r['seq']):
+            dispatch_index[key(event)].append(event)
+        sequences={k:[r['seq'] for r in v] for k,v in dispatch_index.items()}
+        rows=[];paired=set()
+        outcomes=sorted((r for f in frames.values() for r in f['input-queue-result'] if r['seq']<limit),key=lambda r:r['seq'])
+        for row in outcomes:
+            check=checks.get(row.get('queue_check_seq'));parsed=queued_event(row.get('queued_event_hex'))
+            problems=queue_pair_issues(check,row)+(queue_check_issues(check) if check else [])
+            if row.get('queue_check_seq') in paired: problems.append('duplicate input queue result')
+            paired.add(row.get('queue_check_seq'))
+            matches=[]
+            if parsed and not problems and row.get('queue_delta_indicates_enqueue') is True:
+                k=key(parsed);candidates=dispatch_index.get(k,[])
+                matches=candidates[bisect_right(sequences.get(k,[]),row['seq']):]
+            if problems: classification='queue-outcome-not-established'
+            elif check['accepted_by_capacity'] is False and row.get('queue_count_delta')==0:
+                classification='rejected-at-observed-capacity-check'
+            elif row.get('queue_delta_indicates_enqueue') is True and matches:
+                classification='local-queue-entry-matched-to-dispatch'
+            elif row.get('queue_delta_indicates_enqueue') is True:
+                classification='queue-growth-without-matching-dispatch-before-crc'
+            else: classification='queue-outcome-not-established'
+            rows.append(dict(classification=classification,check_seq=row.get('queue_check_seq'),
+                result_seq=row['seq'],frame=row['frame'],name=row.get('name'),evidence_issues=problems,
+                queue_count_before=row.get('queue_count_before'),queue_count_after=row.get('queue_count_after'),
+                queue_count_delta=row.get('queue_count_delta'),accepted_by_capacity=(check or {}).get('accepted_by_capacity'),
+                attempted_event=queued_event((check or {}).get('attempted_event_hex')),queued_event=parsed,
+                dispatch_match_count=len(matches),
+                dispatch_link_status='content-candidates-only' if matches else 'no-content-candidate',
+                matching_dispatches=[dict(seq=e['seq'],frame=e['frame'],event_type=e['event_type']) for e in matches[:20]],
+                scope='Selected cancel/produce paths and general enqueue helper only. Local queue evidence and later exact-content candidates do not prove unique identity, network delivery or root cause.'))
+        for seq,check in checks.items():
+            if seq not in paired:
+                rows.append(dict(classification='queue-outcome-not-established',check_seq=seq,result_seq=None,
+                    frame=check['frame'],name=check.get('name'),queue_count_before=check.get('queue_count'),
+                    queue_count_after=None,accepted_by_capacity=check.get('accepted_by_capacity'),
+                    attempted_event=queued_event(check.get('attempted_event_hex')),matching_dispatches=[],
+                    evidence_issues=['No paired result retained before the analysis boundary.']))
+        result.append(dict(client=meta.get('client_id'),observations=sorted(rows,key=lambda r:r.get('check_seq') or r['result_seq']),
+            analysis_boundary='before-first-differing-crc' if limit!=float('inf') else 'all-retained-records',
+            absence_meaning='No selected UI queue observation was retained within this analysis boundary; this does not prove no UI attempt occurred.'))
+    return result
 
 
 def event_branch_boundary(cases,limits,issues):
@@ -496,6 +631,8 @@ def analyze(paths):
     sets=[{f for f,v in c[1].items() if v['crc']} for c in cases]
     common=sorted(set.intersection(*sets))
     if not common:
+        result['input_queue_evidence']=input_queue_evidence(cases,[float('inf')]*len(cases))
+        result['input_queue_transfers']=queue_transfers(cases,[float('inf')]*len(cases))
         issues.append('no common CRC frames')
         return result
     first=None
@@ -510,6 +647,8 @@ def analyze(paths):
     result['first_observed_crc_difference']=first
     result['mismatch_events']=[{'client':c[0]['client_id'],'events':c[2]} for c in cases]
     if first is None:
+        result['input_queue_evidence']=input_queue_evidence(cases,[float('inf')]*len(cases))
+        result['input_queue_transfers']=queue_transfers(cases,[float('inf')]*len(cases))
         result['verdict']='no-shared-crc-difference-observed' if not issues else 'insufficient-evidence'
         return result
     end=first['frame']
@@ -545,6 +684,8 @@ def analyze(paths):
     result['rng_initial_boundary']=initial_boundary(cases,limits)
     result['seed_artifact_evidence']=seed_artifact_evidence(paths,metas,result['rng_initial_boundary'])
     result['event_boundary']=event_boundary(cases,limits,issues)
+    result['input_queue_evidence']=input_queue_evidence(cases,limits)
+    result['input_queue_transfers']=queue_transfers(cases,limits)
     result['event_branch_boundary']=event_branch_boundary(cases,limits,issues)
     result['factory_boundary']=factory_boundary(cases,limits,issues)
     result['random_state_continuity']=[{'client':c[0]['client_id'],

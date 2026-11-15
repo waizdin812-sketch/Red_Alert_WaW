@@ -12,6 +12,24 @@ def test_production_writes_and_lifetime_remain_in_summary(tmp_path):
     rows=[json.loads(line) for line in (tmp_path/'summary.jsonl').read_text().splitlines()]
     assert [r['kind'] for r in rows]==kinds
 
+
+def test_cancel_result_summary_preserves_outcome_after_detail_rotation(tmp_path):
+    with RollingCapture(tmp_path,8192) as store:
+        store.append(dict(seq=1,frame=0,kind='input-queue-check',name='cancel-one-queue',
+                          queue_count=128,accepted_by_capacity=False,attempted_event_hex='aa'*111))
+        store.append(dict(seq=2,frame=0,kind='input-queue-result',name='cancel-one-queue',
+            queue_check_seq=1,queue_count_before=128,queue_count_after=128,queue_count_delta=0,
+            queue_tail_before=0,queue_tail_after=0,queue_delta_indicates_enqueue=False,
+            observation_point='cancel-queue-join',queued_event_hex=None))
+        for seq in range(3,300):store.append(dict(seq=seq,kind='event-enter',frame=seq,payload='x'*100))
+    details=[json.loads(line) for line in (tmp_path/'events.jsonl').read_text().splitlines()]
+    summary=[json.loads(line) for line in (tmp_path/'summary.jsonl').read_text().splitlines()]
+    assert details[0]['seq']>2
+    assert summary[1]['queue_check_seq']==1
+    assert summary[1]['queue_delta_indicates_enqueue'] is False
+    assert summary[1]['observation_point']=='cancel-queue-join'
+    assert 'attempted_event_hex' not in summary[0]
+
 def test_long_match_keeps_tail_and_initialization_with_bounded_bytes(tmp_path):
     with RollingCapture(tmp_path,8192) as store:
         store.append(dict(seq=1,frame=0,kind='seed-write-before',proposed_value=123))
@@ -101,3 +119,21 @@ def test_summary_preserves_earlier_crc_difference_after_detail_rotation(tmp_path
         assert details[0]['frame']>10
     result=compare_summaries(paths)
     assert result['first_retained_summary_difference']==dict(frame=10,values=[[7],[8]])
+
+
+def test_transfer_checkpoint_preserves_link_but_does_not_reconstruct_evicted_payload(tmp_path):
+    with RollingCapture(tmp_path,8192) as store:
+        store.append(dict(seq=1,kind='input-queue-transfer-before',frame=10,queue_count=1,
+            queue_head=127,destination_tail=16383,destination_count=0,scheduled_delay=7,
+            scheduled_house=3,queued_event_hex='aa'*111))
+        store.append(dict(seq=2,kind='input-queue-transfer-after',frame=10,before_seq=1,
+            queue_count=0,queue_head=0,destination_tail=0,destination_count=1,
+            observation_point='dequeue-join',destination_event_hex='bb'*111))
+        for seq in range(3,300):
+            store.append(dict(seq=seq,kind='event-enter',frame=seq,payload='x'*100))
+    summary=[json.loads(line) for line in (tmp_path/'summary.jsonl').read_text().splitlines()]
+    assert summary[0]['scheduled_delay']==7
+    assert summary[1]['before_seq']==1
+    assert summary[1]['destination_tail']==0
+    assert 'queued_event_hex' not in summary[0]
+    assert 'destination_event_hex' not in summary[1]

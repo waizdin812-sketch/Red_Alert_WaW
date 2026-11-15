@@ -1,0 +1,358 @@
+Checking available disk space
+Using GetDiskFreeSpaceEx
+Free disk space is 50874 Mb
+Init Encryption Keys.
+Init_Keys - declarations
+Init_Keys - Load
+Init_Keys - Init fast key
+MaxLabelLen = 31
+Language: US
+Focus_Restore()
+Focus_Restore(): _MouseCaptured = false
+Focus gained
+Default
+Default
+Prep direct draw.
+Prep direct draw.
+SetDisplayMode: 800x600x16
+Checking hardware region fill capability...Checking overlapped blit capability...Display mode set
+DSurface::Create_Primary
+DSurface::AllowStretchBlits = true
+DSurface::AllowHWFill = true
+DSurface::Create_Primary - Creating surface
+CreateSurface OK
+DSurface::Create_Primary done
+Allocating new surfaces
+CompositeSurface (632x600) VRAM ENABLE_3D
+TileSurface (632x600) VRAM ENABLE_3D
+SidebarSurface (168x600) VRAM
+HiddenSurface (800x600) VRAM
+AlternateSurface (800x600) VRAM
+Calc_Confining_Rect(0,0,800,600)
+Profile: CPU:26 (2419Mhz Pentium III)
+Profile: RAM:10 (2048Mb)
+Profile: VRAM:9 (16Mb)
+Profile: VRAM speed:5 (0 blits per second)
+Overall performance profile = 5
+Main_Game
+Init Game
+Bootstrap.....event mempool size = 192000
+Init Mouse
+Init CDROM
+Calling Force_CD_Available
+Init Secondary Mixfiles....
+     Initializing ThemesMD.MIX
+Init Campaigns
+Init Heaps
+Init Threads
+Reading Game Settings
+-------- Loading RA2MD.INI settings --------
+GameSpeed = 1
+Difficulty = 2
+CampDifficulty = 0
+ScrollMethod = 0
+ScrollRate = 4
+AutoScroll is ON
+DetailLevel = 2
+SideBar on RIGHT
+Sidebar Text is ON
+ActionLines are ON
+ShowHidden is OFF
+ToolTips are ON
+Resolution = 800 X 600
+StretchMovies is OFF
+AllowHiRes is ON
+SoundVolume = 1.000000
+VoiceVolume = 0.700000
+ScoreVolume = 0.400000
+ScoreRepeat is OFF
+ScoreShuffle is OFF
+Emulated sound card latency default = 9
+--------- Complete -------------------------------
+Init Anim System
+Init Color Remap Tables
+Creating TacticalMap
+Reading SOUNDMD.INI
+Missing sample iteschaab
+Missing sample vyrddiea
+Missing sample vyrddieb
+Missing sample icflakdia
+Missing sample icflakdib
+Missing sample icflakdic
+Missing sample vm57uata
+Missing sample vm57uatb
+Missing sample vm57uatc
+Missing sample vm57uatd
+Missing sample vm57uate
+Reading EVAMD.INI
+Reading THEMEMD.INI
+Init Bulk Data
+RadarClass::One_Time()
+Set_View_Dimensions(0,0,632,568)
+Deleting ZBuffer
+Allocating ZBuffer (632x568)
+Deleting ABuffer
+Allocating ABuffer (632x568)
+MessageListClass::Init(Width: 618)
+MessageListClass::Set_Width(624)
+Set_View_Dimensions(exit)
+Checking available disk space
+Using GetDiskFreeSpaceEx
+Free disk space is 50874 Mb
+Session one time init. UniqueID is e291ba99
+Init Rules
+***NO_STRING*** 'Name:INGALITE' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GAGREEN' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03E' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03N' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03S' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03W' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT02L' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT02R' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCB' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAKRMW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCP' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAMOON01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GABRNTS' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NAPU' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_A' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_B' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_C' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_D' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GAWATC' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NAWATC' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:UNITLOCK' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:' -> file:D:\ra2mdpost\AbsType.cpp line:215
+Init random number
+Seed is 01cca4be
+Init Commands
+Game Init Completed.
+ExceptionReturnStack = 001AD478
+ExceptionReturnAddress = 0048CDA8
+Processing sides.
+Side 0: GDI 
+  British
+  French
+  Germans
+  Americans
+  Alliance
+  Australasia
+  Demoafrica
+  Canadians
+  Danube
+  Nordiceurope
+  Brasil
+  India
+  Mediterranean
+Side 1: Nod 
+  Russians
+  Africans
+  Confederation
+  Arabs
+  Revoeuro
+  Balkan
+  Ukraine
+  Arash
+  Caucasus
+  Asians
+  Iberia
+  Laplata
+  Siam
+  Osman
+  Communist
+Side 2: ThirdSide 
+  YuriCountry
+  YuriGuard
+  YuriMoon
+Side 3: Civilian 
+  Neutral
+Side 4: Mutant 
+  Special
+Init random number
+Seed is 01cca579
+
+----- Starting scnenario: spawnmap.ini -----
+Player Count: 1
+Reading scenario: spawnmap.ini
+Sound frame size = 43008 bytes
+Sound buffer size = 172032 bytes
+Theme::PlaySong(4) - Playing
+Scen->IsRandom = false
+Read_Scenario_INI - Filename is spawnmap.ini
+Clearing old scenario
+Map.Init_Clear()
+MapClass::Init_Clear entry
+MapClass::Init_Clear done
+RadarClass::Init_Clear
+RadarClass::Init_Clear done
+Logic.Init()
+CurrentObjects.Clear()
+Scen->Clear_All_Waypoints()
+Init_Campaigns()
+[Developer error] Tried to create a type with ID 'TIRE,DICE,1T,2T,3T,4T,5T,6T,7T,8T,9T' which is longer than the maximum length of 24.
+[Developer error] Tried to create a type with ID 'PIECE,DICE,1T,2T,3T,4T,5T,6T,7T,8T,9T' which is longer than the maximum length of 24.
+Multiplayer start waypoint found at cell 44,81
+Multiplayer start waypoint found at cell 117,79
+Multiplayer start waypoint found at cell 44,81
+Multiplayer start waypoint found at cell 117,79
+Init theater TEMPERATE
+Processing sides.
+Side 0: GDI 
+  British
+  French
+  Germans
+  Americans
+  Alliance
+  Australasia
+  Demoafrica
+  Canadians
+  Danube
+  Nordiceurope
+  Brasil
+  India
+  Mediterranean
+Side 1: Nod 
+  Russians
+  Africans
+  Confederation
+  Arabs
+  Revoeuro
+  Balkan
+  Ukraine
+  Arash
+  Caucasus
+  Asians
+  Iberia
+  Laplata
+  Siam
+  Osman
+  Communist
+Side 2: ThirdSide 
+  YuriCountry
+  YuriGuard
+  YuriMoon
+Side 3: Civilian 
+  Neutral
+Side 4: Mutant 
+  Special
+[Developer error] Tried to create a type with ID 'TIRE,DICE,1T,2T,3T,4T,5T,6T,7T,8T,9T' which is longer than the maximum length of 24.
+[Developer error] Tried to create a type with ID 'PIECE,DICE,1T,2T,3T,4T,5T,6T,7T,8T,9T' which is longer than the maximum length of 24.
+***NO_STRING*** 'Name:Chrono2' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'YuriMissileSpecial' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'TestSpecial1' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'TestSpecial2' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:INGALITE' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GAGREEN' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03E' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03N' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03S' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03W' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT02L' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT02R' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCB' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAKRMW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCP' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAMOON01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GABRNTS' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NAPU' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_A' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_B' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_C' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_D' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GAWATC' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NAWATC' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:UNITLOCK' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:ARTIZY' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:KKFB' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:YURINUKEPLANE' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:JUDGEMENT' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NORTNK3' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NORTNK3' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:M4CA' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:ZZZ' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:ZZZ' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:TRFF01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:TRFF01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:TRFF01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:TRFF01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCB' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAKRMW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCP' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GDI' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:Nod' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:ThirdSide' -> file:D:\ra2mdpost\AbsType.cpp line:215
+Processing sides.
+***NO_STRING*** 'Name:GDI' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:Nod' -> file:D:\ra2mdpost\AbsType.cpp line:215
+Preparing Mixfiles for Side 00.
+     Initilizing SIDEC01MD.MIX
+     Initilizing SIDEC01.MIX
+     Initilizing SIDENC01.MIX
+RadarClass::Init_For_House()
+MapClass::Init_Clear entry
+MapClass::Init_Clear done
+RadarClass::Init_Clear
+RadarClass::Init_Clear done
+Loaded 261 isometric tiles consuming 1904 Kb
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Multiplayer start waypoint found at cell 44,81
+Multiplayer start waypoint found at cell 117,79
+Finished unit generation. Random number is 53190
+MessageListClass::Init(Width: 618)
+     Releasing NEUTRAL.MIX
+     Releasing NTRLMD.MIX
+SoundVolume = 1.000000
+VoiceVolume = 0.700000
+ScoreVolume = 0.400000
+ScoreRepeat is OFF
+ScoreShuffle is OFF
+Theme::Stop(4) - Fading
+Tooltips are on.
+Capture_Mouse()
+Theme::QueueSong(-3)
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Paused ElapsedTimer = 126
+Tooltips are off.
+Release_Mouse()
+Default
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Default
+Default
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Default
+Adding event DESTRUCT
+Adding event EXIT
+Capture_Mouse()
+Resume ElapsedTimer = 126
+Tooltips are on.
+Processing EXIT event on frame 120
+Tooltips are off.
+Release_Mouse()
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Disconnect_Gracefully
+     Releasing NEUTRAL.MIX
+     Releasing NTRLMD.MIX
+Game loop finished. Average FPS = 30
+     Releasing NEUTRAL.MIX
+     Releasing NTRLMD.MIX
+COPYPROTECTION - Shutdown
+MessageListClass::Init(Width: 632)

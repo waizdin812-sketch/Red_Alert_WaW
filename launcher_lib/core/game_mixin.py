@@ -1069,7 +1069,7 @@ class GameMixin:
                     name_edit = QtWidgets.QLineEdit()
                     name_edit.setText(display_name)
                     name_edit.setMaxLength(16)
-                    name_edit.setPlaceholderText('请输入联机昵称（中文按2字符计算，总长度不超过16）')
+                    name_edit.setPlaceholderText('请输入联机昵称（中英文均可）')
                     avatar_row.addWidget(name_edit, 1)
                     form.addLayout(avatar_row)
                     avatar_actions = QtWidgets.QHBoxLayout()

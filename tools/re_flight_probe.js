@@ -46,6 +46,18 @@ function callerIdentity(p) {
 function bytes(p, size) {
   return Array.from(new Uint8Array(p.readByteArray(size))).map(x => x.toString(16).padStart(2,'0')).join('');
 }
+function eventStorage(p) {
+  for(const q of [{name:'DoList',base:0x8b4204,capacity:16384,count:0x8b41f8,head:0x8b41fc,tail:0x8b4200},
+                  {name:'MegaMissionList',base:0xa83edc,capacity:256,count:0xa83ed0,head:0xa83ed4,tail:0xa83ed8}]) {
+    const offset=p.sub(at(q.base)).toInt32();
+    if(offset>=0 && offset<q.capacity*111 && offset%111===0) {
+      try {return {queue:q.name,slot:offset/111,count:at(q.count).readS32(),
+        head:at(q.head).readU32(),tail:at(q.tail).readU32(),scope:'Observed local storage slot; reuse and unobserved writers remain possible.'};}
+      catch(e){return {queue:q.name,slot:offset/111,read_error:String(e)};}
+    }
+  }
+  return {queue:'other',scope:'Pointer is outside the two audited dispatch arrays.'};
+}
 function syncDiagnosticSnapshot() {
   // Optional observation must never suppress the primary mismatch record.
   const site=CONFIG.syncDiagnostics;
@@ -464,7 +476,8 @@ function install() {
         const p=this.context.ecx, thread=Process.getCurrentThreadId();
         const row={kind:'event-enter',frame:currentFrame(),thread,parent_event_seq:activeEvent(),
           caller:callerIdentity(this.returnAddress),event_type:p.readU8(),executed:p.add(1).readU8(),
-          house:p.add(2).readS8(),event_frame:p.add(3).readU32(),payload_hex:bytes(p.add(7),104)};
+          house:p.add(2).readS8(),event_frame:p.add(3).readU32(),payload_hex:bytes(p.add(7),104),
+          event_storage:eventStorage(p)};
         append(row);
         const stack=eventStacks.get(thread)||[];
         stack.push(row); eventStacks.set(thread,stack); this.eventContext=row;
@@ -675,7 +688,7 @@ function install() {
     if(CONFIG.missionSites) installMissionTransitions();
     Interceptor.flush();
     installed = true;
-    return {frame:currentFrame(), modules:modules()};
+    return {frame:currentFrame(), modules:modules(), installed_hook_count:hooks.length};
   } catch (e) {
     frozen=true;
     if(freezeReason===null) freezeReason='installation-error';

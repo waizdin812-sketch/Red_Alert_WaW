@@ -1,6 +1,6 @@
 Checking available disk space
 Using GetDiskFreeSpaceEx
-Free disk space is 50886 Mb
+Free disk space is 50874 Mb
 Init Encryption Keys.
 Init_Keys - declarations
 Init_Keys - Load
@@ -98,8 +98,8 @@ MessageListClass::Set_Width(624)
 Set_View_Dimensions(exit)
 Checking available disk space
 Using GetDiskFreeSpaceEx
-Free disk space is 50886 Mb
-Session one time init. UniqueID is b9e16a99
+Free disk space is 50874 Mb
+Session one time init. UniqueID is e291ba99
 Init Rules
 ***NO_STRING*** 'Name:INGALITE' -> file:D:\ra2mdpost\AbsType.cpp line:215
 ***NO_STRING*** 'Name:GAGREEN' -> file:D:\ra2mdpost\AbsType.cpp line:215
@@ -126,7 +126,7 @@ Init Rules
 ***NO_STRING*** 'Name:UNITLOCK' -> file:D:\ra2mdpost\AbsType.cpp line:215
 ***NO_STRING*** 'Name:' -> file:D:\ra2mdpost\AbsType.cpp line:215
 Init random number
-Seed is 01c9ffbd
+Seed is 01cca4be
 Init Commands
 Game Init Completed.
 ExceptionReturnStack = 001AD478
@@ -171,7 +171,7 @@ Side 3: Civilian
 Side 4: Mutant 
   Special
 Init random number
-Seed is 01ca0079
+Seed is 01cca579
 
 ----- Starting scnenario: spawnmap.ini -----
 Player Count: 1
@@ -306,7 +306,7 @@ Sound frame size = 11264 bytes
 Sound buffer size = 45056 bytes
 Multiplayer start waypoint found at cell 44,81
 Multiplayer start waypoint found at cell 117,79
-Finished unit generation. Random number is 27865
+Finished unit generation. Random number is 53190
 MessageListClass::Init(Width: 618)
      Releasing NEUTRAL.MIX
      Releasing NTRLMD.MIX
@@ -327,64 +327,31 @@ Sound frame size = 11264 bytes
 Sound buffer size = 45056 bytes
 Sound frame size = 11264 bytes
 Sound buffer size = 45056 bytes
-Sound frame size = 11264 bytes
-Sound buffer size = 45056 bytes
-Sound frame size = 11264 bytes
-Sound buffer size = 45056 bytes
-Adding event DEPLOY
-Sound frame size = 11264 bytes
-Sound buffer size = 45056 bytes
-Sound frame size = 11264 bytes
-Sound buffer size = 45056 bytes
-Sound frame size = 11264 bytes
-Sound buffer size = 45056 bytes
-Sound frame size = 11264 bytes
-Sound buffer size = 45056 bytes
-Sound frame size = 11264 bytes
-Sound buffer size = 45056 bytes
-Sound frame size = 11264 bytes
-Sound buffer size = 45056 bytes
-Paused ElapsedTimer = 539
+Paused ElapsedTimer = 126
 Tooltips are off.
 Release_Mouse()
 Default
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
 Default
 Default
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
 Default
 Adding event DESTRUCT
+Adding event EXIT
 Capture_Mouse()
-Resume ElapsedTimer = 539
+Resume ElapsedTimer = 126
 Tooltips are on.
-Radar: TacticalMap availability is on
-Radar: ACTIVATING
-MPlayer_Defeated() - Player <human player> has been defeated (OBIWAN MODE)
-MPlayer_Defeated() - Alive = 0, Humans = 0
-Saw game completion due to player defeat
-MPlayer_Defeated() - All remaining players are allied
-MPlayer_Defeated() - Flag_To_Lose
-Frame 528, BorrowedTime == 90
+Processing EXIT event on frame 120
 Tooltips are off.
 Release_Mouse()
-Theme::PlaySong(1) - Playing
-C: Loser
- Scheme: 1
- Lost = 21
- Kills = 0
- Built = 0
- Score = 0
-Default
-Sound frame size = 21504 bytes
-Sound buffer size = 86016 bytes
 Sound frame size = 11264 bytes
 Sound buffer size = 45056 bytes
-Default
-Default
-Tooltips are on.
+Disconnect_Gracefully
      Releasing NEUTRAL.MIX
      Releasing NTRLMD.MIX
-Game loop finished. Average FPS = 53
-Sound frame size = 21504 bytes
-Sound buffer size = 86016 bytes
+Game loop finished. Average FPS = 30
      Releasing NEUTRAL.MIX
      Releasing NTRLMD.MIX
 COPYPROTECTION - Shutdown

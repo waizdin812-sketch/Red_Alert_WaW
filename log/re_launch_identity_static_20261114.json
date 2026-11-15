@@ -1,0 +1,81 @@
+{
+  "files": {
+    "YURI.exe": {
+      "sha256": "7c7359d070f0cc6000fef936dff80873ab742211e3b3910f744597370fc03c81",
+      "image_base": "0x400000",
+      "imports": [
+        "KERNEL32.dll",
+        "USER32.dll",
+        "GDI32.dll",
+        "ADVAPI32.dll",
+        "SHELL32.dll",
+        "COMCTL32.dll"
+      ],
+      "size": 319488
+    },
+    "Ra2md.exe": {
+      "sha256": "4c5678a72d28a857e20386e75cc2839469ccaaaa82d4ce7180bb07ada07f1352",
+      "image_base": "0x400000",
+      "imports": [
+        "KERNEL32.dll",
+        "USER32.dll",
+        "GDI32.dll",
+        "ADVAPI32.dll",
+        "SHELL32.dll",
+        "COMCTL32.dll"
+      ],
+      "size": 94208
+    },
+    "gamemd.exe": {
+      "sha256": "0dfbfdcb8404f5c43f8689c600f6231adf133399b7d7601d37dda26405a5edba",
+      "image_base": "0x400000",
+      "imports": [
+        "KERNEL32.dll",
+        "USER32.dll",
+        "GDI32.dll",
+        "ADVAPI32.dll",
+        "SHELL32.dll",
+        "ole32.dll",
+        "OLEAUT32.dll",
+        "WINMM.dll",
+        "WSOCK32.dll",
+        "DDRAW.dll",
+        "DSOUND.dll",
+        "VERSION.dll",
+        "COMCTL32.dll",
+        "IMM32.dll",
+        "binkw32.dll"
+      ],
+      "size": 5570560
+    },
+    "Syringe.exe": {
+      "sha256": "7c76f24ea2173e4d187e1b3e8afe2d26de2a4c6d969d277ff5a57a333149f255",
+      "image_base": "0x400000",
+      "imports": [
+        "KERNEL32.dll",
+        "USER32.dll",
+        "COMCTL32.dll"
+      ],
+      "size": 304640
+    }
+  },
+  "lcf": {
+    "ra2.lcf": {
+      "sha256": "22856c6865ca4f6947ff84051c6977e97d3a0dafd6ae5c52c71f4e55fddc6ece",
+      "text": "# RUN = the game to launch\r\nRUN = . game.exe\r\n#\r\n# Sku's to check for patches\r\n#\r\nSKU1 = 8448  SOFTWARE\\Westwood\\Red Alert 2\r\nSKU2 = 32512 SOFTWARE\\Westwood\\WOLAPI\r\n"
+    },
+    "ra2md.lcf": {
+      "sha256": "134d35ac8b01d48def7447bbc1416d5ef5e4051def41e091a30b6d7f4e0ad239",
+      "text": "# RUN = the game to launch\r\nRUN = . gamemd.exe\r\nRUN2 = . yuri.exe\r\nFLAG = 1002700800\r\n#\r\n# Sku's to check for patches\r\n#\r\nSKU1 = 10496  SOFTWARE\\Westwood\\Yuri's Revenge\r\nSKU2 = 32512 SOFTWARE\\Westwood\\WOLAPI\r\n"
+    },
+    "yuri.lcf": {
+      "sha256": "1fdda2d3567a25129c938177835c3dc9cea0d0273a1b2e2cb59b5dc32ccfb993",
+      "text": "# RUN = the game to launch\r\nRUN = . gamemd.exe\r\n#\r\n# Sku's to check for patches\r\n#\r\nSKU1 = 10496  SOFTWARE\\Westwood\\Yuri's Revenge\r\nSKU2 = 32512 SOFTWARE\\Westwood\\WOLAPI\r\n"
+    }
+  },
+  "limitations": [
+    "Static PE/import and LCF evidence only; no launcher execution.",
+    "YURI LCF RUN line names gamemd.exe but does not establish its complete runtime child command line.",
+    "Imports do not prove loaded modules, patches, or multiplayer behavior."
+  ]
+}

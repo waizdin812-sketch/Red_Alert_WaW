@@ -1,7 +1,13 @@
 {
-  "scope": "Static default configuration and synthetic isolated comparator checks; not a game reproduction",
-  "profile": "359-rng-crc-events-v10",
-  "default_audited_site_count": 34,
+  "scope": "Static exact room capture configuration and synthetic isolated comparator checks; not a game reproduction or runtime hook validation",
+  "profile": "359-rng-crc-events-v13-production",
+  "base_audited_site_count": 34,
+  "room_capture_audited_site_count": 76,
+  "room_capture_mode": {
+    "retain_hooks_on_stop": true,
+    "objects": false,
+    "damage": false
+  },
   "default_object_sites": [],
   "default_damage_functions": [],
   "default_write_sites": [
@@ -50,21 +56,332 @@
       "functionEntry": 4531040
     }
   ],
-  "production_sites_present": {
-    "0x4c9c70": false,
-    "0x4c9ff0": false,
-    "0x4ca1a0": false,
-    "0x4ca5a0": false,
-    "0x4ca620": false,
-    "0x4faa10": false,
-    "0xc4b000": false
+  "room_production_functions": [
+    {
+      "va": 5020784,
+      "name": "DemandProduction",
+      "args": 3
+    },
+    {
+      "va": 5021200,
+      "name": "SetObject",
+      "args": 1
+    },
+    {
+      "va": 5021280,
+      "name": "Suspend",
+      "args": 1
+    },
+    {
+      "va": 5021344,
+      "name": "Unsuspend",
+      "args": 1
+    },
+    {
+      "va": 5021680,
+      "name": "AbandonProduction",
+      "args": 0
+    },
+    {
+      "va": 5022112,
+      "name": "CompletedProduction",
+      "args": 0
+    },
+    {
+      "va": 5023136,
+      "name": "StartProduction",
+      "args": 0
+    },
+    {
+      "va": 5023264,
+      "name": "RemoveOneFromQueue",
+      "args": 1
+    }
+  ],
+  "room_production_points": [
+    {
+      "va": 12890112,
+      "name": "autoload-enter"
+    },
+    {
+      "va": 12890260,
+      "name": "autoload-query"
+    },
+    {
+      "va": 5224016,
+      "name": "autoload-exit"
+    },
+    {
+      "va": 6992388,
+      "name": "cancel-all-queue",
+      "queueCheck": "cancel"
+    },
+    {
+      "va": 6992438,
+      "name": "cancel-one-queue",
+      "queueCheck": "cancel"
+    },
+    {
+      "va": 6992527,
+      "name": "cancel-queue-result",
+      "queueResult": "cancel"
+    },
+    {
+      "va": 6993779,
+      "name": "produce-buy-queue",
+      "queueCheck": "produce"
+    },
+    {
+      "va": 6993868,
+      "name": "produce-queue-result",
+      "queueResult": "produce"
+    },
+    {
+      "va": 6627785,
+      "name": "general-event-queue",
+      "queueCheck": "general",
+      "eventStackOffset": 4
+    }
+  ],
+  "room_production_point_sites_present": {
+    "0xc4b000": true,
+    "0xc4b094": true,
+    "0x4fb650": true,
+    "0x6ab204": true,
+    "0x6ab236": true,
+    "0x6ab28f": true,
+    "0x6ab773": true,
+    "0x6ab7cc": true,
+    "0x6521c9": true
+  },
+  "room_input_queue_functions": [
+    {
+      "va": 6627776,
+      "name": "general-event-enqueue",
+      "queueResult": "general"
+    }
+  ],
+  "room_input_queue_transfers": [
+    {
+      "va": 6601139,
+      "after": 6602059,
+      "bypass": 6602151,
+      "name": "outlist-serialize-to-dolist",
+      "scheduledFrame": "eax"
+    }
+  ],
+  "room_input_queue_transfer_status": {
+    "enabled": true,
+    "experimental": true,
+    "validated_path": "outlist-serialize-to-dolist",
+    "extra_legacy_path_enabled": false,
+    "reason": "Serialized path passed 90-second two-process protocol-0 regression with 379 confirmed transfers; raw-copy legacy path remains opt-in. Natural UI, physical multi-PC and performance validation remain incomplete."
+  },
+  "room_production_writes": [
+    {
+      "name": "advance-progress",
+      "va": "0x4c9b80",
+      "after": "0x4c9b85"
+    },
+    {
+      "name": "pay-production-cost",
+      "va": "0x4c9bfd",
+      "after": "0x4c9c06"
+    },
+    {
+      "name": "production-ready",
+      "va": "0x4c9c0c",
+      "after": "0x4c9c14"
+    },
+    {
+      "name": "create-product-link",
+      "va": "0x4c9da2",
+      "after": "0x4c9da7"
+    },
+    {
+      "name": "set-production-cost",
+      "va": "0x4c9de7",
+      "after": "0x4c9ded"
+    },
+    {
+      "name": "suspend-production",
+      "va": "0x4c9e71",
+      "after": "0x4c9e78"
+    },
+    {
+      "name": "resume-production",
+      "va": "0x4c9ee5",
+      "after": "0x4c9eeb"
+    },
+    {
+      "name": "cancel-clear-cost",
+      "va": "0x4ca04e",
+      "after": "0x4ca056"
+    },
+    {
+      "name": "cancel-clear-product",
+      "va": "0x4ca0ff",
+      "after": "0x4ca107"
+    }
+  ],
+  "room_factory_lifetimes": [
+    {
+      "va": 5019824,
+      "name": "constructor"
+    },
+    {
+      "va": 5020176,
+      "name": "destructor"
+    },
+    {
+      "va": 5023600,
+      "name": "deleting-destructor"
+    }
+  ],
+  "room_production_coverage": {
+    "version": 4,
+    "functions": [
+      "DemandProduction",
+      "SetObject",
+      "Suspend",
+      "Unsuspend",
+      "AbandonProduction",
+      "CompletedProduction",
+      "StartProduction",
+      "RemoveOneFromQueue"
+    ],
+    "fields": [
+      "Object",
+      "QueuedObjects",
+      "Balance",
+      "OriginalBalance",
+      "Owner",
+      "IsSuspended",
+      "IsManual",
+      "OnHold",
+      "progress"
+    ],
+    "limitations": [
+      "Factory IDs and heap IDs are candidates; lifecycle reuse must be checked.",
+      "Snapshots cover these call boundaries, not every instruction or all object creation/destruction.",
+      "Selected cancel and ordinary/bulk production capacity checks retain attempted events and local queue outcomes at audited immediate joins. Earlier UI rejection, other input paths and network delivery remain uncovered.",
+      "General stack-event enqueue observes the event after frame stamping and the real function return. This helper is not used by every event producer.",
+      "Queue snapshots capped at 512 entries; truncation is explicit."
+    ]
+  },
+  "room_production_write_coverage": {
+    "version": 1,
+    "stores": [
+      "advance-progress",
+      "pay-production-cost",
+      "production-ready",
+      "create-product-link",
+      "set-production-cost",
+      "suspend-production",
+      "resume-production",
+      "cancel-clear-cost",
+      "cancel-clear-product"
+    ],
+    "limitations": [
+      "Selected straight-line native stores only; other stores and extension paths remain unobserved.",
+      "Confirmation reads follow the audited block; not hardware race monitoring.",
+      "Factory construction/destruction only; product object lifecycle and save/load paths are incomplete.",
+      "Local birth sequences are provenance links, never portable object IDs."
+    ]
+  },
+  "room_production_sites_present": {
+    "0x4c9c70": true,
+    "0x4c9ff0": true,
+    "0x4ca1a0": true,
+    "0x4ca5a0": true,
+    "0x4ca620": true,
+    "0xc4b000": true
   },
   "bulk_0x26_decoding": {
-    "status": "unsupported-event-type",
-    "event_type": 38
+    "status": "decoded",
+    "event_name": "ProduceBulk",
+    "fields": {
+      "abstract_type": 6,
+      "type_index": 7,
+      "naval": false
+    },
+    "evidence_windows": [
+      "0x4C6970..0x4C69DC",
+      "0x4C70E1..0x4C718C",
+      "0xB9EE00",
+      "0xB9EE30",
+      "0xB9EEB0"
+    ],
+    "scope": "Dispatch-consumed fields only. Enum/index identities require matching game inputs; downstream reads and runtime patches may add semantics."
   },
   "bulk_same_header_different_payload": {
-    "boundary": null,
+    "boundary": {
+      "kind": "event-payload-input-divergence",
+      "ordinal": 0,
+      "values": [
+        {
+          "frame": 10,
+          "event_type": 38,
+          "house": 0,
+          "event_frame": 10,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x24c916"
+          }
+        },
+        {
+          "frame": 10,
+          "event_type": 38,
+          "house": 0,
+          "event_frame": 10,
+          "caller": {
+            "module": "gamemd.exe",
+            "rva": "0x24c916"
+          }
+        }
+      ],
+      "evidence_sequences": [
+        1,
+        1
+      ],
+      "decoded_payloads": [
+        {
+          "status": "decoded",
+          "event_name": "ProduceBulk",
+          "fields": {
+            "abstract_type": 6,
+            "type_index": 7,
+            "naval": false
+          },
+          "evidence_windows": [
+            "0x4C6970..0x4C69DC",
+            "0x4C70E1..0x4C718C",
+            "0xB9EE00",
+            "0xB9EE30",
+            "0xB9EEB0"
+          ],
+          "scope": "Dispatch-consumed fields only. Enum/index identities require matching game inputs; downstream reads and runtime patches may add semantics."
+        },
+        {
+          "status": "decoded",
+          "event_name": "ProduceBulk",
+          "fields": {
+            "abstract_type": 6,
+            "type_index": 8,
+            "naval": false
+          },
+          "evidence_windows": [
+            "0x4C6970..0x4C69DC",
+            "0x4C70E1..0x4C718C",
+            "0xB9EE00",
+            "0xB9EE30",
+            "0xB9EEB0"
+          ],
+          "scope": "Dispatch-consumed fields only. Enum/index identities require matching game inputs; downstream reads and runtime patches may add semantics."
+        }
+      ],
+      "meaning": "Dispatch order/header or verified consumed payload differs before the CRC boundary. Queue origin and upstream cause remain unproven."
+    },
     "issues": []
   },
   "ordinary_same_header_different_payload": {

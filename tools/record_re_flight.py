@@ -116,6 +116,43 @@ def configuration(binary: dict, capacity: int, objects=False, damage=False) -> d
                 factoryCandidateRegister='esi',factoryIndexRegister='ebp',writeSites=write_sites,
                 writerFunctions=writer_functions)
 
+
+def capture_configuration(exe: Path, capacity=65536, objects=False, damage=False,
+                          retain_hooks_on_stop=False) -> dict:
+    """Build the exact hook set selected for one executable and capture mode."""
+    binary=audit(exe)
+    config=configuration(binary,capacity,objects,damage)
+    config['retainHooksOnFailure']=retain_hooks_on_stop
+    if binary and binary.get('sha256')==SHA256:
+        config.update(production_configuration(exe))
+        config['sites'].extend(config['productionAuditSites'])
+        if retain_hooks_on_stop:
+            if __package__:
+                from .re_production_writes import configuration as production_write_configuration
+            else:
+                from re_production_writes import configuration as production_write_configuration
+            detail=production_write_configuration(exe)
+            config.update(detail)
+            config['sites'].extend(detail['productionWriteAuditSites'])
+    return config
+
+
+def hook_installation_manifest(config: dict, started: dict) -> dict:
+    """Describe configured hooks only after the probe confirms start completed."""
+    count=started.get('installed_hook_count')
+    return dict(status='all-hooks-attached' if isinstance(count,int) else 'unconfirmed',
+        installed_hook_count=count,preflight_window_count=len(config.get('sites',[])),
+        input_queue_functions=[dict(name=s['name'],va=hex(s['va'])) for s in config.get('inputQueueFunctions',[])],
+        input_queue_transfers=[dict(name=s['name'],before=hex(s['va']),after=hex(s['after']),bypass=hex(s['bypass']))
+                               for s in config.get('inputQueueTransfers',[])],
+        production=dict(
+            functions=[dict(name=s['name'],va=hex(s['va'])) for s in config.get('productionFunctions',[])],
+            points=[dict(name=s['name'],va=hex(s['va'])) for s in config.get('productionPoints',[])],
+            write_pairs=[dict(name=s['name'],before=hex(s['va']),after=hex(s['after']))
+                         for s in config.get('productionWrites',[])],
+            lifetimes=[dict(name=s['name'],va=hex(s['va'])) for s in config.get('productionLifetimes',[])],
+            scope='Configured observations; event rows are required to prove a particular path executed.'))
+
 _retained_hook_owners = set()
 
 
@@ -174,21 +211,7 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
     created=proc.create_time()
     if expected_create_time is not None and created!=expected_create_time:
         raise RuntimeError('Selected process identity changed before recorder preflight')
-    binary=audit(exe)
-    config=configuration(binary,65536,objects,damage)
-    config['retainHooksOnFailure']=retain_hooks_on_stop
-    if binary and binary.get('sha256') == SHA256:
-        production = production_configuration(exe)
-        config.update(production)
-        config['sites'].extend(production['productionAuditSites'])
-        if retain_hooks_on_stop:
-            if __package__:
-                from .re_production_writes import configuration as production_write_configuration
-            else:
-                from re_production_writes import configuration as production_write_configuration
-            detail=production_write_configuration(exe)
-            config.update(detail)
-            config['sites'].extend(detail['productionWriteAuditSites'])
+    config=capture_configuration(exe,65536,objects,damage,retain_hooks_on_stop)
     config['fixtureRequireAircraft']=fixture_aircraft
     if production_fixture is not None:
         from tools.re_production_fixture import configuration as production_fixture_configuration
@@ -253,6 +276,16 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
                 'Native event dispatch entry/return captured; extension bypass paths and other state writers remain unobserved.',
                 'Event payload is opaque; unused bytes are not semantic differences.',
                 'Optional damage capture covers DamageArea and Building/Aircraft entry/return; individual AOE enumeration, other damage targets, branch exits and object lifetime identity remain unobserved.']}
+    try:
+        process=psutil.Process(pid)
+        manifest['process_identity']={
+            'exe':process.exe(),'command_line':process.cmdline(),'parent_pid':process.ppid(),
+            'parent':(lambda p:{'pid':p.pid,'name':p.name(),'exe':p.exe(),'command_line':p.cmdline()}
+                      )(psutil.Process(process.ppid())) if process.ppid() else None,
+            'cwd':process.cwd(),
+            'scope':'Captured before hooks; parent/cwd may be unavailable under access restrictions.'}
+    except Exception as exc:
+        manifest['process_identity_error']=str(exc)
     stop_event=stop_event or threading.Event()
     detached=threading.Event()
     session=None
@@ -312,6 +345,7 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
         # alive too; a missing success response does not prove no hooks exist.
         hook_start_attempted=True
         started=script.exports_sync.start()
+        manifest['hook_installation']=hook_installation_manifest(config,started)
         manifest.update(start_frame=started['frame'],status='recording',modules=started['modules'])
         before={(m['name'].lower(),m['path'],m['base'],m['size']) for m in inspected['modules']}
         for module in started['modules']:
