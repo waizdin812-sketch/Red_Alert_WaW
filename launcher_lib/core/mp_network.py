@@ -579,6 +579,16 @@ class RoomServer(QThread):
                     if not isinstance(text, str) or len(text) > 1000:
                         continue
                     self.chat_received.emit(player_name, text)
+                elif msg_type == 'profile_update':
+                    name = str(msg.get('name', '')).strip()
+                    import re
+                    if (re.fullmatch(r'[\u4e00-\u9fffA-Za-z0-9_-]+', name)
+                            and sum(2 if '\u4e00' <= ch <= '\u9fff' else 1 for ch in name) <= 16):
+                        player_name = name
+                        with self._lock:
+                            if player_id in self._clients:
+                                self._clients[player_id]['name'] = name
+                        self.player_config_updated.emit(player_id, {'_profile_name': name})
                 elif msg_type == 'heartbeat':
                     self._send(player_id, sock, {'type': 'heartbeat_ack'})
                 elif msg_type == 'game_ready':

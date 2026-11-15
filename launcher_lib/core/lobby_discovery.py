@@ -313,6 +313,18 @@ class GameLobbyDiscovery(QThread):
         """解析广播或定向数据包，并在收到心跳时直接回应发送端。"""
         src_ip, src_port = addr
 
+        if data == b'WAW_PROFILE_REFRESH_V1':
+            self._send_player_here()
+            self._send_avatar_broadcast()
+            if self._send_sock:
+                try:
+                    self._send_sock.sendto(build_packet(CMD_ANSWER_PLAYER, self.my_name,
+                                                       self._next_packet_id()), addr)
+                    self._send_avatar(self.my_name, self.avatar_data, addr)
+                except OSError:
+                    pass
+            return
+
         if data.startswith(AVATAR_PACKET_PREFIX):
             self._handle_avatar_packet(data)
             return
@@ -368,14 +380,14 @@ class GameLobbyDiscovery(QThread):
             )
             try:
                 self._send_sock.sendto(reply, (src_ip, src_port))
-                if self.avatar_data and src_ip not in self._avatar_sent_to:
+                if command == CMD_QUERY_PLAYER or src_ip not in self._avatar_sent_to:
                     self._avatar_sent_to.add(src_ip)
                     self._send_avatar(self.my_name, self.avatar_data, (src_ip, src_port))
             except OSError as e:
                 logging.debug('[GameLobbyDiscovery] 定向在线回应失败: %s', e)
 
     def _send_avatar(self, name, image_data, endpoint):
-        if not self._send_sock or not image_data or len(image_data) > MAX_LOBBY_AVATAR_BYTES:
+        if not self._send_sock or len(image_data) > MAX_LOBBY_AVATAR_BYTES:
             return
         name_data = str(name).encode('utf-8', errors='replace')[:64]
         packet = (AVATAR_PACKET_PREFIX + struct.pack('<BH', len(name_data), len(image_data))
@@ -386,7 +398,7 @@ class GameLobbyDiscovery(QThread):
             logging.debug('[GameLobbyDiscovery] avatar send failed: %s', exc)
 
     def _send_avatar_broadcast(self):
-        if not self._send_sock or not self.avatar_data:
+        if not self._send_sock:
             return
         name_data = self.my_name.encode('utf-8', errors='replace')[:64]
         packet = (AVATAR_PACKET_PREFIX + struct.pack('<BH', len(name_data), len(self.avatar_data))
@@ -402,7 +414,7 @@ class GameLobbyDiscovery(QThread):
             return
         name_len, image_len = struct.unpack_from('<BH', data, offset)
         offset += 3
-        if not name_len or not image_len or image_len > MAX_LOBBY_AVATAR_BYTES:
+        if not name_len or image_len > MAX_LOBBY_AVATAR_BYTES:
             return
         if len(data) != offset + name_len + image_len:
             return
@@ -552,7 +564,29 @@ class GameLobbyDiscovery(QThread):
         self.lobby_players_updated.emit(snapshot)
 
     def set_my_name(self, name):
-        self.my_name = name
+        self.update_profile(name, self.avatar_data)
+
+    def update_profile(self, name, avatar_data):
+        with self._lock:
+            self.my_name = str(name)
+            self.avatar_data = bytes(avatar_data or b'')[:MAX_LOBBY_AVATAR_BYTES]
+            self._avatar_sent_to.clear()
+        self._send_player_here()
+        self._send_avatar_broadcast()
+
+    def refresh_profiles(self):
+        self._send_broadcast(b'WAW_PROFILE_REFRESH_V1')
+        self._send_player_here()
+        self._send_avatar_broadcast()
+        with self._lock:
+            endpoints = list(self._peer_endpoints.values())
+        for endpoint in endpoints:
+            if self._send_sock:
+                try:
+                    self._send_sock.sendto(b'WAW_PROFILE_REFRESH_V1', endpoint)
+                except OSError:
+                    pass
+        self._emit()
 
     def stop(self):
         self._running = False

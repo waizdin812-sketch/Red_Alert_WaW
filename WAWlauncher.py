@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 import time
 # === 启动耗时统计：记录程序入口时间 ===
 _launch_start_time = time.time()
@@ -698,6 +698,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         image.setDevicePixelRatio(dpr)
         display_name = self.user_config.get('display_name', '') or '未设置昵称'
         card.set_profile(display_name, image)
+        self.get_player_id()
+        multiplayer = getattr(self, '_multiplayer_window', None)
+        if multiplayer is not None:
+            multiplayer.sync_local_profile()
 
     def _show_home_profile_menu(self, _pos):
         menu = QMenu(self)

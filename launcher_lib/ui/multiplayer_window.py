@@ -1850,7 +1850,7 @@ class MultiPlayerWindow(QWidget):
         top_row.addWidget(name_label)
         top_row.addWidget(self._room_name_input)
 
-        self._btn_refresh = QPushButton("刷新列表")
+        self._btn_refresh = QPushButton("刷新")
         self._btn_refresh.setStyleSheet(LOBBY_BUTTON_STYLE)
         apply_control_metrics(self._btn_refresh, _default_metrics(self), min_width=100)
         self._btn_refresh.clicked.connect(self._on_refresh_rooms)
@@ -2824,12 +2824,15 @@ class MultiPlayerWindow(QWidget):
 
     def _on_lobby_avatar_received(self, player_name, image_data):
         """Keep remote avatars in memory only while lobby discovery is active."""
-        if not player_name or player_name == self.player_name or not image_data:
+        if not player_name or player_name == self.player_name:
             return
         image = QImage.fromData(image_data)
-        if image.isNull() or image.width() > 512 or image.height() > 512:
+        if image_data and (image.isNull() or image.width() > 512 or image.height() > 512):
             return
-        self._lobby_remote_avatars[str(player_name)] = bytes(image_data)
+        if image_data:
+            self._lobby_remote_avatars[str(player_name)] = bytes(image_data)
+        else:
+            self._lobby_remote_avatars.pop(str(player_name), None)
         self._lobby_avatar_cache.clear()
         logging.info('[MultiPlayerWindow] received lobby avatar: %s (%d bytes)',
                      player_name, len(image_data))
@@ -2841,8 +2844,13 @@ class MultiPlayerWindow(QWidget):
                     item.setIcon(self._lobby_avatar_icon(str(player_name)))
             room_list.viewport().update()
         room_item = room_list.currentItem() if room_list else None
-        if room_item is None or room_item.data(Qt.UserRole) == LOBBY_ROOM_ITEM_ID:
-            self._refresh_lobby_player_list(None)
+        player_list = getattr(self, '_lobby_player_list', None)
+        if player_list is not None:
+            player_list.clear()
+        selected = room_item.data(Qt.UserRole) if room_item is not None else None
+        self._refresh_lobby_player_list(None if selected == LOBBY_ROOM_ITEM_ID else selected)
+        if getattr(self, '_is_in_room', False):
+            self._refresh_player_grid()
 
     def _start_room_discovery(self):
         """启动大厅发现（UDP 双通道）
@@ -3021,8 +3029,38 @@ class MultiPlayerWindow(QWidget):
         self._room_list_widget.blockSignals(False)
         self._on_lobby_room_selected(restored_row)
 
+    def sync_local_profile(self):
+        parent = self.parentWidget()
+        config = getattr(parent, 'user_config', None)
+        if config is None:
+            return
+        name = (config.get('display_name', '') or '').strip() or self.player_name
+        self.player_name = name
+        self.display_name = name
+        self._lobby_avatar_cache.clear()
+        player_list = getattr(self, '_lobby_player_list', None)
+        if player_list is not None:
+            player_list.clear()
+        discovery = getattr(self, '_game_lobby_discovery', None)
+        if discovery is not None:
+            discovery.update_profile(name, self._get_lobby_avatar_data())
+        if getattr(self, '_is_in_room', False):
+            if self._my_player_id in self._room_players:
+                self._room_players[self._my_player_id]['name'] = name
+            if self._is_host:
+                self._broadcast_player_list()
+                self._update_broadcaster_info()
+            elif self._room_client:
+                self._room_client._send({'type': 'profile_update', 'name': name})
+            self._refresh_player_grid()
+        self._refresh_lobby_player_list(None)
+
     def _on_refresh_rooms(self):
-        """手动刷新房间列表"""
+        """Refresh rooms and request current peer profiles without reconnecting."""
+        self.sync_local_profile()
+        discovery = getattr(self, '_game_lobby_discovery', None)
+        if discovery is not None:
+            discovery.refresh_profiles()
         self._lobby_status.setText("正在刷新...")
         if hasattr(self, '_available_rooms'):
             self._on_rooms_updated(self._available_rooms)
@@ -3408,6 +3446,12 @@ class MultiPlayerWindow(QWidget):
     def _on_player_config_updated(self, player_id, config):
         """玩家配置更新（房主收到）"""
         if player_id in self._room_players:
+            if isinstance(config, dict) and '_profile_name' in config:
+                self._room_players[player_id]['name'] = config['_profile_name']
+                self._refresh_player_grid()
+                self._broadcast_player_list()
+                self._update_broadcaster_info()
+                return
             if isinstance(config, dict) and 'cpu_score' in config:
                 try:
                     self._room_players[player_id]['cpu_score'] = max(0, int(config['cpu_score']))
