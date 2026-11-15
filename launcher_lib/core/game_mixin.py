@@ -847,13 +847,28 @@ class GameMixin:
 
     def _set_score_overlay_enabled(self, enabled):
         self.user_config.set('score_breakdown_overlay', int(bool(enabled)))
-        process = getattr(self, '_score_overlay_process', None)
         if not enabled:
-            if process is not None and process.poll() is None:
-                process.terminate()
-            self._score_overlay_process = None
+            self._stop_score_breakdown_overlay()
             return
         self._start_score_breakdown_overlay()
+
+    def _stop_score_breakdown_overlay(self):
+        process = getattr(self, '_score_overlay_process', None)
+        if process is None:
+            return
+        try:
+            if process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=1)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=1)
+            self._score_overlay_process = None
+            logging.info('[ScoreOverlay] child process stopped')
+        except Exception:
+            # Retain ownership so aboutToQuit can retry if closeEvent failed.
+            logging.exception('[ScoreOverlay] failed to stop child process')
 
     def _start_score_breakdown_overlay(self):
         thread = getattr(self, 'game_thread', None)
@@ -871,6 +886,12 @@ class GameMixin:
             from launcher_lib.core.helper_process import score_overlay_command
             creationflags = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
             command = score_overlay_command()
+            command += ['--launcher-pid', str(os.getpid())]
+            from PyQt5.QtWidgets import QApplication
+            app = QApplication.instance()
+            if app is not None and not getattr(self, '_score_overlay_quit_connected', False):
+                app.aboutToQuit.connect(self._stop_score_breakdown_overlay)
+                self._score_overlay_quit_connected = True
             self._score_overlay_process = subprocess.Popen(
                 command, cwd=getattr(self, 'realpath', os.getcwd()),
                 creationflags=creationflags, close_fds=True)

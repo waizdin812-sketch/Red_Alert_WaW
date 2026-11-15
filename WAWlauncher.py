@@ -2456,6 +2456,10 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         log_shutdown_timing('update_download_guard', step_started_at)
 
         step_started_at = time.perf_counter()
+        self._stop_score_breakdown_overlay()
+        log_shutdown_timing('stop_score_overlay', step_started_at)
+
+        step_started_at = time.perf_counter()
         if self.update_window is not None:
             self.update_window.close()
         if self.resolusion_setting_window is not None:

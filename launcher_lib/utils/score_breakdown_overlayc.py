@@ -537,6 +537,20 @@ class ScoreOverlayController:
 
 
 def main() -> int:
+    import argparse
+    import psutil
+    from launcher_lib.core.helper_process import LauncherWatchdog
+
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument('--launcher-pid', type=int)
+    args, _ = parser.parse_known_args()
+    watchdog = None
+    if args.launcher_pid is not None:
+        try:
+            watchdog = LauncherWatchdog(args.launcher_pid)
+        except psutil.NoSuchProcess:
+            return 0
+
     instance_guard = SingleInstanceGuard()
     if not instance_guard.is_primary:
         print("[score-overlay] 叠加层已在运行，本次重复启动已退出。")
@@ -550,6 +564,13 @@ def main() -> int:
         app.score_overlay_hotkey = hotkey
         app.aboutToQuit.connect(controller.close)
         app.aboutToQuit.connect(hotkey.unregister)
+        if watchdog is not None:
+            # Also exit after a launcher crash or forced termination.
+            parent_timer = QTimer(app)
+            parent_timer.setInterval(1000)
+            parent_timer.timeout.connect(
+                lambda: None if watchdog.is_alive() else app.quit())
+            parent_timer.start()
         overlay.show()
         return app.exec_()
     finally:

@@ -5,6 +5,26 @@ SCORE_OVERLAY_ARGUMENT = '--waw-score-overlay'
 RE_DIAGNOSIS_ARGUMENT = '--waw-re-diagnose'
 
 
+class LauncherWatchdog:
+    """Watch a specific launcher process, including protection against PID reuse."""
+
+    def __init__(self, pid):
+        import psutil
+        self.process = psutil.Process(pid)
+        self.created_at = self.process.create_time()
+
+    def is_alive(self):
+        import psutil
+        try:
+            return (self.process.is_running()
+                    and self.process.create_time() == self.created_at
+                    and self.process.status() != psutil.STATUS_ZOMBIE)
+        except psutil.NoSuchProcess:
+            return False
+        except psutil.AccessDenied:
+            return True
+
+
 def re_diagnosis_command():
     if getattr(sys,'frozen',False):
         return [sys.executable,RE_DIAGNOSIS_ARGUMENT]
