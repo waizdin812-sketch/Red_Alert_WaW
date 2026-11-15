@@ -2405,7 +2405,6 @@ class KanbanniangMixin:
                 logging.info('开启看板娘')
             else:
                 new_text = '开启看板娘'
-                self.player.pause()
                 self.kbn_show = 0
 
                 self.kbn_label.close()

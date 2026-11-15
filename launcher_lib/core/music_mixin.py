@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """音乐系统 Mixin
 
 包含音乐播放、暂停、切换等功能。
@@ -226,7 +226,10 @@ class MusicMixin:
             if stem.casefold() == target.casefold() or re.fullmatch(
                     re.escape(target) + r'\d+', stem, re.IGNORECASE):
                 matching.append(index)
-        return random.choice(matching) if matching else -1
+        rng = getattr(self, '_music_random', None)
+        if rng is None:
+            self._music_random = rng = random.Random(time.time_ns())
+        return rng.choice(matching) if matching else -1
 
     def _is_legacy_default_homepage(self, media_path):
         """Recognize the old copied default GIF without replacing custom GIFs."""
@@ -543,14 +546,42 @@ class MusicMixin:
             current_index = 0
         if current_index >= 0:
             self.playerlist.setCurrentIndex(current_index)
+        if getattr(self, '_music_playback_mode', '随机播放') == '随机播放':
+            self._shuffle_music_queue()
         log_info(f'[music_mixin.py] loaded {len(tracks)} recommendation tracks', force=True)
         return [track['path'] for track in tracks]
 
+    def _shuffle_music_queue(self):
+        """Keep the current/recommended song first, shuffle the remaining queue."""
+        tracks = list(getattr(self, '_today_music_tracks', []))
+        if not tracks:
+            return
+        rng = getattr(self, '_music_random', None)
+        if rng is None:
+            self._music_random = rng = random.Random(time.time_ns())
+        current = self.playerlist.currentIndex()
+        first = tracks.pop(current if 0 <= current < len(tracks) else 0)
+        rng.shuffle(tracks)
+        tracks.insert(0, first)
+        # Reorder playlist items without clearing the active song or restarting audio.
+        original = list(self._today_music_tracks)
+        for destination, track in enumerate(tracks):
+            source = next(i for i in range(destination, len(original))
+                          if original[i] is track)
+            if source != destination:
+                self.playerlist.moveMedia(source, destination)
+                original.insert(destination, original.pop(source))
+        self._today_music_tracks = tracks
+        self._music_player_track_changed(self.playerlist.currentIndex())
+
     def _music_playlist_mode_changed(self, mode):
-        """Apply the user-facing playlist mode to the shared playlist."""
+        """Random uses a time-seeded shuffled queue with stable next/previous."""
+        self._music_playback_mode = mode
+        if mode == '随机播放':
+            self._shuffle_music_queue()
         modes = {
             '顺序播放': QtMultimedia.QMediaPlaylist.Sequential,
-            '随机播放': QtMultimedia.QMediaPlaylist.Random,
+            '随机播放': QtMultimedia.QMediaPlaylist.Loop,
             '单曲循环': QtMultimedia.QMediaPlaylist.CurrentItemInLoop,
         }
         self.playerlist.setPlaybackMode(modes.get(mode, QtMultimedia.QMediaPlaylist.Sequential))
@@ -763,11 +794,11 @@ class MusicMixin:
         row.addWidget(btn_next, 0, QtCore.Qt.AlignVCenter)
 
         # 播放模式循环按钮（点击切换）
-        self._music_mode_btn = QPushButton('🔁')
+        self._music_mode_btn = QPushButton('🔀')
         self._music_mode_btn.setStyleSheet(_BTN_BASE)
         self._music_mode_btn.setFocusPolicy(QtCore.Qt.NoFocus)
-        self._music_mode_btn.setToolTip('顺序播放')
-        self._music_mode_btn.setProperty('_mode_index', 0)
+        self._music_mode_btn.setToolTip('随机播放')
+        self._music_mode_btn.setProperty('_mode_index', 1)
         self._music_mode_btn.clicked.connect(self._music_mode_cycle)
         row.addWidget(self._music_mode_btn, 0, QtCore.Qt.AlignVCenter)
 
@@ -790,8 +821,8 @@ class MusicMixin:
         self._music_marquee_timer.setInterval(40)
         self._music_marquee_timer.timeout.connect(self._music_marquee_tick)
         self.playerlist.currentIndexChanged.connect(self._music_player_track_changed)
-        # 初始化默认播放模式（顺序）
-        self._music_playlist_mode_changed('顺序播放')
+        # 默认随机播放，首曲仍由今日推荐选择
+        self._music_playlist_mode_changed('随机播放')
         self._music_player_track_changed(self.playerlist.currentIndex())
 
         # 走马灯定时器（每 200ms 滚动一格）
