@@ -84,7 +84,7 @@ class GlobalPacket:
     def __init__(self, command=0, name=""):
         self.command = command
         self.name = name
-        name_len = len(name.encode('ascii', errors='replace'))
+        name_len = len(name.encode('utf-8'))
         self.extra_data = b'\x00' * (GLOBAL_PACKET_MAX_SIZE - 4 - name_len - 1)
 
     @classmethod
@@ -96,16 +96,18 @@ class GlobalPacket:
         name_data = data[4:]
         null_pos = name_data.find(b'\x00')
         if null_pos >= 0:
-            pkt.name = name_data[:null_pos].decode('ascii', errors='replace')
+            pkt.name = name_data[:null_pos].decode('utf-8', errors='replace')
         else:
-            pkt.name = name_data.decode('ascii', errors='replace')
+            pkt.name = name_data.decode('utf-8', errors='replace')
         pkt.extra_data = data[4:]
         return pkt
 
     def to_bytes(self):
         buf = bytearray(GLOBAL_PACKET_MAX_SIZE)
         struct.pack_into('<I', buf, 0, self.command)
-        name_bytes = self.name.encode('ascii', errors='replace')
+        name_bytes = self.name.encode('utf-8')
+        name_bytes = name_bytes[:GLOBAL_PACKET_MAX_SIZE - 5].decode(
+            'utf-8', errors='ignore').encode('utf-8')
         buf[4:4 + len(name_bytes)] = name_bytes
         return bytes(buf)
 
@@ -140,7 +142,7 @@ def extract_name_offset24(data):
     gamemd.exe 广播包结构：
       offset 0-19:  CommHeader (20字节)
       offset 20-23: Command DWORD (4字节, LE)
-      offset 24+:   玩家名字 (可打印 ASCII, null 结尾)
+      offset 24+:   玩家名字 (UTF-8, null 结尾)
 
     注意：只有特定 Command 类型偏移24才是玩家名；
     CMD_ANSWER_GAME(2) / CMD_GAME_OPTIONS(11) 偏移24是房间名，需过滤。
@@ -157,12 +159,12 @@ def extract_name_offset24(data):
         command = struct.unpack_from('<I', data, 20)[0]
         if command not in _PLAYER_NAME_COMMANDS:
             return ""  # 房间名包（ANSWER_GAME/GAME_OPTIONS），跳过
-    i = 24
-    while i < len(data) and 32 <= data[i] < 127:
-        i += 1
-    if i - 24 >= 1:
-        return data[24:i].decode('ascii', errors='replace')
-    return ""
+    name_bytes = data[24:].split(b'\x00', 1)[0]
+    try:
+        name = name_bytes.decode('utf-8', errors='strict')
+    except UnicodeDecodeError:
+        return ''
+    return name if name and all(char.isprintable() for char in name) else ''
 
 
 # ============================================================
