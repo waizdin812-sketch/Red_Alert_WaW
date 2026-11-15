@@ -7,10 +7,11 @@ import logging
 import time
 from .patch_io import patch_lock, transient_error
 
-from . import animation_repair, fix_rng, jumpover_list, ini_auto_loading
+from . import animation_repair, fix_rng, jumpover_list, ini_auto_loading, fix_invisible
 
 
 PATCHES = {
+    fix_invisible.NAME: fix_invisible,
     jumpover_list.NAME: jumpover_list,
     fix_rng.NAME: fix_rng,
     ini_auto_loading.NAME: ini_auto_loading,

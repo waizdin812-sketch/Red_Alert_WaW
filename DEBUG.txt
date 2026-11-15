@@ -1,0 +1,2496 @@
+Checking available disk space
+Using GetDiskFreeSpaceEx
+Free disk space is 117178 Mb
+Init Encryption Keys.
+Init_Keys - declarations
+Init_Keys - Load
+Init_Keys - Init fast key
+MaxLabelLen = 31
+Language: US
+Focus_Restore()
+Focus_Restore(): _MouseCaptured = false
+Focus gained
+Default
+Default
+Prep direct draw.
+Prep direct draw.
+SetDisplayMode: 800x600x16
+Checking hardware region fill capability...Checking overlapped blit capability...Display mode set
+DSurface::Create_Primary
+DSurface::AllowStretchBlits = true
+DSurface::AllowHWFill = true
+DSurface::Create_Primary - Creating surface
+CreateSurface OK
+DSurface::Create_Primary done
+Allocating new surfaces
+CompositeSurface (632x600) VRAM ENABLE_3D
+TileSurface (632x600) VRAM ENABLE_3D
+SidebarSurface (168x600) VRAM
+HiddenSurface (800x600) VRAM
+AlternateSurface (800x600) VRAM
+Calc_Confining_Rect(0,0,800,600)
+Profile: CPU:26 (2419Mhz Pentium III)
+Profile: RAM:10 (2048Mb)
+Profile: VRAM:9 (16Mb)
+Profile: VRAM speed:5 (0 blits per second)
+Overall performance profile = 5
+Main_Game
+Init Game
+Bootstrap.....event mempool size = 192000
+Init Mouse
+Init CDROM
+Calling Force_CD_Available
+Init Secondary Mixfiles....
+     Initializing ThemesMD.MIX
+Init Campaigns
+Init Heaps
+Init Threads
+Reading Game Settings
+-------- Loading RA2MD.INI settings --------
+GameSpeed = 1
+Difficulty = 2
+CampDifficulty = 0
+ScrollMethod = 0
+ScrollRate = 4
+AutoScroll is ON
+DetailLevel = 2
+SideBar on RIGHT
+Sidebar Text is ON
+ActionLines are ON
+ShowHidden is OFF
+ToolTips are ON
+Resolution = 800 X 600
+StretchMovies is OFF
+AllowHiRes is ON
+SoundVolume = 1.000000
+VoiceVolume = 0.700000
+ScoreVolume = 0.400000
+ScoreRepeat is OFF
+ScoreShuffle is OFF
+Emulated sound card latency default = 9
+--------- Complete -------------------------------
+Init Anim System
+Init Color Remap Tables
+Creating TacticalMap
+Reading SOUNDMD.INI
+Missing sample iteschaab
+Missing sample vyrddiea
+Missing sample vyrddieb
+Missing sample icflakdia
+Missing sample icflakdib
+Missing sample icflakdic
+Missing sample vm57uata
+Missing sample vm57uatb
+Missing sample vm57uatc
+Missing sample vm57uatd
+Missing sample vm57uate
+Reading EVAMD.INI
+Reading THEMEMD.INI
+Init Bulk Data
+RadarClass::One_Time()
+Set_View_Dimensions(0,0,632,568)
+Deleting ZBuffer
+Allocating ZBuffer (632x568)
+Deleting ABuffer
+Allocating ABuffer (632x568)
+MessageListClass::Init(Width: 618)
+MessageListClass::Set_Width(624)
+Set_View_Dimensions(exit)
+Checking available disk space
+Using GetDiskFreeSpaceEx
+Free disk space is 117178 Mb
+Session one time init. UniqueID is 758d7aa6
+Init Rules
+***NO_STRING*** 'Name:INGALITE' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GAGREEN' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03E' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03N' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03S' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03W' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT02L' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT02R' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCB' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAKRMW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCP' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAMOON01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GABRNTS' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NAPU' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_A' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_B' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_C' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_D' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GAWATC' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NAWATC' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:UNITLOCK' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:' -> file:D:\ra2mdpost\AbsType.cpp line:215
+Init random number
+Seed is 008fd912
+Init Commands
+Game Init Completed.
+ExceptionReturnStack = 001AD478
+ExceptionReturnAddress = 0048CDA8
+Processing sides.
+Side 0: GDI 
+  British
+  French
+  Germans
+  Americans
+  Alliance
+  Australasia
+  Demoafrica
+  Canadians
+  Danube
+  Nordiceurope
+  Brasil
+  India
+  Mediterranean
+Side 1: Nod 
+  Russians
+  Africans
+  Confederation
+  Arabs
+  Revoeuro
+  Balkan
+  Ukraine
+  Arash
+  Caucasus
+  Asians
+  Iberia
+  Laplata
+  Siam
+  Osman
+  Communist
+Side 2: ThirdSide 
+  YuriCountry
+  YuriGuard
+  YuriMoon
+Side 3: Civilian 
+  Neutral
+Side 4: Mutant 
+  Special
+Init random number
+Seed is 6c7ab964
+WinsockInterface constructed
+WinsockInterface init.
+About to call WSAStartup
+Winsock initialised OK
+Winsock version is 1.1
+Found protocol MSAFD Tcpip [UDP/IPv6], max frame size is 65527
+Found protocol MSAFD Tcpip [UDP/IP], max frame size is 65527
+Found protocol RSVP UDPv6 服务提供商, max frame size is 65527
+Found protocol RSVP UDP 服务提供商, max frame size is 65527
+Found protocol IPX, max frame size is 576
+About to open primary UDP socket
+About to bind the UDP socket to port 0
+Socket option SO_RCVBUF set OK
+Socket option SO_SNDBUF set OK
+Primary UDP Socket init complete
+IPX Manager: RetryDelta = 60
+MaxAhead is 15
+**** IPXManagerClass::Init ***
+
+----- Starting scnenario: spawnmap.ini -----
+Player Count: 2
+Reading scenario: spawnmap.ini
+Sound frame size = 43008 bytes
+Sound buffer size = 172032 bytes
+Theme::PlaySong(4) - Playing
+Scen->IsRandom = false
+Setting addresses for UDP broadcast
+Adding broadcast address 1.0.0.0
+Read_Scenario_INI - Filename is spawnmap.ini
+Clearing old scenario
+Map.Init_Clear()
+MapClass::Init_Clear entry
+FD_WRITE - No OutBuffers left - nothing to do
+Processing NET_PROGRESS_REPORT
+MapClass::Init_Clear done
+RadarClass::Init_Clear
+RadarClass::Init_Clear done
+Logic.Init()
+CurrentObjects.Clear()
+Scen->Clear_All_Waypoints()
+Init_Campaigns()
+[Developer error] Tried to create a type with ID 'TIRE,DICE,1T,2T,3T,4T,5T,6T,7T,8T,9T' which is longer than the maximum length of 24.
+[Developer error] Tried to create a type with ID 'PIECE,DICE,1T,2T,3T,4T,5T,6T,7T,8T,9T' which is longer than the maximum length of 24.
+Multiplayer start waypoint found at cell 44,81
+Multiplayer start waypoint found at cell 117,79
+Multiplayer start waypoint found at cell 44,81
+Multiplayer start waypoint found at cell 117,79
+sendto 1.0.0.0 ; 1234
+Processing NET_PROGRESS_REPORT
+Init theater TEMPERATE
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Processing NET_PROGRESS_REPORT
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Processing sides.
+Side 0: GDI 
+  British
+  French
+  Germans
+  Americans
+  Alliance
+  Australasia
+  Demoafrica
+  Canadians
+  Danube
+  Nordiceurope
+  Brasil
+  India
+  Mediterranean
+Side 1: Nod 
+  Russians
+  Africans
+  Confederation
+  Arabs
+  Revoeuro
+  Balkan
+  Ukraine
+  Arash
+  Caucasus
+  Asians
+  Iberia
+  Laplata
+  Siam
+  Osman
+  Communist
+Side 2: ThirdSide 
+  YuriCountry
+  YuriGuard
+  YuriMoon
+Side 3: Civilian 
+  Neutral
+Side 4: Mutant 
+  Special
+[Developer error] Tried to create a type with ID 'TIRE,DICE,1T,2T,3T,4T,5T,6T,7T,8T,9T' which is longer than the maximum length of 24.
+[Developer error] Tried to create a type with ID 'PIECE,DICE,1T,2T,3T,4T,5T,6T,7T,8T,9T' which is longer than the maximum length of 24.
+***NO_STRING*** 'Name:Chrono2' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'YuriMissileSpecial' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'TestSpecial1' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'TestSpecial2' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:INGALITE' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GAGREEN' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03E' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03N' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03S' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT03W' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT02L' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CALIT02R' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCB' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAKRMW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCP' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAMOON01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GABRNTS' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NAPU' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_A' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_B' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_C' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GATECOU_D' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GAWATC' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NAWATC' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:UNITLOCK' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:ARTIZY' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:KKFB' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:YURINUKEPLANE' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:JUDGEMENT' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NORTNK3' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:NORTNK3' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:M4CA' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:ZZZ' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:ZZZ' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:TRFF01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:TRFF01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:TRFF01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:TRFF01' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCB' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAKRMW' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:CAFNCP' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GDI' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:Nod' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:ThirdSide' -> file:D:\ra2mdpost\AbsType.cpp line:215
+sendto 1.0.0.0 ; 1234
+Processing NET_PROGRESS_REPORT
+Processing NET_PROGRESS_REPORT
+Processing NET_PROGRESS_REPORT
+Processing NET_PROGRESS_REPORT
+Processing NET_PROGRESS_REPORT
+Processing NET_PROGRESS_REPORT
+Processing NET_PROGRESS_REPORT
+Processing NET_PROGRESS_REPORT
+Processing NET_PROGRESS_REPORT
+Processing NET_PROGRESS_REPORT
+Processing NET_PROGRESS_REPORT
+Processing NET_PROGRESS_REPORT
+Sending global ack packet to port 0
+sendto 1.0.0.0 ; 1234
+Sending global ack packet to port 0
+sendto 1.0.0.0 ; 1234
+Sending global ack packet to port 0
+sendto 1.0.0.0 ; 1234
+Processing NET_PROGRESS_REPORT
+Processing NET_PROGRESS_REPORT
+Processing NET_PROGRESS_REPORT
+Processing NET_PROGRESS_REPORT
+Processing sides.
+***NO_STRING*** 'Name:Chrono2' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:GDI' -> file:D:\ra2mdpost\AbsType.cpp line:215
+***NO_STRING*** 'Name:Nod' -> file:D:\ra2mdpost\AbsType.cpp line:215
+sendto 1.0.0.0 ; 1234
+Preparing Mixfiles for Side 00.
+     Initilizing SIDEC01MD.MIX
+     Initilizing SIDEC01.MIX
+     Initilizing SIDENC01.MIX
+RadarClass::Init_For_House()
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+MapClass::Init_Clear entry
+MapClass::Init_Clear done
+RadarClass::Init_Clear
+RadarClass::Init_Clear done
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Sending global ack packet to port 0
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Processing NET_PROGRESS_REPORT
+Loaded 261 isometric tiles consuming 1904 Kb
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Multiplayer start waypoint found at cell 44,81
+Multiplayer start waypoint found at cell 117,79
+Finished unit generation. Random number is 15672
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+MessageListClass::Init(Width: 618)
+Sending global ack packet to port 0
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Processing NET_PROGRESS_REPORT
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+Sending guarenteed progress message to all players
+sendto 1.0.0.0 ; 1234
+Squad 1 = 
+Squad 2 = 
+     Releasing NEUTRAL.MIX
+     Releasing NTRLMD.MIX
+SoundVolume = 1.000000
+VoiceVolume = 0.700000
+ScoreVolume = 0.400000
+ScoreRepeat is OFF
+ScoreShuffle is OFF
+Theme::Stop(4) - Fading
+Entering Create_Connections
+Player 0, Name: C, ID 1
+House[1] IP = 0  Clan=0
+Player 1, Name: S, ID 0
+House[0] IP = 1000000  Clan=0
+Session.ViaPacketRouter = false
+Leaving Create_Connections
+Tooltips are on.
+Capture_Mouse()
+Theme::QueueSong(-3)
+Sent FrameSync only packet
+Sending global ack packet to port 0
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Processing NET_PROGRESS_REPORT
+Player ready
+Received FRAMESYNC packet from S. Frame = 0
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 2, Receive packet uncompressed into 0 commmands
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+sendto 1.0.0.0 ; 1234
+Frame 4, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 6, Receive packet uncompressed into 0 commmands
+Frame 6, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 8, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 10, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 12, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 14, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 16, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 18, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 20, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 22, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 24, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 26, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 28, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 30, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 32, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 34, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 36, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 38, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 40, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 42, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 44, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 46, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 48, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 50, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 52, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 54, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 56, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 58, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 60, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 62, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 64, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 66, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 68, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 70, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 72, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 74, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 76, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 78, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 80, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 82, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 84, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 86, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 88, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 90, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 92, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 94, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 96, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 98, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 100, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 102, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 104, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 106, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 108, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 110, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 112, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 114, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 116, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 118, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 120, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 122, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 124, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 126, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 0 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+Response time = 0
+IPX Manager: RetryDelta = 10
+MaxAhead is 12
+Send_Packets - created packet with 1 commands on frame 128
+NumSendAck = 0
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 128
+Frame 128, my sent = 1
+Frame 128, Receive packet uncompressed into 1 commmands
+sendto 1.0.0.0 ; 1234
+Frame 130, Receive packet uncompressed into 0 commmands
+Received ACK for packet 0
+sendto 1.0.0.0 ; 1234
+Frame 132, Receive packet uncompressed into 0 commmands
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+sendto 1.0.0.0 ; 1234
+Frame 134, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 136, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 138, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 140, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 142, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 144, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 146, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 148, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 150, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 152, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 154, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 156, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 158, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 160, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 162, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 164, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 166, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 168, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 170, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 172, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 174, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 176, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 178, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 180, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 1 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 182, Receive packet uncompressed into 1 commmands
+sendto 1.0.0.0 ; 1234
+Frame 184, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 186, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 188, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 190, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 192, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 194, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 196, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 198, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 200, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 202, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 204, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 206, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 208, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 210, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 212, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 214, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 216, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 218, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 220, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 222, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 224, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 226, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 228, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 230, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 232, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 234, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 236, Receive packet uncompressed into 0 commmands
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+sendto 1.0.0.0 ; 1234
+Frame 238, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 240, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 242, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 244, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 246, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 248, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 250, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 252, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 254, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 2 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+Response time = 2
+IPX Manager: RetryDelta = 12
+MaxAhead is 12
+Send_Packets - created packet with 1 commands on frame 256
+NumSendAck = 1
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 256
+Frame 256, my sent = 2
+Frame 256, Receive packet uncompressed into 1 commmands
+sendto 1.0.0.0 ; 1234
+Frame 258, Receive packet uncompressed into 0 commmands
+Received ACK for packet 1
+sendto 1.0.0.0 ; 1234
+Frame 260, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 262, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 264, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 266, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 268, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 270, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 272, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 274, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 276, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 278, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 280, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 282, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 284, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 286, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 288, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 290, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 292, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 294, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 296, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 298, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 300, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 302, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 304, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 306, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 308, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 310, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 312, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 314, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 316, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 318, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 320, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 322, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 324, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 326, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 328, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 330, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 332, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 334, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 336, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 338, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 340, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 342, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 344, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 346, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 348, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 350, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 352, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 354, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 356, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 358, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 360, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 362, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 364, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 366, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 368, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 370, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 372, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 374, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 376, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 378, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 380, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 382, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 3 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+Response time = 2
+IPX Manager: RetryDelta = 12
+MaxAhead is 12
+Send_Packets - created packet with 1 commands on frame 384
+NumSendAck = 2
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 384
+Frame 384, my sent = 3
+Frame 384, Receive packet uncompressed into 1 commmands
+sendto 1.0.0.0 ; 1234
+Frame 386, Receive packet uncompressed into 0 commmands
+Received ACK for packet 2
+sendto 1.0.0.0 ; 1234
+Frame 388, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 390, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 392, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 394, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 396, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 398, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 400, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 402, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 404, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 406, Receive packet uncompressed into 0 commmands
+Frame 406, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 408, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 412, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 414, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 416, Receive packet uncompressed into 0 commmands
+Frame 416, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 418, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 420, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 422, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 424, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 426, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 428, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 430, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 432, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 434, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 436, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 438, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 440, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 442, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 444, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 446, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 448, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 450, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 452, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 454, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 456, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 458, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 460, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 462, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 464, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 466, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 468, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 470, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 472, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 474, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 476, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 478, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 480, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 482, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 484, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 486, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 488, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 490, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 492, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 494, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 496, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 498, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 500, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 502, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 504, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 506, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 508, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 4 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 510, Receive packet uncompressed into 1 commmands
+Response time = 2
+IPX Manager: RetryDelta = 12
+MaxAhead is 12
+Send_Packets - created packet with 1 commands on frame 512
+NumSendAck = 3
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 512
+Frame 512, my sent = 4
+Frame 512, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 514, Receive packet uncompressed into 0 commmands
+Received ACK for packet 3
+sendto 1.0.0.0 ; 1234
+Frame 516, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 518, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 520, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 522, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 524, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 526, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 528, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 530, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 532, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 534, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 536, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 538, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 540, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 542, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 544, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 546, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 548, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 550, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 552, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 554, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 556, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 558, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 560, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 562, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 564, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 566, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 568, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 570, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 572, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 574, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 576, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 578, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 580, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 582, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 584, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 586, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 588, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 590, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 592, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 594, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 596, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 598, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 600, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 602, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 604, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 606, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 608, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 610, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 612, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 614, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 616, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 618, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 620, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 622, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 624, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 626, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 628, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 630, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 632, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 634, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 636, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 5 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 638, Receive packet uncompressed into 1 commmands
+Response time = 2
+IPX Manager: RetryDelta = 12
+MaxAhead is 12
+Send_Packets - created packet with 1 commands on frame 640
+NumSendAck = 4
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 640
+Frame 640, my sent = 5
+Frame 640, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 642, Receive packet uncompressed into 0 commmands
+Received ACK for packet 4
+sendto 1.0.0.0 ; 1234
+Frame 644, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 646, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 648, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 650, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 652, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 654, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 656, Receive packet uncompressed into 0 commmands
+Frame 656, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 660, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 662, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 664, Receive packet uncompressed into 0 commmands
+Frame 664, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 666, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 668, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 670, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 672, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 674, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 676, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 678, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 680, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 682, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 684, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 686, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 688, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 690, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 692, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 694, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 696, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 698, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 700, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 702, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 704, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 706, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 708, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 710, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 712, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 714, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 716, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 718, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 720, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 722, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 724, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 726, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 728, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 730, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 732, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 734, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 736, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 738, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 740, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 742, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 744, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 746, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 748, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 750, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 752, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 754, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 756, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 758, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 760, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 762, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 6 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 764, Receive packet uncompressed into 2 commmands
+sendto 1.0.0.0 ; 1234
+Frame 766, Receive packet uncompressed into 0 commmands
+Response time = 2
+IPX Manager: RetryDelta = 12
+MaxAhead is 12
+Send_Packets - created packet with 1 commands on frame 768
+NumSendAck = 5
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 768
+Frame 768, my sent = 6
+Frame 768, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 770, Receive packet uncompressed into 0 commmands
+Received ACK for packet 5
+sendto 1.0.0.0 ; 1234
+Frame 772, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 774, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 776, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 778, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 782, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 784, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 786, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 788, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 790, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 792, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 794, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 796, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 798, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 800, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 802, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 804, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 806, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 808, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 810, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 812, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 814, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 816, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 818, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 820, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 822, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 824, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 826, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 828, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 830, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 832, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 834, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 836, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 838, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 840, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 842, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 844, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 846, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 848, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 850, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 852, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 854, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 856, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 858, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 860, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 862, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 864, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 866, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 868, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 870, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 872, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 874, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 876, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 878, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 880, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 882, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 884, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 886, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 888, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 890, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 892, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 7 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 894, Receive packet uncompressed into 1 commmands
+Response time = 2
+IPX Manager: RetryDelta = 12
+MaxAhead is 6
+Send_Packets - created packet with 1 commands on frame 896
+NumSendAck = 6
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 896
+Frame 896, my sent = 7
+Frame 896, Receive packet uncompressed into 0 commmands
+Received ACK for packet 6
+sendto 1.0.0.0 ; 1234
+Frame 898, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 900, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 902, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 904, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 906, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 908, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 910, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 912, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 914, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 918, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 920, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 922, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 924, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 926, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 928, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 930, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 932, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 934, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 936, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 938, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 940, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 942, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 944, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 946, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 948, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 950, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 952, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 954, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 956, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 958, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 960, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 962, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 964, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 966, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 968, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 970, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 972, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 974, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 976, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 978, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 980, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 982, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 984, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 986, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 988, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 990, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 992, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 994, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 996, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 998, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1000, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1002, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1004, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1006, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1008, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1010, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1012, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1014, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1016, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1018, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1020, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1022, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 8 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+Response time = 2
+IPX Manager: RetryDelta = 12
+MaxAhead is 6
+Send_Packets - created packet with 1 commands on frame 1024
+NumSendAck = 7
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 1024
+Frame 1024, my sent = 8
+Frame 1024, Receive packet uncompressed into 2 commmands
+Received ACK for packet 7
+sendto 1.0.0.0 ; 1234
+Frame 1026, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1028, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1030, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1032, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 1034, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1036, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1038, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1040, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1042, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 1044, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1046, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1048, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1050, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1052, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1054, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1056, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1058, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1060, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1062, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1064, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 1066, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1068, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1070, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1072, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1074, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1076, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1078, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1080, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1082, Receive packet uncompressed into 0 commmands
+Sending global ack packet to port 0
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 1086, Receive packet uncompressed into 0 commmands
+Frame 1086, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1088, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1090, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1092, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1094, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1096, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1098, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1100, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1102, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1104, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1106, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1108, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1110, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 1112, Receive packet uncompressed into 0 commmands
+Send_Packets - created packet with 1 commands on frame 1114
+NumSendAck = 8
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 1114
+Frame 1114, my sent = 9
+Frame 1114, Receive packet uncompressed into 0 commmands
+Received ACK for packet 8
+sendto 1.0.0.0 ; 1234
+Frame 1116, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1118, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1120, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1122, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1124, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1126, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1128, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1130, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1132, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1134, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1136, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1138, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1140, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1142, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1144, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1146, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1148, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1150, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 9 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+Response time = 2
+IPX Manager: RetryDelta = 12
+MaxAhead is 6
+Send_Packets - created packet with 1 commands on frame 1152
+NumSendAck = 9
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 1152
+Frame 1152, my sent = 10
+Frame 1152, Receive packet uncompressed into 1 commmands
+Received ACK for packet 9
+sendto 1.0.0.0 ; 1234
+Frame 1154, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1156, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1158, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1160, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1162, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1164, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1166, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1168, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1170, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1172, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1174, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1176, Receive packet uncompressed into 0 commmands
+Send_Packets - created packet with 1 commands on frame 1178
+NumSendAck = 10
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 1178
+Frame 1178, my sent = 11
+Frame 1178, Receive packet uncompressed into 0 commmands
+Received ACK for packet 10
+sendto 1.0.0.0 ; 1234
+Frame 1180, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 10 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 1182, Receive packet uncompressed into 1 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1184, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1186, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1188, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1190, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1192, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1194, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1196, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1198, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1200, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1202, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1204, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1206, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1208, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1210, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1212, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1214, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1216, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1218, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1220, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1222, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1224, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1226, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1228, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1230, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1232, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1234, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1236, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1238, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1240, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1242, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1244, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1246, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1248, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1250, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1252, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1254, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1256, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1258, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1260, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1262, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1264, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1266, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1268, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1270, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1272, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1274, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1276, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1278, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 11 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+Response time = 2
+IPX Manager: RetryDelta = 12
+MaxAhead is 6
+Send_Packets - created packet with 1 commands on frame 1280
+NumSendAck = 11
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 1280
+Frame 1280, my sent = 12
+Frame 1280, Receive packet uncompressed into 2 commmands
+Received ACK for packet 11
+sendto 1.0.0.0 ; 1234
+Frame 1282, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1284, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1286, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1288, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1290, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1292, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1294, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1296, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1298, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1300, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1302, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1304, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1306, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1308, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1310, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1312, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1314, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1316, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1318, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1320, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1322, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1324, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1326, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1328, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1330, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1332, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1334, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1336, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1338, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1340, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1342, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1344, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1346, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1348, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1350, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1352, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1354, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1356, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1358, Receive packet uncompressed into 0 commmands
+Frame 1358, Receive packet uncompressed into 0 commmands
+Frame 1358, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 1362, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1364, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1366, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1368, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1370, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1372, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1374, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1376, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1378, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1380, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1382, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1384, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1386, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1388, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1390, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1392, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1394, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1396, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1398, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1400, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1402, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1404, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 12 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 1406, Receive packet uncompressed into 1 commmands
+Response time = 2
+IPX Manager: RetryDelta = 12
+MaxAhead is 6
+Send_Packets - created packet with 1 commands on frame 1408
+NumSendAck = 12
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 1408
+Frame 1408, my sent = 13
+Frame 1408, Receive packet uncompressed into 0 commmands
+Received ACK for packet 12
+sendto 1.0.0.0 ; 1234
+Frame 1410, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1412, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1414, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1416, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1418, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1420, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1422, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1424, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1426, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 1428, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1430, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1432, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1434, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1436, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1438, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1440, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1442, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1444, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1446, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1448, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1450, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1452, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1454, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1456, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 1458, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1460, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1462, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1464, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1466, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1468, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1470, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1472, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1474, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1476, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 1478, Receive packet uncompressed into 0 commmands
+Frame 1478, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 1482, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1484, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1486, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1488, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1490, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1492, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1494, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1496, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1498, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1500, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1502, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1504, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1506, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1508, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 1510, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1512, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1514, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1516, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1518, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1520, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1522, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1524, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1526, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1528, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1530, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1532, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 13 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 1534, Receive packet uncompressed into 2 commmands
+Response time = 2
+IPX Manager: RetryDelta = 12
+MaxAhead is 6
+Send_Packets - created packet with 1 commands on frame 1536
+NumSendAck = 13
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 1536
+Frame 1536, my sent = 14
+Frame 1536, Receive packet uncompressed into 0 commmands
+Received ACK for packet 13
+sendto 1.0.0.0 ; 1234
+Frame 1538, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1540, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1542, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1544, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 1546, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1548, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1550, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1552, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1554, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1556, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1558, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 1560, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1562, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1564, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1566, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1568, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1570, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1572, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1574, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1576, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1578, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1580, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1582, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1584, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1586, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1588, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1590, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1592, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1594, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1596, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1598, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1600, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1602, Receive packet uncompressed into 0 commmands
+Tooltips are off.
+Release_Mouse()
+Default
+sendto 1.0.0.0 ; 1234
+Frame 1604, Receive packet uncompressed into 0 commmands
+Frame 1604, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 1608, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1610, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1612, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1614, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1616, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1618, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1620, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1622, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1624, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1626, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1628, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1630, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1632, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 1634, Receive packet uncompressed into 0 commmands
+Frame 1634, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 1638, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1640, Receive packet uncompressed into 0 commmands
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+sendto 1.0.0.0 ; 1234
+Frame 1642, Receive packet uncompressed into 0 commmands
+Default
+Adding event DESTRUCT
+Capture_Mouse()
+Resume ElapsedTimer = 2015
+Tooltips are on.
+Send_Packets - created packet with 1 commands on frame 1644
+NumSendAck = 14
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 1644
+Frame 1644, my sent = 15
+Frame 1644, Receive packet uncompressed into 0 commmands
+Received ACK for packet 14
+sendto 1.0.0.0 ; 1234
+Frame 1646, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1648, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1650, Receive packet uncompressed into 0 commmands
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Radar: TacticalMap availability is on
+Radar: ACTIVATING
+MPlayer_Defeated() - Player CC has been defeated (OBIWAN MODE)
+MPlayer_Defeated() - Alive = 1, Humans = 1
+[Spawner] MPlayer_Defeated() - Defeated player has a living allysendto 1.0.0.0 ; 1234
+Frame 1652, Receive packet uncompressed into 0 commmands
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+Sound frame size = 11264 bytes
+Sound buffer size = 45056 bytes
+sendto 1.0.0.0 ; 1234
+Frame 1654, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1656, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1658, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1660, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 14 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 1662, Receive packet uncompressed into 1 commmands
+Response time = 2
+IPX Manager: RetryDelta = 12
+MaxAhead is 6
+Send_Packets - created packet with 1 commands on frame 1664
+NumSendAck = 15
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 1664
+Frame 1664, my sent = 16
+Frame 1664, Receive packet uncompressed into 0 commmands
+Received ACK for packet 15
+sendto 1.0.0.0 ; 1234
+Frame 1666, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1668, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1670, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1672, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1674, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1676, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1678, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1680, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1682, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1684, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1686, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1688, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1690, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1692, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1694, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1696, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1698, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1700, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1702, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1704, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1706, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1708, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1710, Receive packet uncompressed into 0 commmands
+Frame 1710, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 1714, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1716, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1718, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1720, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1722, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1724, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1726, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1728, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1730, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1732, Receive packet uncompressed into 0 commmands
+Tooltips are off.
+Release_Mouse()
+Default
+sendto 1.0.0.0 ; 1234
+Frame 1734, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1736, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1738, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1740, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1742, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1744, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1746, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1748, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1750, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1752, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1754, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1756, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1758, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1760, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1762, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1764, Receive packet uncompressed into 0 commmands
+Default
+Default
+sendto 1.0.0.0 ; 1234
+Frame 1766, Receive packet uncompressed into 0 commmands
+Frame 1766, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+Frame 1770, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1772, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1774, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1776, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1778, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1780, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1782, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1784, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Frame 1786, Receive packet uncompressed into 0 commmands
+Default
+Adding event EXIT
+Capture_Mouse()
+Resume ElapsedTimer = 2216
+Tooltips are on.
+Send_Packets - created packet with 1 commands on frame 1788
+NumSendAck = 16
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 1788
+Frame 1788, my sent = 17
+Frame 1788, Receive packet uncompressed into 0 commmands
+Sending ACK for packet 15 to be forwarded to 00
+sendto 1.0.0.0 ; 1234
+Received ACK for packet 16
+sendto 1.0.0.0 ; 1234
+Frame 1790, Receive packet uncompressed into 2 commmands
+Response time = 2
+IPX Manager: RetryDelta = 12
+MaxAhead is 6
+Send_Packets - created packet with 1 commands on frame 1792
+NumSendAck = 17
+sendto 1.0.0.0 ; 1234
+Send_Packets - added total of 1 commands on frame 1792
+Frame 1792, my sent = 18
+Frame 1792, Receive packet uncompressed into 0 commmands
+sendto 1.0.0.0 ; 1234
+Processing EXIT event on frame 1794
+Tooltips are off.
+Release_Mouse()
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Error - Connection 0 has gone bad
+sendto 1.0.0.0 ; 1234
+ConnectionClass::Service_Send_Queue bad connection
+Error - Connection 0 has gone bad
+Disconnect_Gracefully
+     Releasing NEUTRAL.MIX
+     Releasing NTRLMD.MIX
+Game loop finished. Average FPS = 47
+     Releasing NEUTRAL.MIX
+     Releasing NTRLMD.MIX
+COPYPROTECTION - Shutdown
+MessageListClass::Init(Width: 632)
