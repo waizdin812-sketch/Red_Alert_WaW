@@ -11,9 +11,11 @@ from . import animation_repair, fix_rng, jumpover_list, ini_auto_loading, fix_in
 from . import animation_damage_record
 from . import ai_trigger_modify
 from . import infantry_mobile_deploy
+from . import infantry_shield
 
 
 PATCHES = {
+    infantry_shield.NAME: infantry_shield,
     infantry_mobile_deploy.NAME: infantry_mobile_deploy,
     ai_trigger_modify.NAME: ai_trigger_modify,
     animation_damage_record.NAME: animation_damage_record,
@@ -79,6 +81,12 @@ class PatchExe:
             self.last_error = '未知补丁配置：' + ', '.join(unknown)
             return False
         modified = False
+        if infantry_shield.NAME not in names and self._check(infantry_shield.NAME):
+            result = infantry_shield.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'Infantry shield patch removal failed')
+                return False
+            modified = True
         if infantry_mobile_deploy.NAME not in names and self._check(infantry_mobile_deploy.NAME):
             result = infantry_mobile_deploy.remove(self.exe_path)
             if not result.get('success'):

@@ -6,11 +6,29 @@ Deployment changes the existing InfantryClass type, preserving address, ID,
 owner and experience. Health is scaled by maximum health. Weapons, FLH and
 walking/firing sequences come from the current type. No death/spawn is used.
 
-Configure each source infantry with Deployer=yes and
-MobileDeploy.TransformTo=TargetInfantryID. Targets must be registered in
-InfantryTypes. Reciprocal pairs and cycles are supported. Without TransformTo,
-native deployment behavior remains. Buildability is not changed automatically.
-Two types sharing artwork can expose different weapons through deployment.
+Add the custom key to the source infantry's section in `rulesmd.ini`. For
+example, this makes a deployed GI switch to a Tesla Trooper, and the next
+deployment switch it back:
+
+```ini
+[E1]
+Deployer=yes
+MobileDeploy.TransformTo=SHK
+
+[SHK]
+Deployer=yes
+MobileDeploy.TransformTo=E1
+```
+
+The target ID must be in `InfantryTypes`. Repeat the key on each source type
+to make a longer cycle. In some country rulesets the US infantry is `AE1`,
+not `E1`; configure the ID actually used by that side. The patch does not
+change buildability or add target types. Without TransformTo, native deploy
+behavior remains. Two types sharing artwork can expose different weapons.
+
+Put the rules in the game's active rules source (normally `expandmd99.mix`),
+and leave `infantry_mobile_deploy` in the launcher's `patch_list` so its
+config-reading hook is installed before the game loads the rules.
 
 Hooks cover type construction, INI loading and infantry deployment. AI update
 hooks are preserved. The installer verifies signatures and supports removal.
