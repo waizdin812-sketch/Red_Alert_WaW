@@ -15,8 +15,23 @@ class HomeProfileCard(QtWidgets.QFrame):
         self._art_style = ''
         self._layout_slot = None
         self._overhang = 0
+        self.setMouseTracking(True)
         self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self._profile_context_menu)
+
+    def mouseMoveEvent(self, event):
+        portrait, _ = self.card_geometry()
+        hit = QtGui.QPainterPath()
+        hit.addEllipse(portrait)
+        if hit.contains(QtCore.QPointF(event.pos())):
+            self.setCursor(QtCore.Qt.PointingHandCursor)
+        else:
+            self.unsetCursor()
+        super().mouseMoveEvent(event)
+
+    def leaveEvent(self, event):
+        self.unsetCursor()
+        super().leaveEvent(event)
 
     def _profile_context_menu(self, pos):
         portrait, _ = self.card_geometry()
