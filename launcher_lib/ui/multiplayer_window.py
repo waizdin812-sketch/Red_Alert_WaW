@@ -5800,22 +5800,35 @@ class MultiPlayerWindow(QWidget):
             with open(self._multiplayer_identity_path(), 'r', encoding='utf-8') as stream:
                 data = json.load(stream)
             if isinstance(data, dict):
-                return {'country': str(data.get('country', '随机')),
-                        'color': str(data.get('color', '随机'))}
+                return {key: data[key] if isinstance(data.get(key), str) else '随机'
+                        for key in ('country', 'color')}
         except (OSError, ValueError, TypeError):
             pass
         return {'country': '随机', 'color': '随机'}
 
     def _save_last_multiplayer_identity(self, config):
+        temporary_path = None
         try:
+            import tempfile
             path = self._multiplayer_identity_path()
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, 'w', encoding='utf-8') as stream:
+            # Do not truncate the previous selection if saving is interrupted.
+            with tempfile.NamedTemporaryFile(
+                    mode='w', encoding='utf-8', dir=os.path.dirname(path),
+                    prefix='multiplayer_identity_', suffix='.tmp', delete=False) as stream:
+                temporary_path = stream.name
                 json.dump({'country': config.get('country', '随机'),
                            'color': config.get('color', '随机')},
                           stream, ensure_ascii=False)
+            os.replace(temporary_path, path)
         except OSError:
             logging.debug('[MultiPlayerWindow] 保存联机临时国家颜色失败', exc_info=True)
+        finally:
+            if temporary_path is not None and os.path.exists(temporary_path):
+                try:
+                    os.remove(temporary_path)
+                except OSError:
+                    pass
 
     def _apply_last_multiplayer_identity(self):
         if (getattr(self, '_preferred_identity_applied', False)
@@ -5837,7 +5850,8 @@ class MultiPlayerWindow(QWidget):
         country_combo.blockSignals(True)
         country_combo.setCurrentText(country if country in self.country_list else '随机')
         color_combo.blockSignals(True)
-        chosen = color if color not in occupied and color in color_mapping else None
+        chosen = ('随机' if color == '随机' else
+                  color if color not in occupied and color in color_mapping else None)
         if chosen is None:
             chosen = next((color_name for color_name in color_mapping
                            if color_name not in occupied), '随机')
