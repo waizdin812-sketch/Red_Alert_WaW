@@ -29,6 +29,7 @@ def test_gated_capture_launch_records_and_cleans_gate(tmp_path,monkeypatch):
         assert (pid,match,participants)==(42,'match-1',2)
         assert kwargs['expected_create_time']==1.0
         assert kwargs['retain_hooks_on_stop'] is True
+        assert kwargs['retention_seconds']==300
         assert isinstance(kwargs['retained_hook_owner'],capture.RetainedHookOwner)
         assert calls==['ready']
         assert kwargs['on_ready']()['release_acknowledged']

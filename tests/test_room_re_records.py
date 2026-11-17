@@ -13,7 +13,7 @@ def test_normal_completion_requests_ready_players():
                              _re_collection_is_current=lambda case: True,
                              _room_server=SimpleNamespace(request_re_evidence=Mock(return_value=True)))
     method('_request_available_re_evidence')(window, 'match')
-    window._room_server.request_re_evidence.assert_called_once_with('guest', 'match')
+    window._room_server.request_re_evidence.assert_not_called()
 
 
 def test_archive_preserves_files_and_sanitizes_player_names(tmp_path):

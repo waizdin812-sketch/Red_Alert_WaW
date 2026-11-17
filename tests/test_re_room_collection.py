@@ -153,93 +153,27 @@ def report_count(host, match, count):
     return data['received_clients'] == count
 
 
-def test_four_player_tcp_host_late_and_second_match(tmp_path, app, room):
-    host, peers, server, clients = room
-    # Normal finished records must not open an RE dialog or trigger uploads.
-    begin(host, peers, 'normal')
-    for window in [host] + peers:
-        window._on_local_re_bundle_ready('normal', *bundle(
-            tmp_path, window._my_player_id, 'normal', status='stopped'))
-    pump(app, lambda: len(host._re_evidence_pending['normal']['ready']) == 3)
-    host._on_re_collection_deadline('normal', host._re_evidence_pending['normal'])
-    assert 'dialog' not in host._re_evidence_pending['normal']
-    assert not list((tmp_path / 'received').rglob('*.zip'))
 
-    # Same persistent room, next match. One participant stopped before observing RE.
-    begin(host, peers, 'incident')
-    originals = {}
-    for i, window in enumerate(peers):
-        data = bundle(tmp_path, window._my_player_id, 'incident',
-                      status='stopped' if i == 0 else 'mismatch-frozen')
-        originals[window._my_player_id] = data[1]['bundle_sha256']
-        window._on_local_re_bundle_ready('incident', *data)
-    pump(app, lambda: len(host._re_evidence_received.get('incident', {}).get('bundles', {})) == 3)
-    assert 'dialog' not in host._re_evidence_pending['incident']
-    host._on_local_re_bundle_ready('incident', *bundle(tmp_path, host._my_player_id, 'incident'))
-    pump(app, lambda: report_count(host, 'incident', 4))
-    evidence = host._re_evidence_received['incident']
-    assert len(evidence['bundles']) == 4
-    for player, digest in originals.items():
-        assert sha256(Path(evidence['bundles'][player])) == digest
-    assert not list((tmp_path / 'received').rglob('*.part'))
-    report = Path(host._re_evidence_pending['incident']['dialog'].report_path)
-    analysis = json.loads(report.with_name('analysis.json').read_text(encoding='utf-8'))
-    assert analysis['root_cause_confirmed'] is False
-    assert 'dialog' not in host._re_evidence_pending['normal']
-    assert len(server.get_connected_players()) == 3
-
-
-def test_partial_report_refreshes_when_player_and_host_arrive(tmp_path, app, room):
-    host, peers, server, clients = room
-    begin(host, peers, 'delayed')
-    for window in peers[:2]:
-        window._on_local_re_bundle_ready('delayed', *bundle(tmp_path, window._my_player_id, 'delayed'))
-    pump(app, lambda: len(host._re_evidence_received.get('delayed', {}).get('bundles', {})) == 2)
-    case = host._re_evidence_pending['delayed']
-    host._on_re_collection_deadline('delayed', case)
-    pump(app, lambda: report_count(host, 'delayed', 2))
-    dialog = case['dialog']
-    assert '2/4' in dialog.collection_status.text()
-    first_report = Path(dialog.report_path)
-    assert json.loads(first_report.with_name('bundles.json').read_text())['coverage'] == 'incomplete'
-    # Late host must merge with the two received bundles, never overwrite them.
-    host._on_local_re_bundle_ready('delayed', *bundle(tmp_path, host._my_player_id, 'delayed'))
-    # Deliver final peer while the 3-player analysis may still be running.
-    peers[2]._on_local_re_bundle_ready('delayed', *bundle(tmp_path, peers[2]._my_player_id, 'delayed'))
-    pump(app, lambda: report_count(host, 'delayed', 4))
-    assert case['dialog'] is dialog
-    assert '4/4' in dialog.collection_status.text()
-    assert Path(dialog.report_path) != first_report
-    assert first_report.is_file()
-
-
-def test_stale_room_callback_cannot_request_or_open_analysis(tmp_path, app):
-    connection = object()
-    host = CollectionWindow(tmp_path, 'host_Test', connection, host=True)
-    host.begin('old', ['host_Test', 'client_' + 'a' * 32])
-    case = host._re_evidence_pending['old']
-    host._room_server = object()  # User has created another room.
-    host._on_local_re_bundle_ready('old', *bundle(tmp_path, host._my_player_id, 'old', participants=2))
-    host._on_re_collection_deadline('old', case)
-    assert not case['mismatch_observed']
-    assert 'dialog' not in case
-    assert host._re_evidence_received['old']['bundles']  # Local evidence is preserved.
-    host.close()
-
-
-def test_four_player_normal_finish_archives_all_players(tmp_path, app, room):
-    host, peers, server, clients = room
-    begin(host, peers, 'recorded-normal')
-    for window in [host] + peers:
-        case = window._re_evidence_pending['recorded-normal']
-        case['capture_enabled'] = True
-        case['player_names'] = {w._my_player_id: '玩家' for w in [host] + peers}
-        window._on_local_re_bundle_ready('recorded-normal', *bundle(
-            tmp_path, window._my_player_id, 'recorded-normal', status='stopped'))
-    output = tmp_path / 'doc' / 're-records' / 'recorded-normal'
-    pump(app, lambda: output.exists() and len(list(output.glob('玩家_*/manifest.json'))) == 4)
-    assert len(host._re_evidence_received['recorded-normal']['bundles']) == 4
-    assert 'dialog' not in host._re_evidence_pending['recorded-normal']
-    for path in output.glob('玩家_*'):
-        assert (path / 'payload.bin').is_file()
-        assert (path / 'events.jsonl').is_file()
+def test_four_player_re_stays_local_without_upload_or_analysis(tmp_path, app, room, monkeypatch):
+    import launcher_lib.ui.multiplayer_window as module
+    prompts=[]
+    monkeypatch.setattr(module,'_msg_info',lambda *args:prompts.append(args[-1]))
+    host,peers,server,clients=room
+    for match,status in (('normal','stopped'),('incident','mismatch-frozen')):
+        begin(host,peers,match)
+        for window in [host]+peers:
+            path,metadata=bundle(tmp_path,window._my_player_id,match,status=status)
+            window._on_local_re_bundle_ready(match,path,metadata)
+            window._announce_completed_re_evidence(match)
+            window._request_available_re_evidence(match)
+            window._merge_received_re_evidence(match)
+            window._on_re_evidence_requested(dict(match_id=match))
+        for _ in range(10):app.processEvents()
+        assert not list((tmp_path/'received').rglob('*.zip'))
+        assert not (tmp_path/'doc'/'re-records').exists()
+        for window in [host]+peers:
+            assert not window._re_evidence_received
+            assert 'dialog' not in window._re_evidence_pending[match]
+    assert len(prompts)==4
+    assert all('CC' in message and '.zip' in message for message in prompts)
+    assert len(server.get_connected_players())==3

@@ -18,6 +18,7 @@ const areaStacks = new Map();
 const invalidationStacks = new Map();
 const mapObjects = new Map();
 let mapSampleFrame = -1;
+const captureStartedAt = Date.now();
 let seq = 0, dropped = 0, errors = 0, frozen = false, installed = false;
 let freezeReason = null;
 let rngBaseline = null;
@@ -34,6 +35,7 @@ function append(row) {
   const invalidations=invalidationStacks.size?invalidationStacks.get(Process.getCurrentThreadId()):null;
   if(invalidations && invalidations.length && row.invalidation_seq===undefined)
     row.invalidation_seq=invalidations[invalidations.length-1];
+  row.capture_time_ms = Date.now() - captureStartedAt;
   row.seq = ++seq;
   if (queue.length >= CONFIG.capacity) { dropped++; return; }
   queue.push(row);

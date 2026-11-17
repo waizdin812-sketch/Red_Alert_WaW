@@ -1,0 +1,48 @@
+{
+  "dll_sha256": "ec771f15e4ad59c01347a30d1f561a77e96fe6a941a925887abc36a40945df5a",
+  "total_registered_hooks": 149,
+  "selected_hooks": [
+    {
+      "name": "ParseCommandLine",
+      "address": "0x52f639",
+      "size": 5,
+      "offset": 378928,
+      "rva": 454704
+    },
+    {
+      "name": "WinMain_LoadSettings",
+      "address": "0x6bc0d7",
+      "size": 5,
+      "offset": 378944,
+      "rva": 454720
+    },
+    {
+      "name": "TopLevelExceptionHandler",
+      "address": "0x6be068",
+      "size": 7,
+      "offset": 379264,
+      "rva": 455040
+    },
+    {
+      "name": "SendStatisticsPacket_WriteStatisticsDump",
+      "address": "0x6c856c",
+      "size": 5,
+      "offset": 380944,
+      "rva": 456720
+    },
+    {
+      "name": "LayerClass_Submit_NullPointerCrash",
+      "address": "0x5519bb",
+      "size": 5,
+      "offset": 381232,
+      "rva": 457008
+    },
+    {
+      "name": "LayerClass_Submit_NullPointerCrash2",
+      "address": "0x551a1a",
+      "size": 5,
+      "offset": 381248,
+      "rva": 457024
+    }
+  ]
+}

@@ -12,11 +12,13 @@ SUMMARY_KINDS = {'crc', 'mismatch', 'probe-error', 'production-enter', 'producti
                  'input-queue-transfer-before','input-queue-transfer-after'}
 
 class SegmentLog:
-    def __init__(self, directory, budget):
+    def __init__(self, directory, budget, retention_seconds=None):
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=False)
         self.budget = budget
-        self.segment_limit = max(1, min(4*1024*1024, budget//8))
+        self.retention_seconds = retention_seconds
+        self.cutoff_ms = None
+        self.segment_limit = max(1, min(4*1024*1024, budget//8) if budget is not None else 4*1024*1024)
         self.parts = deque()
         self.stream = None
         self.total = self.rows = self.evicted = self.oversize = 0
@@ -25,23 +27,30 @@ class SegmentLog:
 
     def append(self, row):
         raw = (json.dumps(row, ensure_ascii=False, separators=(',', ':'))+chr(10)).encode('utf-8')
-        if len(raw) > self.budget:
+        if self.budget is not None and len(raw) > self.budget:
             self.oversize += 1
             return
-        if self.stream is None or self.parts[-1]['bytes']+len(raw)>self.segment_limit:
+        if (self.stream is None or self.parts[-1]['bytes']+len(raw)>self.segment_limit or
+                (self.retention_seconds is not None and
+                 row['capture_time_ms']-self.parts[-1]['first_time_ms'] >= 1000)):
             if self.stream: self.stream.close()
             self.counter += 1
             path = self.directory / ('%08d.jsonl' % self.counter)
             self.stream = path.open('xb')
             self.parts.append(dict(path=path, bytes=0, rows=0, first_seq=row['seq'],
-                first_frame=row.get('frame'), last_seq=row['seq'], last_frame=row.get('frame')))
+                first_frame=row.get('frame'), last_seq=row['seq'], last_frame=row.get('frame'), last_time_ms=None, first_time_ms=row.get('capture_time_ms')))
         part = self.parts[-1]
         self.stream.write(raw)
         part.update(bytes=part['bytes']+len(raw), rows=part['rows']+1,
                     last_seq=row['seq'], last_frame=row.get('frame'))
         self.total += len(raw)
         self.rows += 1
-        while self.total > self.budget and len(self.parts)>1:
+        if self.retention_seconds is not None:
+            stamp = row['capture_time_ms']
+            part['last_time_ms'] = stamp
+            self.cutoff_ms = stamp - self.retention_seconds*1000
+        while len(self.parts)>1 and ((self.budget is not None and self.total > self.budget) or
+                (self.cutoff_ms is not None and self.parts[0]['last_time_ms'] < self.cutoff_ms)):
             old = self.parts.popleft()
             old['path'].unlink()
             self.total -= old['bytes']
@@ -53,9 +62,11 @@ class SegmentLog:
 
     def metadata(self):
         return dict(bytes=self.total, rows=self.rows, evicted_rows=self.evicted, oversized_rows=self.oversize,
-            first_seq=self.parts[0]['first_seq'] if self.parts else None,
+            first_seq=(self._published_first['seq'] if hasattr(self, '_published_first') else
+                       self.parts[0]['first_seq'] if self.parts else None),
             last_seq=self.parts[-1]['last_seq'] if self.parts else None,
-            first_frame=self.parts[0]['first_frame'] if self.parts else None,
+            first_frame=(self._published_first.get('frame') if hasattr(self, '_published_first') else
+                         self.parts[0]['first_frame'] if self.parts else None),
             last_frame=self.parts[-1]['last_frame'] if self.parts else None,
             published_file=self.published,
             segments=[] if self.published else [str(p['path'].relative_to(self.directory.parent)) for p in self.parts])
@@ -66,7 +77,20 @@ class SegmentLog:
         tmp = Path(destination).with_suffix('.tmp')
         with tmp.open('wb') as target:
             for part in self.parts:
-                with part['path'].open('rb') as source: shutil.copyfileobj(source, target, 1024*1024)
+                with part['path'].open('rb') as source:
+                    if self.cutoff_ms is None:
+                        shutil.copyfileobj(source, target, 1024*1024)
+                    else:
+                        for line in source:
+                            row = json.loads(line)
+                            if row['capture_time_ms'] >= self.cutoff_ms:
+                                if not hasattr(self, '_published_first'):
+                                    self._published_first = row
+                                target.write(line)
+                            else:
+                                self.evicted += 1
+                                self.rows -= 1
+                                self.total -= len(line)
         tmp.replace(destination)
         self.published = Path(destination).name
         for part in self.parts: part['path'].unlink()
@@ -117,3 +141,22 @@ class RollingCapture:
         self.flush(); self.initial.close()
         self.detail.publish(self.output/'events.jsonl')
         self.summary.publish(self.output/'summary.jsonl')
+
+
+class TimeWindowCapture(RollingCapture):
+    """Keep recent detail by elapsed capture time, without a byte eviction cap."""
+    def __init__(self, output, retention_seconds=300):
+        self.output = Path(output)
+        self.retention_seconds = retention_seconds
+        self.max_bytes = None
+        self.initial_limit = 4*1024*1024
+        self.detail = SegmentLog(self.output/'detail-segments', None, retention_seconds)
+        self.summary = SegmentLog(self.output/'summary-segments', 32*1024*1024)
+        self.initial = (self.output/'initialization.jsonl').open('xb')
+        self.initial_bytes = self.initial_omitted = self.observed = 0
+
+    def metadata(self):
+        result = super().metadata()
+        result.update(mode='rolling-time-window', retention_seconds=self.retention_seconds,
+                      scope='Recent elapsed-time detail, bounded summaries and initialization')
+        return result

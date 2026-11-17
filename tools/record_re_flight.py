@@ -13,11 +13,11 @@ from pathlib import Path
 if __package__:
     from .audit_sync_binary import audit, SHA256
     from .re_production_probe import production_configuration
-    from .re_rolling_store import RollingCapture
+    from .re_rolling_store import RollingCapture, TimeWindowCapture
 else:
     from audit_sync_binary import audit, SHA256
     from re_production_probe import production_configuration
-    from re_rolling_store import RollingCapture
+    from re_rolling_store import RollingCapture, TimeWindowCapture
 
 PROFILE = '359-rng-crc-events-v13-production'
 DAMAGE_PROFILE = '359-rng-crc-events-v12-area-damage'
@@ -180,7 +180,7 @@ class RetainedHookOwner:
 
 def record(pid: int, match_id: str, client_id: str, participants: int,
            output: Path, stop_event=None, max_bytes=256*1024*1024, objects=False, on_ready=None,
-           local_validation=False, expected_create_time=None, damage=False, map_load=False, fixture_attack=False, fixture_aircraft=False, network_fixture=None, teardown_observe=False, retain_hooks_on_stop=False, retained_hook_owner=None, fixture_transport=False, production_fixture=None, production_stress_cycles=0) -> dict:
+           local_validation=False, expected_create_time=None, damage=False, map_load=False, fixture_attack=False, fixture_aircraft=False, network_fixture=None, teardown_observe=False, retain_hooks_on_stop=False, retained_hook_owner=None, retention_seconds=None, fixture_transport=False, production_fixture=None, production_stress_cycles=0) -> dict:
     """Blocking worker API; invoke off the Qt GUI thread. Returns saved manifest."""
     validate_fixture_options(local_validation,participants,map_load,damage,fixture_attack)
     if production_stress_cycles and production_fixture is None:
@@ -354,7 +354,8 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
                 manifest['module_hashes'][module['name'].lower()]=None
         manifest['module_identity_scope']='Disk hashes before hooks, matched to loaded path/base/size at start; later loads and in-memory modifications are not fully tracked.'
         save()
-        with RollingCapture(output, max_bytes) as stream:
+        with (TimeWindowCapture(output, retention_seconds) if retention_seconds is not None
+              else RollingCapture(output, max_bytes)) as stream:
             manifest['retention']=stream.metadata()
             save()
             # Explicit launch gate may resume only after hooks and output exist.
@@ -409,6 +410,8 @@ def record(pid: int, match_id: str, client_id: str, participants: int,
                 elif manifest['status']=='recording':
                     manifest['status']='detached-incomplete'
         manifest['retention']=stream.metadata()
+        manifest['rows']=stream.detail.rows
+        manifest['retained_first_seq']=stream.detail.metadata()['first_seq']
     except Exception as exc:
         manifest.update(status='failed',error=str(exc))
         if 'stream' in locals():

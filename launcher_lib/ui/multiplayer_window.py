@@ -2769,7 +2769,7 @@ class MultiPlayerWindow(QWidget):
         bottom_row.addWidget(self._btn_start_game)
 
         self._re_capture_check = QCheckBox('记录 RE')
-        self._re_capture_check.setToolTip('房主统一开启全员 RE 记录；战后自动上传至房主 doc/re-records 下，按本局和玩家分目录保存。256 MiB 滚动采集，可能影响性能。')
+        self._re_capture_check.setToolTip('房主统一开启全员本地 RE 记录；保留 RE 前 5 分钟详细数据。游戏退出后自动打包本机日志，提示发送给 CC；不上传房主，不自动分析。可能影响性能及磁盘占用。')
         self._re_capture_check.setVisible(False)
         self._re_capture_check.toggled.connect(self._on_options_changed)
         bottom_row.addWidget(self._re_capture_check)
@@ -3746,23 +3746,18 @@ class MultiPlayerWindow(QWidget):
         self._add_chat_system_msg("已成功加入房间！")
 
     def _on_local_re_bundle_ready(self, match_id, bundle_path, metadata):
-        case = self._re_evidence_pending.get(match_id)
-        if (case is None or metadata.get('match_id') != match_id or
-                metadata.get('client_id') != case['local_player_id']):
+        """Notify this player only; diagnostic data never uploads automatically."""
+        status = metadata.get('status')
+        if status not in ('mismatch-frozen', 'detached-incomplete', 'failed'):
             return
-        evidence = self._re_evidence_received.setdefault(
-            match_id, {'bundles': {}, 'metadata': {}})
-        evidence['bundles'][metadata['client_id']] = bundle_path
-        evidence['metadata'][metadata['client_id']] = dict(metadata)
-        if not self._re_collection_is_current(case):
-            return
-        if self._is_host:
-            self._archive_re_player_bundle(match_id, metadata['client_id'], bundle_path)
-            self._note_re_mismatch(match_id, metadata)
-            self._request_available_re_evidence(match_id)
-            self._merge_received_re_evidence(match_id)
-        else:
-            self._announce_completed_re_evidence(match_id)
+        capture = metadata.get('capture', os.path.dirname(bundle_path))
+        label = '检测到 RE（联机失步）' if status == 'mismatch-frozen' else '游戏或 RE 记录异常结束（不一定是 RE）'
+        message = (f'{label}，本机诊断资料已打包。\n'
+                   f'详细数据目录：{capture}\n'
+                   f'压缩包：{bundle_path}\n\n'
+                   '请将此压缩包发送给 CC。资料不会自动上传给房主。')
+        self._add_chat_system_msg(message)
+        _msg_info(self, 'RE 记录已保存', message)
 
     def _archive_re_player_bundle(self, match_id, player_id, bundle_path):
         case = self._re_evidence_pending[match_id]
@@ -3799,84 +3794,24 @@ class MultiPlayerWindow(QWidget):
         self._merge_received_re_evidence(match_id)
 
     def _request_available_re_evidence(self, match_id):
-        case = self._re_evidence_pending[match_id]
-        if not (case.get('capture_enabled') or case.get('mismatch_observed')) or not self._re_collection_is_current(case):
-            return
-        bundles = self._re_evidence_received.get(match_id, {}).get('bundles', {})
-        for player_id in case['ready']:
-            if player_id in bundles or player_id in case['requested']:
-                continue
-            if self._room_server.request_re_evidence(player_id, match_id):
-                case['requested'].add(player_id)
+        """Automatic RE transfer and analysis are disabled; keep records local."""
+        return
 
     def _announce_completed_re_evidence(self, match_id=None):
-        match_id = str(match_id or getattr(self, '_mp_runtime_game_id', ''))
-        evidence = self._re_evidence_received.get(match_id)
-        case = self._re_evidence_pending.get(match_id)
-        if (not evidence or not case or match_id in self._re_evidence_announced or
-                not self._re_collection_is_current(case)):
-            return
-        metadata = evidence['metadata'].get(case['local_player_id'])
-        if metadata is None:
-            return
-        if self._is_host:
-            self._merge_received_re_evidence(match_id)
-        elif self._room_client and self._room_client.send_re_evidence_ready(metadata):
-            self._re_evidence_announced.add(match_id)
-            logging.info('[MP][RE_EVIDENCE_READY] match=%s player=%s',
-                         match_id, self._my_player_id)
+        """Automatic RE transfer and analysis are disabled; keep records local."""
+        return
 
     def _on_re_evidence_ready(self, player_id, metadata):
-        if not self._is_host:
-            return
-        match_id = metadata.get('match_id', '')
-        case = self._re_evidence_pending.get(match_id)
-        if (case is None or player_id not in case['expected'] or
-                metadata.get('client_id') != player_id or
-                not self._re_collection_is_current(case)):
-            logging.warning('[MP][RE_EVIDENCE_REQUEST_DROP] player=%s match=%s reason=unknown_match_or_player',
-                            player_id, match_id)
-            return
-        case['ready'][player_id] = dict(metadata)
-        self._note_re_mismatch(match_id, metadata)
-        self._request_available_re_evidence(match_id)
+        """Automatic RE transfer and analysis are disabled; keep records local."""
+        return
 
     def _on_re_evidence_requested(self, request):
-        client = self._room_client
-        match_id = request.get('match_id')
-        case = self._re_evidence_pending.get(match_id)
-        evidence = self._re_evidence_received.get(match_id, {})
-        bundle_path = evidence.get('bundles', {}).get(self._my_player_id)
-        if (client is None or case is None or not bundle_path or
-                not self._re_collection_is_current(case)):
-            logging.warning('[MP][RE_EVIDENCE_UPLOAD_DROP] match=%s reason=bundle_not_ready',
-                            request.get('match_id'))
-            return
-        client.upload_re_evidence(request, bundle_path)
+        """Automatic RE transfer and analysis are disabled; keep records local."""
+        return
 
     def _on_re_evidence_received(self, player_id, metadata, bundle_path):
-        match_id = metadata.get('match_id', '')
-        case = self._re_evidence_pending.get(match_id)
-        if (case is None or player_id not in case['expected'] or
-                metadata.get('client_id') != player_id or
-                not self._re_collection_is_current(case)):
-            logging.warning('[MP][RE_EVIDENCE_RECEIVE_DROP] player=%s match=%s reason=unknown_match_or_player',
-                            player_id, match_id)
-            return
-        evidence = self._re_evidence_received.setdefault(
-            match_id, {'bundles': {}, 'metadata': {}})
-        evidence['bundles'][player_id] = bundle_path
-        evidence['metadata'][player_id] = metadata
-        self._archive_re_player_bundle(match_id, player_id, bundle_path)
-        case['requested'].discard(player_id)
-        self._note_re_mismatch(match_id, metadata)
-        self._add_chat_system_msg('RE 记录已收到：%d/%d 名玩家' %
-                                  (len(evidence['bundles']), case['participants']))
-        self._merge_received_re_evidence(match_id)
-        # Requests from another match may have waited for this peer's upload.
-        for pending_match, pending_case in self._re_evidence_pending.items():
-            if self._re_collection_is_current(pending_case):
-                self._request_available_re_evidence(pending_match)
+        """Automatic RE transfer and analysis are disabled; keep records local."""
+        return
 
     def _on_re_evidence_rejected(self, player_id, reason):
         logging.warning('[MP][RE_EVIDENCE_REJECTED] player=%s reason=%s', player_id, reason)
@@ -3890,45 +3825,8 @@ class MultiPlayerWindow(QWidget):
                      match_id, success, detail)
 
     def _merge_received_re_evidence(self, match_id):
-        case = self._re_evidence_pending.get(match_id)
-        evidence = self._re_evidence_received.get(match_id)
-        if (not self._is_host or not case or not case.get('mismatch_observed') or
-                not self._re_collection_is_current(case)):
-            return
-        evidence = evidence or {'bundles': {}, 'metadata': {}}
-        expected = case['expected'] | {case['local_player_id']}
-        missing = expected - set(evidence['bundles'])
-        if missing and not case.get('collection_closed'):
-            return
-        from launcher_lib.ui.re_diagnosis import REDiagnosisDialog
-        dialog = case.get('dialog')
-        if dialog is None:
-            dialog = REDiagnosisDialog(self)
-            dialog.output_root.setText(os.path.join(
-                self.realpath, 'doc', 're-captures', 'host-reports'))
-            dialog.analysis_completed.connect(lambda: self._merge_received_re_evidence(match_id))
-            case['dialog'] = dialog
-        dialog.collection_status.setText(
-            '已收集 %d/%d 名玩家记录。%s' % (len(evidence['bundles']), len(expected),
-            ('缺少：' + '、'.join(sorted(missing)) + '；后续记录到达后自动更新。') if missing else
-            '已收齐玩家包；记录覆盖是否完整仍以分析报告为准。'))
-        dialog.collection_status.show()
-        if dialog.worker is not None:
-            return  # Completion signal rechecks evidence arriving during analysis.
-        signature = tuple((pid, evidence['metadata'][pid].get('bundle_sha256'),
-                           evidence['bundles'][pid]) for pid in sorted(evidence['bundles']))
-        if case.get('analysis_signature') == signature:
-            return
-        dialog.clients.clear()
-        for player_id in sorted(evidence['bundles']):
-            dialog.clients.addItem(evidence['bundles'][player_id])
-        dialog.show()
-        case['analysis_signature'] = signature
-        if len(evidence['bundles']) < 2:
-            dialog.status.setText('只收到 %d 名玩家记录（本局 %d 人）；证据不足，无法完成跨端因果对比。' %
-                                  (len(evidence['bundles']), case['participants']))
-        else:
-            dialog.start_analysis()
+        """Automatic RE transfer and analysis are disabled; keep records local."""
+        return
 
     def _on_room_server_failed(self, reason):
         """房间 TCP 端口绑定失败时撤销房间，避免继续广播假房间。"""

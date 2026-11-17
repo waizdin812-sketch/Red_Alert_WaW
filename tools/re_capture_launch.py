@@ -95,6 +95,7 @@ class CaptureLaunch:
                                   self.participants, self.capture,
                                   expected_create_time=self.game.create_time(),
                                   retain_hooks_on_stop=True,retained_hook_owner=hook_owner,
+                                  retention_seconds=300,
                                   on_ready=lambda: dict(kind='launcher-early-capture',
                                                         site='0x52ba60', **self.gate.release()))
             except Exception as exc:
@@ -128,6 +129,7 @@ class CaptureLaunch:
                     'match_id': self.match_id,
                     'client_id': self.client_id,
                     'status': manifest['status'],
+                    'capture': str(self.capture),
                     'directory_name': self.bundle.name,
                     'bytes': self.bundle.stat().st_size,
                     'bundle_sha256': sha256(self.bundle),
@@ -136,10 +138,10 @@ class CaptureLaunch:
                 }
                 try:
                     notified = self.on_bundle_ready(self.bundle, metadata)
-                    outcome['host_notified'] = bool(notified)
+                    outcome['local_notification_sent'] = bool(notified)
                 except BaseException as exc:
-                    outcome['host_notify_error'] = str(exc)
-                    logging.exception('[RE capture] bundle ready notification failed')
+                    outcome['local_notification_error'] = str(exc)
+                    logging.exception('[RE capture] local bundle notification failed')
         except BaseException as exc:
             outcome.update(status='failed', error=str(exc))
             logging.exception('[RE capture] failed match=%s client=%s', self.match_id, self.client_id)

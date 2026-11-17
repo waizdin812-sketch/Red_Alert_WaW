@@ -2,10 +2,13 @@
 from pathlib import Path
 import hashlib
 import json
+import shutil
 
 def candidates(root):
     root=Path(root)
-    return sorted(set(root.glob('SYNC*.TXT')) | {root/n for n in ('except.txt','syringe.log','DEBUG.txt')})
+    return sorted(p for p in root.iterdir() if p.is_file() and (
+        (p.name.upper().startswith('SYNC') and p.suffix.lower()=='.txt') or
+        p.name.lower() in ('except.txt','syringe.log','debug.txt')))
 
 def baseline(root):
     result={}
@@ -25,11 +28,12 @@ def append_final(root,capture,before):
         try:
             s=p.stat()
             if before.get(p.name)==(s.st_size,s.st_mtime_ns):continue
-            if s.st_size>32*1024*1024:
-                rows.append(dict(name=p.name,error='over 32 MiB artifact limit'));continue
-            raw=p.read_bytes();after=p.stat()
-            (dest/p.name).write_bytes(raw)
-            rows.append(dict(name=p.name,size=len(raw),sha256=hashlib.sha256(raw).hexdigest(),
+            shutil.copy2(p,dest/p.name)
+            after=p.stat()
+            digest=hashlib.sha256()
+            with (dest/p.name).open('rb') as source:
+                for chunk in iter(lambda:source.read(1024*1024),b''):digest.update(chunk)
+            rows.append(dict(name=p.name,size=(dest/p.name).stat().st_size,sha256=digest.hexdigest(),
                 stable_during_read=(s.st_size,s.st_mtime_ns)==(after.st_size,after.st_mtime_ns),
                 attribution='Changed since launch baseline; not independent proof of incident identity'))
         except FileNotFoundError:pass
