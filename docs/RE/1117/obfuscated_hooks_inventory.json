@@ -1,0 +1,99 @@
+{
+  "dll_sha256": "a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a",
+  "exe_sha256": "e438cd602f7ad03ea1bec4be9b9ae057766d14d168a6f69e869caed30b5dbf41",
+  "total_declarations": 164,
+  "obfuscated_names": 6,
+  "obfuscated_declarations": [
+    {
+      "name": "FJ39YJD754G7EH458DH",
+      "address": "0x67e6da",
+      "size": 6,
+      "export_rva": "0xbcb0"
+    },
+    {
+      "name": "DJJ83UN78EG23K69NR47DH",
+      "address": "0x64a0e4",
+      "size": 5,
+      "export_rva": "0xc3c0"
+    },
+    {
+      "name": "B8DM32NIB8J4ND8DNBNTIBIE",
+      "address": "0x64be75",
+      "size": 8,
+      "export_rva": "0xc390"
+    },
+    {
+      "name": "L48XN65KU0NYTS523HY8GJEDY63KH",
+      "address": "0x4fa35d",
+      "size": 0,
+      "export_rva": "0xc400"
+    },
+    {
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD",
+      "address": "0x4c6cf8",
+      "size": 6,
+      "export_rva": "0xc3d0"
+    },
+    {
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD",
+      "address": "0x4c6d55",
+      "size": 6,
+      "export_rva": "0xc3d0"
+    },
+    {
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD",
+      "address": "0x4c74d3",
+      "size": 6,
+      "export_rva": "0xc3d0"
+    },
+    {
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD",
+      "address": "0x4c7861",
+      "size": 6,
+      "export_rva": "0xc3d0"
+    },
+    {
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD",
+      "address": "0x4c76c4",
+      "size": 6,
+      "export_rva": "0xc3d0"
+    },
+    {
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD",
+      "address": "0x4c7194",
+      "size": 6,
+      "export_rva": "0xc3d0"
+    },
+    {
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD",
+      "address": "0x4c6eda",
+      "size": 6,
+      "export_rva": "0xc3d0"
+    },
+    {
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD",
+      "address": "0x4c6f1a",
+      "size": 6,
+      "export_rva": "0xc3d0"
+    },
+    {
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD",
+      "address": "0x4c6db2",
+      "size": 6,
+      "export_rva": "0xc3d0"
+    },
+    {
+      "name": "KD873HWYFB7DN36G67DUY4BGT32GD",
+      "address": "0x4c71d2",
+      "size": 5,
+      "export_rva": "0xc3d0"
+    },
+    {
+      "name": "B63N75N698FNE63JF87EN",
+      "address": "0x4c782b",
+      "size": 6,
+      "export_rva": "0xc310"
+    }
+  ],
+  "warning": "Forged house ID detected. Expected: %d, Actual: %d\n"
+}

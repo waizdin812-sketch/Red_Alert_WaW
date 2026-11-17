@@ -1,0 +1,406 @@
+DLL SHA256: a0c23ecf5d0f83d826153de7ed29d955b40b5a25a28fa52dcfa0580cc4404c9a
+Addresses use preferred image base 0x10000000; runtime ASLR may relocate.
+
+### WinMain_SpawnerInit
+
+CnCNet-Spawner-NP2.dll:     file format pei-i386
+
+
+Disassembly of section .text:
+
+1000ab70 <.text+0x9b70>:
+1000ab70:	83 ec 10             	sub    esp,0x10
+1000ab73:	80 3d 64 fb 05 10 00 	cmp    BYTE PTR ds:0x1005fb64,0x0
+1000ab7a:	0f 84 1b 01 00 00    	je     0x1000ac9b
+1000ab80:	e8 3b ea ff ff       	call   0x100095c0
+1000ab85:	68 b0 9d 00 10       	push   0x10009db0
+1000ab8a:	68 d3 cd 48 00       	push   0x48cdd3
+1000ab8f:	e8 5c 0b 00 00       	call   0x1000b6f0
+1000ab94:	68 b0 9d 00 10       	push   0x10009db0
+1000ab99:	68 aa cf 48 00       	push   0x48cfaa
+1000ab9e:	e8 4d 0b 00 00       	call   0x1000b6f0
+1000aba3:	68 b0 7c 00 10       	push   0x10007cb0
+1000aba8:	68 5e 74 68 00       	push   0x68745e
+1000abad:	e8 3e 0b 00 00       	call   0x1000b6f0
+1000abb2:	68 b0 7c 00 10       	push   0x10007cb0
+1000abb7:	68 ff ac 68 00       	push   0x68acff
+1000abbc:	e8 2f 0b 00 00       	call   0x1000b6f0
+1000abc1:	68 70 75 5d 00       	push   0x5d7570
+1000abc6:	68 a0 74 5d 00       	push   0x5d74a0
+1000abcb:	e8 80 0b 00 00       	call   0x1000b750
+1000abd0:	68 36 17 50 00       	push   0x501736
+1000abd5:	68 21 17 50 00       	push   0x501721
+1000abda:	e8 71 0b 00 00       	call   0x1000b750
+1000abdf:	68 10 b9 00 10       	push   0x1000b910
+1000abe4:	68 75 3d 7b 00       	push   0x7b3d75
+1000abe9:	e8 02 0b 00 00       	call   0x1000b6f0
+1000abee:	68 f0 b7 00 10       	push   0x1000b7f0
+1000abf3:	68 ec 3e 7b 00       	push   0x7b3eec
+1000abf8:	e8 f3 0a 00 00       	call   0x1000b6f0
+1000abfd:	68 6e cb 52 00       	push   0x52cb6e
+1000ac02:	68 50 cb 52 00       	push   0x52cb50
+1000ac07:	e8 44 0b 00 00       	call   0x1000b750
+1000ac0c:	68 f8 c5 52 00       	push   0x52c5f8
+1000ac11:	68 e0 c5 52 00       	push   0x52c5e0
+1000ac16:	e8 35 0b 00 00       	call   0x1000b750
+1000ac1b:	68 c5 33 55 00       	push   0x5533c5
+1000ac20:	68 21 33 55 00       	push   0x553321
+1000ac25:	e8 26 0b 00 00       	call   0x1000b750
+1000ac2a:	68 e8 d0 55 00       	push   0x55d0e8
+1000ac2f:	68 df d0 55 00       	push   0x55d0df
+1000ac34:	e8 17 0b 00 00       	call   0x1000b750
+1000ac39:	a1 6c fb 05 10       	mov    eax,ds:0x1005fb6c
+1000ac3e:	8d 0c 24             	lea    ecx,[esp]
+1000ac41:	c7 44 24 04 c7 43 68 	mov    DWORD PTR [esp+0x4],0x6843c7
+1000ac48:	00 
+1000ac49:	8b 80 74 04 00 00    	mov    eax,DWORD PTR [eax+0x474]
+1000ac4f:	89 04 24             	mov    DWORD PTR [esp],eax
+1000ac52:	8d 44 24 04          	lea    eax,[esp+0x4]
+1000ac56:	2b c1                	sub    eax,ecx
+1000ac58:	83 e0 fc             	and    eax,0xfffffffc
+1000ac5b:	89 44 24 08          	mov    DWORD PTR [esp+0x8],eax
+1000ac5f:	8b c1                	mov    eax,ecx
+1000ac61:	8d 4c 24 04          	lea    ecx,[esp+0x4]
+1000ac65:	89 44 24 0c          	mov    DWORD PTR [esp+0xc],eax
+1000ac69:	e8 52 09 00 00       	call   0x1000b5c0
+1000ac6e:	68 26 81 65 00       	push   0x658126
+1000ac73:	68 17 81 65 00       	push   0x658117
+1000ac78:	e8 d3 0a 00 00       	call   0x1000b750
+1000ac7d:	68 40 16 6d 00       	push   0x6d1640
+1000ac82:	68 39 16 6d 00       	push   0x6d1639
+1000ac87:	e8 c4 0a 00 00       	call   0x1000b750
+1000ac8c:	68 b2 a1 69 00       	push   0x69a1b2
+1000ac91:	68 d9 9a 69 00       	push   0x699ad9
+1000ac96:	e8 b5 0a 00 00       	call   0x1000b750
+1000ac9b:	33 c0                	xor    eax,eax
+1000ac9d:	83 c4 10             	add    esp,0x10
+1000aca0:	c3                   	ret
+
+### production_helpers
+
+CnCNet-Spawner-NP2.dll:     file format pei-i386
+
+
+Disassembly of section .text:
+
+1000c2b0 <.text+0xb2b0>:
+1000c2b0:	55                   	push   ebp
+1000c2b1:	8b ec                	mov    ebp,esp
+1000c2b3:	51                   	push   ecx
+1000c2b4:	89 4d fc             	mov    DWORD PTR [ebp-0x4],ecx
+1000c2b7:	59                   	pop    ecx
+1000c2b8:	8b e5                	mov    esp,ebp
+1000c2ba:	5d                   	pop    ebp
+1000c2bb:	b8 70 78 4f 00       	mov    eax,0x4f7870
+1000c2c0:	ff e0                	jmp    eax
+1000c2c2:	8b e5                	mov    esp,ebp
+1000c2c4:	5d                   	pop    ebp
+1000c2c5:	c2 0c 00             	ret    0xc
+1000c2c8:	cc                   	int3
+1000c2c9:	cc                   	int3
+1000c2ca:	cc                   	int3
+1000c2cb:	cc                   	int3
+1000c2cc:	cc                   	int3
+1000c2cd:	cc                   	int3
+1000c2ce:	cc                   	int3
+1000c2cf:	cc                   	int3
+1000c2d0:	55                   	push   ebp
+1000c2d1:	8b ec                	mov    ebp,esp
+1000c2d3:	83 ec 08             	sub    esp,0x8
+1000c2d6:	89 55 fc             	mov    DWORD PTR [ebp-0x4],edx
+1000c2d9:	89 4d f8             	mov    DWORD PTR [ebp-0x8],ecx
+1000c2dc:	59                   	pop    ecx
+1000c2dd:	8b e5                	mov    esp,ebp
+1000c2df:	5d                   	pop    ebp
+1000c2e0:	b8 d0 dc 48 00       	mov    eax,0x48dcd0
+1000c2e5:	ff e0                	jmp    eax
+1000c2e7:	8b e5                	mov    esp,ebp
+1000c2e9:	5d                   	pop    ebp
+1000c2ea:	c3                   	ret
+1000c2eb:	cc                   	int3
+1000c2ec:	cc                   	int3
+1000c2ed:	cc                   	int3
+1000c2ee:	cc                   	int3
+1000c2ef:	cc                   	int3
+1000c2f0:	55                   	push   ebp
+1000c2f1:	8b ec                	mov    ebp,esp
+1000c2f3:	51                   	push   ecx
+1000c2f4:	89 4d fc             	mov    DWORD PTR [ebp-0x4],ecx
+1000c2f7:	59                   	pop    ecx
+1000c2f8:	8b e5                	mov    esp,ebp
+1000c2fa:	5d                   	pop    ebp
+1000c2fb:	b8 b0 39 63 00       	mov    eax,0x6339b0
+1000c300:	ff e0                	jmp    eax
+1000c302:	8b e5                	mov    esp,ebp
+1000c304:	5d                   	pop    ebp
+1000c305:	c3                   	ret
+1000c306:	cc                   	int3
+1000c307:	cc                   	int3
+1000c308:	cc                   	int3
+1000c309:	cc                   	int3
+1000c30a:	cc                   	int3
+1000c30b:	cc                   	int3
+1000c30c:	cc                   	int3
+1000c30d:	cc                   	int3
+1000c30e:	cc                   	int3
+1000c30f:	cc                   	int3
+
+### production_guard
+
+CnCNet-Spawner-NP2.dll:     file format pei-i386
+
+
+Disassembly of section .text:
+
+1000c400 <.text+0xb400>:
+1000c400:	56                   	push   esi
+1000c401:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
+1000c405:	57                   	push   edi
+1000c406:	8b 46 14             	mov    eax,DWORD PTR [esi+0x14]
+1000c409:	8b 56 10             	mov    edx,DWORD PTR [esi+0x10]
+1000c40c:	8b 7e 20             	mov    edi,DWORD PTR [esi+0x20]
+1000c40f:	8b 48 28             	mov    ecx,DWORD PTR [eax+0x28]
+1000c412:	85 d2                	test   edx,edx
+1000c414:	79 1d                	jns    0x1000c433
+1000c416:	52                   	push   edx
+1000c417:	68 d0 7a 02 10       	push   0x10027ad0
+1000c41c:	e8 ff ef ff ff       	call   0x1000b420
+1000c421:	83 c4 08             	add    esp,0x8
+1000c424:	c7 46 24 02 00 00 00 	mov    DWORD PTR [esi+0x24],0x2
+1000c42b:	b8 a0 a4 4f 00       	mov    eax,0x4fa4a0
+1000c430:	5f                   	pop    edi
+1000c431:	5e                   	pop    esi
+1000c432:	c3                   	ret
+1000c433:	53                   	push   ebx
+1000c434:	e8 97 fe ff ff       	call   0x1000c2d0
+1000c439:	6a 00                	push   0x0
+1000c43b:	8b d8                	mov    ebx,eax
+1000c43d:	8b cf                	mov    ecx,edi
+1000c43f:	6a 00                	push   0x0
+1000c441:	53                   	push   ebx
+1000c442:	e8 69 fe ff ff       	call   0x1000c2b0
+1000c447:	83 f8 01             	cmp    eax,0x1
+1000c44a:	74 24                	je     0x1000c470
+1000c44c:	8d 43 24             	lea    eax,[ebx+0x24]
+1000c44f:	50                   	push   eax
+1000c450:	ff 77 30             	push   DWORD PTR [edi+0x30]
+1000c453:	68 e8 7a 02 10       	push   0x10027ae8
+1000c458:	e8 c3 ef ff ff       	call   0x1000b420
+1000c45d:	83 c4 0c             	add    esp,0xc
+1000c460:	c7 46 24 02 00 00 00 	mov    DWORD PTR [esi+0x24],0x2
+1000c467:	b8 a0 a4 4f 00       	mov    eax,0x4fa4a0
+1000c46c:	5b                   	pop    ebx
+1000c46d:	5f                   	pop    edi
+1000c46e:	5e                   	pop    esi
+1000c46f:	c3                   	ret
+1000c470:	5b                   	pop    ebx
+1000c471:	5f                   	pop    edi
+1000c472:	b8 6d a3 4f 00       	mov    eax,0x4fa36d
+1000c477:	5e                   	pop    esi
+1000c478:	c3                   	ret
+
+### recv_wrapper
+
+CnCNet-Spawner-NP2.dll:     file format pei-i386
+
+
+Disassembly of section .text:
+
+1000b7f0 <.text+0xa7f0>:
+1000b7f0:	81 ec 08 04 00 00    	sub    esp,0x408
+1000b7f6:	8d 04 24             	lea    eax,[esp]
+1000b7f9:	53                   	push   ebx
+1000b7fa:	56                   	push   esi
+1000b7fb:	57                   	push   edi
+1000b7fc:	ff b4 24 2c 04 00 00 	push   DWORD PTR [esp+0x42c]
+1000b803:	8b bc 24 2c 04 00 00 	mov    edi,DWORD PTR [esp+0x42c]
+1000b80a:	57                   	push   edi
+1000b80b:	ff b4 24 2c 04 00 00 	push   DWORD PTR [esp+0x42c]
+1000b812:	68 08 04 00 00       	push   0x408
+1000b817:	50                   	push   eax
+1000b818:	ff b4 24 2c 04 00 00 	push   DWORD PTR [esp+0x42c]
+1000b81f:	e8 0b 22 00 00       	call   0x1000da2f
+1000b824:	8b d8                	mov    ebx,eax
+1000b826:	83 fb 08             	cmp    ebx,0x8
+1000b829:	0f 8e ca 00 00 00    	jle    0x1000b8f9
+1000b82f:	66 83 3d 10 1d 06 10 	cmp    WORD PTR ds:0x10061d10,0x0
+1000b836:	00 
+1000b837:	74 24                	je     0x1000b85d
+1000b839:	66 8b 4c 24 0e       	mov    cx,WORD PTR [esp+0xe]
+1000b83e:	66 3b 0d 08 1d 06 10 	cmp    cx,WORD PTR ds:0x10061d08
+1000b845:	0f 85 ae 00 00 00    	jne    0x1000b8f9
+1000b84b:	66 8b 44 24 0c       	mov    ax,WORD PTR [esp+0xc]
+1000b850:	66 89 47 02          	mov    WORD PTR [edi+0x2],ax
+1000b854:	c7 47 04 00 00 00 00 	mov    DWORD PTR [edi+0x4],0x0
+1000b85b:	eb 10                	jmp    0x1000b86d
+1000b85d:	8b 44 24 0c          	mov    eax,DWORD PTR [esp+0xc]
+1000b861:	3b 05 1c e1 06 10    	cmp    eax,DWORD PTR ds:0x1006e11c
+1000b867:	0f 85 8c 00 00 00    	jne    0x1000b8f9
+1000b86d:	ff 35 20 e1 06 10    	push   DWORD PTR ds:0x1006e120
+1000b873:	8b b4 24 20 04 00 00 	mov    esi,DWORD PTR [esp+0x420]
+1000b87a:	8d 44 24 18          	lea    eax,[esp+0x18]
+1000b87e:	83 c3 f8             	add    ebx,0xfffffff8
+1000b881:	53                   	push   ebx
+1000b882:	50                   	push   eax
+1000b883:	56                   	push   esi
+1000b884:	e8 b7 01 00 00       	call   0x1000ba40
+1000b889:	6a 00                	push   0x0
+1000b88b:	53                   	push   ebx
+1000b88c:	56                   	push   esi
+1000b88d:	e8 1e ff ff ff       	call   0x1000b7b0
+1000b892:	39 44 24 10          	cmp    DWORD PTR [esp+0x10],eax
+1000b896:	75 61                	jne    0x1000b8f9
+1000b898:	83 fb ff             	cmp    ebx,0xffffffff
+1000b89b:	74 5c                	je     0x1000b8f9
+1000b89d:	8b 77 04             	mov    esi,DWORD PTR [edi+0x4]
+1000b8a0:	32 c0                	xor    al,al
+1000b8a2:	8a 25 1c 22 03 10    	mov    ah,BYTE PTR ds:0x1003221c
+1000b8a8:	eb 06                	jmp    0x1000b8b0
+1000b8aa:	8d 9b 00 00 00 00    	lea    ebx,[ebx+0x0]
+1000b8b0:	0f be c8             	movsx  ecx,al
+1000b8b3:	8b 14 cd c8 1c 06 10 	mov    edx,DWORD PTR [ecx*8+0x10061cc8]
+1000b8ba:	3b 34 cd cc 1c 06 10 	cmp    esi,DWORD PTR [ecx*8+0x10061ccc]
+1000b8c1:	75 0a                	jne    0x1000b8cd
+1000b8c3:	84 e4                	test   ah,ah
+1000b8c5:	75 1a                	jne    0x1000b8e1
+1000b8c7:	66 39 57 02          	cmp    WORD PTR [edi+0x2],dx
+1000b8cb:	74 14                	je     0x1000b8e1
+1000b8cd:	fe c0                	inc    al
+1000b8cf:	3c 08                	cmp    al,0x8
+1000b8d1:	7c dd                	jl     0x1000b8b0
+1000b8d3:	5f                   	pop    edi
+1000b8d4:	5e                   	pop    esi
+1000b8d5:	8b c3                	mov    eax,ebx
+1000b8d7:	5b                   	pop    ebx
+1000b8d8:	81 c4 08 04 00 00    	add    esp,0x408
+1000b8de:	c2 18 00             	ret    0x18
+1000b8e1:	41                   	inc    ecx
+1000b8e2:	33 c0                	xor    eax,eax
+1000b8e4:	66 89 47 02          	mov    WORD PTR [edi+0x2],ax
+1000b8e8:	8b c3                	mov    eax,ebx
+1000b8ea:	89 4f 04             	mov    DWORD PTR [edi+0x4],ecx
+1000b8ed:	5f                   	pop    edi
+1000b8ee:	5e                   	pop    esi
+1000b8ef:	5b                   	pop    ebx
+1000b8f0:	81 c4 08 04 00 00    	add    esp,0x408
+1000b8f6:	c2 18 00             	ret    0x18
+1000b8f9:	5f                   	pop    edi
+1000b8fa:	5e                   	pop    esi
+1000b8fb:	83 c8 ff             	or     eax,0xffffffff
+1000b8fe:	5b                   	pop    ebx
+1000b8ff:	81 c4 08 04 00 00    	add    esp,0x408
+1000b905:	c2 18 00             	ret    0x18
+
+### send_wrapper
+
+CnCNet-Spawner-NP2.dll:     file format pei-i386
+
+
+Disassembly of section .text:
+
+1000b910 <.text+0xa910>:
+1000b910:	8b 44 24 14          	mov    eax,DWORD PTR [esp+0x14]
+1000b914:	81 ec 18 04 00 00    	sub    esp,0x418
+1000b91a:	8b 48 04             	mov    ecx,DWORD PTR [eax+0x4]
+1000b91d:	49                   	dec    ecx
+1000b91e:	83 f9 07             	cmp    ecx,0x7
+1000b921:	0f 87 e5 00 00 00    	ja     0x1000ba0c
+1000b927:	8b 04 cd c8 1c 06 10 	mov    eax,DWORD PTR [ecx*8+0x10061cc8]
+1000b92e:	ba 02 00 00 00       	mov    edx,0x2
+1000b933:	8b 0c cd cc 1c 06 10 	mov    ecx,DWORD PTR [ecx*8+0x10061ccc]
+1000b93a:	55                   	push   ebp
+1000b93b:	8b ac 24 28 04 00 00 	mov    ebp,DWORD PTR [esp+0x428]
+1000b942:	56                   	push   esi
+1000b943:	ff 35 20 e1 06 10    	push   DWORD PTR ds:0x1006e120
+1000b949:	8b b4 24 2c 04 00 00 	mov    esi,DWORD PTR [esp+0x42c]
+1000b950:	55                   	push   ebp
+1000b951:	66 89 44 24 12       	mov    WORD PTR [esp+0x12],ax
+1000b956:	8d 44 24 28          	lea    eax,[esp+0x28]
+1000b95a:	56                   	push   esi
+1000b95b:	50                   	push   eax
+1000b95c:	66 89 54 24 18       	mov    WORD PTR [esp+0x18],dx
+1000b961:	89 4c 24 1c          	mov    DWORD PTR [esp+0x1c],ecx
+1000b965:	e8 d6 00 00 00       	call   0x1000ba40
+1000b96a:	83 c8 ff             	or     eax,0xffffffff
+1000b96d:	85 ed                	test   ebp,ebp
+1000b96f:	7e 27                	jle    0x1000b998
+1000b971:	53                   	push   ebx
+1000b972:	8b 1d 20 22 03 10    	mov    ebx,DWORD PTR ds:0x10032220
+1000b978:	57                   	push   edi
+1000b979:	8b fd                	mov    edi,ebp
+1000b97b:	eb 03                	jmp    0x1000b980
+1000b97d:	8d 49 00             	lea    ecx,[ecx+0x0]
+1000b980:	0f b6 0e             	movzx  ecx,BYTE PTR [esi]
+1000b983:	8d 76 01             	lea    esi,[esi+0x1]
+1000b986:	0f b6 d0             	movzx  edx,al
+1000b989:	33 d1                	xor    edx,ecx
+1000b98b:	c1 e8 08             	shr    eax,0x8
+1000b98e:	33 04 93             	xor    eax,DWORD PTR [ebx+edx*4]
+1000b991:	83 ef 01             	sub    edi,0x1
+1000b994:	75 ea                	jne    0x1000b980
+1000b996:	5f                   	pop    edi
+1000b997:	5b                   	pop    ebx
+1000b998:	66 8b 0d 10 1d 06 10 	mov    cx,WORD PTR ds:0x10061d10
+1000b99f:	f7 d0                	not    eax
+1000b9a1:	89 44 24 1c          	mov    DWORD PTR [esp+0x1c],eax
+1000b9a5:	66 85 c9             	test   cx,cx
+1000b9a8:	74 26                	je     0x1000b9d0
+1000b9aa:	0f b7 05 08 1d 06 10 	movzx  eax,WORD PTR ds:0x10061d08
+1000b9b1:	66 89 44 24 18       	mov    WORD PTR [esp+0x18],ax
+1000b9b6:	0f b7 44 24 0a       	movzx  eax,WORD PTR [esp+0xa]
+1000b9bb:	66 89 44 24 1a       	mov    WORD PTR [esp+0x1a],ax
+1000b9c0:	a1 0c 1d 06 10       	mov    eax,ds:0x10061d0c
+1000b9c5:	66 89 4c 24 0a       	mov    WORD PTR [esp+0xa],cx
+1000b9ca:	89 44 24 0c          	mov    DWORD PTR [esp+0xc],eax
+1000b9ce:	eb 09                	jmp    0x1000b9d9
+1000b9d0:	a1 1c e1 06 10       	mov    eax,ds:0x1006e11c
+1000b9d5:	89 44 24 18          	mov    DWORD PTR [esp+0x18],eax
+1000b9d9:	ff b4 24 38 04 00 00 	push   DWORD PTR [esp+0x438]
+1000b9e0:	8d 44 24 0c          	lea    eax,[esp+0xc]
+1000b9e4:	50                   	push   eax
+1000b9e5:	ff b4 24 38 04 00 00 	push   DWORD PTR [esp+0x438]
+1000b9ec:	8d 45 08             	lea    eax,[ebp+0x8]
+1000b9ef:	50                   	push   eax
+1000b9f0:	8d 44 24 28          	lea    eax,[esp+0x28]
+1000b9f4:	50                   	push   eax
+1000b9f5:	ff b4 24 38 04 00 00 	push   DWORD PTR [esp+0x438]
+1000b9fc:	e8 34 20 00 00       	call   0x1000da35
+1000ba01:	5e                   	pop    esi
+1000ba02:	5d                   	pop    ebp
+1000ba03:	81 c4 18 04 00 00    	add    esp,0x418
+1000ba09:	c2 18 00             	ret    0x18
+1000ba0c:	83 c8 ff             	or     eax,0xffffffff
+1000ba0f:	81 c4 18 04 00 00    	add    esp,0x418
+1000ba15:	c2 18 00             	ret    0x18
+
+### payload_xor
+
+CnCNet-Spawner-NP2.dll:     file format pei-i386
+
+
+Disassembly of section .text:
+
+1000ba40 <.text+0xaa40>:
+1000ba40:	57                   	push   edi
+1000ba41:	8b 7c 24 10          	mov    edi,DWORD PTR [esp+0x10]
+1000ba45:	33 c0                	xor    eax,eax
+1000ba47:	85 ff                	test   edi,edi
+1000ba49:	74 24                	je     0x1000ba6f
+1000ba4b:	53                   	push   ebx
+1000ba4c:	8b 5c 24 0c          	mov    ebx,DWORD PTR [esp+0xc]
+1000ba50:	56                   	push   esi
+1000ba51:	8b 74 24 14          	mov    esi,DWORD PTR [esp+0x14]
+1000ba55:	2b f3                	sub    esi,ebx
+1000ba57:	8b c8                	mov    ecx,eax
+1000ba59:	8d 14 18             	lea    edx,[eax+ebx*1]
+1000ba5c:	83 e1 03             	and    ecx,0x3
+1000ba5f:	40                   	inc    eax
+1000ba60:	8a 4c 0c 1c          	mov    cl,BYTE PTR [esp+ecx*1+0x1c]
+1000ba64:	32 0c 16             	xor    cl,BYTE PTR [esi+edx*1]
+1000ba67:	88 0a                	mov    BYTE PTR [edx],cl
+1000ba69:	3b c7                	cmp    eax,edi
+1000ba6b:	72 ea                	jb     0x1000ba57
+1000ba6d:	5e                   	pop    esi
+1000ba6e:	5b                   	pop    ebx
+1000ba6f:	5f                   	pop    edi
+1000ba70:	c2 10 00             	ret    0x10

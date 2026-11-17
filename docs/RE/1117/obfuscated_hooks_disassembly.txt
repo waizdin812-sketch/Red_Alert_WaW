@@ -1,0 +1,1611 @@
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/CnCNet-Spawner-NP2.dll:     file format pei-i386
+
+
+Disassembly of section .text:
+
+1000ba20 <.text+0xaa20>:
+1000ba20:	33 e4                	xor    esp,esp
+1000ba22:	0b 25 24 22 03 10    	or     esp,DWORD PTR ds:0x10032224
+1000ba28:	0b e2                	or     esp,edx
+1000ba2a:	0b e1                	or     esp,ecx
+1000ba2c:	0b 25 28 22 03 10    	or     esp,DWORD PTR ds:0x10032228
+1000ba32:	33 ff                	xor    edi,edi
+1000ba34:	0b ec                	or     ebp,esp
+1000ba36:	03 cd                	add    ecx,ebp
+1000ba38:	0b c5                	or     eax,ebp
+1000ba3a:	8b ef                	mov    ebp,edi
+1000ba3c:	ff e5                	jmp    ebp
+1000ba3e:	cc                   	int3
+1000ba3f:	cc                   	int3
+1000ba40:	57                   	push   edi
+1000ba41:	8b 7c 24 10          	mov    edi,DWORD PTR [esp+0x10]
+1000ba45:	33 c0                	xor    eax,eax
+1000ba47:	85 ff                	test   edi,edi
+1000ba49:	74 24                	je     0x1000ba6f
+1000ba4b:	53                   	push   ebx
+1000ba4c:	8b 5c 24 0c          	mov    ebx,DWORD PTR [esp+0xc]
+1000ba50:	56                   	push   esi
+1000ba51:	8b 74 24 14          	mov    esi,DWORD PTR [esp+0x14]
+1000ba55:	2b f3                	sub    esi,ebx
+1000ba57:	8b c8                	mov    ecx,eax
+1000ba59:	8d 14 18             	lea    edx,[eax+ebx*1]
+1000ba5c:	83 e1 03             	and    ecx,0x3
+1000ba5f:	40                   	inc    eax
+1000ba60:	8a 4c 0c 1c          	mov    cl,BYTE PTR [esp+ecx*1+0x1c]
+1000ba64:	32 0c 16             	xor    cl,BYTE PTR [esi+edx*1]
+1000ba67:	88 0a                	mov    BYTE PTR [edx],cl
+1000ba69:	3b c7                	cmp    eax,edi
+1000ba6b:	72 ea                	jb     0x1000ba57
+1000ba6d:	5e                   	pop    esi
+1000ba6e:	5b                   	pop    ebx
+1000ba6f:	5f                   	pop    edi
+1000ba70:	c2 10 00             	ret    0x10
+1000ba73:	cc                   	int3
+1000ba74:	cc                   	int3
+1000ba75:	cc                   	int3
+1000ba76:	cc                   	int3
+1000ba77:	cc                   	int3
+1000ba78:	cc                   	int3
+1000ba79:	cc                   	int3
+1000ba7a:	cc                   	int3
+1000ba7b:	cc                   	int3
+1000ba7c:	cc                   	int3
+1000ba7d:	cc                   	int3
+1000ba7e:	cc                   	int3
+1000ba7f:	cc                   	int3
+1000ba80:	55                   	push   ebp
+1000ba81:	8b ec                	mov    ebp,esp
+1000ba83:	83 ec 08             	sub    esp,0x8
+1000ba86:	89 55 fc             	mov    DWORD PTR [ebp-0x4],edx
+1000ba89:	89 4d f8             	mov    DWORD PTR [ebp-0x8],ecx
+1000ba8c:	8b e5                	mov    esp,ebp
+1000ba8e:	5d                   	pop    ebp
+1000ba8f:	b8 10 1f 43 00       	mov    eax,0x431f10
+1000ba94:	ff e0                	jmp    eax
+1000ba96:	8b e5                	mov    esp,ebp
+1000ba98:	5d                   	pop    ebp
+1000ba99:	c2 04 00             	ret    0x4
+1000ba9c:	cc                   	int3
+1000ba9d:	cc                   	int3
+1000ba9e:	cc                   	int3
+1000ba9f:	cc                   	int3
+1000baa0:	56                   	push   esi
+1000baa1:	57                   	push   edi
+1000baa2:	8b f9                	mov    edi,ecx
+1000baa4:	8b 77 18             	mov    esi,DWORD PTR [edi+0x18]
+1000baa7:	85 f6                	test   esi,esi
+1000baa9:	74 51                	je     0x1000bafc
+1000baab:	80 3e 00             	cmp    BYTE PTR [esi],0x0
+1000baae:	74 4c                	je     0x1000bafc
+1000bab0:	68 60 62 82 00       	push   0x826260
+1000bab5:	56                   	push   esi
+1000bab6:	e8 35 47 00 00       	call   0x100101f0
+1000babb:	83 c4 08             	add    esp,0x8
+1000babe:	85 c0                	test   eax,eax
+1000bac0:	74 3a                	je     0x1000bafc
+1000bac2:	68 54 62 82 00       	push   0x826254
+1000bac7:	56                   	push   esi
+1000bac8:	e8 23 47 00 00       	call   0x100101f0
+1000bacd:	83 c4 08             	add    esp,0x8
+1000bad0:	85 c0                	test   eax,eax
+1000bad2:	74 28                	je     0x1000bafc
+1000bad4:	68 1c 62 82 00       	push   0x82621c
+1000bad9:	56                   	push   esi
+1000bada:	e8 11 47 00 00       	call   0x100101f0
+1000badf:	83 c4 08             	add    esp,0x8
+1000bae2:	85 c0                	test   eax,eax
+1000bae4:	74 16                	je     0x1000bafc
+1000bae6:	6a 00                	push   0x0
+1000bae8:	33 d2                	xor    edx,edx
+1000baea:	8b cf                	mov    ecx,edi
+1000baec:	e8 8f ff ff ff       	call   0x1000ba80
+1000baf1:	84 c0                	test   al,al
+1000baf3:	74 07                	je     0x1000bafc
+1000baf5:	5f                   	pop    edi
+1000baf6:	b0 01                	mov    al,0x1
+1000baf8:	5e                   	pop    esi
+1000baf9:	c2 04 00             	ret    0x4
+1000bafc:	5f                   	pop    edi
+1000bafd:	32 c0                	xor    al,al
+1000baff:	5e                   	pop    esi
+1000bb00:	c2 04 00             	ret    0x4
+1000bb03:	cc                   	int3
+1000bb04:	cc                   	int3
+1000bb05:	cc                   	int3
+1000bb06:	cc                   	int3
+1000bb07:	cc                   	int3
+1000bb08:	cc                   	int3
+1000bb09:	cc                   	int3
+1000bb0a:	cc                   	int3
+1000bb0b:	cc                   	int3
+1000bb0c:	cc                   	int3
+1000bb0d:	cc                   	int3
+1000bb0e:	cc                   	int3
+1000bb0f:	cc                   	int3
+1000bb10:	e8 3b 01 00 00       	call   0x1000bc50
+1000bb15:	a1 8c 21 03 10       	mov    eax,ds:0x1003218c
+1000bb1a:	8b 40 10             	mov    eax,DWORD PTR [eax+0x10]
+1000bb1d:	c3                   	ret
+1000bb1e:	cc                   	int3
+1000bb1f:	cc                   	int3
+1000bb20:	a1 28 20 03 10       	mov    eax,ds:0x10032028
+1000bb25:	53                   	push   ebx
+1000bb26:	56                   	push   esi
+1000bb27:	57                   	push   edi
+1000bb28:	8b 00                	mov    eax,DWORD PTR [eax]
+1000bb2a:	83 f8 03             	cmp    eax,0x3
+1000bb2d:	74 09                	je     0x1000bb38
+1000bb2f:	83 f8 04             	cmp    eax,0x4
+1000bb32:	0f 85 0b 01 00 00    	jne    0x1000bc43
+1000bb38:	8b 15 90 21 03 10    	mov    edx,DWORD PTR ds:0x10032190
+1000bb3e:	b8 00 10 00 00       	mov    eax,0x1000
+1000bb43:	8b 5a 10             	mov    ebx,DWORD PTR [edx+0x10]
+1000bb46:	3b d8                	cmp    ebx,eax
+1000bb48:	0f 4f d8             	cmovg  ebx,eax
+1000bb4b:	33 ff                	xor    edi,edi
+1000bb4d:	85 db                	test   ebx,ebx
+1000bb4f:	7e 5c                	jle    0x1000bbad
+1000bb51:	be 28 1d 06 10       	mov    esi,0x10061d28
+1000bb56:	8b 42 04             	mov    eax,DWORD PTR [edx+0x4]
+1000bb59:	8b 0c b8             	mov    ecx,DWORD PTR [eax+edi*4]
+1000bb5c:	8b 46 f8             	mov    eax,DWORD PTR [esi-0x8]
+1000bb5f:	3b 81 b4 0e 00 00    	cmp    eax,DWORD PTR [ecx+0xeb4]
+1000bb65:	75 15                	jne    0x1000bb7c
+1000bb67:	8b 46 fc             	mov    eax,DWORD PTR [esi-0x4]
+1000bb6a:	3b 81 0c 17 00 00    	cmp    eax,DWORD PTR [ecx+0x170c]
+1000bb70:	75 0a                	jne    0x1000bb7c
+1000bb72:	8a 06                	mov    al,BYTE PTR [esi]
+1000bb74:	3a 81 7a 15 00 00    	cmp    al,BYTE PTR [ecx+0x157a]
+1000bb7a:	74 29                	je     0x1000bba5
+1000bb7c:	ba 20 00 00 00       	mov    edx,0x20
+1000bb81:	c7 05 24 22 03 10 00 	mov    DWORD PTR ds:0x10032224,0xa00000
+1000bb88:	00 a0 00 
+1000bb8b:	b9 00 00 08 00       	mov    ecx,0x80000
+1000bb90:	c7 05 28 22 03 10 00 	mov    DWORD PTR ds:0x10032228,0x200
+1000bb97:	02 00 00 
+1000bb9a:	e8 81 fe ff ff       	call   0x1000ba20
+1000bb9f:	8b 15 90 21 03 10    	mov    edx,DWORD PTR ds:0x10032190
+1000bba5:	47                   	inc    edi
+1000bba6:	83 c6 0c             	add    esi,0xc
+1000bba9:	3b fb                	cmp    edi,ebx
+1000bbab:	7c a9                	jl     0x1000bb56
+1000bbad:	80 3d 2d dd 06 10 00 	cmp    BYTE PTR ds:0x1006dd2d,0x0
+1000bbb4:	8b 0d 58 20 03 10    	mov    ecx,DWORD PTR ds:0x10032058
+1000bbba:	75 10                	jne    0x1000bbcc
+1000bbbc:	c6 05 2d dd 06 10 01 	mov    BYTE PTR ds:0x1006dd2d,0x1
+1000bbc3:	8b 01                	mov    eax,DWORD PTR [ecx]
+1000bbc5:	a3 30 dd 06 10       	mov    ds:0x1006dd30,eax
+1000bbca:	eb 32                	jmp    0x1000bbfe
+1000bbcc:	a1 30 dd 06 10       	mov    eax,ds:0x1006dd30
+1000bbd1:	3b 01                	cmp    eax,DWORD PTR [ecx]
+1000bbd3:	74 29                	je     0x1000bbfe
+1000bbd5:	ba 00 00 0a 00       	mov    edx,0xa0000
+1000bbda:	c7 05 24 22 03 10 a0 	mov    DWORD PTR ds:0x10032224,0xa0
+1000bbe1:	00 00 00 
+1000bbe4:	b9 00 00 80 00       	mov    ecx,0x800000
+1000bbe9:	c7 05 28 22 03 10 00 	mov    DWORD PTR ds:0x10032228,0xd00
+1000bbf0:	0d 00 00 
+1000bbf3:	e8 28 fe ff ff       	call   0x1000ba20
+1000bbf8:	8b 0d 58 20 03 10    	mov    ecx,DWORD PTR ds:0x10032058
+1000bbfe:	a1 2c 22 03 10       	mov    eax,ds:0x1003222c
+1000bc03:	83 38 64             	cmp    DWORD PTR [eax],0x64
+1000bc06:	7e 3b                	jle    0x1000bc43
+1000bc08:	8b 09                	mov    ecx,DWORD PTR [ecx]
+1000bc0a:	85 c9                	test   ecx,ecx
+1000bc0c:	74 35                	je     0x1000bc43
+1000bc0e:	a1 74 20 03 10       	mov    eax,ds:0x10032074
+1000bc13:	3b 08                	cmp    ecx,DWORD PTR [eax]
+1000bc15:	75 2c                	jne    0x1000bc43
+1000bc17:	80 b9 f5 01 00 00 00 	cmp    BYTE PTR [ecx+0x1f5],0x0
+1000bc1e:	75 23                	jne    0x1000bc43
+1000bc20:	ba 10 00 00 00       	mov    edx,0x10
+1000bc25:	c7 05 24 22 03 10 00 	mov    DWORD PTR ds:0x10032224,0x840000
+1000bc2c:	00 84 00 
+1000bc2f:	b9 2d 11 00 00       	mov    ecx,0x112d
+1000bc34:	c7 05 28 22 03 10 10 	mov    DWORD PTR ds:0x10032228,0x2010
+1000bc3b:	20 00 00 
+1000bc3e:	e8 dd fd ff ff       	call   0x1000ba20
+1000bc43:	b8 60 e1 55 00       	mov    eax,0x55e160
+1000bc48:	ff d0                	call   eax
+1000bc4a:	5f                   	pop    edi
+1000bc4b:	5e                   	pop    esi
+1000bc4c:	5b                   	pop    ebx
+1000bc4d:	c3                   	ret
+1000bc4e:	cc                   	int3
+1000bc4f:	cc                   	int3
+1000bc50:	a1 28 20 03 10       	mov    eax,ds:0x10032028
+1000bc55:	8b 00                	mov    eax,DWORD PTR [eax]
+1000bc57:	83 f8 03             	cmp    eax,0x3
+1000bc5a:	74 05                	je     0x1000bc61
+1000bc5c:	83 f8 04             	cmp    eax,0x4
+1000bc5f:	75 4d                	jne    0x1000bcae
+1000bc61:	53                   	push   ebx
+1000bc62:	8b 1d 90 21 03 10    	mov    ebx,DWORD PTR ds:0x10032190
+1000bc68:	b8 00 10 00 00       	mov    eax,0x1000
+1000bc6d:	56                   	push   esi
+1000bc6e:	57                   	push   edi
+1000bc6f:	8b 7b 10             	mov    edi,DWORD PTR [ebx+0x10]
+1000bc72:	3b f8                	cmp    edi,eax
+1000bc74:	0f 4f f8             	cmovg  edi,eax
+1000bc77:	33 f6                	xor    esi,esi
+1000bc79:	85 ff                	test   edi,edi
+1000bc7b:	7e 2e                	jle    0x1000bcab
+1000bc7d:	ba 28 1d 06 10       	mov    edx,0x10061d28
+1000bc82:	8b 43 04             	mov    eax,DWORD PTR [ebx+0x4]
+1000bc85:	8d 52 0c             	lea    edx,[edx+0xc]
+1000bc88:	8b 0c b0             	mov    ecx,DWORD PTR [eax+esi*4]
+1000bc8b:	46                   	inc    esi
+1000bc8c:	8b 81 b4 0e 00 00    	mov    eax,DWORD PTR [ecx+0xeb4]
+1000bc92:	89 42 ec             	mov    DWORD PTR [edx-0x14],eax
+1000bc95:	8b 81 0c 17 00 00    	mov    eax,DWORD PTR [ecx+0x170c]
+1000bc9b:	89 42 f0             	mov    DWORD PTR [edx-0x10],eax
+1000bc9e:	8a 81 7a 15 00 00    	mov    al,BYTE PTR [ecx+0x157a]
+1000bca4:	88 42 f4             	mov    BYTE PTR [edx-0xc],al
+1000bca7:	3b f7                	cmp    esi,edi
+1000bca9:	7c d7                	jl     0x1000bc82
+1000bcab:	5f                   	pop    edi
+1000bcac:	5e                   	pop    esi
+1000bcad:	5b                   	pop    ebx
+1000bcae:	c3                   	ret
+1000bcaf:	cc                   	int3
+1000bcb0:	e8 9b ff ff ff       	call   0x1000bc50
+1000bcb5:	33 c0                	xor    eax,eax
+1000bcb7:	c3                   	ret
+1000bcb8:	cc                   	int3
+1000bcb9:	cc                   	int3
+1000bcba:	cc                   	int3
+1000bcbb:	cc                   	int3
+1000bcbc:	cc                   	int3
+1000bcbd:	cc                   	int3
+1000bcbe:	cc                   	int3
+1000bcbf:	cc                   	int3
+1000bcc0:	a1 34 dd 06 10       	mov    eax,ds:0x1006dd34
+1000bcc5:	b9 eb 39 65 00       	mov    ecx,0x6539eb
+1000bcca:	ff e1                	jmp    ecx
+1000bccc:	cc                   	int3
+1000bccd:	cc                   	int3
+1000bcce:	cc                   	int3
+1000bccf:	cc                   	int3
+1000bcd0:	a1 34 dd 06 10       	mov    eax,ds:0x1006dd34
+1000bcd5:	bb 86 02 66 00       	mov    ebx,0x660286
+1000bcda:	ff e3                	jmp    ebx
+1000bcdc:	cc                   	int3
+1000bcdd:	cc                   	int3
+1000bcde:	cc                   	int3
+1000bcdf:	cc                   	int3
+1000bce0:	8b 0d 34 dd 06 10    	mov    ecx,DWORD PTR ds:0x1006dd34
+1000bce6:	b8 00 06 66 00       	mov    eax,0x660600
+1000bceb:	ff e0                	jmp    eax
+1000bced:	cc                   	int3
+1000bcee:	cc                   	int3
+1000bcef:	cc                   	int3
+1000bcf0:	89 1d 34 dd 06 10    	mov    DWORD PTR ds:0x1006dd34,ebx
+1000bcf6:	b9 c8 2a 65 00       	mov    ecx,0x652ac8
+1000bcfb:	ff e1                	jmp    ecx
+1000bcfd:	cc                   	int3
+1000bcfe:	cc                   	int3
+1000bcff:	cc                   	int3
+1000bd00:	a3 34 dd 06 10       	mov    ds:0x1006dd34,eax
+1000bd05:	ba 06 2e 65 00       	mov    edx,0x652e06
+1000bd0a:	ff e2                	jmp    edx
+1000bd0c:	cc                   	int3
+1000bd0d:	cc                   	int3
+1000bd0e:	cc                   	int3
+1000bd0f:	cc                   	int3
+1000bd10:	a1 34 dd 06 10       	mov    eax,ds:0x1006dd34
+1000bd15:	b9 8b 33 65 00       	mov    ecx,0x65338b
+1000bd1a:	ff e1                	jmp    ecx
+1000bd1c:	cc                   	int3
+1000bd1d:	cc                   	int3
+1000bd1e:	cc                   	int3
+1000bd1f:	cc                   	int3
+1000bd20:	a1 34 dd 06 10       	mov    eax,ds:0x1006dd34
+1000bd25:	b9 72 39 65 00       	mov    ecx,0x653972
+1000bd2a:	ff e1                	jmp    ecx
+1000bd2c:	cc                   	int3
+1000bd2d:	cc                   	int3
+1000bd2e:	cc                   	int3
+1000bd2f:	cc                   	int3
+1000bd30:	83 3d 34 dd 06 10 04 	cmp    DWORD PTR ds:0x1006dd34,0x4
+1000bd37:	b9 9e 39 65 00       	mov    ecx,0x65399e
+1000bd3c:	ff e1                	jmp    ecx
+1000bd3e:	cc                   	int3
+1000bd3f:	cc                   	int3
+1000bd40:	83 3d 34 dd 06 10 03 	cmp    DWORD PTR ds:0x1006dd34,0x3
+1000bd47:	b8 18 5c 65 00       	mov    eax,0x655c18
+1000bd4c:	ff e0                	jmp    eax
+1000bd4e:	cc                   	int3
+1000bd4f:	cc                   	int3
+1000bd50:	6a 04                	push   0x4
+1000bd52:	8d 05 34 dd 06 10    	lea    eax,ds:0x1006dd34
+1000bd58:	50                   	push   eax
+1000bd59:	b8 64 6a 65 00       	mov    eax,0x656a64
+1000bd5e:	ff e0                	jmp    eax
+1000bd60:	8d 0d 34 dd 06 10    	lea    ecx,ds:0x1006dd34
+1000bd66:	ba 7d 6b 65 00       	mov    edx,0x656b7d
+1000bd6b:	ff e2                	jmp    edx
+1000bd6d:	cc                   	int3
+1000bd6e:	cc                   	int3
+1000bd6f:	cc                   	int3
+1000bd70:	a1 34 dd 06 10       	mov    eax,ds:0x1006dd34
+1000bd75:	ba e4 6c 65 00       	mov    edx,0x656ce4
+1000bd7a:	ff e2                	jmp    edx
+1000bd7c:	cc                   	int3
+1000bd7d:	cc                   	int3
+1000bd7e:	cc                   	int3
+1000bd7f:	cc                   	int3
+1000bd80:	89 3d 34 dd 06 10    	mov    DWORD PTR ds:0x1006dd34,edi
+1000bd86:	bf 4b 6d 65 00       	mov    edi,0x656d4b
+1000bd8b:	ff e7                	jmp    edi
+1000bd8d:	cc                   	int3
+1000bd8e:	cc                   	int3
+1000bd8f:	cc                   	int3
+1000bd90:	89 3d 34 dd 06 10    	mov    DWORD PTR ds:0x1006dd34,edi
+1000bd96:	bf 6f 6d 65 00       	mov    edi,0x656d6f
+1000bd9b:	ff e7                	jmp    edi
+1000bd9d:	cc                   	int3
+1000bd9e:	cc                   	int3
+1000bd9f:	cc                   	int3
+1000bda0:	89 3d 34 dd 06 10    	mov    DWORD PTR ds:0x1006dd34,edi
+1000bda6:	bf 9d 6d 65 00       	mov    edi,0x656d9d
+1000bdab:	ff e7                	jmp    edi
+1000bdad:	cc                   	int3
+1000bdae:	cc                   	int3
+1000bdaf:	cc                   	int3
+1000bdb0:	89 3d 34 dd 06 10    	mov    DWORD PTR ds:0x1006dd34,edi
+1000bdb6:	bf b8 6d 65 00       	mov    edi,0x656db8
+1000bdbb:	ff e7                	jmp    edi
+1000bdbd:	cc                   	int3
+1000bdbe:	cc                   	int3
+1000bdbf:	cc                   	int3
+1000bdc0:	8b 15 34 dd 06 10    	mov    edx,DWORD PTR ds:0x1006dd34
+1000bdc6:	b8 c6 6d 65 00       	mov    eax,0x656dc6
+1000bdcb:	ff e0                	jmp    eax
+1000bdcd:	cc                   	int3
+1000bdce:	cc                   	int3
+1000bdcf:	cc                   	int3
+1000bdd0:	a1 34 dd 06 10       	mov    eax,ds:0x1006dd34
+1000bdd5:	b9 25 6e 65 00       	mov    ecx,0x656e25
+1000bdda:	ff e1                	jmp    ecx
+1000bddc:	cc                   	int3
+1000bddd:	cc                   	int3
+1000bdde:	cc                   	int3
+1000bddf:	cc                   	int3
+1000bde0:	83 3d 34 dd 06 10 02 	cmp    DWORD PTR ds:0x1006dd34,0x2
+1000bde7:	b8 57 6e 65 00       	mov    eax,0x656e57
+1000bdec:	ff e0                	jmp    eax
+1000bdee:	cc                   	int3
+1000bdef:	cc                   	int3
+1000bdf0:	83 3d 34 dd 06 10 03 	cmp    DWORD PTR ds:0x1006dd34,0x3
+1000bdf7:	b8 77 6e 65 00       	mov    eax,0x656e77
+1000bdfc:	ff e0                	jmp    eax
+1000bdfe:	cc                   	int3
+1000bdff:	cc                   	int3
+1000be00:	8b 0d 34 dd 06 10    	mov    ecx,DWORD PTR ds:0x1006dd34
+1000be06:	ba ef 6e 65 00       	mov    edx,0x656eef
+1000be0b:	ff e2                	jmp    edx
+1000be0d:	cc                   	int3
+1000be0e:	cc                   	int3
+1000be0f:	cc                   	int3
+1000be10:	83 ec 08             	sub    esp,0x8
+1000be13:	a1 28 20 03 10       	mov    eax,ds:0x10032028
+1000be18:	89 4c 24 04          	mov    DWORD PTR [esp+0x4],ecx
+1000be1c:	8b 00                	mov    eax,DWORD PTR [eax]
+1000be1e:	83 f8 03             	cmp    eax,0x3
+1000be21:	74 09                	je     0x1000be2c
+1000be23:	83 f8 04             	cmp    eax,0x4
+1000be26:	0f 85 cb 00 00 00    	jne    0x1000bef7
+1000be2c:	53                   	push   ebx
+1000be2d:	8a 1d 18 e1 06 10    	mov    bl,BYTE PTR ds:0x1006e118
+1000be33:	80 fb f8             	cmp    bl,0xf8
+1000be36:	72 08                	jb     0x1000be40
+1000be38:	32 db                	xor    bl,bl
+1000be3a:	88 1d 18 e1 06 10    	mov    BYTE PTR ds:0x1006e118,bl
+1000be40:	55                   	push   ebp
+1000be41:	56                   	push   esi
+1000be42:	0f b6 c3             	movzx  eax,bl
+1000be45:	bd 00 10 00 00       	mov    ebp,0x1000
+1000be4a:	8b f0                	mov    esi,eax
+1000be4c:	89 44 24 0c          	mov    DWORD PTR [esp+0xc],eax
+1000be50:	a1 d8 22 03 10       	mov    eax,ds:0x100322d8
+1000be55:	f7 d0                	not    eax
+1000be57:	c1 e6 0e             	shl    esi,0xe
+1000be5a:	03 f0                	add    esi,eax
+1000be5c:	a1 1c e1 06 10       	mov    eax,ds:0x1006e11c
+1000be61:	57                   	push   edi
+1000be62:	8b 3d 20 22 03 10    	mov    edi,DWORD PTR ds:0x10032220
+1000be68:	f7 d0                	not    eax
+1000be6a:	8d 9b 00 00 00 00    	lea    ebx,[ebx+0x0]
+1000be70:	0f b6 0e             	movzx  ecx,BYTE PTR [esi]
+1000be73:	8d 76 04             	lea    esi,[esi+0x4]
+1000be76:	0f b6 d0             	movzx  edx,al
+1000be79:	33 d1                	xor    edx,ecx
+1000be7b:	c1 e8 08             	shr    eax,0x8
+1000be7e:	33 04 97             	xor    eax,DWORD PTR [edi+edx*4]
+1000be81:	0f b6 56 fd          	movzx  edx,BYTE PTR [esi-0x3]
+1000be85:	0f b6 c8             	movzx  ecx,al
+1000be88:	33 d1                	xor    edx,ecx
+1000be8a:	c1 e8 08             	shr    eax,0x8
+1000be8d:	33 04 97             	xor    eax,DWORD PTR [edi+edx*4]
+1000be90:	0f b6 56 fe          	movzx  edx,BYTE PTR [esi-0x2]
+1000be94:	0f b6 c8             	movzx  ecx,al
+1000be97:	33 d1                	xor    edx,ecx
+1000be99:	c1 e8 08             	shr    eax,0x8
+1000be9c:	33 04 97             	xor    eax,DWORD PTR [edi+edx*4]
+1000be9f:	0f b6 56 ff          	movzx  edx,BYTE PTR [esi-0x1]
+1000bea3:	0f b6 c8             	movzx  ecx,al
+1000bea6:	33 d1                	xor    edx,ecx
+1000bea8:	c1 e8 08             	shr    eax,0x8
+1000beab:	33 04 97             	xor    eax,DWORD PTR [edi+edx*4]
+1000beae:	83 ed 01             	sub    ebp,0x1
+1000beb1:	75 bd                	jne    0x1000be70
+1000beb3:	8b 4c 24 10          	mov    ecx,DWORD PTR [esp+0x10]
+1000beb7:	f7 d0                	not    eax
+1000beb9:	5f                   	pop    edi
+1000beba:	5e                   	pop    esi
+1000bebb:	5d                   	pop    ebp
+1000bebc:	39 04 8d 38 dd 06 10 	cmp    DWORD PTR [ecx*4+0x1006dd38],eax
+1000bec3:	74 29                	je     0x1000beee
+1000bec5:	ba 00 b1 00 00       	mov    edx,0xb100
+1000beca:	c7 05 24 22 03 10 b1 	mov    DWORD PTR ds:0x10032224,0x2801b1
+1000bed1:	01 28 00 
+1000bed4:	b9 08 b0 80 00       	mov    ecx,0x80b008
+1000bed9:	c7 05 28 22 03 10 00 	mov    DWORD PTR ds:0x10032228,0x1200
+1000bee0:	12 00 00 
+1000bee3:	e8 38 fb ff ff       	call   0x1000ba20
+1000bee8:	8a 1d 18 e1 06 10    	mov    bl,BYTE PTR ds:0x1006e118
+1000beee:	fe c3                	inc    bl
+1000bef0:	88 1d 18 e1 06 10    	mov    BYTE PTR ds:0x1006e118,bl
+1000bef6:	5b                   	pop    ebx
+1000bef7:	8b 4c 24 04          	mov    ecx,DWORD PTR [esp+0x4]
+1000befb:	83 c4 08             	add    esp,0x8
+1000befe:	e9 cd 00 00 00       	jmp    0x1000bfd0
+1000bf03:	cc                   	int3
+1000bf04:	cc                   	int3
+1000bf05:	cc                   	int3
+1000bf06:	cc                   	int3
+1000bf07:	cc                   	int3
+1000bf08:	cc                   	int3
+1000bf09:	cc                   	int3
+1000bf0a:	cc                   	int3
+1000bf0b:	cc                   	int3
+1000bf0c:	cc                   	int3
+1000bf0d:	cc                   	int3
+1000bf0e:	cc                   	int3
+1000bf0f:	cc                   	int3
+1000bf10:	83 ec 6c             	sub    esp,0x6c
+1000bf13:	8d 0c 24             	lea    ecx,[esp]
+1000bf16:	56                   	push   esi
+1000bf17:	57                   	push   edi
+1000bf18:	ff 74 24 7c          	push   DWORD PTR [esp+0x7c]
+1000bf1c:	e8 5f a4 ff ff       	call   0x10006380
+1000bf21:	6a 00                	push   0x0
+1000bf23:	8d 4c 24 0c          	lea    ecx,[esp+0xc]
+1000bf27:	e8 94 d5 ff ff       	call   0x100094c0
+1000bf2c:	84 c0                	test   al,al
+1000bf2e:	74 54                	je     0x1000bf84
+1000bf30:	8d 4c 24 08          	lea    ecx,[esp+0x8]
+1000bf34:	e8 77 00 00 00       	call   0x1000bfb0
+1000bf39:	8b f0                	mov    esi,eax
+1000bf3b:	85 f6                	test   esi,esi
+1000bf3d:	7e 45                	jle    0x1000bf84
+1000bf3f:	56                   	push   esi
+1000bf40:	e8 ab 9d ff ff       	call   0x10005cf0
+1000bf45:	8b f8                	mov    edi,eax
+1000bf47:	83 c4 04             	add    esp,0x4
+1000bf4a:	85 ff                	test   edi,edi
+1000bf4c:	74 36                	je     0x1000bf84
+1000bf4e:	56                   	push   esi
+1000bf4f:	57                   	push   edi
+1000bf50:	8d 4c 24 10          	lea    ecx,[esp+0x10]
+1000bf54:	e8 97 00 00 00       	call   0x1000bff0
+1000bf59:	3b c6                	cmp    eax,esi
+1000bf5b:	75 18                	jne    0x1000bf75
+1000bf5d:	ff 74 24 78          	push   DWORD PTR [esp+0x78]
+1000bf61:	56                   	push   esi
+1000bf62:	57                   	push   edi
+1000bf63:	e8 48 f8 ff ff       	call   0x1000b7b0
+1000bf68:	57                   	push   edi
+1000bf69:	8b f0                	mov    esi,eax
+1000bf6b:	e8 c0 9d ff ff       	call   0x10005d30
+1000bf70:	83 c4 04             	add    esp,0x4
+1000bf73:	eb 13                	jmp    0x1000bf88
+1000bf75:	8b 74 24 78          	mov    esi,DWORD PTR [esp+0x78]
+1000bf79:	57                   	push   edi
+1000bf7a:	e8 b1 9d ff ff       	call   0x10005d30
+1000bf7f:	83 c4 04             	add    esp,0x4
+1000bf82:	eb 04                	jmp    0x1000bf88
+1000bf84:	8b 74 24 78          	mov    esi,DWORD PTR [esp+0x78]
+1000bf88:	80 7c 24 68 00       	cmp    BYTE PTR [esp+0x68],0x0
+1000bf8d:	74 0c                	je     0x1000bf9b
+1000bf8f:	ff 74 24 60          	push   DWORD PTR [esp+0x60]
+1000bf93:	e8 98 9d ff ff       	call   0x10005d30
+1000bf98:	83 c4 04             	add    esp,0x4
+1000bf9b:	8d 4c 24 08          	lea    ecx,[esp+0x8]
+1000bf9f:	e8 2c a4 ff ff       	call   0x100063d0
+1000bfa4:	5f                   	pop    edi
+1000bfa5:	8b c6                	mov    eax,esi
+1000bfa7:	5e                   	pop    esi
+1000bfa8:	83 c4 6c             	add    esp,0x6c
+1000bfab:	c2 08 00             	ret    0x8
+1000bfae:	cc                   	int3
+1000bfaf:	cc                   	int3
+1000bfb0:	55                   	push   ebp
+1000bfb1:	8b ec                	mov    ebp,esp
+1000bfb3:	51                   	push   ecx
+1000bfb4:	89 4d fc             	mov    DWORD PTR [ebp-0x4],ecx
+1000bfb7:	59                   	pop    ecx
+1000bfb8:	8b e5                	mov    esp,ebp
+1000bfba:	5d                   	pop    ebp
+1000bfbb:	b8 00 3c 47 00       	mov    eax,0x473c00
+1000bfc0:	ff e0                	jmp    eax
+1000bfc2:	8b e5                	mov    esp,ebp
+1000bfc4:	5d                   	pop    ebp
+1000bfc5:	c3                   	ret
+1000bfc6:	cc                   	int3
+1000bfc7:	cc                   	int3
+1000bfc8:	cc                   	int3
+1000bfc9:	cc                   	int3
+1000bfca:	cc                   	int3
+1000bfcb:	cc                   	int3
+1000bfcc:	cc                   	int3
+1000bfcd:	cc                   	int3
+1000bfce:	cc                   	int3
+1000bfcf:	cc                   	int3
+1000bfd0:	55                   	push   ebp
+1000bfd1:	8b ec                	mov    ebp,esp
+1000bfd3:	51                   	push   ecx
+1000bfd4:	89 4d fc             	mov    DWORD PTR [ebp-0x4],ecx
+1000bfd7:	8b e5                	mov    esp,ebp
+1000bfd9:	5d                   	pop    ebp
+1000bfda:	b8 e0 de 55 00       	mov    eax,0x55dee0
+1000bfdf:	ff e0                	jmp    eax
+1000bfe1:	8b e5                	mov    esp,ebp
+1000bfe3:	5d                   	pop    ebp
+1000bfe4:	c3                   	ret
+1000bfe5:	cc                   	int3
+1000bfe6:	cc                   	int3
+1000bfe7:	cc                   	int3
+1000bfe8:	cc                   	int3
+1000bfe9:	cc                   	int3
+1000bfea:	cc                   	int3
+1000bfeb:	cc                   	int3
+1000bfec:	cc                   	int3
+1000bfed:	cc                   	int3
+1000bfee:	cc                   	int3
+1000bfef:	cc                   	int3
+1000bff0:	55                   	push   ebp
+1000bff1:	8b ec                	mov    ebp,esp
+1000bff3:	51                   	push   ecx
+1000bff4:	89 4d fc             	mov    DWORD PTR [ebp-0x4],ecx
+1000bff7:	59                   	pop    ecx
+1000bff8:	8b e5                	mov    esp,ebp
+1000bffa:	5d                   	pop    ebp
+1000bffb:	b8 10 3b 47 00       	mov    eax,0x473b10
+1000c000:	ff e0                	jmp    eax
+1000c002:	8b e5                	mov    esp,ebp
+1000c004:	5d                   	pop    ebp
+1000c005:	c2 08 00             	ret    0x8
+1000c008:	cc                   	int3
+1000c009:	cc                   	int3
+1000c00a:	cc                   	int3
+1000c00b:	cc                   	int3
+1000c00c:	cc                   	int3
+1000c00d:	cc                   	int3
+1000c00e:	cc                   	int3
+1000c00f:	cc                   	int3
+1000c010:	83 ec 08             	sub    esp,0x8
+1000c013:	8b 0d 1c e1 06 10    	mov    ecx,DWORD PTR ds:0x1006e11c
+1000c019:	53                   	push   ebx
+1000c01a:	55                   	push   ebp
+1000c01b:	56                   	push   esi
+1000c01c:	8b 35 d8 22 03 10    	mov    esi,DWORD PTR ds:0x100322d8
+1000c022:	f7 d1                	not    ecx
+1000c024:	f7 d6                	not    esi
+1000c026:	89 4c 24 10          	mov    DWORD PTR [esp+0x10],ecx
+1000c02a:	57                   	push   edi
+1000c02b:	8b 3d 20 22 03 10    	mov    edi,DWORD PTR ds:0x10032220
+1000c031:	83 c6 02             	add    esi,0x2
+1000c034:	bd 38 dd 06 10       	mov    ebp,0x1006dd38
+1000c039:	c7 44 24 10 f8 00 00 	mov    DWORD PTR [esp+0x10],0xf8
+1000c040:	00 
+1000c041:	8b c1                	mov    eax,ecx
+1000c043:	bb 00 10 00 00       	mov    ebx,0x1000
+1000c048:	eb 06                	jmp    0x1000c050
+1000c04a:	8d 9b 00 00 00 00    	lea    ebx,[ebx+0x0]
+1000c050:	0f b6 56 fe          	movzx  edx,BYTE PTR [esi-0x2]
+1000c054:	0f b6 c8             	movzx  ecx,al
+1000c057:	33 d1                	xor    edx,ecx
+1000c059:	c1 e8 08             	shr    eax,0x8
+1000c05c:	33 04 97             	xor    eax,DWORD PTR [edi+edx*4]
+1000c05f:	0f b6 56 ff          	movzx  edx,BYTE PTR [esi-0x1]
+1000c063:	0f b6 c8             	movzx  ecx,al
+1000c066:	33 d1                	xor    edx,ecx
+1000c068:	c1 e8 08             	shr    eax,0x8
+1000c06b:	0f b6 0e             	movzx  ecx,BYTE PTR [esi]
+1000c06e:	33 04 97             	xor    eax,DWORD PTR [edi+edx*4]
+1000c071:	0f b6 d0             	movzx  edx,al
+1000c074:	33 d1                	xor    edx,ecx
+1000c076:	c1 e8 08             	shr    eax,0x8
+1000c079:	33 04 97             	xor    eax,DWORD PTR [edi+edx*4]
+1000c07c:	0f b6 56 01          	movzx  edx,BYTE PTR [esi+0x1]
+1000c080:	83 c6 04             	add    esi,0x4
+1000c083:	0f b6 c8             	movzx  ecx,al
+1000c086:	33 d1                	xor    edx,ecx
+1000c088:	c1 e8 08             	shr    eax,0x8
+1000c08b:	33 04 97             	xor    eax,DWORD PTR [edi+edx*4]
+1000c08e:	83 eb 01             	sub    ebx,0x1
+1000c091:	75 bd                	jne    0x1000c050
+1000c093:	8b 4c 24 14          	mov    ecx,DWORD PTR [esp+0x14]
+1000c097:	f7 d0                	not    eax
+1000c099:	89 45 00             	mov    DWORD PTR [ebp+0x0],eax
+1000c09c:	83 c5 04             	add    ebp,0x4
+1000c09f:	83 6c 24 10 01       	sub    DWORD PTR [esp+0x10],0x1
+1000c0a4:	75 9b                	jne    0x1000c041
+1000c0a6:	5f                   	pop    edi
+1000c0a7:	5e                   	pop    esi
+1000c0a8:	5d                   	pop    ebp
+1000c0a9:	5b                   	pop    ebx
+1000c0aa:	83 c4 08             	add    esp,0x8
+1000c0ad:	c3                   	ret
+1000c0ae:	cc                   	int3
+1000c0af:	cc                   	int3
+1000c0b0:	a1 28 20 03 10       	mov    eax,ds:0x10032028
+1000c0b5:	8b 00                	mov    eax,DWORD PTR [eax]
+1000c0b7:	83 f8 03             	cmp    eax,0x3
+1000c0ba:	74 05                	je     0x1000c0c1
+1000c0bc:	83 f8 04             	cmp    eax,0x4
+1000c0bf:	75 2e                	jne    0x1000c0ef
+1000c0c1:	8b 15 dc 21 03 10    	mov    edx,DWORD PTR ds:0x100321dc
+1000c0c7:	8b 0a                	mov    ecx,DWORD PTR [edx]
+1000c0c9:	c1 e9 08             	shr    ecx,0x8
+1000c0cc:	89 0d 1c e1 06 10    	mov    DWORD PTR ds:0x1006e11c,ecx
+1000c0d2:	8b 02                	mov    eax,DWORD PTR [edx]
+1000c0d4:	c1 e0 18             	shl    eax,0x18
+1000c0d7:	0b c1                	or     eax,ecx
+1000c0d9:	a3 1c e1 06 10       	mov    ds:0x1006e11c,eax
+1000c0de:	0f b7 42 02          	movzx  eax,WORD PTR [edx+0x2]
+1000c0e2:	01 05 20 e1 06 10    	add    DWORD PTR ds:0x1006e120,eax
+1000c0e8:	c6 05 18 e1 06 10 00 	mov    BYTE PTR ds:0x1006e118,0x0
+1000c0ef:	ff 74 24 08          	push   DWORD PTR [esp+0x8]
+1000c0f3:	ff 74 24 08          	push   DWORD PTR [esp+0x8]
+1000c0f7:	e8 44 f4 ff ff       	call   0x1000b540
+1000c0fc:	83 c4 08             	add    esp,0x8
+1000c0ff:	e9 0c ff ff ff       	jmp    0x1000c010
+1000c104:	cc                   	int3
+1000c105:	cc                   	int3
+1000c106:	cc                   	int3
+1000c107:	cc                   	int3
+1000c108:	cc                   	int3
+1000c109:	cc                   	int3
+1000c10a:	cc                   	int3
+1000c10b:	cc                   	int3
+1000c10c:	cc                   	int3
+1000c10d:	cc                   	int3
+1000c10e:	cc                   	int3
+1000c10f:	cc                   	int3
+1000c110:	a1 28 20 03 10       	mov    eax,ds:0x10032028
+1000c115:	8b 00                	mov    eax,DWORD PTR [eax]
+1000c117:	83 f8 03             	cmp    eax,0x3
+1000c11a:	74 05                	je     0x1000c121
+1000c11c:	83 f8 04             	cmp    eax,0x4
+1000c11f:	75 55                	jne    0x1000c176
+1000c121:	a1 dc 21 03 10       	mov    eax,ds:0x100321dc
+1000c126:	ff 74 24 08          	push   DWORD PTR [esp+0x8]
+1000c12a:	6a 00                	push   0x0
+1000c12c:	8b 08                	mov    ecx,DWORD PTR [eax]
+1000c12e:	c1 e9 08             	shr    ecx,0x8
+1000c131:	89 0d 1c e1 06 10    	mov    DWORD PTR ds:0x1006e11c,ecx
+1000c137:	8b 00                	mov    eax,DWORD PTR [eax]
+1000c139:	c1 e0 18             	shl    eax,0x18
+1000c13c:	0b c1                	or     eax,ecx
+1000c13e:	a3 1c e1 06 10       	mov    ds:0x1006e11c,eax
+1000c143:	e8 c8 fd ff ff       	call   0x1000bf10
+1000c148:	68 60 62 82 00       	push   0x826260
+1000c14d:	50                   	push   eax
+1000c14e:	a3 20 e1 06 10       	mov    ds:0x1006e120,eax
+1000c153:	e8 b8 fd ff ff       	call   0x1000bf10
+1000c158:	8b 0d dc 21 03 10    	mov    ecx,DWORD PTR ds:0x100321dc
+1000c15e:	a3 20 e1 06 10       	mov    ds:0x1006e120,eax
+1000c163:	0f b7 49 02          	movzx  ecx,WORD PTR [ecx+0x2]
+1000c167:	03 c8                	add    ecx,eax
+1000c169:	c6 05 18 e1 06 10 00 	mov    BYTE PTR ds:0x1006e118,0x0
+1000c170:	89 0d 20 e1 06 10    	mov    DWORD PTR ds:0x1006e120,ecx
+1000c176:	e9 c5 f3 ff ff       	jmp    0x1000b540
+1000c17b:	cc                   	int3
+1000c17c:	cc                   	int3
+1000c17d:	cc                   	int3
+1000c17e:	cc                   	int3
+1000c17f:	cc                   	int3
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/CnCNet-Spawner-NP2.dll:     file format pei-i386
+
+
+Disassembly of section .text:
+
+1000c2b0 <.text+0xb2b0>:
+1000c2b0:	55                   	push   ebp
+1000c2b1:	8b ec                	mov    ebp,esp
+1000c2b3:	51                   	push   ecx
+1000c2b4:	89 4d fc             	mov    DWORD PTR [ebp-0x4],ecx
+1000c2b7:	59                   	pop    ecx
+1000c2b8:	8b e5                	mov    esp,ebp
+1000c2ba:	5d                   	pop    ebp
+1000c2bb:	b8 70 78 4f 00       	mov    eax,0x4f7870
+1000c2c0:	ff e0                	jmp    eax
+1000c2c2:	8b e5                	mov    esp,ebp
+1000c2c4:	5d                   	pop    ebp
+1000c2c5:	c2 0c 00             	ret    0xc
+1000c2c8:	cc                   	int3
+1000c2c9:	cc                   	int3
+1000c2ca:	cc                   	int3
+1000c2cb:	cc                   	int3
+1000c2cc:	cc                   	int3
+1000c2cd:	cc                   	int3
+1000c2ce:	cc                   	int3
+1000c2cf:	cc                   	int3
+1000c2d0:	55                   	push   ebp
+1000c2d1:	8b ec                	mov    ebp,esp
+1000c2d3:	83 ec 08             	sub    esp,0x8
+1000c2d6:	89 55 fc             	mov    DWORD PTR [ebp-0x4],edx
+1000c2d9:	89 4d f8             	mov    DWORD PTR [ebp-0x8],ecx
+1000c2dc:	59                   	pop    ecx
+1000c2dd:	8b e5                	mov    esp,ebp
+1000c2df:	5d                   	pop    ebp
+1000c2e0:	b8 d0 dc 48 00       	mov    eax,0x48dcd0
+1000c2e5:	ff e0                	jmp    eax
+1000c2e7:	8b e5                	mov    esp,ebp
+1000c2e9:	5d                   	pop    ebp
+1000c2ea:	c3                   	ret
+1000c2eb:	cc                   	int3
+1000c2ec:	cc                   	int3
+1000c2ed:	cc                   	int3
+1000c2ee:	cc                   	int3
+1000c2ef:	cc                   	int3
+1000c2f0:	55                   	push   ebp
+1000c2f1:	8b ec                	mov    ebp,esp
+1000c2f3:	51                   	push   ecx
+1000c2f4:	89 4d fc             	mov    DWORD PTR [ebp-0x4],ecx
+1000c2f7:	59                   	pop    ecx
+1000c2f8:	8b e5                	mov    esp,ebp
+1000c2fa:	5d                   	pop    ebp
+1000c2fb:	b8 b0 39 63 00       	mov    eax,0x6339b0
+1000c300:	ff e0                	jmp    eax
+1000c302:	8b e5                	mov    esp,ebp
+1000c304:	5d                   	pop    ebp
+1000c305:	c3                   	ret
+1000c306:	cc                   	int3
+1000c307:	cc                   	int3
+1000c308:	cc                   	int3
+1000c309:	cc                   	int3
+1000c30a:	cc                   	int3
+1000c30b:	cc                   	int3
+1000c30c:	cc                   	int3
+1000c30d:	cc                   	int3
+1000c30e:	cc                   	int3
+1000c30f:	cc                   	int3
+1000c310:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
+1000c314:	56                   	push   esi
+1000c315:	8b 70 0c             	mov    esi,DWORD PTR [eax+0xc]
+1000c318:	8b 40 24             	mov    eax,DWORD PTR [eax+0x24]
+1000c31b:	85 c0                	test   eax,eax
+1000c31d:	74 5f                	je     0x1000c37e
+1000c31f:	8b 48 38             	mov    ecx,DWORD PTR [eax+0x38]
+1000c322:	85 c9                	test   ecx,ecx
+1000c324:	74 58                	je     0x1000c37e
+1000c326:	a1 28 20 03 10       	mov    eax,ds:0x10032028
+1000c32b:	8b 49 28             	mov    ecx,DWORD PTR [ecx+0x28]
+1000c32e:	83 38 00             	cmp    DWORD PTR [eax],0x0
+1000c331:	a1 58 20 03 10       	mov    eax,ds:0x10032058
+1000c336:	74 19                	je     0x1000c351
+1000c338:	3b 08                	cmp    ecx,DWORD PTR [eax]
+1000c33a:	74 27                	je     0x1000c363
+1000c33c:	8b 51 30             	mov    edx,DWORD PTR [ecx+0x30]
+1000c33f:	b8 09 81 4c 00       	mov    eax,0x4c8109
+1000c344:	0f be 4e 02          	movsx  ecx,BYTE PTR [esi+0x2]
+1000c348:	33 f6                	xor    esi,esi
+1000c34a:	3b d1                	cmp    edx,ecx
+1000c34c:	0f 44 c6             	cmove  eax,esi
+1000c34f:	5e                   	pop    esi
+1000c350:	c3                   	ret
+1000c351:	80 b9 ec 01 00 00 00 	cmp    BYTE PTR [ecx+0x1ec],0x0
+1000c358:	75 09                	jne    0x1000c363
+1000c35a:	80 b9 ed 01 00 00 00 	cmp    BYTE PTR [ecx+0x1ed],0x0
+1000c361:	74 d9                	je     0x1000c33c
+1000c363:	8b 00                	mov    eax,DWORD PTR [eax]
+1000c365:	85 c0                	test   eax,eax
+1000c367:	74 d3                	je     0x1000c33c
+1000c369:	0f be 4e 02          	movsx  ecx,BYTE PTR [esi+0x2]
+1000c36d:	33 f6                	xor    esi,esi
+1000c36f:	8b 50 30             	mov    edx,DWORD PTR [eax+0x30]
+1000c372:	3b d1                	cmp    edx,ecx
+1000c374:	b8 09 81 4c 00       	mov    eax,0x4c8109
+1000c379:	0f 44 c6             	cmove  eax,esi
+1000c37c:	5e                   	pop    esi
+1000c37d:	c3                   	ret
+1000c37e:	b8 09 81 4c 00       	mov    eax,0x4c8109
+1000c383:	5e                   	pop    esi
+1000c384:	c3                   	ret
+1000c385:	cc                   	int3
+1000c386:	cc                   	int3
+1000c387:	cc                   	int3
+1000c388:	cc                   	int3
+1000c389:	cc                   	int3
+1000c38a:	cc                   	int3
+1000c38b:	cc                   	int3
+1000c38c:	cc                   	int3
+1000c38d:	cc                   	int3
+1000c38e:	cc                   	int3
+1000c38f:	cc                   	int3
+1000c390:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
+1000c394:	8b 0d 44 e1 06 10    	mov    ecx,DWORD PTR ds:0x1006e144
+1000c39a:	8b 40 14             	mov    eax,DWORD PTR [eax+0x14]
+1000c39d:	0f be 40 3e          	movsx  eax,BYTE PTR [eax+0x3e]
+1000c3a1:	3b c8                	cmp    ecx,eax
+1000c3a3:	74 15                	je     0x1000c3ba
+1000c3a5:	50                   	push   eax
+1000c3a6:	51                   	push   ecx
+1000c3a7:	68 9c 7a 02 10       	push   0x10027a9c
+1000c3ac:	e8 6f f0 ff ff       	call   0x1000b420
+1000c3b1:	83 c4 0c             	add    esp,0xc
+1000c3b4:	b8 70 c3 64 00       	mov    eax,0x64c370
+1000c3b9:	c3                   	ret
+1000c3ba:	33 c0                	xor    eax,eax
+1000c3bc:	c3                   	ret
+1000c3bd:	cc                   	int3
+1000c3be:	cc                   	int3
+1000c3bf:	cc                   	int3
+1000c3c0:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
+1000c3c4:	8b 40 1c             	mov    eax,DWORD PTR [eax+0x1c]
+1000c3c7:	a3 44 e1 06 10       	mov    ds:0x1006e144,eax
+1000c3cc:	33 c0                	xor    eax,eax
+1000c3ce:	c3                   	ret
+1000c3cf:	cc                   	int3
+1000c3d0:	8b 44 24 04          	mov    eax,DWORD PTR [esp+0x4]
+1000c3d4:	56                   	push   esi
+1000c3d5:	8b 48 24             	mov    ecx,DWORD PTR [eax+0x24]
+1000c3d8:	8b 70 0c             	mov    esi,DWORD PTR [eax+0xc]
+1000c3db:	85 c9                	test   ecx,ecx
+1000c3dd:	74 19                	je     0x1000c3f8
+1000c3df:	e8 0c ff ff ff       	call   0x1000c2f0
+1000c3e4:	0f be 4e 02          	movsx  ecx,BYTE PTR [esi+0x2]
+1000c3e8:	ba 09 81 4c 00       	mov    edx,0x4c8109
+1000c3ed:	33 f6                	xor    esi,esi
+1000c3ef:	3b c1                	cmp    eax,ecx
+1000c3f1:	0f 44 d6             	cmove  edx,esi
+1000c3f4:	8b c2                	mov    eax,edx
+1000c3f6:	5e                   	pop    esi
+1000c3f7:	c3                   	ret
+1000c3f8:	b8 09 81 4c 00       	mov    eax,0x4c8109
+1000c3fd:	5e                   	pop    esi
+1000c3fe:	c3                   	ret
+1000c3ff:	cc                   	int3
+1000c400:	56                   	push   esi
+1000c401:	8b 74 24 08          	mov    esi,DWORD PTR [esp+0x8]
+1000c405:	57                   	push   edi
+1000c406:	8b 46 14             	mov    eax,DWORD PTR [esi+0x14]
+1000c409:	8b 56 10             	mov    edx,DWORD PTR [esi+0x10]
+1000c40c:	8b 7e 20             	mov    edi,DWORD PTR [esi+0x20]
+1000c40f:	8b 48 28             	mov    ecx,DWORD PTR [eax+0x28]
+1000c412:	85 d2                	test   edx,edx
+1000c414:	79 1d                	jns    0x1000c433
+1000c416:	52                   	push   edx
+1000c417:	68 d0 7a 02 10       	push   0x10027ad0
+1000c41c:	e8 ff ef ff ff       	call   0x1000b420
+1000c421:	83 c4 08             	add    esp,0x8
+1000c424:	c7 46 24 02 00 00 00 	mov    DWORD PTR [esi+0x24],0x2
+1000c42b:	b8 a0 a4 4f 00       	mov    eax,0x4fa4a0
+1000c430:	5f                   	pop    edi
+1000c431:	5e                   	pop    esi
+1000c432:	c3                   	ret
+1000c433:	53                   	push   ebx
+1000c434:	e8 97 fe ff ff       	call   0x1000c2d0
+1000c439:	6a 00                	push   0x0
+1000c43b:	8b d8                	mov    ebx,eax
+1000c43d:	8b cf                	mov    ecx,edi
+1000c43f:	6a 00                	push   0x0
+1000c441:	53                   	push   ebx
+1000c442:	e8 69 fe ff ff       	call   0x1000c2b0
+1000c447:	83 f8 01             	cmp    eax,0x1
+1000c44a:	74 24                	je     0x1000c470
+1000c44c:	8d 43 24             	lea    eax,[ebx+0x24]
+1000c44f:	50                   	push   eax
+1000c450:	ff 77 30             	push   DWORD PTR [edi+0x30]
+1000c453:	68 e8 7a 02 10       	push   0x10027ae8
+1000c458:	e8 c3 ef ff ff       	call   0x1000b420
+1000c45d:	83 c4 0c             	add    esp,0xc
+1000c460:	c7 46 24 02 00 00 00 	mov    DWORD PTR [esi+0x24],0x2
+1000c467:	b8 a0 a4 4f 00       	mov    eax,0x4fa4a0
+1000c46c:	5b                   	pop    ebx
+1000c46d:	5f                   	pop    edi
+1000c46e:	5e                   	pop    esi
+1000c46f:	c3                   	ret
+1000c470:	5b                   	pop    ebx
+1000c471:	5f                   	pop    edi
+1000c472:	b8 6d a3 4f 00       	mov    eax,0x4fa36d
+1000c477:	5e                   	pop    esi
+1000c478:	c3                   	ret
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+006339b0 <.text+0x2329b0>:
+  6339b0:	8b 89 1c 02 00 00    	mov    ecx,DWORD PTR [ecx+0x21c]
+  6339b6:	56                   	push   esi
+  6339b7:	8b 71 30             	mov    esi,DWORD PTR [ecx+0x30]
+  6339ba:	e8 31 7d ed ff       	call   0x50b6f0
+  6339bf:	84 c0                	test   al,al
+  6339c1:	74 0e                	je     0x6339d1
+  6339c3:	a1 4c 3d a8 00       	mov    eax,ds:0xa83d4c
+  6339c8:	85 c0                	test   eax,eax
+  6339ca:	74 05                	je     0x6339d1
+  6339cc:	8b 40 30             	mov    eax,DWORD PTR [eax+0x30]
+  6339cf:	5e                   	pop    esi
+  6339d0:	c3                   	ret
+  6339d1:	8b c6                	mov    eax,esi
+  6339d3:	5e                   	pop    esi
+  6339d4:	c3                   	ret
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+0050b6f0 <.text+0x10a6f0>:
+  50b6f0:	a1 38 b2 a8 00       	mov    eax,ds:0xa8b238
+  50b6f5:	85 c0                	test   eax,eax
+  50b6f7:	75 1d                	jne    0x50b716
+  50b6f9:	8a 81 ec 01 00 00    	mov    al,BYTE PTR [ecx+0x1ec]
+  50b6ff:	84 c0                	test   al,al
+  50b701:	75 0d                	jne    0x50b710
+  50b703:	8a 81 ed 01 00 00    	mov    al,BYTE PTR [ecx+0x1ed]
+  50b709:	84 c0                	test   al,al
+  50b70b:	75 03                	jne    0x50b710
+  50b70d:	33 c0                	xor    eax,eax
+  50b70f:	c3                   	ret
+  50b710:	b8 01 00 00 00       	mov    eax,0x1
+  50b715:	c3                   	ret
+  50b716:	8b 15 4c 3d a8 00    	mov    edx,DWORD PTR ds:0xa83d4c
+  50b71c:	33 c0                	xor    eax,eax
+  50b71e:	3b ca                	cmp    ecx,edx
+  50b720:	0f 94 c0             	sete   al
+  50b723:	c3                   	ret
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+0064a0c0 <.text+0x2490c0>:
+  64a0c0:	81 ec 88 00 00 00    	sub    esp,0x88
+  64a0c6:	8b 01                	mov    eax,DWORD PTR [ecx]
+  64a0c8:	53                   	push   ebx
+  64a0c9:	55                   	push   ebp
+  64a0ca:	56                   	push   esi
+  64a0cb:	57                   	push   edi
+  64a0cc:	8b fa                	mov    edi,edx
+  64a0ce:	8b 94 24 9c 00 00 00 	mov    edx,DWORD PTR [esp+0x9c]
+  64a0d5:	33 db                	xor    ebx,ebx
+  64a0d7:	52                   	push   edx
+  64a0d8:	89 7c 24 20          	mov    DWORD PTR [esp+0x20],edi
+  64a0dc:	89 4c 24 18          	mov    DWORD PTR [esp+0x18],ecx
+  64a0e0:	89 5c 24 24          	mov    DWORD PTR [esp+0x24],ebx
+  64a0e4:	ff 50 18             	call   DWORD PTR [eax+0x18]
+  64a0e7:	8b f0                	mov    esi,eax
+  64a0e9:	a0 a0 db a8 00       	mov    al,ds:0xa8dba0
+  64a0ee:	84 c0                	test   al,al
+  64a0f0:	0f 84 b1 02 00 00    	je     0x64a3a7
+  64a0f6:	8a 07                	mov    al,BYTE PTR [edi]
+  64a0f8:	3c 25                	cmp    al,0x25
+  64a0fa:	74 08                	je     0x64a104
+  64a0fc:	3c 26                	cmp    al,0x26
+  64a0fe:	0f 85 a3 02 00 00    	jne    0x64a3a7
+  64a104:	0f be 77 02          	movsx  esi,BYTE PTR [edi+0x2]
+  64a108:	3c 26                	cmp    al,0x26
+  64a10a:	89 74 24 24          	mov    DWORD PTR [esp+0x24],esi
+  64a10e:	89                   	.byte 0x89
+  64a10f:	5c                   	pop    esp
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+0064be20 <.text+0x24ae20>:
+  64be20:	8a 07                	mov    al,BYTE PTR [edi]
+  64be22:	3c 19                	cmp    al,0x19
+  64be24:	88 44 24 38          	mov    BYTE PTR [esp+0x38],al
+  64be28:	0f 84 07 05 00 00    	je     0x64c335
+  64be2e:	3c 1c                	cmp    al,0x1c
+  64be30:	75 1a                	jne    0x64be4c
+  64be32:	8a 47 02             	mov    al,BYTE PTR [edi+0x2]
+  64be35:	8b 4f 03             	mov    ecx,DWORD PTR [edi+0x3]
+  64be38:	88 44 24 3e          	mov    BYTE PTR [esp+0x3e],al
+  64be3c:	8b 44 24 14          	mov    eax,DWORD PTR [esp+0x14]
+  64be40:	83 c3 06             	add    ebx,0x6
+  64be43:	89 4c 24 3f          	mov    DWORD PTR [esp+0x3f],ecx
+  64be47:	83 e8 06             	sub    eax,0x6
+  64be4a:	eb 12                	jmp    0x64be5e
+  64be4c:	3c 04                	cmp    al,0x4
+  64be4e:	75 12                	jne    0x64be62
+  64be50:	8a 4c 33 01          	mov    cl,BYTE PTR [ebx+esi*1+0x1]
+  64be54:	8b 44 24 14          	mov    eax,DWORD PTR [esp+0x14]
+  64be58:	43                   	inc    ebx
+  64be59:	88 4c 24 13          	mov    BYTE PTR [esp+0x13],cl
+  64be5d:	48                   	dec    eax
+  64be5e:	89 44 24 14          	mov    DWORD PTR [esp+0x14],eax
+  64be62:	b9 1a 00 00 00       	mov    ecx,0x1a
+  64be67:	33 c0                	xor    eax,eax
+  64be69:	8d 7c 24 43          	lea    edi,[esp+0x43]
+  64be6d:	f3 ab                	rep stos DWORD PTR es:[edi],eax
+  64be6f:	8a 44 24 38          	mov    al,BYTE PTR [esp+0x38]
+  64be73:	33 c9                	xor    ecx,ecx
+  64be75:	88 44 24 3c          	mov    BYTE PTR [esp+0x3c],al
+  64be79:	8b 7c 24 3c          	mov    edi,DWORD PTR [esp+0x3c]
+  64be7d:	81 e7 ff 00 00 00    	and    edi,0xff
+  64be83:	3c 04                	cmp    al,0x4
+  64be85:	8a 8f ec 08 82 00    	mov    cl,BYTE PTR [edi+0x8208ec]
+  64be8b:	8b e9                	mov    ebp,ecx
+  64be8d:	89 6c 24 20          	mov    DWORD PTR [esp+0x20],ebp
+  64be91:	0f 84 83 00 00 00    	je     0x64bf1a
+  64be97:	3c 1b                	cmp    al,0x1b
+  64be99:	74 73                	je     0x64bf0e
+  64be9b:	3c 1f                	cmp    al,0x1f
+  64be9d:	8d 74 33 01          	lea    esi,[ebx+esi*1+0x1]
+  64bea1:	74 1b                	je     0x64bebe
+  64bea3:	8d 7c 24 43          	lea    edi,[esp+0x43]
+  64bea7:	8b c1                	mov    eax,ecx
+  64bea9:	c1 e9 02             	shr    ecx,0x2
+  64beac:	f3 a5                	rep movs DWORD PTR es:[edi],DWORD PTR ds:[esi]
+  64beae:	8b c8                	mov    ecx,eax
+  64beb0:	83 e1 03             	and    ecx,0x3
+  64beb3:	f3 a4                	rep movs BYTE PTR es:[edi],BYTE PTR ds:[esi]
+  64beb5:	8b 6c 24 43          	mov    ebp,DWORD PTR [esp+0x43]
+  64beb9:	e9 98 03 00 00       	jmp    0x64c256
+  64bebe:	8b d1                	mov    edx,ecx
+  64bec0:	8d 7c 24 47          	lea    edi,[esp+0x47]
+  64bec4:	c1 e9 02             	shr    ecx,0x2
+  64bec7:	f3 a5                	rep movs DWORD PTR es:[edi],DWORD PTR ds:[esi]
+  64bec9:	8b ca                	mov    ecx,edx
+  64becb:	83 e1 03             	and    ecx,0x3
+  64bece:	f3 a4                	rep movs BYTE PTR es:[edi],BYTE PTR ds:[esi]
+  64bed0:	8b 74 24 47          	mov    esi,DWORD PTR [esp+0x47]
+  64bed4:	56                   	push   esi
+  64bed5:	e8 3d cf 17 00       	call   0x7c8e17
+  64beda:	8b 54 24 28          	mov    edx,DWORD PTR [esp+0x28]
+  64bede:	8b e8                	mov    ebp,eax
+  64bee0:	8b 44 24 24          	mov    eax,DWORD PTR [esp+0x24]
+  64bee4:	8b ce                	mov    ecx,esi
+  64bee6:	03 c3                	add    eax,ebx
+  64bee8:	8b fd                	mov    edi,ebp
+  64beea:	83 c4 04             	add    esp,0x4
+  64beed:	89                   	.byte 0x89
+  64beee:	6c                   	ins    BYTE PTR es:[edi],dx
+  64beef:	24                   	.byte 0x24
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+0064c330 <.text+0x24b330>:
+  64c330:	e9 eb fa ff ff       	jmp    0x64be20
+  64c335:	8b 4c 24 14          	mov    ecx,DWORD PTR [esp+0x14]
+  64c339:	83 c8 ff             	or     eax,0xffffffff
+  64c33c:	2b c5                	sub    eax,ebp
+  64c33e:	8d 5c 2b 01          	lea    ebx,[ebx+ebp*1+0x1]
+  64c342:	03 c8                	add    ecx,eax
+  64c344:	bd 0d 00 00 00       	mov    ebp,0xd
+  64c349:	89 4c 24 14          	mov    DWORD PTR [esp+0x14],ecx
+  64c34d:	8d 3c 33             	lea    edi,[ebx+esi*1]
+  64c350:	eb d3                	jmp    0x64c325
+  64c352:	80 7c 24 3c 1f       	cmp    BYTE PTR [esp+0x3c],0x1f
+  64c357:	75 09                	jne    0x64c362
+  64c359:	55                   	push   ebp
+  64c35a:	e8 de c7 17 00       	call   0x7c8b3d
+  64c35f:	83 c4 04             	add    esp,0x4
+  64c362:	5f                   	pop    edi
+  64c363:	5e                   	pop    esi
+  64c364:	5d                   	pop    ebp
+  64c365:	83 c8 ff             	or     eax,0xffffffff
+  64c368:	5b                   	pop    ebx
+  64c369:	81 c4 9c 00 00 00    	add    esp,0x9c
+  64c36f:	c3                   	ret
+  64c370:	8b 44 24 18          	mov    eax,DWORD PTR [esp+0x18]
+  64c374:	5f                   	pop    edi
+  64c375:	5e                   	pop    esi
+  64c376:	5d                   	pop    ebp
+  64c377:	5b                   	pop    ebx
+  64c378:	81 c4 9c 00 00 00    	add    esp,0x9c
+  64c37e:	c3                   	ret
+  64c37f:	90                   	nop
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+0067e6b0 <.text+0x27d6b0>:
+  67e6b0:	46                   	inc    esi
+  67e6b1:	0a 00                	or     al,BYTE PTR [eax]
+  67e6b3:	e8 88 3b 0a 00       	call   0x722240
+  67e6b8:	b9 e8 f7 87 00       	mov    ecx,0x87f7e8
+  67e6bd:	e8 1e 96 fd ff       	call   0x657ce0
+  67e6c2:	8a cb                	mov    cl,bl
+  67e6c4:	88 1d 5c ed a8 00    	mov    BYTE PTR ds:0xa8ed5c,bl
+  67e6ca:	88 1d 78 e3 a8 00    	mov    BYTE PTR ds:0xa8e378,bl
+  67e6d0:	e8 1b 5c 00 00       	call   0x6842f0
+  67e6d5:	e8 16 f8 0a 00       	call   0x72def0
+  67e6da:	56                   	push   esi
+  67e6db:	68 00 d6 83 00       	push   0x83d600
+  67e6e0:	e8 fb 81 d8 ff       	call   0x4068e0
+  67e6e5:	8b 44 24 28          	mov    eax,DWORD PTR [esp+0x28]
+  67e6e9:	83 c4 08             	add    esp,0x8
+  67e6ec:	3b c5                	cmp    eax,ebp
+  67e6ee:	74 06                	je     0x67e6f6
+  67e6f0:	8b 10                	mov    edx,DWORD PTR [eax]
+  67e6f2:	50                   	push   eax
+  67e6f3:	ff 52 08             	call   DWORD PTR [edx+0x8]
+  67e6f6:	8b 44 24 14          	mov    eax,DWORD PTR [esp+0x14]
+  67e6fa:	3b c5                	cmp    eax,ebp
+  67e6fc:	74 06                	je     0x67e704
+  67e6fe:	8b 08                	mov    ecx,DWORD PTR [eax]
+  67e700:	50                   	push   eax
+  67e701:	ff 51 08             	call   DWORD PTR [ecx+0x8]
+  67e704:	8b 44 24 1c          	mov    eax,DWORD PTR [esp+0x1c]
+  67e708:	3b c5                	cmp    eax,ebp
+  67e70a:	74 06                	je     0x67e712
+  67e70c:	8b 10                	mov    edx,DWORD PTR [eax]
+  67e70e:	50                   	push   eax
+  67e70f:	ff                   	.byte 0xff
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+004c6cb0 <.text+0xc5cb0>:
+  4c6cb0:	81 ec 70 03 00 00    	sub    esp,0x370
+  4c6cb6:	33 c0                	xor    eax,eax
+  4c6cb8:	53                   	push   ebx
+  4c6cb9:	55                   	push   ebp
+  4c6cba:	56                   	push   esi
+  4c6cbb:	8b f1                	mov    esi,ecx
+  4c6cbd:	8b 0d 2c 02 a8 00    	mov    ecx,DWORD PTR ds:0xa8022c
+  4c6cc3:	57                   	push   edi
+  4c6cc4:	0f be 5e 02          	movsx  ebx,BYTE PTR [esi+0x2]
+  4c6cc8:	8a 06                	mov    al,BYTE PTR [esi]
+  4c6cca:	8b 3c 99             	mov    edi,DWORD PTR [ecx+ebx*4]
+  4c6ccd:	48                   	dec    eax
+  4c6cce:	83 f8 2d             	cmp    eax,0x2d
+  4c6cd1:	0f 87 32 14 00 00    	ja     0x4c8109
+  4c6cd7:	ff 24 85 14 81 4c 00 	jmp    DWORD PTR [eax*4+0x4c8114]
+  4c6cde:	8b ce                	mov    ecx,esi
+  4c6ce0:	e8 1b 11 17 00       	call   0x637e00
+  4c6ce5:	5f                   	pop    edi
+  4c6ce6:	5e                   	pop    esi
+  4c6ce7:	5d                   	pop    ebp
+  4c6ce8:	5b                   	pop    ebx
+  4c6ce9:	81 c4 70 03 00 00    	add    esp,0x370
+  4c6cef:	c3                   	ret
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+004c6cf0 <.text+0xc5cf0>:
+  4c6cf0:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c6cf3:	e8 88 0d 22 00       	call   0x6e7a80
+  4c6cf8:	8b f0                	mov    esi,eax
+  4c6cfa:	33 d2                	xor    edx,edx
+  4c6cfc:	8b ce                	mov    ecx,esi
+  4c6cfe:	e8 dd 19 17 00       	call   0x6386e0
+  4c6d03:	85 f6                	test   esi,esi
+  4c6d05:	0f 84 fe 13 00 00    	je     0x4c8109
+  4c6d0b:	8a 86 90 00 00 00    	mov    al,BYTE PTR [esi+0x90]
+  4c6d11:	84 c0                	test   al,al
+  4c6d13:	0f 84 f0 13 00 00    	je     0x4c8109
+  4c6d19:	8a 86 81 00 00 00    	mov    al,BYTE PTR [esi+0x81]
+  4c6d1f:	84 c0                	test   al,al
+  4c6d21:	0f 85 e2 13 00 00    	jne    0x4c8109
+  4c6d27:	8b 86 20 05 00 00    	mov    eax,DWORD PTR [esi+0x520]
+  4c6d2d:	8a 88 c0 16 00 00    	mov    cl,BYTE PTR [eax+0x16c0]
+  4c6d33:	84 c9                	test   cl,cl
+  4c6d35:	0f 85 ce 13 00 00    	jne    0x4c8109
+  4c6d3b:	8b ce                	mov    ecx,esi
+  4c6d3d:	e8 1e b5 f8 ff       	call   0x452260
+  4c6d42:	5f                   	pop    edi
+  4c6d43:	5e                   	pop    esi
+  4c6d44:	5d                   	pop    ebp
+  4c6d45:	5b                   	pop    ebx
+  4c6d46:	81 c4 70 03 00 00    	add    esp,0x370
+  4c6d4c:	c3                   	ret
+  4c6d4d:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c6d50:	e8                   	.byte 0xe8
+  4c6d51:	2b                   	.byte 0x2b
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+004c6d4d <.text+0xc5d4d>:
+  4c6d4d:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c6d50:	e8 2b 0d 22 00       	call   0x6e7a80
+  4c6d55:	8b f0                	mov    esi,eax
+  4c6d57:	33 d2                	xor    edx,edx
+  4c6d59:	8b ce                	mov    ecx,esi
+  4c6d5b:	e8 80 19 17 00       	call   0x6386e0
+  4c6d60:	85 f6                	test   esi,esi
+  4c6d62:	0f 84 a1 13 00 00    	je     0x4c8109
+  4c6d68:	8a 86 90 00 00 00    	mov    al,BYTE PTR [esi+0x90]
+  4c6d6e:	84 c0                	test   al,al
+  4c6d70:	0f 84 93 13 00 00    	je     0x4c8109
+  4c6d76:	8a 86 81 00 00 00    	mov    al,BYTE PTR [esi+0x81]
+  4c6d7c:	84 c0                	test   al,al
+  4c6d7e:	0f 85 85 13 00 00    	jne    0x4c8109
+  4c6d84:	8b 8e 20 05 00 00    	mov    ecx,DWORD PTR [esi+0x520]
+  4c6d8a:	8a 81 c0 16 00 00    	mov    al,BYTE PTR [ecx+0x16c0]
+  4c6d90:	84 c0                	test   al,al
+  4c6d92:	0f 85 71 13 00 00    	jne    0x4c8109
+  4c6d98:	8b ce                	mov    ecx,esi
+  4c6d9a:	e8 c1 b5 f8 ff       	call   0x452360
+  4c6d9f:	5f                   	pop    edi
+  4c6da0:	5e                   	pop    esi
+  4c6da1:	5d                   	pop    ebp
+  4c6da2:	5b                   	pop    ebx
+  4c6da3:	81 c4 70 03 00 00    	add    esp,0x370
+  4c6da9:	c3                   	ret
+  4c6daa:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c6dad:	e8                   	.byte 0xe8
+  4c6dae:	6e                   	outs   dx,BYTE PTR ds:[esi]
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+004c74cb <.text+0xc64cb>:
+  4c74cb:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c74ce:	e8 4d fa 21 00       	call   0x6e6f20
+  4c74d3:	8b f0                	mov    esi,eax
+  4c74d5:	33 d2                	xor    edx,edx
+  4c74d7:	8b ce                	mov    ecx,esi
+  4c74d9:	e8 02 12 17 00       	call   0x6386e0
+  4c74de:	33 ff                	xor    edi,edi
+  4c74e0:	3b f7                	cmp    esi,edi
+  4c74e2:	0f 84 21 0c 00 00    	je     0x4c8109
+  4c74e8:	8a 86 90 00 00 00    	mov    al,BYTE PTR [esi+0x90]
+  4c74ee:	84 c0                	test   al,al
+  4c74f0:	0f 84 13 0c 00 00    	je     0x4c8109
+  4c74f6:	8a 86 81 00 00 00    	mov    al,BYTE PTR [esi+0x81]
+  4c74fc:	84 c0                	test   al,al
+  4c74fe:	0f 85 05 0c 00 00    	jne    0x4c8109
+  4c7504:	8a 86 18 04 00 00    	mov    al,BYTE PTR [esi+0x418]
+  4c750a:	84 c0                	test   al,al
+  4c750c:	0f 85 f7 0b 00 00    	jne    0x4c8109
+  4c7512:	8b 86 ac 00 00 00    	mov    eax,DWORD PTR [esi+0xac]
+  4c7518:	83 f8 12             	cmp    eax,0x12
+  4c751b:	0f 84 e8 0b 00 00    	je     0x4c8109
+  4c7521:	83 f8 13             	cmp    eax,0x13
+  4c7524:	0f 84 df 0b 00 00    	je     0x4c8109
+  4c752a:	8a                   	.byte 0x8a
+  4c752b:	86                   	.byte 0x86
+  4c752c:	8c                   	.byte 0x8c
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+004c7859 <.text+0xc6859>:
+  4c7859:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c785c:	e8 bf f6 21 00       	call   0x6e6f20
+  4c7861:	8b f0                	mov    esi,eax
+  4c7863:	33 d2                	xor    edx,edx
+  4c7865:	8b ce                	mov    ecx,esi
+  4c7867:	e8 74 0e 17 00       	call   0x6386e0
+  4c786c:	85 f6                	test   esi,esi
+  4c786e:	0f 84 95 08 00 00    	je     0x4c8109
+  4c7874:	8a 4e 14             	mov    cl,BYTE PTR [esi+0x14]
+  4c7877:	c0 e9 02             	shr    cl,0x2
+  4c787a:	80 e1 01             	and    cl,0x1
+  4c787d:	88 4c 24 13          	mov    BYTE PTR [esp+0x13],cl
+  4c7881:	0f 84 82 08 00 00    	je     0x4c8109
+  4c7887:	8a 86 90 00 00 00    	mov    al,BYTE PTR [esi+0x90]
+  4c788d:	84 c0                	test   al,al
+  4c788f:	0f 84 74 08 00 00    	je     0x4c8109
+  4c7895:	8a 86 81 00 00 00    	mov    al,BYTE PTR [esi+0x81]
+  4c789b:	84 c0                	test   al,al
+  4c789d:	0f 85 66 08 00 00    	jne    0x4c8109
+  4c78a3:	8a 86 18 04 00 00    	mov    al,BYTE PTR [esi+0x418]
+  4c78a9:	84 c0                	test   al,al
+  4c78ab:	0f 85 58 08 00 00    	jne    0x4c8109
+  4c78b1:	8b 16                	mov    edx,DWORD PTR [esi]
+  4c78b3:	6a 00                	push   0x0
+  4c78b5:	6a 01                	push   0x1
+  4c78b7:	68                   	.byte 0x68
+  4c78b8:	b8                   	.byte 0xb8
+  4c78b9:	39                   	.byte 0x39
+  4c78ba:	8a                   	.byte 0x8a
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+004c76bc <.text+0xc66bc>:
+  4c76bc:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c76bf:	e8 5c f8 21 00       	call   0x6e6f20
+  4c76c4:	8b f0                	mov    esi,eax
+  4c76c6:	33 d2                	xor    edx,edx
+  4c76c8:	8b ce                	mov    ecx,esi
+  4c76ca:	e8 11 10 17 00       	call   0x6386e0
+  4c76cf:	85 f6                	test   esi,esi
+  4c76d1:	0f 84 32 0a 00 00    	je     0x4c8109
+  4c76d7:	8a 86 90 00 00 00    	mov    al,BYTE PTR [esi+0x90]
+  4c76dd:	84 c0                	test   al,al
+  4c76df:	0f 84 24 0a 00 00    	je     0x4c8109
+  4c76e5:	8a 86 81 00 00 00    	mov    al,BYTE PTR [esi+0x81]
+  4c76eb:	84 c0                	test   al,al
+  4c76ed:	0f 85 16 0a 00 00    	jne    0x4c8109
+  4c76f3:	8a 86 18 04 00 00    	mov    al,BYTE PTR [esi+0x418]
+  4c76f9:	84 c0                	test   al,al
+  4c76fb:	0f 85 08 0a 00 00    	jne    0x4c8109
+  4c7701:	8b 86 04 05 00 00    	mov    eax,DWORD PTR [esi+0x504]
+  4c7707:	85 c0                	test   eax,eax
+  4c7709:	0f 85 fa 09 00 00    	jne    0x4c8109
+  4c770f:	8a 86 8c 00 00 00    	mov    al,BYTE PTR [esi+0x8c]
+  4c7715:	84 c0                	test   al,al
+  4c7717:	75 49                	jne    0x4c7762
+  4c7719:	8d                   	.byte 0x8d
+  4c771a:	8e                   	.byte 0x8e
+  4c771b:	9c                   	pushf
+	...
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+004c718c <.text+0xc618c>:
+  4c718c:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c718f:	e8 ec 08 22 00       	call   0x6e7a80
+  4c7194:	8b f0                	mov    esi,eax
+  4c7196:	33 d2                	xor    edx,edx
+  4c7198:	8b ce                	mov    ecx,esi
+  4c719a:	e8 41 15 17 00       	call   0x6386e0
+  4c719f:	85 f6                	test   esi,esi
+  4c71a1:	0f 84 62 0f 00 00    	je     0x4c8109
+  4c71a7:	8a 86 90 00 00 00    	mov    al,BYTE PTR [esi+0x90]
+  4c71ad:	84 c0                	test   al,al
+  4c71af:	0f 84 54 0f 00 00    	je     0x4c8109
+  4c71b5:	8b 16                	mov    edx,DWORD PTR [esi]
+  4c71b7:	8b ce                	mov    ecx,esi
+  4c71b9:	ff 92 f0 04 00 00    	call   DWORD PTR [edx+0x4f0]
+  4c71bf:	5f                   	pop    edi
+  4c71c0:	5e                   	pop    esi
+  4c71c1:	5d                   	pop    ebp
+  4c71c2:	5b                   	pop    ebx
+  4c71c3:	81 c4 70 03 00 00    	add    esp,0x370
+  4c71c9:	c3                   	ret
+  4c71ca:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c71cd:	e8 4e fd 21 00       	call   0x6e6f20
+  4c71d2:	8b f8                	mov    edi,eax
+  4c71d4:	8a 46 1d             	mov    al,BYTE PTR [esi+0x1d]
+  4c71d7:	3c 01                	cmp    al,0x1
+  4c71d9:	75 12                	jne    0x4c71ed
+  4c71db:	8b ce                	mov    ecx,esi
+  4c71dd:	e8 1e 0c 17 00       	call   0x637e00
+  4c71e2:	5f                   	pop    edi
+  4c71e3:	5e                   	pop    esi
+  4c71e4:	5d                   	pop    ebp
+  4c71e5:	5b                   	pop    ebx
+  4c71e6:	81 c4 70 03 00 00    	add    esp,0x370
+  4c71ec:	c3                   	ret
+  4c71ed:	8b                   	.byte 0x8b
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+004c6ed2 <.text+0xc5ed2>:
+  4c6ed2:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c6ed5:	e8 46 00 22 00       	call   0x6e6f20
+  4c6eda:	8b f0                	mov    esi,eax
+  4c6edc:	33 d2                	xor    edx,edx
+  4c6ede:	8b ce                	mov    ecx,esi
+  4c6ee0:	e8 fb 17 17 00       	call   0x6386e0
+  4c6ee5:	85 f6                	test   esi,esi
+  4c6ee7:	0f 84 1c 12 00 00    	je     0x4c8109
+  4c6eed:	8a 86 90 00 00 00    	mov    al,BYTE PTR [esi+0x90]
+  4c6ef3:	84 c0                	test   al,al
+  4c6ef5:	0f 84 0e 12 00 00    	je     0x4c8109
+  4c6efb:	8b 06                	mov    eax,DWORD PTR [esi]
+  4c6efd:	6a ff                	push   0xffffffff
+  4c6eff:	8b ce                	mov    ecx,esi
+  4c6f01:	ff 90 9c 01 00 00    	call   DWORD PTR [eax+0x19c]
+  4c6f07:	5f                   	pop    edi
+  4c6f08:	5e                   	pop    esi
+  4c6f09:	5d                   	pop    ebp
+  4c6f0a:	5b                   	pop    ebx
+  4c6f0b:	81 c4 70 03 00 00    	add    esp,0x370
+  4c6f11:	c3                   	ret
+  4c6f12:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c6f15:	e8 06 00 22 00       	call   0x6e6f20
+  4c6f1a:	8b f8                	mov    edi,eax
+  4c6f1c:	33 d2                	xor    edx,edx
+  4c6f1e:	8b cf                	mov    ecx,edi
+  4c6f20:	e8 bb 17 17 00       	call   0x6386e0
+  4c6f25:	85 ff                	test   edi,edi
+  4c6f27:	0f 84 dc 11 00 00    	je     0x4c8109
+  4c6f2d:	8a 87 90 00 00 00    	mov    al,BYTE PTR [edi+0x90]
+  4c6f33:	84                   	.byte 0x84
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+004c6f12 <.text+0xc5f12>:
+  4c6f12:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c6f15:	e8 06 00 22 00       	call   0x6e6f20
+  4c6f1a:	8b f8                	mov    edi,eax
+  4c6f1c:	33 d2                	xor    edx,edx
+  4c6f1e:	8b cf                	mov    ecx,edi
+  4c6f20:	e8 bb 17 17 00       	call   0x6386e0
+  4c6f25:	85 ff                	test   edi,edi
+  4c6f27:	0f 84 dc 11 00 00    	je     0x4c8109
+  4c6f2d:	8a 87 90 00 00 00    	mov    al,BYTE PTR [edi+0x90]
+  4c6f33:	84 c0                	test   al,al
+  4c6f35:	0f 84 ce 11 00 00    	je     0x4c8109
+  4c6f3b:	8b 8f 1c 02 00 00    	mov    ecx,DWORD PTR [edi+0x21c]
+  4c6f41:	0f be 56 02          	movsx  edx,BYTE PTR [esi+0x2]
+  4c6f45:	39 51 30             	cmp    DWORD PTR [ecx+0x30],edx
+  4c6f48:	0f 85 bb 11 00 00    	jne    0x4c8109
+  4c6f4e:	8b 07                	mov    eax,DWORD PTR [edi]
+  4c6f50:	8b cf                	mov    ecx,edi
+  4c6f52:	ff 50 2c             	call   DWORD PTR [eax+0x2c]
+  4c6f55:	83 f8 06             	cmp    eax,0x6
+  4c6f58:	74 42                	je     0x4c6f9c
+  4c6f5a:	8b 17                	mov    edx,DWORD PTR [edi]
+  4c6f5c:	8b cf                	mov    ecx,edi
+  4c6f5e:	ff 52 2c             	call   DWORD PTR [edx+0x2c]
+  4c6f61:	83 f8 01             	cmp    eax,0x1
+  4c6f64:	74 10                	je     0x4c6f76
+  4c6f66:	8b 07                	mov    eax,DWORD PTR [edi]
+  4c6f68:	8b cf                	mov    ecx,edi
+  4c6f6a:	ff 50 2c             	call   DWORD PTR [eax+0x2c]
+  4c6f6d:	83 f8 02             	cmp    eax,0x2
+  4c6f70:	0f                   	.byte 0xf
+  4c6f71:	85                   	.byte 0x85
+  4c6f72:	93                   	xchg   ebx,eax
+  4c6f73:	11                   	.byte 0x11
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+004c6daa <.text+0xc5daa>:
+  4c6daa:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c6dad:	e8 6e 01 22 00       	call   0x6e6f20
+  4c6db2:	8b f8                	mov    edi,eax
+  4c6db4:	33 d2                	xor    edx,edx
+  4c6db6:	8b cf                	mov    ecx,edi
+  4c6db8:	e8 23 19 17 00       	call   0x6386e0
+  4c6dbd:	85 ff                	test   edi,edi
+  4c6dbf:	0f 84 44 13 00 00    	je     0x4c8109
+  4c6dc5:	e9 eb 4d 76 00       	jmp    0xc2bbb5
+  4c6dca:	90                   	nop
+  4c6dcb:	84 c0                	test   al,al
+  4c6dcd:	0f 84 36 13 00 00    	je     0x4c8109
+  4c6dd3:	8d 4e 0c             	lea    ecx,[esi+0xc]
+  4c6dd6:	e8 45 00 22 00       	call   0x6e6e20
+  4c6ddb:	50                   	push   eax
+  4c6ddc:	8b cf                	mov    ecx,edi
+  4c6dde:	e8 2d 58 24 00       	call   0x70c610
+  4c6de3:	5f                   	pop    edi
+  4c6de4:	5e                   	pop    esi
+  4c6de5:	5d                   	pop    ebp
+  4c6de6:	5b                   	pop    ebx
+  4c6de7:	81 c4 70 03 00 00    	add    esp,0x370
+  4c6ded:	c3                   	ret
+  4c6dee:	8b 56 07             	mov    edx,DWORD PTR [esi+0x7]
+  4c6df1:	8b 0c 91             	mov    ecx,DWORD PTR [ecx+edx*4]
+  4c6df4:	51                   	push   ecx
+  4c6df5:	8b cf                	mov    ecx,edi
+  4c6df7:	e8 54 2c 03 00       	call   0x4f9a50
+  4c6dfc:	84 c0                	test   al,al
+  4c6dfe:	6a 01                	push   0x1
+  4c6e00:	74 16                	je     0x4c6e18
+  4c6e02:	8b 46 07             	mov    eax,DWORD PTR [esi+0x7]
+  4c6e05:	8b cf                	mov    ecx,edi
+  4c6e07:	50                   	push   eax
+  4c6e08:	e8                   	.byte 0xe8
+  4c6e09:	63 31                	arpl   WORD PTR [ecx],si
+  4c6e0b:	03                   	.byte 0x3
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+004c71ca <.text+0xc61ca>:
+  4c71ca:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c71cd:	e8 4e fd 21 00       	call   0x6e6f20
+  4c71d2:	8b f8                	mov    edi,eax
+  4c71d4:	8a 46 1d             	mov    al,BYTE PTR [esi+0x1d]
+  4c71d7:	3c 01                	cmp    al,0x1
+  4c71d9:	75 12                	jne    0x4c71ed
+  4c71db:	8b ce                	mov    ecx,esi
+  4c71dd:	e8 1e 0c 17 00       	call   0x637e00
+  4c71e2:	5f                   	pop    edi
+  4c71e3:	5e                   	pop    esi
+  4c71e4:	5d                   	pop    ebp
+  4c71e5:	5b                   	pop    ebx
+  4c71e6:	81 c4 70 03 00 00    	add    esp,0x370
+  4c71ec:	c3                   	ret
+  4c71ed:	8b d6                	mov    edx,esi
+  4c71ef:	8b cf                	mov    ecx,edi
+  4c71f1:	e8 ea 14 17 00       	call   0x6386e0
+  4c71f6:	85 ff                	test   edi,edi
+  4c71f8:	0f 84 0b 0f 00 00    	je     0x4c8109
+  4c71fe:	8a 87 90 00 00 00    	mov    al,BYTE PTR [edi+0x90]
+  4c7204:	84 c0                	test   al,al
+  4c7206:	0f 84 fd 0e 00 00    	je     0x4c8109
+  4c720c:	8b 47 6c             	mov    eax,DWORD PTR [edi+0x6c]
+  4c720f:	85 c0                	test   eax,eax
+  4c7211:	0f 8e f2 0e 00 00    	jle    0x4c8109
+  4c7217:	8a 87 81 00 00 00    	mov    al,BYTE PTR [edi+0x81]
+  4c721d:	84 c0                	test   al,al
+  4c721f:	0f 85 e4 0e 00 00    	jne    0x4c8109
+  4c7225:	8a 46 12             	mov    al,BYTE PTR [esi+0x12]
+  4c7228:	33 db                	xor    ebx,ebx
+  4c722a:	84 c0                	test   al,al
+
+/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/gamemd.exe:     file format pei-i386
+
+
+Disassembly of section .text:
+
+004c7823 <.text+0xc6823>:
+  4c7823:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c7826:	e8 f5 f6 21 00       	call   0x6e6f20
+  4c782b:	8b f0                	mov    esi,eax
+  4c782d:	33 d2                	xor    edx,edx
+  4c782f:	8b ce                	mov    ecx,esi
+  4c7831:	e8 aa 0e 17 00       	call   0x6386e0
+  4c7836:	85 f6                	test   esi,esi
+  4c7838:	0f 84 cb 08 00 00    	je     0x4c8109
+  4c783e:	8b 4e 38             	mov    ecx,DWORD PTR [esi+0x38]
+  4c7841:	85 c9                	test   ecx,ecx
+  4c7843:	0f 84 c0 08 00 00    	je     0x4c8109
+  4c7849:	e8 d2 0e f7 ff       	call   0x438720
+  4c784e:	5f                   	pop    edi
+  4c784f:	5e                   	pop    esi
+  4c7850:	5d                   	pop    ebp
+  4c7851:	5b                   	pop    ebx
+  4c7852:	81 c4 70 03 00 00    	add    esp,0x370
+  4c7858:	c3                   	ret
+  4c7859:	8d 4e 07             	lea    ecx,[esi+0x7]
+  4c785c:	e8 bf f6 21 00       	call   0x6e6f20
+  4c7861:	8b f0                	mov    esi,eax
+  4c7863:	33 d2                	xor    edx,edx
+  4c7865:	8b ce                	mov    ecx,esi
+  4c7867:	e8 74 0e 17 00       	call   0x6386e0
+  4c786c:	85 f6                	test   esi,esi
+  4c786e:	0f 84 95 08 00 00    	je     0x4c8109
+  4c7874:	8a 4e 14             	mov    cl,BYTE PTR [esi+0x14]
+  4c7877:	c0 e9 02             	shr    cl,0x2
+  4c787a:	80 e1 01             	and    cl,0x1
+  4c787d:	88 4c 24 13          	mov    BYTE PTR [esp+0x13],cl
+  4c7881:	0f                   	.byte 0xf
+  4c7882:	84                   	.byte 0x84
+  4c7883:	82                   	.byte 0x82
+  4c7884:	08                   	.byte 0x8
