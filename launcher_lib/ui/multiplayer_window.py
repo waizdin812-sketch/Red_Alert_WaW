@@ -761,7 +761,6 @@ def _set_combo_readonly(combo, readonly: bool):
 class MultiPlayerWindow(QWidget):
     _ping_result_signal = pyqtSignal(int, object)
     _cpu_result_signal = pyqtSignal(int, int)
-    _re_bundle_ready_signal = pyqtSignal(str, str, dict)
     """多人游戏窗口 - 包含大厅和房间两层"""
 
     # 信号：用户开始游戏时发射，父窗口据此启动 GameDetectThread（一次性模式）
@@ -779,7 +778,6 @@ class MultiPlayerWindow(QWidget):
         # While constructing, skip lazy sound-pool creation so building the UI
         # never synchronously instantiates QMediaPlayers.
         self._constructing = True
-        self._re_bundle_ready_signal.connect(self._on_local_re_bundle_ready)
         self.map_value = map_value or {}
         self.csf_value = csf_value or {}
         self.country_mapping = country_mapping or {}
@@ -2720,6 +2718,14 @@ class MultiPlayerWindow(QWidget):
             "QPushButton:hover { background: rgba(120,30,30,0.90); }")
         self._room_settings_btn.clicked.connect(self._open_room_random_settings)
         bottom_row.addWidget(self._room_settings_btn)
+        self._room_map_random_cb = QCheckBox('随机地图')
+        self._room_map_random_cb.setFont(QFont('SimSun', 11, QFont.Bold))
+        self._room_map_random_cb.setStyleSheet(
+            'QCheckBox { color: #FFD400; }'
+            'QCheckBox::indicator { width: 16px; height: 16px; }')
+        self._room_map_random_cb.setToolTip('开始游戏时按随机设置抽取地图')
+        self._room_map_random_cb.toggled.connect(self._on_room_random_map_toggled)
+        bottom_row.addWidget(self._room_map_random_cb)
         bottom_row.addStretch()
 
         self._room_speaker_hint_label = QLabel()
@@ -2767,12 +2773,6 @@ class MultiPlayerWindow(QWidget):
         self._btn_start_game.clicked.connect(lambda: self._play_sound(5))
         self._btn_start_game.clicked.connect(self._on_start_game)
         bottom_row.addWidget(self._btn_start_game)
-
-        self._re_capture_check = QCheckBox('记录 RE')
-        self._re_capture_check.setToolTip('房主统一开启全员本地 RE 记录；保留 RE 前 5 分钟详细数据。游戏退出后自动打包本机日志，提示发送给 CC；不上传房主，不自动分析。可能影响性能及磁盘占用。')
-        self._re_capture_check.setVisible(False)
-        self._re_capture_check.toggled.connect(self._on_options_changed)
-        bottom_row.addWidget(self._re_capture_check)
 
         right_layout.addLayout(bottom_row)
 
@@ -3214,7 +3214,6 @@ class MultiPlayerWindow(QWidget):
         self._room_title_label.setText(f"房间: {room_name} (房主)")
         self._room_password_input.setReadOnly(True)
         self._btn_ready.setVisible(False)  # 房主不需要准备按钮
-        self._re_capture_check.setVisible(True)
         self._btn_start_game.setVisible(True)
         self._btn_start_game.setEnabled(False)
 
@@ -3364,7 +3363,6 @@ class MultiPlayerWindow(QWidget):
         room_name = room_info.get('room_name', '未知房间')
         self._room_title_label.setText(f"房间: {room_name}")
         self._btn_ready.setVisible(True)
-        self._re_capture_check.setVisible(False)
         self._btn_start_game.setVisible(False)  # 客户端没有开始按钮
 
         # 客户端的地图/选项区域设为只读
@@ -3612,7 +3610,7 @@ class MultiPlayerWindow(QWidget):
     def _collect_room_settings(self):
         """收集当前房间的游戏设置"""
         settings = {
-            're_capture_enabled': self._re_capture_check.isChecked(),
+            'random_map_enabled': bool(self._room_map_random_cb.isChecked()),
             'mode_id': self._room_mode_combo.currentData(),
             'player_filter': self._room_player_filter.currentData(),
             'map_row': self._room_map_list.currentRow(),
@@ -3648,6 +3646,12 @@ class MultiPlayerWindow(QWidget):
                 self._room_player_filter.setCurrentIndex(index)
 
         self._populate_room_map_list()
+        # 恢复上次房间的随机地图开关；设置页本身只编辑筛选条件，不能
+        # 在打开/关闭时隐式改变当前地图。
+        if hasattr(self, '_room_map_random_cb') and 'random_map_enabled' in saved:
+            self._room_map_random_cb.blockSignals(True)
+            self._room_map_random_cb.setChecked(bool(saved.get('random_map_enabled')))
+            self._room_map_random_cb.blockSignals(False)
         map_section = saved.get('map_section', '')
         if map_section:
             map_row = next((i for i, entry in enumerate(self._filtered_room_maps)
@@ -3689,7 +3693,8 @@ class MultiPlayerWindow(QWidget):
         if 0 <= row < len(self._filtered_room_maps):
             map_section = self._filtered_room_maps[row].get('section', '')
         saved = {key: settings.get(key) for key in
-                 ('mode_id', 'player_filter', 'map_row', 'speed', 'funds', 'troops')}
+                 ('mode_id', 'player_filter', 'map_row', 'speed', 'funds', 'troops',
+                  'random_map_enabled')}
         saved['map_section'] = map_section
         saved['options'] = dict(settings.get('options', {}))
         saved.pop('ai_slots', None)
@@ -3857,7 +3862,9 @@ class MultiPlayerWindow(QWidget):
             logging.info(f'[MultiPlayerWindow] 收到房间设置同步: mode_id={settings.get("mode_id")}')
             self._logged_room_settings = settings_signature
         self._room_settings = settings
-        self._re_capture_check.setChecked(bool(settings.get('re_capture_enabled', False)))
+        self._room_map_random_cb.blockSignals(True)
+        self._room_map_random_cb.setChecked(bool(settings.get('random_map_enabled', False)))
+        self._room_map_random_cb.blockSignals(False)
         # 更新本地 UI（只读模式下仅显示）
         self._apply_received_settings(settings)
 
@@ -3942,7 +3949,6 @@ class MultiPlayerWindow(QWidget):
             self._btn_ready.setEnabled(True)
             self._refresh_player_grid()
             return
-        self._match_re_capture_enabled = bool((map_directives or {}).get('re_capture_enabled', False))
         self._add_chat_system_msg("游戏即将开始！")
         self._room_game_status = 'gaming'
         self._set_game_ui_locked(True)
@@ -6018,6 +6024,13 @@ class MultiPlayerWindow(QWidget):
                     for name in self._room_country_sides.get(side, [])]
         return [name for name in pool if name in self.country_mapping] or self._random_country_names
 
+    def _on_room_random_map_toggled(self, enabled):
+        """切换房间随机地图；设置按钮本身不应改变当前地图。"""
+        if not self._is_host:
+            return
+        self._broadcast_settings()
+        self._reset_all_ready_states()
+
     def _pick_room_random_map(self):
         page = getattr(self, '_room_random_settings', None)
         if page is None:
@@ -6028,10 +6041,9 @@ class MultiPlayerWindow(QWidget):
         required += sum(cfg.get('slot', '无') != '无'
                         for cfg in self._collect_ai_slot_configs())
         target = None if page.map_random_mode == 'all' else int(page.map_random_mode)
-        offset = 1 if str(self._room_mode_combo.currentData()) == '23' else 0
         candidates = [i for i, entry in enumerate(self._filtered_room_maps)
-                      if int(entry.get('maxplayers', 8)) - offset >= required
-                      and _map_supports_player_count(entry, target, player_offset=offset)]
+                      if int(entry.get('maxplayers', 8)) >= required
+                      and _map_supports_player_count(entry, target, player_offset=0)]
         if not candidates:
             _msg_warning(self, '提示', '没有符合人数要求的随机地图，请调整筛选或随机设置。')
             return False
@@ -6072,7 +6084,7 @@ class MultiPlayerWindow(QWidget):
             logging.info('[MP][READY][HOST_PROMPT] unready=%s', unready)
             return
 
-        if not self._pick_room_random_map():
+        if self._room_map_random_cb.isChecked() and not self._pick_room_random_map():
             return
 
         # 检查地图
@@ -6106,9 +6118,7 @@ class MultiPlayerWindow(QWidget):
         self._pending_game_players = {
             pid for pid in spawn_contents if pid != self._my_player_id
         }
-        self._match_re_capture_enabled = self._re_capture_check.isChecked()
         map_directives = {
-            're_capture_enabled': self._match_re_capture_enabled,
             'map_section': map_entry.get('section', ''),
             'auto_repair': bool(self._option_checks.get('自动维修建筑') and self._option_checks['自动维修建筑'].isChecked()),
             'mode_ini_file': self.battle_modes.get(self._room_mode_combo.currentData(), {}).get('ini_file', ''),
@@ -6427,7 +6437,6 @@ class MultiPlayerWindow(QWidget):
                     'local_player_id': self._my_player_id,
                     'connection': connection,
                     'participants': len(self._room_players),
-                    'capture_enabled': bool(getattr(self, '_match_re_capture_enabled', False)),
                     'player_names': {pid: info.get('name', pid) for pid, info in self._room_players.items()},
                     'ready': {}, 'requested': set(),
                     'mismatch_observed': False,
@@ -6435,23 +6444,8 @@ class MultiPlayerWindow(QWidget):
                 }
                 self._re_evidence_received.setdefault(
                     str(game_id), {'bundles': {}, 'metadata': {}})
-            # Syringe's parser expects the historical cmd.exe command-line
-            # form. Direct shell=False invocation silently skips its logger
-            # and does not enter the debugger on this build.
-            if getattr(self, '_match_re_capture_enabled', False):
-                from tools.re_capture_launch import CaptureLaunch
-                session = CaptureLaunch(self.realpath, game_id, self._my_player_id,
-                                        len(self._room_players),
-                                        on_bundle_ready=lambda path, metadata: (
-                                            self._re_bundle_ready_signal.emit(
-                                                str(game_id), str(path), metadata) or True))
-                proc = session.launch(lambda env, prepare, failed: launch_syringe(
-                    self.realpath, command, env=env,
-                    before_spawn=prepare, launch_failed=failed))
-                self._re_capture_session = session
-                logging.info('[RE capture] recording to %s', session.directory)
-            else:
-                proc = launch_syringe(self.realpath, command)
+            # RE capture was removed; launch the normal game process directly.
+            proc = launch_syringe(self.realpath, command)
         except Exception:
             logging.exception('[MP][LAUNCH] failed command=%s cwd=%s', command, self.realpath)
             raise
@@ -7396,7 +7390,7 @@ class MultiPlayerWindow(QWidget):
 
     def _set_room_controls_readonly(self, readonly):
         """设置房间内控件为只读（客户端模式）"""
-        self._re_capture_check.setEnabled(self._is_host and not readonly)
+        self._room_map_random_cb.setEnabled(self._is_host and not readonly)
         self._room_mode_combo.setEnabled(not readonly)
         self._room_player_filter.setEnabled(not readonly)
         self._room_map_list.setEnabled(not readonly)

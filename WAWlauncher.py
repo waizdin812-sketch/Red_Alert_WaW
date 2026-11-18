@@ -478,14 +478,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         self.ui.verticalLayout.insertItem(idx_update + 1, _sp())
         self.ui.verticalLayout.insertWidget(idx_update + 2, self._commander_btn)
 
-        self._re_diagnosis_btn = QPushButton('RE分析（未完善）')
-        self._re_diagnosis_btn.setMinimumSize(0, 50)
-        self._re_diagnosis_btn.setObjectName('pushButton_re_diagnosis')
-        self._re_diagnosis_btn.setToolTip('导入联机玩家记录并生成 RE 分析报告')
-        self._re_diagnosis_btn.clicked.connect(self._open_re_diagnosis)
-        self._re_diagnosis_btn.hide()
-        self.ui.verticalLayout.insertWidget(idx_update + 1, self._re_diagnosis_btn)
-
         # 功能按钮复用主界面的按钮槽位。
         _sub_map = [
             ('pushButton_4',  'personal',    '个人战绩',  self._embed_personal_center),
@@ -503,11 +495,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             main_idx = self.ui.verticalLayout.indexOf(getattr(self.ui, main_name))
             self.ui.verticalLayout.insertWidget(main_idx + 1, btn)
             self._commander_sub_btns[btn_id] = btn
-        self._commander_sub_btns['re_diagnosis'] = self._re_diagnosis_btn
-        self.ui.verticalLayout.removeWidget(self._re_diagnosis_btn)
-        intro_idx = self.ui.verticalLayout.indexOf(self._commander_sub_btns['intro'])
-        self.ui.verticalLayout.insertWidget(intro_idx + 1, self._re_diagnosis_btn)
-
         # 3) 返回主页按钮：对齐单人游戏按钮
         self._commander_return_btn = QPushButton('返回主页')
         self._commander_return_btn.setMinimumSize(0, 50)
@@ -530,7 +517,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 所有指挥官按钮的样式统一由 _sync_commander_button_styles() 管理，
         # 它会在 style_change() 和 _enter_commander_center() 中被调用
         self._sync_commander_button_styles()
-        self._sync_re_diagnosis_button_style()
         self._record_startup_detail('5.5f_navigation_style', assembly_tick)
 
         self._timings['5.5_title_bar'] = time.perf_counter() - self._tick; self._tick = time.perf_counter()
@@ -1147,7 +1133,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             )
         ]
         buttons.append(getattr(self, '_commander_btn', None))
-        buttons.append(getattr(self, '_re_diagnosis_btn', None))
         buttons.extend(getattr(self, '_commander_sub_btns', {}).values())
         buttons.append(getattr(self, '_commander_return_btn', None))
         return [button for button in buttons if button is not None]
@@ -1976,26 +1961,6 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         'pushButton_4', 'pushButton_3', 'pushButton', 'pushButton_5',
         'pushButton_12', 'pushButton_6', 'pushButton_singleplayer',
                 ]
-
-    def _sync_re_diagnosis_button_style(self):
-        button = getattr(self, '_re_diagnosis_btn', None)
-        source = getattr(getattr(self, 'ui', None), 'pushButton_12', None)
-        if button is None or source is None:
-            return
-        stylesheet = source.styleSheet() or ''
-        old_name = source.objectName()
-        if old_name:
-            stylesheet = re.sub(
-                r'(?<=#)' + re.escape(old_name) + r'(?=[,\s:{])',
-                button.objectName(), stylesheet,
-            )
-        if stylesheet and button.styleSheet() != stylesheet:
-            button.setStyleSheet(stylesheet)
-        self._apply_sidebar_button_dpi_compensation()
-
-    def _open_re_diagnosis(self):
-        from launcher_lib.ui.re_diagnosis import show_from_launcher
-        show_from_launcher(self)
 
     def _enter_commander_center(self):
         """进入指挥中心模式，功能按钮替换主界面对应槽位。"""

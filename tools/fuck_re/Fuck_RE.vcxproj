@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Label="Globals">
+    <ProjectName>Fuck_RE</ProjectName>
+    <RootNamespace>Fuck_RE</RootNamespace>
+    <ProjectGuid>{A81E1BD3-2B29-4F4E-8B29-7A4B4F5B6D91}</ProjectGuid>
+    <VCProjectVersion>15.0</VCProjectVersion>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ThisDir>$(MSBuildThisFileDirectory)</ThisDir>
+    <YRppDir>$(ThisDir)..\..\Ares\yrpp-spawner\YRpp</YRppDir>
+    <SpawnerDir>$(ThisDir)..\..\Ares\yrpp-spawner</SpawnerDir>
+  </PropertyGroup>
+  <Import Project="$(SpawnerDir)\Spawner.props" />
+  <Import Project="$(YRppDir)\YRpp.props" />
+  <ItemGroup>
+    <ClCompile Include="$(ThisDir)Fuck_RE.cpp" />
+    <ClCompile Include="$(ThisDir)Fuck_RE_GameHooks.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="$(ThisDir)Fuck_RE.h" />
+  </ItemGroup>
+  <PropertyGroup>
+    <OutDir>$(ThisDir)..\..\</OutDir>
+    <IntDir>$(ThisDir)build\$(Configuration)\</IntDir>
+    <TargetName>Fuck_RE</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(ThisDir);$(SpawnerDir)\src;$(YRppDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+</Project>
