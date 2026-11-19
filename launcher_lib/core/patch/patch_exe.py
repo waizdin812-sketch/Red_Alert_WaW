@@ -13,9 +13,11 @@ from . import ai_trigger_modify
 from . import infantry_mobile_deploy
 from . import infantry_shield
 from . import sensor_separation
+from . import ai_ignore_neutral
 
 
 PATCHES = {
+    ai_ignore_neutral.NAME: ai_ignore_neutral,
     sensor_separation.NAME: sensor_separation,
     infantry_shield.NAME: infantry_shield,
     infantry_mobile_deploy.NAME: infantry_mobile_deploy,
@@ -29,7 +31,7 @@ PATCHES = {
 }
 DEFAULT_PATCH_LIST = [jumpover_list.NAME, fix_rng.NAME, ini_auto_loading.NAME,
                       animation_damage_record.NAME, fix_invisible.NAME, ai_trigger_modify.NAME,
-                      infantry_mobile_deploy.NAME]
+                      infantry_mobile_deploy.NAME, sensor_separation.NAME, ai_ignore_neutral.NAME]
 
 
 class PatchExe:
@@ -83,6 +85,12 @@ class PatchExe:
             self.last_error = '未知补丁配置：' + ', '.join(unknown)
             return False
         modified = False
+        if ai_ignore_neutral.NAME not in names and self._check(ai_ignore_neutral.NAME):
+            result = ai_ignore_neutral.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'AI neutral filter removal failed')
+                return False
+            modified = True
         if sensor_separation.NAME not in names and sensor_separation.is_applied(self.exe_path, strict=True):
             result = sensor_separation.remove(self.exe_path)
             if not result.get('success'):

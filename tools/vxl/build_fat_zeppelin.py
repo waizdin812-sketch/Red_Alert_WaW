@@ -28,11 +28,24 @@ for (x, y), column in ref['voxels'].items():
     for v in column:
         c = v['color']
         r, g, b = reference['palette'][c]
-        if r > g > b and r > 45 and g > 40 and 16 <= x <= 133:
+        # This stretch is uninterrupted fabric between ZEP's metal hoops.
+        # Sampling the full length also transfers the old hoop shadows.
+        if r > g > b and r > 45 and g > 40 and 80 <= x <= 94:
             theta = np.arctan2(v['z'] - 39, y - 29.5)
             features.append((x / 135 * 2, np.cos(theta), np.sin(theta)))
             colors.append(c)
 material_tree = cKDTree(features)
+# Facial markings need the complete palette: the hull-only gold filter
+# discards the black eye outlines and mouth cavities.
+face_features, face_colors = [], []
+for (x, y), column in ref['voxels'].items():
+    if x < 106:
+        continue
+    for v in column:
+        theta = np.arctan2(v['z'] - 39, y - 29.5)
+        face_features.append((x / 135 * 2, np.cos(theta), np.sin(theta)))
+        face_colors.append(v['color'])
+face_tree = cKDTree(face_features)
 X, Y, Z = 108, 82, 82
 model = {}
 
@@ -73,9 +86,12 @@ def ellipsoid(center, radii, material, shell=True):
 def hull_material(pts,q):
     theta=np.arctan2(q[:,2],q[:,1])
     uv=np.column_stack(((q[:,0]+1),np.cos(theta),np.sin(theta)))
-    c=np.array(colors)[material_tree.query(uv)[1]]
-    # Three continuous steel hoop frames, with a light edge and dark seam.
-    for x in (30,55,80):
+    fabric_uv=uv.copy()
+    # Spread only clean source fabric over the entire new envelope.
+    fabric_uv[:,0]=(80 + (q[:,0]+1)*7) / 135 * 2
+    c=np.array(colors)[material_tree.query(fabric_uv)[1]]
+    # Two steel hoops divide the envelope (x=4..104) into thirds.
+    for x in (37,71):
         distance=np.abs(pts[:,0]-x)
         c[distance<=2]=55
         c[distance==2]=50
@@ -83,6 +99,10 @@ def hull_material(pts,q):
     # Narrow longitudinal stringers divide the gold envelope into panels.
     seam=np.abs(np.sin(theta*6))<.045
     c[seam]=159
+    # Apply the original face after structural seams, preserving its dark
+    # eye contours, mouth background and individual bright teeth.
+    face = uv[:,0] >= 110 / 135 * 2
+    c[face] = np.array(face_colors)[face_tree.query(uv[face])[1]]
     return c
 
 # New analytic geometry, not a scaled copy of ZEP occupancy.
@@ -169,5 +189,6 @@ for row,angle in enumerate((0,90,180,270)):
         comparison.paste(im,(col*320+100,row*100+8),im)
         draw.text((col*320+12,row*100+80),f'{name} {angle} deg',fill='white')
 comparison.save(OUT/'blimp_zep_comparison.png')
+comparison.crop((80,0,540,100)).resize((1380,300),Image.Resampling.NEAREST).save(OUT/'blimp_face_comparison.png')
 print(f'Created {len(model)} voxels; grid {X}x{Y}x{Z}; VXL {len(raw)} bytes; exact round-trip passed')
 print('Material counts:',Counter(c for c,n in model.values()).most_common(15))
