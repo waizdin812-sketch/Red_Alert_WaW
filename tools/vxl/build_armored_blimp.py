@@ -6,7 +6,7 @@ import struct
 import sys
 import numpy as np
 from scipy.spatial import cKDTree
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -205,7 +205,7 @@ cut_edge=[]
 for point in list(model):
     x,y,z=point
     if x==HEAD_START-1 and z>=22 and (x+1,y,z) not in model:
-        model[point]=(56,cut_normal)
+        model[point]=(58,cut_normal)
         cut_edge.append(point)
 assert cut_edge
 
@@ -247,6 +247,8 @@ assert decoded==model and len(raw)==830+len(body)+92
 base=parse_vxl((OUT/'blimp.vxl').read_bytes())
 base_hva=parse_hva((OUT/'blimp.hva').read_bytes())
 comparison=Image.new('RGB',(720,480),'#20252b'); draw=ImageDraw.Draw(comparison)
+labels=['基洛夫空艇二型','装甲基洛夫空艇','基洛夫空艇']
+label_font=ImageFont.truetype(str(Path.home()/'.local/share/fonts/NotoSansSC.ttf'),18)
 models=[('BLIMP',base,base_hva,None),('BLIMP2',parsed,anim,None)]
 extra=[]
 for suffix in ('tur','barl'):
@@ -267,7 +269,9 @@ for row,angle in enumerate((0,90,180,270)):
                 ImageDraw.Draw(preview).text((12,preview.height-25),'BLIMP2 - Armored airship',fill='#dddddd')
                 preview.save(OUT/'blimp2.png')
         comparison.paste(im,(col*240+(240-im.width)//2,row*120+8),im)
-        draw.text((col*240+12,row*120+100),f'{name} {angle} deg',fill='white')
+for col,label in enumerate(labels):
+    width=draw.textlength(label,font=label_font)
+    draw.text((col*240+(240-width)/2,450),label,font=label_font,fill='white')
 comparison.save(OUT/'blimp2_comparison.png')
 comparison.resize((1440,960),Image.Resampling.NEAREST).save(OUT/'blimp2_comparison_2x.png')
 print(f'Created BLIMP2: {len(model)} voxels; grid {X}x{Y}x{Z}; VXL {len(raw)} bytes; exact round-trip passed')

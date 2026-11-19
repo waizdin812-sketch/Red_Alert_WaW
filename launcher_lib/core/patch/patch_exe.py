@@ -14,9 +14,13 @@ from . import infantry_mobile_deploy
 from . import infantry_shield
 from . import sensor_separation
 from . import ai_ignore_neutral
+from . import animation_infantry_owner
+from . import ai_superweapon_targeting
 
 
 PATCHES = {
+    animation_infantry_owner.NAME: animation_infantry_owner,
+    ai_superweapon_targeting.NAME: ai_superweapon_targeting,
     ai_ignore_neutral.NAME: ai_ignore_neutral,
     sensor_separation.NAME: sensor_separation,
     infantry_shield.NAME: infantry_shield,
@@ -31,7 +35,7 @@ PATCHES = {
 }
 DEFAULT_PATCH_LIST = [jumpover_list.NAME, fix_rng.NAME, ini_auto_loading.NAME,
                       animation_damage_record.NAME, fix_invisible.NAME, ai_trigger_modify.NAME,
-                      infantry_mobile_deploy.NAME, sensor_separation.NAME, ai_ignore_neutral.NAME]
+                      infantry_mobile_deploy.NAME, sensor_separation.NAME, ai_ignore_neutral.NAME, ai_superweapon_targeting.NAME, animation_infantry_owner.NAME]
 
 
 class PatchExe:
@@ -85,6 +89,18 @@ class PatchExe:
             self.last_error = '未知补丁配置：' + ', '.join(unknown)
             return False
         modified = False
+        if animation_infantry_owner.NAME not in names and self._check(animation_infantry_owner.NAME):
+            result = animation_infantry_owner.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'MakeInfantry owner removal failed')
+                return False
+            modified = True
+        if ai_superweapon_targeting.NAME not in names and self._check(ai_superweapon_targeting.NAME):
+            result = ai_superweapon_targeting.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'AI superweapon targeting removal failed')
+                return False
+            modified = True
         if ai_ignore_neutral.NAME not in names and self._check(ai_ignore_neutral.NAME):
             result = ai_ignore_neutral.remove(self.exe_path)
             if not result.get('success'):

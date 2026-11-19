@@ -106,7 +106,7 @@ _DEFAULTS = {
     'user_profiles_cache': {},
 
     # ---- gamemd.exe 补丁选择 ----
-    'patch_list': ['jump', 'fix_rng', 'ini_auto_loading', 'animation_damage_record', 'fix_invisible', 'ai_trigger_modify', 'infantry_mobile_deploy', 'sensor_separation', 'ai_ignore_neutral'],    # 启动前按名称选择要写入 gamemd.exe 的补丁
+    'patch_list': ['jump', 'fix_rng', 'ini_auto_loading', 'animation_damage_record', 'fix_invisible', 'ai_trigger_modify', 'infantry_mobile_deploy', 'sensor_separation', 'ai_ignore_neutral', 'ai_superweapon_targeting', 'animation_infantry_owner'],    # 启动前按名称选择要写入 gamemd.exe 的补丁
     'stretch_background_max_size': 1000000,  # StretchBackgroundLabel 最大尺寸上限
 
     # ---- WIKI 同步（编辑者侧 Gitee 令牌，用户名写死在 config）----
@@ -184,16 +184,16 @@ class UserConfig:
     def _migrate_default_patches(self):
         """Add newly default patches once; preserve later explicit opt-outs."""
         revision = self._data.get('default_patch_revision', 0)
-        if revision >= 3:
+        if revision >= 5:
             return
         names = self._data.get('patch_list')
         names = list(names) if isinstance(names, (list, tuple)) else list(_DEFAULTS['patch_list'])
-        additions = (('fix_invisible', 'ai_trigger_modify') if revision < 1 else ()) + (('infantry_mobile_deploy',) if revision < 2 else ()) + ('sensor_separation', 'ai_ignore_neutral')
+        additions = (('fix_invisible', 'ai_trigger_modify') if revision < 1 else ()) + (('infantry_mobile_deploy',) if revision < 2 else ()) + (('sensor_separation', 'ai_ignore_neutral') if revision < 3 else ()) + (('ai_superweapon_targeting',) if revision < 4 else ()) + ('animation_infantry_owner',)
         for name in additions:
             if name not in names:
                 names.append(name)
         self.set('patch_list', names)
-        self.set('default_patch_revision', 3)
+        self.set('default_patch_revision', 5)
 
     def save(self):
         """保存配置到 JSON 文件"""
