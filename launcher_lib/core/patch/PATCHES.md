@@ -71,6 +71,72 @@
 规则文件中（本项目通常通过 `expandmd99.mix` 提供），不要依赖启动器目录下的
 `extracted_mix` 临时文件。
 
+### `sensor_separation`：分离反隐和反潜
+
+这是**可选补丁，不在默认列表中**。在用户配置现有的 `patch_list` 中追加
+`"sensor_separation"`，重新启动启动器安装。保留列表中仍需启用的其他补丁。
+
+当前仓库 NPSE 镜像的反隐与潜艇探测共用 SensorsSight 维护的地图格传感器计数；
+Sensors=yes 还参与邻近单位强制显形。已通过当前 EXE 的实际 x86 指令仿真验证
+同一计数对 Underwater=no/yes 的查询结果相同，所以只增加 INI 别名不能完成分离。
+船舶 locomotor 的原生视觉槽也已核实：返回 0 后由 Foot 入口回退到上述视觉查询，
+并已使用原生虚表执行正反声呐用例。
+
+启用后，非水下目标保留原版 Sensors/SensorsSight 逻辑；类型为 Underwater=yes 的
+目标改用独立声呐探测。补丁分流视觉、选敌、火控相关的传感器查询和邻近强制显形路径。
+正常浮出、开火显形、所属房屋和原版可见性例外仍由引擎处理；攻击水下目标的武器能力
+仍需按原规则配置。
+
+在**探测者的单位类型段**中配置：
+
+```ini
+[ANTI_CLOAK]
+Sensors=yes
+SensorsSight=6
+Sonar=no
+
+[ANTI_SUB]
+Sensors=no
+SensorsSight=0
+Sonar=yes
+SonarSight=8
+
+[BOTH]
+Sensors=yes
+SensorsSight=6
+Sonar=yes
+SonarSight=8
+```
+
+- Sonar：布尔开关，使用引擎原生 INI 布尔解析，缺省 no。
+- SonarSight：反潜半径，单位为格，有效值 1..255，缺省 0；非正数或大于 255 时关闭。
+- 两项必须同时有效。不回退到 Sensors/SensorsSight；仅保留旧字段的单位不再提供反潜。
+- 同一房屋的声呐单位共享覆盖。采用严格圆形距离，恰好在半径圆周上的格不计入。
+  死亡、离图、运输中的单位不提供声呐；查询使用当前坐标和所属房屋，不维护额外格计数。
+
+**迁移注意：**为所有应当反潜的单位明确补写 Sonar=yes 和 SonarSight。
+通道按目标类型的 Underwater=yes 区分，不按颜色或当前 Z 坐标猜测。
+邻近强制显形只检查该邻近单位自身的 Sonar/SonarSight；不能借用同阵营其他
+单位的声呐覆盖来强制显形。普通可见性查询仍使用本阵营全部有效声呐的覆盖。
+
+补丁不改变对象大小和存档格式；类型对齐 DWORD +0xDF4 保存带标记的声呐半径，
+构造清零、规则加载初始化；已用原生基础类型流的保存/读取函数和 InfantryType
+大小虚函数仿真验证该字段往返保留，但完整游戏内保存/恢复尚待实测。旧存档不会自动获得
+新增声呐配置，应重新开局。联机参与者必须使用相同补丁和相同规则。
+
+从 patch_list 移除后，启动器撤销自己校验通过的入口，恢复共用传感器行为；
+保留 .sonar 节以便安全重新启用，不删除其他补丁。支持与 fix_invisible 共同安装。
+入口或 payload 损坏时拒绝重写，请恢复匹配镜像后重试。
+
+当前验证范围是仓库 NPSE 359 镜像的 x86 CPU 仿真和临时副本补丁测试；尚未完成
+实际游戏的新局、读档、联机和大规模单位性能验收。声呐查询遍历原生单位数组，
+密集海战需额外实测。改变传感器路径或占用上述类型字段的其他 DLL 不属于已验证组合。
+源码为 sensor_separation.c，构建入口为 tools/build_sensor_separation.py；启动器直接
+使用随附 payload，用户无需安装编译器。
+
+实机验收步骤和预期矩阵见
+[sensor-separation-runtime-validation.md](../../../docs/superpowers/plans/sensor-separation-runtime-validation.md)。
+
 ### `ini_auto_loading`：按单位配置自动加载附加 INI
 
 为运输单位增加自动装载乘员的规则字段：`AutoLoad` 是布尔开关，

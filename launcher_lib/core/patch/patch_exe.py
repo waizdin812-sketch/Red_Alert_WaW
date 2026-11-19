@@ -12,9 +12,11 @@ from . import animation_damage_record
 from . import ai_trigger_modify
 from . import infantry_mobile_deploy
 from . import infantry_shield
+from . import sensor_separation
 
 
 PATCHES = {
+    sensor_separation.NAME: sensor_separation,
     infantry_shield.NAME: infantry_shield,
     infantry_mobile_deploy.NAME: infantry_mobile_deploy,
     ai_trigger_modify.NAME: ai_trigger_modify,
@@ -81,6 +83,12 @@ class PatchExe:
             self.last_error = '未知补丁配置：' + ', '.join(unknown)
             return False
         modified = False
+        if sensor_separation.NAME not in names and sensor_separation.is_applied(self.exe_path, strict=True):
+            result = sensor_separation.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'Sonar patch removal failed')
+                return False
+            modified = True
         if infantry_shield.NAME not in names and self._check(infantry_shield.NAME):
             result = infantry_shield.remove(self.exe_path)
             if not result.get('success'):

@@ -1,0 +1,51 @@
+/* NPSE 359 independent sonar. No CRT, allocation, timers or cached cell state. */
+typedef unsigned char B;
+typedef unsigned int U;
+#define I(p,o) (*(int *)((B *)(p)+(o)))
+#define P(p,o) (*(void **)((B *)(p)+(o)))
+#define BYTE(p,o) (*((B *)(p)+(o)))
+typedef void *(__attribute__((thiscall)) *GetType)(void *);
+typedef int (__attribute__((thiscall)) *ReadInt)(void *,const char *,const char *,int);
+typedef B (__attribute__((thiscall)) *ReadBool)(void *,const char *,const char *,B);
+static void *type_of(void *p) { return ((GetType)P(P(p,0),0x84))(p); }
+/* +DF4 is TechnoType alignment padding, included in native raw type saves. */
+void load_config(void *t, void *ini, const char *section) {
+    int enabled=((ReadBool)0x5295f0)(ini,section,"Sonar",0);
+    int radius=((ReadInt)0x5276d0)(ini,section,"SonarSight",0);
+    I(t,0xdf4)=enabled && radius>0 && radius<=255 ? (0x534e0000 | radius) : 0;
+}
+int detect_from(void *target,void *u) {
+    void *t; int r,dx,dy;
+    if(!u || !BYTE(u,0x90) || !BYTE(u,0x74) || BYTE(u,0x81)
+        || I(u,0x6c)<=0 || P(u,0x11c)) return 0;
+    t=type_of(u); r=I(t,0xdf4);
+    if((r&0xffffff00)!=0x534e0000) return 0;
+    r &= 255;
+    dx=I(u,0x9c)/256-I(target,0x9c)/256;
+    dy=I(u,0xa0)/256-I(target,0xa0)/256;
+    if(dx<=-r || dx>=r || dy<=-r || dy>=r) return 0;
+    return dx*dx+dy*dy<r*r;
+}
+int detect(void *target,int house,void *cell) {
+    int i,n,tx,ty; void **items; void *t;
+    if(!target || house<0 || house>=24) return 0;
+    t=type_of(target);
+    if(!BYTE(t,0xd69)) return *(short *)((B *)cell+0x7c+house*2)>0;
+    tx=I(target,0x9c)/256; ty=I(target,0xa0)/256;
+    n=*(int *)0xa8ec88; items=*(void ***)0xa8ec7c;
+    if(n<0 || n>100000 || !items) return 0;
+    for(i=0;i<n;i++) {
+        void *u=items[i],*owner; int r,dx,dy;
+        if(!u || !BYTE(u,0x90) || !BYTE(u,0x74) || BYTE(u,0x81)
+            || I(u,0x6c)<=0 || P(u,0x11c)) continue;
+        owner=P(u,0x21c);
+        if(!owner || I(owner,0x30)!=house) continue;
+        t=type_of(u); r=I(t,0xdf4);
+        if((r&0xffffff00)!=0x534e0000) continue;
+        r &= 255;
+        dx=I(u,0x9c)/256-tx; dy=I(u,0xa0)/256-ty;
+        if(dx<=-r || dx>=r || dy<=-r || dy>=r) continue;
+        if(dx*dx+dy*dy<r*r) return 1;
+    }
+    return 0;
+}

@@ -1,0 +1,54 @@
+{
+  "binary_sha256": "e438cd602f7ad03ea1bec4be9b9ae057766d14d168a6f69e869caed30b5dbf41",
+  "timestamp": "0x3bdf544e",
+  "hooks": {
+    "0x4870d0": {
+      "name": "query",
+      "expected": "8b54240433c0",
+      "actual": "8b54240433c0",
+      "matches": true
+    },
+    "0x7142f5": {
+      "name": "config",
+      "expected": "8985f0050000",
+      "actual": "8985f0050000",
+      "matches": true
+    },
+    "0x7113ea": {
+      "name": "init",
+      "expected": "889e9d0c0000",
+      "actual": "889e9d0c0000",
+      "matches": true
+    },
+    "0x4d8802": {
+      "name": "adjacent",
+      "expected": "8a889d0c0000",
+      "actual": "8a889d0c0000",
+      "matches": true
+    },
+    "0x70d420": {
+      "name": "object_player",
+      "expected": "a14c3da800",
+      "actual": "a14c3da800",
+      "matches": true
+    },
+    "0x70d460": {
+      "name": "object_house",
+      "expected": "83ec0c568b742414",
+      "actual": "83ec0c568b742414",
+      "matches": true
+    }
+  },
+  "context_windows_checked": 14,
+  "context_mismatches": [],
+  "runtime_game_tested": false,
+  "limitations": [
+    "CPU emulation uses synthetic objects and stubbed INI/type/map lookup boundaries.",
+    "No Wine executable available; full game new-game/save/load/network/performance validation remains open."
+  ],
+  "adjacent_detector_audit": {
+    "fix": "Forced uncloaking now checks only the actual adjacent detector, including its own range and active object state.",
+    "verification": "28 full sensor tests passed; strengthened borrowed-sonar cases passed separately (2 passed).",
+    "native_6da43a_mapping": "Disassembly 6DA3DA..6DA435 confirms 40DD20 returns the same ESI object before the sensor query."
+  }
+}
