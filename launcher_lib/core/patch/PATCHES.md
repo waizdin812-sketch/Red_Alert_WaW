@@ -10,7 +10,7 @@
 ["jump", "fix_rng", "ini_auto_loading", "animation_damage_record",
  "fix_invisible", "ai_trigger_modify", "infantry_mobile_deploy",
  "sensor_separation", "ai_ignore_neutral", "ai_superweapon_targeting",
- "animation_infantry_owner"]
+ "animation_infantry_owner", "equivalent_prerequisites", "country_hunter_seeker"]
 ```
 
 如需修改列表，在启动器用户配置中设置 `patch_list`。补丁名必须使用下表中的
@@ -169,6 +169,74 @@ AI 的自主目标评价入口也会拒绝中立及无所属目标，减少单�
 获得完全相同的 AI 行为。
 
 ## 二、新增功能类补丁
+
+### `country_hunter_seeker`：为子阵营配置 HunterSeeker 猎手单位
+
+**默认启用**，旧用户配置升级时自动加入一次；之后从 `patch_list` 移除即可关闭。
+该补丁扩展 `Type=HunterSeeker` 超级武器的猎手单位选择：加载 HouseType 时读取
+以该 HouseType ID 为段名的 `Hunter=`，释放猎手时优先使用对应 UnitType；没有配置、
+或配置的单位 ID 无效时，继续使用所属大阵营 `[GDI]`、`[Nod]` 或 `[ThirdSide]` 的原生
+`Hunter=` 值作为回退。
+
+例如：
+
+```ini
+[Nod]
+Hunter=YTNK
+
+[Russians]
+Hunter=RBOMB
+
+[Asians]
+Hunter=STNK
+
+[Siam]
+Hunter=STNK
+```
+
+把 `Russians`、`Asians`、`Siam` 替换为地图/规则中实际的 HouseType ID；`Hunter=` 的值必须
+是有效的 UnitType ID。读取值只采用分号前的第一个 ID（可写成 `Hunter=RBOMB;OTHER`），
+并忽略 ID 前后的空格。超武仍需在其超级武器类型配置中设置 `Type=HunterSeeker`。
+
+猎手是否自动寻找并攻击目标，仍由该猎手 UnitType 的 `HunterSeeker=yes/no` 决定；设为
+`no` 时保留原生玩家控制行为。要让玩家能直接选择猎手，还需在该单位类型上配置
+`Selectable=yes`。本补丁只改变被释放猎手的类型选择，不创建额外单位，也不改变超武冷却。
+修改规则后重新启动游戏以重新载入。联机各方应使用相同补丁组合与规则。
+
+安装时校验当前 `gamemd.exe` 的 PE 标识、三个 Hook 原始字节和周围上下文；Ares 源码仅
+用于定位/交叉参考，启动器不依赖 Ares。payload 与 Hook 写入本地 `gamemd.exe`，冲突或
+不匹配时拒绝修改；从 `patch_list` 移除后恢复校验通过的原始入口。基本行为使用当前
+EXE 的 x86 指令仿真及临时 EXE 副本验证，不修改仓库中的原始可执行文件。
+
+### `equivalent_prerequisites`：自定义等效建造条件
+
+**默认启用**。旧配置会通过 `default_patch_revision=6` 自动补入一次；之后从
+`patch_list` 移除即可关闭。此补丁扩展原版 `PrerequisitePower`、`PrerequisiteFactory`、
+`PrerequisiteBarracks`、`PrerequisiteRadar`、`PrerequisiteTech` 和 `PrerequisiteProc` 六组之外的
+等效条件组。规则示例：
+
+```ini
+[GenericPrerequisites]
+XXX=A1,A2,A3
+YYY=B1,B2
+
+[SomeUnit]
+Prerequisite=XXX
+
+[AnotherUnit]
+Prerequisite=XXX,YYY
+```
+
+`Prerequisite=XXX` 中的 XXX 可以由 `A1`、`A2`、`A3` 中任意一个建筑满足；同一条
+`Prerequisite` 中用逗号列出的多个条件仍按 AND 处理，因此 `XXX,YYY` 要求 XXX 组与
+YYY 组各至少拥有一个成员建筑。建筑名称必须是有效的 BuildingType ID。组成员使用逗号
+分隔，逗号两侧不要加空格。自定义组名不区分大小写，且不要与原版六个保留组名重名。
+
+规则中的 `[GenericPrerequisites]` 应在读取 TechnoType prerequisite 时已经合并完成；组按
+该 section 的 key 顺序编号，正常规则加载期间解析和检查使用同一顺序。修改规则后需重新启动
+游戏以重新载入规则。补丁只扩展普通正向 prerequisite 列表，不改变 `PrerequisiteOverride`、
+负 prerequisite 或 Ares 的多列表语义。启动器会针对 NPSE 359 镜像校验入口签名，其他镜像会
+拒绝安装。
 
 这类补丁给规则作者增加可配置能力，或改变电脑玩家的行为。除加入
 `patch_list` 外，通常还需要在活动规则源中增加字段。规则应放在游戏实际加载的

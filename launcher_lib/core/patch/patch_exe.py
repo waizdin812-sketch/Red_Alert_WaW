@@ -16,9 +16,13 @@ from . import sensor_separation
 from . import ai_ignore_neutral
 from . import animation_infantry_owner
 from . import ai_superweapon_targeting
+from . import equivalent_prerequisites
+from . import country_hunter_seeker
 
 
 PATCHES = {
+    equivalent_prerequisites.NAME: equivalent_prerequisites,
+    country_hunter_seeker.NAME: country_hunter_seeker,
     animation_infantry_owner.NAME: animation_infantry_owner,
     ai_superweapon_targeting.NAME: ai_superweapon_targeting,
     ai_ignore_neutral.NAME: ai_ignore_neutral,
@@ -35,7 +39,9 @@ PATCHES = {
 }
 DEFAULT_PATCH_LIST = [jumpover_list.NAME, fix_rng.NAME, ini_auto_loading.NAME,
                       animation_damage_record.NAME, fix_invisible.NAME, ai_trigger_modify.NAME,
-                      infantry_mobile_deploy.NAME, sensor_separation.NAME, ai_ignore_neutral.NAME, ai_superweapon_targeting.NAME, animation_infantry_owner.NAME]
+                      infantry_mobile_deploy.NAME, sensor_separation.NAME, ai_ignore_neutral.NAME,
+                      ai_superweapon_targeting.NAME, animation_infantry_owner.NAME,
+                      equivalent_prerequisites.NAME, country_hunter_seeker.NAME]
 
 
 class PatchExe:
@@ -89,10 +95,22 @@ class PatchExe:
             self.last_error = '未知补丁配置：' + ', '.join(unknown)
             return False
         modified = False
+        if equivalent_prerequisites.NAME not in names and self._check(equivalent_prerequisites.NAME):
+            result = equivalent_prerequisites.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'Equivalent prerequisite removal failed')
+                return False
+            modified = True
         if animation_infantry_owner.NAME not in names and self._check(animation_infantry_owner.NAME):
             result = animation_infantry_owner.remove(self.exe_path)
             if not result.get('success'):
                 self.last_error = result.get('message', 'MakeInfantry owner removal failed')
+                return False
+            modified = True
+        if country_hunter_seeker.NAME not in names and self._check(country_hunter_seeker.NAME):
+            result = country_hunter_seeker.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'Country HunterSeeker removal failed')
                 return False
             modified = True
         if ai_superweapon_targeting.NAME not in names and self._check(ai_superweapon_targeting.NAME):

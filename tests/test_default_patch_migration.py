@@ -9,7 +9,7 @@ def test_existing_config_migrates_and_persists_once(tmp_path):
     p.write_text(json.dumps(dict(patch_list=old,kbn_catalog_version=1113,custom_value=42)))
     c=UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
     assert c.load()
-    expected=old+['fix_invisible','ai_trigger_modify','infantry_mobile_deploy','sensor_separation','ai_ignore_neutral','ai_superweapon_targeting','animation_infantry_owner']
+    expected=old+['fix_invisible','ai_trigger_modify','infantry_mobile_deploy','sensor_separation','ai_ignore_neutral','ai_superweapon_targeting','animation_infantry_owner','equivalent_prerequisites','country_hunter_seeker']
     assert c.get('patch_list')==expected
     saved=json.loads(p.read_text());assert saved['patch_list']==expected;assert saved['custom_value']==42
     c.set('patch_list',old);c.save_if_dirty()
@@ -29,8 +29,8 @@ def test_revision_one_adds_mobile_only_and_preserves_old_opt_outs(tmp_path):
     p.write_text(json.dumps(dict(patch_list=old,default_patch_revision=1,kbn_catalog_version=1113)))
     c=UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
     assert c.load()
-    assert c.get('patch_list')==old+['infantry_mobile_deploy','sensor_separation','ai_ignore_neutral','ai_superweapon_targeting','animation_infantry_owner']
-    assert c.get('default_patch_revision')==5
+    assert c.get('patch_list')==old+['infantry_mobile_deploy','sensor_separation','ai_ignore_neutral','ai_superweapon_targeting','animation_infantry_owner','equivalent_prerequisites','country_hunter_seeker']
+    assert c.get('default_patch_revision')==7
     c.set('patch_list',old);c.save_if_dirty()
     d=UserConfig(SimpleNamespace(src_dir=str(tmp_path)));d.load()
     assert d.get('patch_list')==old
@@ -42,8 +42,8 @@ def test_revision_two_enables_new_defaults_once(tmp_path):
     p.write_text(json.dumps(dict(patch_list=old,default_patch_revision=2,kbn_catalog_version=1113)))
     c=UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
     assert c.load()
-    assert c.get('patch_list')==old+['sensor_separation','ai_ignore_neutral','ai_superweapon_targeting','animation_infantry_owner']
-    assert c.get('default_patch_revision')==5
+    assert c.get('patch_list')==old+['sensor_separation','ai_ignore_neutral','ai_superweapon_targeting','animation_infantry_owner','equivalent_prerequisites','country_hunter_seeker']
+    assert c.get('default_patch_revision')==7
     c.set('patch_list',old);c.save_if_dirty()
     d=UserConfig(SimpleNamespace(src_dir=str(tmp_path)));d.load()
     assert d.get('patch_list')==old
@@ -54,8 +54,8 @@ def test_revision_three_enables_superweapon_once_and_preserves_opt_outs(tmp_path
     p.write_text(json.dumps(dict(patch_list=old,default_patch_revision=3,kbn_catalog_version=1113)))
     c=UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
     assert c.load()
-    assert c.get('patch_list')==old+['ai_superweapon_targeting','animation_infantry_owner']
-    assert c.get('default_patch_revision')==5
+    assert c.get('patch_list')==old+['ai_superweapon_targeting','animation_infantry_owner','equivalent_prerequisites','country_hunter_seeker']
+    assert c.get('default_patch_revision')==7
     c.set('patch_list',old);c.save_if_dirty()
     d=UserConfig(SimpleNamespace(src_dir=str(tmp_path)));d.load()
     assert d.get('patch_list')==old
@@ -67,8 +67,8 @@ def test_revision_four_enables_animation_infantry_owner_once(tmp_path):
     p.write_text(json.dumps(dict(patch_list=old,default_patch_revision=4,kbn_catalog_version=1113)))
     c=UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
     assert c.load()
-    assert c.get('patch_list')==old
-    assert c.get('default_patch_revision')==5
+    assert c.get('patch_list')==old+['equivalent_prerequisites','country_hunter_seeker']
+    assert c.get('default_patch_revision')==7
     c.set('patch_list',['jump']);c.save_if_dirty()
     d=UserConfig(SimpleNamespace(src_dir=str(tmp_path)));d.load()
     assert d.get('patch_list')==['jump']
@@ -79,4 +79,16 @@ def test_revision_four_adds_missing_owner_patch(tmp_path):
     p.write_text(json.dumps(dict(patch_list=['jump'],default_patch_revision=4,kbn_catalog_version=1113)))
     c=UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
     assert c.load()
-    assert c.get('patch_list')==['jump','animation_infantry_owner']
+    assert c.get('patch_list')==['jump','animation_infantry_owner','equivalent_prerequisites','country_hunter_seeker']
+
+
+def test_revision_five_adds_equivalent_prerequisites_once_and_preserves_opt_out(tmp_path):
+    p=tmp_path/'user_config.json'
+    p.write_text(json.dumps(dict(patch_list=['jump'],default_patch_revision=5,kbn_catalog_version=1113)))
+    c=UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
+    assert c.load()
+    assert c.get('patch_list')==['jump','animation_infantry_owner','equivalent_prerequisites','country_hunter_seeker']
+    assert c.get('default_patch_revision')==7
+    c.set('patch_list',['jump']);c.save_if_dirty()
+    d=UserConfig(SimpleNamespace(src_dir=str(tmp_path)));d.load()
+    assert d.get('patch_list')==['jump']
