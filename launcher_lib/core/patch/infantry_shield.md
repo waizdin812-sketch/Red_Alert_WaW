@@ -6,11 +6,13 @@
 
 ```ini
 [General]
-InfantryShield.Enabled=1
+InfantryShield.Enabled=0
 InfantryShield.TriggerPercent=40
 InfantryShield.Capacity=100
 
 [E1]
+; 单位必须显式启用；未配置时默认关闭
+InfantryShield.Enabled=1
 ; 可选：覆盖全局数值
 InfantryShield.TriggerPercent=30
 InfantryShield.Capacity=160

@@ -4281,9 +4281,6 @@ class SinglePlayerWindow(QWidget):
             is_spectator = bool(player.get('is_spectator', False))
             ai_house_numbers = _ai_house_numbers(ai_count, is_spectator)
 
-            if ai_count == 0:
-                self._show_message_box(QMessageBox.Warning, '提示框', 'AI数量不能为0')
-                return False
             # helper mappings
             def country_id(name):
                 try:
@@ -4401,7 +4398,7 @@ class SinglePlayerWindow(QWidget):
                 f'FogOfWar={"Yes" if cb.get("半透明迷雾") and cb["半透明迷雾"].isChecked() else "No"}',
                 'SidebarHack=Yes',
                 'ReconnectTimeout=2800',
-                'Protocol=2',
+                'Protocol=0',
                 'FrameSendRate=2',
                 f'Superweapons={superweapons}',
                 'AINamesByDifficulty=Yes',

@@ -249,7 +249,7 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
             f'IsSpectator={local_spectator}', f'Color={colors[local_index]}',
             'CustomLoadScreen=Resources/l600s11.pcx', f'AIPlayers={len(ai_players)}',
             f'Seed={seed}', 'DeterministicRNG=No', f'DeterministicRNGSeed={seed}',
-            'FrameSendRate=2', 'Protocol=2', f'GameID={game_id}',
+            'FrameSendRate=2', 'Protocol=0', f'GameID={game_id}',
             'Host=True' if local_pid == settings.get('host_player_id', players[0].get('player_id')) else 'Host=False',
             f'Port={MULTIPLAYER_GAME_PORT}',
             f'ShortGame={settings.get("short_game", "False")}',

@@ -5,6 +5,13 @@ from tools.install_infantry_shield_resources import set_keys, pack_members
 from launcher_lib.utils.basereader import MixReader
 
 class ShieldResourcesTest(unittest.TestCase):
+    def test_shield_patch_defaults_disabled_without_ini_opt_in(self):
+        from pathlib import Path
+        source = (Path(__file__).resolve().parents[1] / "launcher_lib/core/patch/infantry_shield.c").read_text(encoding="utf-8")
+        installer = (Path(__file__).resolve().parents[1] / "tools/install_infantry_shield_resources.py").read_text(encoding="utf-8")
+        self.assertIn('read_int(t,"InfantryShield.Enabled",0)', source)
+        self.assertIn('"InfantryShield.Enabled":0', installer)
+
     def test_section_with_trailing_comment(self):
         raw = b"[General] ; settings\nKeep=7\n[JumpjetControls] ; defaults\nSpeed=4\n"
         result = set_keys(raw, "General", {"InfantryShield.Capacity": 160})

@@ -109,7 +109,7 @@ static int read_int(void *type,const char *key,int fallback){
 static WawInfantryShieldConfig config(void *u){
  WawInfantryShieldConfig c;void *t=P(u,0x6c0);int i;
  for(i=0;i<8192;i++){if(type_configs[i].type==t)return type_configs[i].value;if(!type_configs[i].type)break;}
- c.enabled=read_int(t,"InfantryShield.Enabled",1);
+ c.enabled=read_int(t,"InfantryShield.Enabled",0);
  c.trigger_percent=read_int(t,"InfantryShield.TriggerPercent",40);
  c.capacity=read_int(t,"InfantryShield.Capacity",100);
  if(i<8192){type_configs[i].type=t;type_configs[i].value=c;
