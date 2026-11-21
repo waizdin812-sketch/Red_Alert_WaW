@@ -168,6 +168,46 @@ AI 的自主目标评价入口也会拒绝中立及无所属目标，减少单�
 对手地图中使用改进后的行为；它面向遭遇战逻辑，不应据此假设战役脚本或联机对手会
 获得完全相同的 AI 行为。
 
+### `tesla_transport`：磁暴载员射击修复
+
+适用当前 NPSE 2.0 #359。补丁通过 `patch_list` 注册，默认启用；旧配置升级到
+`default_patch_revision=9` 时自动补入一次。此后移除 `tesla_transport`，
+启动器恢复原始分支，再加入可重新启用。实现为
+`launcher_lib/core/patch/tesla_transport.py`。
+
+#### 根因与修复
+
+用户日志 `docs/IE/红堡磁暴坦克IE except.txt` 在 `004C2C19` 写入 `000006DD`，
+栈返回 `007357B5`，对应 Unit 析构调用 EBolt 清理。`006FD600` 在坦克
+`+0x6DC` 保存电弧，而 `004C2BFA` 因载员的 InLimbo 拒绝在电弧 `+0x20`
+保存坦克。电弧到期释放时无法清掉反向引用，红堡被毁并析构乘员时访问已释放电弧。
+
+修复把 VA `004C2BFA` 的 `75 0A` 改为 `90 90`，允许存活 Unit 在 InLimbo
+状态建立关联，沿用原生发射点、寿命及双向清理。保留 Unit 类型与 IsAlive 检查，
+不新增对象字段或存档数据。校验 PE32、基址、时间戳和创建/到期/析构上下文；
+冲突拒绝写入。临时文件复核后原子替换并重算 checksum，无需新增 PE 节。
+
+#### 恢复规则
+
+在实际加载的 rulesmd.ini/地图的**武器段**解除旧限制，不能写在 TTNK 单位段：
+
+```ini
+[TankBolt]
+FireInTransport=yes
+[TankBoltE]
+FireInTransport=yes
+[SuperTeslaTankBolt]
+FireInTransport=yes
+[SuperTeslaTankBoltE]
+FireInTransport=yes
+[AssaultBoltTank]
+FireInTransport=yes
+```
+
+红堡仍须有 `OpenTopped=yes` 并满足自身载员限制。补丁不强制覆盖 INI。
+资源工具 `tools/enable_tesla_transport_resources.py` 可备份并更新指定 MIX，
+其他成员逐项验证保持不变。
+
 ## 二、新增功能类补丁
 
 ### `country_hunter_seeker`：为子阵营配置 HunterSeeker 猎手单位
@@ -426,11 +466,3 @@ InfantryShield.Capacity=100
 - 修改 `patch_list` 后重新启动一次启动器，让它完成安装、复核和配置保存。
 - 若需要恢复原版，移除对应名称后重新启动；对可逆补丁，启动器会撤销自己的入口修改，
   其他补丁节不会被盲目删除。
-
-### `tesla_transport`：磁暴载员射击修复
-
-默认启用，旧配置 revision 9 自动加入一次，可从 `patch_list` 移除后撤销。
-修复载员 InLimbo 导致电弧关联缺失、反向指针悬空，在红堡被毁时触发
-`004C2C19` 的 IE。需将实际加载的 TankBolt、TankBoltE、SuperTeslaTankBolt、
-SuperTeslaTankBoltE、AssaultBoltTank 武器段 `FireInTransport` 改为 `yes`。
-原理、规则示例和测试步骤见仓库根目录 `patch.md`。

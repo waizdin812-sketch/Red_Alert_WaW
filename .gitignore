@@ -9,6 +9,7 @@ Ares/small_Ares/build.log
 *.pyc
 *.tmp
 /build
+/output
 /dist
 /debug
 /Saved Games
