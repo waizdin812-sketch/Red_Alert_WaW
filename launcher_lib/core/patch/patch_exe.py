@@ -18,9 +18,11 @@ from . import animation_infantry_owner
 from . import ai_superweapon_targeting
 from . import equivalent_prerequisites
 from . import country_hunter_seeker
+from . import tesla_transport
 
 
 PATCHES = {
+    tesla_transport.NAME: tesla_transport,
     equivalent_prerequisites.NAME: equivalent_prerequisites,
     country_hunter_seeker.NAME: country_hunter_seeker,
     animation_infantry_owner.NAME: animation_infantry_owner,
@@ -41,7 +43,8 @@ DEFAULT_PATCH_LIST = [jumpover_list.NAME, fix_rng.NAME, ini_auto_loading.NAME,
                       animation_damage_record.NAME, fix_invisible.NAME, ai_trigger_modify.NAME,
                       infantry_mobile_deploy.NAME, sensor_separation.NAME, ai_ignore_neutral.NAME,
                       ai_superweapon_targeting.NAME, animation_infantry_owner.NAME,
-                      equivalent_prerequisites.NAME, country_hunter_seeker.NAME, infantry_shield.NAME]
+                      equivalent_prerequisites.NAME, country_hunter_seeker.NAME, infantry_shield.NAME,
+                      tesla_transport.NAME]
 
 
 class PatchExe:
@@ -95,6 +98,12 @@ class PatchExe:
             self.last_error = '未知补丁配置：' + ', '.join(unknown)
             return False
         modified = False
+        if tesla_transport.NAME not in names and self._check(tesla_transport.NAME):
+            result = tesla_transport.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'Tesla transport patch removal failed')
+                return False
+            modified = True
         if equivalent_prerequisites.NAME not in names and self._check(equivalent_prerequisites.NAME):
             result = equivalent_prerequisites.remove(self.exe_path)
             if not result.get('success'):

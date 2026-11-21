@@ -10,7 +10,7 @@
 ["jump", "fix_rng", "ini_auto_loading", "animation_damage_record",
  "fix_invisible", "ai_trigger_modify", "infantry_mobile_deploy",
  "sensor_separation", "ai_ignore_neutral", "ai_superweapon_targeting",
- "animation_infantry_owner", "equivalent_prerequisites", "country_hunter_seeker"]
+ "animation_infantry_owner", "equivalent_prerequisites", "country_hunter_seeker", "infantry_Shield", "tesla_transport"]
 ```
 
 如需修改列表，在启动器用户配置中设置 `patch_list`。补丁名必须使用下表中的
@@ -426,3 +426,11 @@ InfantryShield.Capacity=100
 - 修改 `patch_list` 后重新启动一次启动器，让它完成安装、复核和配置保存。
 - 若需要恢复原版，移除对应名称后重新启动；对可逆补丁，启动器会撤销自己的入口修改，
   其他补丁节不会被盲目删除。
+
+### `tesla_transport`：磁暴载员射击修复
+
+默认启用，旧配置 revision 9 自动加入一次，可从 `patch_list` 移除后撤销。
+修复载员 InLimbo 导致电弧关联缺失、反向指针悬空，在红堡被毁时触发
+`004C2C19` 的 IE。需将实际加载的 TankBolt、TankBoltE、SuperTeslaTankBolt、
+SuperTeslaTankBoltE、AssaultBoltTank 武器段 `FireInTransport` 改为 `yes`。
+原理、规则示例和测试步骤见仓库根目录 `patch.md`。
