@@ -12,6 +12,7 @@ IMAGE_BASE = 0x400000
 HOUSE_LOAD_OK = 0x51214F
 HOUSE_LOAD_FAIL = 0x51215A
 HUNTER_CREATE = 0xB93BAA
+HUNTER_CREATE_CURRENT = 0xC297AE
 HOUSE_TYPE_OFFSET = 0x34
 TYPE_ID_OFFSET = 0x24
 UNIT_TYPE_ARRAY = 0xA83CE0
@@ -25,11 +26,13 @@ HOOKS = {
     HOUSE_LOAD_OK: ("load_ok", bytes.fromhex("b0 01 5f 5e 5b")),
     HOUSE_LOAD_FAIL: ("load_fail", bytes.fromhex("5f 5e 32 c0 5b")),
     HUNTER_CREATE: ("create", bytes.fromhex("8b 8a f8 0d 00 00")),
+    HUNTER_CREATE_CURRENT: ("create_current", bytes.fromhex("8b 88 dc 00 00 00")),
 }
 CONTEXT_SIGNATURES = {
     0x512144: bytes.fromhex("4e 10 8b 8b b8 00 00 00 89 0c 82 b0 01 5f 5e 5b"),
     0x512154: bytes.fromhex("8b e5 5d c2 04 00 5f 5e 32 c0 5b 8b e5 5d c2 04"),
     0xB93B9C: bytes.fromhex("00 00 8b 88 4c 01 00 00 83 fd ff 8b 14 b1 8b 8a f8 0d 00 00 74 21"),
+    0xC29795: bytes.fromhex("8b4424448b702c8b56348b82bc0000008b1524418b008b04828b88dc0000008bf9"),
 }
 
 
@@ -39,7 +42,7 @@ def _call_label(x, label):
     x.emit(b"\0\0\0\0")
 
 
-def build_payload(base):
+def build_payload(base, inherit_missing=True, current_path=True, reload_rules=True):
     """Build loader hooks and the Type=HunterSeeker country override."""
     x = X86(base)
     entries = {}
@@ -74,14 +77,18 @@ def build_payload(base):
     x.emit(b"\x68" + struct.pack("<I", HUNTER_BUFFER_SIZE))
     x.emit(bytes.fromhex("8d 45 80 50"))
     x.emit(b"\x68")
-    x.address("empty_string")
+    x.address("missing_string" if inherit_missing else "empty_string")
     x.emit(b"\x68")
     x.address("key_hunter")
     x.emit(bytes.fromhex("8d 43 24 50 8b ce"))
     x.call(INI_READ_STRING)
+    # Later map INIs inherit an omitted field; explicit Hunter= clears it.
+    if inherit_missing:
+        x.emit(bytes.fromhex("807d807e"))
+        x.branch(b"\x0f\x84", "read_done")
 
     # Find this HouseType's slot, or the first free slot.  Re-loads replace
-    # the previous value, including clearing it when Hunter= is absent.
+    # the previous value when explicitly set, including Hunter= clearing it.
     x.emit(b"\x8d\x35")
     x.address("country_table")
     x.emit(b"\xb9" + struct.pack("<I", SLOT_COUNT))
@@ -130,6 +137,9 @@ def build_payload(base):
     x.emit(bytes.fromhex("55 8b ec 53 56 57 83 ec 08 8b 45 08 8b 58") + bytes((HOUSE_TYPE_OFFSET,)))
     x.emit(bytes.fromhex("85 db"))
     x.branch(b"\x0f\x84", "resolve_fallback")
+    if reload_rules:
+        x.emit(bytes.fromhex("31ff"))
+        x.label("resolve_retry")
     x.emit(b"\x8d\x35")
     x.address("country_table")
     x.emit(b"\xb9" + struct.pack("<I", SLOT_COUNT))
@@ -138,6 +148,17 @@ def build_payload(base):
     x.branch(b"\x0f\x84", "resolve_slot_found")
     x.emit(b"\x83\xc6" + bytes((SLOT_SIZE,)) + b"\x49")
     x.branch(b"\x0f\x85", "resolve_slot_find")
+    if reload_rules:
+        # Rehydrate a missing runtime slot from active Rules after save reload.
+        x.emit(bytes.fromhex("85ff"))
+        x.branch(b"\x0f\x85", "resolve_fallback")
+        x.emit(bytes.fromhex("a1") + struct.pack("<I", 0x887048))
+        x.emit(bytes.fromhex("85c0"))
+        x.branch(b"\x0f\x84", "resolve_fallback")
+        x.emit(bytes.fromhex("5053"))
+        _call_label(x, "read_country_hunter")
+        x.emit(bytes.fromhex("83c40847"))
+        x.branch(b"\xe9", "resolve_retry")
     x.branch(b"\xe9", "resolve_fallback")
     x.label("resolve_slot_found")
     x.emit(bytes.fromhex("8d 5e 04 80 3b 00"))
@@ -166,10 +187,27 @@ def build_payload(base):
     x.label("resolve_return")
     x.emit(bytes.fromhex("83 c4 08 5f 5e 5b 8b e5 5d c3"))
 
+    if current_path:
+        # Current NPSE HunterSeeker dispatch (type 24) holds a UnitType pointer
+        # in Side+DC, unlike the older type-13 path, which holds an index.
+        entries["create_current"] = base + len(x.code)
+        x.emit(HOOKS[HUNTER_CREATE_CURRENT][1])
+        x.emit(bytes.fromhex("9c60 6aff 56"))  # resolver(house=ESI, fallback=-1)
+        _call_label(x, "resolve_country_hunter")
+        x.emit(bytes.fromhex("83c408 83f8ff"))
+        x.branch(bytes.fromhex("0f84"), "current_done")
+        x.emit(bytes.fromhex("8b15") + struct.pack("<I", UNIT_TYPE_ARRAY + 4))
+        x.emit(bytes.fromhex("8b0482 89442418"))  # replace saved ECX only
+        x.label("current_done")
+        x.emit(bytes.fromhex("619d"))
+        x.jump(HUNTER_CREATE_CURRENT + len(HOOKS[HUNTER_CREATE_CURRENT][1]))
     x.label("key_hunter")
     x.emit(b"Hunter\0")
     x.label("empty_string")
     x.emit(b"\0")
+    if inherit_missing:
+        x.label("missing_string")
+        x.emit(b"~\0")
     x.label("country_table")
     x.emit(bytes(SLOT_COUNT * SLOT_SIZE))
     x.label("build_marker")
@@ -239,7 +277,31 @@ def apply(path):
             return {"success": True, "patches_applied": 0, "message": "国家级猎手单位补丁已安装"}
         section = _section(data)
         if section and not _verify(data, False):
-            raise ValueError("国家级猎手补丁数据损坏或 Hook 冲突")
+            # Upgrade only the exact previous payload and its verified hooks.
+            _, old_size, old_rva, raw_size, raw, _ = section
+            payload_base = IMAGE_BASE + old_rva
+            legacy_matches = False
+            for inherited, current in ((False, False), (True, False), (True, True)):
+                old_blob, old_entries = build_payload(payload_base, inherited, current_path=current, reload_rules=False)
+                old_hooks = all(
+                    bytes(data[_va_offset(data, site):_va_offset(data, site) + len(original)])
+                    in ((original, _jump(site, old_entries[name], original))
+                        if name in old_entries else (original,))
+                    for site, (name, original) in HOOKS.items())
+                if (old_size == len(old_blob)
+                        and bytes(data[raw:raw + len(old_blob)]) == old_blob and old_hooks):
+                    legacy_matches = True
+                    break
+            new_blob, _ = build_payload(payload_base)
+            if not legacy_matches or len(new_blob) > raw_size:
+                raise ValueError("国家级猎手补丁数据损坏或 Hook 冲突")
+            data[raw:raw + raw_size] = new_blob + bytes(raw_size - len(new_blob))
+            layout = _layout(data)
+            index = next(i for i, item in enumerate(layout[6]) if item[0] == SECTION_NAME)
+            struct.pack_into("<I", data, layout[2] + index * 40 + 8, len(new_blob))
+            for site, (_, original) in HOOKS.items():
+                off = _va_offset(data, site)
+                data[off:off + len(original)] = original
         for site, (_, original) in HOOKS.items():
             offset = _va_offset(data, site)
             if bytes(data[offset:offset + len(original)]) != original:

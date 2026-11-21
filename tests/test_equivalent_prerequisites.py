@@ -7,7 +7,8 @@ import pefile
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
 from unicorn.x86_const import *
 
-SOURCE = Path(__file__).resolve().parents[1] / "gamemd.exe"
+from patch_audit_baseline import baseline
+SOURCE = baseline()
 
 
 def _machine(raw):
@@ -247,3 +248,36 @@ def test_patch_lifecycle_and_default_opt_out(tmp_path):
     config["patch_list"].remove(patch.NAME)
     assert manager.ensure(), manager.last_error
     assert not patch.is_applied(path)
+
+def test_general_prerequisite_groups_support_requested_native_style(tmp_path):
+    patch, path = _patched(tmp_path)
+    general = ["Name", "PrerequisiteXXX", "PrerequisiteYYY"]
+    assert _parse_token(patch, path, "XXX", [], general) == -65537
+    assert _parse_token(patch, path, "yyy", [], general) == -65538
+    assert _parse_token(patch, path, "XXX", ["XXX"], general) == -7
+    ids = {"A1": 0, "A2": 1, "B1": 2}
+    groups = {("general", "prerequisitexxx"): "A1,A2", ("general", "prerequisiteyyy"): "B1"}
+    assert _member(patch, path, -65537, "XXX", ["A2"], groups, [], ids, general) == 1
+    assert _member(patch, path, -65537, "XXX", ["B1"], groups, [], ids, general) == 0
+    assert _member(patch, path, -65538, "YYY", ["B1"], groups, [], ids, general) == 1
+
+def test_exact_legacy_payload_is_upgraded_and_corruption_is_rejected(tmp_path):
+    patch = importlib.import_module("launcher_lib.core.patch.equivalent_prerequisites")
+    raw = bytearray(SOURCE.read_bytes());section = patch._section(raw)
+    _, _, rva, raw_size, off, _ = section
+    legacy, entries = patch.build_payload(0x400000 + rva, general_groups=False)
+    raw[off:off + raw_size] = legacy + bytes(raw_size - len(legacy))
+    layout = patch._layout(raw)
+    index = next(i for i, item in enumerate(layout[6]) if item[0] == patch.SECTION_NAME)
+    struct.pack_into("<I", raw, layout[2] + index * 40 + 8, len(legacy))
+    for site, (name, original) in patch.HOOKS.items():
+        at = patch._va_offset(raw, site)
+        raw[at:at + len(original)] = patch._jump(site, entries[name], original)
+    path = tmp_path / "legacy.exe";path.write_bytes(raw)
+    assert patch.apply(path)["success"]
+    assert patch.is_applied(path)
+    assert patch.remove(path)["success"]
+    assert patch.apply(path)["success"]
+    raw[off + 10] ^= 1;path.write_bytes(raw)
+    assert not patch.apply(path)["success"]
+    assert path.read_bytes() == raw

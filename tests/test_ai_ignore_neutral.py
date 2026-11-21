@@ -9,7 +9,8 @@ import pytest
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32
 from unicorn.x86_const import *
 
-SOURCE = Path(__file__).resolve().parents[1] / 'gamemd.exe'
+from patch_audit_baseline import baseline
+SOURCE = baseline()
 
 
 def rank(raw, entry, passive=True, human=False, defeated=False, allied=False, all_neutral=False, reverse=False):

@@ -10,7 +10,8 @@ import pytest
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
 from unicorn.x86_const import *
 
-SOURCE = Path(__file__).resolve().parents[1] / 'gamemd.exe'
+from patch_audit_baseline import baseline
+SOURCE = baseline()
 
 
 class Machine:
@@ -204,8 +205,9 @@ def test_payload_matches_source_and_real_hook_boundaries():
     import hashlib
     from launcher_lib.core.patch import sensor_separation as patch
     import capstone
-    source=SOURCE.parent/'launcher_lib/core/patch/sensor_separation.c'
-    assert hashlib.sha256(source.read_bytes()).hexdigest()==patch.payload.META['source_sha256']
+    source=Path(__file__).resolve().parents[1]/'launcher_lib/core/patch/sensor_separation.c'
+    normalized=source.read_bytes().replace(bytes([13,10]),bytes([10]))
+    assert hashlib.sha256(normalized).hexdigest()==patch.payload.META['source_sha256']
     md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32)
     for site,(_,original) in patch.HOOKS.items():
         assert sum(i.size for i in md.disasm(original,site))==len(original)

@@ -31,7 +31,7 @@ STRING_COMPARE = 0x007C8D20
 BUILDING_TYPE_ARRAY = 0x00A83C6C
 
 
-def build_payload(base):
+def build_payload(base, general_groups=True):
     x = X86(base)
     entries = {}
 
@@ -69,6 +69,37 @@ def build_payload(base):
     x.emit(bytes.fromhex("47 3bfb"))
     x.branch(bytes.fromhex("0f8c"), "parse_loop")
     x.label("parse_unmatched")
+    if general_groups:
+        # Also support [General] PrerequisiteXXX= exactly as native groups.
+        x.emit(bytes.fromhex("a1") + struct.pack("<I", RULES_INI))
+        x.emit(b"\x68")
+        x.address("general_section")
+        x.emit(bytes.fromhex("8bc8"))
+        x.call(GET_KEY_COUNT)
+        x.emit(bytes.fromhex("89c3 31ff 85db"))
+        x.branch(bytes.fromhex("0f8e"), "general_unmatched")
+        x.label("general_loop")
+        x.emit(bytes.fromhex("57 68"))
+        x.address("general_section")
+        x.emit(bytes.fromhex("a1") + struct.pack("<I", RULES_INI) + bytes.fromhex("8bc8"))
+        x.call(GET_KEY_NAME)
+        x.emit(bytes.fromhex("85c0"))
+        x.branch(bytes.fromhex("0f84"), "general_next")
+        for index, char in enumerate(b"prerequisite"):
+            x.emit(bytes.fromhex("8a50") + bytes([index]) + bytes.fromhex("80ca20 80fa") + bytes([char]))
+            x.branch(bytes.fromhex("0f85"), "general_next")
+        x.emit(bytes.fromhex("83c00c 5650"))
+        x.call(STRING_COMPARE)
+        x.emit(bytes.fromhex("83c408 85c0"))
+        x.branch(bytes.fromhex("0f84"), "general_match")
+        x.label("general_next")
+        x.emit(bytes.fromhex("47 3bfb"))
+        x.branch(bytes.fromhex("0f8c"), "general_loop")
+        x.branch(bytes.fromhex("e9"), "general_unmatched")
+        x.label("general_match")
+        x.emit(bytes.fromhex("89f8 f7d8 2d00000100"))
+        x.branch(bytes.fromhex("e9"), "parse_done")
+        x.label("general_unmatched")
     x.emit(bytes.fromhex("b8ffffffff"))
     x.branch(bytes.fromhex("e9"), "parse_done")
     x.label("parse_match")
@@ -87,15 +118,30 @@ def build_payload(base):
     entries["member"] = base + len(x.code)
     x.emit(bytes.fromhex("60 81ec80020000"))  # pushad; 0x280-byte token buffer + scratch
     # Local base is ESP. Args are at +0x2a4, +0x2a8, +0x2ac, +0x2b0.
-    x.emit(bytes.fromhex("8b8424a4020000 f7d8 83e807"))  # EAX = group ordinal
+    if general_groups:
+        x.emit(bytes.fromhex("8b8424a4020000 f7d8 3d00000100"))
+        x.branch(bytes.fromhex("0f83"), "member_general")
+        x.emit(bytes.fromhex("83e807 b9"))
+        x.address("generic_section")
+        x.branch(bytes.fromhex("e9"), "member_section_ready")
+        x.label("member_general")
+        x.emit(bytes.fromhex("2d00000100 b9"))
+        x.address("general_section")
+        x.label("member_section_ready")
+        x.emit(bytes.fromhex("894c2410"))
+    else:
+        x.emit(bytes.fromhex("8b8424a4020000 f7d8 83e807"))
     x.emit(bytes.fromhex("89c6 a1") + struct.pack("<I", RULES_INI))
     x.emit(bytes.fromhex("85c0"))
     x.branch(bytes.fromhex("0f84"), "member_fail")
     x.emit(bytes.fromhex("89c7"))  # EDI = Rules INI
     # key = GetKeyName(section, group index)
     x.emit(bytes.fromhex("56"))
-    x.emit(b"\x68")
-    x.address("generic_section")
+    if general_groups:
+        x.emit(bytes.fromhex("ff742414"))  # section after pushing ordinal
+    else:
+        x.emit(b"\x68")
+        x.address("generic_section")
     x.emit(bytes.fromhex("8bcf"))
     x.call(GET_KEY_NAME)
     x.emit(bytes.fromhex("85c0"))
@@ -106,8 +152,11 @@ def build_payload(base):
     x.emit(b"\x68")
     x.address("empty_string")
     x.emit(bytes.fromhex("52"))
-    x.emit(b"\x68")
-    x.address("generic_section")
+    if general_groups:
+        x.emit(bytes.fromhex("ff742420"))  # section after four pushed args
+    else:
+        x.emit(b"\x68")
+        x.address("generic_section")
     x.emit(bytes.fromhex("8bcf"))
     x.call(READ_STRING)
     x.emit(bytes.fromhex("85c0"))
@@ -189,6 +238,9 @@ def build_payload(base):
 
     x.label("generic_section")
     x.emit(GENERIC_SECTION)
+    if general_groups:
+        x.label("general_section")
+        x.emit(b"General\0")
     x.label("empty_string")
     x.emit(EMPTY_STRING)
     blob, _ = x.finish()
@@ -248,7 +300,22 @@ def apply(path):
             return dict(success=True, patches_applied=0, message="自定义等效建造条件已安装")
         section = _section(data)
         if section and not _verify(data, False):
-            raise ValueError("等效建造条件补丁已损坏或入口冲突")
+            _, size, rva, raw_size, raw, _ = section
+            legacy, old_entries = build_payload(0x400000 + rva, general_groups=False)
+            hooks_ok = all(
+                bytes(data[_va_offset(data, site):_va_offset(data, site) + len(original)])
+                in (original, _jump(site, old_entries[name], original))
+                for site, (name, original) in HOOKS.items())
+            blob, _ = build_payload(0x400000 + rva)
+            if size != len(legacy) or bytes(data[raw:raw + size]) != legacy or not hooks_ok or len(blob) > raw_size:
+                raise ValueError("等效建造条件补丁已损坏或入口冲突")
+            data[raw:raw + raw_size] = blob + bytes(raw_size - len(blob))
+            layout = _layout(data)
+            index = next(i for i, item in enumerate(layout[6]) if item[0] == SECTION_NAME)
+            struct.pack_into("<I", data, layout[2] + index * 40 + 8, len(blob))
+            for site, (_, original) in HOOKS.items():
+                off = _va_offset(data, site)
+                data[off:off + len(original)] = original
         for site, (_, original) in HOOKS.items():
             off = _va_offset(data, site)
             if bytes(data[off:off+len(original)]) != original:
