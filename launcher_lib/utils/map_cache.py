@@ -111,16 +111,21 @@ def cached_preview(map_data, map_ext, section_name, preview_size, mix_dir,
         signature = _signature(root, map_data, preview_size)
         image = _read(root, section_name, signature)
         if image is not None:
-            logging.info('[MapCache] HIT map=%s db=%s', section_name,
-                         Path(root) / '.temp' / 'maps' / 'previews.sqlite3')
+            # Catalog warming processes hundreds of entries in the background;
+            # keep its routine cache hits out of the launcher log. Foreground
+            # requests still retain this useful diagnostic.
+            if not getattr(_worker_state, 'warming', False):
+                logging.info('[MapCache] HIT map=%s db=%s', section_name,
+                             Path(root) / '.temp' / 'maps' / 'previews.sqlite3')
             return image, info
         with _connect(root) as db:
             stored = db.execute('SELECT signature FROM previews WHERE section=?',
                                 (section_name,)).fetchone()
-        logging.info('[MapCache] MISS map=%s reason=%s stored=%s expected=%s db=%s',
-                     section_name, 'signature-or-image' if stored else 'absent',
-                     stored[0] if stored else None, signature,
-                     Path(root) / '.temp' / 'maps' / 'previews.sqlite3')
+        if not getattr(_worker_state, 'warming', False):
+            logging.info('[MapCache] MISS map=%s reason=%s stored=%s expected=%s db=%s',
+                         section_name, 'signature-or-image' if stored else 'absent',
+                         stored[0] if stored else None, signature,
+                         Path(root) / '.temp' / 'maps' / 'previews.sqlite3')
     except (OSError, sqlite3.Error):
         logging.exception('[MapCache] 读取缓存失败: %s', section_name)
         signature = None
@@ -144,11 +149,13 @@ def cached_preview(map_data, map_ext, section_name, preview_size, mix_dir,
             try:
                 image = _read(root, section_name, signature)
                 if image is not None:
-                    logging.info('[MapCache] HIT after-wait map=%s', section_name)
+                    if not getattr(_worker_state, 'warming', False):
+                        logging.info('[MapCache] HIT after-wait map=%s', section_name)
                     return image, info
             except (OSError, sqlite3.Error):
                 logging.exception('[MapCache] 重新检查缓存失败: %s', section_name)
-        logging.info('[MapCache] RENDER map=%s', section_name)
+        if not getattr(_worker_state, 'warming', False):
+            logging.info('[MapCache] RENDER map=%s', section_name)
         if preview_size:
             image, info = render(map_data, map_ext, section_name, preview_size,
                                   root, renderer_url)
@@ -186,6 +193,7 @@ def warm_previews(root, sections, renderer_url=DEFAULT_RENDERER_URL, include_loc
     local = {entry['section']: entry for entry in discover_local_yrm_maps(root)}
     names = list(dict.fromkeys(list(sections) + (list(local) if include_local else [])))
     stats = {'total': len(names), 'ready': 0, 'failed': []}
+    logging.info('[MapCache] 开始检查地图缓存: 共%d张地图', len(names))
     _worker_state.warming = True
     try:
         for index, section in enumerate(names, 1):
@@ -211,11 +219,14 @@ def warm_previews(root, sections, renderer_url=DEFAULT_RENDERER_URL, include_loc
             except Exception:
                 stats['failed'].append(section)
                 logging.exception('[MapCache] 缓存失败: %s', section)
-            logging.info('[MapCache] %d/%d ready=%d map=%s',
-                         index, len(names), stats['ready'], section)
     finally:
         _worker_state.warming = False
-    logging.info('[MapCache] 完成: %s', stats)
+    if stats['failed']:
+        logging.warning('[MapCache] 地图缓存异常: %d/%d失败，正常%d张',
+                        len(stats['failed']), stats['total'], stats['ready'])
+    else:
+        logging.info('[MapCache] 地图缓存正常: %d/%d张已就绪',
+                     stats['ready'], stats['total'])
     return stats
 
 

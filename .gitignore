@@ -10,6 +10,7 @@ Ares/small_Ares/build.log
 *.tmp
 /build
 /output
+/doc
 /dist
 /debug
 /Saved Games
@@ -36,6 +37,7 @@ docs/RE/RE记录文档.zip
 SYNC*.TXT
 *.spec
 art*.ini
+DEBUG.txt
 rulesmd*.ini
 *.ddll
 edge.exe

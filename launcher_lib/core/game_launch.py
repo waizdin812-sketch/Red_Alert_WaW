@@ -11,6 +11,7 @@ from launcher_lib.core.patch.patch_io import patch_lock
 
 _lock = threading.Lock()
 _active = {}
+DEFERRED_START = object()
 
 
 def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=None):
@@ -83,14 +84,18 @@ def protect_start(button_name):
                 button.setEnabled(False)
                 button.setText('正在启动…')
             try:
-                return method(self, *args, **kwargs)
+                result = method(self, *args, **kwargs)
+                if result is DEFERRED_START:
+                    self._deferred_start_button = (button_name, button, enabled, text)
+                return result
             except Exception as exc:
                 logging.exception('[GameLaunch] start request failed root=%s', root)
                 from PyQt5.QtWidgets import QMessageBox
                 QMessageBox.warning(self, '启动游戏失败', str(exc))
             finally:
-                self._start_request_busy = False
-                if button is not None:
+                if not getattr(self, '_deferred_start_button', None):
+                    self._start_request_busy = False
+                if button is not None and not getattr(self, '_deferred_start_button', None):
                     button.setText(text)
                     if button_name == 'start_btn':
                         # Keep single-player visibly disabled through process
@@ -110,3 +115,34 @@ def protect_start(button_name):
                         self._update_start_button_state()
         return wrapped
     return decorate
+
+
+def finish_deferred_start(owner, button_name):
+    """Release a start request after its background preparation completes."""
+    state = getattr(owner, '_deferred_start_button', None)
+    owner._deferred_start_button = None
+    owner._start_request_busy = False
+    if not state or state[0] != button_name:
+        return
+    _, button, enabled, text = state
+    if button is None:
+        return
+    if button_name == 'start_btn':
+        from PyQt5.QtCore import QTimer
+
+        root = os.path.normcase(os.path.abspath(
+            getattr(owner, 'realpath', None) or os.getcwd()))
+
+        def restore():
+            with _lock:
+                active = root in _active
+            if active or is_game_process_running(game_root=root):
+                button.setText('游戏启动中 / 运行中')
+                QTimer.singleShot(500, restore)
+            else:
+                button.setText(text)
+                button.setEnabled(enabled)
+
+        restore()
+    elif hasattr(owner, '_update_start_button_state'):
+        owner._update_start_button_state()

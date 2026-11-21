@@ -8,7 +8,10 @@
 """
 from launcher_lib.utils.bundled_assets import artwork_path
 import os
-from launcher_lib.core.game_launch import protect_start, launch_syringe
+from launcher_lib.core.game_launch import (
+    DEFERRED_START, finish_deferred_start, protect_start, launch_syringe,
+)
+from launcher_lib.core.patch.patch_worker import PatchWorker
 import time
 import threading
 from types import SimpleNamespace, MethodType
@@ -4060,18 +4063,39 @@ class SinglePlayerWindow(QWidget):
             return
 
         # 检查 gamemd.exe 是否已打跳过菜单补丁（未打则引导用户打补丁）
-        if not self._ensure_gamemd_jump_patched():
+        from launcher_lib.core import helpers
+        window = helpers.window
+        if window is None:
             return
+        game_root = getattr(window, 'realpath', None) or os.getcwd()
+        exe_path = os.path.join(game_root, window.paths.gamemd_exe)
+        self._pending_singleplayer_config = config
+        self.start_btn.setText('Preparing game...')
+        self._patch_worker = PatchWorker(exe_path, window.user_config)
+        self._patch_worker.completed.connect(self._on_singleplayer_patch_completed)
+        self._patch_worker.start()
+        return DEFERRED_START
 
-        # 发射信号
-        self.game_start_requested.emit(config)
-
-        import os
-        print("cwd =", os.getcwd())
-        self._syringe_process = launch_syringe(
-            getattr(self, 'realpath', None) or os.getcwd(),
-            'Syringe.exe "gamemd.exe" -SPAWN',
-        )
+    def _on_singleplayer_patch_completed(self, success, error):
+        self._patch_worker = None
+        config = getattr(self, '_pending_singleplayer_config', None)
+        self._pending_singleplayer_config = None
+        if not success:
+            from PyQt5.QtWidgets import QMessageBox
+            QMessageBox.warning(self, 'Patch preparation failed', error)
+            finish_deferred_start(self, 'start_btn')
+            return
+        try:
+            self.game_start_requested.emit(config or {})
+            game_root = getattr(self, 'realpath', None) or os.getcwd()
+            self._syringe_process = launch_syringe(
+                game_root, 'Syringe.exe "gamemd.exe" -SPAWN')
+        except Exception as exc:
+            logging.exception('[SinglePlayerWindow] game launch failed after patching')
+            from PyQt5.QtWidgets import QMessageBox
+            QMessageBox.warning(self, 'Game launch failed', str(exc))
+        finally:
+            finish_deferred_start(self, 'start_btn')
 
     def start_today_challenge(self, config):
         """Generate and launch a home-page challenge without showing this UI."""
