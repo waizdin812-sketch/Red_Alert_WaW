@@ -45,6 +45,7 @@ _DEFAULTS = {
     'singleplayer_random_country_pool': [],
     # ---- last multiplayer room rules (never includes player/AI slots) ----
     'multiplayer_last_room_settings': {},
+    'multiplayer_last_identity': {'country': '随机', 'color': '随机'},
 
     # ---- screen.lst ----
     'resolution_user_selected': False,     # Explicit game resolution preference

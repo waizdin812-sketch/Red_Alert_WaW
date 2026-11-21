@@ -4070,7 +4070,7 @@ class SinglePlayerWindow(QWidget):
         game_root = getattr(window, 'realpath', None) or os.getcwd()
         exe_path = os.path.join(game_root, window.paths.gamemd_exe)
         self._pending_singleplayer_config = config
-        self.start_btn.setText('Preparing game...')
+        self.start_btn.setText('正在准备游戏…')
         self._patch_worker = PatchWorker(exe_path, window.user_config)
         self._patch_worker.completed.connect(self._on_singleplayer_patch_completed)
         self._patch_worker.start()
@@ -4082,7 +4082,7 @@ class SinglePlayerWindow(QWidget):
         self._pending_singleplayer_config = None
         if not success:
             from PyQt5.QtWidgets import QMessageBox
-            QMessageBox.warning(self, 'Patch preparation failed', error)
+            QMessageBox.warning(self, '补丁准备失败', error)
             finish_deferred_start(self, 'start_btn')
             return
         try:
@@ -4093,7 +4093,7 @@ class SinglePlayerWindow(QWidget):
         except Exception as exc:
             logging.exception('[SinglePlayerWindow] game launch failed after patching')
             from PyQt5.QtWidgets import QMessageBox
-            QMessageBox.warning(self, 'Game launch failed', str(exc))
+            QMessageBox.warning(self, '启动游戏失败', str(exc))
         finally:
             finish_deferred_start(self, 'start_btn')
 

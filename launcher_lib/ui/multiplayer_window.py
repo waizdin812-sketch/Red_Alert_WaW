@@ -3994,7 +3994,7 @@ class MultiPlayerWindow(QWidget):
                     raise ValueError('本地地图版本与房主不一致')
             self._patching_client_game_id = game_id
             self._btn_ready.setEnabled(False)
-            self._btn_ready.setText('Preparing game...')
+            self._btn_ready.setText('正在准备游戏…')
             from launcher_lib.core import helpers
             window = helpers.window
             if window is None:
@@ -4027,14 +4027,14 @@ class MultiPlayerWindow(QWidget):
                 '[MP][PREPARE_FAILED][CLIENT] game_id=%s player_id=%s path=%s reason=%s',
                 game_id, self._my_player_id, self.realpath, reason)
             self._room_game_status = 'waiting'
-            self._btn_ready.setText('Ready')
+            self._btn_ready.setText('准备')
             self._btn_ready.setEnabled(True)
             self._refresh_player_grid()
             if self._room_client:
                 self._room_client.send_game_prepare_failed(game_id, reason)
             return
         self._prepared_client_game_id = game_id
-        self._btn_ready.setText('Ready')
+        self._btn_ready.setText('准备')
         if self._room_client:
             self._room_client.send_game_ready(game_id)
 
@@ -5735,40 +5735,49 @@ class MultiPlayerWindow(QWidget):
         root = getattr(self, 'realpath', os.getcwd())
         return os.path.join(root, '.temp', 'multiplayer_last_identity.json')
 
+    def _multiplayer_user_config(self):
+        owner = self.parentWidget()
+        return getattr(owner, 'user_config', None) if owner is not None else None
+
     def _load_last_multiplayer_identity(self):
+        config = self._multiplayer_user_config()
+        legacy_path = self._multiplayer_identity_path()
+        if config is not None and not os.path.isfile(legacy_path):
+            saved = config.get('multiplayer_last_identity', {})
+            if isinstance(saved, dict):
+                identity = {key: saved.get(key, '随机') if isinstance(saved.get(key, '随机'), str)
+                            else '随机' for key in ('country', 'color')}
+                # Remove the legacy sidecar after a successful migration.
+                try:
+                    os.remove(self._multiplayer_identity_path())
+                except OSError:
+                    pass
+                return identity
         try:
             with open(self._multiplayer_identity_path(), 'r', encoding='utf-8') as stream:
                 data = json.load(stream)
             if isinstance(data, dict):
-                return {key: data[key] if isinstance(data.get(key), str) else '随机'
-                        for key in ('country', 'color')}
+                identity = {key: data[key] if isinstance(data.get(key), str) else '随机'
+                            for key in ('country', 'color')}
+                if config is not None:
+                    config.set('multiplayer_last_identity', identity)
+                    config.save_if_dirty()
+                return identity
         except (OSError, ValueError, TypeError):
             pass
         return {'country': '随机', 'color': '随机'}
 
     def _save_last_multiplayer_identity(self, config):
-        temporary_path = None
+        user_config = self._multiplayer_user_config()
+        if user_config is not None:
+            user_config.set('multiplayer_last_identity', {
+                'country': config.get('country', '随机'),
+                'color': config.get('color', '随机')})
+            user_config.save_if_dirty()
         try:
-            import tempfile
-            path = self._multiplayer_identity_path()
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            # Do not truncate the previous selection if saving is interrupted.
-            with tempfile.NamedTemporaryFile(
-                    mode='w', encoding='utf-8', dir=os.path.dirname(path),
-                    prefix='multiplayer_identity_', suffix='.tmp', delete=False) as stream:
-                temporary_path = stream.name
-                json.dump({'country': config.get('country', '随机'),
-                           'color': config.get('color', '随机')},
-                          stream, ensure_ascii=False)
-            os.replace(temporary_path, path)
+            os.remove(self._multiplayer_identity_path())
         except OSError:
-            logging.debug('[MultiPlayerWindow] 保存联机临时国家颜色失败', exc_info=True)
-        finally:
-            if temporary_path is not None and os.path.exists(temporary_path):
-                try:
-                    os.remove(temporary_path)
-                except OSError:
-                    pass
+            pass
 
     def _apply_last_multiplayer_identity(self):
         if (getattr(self, '_preferred_identity_applied', False)
@@ -5790,11 +5799,14 @@ class MultiPlayerWindow(QWidget):
         country_combo.blockSignals(True)
         country_combo.setCurrentText(country if country in self.country_list else '随机')
         color_combo.blockSignals(True)
+        # Persisted values are combo item data (hex colors), while older
+        # sidecars could contain the display name. Accept both forms.
+        if color in color_mapping:
+            color = color_list[color_mapping[color]]
         chosen = ('随机' if color == '随机' else
-                  color if color not in occupied and color in color_mapping else None)
+                  color if color not in occupied and color in color_list else None)
         if chosen is None:
-            chosen = next((color_name for color_name in color_mapping
-                           if color_name not in occupied), '随机')
+            chosen = next((color_hex for color_hex in color_list if color_hex not in occupied), '闅忔満')
         for index in range(color_combo.count()):
             if color_combo.itemData(index, Qt.UserRole) == chosen:
                 color_combo.setCurrentIndex(index)
@@ -6197,12 +6209,12 @@ class MultiPlayerWindow(QWidget):
 
         self._add_chat_system_msg("游戏启动中...")
 
-        self._add_chat_system_msg('Preparing local game patches...')
+        self._add_chat_system_msg('正在准备房主本机游戏补丁…')
         from launcher_lib.core import helpers
         window = helpers.window
         if window is None:
             self._restore_waiting_after_start_failure()
-            _msg_warning(self, 'Patch preparation failed', 'Launcher window unavailable')
+            _msg_warning(self, '补丁准备失败', '启动器主窗口不可用')
             return
         exe_path = os.path.join(self.realpath, window.paths.gamemd_exe)
         self._patching_host_game_id = game_id
@@ -6223,7 +6235,7 @@ class MultiPlayerWindow(QWidget):
             logging.error('[MP][PREPARE_FAILED][HOST_LOCAL] game_id=%s reason=%s',
                           game_id, error)
             self._restore_waiting_after_start_failure()
-            _msg_warning(self, 'Patch preparation failed', error or 'Game patch preparation failed')
+            _msg_warning(self, '补丁准备失败', error or '游戏补丁准备失败')
             return
         self._pending_game_players.discard(self._my_player_id)
         if not self._pending_game_players:

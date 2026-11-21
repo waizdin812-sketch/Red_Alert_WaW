@@ -153,6 +153,32 @@ def test_reentrant_click_is_ignored_and_button_restored(monkeypatch, tmp_path):
     assert button.setEnabled.call_args.args == (True,)
 
 
+def test_deferred_start_keeps_button_reserved_until_background_completion(monkeypatch, tmp_path):
+    monkeypatch.setattr(launch, 'is_game_process_running', lambda **kw: False)
+    button = Mock()
+    button.isEnabled.return_value = True
+    button.text.return_value = 'Start'
+    owner = SimpleNamespace(
+        realpath=str(tmp_path),
+        _btn_start_game=button,
+        _update_start_button_state=Mock(),
+    )
+
+    @launch.protect_start('_btn_start_game')
+    def start(_owner):
+        return launch.DEFERRED_START
+
+    assert start(owner) is launch.DEFERRED_START
+    assert owner._start_request_busy
+    button.setEnabled.assert_called_once_with(False)
+    owner._update_start_button_state.assert_not_called()
+
+    launch.finish_deferred_start(owner, '_btn_start_game')
+
+    assert not owner._start_request_busy
+    owner._update_start_button_state.assert_called_once_with()
+
+
 @pytest.mark.parametrize('page', ['multiplayer_window.py', 'singleplayer_window.py'])
 def test_production_start_handler_accepts_clicked_boolean(page, monkeypatch, tmp_path):
     import ast
