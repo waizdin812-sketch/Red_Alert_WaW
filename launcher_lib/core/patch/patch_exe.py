@@ -19,9 +19,11 @@ from . import ai_superweapon_targeting
 from . import equivalent_prerequisites
 from . import country_hunter_seeker
 from . import tesla_transport
+from . import build_limit_bonus
 
 
 PATCHES = {
+    build_limit_bonus.NAME: build_limit_bonus,
     tesla_transport.NAME: tesla_transport,
     equivalent_prerequisites.NAME: equivalent_prerequisites,
     country_hunter_seeker.NAME: country_hunter_seeker,
@@ -44,7 +46,7 @@ DEFAULT_PATCH_LIST = [jumpover_list.NAME, fix_rng.NAME, ini_auto_loading.NAME,
                       infantry_mobile_deploy.NAME, sensor_separation.NAME, ai_ignore_neutral.NAME,
                       ai_superweapon_targeting.NAME, animation_infantry_owner.NAME,
                       equivalent_prerequisites.NAME, country_hunter_seeker.NAME, infantry_shield.NAME,
-                      tesla_transport.NAME]
+                      tesla_transport.NAME, build_limit_bonus.NAME]
 
 
 class PatchExe:
@@ -98,6 +100,12 @@ class PatchExe:
             self.last_error = '未知补丁配置：' + ', '.join(unknown)
             return False
         modified = False
+        if build_limit_bonus.NAME not in names and self._check(build_limit_bonus.NAME):
+            result = build_limit_bonus.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'BuildLimit bonus removal failed')
+                return False
+            modified = True
         if tesla_transport.NAME not in names and self._check(tesla_transport.NAME):
             result = tesla_transport.remove(self.exe_path)
             if not result.get('success'):

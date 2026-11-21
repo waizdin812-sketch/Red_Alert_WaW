@@ -210,6 +210,47 @@ FireInTransport=yes
 
 ## 二、新增功能类补丁
 
+### `build_limit_bonus`：建筑增加指定单位建造上限
+
+适用当前 NPSE 2.0 #359。补丁注册在 `patch_list`，默认启用，旧配置
+`default_patch_revision=10` 时自动补入一次。之后移除名称可撤销入口，
+再次加入可重新启用；不更改原单位类型的全局 BuildLimit。
+
+#### 规则示例
+
+在游戏实际加载的规则（MIX 内 rulesmd.ini 或地图覆盖）中配置：
+
+```ini
+[TANY]
+BuildLimit=1
+
+[ABC]
+BuildLimitBonus.TANY=2
+```
+
+`ABC` 须是已存在、已注册的建筑类型；`TANY` 是单位类型 ID，不是显示名。
+拥有一座已建成 ABC 时，当前房屋的谭雅上限为 3；两座为 5。
+同建筑段可写多个目标，多种建筑对同一目标的加成累加。例如：
+
+```ini
+[ABC]
+BuildLimitBonus.TANY=2
+BuildLimitBonus.BORIS=1
+[DEF]
+BuildLimitBonus.TANY=1
+```
+
+#### 计数与边界
+
+- 有效上限 = 原正数 BuildLimit + 当前所属、存活且在地图上的有效建筑加成。
+- 建造中（Construction）和出售中（Selling）不提供加成；不要求供电。
+- 出售、摧毁或失去所属后撤回；占领后由新所属获得。已存在的超额单位不会被删除。
+- 建筑按座数累加；没有单独最大叠加次数。只接受正整数，缺失/零/负加成忽略。
+- 原 BuildLimit=0 或负数保留原生语义，不将终身数量限制转换为当前数量限制。
+- 最大结果饱和到 2147483647，防止溢出。保持原生排队、部署关联类型与数量统计。
+- 使用原生已加载 Rules INI 查询，不依赖 extracted_mix；不新增对象字段或存档指针。
+  修改规则需新开局；跨进程读档及大规模性能尚未实测。
+
 ### `country_hunter_seeker`：为子阵营配置 HunterSeeker 猎手单位
 
 2026-11-21 修正：同时覆盖当前 NPSE 的类型 24 释放路径和原类型 13 路径。
