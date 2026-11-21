@@ -41,7 +41,7 @@ DEFAULT_PATCH_LIST = [jumpover_list.NAME, fix_rng.NAME, ini_auto_loading.NAME,
                       animation_damage_record.NAME, fix_invisible.NAME, ai_trigger_modify.NAME,
                       infantry_mobile_deploy.NAME, sensor_separation.NAME, ai_ignore_neutral.NAME,
                       ai_superweapon_targeting.NAME, animation_infantry_owner.NAME,
-                      equivalent_prerequisites.NAME, country_hunter_seeker.NAME]
+                      equivalent_prerequisites.NAME, country_hunter_seeker.NAME, infantry_shield.NAME]
 
 
 class PatchExe:

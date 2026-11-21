@@ -1,4 +1,4 @@
-﻿"""Reversible infantry shield prototype for NPSE 359."""
+"""Reversible infantry shield prototype for NPSE 359."""
 import hashlib
 import struct
 from pathlib import Path
@@ -10,7 +10,7 @@ from .patch_io import replace_verified, transient_error
 NAME='infantry_Shield'
 SECTION_NAME=b'.ishield'
 MARKER=b'WAW_INFANTRY_SHIELD_V1\0'
-HOOKS={0x5f5456:('damage_hook',bytes.fromhex('8b0f85c9750c')),0x5f55ee:('after_hook',bytes.fromhex('8b466c8b7c2434')),0x55afb0:('frame_hook',bytes.fromhex('83ec288b1540cdab00'))}
+HOOKS={0x521b00:('save_hook',bytes.fromhex('8b44240c8b4c24088b542404')),0x521aec:('load_hook',bytes.fromhex('5f5e5bc20800')),0x52473a:('config_hook',bytes.fromhex('e8c1f5ffff')),0x5f5456:('damage_hook',bytes.fromhex('8b0f85c9750c')),0x5f55ee:('after_hook',bytes.fromhex('8b466c8b7c2434')),0x55afb0:('frame_hook',bytes.fromhex('83ec288b1540cdab00'))}
 
 def _image(base):
     image=bytearray(payload.IMAGE)
