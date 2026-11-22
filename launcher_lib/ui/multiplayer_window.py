@@ -983,6 +983,14 @@ class MultiPlayerWindow(QWidget):
     def apply_visual_metrics(self, metrics):
         """Apply shared baseline metrics to both multiplayer page surfaces."""
         self._theme_metrics = metrics
+        preview_hint = getattr(self, '_room_preview_hint_label', None)
+        if preview_hint is not None:
+            preview_hint.setProperty('visualMetricsManaged', True)
+            append_metric_stylesheet(
+                preview_hint, 'room-preview-hint-metrics',
+                'QLabel { font-size: %.6fpt; padding: %dpx %dpx; }' % (
+                    metrics.scaled_font(8), metrics.scaled_spacing(2),
+                    metrics.scaled_spacing(4)))
         settings_page = getattr(self, '_room_random_settings', None)
         if settings_page is not None:
             settings_page.apply_visual_metrics(metrics)
@@ -2704,8 +2712,16 @@ class MultiPlayerWindow(QWidget):
         self._room_preview_hint_label.setStyleSheet(
             "color: #aaaaaa; font-size: 8pt; background: transparent; padding: 2px 4px;")
         self._room_preview_hint_label.setAttribute(Qt.WA_TransparentForMouseEvents)
-        self._room_preview_hint_label.adjustSize()
-        self._room_preview_hint_label.move(4, 4)
+        self._room_preview_hint_label.setWordWrap(True)
+        self._room_preview_hint_label.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Minimum)
+        # A one-time adjustSize becomes stale after font/DPI/theme changes.
+        # Keep the overlay in a layout so Qt recomputes its text height and
+        # wraps to the preview width without reserving another preview row.
+        hint_layout = QVBoxLayout(self._room_map_preview_label)
+        hint_layout.setContentsMargins(4, 4, 4, 4)
+        hint_layout.setSpacing(0)
+        hint_layout.addWidget(self._room_preview_hint_label)
+        hint_layout.addStretch(1)
         self._room_preview_hint_label.raise_()
 
         preview_layout.addWidget(room_preview_container)
