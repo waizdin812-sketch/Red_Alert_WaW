@@ -24,6 +24,7 @@ struct State {
     Entry entries[kCapacity];
     char filter[64][32];
     unsigned filter_count;
+    volatile LONG tracked_rows;
     char root[MAX_PATH];
     char config[MAX_PATH];
 };
@@ -179,6 +180,7 @@ FUCK_RE_EXPORT void __cdecl FuckRE_RecordSnapshot(const char* type,
     sprintf_s(row, "snapshot type=%s object=%u owner=%u pos=%d,%d,%d target=%u mission=%s facing=%d flags=%08X",
               type, object_id, owner, x, y, z, target_id, mission ? mission : "", facing, flags);
     append_text(row);
+    InterlockedIncrement(&g.tracked_rows);
 }
 
 FUCK_RE_EXPORT void __cdecl FuckRE_RecordRelation(const char* relation,
@@ -208,6 +210,40 @@ FUCK_RE_EXPORT void __cdecl FuckRE_ReportMismatch(unsigned frame, const char* re
             if (entry.tick < cutoff) continue;
             fprintf(f, "[Fuck_RE] tick=%llu %s\r\n", entry.tick, entry.text);
         }
+        fclose(f);
+    }
+    LeaveCriticalSection(&g.lock);
+}
+
+FUCK_RE_EXPORT void __cdecl FuckRE_DumpHotkey(unsigned frame) {
+    initialize_once();
+    char path[MAX_PATH];
+    strcpy_s(path, g.root); strcat_s(path, "\\DEBUG.txt");
+    EnterCriticalSection(&g.lock);
+    FILE* f = fopen(path, "ab");
+    if (f) {
+        const ULONGLONG now = GetTickCount64();
+        const ULONGLONG cutoff = now > kWindowMs ? now - kWindowMs : 0;
+        fprintf(f, "\r\n[Fuck_RE] MANUAL DUMP (Ctrl+L) frame=%u\r\n",
+            frame);
+        if (!g.filter_count) {
+            fprintf(f, "[Fuck_RE] No valid type IDs found in .temp\\RE_Object.txt; the list is empty, missing, or invalid.\r\n");
+        } else {
+            fprintf(f, "[Fuck_RE] Configured IDs: %u; recorded snapshots: %ld\r\n",
+                g.filter_count, static_cast<long>(g.tracked_rows));
+            if (!g.tracked_rows)
+                fprintf(f, "[Fuck_RE] No matching units were recorded. Build/spawn a configured unit and try again.\r\n");
+        }
+        LONG end = g.write, begin = end > (LONG)kCapacity ? end - kCapacity : 0;
+        bool wrote = false;
+        for (LONG i=begin; i<end; ++i) {
+            const Entry& entry = g.entries[(unsigned)i % kCapacity];
+            if (entry.tick < cutoff) continue;
+            fprintf(f, "[Fuck_RE] tick=%llu %s\r\n", entry.tick, entry.text);
+            wrote = true;
+        }
+        if (!wrote)
+            fprintf(f, "[Fuck_RE] No records remain in the last 10 seconds.\r\n");
         fclose(f);
     }
     LeaveCriticalSection(&g.lock);

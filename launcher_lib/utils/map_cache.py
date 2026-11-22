@@ -237,7 +237,7 @@ def start_map_cache(root, entries, renderer_url=DEFAULT_RENDERER_URL):
     sections = tuple(entry['section'] for entry in entries)
     with _warm_lock:
         thread = _warm_threads.get(root)
-        if thread is not None and thread.is_alive():
+        if thread is not None:
             return thread
         def run():
             try:

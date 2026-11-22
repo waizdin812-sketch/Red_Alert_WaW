@@ -57,10 +57,12 @@ def test_concurrent_requests_render_once(tmp_path):
     assert all(not image.isNull() for image in results)
 
 
-def test_warmer_is_shared_and_can_restart(monkeypatch, tmp_path):
+def test_warmer_runs_once_per_installation(monkeypatch, tmp_path):
     started = threading.Event()
     release = threading.Event()
+    calls = []
     def warm(*args):
+        calls.append(args)
         started.set()
         assert release.wait(5)
     monkeypatch.setattr(map_cache, 'warm_previews', warm)
@@ -72,8 +74,8 @@ def test_warmer_is_shared_and_can_restart(monkeypatch, tmp_path):
         release.set()
         first.join(5)
     second = map_cache.start_map_cache(tmp_path, [{'section': 'a'}])
-    second.join(5)
-    assert second is not first
+    assert second is first
+    assert len(calls) == 1
 
 
 def test_failed_render_is_not_cached(monkeypatch, tmp_path):

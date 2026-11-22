@@ -9,6 +9,9 @@ the game adapter additionally validates them through the parsed game rules.
 On a SYNC mismatch, `FuckRE_ReportMismatch` appends records from the previous
 10 seconds to `DEBUG.txt`. The fixed 65536-row ring is bounded, so unusually
 high record volume can shorten the retained time span.
+Press Ctrl+L in game to append the same recent window manually. The dump also
+states whether the configured ID list is empty/invalid or no matching unit
+snapshots have been recorded yet.
 
 The core exports a frame recorder and relation recorder.  The optional
 `Fuck_RE_GameHooks.cpp` adapter is built against the audited 32-bit YRpp tree;

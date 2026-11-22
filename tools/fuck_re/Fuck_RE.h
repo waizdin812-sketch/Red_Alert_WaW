@@ -23,6 +23,7 @@ FUCK_RE_EXPORT void __cdecl FuckRE_RecordRelation(const char* relation,
                                                   const char* target_type);
 FUCK_RE_EXPORT void __cdecl FuckRE_ReportMismatch(unsigned frame,
                                                   const char* reason);
+FUCK_RE_EXPORT void __cdecl FuckRE_DumpHotkey(unsigned frame);
 // Called by the optional game-side adapter once per simulation frame.  The
 // adapter performs only read-only object inspection and submits rows through
 // the same bounded recorder used by the public snapshot API.

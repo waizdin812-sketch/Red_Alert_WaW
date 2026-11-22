@@ -32,6 +32,12 @@ registration, invalid base/array/index guards, and valid inline/extension
 lookups. For the runtime launch check, the game used
 `output/nordic-normal-ingame-20261121/game/ddraw.ini` in windowed GDI mode at
 1280×900. The patched process loaded all four Hook stubs and completed map
-initialization. The test spawn had no AI players, so it did not exercise naval
-candidate evaluation. The deployment executable was restored and its SHA-256
-matched the pre-test copy.
+initialization. For the naval runtime run, `spawn.ini` was temporarily configured with
+`PlayerCount=2` and `AIPlayers=1`, and the test map assigned its preplaced fleet
+and base to the AI house. The game initialized that fleet, created Allied AI
+teams (including factory attack and engineer-rush teams), remained responsive
+for more than a minute, and produced no new IE. All four hooks still pointed to
+the guard stubs in the live process. The temporary map, spawn configuration,
+and deployment executable were restored, with SHA-256 hashes matching their
+pre-test copies. This exercises the naval AI runtime path, though it does not
+reproduce the original teardown crash deliberately.

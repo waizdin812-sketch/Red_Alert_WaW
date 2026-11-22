@@ -21,11 +21,13 @@ from . import country_hunter_seeker
 from . import tesla_transport
 from . import build_limit_bonus
 from . import stale_ai_candidate_guard
+from . import psychic_sensor_line_guard
 
 
 PATCHES = {
     build_limit_bonus.NAME: build_limit_bonus,
     stale_ai_candidate_guard.NAME: stale_ai_candidate_guard,
+    psychic_sensor_line_guard.NAME: psychic_sensor_line_guard,
     tesla_transport.NAME: tesla_transport,
     equivalent_prerequisites.NAME: equivalent_prerequisites,
     country_hunter_seeker.NAME: country_hunter_seeker,
@@ -43,12 +45,7 @@ PATCHES = {
     ini_auto_loading.NAME: ini_auto_loading,
     animation_repair.NAME: animation_repair,
 }
-DEFAULT_PATCH_LIST = [jumpover_list.NAME, fix_rng.NAME, ini_auto_loading.NAME,
-                      animation_damage_record.NAME, fix_invisible.NAME, ai_trigger_modify.NAME,
-                      infantry_mobile_deploy.NAME, sensor_separation.NAME, ai_ignore_neutral.NAME,
-                      ai_superweapon_targeting.NAME, animation_infantry_owner.NAME,
-                      equivalent_prerequisites.NAME, country_hunter_seeker.NAME, infantry_shield.NAME,
-                      tesla_transport.NAME, build_limit_bonus.NAME, stale_ai_candidate_guard.NAME]
+DEFAULT_PATCH_LIST = [jumpover_list.NAME, fix_rng.NAME]
 
 
 class PatchExe:
@@ -114,6 +111,13 @@ class PatchExe:
             result = stale_ai_candidate_guard.remove(self.exe_path)
             if not result.get('success'):
                 self.last_error = result.get('message', 'AI sell IE patch removal failed')
+                return False
+            modified = True
+        if (psychic_sensor_line_guard.NAME not in names
+                and psychic_sensor_line_guard.is_applied(self.exe_path, strict=True, include_legacy=True)):
+            result = psychic_sensor_line_guard.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'Psychic sensor line guard removal failed')
                 return False
             modified = True
         if tesla_transport.NAME not in names and self._check(tesla_transport.NAME):

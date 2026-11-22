@@ -1721,7 +1721,6 @@ class MultiPlayerWindow(QWidget):
         return self._attach_room_page(page, started_at)
 
     def _attach_room_page(self, page, started_at):
-        start_map_cache(self.realpath, self.map_list)
         page.setProperty('responsivePageManaged', True)
         self._stacked.addWidget(page)
         self._room_page = page

@@ -10,6 +10,7 @@
 #include <HouseClass.h>
 #include <Unsorted.h>
 #include <EventClass.h>
+#include <WWKeyboardClass.h>
 #include "Fuck_RE.h"
 
 namespace {
@@ -52,11 +53,30 @@ void record_unit(TechnoClass* unit, unsigned frame) {
 }
 }
 
-// MainLoop_AfterRender is an observation point already used by the audited
-// Spawner build.  Returning zero preserves the original continuation used by
-// that hook.  The adapter never calls game methods that mutate state.
-DEFINE_HOOK(0x55DDA0, FuckRE_MainLoopAfterRender, 0x5)
+// Run just after the game's existing MainLoop_AfterRender call. CnCNet
+// Spawner already hooks 0x55DDA5, so use the next instruction boundary to
+// avoid overlapping hooks.
+DEFINE_HOOK(0x55DDAA, FuckRE_MainLoopAfterRender, 0x5)
 {
+    static bool ctrl_l_was_down = false;
+    // Combine the game's keyboard state with Windows' left/right modifier
+    // states. Include the just-pressed bit so a short chord between game ticks
+    // is still noticed.
+    const SHORT ctrl_state = static_cast<SHORT>(
+        GetAsyncKeyState(VK_CONTROL) | GetAsyncKeyState(VK_LCONTROL)
+        | GetAsyncKeyState(VK_RCONTROL));
+    const SHORT l_state = GetAsyncKeyState('L');
+    const auto* keyboard = WWKeyboardClass::Instance;
+    const bool ctrl_down = (ctrl_state & 0x8001) != 0
+        || (keyboard && (keyboard->Down(VK_CONTROL)
+            || keyboard->Down(VK_LCONTROL) || keyboard->Down(VK_RCONTROL)));
+    const bool l_down = (l_state & 0x8001) != 0
+        || (keyboard && keyboard->Down('L'));
+    const bool ctrl_l_down = ctrl_down && l_down;
+    if (ctrl_l_down && !ctrl_l_was_down)
+        FuckRE_DumpHotkey(static_cast<unsigned>(Unsorted::CurrentFrame));
+    ctrl_l_was_down = ctrl_l_down;
+
     const unsigned frame = static_cast<unsigned>(Unsorted::CurrentFrame);
     FuckRE_RecordFrame(frame);
     for (auto* unit : TechnoClass::Array)
