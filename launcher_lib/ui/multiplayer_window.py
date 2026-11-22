@@ -14,7 +14,7 @@ import os
 from launcher_lib.core.game_launch import (
     DEFERRED_START, finish_deferred_start, protect_start, launch_syringe,
 )
-from launcher_lib.core.patch.patch_worker import PatchWorker
+from launcher_lib.core.patch.patch_worker import PagePatchPreparation
 import uuid
 import json
 import configparser
@@ -105,7 +105,7 @@ def _load_map_preview_from_mix(section_name, root=None):
     local_entry = next((entry for entry in discover_local_yrm_maps(root)
                         if entry.get('section') == section_name), None)
     if local_entry:
-        map_data = (read_local_map(local_entry), '.yrm')
+        map_data = (read_local_map(local_entry), local_entry.get('map_ext', '.yrm'))
     else:
         map_data = _read_map_data_from_mix(mix_maps, section_name)
     if not map_data:
@@ -1792,9 +1792,29 @@ class MultiPlayerWindow(QWidget):
                 return
         action()
 
+    def _prepare_page_patch(self):
+        from launcher_lib.core import helpers
+        window = helpers.window
+        if window is None:
+            return
+        preparation = getattr(self, '_page_patch_preparation', None)
+        if preparation is None:
+            exe_path = os.path.join(self.realpath, window.paths.gamemd_exe)
+            preparation = PagePatchPreparation(exe_path, window.user_config)
+            self._page_patch_preparation = preparation
+        preparation.prepare()
+
+    def _wait_for_page_patch(self, callback):
+        preparation = getattr(self, '_page_patch_preparation', None)
+        if preparation is None:
+            QTimer.singleShot(0, lambda: callback(False, '请重新进入页面以准备游戏补丁'))
+        else:
+            preparation.when_ready(callback)
+
     def _show_room_page(self):
         self._ensure_room_page()
         self._stacked.setCurrentWidget(self._room_page)
+        self._prepare_page_patch()
         if callable(self._show_room_callback):
             self._show_room_callback()
 
@@ -3995,14 +4015,7 @@ class MultiPlayerWindow(QWidget):
             self._patching_client_game_id = game_id
             self._btn_ready.setEnabled(False)
             self._btn_ready.setText('正在准备游戏…')
-            from launcher_lib.core import helpers
-            window = helpers.window
-            if window is None:
-                raise RuntimeError('Launcher window unavailable')
-            exe_path = os.path.join(self.realpath, window.paths.gamemd_exe)
-            self._patch_worker = PatchWorker(exe_path, window.user_config)
-            self._patch_worker.completed.connect(self._on_client_game_patch_completed)
-            self._patch_worker.start()
+            self._wait_for_page_patch(self._on_client_game_patch_completed)
             return
         except Exception as e:
             logging.exception(
@@ -4016,7 +4029,6 @@ class MultiPlayerWindow(QWidget):
             _msg_critical(self, "错误", f"启动游戏失败: {e}")
 
     def _on_client_game_patch_completed(self, success, error):
-        self._patch_worker = None
         game_id = getattr(self, '_patching_client_game_id', None)
         self._patching_client_game_id = None
         if not game_id or getattr(self, '_room_game_status', None) != 'gaming':
@@ -4480,6 +4492,10 @@ class MultiPlayerWindow(QWidget):
         worker.start()
 
     def _read_room_map_data(self, section_name):
+        local_entry = next((item for item in self.map_list
+                            if item.get('section') == section_name and item.get('is_local')), None)
+        if local_entry:
+            return read_local_map(local_entry), local_entry.get('map_ext', '.yrm')
         mix_maps = self._get_mix_maps()
         if not mix_maps:
             return None, ''
@@ -6157,7 +6173,7 @@ class MultiPlayerWindow(QWidget):
         self._pending_game_players = {
             pid for pid in spawn_contents if pid != self._my_player_id
         }
-        # Count the host's local patch transaction in the same readiness barrier.
+        # Count the host's page-entry patch result in the same readiness barrier.
         self._pending_game_players.add(self._my_player_id)
         map_directives = {
             'map_section': map_entry.get('section', ''),
@@ -6209,23 +6225,12 @@ class MultiPlayerWindow(QWidget):
 
         self._add_chat_system_msg("游戏启动中...")
 
-        self._add_chat_system_msg('正在准备房主本机游戏补丁…')
-        from launcher_lib.core import helpers
-        window = helpers.window
-        if window is None:
-            self._restore_waiting_after_start_failure()
-            _msg_warning(self, '补丁准备失败', '启动器主窗口不可用')
-            return
-        exe_path = os.path.join(self.realpath, window.paths.gamemd_exe)
         self._patching_host_game_id = game_id
-        self._patch_worker = PatchWorker(exe_path, window.user_config)
-        self._patch_worker.completed.connect(self._on_host_game_patch_completed)
-        self._patch_worker.start()
+        self._wait_for_page_patch(self._on_host_game_patch_completed)
         QTimer.singleShot(120000, lambda gid=game_id: self._on_game_ready_timeout(gid))
         return DEFERRED_START
 
     def _on_host_game_patch_completed(self, success, error):
-        self._patch_worker = None
         game_id = getattr(self, '_patching_host_game_id', None)
         self._patching_host_game_id = None
         finish_deferred_start(self, '_btn_start_game')

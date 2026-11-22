@@ -11,7 +11,7 @@ import os
 from launcher_lib.core.game_launch import (
     DEFERRED_START, finish_deferred_start, protect_start, launch_syringe,
 )
-from launcher_lib.core.patch.patch_worker import PatchWorker
+from launcher_lib.core.patch.patch_worker import PagePatchPreparation
 import time
 import threading
 from types import SimpleNamespace, MethodType
@@ -1448,9 +1448,29 @@ class SinglePlayerWindow(QWidget):
 
         self._debug_log('UI 已重置到默认状态')
 
+    def _prepare_page_patch(self):
+        from launcher_lib.core import helpers
+        window = helpers.window
+        if window is None:
+            return
+        preparation = getattr(self, '_page_patch_preparation', None)
+        if preparation is None:
+            exe_path = os.path.join(self.realpath, window.paths.gamemd_exe)
+            preparation = PagePatchPreparation(exe_path, window.user_config)
+            self._page_patch_preparation = preparation
+        preparation.prepare()
+
+    def _wait_for_page_patch(self, callback):
+        preparation = getattr(self, '_page_patch_preparation', None)
+        if preparation is None:
+            QTimer.singleShot(0, lambda: callback(False, '请重新进入页面以准备游戏补丁'))
+        else:
+            preparation.when_ready(callback)
+
     def showEvent(self, event):
         self._debug_log(f'showEvent 进入，size={self.size().width()}x{self.size().height()}，geometry={self.geometry().getRect()}')
         super().showEvent(event)
+        self._prepare_page_patch()
         start_map_cache(self.realpath, self.map_list, self._get_maprender_url())
         if hasattr(self, '_build_timer') and not self._content_ready:
             QTimer.singleShot(50, self._start_content_build)
@@ -3091,7 +3111,7 @@ class SinglePlayerWindow(QWidget):
         entry = next((item for item in getattr(self, 'map_list', [])
                       if item.get('section') == section_name and item.get('is_local')), None)
         if entry:
-            return read_local_map(entry), '.yrm'
+            return read_local_map(entry), entry.get('map_ext', '.yrm')
         mix_maps = self._get_mix_maps()
         if not mix_maps:
             return None, None
@@ -4062,22 +4082,12 @@ class SinglePlayerWindow(QWidget):
         if not ok:
             return
 
-        # 检查 gamemd.exe 是否已打跳过菜单补丁（未打则引导用户打补丁）
-        from launcher_lib.core import helpers
-        window = helpers.window
-        if window is None:
-            return
-        game_root = getattr(window, 'realpath', None) or os.getcwd()
-        exe_path = os.path.join(game_root, window.paths.gamemd_exe)
         self._pending_singleplayer_config = config
         self.start_btn.setText('正在准备游戏…')
-        self._patch_worker = PatchWorker(exe_path, window.user_config)
-        self._patch_worker.completed.connect(self._on_singleplayer_patch_completed)
-        self._patch_worker.start()
+        self._wait_for_page_patch(self._on_singleplayer_patch_completed)
         return DEFERRED_START
 
     def _on_singleplayer_patch_completed(self, success, error):
-        self._patch_worker = None
         config = getattr(self, '_pending_singleplayer_config', None)
         self._pending_singleplayer_config = None
         if not success:

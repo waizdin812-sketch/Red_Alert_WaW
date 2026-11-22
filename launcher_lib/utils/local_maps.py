@@ -4,14 +4,15 @@ import os
 
 
 def discover_local_yrm_maps(root):
-    """Return local YRM map entries in a stable, UI-friendly format."""
+    """Return local YRM/MAP entries in a stable, UI-friendly format."""
     result = []
     try:
         names = sorted(os.listdir(root), key=str.casefold)
     except OSError:
         return result
     for name in names:
-        if not name.casefold().endswith('.yrm'):
+        extension = os.path.splitext(name)[1].casefold()
+        if extension not in ('.yrm', '.map'):
             continue
         path = os.path.join(root, name)
         if not os.path.isfile(path):
@@ -26,6 +27,7 @@ def discover_local_yrm_maps(root):
             'maxplayers': 8,
             'is_local': True,
             'local_path': path,
+            'map_ext': extension,
         })
     return result
 

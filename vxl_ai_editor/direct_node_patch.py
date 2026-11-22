@@ -1,0 +1,4 @@
+﻿from pathlib import Path
+p=Path('vxl_ai_editor/app.py');s=p.read_text(encoding='utf-8')
+s=s.replace('        args = ["/d", "/c", CODEX, "exec", "--json", "--cd", self.cwd,\n                "--dangerously-bypass-approvals-and-sandbox", "--skip-git-repo-check", "-"]\n        self.event.emit({"kind": "status", "text": "Codex is starting..."})\n        self.proc.start("cmd.exe", args)', '        node = RUNTIME / "node" / "node.exe"\n        cli = RUNTIME / "node_modules" / "@openai" / "codex" / "bin" / "codex.js"\n        args = [str(cli), "exec", "--json", "--cd", self.cwd,\n                "--dangerously-bypass-approvals-and-sandbox", "--skip-git-repo-check", "-"]\n        self.event.emit({"kind": "status", "text": "Codex is starting..."})\n        self.proc.start(str(node), args)')
+p.write_text(s,encoding='utf-8')

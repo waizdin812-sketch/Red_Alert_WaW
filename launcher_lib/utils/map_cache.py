@@ -201,6 +201,7 @@ def warm_previews(root, sections, renderer_url=DEFAULT_RENDERER_URL, include_loc
                 data, ext = None, '.yrm'
                 if section in local:
                     data = read_local_map(local[section])
+                    ext = local[section].get('map_ext', '.yrm')
                 else:
                     for reader in readers:
                         for suffix in ('.yrm', '.map'):
