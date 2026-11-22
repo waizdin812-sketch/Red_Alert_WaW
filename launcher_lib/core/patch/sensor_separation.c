@@ -4,29 +4,35 @@ typedef unsigned int U;
 #define I(p,o) (*(int *)((B *)(p)+(o)))
 #define P(p,o) (*(void **)((B *)(p)+(o)))
 #define BYTE(p,o) (*((B *)(p)+(o)))
-typedef void *(__attribute__((thiscall)) *GetType)(void *);
-typedef int (__attribute__((thiscall)) *ReadInt)(void *,const char *,const char *,int);
-typedef B (__attribute__((thiscall)) *ReadBool)(void *,const char *,const char *,B);
+typedef void *(__thiscall *GetType)(void *);
+typedef int (__thiscall *ReadInt)(void *,const char *,const char *,int);
+typedef B (__thiscall *ReadBool)(void *,const char *,const char *,B);
 static void *type_of(void *p) { return ((GetType)P(P(p,0),0x84))(p); }
 /* +DF4 is TechnoType alignment padding, included in native raw type saves. */
-void load_config(void *t, void *ini, const char *section) {
-    int enabled=((ReadBool)0x5295f0)(ini,section,"Sonar",0);
-    int radius=((ReadInt)0x5276d0)(ini,section,"SonarSight",0);
-    I(t,0xdf4)=enabled && radius>0 && radius<=255 ? (0x534e0000 | radius) : 0;
+extern "C" __declspec(dllexport) void load_config(void *t, void *ini, const char *section) {
+    int enabled=((ReadBool)0x5295f0)(ini,section,"Sensors",BYTE(t,0xc9d));
+    int radius=((ReadInt)0x5276d0)(ini,section,"SensorsSight",0);
+    int sub=((ReadBool)0x5295f0)(ini,section,"SensorsAntiSub",1);
+    int cloak=((ReadBool)0x5295f0)(ini,section,"SensorsAnticloak",1);
+    /* Only anti-cloak detectors contribute to native cell counters. */
+    BYTE(t,0xc9d)=enabled && cloak;
+    I(t,0xdf4)=enabled && radius>0 && radius<=255 ?
+        (0x534e0000 | radius | (sub?0x100:0) | (cloak?0x200:0)) : 0;
 }
-int detect_from(void *target,void *u) {
+extern "C" __declspec(dllexport) int detect_from(void *target,void *u) {
     void *t; int r,dx,dy;
     if(!u || !BYTE(u,0x90) || !BYTE(u,0x74) || BYTE(u,0x81)
         || I(u,0x6c)<=0 || P(u,0x11c)) return 0;
     t=type_of(u); r=I(t,0xdf4);
-    if((r&0xffffff00)!=0x534e0000) return 0;
+    if((r&0xfffffc00)!=0x534e0000) return 0;
+    if(!(r & (BYTE(type_of(target),0xd69)?0x100:0x200))) return 0;
     r &= 255;
     dx=I(u,0x9c)/256-I(target,0x9c)/256;
     dy=I(u,0xa0)/256-I(target,0xa0)/256;
     if(dx<=-r || dx>=r || dy<=-r || dy>=r) return 0;
     return dx*dx+dy*dy<r*r;
 }
-int detect(void *target,int house,void *cell) {
+extern "C" __declspec(dllexport) int detect(void *target,int house,void *cell) {
     int i,n,tx,ty; void **items; void *t;
     if(!target || house<0 || house>=24) return 0;
     t=type_of(target);
@@ -41,7 +47,7 @@ int detect(void *target,int house,void *cell) {
         owner=P(u,0x21c);
         if(!owner || I(owner,0x30)!=house) continue;
         t=type_of(u); r=I(t,0xdf4);
-        if((r&0xffffff00)!=0x534e0000) continue;
+        if((r&0xfffffc00)!=0x534e0000 || !(r&0x100)) continue;
         r &= 255;
         dx=I(u,0x9c)/256-tx; dy=I(u,0xa0)/256-ty;
         if(dx<=-r || dx>=r || dy<=-r || dy>=r) continue;

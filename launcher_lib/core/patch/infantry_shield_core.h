@@ -5,6 +5,27 @@
 #ifndef WAW_INFANTRY_SHIELD_CORE_H
 #define WAW_INFANTRY_SHIELD_CORE_H
 
+static int waw_shield_parse_bool(const char *value, int fallback)
+{
+    char s[8]; int i=0;
+    while (*value==' ' || *value=='\t') ++value;
+    while (*value && *value!=' ' && *value!='\t' && *value!=';') {
+        char c=*value++;
+        if(i>=7)return fallback;
+        s[i++]=(c>='A' && c<='Z') ? c+('a'-'A') : c;
+    }
+    s[i]=0;
+    while (*value==' ' || *value=='\t') ++value;
+    if(*value && *value!=';')return fallback;
+    if((i==1 && s[0]=='1') || (i==3 && s[0]=='y' && s[1]=='e' && s[2]=='s') ||
+       (i==4 && s[0]=='t' && s[1]=='r' && s[2]=='u' && s[3]=='e') ||
+       (i==2 && s[0]=='o' && s[1]=='n'))return 1;
+    if((i==1 && s[0]=='0') || (i==2 && s[0]=='n' && s[1]=='o') ||
+       (i==5 && s[0]=='f' && s[1]=='a' && s[2]=='l' && s[3]=='s' && s[4]=='e') ||
+       (i==3 && s[0]=='o' && s[1]=='f' && s[2]=='f'))return 0;
+    return fallback;
+}
+
 typedef struct WawInfantryShieldState {
     int activated; /* One activation per unit lifetime; healing does not reset it. */
     int remaining;

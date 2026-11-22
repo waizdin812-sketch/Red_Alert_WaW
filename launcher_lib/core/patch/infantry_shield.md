@@ -6,17 +6,17 @@
 
 ```ini
 [General]
-InfantryShield.Enabled=0
-InfantryShield.TriggerPercent=40
-InfantryShield.Capacity=100
+InfantryShield=no
+InfantryShieldPercent=40
+InfantryShieldCapacity=100
 
 [E1]
 ; 单位必须显式启用；未配置时默认关闭
-InfantryShield.Enabled=1
+InfantryShield=yes
 ; 可选：覆盖全局数值
-InfantryShield.TriggerPercent=30
-InfantryShield.Capacity=160
-InfantryShield.Animation=WAWSHLD
+InfantryShieldPercent=30
+InfantryShieldCapacity=160
+InfantryShieldAnimation=WAWSHLD
 ```
 
 `WAWSHLD` 必须登记到 rulesmd.ini 的 `[Animations]`，artmd.ini 配置与 WAWSHLD.shp 一并放入 MIX。
@@ -44,3 +44,9 @@ InfantryShield.Animation=WAWSHLD
 正常武器交战测试通过：敌方连续开火，步兵血量 51→35 后触发护盾，持续吸收伤害，耗尽后才继续扣血。最新 payload 在 MIX 素材修正后再次通过正常交战。分场景报告：`.temp/infantry-shield/validate_infantry_shield*.json`。
 
 正式 MIX 备份：`.temp/infantry-shield/resources-backup-20261121-105629-967939/expandmd99.mix`。EXE 与配置备份在 `.temp/infantry-shield/install-backup-*`；恢复 EXE 时选第一次部署前备份。运输、隐身、连续场景和多机同步未做专项覆盖，联机参与者需保持补丁与 INI 一致。
+
+## 无点号字段与 SHP 动画
+
+推荐使用 InfantryShield、InfantryShieldPercent、InfantryShieldCapacity、InfantryShieldAnimation。InfantryShield 支持 yes/1/true/on 和 no/0/false/off，不区分大小写。旧带点字段继续兼容，同一配置段中新字段优先；单位段覆盖 General 中的默认值。
+
+InfantryShieldAnimation 填写已注册的动画 ID，不带 .shp 后缀，默认 WAWSHLD。动画须注册在 rulesmd.ini 的 Animations 列表中，并在 artmd.ini 有对应动画段。该动画段的 Image 填 SHP 文件名去掉后缀后的名称；例如动画 ID MYSHIELD 配置 Image=MYSHLD 时，使用 MYSHLD.shp。资源须处于游戏实际加载的位置，动画帧号与调色板设置须匹配素材。完整示例见 PATCHES.md 的步兵护盾部分。

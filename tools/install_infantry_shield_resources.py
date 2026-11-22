@@ -42,8 +42,8 @@ def install(archive,trigger=40,capacity=100):
     rules,art=r.extract_raw("rulesmd.ini"),r.extract_raw("artmd.ini")
     if rules is None or art is None:raise ValueError("MIX must contain rulesmd.ini and artmd.ini")
     # The patch supplies the mechanic; unit types opt in through their own
-    # InfantryShield.Enabled=1. Global defaults must leave shields disabled.
-    rules=set_keys(rules,"General",{"InfantryShield.Enabled":0,"InfantryShield.TriggerPercent":trigger,"InfantryShield.Capacity":capacity})
+    # InfantryShield=yes. Global defaults must leave shields disabled.
+    rules=set_keys(rules,"General",{"InfantryShield":0,"InfantryShieldPercent":trigger,"InfantryShieldCapacity":capacity})
     if not any(line.split(b"=",1)[-1].strip().upper()==b"WAWSHLD" for line in rules.splitlines() if b"=" in line):
         rules=set_keys(rules,"Animations",{"987654":"WAWSHLD"})
     from tools.build_infantry_shield_assets import ART

@@ -1649,10 +1649,8 @@ class GameMixin:
         screen = self.screen() or QApplication.primaryScreen()
         dpr = screen.devicePixelRatio()
         desktop = screen.geometry()
-        # Compare physical pixels so Windows scaling does not change the rule.
-        long_edge = max(round(desktop.width() * dpr), round(desktop.height() * dpr))
-        rect = screen.availableGeometry() if long_edge >= 2560 else desktop
-        return round(rect.width() * dpr), round(rect.height() * dpr)
+        # Use the full desktop in physical pixels, including the taskbar area.
+        return round(desktop.width() * dpr), round(desktop.height() * dpr)
 
     def modify_resolusion(self, reso=None, from_selector=True, user_initiated=True):
         if from_selector:

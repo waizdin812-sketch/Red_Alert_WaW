@@ -7,6 +7,16 @@ int main(void)
     WawInfantryShieldState state;
     WawInfantryShieldConfig config = {1, 40, 100};
     int i;
+    assert(waw_shield_parse_bool("yes",0)==1);
+    assert(waw_shield_parse_bool("1",0)==1);
+    assert(waw_shield_parse_bool("TrUe",0)==1);
+    assert(waw_shield_parse_bool(" on ; comment",0)==1);
+    assert(waw_shield_parse_bool("no",1)==0);
+    assert(waw_shield_parse_bool("0",1)==0);
+    assert(waw_shield_parse_bool("FALSE",1)==0);
+    assert(waw_shield_parse_bool("off",1)==0);
+    assert(waw_shield_parse_bool("ture",0)==0);
+    assert(waw_shield_parse_bool("yes garbage",0)==0);
     waw_shield_init(&state);
     assert(!waw_shield_try_activate(&state, &config, 41, 100));
     assert(waw_shield_try_activate(&state, &config, 40, 100));

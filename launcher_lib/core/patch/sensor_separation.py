@@ -169,13 +169,30 @@ def apply(path):
         data = bytearray(Path(path).read_bytes())
         if _verify(data): return dict(success=True, patches_applied=0, message='反隐反潜分离已安装')
         section = _section(data)
-        if section and not _verify(data, False): raise ValueError('反潜补丁已损坏或入口冲突')
+        if section and not _verify(data, False):
+            from . import sensor_separation_legacy as legacy
+            if not (legacy._verify(data) or legacy._verify(data,False)):
+                raise ValueError('反潜补丁已损坏或入口冲突')
+            for site,(_,original) in HOOKS.items():
+                off=_va_offset(data,site);data[off:off+len(original)]=original
         for site, (_, original) in HOOKS.items():
             off = _va_offset(data, site)
             if bytes(data[off:off+len(original)]) != original: raise ValueError('反潜入口签名不匹配: %08X' % site)
         pe, count, table, (sa, fa), base, sizeoff, sections = _layout(data)
         if section:
             rva = section[2]
+            blob,_=build_payload(base+rva)
+            header=next(table+i*40 for i,item in enumerate(sections) if item[0]==SECTION_NAME)
+            if len(blob)>section[3]:
+                rva=_align(max(s[2]+max(s[1],s[3]) for s in sections),sa)
+                raw=_align(len(data),fa)
+                blob,_=build_payload(base+rva);rs=_align(len(blob),fa)
+                data.extend(bytes(raw-len(data))+blob+bytes(rs-len(blob)))
+                struct.pack_into('<IIII',data,header+8,len(blob),rva,rs,raw)
+                struct.pack_into('<I',data,sizeoff,_align(rva+len(blob),sa))
+            else:
+                raw=section[4];data[raw:raw+section[3]]=blob+bytes(section[3]-len(blob))
+                struct.pack_into('<I',data,header+8,len(blob))
         else:
             if len(data) != max(s[4]+s[3] for s in sections if s[3]): raise ValueError('拒绝带 overlay 的镜像')
             rva = _align(max(s[2]+max(s[1],s[3]) for s in sections),sa)

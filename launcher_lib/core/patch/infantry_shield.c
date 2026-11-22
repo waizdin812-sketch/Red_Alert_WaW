@@ -106,24 +106,42 @@ static int read_section_int(const char *section,const char *key,int fallback){
 static int read_int(void *type,const char *key,int fallback){
  return read_section_int((char*)type+0x24,key,read_section_int("General",key,fallback));
 }
+static int read_shield_bool(void *type,int fallback){
+ char value[32];int i;const char *section=(char*)type+0x24;
+ if(!loading_ini)return fallback;
+ /* Prefer the unit section over General, and flat keys over legacy keys. */
+ for(i=0;i<4;i++){
+  ((int(__thiscall*)(void*,const char*,const char*,const char*,char*,U))0x528a10)(
+   loading_ini,i<2?section:"General",i%2?"InfantryShield.Enabled":"InfantryShield","",value,32);
+  value[31]=0;
+  if(value[0])return waw_shield_parse_bool(value,fallback);
+ }
+ return fallback;
+}
+static int read_shield_int(void *type,const char *key,const char *legacy,int fallback){
+ int general=read_section_int("General",key,read_section_int("General",legacy,fallback));
+ return read_section_int((char*)type+0x24,key,read_section_int((char*)type+0x24,legacy,general));
+}
 static WawInfantryShieldConfig config(void *u){
  WawInfantryShieldConfig c;void *t=P(u,0x6c0);int i;
  for(i=0;i<8192;i++){if(type_configs[i].type==t)return type_configs[i].value;if(!type_configs[i].type)break;}
- c.enabled=read_int(t,"InfantryShield.Enabled",0);
- c.trigger_percent=read_int(t,"InfantryShield.TriggerPercent",40);
- c.capacity=read_int(t,"InfantryShield.Capacity",100);
+ c.enabled=read_shield_bool(t,0);
+ c.trigger_percent=read_shield_int(t,"InfantryShieldPercent","InfantryShield.TriggerPercent",40);
+ c.capacity=read_shield_int(t,"InfantryShieldCapacity","InfantryShield.Capacity",100);
  if(i<8192){type_configs[i].type=t;type_configs[i].value=c;
- read_text(t,"InfantryShield.Animation","WAWSHLD",type_configs[i].animation);}
+ read_text(t,"InfantryShield.Animation","WAWSHLD",type_configs[i].animation);
+ {char name[32];int j;read_text(t,"InfantryShieldAnimation",type_configs[i].animation,name);for(j=0;j<32;j++)type_configs[i].animation[j]=name[j];}}
  return c;
 }
 static void __cdecl load_type(void *type,void *ini){
  int i;void *fake[433];loading_ini=ini;
  for(i=0;i<8192;i++)if(type_configs[i].type==type){
   TypeConfig *t=&type_configs[i];
-  t->value.enabled=read_int(type,"InfantryShield.Enabled",t->value.enabled);
-  t->value.trigger_percent=read_int(type,"InfantryShield.TriggerPercent",t->value.trigger_percent);
-  t->value.capacity=read_int(type,"InfantryShield.Capacity",t->value.capacity);
+  t->value.enabled=read_shield_bool(type,t->value.enabled);
+  t->value.trigger_percent=read_shield_int(type,"InfantryShieldPercent","InfantryShield.TriggerPercent",t->value.trigger_percent);
+  t->value.capacity=read_shield_int(type,"InfantryShieldCapacity","InfantryShield.Capacity",t->value.capacity);
   {char name[32];int j;read_text(type,"InfantryShield.Animation",t->animation,name);for(j=0;j<32;j++)t->animation[j]=name[j];}
+  {char name[32];int j;read_text(type,"InfantryShieldAnimation",t->animation,name);for(j=0;j<32;j++)t->animation[j]=name[j];}
   loading_ini=0;return;
  }
  fake[432]=type;config(fake);loading_ini=0;

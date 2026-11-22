@@ -66,7 +66,7 @@ class Machine:
             uc.reg_write(UC_X86_REG_EIP, self.read(sp))
 
     def configure(self, sonar, radius):
-        self.ini = {'Sonar': sonar, 'SonarSight': radius}
+        self.ini = {'Sensors': True, 'SensorsSight': radius, 'SensorsAntiSub': sonar}
         self.uc.reg_write(UC_X86_REG_EBP, self.dt)
         self.uc.reg_write(UC_X86_REG_ESI, 0x20022000)
         self.uc.reg_write(UC_X86_REG_EBX, self.dt + 0x24)
@@ -316,7 +316,7 @@ def test_nearby_anti_cloak_unit_cannot_force_submarine_to_surface(patched, borro
             m.put(remote, remote_vt)
             m.put(remote_vt + 0x84, remote_vt + 0x600)
             m.uc.mem_write(remote_vt + 0x600, b'\xb8' + struct.pack('<I', remote_type) + b'\xc3')
-            m.put(remote_type + 0xDF4, 0x534E0003)
+            m.put(remote_type + 0xDF4, 0x534E0303)
             m.put(0x20020004, remote)
             m.put(0xA8EC88, 2)
         m.uc.mem_write(m.typ + 0xD69, b'\x01')
@@ -418,8 +418,32 @@ def test_native_base_type_stream_round_trip_preserves_sonar(patched):
         assert m.uc.reg_read(UC_X86_REG_EAX) == 0
         if entry == 0x410320:
             assert sizes == [4, 0xEF0]
-            assert struct.unpack_from('<I', saved, 4 + 0xDF4)[0] == 0x534E0008
+            assert struct.unpack_from('<I', saved, 4 + 0xDF4)[0] == 0x534E0308
             m.put(m.dt + 0xDF4, 0)
     assert sizes == [4, 0xEF0, 4, 0xEF0]
-    assert m.read(m.dt + 0xDF4) == 0x534E0008
+    assert m.read(m.dt + 0xDF4) == 0x534E0308
     assert m.sensed(True) == 1
+
+@pytest.mark.parametrize('enabled', [False,True])
+@pytest.mark.parametrize('sub', [False,True,None])
+@pytest.mark.parametrize('cloak', [False,True,None])
+def test_sensor_switches_default_on_and_share_radius(patched,enabled,sub,cloak):
+    _,path=patched
+    m=Machine(path.read_bytes())
+    m.ini={'Sensors':enabled,'SensorsSight':6}
+    if sub is not None:m.ini['SensorsAntiSub']=sub
+    if cloak is not None:m.ini['SensorsAnticloak']=cloak
+    m.uc.reg_write(UC_X86_REG_EBP,m.dt)
+    m.uc.reg_write(UC_X86_REG_ESI,0x20022000)
+    m.uc.reg_write(UC_X86_REG_EBX,m.dt+0x24)
+    m.uc.reg_write(UC_X86_REG_EAX,0)
+    m.uc.reg_write(UC_X86_REG_ESP,m.stack)
+    m.uc.emu_start(0x7142F5,0x7142FB,count=10000)
+    want_sub=enabled and sub is not False
+    want_cloak=enabled and cloak is not False
+    assert bool(m.read(m.dt+0xDF4)&0x100)==want_sub
+    assert bool(m.read(m.dt+0xDF4)&0x200)==want_cloak
+    assert bool(m.uc.mem_read(m.dt+0xC9D,1)[0])==want_cloak
+    assert m.sensed(True)==int(want_sub)
+    m.put(m.det+0x9C,56*256)
+    assert m.sensed(True)==0

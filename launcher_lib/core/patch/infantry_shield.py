@@ -12,10 +12,11 @@ SECTION_NAME=b'.ishield'
 MARKER=b'WAW_INFANTRY_SHIELD_V1\0'
 HOOKS={0x521b00:('save_hook',bytes.fromhex('8b44240c8b4c24088b542404')),0x521aec:('load_hook',bytes.fromhex('5f5e5bc20800')),0x52473a:('config_hook',bytes.fromhex('e8c1f5ffff')),0x5f5456:('damage_hook',bytes.fromhex('8b0f85c9750c')),0x5f55ee:('after_hook',bytes.fromhex('8b466c8b7c2434')),0x55afb0:('frame_hook',bytes.fromhex('83ec288b1540cdab00'))}
 
-def _image(base):
-    image=bytearray(payload.IMAGE)
-    delta=base-payload.META['image_base']
-    for off in payload.META['relocs']:
+def _image(base, source=None):
+    if source is None:source=payload
+    image=bytearray(source.IMAGE)
+    delta=base-source.META['image_base']
+    for off in source.META['relocs']:
         struct.pack_into('<I',image,off,(struct.unpack_from('<I',image,off)[0]+delta)&0xffffffff)
     return bytes(image)
 
@@ -48,11 +49,26 @@ def apply(path):
         for name,vs,va,rs,raw,_ in sections:
             if name!=SECTION_NAME:continue
             blob=_image(base+va)+MARKER
-            if bytes(data[raw:raw+len(blob)])!=blob:raise ValueError('Infantry shield payload is damaged')
+            if bytes(data[raw:raw+len(blob)])!=blob:
+                from . import infantry_shield_legacy_payload as legacy
+                old_blob=_image(base+va,legacy)+MARKER
+                if vs!=len(old_blob) or bytes(data[raw:raw+len(old_blob)])!=old_blob:
+                    raise ValueError('Infantry shield payload is damaged')
+                if len(blob)>rs:raise ValueError('Updated shield payload exceeds reserved section')
+                for site,(entry,original) in HOOKS.items():
+                    off=_va_offset(data,site)
+                    old_jump=b'\xe9'+struct.pack('<i',base+va+legacy.META['exports'][entry]-site-5)+b'\x90'*(len(original)-5)
+                    if bytes(data[off:off+len(original)]) not in (original,old_jump):
+                        raise ValueError('Infantry shield hook conflicts with another patch')
+                    data[off:off+len(original)]=original
+                data[raw:raw+rs]=blob+bytes(rs-len(blob))
+                header=next(table+i*40 for i,s in enumerate(sections) if s[0]==SECTION_NAME)
+                struct.pack_into('<I',data,header+8,len(blob))
             for site,(entry,original) in HOOKS.items():
                 off=_va_offset(data,site)
                 if bytes(data[off:off+len(original)])!=original:raise ValueError('Infantry shield hook conflicts with another patch')
                 data[off:off+len(original)]=_jump(site,base+va,entry,original)
+            struct.pack_into('<I',data,pe+24+64,pe_checksum(data,pe+24+64))
             replace_verified(path,data,is_applied)
             return dict(success=True,message='Infantry shield patch re-enabled',patches_applied=len(HOOKS))
         if any(s[0] in (SECTION_NAME,) for s in sections):raise ValueError('Conflicting or damaged Infantry shield patch; restore original game image first')
