@@ -4,10 +4,11 @@ This is the standalone, observation-only diagnostic core.  Build it as a
 32-bit Windows DLL and load it after the game has been started by Syringe.
 The DLL does not patch simulation return values or call game methods.
 
-`.temp/RE_Object.txt` is an allow-list.  The launcher should validate names
-against `RulesMD.ini` before starting the game; invalid names are ignored.
-The ring contains 8192 entries, enough for more than five seconds at 60 FPS.
-`FuckRE_ReportMismatch` appends the retained window to `DEBUG.txt`.
+`.temp/RE_Object.txt` is an allow-list.  The core accepts configured IDs and
+the game adapter additionally validates them through the parsed game rules.
+On a SYNC mismatch, `FuckRE_ReportMismatch` appends records from the previous
+10 seconds to `DEBUG.txt`. The fixed 65536-row ring is bounded, so unusually
+high record volume can shorten the retained time span.
 
 The core exports a frame recorder and relation recorder.  The optional
 `Fuck_RE_GameHooks.cpp` adapter is built against the audited 32-bit YRpp tree;
@@ -17,8 +18,7 @@ never writes a game field or changes a return value.  The adapter must be
 loaded only with the matching game executable because its hook address is
 version-specific.
 
-The core intentionally does not guess what constitutes a RE.  The existing
-audited network/RE hook must call `FuckRE_ReportMismatch(frame, reason)` when
-the engine declares the mismatch.  This keeps a diagnostic failure from
-turning into a simulation change; if the callback is absent, the five-second
-ring still exists but no dump is produced.
+The adapter calls `FuckRE_ReportMismatch(frame, reason)` from the engine's
+two SYNC CRC mismatch entry points. Syringe discovers DLLs in its working
+directory and recognizes the adapter's `.syhks00` hook section; keep
+`Fuck_RE.dll` beside `Syringe.exe`, the game executable, and `.temp/RE_Object.txt`.

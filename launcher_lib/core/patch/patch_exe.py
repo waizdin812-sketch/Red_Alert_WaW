@@ -20,10 +20,12 @@ from . import equivalent_prerequisites
 from . import country_hunter_seeker
 from . import tesla_transport
 from . import build_limit_bonus
+from . import stale_ai_candidate_guard
 
 
 PATCHES = {
     build_limit_bonus.NAME: build_limit_bonus,
+    stale_ai_candidate_guard.NAME: stale_ai_candidate_guard,
     tesla_transport.NAME: tesla_transport,
     equivalent_prerequisites.NAME: equivalent_prerequisites,
     country_hunter_seeker.NAME: country_hunter_seeker,
@@ -46,7 +48,7 @@ DEFAULT_PATCH_LIST = [jumpover_list.NAME, fix_rng.NAME, ini_auto_loading.NAME,
                       infantry_mobile_deploy.NAME, sensor_separation.NAME, ai_ignore_neutral.NAME,
                       ai_superweapon_targeting.NAME, animation_infantry_owner.NAME,
                       equivalent_prerequisites.NAME, country_hunter_seeker.NAME, infantry_shield.NAME,
-                      tesla_transport.NAME, build_limit_bonus.NAME]
+                      tesla_transport.NAME, build_limit_bonus.NAME, stale_ai_candidate_guard.NAME]
 
 
 class PatchExe:
@@ -67,7 +69,9 @@ class PatchExe:
         if not isinstance(configured, (list, tuple)):
             logging.warning("[PatchExe] invalid patch_list=%r; using defaults", configured)
             return list(DEFAULT_PATCH_LIST)
-        return list(dict.fromkeys(str(name) for name in configured))
+        names = (stale_ai_candidate_guard.NAME if str(name) == stale_ai_candidate_guard.LEGACY_NAME else str(name)
+                 for name in configured)
+        return list(dict.fromkeys(names))
 
     def _check(self, name):
         # Read errors are not evidence that a patch is absent.
@@ -104,6 +108,12 @@ class PatchExe:
             result = build_limit_bonus.remove(self.exe_path)
             if not result.get('success'):
                 self.last_error = result.get('message', 'BuildLimit bonus removal failed')
+                return False
+            modified = True
+        if stale_ai_candidate_guard.NAME not in names and self._check(stale_ai_candidate_guard.NAME):
+            result = stale_ai_candidate_guard.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'AI sell IE patch removal failed')
                 return False
             modified = True
         if tesla_transport.NAME not in names and self._check(tesla_transport.NAME):

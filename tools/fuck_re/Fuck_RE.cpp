@@ -15,6 +15,7 @@ namespace {
 // This is roughly 50 MiB and is allocated once, without per-frame heap work.
 constexpr unsigned kCapacity = 65536;
 constexpr unsigned kText = 768;
+constexpr ULONGLONG kWindowMs = 10'000;
 struct Entry { unsigned long long tick; char text[kText]; };
 struct State {
     volatile LONG write;
@@ -200,9 +201,13 @@ FUCK_RE_EXPORT void __cdecl FuckRE_ReportMismatch(unsigned frame, const char* re
     if (f) {
         fprintf(f, "\r\n[Fuck_RE] MISMATCH frame=%u reason=%s\r\n", frame, reason ? reason : "");
         LONG end = g.write, begin = end > (LONG)kCapacity ? end - kCapacity : 0;
-        for (LONG i=begin; i<end; ++i)
-            fprintf(f, "[Fuck_RE] tick=%llu %s\r\n", g.entries[(unsigned)i % kCapacity].tick,
-                    g.entries[(unsigned)i % kCapacity].text);
+        const ULONGLONG now = GetTickCount64();
+        const ULONGLONG cutoff = now > kWindowMs ? now - kWindowMs : 0;
+        for (LONG i=begin; i<end; ++i) {
+            const Entry& entry = g.entries[(unsigned)i % kCapacity];
+            if (entry.tick < cutoff) continue;
+            fprintf(f, "[Fuck_RE] tick=%llu %s\r\n", entry.tick, entry.text);
+        }
         fclose(f);
     }
     LeaveCriticalSection(&g.lock);

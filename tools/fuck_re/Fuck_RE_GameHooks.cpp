@@ -9,11 +9,11 @@
 #include <TechnoClass.h>
 #include <HouseClass.h>
 #include <Unsorted.h>
-#include <Networking.h>
+#include <EventClass.h>
 #include "Fuck_RE.h"
 
 namespace {
-unsigned object_id(AbstractClass* object) {
+unsigned object_id(const AbstractClass* object) {
     return object ? static_cast<unsigned>(object->GetArrayIndex()) : 0xFFFFFFFFu;
 }
 
@@ -24,7 +24,7 @@ void record_unit(TechnoClass* unit, unsigned frame) {
     // this also rejects malformed names when the MIX uses encryption.
     if (!TechnoTypeClass::Find(type_id) || !FuckRE_IsTrackedType(type_id)) return;
     CoordStruct pos = unit->GetCoords();
-    const auto* target = unit->Target;
+    auto* target = unit->Target;
     const char* target_type = "";
     if (target && (target->WhatAmI() == AbstractType::Unit
         || target->WhatAmI() == AbstractType::Aircraft
@@ -37,11 +37,11 @@ void record_unit(TechnoClass* unit, unsigned frame) {
     const auto* owner = unit->Owner;
     FuckRE_RecordSnapshot(unit->GetTechnoType()->get_ID(),
         object_id(unit), owner ? static_cast<unsigned>(owner->ArrayIndex) : 0xFFFFFFFFu,
-        pos.X, pos.Y, pos.Z, object_id(target), "", unit->GetFacing().Value, frame);
+        pos.X, pos.Y, pos.Z, object_id(target), "", unit->PrimaryFacing.Current().Raw, frame);
 
     // Record the inverse relation as well.  This is deliberately O(n) over
     // the existing Techno array and runs only for configured object types.
-    for (auto* other : *TechnoClass::Array) {
+    for (auto* other : TechnoClass::Array) {
         if (!other || other == unit || other->Target != unit || !other->GetTechnoType()) continue;
         const auto* other_type = other->GetTechnoType();
         FuckRE_RecordRelation("locked_by", object_id(other), object_id(unit),
@@ -59,7 +59,7 @@ DEFINE_HOOK(0x55DDA0, FuckRE_MainLoopAfterRender, 0x5)
 {
     const unsigned frame = static_cast<unsigned>(Unsorted::CurrentFrame);
     FuckRE_RecordFrame(frame);
-    for (auto* unit : *TechnoClass::Array)
+    for (auto* unit : TechnoClass::Array)
         record_unit(unit, frame);
     return 0;
 }
@@ -70,17 +70,15 @@ DEFINE_HOOK(0x55DDA0, FuckRE_MainLoopAfterRender, 0x5)
 // event metadata before the stock SYNC writer runs.
 DEFINE_HOOK(0x64DEA0, FuckRE_SyncMismatch_NoMpDebug, 0x0)
 {
-    GET(NetworkEvent*, event, ECX);
     FuckRE_ReportMismatch(static_cast<unsigned>(Unsorted::CurrentFrame),
-        event ? "SYNC CRC mismatch (NOMPDEBUG)" : "SYNC mismatch (no event)");
+        "SYNC CRC mismatch (NOMPDEBUG)");
     return 0x64DF3D;
 }
 
 DEFINE_HOOK(0x6516F0, FuckRE_SyncMismatch_MpDebug, 0x6)
 {
-    GET(NetworkEvent*, event, EDX);
     FuckRE_ReportMismatch(static_cast<unsigned>(Unsorted::CurrentFrame),
-        event ? "SYNC CRC mismatch (MPDEBUG)" : "SYNC mismatch (no event)");
+        "SYNC CRC mismatch (MPDEBUG)");
     return 0x651781;
 }
 

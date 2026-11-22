@@ -20,7 +20,8 @@
     <ClInclude Include="$(ThisDir)Fuck_RE.h" />
   </ItemGroup>
   <PropertyGroup>
-    <OutDir>$(ThisDir)..\..\</OutDir>
+    <OutDir>$(ThisDir)$(Configuration)\</OutDir>
+    <OutputPath>$(ThisDir)$(Configuration)\</OutputPath>
     <IntDir>$(ThisDir)build\$(Configuration)\</IntDir>
     <TargetName>Fuck_RE</TargetName>
   </PropertyGroup>
@@ -30,4 +31,8 @@
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>
+  <Target Name="DeployFuckREDll" AfterTargets="Build">
+    <Copy SourceFiles="$(ThisDir)$(Configuration)\Fuck_RE.dll"
+          DestinationFiles="$(ThisDir)..\..\Fuck_RE.dll" />
+  </Target>
 </Project>
