@@ -107,7 +107,7 @@ _DEFAULTS = {
     'user_profiles_cache': {},
 
     # ---- gamemd.exe 补丁选择 ----
-    'patch_list': ['jump', 'fix_rng', 'ini_auto_loading', 'animation_damage_record', 'fix_invisible', 'ai_trigger_modify', 'infantry_mobile_deploy', 'sensor_separation', 'ai_ignore_neutral', 'ai_superweapon_targeting', 'animation_infantry_owner', 'equivalent_prerequisites', 'country_hunter_seeker', 'infantry_Shield', 'tesla_transport', 'build_limit_bonus', 'stale_ai_candidate_guard'],    # 启动前按名称选择要写入 gamemd.exe 的补丁
+    'patch_list': ['jump', 'fix_rng', 'ini_auto_loading', 'animation_damage_record', 'fix_invisible', 'ai_trigger_modify', 'infantry_mobile_deploy', 'sensor_separation', 'ai_ignore_neutral', 'ai_superweapon_targeting', 'animation_infantry_owner', 'equivalent_prerequisites', 'country_hunter_seeker', 'infantry_Shield', 'tesla_transport', 'build_limit_bonus', 'stale_ai_candidate_guard', 'psychic_sensor_line_guard'],    # 启动前按名称选择要写入 gamemd.exe 的补丁
     'stretch_background_max_size': 1000000,  # StretchBackgroundLabel 最大尺寸上限
 
     # ---- WIKI 同步（编辑者侧 Gitee 令牌，用户名写死在 config）----
@@ -191,14 +191,14 @@ class UserConfig:
         if migrated_names != names:
             self.set('patch_list', migrated_names)
         names = migrated_names
-        if revision >= 12:
+        if revision >= 13:
             return
-        additions = (('fix_invisible', 'ai_trigger_modify') if revision < 1 else ()) + (('infantry_mobile_deploy',) if revision < 2 else ()) + (('sensor_separation', 'ai_ignore_neutral') if revision < 3 else ()) + (('ai_superweapon_targeting',) if revision < 4 else ()) + (('animation_infantry_owner',) if revision < 6 else ()) + (('equivalent_prerequisites',) if revision < 6 else ()) + (('country_hunter_seeker',) if revision < 7 else ()) + (('infantry_Shield',) if revision < 8 else ()) + (('tesla_transport',) if revision < 9 else ()) + (('build_limit_bonus',) if revision < 10 else ()) + (('stale_ai_candidate_guard',) if revision < 12 else ())
+        additions = (('fix_invisible', 'ai_trigger_modify') if revision < 1 else ()) + (('infantry_mobile_deploy',) if revision < 2 else ()) + (('sensor_separation', 'ai_ignore_neutral') if revision < 3 else ()) + (('ai_superweapon_targeting',) if revision < 4 else ()) + (('animation_infantry_owner',) if revision < 6 else ()) + (('equivalent_prerequisites',) if revision < 6 else ()) + (('country_hunter_seeker',) if revision < 7 else ()) + (('infantry_Shield',) if revision < 8 else ()) + (('tesla_transport',) if revision < 9 else ()) + (('build_limit_bonus',) if revision < 10 else ()) + (('stale_ai_candidate_guard',) if revision < 12 else ()) + (('psychic_sensor_line_guard',) if revision < 13 else ())
         for name in additions:
             if name not in names:
                 names.append(name)
         self.set('patch_list', names)
-        self.set('default_patch_revision', 12)
+        self.set('default_patch_revision', 13)
 
     def save(self):
         """保存配置到 JSON 文件"""

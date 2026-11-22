@@ -10,21 +10,32 @@
 
 namespace {
 // The adapter emits one snapshot plus relation rows per tracked object.  A
-// frame-only ring (8192 rows) would lose the five-second window as soon as a
-// match contains several tracked units, so retain 65536 bounded rows instead.
-// This is roughly 50 MiB and is allocated once, without per-frame heap work.
+// change-only snapshots make this bounded ring substantially more useful than
+// per-frame duplicate logging while retaining a fixed memory ceiling.
 constexpr unsigned kCapacity = 65536;
 constexpr unsigned kText = 768;
+constexpr unsigned kTrackedObjects = 4096;
 constexpr ULONGLONG kWindowMs = 10'000;
 struct Entry { unsigned long long tick; char text[kText]; };
+struct SnapshotState { unsigned address; char text[kText]; };
+struct MovementState {
+    unsigned address, slot, first_frame, last_frame;
+    LONG sequence;
+    ULONGLONG start_tick, last_tick;
+    int first_x, first_y, first_z, x, y, z;
+    char metadata[kText];
+};
+MovementState movements[kTrackedObjects];
+unsigned movement_count;
 struct State {
     volatile LONG write;
     volatile LONG enabled;
     CRITICAL_SECTION lock;
     Entry entries[kCapacity];
+    SnapshotState snapshots[kTrackedObjects];
+    unsigned snapshot_count;
     char filter[64][32];
     unsigned filter_count;
-    volatile LONG tracked_rows;
     char root[MAX_PATH];
     char config[MAX_PATH];
 };
@@ -172,24 +183,133 @@ void initialize_once() {
 }
 
 FUCK_RE_EXPORT void __cdecl FuckRE_RecordSnapshot(const char* type,
-        unsigned object_id, unsigned owner, int x, int y, int z,
-        unsigned target_id, const char* mission, int facing, unsigned flags) {
+        unsigned object_address, int object_index, const char* owner_name,
+        int owner_index, const char* owner_country, const char* owner_kind,
+        int x, int y, int z, unsigned target_address, int target_index,
+        const char* target_type, const char* mission, const char* queued_mission,
+        const char* facing, unsigned frame) {
     initialize_once();
     if (!type || !valid_type(type)) return;
-    char row[kText];
-    sprintf_s(row, "snapshot type=%s object=%u owner=%u pos=%d,%d,%d target=%u mission=%s facing=%d flags=%08X",
-              type, object_id, owner, x, y, z, target_id, mission ? mission : "", facing, flags);
-    append_text(row);
-    InterlockedIncrement(&g.tracked_rows);
+    char row[kText], target[16];
+    if (target_address) sprintf_s(target, "0x%08X", target_address);
+    else strcpy_s(target, "none");
+    sprintf_s(row, "snapshot type=%s object=0x%08X object_index=%d owner=%s owner_index=%d owner_country=%s owner_kind=%s target=%s target_index=%d target_type=%s mission=%s queued_mission=%s facing=%s",
+              type, object_address, object_index,
+              owner_name ? owner_name : "unknown", owner_index,
+              owner_country ? owner_country : "unknown",
+              owner_kind ? owner_kind : "unknown",
+              target, target_index,
+              target_type ? target_type : "", mission ? mission : "unknown",
+              queued_mission ? queued_mission : "unknown",
+              facing ? facing : "unknown");
+    EnterCriticalSection(&g.lock);
+    const ULONGLONG now = GetTickCount64();
+    MovementState* item = nullptr;
+    for (unsigned i=0; i<movement_count; ++i)
+        if (movements[i].address==object_address) { item=&movements[i]; break; }
+    const bool fresh = !item;
+    if (fresh) {
+        if (movement_count<kTrackedObjects) item=&movements[movement_count++];
+        else {
+            item=&movements[0];
+            for (unsigned i=1; i<kTrackedObjects; ++i)
+                if (movements[i].last_tick<item->last_tick) item=&movements[i];
+        }
+        ZeroMemory(item, sizeof(*item));
+        item->address=object_address;
+    }
+    const bool same = !fresh && !strcmp(item->metadata,row);
+    const bool moved = x!=item->x || y!=item->y || z!=item->z;
+    if (same && !moved) { LeaveCriticalSection(&g.lock); return; }
+    // Bound movement segments to one second, preserving a bounded recent window.
+    const bool merge = same && frame>=item->last_frame
+        && now-item->last_tick<=250 && now-item->start_tick<=1000
+        && item->sequence>=g.write-static_cast<LONG>(kCapacity);
+    if (!merge) {
+        item->sequence=InterlockedIncrement(&g.write)-1;
+        item->slot=static_cast<unsigned>(item->sequence)%kCapacity;
+        item->start_tick=now; item->first_frame=frame;
+        item->first_x=x; item->first_y=y; item->first_z=z;
+        strcpy_s(item->metadata,row);
+    }
+    item->last_tick=now; item->last_frame=frame;
+    item->x=x; item->y=y; item->z=z;
+    Entry& entry=g.entries[item->slot]; entry.tick=now;
+    if (merge)
+        sprintf_s(entry.text, "%s frame=%u-%u pos=%d,%d,%d->%d,%d,%d",
+            row,item->first_frame,frame,item->first_x,item->first_y,item->first_z,x,y,z);
+    else
+        sprintf_s(entry.text, "%s frame=%u pos=%d,%d,%d",row,frame,x,y,z);
+    LeaveCriticalSection(&g.lock);
+}
+
+FUCK_RE_EXPORT int __cdecl FuckRE_ShouldRecordSnapshot(unsigned address,
+        const char* snapshot) {
+    initialize_once();
+    if (!address || !snapshot) return 1;
+    EnterCriticalSection(&g.lock);
+    SnapshotState* free_slot = nullptr;
+    for (unsigned i = 0; i < g.snapshot_count; ++i) {
+        SnapshotState* item = &g.snapshots[i];
+        if (item->address != address) continue;
+        if (strcmp(item->text, snapshot) == 0) {
+            LeaveCriticalSection(&g.lock);
+            return 0;
+        }
+        strcpy_s(item->text, snapshot);
+        LeaveCriticalSection(&g.lock);
+        return 1;
+    }
+    if (g.snapshot_count < kTrackedObjects)
+        free_slot = &g.snapshots[g.snapshot_count++];
+    if (free_slot) {
+        free_slot->address = address;
+        strcpy_s(free_slot->text, snapshot);
+    }
+    LeaveCriticalSection(&g.lock);
+    return 1;
 }
 
 FUCK_RE_EXPORT void __cdecl FuckRE_RecordRelation(const char* relation,
-        unsigned source_id, unsigned target_id, const char* target_type) {
+        unsigned source_address, int source_index, unsigned target_address,
+        int target_index, const char* target_type, const char* source_type, unsigned frame) {
     initialize_once();
     char row[kText];
-    sprintf_s(row, "relation=%s source=%u target=%u target_type=%s",
-              relation ? relation : "", source_id, target_id, target_type ? target_type : "");
-    append_text(row);
+    sprintf_s(row, "relation=%s source=0x%08X source_index=%d source_type=%s target=0x%08X target_index=%d target_type=%s",
+              relation ? relation : "", source_address, source_index,
+              source_type ? source_type : "",
+              target_address, target_index, target_type ? target_type : "");
+    struct RelationRange {
+        unsigned source, target, slot, first_frame; LONG sequence;
+        ULONGLONG start, last; char metadata[kText];
+    };
+    static RelationRange ranges[kTrackedObjects];
+    static unsigned count=0;
+    EnterCriticalSection(&g.lock);
+    const ULONGLONG now=GetTickCount64();
+    RelationRange* item=nullptr;
+    for (unsigned i=0;i<count;++i)
+        if (ranges[i].source==source_address && ranges[i].target==target_address
+            && !strcmp(ranges[i].metadata,row)) { item=&ranges[i]; break; }
+    const bool merge=item && now-item->last<=250 && now-item->start<=1000
+        && item->sequence>=g.write-static_cast<LONG>(kCapacity);
+    if (!item) {
+        if(count<kTrackedObjects) item=&ranges[count++];
+        else {
+            item=&ranges[0];
+            for(unsigned i=1;i<count;++i) if(ranges[i].last<item->last) item=&ranges[i];
+        }
+    }
+    if(!merge) {
+        item->source=source_address; item->target=target_address;
+        item->sequence=InterlockedIncrement(&g.write)-1;
+        item->slot=static_cast<unsigned>(item->sequence)%kCapacity;
+        item->first_frame=frame; item->start=now; strcpy_s(item->metadata,row);
+    }
+    item->last=now;
+    Entry& entry=g.entries[item->slot]; entry.tick=now;
+    sprintf_s(entry.text,"%s frame=%u-%u",row,item->first_frame,frame);
+    LeaveCriticalSection(&g.lock);
 }
 
 FUCK_RE_EXPORT void __cdecl FuckRE_ReportMismatch(unsigned frame, const char* reason) {
@@ -224,17 +344,23 @@ FUCK_RE_EXPORT void __cdecl FuckRE_DumpHotkey(unsigned frame) {
     if (f) {
         const ULONGLONG now = GetTickCount64();
         const ULONGLONG cutoff = now > kWindowMs ? now - kWindowMs : 0;
+        LONG end = g.write, begin = end > (LONG)kCapacity ? end - (LONG)kCapacity : 0;
+        unsigned recent_snapshots = 0;
+        for (LONG i=begin; i<end; ++i) {
+            const Entry& entry = g.entries[(unsigned)i % kCapacity];
+            if (entry.tick >= cutoff && strstr(entry.text, "snapshot type="))
+                ++recent_snapshots;
+        }
         fprintf(f, "\r\n[Fuck_RE] MANUAL DUMP (Ctrl+L) frame=%u\r\n",
             frame);
         if (!g.filter_count) {
             fprintf(f, "[Fuck_RE] No valid type IDs found in .temp\\RE_Object.txt; the list is empty, missing, or invalid.\r\n");
         } else {
-            fprintf(f, "[Fuck_RE] Configured IDs: %u; recorded snapshots: %ld\r\n",
-                g.filter_count, static_cast<long>(g.tracked_rows));
-            if (!g.tracked_rows)
+            fprintf(f, "[Fuck_RE] Configured IDs: %u; snapshots in last 10 seconds: %u\r\n",
+                g.filter_count, recent_snapshots);
+            if (!recent_snapshots)
                 fprintf(f, "[Fuck_RE] No matching units were recorded. Build/spawn a configured unit and try again.\r\n");
         }
-        LONG end = g.write, begin = end > (LONG)kCapacity ? end - kCapacity : 0;
         bool wrote = false;
         for (LONG i=begin; i<end; ++i) {
             const Entry& entry = g.entries[(unsigned)i % kCapacity];
@@ -249,12 +375,8 @@ FUCK_RE_EXPORT void __cdecl FuckRE_DumpHotkey(unsigned frame) {
     LeaveCriticalSection(&g.lock);
 }
 
-FUCK_RE_EXPORT void __cdecl FuckRE_RecordFrame(unsigned frame) {
-    initialize_once();
-    if (!g.enabled) return;
-    char row[128];
-    sprintf_s(row, "frame=%u", frame);
-    append_text(row);
+FUCK_RE_EXPORT void __cdecl FuckRE_RecordFrame(unsigned) {
+    // Compatibility export: meaningful snapshot rows already contain frame numbers.
 }
 
 FUCK_RE_EXPORT int __cdecl FuckRE_IsTrackedType(const char* type) {

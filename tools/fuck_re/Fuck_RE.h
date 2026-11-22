@@ -10,17 +10,31 @@
 // hook can call them after extracting a snapshot; they never return a value
 // used by the game and therefore cannot alter simulation decisions.
 FUCK_RE_EXPORT void __cdecl FuckRE_RecordSnapshot(const char* type,
-                                                  unsigned object_id,
-                                                  unsigned owner,
+                                                  unsigned object_address,
+                                                  int object_index,
+                                                  const char* owner_name,
+                                                  int owner_index,
+                                                  const char* owner_country,
+                                                  const char* owner_kind,
                                                   int x, int y, int z,
-                                                  unsigned target_id,
+                                                  unsigned target_address,
+                                                  int target_index,
+                                                  const char* target_type,
                                                   const char* mission,
-                                                  int facing,
-                                                  unsigned flags);
+                                                  const char* queued_mission,
+                                                  const char* facing,
+                                                  unsigned frame);
+FUCK_RE_EXPORT int __cdecl FuckRE_ShouldRecordSnapshot(
+                                                  unsigned object_address,
+                                                  const char* snapshot);
 FUCK_RE_EXPORT void __cdecl FuckRE_RecordRelation(const char* relation,
-                                                  unsigned source_id,
-                                                  unsigned target_id,
-                                                  const char* target_type);
+                                                  unsigned source_address,
+                                                  int source_index,
+                                                  unsigned target_address,
+                                                  int target_index,
+                                                  const char* target_type,
+                                                  const char* source_type = "",
+                                                  unsigned frame = 0);
 FUCK_RE_EXPORT void __cdecl FuckRE_ReportMismatch(unsigned frame,
                                                   const char* reason);
 FUCK_RE_EXPORT void __cdecl FuckRE_DumpHotkey(unsigned frame);

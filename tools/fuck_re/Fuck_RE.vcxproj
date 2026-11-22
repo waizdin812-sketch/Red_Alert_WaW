@@ -31,7 +31,7 @@
       <PreprocessorDefinitions>$(FuckRTestDefinitions);_CRT_SECURE_NO_WARNINGS;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>
-  <Target Name="DeployFuckREDll" AfterTargets="Build">
+  <Target Name="DeployFuckREDll" AfterTargets="Build" Condition="'$(SkipFuckREDeploy)' != 'true'">
     <Copy SourceFiles="$(ThisDir)$(Configuration)\Fuck_RE.dll"
           DestinationFiles="$(ThisDir)..\..\Fuck_RE.dll" />
   </Target>
