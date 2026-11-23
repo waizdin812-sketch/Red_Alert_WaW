@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
 多人游戏窗口 - 大厅 + 房间
 
@@ -5948,10 +5948,11 @@ class MultiPlayerWindow(QWidget):
                 sides.setdefault(side, []).append(name)
             self._room_country_sides = sides
             page = SinglePlayerSettings(self.country_mapping, sides, ids,
-                                        max(ids, default=0), parent=self._room_page)
+                                        max(ids, default=0), parent=self._room_page, game_root=self.realpath)
             self._room_random_settings = page
             page.close_requested.connect(self._close_room_random_settings)
             self._configure_room_settings_page(page)
+        page.game_preferences.reload()
         page.apply_visual_metrics(getattr(self, '_theme_metrics', None) or _default_metrics(self))
         self._play_sound(5)
         # The launcher reparents _room_page out of _stacked when embedding it.

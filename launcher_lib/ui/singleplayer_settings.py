@@ -122,8 +122,9 @@ class SinglePlayerSettings(ResponsivePage):
 
     def __init__(self, country_mapping, country_side_map,
                  country_id_to_name, max_country_id, user_config=None,
-                 parent=None):
+                 parent=None, game_root=None):
         super().__init__(parent)
+        self._game_root = game_root
         self.setAttribute(Qt.WA_TranslucentBackground)
 
         self.country_mapping = country_mapping
@@ -196,7 +197,7 @@ class SinglePlayerSettings(ResponsivePage):
         vbox.setSpacing(20)
 
         # 标题
-        title = QLabel("随机设置")
+        title = QLabel("设置")
         self._title_label = title
         title.setFont(QFont("SimSun", config.SINGLEPLAYER_SUBPAGE_TITLE_FONT_SIZE, QFont.Bold))
         title.setStyleSheet("color: #FFD400; background: transparent;")
@@ -219,6 +220,11 @@ class SinglePlayerSettings(ResponsivePage):
 
         # 区域2：国家随机
         scroll_layout.addWidget(self._build_country_random_section())
+
+        if self._game_root is not None:
+            from launcher_lib.ui.game_preferences import GamePreferences
+            self.game_preferences = GamePreferences(self._game_root, self)
+            scroll_layout.addWidget(self.game_preferences)
 
         scroll_layout.addStretch()
         scroll.setWidget(scroll_content)

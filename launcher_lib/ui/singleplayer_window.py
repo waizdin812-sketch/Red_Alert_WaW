@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
 单人游戏（遭遇战）配置窗口
 - 左侧：地图选择列表
@@ -2600,7 +2600,7 @@ class SinglePlayerWindow(QWidget):
             page = self._random_settings = SinglePlayerSettings(
                 self.country_mapping, self._country_side_map,
                 self._country_id_to_name, self._max_country_id,
-                user_config=self._user_config, parent=self._root_stack)
+                user_config=self._user_config, parent=self._root_stack, game_root=self.realpath)
             page.close_requested.connect(self._on_settings_close)
             self._root_stack.removeWidget(self._random_settings_placeholder)
             self._random_settings_placeholder.deleteLater()
@@ -2608,6 +2608,7 @@ class SinglePlayerWindow(QWidget):
             metrics = getattr(self, '_theme_metrics', None)
             if metrics is not None:
                 page.apply_visual_metrics(metrics)
+        self._random_settings.game_preferences.reload()
         self._root_stack.setCurrentIndex(1)
 
     def _create_ai_row(self, index):
