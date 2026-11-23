@@ -1199,9 +1199,10 @@ class SinglePlayerWindow(QWidget):
             if spectator_checkbox is not None:
                 spectator_checkbox.setChecked(saved_is_spectator)
             try:
-                # The map capacity controls the number of available rows, but
-                # AIPlayers is the exact count used in the saved match.
-                self._set_ai_count(max(0, int(settings.get('AIPlayers', 0))))
+                # Available rows follow map capacity; AIPlayers only controls
+                # which of those rows receive restored participants below.
+                self._set_ai_count(_singleplayer_ai_capacity(
+                    self._current_map_capacity(), saved_is_spectator))
             except (ValueError, TypeError):
                 pass
 
@@ -1289,7 +1290,9 @@ class SinglePlayerWindow(QWidget):
                 # _set_ai_count leaves active rows with an enabled slot combo,
                 # while the other controls are disabled until a difficulty is
                 # selected.  Do not use country.enabled as the active-row test.
-                if not row['slot'].isEnabled():
+                # The root stack is disabled while the initial cache loads.
+                # Inspect row availability independently of that loading lock.
+                if not row['slot'].isEnabledTo(self._root_stack):
                     continue
                 slot_value = _int_value('HouseHandicaps', 'Multi%d' % index, 1)
                 slot_index = ({2: 0, 1: 1, 0: 2}.get(slot_value, 1)
@@ -1351,7 +1354,7 @@ class SinglePlayerWindow(QWidget):
             if not saved_is_spectator:
                 _set_text(self.player_team_combo, labels.get(1, 'A'))
             for index, row in zip(house_numbers, ai_controls):
-                if row['team'].isEnabled():
+                if row['team'].isEnabledTo(self._root_stack):
                     _set_text(row['team'], labels.get(index, '无' if saved_is_spectator else 'B'))
 
             self._recompute_uniques()
