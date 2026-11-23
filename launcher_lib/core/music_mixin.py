@@ -851,10 +851,9 @@ class MusicMixin:
             filePath, _ = QtWidgets.QFileDialog.getOpenFileName(
                 self, "选取音乐文件（.mp3 .wav）", "./", "*.*")
             log_info(f'[music_mixin.py] MusicMixin.switch_muisc: 自定义音乐路径 = {filePath}')
-            logging.info('自定义音乐路径：', filePath)
+            logging.info('自定义音乐路径：%s', filePath)
             if not filePath:
                 log_warning('[music_mixin.py] MusicMixin.switch_muisc: 用户未选择文件，取消切换')
-                logging.error('获取音乐文件失败')
                 return
             if '.mp3' not in filePath and '.wav' not in filePath and '.mkv' not in filePath:
                 from PyQt5.QtWidgets import QMessageBox
@@ -865,7 +864,7 @@ class MusicMixin:
             self.playerlist.addMedia(content)
             # self.playerlist.setPlaybackMode(QtMultimedia.QMediaPlaylist.CurrentItemInLoop)
             self.playerlist.setPlaybackMode(QtMultimedia.QMediaPlaylist.Loop)
-            logging.info('当前播放：', self.playerlist.currentMedia())
+            logging.info('当前播放：%s', self.playerlist.currentMedia())
             # index = self.playerlist.currentIndex()
             index = self.player.playlist().mediaCount()
             self.playerlist.setCurrentIndex(index - 1)
