@@ -39,6 +39,8 @@ class BubbleWidget(QtWidgets.QWidget):
         self._text = ''
         self._font = QtGui.QFont('微软雅黑', 13)
         self._metrics = None
+        self._container_size = None
+        self._content_scale = 1.0
         self._image_path = None       # 可选的图片路径
         self._cached_doc = None       # 缓存的 QTextDocument，避免 paintEvent 中重复创建
         self._cached_path = None      # 缓存的气泡绘制路径，避免 paintEvent 中重复计算
@@ -69,6 +71,8 @@ class BubbleWidget(QtWidgets.QWidget):
         if (watched is self.parentWidget() and self.isVisible()
                 and event.type() in (QtCore.QEvent.Move, QtCore.QEvent.Resize)):
             self._refresh_visual_metrics()
+            self._container_size = (watched.width(), watched.height()) if self._windowset else None
+            self._recalc_size()
             if self._windowset:
                 self.move(max(0, min(self.x(), watched.width() - self.width())),
                           max(0, min(self.y(), watched.height() - self.height())))
@@ -105,6 +109,7 @@ class BubbleWidget(QtWidgets.QWidget):
             kbn_width, kbn_height: 看板娘尺寸
             container_width, container_height: 容器（窗口或屏幕）尺寸
         """
+        self._container_size = (container_width, container_height)
         self._refresh_visual_metrics()
         self._recalc_size()
         bw, bh = self.width(), self.height()
@@ -168,8 +173,11 @@ class BubbleWidget(QtWidgets.QWidget):
         owner = self.parentWidget() if self._windowset else self
         screen = owner.screen() if owner is not None else self.screen()
         if screen is not None:
+            height = screen.availableGeometry().height()
+            if self._windowset and owner is not None:
+                height = min(height, owner.height())
             self.apply_visual_metrics(ThemeMetrics(VisualScale(
-                screen.geometry().height(), self.logicalDpiY(),
+                height, self.logicalDpiY(),
                 screen.devicePixelRatio())))
 
     def apply_visual_metrics(self, metrics):
@@ -240,6 +248,16 @@ class BubbleWidget(QtWidgets.QWidget):
 
         text_w = math.ceil(doc.idealWidth())
         text_h = math.ceil(doc.size().height())
+        self._content_scale = 1.0
+        if self._container_size:
+            cw, ch = self._container_size
+            extra_w = self._padding * 2 + self._tail_size + self._border_width * 2
+            extra_h = self._padding * 2 + self._border_width * 2
+            self._content_scale = min(1.0,
+                max(1, int(cw * 0.7) - extra_w) / max(1, text_w),
+                max(1, int(ch * 0.7) - extra_h) / max(1, text_h))
+            text_w = math.ceil(text_w * self._content_scale)
+            text_h = math.ceil(text_h * self._content_scale)
 
         # 加上内边距和尾巴空间
         total_w = text_w + self._padding * 2 + self._tail_size + self._border_width * 2
@@ -320,8 +338,8 @@ class BubbleWidget(QtWidgets.QWidget):
         text_rect = rect.adjusted(self._padding, self._padding, -self._padding, -self._padding)
         doc = self._cached_doc
         if doc is not None:
-            doc.setTextWidth(text_rect.width())
             painter.translate(text_rect.topLeft())
+            painter.scale(self._content_scale, self._content_scale)
             doc.drawContents(painter)
 
         painter.end()

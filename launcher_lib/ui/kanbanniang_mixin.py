@@ -2202,6 +2202,8 @@ class KanbanniangMixin:
 
     def _show_bubble(self):
         """选择一句话并显示气泡（统一入口）"""
+        if not getattr(self, 'tips_show', 1):
+            return
         label = getattr(self, 'kbn_label', None)
         if (not getattr(self, 'kbn_show', 1) or label is None
                 or not label.isVisible() or not self.kbn_txt_data):
@@ -2213,6 +2215,8 @@ class KanbanniangMixin:
 
     def _show_kbn_tip(self, text):
         """显示指定文字的看板娘气泡提示（非模态，不打断用户操作）"""
+        if not getattr(self, 'tips_show', 1):
+            return
         try:
             label = getattr(self, 'kbn_label', None)
             if (not getattr(self, 'kbn_show', 1) or label is None
