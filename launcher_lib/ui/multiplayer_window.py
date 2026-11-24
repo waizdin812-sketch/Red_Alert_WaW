@@ -2450,12 +2450,6 @@ class MultiPlayerWindow(QWidget):
         config_title.setStyleSheet(f"color: {LAUNCHER_LABEL_COLOR};")
         config_header.addWidget(config_title)
         config_header.addStretch()
-        self._room_metrics_hint_label = QLabel(page)
-        self._room_metrics_hint_label.setStyleSheet(
-            'QLabel { color: #d8c27a; background: transparent; padding: 2px 8px; }')
-        self._room_metrics_hint_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        self._update_room_shortcut_hints()
-        config_header.addWidget(self._room_metrics_hint_label)
         config_header.addWidget(self._btn_leave_room)
         config_header_widget.setMinimumHeight(self._btn_leave_room.sizeHint().height())
         config_layout.addWidget(config_header_widget)
@@ -5972,19 +5966,15 @@ class MultiPlayerWindow(QWidget):
         """Keep room help text synchronized with the configured hotkeys."""
         owner = self.window()
         config = getattr(owner, 'user_config', None)
-        metrics = (config.get('ingame_metrics_hotkey', 'Shift+P')
-                   if config else getattr(self, '_metrics_hotkey', 'Shift+P'))
         speaker = (config.get('ingame_speaker_hotkey', 'Shift+O')
                    if config else getattr(self, '_speaker_hotkey', 'Shift+O'))
-        if hasattr(self, '_room_metrics_hint_label'):
-            self._room_metrics_hint_label.setText(f'局内按 {metrics} 显示延迟和 CPU')
         if hasattr(self, '_room_speaker_hint_label'):
             self._room_speaker_hint_label.setText(f'局内 {speaker} 屏蔽/恢复麦克风')
 
     def _configure_room_settings_page(self, page):
         from PyQt5.QtWidgets import QKeySequenceEdit
         from PyQt5.QtGui import QKeySequence
-        from launcher_lib.ui.ingame_metrics_overlay import parse_hotkey
+        from launcher_lib.ui.ingame_speaker_hotkey import parse_hotkey
         page._title_label.setText('设置')
         page._title_label.setStyleSheet('color: #FFD400; font-size: 22pt; font-weight: 600; background: transparent;')
         scroll = page.findChild(QScrollArea)
@@ -6016,21 +6006,9 @@ class MultiPlayerWindow(QWidget):
             'QWidget#roomShortcutSettings QPushButton:hover { background: #782020; }')
         layout = QVBoxLayout(group)
         layout.setContentsMargins(0, 0, 0, 0)
-        hotkey_row = QHBoxLayout()
-        description = QLabel('显示局内延迟和 CPU（按住显示，松开隐藏）')
-        description.setStyleSheet('color: #e0e0e0; font-size: 12pt; background: transparent;')
-        description.setWordWrap(True)
-        hotkey_row.addWidget(description, 1)
         owner = self.window()
         config = getattr(owner, 'user_config', None)
-        self._metrics_hotkey = config.get('ingame_metrics_hotkey', 'Shift+P') if config else 'Shift+P'
         self._speaker_hotkey = config.get('ingame_speaker_hotkey', 'Shift+O') if config else 'Shift+O'
-        editor = QKeySequenceEdit(QKeySequence(self._metrics_hotkey))
-        self._metrics_hotkey_editor = editor
-        editor.setMinimumWidth(180)
-        editor.setMaximumWidth(280)
-        hotkey_row.addWidget(editor)
-        layout.addLayout(hotkey_row)
         speaker_row = QHBoxLayout()
         speaker_description = QLabel('屏蔽/恢复所有队友麦克风（游戏中切换）')
         speaker_description.setStyleSheet('color: #e0e0e0; font-size: 12pt; background: transparent;')
@@ -6042,21 +6020,6 @@ class MultiPlayerWindow(QWidget):
         self._speaker_hotkey_editor = speaker_editor
         speaker_row.addWidget(speaker_editor)
         layout.addLayout(speaker_row)
-        def save():
-            value = editor.keySequence().toString(QKeySequence.PortableText)
-            try:
-                parse_hotkey(value)
-            except ValueError:
-                return
-            self._metrics_hotkey = value
-            if config:
-                config.set('ingame_metrics_hotkey', value)
-                config.save_if_dirty()
-            overlay = getattr(self, '_metrics_overlay', None)
-            if overlay is not None:
-                overlay.set_hotkey(value)
-            self._update_room_shortcut_hints()
-        editor.editingFinished.connect(save)
         def save_speaker_hotkey():
             value = speaker_editor.keySequence().toString(QKeySequence.PortableText)
             try:
@@ -6067,9 +6030,9 @@ class MultiPlayerWindow(QWidget):
             if config:
                 config.set('ingame_speaker_hotkey', value)
                 config.save_if_dirty()
-            overlay = getattr(self, '_metrics_overlay', None)
-            if overlay is not None:
-                overlay.set_speaker_hotkey(value)
+            hotkey = getattr(self, '_ingame_speaker_shortcut', None)
+            if hotkey is not None:
+                hotkey.set_speaker_hotkey(value)
             self._update_room_shortcut_hints()
         speaker_editor.editingFinished.connect(save_speaker_hotkey)
         content.insertWidget(content.count() - 1, group)
@@ -6078,9 +6041,6 @@ class MultiPlayerWindow(QWidget):
         page = self._room_random_settings
         self._room_page.layout().removeWidget(page)
         page.hide()
-        overlay = getattr(self, '_metrics_overlay', None)
-        if overlay is not None:
-            overlay.set_active(False)
         for widget in getattr(self, '_room_settings_hidden_widgets', ()):
             widget.show()
         self._room_settings_hidden_widgets = []
@@ -7361,17 +7321,14 @@ class MultiPlayerWindow(QWidget):
         """Visually and functionally lock the launcher while a match runs."""
         if locked:
             self._stop_ready_prompt()
-        from launcher_lib.ui.ingame_metrics_overlay import InGameMetricsOverlay
-        overlay = getattr(self, '_metrics_overlay', None)
-        if locked and overlay is None:
-            config = getattr(self.window(), 'user_config', None)
-            hotkey = config.get('ingame_metrics_hotkey', 'Shift+P') if config else 'Shift+P'
-            overlay = self._metrics_overlay = InGameMetricsOverlay(self, hotkey)
+        from launcher_lib.ui.ingame_speaker_hotkey import InGameSpeakerHotkey
+        shortcut = getattr(self, '_ingame_speaker_shortcut', None)
+        if locked and shortcut is None:
             config = getattr(self.window(), 'user_config', None)
             speaker_hotkey = config.get('ingame_speaker_hotkey', 'Shift+O') if config else 'Shift+O'
-            overlay.set_speaker_hotkey(speaker_hotkey)
-        if overlay is not None:
-            overlay.set_active(locked)
+            shortcut = self._ingame_speaker_shortcut = InGameSpeakerHotkey(self, speaker_hotkey)
+        if shortcut is not None:
+            shortcut.set_active(locked)
         if locked:
             self._pause_room_metrics()
             from PyQt5.QtWidgets import QGraphicsOpacityEffect
@@ -7683,9 +7640,9 @@ class MultiPlayerWindow(QWidget):
 
     def _cleanup_room(self):
         self._stop_ready_prompt()
-        overlay = getattr(self, '_metrics_overlay', None)
-        if overlay is not None:
-            overlay.set_active(False)
+        shortcut = getattr(self, '_ingame_speaker_shortcut', None)
+        if shortcut is not None:
+            shortcut.set_active(False)
         """清理房间资源"""
         cleanup_started_at = time.perf_counter()
 

@@ -6,10 +6,11 @@ from PyQt5.QtWidgets import QApplication, QWidget, QStackedWidget, QHBoxLayout, 
 from launcher_lib.ui.multiplayer_window import MultiPlayerWindow
 
 
-def test_settings_button_on_reparented_room():
+def test_settings_button_on_reparented_room(tmp_path):
     app = QApplication.instance() or QApplication([])
     controller = MultiPlayerWindow.__new__(MultiPlayerWindow)
     QWidget.__init__(controller)
+    controller.realpath = str(tmp_path)
     controller._is_host = True
     controller._room_game_status = 'waiting'
     controller.country_mapping = {'A': {'id': 0}, 'S': {'id': 5}}

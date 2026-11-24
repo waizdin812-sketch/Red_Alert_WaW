@@ -1,7 +1,12 @@
 """Shared local keyboard/audio editor for single-player and multiplayer."""
 from pathlib import Path
+import re
 from PyQt5 import QtCore, QtWidgets
 from launcher_lib.core.game_preferences import read_section, write_setting, command_name, hotkey_name
+from launcher_lib.ui.settings_sections import build_option_group
+
+
+HIDDEN_HOTKEYS = re.compile(r'(?:TeamCreate_|TeamCenter_|TeamAddSelect_|Taunt_|View)[0-9]+', re.IGNORECASE)
 
 
 class GameKeyButton(QtWidgets.QPushButton):
@@ -71,13 +76,25 @@ class GamePreferences(QtWidgets.QWidget):
         super().__init__(parent)
         self.root = Path(root)
         layout = QtWidgets.QVBoxLayout(self)
-        self.status = QtWidgets.QLabel('修改后立即保存到本机 INI；下次启动游戏生效。缺失的音量项显示 100%。')
-        self.status.setWordWrap(True)
-        layout.addWidget(self.status)
-        self.tabs = QtWidgets.QTabWidget()
-        self.tabs.setMinimumHeight(320)
-        self.setStyleSheet("QLabel { color: #e0e0e0; } QPushButton { color: #FFD400; background: #241414; padding: 6px; } QTabWidget::pane { border: 1px solid #805020; } QTabBar::tab { color: #e0e0e0; background: #241414; padding: 8px 16px; } QTabBar::tab:selected { color: #FFD400; background: #501414; }")
-        layout.addWidget(self.tabs)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(18)
+        self.save_error = QtWidgets.QLabel()
+        self.save_error.setStyleSheet("color: #e0e0e0;")
+        self.save_error.setWordWrap(True)
+        self.save_error.hide()
+        layout.addWidget(self.save_error)
+        keyboard_group = build_option_group('键盘设置', '点击按键按钮修改快捷键。')
+        self.keyboard_grid = QtWidgets.QGridLayout()
+        for column in range(4):
+            self.keyboard_grid.setColumnStretch(column, 1)
+        keyboard_group.layout().addLayout(self.keyboard_grid)
+        layout.addWidget(keyboard_group)
+
+        audio_group = build_option_group('声音设置', '缺失的音量项显示 100%。')
+        self.audio_form = QtWidgets.QFormLayout()
+        audio_group.layout().addLayout(self.audio_form)
+        layout.addWidget(audio_group)
+        self.setStyleSheet("GameKeyButton { color: #FFD400; background: #241414; padding: 6px; }")
         self.editors = {}
         self.sliders = {}
         self.reload()
@@ -92,22 +109,27 @@ class GamePreferences(QtWidgets.QWidget):
         try:
             write_setting(path, section, key, value)
         except (OSError, ValueError) as exc:
-            self.status.setText('保存失败：' + str(exc))
+            self.save_error.setText('保存失败：' + str(exc))
+            self.save_error.show()
             return False
-        self.status.setText('已保存到 ' + path.name)
+        self.save_error.hide()
         return True
 
     def reload(self):
+        self.save_error.hide()
         self.editors.clear()
         self.sliders.clear()
-        while self.tabs.count():
-            page = self.tabs.widget(0)
-            self.tabs.removeTab(0)
-            page.deleteLater()
+        while self.keyboard_grid.count():
+            widget = self.keyboard_grid.takeAt(0).widget()
+            widget.hide()
+            widget.deleteLater()
+        while self.audio_form.rowCount():
+            self.audio_form.removeRow(0)
+
         keyboard = self.ini_path('KeyboardMD.ini')
-        content = QtWidgets.QWidget()
-        form = QtWidgets.QFormLayout(content)
         for key, value in read_section(keyboard, 'Hotkey').items():
+            if HIDDEN_HOTKEYS.fullmatch(key):
+                continue
             try:
                 code = int(value)
             except ValueError:
@@ -117,18 +139,27 @@ class GamePreferences(QtWidgets.QWidget):
                 if self.save(keyboard, 'Hotkey', key, code):
                     button.code = code
             button.changed.connect(update)
+            row, column = divmod(len(self.editors), 4)
             self.editors[key] = button
-            form.addRow(command_name(key), button)
+            cell = QtWidgets.QWidget()
+            cell_layout = QtWidgets.QVBoxLayout(cell)
+            cell_layout.setContentsMargins(0, 0, 0, 0)
+            cell_layout.setSpacing(2)
+            label = QtWidgets.QLabel(command_name(key))
+            label.setStyleSheet("color: #e0e0e0;")
+            label.setWordWrap(True)
+            label.setBuddy(button)
+            cell_layout.addWidget(label, 1)
+            cell_layout.addWidget(button)
+            self.keyboard_grid.addWidget(cell, row, column)
         if not self.editors:
-            form.addRow(QtWidgets.QLabel('未找到快捷键配置，请先在游戏中保存一次快捷键设置。'))
-        scroll = QtWidgets.QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setWidget(content)
-        self.tabs.addTab(scroll, '键盘设置')
+            empty = QtWidgets.QLabel('未找到快捷键配置，请先在游戏中保存一次快捷键设置。')
+            empty.setStyleSheet("color: #e0e0e0;")
+            empty.setWordWrap(True)
+            self.keyboard_grid.addWidget(empty, 0, 0, 1, 4)
+
         audio = self.ini_path('RA2MD.INI')
         values = {k.lower():v for k,v in read_section(audio, 'Audio').items()}
-        page = QtWidgets.QWidget()
-        form = QtWidgets.QFormLayout(page)
         for key, title in [('SoundVolume','游戏音效'),('VoiceVolume','单位语音'),('ScoreVolume','游戏音乐')]:
             row = QtWidgets.QWidget()
             line = QtWidgets.QHBoxLayout(row)
@@ -140,10 +171,13 @@ class GamePreferences(QtWidgets.QWidget):
                 value = 100
             slider.setValue(value)
             label = QtWidgets.QLabel(str(value)+'%')
+            label.setStyleSheet("color: #e0e0e0;")
             line.addWidget(slider)
             line.addWidget(label)
             slider.valueChanged.connect(lambda value, label=label: label.setText(str(value)+'%'))
             slider.valueChanged.connect(lambda value, key=key: self.save(audio,'Audio',key,format(value/100,'.6f')))
             self.sliders[key] = slider
-            form.addRow(title,row)
-        self.tabs.addTab(page, '声音设置')
+            title_label = QtWidgets.QLabel(title)
+            title_label.setStyleSheet("color: #e0e0e0;")
+            title_label.setBuddy(slider)
+            self.audio_form.addRow(title_label, row)

@@ -29,17 +29,21 @@ def _update_ddraw(path, values):
         match = re.match(r'\s*([^=;]+?)\s*=', lines[i])
         if match and match.group(1).lower() in values:
             key = match.group(1).lower()
-            lines[i] = key + '=' + values[key] + newline
+            current = lines[i][match.end():].split(';', 1)[0].strip()
+            if current != values[key]:
+                lines[i] = key + '=' + values[key] + newline
             found.add(key)
     missing = [key + '=' + value + newline for key, value in values.items() if key not in found]
     if missing and end and not lines[end - 1].endswith(('\r', '\n')):
         lines[end - 1] += newline
     lines[end:end] = missing
-    path.write_bytes(''.join(lines).encode(encoding))
+    updated = ''.join(lines).encode(encoding)
+    if updated != raw:
+        path.write_bytes(updated)
 
 
-def prepare_windowed_placement(root, work_area=None):
-    """Keep borderless game windows inside the primary monitor work area."""
+def prepare_game_display(root, desktop_size=None):
+    """Match the renderer dimensions to the full primary desktop."""
     import configparser
     import os
     path = Path(root) / 'ddraw.ini'
@@ -50,14 +54,10 @@ def prepare_windowed_placement(root, work_area=None):
     section = 'gamemd' if config.has_section('gamemd') else 'ddraw'
     def option(key, default):
         return config.get(section, key, fallback=config.get('ddraw', key, fallback=default))
-    if option('windowed', 'false').lower() != 'true' or option('fullscreen', 'false').lower() == 'true':
-        return
-    if work_area is None:
+    if desktop_size is None:
         if os.name != 'nt':
             return
         import ctypes
-        from ctypes import wintypes
-        rect = wintypes.RECT()
         user32 = ctypes.windll.user32
         set_context = getattr(user32, 'SetThreadDpiAwarenessContext', None)
         previous = None
@@ -66,18 +66,14 @@ def prepare_windowed_placement(root, work_area=None):
             set_context.restype = ctypes.c_void_p
             previous = set_context(ctypes.c_void_p(-4))
         try:
-            if not user32.SystemParametersInfoW(0x30, 0, ctypes.byref(rect), 0):
-                raise OSError('Cannot read desktop work area')
+            desktop_size = user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)
         finally:
             if previous:
                 set_context(previous)
-        work_area = rect.left, rect.top, rect.right, rect.bottom
-    left, top, right, bottom = work_area
-    video = configparser.ConfigParser(strict=False, interpolation=None, inline_comment_prefixes=(';',))
-    video.read(Path(root) / 'ra2md.ini', encoding='utf-8-sig')
-    width = video.getint('Video', 'ScreenWidth', fallback=right-left)
-    height = video.getint('Video', 'ScreenHeight', fallback=bottom-top)
-    values = {'width': str(min(width, right-left)), 'height': str(min(height, bottom-top)),
-              'posx': str(left + max(0, (right-left-width)//2)), 'posy': str(top),
-              'border': 'false', 'savesettings': '0'}
+    width, height = desktop_size
+    if width <= 0 or height <= 0:
+        return
+    values = {'width': str(width), 'height': str(height)}
+    if option('windowed', 'false').lower() == 'true' and option('fullscreen', 'false').lower() != 'true':
+        values.update(posx='0', posy='0', border='false', savesettings='0')
     _update_ddraw(path, values)

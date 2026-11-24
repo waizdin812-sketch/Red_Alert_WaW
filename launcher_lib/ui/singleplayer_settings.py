@@ -31,6 +31,7 @@ def country_side_for_id(country_id):
     return 'other'
 from launcher_lib.ui.metrics_widgets import apply_control_metrics, apply_page_layout_metrics
 from launcher_lib.ui.page_contract import ResponsivePage
+from launcher_lib.ui.settings_sections import build_option_group
 
 
 class SinglePlayerSettings(ResponsivePage):
@@ -234,7 +235,7 @@ class SinglePlayerSettings(ResponsivePage):
         vbox.addLayout(self._build_button_row())
 
     def _build_map_random_section(self):
-        group = self.build_option_group(
+        group = build_option_group(
             "地图随机设置",
             "选择地图随机的范围，开启地图随机后程序将自动从符合条件的池中抽取一张地图。")
         self._map_radios = {}
@@ -269,7 +270,7 @@ class SinglePlayerSettings(ResponsivePage):
         return group
 
     def _build_country_random_section(self):
-        group = self.build_option_group(
+        group = build_option_group(
             "国家随机设置",
             "选择玩家国家的随机范围。自定义模式下可以自己挑选加入随机池的国家。")
         self._country_radios = {}
@@ -404,31 +405,6 @@ class SinglePlayerSettings(ResponsivePage):
         btn_row.addWidget(confirm_btn)
         btn_row.addStretch()
         return btn_row
-
-    # ---------- static helpers ----------
-    @staticmethod
-    def build_option_group(title_text, desc_text):
-        """构建一个带标题和描述的选项组 QFrame"""
-        group = QFrame()
-        group.setStyleSheet(
-            "QFrame { background: rgba(20,5,5,0.50);"
-            " border: 1px solid rgba(255,100,100,0.15); border-radius: 12px; }")
-        layout = QVBoxLayout(group)
-        layout.setContentsMargins(16, 12, 16, 12)
-        layout.setSpacing(8)
-
-        title_lbl = QLabel(title_text)
-        title_lbl.setFont(QFont("SimSun", 14, QFont.Bold))
-        title_lbl.setStyleSheet("color: #FFA500; background: transparent;")
-        layout.addWidget(title_lbl)
-
-        desc_lbl = QLabel(desc_text)
-        desc_lbl.setFont(QFont("SimSun", 11))
-        desc_lbl.setStyleSheet("color: #888; background: transparent;")
-        desc_lbl.setWordWrap(True)
-        layout.addWidget(desc_lbl)
-        return group
-
 
 def read_random_settings(user_config, country_mapping):
     get = user_config.get if user_config is not None else lambda key, default: default

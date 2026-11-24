@@ -1,29 +1,33 @@
 from launcher_lib.core.display_mode import set_windowed_mode
-from launcher_lib.core.display_mode import prepare_windowed_placement
+from launcher_lib.core.display_mode import prepare_game_display
 import configparser
 
 
-def test_window_matches_work_area_without_desktop_centering(tmp_path):
+def test_window_matches_desktop_independent_of_game_resolution(tmp_path):
     path = tmp_path / 'ddraw.ini'
     path.write_text('[ddraw]\nwindowed=true\nfullscreen=false\nposX=-32000\nposY=-32000\nwidth=0\nheight=0\n')
-    (tmp_path / 'ra2md.ini').write_text('[Video]\nScreenWidth=2560\nScreenHeight=1520\n')
-    prepare_windowed_placement(tmp_path, (0, 0, 2560, 1520))
+    game_ini = tmp_path / 'ra2md.ini'
+    game_resolution = '[Video]\nScreenWidth=1920\nScreenHeight=1080\n'
+    game_ini.write_text(game_resolution)
+    prepare_game_display(tmp_path, (2560, 1600))
     config = configparser.ConfigParser()
     config.read(path)
     assert config['ddraw']['posy'] == '0'
-    assert config['ddraw']['height'] == '1520'
+    assert config['ddraw']['height'] == '1600'
     assert config['ddraw']['width'] == '2560'
-    prepare_windowed_placement(tmp_path, (0, 60, 2560, 1600))
-    config.read(path)
-    assert config['ddraw']['posy'] == '60'
+    assert config['ddraw']['posx'] == '0'
+    assert game_ini.read_text() == game_resolution
+    saved_at = path.stat().st_mtime_ns
+    prepare_game_display(tmp_path, (2560, 1600))
+    assert path.stat().st_mtime_ns == saved_at
 
 
 def test_exclusive_fullscreen_placement_is_unchanged(tmp_path):
     path = tmp_path / 'ddraw.ini'
     original = '[ddraw]\nwindowed=false\nfullscreen=false\nposY=-32000\n'
     path.write_text(original)
-    prepare_windowed_placement(tmp_path, (0, 0, 2560, 1520))
-    assert path.read_text() == original
+    prepare_game_display(tmp_path, (2560, 1600))
+    assert path.read_text() == original + 'width=2560\nheight=1600\n'
 
 
 def test_settings_follow_keys_not_line_numbers(tmp_path):
