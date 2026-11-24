@@ -65,4 +65,63 @@ def test_lowercase_ini_and_write_failure_are_handled(tmp_path, monkeypatch):
     assert not ui.save_error.isHidden()
     assert '保存失败' in ui.save_error.text()
     assert read_section(path,'Audio')['SoundVolume'] == '0.300000'
+    assert ui.sliders['SoundVolume'].value() == 30
     ui.close()
+
+
+def test_unreadable_ini_reports_error_without_enabling_overwrite(tmp_path, monkeypatch):
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    def fail(*args):
+        raise PermissionError('read denied')
+    monkeypatch.setattr('launcher_lib.ui.game_preferences.read_section', fail)
+    ui = GamePreferences(tmp_path)
+    assert '读取失败' in ui.status.text()
+    assert not ui.editors and not ui.sliders
+    ui.close()
+
+
+def test_keyboard_punctuation_and_keypad_capture(tmp_path):
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    path = tmp_path / 'KeyboardMD.ini'
+    path.write_text('[Hotkey]\nStopObject=83\n')
+    ui = GamePreferences(tmp_path)
+    button = ui.editors['StopObject']
+    for key, modifiers, expected in [
+        (QtCore.Qt.Key_Semicolon, QtCore.Qt.NoModifier, '186'),
+        (QtCore.Qt.Key_Plus, QtCore.Qt.KeypadModifier, '107'),
+        (QtCore.Qt.Key_1, QtCore.Qt.KeypadModifier, '97'),
+    ]:
+        button.capture()
+        event = QtCore.QEvent.KeyPress
+        from PyQt5.QtGui import QKeyEvent
+        app.sendEvent(button, QKeyEvent(event, key, modifiers))
+        assert read_section(path, 'Hotkey')['StopObject'] == expected
+    ui.close()
+
+
+def test_singleplayer_entry_reloads_external_ini_changes(tmp_path):
+    from launcher_lib.ui.singleplayer_window import SinglePlayerWindow
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    window = SinglePlayerWindow.__new__(SinglePlayerWindow)
+    QtWidgets.QWidget.__init__(window)
+    window.realpath = str(tmp_path)
+    window.country_mapping = {}
+    window._country_side_map = {}
+    window._country_id_to_name = {}
+    window._max_country_id = 0
+    window._user_config = None
+    window._random_settings = None
+    window._root_stack = QtWidgets.QStackedWidget(window)
+    window._root_stack.addWidget(QtWidgets.QWidget())
+    window._random_settings_placeholder = QtWidgets.QWidget()
+    window._root_stack.addWidget(window._random_settings_placeholder)
+    path = tmp_path / 'KeyboardMD.ini'
+    path.write_text('[Hotkey]\nStopObject=83\n')
+    window._open_random_settings()
+    assert window._root_stack.currentWidget() is window._random_settings
+    assert window._random_settings.game_preferences.editors['StopObject'].text() == 'S'
+    path.write_text('[Hotkey]\nStopObject=65\n')
+    window._root_stack.setCurrentIndex(0)
+    window._open_random_settings()
+    assert window._random_settings.game_preferences.editors['StopObject'].text() == 'A'
+    window.deleteLater()

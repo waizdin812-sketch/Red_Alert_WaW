@@ -1,6 +1,8 @@
 """Game-local preferences; preserve unrelated INI bytes and comments."""
 from pathlib import Path
+import os
 import re
+import tempfile
 
 COMMANDS = dict(CenterView='视图居中', Options='游戏选项', CenterOnRadarEvent='定位雷达事件',
     ToggleAlliance='结盟', PlaceBeacon='放置信标', AllToCheer='全体欢呼', DeployObject='部署单位',
@@ -13,12 +15,14 @@ COMMANDS = dict(CenterView='视图居中', Options='游戏选项', CenterOnRadar
 
 
 def command_name(key):
+    normalized = key.lower()
     for prefix, label in [('TeamSelect_', '选择编队'), ('TeamAddSelect_', '追加选择编队'),
                           ('TeamCreate_', '创建编队'), ('TeamCenter_', '定位编队'),
                           ('SetView', '设置书签'), ('View', '跳转书签'), ('Taunt_', '嘲讽语音')]:
-        if key.startswith(prefix) and key[len(prefix):].isdigit():
+        if normalized.startswith(prefix.lower()) and key[len(prefix):].isdigit():
             return label + ' ' + key[len(prefix):]
-    return COMMANDS.get(key, '扩展命令（' + key + '）')
+    return next((label for name, label in COMMANDS.items() if name.lower() == normalized),
+                '扩展命令（' + key + '）')
 
 
 KEY_NAMES = {8:'退格',9:'Tab',12:'小键盘 5（清除）',13:'Enter',19:'暂停',20:'Caps Lock',
@@ -34,7 +38,7 @@ def hotkey_name(code):
     vk = code & 255
     base = KEY_NAMES.get(vk)
     if base is None:
-        base = (chr(vk) if 48 <= vk <= 90 else '小键盘 ' + str(vk-96) if 96 <= vk <= 105
+        base = (chr(vk) if 48 <= vk <= 57 or 65 <= vk <= 90 else '小键盘 ' + str(vk-96) if 96 <= vk <= 105
                 else 'F' + str(vk-111) if 112 <= vk <= 135 else '未知按键 ' + str(vk))
     return ''.join(label + '+' for mask, label in [(512,'Ctrl'),(1024,'Alt'),(256,'Shift')] if code & mask) + base
 
@@ -46,7 +50,9 @@ def _lines(path):
 
 def read_section(path, section):
     result, active = {}, False
-    for raw in _lines(path):
+    for index, raw in enumerate(_lines(path)):
+        if index == 0:
+            raw = raw.removeprefix(b'\xef\xbb\xbf')
         line = raw.decode('latin1').strip()
         if line.startswith('['):
             active = line.split(']',1)[0][1:].lower() == section.lower()
@@ -62,7 +68,7 @@ def write_setting(path, section, key, value):
     newline = b'\r\n' if any(x.endswith(b'\r\n') for x in lines) else b'\n'
     active, found, replaced, insert = False, False, False, len(lines)
     for i, raw in enumerate(lines):
-        stripped = raw.strip()
+        stripped = (raw.removeprefix(b'\xef\xbb\xbf') if i == 0 else raw).strip()
         if stripped.startswith(b'['):
             if active:
                 insert = i
@@ -86,4 +92,18 @@ def write_setting(path, section, key, value):
             lines[insert-1] += newline
         lines.insert(insert, key.encode() + b'=' + str(value).encode('ascii') + newline)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(b''.join(lines))
+    temporary = None
+    try:
+        # Replace only after the complete new file is written successfully.
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=path.name + '.',
+                                         suffix='.tmp', delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(b''.join(lines))
+            stream.flush()
+            os.fsync(stream.fileno())
+        if path.exists():
+            os.chmod(temporary, path.stat().st_mode & 0o777)
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None and temporary.exists():
+            temporary.unlink()

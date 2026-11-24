@@ -26,4 +26,28 @@ def test_game_key_labels(code, name):
 
 def test_all_current_commands_have_chinese_names():
     for key in read_section(Path('KeyboardMD.ini'), 'Hotkey'):
-        assert command_name(key) != key
+        assert '扩展命令' not in command_name(key)
+
+
+def test_utf8_bom_and_case_insensitive_commands(tmp_path):
+    path = tmp_path / 'KeyboardMD.ini'
+    path.write_bytes(b'\xef\xbb\xbf[Hotkey]\r\nStopObject=83\r\n')
+    assert read_section(path, 'Hotkey') == {'StopObject': '83'}
+    write_setting(path, 'Hotkey', 'StopObject', 65)
+    assert path.read_bytes() == b'\xef\xbb\xbf[Hotkey]\r\nStopObject=65\r\n'
+    assert command_name('stopobject') == '停止'
+    assert command_name('teamcreate_1') == '创建编队 1'
+
+
+def test_atomic_write_failure_preserves_original(tmp_path, monkeypatch):
+    import os
+    path = tmp_path / 'KeyboardMD.ini'
+    original = b'[Hotkey]\nStopObject=83\n'
+    path.write_bytes(original)
+    def fail(*args):
+        raise PermissionError('locked')
+    monkeypatch.setattr(os, 'replace', fail)
+    with pytest.raises(PermissionError):
+        write_setting(path, 'Hotkey', 'StopObject', 65)
+    assert path.read_bytes() == original
+    assert list(tmp_path.iterdir()) == [path]
