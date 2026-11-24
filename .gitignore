@@ -1,4 +1,5 @@
-/.temp
+/.temp/*
+!/.temp/MapEditor/
 /.vscode
 __pycache__/
 _internal/
@@ -12,6 +13,8 @@ Ares/small_Ares/build.log
 /output
 /doc
 /dist
+# MapEditor is a required runtime component and is versioned.
+/.temp/MapEditor/MapEditorLog.log
 /debug
 /Saved Games
 /image
@@ -29,6 +32,8 @@ Ares/small_Ares/build.log
 /WinIPBroadcast
 /extracted_mix
 *.mix
+!/.temp/MapEditor/marble.mix
+!/.temp/MapEditor/WAECache.mix
 *.vxl
 /*.map
 *.yrm

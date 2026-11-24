@@ -95,6 +95,7 @@ class GameMixin:
         )
         self._singleplayer_window.game_start_requested.connect(self._on_singleplayer_start)
         self._singleplayer_window.content_ready.connect(self._on_singleplayer_content_ready)
+        self._singleplayer_window.map_editor_requested.connect(self._embed_map_editor)
         self._singleplayer_debug_log('窗口构造完成并连接信号')
         return self._singleplayer_window
 

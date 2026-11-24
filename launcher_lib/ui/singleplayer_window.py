@@ -715,6 +715,7 @@ class SinglePlayerWindow(QWidget):
     # 信号：用户点击"开始游戏"时发射，携带配置字典
     game_start_requested = pyqtSignal(dict)
     content_ready = pyqtSignal()
+    map_editor_requested = pyqtSignal(dict)
 
     def set_embedded_mode(self, enabled=True):
         self._embedded_mode = bool(enabled)
@@ -1877,6 +1878,8 @@ class SinglePlayerWindow(QWidget):
         self._populate_map_list_widget(self.mode_filter_combo.currentData())
         self.map_list_widget.currentRowChanged.connect(lambda _: self._play_sound(2))
         self.map_list_widget.currentRowChanged.connect(self._on_map_selected)
+        self.map_list_widget.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.map_list_widget.customContextMenuRequested.connect(self._show_map_editor_menu)
         left_layout.addWidget(self.map_list_widget)
         self.map_search_input = MapSearchEdit(self.map_list_widget)
         self.map_search_input.setStyleSheet(
@@ -3031,6 +3034,23 @@ class SinglePlayerWindow(QWidget):
                     row['slot'].setCurrentIndex(idx)
             except Exception:
                 pass
+
+    def _show_map_editor_menu(self, position):
+        item = self.map_list_widget.itemAt(position)
+        if item is None:
+            return
+        row = self.map_list_widget.row(item)
+        if not 0 <= row < len(self.filtered_maps):
+            return
+        entry = dict(self.filtered_maps[row])
+        menu = QMenu(self.map_list_widget)
+        menu.setStyleSheet(
+            'QMenu { background: white; color: #222; border: 1px solid #bbb; padding: 4px; }'
+            'QMenu::item { padding: 6px 18px; }'
+            'QMenu::item:selected { background: #e5efff; color: #111; }')
+        action = menu.addAction('用地图编辑器打开')
+        action.triggered.connect(lambda: self.map_editor_requested.emit(entry))
+        menu.exec_(self.map_list_widget.viewport().mapToGlobal(position))
 
     def _on_map_selected(self, row):
         """地图选中时，更新预览图"""

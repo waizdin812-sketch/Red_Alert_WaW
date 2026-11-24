@@ -484,6 +484,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             ('pushButton',    'database',    'WAW数据库', self._embed_waw_database),
             ('pushButton_5',  'wiki',        'WAW WIKI', self._embed_waw_wiki),
             ('pushButton_6',  'intro',       'WAW详细介绍', self._embed_waw_intro),
+            ('pushButton_12', 'map_editor',  '地图编辑器', self._embed_map_editor),
         ]
         self._commander_sub_btns = {}
         for main_name, btn_id, text, slot in _sub_map:
@@ -2220,6 +2221,31 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         if hasattr(widget, '_set_record_navigation'):
             widget._set_record_navigation()
 
+    def _embed_map_editor(self, entry=None):
+        """Create the editor only when requested; reuse the standard return bar."""
+        from launcher_lib.ui.map_editor_page import MapEditorPage
+        if not isinstance(entry, dict):
+            entry = None
+        origin = self._main_stack.currentWidget()
+        page = getattr(self, '_map_editor_page', None)
+        if page is None:
+            page = self._map_editor_page = MapEditorPage(self.realpath)
+            wrapper = self._map_editor_embed_page = QWidget()
+            layout = QVBoxLayout(wrapper)
+            layout.setContentsMargins(0, 0, 0, 0)
+            layout.setSpacing(0)
+            self._main_stack.addWidget(wrapper)
+            self._create_embed_page(page, layout, wrapper, '地图编辑器')
+        else:
+            page.stop()
+        if origin is self._map_editor_embed_page:
+            origin = self._main_menu_page
+        page._embedded_back_btn.setText('← 返回单人游戏' if entry else '← 返回指挥中心')
+        page._embedded_back_btn.setToolTip('返回会关闭地图编辑器，请先保存地图。')
+        page._embedded_back_target = lambda: self._main_stack.setCurrentWidget(origin)
+        self._main_stack.setCurrentWidget(self._map_editor_embed_page)
+        page.open_entry(entry)
+
     def _embed_personal_center(self):
         """嵌入个人中心"""
         self.sound_play()
@@ -2344,6 +2370,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         return self._waw_global_data_window
 
     def closeEvent(self, event):
+        editor = getattr(self, '_map_editor_page', None)
+        if editor is not None:
+            editor.stop()
         shutdown_started_at = time.perf_counter()
 
         def log_shutdown_timing(step, started_at):
