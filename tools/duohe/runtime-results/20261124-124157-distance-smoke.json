@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "command": [
+    "/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/tools/duohe/runtime/wine-10.0-amd64-wow64/bin/wine",
+    "/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/tools/duohe/build/duohe_distance_smoke.exe"
+  ],
+  "prefix": "/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/tools/duohe/runtime/prefix",
+  "artifact_sha256": {
+    "duohe_distance_candidate.dll": "c80c53d50c753c555341ab889a6275a66916a5aac62d668c933451538d1eb8cf",
+    "duohe_distance_smoke.exe": "6609fbadeb51e9b4563d8c3c8efbae1bd598c9db744e044207c4be998139976c"
+  },
+  "log": "/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/tools/duohe/runtime-results/20261124-124157-distance-smoke.log",
+  "limitations": [
+    "Wine compatibility runtime, not a Windows installation.",
+    "Standalone worker lifecycle test, not game or speedup validation."
+  ],
+  "pid": 141289,
+  "exit_code": 0,
+  "elapsed_seconds": 313.6438338421285,
+  "completed_cycles": 5
+}

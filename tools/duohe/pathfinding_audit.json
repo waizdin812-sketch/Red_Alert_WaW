@@ -1,0 +1,1656 @@
+{
+  "exe_sha256": "6106557fab93c9be51e8d160a76d09be0befaa2c929e23ef94f81232b062fdc5",
+  "image_base": "0x400000",
+  "method_limits": [
+    "reachable basic blocks are recovered from candidate entry; indirect jumps remain unresolved",
+    "linear decoding may cross data or neighboring functions where control flow permits",
+    "indirect calls are not resolved",
+    "absolute memory operands are recorded as addresses, not semantic globals",
+    "candidate names describe audit roles, not confirmed original symbols"
+  ],
+  "functions": {
+    "foot_update_pathfinding": {
+      "start": "0x4d3920",
+      "reachable_min": "0x4d3920",
+      "reachable_max": "0x4d41f3",
+      "instruction_count": 669,
+      "calls": [
+        {
+          "at": "0x4d3925",
+          "target": "0x7ca650",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d39e2",
+          "target": "0x41c230",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3a23",
+          "target": "0x4cac40",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3a2b",
+          "target": "0x7c5f00",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3a40",
+          "target": "0x6f03b0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3a84",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3ae7",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3aee",
+          "target": "0x486ff0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3b4c",
+          "target": "0x56d230",
+          "known_seed": "path_compare_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x4d3b76",
+          "target": "0x56dc20",
+          "known_seed": "map_find_nearby",
+          "executable": true
+        },
+        {
+          "at": "0x4d3c2c",
+          "target": "0x4cac40",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3c34",
+          "target": "0x7c5f00",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3c5c",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3c78",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3c9c",
+          "target": "0x42d170",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3cbf",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3cfb",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3d02",
+          "target": "0x47c520",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3d49",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3d50",
+          "target": "0x486ff0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3dae",
+          "target": "0x56d230",
+          "known_seed": "path_compare_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x4d3dd8",
+          "target": "0x56dc20",
+          "known_seed": "map_find_nearby",
+          "executable": true
+        },
+        {
+          "at": "0x4d3df1",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3e4b",
+          "target": "0x4cbba0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3f30",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3f4e",
+          "target": "0x481810",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3fbb",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d3fd4",
+          "target": "0x4d3920",
+          "known_seed": "foot_update_pathfinding",
+          "executable": true
+        },
+        {
+          "at": "0x4d402e",
+          "target": "0x7c5f00",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d40c6",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d40f3",
+          "target": "0x7dc720",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d4112",
+          "target": "0x6ea870",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d4126",
+          "target": "0x7dc720",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d415c",
+          "target": "0x50b730",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d4189",
+          "target": "0x500200",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x4d41ba",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        }
+      ],
+      "indirect_calls": [
+        {
+          "at": "0x4d397f",
+          "operand": "dword ptr [edx + 0x2cc]"
+        },
+        {
+          "at": "0x4d39cc",
+          "operand": "dword ptr [edx + 0x48]"
+        },
+        {
+          "at": "0x4d3a60",
+          "operand": "dword ptr [eax + 0x84]"
+        },
+        {
+          "at": "0x4d3a8c",
+          "operand": "dword ptr [edi + 0x1ac]"
+        },
+        {
+          "at": "0x4d3ab2",
+          "operand": "dword ptr [edx + 0x84]"
+        },
+        {
+          "at": "0x4d3aca",
+          "operand": "dword ptr [edx + 0x84]"
+        },
+        {
+          "at": "0x4d3b1e",
+          "operand": "dword ptr [edx + 0x1b8]"
+        },
+        {
+          "at": "0x4d3b40",
+          "operand": "dword ptr [eax + 0x1b8]"
+        },
+        {
+          "at": "0x4d3b57",
+          "operand": "dword ptr [edx + 0x84]"
+        },
+        {
+          "at": "0x4d3cc7",
+          "operand": "dword ptr [esi + 0x480]"
+        },
+        {
+          "at": "0x4d3d14",
+          "operand": "dword ptr [edx + 0x84]"
+        },
+        {
+          "at": "0x4d3d2c",
+          "operand": "dword ptr [edx + 0x84]"
+        },
+        {
+          "at": "0x4d3d80",
+          "operand": "dword ptr [edx + 0x1b8]"
+        },
+        {
+          "at": "0x4d3da2",
+          "operand": "dword ptr [eax + 0x1b8]"
+        },
+        {
+          "at": "0x4d3db9",
+          "operand": "dword ptr [edx + 0x84]"
+        },
+        {
+          "at": "0x4d3df9",
+          "operand": "dword ptr [esi + 0x480]"
+        },
+        {
+          "at": "0x4d3e11",
+          "operand": "dword ptr [eax + 0x124]"
+        },
+        {
+          "at": "0x4d3e78",
+          "operand": "dword ptr [edx + 0x540]"
+        },
+        {
+          "at": "0x4d3eac",
+          "operand": "dword ptr [edx + 0x124]"
+        },
+        {
+          "at": "0x4d3ed2",
+          "operand": "dword ptr [edx + 0x2c]"
+        },
+        {
+          "at": "0x4d3f6d",
+          "operand": "dword ptr [edx + 0x4c]"
+        },
+        {
+          "at": "0x4d3fa7",
+          "operand": "dword ptr [edx + 0x1e8]"
+        },
+        {
+          "at": "0x4d3fc3",
+          "operand": "dword ptr [edi + 0x480]"
+        },
+        {
+          "at": "0x4d3ffa",
+          "operand": "dword ptr [edx + 0x1b8]"
+        },
+        {
+          "at": "0x4d4044",
+          "operand": "dword ptr [edx + 0x500]"
+        },
+        {
+          "at": "0x4d4101",
+          "operand": "dword ptr [ecx + 0xb4]"
+        },
+        {
+          "at": "0x4d4134",
+          "operand": "dword ptr [edx + 0xb8]"
+        },
+        {
+          "at": "0x4d4143",
+          "operand": "dword ptr [eax + 0x480]"
+        },
+        {
+          "at": "0x4d4150",
+          "operand": "dword ptr [edx + 0x3c8]"
+        },
+        {
+          "at": "0x4d416e",
+          "operand": "dword ptr [eax + 0x1e8]"
+        },
+        {
+          "at": "0x4d41c2",
+          "operand": "dword ptr [esi + 0x480]"
+        },
+        {
+          "at": "0x4d41df",
+          "operand": "dword ptr [edx + 0x1e8]"
+        }
+      ],
+      "absolute_reads": [
+        {
+          "at": "0x4d3a4b",
+          "address": "0x8871e0",
+          "instruction": "mov ecx, dword ptr [0x8871e0]"
+        },
+        {
+          "at": "0x4d3bc2",
+          "address": "0x8b3d88",
+          "instruction": "cmp cx, word ptr [0x8b3d88]"
+        },
+        {
+          "at": "0x4d3bd0",
+          "address": "0x8b3d8a",
+          "instruction": "cmp dx, word ptr [0x8b3d8a]"
+        },
+        {
+          "at": "0x4d3eb2",
+          "address": "0xa8ed84",
+          "instruction": "mov eax, dword ptr [0xa8ed84]"
+        },
+        {
+          "at": "0x4d4016",
+          "address": "0x8871e0",
+          "instruction": "mov edx, dword ptr [0x8871e0]"
+        },
+        {
+          "at": "0x4d401c",
+          "address": "0xa8ed84",
+          "instruction": "mov esi, dword ptr [0xa8ed84]"
+        },
+        {
+          "at": "0x4d4028",
+          "address": "0x7e27f8",
+          "instruction": "fmul qword ptr [0x7e27f8]"
+        },
+        {
+          "at": "0x4d4174",
+          "address": "0xa8b238",
+          "instruction": "mov eax, dword ptr [0xa8b238]"
+        },
+        {
+          "at": "0x4d4190",
+          "address": "0x8b3d88",
+          "instruction": "cmp ax, word ptr [0x8b3d88]"
+        },
+        {
+          "at": "0x4d41a2",
+          "address": "0x8b3d8a",
+          "instruction": "cmp dx, word ptr [0x8b3d8a]"
+        }
+      ],
+      "absolute_writes": [],
+      "has_x87_or_sse": true
+    },
+    "map_find_nearby": {
+      "start": "0x56dc20",
+      "reachable_min": "0x56dc20",
+      "reachable_max": "0x56e7b6",
+      "instruction_count": 797,
+      "calls": [
+        {
+          "at": "0x56ddc0",
+          "target": "0x578540",
+          "known_seed": "cell_legal",
+          "executable": true
+        },
+        {
+          "at": "0x56de0e",
+          "target": "0x56e7c0",
+          "known_seed": "near_cell_search",
+          "executable": true
+        },
+        {
+          "at": "0x56de5f",
+          "target": "0x486ff0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56de9d",
+          "target": "0x586780",
+          "known_seed": "region_scan_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x56df0b",
+          "target": "0x6d6410",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56dfd6",
+          "target": "0x578540",
+          "known_seed": "cell_legal",
+          "executable": true
+        },
+        {
+          "at": "0x56e024",
+          "target": "0x56e7c0",
+          "known_seed": "near_cell_search",
+          "executable": true
+        },
+        {
+          "at": "0x56e075",
+          "target": "0x486ff0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56e0b3",
+          "target": "0x586780",
+          "known_seed": "region_scan_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x56e122",
+          "target": "0x6d6410",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56e217",
+          "target": "0x578540",
+          "known_seed": "cell_legal",
+          "executable": true
+        },
+        {
+          "at": "0x56e265",
+          "target": "0x56e7c0",
+          "known_seed": "near_cell_search",
+          "executable": true
+        },
+        {
+          "at": "0x56e2b8",
+          "target": "0x486ff0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56e2f6",
+          "target": "0x586780",
+          "known_seed": "region_scan_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x56e364",
+          "target": "0x6d6410",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56e419",
+          "target": "0x578540",
+          "known_seed": "cell_legal",
+          "executable": true
+        },
+        {
+          "at": "0x56e467",
+          "target": "0x56e7c0",
+          "known_seed": "near_cell_search",
+          "executable": true
+        },
+        {
+          "at": "0x56e4ba",
+          "target": "0x486ff0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56e4f8",
+          "target": "0x586780",
+          "known_seed": "region_scan_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x56e559",
+          "target": "0x6d6410",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56e62e",
+          "target": "0x6d6410",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56e75c",
+          "target": "0x4cac40",
+          "known_seed": null,
+          "executable": true
+        }
+      ],
+      "indirect_calls": [],
+      "absolute_reads": [
+        {
+          "at": "0x56dc70",
+          "address": "0x87f924",
+          "instruction": "mov edx, dword ptr [0x87f924]"
+        },
+        {
+          "at": "0x56dd6c",
+          "address": "0x87f924",
+          "instruction": "mov ebp, dword ptr [0x87f924]"
+        },
+        {
+          "at": "0x56defb",
+          "address": "0x887324",
+          "instruction": "mov ecx, dword ptr [0x887324]"
+        },
+        {
+          "at": "0x56df82",
+          "address": "0x87f924",
+          "instruction": "mov ebp, dword ptr [0x87f924]"
+        },
+        {
+          "at": "0x56e110",
+          "address": "0x887324",
+          "instruction": "mov ecx, dword ptr [0x887324]"
+        },
+        {
+          "at": "0x56e1c4",
+          "address": "0x87f924",
+          "instruction": "mov ebx, dword ptr [0x87f924]"
+        },
+        {
+          "at": "0x56e34c",
+          "address": "0x887324",
+          "instruction": "mov ecx, dword ptr [0x887324]"
+        },
+        {
+          "at": "0x56e3c6",
+          "address": "0x87f924",
+          "instruction": "mov ebx, dword ptr [0x87f924]"
+        },
+        {
+          "at": "0x56e547",
+          "address": "0x887324",
+          "instruction": "mov ecx, dword ptr [0x887324]"
+        },
+        {
+          "at": "0x56e61b",
+          "address": "0x887324",
+          "instruction": "mov ecx, dword ptr [0x887324]"
+        },
+        {
+          "at": "0x56e690",
+          "address": "0xabd480",
+          "instruction": "mov eax, dword ptr [0xabd480]"
+        },
+        {
+          "at": "0x56e69f",
+          "address": "0xabd482",
+          "instruction": "cmp dx, word ptr [0xabd482]"
+        },
+        {
+          "at": "0x56e6a8",
+          "address": "0xa8ed84",
+          "instruction": "mov eax, dword ptr [0xa8ed84]"
+        },
+        {
+          "at": "0x56e7a1",
+          "address": "0xabd480",
+          "instruction": "mov ecx, dword ptr [0xabd480]"
+        }
+      ],
+      "absolute_writes": [
+        {
+          "at": "0x56dc88",
+          "address": "0xba7168",
+          "instruction": "mov dword ptr [0xba7168], eax"
+        },
+        {
+          "at": "0x56dccb",
+          "address": "0xba7168",
+          "instruction": "mov dword ptr [0xba7168], ecx"
+        },
+        {
+          "at": "0x56dd86",
+          "address": "0xba7168",
+          "instruction": "mov dword ptr [0xba7168], esi"
+        },
+        {
+          "at": "0x56df9c",
+          "address": "0xba7168",
+          "instruction": "mov dword ptr [0xba7168], esi"
+        },
+        {
+          "at": "0x56e1dd",
+          "address": "0xba7168",
+          "instruction": "mov dword ptr [0xba7168], esi"
+        },
+        {
+          "at": "0x56e3df",
+          "address": "0xba7168",
+          "instruction": "mov dword ptr [0xba7168], esi"
+        }
+      ],
+      "has_x87_or_sse": true
+    },
+    "path_region_update_candidate": {
+      "start": "0x56c510",
+      "reachable_min": "0x56c510",
+      "reachable_max": "0x56cb7e",
+      "instruction_count": 547,
+      "calls": [
+        {
+          "at": "0x56c58d",
+          "target": "0x7c8b3d",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56c64a",
+          "target": "0x56cb90",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56c7ec",
+          "target": "0x7c8e17",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56c863",
+          "target": "0x7c8e17",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56c88c",
+          "target": "0x7c8e17",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56c95d",
+          "target": "0x7c8e17",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56c98e",
+          "target": "0x7c8e17",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56c9b8",
+          "target": "0x7c8e17",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56cb17",
+          "target": "0x7c8b3d",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56cb2f",
+          "target": "0x7c8b3d",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56cb39",
+          "target": "0x7c8b3d",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56cb3f",
+          "target": "0x7c8b3d",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56cb49",
+          "target": "0x7c8b3d",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56cb6e",
+          "target": "0x7c8b3d",
+          "known_seed": null,
+          "executable": true
+        }
+      ],
+      "indirect_calls": [
+        {
+          "at": "0x56c570",
+          "operand": "dword ptr [edx + 0xc]"
+        },
+        {
+          "at": "0x56c5eb",
+          "operand": "dword ptr [eax + 8]"
+        },
+        {
+          "at": "0x56c68e",
+          "operand": "dword ptr [eax + 8]"
+        },
+        {
+          "at": "0x56c7b2",
+          "operand": "dword ptr [edx + 8]"
+        }
+      ],
+      "absolute_reads": [],
+      "absolute_writes": [
+        {
+          "at": "0x56c640",
+          "address": "0xabde8c",
+          "instruction": "mov dword ptr [0xabde8c], 0"
+        }
+      ],
+      "has_x87_or_sse": false
+    },
+    "zone_update_candidate": {
+      "start": "0x586990",
+      "reachable_min": "0x586990",
+      "reachable_max": "0x586ab1",
+      "instruction_count": 99,
+      "calls": [
+        {
+          "at": "0x5869b5",
+          "target": "0x578460",
+          "known_seed": "zone_predicate_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x586a31",
+          "target": "0x47d2b0",
+          "known_seed": "side_effect_candidate_47d2b0",
+          "executable": true
+        },
+        {
+          "at": "0x586a56",
+          "target": "0x578460",
+          "known_seed": "zone_predicate_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x586aa2",
+          "target": "0x584550",
+          "known_seed": "side_effect_candidate_584550",
+          "executable": true
+        }
+      ],
+      "indirect_calls": [],
+      "absolute_reads": [
+        {
+          "at": "0x586a16",
+          "address": "0x87f924",
+          "instruction": "mov edx, dword ptr [0x87f924]"
+        }
+      ],
+      "absolute_writes": [
+        {
+          "at": "0x586a2a",
+          "address": "0xba7168",
+          "instruction": "mov dword ptr [0xba7168], eax"
+        }
+      ],
+      "has_x87_or_sse": false
+    },
+    "movement_legal": {
+      "start": "0x4834a0",
+      "reachable_min": "0x4834a0",
+      "reachable_max": "0x483608",
+      "instruction_count": 141,
+      "calls": [
+        {
+          "at": "0x4834cf",
+          "target": "0x56d230",
+          "known_seed": "path_compare_candidate",
+          "executable": true
+        }
+      ],
+      "indirect_calls": [],
+      "absolute_reads": [
+        {
+          "at": "0x48358b",
+          "address": "0xa83d84",
+          "instruction": "mov edx, dword ptr [0xa83d84]"
+        },
+        {
+          "at": "0x4835e5",
+          "address": "0x7e1748",
+          "instruction": "fcomp dword ptr [0x7e1748]"
+        }
+      ],
+      "absolute_writes": [],
+      "has_x87_or_sse": true
+    },
+    "cell_legal": {
+      "start": "0x578540",
+      "reachable_min": "0x578540",
+      "reachable_max": "0x5785ef",
+      "instruction_count": 64,
+      "calls": [],
+      "indirect_calls": [],
+      "absolute_reads": [],
+      "absolute_writes": [],
+      "has_x87_or_sse": false
+    },
+    "near_cell_search": {
+      "start": "0x56e7c0",
+      "reachable_min": "0x56e7c0",
+      "reachable_max": "0x56e88e",
+      "instruction_count": 75,
+      "calls": [
+        {
+          "at": "0x56e859",
+          "target": "0x4834a0",
+          "known_seed": "movement_legal",
+          "executable": true
+        }
+      ],
+      "indirect_calls": [],
+      "absolute_reads": [
+        {
+          "at": "0x56e813",
+          "address": "0x87f924",
+          "instruction": "mov edx, dword ptr [0x87f924]"
+        }
+      ],
+      "absolute_writes": [
+        {
+          "at": "0x56e82d",
+          "address": "0xba7168",
+          "instruction": "mov dword ptr [0xba7168], eax"
+        }
+      ],
+      "has_x87_or_sse": false
+    },
+    "zone_predicate_candidate": {
+      "start": "0x578460",
+      "reachable_min": "0x578460",
+      "reachable_max": "0x578537",
+      "instruction_count": 77,
+      "calls": [],
+      "indirect_calls": [],
+      "absolute_reads": [
+        {
+          "at": "0x578489",
+          "address": "0x87f924",
+          "instruction": "mov esi, dword ptr [0x87f924]"
+        }
+      ],
+      "absolute_writes": [
+        {
+          "at": "0x578498",
+          "address": "0xba7168",
+          "instruction": "mov dword ptr [0xba7168], eax"
+        }
+      ],
+      "has_x87_or_sse": false
+    },
+    "zone_predicate_inner_candidate": {
+      "start": "0x578390",
+      "reachable_min": "0x578390",
+      "reachable_max": "0x57845d",
+      "instruction_count": 71,
+      "calls": [
+        {
+          "at": "0x5783b9",
+          "target": "0x578460",
+          "known_seed": "zone_predicate_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x5783e5",
+          "target": "0x578460",
+          "known_seed": "zone_predicate_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x57840d",
+          "target": "0x578460",
+          "known_seed": "zone_predicate_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x57843b",
+          "target": "0x578460",
+          "known_seed": "zone_predicate_candidate",
+          "executable": true
+        }
+      ],
+      "indirect_calls": [],
+      "absolute_reads": [],
+      "absolute_writes": [],
+      "has_x87_or_sse": false
+    },
+    "region_scan_candidate": {
+      "start": "0x586780",
+      "reachable_min": "0x586780",
+      "reachable_max": "0x586896",
+      "instruction_count": 98,
+      "calls": [
+        {
+          "at": "0x586816",
+          "target": "0x47c550",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x586846",
+          "target": "0x47c520",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x58687b",
+          "target": "0x578390",
+          "known_seed": "zone_predicate_inner_candidate",
+          "executable": true
+        }
+      ],
+      "indirect_calls": [],
+      "absolute_reads": [
+        {
+          "at": "0x5867f2",
+          "address": "0x87f924",
+          "instruction": "mov ecx, dword ptr [0x87f924]"
+        }
+      ],
+      "absolute_writes": [
+        {
+          "at": "0x58680c",
+          "address": "0xba7168",
+          "instruction": "mov dword ptr [0xba7168], edx"
+        }
+      ],
+      "has_x87_or_sse": false
+    },
+    "region_update_candidate": {
+      "start": "0x586fc0",
+      "reachable_min": "0x586fc0",
+      "reachable_max": "0x587176",
+      "instruction_count": 140,
+      "calls": [
+        {
+          "at": "0x5870ec",
+          "target": "0x578460",
+          "known_seed": "zone_predicate_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x587127",
+          "target": "0x4cac40",
+          "known_seed": null,
+          "executable": true
+        }
+      ],
+      "indirect_calls": [
+        {
+          "at": "0x587042",
+          "operand": "dword ptr [eax + 0x9c]"
+        }
+      ],
+      "absolute_reads": [
+        {
+          "at": "0x586fc9",
+          "address": "0xabd480",
+          "instruction": "mov eax, dword ptr [0xabd480]"
+        },
+        {
+          "at": "0x587001",
+          "address": "0x87f924",
+          "instruction": "mov edx, dword ptr [0x87f924]"
+        },
+        {
+          "at": "0x587035",
+          "address": "0xa8ed2c",
+          "instruction": "mov edx, dword ptr [0xa8ed2c]"
+        }
+      ],
+      "absolute_writes": [
+        {
+          "at": "0x587019",
+          "address": "0xba7168",
+          "instruction": "mov dword ptr [0xba7168], eax"
+        }
+      ],
+      "has_x87_or_sse": true
+    },
+    "path_compare_candidate": {
+      "start": "0x56d230",
+      "reachable_min": "0x56d230",
+      "reachable_max": "0x56d39a",
+      "instruction_count": 124,
+      "calls": [
+        {
+          "at": "0x56d28f",
+          "target": "0x56da10",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56d308",
+          "target": "0x481810",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56d31c",
+          "target": "0x486750",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x56d327",
+          "target": "0x486770",
+          "known_seed": null,
+          "executable": true
+        }
+      ],
+      "indirect_calls": [],
+      "absolute_reads": [
+        {
+          "at": "0x56d260",
+          "address": "0x87f924",
+          "instruction": "mov edx, dword ptr [0x87f924]"
+        },
+        {
+          "at": "0x56d2c8",
+          "address": "0x87f924",
+          "instruction": "mov edx, dword ptr [0x87f924]"
+        }
+      ],
+      "absolute_writes": [
+        {
+          "at": "0x56d26f",
+          "address": "0xba7168",
+          "instruction": "mov dword ptr [0xba7168], eax"
+        },
+        {
+          "at": "0x56d2e0",
+          "address": "0xba7168",
+          "instruction": "mov dword ptr [0xba7168], eax"
+        }
+      ],
+      "has_x87_or_sse": false
+    },
+    "side_effect_candidate_47d2b0": {
+      "start": "0x47d2b0",
+      "reachable_min": "0x47d2b0",
+      "reachable_max": "0x47dd64",
+      "instruction_count": 708,
+      "calls": [
+        {
+          "at": "0x47d2ce",
+          "target": "0x56d3f0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d2e6",
+          "target": "0x56d3f0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d359",
+          "target": "0x5471b0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d3be",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d401",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d44a",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d48f",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d4d4",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d515",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d54a",
+          "target": "0x47ca80",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d551",
+          "target": "0x483c80",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d5b5",
+          "target": "0x544c20",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d5d9",
+          "target": "0x544c20",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d638",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d67b",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d6c4",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d709",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d74e",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d78f",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d7cd",
+          "target": "0x483c80",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d806",
+          "target": "0x5471b0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d813",
+          "target": "0x47ca80",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d820",
+          "target": "0x5fdd20",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d83e",
+          "target": "0x544be0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d8a5",
+          "target": "0x544be0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d929",
+          "target": "0x7c8e17",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d940",
+          "target": "0x727fd0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47d969",
+          "target": "0x547150",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47da03",
+          "target": "0x6d2360",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47da2b",
+          "target": "0x7c8e17",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47da5f",
+          "target": "0x421ea0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47daa2",
+          "target": "0x547370",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47db05",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47db91",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47dbd4",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47dc1d",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47dc62",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47dca7",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47dce8",
+          "target": "0x5657a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x47dd36",
+          "target": "0x483c80",
+          "known_seed": null,
+          "executable": true
+        }
+      ],
+      "indirect_calls": [],
+      "absolute_reads": [
+        {
+          "at": "0x47d2d3",
+          "address": "0x87f850",
+          "instruction": "mov ecx, dword ptr [0x87f850]"
+        },
+        {
+          "at": "0x47d2ee",
+          "address": "0x87f858",
+          "instruction": "mov eax, dword ptr [0x87f858]"
+        },
+        {
+          "at": "0x47d306",
+          "address": "0xa83d84",
+          "instruction": "mov edx, dword ptr [0xa83d84]"
+        },
+        {
+          "at": "0x47d33d",
+          "address": "0xa8ed38",
+          "instruction": "cmp eax, dword ptr [0xa8ed38]"
+        },
+        {
+          "at": "0x47d345",
+          "address": "0xa8ed2c",
+          "instruction": "mov ecx, dword ptr [0xa8ed2c]"
+        },
+        {
+          "at": "0x47d386",
+          "address": "0x8871e0",
+          "instruction": "mov eax, dword ptr [0x8871e0]"
+        },
+        {
+          "at": "0x47d52f",
+          "address": "0x8871e0",
+          "instruction": "mov ecx, dword ptr [0x8871e0]"
+        },
+        {
+          "at": "0x47d57e",
+          "address": "0xa8ed38",
+          "instruction": "mov edx, dword ptr [0xa8ed38]"
+        },
+        {
+          "at": "0x47d59b",
+          "address": "0xa8ed2c",
+          "instruction": "mov edx, dword ptr [0xa8ed2c]"
+        },
+        {
+          "at": "0x47d5ff",
+          "address": "0x8871e0",
+          "instruction": "mov edx, dword ptr [0x8871e0]"
+        },
+        {
+          "at": "0x47d7a9",
+          "address": "0x8871e0",
+          "instruction": "mov eax, dword ptr [0x8871e0]"
+        },
+        {
+          "at": "0x47d85c",
+          "address": "0xa83d84",
+          "instruction": "mov eax, dword ptr [0xa83d84]"
+        },
+        {
+          "at": "0x47d87d",
+          "address": "0xa83d84",
+          "instruction": "mov eax, dword ptr [0xa83d84]"
+        },
+        {
+          "at": "0x47d8cc",
+          "address": "0x8b4148",
+          "instruction": "cmp ecx, dword ptr [0x8b4148]"
+        },
+        {
+          "at": "0x47d8d7",
+          "address": "0xaa1054",
+          "instruction": "mov ecx, dword ptr [0xaa1054]"
+        },
+        {
+          "at": "0x47d8e8",
+          "address": "0xabb108",
+          "instruction": "mov ecx, dword ptr [0xabb108]"
+        },
+        {
+          "at": "0x47d8f9",
+          "address": "0xaa10b4",
+          "instruction": "mov ecx, dword ptr [0xaa10b4]"
+        },
+        {
+          "at": "0x47d90a",
+          "address": "0xabad2c",
+          "instruction": "mov ecx, dword ptr [0xabad2c]"
+        },
+        {
+          "at": "0x47d9c9",
+          "address": "0x89e7c0",
+          "instruction": "imul eax, dword ptr [0x89e7c0]"
+        },
+        {
+          "at": "0x47d9db",
+          "address": "0x887324",
+          "instruction": "mov ecx, dword ptr [0x887324]"
+        },
+        {
+          "at": "0x47da53",
+          "address": "0x8b4154",
+          "instruction": "mov edx, dword ptr [0x8b4154]"
+        },
+        {
+          "at": "0x47dac8",
+          "address": "0x89e748",
+          "instruction": "cmp ax, word ptr [0x89e748]"
+        },
+        {
+          "at": "0x47dad5",
+          "address": "0x89e74a",
+          "instruction": "cmp dx, word ptr [0x89e74a]"
+        },
+        {
+          "at": "0x47db27",
+          "address": "0xa83d84",
+          "instruction": "mov ecx, dword ptr [0xa83d84]"
+        },
+        {
+          "at": "0x47db59",
+          "address": "0x8871e0",
+          "instruction": "mov eax, dword ptr [0x8871e0]"
+        },
+        {
+          "at": "0x47dd02",
+          "address": "0x8871e0",
+          "instruction": "mov ecx, dword ptr [0x8871e0]"
+        }
+      ],
+      "absolute_writes": [],
+      "has_x87_or_sse": false
+    },
+    "side_effect_candidate_584550": {
+      "start": "0x584550",
+      "reachable_min": "0x584550",
+      "reachable_max": "0x584e42",
+      "instruction_count": 713,
+      "calls": [
+        {
+          "at": "0x58456a",
+          "target": "0x578460",
+          "known_seed": "zone_predicate_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x5845c1",
+          "target": "0x42dd60",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x584660",
+          "target": "0x56d3f0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x584702",
+          "target": "0x56d3f0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x58486c",
+          "target": "0x578460",
+          "known_seed": "zone_predicate_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x58488a",
+          "target": "0x56d430",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x5848bf",
+          "target": "0x56d430",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x584925",
+          "target": "0x5824a0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x584932",
+          "target": "0x58ac70",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x5849be",
+          "target": "0x58abd0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x584a00",
+          "target": "0x7c8b3d",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x584b2e",
+          "target": "0x582d70",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x584ca6",
+          "target": "0x7c8b3d",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x584d36",
+          "target": "0x578460",
+          "known_seed": "zone_predicate_candidate",
+          "executable": true
+        },
+        {
+          "at": "0x584d79",
+          "target": "0x581f90",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x584d8b",
+          "target": "0x42c1c0",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x584db1",
+          "target": "0x7c8b3d",
+          "known_seed": null,
+          "executable": true
+        },
+        {
+          "at": "0x584e30",
+          "target": "0x42c1c0",
+          "known_seed": null,
+          "executable": true
+        }
+      ],
+      "indirect_calls": [
+        {
+          "at": "0x5845fa",
+          "operand": "dword ptr [eax + 0xc]"
+        },
+        {
+          "at": "0x5846c8",
+          "operand": "dword ptr [edx + 8]"
+        },
+        {
+          "at": "0x584804",
+          "operand": "dword ptr [edx + 0xc]"
+        },
+        {
+          "at": "0x584955",
+          "operand": "dword ptr [0x7ed5ac]"
+        },
+        {
+          "at": "0x58499a",
+          "operand": "dword ptr [edx + 8]"
+        },
+        {
+          "at": "0x584bd8",
+          "operand": "dword ptr [edx + 8]"
+        },
+        {
+          "at": "0x584c35",
+          "operand": "dword ptr [edx + 8]"
+        },
+        {
+          "at": "0x584d73",
+          "operand": "dword ptr [edx + 0xc]"
+        }
+      ],
+      "absolute_reads": [
+        {
+          "at": "0x584955",
+          "address": "0x7ed5ac",
+          "instruction": "call dword ptr [0x7ed5ac]"
+        }
+      ],
+      "absolute_writes": [],
+      "has_x87_or_sse": false
+    }
+  }
+}

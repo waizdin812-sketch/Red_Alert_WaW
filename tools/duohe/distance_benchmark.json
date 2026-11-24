@@ -1,0 +1,99 @@
+{
+  "scope": "Linux distance kernel plus contiguous snapshot copy",
+  "limitations": [
+    "Not original-engine timing; not game speedup.",
+    "Excludes object gathering, hooks, cache lookup and main-thread FP state replay."
+  ],
+  "results": [
+    {
+      "count": 32,
+      "microseconds": {
+        "1": {
+          "median": 7.309,
+          "min": 6.97,
+          "max": 16.008
+        },
+        "4": {
+          "median": 13.039,
+          "min": 10.989,
+          "max": 19.828
+        }
+      }
+    },
+    {
+      "count": 128,
+      "microseconds": {
+        "1": {
+          "median": 18.658,
+          "min": 17.698,
+          "max": 24.078
+        },
+        "4": {
+          "median": 15.658,
+          "min": 14.219,
+          "max": 21.048
+        }
+      }
+    },
+    {
+      "count": 512,
+      "microseconds": {
+        "1": {
+          "median": 63.794,
+          "min": 59.694,
+          "max": 72.603
+        },
+        "4": {
+          "median": 26.878,
+          "min": 25.058,
+          "max": 32.697
+        }
+      }
+    },
+    {
+      "count": 2048,
+      "microseconds": {
+        "1": {
+          "median": 236.388,
+          "min": 226.048,
+          "max": 242.937
+        },
+        "4": {
+          "median": 69.133,
+          "min": 66.784,
+          "max": 88.562
+        }
+      }
+    },
+    {
+      "count": 8192,
+      "microseconds": {
+        "1": {
+          "median": 925.661,
+          "min": 887.674,
+          "max": 929.111
+        },
+        "4": {
+          "median": 239.147,
+          "min": 235.838,
+          "max": 310.22
+        }
+      }
+    },
+    {
+      "count": 16384,
+      "microseconds": {
+        "1": {
+          "median": 1844.623,
+          "min": 1775.9,
+          "max": 1916.157
+        },
+        "4": {
+          "median": 470.075,
+          "min": 463.345,
+          "max": 564.376
+        }
+      }
+    }
+  ]
+}
