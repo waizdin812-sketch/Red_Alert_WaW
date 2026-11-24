@@ -286,6 +286,7 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
                 lines.append(f'Multi{house}={colors[participant]}')
         lines += ['', '[HouseHandicaps]']
         difficulty = {
+            '上将：冷酷凶残': 0,
             '困难：冷酷凶残': 0,
             '中等：久经沙场': 1,
             '士官：初出茅庐': 2,

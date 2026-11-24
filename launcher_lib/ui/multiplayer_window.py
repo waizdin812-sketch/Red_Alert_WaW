@@ -4947,7 +4947,7 @@ class MultiPlayerWindow(QWidget):
             slot_combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
             slot_combo.set_sound_func(self._play_sound)
             slot_combo.setStyleSheet(self._room_combo_style)
-            slot_combo.addItems(['无', '士官：初出茅庐', '中等：久经沙场', '困难：冷酷凶残'])
+            slot_combo.addItems(['无', '士官：初出茅庐', '中校：久经沙场', '上将：冷酷凶残'])
             slot_combo.activated.connect(lambda: self._play_sound(1))
             slot_combo.currentIndexChanged.connect(
                 lambda _index, combo=slot_combo: self._on_slot_type_changed(combo))
@@ -5186,22 +5186,23 @@ class MultiPlayerWindow(QWidget):
 
                 name_label = row_widgets['name']
                 slot_combo = row_widgets['slot_combo']
-                # 真人行：用 slot_combo 显示玩家名（禁用，不可操作），隐藏 name_label
+                # 房主在等待阶段可选择“无”踢出其他真人。
                 display_name = info['name']
+                can_kick = self._is_host and not is_me and self._room_game_status == 'waiting'
                 name_label.hide()
                 slot_combo.blockSignals(True)
-                # 临时添加/替换第0项为玩家名（真人行专用占位）
-                if slot_combo.count() == 0:
-                    slot_combo.addItem(display_name)
-                else:
-                    slot_combo.setItemText(0, display_name)
-                slot_combo.setCurrentIndex(0)
+                slot_combo.clear()
+                if can_kick:
+                    slot_combo.addItem('无')
+                avatar = self._lobby_avatar_pixmap(display_name, 40)
+                slot_combo.addItem(QIcon(avatar), display_name)
+                slot_combo.setCurrentIndex(slot_combo.count() - 1)
                 old_side = max(24, round(slot_combo.fontMetrics().height() * 1.2))
                 side = max(1, round(old_side * 0.98))
                 slot_combo.setIconSize(QSize(side, side))
-                slot_combo.set_room_avatar_display(self._lobby_avatar_pixmap(display_name, 40))
+                slot_combo.set_room_avatar_display(avatar)
                 slot_combo.setEnabled(True)
-                _set_combo_readonly(slot_combo, True)
+                _set_combo_readonly(slot_combo, not can_kick)
                 slot_combo.blockSignals(False)
                 slot_combo.show()
                 if is_me:
@@ -5210,6 +5211,8 @@ class MultiPlayerWindow(QWidget):
                         ' QComboBox::drop-down { width: 0px; border: 0px; }'
                         ' QComboBox::down-arrow { image: none; width: 0px; height: 0px; }'
                         ' QComboBox { color: #FFD400; font-weight: bold; }')
+                elif can_kick:
+                    slot_combo.setStyleSheet(self._room_combo_style)
                 else:
                     slot_combo.setStyleSheet(
                         self._room_combo_style +
@@ -5302,14 +5305,18 @@ class MultiPlayerWindow(QWidget):
                 # slot_combo：房主可编辑，客户端只读
                 slot_combo = row_widgets['slot_combo']
                 slot_combo.blockSignals(True)
-                # 恢复 index=0 为 '无'（防止被真人行改成了玩家名）
-                if slot_combo.count() > 0:
-                    slot_combo.setItemText(0, '无')
+                slot_combo.clear()
+                slot_combo.addItems(['无', '士官：初出茅庐', '中校：久经沙场', '上将：冷酷凶残'])
                 host_can_edit = self._is_host and self._room_game_status == 'waiting'
                 slot_combo.clear_room_avatar_display()
                 _set_combo_readonly(slot_combo, not host_can_edit)
                 slot_combo.setEnabled(host_can_edit)
                 slot_val = saved_cfg.get('slot', '无') if saved_cfg else '无'
+                slot_val = {
+                    '中等：久经沙场': '中校：久经沙场',
+                    '困难：冷酷凶残': '上将：冷酷凶残',
+                    '冷酷：困难上将': '上将：冷酷凶残',
+                }.get(slot_val, slot_val)
                 idx = slot_combo.findText(slot_val)
                 slot_combo.setCurrentIndex(idx if idx >= 0 else 0)  # 找不到则默认"无"(index=0)
                 slot_combo.blockSignals(False)
@@ -5445,9 +5452,8 @@ class MultiPlayerWindow(QWidget):
                 row_widgets['slot_combo'].blockSignals(True)
                 row_widgets['slot_combo'].clear_room_avatar_display()
                 _set_combo_readonly(row_widgets['slot_combo'], True)
-                # 恢复 index=0 为 '无'（防止被真人行改成了玩家名）
-                if row_widgets['slot_combo'].count() > 0:
-                    row_widgets['slot_combo'].setItemText(0, '无')
+                row_widgets['slot_combo'].clear()
+                row_widgets['slot_combo'].addItems(['无', '士官：初出茅庐', '中校：久经沙场', '上将：冷酷凶残'])
                 row_widgets['slot_combo'].setCurrentIndex(0)  # 显示"无"
                 row_widgets['slot_combo'].setEnabled(False)
                 row_widgets['slot_combo'].blockSignals(False)
@@ -6796,13 +6802,14 @@ class MultiPlayerWindow(QWidget):
                 # HouseHandicaps
                 lines.append('[HouseHandicaps]')
                 difficulty_values = {
-                    '困难：冷酷凶残': 0,
-                    '中等：久经沙场': 1,
+                    '上将：冷酷凶残': 0,
+                    '中校：久经沙场': 1,
                     '士官：初出茅庐': 2,
                     # Compatibility with room data created before the labels
                     # were corrected.
                     '冷酷：困难上将': 0,
-                    '中校：久经沙场': 1,
+                    '困难：冷酷凶残': 0,
+                    '中等：久经沙场': 1,
                 }
                 for house_idx, participant_idx in enumerate(perspective_order[1:], start=2):
                     # 只对 AI 写难度，真人玩家不写（写了会导致引擎把真人 House 当 AI 初始化，进游戏崩溃）
@@ -6962,7 +6969,7 @@ class MultiPlayerWindow(QWidget):
         if color in color_list:
             normalized['color'] = color_list_to_text.get(color, '随机')
         if include_slot:
-            normalized['slot'] = config.get('slot', '中等：久经沙场')
+            normalized['slot'] = config.get('slot', '中校：久经沙场')
         return normalized
 
     # ============================================================
@@ -7354,8 +7361,16 @@ class MultiPlayerWindow(QWidget):
 
     def _on_slot_type_changed(self, changed_combo=None):
         """When the host selects “无” on a player row, kick that player."""
-        if not self._is_host:
+        if not self._is_host or self._room_game_status != 'waiting':
             return
+        if changed_combo is not None:
+            for row_index, row_widgets in enumerate(self._slot_rows):
+                if row_widgets.get('slot_combo') is not changed_combo:
+                    continue
+                player_id = self._slot_assignments[row_index] if row_index < len(self._slot_assignments) else None
+                if player_id is not None and (player_id == self._my_player_id or changed_combo.currentText() != '无'):
+                    return
+                break
         if changed_combo is not None and changed_combo.currentText() == '\u65e0':
             for row_index, row_widgets in enumerate(self._slot_rows):
                 if row_widgets.get('slot_combo') is not changed_combo:

@@ -28,6 +28,21 @@ def _alliance_groups(text):
 
 
 class SpawnHouseRegression(unittest.TestCase):
+    def test_game_difficulty_labels_and_legacy_labels_keep_handicaps(self):
+        players = [dict(player_id='host', name='Host', ip='10.0.0.1', config={})]
+        for label, handicap in [('士官：初出茅庐', '2'),
+                                 ('中校：久经沙场', '1'),
+                                 ('上将：冷酷凶残', '0'),
+                                 ('中等：久经沙场', '1'),
+                                 ('困难：冷酷凶残', '0'),
+                                 ('冷酷：困难上将', '0')]:
+            with self.subTest(label=label):
+                outputs = build_spawn_ini_contents(
+                    players, [{'slot': label}], {'Country': 0}, {'Yellow': 0, 'Red': 1},
+                    {'map_maxplayers': 2}, rng=random.Random(1))
+                ini = parse(outputs['host'])
+                self.assertEqual(ini['HouseHandicaps']['Multi2'], handicap)
+
     def test_unspecified_humans_follow_the_first_explicit_human_team(self):
         players = [
             dict(player_id=f'p{i}', name=f'Player{i}', ip=f'10.0.0.{i}',
