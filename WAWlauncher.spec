@@ -20,6 +20,9 @@ a = Analysis(
     binaries=[(str(native_benchmark), 'launcher_lib/native/bin'),
               (str(re_capture_gate), 'launcher_lib/native/bin')],
     datas=[
+        (str(Path(SPECPATH) / 'launcher_lib/ui/globe_font'), 'launcher_lib/ui/globe_font'),
+        (str(Path(SPECPATH) / 'launcher_lib/ui/hologlobe_vectors.json.gz'), 'launcher_lib/ui'),
+        (str(Path(SPECPATH) / 'launcher_lib/ui/hologlobe.png'), 'launcher_lib/ui'),
         (str(Path(SPECPATH) / 'src' / 'startup_credits.txt'), 'src'),
         (str(Path(SPECPATH) / 'tools' / 're_flight_probe.js'), 'tools'),
         (str(Path(SPECPATH) / 'tools' / 're_production_probe.js'), 'tools'),

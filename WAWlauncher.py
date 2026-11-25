@@ -481,6 +481,7 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 功能按钮复用主界面的按钮槽位。
         _sub_map = [
             ('pushButton_4',  'personal',    '个人战绩',  self._embed_personal_center),
+            ('pushButton_3',  'hologlobe',   '全球全息投影', self._embed_hologlobe),
             ('pushButton',    'database',    'WAW数据库', self._embed_waw_database),
             ('pushButton_5',  'wiki',        'WAW WIKI', self._embed_waw_wiki),
             ('pushButton_6',  'intro',       'WAW详细介绍', self._embed_waw_intro),
@@ -2220,6 +2221,18 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # whenever the embedded page is recreated.
         if hasattr(widget, '_set_record_navigation'):
             widget._set_record_navigation()
+
+    def _embed_hologlobe(self):
+        from launcher_lib.ui.hologlobe import Hologlobe
+
+        if not hasattr(self, '_hologlobe_page'):
+            self._hologlobe_page = QWidget()
+            layout = QVBoxLayout(self._hologlobe_page)
+            layout.setContentsMargins(0, 0, 0, 0)
+            self._main_stack.addWidget(self._hologlobe_page)
+            self._create_embed_page(Hologlobe(self.country_mapping), layout,
+                                    self._hologlobe_page, '全球全息投影')
+        self._main_stack.setCurrentWidget(self._hologlobe_page)
 
     def _embed_map_editor(self, entry=None):
         """Create the editor only when requested; reuse the standard return bar."""

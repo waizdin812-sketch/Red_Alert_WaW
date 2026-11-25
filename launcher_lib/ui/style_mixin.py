@@ -643,6 +643,7 @@ f"    background-color: {color};\n"
             _sub_map = [
                 (self.ui.pushButton_4,  'personal'),     # 战绩系统 ← 今日推荐
                 (self.ui.pushButton_3,  'achievement'),  # 成就奖励 ← 游戏说明
+                (self.ui.pushButton_3,  'hologlobe'),  # 全球全息投影 ← 游戏说明
                 (self.ui.pushButton,    'database'),     # WAW数据库 ← 运行设置
                 (self.ui.pushButton_5,  'wiki'),         # WAW WIKI  ← 多人联机
                 (self.ui.pushButton_6,  'intro'),        # WAW详细介绍
