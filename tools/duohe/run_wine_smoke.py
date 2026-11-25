@@ -3,6 +3,7 @@ import hashlib
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import time
@@ -31,7 +32,8 @@ def main():
     names = ['duohe.dll', 'unified_distance_smoke.exe'] if options.distance else ['duohe.dll', 'unified_worker_smoke.exe']
     if options.distance:
         from build_distance import SHA
-        assert hashlib.sha256((HERE.parents[1] / 'gamemd.exe').read_bytes()).hexdigest() == SHA
+        if hashlib.sha256((HERE.parents[1] / 'gamemd.exe').read_bytes()).hexdigest() != SHA:
+            raise ValueError('Wrong original executable for the distance comparison')
     command = [str(wine), str(HERE / 'build' / names[1])]
     artifacts = {name: hashlib.sha256((HERE / 'build' / name).read_bytes()).hexdigest()
                  for name in names}
@@ -49,6 +51,11 @@ def main():
         print(json.dumps({'pid': process.pid, 'report': str(report_path), 'log': str(log)}), flush=True)
         code = process.wait()
     text = log.read_text(errors='replace')
+    if options.distance:
+        report['timings_us'] = [
+            {'vectors': int(n), 'original': float(original), 'parallel_with_copy': float(parallel)}
+            for n, original, parallel in re.findall(
+                r'^timing n=(\d+) original_us=([\d.]+) parallel_copy_us=([\d.]+)', text, re.M)]
     expected = [f'cycle {i}:' for i in range(5)]
     report.update(exit_code=code, elapsed_seconds=time.monotonic() - started,
                   completed_cycles=sum(s in text for s in expected),

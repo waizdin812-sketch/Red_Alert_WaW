@@ -1,12 +1,8 @@
 // Exact current-engine table-sqrt distance, operating only on immutable inputs.
-#include <algorithm>
 #include "snapshot_pool.h"
-#include <condition_variable>
 #include <cstdint>
 #include <cstddef>
 #include <mutex>
-#include <thread>
-#include <vector>
 #ifdef _WIN32
 #define API extern "C" __declspec(dllexport)
 #else
@@ -23,9 +19,8 @@ static Distance calculate(const Vector& v, uint16_t control, const uint32_t* tab
     // requested square/sqrt rounding differs from the conversion control.
     if (control != 0xE7F) asm volatile("fldcw %0" : : "m"(control));
     asm volatile(
-        "fildl %3; fildl %2; fildl %1; fld %%st(0); fmul %%st(1);"
-        "fld %%st(2); fmul %%st(3); faddp; fld %%st(3); fmul %%st(4);"
-        "faddp; fstpl %0; fstp %%st(0); fstp %%st(0); fstp %%st(0)"
+        "fildl %1; fmul %%st(0); fildl %2; fmul %%st(0); faddp;"
+        "fildl %3; fmul %%st(0); faddp; fstpl %0"
         : "=m"(squared) : "m"(v.x), "m"(v.y), "m"(v.z) : "st");
     if (squared == 0) bits = 0;
     else {

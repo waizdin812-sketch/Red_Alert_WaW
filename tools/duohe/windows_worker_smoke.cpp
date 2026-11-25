@@ -4,12 +4,38 @@
 #include <cstdint>
 #include <cstdio>
 #include <vector>
+#include <algorithm>
 struct Facing { uint32_t target, initial; int32_t start, unused, duration; uint16_t speed, padding; };
 struct Snapshot { int32_t x, y; Facing primary, secondary; uint32_t has_secondary; };
 using Compute = int(__cdecl*)(const Snapshot*, size_t, uint32_t, uint32_t, uint32_t*);
 using Initialize = int(__cdecl*)();
 using Shutdown = void(__cdecl*)();
 using Used = uint32_t(__cdecl*)();
+
+#ifdef TEST_UNIFIED
+#include "path_geometry.h"
+
+static bool check_geometry(HMODULE module) {
+    using Batch = int(__cdecl*)(const PathGeometrySnapshot*, uint32_t, int*);
+    using Parallel = int(__cdecl*)(const PathGeometrySnapshot*, uint32_t, uint32_t, int*);
+    auto serial = reinterpret_cast<Batch>(GetProcAddress(module, "path_geometry_batch"));
+    auto parallel = reinterpret_cast<Parallel>(GetProcAddress(module, "path_geometry_parallel"));
+    if (!serial || !parallel) return false;
+    std::vector<PathGeometrySnapshot> cells(4097);
+    for (size_t i = 0; i < cells.size(); ++i)
+        cells[i] = {int16_t(i % 17), int16_t(i % 23), 4, 4, 0, 20, 4,
+                    uint8_t(i % 2), int8_t(int(i % 7) - 3)};
+    std::vector<int> expected(cells.size()), actual(cells.size(), -1);
+    if (serial(cells.data(), cells.size(), expected.data())) return false;
+    for (unsigned lanes : {4u, 1u, 8u, 2u}) {
+        std::fill(actual.begin(), actual.end(), -1);
+        if (parallel(cells.data(), cells.size(), lanes, actual.data()) || actual != expected)
+            return false;
+    }
+    return parallel(nullptr, 0, 4, nullptr) == 0 &&
+           parallel(cells.data(), cells.size(), 0, actual.data()) == -1;
+}
+#endif
 
 int main() {
     std::vector<Snapshot> rows(12000);
@@ -40,6 +66,9 @@ int main() {
             uint32_t actual = 0;
             if (compute(rows.data(), rows.size(), 100, 4, &actual) || actual != reference || used() != 4) return 4;
         }
+#ifdef TEST_UNIFIED
+        if (!check_geometry(module)) return 8;
+#endif
         shutdown();
         shutdown();
 #ifdef TEST_UNIFIED

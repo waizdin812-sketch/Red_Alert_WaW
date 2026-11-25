@@ -1,11 +1,8 @@
 // Candidate kernel only: no game hooks, pointers, RNG calls or global writes.
-#include <algorithm>
 #include "snapshot_pool.h"
-#include <condition_variable>
 #include <cstddef>
 #include <cstdint>
 #include <mutex>
-#include <thread>
 #include <vector>
 
 #ifdef _WIN32

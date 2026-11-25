@@ -1,26 +1,13 @@
 // Snapshot-only reproduction of the leaf geometry predicate at gamemd.exe
 // 0x578540. It never dereferences a game object or touches game globals.
 #include "snapshot_pool.h"
+#include "path_geometry.h"
 
 #ifdef _WIN32
 #define API extern "C" __declspec(dllexport)
 #else
 #define API extern "C"
 #endif
-
-struct PathGeometrySnapshot {
-    // Values read from the first (cell/coordinate) argument.
-    int16_t coordinate_x;
-    int16_t coordinate_y;
-    // Values read from the map/region object (this + offsets).
-    int32_t origin_x;       // +0xf4
-    int32_t origin_y;       // +0x100
-    int32_t lower_margin;   // +0xfc
-    int32_t upper_margin;   // +0x104
-    int32_t upper_extent;   // +0x108
-    uint8_t adjust_enabled; // cell +0x11c if call requests adjustment, else zero
-    int8_t adjust;          // signed cell +0x11b if requested, else zero
-};
 
 static bool geometry_legal(const PathGeometrySnapshot& s) {
     const int32_t x = s.coordinate_x;

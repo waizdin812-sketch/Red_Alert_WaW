@@ -19,6 +19,7 @@ def publish(source, destination):
             with source.open('rb') as stream:
                 shutil.copyfileobj(stream, staged)
             staged.close()
+            shutil.copymode(source, staged.name)
             os.replace(staged.name, destination)
         finally:
             Path(staged.name).unlink(missing_ok=True)
@@ -31,7 +32,8 @@ def build():
     raw = (HERE.parents[1] / 'gamemd.exe').read_bytes()
     if hashlib.sha256(raw).hexdigest() != GAME_SHA:
         raise ValueError('Reaudit changed game executable before building')
-    compiler = HERE / 'toolchain' / TOOLCHAIN / 'bin/i686-w64-mingw32-clang++'
+    default_compiler = HERE / 'toolchain' / TOOLCHAIN / 'bin/i686-w64-mingw32-clang++'
+    compiler = os.environ.get('DUOHE_CXX', str(default_compiler))
     flags = [str(compiler), '-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror',
              '-Wl,--no-insert-timestamp', '-static', '-pthread']
     output = HERE / 'build'
@@ -54,7 +56,7 @@ def build():
                     'duohe_initialize', 'path_geometry_one', 'path_geometry_batch', 'path_geometry_parallel'}
         if machine != 0x14c or required - exports or imports - {'msvcrt.dll', 'kernel32.dll'}:
             raise ValueError(f'Unexpected PE contract: {machine:#x}, {required - exports}, {imports}')
-        artifacts = [dll]
+        artifacts = [dll, HERE / 'duohe.ini']
         for name in ('worker', 'distance'):
             target = temp / f'unified_{name}_smoke.exe'
             subprocess.run(flags + ['-DTEST_UNIFIED', '-Wl,--image-base,0x10000000',
@@ -62,7 +64,12 @@ def build():
             artifacts.append(target)
         report = {'game_sha256': GAME_SHA, 'dll_sha256': hashlib.sha256(dll.read_bytes()).hexdigest(),
                   'machine': hex(machine), 'imports': sorted(imports), 'exports': sorted(exports),
-                  'command': cmd, 'default_sync_prefix': 0, 'status': 'experimental-not-deployed'}
+                  'sdk_archive_sha256': ARCHIVE_SHA,
+                  'source_sha256': {s: hashlib.sha256((HERE / s).read_bytes()).hexdigest()
+                                    for s in [*sources, 'snapshot_pool.h', 'path_geometry.h']},
+                  'command': cmd, 'compiler_version': subprocess.check_output(
+                      [str(compiler), '--version'], text=True).splitlines()[0],
+                  'default_sync_prefix': 0, 'status': 'experimental-not-deployed'}
         manifest = temp / 'unified_build.json'
         manifest.write_text(json.dumps(report, indent=2) + '\n')
         for artifact in [*artifacts, manifest]:

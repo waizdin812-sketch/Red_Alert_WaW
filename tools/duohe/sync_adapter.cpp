@@ -36,7 +36,7 @@ static bool enabled() {
     if (!length || length >= MAX_PATH) return false;
     wchar_t* slash = wcsrchr(path, L'\\');
     if (!slash) return false;
-    const wchar_t suffix[] = L"\\tools\\duohe\\duohe.ini";
+    const wchar_t suffix[] = L"\\duohe.ini";
     if (size_t(slash - path) + sizeof(suffix) / sizeof(wchar_t) > MAX_PATH) return false;
     std::memcpy(slash, suffix, sizeof(suffix));
     return GetPrivateProfileIntW(L"Experimental", L"EnableSyncPrefix", 0, path) == 1;
@@ -64,6 +64,16 @@ extern "C" __declspec(dllexport) DWORD __cdecl DuoheSyncPrefix(Registers* r) {
         // Small batches have measured negative scaling; retain original code.
         // This threshold is experimental, not a verified real-game optimum.
         if (total < 4096) return fallback;
+        // The launcher/renderer or the OS can restrict this process to one CPU.
+        // Check the current mask before paying to collect a large snapshot.
+        DWORD_PTR mask = 0, system_mask = 0;
+        if (!GetProcessAffinityMask(GetCurrentProcess(), &mask, &system_mask)) return fallback;
+        uint32_t lanes = 0;
+        while (mask && lanes < 4) {
+            mask &= mask - 1;
+            ++lanes;
+        }
+        if (lanes < 2) return fallback;
         std::vector<Snapshot> snapshots;
         snapshots.reserve(total);
         const uint32_t frame = *reinterpret_cast<const uint32_t*>(0xA8ED84);
@@ -73,18 +83,18 @@ extern "C" __declspec(dllexport) DWORD __cdecl DuoheSyncPrefix(Registers* r) {
             for (int32_t index = 0; index < counts[group]; ++index) {
                 const auto object = array[index];
                 if (!object) return fallback;
-                Snapshot row{};
+                snapshots.emplace_back();
+                Snapshot& row = snapshots.back();
                 std::memcpy(&row.x, object + 0x9C, 8);
                 std::memcpy(&row.primary, object + 0x388, sizeof(Facing));
                 row.has_secondary = group == 1;
                 if (row.has_secondary) std::memcpy(&row.secondary, object + 0x3A0, sizeof(Facing));
-                snapshots.push_back(row);
             }
         }
         uint32_t checksum = 0;
         // Workers read snapshots only. Simulation waits, and only its thread
         // commits the checksum. Remaining virtual/RNG calls run unchanged.
-        if (sync_compute(snapshots.data(), snapshots.size(), frame, 4, &checksum)) return fallback;
+        if (sync_compute(snapshots.data(), snapshots.size(), frame, lanes, &checksum)) return fallback;
         *reinterpret_cast<uint32_t*>(0xAC51FC) = checksum;
         r->eax = checksum;
         return 0x64DCB3;
