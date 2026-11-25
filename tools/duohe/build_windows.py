@@ -11,6 +11,17 @@ TOOLCHAIN = 'llvm-mingw-20240619-msvcrt-ubuntu-20.04-x86_64'
 ARCHIVE_SHA = '8a78af8e05a707df02dae9e98e5277e92ba22b8d7f346db1ee3d603c7518ff12'
 
 
+def write_signatures(raw, directory):
+    game = pefile.PE(data=raw)
+    signatures = []
+    for name, start, end in [('sync_prefix_bytes', 0x64DAB0, 0x64DCB3),
+                             ('facing_bytes', 0x4C93D0, 0x4C9467)]:
+        data = game.get_data(start - 0x400000, end - start)
+        signatures.append('static const unsigned char ' + name + '[] = {' +
+                          ','.join(hex(b) for b in data) + '};')
+    (directory / 'sync_signatures.h').write_text('\n'.join(signatures) + '\n')
+
+
 def build():
     archive = HERE / 'toolchain' / (TOOLCHAIN + '.tar.xz')
     assert hashlib.sha256(archive.read_bytes()).hexdigest() == ARCHIVE_SHA
@@ -22,14 +33,7 @@ def build():
     environment = dict(os.environ, TMPDIR=str(temporary))
     raw = (HERE.parents[1] / 'gamemd.exe').read_bytes()
     assert hashlib.sha256(raw).hexdigest() == '6106557fab93c9be51e8d160a76d09be0befaa2c929e23ef94f81232b062fdc5'
-    game = pefile.PE(data=raw)
-    signatures = []
-    for name, start, end in [('sync_prefix_bytes', 0x64DAB0, 0x64DCB3),
-                             ('facing_bytes', 0x4C93D0, 0x4C9467)]:
-        data = game.get_data(start - 0x400000, end - start)
-        signatures.append('static const unsigned char ' + name + '[] = {' +
-                          ','.join(hex(b) for b in data) + '};')
-    (HERE / 'build/sync_signatures.h').write_text('\n'.join(signatures) + '\n')
+    write_signatures(raw, output.parent)
     command = [str(compiler), '-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror',
                '-shared', '-static', '-pthread', '-I' + str(HERE / 'build'),
                str(HERE / 'sync_worker.cpp'), str(HERE / 'sync_adapter.cpp'), '-o', str(output)]

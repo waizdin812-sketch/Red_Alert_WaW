@@ -1,6 +1,6 @@
 // Exact current-engine table-sqrt distance, operating only on immutable inputs.
 #include <algorithm>
-#include <atomic>
+#include "snapshot_pool.h"
 #include <condition_variable>
 #include <cstdint>
 #include <cstddef>
@@ -61,77 +61,24 @@ API int distance_one(const Vector* value, uint16_t control, const uint32_t* tabl
     return 0;
 }
 
-class DistancePool {
-    std::mutex mutex;
-    std::condition_variable ready, done;
-    std::vector<std::thread> threads;
-    const Vector* rows = nullptr;
-    const uint32_t* table = nullptr;
-    Distance* output = nullptr;
-    size_t count = 0, epoch = 0;
-    uint16_t control = 0;
-    uint32_t lanes = 0, completed = 0;
-    bool stopping = false;
-    std::atomic<uint32_t> used{0};
-    void chunk(uint32_t index) {
-        size_t first = count * index / lanes, end = count * (index + 1) / lanes;
-        calculate_range(rows+first,end-first,control,table,output+first);
-        if (end > first) ++used;
-    }
-    void worker(uint32_t index) {
-        size_t seen = 0;
-        std::unique_lock<std::mutex> lock(mutex);
-        for (;;) {
-            ready.wait(lock, [&] { return stopping || seen != epoch; });
-            if (stopping) return;
-            seen = epoch;
-            if (index >= lanes) continue;
-            lock.unlock(); chunk(index); lock.lock();
-            if (++completed == lanes - 1) done.notify_one();
-        }
-    }
-public:
-    ~DistancePool() {
-        { std::lock_guard<std::mutex> lock(mutex); stopping = true; }
-        ready.notify_all();
-        for (auto& t : threads) t.join();
-    }
-    uint32_t workers_used() const { return used.load(); }
-    int run(const Vector* data, size_t size, uint16_t cw, const uint32_t* lookup,
-            uint32_t workers, Distance* result) {
-        used = 0;
-        if (!workers || workers > 32 || size > 1000000 || !valid_control(cw)) return -1;
-        if (!size) return 0;
-        if (!data || !lookup || !result) return -1;
-        workers = std::min(workers, uint32_t(size));
-        {
-            std::lock_guard<std::mutex> lock(mutex);
-            while (threads.size() + 1 < workers) {
-                uint32_t index = uint32_t(threads.size() + 1);
-                threads.emplace_back([this,index] { worker(index); });
-            }
-            rows=data; count=size; control=cw; table=lookup; output=result;
-            lanes=workers; completed=0; ++epoch;
-        }
-        ready.notify_all(); chunk(0);
-        std::unique_lock<std::mutex> lock(mutex);
-        done.wait(lock,[&] { return completed == lanes - 1; });
-        return 0;
-    }
-};
-static std::mutex lifecycle;
-static DistancePool* pool = nullptr;
 API int distance_batch(const Vector* rows, size_t count, uint16_t control,
                        const uint32_t* table, uint32_t workers, Distance* output) {
     try {
-        std::lock_guard<std::mutex> lock(lifecycle);
-        if (!pool) pool = new DistancePool;
-        return pool->run(rows,count,control,table,workers,output);
+        std::lock_guard<std::mutex> lock(duohe::batch_mutex);
+        duohe::used[duohe::distance] = 0;
+        if (!workers || workers > 32 || count > 1000000 || !valid_control(control)
+            || (count && (!rows || !table || !output))) return -1;
+        duohe::distribute(duohe::distance, count, workers, [&](size_t first, size_t last) {
+            calculate_range(rows + first, last - first, control, table, output + first);
+        });
+        return 0;
     } catch (...) { return -2; }
 }
 API void distance_shutdown() {
-    std::lock_guard<std::mutex> lock(lifecycle); delete pool; pool=nullptr;
+    std::lock_guard<std::mutex> lock(duohe::batch_mutex);
+    duohe::release(duohe::distance);
 }
 API uint32_t distance_workers_used() {
-    std::lock_guard<std::mutex> lock(lifecycle); return pool ? pool->workers_used() : 0;
+    std::lock_guard<std::mutex> lock(duohe::batch_mutex);
+    return duohe::used[duohe::distance];
 }

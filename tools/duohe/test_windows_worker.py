@@ -4,19 +4,11 @@ import struct
 import random
 import ctypes
 import pefile
-import pytest
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
 from unicorn.x86_const import UC_X86_REG_ESP, UC_X86_REG_EAX, UC_X86_REG_EIP
 from test_sync_snapshot import OriginalEngine, as_native, Snapshot
 
 HERE = Path(__file__).resolve().parent
-
-
-@pytest.fixture(scope='module')
-def windows_dll():
-    from build_windows import build
-    output = build()
-    return pefile.PE(str(output))
 
 
 def test_windows_exports_and_self_contained_runtime(windows_dll):

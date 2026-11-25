@@ -12,6 +12,7 @@ import pefile
 EXPECTED = {
     0x55DDA5: bytes.fromhex("e8 86 66 07 00"),  # call 005D4430
     0x55DDAA: bytes.fromhex("a1 38 b2 a8 00"),  # next instruction boundary
+    0x55DE81: bytes.fromhex("89 15 84 ed a8 00"),  # store next simulation frame
     0x64DEA0: bytes.fromhex("55 8b ec 83 e4 f8"),
     0x6516F0: bytes.fromhex("81 ec a4 03 00 00"),
 }

@@ -4,10 +4,8 @@ import pefile
 
 HERE=Path(__file__).resolve().parent
 
-def test_single_dll_contains_both_workers_and_explicit_shutdown():
-    path=HERE/'build/duohe.dll'
-    assert path.exists(), 'Unified DLL has not been built'
-    pe=pefile.PE(str(path))
+def test_single_dll_contains_both_workers_and_explicit_shutdown(windows_dll):
+    pe=windows_dll
     exports={s.name.decode() for s in pe.DIRECTORY_ENTRY_EXPORT.symbols}
     assert {'duohe_shutdown','sync_compute','distance_batch','distance_one',
             'SyringeHandshake','DuoheSyncPrefix'} <= exports

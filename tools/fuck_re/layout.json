@@ -1,0 +1,627 @@
+{
+  "exe_sha256": "6106557fab93c9be51e8d160a76d09be0befaa2c929e23ef94f81232b062fdc5",
+  "groups": [
+    {
+      "name": "House Type CRCs",
+      "vector": 11025560,
+      "report_site": 6615763
+    },
+    {
+      "name": "House CRCs",
+      "vector": 11010600,
+      "report_site": 6615872
+    },
+    {
+      "name": "Unit Type CRCs",
+      "vector": 11025632,
+      "report_site": 6616013
+    },
+    {
+      "name": "Unit CRCs",
+      "vector": 9126152,
+      "report_site": 6616154
+    },
+    {
+      "name": "Infantry Type CRCs",
+      "vector": 11068232,
+      "report_site": 6616295
+    },
+    {
+      "name": "Infantry CRCs",
+      "vector": 11025896,
+      "report_site": 6616436
+    },
+    {
+      "name": "BuildingType CRCs",
+      "vector": 11025512,
+      "report_site": 6616577
+    },
+    {
+      "name": "Building CRCs",
+      "vector": 11070272,
+      "report_site": 6616718
+    },
+    {
+      "name": "Aircraft Type CRCs",
+      "vector": 11055640,
+      "report_site": 6616859
+    },
+    {
+      "name": "Aircraft CRCs",
+      "vector": 11068304,
+      "report_site": 6617000
+    },
+    {
+      "name": "Anim CRCs",
+      "vector": 11069864,
+      "report_site": 6617141
+    },
+    {
+      "name": "Anim Type CRCs",
+      "vector": 9126224,
+      "report_site": 6617299
+    },
+    {
+      "name": "Task Force CRCs",
+      "vector": 11069648,
+      "report_site": 6617440
+    },
+    {
+      "name": "Team Type CRCs",
+      "vector": 11070624,
+      "report_site": 6617581
+    },
+    {
+      "name": "Team CRCs",
+      "vector": 9126120,
+      "report_site": 6617722
+    },
+    {
+      "name": "Script Type CRCs",
+      "vector": 9126344,
+      "report_site": 6617863
+    },
+    {
+      "name": "Script CRCs",
+      "vector": 8942256,
+      "report_site": 6618004
+    },
+    {
+      "name": "Tag Type CRCs",
+      "vector": 11593600,
+      "report_site": 6618145
+    },
+    {
+      "name": "Tag CRCs",
+      "vector": 11593504,
+      "report_site": 6618286
+    },
+    {
+      "name": "Trigger Type CRCs",
+      "vector": 9126264,
+      "report_site": 6618427
+    },
+    {
+      "name": "Trigger CRCs",
+      "vector": 11070184,
+      "report_site": 6618568
+    },
+    {
+      "name": "Action CRCs",
+      "vector": 11593304,
+      "report_site": 6618709
+    },
+    {
+      "name": "Event CRCs",
+      "vector": 11596192,
+      "report_site": 6618850
+    },
+    {
+      "name": "Factory CRCs",
+      "vector": 11025968,
+      "report_site": 6618991
+    },
+    {
+      "name": "Voxel Anim Type CRCs",
+      "vector": 11070248,
+      "report_site": 6619132
+    },
+    {
+      "name": "Voxel Anim CRCs",
+      "vector": 8942472,
+      "report_site": 6619273
+    },
+    {
+      "name": "Warhead CRCs",
+      "vector": 8942784,
+      "report_site": 6619414
+    },
+    {
+      "name": "Weapon CRCs",
+      "vector": 8942952,
+      "report_site": 6619555
+    },
+    {
+      "name": "Particle Type CRCs",
+      "vector": 11025816,
+      "report_site": 6619696
+    },
+    {
+      "name": "Particle CRCs",
+      "vector": 11025864,
+      "report_site": 6619837
+    },
+    {
+      "name": "Particle System CRCs",
+      "vector": 11010568,
+      "report_site": 6619978
+    },
+    {
+      "name": "Particle System Type CRCs",
+      "vector": 11025768,
+      "report_site": 6620119
+    },
+    {
+      "name": "Bullet CRCs",
+      "vector": 11070784,
+      "report_site": 6620401
+    },
+    {
+      "name": "Waypoint Path CRCs",
+      "vector": 12002824,
+      "report_site": 6620542
+    },
+    {
+      "name": "Smudge Type CRCs",
+      "vector": 11070488,
+      "report_site": 6620683
+    },
+    {
+      "name": "Overlay Type CRCs",
+      "vector": 11025792,
+      "report_site": 6620824
+    },
+    {
+      "name": "Light Source CRCs",
+      "vector": 11258384,
+      "report_site": 6620965
+    },
+    {
+      "name": "Building Light CRCs",
+      "vector": 9126288,
+      "report_site": 6621106
+    },
+    {
+      "name": "Tube CRCs",
+      "vector": 9126200,
+      "report_site": 6621247
+    },
+    {
+      "name": "Sides CRCs",
+      "vector": 9126176,
+      "report_site": 6621388
+    },
+    {
+      "name": "Tiberium CRCs",
+      "vector": 11597032,
+      "report_site": 6621529
+    },
+    {
+      "name": "Em Pulse CRCs",
+      "vector": 9058416,
+      "report_site": 6621670
+    },
+    {
+      "name": "Terrain",
+      "vector": 11069832,
+      "report_site": 0
+    },
+    {
+      "name": "TerrainType",
+      "vector": 11068184,
+      "report_site": 0
+    },
+    {
+      "name": "Smudge",
+      "vector": 11055584,
+      "report_site": 0
+    },
+    {
+      "name": "Super",
+      "vector": 11025592,
+      "report_site": 0
+    },
+    {
+      "name": "SuperType",
+      "vector": 11068208,
+      "report_site": 0
+    },
+    {
+      "name": "Wave",
+      "vector": 11070520,
+      "report_site": 0
+    },
+    {
+      "name": "LogicLayer",
+      "vector": 8910712,
+      "report_site": 0
+    },
+    {
+      "name": "MapLayer0",
+      "vector": 9044832,
+      "report_site": 0
+    },
+    {
+      "name": "MapLayer1",
+      "vector": 9044856,
+      "report_site": 0
+    },
+    {
+      "name": "MapLayer2",
+      "vector": 9044880,
+      "report_site": 0
+    },
+    {
+      "name": "MapLayer3",
+      "vector": 9044904,
+      "report_site": 0
+    },
+    {
+      "name": "MapLayer4",
+      "vector": 9044928,
+      "report_site": 0
+    },
+    {
+      "name": "Bullet Type's",
+      "vector": 11025536,
+      "report_site": 6620260
+    }
+  ],
+  "types": [
+    {
+      "vtable": 8266404,
+      "rtti": 2,
+      "size": 1760
+    },
+    {
+      "vtable": 8267880,
+      "rtti": 3,
+      "size": 3696
+    },
+    {
+      "vtable": 8268200,
+      "rtti": 71,
+      "size": 96
+    },
+    {
+      "vtable": 8268368,
+      "rtti": 59,
+      "size": 272
+    },
+    {
+      "vtable": 8270500,
+      "rtti": 62,
+      "size": 64
+    },
+    {
+      "vtable": 8270676,
+      "rtti": 4,
+      "size": 456
+    },
+    {
+      "vtable": 8271368,
+      "rtti": 5,
+      "size": 904
+    },
+    {
+      "vtable": 8272592,
+      "rtti": 19,
+      "size": 232
+    },
+    {
+      "vtable": 8273168,
+      "rtti": 68,
+      "size": 92
+    },
+    {
+      "vtable": 8273392,
+      "rtti": 60,
+      "size": 56
+    },
+    {
+      "vtable": 8273596,
+      "rtti": 6,
+      "size": 1824
+    },
+    {
+      "vtable": 8275312,
+      "rtti": 7,
+      "size": 6144
+    },
+    {
+      "vtable": 8275684,
+      "rtti": 8,
+      "size": 352
+    },
+    {
+      "vtable": 8276296,
+      "rtti": 9,
+      "size": 784
+    },
+    {
+      "vtable": 8276520,
+      "rtti": 10,
+      "size": 928
+    },
+    {
+      "vtable": 8276800,
+      "rtti": 66,
+      "size": 80
+    },
+    {
+      "vtable": 8277740,
+      "rtti": 11,
+      "size": 336
+    },
+    {
+      "vtable": 8282040,
+      "rtti": 73,
+      "size": 64
+    },
+    {
+      "vtable": 8292264,
+      "rtti": 55,
+      "size": 52
+    },
+    {
+      "vtable": 8292560,
+      "rtti": 12,
+      "size": 116
+    },
+    {
+      "vtable": 8293176,
+      "rtti": 61,
+      "size": 120
+    },
+    {
+      "vtable": 8300704,
+      "rtti": 13,
+      "size": 90464
+    },
+    {
+      "vtable": 8301400,
+      "rtti": 14,
+      "size": 512
+    },
+    {
+      "vtable": 8302680,
+      "rtti": 15,
+      "size": 1776
+    },
+    {
+      "vtable": 8304144,
+      "rtti": 16,
+      "size": 3824
+    },
+    {
+      "vtable": 8307288,
+      "rtti": 17,
+      "size": 176
+    },
+    {
+      "vtable": 8309832,
+      "rtti": 18,
+      "size": 780
+    },
+    {
+      "vtable": 8310824,
+      "rtti": 54,
+      "size": 76
+    },
+    {
+      "vtable": 8319956,
+      "rtti": 20,
+      "size": 176
+    },
+    {
+      "vtable": 8320512,
+      "rtti": 21,
+      "size": 700
+    },
+    {
+      "vtable": 8321168,
+      "rtti": 67,
+      "size": 88
+    },
+    {
+      "vtable": 8321364,
+      "rtti": 22,
+      "size": 312
+    },
+    {
+      "vtable": 8321948,
+      "rtti": 24,
+      "size": 256
+    },
+    {
+      "vtable": 8323240,
+      "rtti": 25,
+      "size": 784
+    },
+    {
+      "vtable": 8323464,
+      "rtti": 23,
+      "size": 792
+    },
+    {
+      "vtable": 8325136,
+      "rtti": 69,
+      "size": 120
+    },
+    {
+      "vtable": 8327032,
+      "rtti": 26,
+      "size": 48
+    },
+    {
+      "vtable": 8327176,
+      "rtti": 27,
+      "size": 564
+    },
+    {
+      "vtable": 8335040,
+      "rtti": 28,
+      "size": 224
+    },
+    {
+      "vtable": 8335816,
+      "rtti": 72,
+      "size": 100
+    },
+    {
+      "vtable": 8336124,
+      "rtti": 29,
+      "size": 176
+    },
+    {
+      "vtable": 8336680,
+      "rtti": 30,
+      "size": 676
+    },
+    {
+      "vtable": 8336976,
+      "rtti": 65,
+      "size": 116
+    },
+    {
+      "vtable": 8339432,
+      "rtti": 57,
+      "size": 128
+    },
+    {
+      "vtable": 8339600,
+      "rtti": 32,
+      "size": 768
+    },
+    {
+      "vtable": 8340296,
+      "rtti": 56,
+      "size": 3608
+    },
+    {
+      "vtable": 8340540,
+      "rtti": 47,
+      "size": 148
+    },
+    {
+      "vtable": 8340704,
+      "rtti": 44,
+      "size": 56
+    },
+    {
+      "vtable": 8340932,
+      "rtti": 45,
+      "size": 164
+    },
+    {
+      "vtable": 8341120,
+      "rtti": 33,
+      "size": 212
+    },
+    {
+      "vtable": 8341296,
+      "rtti": 34,
+      "size": 160
+    },
+    {
+      "vtable": 8341456,
+      "rtti": 35,
+      "size": 248
+    },
+    {
+      "vtable": 8343936,
+      "rtti": 70,
+      "size": 80
+    },
+    {
+      "vtable": 8344108,
+      "rtti": 36,
+      "size": 224
+    },
+    {
+      "vtable": 8344664,
+      "rtti": 37,
+      "size": 700
+    },
+    {
+      "vtable": 8344952,
+      "rtti": 48,
+      "size": 88
+    },
+    {
+      "vtable": 8345384,
+      "rtti": 46,
+      "size": 296
+    },
+    {
+      "vtable": 8345688,
+      "rtti": 38,
+      "size": 72
+    },
+    {
+      "vtable": 8345860,
+      "rtti": 39,
+      "size": 180
+    },
+    {
+      "vtable": 8346032,
+      "rtti": 53,
+      "size": 452
+    },
+    {
+      "vtable": 8346736,
+      "rtti": 1,
+      "size": 2280
+    },
+    {
+      "vtable": 8348184,
+      "rtti": 40,
+      "size": 3728
+    },
+    {
+      "vtable": 8348440,
+      "rtti": 41,
+      "size": 328
+    },
+    {
+      "vtable": 8349000,
+      "rtti": 42,
+      "size": 776
+    },
+    {
+      "vtable": 8349352,
+      "rtti": 63,
+      "size": 264
+    },
+    {
+      "vtable": 8350512,
+      "rtti": 50,
+      "size": 528
+    },
+    {
+      "vtable": 8350708,
+      "rtti": 43,
+      "size": 584
+    },
+    {
+      "vtable": 8351344,
+      "rtti": 51,
+      "size": 64
+    },
+    {
+      "vtable": 8352696,
+      "rtti": 49,
+      "size": 512
+    }
+  ]
+}

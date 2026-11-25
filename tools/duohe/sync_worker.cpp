@@ -1,6 +1,6 @@
 // Candidate kernel only: no game hooks, pointers, RNG calls or global writes.
 #include <algorithm>
-#include <atomic>
+#include "snapshot_pool.h"
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
@@ -55,101 +55,41 @@ static uint32_t contribution(const Snapshot& s, uint32_t frame) {
            + (s.has_secondary ? angle(s.secondary) : 0);
 }
 
-class Pool {
-    std::mutex api_mutex, mutex;
-    std::condition_variable work, done;
-    std::vector<std::thread> threads;
-    std::vector<uint32_t> values;
-    const Snapshot* rows = nullptr;
-    size_t size = 0, epoch = 0;
-    uint32_t frame = 0, active = 0, finished = 0;
-    bool stop = false;
-    std::atomic<uint32_t> used{0};
+// Reuse the contribution buffer under the batch lock. Reduction is ordered.
+static std::vector<uint32_t> values;
+void release_sync_storage() { std::vector<uint32_t>().swap(values); }
 
-    void calculate(uint32_t id, uint32_t lanes) {
-        const size_t first = size * id / lanes, last = size * (id + 1) / lanes;
-        for (size_t i = first; i < last; ++i) values[i] = contribution(rows[i], frame);
-        if (last > first) used.fetch_add(1, std::memory_order_relaxed);
-    }
-    void worker(uint32_t id) {
-        size_t seen = 0;
-        std::unique_lock<std::mutex> lock(mutex);
-        for (;;) {
-            work.wait(lock, [&] { return stop || epoch != seen; });
-            if (stop) return;
-            seen = epoch;
-            const uint32_t lanes = active;
-            if (id >= lanes) continue;
-            lock.unlock();
-            calculate(id, lanes);
-            lock.lock();
-            if (++finished == active - 1) done.notify_one();
-        }
-    }
-public:
-    ~Pool() {
-        { std::lock_guard<std::mutex> lock(mutex); stop = true; }
-        work.notify_all();
-        for (auto& t : threads) t.join();
-    }
-    uint32_t workers_used() const { return used.load(); }
-    int compute(const Snapshot* data, size_t count, uint32_t tick, uint32_t lanes, uint32_t* out) {
-        if (!out || (!data && count) || !lanes || lanes > 32 || count > 10000000) return -1;
-        std::lock_guard<std::mutex> api_lock(api_mutex);
-        used = 0;
-        if (!count) { *out = 0; return 0; }
-        lanes = std::min(lanes, uint32_t(count));
-        {
-            std::lock_guard<std::mutex> lock(mutex);
-            while (threads.size() + 1 < lanes) {
-                const uint32_t id = uint32_t(threads.size() + 1);
-                threads.emplace_back([this, id] { worker(id); });
-            }
-            values.resize(count);
-            rows = data; size = count; frame = tick; active = lanes; finished = 0;
-            ++epoch;
-        }
-        work.notify_all();
-        calculate(0, lanes);
-        if (lanes > 1) {
-            std::unique_lock<std::mutex> lock(mutex);
-            done.wait(lock, [&] { return finished == active - 1; });
-        }
-        uint32_t checksum = 0;
-        for (uint32_t value : values) checksum = ((checksum << 1) | (checksum >> 31)) + value;
-        *out = checksum;
-        return 0;
-    }
-};
+DUOHE_API int sync_initialize() { return 0; }
 
-// No pool destructor is registered with the CRT. Hosts must explicitly stop
-// workers before FreeLibrary, outside DllMain and the loader lock. The pointer
-// remains allocated during process termination; the OS reclaims its resources.
-static std::mutex lifecycle;
-static Pool* pool = nullptr;
-DUOHE_API int sync_initialize() {
+DUOHE_API void sync_shutdown() {
+    std::lock_guard<std::mutex> lock(duohe::batch_mutex);
+    release_sync_storage();
+    duohe::release(duohe::sync);
+}
+DUOHE_API int sync_compute(const Snapshot* rows, size_t count, uint32_t frame,
+                           uint32_t workers, uint32_t* output) {
+    if (!output || (!rows && count) || !workers || workers > 32 || count > 10000000) return -1;
     try {
-        std::lock_guard<std::mutex> lock(lifecycle);
-        if (!pool) pool = new Pool;
+        std::lock_guard<std::mutex> lock(duohe::batch_mutex);
+        uint32_t checksum = 0;
+        auto fold = [&](uint32_t value) { checksum = ((checksum << 1) | (checksum >> 31)) + value; };
+        if (workers == 1 || count <= 1) {
+            for (size_t i = 0; i < count; ++i) fold(contribution(rows[i], frame));
+            duohe::used[duohe::sync] = count ? 1 : 0;
+        } else {
+            values.resize(count);
+            duohe::distribute(duohe::sync, count, workers, [&](size_t first, size_t last) {
+                for (size_t i = first; i < last; ++i) values[i] = contribution(rows[i], frame);
+            });
+            for (uint32_t value : values) fold(value);
+        }
+        *output = checksum;
         return 0;
     } catch (...) { return -2; }
 }
-DUOHE_API void sync_shutdown() {
-    std::lock_guard<std::mutex> lock(lifecycle);
-    delete pool;
-    pool = nullptr;
-}
-DUOHE_API int sync_compute(const Snapshot* rows, size_t count, uint32_t frame, uint32_t workers, uint32_t* output) {
-    try {
-        std::lock_guard<std::mutex> lock(lifecycle);
-        if (!pool) pool = new Pool;
-        return pool->compute(rows, count, frame, workers, output);
-    }
-    catch (...) { return -2; }
-}
 DUOHE_API uint32_t sync_workers_used() {
-    std::lock_guard<std::mutex> lock(lifecycle);
-    return pool ? pool->workers_used() : 0;
+    std::lock_guard<std::mutex> lock(duohe::batch_mutex);
+    return duohe::used[duohe::sync];
 }
 DUOHE_API uint32_t sync_contribution(const Snapshot* row, uint32_t frame) {
     return contribution(*row, frame);

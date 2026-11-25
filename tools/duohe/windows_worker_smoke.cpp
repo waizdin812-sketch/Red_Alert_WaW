@@ -19,11 +19,19 @@ int main() {
             {uint32_t(i * 119), uint32_t(i * 7), 50, 0, 100, 7, 0}, uint32_t(i % 2)};
     }
     for (unsigned cycle = 0; cycle < 5; ++cycle) {
+#ifdef TEST_UNIFIED
+        HMODULE module = LoadLibraryW(L".\\duohe.dll");
+#else
         HMODULE module = LoadLibraryW(L".\\duohe_sync_candidate.dll");
+#endif
         if (!module) { std::printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
         auto compute = reinterpret_cast<Compute>(GetProcAddress(module, "sync_compute"));
         auto initialize = reinterpret_cast<Initialize>(GetProcAddress(module, "sync_initialize"));
+#ifdef TEST_UNIFIED
+        auto shutdown = reinterpret_cast<Shutdown>(GetProcAddress(module, "duohe_shutdown"));
+#else
         auto shutdown = reinterpret_cast<Shutdown>(GetProcAddress(module, "sync_shutdown"));
+#endif
         auto used = reinterpret_cast<Used>(GetProcAddress(module, "sync_workers_used"));
         if (!compute || !initialize || !shutdown || !used || initialize()) return 2;
         uint32_t reference = 0;
@@ -34,6 +42,12 @@ int main() {
         }
         shutdown();
         shutdown();
+#ifdef TEST_UNIFIED
+        // Lazy restart after shutdown must also be reclaimed on the next shutdown.
+        if (used() || compute(rows.data(), rows.size(), 100, 4, &reference)) return 6;
+        shutdown();
+        if (used()) return 7;
+#endif
         if (!FreeLibrary(module)) return 5;
         std::printf("cycle %u: checksum %08x, four worker lanes, shutdown and unload OK\n", cycle, reference);
     }

@@ -32,10 +32,8 @@ def test_runtime_reference_relocation_changes_addresses_only():
             uc.emu_start(base+0x1C380,0x300F000,count=1000)
             assert (uc.reg_read(UC_X86_REG_EAX),uc.reg_read(UC_X86_REG_EDX))==expected
 
-def test_compiled_distance_matches_original_and_preserves_control():
-    path = HERE / 'build/duohe_distance_candidate.dll'
-    assert path.exists(), 'Windows distance candidate has not been built'
-    pe = pefile.PE(str(path))
+def test_compiled_distance_matches_original_and_preserves_control(windows_dll):
+    pe = windows_dll
     exports = {x.name.decode(): x.address for x in pe.DIRECTORY_ENTRY_EXPORT.symbols}
     assert {'distance_one', 'distance_batch', 'distance_shutdown', 'distance_workers_used'} <= exports.keys()
     assert pe.FILE_HEADER.Machine == 0x14C

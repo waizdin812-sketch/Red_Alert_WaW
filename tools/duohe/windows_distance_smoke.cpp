@@ -65,10 +65,18 @@ int main() {
     rows[0]={0,0,0}; rows[1]={3,4,0}; rows[2]={INT32_MIN,INT32_MIN,INT32_MIN};
     std::vector<Distance> output(rows.size());
     for (unsigned cycle=0;cycle<5;++cycle) {
+#ifdef TEST_UNIFIED
+        HMODULE module = LoadLibraryW(L".\\duohe.dll");
+#else
         HMODULE module=LoadLibraryW(L".\\duohe_distance_candidate.dll");
+#endif
         if (!module) return 2;
         auto batch=reinterpret_cast<Batch>(GetProcAddress(module,"distance_batch"));
+#ifdef TEST_UNIFIED
+        auto shutdown = reinterpret_cast<Shutdown>(GetProcAddress(module, "duohe_shutdown"));
+#else
         auto shutdown=reinterpret_cast<Shutdown>(GetProcAddress(module,"distance_shutdown"));
+#endif
         auto used=reinterpret_cast<Used>(GetProcAddress(module,"distance_workers_used"));
         if (!batch || !shutdown || !used) return 3;
         const uint16_t controls[]={0x7F,0x47F,0x87F,0xC7F,0x27F,0x67F,0xA7F,0xE7F,0x37F,0x77F,0xB7F,0xF7F};

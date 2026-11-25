@@ -6,9 +6,9 @@
 #define FUCK_RE_EXPORT extern "C"
 #endif
 
-// These entry points are deliberately observation-only.  A verified game
-// hook can call them after extracting a snapshot; they never return a value
-// used by the game and therefore cannot alter simulation decisions.
+// Legacy ABI exports below remain for existing callers. Schema 2 acquires
+// whole frames through FuckRE_RecordFrame; text snapshot/relation calls are
+// compatibility no-ops. There is no object allow-list in schema 2.
 FUCK_RE_EXPORT void __cdecl FuckRE_RecordSnapshot(const char* type,
                                                   unsigned object_address,
                                                   int object_index,

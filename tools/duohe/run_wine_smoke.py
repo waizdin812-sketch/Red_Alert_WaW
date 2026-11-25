@@ -28,7 +28,7 @@ def main():
     env = dict(os.environ, WINEPREFIX=str(prefix), WINEARCH='win64',
                WINEDEBUG='-all,err+all', WINEDLLOVERRIDES='mscoree,mshtml=', TMPDIR=str(temporary),
                XDG_CACHE_HOME=str(runtime / 'cache'))
-    names = ['duohe_distance_candidate.dll', 'duohe_distance_smoke.exe'] if options.distance else ['duohe_sync_candidate.dll', 'duohe_worker_smoke.exe']
+    names = ['duohe.dll', 'unified_distance_smoke.exe'] if options.distance else ['duohe.dll', 'unified_worker_smoke.exe']
     if options.distance:
         from build_distance import SHA
         assert hashlib.sha256((HERE.parents[1] / 'gamemd.exe').read_bytes()).hexdigest() == SHA
