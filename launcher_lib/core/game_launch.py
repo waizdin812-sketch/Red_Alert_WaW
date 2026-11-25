@@ -62,6 +62,14 @@ def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=
     return process
 
 
+def game_launch_active(root):
+    root = os.path.normcase(os.path.abspath(root))
+    with _lock:
+        if root in _active:
+            return True
+    return is_game_process_running(game_root=root)
+
+
 def protect_start(button_name):
     """Reserve the UI before modal dialogs can dispatch another click."""
     def decorate(method):
@@ -70,79 +78,49 @@ def protect_start(button_name):
             if getattr(self, '_start_request_busy', False):
                 return
             root = getattr(self, 'realpath', None) or os.getcwd()
-            root = os.path.normcase(os.path.abspath(root))
-            with _lock:
-                busy = root in _active
-            if busy or is_game_process_running(game_root=root):
+            sync_menu = getattr(self, '_sync_game_menu', None)
+            busy = sync_menu() if sync_menu is not None else game_launch_active(root)
+            if busy:
                 logging.info('[GameLaunch] ignored duplicate start root=%s', root)
                 return
             self._start_request_busy = True
             button = getattr(self, button_name, None)
             enabled = button.isEnabled() if button is not None else False
             text = button.text() if button is not None else ''
-            if button is not None:
-                button.setEnabled(False)
-                button.setText('正在启动…')
+            self._deferred_start_button = (button_name, button, enabled, text)
+            result = None
             try:
+                if button is not None:
+                    button.setEnabled(False)
+                    button.setText('正在启动…')
+                if sync_menu is not None:
+                    sync_menu()
                 result = method(self, *args, **kwargs)
-                if result is DEFERRED_START:
-                    self._deferred_start_button = (button_name, button, enabled, text)
                 return result
             except Exception as exc:
                 logging.exception('[GameLaunch] start request failed root=%s', root)
                 from PyQt5.QtWidgets import QMessageBox
                 QMessageBox.warning(self, '启动游戏失败', str(exc))
             finally:
-                if not getattr(self, '_deferred_start_button', None):
-                    self._start_request_busy = False
-                if button is not None and not getattr(self, '_deferred_start_button', None):
-                    button.setText(text)
-                    if button_name == 'start_btn':
-                        # Keep single-player visibly disabled through process
-                        # creation and gameplay; restore after failure or exit.
-                        from PyQt5.QtCore import QTimer
-                        def restore():
-                            with _lock:
-                                active = root in _active
-                            if active or is_game_process_running(game_root=root):
-                                button.setText('游戏启动中 / 运行中')
-                                QTimer.singleShot(500, restore)
-                            else:
-                                button.setText(text)
-                                button.setEnabled(enabled)
-                        restore()
-                    else:
-                        self._update_start_button_state()
+                if result is not DEFERRED_START:
+                    finish_deferred_start(self, button_name)
         return wrapped
     return decorate
 
 
 def finish_deferred_start(owner, button_name):
-    """Release a start request after its background preparation completes."""
+    """Release a start request after its synchronous or deferred preparation."""
     state = getattr(owner, '_deferred_start_button', None)
-    owner._deferred_start_button = None
-    owner._start_request_busy = False
     if not state or state[0] != button_name:
         return
+    owner._deferred_start_button = None
+    owner._start_request_busy = False
     _, button, enabled, text = state
-    if button is None:
-        return
-    if button_name == 'start_btn':
-        from PyQt5.QtCore import QTimer
-
-        root = os.path.normcase(os.path.abspath(
-            getattr(owner, 'realpath', None) or os.getcwd()))
-
-        def restore():
-            with _lock:
-                active = root in _active
-            if active or is_game_process_running(game_root=root):
-                button.setText('游戏启动中 / 运行中')
-                QTimer.singleShot(500, restore)
-            else:
-                button.setText(text)
-                button.setEnabled(enabled)
-
-        restore()
-    elif hasattr(owner, '_update_start_button_state'):
-        owner._update_start_button_state()
+    if button is not None:
+        button.setText(text)
+        if button_name == 'start_btn':
+            button.setEnabled(enabled)
+        elif hasattr(owner, '_update_start_button_state'):
+            owner._update_start_button_state()
+    if hasattr(owner, '_sync_game_menu'):
+        owner._sync_game_menu()

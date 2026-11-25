@@ -447,3 +447,4 @@ total_cells = (map_width * 2) * (map_height + map_width)
 | 2026-08-11 | #21 | ✅ 已修复 | `_on_ai_count_changed` 死代码删除：该方法定义后从未被连接或调用（实际 AI 行控制由 `_set_ai_count` 完成），已移除 |
 | 2026-08-11 | #23 | ✅ 已修复 | 窗口复用未重置 UI：新增 `_has_been_shown` 标志位 + `show()` 重写，重新打开时自动调用 `_reset_ui_to_defaults()` 将筛选器、玩家配置、滑动条、复选框、AI 行全部恢复为初始默认值；首次 show（含预加载）不触发重置 |
 | 2026-08-11 | - | ✅ 已修复 | **RA2MD.INI 解耦**：spawn 直启游戏后不再经过游戏菜单，玩家无法自行修改名字。`get_player_id()` 改为从 `user_config.display_name` 获取，未注册默认 `'World at War'`；删除 `_sync_display_name_to_handle()`（57行）、threads 中暱称一致性检查（20行）、`resolve_player_name_from_ini()`（42行），4 个文件共移除 ~120 行死代码 |
+| 2026-11-25 | 单人对局期间锁定菜单 | 已修改源码 | 遭遇战、载入存档和每日挑战从启动准备起锁定整页。切回启动器或重进页面仍保持锁定，游戏进程退出或启动失败后恢复。保留参战 AI、队伍和原先禁用的空槽位。离屏 Qt 测试模拟进程状态，单人及共享启动相关 51 项通过，未启动游戏。另查多人路径测试，其客户端准备测试桩缺少 `_wait_for_page_patch`，该用例失败。 |

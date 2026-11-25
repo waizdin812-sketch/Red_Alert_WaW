@@ -1,7 +1,7 @@
 ﻿# cnc-ddraw 5.3.0.0 windowed mouse-focus patch
 
-This patch targets the `ddraw.dll` shipped with this repository (file version
-5.3.0.0), based on the upstream `v5.3.0.0` tag at commit
+The current game-root renderer is documented in [cnc-ddraw-ra2](../cnc-ddraw-ra2/README.md).
+This historical patch targets file version 5.3.0.0, based on the upstream `v5.3.0.0` tag at commit
 `eeffc910d12db06e7ddf6dbaf9f566ab94610743`.
 
 When Yuri's Revenge switches its DirectDraw display mode into a window, the

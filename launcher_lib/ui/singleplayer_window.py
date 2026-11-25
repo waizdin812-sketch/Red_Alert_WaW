@@ -9,7 +9,7 @@
 from launcher_lib.utils.bundled_assets import artwork_path
 import os
 from launcher_lib.core.game_launch import (
-    DEFERRED_START, finish_deferred_start, protect_start, launch_syringe,
+    DEFERRED_START, finish_deferred_start, game_launch_active, protect_start, launch_syringe,
 )
 from launcher_lib.core.patch.patch_worker import PagePatchPreparation
 import time
@@ -873,6 +873,11 @@ class SinglePlayerWindow(QWidget):
         self._content_loading = deferred
         self._content_ready = False
         self.realpath = getattr(parent, 'realpath', os.getcwd())
+        self._game_menu_timer = QTimer(self)
+        self._game_menu_timer.setInterval(500)
+        self._game_menu_timer.timeout.connect(self._sync_game_menu)
+        self._patch_on_game_exit = False
+        QApplication.instance().applicationStateChanged.connect(self._on_app_state_changed)
         self._preloading = preloading
         self._user_config = getattr(parent, 'user_config', None)
         self._has_been_shown = False  # 用于区分首次 show 和重新打开，重新打开时需重置 UI
@@ -1152,7 +1157,7 @@ class SinglePlayerWindow(QWidget):
 
     def show(self):
         """重写 show()：若是重新打开窗口（非首次），先重置 UI 到默认状态，避免上次配置残留。"""
-        if self._has_been_shown and self._content_ready:
+        if self._has_been_shown and self._content_ready and not self._sync_game_menu():
             self._reset_ui_to_defaults()
             self._restore_saved_spawn_config()
         super().show()
@@ -1471,10 +1476,38 @@ class SinglePlayerWindow(QWidget):
         else:
             preparation.when_ready(callback)
 
+    def _on_app_state_changed(self, state):
+        if state == Qt.ApplicationActive and self.isVisible():
+            self._sync_game_menu()
+
+    def _sync_game_menu(self):
+        preparing = getattr(self, '_start_request_busy', False)
+        running = not preparing and game_launch_active(self.realpath)
+        # Disable the page, so map filters, AI slots and lazily-created
+        # subpages retain their own enabled/disabled rules when it unlocks.
+        self.setDisabled(preparing or running)
+        if running:
+            if hasattr(self, 'start_btn'):
+                self.start_btn.setText('游戏启动中 / 运行中')
+            if not self._game_menu_timer.isActive():
+                self._game_menu_timer.start()
+        elif self._game_menu_timer.isActive():
+            self._game_menu_timer.stop()
+            if hasattr(self, 'start_btn') and not preparing:
+                self.start_btn.setText('开始游戏')
+        if self._patch_on_game_exit and not (running or preparing) and self.isVisible():
+            self._patch_on_game_exit = False
+            self._prepare_page_patch()
+        return preparing or running
+
     def showEvent(self, event):
         self._debug_log(f'showEvent 进入，size={self.size().width()}x{self.size().height()}，geometry={self.geometry().getRect()}')
         super().showEvent(event)
-        self._prepare_page_patch()
+        self._patch_on_game_exit = False
+        if self._sync_game_menu():
+            self._patch_on_game_exit = True
+        else:
+            self._prepare_page_patch()
         start_map_cache(self.realpath, self.map_list, self._get_maprender_url())
         if hasattr(self, '_build_timer') and not self._content_ready:
             QTimer.singleShot(50, self._start_content_build)
@@ -2507,7 +2540,7 @@ class SinglePlayerWindow(QWidget):
             from launcher_lib.ui.singleplayer_save_load import SaveLoadPage
             page = self._save_load_page = SaveLoadPage()
             page.back_requested.connect(self._on_save_load_back)
-            page.game_start_requested.connect(self.game_start_requested.emit)
+            page.load_requested.connect(self._on_load_save)
             self._root_stack.removeWidget(self._save_load_placeholder)
             self._save_load_placeholder.deleteLater()
             self._root_stack.insertWidget(2, page)
@@ -2569,7 +2602,7 @@ class SinglePlayerWindow(QWidget):
             required += 1
         required += sum(
             1 for row in self.ai_rows
-            if row['slot'].isEnabled() and row['slot'].currentIndex() > 0
+            if row['slot'].isEnabledTo(self) and row['slot'].currentIndex() > 0
         )
         return max(1, required)
 
@@ -2689,7 +2722,7 @@ class SinglePlayerWindow(QWidget):
             try:
                 text = w['slot'].currentText()
                 disabled = (text == '无')
-                if not disabled and not w['team'].isEnabled():
+                if not disabled and not w['team'].isEnabledTo(self):
                     w['team'].setCurrentText('D')
                 for key in ('country', 'color', 'team', 'position'):
                     try:
@@ -2976,7 +3009,7 @@ class SinglePlayerWindow(QWidget):
         # 统计各位置被选中的次数
         counts = {}
         try:
-            if hasattr(self, 'player_position_combo') and self.player_position_combo.isEnabled():
+            if hasattr(self, 'player_position_combo') and self.player_position_combo.isEnabledTo(self):
                 t = self.player_position_combo.currentText()
                 if t and t != '随机':
                     counts[t] = counts.get(t, 0) + 1
@@ -2985,7 +3018,7 @@ class SinglePlayerWindow(QWidget):
         for row in self.ai_rows:
             try:
                 pos = row.get('position')
-                if pos is None or not pos.isEnabled():
+                if pos is None or not pos.isEnabledTo(self):
                     continue
                 t = pos.currentText()
                 if t and t != '随机':
@@ -3012,7 +3045,7 @@ class SinglePlayerWindow(QWidget):
                 if combo is None:
                     continue
                 cur = combo.currentText()
-                excluded = _reserved_for(cur) if combo.isEnabled() else set()
+                excluded = _reserved_for(cur) if combo.isEnabledTo(self) else set()
                 self._populate_position_combo(combo, cur, excluded, maxp)
             except Exception:
                 pass
@@ -3590,7 +3623,7 @@ class SinglePlayerWindow(QWidget):
             # 统计各颜色被选中的次数（仅启用行）
             counts = {}
             try:
-                if hasattr(self, 'player_color_combo') and self.player_color_combo.isEnabled():
+                if hasattr(self, 'player_color_combo') and self.player_color_combo.isEnabledTo(self):
                     t = self.player_color_combo.currentData(Qt.UserRole)
                     if t is None:
                         t = self.player_color_combo.currentText()
@@ -3601,7 +3634,7 @@ class SinglePlayerWindow(QWidget):
             for row in self.ai_rows:
                 try:
                     c = row.get('color')
-                    if c is None or not c.isEnabled():
+                    if c is None or not c.isEnabledTo(self):
                         continue
                     t = c.currentData(Qt.UserRole)
                     if t is None:
@@ -3638,7 +3671,7 @@ class SinglePlayerWindow(QWidget):
                     cur = combo.currentData(Qt.UserRole)
                     if cur is None:
                         cur = combo.currentText()
-                    excluded = _reserved_for(cur) if combo.isEnabled() else set()
+                    excluded = _reserved_for(cur) if combo.isEnabledTo(self) else set()
                     self._populate_color_combo(combo, cur, excluded)
                 except Exception:
                     pass
@@ -4120,10 +4153,7 @@ class SinglePlayerWindow(QWidget):
             finish_deferred_start(self, 'start_btn')
             return
         try:
-            self.game_start_requested.emit(config or {})
-            game_root = getattr(self, 'realpath', None) or os.getcwd()
-            self._syringe_process = launch_syringe(
-                game_root, 'Syringe.exe "gamemd.exe" -SPAWN')
+            self._launch_singleplayer_game(config or {})
         except Exception as exc:
             logging.exception('[SinglePlayerWindow] game launch failed after patching')
             from PyQt5.QtWidgets import QMessageBox
@@ -4131,6 +4161,13 @@ class SinglePlayerWindow(QWidget):
         finally:
             finish_deferred_start(self, 'start_btn')
 
+    @protect_start('start_btn')
+    def _on_load_save(self):
+        config = self._save_load_page.prepare_selected_save(self.realpath)
+        if config is not None:
+            self._launch_singleplayer_game(config)
+
+    @protect_start('start_btn')
     def start_today_challenge(self, config):
         """Generate and launch a home-page challenge without showing this UI."""
         if not self._content_ready:
@@ -4139,12 +4176,15 @@ class SinglePlayerWindow(QWidget):
             return False
         if not self._ensure_gamemd_jump_patched():
             return False
+        self._launch_singleplayer_game(config)
+        return True
+
+    def _launch_singleplayer_game(self, config):
         self.game_start_requested.emit(config)
         self._syringe_process = launch_syringe(
             getattr(self, 'realpath', None) or os.getcwd(),
             'Syringe.exe "gamemd.exe" -SPAWN',
         )
-        return True
 
     def _ensure_gamemd_jump_patched(self):
         """检查 gamemd.exe 是否已打跳过菜单补丁，未打则引导用户打补丁。
@@ -4293,7 +4333,7 @@ class SinglePlayerWindow(QWidget):
 
         for row in self.ai_rows:
             # include only enabled (active) AI rows; inactive rows are disabled and cleared
-            if not row['country'].isEnabled():
+            if not row['country'].isEnabledTo(self):
                 continue
             ai_configs.append(_ai_config(
                 row['slot'], row['country'], row['color'], row['team'], row['position']

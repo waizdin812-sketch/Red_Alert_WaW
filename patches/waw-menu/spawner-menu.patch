@@ -1,0 +1,386 @@
+diff --git a/Spawner.vcxproj b/Spawner.vcxproj
+index 5a10917..406ef2d 100644
+--- a/Spawner.vcxproj
++++ b/Spawner.vcxproj
+@@ -1,106 +1,107 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+-  <PropertyGroup Label="Globals">
+-    <ProjectName>CnCNet-Spawner</ProjectName>
+-    <RootNamespace>YRpp-Spawner</RootNamespace>
+-    <ProjectGuid>{264BD0D2-4BF7-4CFF-B33E-95A018BEA951}</ProjectGuid>
+-    <VCProjectVersion>15.0</VCProjectVersion>
+-    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+-    <ShowAllFiles>true</ShowAllFiles>
+-    <ThisDir>$(MSBuildThisFileDirectory)</ThisDir>
+-    <YRppDir>$(ThisDir)YRpp</YRppDir>
+-    <PrivateDir>$(ThisDir)Private</PrivateDir>
+-  </PropertyGroup>
+-  <!-- Import props -->
+-  <Import Project="$(ThisDir)\Spawner.props" />
+-  <Import Project="$(YRppDir)\YRpp.props" />
+-  <!-- Compiled files -->
+-  <ItemGroup>
+-    <!-- Root -->
+-    <ResourceCompile Include="$(ThisDir)\src\version.rc" />
+-    <ClCompile Include="$(ThisDir)\src\Main.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Main.Config.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Main.Ext.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Main.Hook.cpp" />
+-    <!-- Ext -->
+-    <ClCompile Include="$(ThisDir)\src\Ext\Event\Body.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Ext\INIClass\Body.cpp" />
+-    <!-- CnCNetYR -->
+-    <ClCompile Include="$(ThisDir)\src\CnCNetYR\AppIcon.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\CnCNetYR\Misc.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\CnCNetYR\OpenTopCloak.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\CnCNetYR\Ra2Mode.cpp" />
+-    <!-- Misc -->
+-    <ClCompile Include="$(ThisDir)\src\Misc\Bugfixes.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\Bugfixes.ClampTacticalPos.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\Bugfixes.CommonCrashes.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\Bugfixes.Desyncs.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\Bugfixes.ExceptionCatch.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\Bugfixes.IsoMapPack5Limit.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\Bugfixes.LocalInterfaces.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\CopyProtection.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\DisableEdgeScrolling.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\GameSpeed.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\InGameChat.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\MPDebug.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\NoCD.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\Observers.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\Observers.Visibility.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\QuickExit.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\SavedGamesInSubdir.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\SilentCheer.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\SkipCreateAppMutex.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\SkipScoreScreen.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\VideoMode.cpp" />
+-    <!-- Misc/Blowfish -->
+-    <ClCompile Include="$(ThisDir)\src\Misc\Blowfish\blowfish.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Misc\Blowfish\Hooks.Blowfish.cpp" />
+-    <!-- Spawner -->
+-    <ClCompile Include="$(ThisDir)\src\Spawner\CustomMixes.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Spawner\NetHack.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Spawner\ProtocolZero.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Spawner\ProtocolZero.Hook.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Spawner\ProtocolZero.LatencyLevel.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Spawner\QuickMatch.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Spawner\RandomMap.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.Config.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.Hook.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Spawner\Statistics.cpp" />
+-    <!-- UI -->
+-    <ClCompile Include="$(ThisDir)\src\UI\Hooks.SaveButton.cpp" />
+-    <!-- Utilities -->
+-    <ClCompile Include="$(ThisDir)\src\Utilities\Debug.cpp" />
+-    <ClCompile Include="$(ThisDir)\src\Utilities\Patch.cpp" />
+-  </ItemGroup>
+-  <!-- Header files -->
+-  <ItemGroup>
+-    <!-- Root -->
+-    <ClInclude Include="$(ThisDir)\src\version.h" />
+-    <ClInclude Include="$(ThisDir)\src\Main.h" />
+-    <ClInclude Include="$(ThisDir)\src\Main.Config.h" />
+-    <!-- Ext -->
+-    <ClInclude Include="$(ThisDir)\src\Ext\Event\Body.h" />
+-    <ClInclude Include="$(ThisDir)\src\Ext\INIClass\Body.h" />
+-    <!-- CnCNetYR -->
+-    <ClInclude Include="$(ThisDir)\src\CnCNetYR\Ra2Mode.h" />
+-    <!-- Misc -->
+-    <ClInclude Include="$(ThisDir)\src\Misc\Bugfixes.Desyncs.h" />
+-    <!-- Misc/Blowfish -->
+-    <ClInclude Include="$(ThisDir)\src\Misc\Blowfish\blowfish.h" />
+-    <!-- Spawner -->
+-    <ClInclude Include="$(ThisDir)\src\Spawner\NetHack.h" />
+-    <ClInclude Include="$(ThisDir)\src\Spawner\ProtocolZero.h" />
+-    <ClInclude Include="$(ThisDir)\src\Spawner\ProtocolZero.LatencyLevel.h" />
+-    <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.Config.h" />
+-    <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.h" />
+-    <!-- UI -->
+-    <!-- Utilities -->
+-    <ClInclude Include="$(ThisDir)\src\Utilities\Debug.h" />
+-    <ClInclude Include="$(ThisDir)\src\Utilities\DumperTypes.h" />
+-    <ClInclude Include="$(ThisDir)\src\Utilities\Macro.h" />
+-    <ClInclude Include="$(ThisDir)\src\Utilities\Patch.h" />
+-  </ItemGroup>
+-  <Import Project="$(PrivateDir)\SpawnerPrivate.props"
+-          Condition="$(Configuration.Contains('Hardened'))"/>
++<?xml version="1.0" encoding="utf-8"?>
++<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
++  <PropertyGroup Label="Globals">
++    <ProjectName>CnCNet-Spawner</ProjectName>
++    <RootNamespace>YRpp-Spawner</RootNamespace>
++    <ProjectGuid>{264BD0D2-4BF7-4CFF-B33E-95A018BEA951}</ProjectGuid>
++    <VCProjectVersion>15.0</VCProjectVersion>
++    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
++    <ShowAllFiles>true</ShowAllFiles>
++    <ThisDir>$(MSBuildThisFileDirectory)</ThisDir>
++    <YRppDir>$(ThisDir)YRpp</YRppDir>
++    <PrivateDir>$(ThisDir)Private</PrivateDir>
++  </PropertyGroup>
++  <!-- Import props -->
++  <Import Project="$(ThisDir)\Spawner.props" />
++  <Import Project="$(YRppDir)\YRpp.props" />
++  <!-- Compiled files -->
++  <ItemGroup>
++    <!-- Root -->
++    <ResourceCompile Include="$(ThisDir)\src\version.rc" />
++    <ClCompile Include="$(ThisDir)\src\Main.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Main.Config.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Main.Ext.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Main.Hook.cpp" />
++    <!-- Ext -->
++    <ClCompile Include="$(ThisDir)\src\Ext\Event\Body.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Ext\INIClass\Body.cpp" />
++    <!-- CnCNetYR -->
++    <ClCompile Include="$(ThisDir)\src\CnCNetYR\AppIcon.cpp" />
++    <ClCompile Include="$(ThisDir)\src\CnCNetYR\Misc.cpp" />
++    <ClCompile Include="$(ThisDir)\src\CnCNetYR\OpenTopCloak.cpp" />
++    <ClCompile Include="$(ThisDir)\src\CnCNetYR\Ra2Mode.cpp" />
++    <!-- Misc -->
++    <ClCompile Include="$(ThisDir)\src\Misc\Bugfixes.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\Bugfixes.ClampTacticalPos.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\Bugfixes.CommonCrashes.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\Bugfixes.Desyncs.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\Bugfixes.ExceptionCatch.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\Bugfixes.IsoMapPack5Limit.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\Bugfixes.LocalInterfaces.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\CopyProtection.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\DisableEdgeScrolling.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\GameSpeed.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\InGameChat.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\MPDebug.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\NoCD.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\Observers.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\Observers.Visibility.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\QuickExit.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\SavedGamesInSubdir.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\SilentCheer.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\SkipCreateAppMutex.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\SkipScoreScreen.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\VideoMode.cpp" />
++    <!-- Misc/Blowfish -->
++    <ClCompile Include="$(ThisDir)\src\Misc\Blowfish\blowfish.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Misc\Blowfish\Hooks.Blowfish.cpp" />
++    <!-- Spawner -->
++    <ClCompile Include="$(ThisDir)\src\Spawner\CustomMixes.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Spawner\NetHack.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Spawner\ProtocolZero.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Spawner\ProtocolZero.Hook.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Spawner\ProtocolZero.LatencyLevel.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Spawner\QuickMatch.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Spawner\RandomMap.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.Config.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Spawner\Spawner.Hook.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Spawner\Statistics.cpp" />
++    <!-- UI -->
++    <ClCompile Include="$(ThisDir)\src\UI\Hooks.SaveButton.cpp" />
++    <ClCompile Include="$(ThisDir)\src\UI\Hooks.WawMenu.cpp" />
++    <!-- Utilities -->
++    <ClCompile Include="$(ThisDir)\src\Utilities\Debug.cpp" />
++    <ClCompile Include="$(ThisDir)\src\Utilities\Patch.cpp" />
++  </ItemGroup>
++  <!-- Header files -->
++  <ItemGroup>
++    <!-- Root -->
++    <ClInclude Include="$(ThisDir)\src\version.h" />
++    <ClInclude Include="$(ThisDir)\src\Main.h" />
++    <ClInclude Include="$(ThisDir)\src\Main.Config.h" />
++    <!-- Ext -->
++    <ClInclude Include="$(ThisDir)\src\Ext\Event\Body.h" />
++    <ClInclude Include="$(ThisDir)\src\Ext\INIClass\Body.h" />
++    <!-- CnCNetYR -->
++    <ClInclude Include="$(ThisDir)\src\CnCNetYR\Ra2Mode.h" />
++    <!-- Misc -->
++    <ClInclude Include="$(ThisDir)\src\Misc\Bugfixes.Desyncs.h" />
++    <!-- Misc/Blowfish -->
++    <ClInclude Include="$(ThisDir)\src\Misc\Blowfish\blowfish.h" />
++    <!-- Spawner -->
++    <ClInclude Include="$(ThisDir)\src\Spawner\NetHack.h" />
++    <ClInclude Include="$(ThisDir)\src\Spawner\ProtocolZero.h" />
++    <ClInclude Include="$(ThisDir)\src\Spawner\ProtocolZero.LatencyLevel.h" />
++    <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.Config.h" />
++    <ClInclude Include="$(ThisDir)\src\Spawner\Spawner.h" />
++    <!-- UI -->
++    <!-- Utilities -->
++    <ClInclude Include="$(ThisDir)\src\Utilities\Debug.h" />
++    <ClInclude Include="$(ThisDir)\src\Utilities\DumperTypes.h" />
++    <ClInclude Include="$(ThisDir)\src\Utilities\Macro.h" />
++    <ClInclude Include="$(ThisDir)\src\Utilities\Patch.h" />
++  </ItemGroup>
++  <Import Project="$(PrivateDir)\SpawnerPrivate.props"
++          Condition="$(Configuration.Contains('Hardened'))"/>
+ </Project>
+\ No newline at end of file
+diff --git a/src/UI/Hooks.WawMenu.cpp b/src/UI/Hooks.WawMenu.cpp
+new file mode 100644
+index 0000000..52707e2
+--- /dev/null
++++ b/src/UI/Hooks.WawMenu.cpp
+@@ -0,0 +1,162 @@
++#include <Syringe.h>
++#include <cstdlib>
++#include <cstring>
++
++struct GameRectangle { int x, y, width, height; };
++
++DEFINE_HOOK(0x72FCB5, WawCenterPauseBackground, 0x5) {
++    auto* rect = R->EAX<GameRectangle*>();
++    const int freeWidth = R->Stack<int>(0x14) - 168 - rect->width;
++    const int freeHeight = R->Stack<int>(0x10) - 32 - rect->height;
++    rect->x = freeWidth > 0 ? freeWidth / 2 : 0;
++    rect->y = freeHeight > 0 ? freeHeight / 2 : 0;
++    return 0;  // Replay the game's store of this rectangle and continue layout.
++}
++
++constexpr int ContinueId = 1745;
++struct ScoreInput {
++    HWND dialog, root, button;
++    HHOOK filter;
++    bool pressed, acquiredCapture, sent;
++};
++static ScoreInput score{};
++
++static int profileOption(const char* key, const char* fallback) {
++    char global[16], value[16];
++    GetPrivateProfileStringA("ddraw", key, fallback, global, sizeof(global), ".\\ddraw.ini");
++    GetPrivateProfileStringA("gamemd", key, global, value, sizeof(value), ".\\ddraw.ini");
++    if (!_stricmp(value, "true") || !_stricmp(value, "yes"))
++        return 1;
++    return static_cast<int>(strtol(value, nullptr, 0));
++}
++
++static bool stretchedWindow() {
++    HMODULE renderer = GetModuleHandleW(L"ddraw.dll");
++    using Windowed = BOOL (__cdecl*)();
++    auto windowed = renderer ? reinterpret_cast<Windowed>(
++        GetProcAddress(renderer, "DDIsWindowed")) : nullptr;
++    return windowed && windowed() && profileOption("fixchilds", "2") == 5 &&
++        !profileOption("boxing", "false") && !profileOption("maintas", "false");
++}
++
++// MSG.pt / WINDOWINFO use desktop pixels. The score painter gets control
++// bounds in canvas coordinates through the game's own rectangle routine.
++static bool hitContinue(POINT mouse) {
++    if (!IsWindowVisible(score.button) || !IsWindowEnabled(score.button))
++        return false;
++    WINDOWINFO root{};
++    root.cbSize = sizeof(root);
++    RECT canvas{}, button{};
++    using ClientRect = BOOL (WINAPI*)(HWND, LPRECT);
++    const auto gameClientRect = *reinterpret_cast<ClientRect const*>(0x7E14C4);
++    using ControlRect = BOOL (__fastcall*)(HWND, LPRECT);
++    const auto gameControlRect = reinterpret_cast<ControlRect>(0x775690);
++    if (!GetWindowInfo(score.root, &root) || !gameControlRect(score.button, &button) ||
++        !gameClientRect(score.root, &canvas) || !PtInRect(&root.rcClient, mouse) ||
++        canvas.right <= 0 || canvas.bottom <= 0)
++        return false;
++    const RECT& screen = root.rcClient;
++    POINT logical = {
++        MulDiv(mouse.x - screen.left, canvas.right, screen.right - screen.left),
++        MulDiv(mouse.y - screen.top, canvas.bottom, screen.bottom - screen.top)
++    };
++    return PtInRect(&button, logical) != FALSE;
++}
++
++static void cancelPress() {
++    const bool release = score.acquiredCapture && GetCapture() == score.root;
++    const bool pressed = score.pressed;
++    score.pressed = score.acquiredCapture = false;
++    if (pressed && IsWindow(score.button))
++        SendMessageW(score.button, BM_SETSTATE, FALSE, 0);
++    if (release)
++        ReleaseCapture();
++}
++
++static void detachScore() {
++    if (score.filter)
++        UnhookWindowsHookEx(score.filter);
++    cancelPress();
++    score = {};
++}
++
++// Consume only physical left-button messages for this score form. Keyboard
++// activation and ordinary menu controls retain their original message paths.
++static void filterScoreMouse(MSG* msg) {
++    const UINT event = msg->message;
++    const bool down = event == WM_LBUTTONDOWN || event == WM_LBUTTONDBLCLK;
++    if (!down && event != WM_LBUTTONUP && event != WM_MOUSEMOVE)
++        return;
++    if (event == WM_MOUSEMOVE && !score.pressed)
++        return;
++    if (score.pressed && GetCapture() != score.root)
++        cancelPress();
++    GUITHREADINFO foreground{};
++    foreground.cbSize = sizeof(foreground);
++    if (!GetGUIThreadInfo(0, &foreground) ||
++        (foreground.hwndActive != score.root && foreground.hwndActive != score.dialog) ||
++        !IsWindowVisible(score.dialog) ||
++        !(msg->hwnd == score.root || msg->hwnd == score.dialog || IsChild(score.dialog, msg->hwnd))) {
++        if (score.pressed)
++            cancelPress();
++        return;
++    }
++    const bool inside = hitContinue(msg->pt);
++    if (!inside && !score.pressed)
++        return;
++    if (down) {
++        if (!inside)
++            return;
++        cancelPress();
++        HWND previous = GetCapture();
++        if (previous && previous != score.root && previous != score.button)
++            return;
++        SetCapture(score.root);
++        if (GetCapture() != score.root)
++            return;
++        score.acquiredCapture = previous != score.root;
++        score.pressed = true;
++        SendMessageW(score.button, BM_SETSTATE, TRUE, 0);
++    } else if (event == WM_MOUSEMOVE) {
++        SendMessageW(score.button, BM_SETSTATE, inside, 0);
++    } else {
++        const bool activate = score.pressed && inside && !score.sent;
++        cancelPress();
++        if (activate && IsWindow(score.dialog)) {
++            score.sent = true;
++            SendMessageW(score.dialog, WM_COMMAND, MAKEWPARAM(ContinueId, BN_CLICKED),
++                reinterpret_cast<LPARAM>(score.button));
++        }
++    }
++    // Prevent the renderer from synthesizing a second BM_CLICK for this event.
++    msg->message = WM_NULL;
++    msg->wParam = msg->lParam = 0;
++}
++
++static LRESULT CALLBACK scoreMouse(int code, WPARAM remove, LPARAM param) {
++    if (code == HC_ACTION && remove == PM_REMOVE && score.dialog)
++        filterScoreMouse(reinterpret_cast<MSG*>(param));
++    return CallNextHookEx(nullptr, code, remove, param);
++}
++
++DEFINE_HOOK(0x5C9B10, WawScoreDialog, 0xA) {
++    HWND dialog = R->Stack<HWND>(4);
++    const UINT message = R->Stack<UINT>(8);
++    if (message == WM_INITDIALOG && stretchedWindow()) {
++        detachScore();
++        HWND button = GetDlgItem(dialog, ContinueId);
++        HWND root = GetAncestor(dialog, GA_ROOT);
++        if (button && root) {
++            score.dialog = dialog;
++            score.button = button;
++            score.root = root;
++            score.filter = SetWindowsHookExW(WH_GETMESSAGE, scoreMouse, nullptr, GetCurrentThreadId());
++        }
++    } else if (dialog == score.dialog) {
++        if (message == WM_DESTROY || message == WM_NCDESTROY)
++            detachScore();
++        else if (message == WM_CANCELMODE || (message == WM_ACTIVATEAPP && !R->Stack<WPARAM>(12)))
++            cancelPress();
++    }
++    return 0;
++}
