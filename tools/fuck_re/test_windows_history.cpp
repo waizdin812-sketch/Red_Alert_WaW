@@ -6,8 +6,20 @@
 #include <cstdint>
 #include <string>
 static void put(uint32_t address,uint32_t value){std::memcpy(reinterpret_cast<void*>(address),&value,4);}
+static void verify_expanded() {
+    FILE* log=std::fopen("expanded.txt","rb");assert(log);
+    std::string text;char block[4096];size_t n;
+    while((n=std::fread(block,1,sizeof(block),log)))text.append(block,n);
+    std::fclose(log);
+    assert(text.find("OffendingEvent Type=28 Frame=51735 ID=3 CRC=c041863e CommandCount=1405 Delay=15")!=std::string::npos);
+    assert(text.find("OffendingEvent Type=28 Frame=51735 ID=-1 CRC=c041863e CommandCount=1405 Delay=15")!=std::string::npos);
+    assert(text.find("OffendingEvent status=unreadable")!=std::string::npos);
+    assert(text.find("mpdebug slot=7 frame=7 crc=12345678 random=-2")!=std::string::npos);
+    assert(text.find("mpdebug_members slot=7 group=Unit count=1")!=std::string::npos);
+}
 int main(int argc,char** argv) {
     assert(argc==2);
+    if(!std::strcmp(argv[1],"--verify-expanded")) {verify_expanded();return 0;}
     for(uint32_t page=0x800000;page<0xc00000;page+=0x10000)
         assert(VirtualAlloc(reinterpret_cast<void*>(page),0x10000,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));
     HMODULE dll=LoadLibraryA(argv[1]);assert(dll);
@@ -40,16 +52,15 @@ int main(int argc,char** argv) {
     Registers regs={};regs.ecx=static_cast<uint32_t>(reinterpret_cast<uintptr_t>(event));
     Registers saved=regs;put(0xa8ed84,102);assert(normal(&regs)==0);assert(!std::memcmp(&regs,&saved,sizeof(regs)));
     regs.edx=regs.ecx;regs.ecx=7;event[2]=255;saved=regs;
+    // MPDEBUG selects an older slot independently of today's frame. Populate
+    // a unit at the data pointer to check both the slot header and its body.
+    const uint32_t slot=0xac6660+7*0x33c,body=0x810800;
+    put(slot,0x12345678);put(slot+4,0xfffffffeu);put(slot+8,7);
+    put(slot+0x2f4,1);put(slot+0x300,body);
+    put(slot+0x334,body);put(slot+0x338,0x100);
     put(0xa8ed84,103);assert(mp(&regs)==0);assert(!std::memcmp(&regs,&saved,sizeof(regs)));
     regs.ecx=1;saved=regs;
     put(0xa8ed84,104);assert(normal(&regs)==0);assert(!std::memcmp(&regs,&saved,sizeof(regs)));
-    FILE* log=std::fopen("DEBUG.txt","rb");assert(log);
-    std::string text;char block[4096];size_t n;
-    while((n=std::fread(block,1,sizeof(block),log)))text.append(block,n);
-    std::fclose(log);
-    assert(text.find("OffendingEvent Type=28 Frame=51735 ID=3 CRC=c041863e CommandCount=1405 Delay=15")!=std::string::npos);
-    assert(text.find("OffendingEvent Type=28 Frame=51735 ID=-1 CRC=c041863e CommandCount=1405 Delay=15")!=std::string::npos);
-    assert(text.find("OffendingEvent status=unreadable")!=std::string::npos);
     assert(FreeLibrary(dll));
     puts("PASS: load, all types, 100 frames, no per-frame disk I/O, mismatch dump, dedup, both hook event arguments, unchanged registers, unload");
 }

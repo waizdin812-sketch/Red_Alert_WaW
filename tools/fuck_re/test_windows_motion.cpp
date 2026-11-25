@@ -9,8 +9,22 @@ static uint32_t address(void* value){return static_cast<uint32_t>(reinterpret_ca
 // This fixture is linked at 0x400000. Its dedicated section owns the native
 // getter addresses; never overwrite an unrelated Wine mapping.
 __attribute__((section(".fixture"),used)) static unsigned char fixture[0x800000]={1};
+static void verify_expanded() {
+    FILE* f=std::fopen("expanded.txt","rb");assert(f);
+    std::string text;char buffer[16384];size_t n;
+    while((n=std::fread(buffer,1,sizeof(buffer),f)))text.append(buffer,n);
+    std::fclose(f);
+    assert(text.find("TrkNum=40 TrkInd=80 SpdAcc=120")!=std::string::npos);
+    assert(text.find("complete_consecutive=40")!=std::string::npos);
+    assert(text.find("native_crc group=\"Unit CRCs\" index=0 status=unavailable")==std::string::npos);
+    assert(text.find("native_crc group=\"Unit CRCs\" index=0 value=")!=std::string::npos);
+    assert(text.find("uid=306 rtti=40")!=std::string::npos);
+    assert(text.find("uid=345 rtti=40")!=std::string::npos);
+    assert(text.find("READABLE_ERROR")==std::string::npos);
+}
 int main(int argc,char** argv) {
     assert(argc==2);
+    if(!std::strcmp(argv[1],"--verify-expanded")) {verify_expanded();return 0;}
     assert(address(fixture)<=0x4b4c00 && address(fixture)+sizeof(fixture)>0x4b4c30);
     assert(address(fixture)+sizeof(fixture)>=0xc00000);
     const unsigned offsets[]={0x54,0x58,0x48};
@@ -49,17 +63,6 @@ int main(int argc,char** argv) {
     }
     assert(GetFileAttributesA("DEBUG.txt")==INVALID_FILE_ATTRIBUTES);
     dump(41,"motion-test");
-    FILE* f=std::fopen("DEBUG.txt","rb");assert(f);
-    std::string text;char buffer[16384];size_t n;
-    while((n=std::fread(buffer,1,sizeof(buffer),f)))text.append(buffer,n);
-    std::fclose(f);
-    assert(text.find("TrkNum=40 TrkInd=80 SpdAcc=120")!=std::string::npos);
-    assert(text.find("complete_consecutive=40")!=std::string::npos);
-    assert(text.find("native_crc group=\"Unit CRCs\" index=0 status=unavailable")==std::string::npos);
-    assert(text.find("native_crc group=\"Unit CRCs\" index=0 value=")!=std::string::npos);
-    assert(text.find("uid=306 rtti=40")!=std::string::npos);
-    assert(text.find("uid=345 rtti=40")!=std::string::npos);
-    assert(text.find("READABLE_ERROR")==std::string::npos);
     assert(FreeLibrary(dll));
     std::puts("PASS: 40 complete frames, motion capture, no normal disk writes, readable motion export");
 }

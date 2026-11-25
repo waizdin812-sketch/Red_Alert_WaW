@@ -1,9 +1,20 @@
 """Decode Fuck_RE schema-2 DEBUG history without executing game code."""
 import argparse
+from contextlib import contextmanager
 import json
 import re
 import struct
 from pathlib import Path
+
+if __package__:
+    from .expand_history import expanded_path
+else:
+    from expand_history import expanded_path
+
+@contextmanager
+def open_debug(path, mode='rt', **kwargs):
+    with expanded_path(path) as plain, plain.open(mode, **kwargs) as stream:
+        yield stream
 
 def preview_native_rng(state):
     """Return 0x65C780's result without advancing the archived RNG."""
@@ -33,19 +44,25 @@ def native_facing(data,offset,frame):
     return (target&0xffff0000)|((target-correction)&65535)
 
 def unpack_runs(data, prior, size):
-    out=bytearray(); at=0
+    out=bytearray(prior[:size])
+    out.extend(bytes(size-len(out)))
+    at=pos=0
     while at<len(data):
-        if at+4>len(data): raise ValueError('short run')
+        if at+4>len(data):raise ValueError('short run')
         tag=struct.unpack_from('<I',data,at)[0];at+=4
         n=tag&0x7fffffff
-        if not n or n>size-len(out):raise ValueError('invalid run size')
-        start=len(out)
-        if tag&0x80000000: out.extend(bytes(n))
-        else:
+        if not n or n>size-pos:raise ValueError('invalid run size')
+        if not tag&0x80000000:
             if at+n>len(data):raise ValueError('short literal')
-            out.extend(data[at:at+n]);at+=n
-        for i in range(start,min(start+n,len(prior))):out[i]^=prior[i]
-    if len(out)!=size:raise ValueError('incomplete frame')
+            if not prior or pos>=len(prior):
+                out[pos:pos+n]=data[at:at+n]
+            else:
+                original=int.from_bytes(out[pos:pos+n],'little')
+                delta=int.from_bytes(data[at:at+n],'little')
+                out[pos:pos+n]=(original^delta).to_bytes(n,'little')
+            at+=n
+        pos+=n
+    if pos!=size:raise ValueError('incomplete frame')
     return bytes(out)
 
 def parse_frame(raw,layout):
@@ -57,6 +74,7 @@ def parse_frame(raw,layout):
     if u32()!=0x32485246:raise ValueError('bad frame magic')
     frame=u32();crc=u32();n=u32();rng=raw[at:at+n];at+=n
     objects={};memberships={}
+    types={t['vtable']:t for t in layout['types']}
     for _ in range(u32()):
         group=u32();count=u32();members=[]
         for _ in range(count):
@@ -66,14 +84,14 @@ def parse_frame(raw,layout):
             if len(data)!=size:raise ValueError('short object')
             vt=struct.unpack_from('<I',data)[0]
             uid=struct.unpack_from('<I',data,0x10)[0]
-            info=next((x for x in layout['types'] if x['vtable']==vt),{})
+            info=types.get(vt,{})
             obj=dict(address=hex(address),uid=uid,rtti=info.get('rtti'),size=size,raw=data.hex())
             def field(offset,fmt='<I'):
                 return struct.unpack_from(fmt,data,offset)[0] if offset+struct.calcsize(fmt)<=size else None
             if obj['rtti'] in (1,2,6,15,4,8,22,24,36,41):
                 obj.update(position=[field(x,'<i') for x in (0x9c,0xa0,0xa4)],health=field(0x6c,'<i'))
             if obj['rtti'] in (1,2,6,15):
-                obj.update(target=hex(field(0x2b4) or 0),owner=hex(field(0x21c) or 0),mission=field(0xac,'<i'),queued_mission=field(0xb4,'<i'),facing_state=data[0x388:0x3b8].hex())
+                obj.update(type_address=hex(field({1:0x6c4,2:0x6c4,6:0x520,15:0x6c0}[obj['rtti']]) or 0),target=hex(field(0x2b4) or 0),owner=hex(field(0x21c) or 0),mission=field(0xac,'<i'),queued_mission=field(0xb4,'<i'),facing_state=data[0x388:0x3b8].hex())
                 obj['facing_current_raw']=native_facing(data,0x388,frame)
                 obj['turret_current_raw']=native_facing(data,0x3a0,frame)
                 obj['facing256']=(((obj['facing_current_raw']>>7)+1)>>1)&255
@@ -82,7 +100,7 @@ def parse_frame(raw,layout):
                 obj['type_address']=hex(field(0xc8) or 0)
             if obj['rtti']==8:
                 obj.update(type_address=hex(field(0xac) or 0),shooter=hex(field(0xb0) or 0),target=hex(field(0x10c) or 0))
-            if obj['rtti'] in (3,5,7,9,14,16,18,21,23,25,27,30,32,35,37,39,40,42,45,49,50):
+            if obj['rtti'] in (3,5,7,9,10,14,16,18,21,23,25,27,28,30,32,33,35,37,39,40,42,45,46,49,50,59):
                 obj['type_id']=data[0x24:0x3c].split(bytes([0]))[0].decode('ascii',errors='replace')
             objects[hex(address)]=obj
         memberships[layout['groups'][group]['name']]=[hex(a) for a in members]
@@ -155,24 +173,77 @@ def parse_frame(raw,layout):
         network.update(peers=peers,version=fixed(48),short_version=fixed(48),author=fixed(48),build=u32())
         network['build_filetime']=u32()+(u32()<<32)
         network.update(cpu_vendor=fixed(12),cpu_signature=u32(),cpu_features=u32())
+    mp_slot=None
+    if at<len(raw):
+        if u32()!=0x3153504d:raise ValueError('unknown MPDEBUG extension')
+        index,size=u32(),u32()
+        mp_slot={'index':index,'present':bool(size)}
+        if size:
+            if size!=0x33c or size>len(raw)-at:raise ValueError('short MPDEBUG header')
+            header=raw[at:at+size];at+=size
+            crc,random,slot_frame=struct.unpack_from('<IiI',header)
+            mp_slot.update(frame=slot_frame,crc=hex(crc),random_number=random,
+                           header_raw=header.hex(),players=[],groups={})
+            def name(data,offset,limit):
+                return data[offset:offset+limit].split(b'\0',1)[0].decode('latin1')
+            for i in range(8):
+                pos=0xc+i*0x5c
+                player=struct.unpack_from('<i',header,pos+0x38)[0]
+                if player!=-1:
+                    mp_slot['players'].append(dict(id=player,name=name(header,pos,20),
+                        human=bool(header[pos+0x14]),color=name(header,pos+0x15,35),
+                        house_type=name(header,pos+0x3c,32)))
+            groups=['Infantry','Unit','Aircraft','Building',*[f'MapLayer{i}' for i in range(5)],'LogicLayer']
+            for i,group in enumerate(groups):
+                count=u32();stride=0x68 if i<4 else 0x28
+                if count>(len(raw)-at)//stride:raise ValueError('short MPDEBUG group')
+                rows=[]
+                for _ in range(count):
+                    data=raw[at:at+stride];at+=stride
+                    coord,typ=struct.unpack_from('<Ii',data)
+                    row=dict(coord=hex(coord),type_index=typ,type=name(data,8,24),raw=data.hex())
+                    if i<4:
+                        row.update(owner=struct.unpack_from('<b',data,0x20)[0],facing=data[0x64],
+                                   mission=data[0x66],target=name(data,0x28,24),
+                                   target_index=struct.unpack_from('<i',data,0x24)[0])
+                        if i!=3:
+                            row.update(navigation=name(data,0x44,24),navigation_index=struct.unpack_from('<i',data,0x40)[0])
+                        if i==0:row['speed']=struct.unpack_from('<b',data,0x67)[0]
+                        if i==1:
+                            row['turret_facing']=data[0x65]
+                            row['speed_accum'],row['track_number'],row['track_index']=struct.unpack_from('<ihh',data,0x5c)
+                    else:
+                        row['rtti']=struct.unpack_from('<h',data,0x24)[0]
+                        row['owner']=struct.unpack_from('<b',data,0x20)[0]
+                    rows.append(row)
+                mp_slot['groups'][group]=rows
     if at!=len(raw):raise ValueError('trailing frame bytes')
     for obj in objects.values():
         if 'type_address' in obj:obj['type_id']=objects.get(obj['type_address'],{}).get('type_id')
-    return dict(frame=frame,crc=hex(crc),rng_raw=rng.hex(),random_number=preview_native_rng(rng),objects=objects,memberships=memberships,native_globals=native_globals,locomotors=locomotors,external_blocks=external,references=references,player_colors=colors,report_coordinates=coords,network=network)
+    return dict(frame=frame,crc=hex(crc),rng_raw=rng.hex(),random_number=preview_native_rng(rng),objects=objects,memberships=memberships,native_globals=native_globals,locomotors=locomotors,external_blocks=external,references=references,player_colors=colors,report_coordinates=coords,network=network,mpdebug_slot=mp_slot)
 
-def decode_debug(path,layout):
-    dumps=[];current=None;frame=None;packed=bytearray();prior=b''
+def history_records(path,layout):
+    current=None;frame=None;packed=bytearray();prior=b''
     def finish():
         nonlocal prior,frame,packed
         if frame is None:return
         if len(packed)!=frame['packed']:raise ValueError('truncated history frame')
         prior=unpack_runs(packed,b'' if frame['key'] else prior,frame['raw'])
-        parsed=parse_frame(prior,layout);parsed['issues']=frame['issues'];current['frames'].append(parsed)
+        parsed=parse_frame(prior,layout);parsed['issues']=frame['issues']
+        if parsed['frame']!=frame['number']:raise ValueError('frame header mismatch')
+        parsed['native_crc']=frame.get('native_crc',{})
+        parsed['layer_crc']=frame.get('layer_crc',{})
+        for key in ('read_us','capture_us'):
+            if key in frame:parsed[key]=frame[key]
+        kind='trigger_snapshot' if frame.get('trigger') else 'frame'
         frame=None;packed=bytearray()
-    with Path(path).open(encoding='utf-8',errors='replace') as stream:
+        return kind,parsed
+    with open_debug(path,encoding='utf-8',errors='replace') as stream:
         for line in stream:
             if '[Fuck_RE] HISTORY_BEGIN ' in line:
-                current={'header':line.strip(),'frames':[]};prior=b'';frame=None;packed=bytearray()
+                if current is not None:raise ValueError('incomplete history before next dump')
+                current={'behavior':[]};prior=b'';frame=None;packed=bytearray()
+                yield 'begin',line.strip()
             elif current is not None and line.startswith('[Fuck_RE] OffendingEvent '):
                 fields=dict(re.findall(r'(\w+)=([^\s]+)',line))
                 if 'status' in fields:
@@ -181,19 +252,93 @@ def decode_debug(path,layout):
                     current['offending_event']=dict(type=int(fields['Type']),frame=int(fields['Frame']),
                         id=int(fields['ID']),crc=fields['CRC'],command_count=int(fields['CommandCount']),
                         delay=int(fields['Delay']))
+            elif current is not None and line.startswith('[Fuck_RE] event_raw='):
+                value=bytes.fromhex(line.strip().split('=',1)[1])
+                if len(value)!=14:raise ValueError('bad raw offending event size')
+                current['event_raw']=value.hex()
             elif current is not None and line.startswith('[Fuck_RE] FRAME '):
-                finish();frame={k:int(v) for k,v in re.findall(r'(\w+)=(\d+)',line)}
+                if frame is not None:yield finish()
+                frame={k:int(v) for k,v in re.findall(r'(\w+)=(\d+)',line)}
+            elif current is not None and line.startswith('[Fuck_RE] TRIGGER_SNAPSHOT '):
+                if frame is not None:yield finish()
+                frame={k:int(v) for k,v in re.findall(r'(\w+)=(\d+)',line)}
+                frame['trigger']=True
+            elif current is not None and line.startswith('[Fuck_RE] TRIGGER_END '):
+                if frame is not None:yield finish()
+            elif frame is not None and line.startswith('[Fuck_RE] native_crc '):
+                m=re.fullmatch(r'\[Fuck_RE\] native_crc group="([^"]+)" index=(\d+) (?:value=([0-9a-fA-F]+)|status=unavailable) cumulative=1',line.strip())
+                if not m:raise ValueError('bad native checksum row')
+                group,index,value=m.groups()
+                frame.setdefault('native_crc',{}).setdefault(group,[]).append(dict(index=int(index),value=value))
+            elif frame is not None and line.startswith('[Fuck_RE] layer_crc '):
+                fields=dict(re.findall(r'(\w+)=([^\s]+)',line))
+                frame.setdefault('layer_crc',{})[fields['group']]=fields.get('value')
+            elif current is not None and line.startswith('[Fuck_RE] behavior '):
+                current['behavior'].append(line.strip().removeprefix('[Fuck_RE] behavior '))
+            elif current is not None and line.startswith(('[Fuck_RE] verification ','[Fuck_RE] retention ')):
+                kind=line.split()[1]
+                current[kind]=dict(re.findall(r'(\w+)=([^\s]+)',line))
             elif current is not None and line.startswith('[Fuck_RE] DATA '):
                 packed.extend(bytes.fromhex(line.split('DATA ',1)[1].strip()))
             elif current is not None and line.startswith('[Fuck_RE] HISTORY_END '):
-                finish();dumps.append(current);current=None
+                if frame is not None:yield finish()
+                yield 'end',current
+                current=None
     if current is not None:raise ValueError('incomplete history dump')
+
+
+def decode_debug(path,layout):
+    dumps=[]
+    for kind,value in history_records(path,layout):
+        if kind=='begin':current={'header':value,'frames':[]}
+        elif kind=='frame':current['frames'].append(value)
+        elif kind=='trigger_snapshot':current[kind]=value
+        else:
+            current.update(value)
+            dumps.append(current)
     return dumps
+
+
+def write_json(path,layout,output):
+    # Keep one expanded frame in RAM even for multi-gigabyte exports.
+    output.write('[')
+    dumps=0
+    for kind,value in history_records(path,layout):
+        if kind=='begin':
+            if dumps:output.write(',')
+            output.write('{"header":')
+            json.dump(value,output,ensure_ascii=False)
+            output.write(',"frames":[')
+            frames=0
+            frames_closed=False
+        elif kind=='frame':
+            if frames:output.write(',')
+            json.dump(value,output,ensure_ascii=False)
+            frames+=1
+        else:
+            if not frames_closed:
+                output.write(']')
+                frames_closed=True
+            items={kind:value} if kind=='trigger_snapshot' else value
+            for key,item in items.items():
+                output.write(',');json.dump(key,output);output.write(':')
+                json.dump(item,output,ensure_ascii=False)
+            if kind=='end':
+                output.write('}')
+                dumps+=1
+    output.write(']')
+    return dumps
+
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('debug',type=Path);p.add_argument('--output',type=Path,required=True);args=p.parse_args()
     layout=json.loads(Path(__file__).with_name('layout.json').read_text())
-    result=decode_debug(args.debug,layout)
-    with args.output.open('x',encoding='utf-8') as f:json.dump(result,f,ensure_ascii=False)
-    print('Decoded',len(result),'history dumps')
+    with args.output.open('x',encoding='utf-8') as f:
+        try:
+            count=write_json(args.debug,layout,f)
+        except BaseException:
+            f.close()
+            args.output.unlink()
+            raise
+    print('Decoded',count,'history dumps')
 if __name__=='__main__':main()

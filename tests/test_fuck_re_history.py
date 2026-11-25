@@ -112,3 +112,29 @@ def test_reference_identities_preserve_unavailable_fields():
     assert parsed['references']=={'0x1000':dict(valid=3,uid=123,rtti=15),
                                  '0x2000':dict(valid=2,uid=None,rtti=6)}
     with pytest.raises(ValueError):parse_frame(raw[:-1],layout)
+
+
+def test_streamed_gzip_history_keeps_trigger_separate(tmp_path):
+    import gzip
+    import io
+    from tools.fuck_re.decode_history import write_json
+
+    layout=json.loads((HERE/'layout.json').read_text())
+    def record(number, marker):
+        raw=struct.pack('<5I',0x32485246,number,456,0,0)
+        packed=struct.pack('<I',len(raw))+raw
+        return [f'[Fuck_RE] {marker} number={number} key=1 raw={len(raw)} packed={len(packed)} issues=0 capture_us=15',
+                '[Fuck_RE] DATA '+packed.hex()]
+    lines=['[Fuck_RE] HISTORY_BEGIN schema=2 trigger=9',
+           *record(8,'FRAME'),*record(9,'TRIGGER_SNAPSHOT'),
+           '[Fuck_RE] TRIGGER_END missing_cumulative_crc=0','[Fuck_RE] HISTORY_END trigger=9']
+    path=tmp_path/'DEBUG.txt.gz'
+    with gzip.open(path,'wt',encoding='utf-8') as f:
+        f.write('\n'.join(lines))
+    output=io.StringIO()
+    assert write_json(path,layout,output)==1
+    dumps=json.loads(output.getvalue())
+    assert dumps==decode_debug(path,layout)
+    assert [item['frame'] for item in dumps[0]['frames']]==[8]
+    assert dumps[0]['frames'][0]['capture_us']==15
+    assert dumps[0]['trigger_snapshot']['frame']==9

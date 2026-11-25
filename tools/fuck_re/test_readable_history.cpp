@@ -31,6 +31,7 @@ static Bytes sample(unsigned frame) {
 int main() {
     FILE* f=std::tmpfile();assert(f);ReadableHistory report;
     for(unsigned frame=1;frame<=3;++frame)report.write(f,sample(frame),0);
+    report.finish(f);
     std::rewind(f);std::string text;char buffer[2048];size_t n;
     while((n=std::fread(buffer,1,sizeof(buffer),f)))text.append(buffer,n);
     std::fclose(f);
@@ -39,6 +40,7 @@ int main() {
     assert(text.find("type=HIND")!=std::string::npos);
     assert(text.find("mission=Guard")!=std::string::npos);
     assert(text.find("mission=Move")!=std::string::npos);
+    assert(text.find("behavior frame=2-3 type=HIND")!=std::string::npos);
     assert(text.find("pos=102,0,0")!=std::string::npos);
     assert(text.find("relation=locked_by")!=std::string::npos);
     assert(text.find("change=state")!=std::string::npos);

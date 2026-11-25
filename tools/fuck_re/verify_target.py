@@ -7,8 +7,8 @@ from pathlib import Path
 import pefile
 
 
-# Bytes are read from the current repository gamemd.exe (NPSE 2.0 #359,
-# Syringe-reported CRC 08635171). Re-check these when the executable changes.
+# Bytes from the current repository gamemd.exe, NPSE 2.0 #5901.
+# Syringe reports CRC 5E0BB5BF for this image.
 EXPECTED = {
     0x55DDA5: bytes.fromhex("e8 86 66 07 00"),  # call 005D4430
     0x55DDAA: bytes.fromhex("a1 38 b2 a8 00"),  # next instruction boundary

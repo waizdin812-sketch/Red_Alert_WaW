@@ -14,11 +14,14 @@
   <Import Project="$(YRppDir)\YRpp.props" />
   <ItemGroup>
     <ClCompile Include="$(ThisDir)Fuck_RE.cpp" />
+    <ClCompile Include="$(ThisDir)vendor\lz4\lz4.c"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
     <ClCompile Include="$(ThisDir)Fuck_RE_GameHooks.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(ThisDir)Fuck_RE.h" />
     <ClInclude Include="$(ThisDir)HistoryRing.h" />
+    <ClInclude Include="$(ThisDir)PackedBlock.h" />
+    <ClInclude Include="$(ThisDir)ArchiveWriter.h" />
     <ClInclude Include="$(ThisDir)ReadableHistory.h" />
     <ClInclude Include="$(ThisDir)NativeRng.h" />
     <ClInclude Include="$(ThisDir)NativeFacing.h" />
@@ -28,6 +31,20 @@
     <ClInclude Include="$(ThisDir)NativeLocomotor.h" />
     <ClInclude Include="$(ThisDir)SyncEvent.h" />
     <ClInclude Include="$(ThisDir)Layout.generated.h" />
+    <ClInclude Include="$(ThisDir)BehaviorHistory.h" />
+    <ClInclude Include="$(ThisDir)ReportText.h" />
+    <ClInclude Include="$(ThisDir)ReferenceIdentity.h" />
+    <ClInclude Include="$(ThisDir)NativeBaseChecksum.h" />
+    <ClInclude Include="$(ThisDir)NativeRadioChecksum.h" />
+    <ClInclude Include="$(ThisDir)NativeTechnoChecksum.h" />
+    <ClInclude Include="$(ThisDir)NativeConcreteTechno.h" />
+    <ClInclude Include="$(ThisDir)NativeFootLength.h" />
+    <ClInclude Include="$(ThisDir)NativeTypeChecksum.h" />
+    <ClInclude Include="$(ThisDir)NativeReportChecksum.h" />
+    <ClInclude Include="$(ThisDir)NativeCoordinates.h" />
+    <ClInclude Include="$(ThisDir)NativeNetwork.h" />
+    <ClInclude Include="$(ThisDir)NativeMpDebug.h" />
+    <ClInclude Include="$(ThisDir)TypeChecksumFields.generated.h" />
   </ItemGroup>
   <PropertyGroup>
     <OutDir>$(ThisDir)$(Configuration)\</OutDir>
@@ -37,6 +54,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>$(ThisDir);$(SpawnerDir)\src;$(YRppDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>$(FuckRTestDefinitions);_CRT_SECURE_NO_WARNINGS;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>

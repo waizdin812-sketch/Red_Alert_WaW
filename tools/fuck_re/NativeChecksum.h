@@ -10,11 +10,18 @@ class NativeChecksum {
     uint32_t value_=0,index_=0;
     std::array<unsigned char,4> bytes_{};
     static uint32_t crc(const unsigned char* data,uint32_t initial) {
+        static constexpr auto table=[] {
+            std::array<uint32_t,256> entries{};
+            for(unsigned i=0;i<entries.size();++i) {
+                uint32_t entry=i;
+                for(unsigned bit=0;bit<8;++bit)
+                    entry=(entry>>1)^((entry&1)?0xedb88320u:0u);
+                entries[i]=entry;
+            }
+            return entries;
+        }();
         uint32_t v=~initial;
-        for(unsigned i=0;i<4;++i) {
-            v^=data[i];
-            for(unsigned bit=0;bit<8;++bit)v=(v>>1)^((v&1)?0xedb88320u:0);
-        }
+        for(unsigned i=0;i<4;++i)v=table[(v^data[i])&255]^(v>>8);
         return ~v;
     }
     void append(unsigned char value) {

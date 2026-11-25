@@ -3,37 +3,66 @@
 #include <cstdio>
 #include <cstring>
 #include <algorithm>
+#include <memory>
 #include "Fuck_RE.h"
 #include "HistoryRing.h"
-#include "ReadableHistory.h"
+#include "ArchiveWriter.h"
 #include "SyncEvent.h"
 namespace {
 fuckre::HistoryRing history;
 unsigned last_dump=~0u, capture_errors=0, skipped_frames=0;
 char root[MAX_PATH];
 }
-void FuckRE_CommitFrame(unsigned frame,const fuckre::Bytes& bytes,unsigned issues) {
-    history.push(frame,bytes,issues);
-}
 bool FuckRE_HasFrame(unsigned frame) {
     return !history.frames().empty() && history.frames().back().number==frame;
 }
-void FuckRE_CaptureFrame(unsigned frame);
+void FuckRE_CaptureFrame(unsigned frame,unsigned& issues,fuckre::Bytes& out,unsigned slot=~0u);
 FUCK_RE_EXPORT void __cdecl FuckRE_RecordFrame(unsigned frame) {
     if(FuckRE_HasFrame(frame)) return;
-    try {FuckRE_CaptureFrame(frame);} catch(...) {++capture_errors;++skipped_frames;}
+    static const LONGLONG frequency=[] {
+        LARGE_INTEGER value={};QueryPerformanceFrequency(&value);return value.QuadPart;
+    }();
+    LARGE_INTEGER start={},read_end={},end={};
+    QueryPerformanceCounter(&start);
+    try {
+        unsigned issues=0;
+        static fuckre::Bytes scratch;
+        FuckRE_CaptureFrame(frame,issues,scratch);
+        QueryPerformanceCounter(&read_end);
+        if(!history.frames().empty() && frame<history.frames().back().number)last_dump=~0u;
+        scratch=history.push(frame,std::move(scratch),issues);
+        if(frequency && QueryPerformanceCounter(&end))
+            history.set_capture_time(frame,uint32_t((end.QuadPart-start.QuadPart)*1000000/frequency),
+                uint32_t((read_end.QuadPart-start.QuadPart)*1000000/frequency));
+    } catch(...) {++capture_errors;++skipped_frames;}
 }
-static void dump(unsigned frame,const char* reason,bool manual,const fuckre::Bytes* event=nullptr) {
+static void dump(unsigned frame,const char* reason,bool manual,const fuckre::Bytes* event=nullptr,unsigned slot=~0u) {
     if(!manual && last_dump==frame) return;
+    // Take the trigger image before formatting history or performing file I/O.
+    fuckre::Bytes trigger_raw;
+    unsigned trigger_issues=0;
+    try {FuckRE_CaptureFrame(frame,trigger_issues,trigger_raw,slot);}
+    catch(...) {trigger_raw.clear();++capture_errors;}
+    std::unique_ptr<fuckre::Frame> trigger;
+    try {
+        if(!trigger_raw.empty())trigger=std::make_unique<fuckre::Frame>(history.snapshot(frame,trigger_raw,trigger_issues));
+    } catch(...) {++capture_errors;}
     char path[MAX_PATH];
     if(std::snprintf(path,sizeof(path),"%sDEBUG.txt",root)<0) return;
     FILE* f=std::fopen(path,"ab"); if(!f) return;
+    std::unique_ptr<FILE,decltype(&std::fclose)> output(f,&std::fclose);
+    std::setvbuf(f,nullptr,_IOFBF,256*1024);
     const auto& frames=history.frames();
-    std::fprintf(f,"\r\n[Fuck_RE] HISTORY_BEGIN schema=2 trigger=%u reason=%s frames=%zu first=%u last=%u budget=67108864 stored=%zu capture_errors=%u skipped_frames=%u scope=native43_plus_layers_raw phase=before-frame-increment\r\n",
+    std::fprintf(f,"\r\n[Fuck_RE] HISTORY_BEGIN schema=3 trigger=%u reason=%s frames=%zu first=%u last=%u budget=67108864 stored=%zu capture_errors=%u skipped_frames=%u scope=native43_plus_layers_raw phase=before-frame-increment\r\n",
         frame,reason,frames.size(),frames.empty()?0:frames.front().number,frames.empty()?0:frames.back().number,history.storage_bytes(),capture_errors,skipped_frames);
-    std::fprintf(f,"[Fuck_RE] exe_sha256=6106557fab93c9be51e8d160a76d09be0befaa2c929e23ef94f81232b062fdc5 codec=xor-runs-v1 identity=address+UniqueID-local raw_contains_pointers=1 window_target=64 keyframe_interval=16\r\n");
+    std::fprintf(f,"[Fuck_RE] exe_sha256=6106557fab93c9be51e8d160a76d09be0befaa2c929e23ef94f81232b062fdc5 codec=lz4-base-xor-v1 identity=address+UniqueID-local raw_contains_pointers=1 window_target=64 keyframe=shared\r\n");
     if(event && event->size()==14)fuckre::SyncEvent::parse(*event).write(f);
     else std::fprintf(f,"[Fuck_RE] OffendingEvent status=%s\r\n",manual?"not_applicable":event?"unreadable":"not_supplied");
+    if(event && event->size()==14) {
+        std::fprintf(f,"[Fuck_RE] event_raw=");
+        for(auto b:*event)std::fprintf(f,"%02x",unsigned(b));
+        std::fprintf(f,"\r\n");
+    }
     std::fprintf(f,"[Fuck_RE] coverage evicted=%llu rejected=%llu trigger_frame_captured=%u\r\n",
         static_cast<unsigned long long>(history.evicted()),static_cast<unsigned long long>(history.rejected()),FuckRE_HasFrame(frame)?1:0);
     size_t consecutive=0,complete=0;
@@ -45,25 +74,12 @@ static void dump(unsigned frame,const char* reason,bool manual,const fuckre::Byt
     }
     std::fprintf(f,"[Fuck_RE] retention minimum=30 consecutive=%zu complete_consecutive=%zu byte_budget=soft depth_ok=%u capture_complete=%u\r\n",
         consecutive,complete,consecutive>=30?1:0,complete>=30?1:0);
-    fuckre::ReadableHistory readable;
-    fuckre::Bytes decoded;
-    for(const auto& item:frames) {
-        std::fprintf(f,"[Fuck_RE] FRAME number=%u key=%u raw=%zu packed=%zu issues=%u\r\n",item.number,item.keyframe?1:0,item.raw_size,item.packed.size(),item.issues);
-        static const char digits[]="0123456789abcdef"; char hex[8193];
-        for(size_t at=0;at<item.packed.size();at+=4096) {
-            size_t n=std::min(size_t(4096),item.packed.size()-at);
-            for(size_t i=0;i<n;++i) {unsigned b=item.packed[at+i];hex[i*2]=digits[b>>4];hex[i*2+1]=digits[b&15];}
-            hex[n*2]=0;std::fprintf(f,"[Fuck_RE] DATA %s\r\n",hex);
-        }
-        try {
-            decoded=fuckre::decode(item.packed,item.keyframe?fuckre::Bytes{}:decoded,item.raw_size);
-            readable.write(f,decoded,item.issues);
-        } catch(const std::exception& e) {
-            std::fprintf(f,"[Fuck_RE] READABLE_ERROR frame=%u message=%s\r\n",item.number,e.what());
-        }
-    }
+    fuckre::ArchiveWriter archive(f);
+    for(const auto& item:frames)archive.write(item,false);
+    if(trigger)archive.write(*trigger,true);
+    else std::fprintf(f,"[Fuck_RE] TRIGGER_ERROR unavailable\r\n");
     std::fprintf(f,"[Fuck_RE] HISTORY_END trigger=%u\r\n",frame);
-    bool ok=!std::ferror(f); if(std::fclose(f)!=0) ok=false;
+    bool ok=!std::ferror(f); if(std::fclose(output.release())!=0) ok=false;
     if(ok && !manual) last_dump=frame;
 }
 FUCK_RE_EXPORT void __cdecl FuckRE_ReportMismatch(unsigned frame,const char* reason) {
@@ -71,8 +87,8 @@ FUCK_RE_EXPORT void __cdecl FuckRE_ReportMismatch(unsigned frame,const char* rea
     // frame's increment; never label a mid-frame capture as a frame end.
     try {dump(frame,reason?reason:"SYNC",false);} catch(...) {++capture_errors;}
 }
-void FuckRE_ReportMismatchEvent(unsigned frame,const char* reason,const fuckre::Bytes& event) {
-    try {dump(frame,reason,false,&event);} catch(...) {++capture_errors;}
+void FuckRE_ReportMismatchEvent(unsigned frame,const char* reason,const fuckre::Bytes& event,unsigned slot) {
+    try {dump(frame,reason,false,&event,slot);} catch(...) {++capture_errors;}
 }
 FUCK_RE_EXPORT void __cdecl FuckRE_DumpHotkey(unsigned frame) {
     try {dump(frame,"manual-Ctrl+L",true);} catch(...) {++capture_errors;}

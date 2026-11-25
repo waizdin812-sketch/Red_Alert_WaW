@@ -13,7 +13,7 @@ SOURCE = Path(__file__).resolve().parents[1] / 'launcher_lib/ui/multiplayer_wind
 
 
 def method(name, **globals_):
-    tree = ast.parse(SOURCE.read_text(encoding='utf-8'))
+    tree = ast.parse(SOURCE.read_text(encoding='utf-8-sig'))
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'MultiPlayerWindow')
     node = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == name)
     import time

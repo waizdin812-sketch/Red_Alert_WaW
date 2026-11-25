@@ -56,7 +56,7 @@ def test_pages_prepare_on_entry_and_start_handlers_only_wait():
         ('singleplayer_window.py', 'showEvent', ['_on_start_game']),
         ('multiplayer_window.py', '_show_room_page', ['_on_start_game', '_on_game_starting']),
     ):
-        source = Path('launcher_lib/ui', filename).read_text(encoding='utf-8')
+        source = Path('launcher_lib/ui', filename).read_text(encoding='utf-8-sig')
         tree = ast.parse(source)
         methods = {node.name: node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)}
         assert '_prepare_page_patch' in ast.unparse(methods[entry])
