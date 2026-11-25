@@ -1,13 +1,11 @@
-"""One diagnostic log per launcher session, retaining the newest five."""
-from datetime import datetime
+"""Write the current launcher session to a single diagnostic file."""
 import logging
-import os
 from pathlib import Path
 import re
 import threading
 import time
 
-_SESSION_NAME = re.compile(r'^报错文档_\d{8}_\d{6}_\d{6}_\d+(?:_\d+)?\.txt$')
+_LEGACY_SESSION_NAME = re.compile(r'^报错文档_\d{8}_\d{6}_\d{6}_\d+(?:_\d+)?\.txt$')
 
 
 class RoutineDiagnosticFilter(logging.Filter):
@@ -46,45 +44,18 @@ class RoutineDiagnosticFilter(logging.Filter):
         return True
 
 
-def create_session_log(directory='.', keep=5):
-    if keep < 1:
-        raise ValueError('keep must be positive')
+def create_session_log(directory='.'):
     directory = Path(directory).resolve()
     directory.mkdir(parents=True, exist_ok=True)
-    stem = '报错文档_' + datetime.now().strftime('%Y%m%d_%H%M%S_%f') + '_' + str(os.getpid())
-    suffix = 0
-    while True:
-        path = directory / (stem + (f'_{suffix}' if suffix else '') + '.txt')
-        try:
-            stream = path.open('x', encoding='utf-8')
-            break
-        except FileExistsError:
-            suffix += 1
-    # Keep the current file open while pruning: an active Windows session's
-    # log cannot be deleted, so never truncate or reuse its filename.
-    with stream:
-        candidates = []
-        for candidate in directory.iterdir():
-            if _SESSION_NAME.fullmatch(candidate.name) and candidate.is_file():
-                try:
-                    candidates.append((candidate.stat().st_mtime_ns, candidate.name, candidate))
-                except FileNotFoundError:
-                    continue
-        candidates.sort()
-        remaining = len(candidates)
-        for _, _, candidate in candidates:
-            if remaining <= keep:
-                break
-            if candidate == path:
+    path = directory / '报错文档.txt'
+    with path.open('w', encoding='utf-8') as stream:
+        for candidate in directory.glob('报错文档_*.txt'):
+            if not _LEGACY_SESSION_NAME.fullmatch(candidate.name) or not candidate.is_file():
                 continue
             try:
-                candidate.unlink()
-                remaining -= 1
-            except FileNotFoundError:
-                remaining -= 1
+                candidate.unlink(missing_ok=True)
             except OSError as exc:
-                # A concurrent launcher or permissions may prevent deletion.
-                # Preserve its evidence; retry retention at the next launch.
+                # Windows may still have this older session open. Retry on next launch.
                 stream.write(f'日志清理未完成，保留 {candidate.name}: {exc}\n')
     return path
 
@@ -99,5 +70,5 @@ def configure_session_logging(directory='.'):
         if isinstance(handler, logging.FileHandler):
             if not any(isinstance(f, RoutineDiagnosticFilter) for f in handler.filters):
                 handler.addFilter(RoutineDiagnosticFilter())
-    logging.info('[LauncherLog] current session log=%s; keep=5', path)
+    logging.info('[LauncherLog] current session log=%s', path)
     return path
