@@ -55,7 +55,7 @@ static void dump(unsigned frame,const char* reason,bool manual,const fuckre::Byt
     const auto& frames=history.frames();
     std::fprintf(f,"\r\n[Fuck_RE] HISTORY_BEGIN schema=3 trigger=%u reason=%s frames=%zu first=%u last=%u budget=67108864 stored=%zu capture_errors=%u skipped_frames=%u scope=native43_plus_layers_raw phase=before-frame-increment\r\n",
         frame,reason,frames.size(),frames.empty()?0:frames.front().number,frames.empty()?0:frames.back().number,history.storage_bytes(),capture_errors,skipped_frames);
-    std::fprintf(f,"[Fuck_RE] exe_sha256=6106557fab93c9be51e8d160a76d09be0befaa2c929e23ef94f81232b062fdc5 codec=lz4-base-xor-v1 identity=address+UniqueID-local raw_contains_pointers=1 window_target=64 keyframe=shared\r\n");
+    std::fprintf(f,"[Fuck_RE] layout_reference_exe_sha256=6106557fab93c9be51e8d160a76d09be0befaa2c929e23ef94f81232b062fdc5 codec=lz4-base-xor-v1 identity=address+UniqueID-local raw_contains_pointers=1 window_target=64 keyframe=shared\r\n");
     if(event && event->size()==14)fuckre::SyncEvent::parse(*event).write(f);
     else std::fprintf(f,"[Fuck_RE] OffendingEvent status=%s\r\n",manual?"not_applicable":event?"unreadable":"not_supplied");
     if(event && event->size()==14) {

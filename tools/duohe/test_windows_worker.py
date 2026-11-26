@@ -35,7 +35,7 @@ def test_syringe_registration_is_scoped_to_verified_prefix(windows_dll):
     assert not any(sections[0].get_data()[16:])
 
 
-def test_handshake_rejects_other_executables(windows_dll):
+def test_handshake_accepts_other_executables_with_valid_registration(windows_dll):
     pe = windows_dll
     exports = {x.name.decode(): x.address for x in pe.DIRECTORY_ENTRY_EXPORT.symbols}
     uc = Uc(UC_ARCH_X86, UC_MODE_32)
@@ -46,8 +46,8 @@ def test_handshake_rejects_other_executables(windows_dll):
     uc.mem_map(0x2000000, 0x10000)
     for size, hooks, length, timestamp, crc, expected in [
         (32, 1, 6479872, 1004491854, 0x5E0BB5BF, 0),
-        (32, 1, 6479872, 1004491854, 0x5E0BB5BE, 1),
-        (32, 1, 6479871, 1004491854, 0x5E0BB5BF, 1),
+        (32, 1, 6479872, 1004491854, 0x5E0BB5BE, 0),
+        (32, 1, 6479871, 0, 0x5E0BB5BF, 0),
         (32, 2, 6479872, 1004491854, 0x5E0BB5BF, 1),
         (0, 1, 6479872, 1004491854, 0x5E0BB5BF, 0x80070057),
     ]:

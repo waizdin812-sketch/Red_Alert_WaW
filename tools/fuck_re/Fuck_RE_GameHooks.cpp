@@ -364,7 +364,7 @@ void FuckRE_CaptureFrame(unsigned frame,unsigned& issues,fuckre::Bytes& out,unsi
 }
 extern "C" __declspec(dllexport) HRESULT __cdecl SyringeHandshake(Handshake* h) {
     if(!h || h->size<int(sizeof(Handshake))) return E_INVALIDARG;
-    return h->exe_size==6479872 && h->timestamp==1004491854 && h->crc==0x5e0bb5bf && h->hooks==4 ? S_OK:S_FALSE;
+    return h->hooks==4 ? S_OK:S_FALSE;
 }
 extern "C" __declspec(dllexport) DWORD __cdecl FuckRE_MainLoopAfterRender(Registers*) {
     unsigned frame=word(0xa8ed84);

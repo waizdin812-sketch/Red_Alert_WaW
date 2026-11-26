@@ -18,8 +18,7 @@ static Hook registration = {0x64DAC8, 6, "DuoheSyncPrefix", 0};
 extern "C" __declspec(dllexport) HRESULT __cdecl SyringeHandshake(Handshake* info) {
     if (!info || info->size < int(sizeof(Handshake))) return E_INVALIDARG;
     // Syringe calls this in its own process; never start workers here.
-    return info->exe_size == 6479872 && info->timestamp == 1004491854
-        && info->crc == 0x5E0BB5BF && info->hooks == 1 ? S_OK : S_FALSE;
+    return info->hooks == 1 ? S_OK : S_FALSE;
 }
 
 static bool matches(const unsigned char* actual, const unsigned char* expected, size_t size) {
