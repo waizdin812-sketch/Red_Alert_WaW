@@ -28,50 +28,32 @@ def test_local_map_opens_original(tmp_path):
     assert export_map(tmp_path, {'is_local': True, 'local_path': str(path)}, None) == path
 
 
-def test_page_is_lazy_and_hiding_stops_process(tmp_path):
+def test_page_creation_never_loads_native_editor(tmp_path, monkeypatch):
     from launcher_lib.ui.map_editor_page import MapEditorPage
+    from launcher_lib.core import fa2sp
+    from unittest.mock import Mock
     app = QApplication.instance() or QApplication([])
-    page = MapEditorPage(tmp_path)
-    assert page.process is None
-    assert not page._poll.isActive()
-    page.show()
-    app.processEvents()
-    page.hide()
-    app.processEvents()
-    assert page.process is None
-    assert not page._poll.isActive()
-    page.deleteLater()
-
-
-def test_leaving_page_kills_only_owned_process_without_blocking(tmp_path):
-    from launcher_lib.ui.map_editor_page import MapEditorPage
-    app = QApplication.instance() or QApplication([])
+    load = Mock(side_effect=AssertionError('unexpected native load'))
+    monkeypatch.setattr(fa2sp, 'HostedEditor', load)
     page = MapEditorPage(tmp_path)
     page.show()
-    child = QProcess(page)
-    child.start(sys.executable, ['-c', 'import time; time.sleep(60)'])
-    assert child.waitForStarted(5000)
-    page.process = child
-    child.finished.connect(lambda *_: page._finished(child, 0))
-    page._poll.start(10000)
-    ticks = []
-    timer = QTimer()
-    timer.timeout.connect(lambda: ticks.append(True))
-    timer.start(1)
-    started = time.monotonic()
+    app.processEvents()
+    assert page._editor is None
+    load.assert_not_called()
+    page.close()
+
+
+def test_leaving_page_releases_editor_once(tmp_path):
+    from launcher_lib.ui.map_editor_page import MapEditorPage
+    from unittest.mock import Mock
+    app = QApplication.instance() or QApplication([])
+    page = MapEditorPage(tmp_path)
+    page.show()
+    editor = page._editor = Mock()
     page.hide()
-    assert time.monotonic() - started < 0.2
-    assert page.process is None
-    assert not page._poll.isActive()
-    for _ in range(100):
-        QTest.qWait(10)
-        if not page._closing:
-            break
-    assert not page._closing
-    QTest.qWait(20)
-    assert ticks
-    timer.stop()
-    page.deleteLater()
+    page.stop()
+    editor.close.assert_called_once_with()
+    assert page._editor is None
 
 
 def test_right_click_opens_clicked_map_after_filtering(monkeypatch):
@@ -106,3 +88,27 @@ def test_right_click_opens_clicked_map_after_filtering(monkeypatch):
     namespace['_show_map_editor_menu'](room, QPoint(200, 140))
     assert len(menus) == 1
     widget.close()
+
+
+def test_embedded_menu_reloads_commands_and_dispatches_to_editor(tmp_path):
+    from unittest.mock import Mock
+    from launcher_lib.ui.map_editor_page import MapEditorPage
+    app = QApplication.instance() or QApplication([])
+    page = MapEditorPage(tmp_path)
+    editor = page._editor = Mock()
+    editor.menu_items.side_effect = lambda path: (
+        [(0, 'File', True, -1, 0)] if not path else
+        [(0, 'Save', False, 42, 0), (1, 'Disabled', False, 43, 3)]
+    )
+    page._fill_menu(page.menus, ())
+    menu = page.menus.actions()[0].menu()
+    menu.aboutToShow.emit()
+    save, disabled = menu.actions()
+    assert not disabled.isEnabled()
+    save.trigger()
+    editor.command.assert_called_once_with(42)
+    menu.aboutToShow.emit()
+    assert len(menu.actions()) == 2
+    page.stop()
+    assert not page.menus.actions()
+    page.close()

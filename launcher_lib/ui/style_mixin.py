@@ -564,7 +564,7 @@ f"    background-color: {color};\n"
         self.sound_name = self.paths.sound_file(self.ui_state)
         con = QtMultimedia.QMediaContent(QUrl.fromLocalFile(self.sound_name))
         self.sound_player.setMedia(con)
-        self.sound_player.setVolume(50.0)
+        self.sound_player.setVolume(50)
 
         # Theme branches above replace the full game-help tab stylesheet.
         # Restore its runtime scaling after all theme rules have settled.
@@ -695,7 +695,7 @@ f"    background-color: {color};\n"
         self.sound_name = self.paths.sound_file(self.ui_state)
         con = QtMultimedia.QMediaContent(QUrl.fromLocalFile(self.sound_name))
         self.sound_player.setMedia(con)
-        self.sound_player.setVolume(50.0)
+        self.sound_player.setVolume(50)
 
 
         # TODO: 国家介绍界面相关按钮已随 tab_22 移除，暂时注释

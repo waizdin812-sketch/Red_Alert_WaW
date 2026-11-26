@@ -1,10 +1,9 @@
-"""Lazy native child-window host for the WAW build of World-Altering Editor."""
-import json
+"""On-demand FinalAlert 2 editor page."""
 import os
 from pathlib import Path
 
-from PyQt5.QtCore import QProcess, QProcessEnvironment, QThread, QTimer, Qt, pyqtSignal
-from PyQt5.QtWidgets import QLabel, QVBoxLayout, QWidget
+from PyQt5.QtCore import QThread, QTimer, Qt, pyqtSignal
+from PyQt5.QtWidgets import QLabel, QMenuBar, QVBoxLayout, QWidget
 
 
 class _MapExport(QThread):
@@ -46,16 +45,20 @@ class MapEditorPage(QWidget):
     def __init__(self, root, parent=None):
         super().__init__(parent)
         self.root = Path(root).resolve()
-        self.process = None
-        self._closing = []
-        self._buffer = ''
+        self._editor = None
         self._exports = []
         self._generation = 0
-        self._poll = QTimer(self)
-        self._poll.setSingleShot(True)
-        self._poll.timeout.connect(self._startup_timeout)
         layout = QVBoxLayout(self)
+        layout.setSpacing(0)
         layout.setContentsMargins(0, 0, 0, 0)
+        self.menus = QMenuBar(self)
+        self.menus.setFixedHeight(self.menus.fontMetrics().height() + 12)
+        self.menus.setStyleSheet("QMenuBar { background: #252124; color: #f2e6d4; }"
+                                 "QMenuBar::item:selected { background: #663631; }"
+                                 "QMenu { background: #292427; color: #f2e6d4; }"
+                                 "QMenu::item:selected { background: #663631; }")
+        self.menus.hide()
+        layout.addWidget(self.menus)
         self.message = QLabel('正在准备地图编辑器…', self)
         self.message.setStyleSheet('color: white; background: #202020; padding: 12px;')
         self.message.setWordWrap(True)
@@ -101,74 +104,61 @@ class MapEditorPage(QWidget):
         if os.name != 'nt':
             self.message.setText('地图编辑器的原生嵌入功能需要 Windows。')
             return
-        folder = self.root / '.temp' / 'MapEditor'
-        executable = folder / 'WorldAlteringEditor.exe'
+        from launcher_lib.core.fa2sp import HostedEditor
         try:
-            manifest = json.loads((folder / 'waw-embedded.json').read_text(encoding='utf-8'))
-            if manifest.get('protocol') != 1 or not executable.is_file():
-                raise ValueError('编辑器嵌入版本不匹配')
+            self._editor = HostedEditor(int(self.surface.winId()), self.root, map_path)
         except (OSError, ValueError) as exc:
-            self.message.setText(f'地图编辑器组件尚未正确安装：{exc}\n请先运行 tools/map_editor/build.py 构建组件。')
+            self.message.setText(f'无法打开 FA2sp：{exc}')
             return
-        process = QProcess(self)
-        self.process = process
-        environment = QProcessEnvironment.systemEnvironment()
-        environment.insert('WAW_EDITOR_PARENT_HWND', str(int(self.surface.winId())))
-        environment.insert('WAW_EDITOR_PARENT_PID', str(os.getpid()))
-        environment.insert('WAW_EDITOR_GAME_DIR', str(self.root))
-        process.setProcessEnvironment(environment)
-        process.setWorkingDirectory(str(folder))
-        process.setProcessChannelMode(QProcess.MergedChannels)
-        process.readyReadStandardOutput.connect(lambda: self._read_output(process))
-        process.errorOccurred.connect(lambda _: self._failed(process))
-        process.finished.connect(lambda code, status: self._finished(process, code))
-        self._buffer = ''
-        process.start(str(executable), [str(map_path)] if map_path else [])
-        self._poll.start(120000)
+        self._fill_menu(self.menus, ())
+        self.menus.show()
+        self.message.hide()
+        self.layout().invalidate()
+        self.layout().activate()
+        self._resize_editor()
 
-    def _read_output(self, process):
-        text = bytes(process.readAllStandardOutput()).decode('utf-8', errors='replace')
-        if process is not self.process:
+    def _fill_menu(self, parent, path):
+        parent.clear()
+        editor = self._editor
+        if editor is None:
             return
-        self._buffer = (self._buffer + text)[-16384:]
-        if 'WAW_EDITOR_READY' in self._buffer:
-            self._poll.stop()
-            self.message.hide()
+        for index, label, has_children, command, state in editor.menu_items(path):
+            if not has_children and state & 0x800:  # Popup states also encode the item count here.
+                parent.addSeparator()
+                continue
+            if not path:
+                label = {"File": "文件", "Edit": "编辑", "Terrain": "地形", "Map tools": "地图工具",
+                         "Options": "选项", "Help": "帮助"}.get(label.replace("&", ""), label)
+            if has_children:
+                menu = parent.addMenu(label)
+                menu.aboutToShow.connect(
+                    lambda m=menu, p=(*path, index): self._fill_menu(m, p))
+                action = menu.menuAction()
+            else:
+                action = parent.addAction(label)
+                action.triggered.connect(lambda checked=False, cmd=command: editor.command(cmd))
+                if state & 8:  # MF_CHECKED
+                    action.setCheckable(True)
+                    action.setChecked(True)
+            action.setEnabled(not (state & 3))
 
-    def _failed(self, process):
-        if process is self.process:
-            self._poll.stop()
-            self.message.show()
-            self.message.setText(f'地图编辑器启动失败：{process.errorString()}')
+    def _resize_editor(self):
+        if self._editor:
+            self._editor.resize()
 
-    def _finished(self, process, code):
-        if process is self.process:
-            self.process = None
-            self._poll.stop()
-            self.message.show()
-            self.message.setText(f'地图编辑器已退出（{code}）。\n{self._buffer[-2000:]}')
-        if process in self._closing:
-            self._closing.remove(process)
-        process.deleteLater()
-
-    def _startup_timeout(self):
-        self.stop()
-        self.message.show()
-        self.message.setText('地图编辑器启动超时，请检查 .temp/MapEditor/MapEditorLog.log。')
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        QTimer.singleShot(0, self._resize_editor)
 
     def stop(self):
-        """Kill only our owned editor, without waiting on the launcher UI thread."""
-        self._poll.stop()
+        self.menus.hide()
+        self.menus.clear()
         self._generation += 1
         for worker in self._exports:
             worker.requestInterruption()
-        process, self.process = self.process, None
-        if process is not None:
-            if process.state() != QProcess.NotRunning:
-                self._closing.append(process)
-                process.kill()
-            else:
-                process.deleteLater()
+        if self._editor:
+            self._editor.close()
+            self._editor = None
 
     def hideEvent(self, event):
         self.stop()

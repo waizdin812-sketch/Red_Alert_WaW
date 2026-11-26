@@ -37,3 +37,6 @@
 	path = rea
 	url = https://gitee.com/ccworld/rea.git
 	branch = 141
+[submodule "tools/fa2sp/upstream"]
+	path = tools/fa2sp/upstream
+	url = https://github.com/secsome/FA2sp
