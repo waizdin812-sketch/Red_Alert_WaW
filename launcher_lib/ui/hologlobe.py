@@ -17,7 +17,7 @@ from PyQt5.QtGui import (
     QPen,
     QRadialGradient,
 )
-from PyQt5.QtWidgets import QApplication, QWidget
+from PyQt5.QtWidgets import QApplication, QWidget, QFrame, QLabel, QPushButton, QTextEdit, QVBoxLayout
 
 
 # One phosphor colour per territory, indexed by the game's country ID + 1.
@@ -113,7 +113,9 @@ LABEL_SPANS = (
 class Hologlobe(QWidget):
     territorySelected = pyqtSignal(int)
 
-    def __init__(self, country_mapping, parent=None):
+    startRequested = pyqtSignal(str)
+
+    def __init__(self, country_mapping, parent=None, *, introductions=None):
         super().__init__(parent)
         self.names = {
             item["id"] + 1: name
@@ -132,6 +134,7 @@ class Hologlobe(QWidget):
             self.territory_area += np.bincount(row % 32, minlength=32) * area
         self._surface_type = self.make_surface_type()
         self.lon, self.lat, self.zoom = 33.0, 24.0, 1.0
+        self.counts = np.zeros(32, dtype=int)
         self.selected = 0
         self._press = self._last = None
         self._dragging = False
@@ -149,6 +152,98 @@ class Hologlobe(QWidget):
             (rng.random(), rng.random(), rng.randrange(35, 135)) for _ in range(145)
         ]
         self.setAccessibleName("全球全息投影")
+
+        self.introductions = introductions
+        self.archive = QFrame(self)
+        self.archive.setObjectName("factionArchive")
+        self.archive.setStyleSheet("""
+            QFrame#factionArchive {background: #091d2a; border: 1px solid #448391;}
+            QLabel {color: #ffda90; font-weight: bold;}
+            QTextEdit {background: transparent; color: #deeff1; border: 0;}
+            QPushButton {background: #113243; color: #a5edea; padding: 4px;}
+        """)
+        layout = QVBoxLayout(self.archive)
+        self.archive_title = QLabel()
+        self.archive_body = QTextEdit(readOnly=True)
+        start = QPushButton("用该国开始游戏")
+        start.clicked.connect(lambda: self.startRequested.emit(self.names[self.selected]))
+        for widget in (self.archive_title, self.archive_body, start):
+            layout.addWidget(widget)
+        self.archive.hide()
+        self.typing = QTimer(self)
+        self.typing.setInterval(45)
+        self.typing.timeout.connect(self._type_character)
+        self.click_sound = None
+        try:
+            from PyQt5.QtMultimedia import QSoundEffect
+            from PyQt5.QtCore import QUrl
+            self.click_sound = QSoundEffect(self)
+            self.click_sound.setSource(QUrl.fromLocalFile(str(Path(__file__).with_name("typewriter.wav").resolve())))
+            self.click_sound.setVolume(0.32)
+        except ImportError:
+            pass
+
+    def set_battle_counts(self, counts):
+        updated = np.array([counts.get(self.names.get(i), 0) for i in range(32)])
+        if not np.array_equal(updated, self.counts):
+            self.counts = updated
+            self._frame_key = None
+            if self.selected:
+                self._update_archive_title()
+            self.update()
+
+    def _update_archive_title(self):
+        self.archive_title.setText(
+            f"势力档案  /  {self.names[self.selected]}    ·    出战 {self.counts[self.selected]} 场"
+        )
+
+    def _show_archive(self):
+        self.typing.stop()
+        if self.click_sound:
+            self.click_sound.stop()
+        name = self.names.get(self.selected)
+        if not name:
+            self.archive.hide()
+            return
+        try:
+            entries = self.introductions() if self.introductions else {}
+        except OSError:
+            entries = {}
+        self._update_archive_title()
+        self.archive_body.clear()
+        self.archive_text = entries.get(name, (0, ""))[1]
+        self.archive_index = 0
+        self.archive.show()
+        if self.archive_text:
+            self.typing.start()
+        else:
+            self.archive_body.setPlainText("暂无国家介绍")
+
+    def _type_character(self):
+        char = self.archive_text[self.archive_index]
+        self.archive_index += 1
+        cursor = self.archive_body.textCursor()
+        cursor.movePosition(cursor.End)
+        cursor.insertText(char)
+        self.archive_body.setTextCursor(cursor)
+        if char.strip() and self.click_sound:
+            self.click_sound.play()
+        if self.archive_index == len(self.archive_text):
+            self.typing.stop()
+
+    def hideEvent(self, event):
+        if self.typing.isActive():
+            self.typing.stop()
+            self.archive_body.setPlainText(self.archive_text)
+        if self.click_sound:
+            self.click_sound.stop()
+        super().hideEvent(event)
+
+    def resizeEvent(self, event):
+        width = min(410, max(180, int(self.width() * 0.43)), self.width() - 24)
+        height = min(205, max(115, self.height() // 3))
+        self.archive.setGeometry(12, self.height() - height - 12, width, height)
+        super().resizeEvent(event)
 
     def geometry_params(self):
         return (
@@ -223,7 +318,11 @@ class Hologlobe(QWidget):
         lines = np.maximum(0, 1 - grid / max(0.10, 43 / radius))
         # Broad illuminated panels give the fine boundary filaments a dark ground.
         light = 0.35 + 0.55 * z - 0.17 * x + 0.16 * y
-        rgb = COLORS[ids] * light[:, :, None]
+        # Early matches are easy to see; veteran countries approach full glow gradually.
+        progress = np.sqrt(self.counts / (self.counts + 16.0))
+        brightness = 0.49 + 1.15 * progress
+        brightness[0] = 0.76
+        rgb = COLORS[ids] * (light * brightness[ids])[:, :, None]
         selected = (ids == self.selected) & land
         if self.selected:
             rgb[selected] = rgb[selected] * 0.42 + [83, 38, 10]
@@ -246,8 +345,8 @@ class Hologlobe(QWidget):
                 np.asarray(mask.filter(ImageFilter.GaussianBlur(2.4)), dtype=np.float32)
                 / 255
             )
-            rgb += bloom[:, :, None] * [22, 176, 233]
-            rgb[edge] += [42, 164, 194]
+            rgb += bloom[:, :, None] * [18, 130, 175]
+            rgb[edge] += [34, 130, 156]
             if self.selected:
                 outline = np.zeros_like(selected)
                 outline[:, 1:] = (selected[:, 1:] != selected[:, :-1]) & visible[:, :-1]
@@ -523,6 +622,7 @@ class Hologlobe(QWidget):
             if self.selected:
                 self.focus_territory(coords)
                 self.territorySelected.emit(self.selected - 1)
+            self._show_archive()
             self.update()
         self._press = self._last = None
         self._dragging = False

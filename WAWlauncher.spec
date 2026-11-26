@@ -23,6 +23,7 @@ a = Analysis(
         (str(Path(SPECPATH) / 'launcher_lib/native/fa2sp'), 'launcher_lib/native/fa2sp'),
         (str(Path(SPECPATH) / 'launcher_lib/ui/globe_font'), 'launcher_lib/ui/globe_font'),
         (str(Path(SPECPATH) / 'launcher_lib/ui/hologlobe_vectors.json.gz'), 'launcher_lib/ui'),
+        (str(Path(SPECPATH) / 'launcher_lib/ui/typewriter.wav'), 'launcher_lib/ui'),
         (str(Path(SPECPATH) / 'launcher_lib/ui/hologlobe.png'), 'launcher_lib/ui'),
         (str(Path(SPECPATH) / 'src' / 'startup_credits.txt'), 'src'),
         (str(Path(SPECPATH) / 'tools' / 're_flight_probe.js'), 'tools'),

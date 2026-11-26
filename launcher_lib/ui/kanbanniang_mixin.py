@@ -950,6 +950,7 @@ class KanbanniangMixin:
                     record_win = getattr(outer, 'record_system_window', None)
                     if record_win is not None:
                         record_win._cloud_slim_stats_records = progress.get('_slim_records') or []
+                        self._refresh_globe_battles()
                     cloud_last_sign = progress.get('last_sign_date') or ''
                     outer.sign_in_days = cloud_days
                     outer.user_config.set('sign_in_days', cloud_days)

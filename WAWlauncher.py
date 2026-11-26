@@ -2230,9 +2230,36 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             layout = QVBoxLayout(self._hologlobe_page)
             layout.setContentsMargins(0, 0, 0, 0)
             self._main_stack.addWidget(self._hologlobe_page)
-            self._create_embed_page(Hologlobe(self.country_mapping), layout,
+            globe = Hologlobe(self.country_mapping, introductions=self.country_introductions)
+            self._hologlobe = globe
+            globe.startRequested.connect(self.start_singleplayer)
+            self._create_embed_page(globe, layout,
                                     self._hologlobe_page, '全球全息投影')
+        self._refresh_globe_battles()
         self._main_stack.setCurrentWidget(self._hologlobe_page)
+
+    def _refresh_globe_battles(self):
+        globe = getattr(self, '_hologlobe', None)
+        if globe is None:
+            return
+        window = self.record_system_window
+        names = {info['eng'].casefold(): name for name, info in self.country_mapping.items()}
+        counts = {}
+        seen = set()
+        for rows, country_field, time_field in (
+            (getattr(window, '_cloud_slim_stats_records', None), 'c', 't'),
+            (getattr(window, 'all_data', None), 'country', 'start_game_time'),
+        ):
+            for row in rows or ():
+                key = window._country_key(row.get(country_field)).casefold()
+                name = names.get(key)
+                timestamp = row.get(time_field)
+                if not name or (timestamp and timestamp in seen):
+                    continue
+                counts[name] = counts.get(name, 0) + 1
+                if timestamp:
+                    seen.add(timestamp)
+        globe.set_battle_counts(counts)
 
     def _embed_map_editor(self, entry=None):
         """Create the editor only when requested; reuse the standard return bar."""

@@ -29,6 +29,15 @@ SCALE_FACTOR = 1
 class CountryMixin:
     """阵营/国家信息系统相关方法的 Mixin"""
 
+    def country_introductions(self):
+        entries = {}
+        with open(self.paths.country_introduction_list, encoding='utf-8-sig') as source:
+            for index, line in enumerate(source):
+                name, sep, intro = line.rstrip('\r\n').partition(' ')
+                if sep:
+                    entries[canonical_country_name(name, self.country_mapping)] = (index, intro)
+        return entries
+
     def _ensure_today_recommendation_loaded(self, source='user'):
         """按需初始化今日推荐；点击入口和首屏后的预加载共用此方法。"""
         if getattr(self, '_today_recommendation_loaded', False):
@@ -484,25 +493,9 @@ class CountryMixin:
         self.country_name = country_name
         self.country_name2 = country_name2
 
-        with open(self.paths.country_introduction_list, 'r', encoding='utf-8') as f:
-            country_introductions_temp = f.readlines()
-        country_introductions_temp = [
-            ci.strip('\n') for ci in country_introductions_temp]
-        index1 = 0
-        index2 = 0
-        index = 0
-        intro1 = None
-        intro2 = None
-        for ci in country_introductions_temp:
-            name, intro = ci.split(' ', 1)
-            name = canonical_country_name(name, self.country_mapping)
-            if name == country_name:
-                intro1 = intro
-                index1 = index
-            if name == country_name2:
-                intro2 = intro
-                index2 = index
-            index += 1
+        introductions = self.country_introductions()
+        index1, intro1 = introductions.get(country_name, (0, ''))
+        index2, intro2 = introductions.get(country_name2, (0, ''))
         logging.info('获取今日推荐与今日挑战')
         log_info(f'[country_mixin.py] CountryMixin.init_today_country: 今日推荐={country_name}, 今日挑战={country_name2}')
 

@@ -637,8 +637,9 @@ class GameMixin:
             logging.info('[game_mixin.py] 多人大厅连接态已刷新: connected=%s players=%d',
                          mp._lobby_connected, mp._lobby_player_list.count())
 
-    def start_singleplayer(self):
+    def start_singleplayer(self, country=None):
         """Show a navigable page first; prepare skirmish controls afterwards."""
+        self._requested_globe_country = country if isinstance(country, str) else None
         if self.first_run == '1':
             self.update_game()
             return
@@ -653,6 +654,7 @@ class GameMixin:
             self._embedded_singleplayer = False
         if self._singleplayer_window is not None:
             self._embed_singleplayer()
+            self._apply_globe_country()
             return
         if getattr(self, '_pending_singleplayer_open', False):
             self._main_stack.setCurrentIndex(1)
@@ -716,11 +718,20 @@ class GameMixin:
         finally:
             self._pending_singleplayer_open = False
 
+    def _apply_globe_country(self):
+        name = getattr(self, '_requested_globe_country', None)
+        sp = self._singleplayer_window
+        if name and sp is not None and sp._content_ready:
+            sp._on_save_load_back()
+            sp.player_country_combo.setCurrentText(name)
+            self._requested_globe_country = None
+
     def _on_singleplayer_content_ready(self):
         sp = self._singleplayer_window
         if sp is not None:
             sp.update_player_name(self.player_id)
             sp._sync_participant_area_height()
+            self._apply_globe_country()
 
     def _embed_singleplayer(self):
         """将已创建的单人游戏窗口嵌入主窗口的 stacked widget 页面 1"""
