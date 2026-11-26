@@ -1,7 +1,8 @@
 # 尤里的复仇窗口化菜单
 
-打包时，将根目录的 ddraw.dll、ddraw.ini 和 CnCNet-Spawner-NP2.dll 放在 gamemd.exe 旁。菜单修复已接入 Spawner 工程。根目录成品基于原 Hardened DLL 合并了两个菜单回调，保留原有 149 项登记。新版 SHA-256 为 37a17ed3fe3f38bcffbd7fb5004776a6832ddb2b5163e3396536b06880317acf。
+打包时，将根目录的 `ddraw.dll`、`ddraw.ini` 和 `CnCNet-Spawner-NP2.dll` 放在 `gamemd.exe` 旁。2026-11-26 根目录已采用保留暂停背景和结算按钮修复的装载布局修订版，SHA-256 为 `9ec45897a66eaba1b2aceb3747aea40048ac0539d2bfca8b05c32c889e7348d7`。
 
+该版本通过 Wine 的独立 x86 LoadLibrary 与导出检查及离线菜单回归。Wine 同样能装载 Windows 报错的上一版，原生 Windows 验证仍待完成。
 DLL 取自 [cnc-ddraw-ra2 v1.1.0 的发布附件](https://github.com/gitTerebi/cnc-ddraw-ra2/releases/tag/v1.1.0)，SHA-256 为 `6a29d666b6e06d9dfe56d7489a3d88820e514316ff481cf63a9fe7bcbd59ab29`。
 
 窗口化时，启动器把桌面尺寸写入 `ddraw.ini`，游戏内部使用玩家在 `RA2MD.INI` 中选择的分辨率。`ddraw.ini` 的 `[gamemd]` 段设置 `fixchilds=5`，让原生菜单控件按游戏画面的缩放比例接收鼠标点击。此模式需要上述版本的 DLL。
