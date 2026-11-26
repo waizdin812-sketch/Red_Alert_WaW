@@ -117,8 +117,10 @@ class GlobeDetail:
             (1, QColor(55, 219, 255, 44), 2.8),
             (0, QColor(114, 192, 213, 125), 0.65),
             (1, QColor(103, 230, 255), 1.05),
-            (2, QColor(255, 200, 105, 75), 2.8),
-            (2, QColor(255, 222, 150), 1.15),
+            (2, QColor(255, 155, 35, 27), 13.0),
+            (2, QColor(255, 172, 44, 65), 8.0),
+            (2, QColor(255, 192, 60, 170), 4.8),
+            (2, QColor(255, 246, 192), 2.5),
         ):
             pen = QPen(color, width)
             pen.setJoinStyle(Qt.RoundJoin)

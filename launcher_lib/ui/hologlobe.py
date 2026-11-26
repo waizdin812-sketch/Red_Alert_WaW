@@ -6,12 +6,11 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageFilter
-from PyQt5.QtCore import QPointF, QRectF, Qt, pyqtSignal
+from PyQt5.QtCore import QPointF, QRectF, Qt, QTimer, pyqtSignal
 from PyQt5.QtGui import (
     QColor,
     QFont,
     QFontDatabase,
-    QFontMetricsF,
     QImage,
     QPainter,
     QPainterPath,
@@ -136,6 +135,10 @@ class Hologlobe(QWidget):
         self.selected = 0
         self._press = self._last = None
         self._dragging = False
+        self._wheel_idle = QTimer(self)
+        self._wheel_idle.setSingleShot(True)
+        self._wheel_idle.setInterval(150)
+        self._wheel_idle.timeout.connect(self.update)
         self._detail = None
         self._vector_view = False
         self._frame_key = None
@@ -174,9 +177,22 @@ class Hologlobe(QWidget):
             return None
         return self.coordinates(x, y, math.sqrt(max(0, 1 - rr)))
 
+    def close_view(self):
+        cx, cy, radius = self.geometry_params()
+        return math.hypot(cx, cy) < radius * 0.90
+
+    def detail(self):
+        if self._detail is None:
+            from launcher_lib.ui.hologlobe_detail import GlobeDetail
+
+            self._detail = GlobeDetail()
+        return self._detail
+
     def render_sphere(self, rect):
         # Bound the working raster independently of window size / local zoom.
-        scale = min(1.0, 840 / max(rect.width(), rect.height(), 1))
+        preview = self._dragging or self._wheel_idle.isActive()
+        limit = 320 if preview else 840
+        scale = min(1.0, limit / max(rect.width(), rect.height(), 1))
         w, h = max(1, round(rect.width() * scale)), max(1, round(rect.height() * scale))
         cx, cy, radius = self.geometry_params()
         x = ((np.arange(w, dtype="f") + 0.5) * rect.width() / w + rect.left() - cx)[
@@ -190,13 +206,9 @@ class Hologlobe(QWidget):
         lon, lat = self.coordinates(x, y, z)
         # Once the viewport fits inside the front hemisphere, use source polygons
         # for land ownership and paint the projected outlines separately in Qt.
-        self._vector_view = math.hypot(cx, cy) < radius * 0.90
+        self._vector_view = not preview and self.close_view()
         if self._vector_view:
-            if self._detail is None:
-                from launcher_lib.ui.hologlobe_detail import GlobeDetail
-
-                self._detail = GlobeDetail()
-            value = self._detail.project(
+            value = self.detail().project(
                 self.lon, self.lat, cx, cy, radius, rect, w, h, self.selected
             )
         else:
@@ -237,16 +249,21 @@ class Hologlobe(QWidget):
             rgb += bloom[:, :, None] * [22, 176, 233]
             rgb[edge] += [42, 164, 194]
             if self.selected:
-                adjacent = np.asarray(
-                    Image.fromarray(selected.astype(np.uint8)).filter(
-                        ImageFilter.MaxFilter(3)
-                    )
-                )
-                rgb[edge & (adjacent != 0)] = [255, 218, 123]
+                outline = np.zeros_like(selected)
+                outline[:, 1:] = (selected[:, 1:] != selected[:, :-1]) & visible[:, :-1]
+                outline[1:, :] |= (selected[1:, :] != selected[:-1, :]) & visible[:-1, :]
+                rim = Image.fromarray((outline & visible).astype(np.uint8) * 255)
+                core = rim.filter(ImageFilter.MaxFilter(2 * max(1, round(scale)) + 1))
+                glow = np.asarray(core.filter(ImageFilter.GaussianBlur(max(1, 3 * scale))),
+                                  dtype=np.float32) / 255
+                rgb += glow[:, :, None] * [310, 150, 25]
+                rgb[np.asarray(core) != 0] = [255, 200, 74]
+                rgb[outline & visible] = [255, 249, 199]
         rgb += ((1 - z) ** 4)[:, :, None] * [24, 134, 173]
         rgba = np.empty((h, w, 4), dtype=np.uint8)
         rgba[:, :, :3] = np.clip(rgb, 0, 255)
         rgba[:, :, 3] = np.clip((1 - np.sqrt(rr)) * radius * scale + 0.5, 0, 1) * 255
+        self._labels = self.place_territory_names(rect, np.where(rr <= 1, ids, 0))
         return QImage(rgba.data, w, h, w * 4, QImage.Format_RGBA8888).copy()
 
     def make_surface_type(self):
@@ -256,14 +273,14 @@ class Hologlobe(QWidget):
         )
         families = QFontDatabase.applicationFontFamilies(font_id)
         font = QFont(families[0] if families else "Microsoft YaHei")
-        font.setWeight(QFont.Medium)
+        font.setWeight(QFont.Bold)
         font.setPixelSize(64)
         self._label_font = font
-        metrics = QFontMetricsF(font)
         labels = []
         for region, ((lon, lat), span) in enumerate(zip(LABEL_ANCHORS, LABEL_SPANS), 1):
             name = self.names[region]
-            bounds = metrics.tightBoundingRect(name)
+            glyphs = QPainterPath()
+            glyphs.addText(QPointF(), font, name)
             lon, lat = lon * RAD, lat * RAD
             anchor = np.array(
                 [
@@ -272,10 +289,10 @@ class Hologlobe(QWidget):
                     math.sin(lat),
                 ]
             )
-            labels.append((region, anchor, span * RAD, bounds))
+            labels.append((region, anchor, span * RAD, glyphs))
         return labels
 
-    def draw_territory_names(self, painter):
+    def place_territory_names(self, rect, owners):
         cx, cy, radius = self.geometry_params()
         lon, lat = self.lon * RAD, self.lat * RAD
         right = np.array([-math.sin(lon), math.cos(lon), 0])
@@ -287,43 +304,74 @@ class Hologlobe(QWidget):
             ]
         )
         up = np.cross(forward, right)
-        visible = []
-        for region, anchor, span, bounds in self._surface_type:
+        h, w = owners.shape
+        sx, sy = rect.width() / w, rect.height() / h
+        margin = max(12, min(32, self.width() // 32))
+        hud = [QRectF(margin - 4, margin - 8, 196, 55),
+               QRectF(margin - 4, self.height() - margin - 48, 238, 56)]
+        if self.width() > 550:
+            hud.append(QRectF(self.width() - margin - 150, self.height() - margin - 42, 150, 50))
+        for overlay in hud:
+            covered = overlay.intersected(rect)
+            if not covered.isEmpty():
+                left = math.floor((covered.left() - rect.left()) / sx)
+                top = math.floor((covered.top() - rect.top()) / sy)
+                right_edge = math.ceil((covered.right() - rect.left()) / sx)
+                bottom = math.ceil((covered.bottom() - rect.top()) / sy)
+                owners[top:bottom, left:right_edge] = 0
+        labels = []
+        for region, anchor, span, glyphs in self._surface_type:
             depth = anchor @ forward
             if depth <= 0.04:
                 continue
-            x, y = cx + radius * (anchor @ right), cy - radius * (anchor @ up)
-            base_radius = radius / self.zoom
-            scale = self.zoom * max(8 / 64, base_radius * span / bounds.width())
-            box = QRectF(0, 0, bounds.width() * scale, bounds.height() * scale)
-            box.moveCenter(QPointF(x, y))
-            if QRectF(self.rect()).intersects(box):
-                visible.append(
-                    (region == self.selected, depth, region, bounds, scale, box)
-                )
-        painter.save()
-        disk = QPainterPath()
-        disk.addEllipse(QPointF(cx, cy), radius, radius)
-        painter.setClipPath(disk, Qt.IntersectClip)
-        painter.setRenderHint(QPainter.TextAntialiasing)
-        painter.setFont(self._label_font)
-        painter.setPen(Qt.white)
-        occupied = []
-        for _, depth, region, bounds, scale, box in sorted(visible, reverse=True):
-            for offset in (0, -box.height() * 0.62, box.height() * 0.62):
-                placed = box.translated(0, offset)
-                if not any(placed.intersects(other) for other in occupied):
-                    break
-            else:
+            ax = (cx + radius * (anchor @ right) - rect.left()) / sx
+            ay = (cy - radius * (anchor @ up) - rect.top()) / sy
+            bounds = glyphs.boundingRect()
+            if bounds.isEmpty():
                 continue
-            occupied.append(placed)
-            painter.setOpacity(min(1.0, depth * 5))
+            aspect = bounds.width() / bounds.height()
+            ideal = min(34.0, max(8.0, radius * span / aspect))
+            # Search the visible territory near its geographic anchor. One summed-area
+            # table tests complete text rectangles, including holes and neighbouring land.
+            reach = max(24, ideal * aspect)
+            x0 = max(0, math.floor(ax - reach / sx))
+            x1 = min(w, math.ceil(ax + reach / sx))
+            y0 = max(0, math.floor(ay - reach / sy))
+            y1 = min(h, math.ceil(ay + reach / sy))
+            if x0 >= x1 or y0 >= y1:
+                continue
+            mask = owners[y0:y1, x0:x1] == region
+            if not mask.any():
+                continue
+            sums = np.pad(mask, ((1, 0), (1, 0))).cumsum(0, dtype=np.int32).cumsum(1, dtype=np.int32)
+            for height in range(round(ideal), 5, -1):
+                # A buffer protects the ink from antialiasing and the highlighted rim.
+                pad = 4 if region == self.selected else 2
+                bw = math.ceil((height * aspect + 2 * pad) / sx)
+                bh = math.ceil((height + 2 * pad) / sy)
+                if bw > x1 - x0 or bh > y1 - y0:
+                    continue
+                area = sums[bh:, bw:] - sums[:-bh, bw:] - sums[bh:, :-bw] + sums[:-bh, :-bw]
+                ys, xs = np.nonzero(area == bw * bh)
+                if not xs.size:
+                    continue
+                xs = xs + (x0 + bw / 2)
+                ys = ys + (y0 + bh / 2)
+                nearest = np.argmin(((xs - ax) * sx) ** 2 + ((ys - ay) * sy) ** 2)
+                center = QPointF(rect.left() + xs[nearest] * sx, rect.top() + ys[nearest] * sy)
+                labels.append((glyphs, center, height / bounds.height(), min(1.0, depth * 5)))
+                break
+        return labels
+
+    def draw_territory_names(self, painter):
+        for glyphs, center, scale, opacity in self._labels:
             painter.save()
-            painter.translate(placed.center())
+            painter.setOpacity(opacity)
+            painter.translate(center)
             painter.scale(scale, scale)
-            painter.drawText(-bounds.center(), self.names[region])
+            painter.translate(-glyphs.boundingRect().center())
+            painter.fillPath(glyphs, Qt.white)
             painter.restore()
-        painter.restore()
 
     def paintEvent(self, event):
         p = QPainter(self)
@@ -354,7 +402,8 @@ class Hologlobe(QWidget):
         rect = QRectF(cx - r - 1, cy - r - 1, 2 * r + 2, 2 * r + 2).intersected(
             QRectF(self.rect())
         )
-        key = (w, h, self.lon, self.lat, self.zoom, self.selected)
+        key = (w, h, self.lon, self.lat, self.zoom, self.selected,
+               self._dragging or self._wheel_idle.isActive())
         if key != self._frame_key:
             self._frame = self.render_sphere(rect)
             self._frame_key = key
@@ -467,8 +516,8 @@ class Hologlobe(QWidget):
             < QApplication.startDragDistance()
         ):
             coords = self.point_at(event.pos())
-            if coords and self._vector_view:
-                self.selected = self._detail.owner(*coords)
+            if coords and self.close_view():
+                self.selected = self.detail().owner(*coords)
             else:
                 self.selected = int(self.sample(*coords) % 32) if coords else 0
             if self.selected:
@@ -476,12 +525,15 @@ class Hologlobe(QWidget):
                 self.territorySelected.emit(self.selected - 1)
             self.update()
         self._press = self._last = None
+        self._dragging = False
+        self.update()
         self.setCursor(Qt.OpenHandCursor)
 
     def wheelEvent(self, event):
         delta = event.angleDelta().y() or event.pixelDelta().y()
         if not delta:
             return
+        self._wheel_idle.start()
         anchor = self.point_at(event.pos())
         self.zoom = max(
             0.75, min(MAX_ZOOM, self.zoom * 1.2 ** max(-8, min(8, delta / 120)))
