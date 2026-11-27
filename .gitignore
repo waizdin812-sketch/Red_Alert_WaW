@@ -31,6 +31,7 @@ Ares/small_Ares/build.log
 /Taunts
 /WinIPBroadcast
 /extracted_mix
+/fps/godot/.godot/
 *.mix
 !/.temp/MapEditor/marble.mix
 !/.temp/MapEditor/WAECache.mix

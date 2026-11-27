@@ -1,0 +1,16 @@
+config_version=5
+
+[application]
+config/name="世界战火 FPS"
+run/main_scene="res://main.tscn"
+
+[display]
+window/size/viewport_width=1100
+window/size/viewport_height=680
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.45,0.58,0.68,1)
+
+[gui]
+theme/custom_font="res://ui_font.tres"

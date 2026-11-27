@@ -75,6 +75,14 @@ def degenerate_damage(damage, amount=0, limit=5):
     return max(limit, reduced)
 
 
+def armor_modifiers(warhead, armors):
+    values = [percentage(value) for value in warhead.get('verses', '').split(',') if value]
+    values = (values+[1.0]*11)[:11]
+    extended = [percentage(value) for value in warhead.get('everses', '').split(',') if value]
+    values += (extended+[1.0]*len(armors))[:len(armors)-11]
+    return dict(zip(armors, values))
+
+
 def compile_weapons(store, uid):
     unit = store.unit(uid)
     art = store.art.get(unit.get('image', uid), {})
@@ -94,10 +102,6 @@ def compile_weapons(store, uid):
         raw = store.rules.get(name, {})
         projectile = store.rules.get(raw.get('projectile', ''), {})
         warhead = store.rules.get(raw.get('warhead', ''), {})
-        values = [percentage(value) for value in warhead.get('verses', '').split(',') if value]
-        values = (values+[1.0]*11)[:11]
-        extended = [percentage(value) for value in warhead.get('everses', '').split(',') if value]
-        values += (extended+[1.0]*len(armors))[:len(armors)-11]
         secondary = 'secondary' in slot
         action = 'secondaryfire' if secondary and 'secondaryfire' in sequence else 'fireup'
         frame_key = 'secondaryfire' if action == 'secondaryfire' else 'fireup'
@@ -123,7 +127,7 @@ def compile_weapons(store, uid):
             action=action, fire_frame=int(number(art.get(frame_key))),
             frame_delay=ACTION_DELAYS[action],
             duration=max(1, int(number(count[1] if len(count)>1 else 1, 1)))*ACTION_DELAYS[action]/SIMULATION_FPS,
-            modifiers=dict(zip(armors, values)),
+            modifiers=armor_modifiers(warhead, armors),
             cell_spread=number(warhead.get('cellspread')),
             percent_at_max=number(warhead.get('percentatmax'), 1),
             maximum=int(number(store.rules.get('combatdamage', {}).get('maxdamage'), 10000)),
