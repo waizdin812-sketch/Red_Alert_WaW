@@ -15,7 +15,8 @@ def write_signatures(raw, directory):
     game = pefile.PE(data=raw)
     signatures = []
     for name, start, end in [('sync_prefix_bytes', 0x64DAB0, 0x64DCB3),
-                             ('facing_bytes', 0x4C93D0, 0x4C9467)]:
+                             ('facing_bytes', 0x4C93D0, 0x4C9467),
+                             ('target_loop_bytes', 0x6F93BB, 0x6F93C1)]:
         data = game.get_data(start - 0x400000, end - start)
         signatures.append('static const unsigned char ' + name + '[] = {' +
                           ','.join(hex(b) for b in data) + '};')

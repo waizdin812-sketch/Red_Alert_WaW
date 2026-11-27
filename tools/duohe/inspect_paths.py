@@ -10,6 +10,7 @@ CANDIDATES = {
     'main_loop_candidate':(0x55D000,0x55DF00),
     'auto_target_candidate':(0x6F7CA0,0x6F8960),
     'target_scan_candidate':(0x6F8960,0x6F90A0),
+    'select_auto_target_candidate':(0x6F8DF0,0x6F9DA1),
     'area_damage_candidate':(0x489280,0x48A620),
     'sync_crc':(0x64DAB0,0x64DE80),
 }

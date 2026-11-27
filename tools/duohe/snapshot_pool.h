@@ -10,7 +10,7 @@
 #include <vector>
 
 namespace duohe {
-enum Module { sync, distance, geometry, module_count };
+enum Module { sync, distance, geometry, targeting, module_count };
 inline std::mutex batch_mutex;
 inline uint32_t used[module_count]{};
 

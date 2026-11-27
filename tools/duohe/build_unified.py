@@ -53,7 +53,8 @@ def build():
             imports = {e.dll.decode().lower() for e in pe.DIRECTORY_ENTRY_IMPORT}
         required = {'SyringeHandshake', 'DuoheSyncPrefix', 'sync_compute', 'distance_batch',
                     'distance_one', 'sync_shutdown', 'distance_shutdown', 'duohe_shutdown',
-                    'duohe_initialize', 'path_geometry_one', 'path_geometry_batch', 'path_geometry_parallel'}
+                    'duohe_initialize', 'path_geometry_one', 'path_geometry_batch', 'path_geometry_parallel',
+                    'duohe_parallel_for'}
         if machine != 0x14c or required - exports or imports - {'msvcrt.dll', 'kernel32.dll'}:
             raise ValueError(f'Unexpected PE contract: {machine:#x}, {required - exports}, {imports}')
         artifacts = [dll, HERE / 'duohe.ini']

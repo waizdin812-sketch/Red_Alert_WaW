@@ -15,6 +15,24 @@ using Used = uint32_t(__cdecl*)();
 #ifdef TEST_UNIFIED
 #include "path_geometry.h"
 
+struct TargetThreadContext { std::vector<DWORD>* thread_ids; };
+
+static void __cdecl record_target_thread(void* opaque, size_t index) {
+    auto& context = *static_cast<TargetThreadContext*>(opaque);
+    (*context.thread_ids)[index] = GetCurrentThreadId();
+}
+
+static bool check_target_dispatch(HMODULE module) {
+    using ParallelFor = int(__cdecl*)(size_t, uint32_t, void(__cdecl*)(void*, size_t), void*);
+    auto parallel_for = reinterpret_cast<ParallelFor>(GetProcAddress(module, "duohe_parallel_for"));
+    if (!parallel_for) return false;
+    std::vector<DWORD> thread_ids(8192);
+    TargetThreadContext context{ &thread_ids };
+    if (!parallel_for(thread_ids.size(), 4, record_target_thread, &context)) return false;
+    std::sort(thread_ids.begin(), thread_ids.end());
+    return std::unique(thread_ids.begin(), thread_ids.end()) - thread_ids.begin() >= 2;
+}
+
 static bool check_geometry(HMODULE module) {
     using Batch = int(__cdecl*)(const PathGeometrySnapshot*, uint32_t, int*);
     using Parallel = int(__cdecl*)(const PathGeometrySnapshot*, uint32_t, uint32_t, int*);
@@ -67,7 +85,7 @@ int main() {
             if (compute(rows.data(), rows.size(), 100, 4, &actual) || actual != reference || used() != 4) return 4;
         }
 #ifdef TEST_UNIFIED
-        if (!check_geometry(module)) return 8;
+        if (!check_geometry(module) || !check_target_dispatch(module)) return 8;
 #endif
         shutdown();
         shutdown();

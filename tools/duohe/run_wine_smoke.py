@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--distance', action='store_true')
+    parser.add_argument('--targeting', action='store_true')
     options = parser.parse_args()
     runtime = HERE / 'runtime'
     wine = runtime / 'wine-10.0-amd64-wow64/bin/wine'
@@ -34,7 +35,17 @@ def main():
         from build_distance import SHA
         if hashlib.sha256((HERE.parents[1] / 'gamemd.exe').read_bytes()).hexdigest() != SHA:
             raise ValueError('Wrong original executable for the distance comparison')
-    command = [str(wine), str(HERE / 'build' / names[1])]
+    working_directory = HERE / 'build'
+    if options.targeting:
+        import shutil
+        working_directory = Path('/tmp') / ('duohe-targeting-smoke-' + run_id)
+        working_directory.mkdir()
+        for name in names:
+            shutil.copy2(HERE / 'build' / name, working_directory / name)
+        config = (HERE / 'build' / 'duohe.ini').read_text().replace(
+            'EnableAutoTarget=0', 'EnableAutoTarget=1')
+        (working_directory / 'duohe.ini').write_text(config)
+    command = [str(wine), str(working_directory / names[1])]
     artifacts = {name: hashlib.sha256((HERE / 'build' / name).read_bytes()).hexdigest()
                  for name in names}
     report = {'status': 'running', 'command': command, 'prefix': str(prefix),
@@ -44,7 +55,7 @@ def main():
     report_path.write_text(json.dumps(report, indent=2) + '\n')
     started = time.monotonic()
     with log.open('wb') as output:
-        process = subprocess.Popen(command, cwd=HERE / 'build', env=env,
+        process = subprocess.Popen(command, cwd=working_directory, env=env,
                                    stdout=output, stderr=subprocess.STDOUT)
         report['pid'] = process.pid
         report_path.write_text(json.dumps(report, indent=2) + '\n')
