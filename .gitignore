@@ -101,3 +101,6 @@ version.txt
 # Seedance character assets for publishing.
 !/image/kbn_seedance/
 !/image/kbn_seedance/**
+
+# Local packaged launcher; excluded from Git history
+/fps/WaW-FPS.exe
