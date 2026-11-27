@@ -373,6 +373,8 @@ extern "C" __declspec(dllexport) DWORD __cdecl FuckRE_MainLoopAfterRender(Regist
     if(down && !previous) FuckRE_DumpHotkey(frame);
     previous=down;return 0;
 }
+// Replay CMP before the frame store: Syringe tests the hook return value
+// after restoring EFLAGS, and the following JE needs the game comparison.
 // At this instruction EDX holds the next frame number and the global still
 // holds the completed frame. Every advancing iteration executes this store.
 extern "C" __declspec(dllexport) DWORD __cdecl FuckRE_FrameAdvance(Registers*) {
@@ -400,7 +402,7 @@ extern "C" __declspec(dllexport) DWORD __cdecl FuckRE_SyncMismatch_MpDebug(Regis
 #define HOOK_SECTION __declspec(allocate(".syhks00"))
 #endif
 HOOK_SECTION static Hook hooks[]={
-    {0x55de81,6,"FuckRE_FrameAdvance",0},
+    {0x55de7f,8,"FuckRE_FrameAdvance",0},
     {0x55ddaa,5,"FuckRE_MainLoopAfterRender",0},
     {0x64dea0,6,"FuckRE_SyncMismatch_NoMpDebug",0},
     {0x6516f0,6,"FuckRE_SyncMismatch_MpDebug",0}

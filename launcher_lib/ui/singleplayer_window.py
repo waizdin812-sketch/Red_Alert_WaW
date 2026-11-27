@@ -4183,7 +4183,7 @@ class SinglePlayerWindow(QWidget):
         self.game_start_requested.emit(config)
         self._syringe_process = launch_syringe(
             getattr(self, 'realpath', None) or os.getcwd(),
-            'Syringe.exe "gamemd.exe" -SPAWN',
+            'Syringe.exe "gamemd.exe" -SPAWN -LOG',
         )
 
     def _ensure_gamemd_jump_patched(self):
