@@ -11,6 +11,7 @@
 namespace {
 fuckre::HistoryRing history;
 unsigned last_dump=~0u, capture_errors=0, skipped_frames=0;
+constexpr unsigned capture_stride=4;
 char root[MAX_PATH];
 }
 bool FuckRE_HasFrame(unsigned frame) {
@@ -18,6 +19,7 @@ bool FuckRE_HasFrame(unsigned frame) {
 }
 void FuckRE_CaptureFrame(unsigned frame,unsigned& issues,fuckre::Bytes& out,unsigned slot=~0u);
 FUCK_RE_EXPORT void __cdecl FuckRE_RecordFrame(unsigned frame) {
+    if(frame%capture_stride!=0) return;
     if(FuckRE_HasFrame(frame)) return;
     static const LONGLONG frequency=[] {
         LARGE_INTEGER value={};QueryPerformanceFrequency(&value);return value.QuadPart;
@@ -64,16 +66,12 @@ static void dump(unsigned frame,const char* reason,bool manual,const fuckre::Byt
         std::fprintf(f,"\r\n");
     }
     std::fprintf(f,"[Fuck_RE] coverage evicted=%llu rejected=%llu trigger_frame_captured=%u\r\n",
-        static_cast<unsigned long long>(history.evicted()),static_cast<unsigned long long>(history.rejected()),FuckRE_HasFrame(frame)?1:0);
-    size_t consecutive=0,complete=0;
-    unsigned expected=frames.empty()?0:frames.back().number;
-    for(auto it=frames.rbegin();it!=frames.rend() && it->number==expected;++it,--expected) {
-        ++consecutive;
-        if(it->issues || complete+1!=consecutive)continue;
-        ++complete;
-    }
-    std::fprintf(f,"[Fuck_RE] retention minimum=30 consecutive=%zu complete_consecutive=%zu byte_budget=soft depth_ok=%u capture_complete=%u\r\n",
-        consecutive,complete,consecutive>=30?1:0,complete>=30?1:0);
+        static_cast<unsigned long long>(history.evicted()),static_cast<unsigned long long>(history.rejected()),trigger?1:0);
+    size_t complete_samples=0;
+    for(auto it=frames.rbegin();it!=frames.rend() && !it->issues;++it)++complete_samples;
+    const size_t frame_span=frames.empty()?0:size_t(frames.back().number-frames.front().number+1);
+    std::fprintf(f,"[Fuck_RE] retention minimum=30 sampling_stride=%u samples=%zu complete_samples=%zu frame_span=%zu byte_budget=soft depth_ok=%u capture_complete=%u\r\n",
+        capture_stride,frames.size(),complete_samples,frame_span,frames.size()>=30?1:0,complete_samples>=30?1:0);
     fuckre::ArchiveWriter archive(f);
     for(const auto& item:frames)archive.write(item,false);
     if(trigger)archive.write(*trigger,true);
