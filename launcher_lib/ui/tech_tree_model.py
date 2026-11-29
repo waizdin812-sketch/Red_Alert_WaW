@@ -95,4 +95,34 @@ def country_tree(rules, country):
         if not additions:
             break
         reachable.update(additions)
-    return [(uid, types[uid], rules[uid]) for uid in sorted(candidates & reachable)]
+
+    # Some houses replace a regular unit with a promoted variant after a
+    # country-specific upgrade becomes available. Keep the variant node only
+    # when it is reachable, and hide the base node whose negative prerequisite
+    # the variant satisfies (for example Laplata's one-star Rhino, htnkup).
+    replaced = set()
+    for uid in candidates & reachable:
+        info = rules[uid]
+        negative_prerequisites = set(tokens(info.get('negativeprerequisite')))
+        if not negative_prerequisites:
+            continue
+        identity = str(info.get('uiname') or info.get('name') or uid).casefold()
+        for replacement in candidates & reachable:
+            if replacement == uid:
+                continue
+            replacement_info = rules[replacement]
+            replacement_identity = str(
+                replacement_info.get('uiname') or replacement_info.get('name') or replacement
+            ).casefold()
+            required_houses = set(tokens(replacement_info.get('requiredhouses')))
+            replacement_prerequisites = set(tokens(
+                replacement_info.get('prerequisite')))
+            replacement_prerequisites.update(tokens(
+                replacement_info.get('prerequisiteoverride')))
+            if (replacement_identity == identity and country in required_houses and
+                    negative_prerequisites & replacement_prerequisites):
+                replaced.add(uid)
+                break
+
+    return [(uid, types[uid], rules[uid])
+            for uid in sorted((candidates & reachable) - replaced)]

@@ -1293,11 +1293,10 @@ class SinglePlayerWindow(QWidget):
             ai_count = max(0, int(settings.get('AIPlayers', 0)))
             house_numbers = _ai_house_numbers(ai_count, saved_is_spectator)
             saved_house_numbers = house_numbers
-            if (saved_is_spectator and 'Multi1' not in countries
-                    and 'Multi2' in countries):
-                # Older generated observer configs incorrectly reserved
-                # Multi1 and shifted the AI entries forward by one house.
-                saved_house_numbers = [index + 1 for index in house_numbers]
+            if saved_is_spectator and 'Multi1' in countries:
+                # Configs generated while observer AI started at Multi1 are
+                # still readable after restoring the reserved Multi1 slot.
+                saved_house_numbers = [index - 1 for index in house_numbers]
             for index, row in zip(saved_house_numbers, ai_controls):
                 # _set_ai_count leaves active rows with an enabled slot combo,
                 # while the other controls are disabled until a difficulty is
@@ -2903,7 +2902,7 @@ class SinglePlayerWindow(QWidget):
         Always keep rows visible; disabled rows are cleared and disabled.
         """
         is_spectator = bool(getattr(self, '_observer_mode_active', False))
-        maximum = self.MAX_AI_COUNT + (1 if is_spectator else 0)
+        maximum = self.MAX_AI_COUNT
         ai_count = max(0, min(ai_count, maximum))
         regular_ai_count = max(0, ai_count - (1 if is_spectator else 0))
         for i, row in enumerate(self.ai_rows):

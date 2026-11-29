@@ -22,6 +22,35 @@ def test_yuri_psychic_sensor_is_t2_for_all_yuri_countries():
         assert tiers[unit_id] == 'T2'
 
 
+def test_country_upgrade_variant_replaces_base_rhino_node():
+    from launcher_lib.ui.tech_tree_model import country_tree
+
+    rules = {
+        'buildingtypes': {'0': 'yard', '1': 'naupcent1'},
+        'vehicletypes': {'0': 'htnk', '1': 'htnkup'},
+        'yard': {'constructionyard': 'yes', 'owner': 'laplata,other'},
+        'naupcent1': {'constructionyard': 'yes', 'owner': 'laplata,other'},
+        'htnk': {
+            'name': 'rhino heavy tank', 'uiname': 'name:htnk',
+            'owner': 'laplata,other', 'techlevel': '2',
+            'prerequisite': 'yard', 'negativeprerequisite': 'naupcent1',
+        },
+        'htnkup': {
+            'name': 'rhino heavy tank', 'uiname': 'name:htnk',
+            'owner': 'laplata,other', 'requiredhouses': 'laplata',
+            'techlevel': '2', 'prerequisite': 'yard,naupcent1',
+        },
+    }
+
+    laplata_units = {uid for uid, _, _ in country_tree(rules, 'laplata')}
+    other_units = {uid for uid, _, _ in country_tree(rules, 'other')}
+
+    assert 'htnk' not in laplata_units
+    assert 'htnkup' in laplata_units
+    assert 'htnk' in other_units
+    assert 'htnkup' not in other_units
+
+
 @pytest.mark.parametrize('channel,version,enabled', [
     ('test', '1.9.4.5_test', True), ('release', '1.9.4.1', False)])
 def test_local_version_mix_snapshot_ignores_stale_root_rules(channel, version, enabled):

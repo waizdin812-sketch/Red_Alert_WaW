@@ -5,7 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from launcher_lib.core.singleplayer_slots import _ai_house_numbers
+from launcher_lib.core.singleplayer_slots import (
+    _ai_house_numbers, _singleplayer_ai_capacity,
+)
 
 
 def generate_alliances(ai_teams, player_team='', spectator=False):
@@ -54,14 +56,16 @@ def test_player_and_ai_alliances_are_reciprocal():
 
 def test_observer_explicit_teams_use_actual_house_numbers():
     assert generate_alliances(['A', 'A', 'B', 'B'], spectator=True) == {
-        1: {2}, 2: {1}, 3: {4}, 4: {3}}
+        2: {3}, 3: {2}, 4: {5}, 5: {4}}
 
 
 def test_observer_default_is_free_for_all():
     assert generate_alliances(['无'] * 4, spectator=True) == {}
 
 
-def test_observer_can_use_all_eight_ai_houses():
-    allies = generate_alliances(['A', 'B', 'B', 'B', 'B', 'B', 'B', 'B'], spectator=True)
+def test_observer_ai_starts_at_multi2_and_leaves_multi1_reserved():
+    allies = generate_alliances(['A'] * 7, spectator=True)
     assert set(allies) == set(range(2, 9))
     assert allies[2] == {3, 4, 5, 6, 7, 8}
+    assert _ai_house_numbers(8, True) == list(range(2, 9))
+    assert _singleplayer_ai_capacity(8, True) == 7
