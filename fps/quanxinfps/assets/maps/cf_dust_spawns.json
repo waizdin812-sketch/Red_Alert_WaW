@@ -1,0 +1,282 @@
+[
+  {
+    "origin": "816 1488 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 255 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "720 1488 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 255 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "624 1488 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 255 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "816 1136 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 72 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "528 1488 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 255 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "720 1136 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 72 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "624 1136 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 72 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "528 1136 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 105 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "432 1136 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 105 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "272 1264 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 305 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "816 1264 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 41 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "720 1264 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 333 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "624 1264 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 178 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "528 1264 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 186 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "912 1264 -444",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 200 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "912 1152 -444",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 200 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "528 1392 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 255 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "624 1392 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 255 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "720 1392 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 255 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "816 1392 -468",
+    "model": "models/player/gsg9/gsg9.mdl",
+    "sequence": "1",
+    "angles": "0 255 0",
+    "classname": "info_player_start"
+  },
+  {
+    "origin": "-464 -2003 -204",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 159 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-467 -1818 -204",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 10 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-467 -1914 -188",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 159 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-371 -1914 -188",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 170 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-371 -1818 -204",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 356 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-368 -2003 -204",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 0 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-275 -1914 -188",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 43 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-275 -1818 -204",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 22 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-272 -2003 -204",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 170 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-179 -1914 -188",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 43 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-179 -1818 -204",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 165 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-176 -2003 -204",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 43 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-83 -1914 -204",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 43 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-83 -1818 -220",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 43 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-80 -2003 -220",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 43 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-560 -2019 -204",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 140 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-563 -1834 -204",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 140 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-659 -1818 -204",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 21 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-656 -2003 -204",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 140 0",
+    "classname": "info_player_deathmatch"
+  },
+  {
+    "origin": "-659 -1914 -188",
+    "model": "models/player/guerilla/guerilla.mdl",
+    "sequence": "1",
+    "angles": "0 140 0",
+    "classname": "info_player_deathmatch"
+  }
+]

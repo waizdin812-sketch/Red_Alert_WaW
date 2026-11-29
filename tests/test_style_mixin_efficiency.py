@@ -52,3 +52,48 @@ def test_shared_transparent_theme_skips_only_unchanged_styles():
     assert all(widget.applications == 1 for widget in widgets.values())
     assert all(widget.styleSheet() == 'background-color: rgba(0,0,0,0);'
                for widget in widgets.values())
+
+
+def test_map_editor_commander_button_inherits_update_button_theme():
+    from types import SimpleNamespace
+
+    class Button(_Widget):
+        def __init__(self, name, stylesheet=''):
+            super().__init__()
+            self.name = name
+            self.stylesheet = stylesheet
+
+        def objectName(self):
+            return self.name
+
+    main_buttons = {
+        'pushButton_4': Button('pushButton_4'),
+        'pushButton_3': Button('pushButton_3'),
+        'pushButton': Button('pushButton'),
+        'pushButton_5': Button('pushButton_5'),
+        'pushButton_6': Button('pushButton_6'),
+        'pushButton_12': Button(
+            'pushButton_12', 'QPushButton#pushButton_12 { color: red; }'),
+        'pushButton_singleplayer': Button('pushButton_singleplayer'),
+    }
+    commander_ids = (
+        'personal', 'achievement', 'hologlobe', 'database', 'wiki',
+        'intro', 'map_editor', 'global', 'bulletin',
+    )
+    commander_buttons = {
+        button_id: Button(f'pushButton_commander_{button_id}')
+        for button_id in commander_ids
+    }
+    owner = SimpleNamespace(
+        ui=SimpleNamespace(**main_buttons),
+        _commander_btn=Button('pushButton_commander'),
+        _commander_sub_btns=commander_buttons,
+        _commander_return_btn=Button('commander_return'),
+        _set_stylesheet_if_changed=StyleMixin._set_stylesheet_if_changed,
+        _apply_sidebar_button_dpi_compensation=lambda: None,
+    )
+
+    StyleMixin._sync_commander_button_styles(owner)
+
+    assert commander_buttons['map_editor'].styleSheet() == (
+        'QPushButton#pushButton_commander_map_editor { color: red; }')

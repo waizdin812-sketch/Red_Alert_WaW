@@ -247,17 +247,6 @@ class MapEditorPage(QWidget):
             return
         self._schedule_native_editor(map_path)
 
-    def _open_local_editor(self):
-        from launcher_lib.core.map_editor import launch_local_fa2sp
-        try:
-            process = launch_local_fa2sp()
-        except OSError:
-            logging.exception('[MapEditor] Could not start local FA2sp')
-            QMessageBox.warning(self, '地图编辑器', '无法启动本机中文版 FA2sp。')
-        else:
-            if process is None:
-                QMessageBox.information(self, '地图编辑器', '找不到本机中文版 FA2sp。')
-
     def _schedule_native_editor(self, map_path):
         # Let Qt paint the status message before the native DLL starts. The
         # embedded HWND is created and serviced on the Qt GUI thread.
@@ -278,7 +267,6 @@ class MapEditorPage(QWidget):
             return
         self._fill_menu(self.menus, ())
         self.menus.addAction('地形管理器', self._open_terrain_manager)
-        self.menus.addAction('打开本机中文版 FA2sp', self._open_local_editor)
         self.menus.show()
         self.tools.show()
         self.message.hide()

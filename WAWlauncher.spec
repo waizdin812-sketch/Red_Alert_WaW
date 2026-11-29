@@ -6,14 +6,10 @@ from PyInstaller.utils.hooks import collect_data_files
 native_arch = 'x64' if struct.calcsize('P') == 8 else 'x86'
 native_benchmark = Path(SPECPATH) / 'launcher_lib/native/bin' / f'waw_cpu_bench_{native_arch}.dll'
 re_capture_gate = Path(SPECPATH) / 'launcher_lib/native/bin/WawReCaptureGate.dll'
-re_demo = Path(SPECPATH) / 'debug/re-seed-demo-20261031-v6'
 if not native_benchmark.is_file():
     raise RuntimeError('Build CPU benchmark first: conda run -n waw2 python tools/build_cpu_benchmark.py')
 if not re_capture_gate.is_file():
     raise RuntimeError('Missing EXE359 RE capture gate: launcher_lib/native/bin/WawReCaptureGate.dll')
-if not all((re_demo / name).is_file() for name in ('player0.zip', 'player1.zip')):
-    raise RuntimeError('Missing two-player RE seed demonstration bundles')
-
 a = Analysis(
     ['WAWlauncher.py'],
     pathex=[],
@@ -29,8 +25,6 @@ a = Analysis(
         (str(Path(SPECPATH) / 'tools' / 're_flight_probe.js'), 'tools'),
         (str(Path(SPECPATH) / 'tools' / 're_production_probe.js'), 'tools'),
         (str(Path(SPECPATH) / 'tools' / 're_production_writes.js'), 'tools'),
-        (str(re_demo / 'player0.zip'), 'debug/re-seed-demo-20261031-v6'),
-        (str(re_demo / 'player1.zip'), 'debug/re-seed-demo-20261031-v6'),
     ] + collect_data_files('imageio_ffmpeg') + collect_data_files('opencc'),
     hiddenimports=['frida'],
     hookspath=[],

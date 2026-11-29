@@ -4,6 +4,24 @@ extends Node3D
 const STEEL := Color("#465063")
 const DARK := Color("#282e38")
 const WOOD := Color("#935536")
+const CSOL_WEAPONS := {
+	"akm": "ak47",
+	"cheak": "ak47",
+	"ak47": "ak47",
+	"m4a1": "m4a1",
+	"awp": "awp",
+	"mp5": "mp5",
+	"m60": "m249",
+	"para": "m249",
+	"m249": "m249",
+	"deagle": "deagle",
+	"usp": "usp",
+	"glock18": "glock18",
+	"p90": "p90",
+	"xm1014": "xm1014",
+	"m3": "xm1014",
+}
+const CSOL_SUFFIXES := ["weapon", "e", "aa", "b"]
 var materials := {}
 var rest := Vector3(0.12, -0.099, -0.32)
 var beam_emitter: MeshInstance3D
@@ -12,6 +30,13 @@ var gait := 0.0
 var lower_jaw: Node3D
 var electric_orb: Sprite3D
 var orb_frame := 0.0
+var csol_skeleton: Skeleton3D
+var csol_animation: Dictionary = {}
+var csol_animation_frame := 0.0
+var csol_sequence_id := -1
+var csol_idle_sequence_id := -1
+var csol_sequence_loop := true
+var csol_meshes: Array[MeshInstance3D] = []
 
 func part(mesh: PrimitiveMesh, at: Vector3, tint: Color) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
@@ -415,6 +440,7 @@ static func weapon_name(unit: String, weapon: String) -> String:
 	return weapon.to_upper() if not weapon.is_empty() else "徒手"
 
 func configure(unit: String, weapon: String, properties: Dictionary = {}):
+	clear_csol_model()
 	hand_scale = 0.82 if unit in ["anna","tany","ldml","marina","anayi"] else 1.0
 	position = rest
 	if unit in ["adog","usdog","dog","cdog","ydog","yadog","alliednoa","dnoa","dnoaa","dnob"]:
@@ -435,6 +461,11 @@ func configure(unit: String, weapon: String, properties: Dictionary = {}):
 	if weapon.is_empty():
 		hands(false,Color("#505867"),true)
 		return
+	if CSOL_WEAPONS.has(weapon):
+		var gender := "female" if unit in ["anna","tany","ldml","marina","anayi"] else "male"
+		var model_name: String = CSOL_WEAPONS[weapon]
+		if load_csol_model(model_name, gender):
+			return
 	if weapon in ["doublepistols","euroheropistols","resistancepistols"]:
 		paired_pistols(unit)
 		return
@@ -596,5 +627,210 @@ func animate(delta: float, walking: bool):
 	recoil = move_toward(recoil,0,delta*7)
 	if walking:
 		gait += delta*9
+	update_csol_animation(delta)
 	position = rest + Vector3(sin(gait)*0.003,absf(cos(gait))*0.003,recoil*0.025)
 	rotation.x = recoil*0.065
+
+func clear_csol_model():
+	for mesh in csol_meshes:
+		if is_instance_valid(mesh):
+			mesh.queue_free()
+	csol_meshes.clear()
+	if is_instance_valid(csol_skeleton):
+		csol_skeleton.queue_free()
+	csol_skeleton = null
+	csol_animation.clear()
+	csol_sequence_id = -1
+	csol_idle_sequence_id = -1
+
+func load_csol_model(model_name: String, gender: String) -> bool:
+	var path := "res://assets/csol_runtime/%s_%s.json" % [model_name, gender]
+	if not FileAccess.file_exists(path):
+		return false
+	var document: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if document.is_empty():
+		return false
+	var animation_file := FileAccess.get_file_as_bytes("res://assets/csol_runtime/%s" % document.animations_file)
+	var bones: Array = document.bones
+	csol_skeleton = Skeleton3D.new()
+	csol_skeleton.name = "CSOL_%s_%s_Skeleton" % [model_name, gender]
+	add_child(csol_skeleton)
+	for bone: Dictionary in bones:
+		csol_skeleton.add_bone(bone.name)
+	for index in bones.size():
+		var parent := int(bones[index].parent)
+		if parent >= 0:
+			csol_skeleton.set_bone_parent(index, parent)
+	var idle_data: Dictionary = document.animations[str(int(document.idle_sequence))]
+	var idle_pose: Array = read_csol_pose(animation_file, int(idle_data.offset), bones.size(), 0)
+	for bone_index in bones.size():
+		var bone_pose: Array = idle_pose[bone_index]
+		var absolute_pose := Transform3D(
+			Basis(Vector3(bone_pose[0][0], bone_pose[1][0], bone_pose[2][0]),
+				Vector3(bone_pose[0][1], bone_pose[1][1], bone_pose[2][1]),
+				Vector3(bone_pose[0][2], bone_pose[1][2], bone_pose[2][2])),
+			Vector3(bone_pose[0][3], bone_pose[1][3], bone_pose[2][3]))
+		var parent := int(bones[bone_index].parent)
+		var local_pose := absolute_pose if parent < 0 else Transform3D(
+			Basis(Vector3(idle_pose[parent][0][0], idle_pose[parent][1][0], idle_pose[parent][2][0]),
+				Vector3(idle_pose[parent][0][1], idle_pose[parent][1][1], idle_pose[parent][2][1]),
+				Vector3(idle_pose[parent][0][2], idle_pose[parent][1][2], idle_pose[parent][2][2])),
+			Vector3(idle_pose[parent][0][3], idle_pose[parent][1][3], idle_pose[parent][2][3])).affine_inverse() * absolute_pose
+		csol_skeleton.set_bone_rest(bone_index, local_pose)
+	var textures: Array = document.textures
+	var material_cache := {}
+	for part_data: Dictionary in document.parts:
+		var mesh := build_csol_mesh(part_data, textures, material_cache)
+		var skin := create_csol_skin(bones)
+		var bind_matrices: Array = part_data.bind_matrices
+		for bone_index in bones.size():
+			skin.set_bind_pose(bone_index, matrices_to_transform(bind_matrices[bone_index]).affine_inverse())
+		var skinned_mesh := ArrayMesh.new()
+		for surface in mesh.get_surface_count():
+			var arrays: Array = mesh.surface_get_arrays(surface)
+			var packed_bones := PackedInt32Array()
+			var packed_weights := PackedFloat32Array()
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for vertex_index in vertices.size():
+				var bone_index: int = part_data.vertex_bones[vertex_index]
+				packed_bones.append(bone_index)
+				packed_bones.append(0)
+				packed_bones.append(0)
+				packed_bones.append(0)
+				packed_weights.append(1.0)
+				packed_weights.append(0.0)
+				packed_weights.append(0.0)
+				packed_weights.append(0.0)
+			arrays[Mesh.ARRAY_BONES] = packed_bones
+			arrays[Mesh.ARRAY_WEIGHTS] = packed_weights
+			skinned_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			skinned_mesh.surface_set_material(surface, mesh.surface_get_material(surface))
+		var instance := MeshInstance3D.new()
+		instance.name = "CSOL_%s_%s" % [part_data.name, gender]
+		instance.mesh = skinned_mesh
+		instance.skin = skin
+		instance.skeleton = NodePath("../%s" % csol_skeleton.name)
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(instance)
+		csol_meshes.append(instance)
+	csol_animation = document.animations
+	csol_animation["_bytes"] = animation_file
+	csol_animation["_bone_count"] = bones.size()
+	csol_idle_sequence_id = int(document.idle_sequence)
+	play_csol_sequence(csol_idle_sequence_id, true)
+	return true
+
+func create_csol_skin(bones: Array) -> Skin:
+	var skin := Skin.new()
+	for index in bones.size():
+		skin.add_bind(index, Transform3D.IDENTITY)
+	return skin
+
+func trigger_fire():
+	if not csol_animation.is_empty():
+		play_csol_action("shoot")
+
+func trigger_reload():
+	if not csol_animation.is_empty():
+		play_csol_action("reload")
+
+func build_csol_mesh(part_data: Dictionary, textures: Array, material_cache: Dictionary) -> ArrayMesh:
+	var vertices := PackedVector3Array()
+	for vertex: Array in part_data.vertices:
+		vertices.append(Vector3(vertex[0], vertex[1], vertex[2]))
+	var normals := PackedVector3Array()
+	for normal: Array in part_data.normals:
+		normals.append(Vector3(normal[0], normal[1], normal[2]))
+	var uvs := PackedVector2Array()
+	for uv: Array in part_data.uvs:
+		uvs.append(Vector2(uv[0], uv[1]))
+	var mesh := ArrayMesh.new()
+	for texture_variant in part_data.texture_ids.size():
+		var texture_id: int = part_data.texture_ids[texture_variant]
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
+		var indices := PackedInt32Array()
+		var surface_material_ids := []
+		for triangle in part_data.material_ids.size() / 3:
+			if int(part_data.material_ids[triangle * 3]) != texture_variant:
+				continue
+			indices.append_array(PackedInt32Array(part_data.indices.slice(triangle * 3, triangle * 3 + 3)))
+		arrays[Mesh.ARRAY_INDEX] = indices
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var cache_key := "%s:%d" % [textures[texture_id].texture, int(textures[texture_id].flags)]
+		if not material_cache.has(cache_key):
+			var image := Image.load_from_file("res://assets/csol_runtime/%s" % textures[texture_id].texture)
+			var material := StandardMaterial3D.new()
+			material.albedo_texture = ImageTexture.create_from_image(image)
+			material.roughness = 0.72
+			if (int(textures[texture_id].flags) & 0x40) != 0:
+				material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				material.alpha_scissor_threshold = 0.5
+			if (int(textures[texture_id].flags) & 0x20) != 0:
+				material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			material_cache[cache_key] = material
+		mesh.surface_set_material(mesh.get_surface_count() - 1, material_cache[cache_key])
+	return mesh
+
+func play_csol_sequence(sequence_id: int, loop: bool):
+	var key := str(sequence_id)
+	if not csol_animation.has(key):
+		return
+	csol_sequence_id = sequence_id
+	csol_sequence_loop = loop
+	csol_animation_frame = 0.0
+
+func play_csol_action(action: String):
+	for key: String in csol_animation:
+		if String(csol_animation[key].name).to_lower().begins_with(action):
+			play_csol_sequence(int(key), false)
+			return
+
+func update_csol_animation(delta: float):
+	if csol_animation.is_empty() or csol_sequence_id < 0:
+		return
+	var sequence: Dictionary = csol_animation[str(csol_sequence_id)]
+	if int(sequence.frame_count) <= 0:
+		return
+	csol_animation_frame += delta * float(sequence.fps)
+	if csol_animation_frame >= int(sequence.frame_count):
+		if csol_sequence_loop:
+			csol_animation_frame = fmod(csol_animation_frame, int(sequence.frame_count))
+		else:
+			play_csol_sequence(csol_idle_sequence_id, true)
+			sequence = csol_animation[str(csol_sequence_id)]
+			csol_animation_frame = 0.0
+	var animation_file: PackedByteArray = csol_animation["_bytes"]
+	var bone_count := int(csol_animation["_bone_count"])
+	var matrices := read_csol_pose(animation_file, int(sequence.offset), bone_count, mini(int(csol_animation_frame), int(sequence.frame_count) - 1))
+	for index in matrices.size():
+		var matrix: Array = matrices[index]
+		var transform := matrices_to_transform(matrix)
+		var parent := csol_skeleton.get_bone_parent(index)
+		var local_pose := transform if parent < 0 else matrices_to_transform(matrices[parent]).affine_inverse() * transform
+		var rest := csol_skeleton.get_bone_rest(index)
+		csol_skeleton.set_bone_pose(index, rest.affine_inverse() * local_pose)
+
+func matrices_to_transform(matrix: Array) -> Transform3D:
+	return Transform3D(
+		Basis(Vector3(matrix[0][0], matrix[1][0], matrix[2][0]),
+			Vector3(matrix[0][1], matrix[1][1], matrix[2][1]),
+			Vector3(matrix[0][2], matrix[1][2], matrix[2][2])),
+		Vector3(matrix[0][3], matrix[1][3], matrix[2][3]))
+
+func read_csol_pose(data: PackedByteArray, base_offset: int, bone_count: int, frame: int) -> Array:
+	var pose := []
+	var start := base_offset + frame * bone_count * 64
+	for bone_index in bone_count:
+		var matrix := []
+		for row in 4:
+			var values := []
+			for column in 4:
+				values.append(data.decode_float(start + bone_index * 64 + (row * 4 + column) * 4))
+			matrix.append(values)
+		pose.append(matrix)
+	return pose

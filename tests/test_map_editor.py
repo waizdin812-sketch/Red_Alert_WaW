@@ -43,6 +43,22 @@ def test_page_creation_never_loads_native_editor(tmp_path, monkeypatch):
     page.close()
 
 
+def test_editor_menu_omits_local_fa2sp_action(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+    from launcher_lib.ui.map_editor_page import MapEditorPage
+    from launcher_lib.core import fa2sp
+
+    app = QApplication.instance() or QApplication([])
+    page = MapEditorPage(tmp_path)
+    monkeypatch.setattr(fa2sp, 'HostedEditor', lambda *_args: Mock())
+    monkeypatch.setattr(page, '_fill_menu', lambda *_args: None)
+    page.show()
+    page._start_native_editor(None, page._generation)
+
+    assert [action.text() for action in page.menus.actions()] == ['地形管理器']
+    page.close()
+
+
 def test_leaving_page_releases_editor_once(tmp_path):
     from launcher_lib.ui.map_editor_page import MapEditorPage
     from unittest.mock import Mock

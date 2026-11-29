@@ -835,6 +835,7 @@ func equip(slot: String, refresh := false):
 	held = ViewModel.new()
 	camera.add_child(held)
 	held.configure(ViewModel.appearance(troops.get_item_metadata(troops.selected),active_unit.unit),model_weapon_id,weapon)
+	held.play_csol_action("draw")
 	update_status()
 
 func quad(surface: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,d: Vector3):
@@ -925,6 +926,7 @@ func shoot():
 	if burst_fired == 0 or str(gunner_rules.get("userofasburstdelays","no")) in ["yes","true","1"]:
 		cooldown *= firing_modifier("rof")
 	held.recoil = 1.0
+	held.trigger_fire()
 	var muzzle_start := camera.to_global(Vector3(0.095,-0.07,-0.36))
 	if held.visible and is_instance_valid(held.beam_emitter):
 		muzzle_start = held.beam_emitter.global_position
@@ -1567,7 +1569,6 @@ func step_toward(actor: Actor, destination: Vector3, elapsed: float):
 		actor.rotation.y = atan2(-direction.x,-direction.z)
 		break
 	body_query.exclude = []
-	actor.ground_waypoints.clear()
 	if blocked_by_terrain and actor.route_index>=actor.terrain_route.size() and (actor.route_goal!=goal or actor.route_index>0):
 		plan_terrain_route(actor,goal,goal_height)
 

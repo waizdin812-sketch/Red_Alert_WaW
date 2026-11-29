@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://bft13tjxf2dwk"
+path="res://.godot/imported/deagle_male_deagle_0_Degle[Copyright(C)[2009]NEXON&Valve_Corp_AllRightsReserved.png-08e1741d9026d9c207d61bf17f3836b3.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "246089162e43ba00f41046328d344f8c"
+}
+
+[deps]
+
+source_file="res://assets/csol/deagle_male_deagle_0_Degle[Copyright(C)[2009]NEXON&Valve_Corp_AllRightsReserved.png"
+dest_files=["res://.godot/imported/deagle_male_deagle_0_Degle[Copyright(C)[2009]NEXON&Valve_Corp_AllRightsReserved.png-08e1741d9026d9c207d61bf17f3836b3.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1
