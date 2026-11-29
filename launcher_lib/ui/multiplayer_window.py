@@ -1671,6 +1671,11 @@ class MultiPlayerWindow(QWidget):
                     maxplayers = int(section.get('maxplayers', 8))
                 except Exception:
                     maxplayers = 8
+                if 'cochallenge' in gamemodes:
+                    from launcher_lib.utils.map_capacity import cooperative_map_maxplayers
+                    maxplayers = cooperative_map_maxplayers(
+                        getattr(self, 'realpath', None) or os.getcwd(),
+                        section_name, maxplayers)
                 result.append({
                     'name': map_name,
                     'section': section_name,
