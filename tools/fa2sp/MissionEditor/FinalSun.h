@@ -46,6 +46,12 @@ struct OPTIONS{
 	BOOL bEasy;
 	BOOL bMarbleMadness;
 	BOOL bSupportMarbleMadness;
+	CString frameworkArchive;
+	std::wstring listTranslationFile;
+	unsigned int hiddenLayers = 0;
+	unsigned int pasteMask = 7;
+	bool pasteOverwrite = true;
+	UINT lightingPreview = ID_LIGHT_PREVIEW_OFF;
 	BOOL bShowCells;
 	BOOL bDoNotLoadBuildingGraphics;
 	BOOL bDoNotLoadInfantryGraphics;
@@ -61,7 +67,6 @@ struct OPTIONS{
 	BOOL bNoSounds;
 	BOOL bDisableSlopeCorrection;
 	float fMiniMapScale = 2.0f;
-	float fLoadScreenDelayInSeconds = 3.5f;
 	bool bShowStats = false;
 	bool bHighResUI = true;
 	bool bVSync = false;

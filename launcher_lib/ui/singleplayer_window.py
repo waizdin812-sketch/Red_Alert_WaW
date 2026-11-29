@@ -1292,7 +1292,13 @@ class SinglePlayerWindow(QWidget):
             ai_controls.extend(self.ai_rows)
             ai_count = max(0, int(settings.get('AIPlayers', 0)))
             house_numbers = _ai_house_numbers(ai_count, saved_is_spectator)
-            for index, row in zip(house_numbers, ai_controls):
+            saved_house_numbers = house_numbers
+            if (saved_is_spectator and 'Multi1' not in countries
+                    and 'Multi2' in countries):
+                # Older generated observer configs incorrectly reserved
+                # Multi1 and shifted the AI entries forward by one house.
+                saved_house_numbers = [index + 1 for index in house_numbers]
+            for index, row in zip(saved_house_numbers, ai_controls):
                 # _set_ai_count leaves active rows with an enabled slot combo,
                 # while the other controls are disabled until a difficulty is
                 # selected.  Do not use country.enabled as the active-row test.
@@ -1317,7 +1323,7 @@ class SinglePlayerWindow(QWidget):
                     pass
 
             # Reconstruct the launcher team labels from the generated alliances.
-            houses = {index: set() for index in house_numbers}
+            houses = {index: set() for index in saved_house_numbers}
             if not saved_is_spectator:
                 houses.setdefault(1, set())
             for section_name in parser.sections():
@@ -1336,7 +1342,7 @@ class SinglePlayerWindow(QWidget):
                     houses[house].add(other)
                     houses.setdefault(other, set()).add(house)
             groups = []
-            active_houses = set(house_numbers)
+            active_houses = set(saved_house_numbers)
             if not saved_is_spectator:
                 active_houses.add(1)
             unseen = set(active_houses)
@@ -1359,7 +1365,7 @@ class SinglePlayerWindow(QWidget):
                     labels[house] = label
             if not saved_is_spectator:
                 _set_text(self.player_team_combo, labels.get(1, 'A'))
-            for index, row in zip(house_numbers, ai_controls):
+            for index, row in zip(saved_house_numbers, ai_controls):
                 if row['team'].isEnabledTo(self._root_stack):
                     _set_text(row['team'], labels.get(index, '无' if saved_is_spectator else 'B'))
 
@@ -4181,9 +4187,12 @@ class SinglePlayerWindow(QWidget):
 
     def _launch_singleplayer_game(self, config):
         self.game_start_requested.emit(config)
+        syringe_env = os.environ.copy()
+        syringe_env['WAW_ENABLE_FUCK_RE'] = '0'
         self._syringe_process = launch_syringe(
             getattr(self, 'realpath', None) or os.getcwd(),
             'Syringe.exe "gamemd.exe" -SPAWN -LOG',
+            env=syringe_env,
         )
 
     def _ensure_gamemd_jump_patched(self):
@@ -4515,7 +4524,6 @@ class SinglePlayerWindow(QWidget):
             # HouseHandicaps
             lines.append('[HouseHandicaps];游戏难度，0困难，1中等，2简单')
             for idx, ai in zip(ai_house_numbers, ai_list):
-                idx = idx + (1 if is_spectator else 0)
                 # use provided difficulty code if present, else default 5
                 try:
                     val = int(ai.get('difficulty', 5))
@@ -4528,7 +4536,6 @@ class SinglePlayerWindow(QWidget):
             lines.append('[HouseCountries]; 国家类型，分别是...')
             # player is Multi1
             for idx, ai in zip(ai_house_numbers, ai_list):
-                idx = idx + (1 if is_spectator else 0)
                 ai_country_name = ai.get("country", "随机")
                 ai_country_id = country_id(ai_country_name)
                 if ai_country_name == '随机':
@@ -4547,7 +4554,6 @@ class SinglePlayerWindow(QWidget):
             if not is_spectator:
                 participants_color_raw[1] = player.get("color", "随机")
             for idx, ai in zip(ai_house_numbers, ai_list):
-                idx = idx + (1 if is_spectator else 0)
                 participants_color_raw[idx] = ai.get("color", "随机")
 
             # 解析明确颜色的参与者（非随机）
@@ -4614,7 +4620,7 @@ class SinglePlayerWindow(QWidget):
             # AI houses therefore start at Multi2.  Keep the logical AI
             # indices below separate from the actual house numbers so the
             # alliance sections line up with HouseCountries/HouseColors.
-            house_offset = 1 if is_spectator else 0
+            house_offset = 0
             ai_indices = list(ai_house_numbers)
 
             player_team = player.get('team', '')
@@ -4747,8 +4753,7 @@ class SinglePlayerWindow(QWidget):
                     getattr(self, '_current_maxplayers', len(position_values)),
                 ),
             )
-            multi_start = 2 if is_spectator else 1
-            for house, location in enumerate(spawn_locations, start=multi_start):
+            for house, location in enumerate(spawn_locations, start=1):
                 lines.append(f'Multi{house}={location}')
             lines.append('')
 

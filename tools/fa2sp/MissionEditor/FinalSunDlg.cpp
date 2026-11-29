@@ -214,6 +214,14 @@ BEGIN_MESSAGE_MAP(CFinalSunDlg, CDialog)
 	ON_COMMAND(ID_EDIT_COPYWHOLEMAP, OnEditCopywholemap)
 	ON_COMMAND(ID_EDIT_PASTEWHOLEMAP, OnEditPastewholemap)
 	ON_COMMAND(ID_MARBLEMADNESS, OnMarblemadness)
+	ON_COMMAND_RANGE(ID_LAYER_OVERLAY, ID_LAYER_WAYPOINT, OnToggleLayer)
+	ON_COMMAND_RANGE(ID_LAYER_TUBES, ID_LAYER_CREDITS, OnToggleLayer)
+	ON_COMMAND_RANGE(ID_PASTE_TILES, ID_PASTE_OVERLAYS, OnTogglePaste)
+	ON_COMMAND_RANGE(ID_PASTE_STRUCTURES, ID_PASTE_SMUDGES, OnTogglePaste)
+	ON_COMMAND(ID_PASTE_OVERWRITE, OnTogglePasteOverwrite)
+	ON_COMMAND_RANGE(ID_LIGHT_PREVIEW_OFF, ID_LIGHT_PREVIEW_DOMINATOR, OnLightingPreview)
+	ON_COMMAND_RANGE(ID_PRESET_OFF, ID_PRESET_AIRCRAFT, OnPropertyPreset)
+	ON_COMMAND(ID_VIEW_PROPERTIES, OnViewProperties)
 	ON_COMMAND(ID_OPTIONS_SOUNDS, OnOptionsSounds)
 	ON_UPDATE_COMMAND_UI(ID_OPTIONS_SOUNDS, OnUpdateOptionsSounds)
 	ON_COMMAND(ID_OPTIONS_DISABLESLOPECORRECTION, OnOptionsDisableslopecorrection)
@@ -321,6 +329,7 @@ BOOL CFinalSunDlg::OnInitDialog()
 	m_bar.ShowWindow(SW_SHOW);
 	m_maintoolbar.ShowWindow(SW_SHOW);
 	m_terraintoolbar.ShowWindow(SW_SHOW);
+	m_clifftoolbar.ShowWindow(SW_SHOW);
 	m_settingsbar.ShowWindow(SW_SHOW);
 
 	m_bar.MinimizeBand(0);
@@ -362,15 +371,6 @@ BOOL CFinalSunDlg::OnInitDialog()
 	theApp.m_loading->UpdateWindow();
 	if (!theApp.m_loading->Load()) return FALSE;
 
-	if(!theApp.m_Options.bSupportMarbleMadness)
-	{
-		TBBUTTON b;
-		m_terraintoolbar.GetToolBarCtrl().GetButton(9, &b);
-		
-		m_terraintoolbar.GetToolBarCtrl().HideButton(b.idCommand);
-		m_terraintoolbar.GetToolBarCtrl().HideButton(ID_MARBLEMADNESS);
-	}
-	
 	ShowWindow(SW_SHOWMAXIMIZED);
 	CDialog::BringWindowToTop();
 	
@@ -2026,6 +2026,25 @@ void CFinalSunDlg::UpdateStrings()
         }
     };
     translateMenu(translateMenu, my_menu);
+    my_menu->CheckMenuItem(ID_PASTE_OVERWRITE,
+        theApp.m_Options.pasteOverwrite ? MF_CHECKED : MF_UNCHECKED);
+    for (UINT command = ID_PASTE_STRUCTURES; command <= ID_PASTE_SMUDGES; ++command)
+        my_menu->CheckMenuItem(command, (theApp.m_Options.pasteMask & (8u << (command - ID_PASTE_STRUCTURES)))
+            ? MF_CHECKED : MF_UNCHECKED);
+    my_menu->CheckMenuRadioItem(ID_LIGHT_PREVIEW_OFF, ID_LIGHT_PREVIEW_DOMINATOR,
+        theApp.m_Options.lightingPreview, MF_BYCOMMAND);
+    for (UINT command = ID_PASTE_TILES; command <= ID_PASTE_OVERLAYS; ++command)
+        my_menu->CheckMenuItem(command, (theApp.m_Options.pasteMask & (1u << (command - ID_PASTE_TILES)))
+            ? MF_CHECKED : MF_UNCHECKED);
+    my_menu->CheckMenuItem(ID_MARBLEMADNESS, MF_BYCOMMAND |
+        (theApp.m_Options.bMarbleMadness ? MF_CHECKED : MF_UNCHECKED));
+    for (UINT command = ID_LAYER_OVERLAY; command <= ID_LAYER_CREDITS; ++command)
+    {
+        if (command > ID_LAYER_WAYPOINT && command < ID_LAYER_TUBES) continue;
+        my_menu->CheckMenuItem(command, MF_BYCOMMAND |
+            ((theApp.m_Options.hiddenLayers & (1u << (command - ID_LAYER_OVERLAY)))
+                ? MF_UNCHECKED : MF_CHECKED));
+    }
     int i;
 	if(theApp.m_Options.bEasy) my_menu->CheckMenuItem(ID_OPTIONS_SIMPLEVIEW, MF_BYCOMMAND | MF_CHECKED);
 	if(theApp.m_Options.bDisableAutoShore) my_menu->CheckMenuItem(ID_OPTIONS_DISABLEAUTOSHORE, MF_BYCOMMAND | MF_CHECKED);
@@ -3550,7 +3569,12 @@ void CFinalSunDlg::OnEditCopywholemap()
 void CFinalSunDlg::OnEditPastewholemap() 
 {
 	Sound(SOUND_POSITIVE);
-	Map->Paste(Map->GetIsoSize()/2,Map->GetIsoSize()/2,0);
+	if (!Map->GetIsoSize()) return;
+	const bool includeObjects = Map->CanPasteObjects();
+	Map->TakeSnapshot(TRUE, 0, 0, 0, 0, includeObjects);
+	Map->Paste(Map->GetIsoSize()/2, Map->GetIsoSize()/2, 0, includeObjects);
+	Map->TakeSnapshot(TRUE, 0, 0, 0, 0, includeObjects);
+	Map->Undo();
 	m_view.m_isoview->RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW);
 }
 
@@ -3565,9 +3589,58 @@ void CFinalSunDlg::OnMarblemadness()
 	Sound(SOUND_POSITIVE);
 
 	theApp.m_Options.bMarbleMadness=!	theApp.m_Options.bMarbleMadness;
+	hostedMenu.CheckMenuItem(ID_MARBLEMADNESS, MF_BYCOMMAND |
+		(theApp.m_Options.bMarbleMadness ? MF_CHECKED : MF_UNCHECKED));
 
 	m_view.m_isoview->RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW);
 	m_view.m_browser->m_view.SetTileSet(m_view.m_browser->m_view.m_currentTileSet, TRUE);
+}
+
+void CFinalSunDlg::OnToggleLayer(UINT command)
+{
+    const auto layer = 1u << (command - ID_LAYER_OVERLAY);
+    auto& hidden = theApp.m_Options.hiddenLayers;
+    hidden ^= layer;
+    hostedMenu.CheckMenuItem(command, MF_BYCOMMAND |
+        ((hidden & layer) ? MF_UNCHECKED : MF_CHECKED));
+    m_view.m_isoview->Invalidate(FALSE);
+}
+
+void CFinalSunDlg::OnTogglePaste(UINT command)
+{
+    const auto flag = command >= ID_PASTE_STRUCTURES
+        ? 8u << (command - ID_PASTE_STRUCTURES) : 1u << (command - ID_PASTE_TILES);
+    auto& mask = theApp.m_Options.pasteMask;
+    mask ^= flag;
+    hostedMenu.CheckMenuItem(command, (mask & flag) ? MF_CHECKED : MF_UNCHECKED);
+}
+
+void CFinalSunDlg::OnTogglePasteOverwrite()
+{
+    auto& overwrite = theApp.m_Options.pasteOverwrite;
+    overwrite = !overwrite;
+    hostedMenu.CheckMenuItem(ID_PASTE_OVERWRITE, overwrite ? MF_CHECKED : MF_UNCHECKED);
+}
+
+void CFinalSunDlg::OnLightingPreview(UINT command)
+{
+    theApp.m_Options.lightingPreview = command;
+    hostedMenu.CheckMenuRadioItem(ID_LIGHT_PREVIEW_OFF, ID_LIGHT_PREVIEW_DOMINATOR, command, MF_BYCOMMAND);
+    m_view.m_isoview->Invalidate(FALSE);
+}
+
+void CFinalSunDlg::OnPropertyPreset(UINT command)
+{
+    if (!Map || !m_view.m_isoview) return;
+    if (command != ID_PRESET_OFF && Map->GetIsoSize() == 0) return;
+    m_view.m_isoview->BeginPropertyPreset(command);
+    hostedMenu.CheckMenuRadioItem(ID_PRESET_OFF, ID_PRESET_AIRCRAFT, command, MF_BYCOMMAND);
+}
+
+void CFinalSunDlg::OnViewProperties()
+{
+    if (Map->GetIsoSize())
+        m_view.m_isoview->BeginPropertyPreset(ID_VIEW_PROPERTIES);
 }
 
 void CFinalSunDlg::CheckAvail(CCmdUI *pCmdUI)

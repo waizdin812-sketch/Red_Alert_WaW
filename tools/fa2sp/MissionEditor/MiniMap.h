@@ -51,6 +51,8 @@ public:
 	protected:
 	virtual void OnDraw(CDC* pDC);      
 	virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
+	// CMyViewFrame owns this view as a member.
+	void PostNcDestroy() override { CWnd::PostNcDestroy(); }
 	//}}AFX_VIRTUAL
 
 // Implementierung

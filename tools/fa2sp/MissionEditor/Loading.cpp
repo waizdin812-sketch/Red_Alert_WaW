@@ -35,7 +35,6 @@
 #include "functions.h"
 #include "inlines.h"
 #include "MissionEditorPackLib.h"
-#include <chrono>
 #include <thread>
 #include "VoxelNormals.h"
 #include <format>
@@ -71,6 +70,7 @@ CLoading::CLoading(CWnd* pParent /*=NULL*/)
 	m_hTemperat=NULL;
 	m_hTibSun=NULL;
 	m_hLangMD=NULL;
+	m_hMarble=NULL;
 	m_pic_count=0;
 
 	s_tiledata=NULL;
@@ -125,7 +125,6 @@ BOOL bUseFirestorm=TRUE;
 
 bool CLoading::Load()
 {
-	auto startTime = std::chrono::steady_clock::now();
 
 		
 	CString artFile;
@@ -357,12 +356,6 @@ bool CLoading::Load()
 	InitPics();
 	errstream << "InitPics() finished\n\n\n";
 	errstream.flush();*/
-
-	auto delay = std::chrono::duration<double>(theApp.m_Options.fLoadScreenDelayInSeconds);
-	if ((std::chrono::steady_clock::now() - startTime) < delay)
-	{
-		std::this_thread::sleep_until(startTime + delay);
-	}
 
 	DestroyWindow();
 	return true;
@@ -3413,6 +3406,7 @@ BOOL CLoading::LoadUnitGraphic(LPCTSTR lpUnittype)
 
 BOOL CLoading::InitMixFiles()
 {
+	theApp.m_Options.bSupportMarbleMadness = FALSE;
 	last_succeeded_operation=8;
 
 	MEMORYSTATUS ms;
@@ -3498,7 +3492,10 @@ BOOL CLoading::InitMixFiles()
 	m_hUbn=FSunPackLib::XCC_OpenMix("ubn.mix", m_hTibSun);
 	m_hLun=FSunPackLib::XCC_OpenMix("lun.mix", m_hTibSun);
 	m_hDes=FSunPackLib::XCC_OpenMix("des.mix", m_hTibSun);
-	if(!m_hMarble) FSunPackLib::XCC_OpenMix("marble.mix", m_hTibSun);
+	if (!m_hMarble)
+		m_hMarble = FSunPackLib::XCC_OpenMix("marble.mix", m_hTibSun);
+	if (!m_hMarble && !theApp.m_Options.frameworkArchive.IsEmpty())
+		m_hMarble = FSunPackLib::XCC_OpenMix(theApp.m_Options.frameworkArchive.GetString(), NULL);
 
 	if(m_hMarble) theApp.m_Options.bSupportMarbleMadness=TRUE;
 
@@ -3819,6 +3816,8 @@ CLoading::~CLoading()
 
 void CLoading::Unload()
 {
+	FSunPackLib::XCC_CloseMix(m_hMarble);
+	m_hMarble = NULL;
 	FSunPackLib::XCC_CloseMix(m_hCache);
 	FSunPackLib::XCC_CloseMix(m_hConquer);
 	FSunPackLib::XCC_CloseMix(m_hIsoSnow);

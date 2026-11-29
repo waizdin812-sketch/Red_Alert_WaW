@@ -91,9 +91,9 @@ BOOL CTriggerEditorDlg::OnInitDialog()
 {
 	CDialog::OnInitDialog();
 
-	m_tab.InsertItem(0, TranslateStringACP("Trigger options"));
-	m_tab.InsertItem(1, TranslateStringACP("Events"));
-	m_tab.InsertItem(2, TranslateStringACP("Actions"));
+	m_tab.InsertItem(0, utf16ToACP(L"触发器设置").c_str());
+	m_tab.InsertItem(1, utf16ToACP(L"事件").c_str());
+	m_tab.InsertItem(2, utf16ToACP(L"动作").c_str());
 
 	m_TriggerOptions.Create(CTriggerOptionsDlg::IDD, &m_tab);
 	RECT r;

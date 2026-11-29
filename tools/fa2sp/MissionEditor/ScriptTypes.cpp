@@ -682,40 +682,42 @@ void CScriptTypes::ListBehaviours(CComboBox &cb)
 {
 	while(cb.DeleteString(0)!=CB_ERR);
 
-	cb.AddString("0 - Sleep");
-	cb.AddString("1 - Attack nearest enemy");
-	cb.AddString("2 - Move");
-	cb.AddString("3 - QMove");
-	cb.AddString("4 - Retreat home for R&R");
-	cb.AddString("5 - Guard");
-	cb.AddString("6 - Sticky (never recruit)");
-	cb.AddString("7 - Enter object");
-	cb.AddString("8 - Capture object");
-	cb.AddString("9 - Move into & get eaten");
-	cb.AddString("10 - Harvest");
-	cb.AddString("11 - Area Guard");
-	cb.AddString("12 - Return (to refinery)");
-	cb.AddString("13 - Stop");
-	cb.AddString("14 - Ambush (wait until discovered)");
-	cb.AddString("15 - Hunt");
-	cb.AddString("16 - Unload");
-	cb.AddString("17 - Sabotage (move in & destroy)");
-	cb.AddString("18 - Construction");
-	cb.AddString("19 - Deconstruction");
-	cb.AddString("20 - Repair");
-	cb.AddString("21 - Rescue");
-	cb.AddString("22 - Missile");
-	cb.AddString("23 - Harmless");
-	cb.AddString("24 - Open");
-	cb.AddString("25 - Patrol");
-	cb.AddString("26 - Paradrop approach drop zone");
-	cb.AddString("27 - Paradrop overlay drop zone");
-	cb.AddString("28 - Wait");
-	cb.AddString("29 - Attack move");
-	if(yuri_mode)
+	const wchar_t* labels[] = {
+		L"休眠",
+		L"攻击最近的敌人",
+		L"移动",
+		L"快速移动",
+		L"返回基地休整",
+		L"固守（不征召）",
+		L"进入对象",
+		L"占领对象",
+		L"移动并被吞噬",
+		L"采矿",
+		L"区域警戒",
+		L"返回矿场",
+		L"停止",
+		L"伏击（等待被发现）",
+		L"搜寻敌人",
+		L"卸载",
+		L"破坏对象",
+		L"建造",
+		L"拆除",
+		L"维修",
+		L"救援",
+		L"导弹",
+		L"无攻击行为",
+		L"打开",
+		L"巡逻",
+		L"空降接近投放区",
+		L"空降覆盖投放区",
+		L"等待",
+		L"攻击移动",
+	};
+	for (int index = 0; index < _countof(labels); ++index)
 	{
-	//	cb.AddString("30 - Spyplane approach");
-	//	cb.AddString("31 - Spyplane retreat");
+		CString label;
+		label.Format("%d - %s", index, utf16ToACP(labels[index]).c_str());
+		cb.AddString(label);
 	}
 }
 
@@ -737,7 +739,7 @@ BOOL CScriptTypes::OnInitDialog()
 
 		
 		//p+=" - ";
-		p+=TMissions[i];
+		p=EditorListText("ScriptsRA2", c, 0, TMissions[i]);
 
 		if(strlen(TMissions[i])>0)
 		{

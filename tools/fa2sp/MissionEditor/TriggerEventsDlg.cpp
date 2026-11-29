@@ -292,7 +292,7 @@ void CTriggerEventsDlg::OnEditchangeEventtype()
 	if(g_data.sections["EventsRA2"].FindName(eventtype)>=0)
 		eventdata=g_data.sections["EventsRA2"].values[eventtype];
 
-	CString desc=GetParam(eventdata,5);
+	CString desc=EditorListText("EventsRA2", eventtype, 5, GetParam(eventdata,5));
 	desc.Replace("%1",",");
 	m_EventDescription.SetWindowText(desc); 
 	
@@ -349,7 +349,8 @@ void CTriggerEventsDlg::OnEditchangeEventtype()
 		
 			if(atoi(ptype[i])!=0 && atoi(ptype[i])>0 && atoi(ptype[i])!=47)
 			{
-				CString paramname=GetParam(g_data.sections["ParamTypes"].values[ptype[i]], 0);				
+				CString paramname = EditorListText("ParamTypes", ptype[i], 0,
+					GetParam(g_data.sections["ParamTypes"].values[ptype[i]], 0));
 				
 				m_Parameter.SetItemData(m_Parameter.AddString(paramname), i+add);
 			}
@@ -514,7 +515,7 @@ void CTriggerEventsDlg::UpdateDialog()
 	{
 		CString eventid = *g_data.sections[sec].GetValueName(i); //GetParam(*g_data.sections["Events"].GetValue(i),8);
 		CString eventdata=*g_data.sections[sec].GetValue(i);
-		CString text=eventid+" "+GetParam(eventdata,0);
+		CString text=eventid+" "+EditorListText("EventsRA2", eventid, 0, GetParam(eventdata,0));
 		text.Replace("%1",",");
 		// MW 07/18/01
 		// for yuri mode, only check if it´s for RA2, else support it only if YR isnt´needed...

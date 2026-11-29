@@ -15,6 +15,7 @@ var fire_clock := -1.0
 const FieldInfantry = preload("res://field_infantry.gd")
 var field_model: FieldInfantry
 var sprite: Sprite3D
+var idle_clock := 0.0
 var mission := ""
 var crosses_water := false
 var follows_ground_orders := false
@@ -54,6 +55,7 @@ var height_lighting: Vector3
 var is_vehicle := false
 var attack_delay := 0.0
 var eye_height := 0.55
+var aim_target: Node3D
 
 static func can_cross_water(rules: Dictionary) -> bool:
 	return rules.get("speedtype","foot") in ["amphibious","hover","winged","float"] or rules.get("jumpjet","no") in ["yes","true","1"]
@@ -127,21 +129,27 @@ func configure(unit: Dictionary, rules: Dictionary, building_image := "", founda
 	if not building_image.is_empty():
 		path = "res://data/structures/%s.png" % building_image
 	if (unit.category == "infantry" or not building_image.is_empty()) and ResourceLoader.exists(path):
-		sprite = Sprite3D.new()
-		sprite.texture = building_texture if building_texture else load(path)
-		sprite.hframes = 8 if unit.category == "infantry" else 1
 		if unit.category == "infantry":
+			sprite = Sprite3D.new()
+			sprite.texture = load(path)
+			sprite.hframes = 8
 			actions = all_actions.get(image_id,{})
 			var rows := 0
 			for span in actions.values():
 				rows = maxi(rows,int(span[0])+int(span[1]))
 			sprite.vframes = maxi(rows,1)
-		sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-		sprite.pixel_size = size.y * sprite.vframes / sprite.texture.get_height()
-		sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		sprite.position = visual.position
-		add_child(sprite)
-		visual.free()
+			sprite.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+			sprite.pixel_size = size.y * sprite.vframes / sprite.texture.get_height()
+			sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			sprite.position = visual.position
+			add_child(sprite)
+			visual.free()
+		else:
+			var building := preload("res://building_model.gd").create(building_texture,size,image_id)
+			if building:
+				building.position.y = 0.0
+				add_child(building)
+				visual.free()
 	elif unit.category == "infantry" and image_id in ["weedguy","weedguy2","irgc"]:
 		field_model = FieldInfantry.new()
 		field_model.configure(image_id)
@@ -195,14 +203,20 @@ func _notification(what: int):
 
 func _process(delta: float):
 	if field_model:
-		walk_clock = walk_clock+delta if walking_for>0 else 0.0
+		var moving := walking_for > 0
+		walk_clock = walk_clock+delta if moving else 0.0
 		walking_for = maxf(0,walking_for-delta)
-		field_model.pose(sin(walk_clock*12)*0.48,fire_clock>=0)
+		field_model.pose(sin(walk_clock*12)*0.48,moving,fire_clock>=0)
 		if fire_clock>=0:
-			fire_clock = -1 if fire_clock>=0.24 else fire_clock+delta
+			fire_clock = -1 if fire_clock>=0.16 else fire_clock+delta
+		if aim_target and is_instance_valid(aim_target):
+			var direction := aim_target.global_position-global_position
+			if direction.length_squared() > 0.001:
+				rotation.y = atan2(-direction.x,-direction.z)
 		return
 	if sprite == null or sprite.hframes == 1:
 		return
+	idle_clock += delta
 	var camera := get_viewport().get_camera_3d()
 	if camera:
 		var local_eye := to_local(camera.global_position)
@@ -219,6 +233,9 @@ func _process(delta: float):
 			walk_clock += delta
 		else:
 			walk_clock = 0
+			if actions.has("ready") and int(actions.ready[1]) > 1:
+				var ready: Array = actions.ready
+				row = int(ready[0])+int(idle_clock*2.2)%int(ready[1])
 		walking_for = maxf(0,walking_for-delta)
 		sprite.frame = row*8+posmod(roundi(atan2(local_eye.x, -local_eye.z)*4/PI),8)
 
@@ -243,5 +260,25 @@ func _physics_process(delta: float):
 		set_physics_process(false)
 		left_scenario.emit()
 		return
+	if flight_route.is_empty() and not ground_waypoints.is_empty():
+		var destination: Vector3 = ground_waypoints[0]
+		var offset := destination-position
+		offset.y = 0
+		if offset.length() <= 0.12:
+			position.x = destination.x
+			position.z = destination.z
+			ground_waypoints.pop_front()
+		else:
+			var speed := maxf(float(unit_rules.get("speed",2.0))*0.5,0.15)
+			var stride := offset.normalized()*minf(offset.length(),speed*delta)
+			var next := position+stride
+			var cell := Vector2i(floori(next.x),floori(next.z))
+			var floor_height := position.y
+			if get_parent() and get_parent().has_method("walk_height"):
+				floor_height = get_parent().walk_height(cell,position.y,crosses_water,Vector2(next.x,next.z)-Vector2(cell))
+			if not is_inf(floor_height):
+				position = Vector3(next.x,floor_height,next.z)
+				rotation.y = atan2(-stride.x,-stride.z)
+				walking_for = 0.16
 	if flight_route.is_empty() and not (friendly and magazine.capacity > 0):
 		set_physics_process(false)

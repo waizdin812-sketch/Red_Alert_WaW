@@ -224,6 +224,12 @@ protected:
 	afx_msg void OnEditCopywholemap();
 	afx_msg void OnEditPastewholemap();
 	afx_msg void OnMarblemadness();
+	afx_msg void OnToggleLayer(UINT command);
+	afx_msg void OnTogglePaste(UINT command);
+	afx_msg void OnTogglePasteOverwrite();
+	afx_msg void OnLightingPreview(UINT command);
+	afx_msg void OnPropertyPreset(UINT command);
+	afx_msg void OnViewProperties();
 	afx_msg void OnOptionsSounds();
 	afx_msg void OnUpdateOptionsSounds(CCmdUI* pCmdUI);
 	afx_msg void OnOptionsDisableslopecorrection();

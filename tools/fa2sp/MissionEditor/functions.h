@@ -128,6 +128,11 @@ CString GetLanguageStringACP(CString name);
 // tranlate a string/word by using the table from english to the current language
 // the returned string is in the active codepage (UTF-8 on Windows 10 1909+)
 CString TranslateStringACP(CString u8EnglishString);
+CString EditorListText(const char* section, CString id, int field, CString fallback);
+void ListTagRepeatTypes(CComboBox& combo);
+void ShowTagRepeatType(CComboBox& combo, const CString& id);
+void ShowUnitActionLabels(CComboBox& combo, const CString& action);
+CString UnitActionId(CString label);
 
 // tranlate a string/word by using the table from english to the current language
 // the returned string is in the active codepage (UTF-8 on Windows 10 1909+)

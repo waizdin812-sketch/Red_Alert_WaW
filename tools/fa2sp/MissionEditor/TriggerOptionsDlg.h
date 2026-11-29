@@ -74,6 +74,8 @@ protected:
 	afx_msg void OnKillfocusName();
 	afx_msg void OnKillFocus(CWnd* pNewWnd);
 	afx_msg void OnEditchangeTriggertype();
+	afx_msg void OnSelectTriggertype();
+	void StoreTriggerType(CString type);
 	afx_msg void OnDisabled();
 	afx_msg void OnEasy();
 	afx_msg void OnMedium();

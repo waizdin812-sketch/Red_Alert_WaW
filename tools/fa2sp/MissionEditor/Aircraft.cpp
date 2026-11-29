@@ -122,6 +122,7 @@ BOOL CAircraft::OnInitDialog()
 	ListYesNo(*(CComboBox*)GetDlgItem(IDC_P3));
 	
 	UpdateData(FALSE);
+	ShowUnitActionLabels(*static_cast<CComboBox*>(GetDlgItem(IDC_STATE)), m_action);
 	m_strength_ctrl.SetRange(0,256);
 	m_strength_ctrl.SetPos(atoi(m_strength));
 	
@@ -138,6 +139,7 @@ void CAircraft::OnOK()
 	
 
 	UpdateData();
+	m_action = UnitActionId(m_action);
 	m_house=TranslateHouse(m_house, FALSE);
 	TruncSpace(m_tag);
 	TruncSpace(m_flag1);

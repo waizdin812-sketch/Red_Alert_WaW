@@ -159,7 +159,7 @@ void CTriggerActionsDlg::OnEditchangeActiontype()
 	if(g_data.sections["ActionsRA2"].FindName(eventtype)>=0)
 		eventdata=g_data.sections["ActionsRA2"].values[eventtype];
 
-	CString desc=GetParam(eventdata,10);
+	CString desc=EditorListText("ActionsRA2", eventtype, 10, GetParam(eventdata,10));
 	desc.Replace("%1",",");
 	m_ActionDescription.SetWindowText(desc); 
 	
@@ -187,7 +187,8 @@ void CTriggerActionsDlg::OnEditchangeActiontype()
 
 		if(atoi(ptype[i])>0)
 		{
-			CString paramname=GetParam(g_data.sections["ParamTypes"].values[ptype[i]], 0);
+			CString paramname = EditorListText("ParamTypes", ptype[i], 0,
+				GetParam(g_data.sections["ParamTypes"].values[ptype[i]], 0));
 			
 			m_Parameter.SetItemData(m_Parameter.AddString(paramname), i);
 		}
@@ -501,7 +502,7 @@ void CTriggerActionsDlg::UpdateDialog()
 	{
 		CString eventid=*g_data.sections[sec].GetValueName(i); //GetParam(*g_data.sections["Actions"].GetValue(i),13);
 		CString eventdata=*g_data.sections[sec].GetValue(i);
-		CString text=eventid+" "+GetParam(eventdata,0);
+		CString text=eventid+" "+EditorListText("ActionsRA2", eventid, 0, GetParam(eventdata,0));
 		text.Replace("%1",",");
 
 		if(GetParam(eventdata,12)=="1" && (yuri_mode || !isTrue(GetParam(eventdata, 14))))

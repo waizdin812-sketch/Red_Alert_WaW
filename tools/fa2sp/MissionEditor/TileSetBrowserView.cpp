@@ -635,6 +635,52 @@ __forceinline void BlitTerrainTSB(void* dst, int x, int y, int dleft, int dtop, 
 #endif
 
 
+bool CTileSetBrowserView::RenderThumbnail(int group, DWORD* pixels, int width, int height)
+{
+	if (!tiledata || !*tiledata || !tiledata_count || !pixels ||
+		width < 1 || height < 1 || width > 512 || height > 512)
+		return false;
+	DWORD id = 0;
+	while (id < *tiledata_count && (*tiledata)[id].wTileSet != group) ++id;
+	if (id == *tiledata_count) return false;
+	auto surface = RenderTile(id);
+	if (!surface) return false;
+	DDSURFACEDESC2 desc{};
+	desc.dwSize = sizeof(desc);
+	HDC source = nullptr;
+	bool success = false;
+	if (surface->GetSurfaceDesc(&desc) == DD_OK && surface->GetDC(&source) == DD_OK)
+	{
+		CDC target;
+		target.CreateCompatibleDC(nullptr);
+		BITMAPINFO info{};
+		info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+		info.bmiHeader.biWidth = width;
+		info.bmiHeader.biHeight = -height;
+		info.bmiHeader.biPlanes = 1;
+		info.bmiHeader.biBitCount = 32;
+		void* data = nullptr;
+		HBITMAP bitmap = CreateDIBSection(target, &info, DIB_RGB_COLORS, &data, nullptr, 0);
+		if (bitmap && data)
+		{
+			auto old = ::SelectObject(target, bitmap);
+			PatBlt(target, 0, 0, width, height, BLACKNESS);
+			const auto scale = std::min(double(width) / desc.dwWidth, double(height) / desc.dwHeight);
+			const int w = max(1, int(desc.dwWidth * scale));
+			const int h = max(1, int(desc.dwHeight * scale));
+			success = StretchBlt(target, (width-w)/2, (height-h)/2, w, h, source,
+				0, 0, desc.dwWidth, desc.dwHeight, SRCCOPY) != FALSE;
+			GdiFlush();
+			if (success) memcpy(pixels, data, size_t(width) * height * sizeof(DWORD));
+			::SelectObject(target, old);
+			DeleteObject(bitmap);
+		}
+		surface->ReleaseDC(source);
+	}
+	surface->Release();
+	return success;
+}
+
 LPDIRECTDRAWSURFACE4 CTileSetBrowserView::RenderTile(DWORD dwID)
 {
 	if (theApp.m_Options.bMarbleMadness)

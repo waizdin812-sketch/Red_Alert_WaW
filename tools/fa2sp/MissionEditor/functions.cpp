@@ -21,6 +21,7 @@
 // standard functions
 
 #include "stdafx.h"
+#include <filesystem>
 #include "FinalSunDlg.h"
 #include "TSoptions.h"
 #include "variables.h"
@@ -402,8 +403,36 @@ CString TranslateStringVariables(int n, const char* originaltext, const char* in
 }
 
 // retrieve the string name in the correct language (name is an ID).
+static CString ReferenceLanguageText(const char* section, const CString& key)
+{
+	static CIniFile reference;
+	static std::wstring loadedPath;
+	const auto& path = theApp.m_Options.listTranslationFile;
+	if (loadedPath != path)
+	{
+		reference.Clear();
+		if (!path.empty())
+			reference.LoadFile(utf16ToUtf8(std::filesystem::path(path).replace_filename(L"FALanguage.ini").wstring()));
+		loadedPath = path;
+	}
+	const auto* group = reference.GetSection(section);
+	if (!group) return {};
+	const auto entry = group->values.find(key);
+	if (entry == group->values.end()) return {};
+	const CString& value = entry->second;
+	const int length = MultiByteToWideChar(936, MB_ERR_INVALID_CHARS, value, value.GetLength(), nullptr, 0);
+	if (!length) return {};
+	std::wstring wide(length, L'\0');
+	MultiByteToWideChar(936, MB_ERR_INVALID_CHARS, value, value.GetLength(), wide.data(), length);
+	return utf16ToACP(wide).c_str();
+}
+
 CString GetLanguageStringACP(CString name)
 {
+	if (auto translated = ReferenceLanguageText("English-StringsRA2", name); !translated.IsEmpty())
+		return TranslateStringVariables(9, translated, "FinalAlert 2: Yuri's Revenge");
+	if (auto translated = ReferenceLanguageText("English-Strings", name); !translated.IsEmpty())
+		return TranslateStringVariables(9, translated, "FinalAlert 2: Yuri's Revenge");
 	CString sec2=theApp.m_Options.LanguageName+"-StringsRA2";
 	if(language.sections[sec2].values.end()==language.sections[sec2].values.find(name))
 	{
@@ -430,6 +459,109 @@ CString GetLanguageStringACP(CString name)
 	return ToACP(s);
 }
 
+static CString UnitActionLabel(const CString& value)
+{
+	const std::pair<const char*, const wchar_t*> labels[] = {
+		{"Sleep", L"休眠"},
+		{"Harmless", L"无攻击行为"},
+		{"Sticky", L"固守"},
+		{"Attack", L"攻击"},
+		{"Move", L"移动"},
+		{"Patrol", L"巡逻"},
+		{"QMove", L"快速移动"},
+		{"Retreat", L"撤退"},
+		{"Guard", L"警戒"},
+		{"Enter", L"进入"},
+		{"Capture", L"占领"},
+		{"Harvest", L"采矿"},
+		{"Area Guard", L"区域警戒"},
+		{"Return <unused!>", L"返回（未使用）"},
+		{"Stop", L"停止"},
+		{"Ambush <unused!>", L"伏击（未使用）"},
+		{"Hunt", L"搜寻敌人"},
+		{"Unload", L"卸载"},
+		{"Sabotage", L"破坏"},
+		{"Construction", L"建造"},
+		{"Selling", L"出售"},
+		{"Repair", L"维修"},
+		{"Rescue", L"救援"},
+		{"Missile", L"导弹"},
+		{"Open", L"打开"},
+	};
+	for (const auto& [id, translated] : labels)
+		if (value.CompareNoCase(id) == 0)
+			return value + " - " + utf16ToACP(translated).c_str();
+	return value;
+}
+
+void ShowUnitActionLabels(CComboBox& combo, const CString& action)
+{
+	// Preserve the choices supplied by each dialog and keep their map tokens.
+	std::vector<CString> values;
+	for (int index = 0; index < combo.GetCount(); ++index)
+	{
+		CString value;
+		combo.GetLBText(index, value);
+		values.push_back(value);
+	}
+	combo.ResetContent();
+	CString selected = action;
+	for (const auto& value : values)
+	{
+		const CString label = UnitActionLabel(value);
+		combo.AddString(label);
+		if (value.CompareNoCase(action) == 0) selected = label;
+	}
+	combo.SetWindowText(selected);
+}
+
+CString UnitActionId(CString label)
+{
+	const int separator = label.Find(" - ");
+	if (separator < 0) return label;
+	const CString id = label.Left(separator);
+	return UnitActionLabel(id) == label ? id : label;
+}
+
+void ListTagRepeatTypes(CComboBox& combo)
+{
+	combo.ResetContent();
+	for (const auto* label : {L"0 - 触发一次", L"1 - 每个关联对象触发一次", L"2 - 重复触发"})
+		combo.AddString(utf16ToACP(label).c_str());
+}
+
+void ShowTagRepeatType(CComboBox& combo, const CString& id)
+{
+	const int selection = combo.FindString(-1, id + " - ");
+	if (selection == CB_ERR)
+		combo.SetWindowText(id);
+	else
+		combo.SetCurSel(selection);
+}
+
+CString EditorListText(const char* section, CString id, int field, CString fallback)
+{
+	static CIniFile translations;
+	static std::wstring loadedPath;
+	const auto& path = theApp.m_Options.listTranslationFile;
+	if (path != loadedPath)
+	{
+		translations.LoadFile(utf16ToUtf8(path));
+		loadedPath = path;
+	}
+	const auto* group = translations.GetSection(section);
+	if (!group) return TranslateStringACP(fallback);
+	const auto entry = group->values.find(id);
+	if (entry == group->values.end()) return TranslateStringACP(fallback);
+	const CString value = GetParam(entry->second, field);
+	if (value.IsEmpty()) return TranslateStringACP(fallback);
+	const int length = MultiByteToWideChar(936, MB_ERR_INVALID_CHARS, value.GetString(), value.GetLength(), nullptr, 0);
+	if (!length) return TranslateStringACP(fallback);
+	std::wstring wide(length, L'\0');
+	MultiByteToWideChar(936, MB_ERR_INVALID_CHARS, value.GetString(), value.GetLength(), wide.data(), length);
+	return utf16ToACP(wide).c_str();
+}
+
 CString TranslateStringACP(WCHAR* u16EnglishString)
 {
 	return TranslateStringACP(utf16ToUtf8(u16EnglishString).c_str());
@@ -438,6 +570,10 @@ CString TranslateStringACP(WCHAR* u16EnglishString)
 // tranlate a string/word by using the table from english to the current language
 CString TranslateStringACP(CString u8EnglishString)
 {
+	if (auto translated = ReferenceLanguageText("English-TranslationsRA2", u8EnglishString); !translated.IsEmpty())
+		return translated;
+	if (auto translated = ReferenceLanguageText("English-Translations", u8EnglishString); !translated.IsEmpty())
+		return translated;
 	if (!isValidUtf8(u8EnglishString))
 	{
 		errstream << "TranslateStringACP(\"" << u8EnglishString << "\") called with an invalid UTF-8 string" << std::endl;

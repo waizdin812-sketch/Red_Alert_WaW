@@ -2806,6 +2806,17 @@ class MultiPlayerWindow(QWidget):
         self._btn_start_game.clicked.connect(self._on_start_game)
         bottom_row.addWidget(self._btn_start_game)
 
+        self._room_record_re_cb = QCheckBox('记录RE信息（可能拖慢游戏速度）')
+        self._room_record_re_cb.setObjectName('room_record_re_checkbox')
+        self._room_record_re_cb.setFont(QFont('SimSun', 10))
+        self._room_record_re_cb.setStyleSheet(
+            'QCheckBox { color: #d8c27a; spacing: 5px; }'
+            'QCheckBox::indicator { width: 16px; height: 16px; }')
+        self._room_record_re_cb.setChecked(False)
+        self._room_record_re_cb.setToolTip(
+            '勾选后在游戏进程中启用 Fuck_RE 帧采集，常规状态每 4 帧采集一次')
+        bottom_row.addWidget(self._room_record_re_cb)
+
         right_layout.addLayout(bottom_row)
 
         yield
@@ -3247,6 +3258,7 @@ class MultiPlayerWindow(QWidget):
         self._room_password_input.setReadOnly(True)
         self._btn_ready.setVisible(False)  # 房主不需要准备按钮
         self._btn_start_game.setVisible(True)
+        self._room_record_re_cb.setVisible(True)
         self._btn_start_game.setEnabled(False)
 
         # 房主可以操作所有控件
@@ -3396,6 +3408,7 @@ class MultiPlayerWindow(QWidget):
         self._room_title_label.setText(f"房间: {room_name}")
         self._btn_ready.setVisible(True)
         self._btn_start_game.setVisible(False)  # 客户端没有开始按钮
+        self._room_record_re_cb.setVisible(False)
 
         # 客户端的地图/选项区域设为只读
         self._set_room_controls_readonly(True)
@@ -3967,6 +3980,7 @@ class MultiPlayerWindow(QWidget):
 
     def _on_game_starting(self, game_id, spawn_ini_content, map_directives=None):
         """收到游戏准备指令；此阶段不启动游戏进程。"""
+        self._room_record_re_for_game = bool((map_directives or {}).get('record_re', False))
         logging.info(f'[MultiPlayerWindow] 收到游戏准备指令! '
                      f'spawn.ini 大小: {len(spawn_ini_content)} bytes')
         endpoints = log_spawn_endpoints(spawn_ini_content)
@@ -6161,7 +6175,9 @@ class MultiPlayerWindow(QWidget):
             'map_section': map_entry.get('section', ''),
             'auto_repair': bool(self._option_checks.get('自动维修建筑') and self._option_checks['自动维修建筑'].isChecked()),
             'mode_ini_file': self.battle_modes.get(self._room_mode_combo.currentData(), {}).get('ini_file', ''),
+            'record_re': bool(self._room_record_re_cb.isChecked()),
         }
+        self._room_record_re_for_game = map_directives['record_re']
         if map_entry.get('is_local'):
             local_bytes = read_local_map(map_entry)
             if not local_bytes:
@@ -6498,8 +6514,10 @@ class MultiPlayerWindow(QWidget):
                 }
                 self._re_evidence_received.setdefault(
                     str(game_id), {'bundles': {}, 'metadata': {}})
-            # RE capture was removed; launch the normal game process directly.
-            proc = launch_syringe(self.realpath, command)
+            syringe_env = os.environ.copy()
+            record_re_enabled = bool(getattr(self, '_room_record_re_for_game', False))
+            syringe_env['WAW_ENABLE_FUCK_RE'] = '1' if record_re_enabled else '0'
+            proc = launch_syringe(self.realpath, command, env=syringe_env)
         except Exception:
             logging.exception('[MP][LAUNCH] failed command=%s cwd=%s', command, self.realpath)
             raise
@@ -6514,6 +6532,7 @@ class MultiPlayerWindow(QWidget):
         append_snapshot(self._mp_runtime_log, {
             'event': 'launch', 'timestamp': time.time(), 'game_id': str(game_id),
             'syringe_pid': proc.pid, 'command': command, 'cwd': self.realpath,
+            'record_re_enabled': record_re_enabled,
         })
         try:
             network = {}
@@ -7451,6 +7470,7 @@ class MultiPlayerWindow(QWidget):
     def _set_room_controls_readonly(self, readonly):
         """设置房间内控件为只读（客户端模式）"""
         self._room_map_random_cb.setEnabled(self._is_host and not readonly)
+        self._room_record_re_cb.setEnabled(self._is_host and not readonly)
         self._room_mode_combo.setEnabled(not readonly)
         self._room_player_filter.setEnabled(not readonly)
         self._room_map_list.setEnabled(not readonly)

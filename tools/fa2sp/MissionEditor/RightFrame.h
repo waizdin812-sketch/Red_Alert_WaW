@@ -56,6 +56,7 @@ public:
 // Implementierung
 protected:
 	virtual ~CRightFrame();
+	bool m_splitterReady = false;
 
 	// Generierte Nachrichtenzuordnungsfunktionen
 	//{{AFX_MSG(CRightFrame)

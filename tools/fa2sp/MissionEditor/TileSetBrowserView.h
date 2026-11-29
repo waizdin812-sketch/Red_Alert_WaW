@@ -60,6 +60,7 @@ public:
 	void DrawIt();
 	LPDIRECTDRAWSURFACE4* m_lpDDS;
 	void SetTileSet(DWORD dwTileSet, BOOL bOnlyRedraw=FALSE);
+	bool RenderThumbnail(int group, DWORD* pixels, int width, int height);
 	DWORD GetTileID(DWORD dwTileSet, DWORD dwType);
 	int m_currentTileSet;
 	virtual ~CTileSetBrowserView();

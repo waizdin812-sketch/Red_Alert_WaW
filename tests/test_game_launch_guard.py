@@ -207,3 +207,20 @@ def test_production_start_handler_accepts_clicked_boolean(page, monkeypatch, tmp
         wrapped(owner)
         warning.assert_not_called()
     assert not owner._start_request_busy
+
+
+def test_singleplayer_launch_disables_re_capture(monkeypatch, tmp_path):
+    from launcher_lib.ui import singleplayer_window
+
+    calls = []
+    process = object()
+    monkeypatch.setattr(singleplayer_window, 'launch_syringe',
+                        lambda root, command, *, env: calls.append((root, command, env)) or process)
+    owner = SimpleNamespace(game_start_requested=Mock(), realpath=str(tmp_path))
+    config = {'map_name': 'test.map'}
+
+    singleplayer_window.SinglePlayerWindow._launch_singleplayer_game(owner, config)
+
+    owner.game_start_requested.emit.assert_called_once_with(config)
+    assert calls[0][2]['WAW_ENABLE_FUCK_RE'] == '0'
+    assert owner._syringe_process is process

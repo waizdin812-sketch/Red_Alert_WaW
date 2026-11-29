@@ -62,6 +62,7 @@ extern int rampset;
 #pragma once
 #endif // _MSC_VER > 1000
 #include <array>
+#include <memory>
 
 #define MAPDATA_UPDATE_FROM_INI 0
 #define MAPDATA_UPDATE_TO_INI 1
@@ -129,6 +130,16 @@ struct FIELDDATA
 	unsigned bRNDImage : 4; // for using a,b,c of tmp tiles
 };
 
+struct ObjectSnapshot
+{
+	std::map<CString, CIniFileSection, SortDummy> sections;
+	std::vector<INFANTRY> infantry;
+	std::vector<TERRAIN> terrain;
+#ifdef SMUDGE_SUPP
+	std::vector<SMUDGE> smudges;
+#endif
+};
+
 struct SNAPSHOTDATA
 {
 	SNAPSHOTDATA();
@@ -146,7 +157,7 @@ struct SNAPSHOTDATA
 	BYTE* bHeight;
 	BYTE* bMapData2;
 	BYTE* bRNDData;
-	//CIniFile mapfile;
+	std::shared_ptr<const ObjectSnapshot> objects;
 };
 
 
@@ -1001,7 +1012,8 @@ public:
 	int CalcMoneyOnMap();
 	void GetMinimap(BYTE** lpData, BITMAPINFO* lpBI, int* pitch);
 	void GetStructurePaint(int index, STRUCTUREPAINT* lpStructurePaint) const;
-	void Paste(int x, int y, int z_mod);
+	bool CanPasteObjects() const;
+	void Paste(int x, int y, int z_mod, bool includeObjects = false);
 	void Copy(int left = 0, int top = 0, int right = 0, int bottom = 0);
 	CString GetTheater();
 	BOOL IsMultiplayer();
@@ -1205,7 +1217,9 @@ public:
 
 	BOOL GetLocalSize(RECT* rect) const;
 	void Undo();
-	void TakeSnapshot(BOOL bEraseFollowing = TRUE, int left = 0, int top = 0, int right = 0, int bottom = 0);
+	void TakeSnapshot(BOOL bEraseFollowing = TRUE, int left = 0, int top = 0, int right = 0, int bottom = 0,
+		bool includeObjects = false);
+	void RestoreSnapshotObjects(const SNAPSHOTDATA& snapshot);
 	BOOL CheckMapPackData();
 	int GetInfantryCountAt(DWORD dwPos);
 	void DeleteTube(std::uint16_t wID);

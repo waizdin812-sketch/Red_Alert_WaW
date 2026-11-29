@@ -54,8 +54,14 @@ def test_player_and_ai_alliances_are_reciprocal():
 
 def test_observer_explicit_teams_use_actual_house_numbers():
     assert generate_alliances(['A', 'A', 'B', 'B'], spectator=True) == {
-        2: {3}, 3: {2}, 4: {5}, 5: {4}}
+        1: {2}, 2: {1}, 3: {4}, 4: {3}}
 
 
 def test_observer_default_is_free_for_all():
     assert generate_alliances(['无'] * 4, spectator=True) == {}
+
+
+def test_observer_can_use_all_eight_ai_houses():
+    allies = generate_alliances(['A', 'B', 'B', 'B', 'B', 'B', 'B', 'B'], spectator=True)
+    assert set(allies) == set(range(2, 9))
+    assert allies[2] == {3, 4, 5, 6, 7, 8}

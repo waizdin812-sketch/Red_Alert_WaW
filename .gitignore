@@ -32,6 +32,11 @@ Ares/small_Ares/build.log
 /WinIPBroadcast
 /extracted_mix
 /fps/godot/.godot/
+tools/fa2sp/build/
+tools/fa2sp/dist/
+/tools/fa2sp/3rdParty/xcc/vcpkg_installed/
+/tools/fa2sp/MissionEditorPackLib/Release/
+/fps/.temp/
 *.mix
 !/.temp/MapEditor/marble.mix
 !/.temp/MapEditor/WAECache.mix

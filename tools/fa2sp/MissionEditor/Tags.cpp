@@ -147,7 +147,8 @@ void CTags::OnSelchangeTag()
 	m_Trigger.SetWindowText(trigger);
 	
 		
-	m_Repeat.SetWindowText(GetParam(data,0));
+	ListTagRepeatTypes(m_Repeat);
+	ShowTagRepeatType(m_Repeat, GetParam(data, 0));
 
 	
 
@@ -190,6 +191,7 @@ void CTags::OnEditchangeRepeat()
 
 	CString str;
 	m_Repeat.GetWindowText(str);
+	TruncSpace(str);
 
 	CString type;
 	m_Tag.GetLBText(index, type);
@@ -216,6 +218,7 @@ void CTags::OnSelchangeRepeat()
 	if(index<0) return;
 
 	int v=m_Repeat.GetCurSel();
+	if (v == CB_ERR) return;
 	CString str;
 
 	

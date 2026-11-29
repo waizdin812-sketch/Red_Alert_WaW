@@ -131,6 +131,15 @@ void CViewObjects::OnSelchanged(NMHDR* pNMHDR, LRESULT* pResult)
 	NM_TREEVIEW* pNMTreeView = (NM_TREEVIEW*)pNMHDR;
 
 	int val=pNMTreeView->itemNew.lParam;
+	const int command = -val;
+	if (command == ID_VIEW_PROPERTIES ||
+		(command >= ID_PRESET_BUILDING && command <= ID_PRESET_AIRCRAFT))
+	{
+		theApp.m_pMainWnd->SendMessage(WM_COMMAND, command);
+		return;
+	}
+	if (val >= 0 || val == -2)
+		theApp.m_pMainWnd->SendMessage(WM_COMMAND, ID_PRESET_OFF);
 	if(val<0){ // return;
 		if(val==-2) { 
 			AD.reset();
@@ -573,6 +582,18 @@ void CViewObjects::UpdateDialog()
 	
 	HTREEITEM first=tree.InsertItem(TVIF_PARAM | TVIF_TEXT,
 		TranslateStringACP(GetLanguageStringACP("NothingObList")), i, i, 0, 0, -2, TVI_ROOT, TVI_LAST);
+
+	auto addTool = [&](const wchar_t* title, HTREEITEM parent, int command) {
+		CString label(utf16ToACP(title).c_str());
+		return tree.InsertItem(TVIF_TEXT | TVIF_PARAM, label, 0, 0, 0, 0,
+			command ? -command : -1, parent, TVI_LAST);
+	};
+	addTool(L"属性查看", TVI_ROOT, ID_VIEW_PROPERTIES);
+	auto brush = addTool(L"格式刷", TVI_ROOT, 0);
+	addTool(L"建筑", brush, ID_PRESET_BUILDING);
+	addTool(L"车辆", brush, ID_PRESET_VEHICLE);
+	addTool(L"步兵", brush, ID_PRESET_INFANTRY);
+	addTool(L"飞行器", brush, ID_PRESET_AIRCRAFT);
 
 	HTREEITEM rootitems[15];
 

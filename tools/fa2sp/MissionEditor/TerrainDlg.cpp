@@ -126,7 +126,7 @@ void CTerrainDlg::Update()
 
 	while (TileSet->DeleteString(0) != CB_ERR);
 
-	if (tiles)
+	if (tiles && tiledata && *tiledata && tiledata_count && *tiledata_count)
 	{
 		int i;
 		int tilecount = 0;
@@ -170,14 +170,16 @@ void CTerrainDlg::Update()
 				bForcedNot = TRUE;
 
 
+			if (tilecount >= *tiledata_count)
+				break;
 			if (bForced || (!bForcedNot && (*tiledata)[tilecount].bAllowToPlace && !(*tiledata)[tilecount].bMarbleMadness))
 				TileSet->SetItemData(TileSet->AddString(string), i);
 
 			tilecount += atoi(tiles->sections[sec].values["TilesInSet"]);
 		}
 
-		TileSet->SetCurSel(0);
-		OnSelchangeTileset();
+		if (TileSet->SetCurSel(0) != CB_ERR)
+			OnSelchangeTileset();
 	}
 
 	CComboBox* Overlays;

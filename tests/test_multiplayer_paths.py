@@ -3,6 +3,8 @@ import ast
 import hashlib
 import logging
 import os
+import subprocess
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -78,3 +80,51 @@ def test_host_launch_starts_synchronized_countdown(tmp_path, monkeypatch):
     window._begin_launch_countdown.assert_called_once()
     assert window._begin_launch_countdown.call_args.args[0] == 'match1'
     assert window._begin_launch_countdown.call_args.kwargs == {'host': True}
+
+
+def test_room_launch_passes_the_re_capture_opt_in_to_syringe(tmp_path, monkeypatch):
+    launches = []
+
+    def launch(root, command, *, env):
+        launches.append((root, command, env.copy()))
+        return SimpleNamespace(pid=123)
+
+    class BackgroundThread:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def start(self):
+            pass
+
+    monkeypatch.setattr(subprocess, 'run', lambda *args, **kwargs:
+                        SimpleNamespace(returncode=0, stdout='', stderr=''))
+    launch_game = method(
+        '_launch_syringe_with_diagnostics',
+        launch_syringe=launch,
+        append_snapshot=lambda *args: None,
+        key_input_evidence=lambda root: {},
+        threading=SimpleNamespace(Thread=BackgroundThread),
+    )
+    for checked, expected in ((False, '0'), (True, '1')):
+        window = SimpleNamespace(
+            realpath=str(tmp_path), _is_host=True, _room_server=None,
+            _room_client=None, _room_record_re_for_game=checked)
+        launch_game(window, 'match')
+        assert launches[-1][2]['WAW_ENABLE_FUCK_RE'] == expected
+
+
+def test_client_uses_the_host_re_capture_setting():
+    prepare_game = method(
+        '_on_game_starting',
+        log_spawn_endpoints=lambda content: [],
+        validate_peer_routes=lambda endpoints, ip: [{'ok': False}],
+        _msg_critical=Mock(),
+    )
+    for enabled in (False, True):
+        window = SimpleNamespace(
+            _my_n2n_ip='10.0.0.2', _room_client=Mock(),
+            _add_chat_system_msg=Mock(), _btn_ready=Mock(),
+            _refresh_player_grid=Mock(),
+        )
+        prepare_game(window, 'match', '', {'record_re': enabled})
+        assert window._room_record_re_for_game is enabled

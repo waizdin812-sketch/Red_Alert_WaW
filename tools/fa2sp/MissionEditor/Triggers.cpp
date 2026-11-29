@@ -209,7 +209,7 @@ void CTriggers::UpdateDialog()
 	{
 		CString eventid=*g_data.sections["Events"].GetValueName(i);
 		CString eventdata=*g_data.sections["Events"].GetValue(i);
-		CString text=eventid+" "+GetParam(eventdata,0);
+		CString text=eventid+" "+EditorListText("EventsRA2", eventid, 0, GetParam(eventdata,0));
 		m_EventType.AddString(text);
 	}
 
@@ -217,7 +217,7 @@ void CTriggers::UpdateDialog()
 	{
 		CString actionid=*g_data.sections["Actions"].GetValueName(i);
 		CString actiondata=*g_data.sections["Actions"].GetValue(i);
-		CString text=actionid+" "+GetParam(actiondata,0);
+		CString text=actionid+" "+EditorListText("ActionsRA2", actionid, 0, GetParam(actiondata,0));
 		m_ActionType.AddString(text);
 	}
 	

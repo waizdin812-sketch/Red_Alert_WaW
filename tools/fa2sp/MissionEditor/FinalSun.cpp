@@ -70,8 +70,6 @@ bool CFinalSunApp::PrepareHostedRuntime()
 
 	if (!m_cf) MessageBox(0, "Failed to register clipboard format, clipboard functions not available", "", 0);
 
-	tiledata_count = &t_tiledata_count;
-	tiledata = &t_tiledata;
 
 	// first: set up global variable AppPath
 	// [02/16/2000] using GetModuleFileName() instead of GetCurrentDirectory(): always the correct path
@@ -237,7 +235,6 @@ HWND CFinalSunApp::OpenHosted(HWND parent, const wchar_t* game, const wchar_t* m
 	opts.bDisableAutoLat = optini.sections["UserInterface"].values["DisableAutoLat"] == "1";
 	opts.bNoSounds = optini.sections["UserInterface"].values["Sounds"] != "1";
 	opts.bDisableSlopeCorrection = optini.sections["UserInterface"].values["DisableSlopeCorrection"] == "1";
-	opts.fLoadScreenDelayInSeconds = static_cast<float>(atof(optini.sections["UserInterface"].values.emplace("LoadScreenDelay", std::to_string(opts.fLoadScreenDelayInSeconds).c_str()).first->second));
 	opts.bShowStats = optini.sections["UserInterface"].values.emplace("ShowStats", opts.bShowStats ? "1" : "0").first->second == "1";
 	opts.bHighResUI = optini.sections["UserInterface"].values.emplace("HighRes", opts.bHighResUI ? "1" : "0").first->second == "1";	
 	opts.useDefaultMouseCursor = optini.sections["UserInterface"].values.emplace("UseDefaultMouseCursor", opts.useDefaultMouseCursor ? "1" : "0").first->second == "1";
@@ -276,6 +273,8 @@ HWND CFinalSunApp::OpenHosted(HWND parent, const wchar_t* game, const wchar_t* m
 	strcpy(TSPath, std::filesystem::path{ theApp.m_Options.TSExe.GetString() }.remove_filename().string().c_str());
 
 	// MW 01/23/2013: changed the global CMapData Map to a global CMapData* to get rid of static initialization/shutdown problems
+    tiledata_count = &t_tiledata_count;
+    tiledata = &t_tiledata;
     hostedMap = std::make_unique<CMapData>();
     Map = hostedMap.get();
     hostedLoading = std::make_unique<CLoading>(nullptr);
@@ -350,6 +349,22 @@ extern "C" __declspec(dllexport) HMENU WawEditorMenu()
 {
     AFX_MANAGE_STATE(AfxGetStaticModuleState());
     return hostedDialog ? hostedDialog->hostedMenu.GetSafeHmenu() : nullptr;
+}
+
+extern "C" __declspec(dllexport) BOOL WawEditorTerrainThumbnail(
+    int group, DWORD* pixels, int width, int height)
+{
+    AFX_MANAGE_STATE(AfxGetStaticModuleState());
+    if (!hostedDialog || !Map || !Map->GetIsoSize()) return FALSE;
+    return hostedDialog->m_view.m_browser->m_view.RenderThumbnail(group, pixels, width, height);
+}
+
+extern "C" __declspec(dllexport) void WawEditorSetReferenceFiles(
+    const wchar_t* frameworkArchive, const wchar_t* listTranslationFile)
+{
+    AFX_MANAGE_STATE(AfxGetStaticModuleState());
+    theApp.m_Options.frameworkArchive = frameworkArchive ? utf16ToUtf8(frameworkArchive).c_str() : "";
+    theApp.m_Options.listTranslationFile = listTranslationFile ? listTranslationFile : L"";
 }
 
 extern "C" __declspec(dllexport) HWND WawEditorOpen(HWND parent, const wchar_t* game, const wchar_t* map)

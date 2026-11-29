@@ -364,6 +364,9 @@ void FuckRE_CaptureFrame(unsigned frame,unsigned& issues,fuckre::Bytes& out,unsi
 }
 extern "C" __declspec(dllexport) HRESULT __cdecl SyringeHandshake(Handshake* h) {
     if(!h || h->size<int(sizeof(Handshake))) return E_INVALIDARG;
+    char enabled[8]={};
+    if(GetEnvironmentVariableA("WAW_ENABLE_FUCK_RE",enabled,sizeof(enabled)) && enabled[0]!='1')
+        return S_FALSE;
     return h->hooks==4 ? S_OK:S_FALSE;
 }
 extern "C" __declspec(dllexport) DWORD __cdecl FuckRE_MainLoopAfterRender(Registers*) {

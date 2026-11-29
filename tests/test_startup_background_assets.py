@@ -284,6 +284,12 @@ def test_lobby_has_no_room_and_room_stages_allow_gui_turns(app, monkeypatch):
     assert len(observed) >= 5
     assert len(window._slot_rows) == 8
     assert window._ensure_room_page() is finished[0]
+    assert window._room_record_re_cb.text() == '记录RE信息（可能拖慢游戏速度）'
+    assert not window._room_record_re_cb.isChecked()
+    assert not window._room_record_re_cb.isHidden()
+    action_row = next(layout for layout in window._room_page.findChildren(QtWidgets.QHBoxLayout)
+                      if layout.indexOf(window._room_record_re_cb) >= 0)
+    assert action_row.indexOf(window._room_record_re_cb) == action_row.indexOf(window._btn_start_game) + 1
     monkeypatch.setattr(window._room_splitter, 'reflow',
                         lambda: pytest.fail('hidden room must not reflow for lobby'))
     window.relayout_for_size(QtCore.QSize(800, 600))

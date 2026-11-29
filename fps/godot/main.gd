@@ -18,7 +18,7 @@ var difficulty := OptionButton.new()
 var mission_title := Label.new()
 var maps := OptionButton.new()
 var map_mode := OptionButton.new()
-var map_names := FileAccess.get_file_as_string("res://data/maps.txt").split("\n",false)
+var map_names := FileAccess.get_file_as_string("res://data/maps.txt").replace("\r", "").split("\n",false)
 var multiplayer_maps: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map-modes.txt"))
 var heroes := FileAccess.get_file_as_string("res://data/heroes.txt").split("\n",false)
 var countries := OptionButton.new()
@@ -85,6 +85,7 @@ var status := Label.new()
 var pitch := 0.0
 var sprite_light_materials := {}
 var battlefield_tint := ColorRect.new()
+var damage_flash := 0.0
 
 func _ready():
 	var capsule := CapsuleShape3D.new()
@@ -178,10 +179,10 @@ func load_map(index: int):
 	terrain_mesh = null
 	terrain_collision = null
 	loaded_map_name = maps.get_item_text(index)
-	initial_flags = control_data.local_flags[maps.get_item_text(index)]
+	initial_flags = control_data.local_flags.get(loaded_map_name, {})
 	var path := "res://data/" + maps.get_item_text(index) + ".bin"
-	demolition_delay = float(control_data.demolition_delays[maps.get_item_text(index)])
-	control_rules = control_data.profiles[control_data.maps[maps.get_item_text(index)]]
+	demolition_delay = float(control_data.demolition_delays.get(loaded_map_name, 0.0))
+	control_rules = control_data.profiles[control_data.maps.get(loaded_map_name, 18)]
 	var raw := FileAccess.get_file_as_bytes(path).decompress_dynamic(128*1024*1024, FileAccess.COMPRESSION_GZIP)
 	var length := raw.decode_u32(0)
 	info = JSON.parse_string(raw.slice(4, 4+length).get_string_from_utf8())
@@ -211,14 +212,14 @@ func load_map(index: int):
 		if atlas_info.terrain_types[floor_slots[cell]] == 9:
 			water_cells[cell] = true
 	low_bridge_cells.clear()
-	for packed_cell in control_data.low_bridges[maps.get_item_text(index)]:
+	for packed_cell in control_data.low_bridges.get(loaded_map_name, []):
 		var address := int(packed_cell)
 		var cell := Vector2i(address%512,address/512)
 		if cells.has(cell):
 			low_bridge_cells[cell] = true
 			water_cells.erase(cell)
 	high_bridge_cells.clear()
-	var bridges: Dictionary = control_data.high_bridges[maps.get_item_text(index)]
+	var bridges: Dictionary = control_data.high_bridges.get(loaded_map_name, {})
 	for kind: String in bridges:
 		var intact_frame := 0 if kind.ends_with("1") else 9
 		for segment in bridges[kind]:
@@ -578,6 +579,11 @@ func spawn_actor(unit: Dictionary):
 			actor.ground_waypoints.append(Vector3(dest.x+0.5,cells[dest]*0.5,dest.y+0.5))
 		if not actor.ground_waypoints.is_empty():
 			scripted_movers.append(actor)
+		elif actor.mission == "guard":
+			actor.ground_waypoints.append(actor.position+Vector3(0,0,-0.6))
+			actor.ground_waypoints.append(actor.position+Vector3(0.6,0,0))
+			actor.ground_waypoints.append(actor.position+Vector3(0,0,0.6))
+			actor.ground_waypoints.append(actor.position+Vector3(-0.6,0,0))
 	actor.guard_post = actor.position
 	actor.rotation.y = -float(unit.facing)*TAU/256
 	var slots: Dictionary = info.armaments.get(unit.unit_type,infantry.get("slots",{}))
@@ -591,7 +597,7 @@ func spawn_actor(unit: Dictionary):
 	actor.weapon_slots = slots
 	if actor.friendly and not actor.airborne and (slots.has("primary") or slots.has("secondary")):
 		allied_gunners.append(actor)
-	actor.set_physics_process(actor.leave_after_route or not actor.flight_route.is_empty() or (actor.friendly and actor.magazine.capacity > 0))
+	actor.set_physics_process(actor.leave_after_route or not actor.flight_route.is_empty() or not actor.ground_waypoints.is_empty() or (actor.friendly and actor.magazine.capacity > 0) or (not actor.friendly and not actor.is_structure and actor.magazine.capacity > 0))
 	if actor.friendly and actor.is_vehicle and rules.get("gunner","no") == "yes" and int(active_unit.unit.get("size",1)) <= int(rules.get("sizelimit",1)):
 		actor.passenger_slot = "weapon%d" % (1 + int(active_unit.unit.get("ifvmode",0)))
 		actor.passenger_weapon = slots.get(actor.passenger_slot,{})
@@ -602,7 +608,7 @@ func spawn_actor(unit: Dictionary):
 		var values: Dictionary = info.direct_hits.get(arm.get("id",""),{})
 		if info.projectile_targets.get(arm.get("id",""),{}).get("ground",false) and values.get(active_unit.unit.get("armor","none"),0) > 0:
 			actor.attack = arm
-			actor.attack_delay = maxf(0.25,float(arm.properties.get("rof",1))/15)
+			actor.attack_delay = randf_range(0.2,0.65)
 			attackers.append(actor)
 			break
 	level.add_child(actor)
@@ -919,6 +925,11 @@ func shoot():
 	if burst_fired == 0 or str(gunner_rules.get("userofasburstdelays","no")) in ["yes","true","1"]:
 		cooldown *= firing_modifier("rof")
 	held.recoil = 1.0
+	var muzzle_start := camera.to_global(Vector3(0.095,-0.07,-0.36))
+	if held.visible and is_instance_valid(held.beam_emitter):
+		muzzle_start = held.beam_emitter.global_position
+	var muzzle_end := muzzle_start-camera.global_basis.z*maxf(1.0,minf(reach*0.12,2.5))
+	show_weapon_discharge(muzzle_start,muzzle_end,weapon)
 	reports.play_report(weapon.get("report",""),camera.global_position)
 	var origin := camera.global_position
 	if weapon.get("anim","") == control_rules.repair_pulse.animation:
@@ -974,6 +985,51 @@ func shoot():
 	if result.is_empty() or origin.distance_to(result.position) < float(weapon.get("minimumrange",0)):
 		return
 	impact(result.position,result.collider as Actor)
+	show_impact_animation(result.position,str(weapon.get("warhead","")))
+
+func show_weapon_discharge(start: Vector3, end: Vector3, properties: Dictionary):
+	var flash := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.075
+	mesh.height = 0.15
+	mesh.radial_segments = 8
+	mesh.rings = 4
+	flash.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.no_depth_test = true
+	material.albedo_color = Color("#ffd98a")
+	material.emission_enabled = true
+	material.emission = Color("#ff9b38")
+	material.emission_energy_multiplier = 3.0
+	flash.material_override = material
+	level.add_child(flash)
+	flash.global_position = start
+	flash.scale = Vector3.ONE * randf_range(0.8,1.2)
+	var flare := flash.create_tween()
+	flare.tween_property(flash,"scale",Vector3.ONE*0.08,0.075)
+	flare.tween_callback(flash.queue_free)
+	var tracer := MeshInstance3D.new()
+	var beam := CylinderMesh.new()
+	beam.top_radius = 0.008
+	beam.bottom_radius = 0.018
+	beam.height = maxf(start.distance_to(end),0.01)
+	beam.radial_segments = 5
+	tracer.mesh = beam
+	var tracer_material := StandardMaterial3D.new()
+	tracer_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tracer_material.albedo_color = Color("#ffd28a")
+	tracer_material.emission_enabled = true
+	tracer_material.emission = Color("#ff9e45")
+	tracer_material.emission_energy_multiplier = 1.6
+	tracer.material_override = tracer_material
+	level.add_child(tracer)
+	tracer.global_position = start.lerp(end,0.5)
+	tracer.look_at_from_position(tracer.global_position,end,Vector3.UP)
+	tracer.rotate_object_local(Vector3.RIGHT,PI*0.5)
+	var fade := tracer.create_tween()
+	fade.tween_property(tracer,"transparency",1.0,0.09)
+	fade.tween_callback(tracer.queue_free)
 
 func apply_repair_pulse(origin: Vector3):
 	var pulse: Dictionary = control_rules.repair_pulse
@@ -1392,8 +1448,11 @@ func advance_guard(actor: Actor, elapsed: float, distance: float, reach: float):
 	if actor.mission == "area guard":
 		radius = maxf(radius,sight*2)
 	var destination := camera.position
-	if actor.mission != "hunt" and actor.guard_post.distance_to(destination) > radius:
-		destination = actor.guard_post
+	if actor.mission != "hunt":
+		if actor.guard_post.distance_to(destination) > radius:
+			destination = actor.guard_post
+		elif actor.position.distance_to(actor.guard_post) > 0.35 and distance > reach:
+			destination = actor.guard_post
 	elif distance <= reach:
 		return
 	step_toward(actor,destination,elapsed)
@@ -1508,6 +1567,7 @@ func step_toward(actor: Actor, destination: Vector3, elapsed: float):
 		actor.rotation.y = atan2(-direction.x,-direction.z)
 		break
 	body_query.exclude = []
+	actor.ground_waypoints.clear()
 	if blocked_by_terrain and actor.route_index>=actor.terrain_route.size() and (actor.route_goal!=goal or actor.route_index>0):
 		plan_terrain_route(actor,goal,goal_height)
 
@@ -1529,6 +1589,8 @@ func allied_fire(elapsed: float):
 		var pursuit_distance := float(actor.unit_rules.get("sight",5))
 		var target: Actor
 		var arm: Dictionary
+		var seen_enemy: Actor
+		var nearest_seen := INF
 		if not gathered:
 			for node in level.get_children():
 				if node is Actor and not node.friendly and not node.is_queued_for_deletion():
@@ -1550,6 +1612,12 @@ func allied_fire(elapsed: float):
 			if squared > max_squared or squared >= closest*closest:
 				continue
 			var distance := sqrt(squared)
+			if distance <= float(actor.unit_rules.get("sight",5)):
+				var sight_ray := PhysicsRayQueryParameters3D.create(source,aim)
+				sight_ray.exclude = [actor.get_rid()]
+				if get_world_3d().direct_space_state.intersect_ray(sight_ray).get("collider") == node and distance < nearest_seen:
+					seen_enemy = node
+					nearest_seen = distance
 			for candidate in weapons:
 				var props: Dictionary = candidate.properties
 				if info.direct_hits[candidate.id].get(node.armor,0)<=0:
@@ -1573,12 +1641,17 @@ func allied_fire(elapsed: float):
 					closest = distance
 					break
 		if not target:
+			if seen_enemy and actor.mission in ["guard","area guard","hunt","attack","moveattack"] and actor.ground_waypoints.is_empty():
+				step_toward(actor,seen_enemy.position,elapsed)
 			if pursuit and actor.follows_ground_orders and actor.ground_waypoints.is_empty():
 				step_toward(actor,pursuit.position,elapsed)
 			continue
 		if not actor.magazine.spend(arm.properties):
 			continue
 		actor.fire_clock = 0
+		actor.aim_target = mount if is_instance_valid(mount) else camera
+		actor.rotation.y = atan2(-(target.global_position.x-actor.global_position.x),-(target.global_position.z-actor.global_position.z))
+		show_weapon_discharge(source,impact_point,arm.properties)
 		actor.burst_fired = (actor.burst_fired+1) % maxi(1,int(arm.properties.get("burst",1)))
 		actor.attack_delay = rearm_time(arm.properties,actor.unit_rules,actor.burst_fired,actor.is_vehicle)
 		reports.play_report(arm.properties.get("report",""),source)
@@ -1595,6 +1668,7 @@ func enemy_fire(delta: float):
 		return
 	var elapsed := ai_elapsed
 	ai_elapsed = 0
+	update_enemy_infantry(elapsed)
 	for i in range(scripted_movers.size()-1,-1,-1):
 		var mover := scripted_movers[i]
 		var dest := mover.ground_waypoints[0]
@@ -1631,10 +1705,13 @@ func enemy_fire(delta: float):
 		if not obstruction.is_empty() and obstruction.collider != mount:
 			advance_guard(actor,elapsed,distance,0.0)
 			continue
+		actor.aim_target = mount if is_instance_valid(mount) else camera
 		if not actor.magazine.spend(props):
 			actor.burst_fired = 0
 			continue
 		actor.fire_clock = 0
+		actor.rotation.y = atan2(-(camera.global_position.x-actor.global_position.x),-(camera.global_position.z-actor.global_position.z))
+		show_weapon_discharge(source,aim,props)
 		reports.play_report(props.get("report",""),source)
 		var hits: Dictionary = info.direct_hits[actor.attack.id]
 		if is_instance_valid(mount):
@@ -1647,6 +1724,8 @@ func enemy_fire(delta: float):
 			if damage > 0:
 				damage = maxi(1,int(damage/maxf(0.001,float(rank_modifiers.get("stronger",1)))))
 			player_health -= direct_damage(damage,props.get("warhead",""),player_health,float(active_unit.unit.get("strength",100)))
+			if damage > 0:
+				damage_flash = 0.28
 		actor.burst_fired = (actor.burst_fired+1) % maxi(1,int(props.get("burst",1)))
 		actor.attack_delay = rearm_time(props,actor.unit_rules,actor.burst_fired,actor.is_vehicle)
 		if player_health <= 0:
@@ -1655,6 +1734,54 @@ func enemy_fire(delta: float):
 			return
 	if before != player_health:
 		update_status()
+
+func update_enemy_infantry(elapsed: float):
+	if not is_instance_valid(camera):
+		return
+	var player_actor: Actor = mount if is_instance_valid(mount) else null
+	var target_position := player_actor.position if player_actor else camera.position
+	for node in level.get_children():
+		if not node is Actor:
+			continue
+		var actor := node as Actor
+		if actor.friendly or actor.is_structure or not actor.follows_ground_orders or actor.is_queued_for_deletion():
+			continue
+		var distance := actor.position.distance_to(target_position)
+		var vision := float(actor.unit_rules.get("sight",5))
+		if actor.mission in ["sleep","harmless"]:
+			continue
+		if actor.mission in ["guard","area guard"]:
+			var leash := vision if actor.mission == "guard" else vision*2.0
+			if actor.guard_post.distance_to(target_position) > leash and actor.position.distance_to(actor.guard_post) > 0.35:
+				step_toward(actor,actor.guard_post,elapsed)
+			elif actor.mission == "guard" and actor.position.distance_to(actor.guard_post) <= 0.35:
+				actor.idle_clock += elapsed
+				if actor.idle_clock >= 4.0:
+					actor.idle_clock = 0.0
+					var patrol_angle := randf() * TAU
+					var patrol_distance := randf_range(0.5,1.5)
+					var patrol_goal := actor.guard_post + Vector3(cos(patrol_angle),0,sin(patrol_angle))*patrol_distance
+					if cells.has(Vector2i(floori(patrol_goal.x),floori(patrol_goal.z))):
+						step_toward(actor,patrol_goal,elapsed)
+		elif actor.mission in ["hunt","attack","moveattack"] and distance > 1.2 and distance <= maxf(vision,float(actor.unit_rules.get("guardrange",vision))):
+			step_toward(actor,target_position,elapsed)
+		elif actor.mission in ["hunt","attack","moveattack"] and distance > 1.2:
+			var unseen := INF
+			var visible_target: Actor
+			for candidate in level.get_children():
+				if not candidate is Actor or candidate.friendly or candidate.is_queued_for_deletion():
+					continue
+				var candidate_distance := actor.position.distance_to(candidate.position)
+				if candidate_distance > vision or candidate_distance >= unseen:
+					continue
+				var ray := PhysicsRayQueryParameters3D.create(actor.global_position+Vector3.UP*actor.eye_height,
+					candidate.global_position+Vector3.UP*candidate.eye_height)
+				ray.exclude = [actor.get_rid()]
+				if get_world_3d().direct_space_state.intersect_ray(ray).get("collider") == candidate:
+					visible_target = candidate
+					unseen = candidate_distance
+			if visible_target:
+				step_toward(actor,visible_target.position,elapsed)
 
 func heal_player(delta: float):
 	var rules: Dictionary = active_unit.unit
@@ -1708,6 +1835,13 @@ func _physics_process(delta: float):
 	if magazine.replenish(delta):
 		update_status()
 	heal_player(delta)
+	if damage_flash > 0:
+		damage_flash = maxf(0,damage_flash-delta*1.7)
+		battlefield_tint.material.set_shader_parameter("tint",Color(1.0,1.0-damage_flash*0.9,1.0-damage_flash*0.9))
+		battlefield_tint.show()
+	else:
+		battlefield_tint.hide()
+		battlefield_tint.material.set_shader_parameter("tint",Color.WHITE)
 	enemy_fire(delta)
 	if not is_instance_valid(camera):
 		return

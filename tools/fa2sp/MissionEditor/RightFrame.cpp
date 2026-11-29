@@ -87,6 +87,7 @@ BOOL CRightFrame::OnCreateClient(LPCREATESTRUCT lpcs, CCreateContext* pContext)
 
 	m_Splitter.SetRowInfo(0, r.Height() * 3 / 4, 20);
 	m_Splitter.SetRowInfo(1, r.Height() / 4, 10);
+	m_splitterReady = true;
 
 	//SetWindowLong(m_Splitter->m_hWnd, GWL_STYLE, m_rightFrame->GetStyle() ! WS_THICKFRAME);
 
@@ -104,7 +105,8 @@ BOOL CRightFrame::PreCreateWindow(CREATESTRUCT& cs)
 
 void CRightFrame::OnSize(UINT nType, int cx, int cy) 
 {
-	if (m_Splitter.GetSafeHwnd() && m_Splitter.GetRowCount() == 2 && cy > 0) {
+	// Creating the splitter can send WM_SIZE before MFC allocates its row data.
+	if (m_splitterReady && m_Splitter.GetSafeHwnd() && cy > 0) {
 		const int paletteHeight = min(160, cy / 4);
 		m_Splitter.SetRowInfo(0, max(1, cy - paletteHeight - 6), 20);
 		m_Splitter.SetRowInfo(1, paletteHeight, 10);

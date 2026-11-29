@@ -15,7 +15,12 @@ def _singleplayer_ai_capacity(map_capacity, is_spectator):
 
 
 def _ai_house_numbers(ai_count, is_spectator):
-    """Return one-based Multi house numbers occupied by AI combatants."""
+    """Return one-based Multi house numbers occupied by AI combatants.
+
+    A single-player observer is a separate player node and does not reserve a
+    Multi house. A regular local player occupies Multi1, while observer-mode
+    AI can use all eight house slots.
+    """
     try:
         count = int(ai_count)
     except (TypeError, ValueError):

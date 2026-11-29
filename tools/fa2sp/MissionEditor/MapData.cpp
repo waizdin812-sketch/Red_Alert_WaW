@@ -1,4 +1,4 @@
-﻿/*
+/*
 	FinalSun/FinalAlert 2 Mission Editor
 
 	Copyright (C) 1999-2024 Electronic Arts, Inc.
@@ -4772,7 +4772,7 @@ This is used for undo and similar things (like displaying and immediatly removin
 the mouse on the map before placing a tile).
 This method is very fast, as long as you don´t copy the whole map all the time.
 */
-void CMapData::TakeSnapshot(BOOL bEraseFollowing, int left, int top, int right, int bottom)
+void CMapData::TakeSnapshot(BOOL bEraseFollowing, int left, int top, int right, int bottom, bool includeObjects)
 {
 	DWORD dwOldSnapShotCount = dwSnapShotCount;
 
@@ -4834,7 +4834,8 @@ void CMapData::TakeSnapshot(BOOL bEraseFollowing, int left, int top, int right, 
 
 		if (m_snapshots)
 		{
-			memcpy(b, m_snapshots, sizeof(SNAPSHOTDATA) * (dwSnapShotCount - 1));
+			for (DWORD index = 0; index + 1 < dwSnapShotCount; ++index)
+				b[index] = m_snapshots[index];
 			delete[] m_snapshots;
 		}
 
@@ -4846,7 +4847,20 @@ void CMapData::TakeSnapshot(BOOL bEraseFollowing, int left, int top, int right, 
 
 
 	SNAPSHOTDATA ss = m_snapshots[dwSnapShotCount - 1];
-	// ss.mapfile=m_mapfile;
+	ss.objects.reset();
+	if (includeObjects)
+	{
+		auto objects = std::make_shared<ObjectSnapshot>();
+		for (const char* name : {"Structures", "Units", "Aircraft"})
+			if (const auto* section = m_mapfile.GetSection(name))
+				objects->sections.emplace(name, *section);
+		objects->infantry = m_infantry;
+		objects->terrain = m_terrain;
+#ifdef SMUDGE_SUPP
+		objects->smudges = m_smudges;
+#endif
+		ss.objects = std::move(objects);
+	}
 	int width, height;
 	width = right - left;
 	height = bottom - top;
@@ -4893,6 +4907,67 @@ void CMapData::TakeSnapshot(BOOL bEraseFollowing, int left, int top, int right, 
 Just uses the last SnapShot to reverse changes on the map.
 Very fast
 */
+void CMapData::RestoreSnapshotObjects(const SNAPSHOTDATA& snapshot)
+{
+	if (!snapshot.objects) return;
+	for (const char* name : {"Structures", "Units", "Aircraft"})
+	{
+		const auto entry = snapshot.objects->sections.find(name);
+		if (entry == snapshot.objects->sections.end())
+			m_mapfile.sections.erase(name);
+		else
+			m_mapfile.sections[name] = entry->second;
+	}
+	m_infantry = snapshot.objects->infantry;
+	m_terrain = snapshot.objects->terrain;
+#ifdef SMUDGE_SUPP
+	m_smudges = snapshot.objects->smudges;
+#endif
+	for (DWORD pos = 0; pos < fielddata_size; ++pos)
+	{
+		for (auto& index : fielddata[pos].infantry)
+			index = -1;
+		fielddata[pos].terrain = fielddata[pos].terraintype = -1;
+#ifdef SMUDGE_SUPP
+		fielddata[pos].smudge = fielddata[pos].smudgetype = -1;
+#endif
+	}
+	for (size_t index = 0; index < m_terrain.size(); ++index)
+	{
+		const auto& object = m_terrain[index];
+		const auto pos = GetMapPos(object.x, object.y);
+		if (!object.deleted && pos < fielddata_size)
+		{
+			fielddata[pos].terrain = static_cast<int>(index);
+			fielddata[pos].terraintype = terrainid[object.type];
+		}
+	}
+#ifdef SMUDGE_SUPP
+	for (size_t index = 0; index < m_smudges.size(); ++index)
+	{
+		const auto& object = m_smudges[index];
+		const auto pos = GetMapPos(object.x, object.y);
+		if (!object.deleted && pos < fielddata_size)
+		{
+			fielddata[pos].smudge = static_cast<int>(index);
+			fielddata[pos].smudgetype = smudgeid[object.type];
+		}
+	}
+#endif
+	for (size_t index = 0; index < m_infantry.size(); ++index)
+	{
+		const auto& infantry = m_infantry[index];
+		if (infantry.deleted) continue;
+		const auto pos = GetMapPos(atoi(infantry.x), atoi(infantry.y));
+		const auto sub = atoi(infantry.pos);
+		if (pos < fielddata_size && sub >= 0 && sub < SUBPOS_COUNT)
+			fielddata[pos].infantry[sub] = static_cast<int>(index);
+	}
+	UpdateStructures();
+	UpdateUnits();
+	UpdateAircraft();
+}
+
 void CMapData::Undo()
 {
 	if (dwSnapShotCount == 0) return;
@@ -4901,6 +4976,7 @@ void CMapData::Undo()
 
 	//dwSnapShotCount--;
 	m_cursnapshot -= 1;
+	RestoreSnapshotObjects(m_snapshots[m_cursnapshot + 1]);
 
 	int left, top, width, height;
 	left = m_snapshots[m_cursnapshot + 1].left;
@@ -4967,6 +5043,7 @@ void CMapData::Redo()
 	m_cursnapshot += 1; // dwSnapShotCount-1;
 
 	if (m_cursnapshot + 1 >= dwSnapShotCount) m_cursnapshot = dwSnapShotCount - 2;
+	RestoreSnapshotObjects(m_snapshots[m_cursnapshot + 1]);
 
 	int left, top, width, height;
 	left = m_snapshots[m_cursnapshot + 1].left;
@@ -6059,6 +6136,21 @@ CString CMapData::GetTheater()
 	return m_mapfile.sections["Map"].values["Theater"];
 }
 
+namespace {
+struct CopiedMapObjects {
+	DWORD sequence = 0;
+	std::vector<STRUCTURE> Structure;
+	std::vector<UNIT> Unit;
+	std::vector<AIRCRAFT> Aircraft;
+	std::vector<INFANTRY> Infantry;
+	std::vector<TERRAIN> terrain;
+#ifdef SMUDGE_SUPP
+	std::vector<SMUDGE> smudges;
+#endif
+};
+CopiedMapObjects copiedObjects;
+}
+
 void CMapData::Copy(int left, int top, int right, int bottom)
 {
 	if (left < 0) left = 0;
@@ -6157,23 +6249,86 @@ void CMapData::Copy(int left, int top, int right, int bottom)
 
 	while (GlobalUnlock(hGlob));
 
-	OpenClipboard(theApp.m_pMainWnd->m_hWnd);
+	if (!OpenClipboard(theApp.m_pMainWnd->m_hWnd))
+	{
+		GlobalFree(hGlob);
+		return;
+	}
 	EmptyClipboard();
 
-	if (!SetClipboardData(theApp.m_cf, hGlob))
+	const bool copied = SetClipboardData(theApp.m_cf, hGlob) != nullptr;
+	if (!copied)
 	{
+		GlobalFree(hGlob);
 		MessageBox(0, "Failed to set clipboard data", "Error", 0);
 
 	}
 
 	CloseClipboard();
 
+	copiedObjects = {};
+	if (!copied) return;
+	copiedObjects.sequence = GetClipboardSequenceNumber();
+	auto collect = [&](auto& list, auto object, int x, int y) {
+		if (x < left || x >= right || y < top || y >= bottom) return;
+		if constexpr (std::is_same_v<decltype(object.x), CString>) {
+			object.x.Format("%d", x - left);
+			object.y.Format("%d", y - top);
+			object.tag = "None";
+		} else {
+			object.x -= left;
+			object.y -= top;
+		}
+		list.push_back(std::move(object));
+	};
+	for (DWORD index = 0; index < GetStructureCount(); ++index) {
+		STRUCTURE object{};
+		GetStructureData(index, &object);
+		if (!object.deleted)
+			collect(copiedObjects.Structure, object, atoi(object.x), atoi(object.y));
+	}
+	for (DWORD index = 0; index < GetUnitCount(); ++index) {
+		UNIT object{};
+		GetUnitData(index, &object);
+		if (!object.deleted)
+			collect(copiedObjects.Unit, object, atoi(object.x), atoi(object.y));
+	}
+	for (DWORD index = 0; index < GetAircraftCount(); ++index) {
+		AIRCRAFT object{};
+		GetAircraftData(index, &object);
+		if (!object.deleted)
+			collect(copiedObjects.Aircraft, object, atoi(object.x), atoi(object.y));
+	}
+	for (DWORD index = 0; index < GetInfantryCount(); ++index) {
+		INFANTRY object{};
+		GetInfantryData(index, &object);
+		if (!object.deleted)
+			collect(copiedObjects.Infantry, object, atoi(object.x), atoi(object.y));
+	}
+	for (const auto& object : m_terrain)
+		if (!object.deleted) collect(copiedObjects.terrain, object, object.x, object.y);
+#ifdef SMUDGE_SUPP
+	for (const auto& object : m_smudges)
+		if (!object.deleted) collect(copiedObjects.smudges, object, object.x, object.y);
+#endif
 }
 
-void CMapData::Paste(int x, int y, int z_mod)
+bool CMapData::CanPasteObjects() const
 {
-	OpenClipboard(theApp.m_pMainWnd->m_hWnd);
+	return (theApp.m_Options.pasteMask & ~7u) && copiedObjects.sequence &&
+		copiedObjects.sequence == GetClipboardSequenceNumber();
+}
+
+void CMapData::Paste(int x, int y, int z_mod, bool includeObjects)
+{
+	if (!OpenClipboard(theApp.m_pMainWnd->m_hWnd)) return;
 	HANDLE handle = GetClipboardData(theApp.m_cf);
+	const auto clipboardSize = GlobalSize(handle);
+	if (clipboardSize < sizeof(CLIPBOARD_DATA))
+	{
+		CloseClipboard();
+		return;
+	}
 
 	void* lpVoid = GlobalLock(handle);
 
@@ -6187,6 +6342,15 @@ void CMapData::Paste(int x, int y, int z_mod)
 
 	CLIPBOARD_DATA cd;
 	memcpy(&cd, lpVoid, sizeof(CLIPBOARD_DATA));
+	const auto maxCells = (clipboardSize - sizeof(CLIPBOARD_DATA)) / sizeof(CLIPBOARD_MAPCOPY_ENTRY);
+	if (cd.dwType != 1 || !cd.iWidth || !cd.iHeight ||
+		cd.iWidth > INT_MAX || cd.iHeight > INT_MAX / cd.iWidth ||
+		cd.iHeight > maxCells / cd.iWidth)
+	{
+		GlobalUnlock(handle);
+		CloseClipboard();
+		return;
+	}
 
 
 	x -= cd.iWidth / 2;
@@ -6210,11 +6374,10 @@ void CMapData::Paste(int x, int y, int z_mod)
 			if (x + i < 0 || y + e < 0 || x + i >= m_IsoSize || y + e >= m_IsoSize) continue;
 
 			FIELDDATA* fd = Map->GetFielddataAt(i + x + (y + e) * m_IsoSize);
-			int ground = fd->wGround;
-			if (ground = 0xFFFF) ground = 0;
 
 
-			int height = fd->bHeight;//-(*tiledata)[ground].tiles[fd->bSubTile].bZHeight;
+
+			int height = fd->bHeight;
 
 			if (height < lowestheight) lowestheight = height;
 
@@ -6222,9 +6385,7 @@ void CMapData::Paste(int x, int y, int z_mod)
 		}
 	}
 
-	int ground = GetFielddataAt(x + y * m_IsoSize)->wGround;
-	if (ground == 0xFFFF) ground = 0;
-	int startheight = lowestheight + z_mod;//-(*tiledata)[ground].tiles[GetFielddataAt(x+y*m_IsoSize)->bSubTile].bZHeight;
+	int startheight = lowestheight + z_mod;
 
 	//char c[50];
 	//itoa(startheight, c, 10);
@@ -6242,15 +6403,22 @@ void CMapData::Paste(int x, int y, int z_mod)
 			pos_w = x + i + (y + e) * m_IsoSize;
 
 			if (x + i < 0 || y + e < 0 || x + i >= m_IsoSize || y + e >= m_IsoSize) continue;
+			if ((theApp.m_Options.pasteMask & 4u) &&
+				(theApp.m_Options.pasteOverwrite || fielddata[pos_w].overlay == 0xFF))
+			{
+				RemoveOvrlMoney(fielddata[pos_w].overlay, fielddata[pos_w].overlaydata);
+				fielddata[pos_w].overlay = data[pos_r].overlay;
+				fielddata[pos_w].overlaydata = data[pos_r].overlaydata;
+				AddOvrlMoney(fielddata[pos_w].overlay, fielddata[pos_w].overlaydata);
+			}
 
-			RemoveOvrlMoney(fielddata[pos_w].overlay, fielddata[pos_w].overlaydata);
-
-			fielddata[pos_w].overlay = data[pos_r].overlay;
-			fielddata[pos_w].overlaydata = data[pos_r].overlaydata;
-
-			AddOvrlMoney(fielddata[pos_w].overlay, fielddata[pos_w].overlaydata);
-
-			SetHeightAt(pos_w, startheight + data[pos_r].bHeight);
+			if (theApp.m_Options.pasteMask & 2u)
+				SetHeightAt(pos_w, max(0, min(startheight + data[pos_r].bHeight, MAXHEIGHT)));
+			if (!(theApp.m_Options.pasteMask & 1u))
+			{
+				Mini_UpdatePos(x + i, y + e, mp);
+				continue;
+			}
 
 			int tset = data[pos_r].wTileSet;
 			int tile = data[pos_r].bTile;
@@ -6265,7 +6433,7 @@ void CMapData::Paste(int x, int y, int z_mod)
 				}
 			}
 
-			if (found < 0) continue;
+			if (found < 0 || found + tile >= *tiledata_count) continue;
 			if ((*tiledata)[found + tile].wTileSet != tset)
 			{
 				continue;
@@ -6290,6 +6458,54 @@ void CMapData::Paste(int x, int y, int z_mod)
 	GlobalUnlock(handle);
 
 	CloseClipboard();
+	if (!includeObjects || !CanPasteObjects()) return;
+	const auto mask = theApp.m_Options.pasteMask;
+	auto pasteUnits = [&](const auto& objects, auto occupied, auto add) {
+		for (auto object : objects) {
+			const int targetX = x + atoi(object.x);
+			const int targetY = y + atoi(object.y);
+			if (!isInside(MapCoords(targetX, targetY))) continue;
+			const auto pos = GetMapPos(targetX, targetY);
+			if (occupied(pos, object)) continue;
+			object.x.Format("%d", targetX);
+			object.y.Format("%d", targetY);
+			add(object);
+		}
+	};
+	if (mask & 8u)
+		pasteUnits(copiedObjects.Structure, [&](DWORD pos, const STRUCTURE& object) { const auto type = buildingid.find(object.type);
+			if (type == buildingid.end()) return true;
+			const auto& size = buildinginfo[type->second];
+			for (int dy = 0; dy < size.w; ++dy)
+				for (int dx = 0; dx < size.h; ++dx) {
+					const MapCoords cell(pos % m_IsoSize + dx, pos / m_IsoSize + dy);
+					if (!isInside(cell) || GetStructureAt(GetMapPos(cell)) >= 0) return true;
+				}
+			return false; },
+			[&](STRUCTURE& object) { AddStructure(&object); });
+	if (mask & 16u)
+		pasteUnits(copiedObjects.Unit, [&](DWORD pos, const UNIT& ) { return GetUnitAt(pos) >= 0; },
+			[&](UNIT& object) { AddUnit(&object); });
+	if (mask & 32u)
+		pasteUnits(copiedObjects.Aircraft, [&](DWORD pos, const AIRCRAFT& ) { return GetAirAt(pos) >= 0; },
+			[&](AIRCRAFT& object) { AddAircraft(&object); });
+	if (mask & 64u)
+		pasteUnits(copiedObjects.Infantry, [&](DWORD pos, const INFANTRY& object) { return GetInfantryAt(pos, atoi(object.pos)) >= 0; },
+			[&](INFANTRY& object) { AddInfantry(&object); });
+	if (mask & 128u)
+		for (const auto& object : copiedObjects.terrain) {
+			const MapCoords cell(x + object.x, y + object.y);
+			if (isInside(cell) && GetTerrainAt(cell) < 0) AddTerrain(object.type, GetMapPos(cell));
+		}
+#ifdef SMUDGE_SUPP
+	if (mask & 256u)
+		for (auto object : copiedObjects.smudges) {
+			object.x += x;
+			object.y += y;
+			const MapCoords cell(object.x, object.y);
+			if (isInside(cell) && fielddata[GetMapPos(cell)].smudge < 0) AddSmudge(&object);
+		}
+#endif
 }
 
 void CMapData::GetStructurePaint(int index, STRUCTUREPAINT* lpStructurePaint) const

@@ -68,9 +68,11 @@ BEGIN_MESSAGE_MAP(CTriggerOptionsDlg, CDialog)
 	ON_EN_CHANGE(IDC_NAME, OnChangeName)
 	ON_CBN_EDITCHANGE(IDC_HOUSE, OnEditchangeHouse)
 	ON_CBN_EDITCHANGE(IDC_ATTACHEDTRIGGER, OnEditchangeAttachedtrigger)
+	ON_CBN_SELENDOK(IDC_ATTACHEDTRIGGER, OnEditchangeAttachedtrigger)
 	ON_EN_KILLFOCUS(IDC_NAME, OnKillfocusName)
 	ON_WM_KILLFOCUS()
 	ON_CBN_EDITCHANGE(IDC_TRIGGERTYPE, OnEditchangeTriggertype)
+	ON_CBN_SELENDOK(IDC_TRIGGERTYPE, OnSelectTriggertype)
 	ON_BN_CLICKED(IDC_DISABLED, OnDisabled)
 	ON_BN_CLICKED(IDC_EASY, OnEasy)
 	ON_BN_CLICKED(IDC_MEDIUM, OnMedium)
@@ -90,14 +92,16 @@ void CTriggerOptionsDlg::UpdateDialog()
 
 	ListHouses(m_House, FALSE, TRUE, FALSE);
 	ListTriggers(m_AttachedTrigger);
-	m_AttachedTrigger.InsertString(0, "<none>");
+	const CString noTrigger = utf16ToACP(L"无").c_str();
+	m_AttachedTrigger.InsertString(0, noTrigger);
+	ListTagRepeatTypes(m_TriggerType);
 
 	RepairTrigger(ini.sections["Triggers"].values[m_currentTrigger]);
 
 	m_Name.SetWindowText(GetParam(ini.sections["Triggers"].values[m_currentTrigger],2));
 	m_House.SetWindowText(TranslateHouse(GetParam(ini.sections["Triggers"].values[m_currentTrigger],0), TRUE));
 	CString attachedTrigger=GetParam(ini.sections["Triggers"].values[m_currentTrigger],1);
-	m_AttachedTrigger.SetWindowText(attachedTrigger);
+	m_AttachedTrigger.SetWindowText(attachedTrigger == "<none>" ? noTrigger : attachedTrigger);
 
 	m_Disabled.SetCheck((atoi(GetParam(ini.sections["Triggers"].values[m_currentTrigger],3))));
 	m_Easy.SetCheck((atoi(GetParam(ini.sections["Triggers"].values[m_currentTrigger],4))));
@@ -110,7 +114,7 @@ void CTriggerOptionsDlg::UpdateDialog()
 		CString tmp;
 		m_AttachedTrigger.GetLBText(i,tmp);
 		TruncSpace(tmp);
-		if(tmp==attachedTrigger)
+		if(tmp==attachedTrigger || (GetParam(tmp, 0) == noTrigger && attachedTrigger == "<none>"))
 			m_AttachedTrigger.SetCurSel(i);
 	}
 
@@ -121,7 +125,7 @@ void CTriggerOptionsDlg::UpdateDialog()
 		CString attTrigg=GetParam(ini.sections["Tags"].values[type], 2);
 		if(attTrigg==m_currentTrigger)
 		{
-			m_TriggerType.SetWindowText(GetParam(ini.sections["Tags"].values[type], 0));
+			ShowTagRepeatType(m_TriggerType, GetParam(ini.sections["Tags"].values[type], 0));
 			break;
 		}
 	}
@@ -206,6 +210,8 @@ void CTriggerOptionsDlg::OnEditchangeAttachedtrigger()
 
 	CString newTrigger;
 	m_AttachedTrigger.GetWindowText(newTrigger);
+	if (newTrigger == utf16ToACP(L"无").c_str())
+		newTrigger = "<none>";
 	newTrigger.TrimLeft();
 	TruncSpace(newTrigger);
 
@@ -232,14 +238,29 @@ void CTriggerOptionsDlg::OnKillFocus(CWnd* pNewWnd)
 
 void CTriggerOptionsDlg::OnEditchangeTriggertype() 
 {
+	CString type;
+	m_TriggerType.GetWindowText(type);
+	StoreTriggerType(type);
+}
+
+void CTriggerOptionsDlg::OnSelectTriggertype()
+{
+	const int selection = m_TriggerType.GetCurSel();
+	if (selection == CB_ERR) return;
+	CString type;
+	m_TriggerType.GetLBText(selection, type);
+	StoreTriggerType(type);
+}
+
+void CTriggerOptionsDlg::StoreTriggerType(CString newType)
+{
 	CIniFile& ini=Map->GetIniFile();
 	
 	if(ini.sections["Triggers"].FindName(m_currentTrigger)<0 || m_currentTrigger.GetLength()==0) return;
 
 
-	CString newType;
-	m_TriggerType.GetWindowText(newType);
 	TruncSpace(newType);
+	if (newType != "0" && newType != "1" && newType != "2") return;
 
 	int i;
 	for(i=0;i<ini.sections["Tags"].values.size();i++)

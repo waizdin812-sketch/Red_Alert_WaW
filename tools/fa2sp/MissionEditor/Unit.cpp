@@ -126,6 +126,7 @@ BOOL CUnit::OnInitDialog()
 	
 	
 	UpdateData(FALSE);
+	ShowUnitActionLabels(*static_cast<CComboBox*>(GetDlgItem(IDC_STATE)), m_action);
 	m_strength_ctrl.SetRange(0,256);
 	m_strength_ctrl.SetPos(atoi(m_strength));
 	
@@ -139,6 +140,7 @@ void CUnit::OnOK()
 	CDialog::OnOK();
 	m_strength=GetText(&m_strength_ctrl);
 	UpdateData();
+	m_action = UnitActionId(m_action);
 	TruncSpace(m_tag);	
 	m_house=TranslateHouse(m_house);
 	

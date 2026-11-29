@@ -68,6 +68,13 @@ protected:
 
 // attributes
 public:
+	void BeginPropertyPreset(UINT command);
+private:
+	bool ApplyPropertyPreset(DWORD position);
+	UINT m_propertyPreset = ID_PRESET_OFF;
+	bool m_propertySampled = false;
+	CString m_presetHouse, m_presetStrength, m_presetDirection;
+public:
 	INT m_mapx;
 	INT m_mapy;
 	int m_FlattenHeight; // for flatten ground
@@ -376,6 +383,7 @@ private:
 	int m_type;
 	int m_id;
 	BOOL m_drag;
+	bool m_cliffPreviewReady = false;
 	BOOL m_moved;
 	MapCoords m_cellCursor;
 public:

@@ -18,15 +18,31 @@ static void verify_expanded() {
     assert(text.find("mpdebug_members slot=7 group=Unit count=1")!=std::string::npos);
 }
 int main(int argc,char** argv) {
-    assert(argc==2);
+    assert(argc==2 || argc==3);
     if(!std::strcmp(argv[1],"--verify-expanded")) {verify_expanded();return 0;}
-    for(uint32_t page=0x800000;page<0xc00000;page+=0x10000)
-        assert(VirtualAlloc(reinterpret_cast<void*>(page),0x10000,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));
     HMODULE dll=LoadLibraryA(argv[1]);assert(dll);
     auto record=reinterpret_cast<void(__cdecl*)(unsigned)>(GetProcAddress(dll,"FuckRE_RecordFrame"));
     auto mismatch=reinterpret_cast<void(__cdecl*)(unsigned,const char*)>(GetProcAddress(dll,"FuckRE_ReportMismatch"));
     auto tracked=reinterpret_cast<int(__cdecl*)(const char*)>(GetProcAddress(dll,"FuckRE_IsTrackedType"));
-    assert(record && mismatch && tracked);
+    struct Handshake {int size,hooks;uint32_t checksum,exe_size,timestamp,crc;int capacity;char* message;};
+    auto handshake=reinterpret_cast<HRESULT(__cdecl*)(Handshake*)>(GetProcAddress(dll,"SyringeHandshake"));
+    assert(record && mismatch && tracked && handshake);
+    Handshake handshake_data={sizeof(Handshake),4,0,0,0,0,0,nullptr};
+    SetEnvironmentVariableA("WAW_ENABLE_FUCK_RE",nullptr);
+    assert(handshake(&handshake_data)==S_OK);
+    SetEnvironmentVariableA("WAW_ENABLE_FUCK_RE","0");
+    assert(handshake(&handshake_data)==S_FALSE);
+    SetEnvironmentVariableA("WAW_ENABLE_FUCK_RE","1");
+    assert(handshake(&handshake_data)==S_OK);
+    handshake_data.hooks=3;assert(handshake(&handshake_data)==S_FALSE);
+    SetEnvironmentVariableA("WAW_ENABLE_FUCK_RE",nullptr);
+    if(argc==3 && !std::strcmp(argv[2],"--handshake-only")) {
+        assert(FreeLibrary(dll));
+        puts("PASS: Syringe handshake follows the opt-in environment flag");
+        return 0;
+    }
+    for(uint32_t page=0x800000;page<0xc00000;page+=0x10000)
+        assert(VirtualAlloc(reinterpret_cast<void*>(page),0x10000,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));
     assert(tracked("GGI") && tracked("UNCONFIGURED_TYPE"));
     unsigned char* object=static_cast<unsigned char*>(VirtualAlloc(nullptr,4096,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));assert(object);
     auto address=static_cast<uint32_t>(reinterpret_cast<uintptr_t>(object));

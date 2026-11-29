@@ -1,4 +1,4 @@
-﻿/*
+/*
 	FinalSun/FinalAlert 2 Mission Editor
 
 	Copyright (C) 1999-2024 Electronic Arts, Inc.
@@ -55,6 +55,8 @@ static char THIS_FILE[] = __FILE__;
 #include <format>
 #include <chrono>
 #include <algorithm>
+#include <bit>
+#include <cmath>
 #include "TextDrawer.h"
 
 /* -------- */
@@ -1008,6 +1010,8 @@ BOOL CIsoView::PreCreateWindow(CREATESTRUCT& cs)
 void CIsoView::OnMouseMove(UINT nFlags, CPoint point)
 {
 	if (b_IsLoading) return;
+	if (m_propertyPreset != ID_PRESET_OFF)
+		nFlags &= ~MK_LBUTTON;
 
 	static BOOL isMoving = FALSE;
 
@@ -1245,7 +1249,7 @@ void CIsoView::OnMouseMove(UINT nFlags, CPoint point)
 			BOOL bAlt = FALSE;
 			if (Map->GetTheater() == THEATER3 && m_bAltCliff)
 				bAlt = TRUE;
-			f.PlaceCliff(m_mapx, m_mapy, x, y, bAlt);
+			m_cliffPreviewReady = f.PlaceCliff(m_mapx, m_mapy, x, y, bAlt) != FALSE;
 			RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW);
 			//Map->TakeSnapshot();
 			Map->TakeSnapshot(TRUE, affect.left, affect.top, affect.right, affect.bottom);
@@ -1266,7 +1270,7 @@ void CIsoView::OnMouseMove(UINT nFlags, CPoint point)
 			BOOL bAlt = FALSE;
 			if (Map->GetTheater() == THEATER3 && m_bAltCliff)
 				bAlt = TRUE;
-			f.PlaceCliff(m_mapx, m_mapy, x, y);
+			m_cliffPreviewReady = f.PlaceCliff(m_mapx, m_mapy, x, y) != FALSE;
 			RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW);
 			//Map->TakeSnapshot();
 			Map->TakeSnapshot(TRUE, affect.left, affect.top, affect.right, affect.bottom);
@@ -2348,6 +2352,68 @@ void CIsoView::OnLButtonDblClk(UINT nFlags, CPoint point)
 	CView::OnLButtonDblClk(nFlags, point);
 }
 
+void CIsoView::BeginPropertyPreset(UINT command)
+{
+	m_propertyPreset = command;
+	m_propertySampled = false;
+	auto& status = static_cast<CMyViewFrame*>(owner)->m_statbar.GetStatusBarCtrl();
+	::SendMessageW(status.GetSafeHwnd(), SB_SETTEXTW, 0, reinterpret_cast<LPARAM>(
+		command == ID_PRESET_OFF ? L"" : command == ID_VIEW_PROPERTIES
+			? L"请点击地图上的对象查看属性" : L"请点击要采样的对象"));
+}
+
+bool CIsoView::ApplyPropertyPreset(DWORD position)
+{
+	auto apply = [&](int index, auto get, auto remove, auto add, auto data) {
+		if (index < 0) return false;
+		(Map->*get)(index, &data);
+		if (!m_propertySampled)
+		{
+			m_presetHouse = data.house;
+			m_presetStrength = data.strength;
+			m_presetDirection = data.direction;
+			m_propertySampled = true;
+			auto& status = static_cast<CMyViewFrame*>(owner)->m_statbar.GetStatusBarCtrl();
+			::SendMessageW(status.GetSafeHwnd(), SB_SETTEXTW, 0,
+				reinterpret_cast<LPARAM>(L"请点击同类对象以应用所属方、生命值和朝向"));
+			return true;
+		}
+		data.house = m_presetHouse;
+		data.strength = m_presetStrength;
+		data.direction = m_presetDirection;
+		Map->TakeSnapshot(TRUE, 0, 0, 0, 0, true);
+		(Map->*remove)(index);
+		add(data);
+		Map->TakeSnapshot(TRUE, 0, 0, 0, 0, true);
+		Map->Undo();
+		Invalidate(FALSE);
+		return true;
+	};
+	switch (m_propertyPreset)
+	{
+	case ID_VIEW_PROPERTIES:
+		if (const auto index = Map->GetAirAt(position); index >= 0) HandleProperties(index, 2);
+		else if (const auto index = Map->GetUnitAt(position); index >= 0) HandleProperties(index, 3);
+		else if (const auto index = Map->GetInfantryAt(position); index >= 0) HandleProperties(index, 0);
+		else if (const auto index = Map->GetStructureAt(position); index >= 0) HandleProperties(index, 1);
+		return true;
+	case ID_PRESET_BUILDING:
+		return apply(Map->GetStructureAt(position), &CMapData::GetStructureData,
+			&CMapData::DeleteStructure, [&](auto& data) { Map->AddStructure(&data); }, STRUCTURE{});
+	case ID_PRESET_VEHICLE:
+		return apply(Map->GetUnitAt(position), &CMapData::GetUnitData,
+			&CMapData::DeleteUnit, [&](auto& data) { Map->AddUnit(&data); }, UNIT{});
+	case ID_PRESET_INFANTRY:
+		return apply(Map->GetInfantryAt(position), &CMapData::GetInfantryData,
+			&CMapData::DeleteInfantry, [&](auto& data) { Map->AddInfantry(&data); }, INFANTRY{});
+	case ID_PRESET_AIRCRAFT:
+		return apply(Map->GetAirAt(position), &CMapData::GetAircraftData,
+			&CMapData::DeleteAircraft, [&](auto& data) { Map->AddAircraft(&data); }, AIRCRAFT{});
+	default:
+		return false;
+	}
+}
+
 void CIsoView::OnLButtonDown(UINT nFlags, CPoint point)
 {
 	if (Map->GetIsoSize() == 0) return;
@@ -2358,6 +2424,13 @@ void CIsoView::OnLButtonDown(UINT nFlags, CPoint point)
 
 	const auto projCoords = GetProjectedCoordinatesFromClientCoordinates(point);
 	const MapCoords mapCoords = GetMapCoordinatesFromClientCoordinates(point, (nFlags & MK_CONTROL) == MK_CONTROL);
+
+	if (m_propertyPreset != ID_PRESET_OFF)
+	{
+		if (Map->isInside(mapCoords))
+			ApplyPropertyPreset(Map->GetMapPos(mapCoords));
+		return;
+	}
 
 	
 
@@ -2386,13 +2459,15 @@ void CIsoView::OnLButtonDown(UINT nFlags, CPoint point)
 
 	if (AD.mode == ACTIONMODE_CLIFFFRONT || AD.mode == ACTIONMODE_CLIFFBACK)
 	{
+		m_cliffPreviewReady = false;
 		m_drag = TRUE;
 	}
 	else if (AD.mode == ACTIONMODE_PASTE)
 	{
-		Map->TakeSnapshot();
-		Map->Paste(m_mapx, m_mapy, AD.z_data);
-		Map->TakeSnapshot();
+		const bool includeObjects = Map->CanPasteObjects();
+		Map->TakeSnapshot(TRUE, 0, 0, 0, 0, includeObjects);
+		Map->Paste(m_mapx, m_mapy, AD.z_data, includeObjects);
+		Map->TakeSnapshot(TRUE, 0, 0, 0, 0, includeObjects);
 		Map->Undo();
 		RedrawWindow(NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW);
 	}
@@ -2962,7 +3037,7 @@ void CIsoView::PlaceTile(const int x, const int y, const UINT nMouseFlags)
 
 void CIsoView::OnLButtonUp(UINT nFlags, CPoint point)
 {
-	if (b_IsLoading == TRUE) return;
+	if (b_IsLoading || m_propertyPreset != ID_PRESET_OFF) return;
 
 	CIniFile& ini = Map->GetIniFile();
 
@@ -3008,8 +3083,10 @@ void CIsoView::OnLButtonUp(UINT nFlags, CPoint point)
 	}
 	if (AD.mode == ACTIONMODE_CLIFFFRONT || AD.mode == ACTIONMODE_CLIFFBACK)
 	{
+		if (m_drag && m_cliffPreviewReady)
+			Map->Redo();
 		m_drag = FALSE;
-		Map->Redo();
+		m_cliffPreviewReady = false;
 		/*Map->TakeSnapshot();
 
 		if(AD.mode==ACTIONMODE_CLIFFFRONT)
@@ -3768,6 +3845,11 @@ void CIsoView::OnDeadChar(UINT nChar, UINT nRepCnt, UINT nFlags)
 
 void CIsoView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 {
+	if (nChar == VK_ESCAPE && m_propertyPreset != ID_PRESET_OFF)
+	{
+		theApp.m_pMainWnd->SendMessage(WM_COMMAND, ID_PRESET_OFF);
+		return;
+	}
 	int nPos;
 
 
@@ -4165,11 +4247,11 @@ void CIsoView::UpdateStatusBar(int x, int y)
 
 	if (m.wGround < (*tiledata_count) && m.bSubTile < (*tiledata)[m.wGround].wTileCount)
 	{
-		statusbar = "Terrain type: 0x";
+		statusbar = utf16ToACP(L"地形类型 0x").c_str();
 		char c[50];
 		itoa((*tiledata)[m.wGround].tiles[m.bSubTile].bTerrainType, c, 16);
 		statusbar += c;
-		statusbar += ", height: ";
+		statusbar += utf16ToACP(L"，高度 ").c_str();
 		itoa(m.bHeight, c, 10);
 		statusbar += c;
 		statusbar += " / ";
@@ -5681,7 +5763,7 @@ void CIsoView::DrawMap()
 
 			DWORD dwOrigGround = m.wGround;
 
-			if (theApp.m_Options.bMarbleMadness)
+			if (theApp.m_Options.bMarbleMadness && theApp.m_Options.bSupportMarbleMadness)
 			{
 				if ((*tiledata)[m.wGround].wMarbleGround != 0xFFFF)
 				{
@@ -5697,7 +5779,8 @@ void CIsoView::DrawMap()
 				}
 			}
 
-			if (!m.bRedrawTerrain)
+			if (m.wGround < *tiledata_count && !m.bRedrawTerrain &&
+				(!theApp.m_Options.bMarbleMadness || theApp.m_Options.bSupportMarbleMadness))
 			{
 
 				TILEDATA* td = &(*tiledata)[m.wGround];
@@ -5761,7 +5844,7 @@ void CIsoView::DrawMap()
 
 			DWORD dwOrigGround = m.wGround;
 
-			if (theApp.m_Options.bMarbleMadness)
+			if (theApp.m_Options.bMarbleMadness && theApp.m_Options.bSupportMarbleMadness)
 			{
 				if ((*tiledata)[m.wGround].wMarbleGround != 0xFFFF)
 				{
@@ -5775,7 +5858,8 @@ void CIsoView::DrawMap()
 				}
 			}
 
-			if (m.bRedrawTerrain)
+			if (m.bRedrawTerrain &&
+				(!theApp.m_Options.bMarbleMadness || theApp.m_Options.bSupportMarbleMadness))
 			{
 				// draw cliff again to hide buildings behind
 
@@ -5848,8 +5932,15 @@ void CIsoView::DrawMap()
 				}
 			}
 
-			// draw overlay
-			if (m.overlay != 0xFF)
+			if (theApp.m_Options.bMarbleMadness && !theApp.m_Options.bSupportMarbleMadness)
+#ifdef NOSURFACES
+				DrawCell(ddsd.lpSurface, ddsd.dwWidth, ddsd.dwHeight, ddsd.lPitch,
+					drawCoords.x, drawCoords.y, 1, 1, m_color_converter->GetColor(220, 220, 220));
+#else
+				DrawCell(drawCoords.x, drawCoords.y, 1, 1, RGB(220, 220, 220));
+#endif
+// draw overlay
+			if (!(theApp.m_Options.hiddenLayers & (1u << (ID_LAYER_OVERLAY - ID_LAYER_OVERLAY))) && m.overlay != 0xFF)
 			{
 				PICDATA pic;
 				pic.pic = NULL;
@@ -5923,7 +6014,7 @@ void CIsoView::DrawMap()
 				}
 			}
 
-			if (m.structure != -1)
+			if (!(theApp.m_Options.hiddenLayers & (1u << (ID_LAYER_STRUCTURE - ID_LAYER_OVERLAY))) && m.structure != -1)
 			{
 				last_succeeded_operation = 10101;
 
@@ -6041,7 +6132,7 @@ void CIsoView::DrawMap()
 			}
 
 
-			if (m.node.type > -1)
+			if (!(theApp.m_Options.hiddenLayers & (1u << (ID_LAYER_NODE - ID_LAYER_OVERLAY))) && m.node.type > -1)
 			{
 				last_succeeded_operation = 10102;
 
@@ -6112,7 +6203,7 @@ void CIsoView::DrawMap()
 				}
 
 			}
-			if (m.unit != -1)
+			if (!(theApp.m_Options.hiddenLayers & (1u << (ID_LAYER_UNIT - ID_LAYER_OVERLAY))) && m.unit != -1)
 			{
 
 				UNIT obj;
@@ -6163,7 +6254,7 @@ void CIsoView::DrawMap()
 #endif
 				}
 			}
-			if (m.aircraft != -1)
+			if (!(theApp.m_Options.hiddenLayers & (1u << (ID_LAYER_AIRCRAFT - ID_LAYER_OVERLAY))) && m.aircraft != -1)
 			{
 				last_succeeded_operation = 10102;
 
@@ -6216,7 +6307,7 @@ void CIsoView::DrawMap()
 			}
 			int ic;
 			for (ic = 0;ic < SUBPOS_COUNT;ic++)
-				if (m.infantry[ic] != -1)
+				if (!(theApp.m_Options.hiddenLayers & (1u << (ID_LAYER_INFANTRY - ID_LAYER_OVERLAY))) && m.infantry[ic] != -1)
 				{
 					last_succeeded_operation = 10103;
 
@@ -6280,7 +6371,7 @@ void CIsoView::DrawMap()
 					}
 
 				}
-			if (m.terrain != -1)
+			if (!(theApp.m_Options.hiddenLayers & (1u << (ID_LAYER_TERRAIN - ID_LAYER_OVERLAY))) && m.terrain != -1)
 			{
 				last_succeeded_operation = 10104;
 
@@ -6337,7 +6428,7 @@ void CIsoView::DrawMap()
 
 
 #ifdef SMUDGE_SUPP
-			if (m.smudge != -1)
+			if (!(theApp.m_Options.hiddenLayers & (1u << (ID_LAYER_SMUDGE - ID_LAYER_OVERLAY))) && m.smudge != -1)
 			{
 				last_succeeded_operation = 10104;
 
@@ -6390,7 +6481,7 @@ void CIsoView::DrawMap()
 #endif
 
 
-			if (m.celltag != -1)
+			if (!(theApp.m_Options.hiddenLayers & (1u << (ID_LAYER_CELLTAG - ID_LAYER_OVERLAY))) && m.celltag != -1)
 			{
 
 #ifdef NOSURFACES
@@ -6403,7 +6494,7 @@ void CIsoView::DrawMap()
 #endif
 			}
 
-			if (m.waypoint != -1)
+			if (!(theApp.m_Options.hiddenLayers & (1u << (ID_LAYER_WAYPOINT - ID_LAYER_OVERLAY))) && m.waypoint != -1)
 			{
 
 				DWORD dwPos;
@@ -6437,9 +6528,10 @@ void CIsoView::DrawMap()
 
 	}
 
-	for (const auto& tube : Map->GetTubes())
+	if (!(theApp.m_Options.hiddenLayers & (1u << (ID_LAYER_TUBES - ID_LAYER_OVERLAY))))
 	{
-		DrawTube(*tube, &ddsd);
+		for (const auto& tube : Map->GetTubes())
+			DrawTube(*tube, &ddsd);
 	}
 
 #ifdef NOSURFACES
@@ -6459,6 +6551,62 @@ void CIsoView::DrawMap()
 			AD.tool->render();
 	}
 
+	const UINT lightingPreview = theApp.m_Options.lightingPreview;
+	if (lightingPreview != ID_LIGHT_PREVIEW_OFF)
+	{
+		const auto& sections = ::Map->GetIniFile().sections;
+		const auto lighting = sections.find("Lighting");
+		const char* prefix = lightingPreview == ID_LIGHT_PREVIEW_STORM ? "Ion"
+			: lightingPreview == ID_LIGHT_PREVIEW_DOMINATOR ? "Dominator" : "";
+		auto channel = [&](const char* name, double fallback) {
+			if (lighting == sections.end()) return fallback;
+			const auto& values = lighting->second.values;
+			const auto entry = values.find(CString(prefix) + name);
+			if (entry == values.end()) return fallback;
+			const auto value = entry->second.GetString();
+			char* end = nullptr;
+			const double parsed = strtod(value, &end);
+			return end != value && std::isfinite(parsed)
+				? std::clamp(parsed, 0.0, 4.0) : fallback;
+		};
+		const double ambient = std::max(0.0, channel("Ambient", 1.0) - channel("Ground", 0.008));
+		const double factors[] = {
+			ambient * channel("Red", 1.0),
+			ambient * channel("Green", 1.0),
+			ambient * channel("Blue", 0.5),
+		};
+		SurfaceLocker locker(lpdsBack);
+		const auto desc = locker.ensure_locked();
+		if (desc && desc->ddpfPixelFormat.dwRGBBitCount == 32)
+		{
+			const DWORD masks[] = { desc->ddpfPixelFormat.dwRBitMask,
+				desc->ddpfPixelFormat.dwGBitMask, desc->ddpfPixelFormat.dwBBitMask };
+			if (masks[0] && masks[1] && masks[2])
+			{
+				unsigned shifts[3];
+				DWORD lookup[3][256]{};
+				for (int i = 0; i < 3; ++i)
+				{
+					shifts[i] = std::countr_zero(masks[i]);
+					const DWORD limit = masks[i] >> shifts[i];
+					for (DWORD n = 0; n <= std::min<DWORD>(limit, 255); ++n)
+						lookup[i][n] = static_cast<DWORD>(std::min<double>(limit, n * factors[i])) << shifts[i];
+				}
+				for (DWORD y = 0; y < desc->dwHeight; ++y)
+				{
+					auto row = reinterpret_cast<DWORD*>(static_cast<BYTE*>(desc->lpSurface) + y * desc->lPitch);
+					for (DWORD x = 0; x < desc->dwWidth; ++x)
+					{
+						const DWORD pixel = row[x];
+						row[x] = (pixel & ~(masks[0] | masks[1] | masks[2]))
+							| lookup[0][((pixel & masks[0]) >> shifts[0]) & 255]
+							| lookup[1][((pixel & masks[1]) >> shifts[1]) & 255]
+							| lookup[2][((pixel & masks[2]) >> shifts[2]) & 255];
+					}
+				}
+			}
+		}
+	}
 	lpdsTemp->Blt(NULL, lpdsBack, NULL, 0, 0); // lpdsTemp always holds the scene drawn above, unscaled to the window
 
 	if (m_cellCursor != MapCoords(-1, -1))
@@ -6479,8 +6627,11 @@ void CIsoView::DrawMap()
 			m_texts_to_render.push_back({ systemStats.c_str(), r.left + 10, r.top + 10 + (-m_fontDefaultHeight) * 3 / 2, RGB(0,0,0), true });
 		}
 
-		auto moneyStr = std::format("Credits on map: {0}", Map->GetMoneyOnMap());
-		m_texts_to_render.push_back({ moneyStr.c_str(), r.left + 10, r.top + 10, RGB(0,0,0), true });
+		if (!(theApp.m_Options.hiddenLayers & (1u << (ID_LAYER_CREDITS - ID_LAYER_OVERLAY))))
+		{
+			auto moneyStr = std::format("Credits on map: {0}", Map->GetMoneyOnMap());
+			m_texts_to_render.push_back({ moneyStr.c_str(), r.left + 10, r.top + 10, RGB(0,0,0), true });
+		}
 	}
 
 	if (rscroll)
@@ -6560,10 +6711,13 @@ void CIsoView::RenderUIOverlay()
 
 	auto red = m_color_converter->GetColor(255, 0, 0);
 	auto blue = m_color_converter->GetColor(0, 0, 255);
+	if (!(theApp.m_Options.hiddenLayers & (1u << (ID_LAYER_BOUNDS - ID_LAYER_OVERLAY))))
+	{
 	d.Rectangle(sllt.x, sllt.y, slbr.x, slbr.y, red);
 	d.Rectangle(sllt.x-1, sllt.y-1, slbr.x+1, slbr.y+1, red);
 	d.Rectangle(ls_lt.x, ls_lt.y, ls_br.x, ls_br.y, blue);
 	d.Rectangle(ls_lt.x+1, ls_lt.y+1, ls_br.x-1, ls_br.y-1, blue);
+	}
 
 	dds->Unlock(NULL);
 	

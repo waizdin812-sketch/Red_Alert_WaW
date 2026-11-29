@@ -393,6 +393,7 @@ class MusicMixin:
         self.user_config.save_if_dirty()
 
     def _enable_music_after_mix_update(self):
+        was_enabled = bool(getattr(self, 'music_state', 0))
         self.music_state = 1
         self._persist_music_state()
         self.ui.pushButton_52.setText(_translate("MainWindow", "关闭音乐"))
@@ -401,7 +402,9 @@ class MusicMixin:
             play_button.setText('⏸')
         if getattr(self, '_game_music_active', False):
             self._game_music_user_enabled = True
-        if getattr(self, '_today_recommendation_loaded', False):
+        # An already-enabled player keeps its current media and position. The
+        # updated archive will be picked up on the next normal playlist load.
+        if not was_enabled and getattr(self, '_today_recommendation_loaded', False):
             QtCore.QTimer.singleShot(0, self._refresh_music_after_mix_update)
 
     def _refresh_music_after_mix_update(self):
