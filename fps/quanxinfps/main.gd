@@ -8,6 +8,8 @@ const HANDS = [
 const FIRE = preload("res://assets/audio/ak47-1.wav")
 const RELOAD = preload("res://assets/audio/ak47_clipin.wav")
 const UNIT := 0.0254
+const OPPONENT = preload("res://assets/players/leet.glb")
+const ANNA = preload("res://assets/players/black_anna.glb")
 
 var player := CharacterBody3D.new()
 var camera := Camera3D.new()
@@ -23,6 +25,11 @@ var spawn := Vector3.ZERO
 var yaw := 0.0
 var shot_count := 0
 var weapon_animation: AnimationPlayer
+var opponents: Array[CharacterBody3D] = []
+var health := 100
+var round_time := 90.0
+var round_result := ""
+var round_number := 0
 
 func _ready() -> void:
 	var world := MAP.instantiate()
@@ -64,6 +71,7 @@ func _ready() -> void:
 	_equip()
 	add_child(sound)
 	_respawn()
+	call_deferred("_start_round")
 
 	var overlay := CanvasLayer.new()
 	add_child(overlay)
@@ -84,7 +92,9 @@ func _ready() -> void:
 	if "--smoke-test" in OS.get_cmdline_user_args():
 		_smoke_test()
 	if "--capture" in OS.get_cmdline_user_args():
-		await get_tree().create_timer(0.8).timeout
+		await get_tree().create_timer(1.25).timeout
+		if not opponents.is_empty():
+			camera.look_at(opponents[0].global_position + Vector3.UP * 0.3)
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(OS.get_executable_path().get_base_dir().path_join("cf_dust.png"))
 		get_tree().quit()
@@ -94,9 +104,9 @@ func _equip() -> void:
 		weapon.remove_child(child)
 		child.free()
 	var model := HANDS[hand].instantiate() as Node3D
-	model.rotation.y = PI / 2
+	model.rotation.y = deg_to_rad(103.0)
 	weapon.add_child(model)
-	weapon_animation = model.find_child("*", true, false) as AnimationPlayer
+	weapon_animation = null
 	for node in model.find_children("*", "AnimationPlayer", true, false):
 		weapon_animation = node
 		break
@@ -104,7 +114,7 @@ func _equip() -> void:
 		if not weapon_animation.animation_finished.is_connected(_finish_weapon_animation):
 			weapon_animation.animation_finished.connect(_finish_weapon_animation)
 		_play_weapon_animation("idle1")
-	weapon.position = Vector3(0.18, -0.03, -0.10)
+	weapon.position = Vector3(0.30, -0.08, -0.12)
 
 func _play_weapon_animation(clip: StringName) -> void:
 	if weapon_animation and weapon_animation.has_animation(clip):
@@ -129,7 +139,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				hand = 1 - hand
 				_equip()
 			KEY_F5:
-				_respawn()
+				_start_round()
+			KEY_ENTER:
+				if not round_result.is_empty():
+					_start_round()
 			KEY_R:
 				_start_reload()
 	if event is InputEventMouseButton and event.pressed:
@@ -139,6 +152,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera.rotation.x = clampf(camera.rotation.x - event.relative.y * 0.002, -1.5, 1.5)
 
 func _physics_process(delta: float) -> void:
+	if round_number == 0:
+		return
+	if not round_result.is_empty():
+		hud.text = "%s    |    ENTER  PLAY AGAIN" % round_result
+		return
+	round_time = maxf(0.0, round_time - delta)
+	_update_opponents(delta)
+	if health <= 0 or round_time <= 0.0:
+		round_result = "ROUND LOST"
+		return
 	var direction := Vector3.ZERO
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		direction.x = int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A))
@@ -163,9 +186,86 @@ func _physics_process(delta: float) -> void:
 	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_fire()
 	weapon.position.z = move_toward(weapon.position.z, -0.10, delta * 0.62)
-	hud.text = "CF DUST     AK-47     %02d / %02d%s\nWASD  MOVE    R  RELOAD    V  HANDS    F5  RESPAWN" % [
-		ammo, reserve, "   RELOADING" if reload_left > 0.0 else ""
+	hud.text = "CF DUST    HP %d    AK-47 %02d / %02d    ENEMIES %d    %02d s%s\nWASD  MOVE    R  RELOAD    V  HANDS    F5  RESTART" % [
+		health, ammo, reserve, opponents.size(), int(ceil(round_time)), "   RELOADING" if reload_left > 0.0 else ""
 	]
+
+func _start_round() -> void:
+	for opponent in opponents:
+		opponent.free()
+	opponents.clear()
+	round_number += 1
+	round_result = ""
+	round_time = 90.0
+	health = 100
+	ammo = 30
+	reserve = 90
+	reload_left = 0.0
+	cooldown = 0.0
+	_respawn()
+	_play_weapon_animation("draw")
+	var entries: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/maps/cf_dust_spawns.json"))
+	for index in [1, 2, 4]:
+		var point := String(entries[index].origin).split_floats(" ")
+		var opponent := CharacterBody3D.new()
+		opponent.collision_layer = 2
+		opponent.collision_mask = 3
+		var collision := CollisionShape3D.new()
+		var shape := CapsuleShape3D.new()
+		shape.height = 1.72
+		shape.radius = 0.31
+		collision.shape = shape
+		opponent.add_child(collision)
+		var character_scene: PackedScene = ANNA if index == 2 else OPPONENT
+		var character := character_scene.instantiate() as Node3D
+		opponent.add_child(character)
+		for animation in character.find_children("*", "AnimationPlayer", true, false):
+			opponent.set_meta("animation", animation)
+			break
+		var start := Vector3(point[0], point[2], -point[1]) * UNIT
+		var ground_query := PhysicsRayQueryParameters3D.create(start + Vector3.UP, start - Vector3.UP * 5.0, 1)
+		ground_query.exclude = [player.get_rid()]
+		var ground := get_world_3d().direct_space_state.intersect_ray(ground_query)
+		if not ground.is_empty() and ground.normal.y > 0.5:
+			start.y = ground.position.y + 0.9
+		opponent.position = start
+		opponent.set_meta("health", 72)
+		opponent.set_meta("attack", 1.3)
+		opponent.set_meta("phase", index * 1.0)
+		add_child(opponent)
+		opponents.append(opponent)
+	player.collision_mask = 3
+
+func _update_opponents(delta: float) -> void:
+	for opponent in opponents:
+		var eye := opponent.global_position + Vector3.UP * 0.47
+		var offset := camera.global_position - eye
+		var distance := offset.length()
+		var direction := Vector3(offset.x, 0.0, offset.z).normalized()
+		var phase := float(opponent.get_meta("phase")) + delta
+		opponent.set_meta("phase", phase)
+		var delay := maxf(0.0, float(opponent.get_meta("attack")) - delta)
+		var motion := Vector3(sin(phase), 0.0, cos(phase)) * 1.3
+		var fired := false
+		if distance < 25.0:
+			var query := PhysicsRayQueryParameters3D.create(eye, player.global_position + Vector3.UP * 0.35, 1)
+			var hit := get_world_3d().direct_space_state.intersect_ray(query)
+			if hit.get("collider") == player:
+				motion = direction * 2.7 if distance > 7.0 else direction.cross(Vector3.UP) * sin(phase * 2.0) * 2.1
+				opponent.rotation.y = atan2(direction.x, direction.z) - PI / 2
+				if delay <= 0.0:
+					health = maxi(0, health - 9)
+					delay = 1.05
+					fired = true
+		if opponent.has_meta("animation"):
+			var animation: AnimationPlayer = opponent.get_meta("animation")
+			if fired and animation.has_animation("ref_shoot_ak47"):
+				animation.play("ref_shoot_ak47")
+			elif not animation.is_playing() and animation.has_animation("ref_aim_ak47"):
+				animation.play("ref_aim_ak47")
+		opponent.set_meta("attack", delay)
+		opponent.velocity = Vector3(motion.x, opponent.velocity.y - 18.0 * delta, motion.z)
+		opponent.move_and_slide()
 
 func _start_reload() -> void:
 	if reload_left > 0.0 or ammo == 30 or reserve == 0:
@@ -193,6 +293,15 @@ func _fire() -> void:
 	query.exclude = [player.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
+		var victim = hit.collider
+		if victim is CharacterBody3D and victim in opponents:
+			var remaining := int(victim.get_meta("health")) - 36
+			victim.set_meta("health", remaining)
+			if remaining <= 0:
+				opponents.erase(victim)
+				victim.queue_free()
+				if opponents.is_empty():
+					round_result = "ROUND WON"
 		var spark := OmniLight3D.new()
 		spark.light_color = Color("#ffc485")
 		spark.omni_range = 0.55
@@ -212,9 +321,32 @@ func _smoke_test() -> void:
 	hand = 1
 	_equip()
 	await get_tree().create_timer(2.6).timeout
-	var passed := shot_count == 1 and ammo == 30 and reserve == 89 and weapon.get_child_count() == 1
-	print("SMOKE floor=", player.is_on_floor(), " shots=", shot_count, " ammo=", ammo, " reserve=", reserve)
+	var passed := shot_count == 1 and ammo == 30 and reserve == 89 and opponents.size() == 3
+	var took_damage := health < 100
+	passed = passed and took_damage
+	passed = passed and weapon_animation != null and weapon_animation.has_animation("reload")
+	for opponent in opponents.duplicate():
+		var target := camera.global_position - camera.global_basis.z * 1.2 - Vector3.UP * 0.25
+		opponent.global_position = target
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		camera.look_at(opponent.global_position)
+		for shot in 2:
+			cooldown = 0.0
+			_fire()
+	var won := round_result == "ROUND WON"
+	_start_round()
+	var restarted := round_number == 2 and opponents.size() == 3 and ammo == 30
+	round_time = 0.0
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var lost := round_result == "ROUND LOST"
+	passed = passed and won and restarted and lost
+	print("SMOKE took_damage=", took_damage, " won=", won, " restarted=", restarted, " lost=", lost, " shots=", shot_count)
+	await get_tree().create_timer(0.2).timeout
 	get_tree().quit(0 if passed else 1)
+
+
 
 
 
