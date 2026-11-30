@@ -8,6 +8,9 @@ const HANDS = [
 const FIRE = preload("res://assets/audio/ak47-1.wav")
 const RELOAD = preload("res://assets/audio/ak47_clipin.wav")
 const UNIT := 0.0254
+const VIEWMODEL_POSITION := Vector3(0.27, -0.15, -0.14)
+const VIEWMODEL_YAW := deg_to_rad(96.0)
+const RELOAD_DURATION := 2.43
 const OPPONENT = preload("res://assets/players/leet.glb")
 const ANNA = preload("res://assets/players/black_anna.glb")
 
@@ -104,7 +107,7 @@ func _equip() -> void:
 		weapon.remove_child(child)
 		child.free()
 	var model := HANDS[hand].instantiate() as Node3D
-	model.rotation.y = deg_to_rad(103.0)
+	model.rotation.y = VIEWMODEL_YAW
 	weapon.add_child(model)
 	weapon_animation = null
 	for node in model.find_children("*", "AnimationPlayer", true, false):
@@ -113,12 +116,18 @@ func _equip() -> void:
 	if weapon_animation:
 		if not weapon_animation.animation_finished.is_connected(_finish_weapon_animation):
 			weapon_animation.animation_finished.connect(_finish_weapon_animation)
-		_play_weapon_animation("idle1")
-	weapon.position = Vector3(0.30, -0.08, -0.12)
+		if reload_left > 0.0:
+			_play_weapon_animation("reload")
+			if weapon_animation.current_animation == "reload":
+				weapon_animation.seek(RELOAD_DURATION - reload_left, true)
+		else:
+			_play_weapon_animation("idle1")
+	weapon.position = VIEWMODEL_POSITION
 
 func _play_weapon_animation(clip: StringName) -> void:
 	if weapon_animation and weapon_animation.has_animation(clip):
 		weapon_animation.play(clip)
+		weapon_animation.seek(0.0)
 		weapon_animation.advance(0.0)
 
 func _finish_weapon_animation(_clip: StringName) -> void:
@@ -185,7 +194,7 @@ func _physics_process(delta: float) -> void:
 			reserve -= rounds
 	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_fire()
-	weapon.position.z = move_toward(weapon.position.z, -0.10, delta * 0.62)
+	weapon.position.z = move_toward(weapon.position.z, VIEWMODEL_POSITION.z, delta * 0.62)
 	hud.text = "CF DUST    HP %d    AK-47 %02d / %02d    ENEMIES %d    %02d s%s\nWASD  MOVE    R  RELOAD    V  HANDS    F5  RESTART" % [
 		health, ammo, reserve, opponents.size(), int(ceil(round_time)), "   RELOADING" if reload_left > 0.0 else ""
 	]
@@ -232,6 +241,7 @@ func _start_round() -> void:
 		opponent.set_meta("health", 72)
 		opponent.set_meta("attack", 1.3)
 		opponent.set_meta("phase", index * 1.0)
+		opponent.set_meta("animation_state", "")
 		add_child(opponent)
 		opponents.append(opponent)
 	player.collision_mask = 3
@@ -245,32 +255,57 @@ func _update_opponents(delta: float) -> void:
 		var phase := float(opponent.get_meta("phase")) + delta
 		opponent.set_meta("phase", phase)
 		var delay := maxf(0.0, float(opponent.get_meta("attack")) - delta)
-		var motion := Vector3(sin(phase), 0.0, cos(phase)) * 1.3
+		var motion := Vector3.ZERO
 		var fired := false
 		if distance < 25.0:
 			var query := PhysicsRayQueryParameters3D.create(eye, player.global_position + Vector3.UP * 0.35, 1)
+			query.exclude = [opponent.get_rid()]
 			var hit := get_world_3d().direct_space_state.intersect_ray(query)
 			if hit.get("collider") == player:
-				motion = direction * 2.7 if distance > 7.0 else direction.cross(Vector3.UP) * sin(phase * 2.0) * 2.1
-				opponent.rotation.y = atan2(direction.x, direction.z) - PI / 2
+				if distance > 8.0:
+					motion = direction * 2.7
+				elif distance > 4.0:
+					var strafe := direction.cross(Vector3.UP) * sin(phase * 1.4)
+					motion = strafe * 1.35
+				var target_yaw := atan2(direction.x, direction.z) - PI / 2
+				opponent.rotation.y = lerp_angle(opponent.rotation.y, target_yaw, minf(1.0, delta * 7.0))
 				if delay <= 0.0:
 					health = maxi(0, health - 9)
 					delay = 1.05
 					fired = true
-		if opponent.has_meta("animation"):
-			var animation: AnimationPlayer = opponent.get_meta("animation")
-			if fired and animation.has_animation("ref_shoot_ak47"):
-				animation.play("ref_shoot_ak47")
-			elif not animation.is_playing() and animation.has_animation("ref_aim_ak47"):
-				animation.play("ref_aim_ak47")
+		var horizontal_velocity := Vector3(opponent.velocity.x, 0.0, opponent.velocity.z)
+		var moving := motion.length_squared() > 0.04 or horizontal_velocity.length_squared() > 0.16
+		_update_opponent_animation(opponent, fired, moving)
 		opponent.set_meta("attack", delay)
-		opponent.velocity = Vector3(motion.x, opponent.velocity.y - 18.0 * delta, motion.z)
+		var acceleration := 9.0 if motion.length_squared() > 0.01 else 12.0
+		opponent.velocity.x = move_toward(opponent.velocity.x, motion.x, acceleration * delta)
+		opponent.velocity.z = move_toward(opponent.velocity.z, motion.z, acceleration * delta)
+		opponent.velocity.y -= 18.0 * delta
 		opponent.move_and_slide()
+
+func _update_opponent_animation(opponent: CharacterBody3D, fired: bool, moving: bool) -> void:
+	if not opponent.has_meta("animation"):
+		return
+	var animation: AnimationPlayer = opponent.get_meta("animation")
+	if fired and animation.has_animation("ref_shoot_ak47"):
+		animation.play("ref_shoot_ak47")
+		opponent.set_meta("animation_state", "ref_shoot_ak47")
+		return
+	if animation.is_playing() and String(animation.current_animation) == "ref_shoot_ak47":
+		return
+	var next_state := "run" if moving else "ref_aim_ak47"
+	if not animation.has_animation(next_state):
+		next_state = "idle1"
+	if String(opponent.get_meta("animation_state")) != next_state:
+		if next_state == "run" or next_state == "ref_aim_ak47":
+			animation.get_animation(next_state).loop_mode = Animation.LOOP_LINEAR
+		animation.play(next_state)
+		opponent.set_meta("animation_state", next_state)
 
 func _start_reload() -> void:
 	if reload_left > 0.0 or ammo == 30 or reserve == 0:
 		return
-	reload_left = 2.43
+	reload_left = RELOAD_DURATION
 	_play_weapon_animation("reload")
 	sound.stream = RELOAD
 	sound.play()
@@ -287,7 +322,7 @@ func _fire() -> void:
 	cooldown = 0.1
 	sound.stream = FIRE
 	sound.play()
-	weapon.position.z += 0.035
+	weapon.position.z = VIEWMODEL_POSITION.z + 0.035
 	var origin := camera.global_position
 	var query := PhysicsRayQueryParameters3D.create(origin, origin - camera.global_basis.z * 120.0)
 	query.exclude = [player.get_rid()]
