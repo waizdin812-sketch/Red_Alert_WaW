@@ -77,7 +77,7 @@ def test_country_hunter_patch_is_registered_and_default_enabled():
     assert patch.NAME in DEFAULT_PATCH_LIST
 
 
-def test_revision_six_migration_enables_country_hunter_once_and_keeps_opt_out(tmp_path):
+def test_revision_six_migration_does_not_add_country_hunter_or_other_patches(tmp_path):
     config_path = tmp_path / "user_config.json"
     old_list = ["jump", "fix_rng"]
     config_path.write_text(json.dumps({
@@ -88,8 +88,8 @@ def test_revision_six_migration_enables_country_hunter_once_and_keeps_opt_out(tm
     config = UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
 
     assert config.load()
-    assert config.get("patch_list") == old_list + ["country_hunter_seeker", "infantry_Shield"]
-    assert config.get("default_patch_revision") == 8
+    assert config.get("patch_list") == old_list
+    assert config.get("default_patch_revision") == 13
 
     config.set("patch_list", old_list)
     config.save_if_dirty()

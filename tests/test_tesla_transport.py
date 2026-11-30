@@ -78,13 +78,13 @@ def test_native_owner_lifecycle(image, alive, kind, limbo, accepted):
         assert get(unit+0x6dc)==0 and get(bolt+0x20)==0
 
 
-def test_revision_eight_migrates_once_and_preserves_opt_out(tmp_path):
+def test_revision_eight_does_not_add_patches_to_existing_selection(tmp_path):
     path=tmp_path/'user_config.json'
     path.write_text(json.dumps(dict(patch_list=['jump'],default_patch_revision=8,kbn_catalog_version=1113)))
     config=UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
     assert config.load()
-    assert config.get('patch_list')==['jump','tesla_transport','build_limit_bonus']
-    assert config.get('default_patch_revision')==10
+    assert config.get('patch_list')==['jump']
+    assert config.get('default_patch_revision')==13
     config.set('patch_list',['jump']);config.save_if_dirty()
     other=UserConfig(SimpleNamespace(src_dir=str(tmp_path)));other.load()
     assert other.get('patch_list')==['jump']

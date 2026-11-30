@@ -22,6 +22,7 @@ from . import tesla_transport
 from . import build_limit_bonus
 from . import stale_ai_candidate_guard
 from . import psychic_sensor_line_guard
+from launcher_lib.core.user_config import _DEFAULTS
 
 
 PATCHES = {
@@ -45,7 +46,7 @@ PATCHES = {
     ini_auto_loading.NAME: ini_auto_loading,
     animation_repair.NAME: animation_repair,
 }
-DEFAULT_PATCH_LIST = [jumpover_list.NAME, fix_rng.NAME, ini_auto_loading.NAME] # , animation_damage_record.NAME, fix_invisible.NAME, ai_trigger_modify.NAME, infantry_mobile_deploy.NAME, sensor_separation.NAME, ai_ignore_neutral.NAME, ai_superweapon_targeting.NAME, animation_infantry_owner.NAME, equivalent_prerequisites.NAME, country_hunter_seeker.NAME, infantry_shield.NAME, tesla_transport.NAME, build_limit_bonus.NAME, stale_ai_candidate_guard.NAME, psychic_sensor_line_guard.NAME]
+DEFAULT_PATCH_LIST = list(_DEFAULTS['patch_list'])
 
 
 class PatchExe:
