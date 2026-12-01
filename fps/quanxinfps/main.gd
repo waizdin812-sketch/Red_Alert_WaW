@@ -10,6 +10,7 @@ const RELOAD = preload("res://assets/audio/ak47_clipin.wav")
 const UNIT := 0.0254
 const VIEWMODEL_POSITION := Vector3(0.27, -0.15, -0.14)
 const VIEWMODEL_YAW := deg_to_rad(96.0)
+const VIEWMODEL_CLEARANCE := 0.9
 const RELOAD_DURATION := 2.43
 const OPPONENT = preload("res://assets/players/leet.glb")
 const ANNA = preload("res://assets/players/black_anna.glb")
@@ -194,7 +195,7 @@ func _physics_process(delta: float) -> void:
 			reserve -= rounds
 	elif Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_fire()
-	weapon.position.z = move_toward(weapon.position.z, VIEWMODEL_POSITION.z, delta * 0.62)
+	_update_viewmodel(delta)
 	hud.text = "CF DUST    HP %d    AK-47 %02d / %02d    ENEMIES %d    %02d s%s\nWASD  MOVE    R  RELOAD    V  HANDS    F5  RESTART" % [
 		health, ammo, reserve, opponents.size(), int(ceil(round_time)), "   RELOADING" if reload_left > 0.0 else ""
 	]
@@ -310,6 +311,23 @@ func _start_reload() -> void:
 	sound.stream = RELOAD
 	sound.play()
 
+func _aim_pixel() -> Vector2:
+	return camera.get_viewport().get_visible_rect().get_center()
+
+func _update_viewmodel(delta: float) -> void:
+	var pixel := _aim_pixel()
+	var eye := camera.project_ray_origin(pixel)
+	var forward := camera.project_ray_normal(pixel)
+	var probe := PhysicsRayQueryParameters3D.create(eye, eye + forward * VIEWMODEL_CLEARANCE, 1)
+	probe.exclude = [player.get_rid()]
+	var wall := get_world_3d().direct_space_state.intersect_ray(probe)
+	var obstruction := 0.0
+	if not wall.is_empty():
+		obstruction = 1.0 - eye.distance_to(wall.position) / VIEWMODEL_CLEARANCE
+	weapon.position.y = lerpf(weapon.position.y, VIEWMODEL_POSITION.y - obstruction * 0.55, minf(delta * 18.0, 1.0))
+	weapon.position.z = move_toward(weapon.position.z, VIEWMODEL_POSITION.z, delta * 0.62)
+	weapon.visible = obstruction < 0.8
+
 func _fire() -> void:
 	if cooldown > 0.0 or reload_left > 0.0:
 		return
@@ -323,8 +341,9 @@ func _fire() -> void:
 	sound.stream = FIRE
 	sound.play()
 	weapon.position.z = VIEWMODEL_POSITION.z + 0.035
-	var origin := camera.global_position
-	var query := PhysicsRayQueryParameters3D.create(origin, origin - camera.global_basis.z * 120.0)
+	var pixel := _aim_pixel()
+	var origin := camera.project_ray_origin(pixel)
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + camera.project_ray_normal(pixel) * 120.0)
 	query.exclude = [player.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():

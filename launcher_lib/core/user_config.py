@@ -107,7 +107,7 @@ _DEFAULTS = {
     'user_profiles_cache': {},
 
     # ---- gamemd.exe 补丁选择 ----
-    'patch_list': ['jump', 'fix_rng', 'ini_auto_loading', 'fix_invisible', 'ai_trigger_modify', 'infantry_mobile_deploy', 'sensor_separation', 'ai_ignore_neutral', 'ai_superweapon_targeting', 'animation_infantry_owner', 'equivalent_prerequisites', 'country_hunter_seeker', 'infantry_Shield', 'tesla_transport', 'build_limit_bonus', 'stale_ai_candidate_guard', 'psychic_sensor_line_guard'],  # 启动前按名称选择要写入 gamemd.exe 的补丁
+    'patch_list': ['jump', 'fix_rng', 'ini_auto_loading'],  # 启动前默认写入 gamemd.exe 的补丁
     'stretch_background_max_size': 1000000,  # StretchBackgroundLabel 最大尺寸上限
 
     # ---- WIKI 同步（编辑者侧 Gitee 令牌，用户名写死在 config）----

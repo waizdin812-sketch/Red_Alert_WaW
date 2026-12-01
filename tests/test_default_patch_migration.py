@@ -16,6 +16,7 @@ def test_existing_config_does_not_receive_implicit_default_patches(tmp_path):
     assert d.get('patch_list')==old
 
 def test_new_config_uses_patch_list_defaults_without_implicit_additions(tmp_path):
+    assert _DEFAULTS['patch_list']==['jump','fix_rng','ini_auto_loading']
     assert _DEFAULTS['patch_list']==DEFAULT_PATCH_LIST
     c=UserConfig(SimpleNamespace(src_dir=str(tmp_path)))
     c._migrate_from_lst=lambda: None
