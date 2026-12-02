@@ -2,6 +2,7 @@
 import struct
 from pathlib import Path
 from .fix_rng import _layout, _align, _va_offset
+from .animation_unit_rules import unit_flag_reader
 from .ini_auto_loading_payload import X86, pe_checksum
 from .patch_io import replace_verified, transient_error
 
@@ -18,7 +19,7 @@ CONTEXT_SIGNATURES = {
 }
 
 
-def build_payload(base):
+def build_payload(base, legacy=False):
     x = X86(base)
     entries = {'impact': base}
     x.call(0x421EA0)  # Original thiscall constructor, consumes seven arguments.
@@ -33,13 +34,21 @@ def build_payload(base):
     x.branch(b'\x0f\x8c', 'done')
     x.emit(bytes.fromhex('8b8eb000000085c9'))  # Bullet.Owner (firing Techno).
     x.branch(b'\x0f\x84', 'done')
+    if not legacy:
+        x.emit(bytes.fromhex('57 8bf8 51'))  # Preserve animation and firing unit.
+        x.branch(b'\xe8', 'read_flag')
+        x.emit(bytes.fromhex('85c0 59 8bc7 5f'))
+        x.branch(b'\x0f\x84', 'done')
     x.emit(bytes.fromhex('8b891c02000085c9'))  # Techno.Owner.
     x.branch(b'\x0f\x84', 'done')
     x.emit(bytes.fromhex('898880010000'))  # Existing, serialized Anim.Owner.
     x.label('done')
     x.emit(bytes.fromhex('619d'))
     x.jump(0x469C98)
-    x.emit(b'WAW_ANIMATION_INFANTRY_OWNER_V1' + bytes([0]))
+    if not legacy:
+        x.label('read_flag')
+        x.emit(unit_flag_reader(b'AnimationInfantryOwner'))
+    x.emit(b'WAW_ANIMATION_INFANTRY_OWNER_V' + (b'1' if legacy else b'2') + b'\0')
     return x.finish()[0], entries
 
 
@@ -54,13 +63,13 @@ def _section(data):
     return next((s for s in layout[6] if s[0] == SECTION_NAME), None)
 
 
-def _verify(data, enabled=True):
+def _verify(data, enabled=True, legacy=False):
     _check_context(data)
     section = _section(data)
     if not section: return False
     _, vs, va, rs, raw, _ = section
-    blob, entries = build_payload(0x400000+va)
-    if vs != len(blob) or rs < len(blob) or bytes(data[raw:raw+len(blob)]) != blob:
+    blob, entries = build_payload(0x400000+va, legacy)
+    if vs != len(blob) or rs < len(blob) or raw+rs > len(data) or bytes(data[raw:raw+len(blob)]) != blob:
         return False
     for site, (name, original) in HOOKS.items():
         off = _va_offset(data, site)
@@ -76,8 +85,10 @@ def _check_context(data):
             raise ValueError('动画生成步兵所属调用上下文不匹配: %08X' % site)
 
 
-def is_applied(path, strict=False):
-    try: return _verify(Path(path).read_bytes())
+def is_applied(path, strict=False, include_legacy=False):
+    try:
+        data = Path(path).read_bytes()
+        return _verify(data) or (include_legacy and _verify(data, legacy=True))
     except OSError:
         if strict: raise
         return False
@@ -89,13 +100,20 @@ def apply(path):
         data = bytearray(Path(path).read_bytes())
         if _verify(data): return dict(success=True, patches_applied=0, message='动画生成步兵所属修复已安装')
         section = _section(data)
-        if section and not _verify(data, False): raise ValueError('动画生成步兵所属补丁已损坏或入口冲突')
-        for site, (_, original) in HOOKS.items():
-            off = _va_offset(data, site)
-            if bytes(data[off:off+len(original)]) != original: raise ValueError('动画生成步兵所属入口签名不匹配: %08X' % site)
+        if section:
+            if not any(_verify(data, enabled, legacy) for enabled, legacy in ((False,False),(True,True),(False,True))):
+                raise ValueError('动画生成步兵所属补丁已损坏或入口冲突')
+        else:
+            for site, (_, original) in HOOKS.items():
+                off = _va_offset(data, site)
+                if bytes(data[off:off+len(original)]) != original: raise ValueError('动画生成步兵所属入口签名不匹配: %08X' % site)
         pe, count, table, (sa, fa), base, sizeoff, sections = _layout(data)
         if section:
-            rva = section[2]
+            _, _, rva, rs, raw, header = section
+            blob, _ = build_payload(base+rva)
+            if len(blob) > rs: raise ValueError('动画生成步兵所属补丁节空间不足')
+            data[raw:raw+len(blob)] = blob
+            struct.pack_into('<I',data,header+8,len(blob))
         else:
             if len(data) != max(s[4]+s[3] for s in sections if s[3]): raise ValueError('拒绝带 overlay 的镜像')
             rva = _align(max(s[2]+max(s[1],s[3]) for s in sections),sa)
@@ -122,13 +140,14 @@ def apply(path):
 def remove(path):
     try:
         data = bytearray(Path(path).read_bytes())
-        if not _verify(data): raise ValueError('动画生成步兵所属补丁缺失或损坏，拒绝撤销')
+        legacy = not _verify(data)
+        if legacy and not _verify(data, legacy=True): raise ValueError('动画生成步兵所属补丁缺失或损坏，拒绝撤销')
         for site, (_, original) in HOOKS.items():
             off = _va_offset(data,site)
             data[off:off+len(original)] = original
         pe = _layout(data)[0]
         struct.pack_into('<I',data,pe+24+64,pe_checksum(data,pe+24+64))
-        replace_verified(path,data,lambda p, strict=False: _verify(Path(p).read_bytes(),False))
+        replace_verified(path,data,lambda p, strict=False: _verify(Path(p).read_bytes(),False,legacy))
         return dict(success=True,message='动画生成步兵所属修复已关闭')
     except Exception as exc:
         return dict(success=False,message=str(exc),retryable=transient_error(exc))

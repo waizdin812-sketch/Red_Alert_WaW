@@ -222,6 +222,24 @@ def test_all_optional_patch_orders(tmp_path):
         assert all(v==0 for v in machine.counts.values())
 
 
+def test_animation_repair_lifecycle(tmp_path):
+    from launcher_lib.core.patch import animation_repair
+
+    path = tmp_path / 'animation-repair.exe'
+    shutil.copyfile(SOURCE, path)
+
+    assert animation_repair.apply(path)['success']
+    installed = path.read_bytes()
+    assert animation_repair.is_applied(path)
+    assert animation_repair.apply(path)['patches_applied'] == 0
+    assert path.read_bytes() == installed
+
+    assert animation_repair.remove(path)['success']
+    assert not animation_repair.is_applied(path)
+    assert animation_repair.apply(path)['success']
+    assert animation_repair.is_applied(path)
+
+
 @pytest.mark.parametrize('cell',[(1,1),(100,200),(510,510)])
 def test_actual_empty_coordinate_argument_and_range_edges(patched,cell):
     machine=SensorMachine(patched.read_bytes())

@@ -7,7 +7,7 @@ import pefile
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
 from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EFLAGS, UC_X86_REG_EIP, UC_X86_REG_ESP
 
-from launcher_lib.core.patch.patch_exe import DEFAULT_PATCH_LIST
+from launcher_lib.core.patch.patch_exe import PATCHES
 from launcher_lib.core.user_config import UserConfig
 
 from patch_audit_baseline import baseline
@@ -70,11 +70,11 @@ def _invoke(uc, address, *args):
     return uc.reg_read(UC_X86_REG_EAX)
 
 
-def test_country_hunter_patch_is_registered_and_default_enabled():
+def test_country_hunter_patch_is_registered():
     patch = importlib.import_module("launcher_lib.core.patch.country_hunter_seeker")
 
     assert patch.NAME == "country_hunter_seeker"
-    assert patch.NAME in DEFAULT_PATCH_LIST
+    assert PATCHES[patch.NAME] is patch
 
 
 def test_revision_six_migration_does_not_add_country_hunter_or_other_patches(tmp_path):
@@ -203,7 +203,10 @@ def test_country_hunter_omitted_map_key_inherits_and_explicit_empty_clears():
 
 def test_country_hunter_upgrades_exact_legacy_payload(tmp_path):
     patch = importlib.import_module("launcher_lib.core.patch.country_hunter_seeker")
-    data = bytearray(SOURCE.read_bytes())
+    target = tmp_path / "legacy.exe"
+    target.write_bytes(SOURCE.read_bytes())
+    assert patch.apply(target)["success"]
+    data = bytearray(target.read_bytes())
     section = patch._section(data)
     assert section is not None
     _, _, rva, raw_size, raw, _ = section
@@ -215,7 +218,6 @@ def test_country_hunter_upgrades_exact_legacy_payload(tmp_path):
     for site, (name, original) in patch.HOOKS.items():
         off = patch._va_offset(data, site)
         data[off:off + len(original)] = patch._jump(site, entries[name], original) if name in entries else original
-    target = tmp_path / "legacy.exe"
     target.write_bytes(data)
     assert not patch.is_applied(target)
     assert patch.apply(target)["success"]

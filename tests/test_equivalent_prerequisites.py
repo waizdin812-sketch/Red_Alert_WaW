@@ -229,10 +229,10 @@ def test_checker_hook_preserves_prerequisite_and_semantics_and_old_dispatch(tmp_
 
 
 def test_patch_lifecycle_and_default_opt_out(tmp_path):
-    from launcher_lib.core.patch.patch_exe import PatchExe, DEFAULT_PATCH_LIST
+    from launcher_lib.core.patch.patch_exe import PatchExe, PATCHES
 
     patch, path = _patched(tmp_path)
-    assert patch.NAME in DEFAULT_PATCH_LIST
+    assert PATCHES[patch.NAME] is patch
 
     class Config(dict):
         def set(self, key, value):
@@ -263,7 +263,10 @@ def test_general_prerequisite_groups_support_requested_native_style(tmp_path):
 
 def test_exact_legacy_payload_is_upgraded_and_corruption_is_rejected(tmp_path):
     patch = importlib.import_module("launcher_lib.core.patch.equivalent_prerequisites")
-    raw = bytearray(SOURCE.read_bytes());section = patch._section(raw)
+    path = tmp_path / "legacy.exe"
+    path.write_bytes(SOURCE.read_bytes())
+    assert patch.apply(path)["success"]
+    raw = bytearray(path.read_bytes());section = patch._section(raw)
     _, _, rva, raw_size, off, _ = section
     legacy, entries = patch.build_payload(0x400000 + rva, general_groups=False)
     raw[off:off + raw_size] = legacy + bytes(raw_size - len(legacy))
@@ -273,7 +276,7 @@ def test_exact_legacy_payload_is_upgraded_and_corruption_is_rejected(tmp_path):
     for site, (name, original) in patch.HOOKS.items():
         at = patch._va_offset(raw, site)
         raw[at:at + len(original)] = patch._jump(site, entries[name], original)
-    path = tmp_path / "legacy.exe";path.write_bytes(raw)
+    path.write_bytes(raw)
     assert patch.apply(path)["success"]
     assert patch.is_applied(path)
     assert patch.remove(path)["success"]

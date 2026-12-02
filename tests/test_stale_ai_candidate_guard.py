@@ -81,7 +81,6 @@ def test_missing_extension_array_returns_zero(tmp_path):
 def test_install_remove_reinstall_and_patch_list_registration(tmp_path):
     from launcher_lib.core.patch.patch_exe import DEFAULT_PATCH_LIST, PATCHES, PatchExe
 
-    assert PATCH.NAME in DEFAULT_PATCH_LIST
     assert PATCHES[PATCH.NAME] is PATCH
     assert PatchExe('unused.exe', {'patch_list': ['ai_sell_ie_guard']}).patch_names() == [PATCH.NAME]
     path = tmp_path / 'game.exe'
@@ -94,7 +93,7 @@ def test_install_remove_reinstall_and_patch_list_registration(tmp_path):
         def save_if_dirty(self):
             pass
 
-    config = Config(patch_list=list(DEFAULT_PATCH_LIST))
+    config = Config(patch_list=[*DEFAULT_PATCH_LIST, PATCH.NAME])
     manager = PatchExe(str(path), config)
     assert manager.ensure(), manager.last_error
     assert PATCH.is_applied(path)

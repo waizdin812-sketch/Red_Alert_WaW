@@ -6,7 +6,7 @@ from launcher_lib.core.patch.patch_exe import PATCHES,PatchExe
 from launcher_lib.core.patch.fix_rng import _layout,_va_offset
 
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE=ROOT/'.ai-cover-backup/gamemd.exe'
+SOURCE=ROOT/'gamemd.exe'
 
 @pytest.fixture
 def game(tmp_path):

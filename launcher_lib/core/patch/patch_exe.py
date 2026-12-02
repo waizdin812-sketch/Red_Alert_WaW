@@ -95,9 +95,10 @@ class PatchExe:
     def _ensure_locked(self):
         names = self.patch_names()
         unknown = [name for name in names if name not in PATCHES]
-        if animation_damage_record.NAME in names and animation_repair.NAME in names:
-            self.last_error = 'animation_damage_record 与 animation_repair 不能同时启用'
-            return False
+        for owner_patch in (animation_damage_record, animation_infantry_owner):
+            if animation_repair.NAME in names and owner_patch.NAME in names:
+                self.last_error = f'{owner_patch.NAME} 与 animation_repair 不能同时启用'
+                return False
         if unknown:
             self.last_error = '未知补丁配置：' + ', '.join(unknown)
             return False
@@ -133,12 +134,13 @@ class PatchExe:
                 self.last_error = result.get('message', 'Equivalent prerequisite removal failed')
                 return False
             modified = True
-        if animation_infantry_owner.NAME not in names and self._check(animation_infantry_owner.NAME):
-            result = animation_infantry_owner.remove(self.exe_path)
-            if not result.get('success'):
-                self.last_error = result.get('message', 'MakeInfantry owner removal failed')
-                return False
-            modified = True
+        for feature in (animation_repair, animation_infantry_owner, animation_damage_record):
+            if feature.NAME not in names and feature.is_applied(self.exe_path, strict=True, include_legacy=True):
+                result = feature.remove(self.exe_path)
+                if not result.get('success'):
+                    self.last_error = result.get('message', f'{feature.NAME} removal failed')
+                    return False
+                modified = True
         if country_hunter_seeker.NAME not in names and self._check(country_hunter_seeker.NAME):
             result = country_hunter_seeker.remove(self.exe_path)
             if not result.get('success'):

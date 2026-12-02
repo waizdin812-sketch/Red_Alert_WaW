@@ -9,6 +9,7 @@ from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
 from unicorn.x86_const import *
 from launcher_lib.core.patch import animation_damage_record as patch
 from launcher_lib.core.patch import animation_damage_record_payload as payload
+from animation_rules_fixture import install_unit_rules
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,9 +36,9 @@ class Machine:
         self.uc.mem_write(self.unit+0x90, b'\x01')
         self.w(self.unit+0x21c, self.house); self.w(self.house+0x30, 0)
         self.w(0xA8022C, 0x20009000); self.w(0xA80238, 1); self.w(0x20009000, self.house)
-        self.w(self.anim+0xd0, 123); self.w(self.anim+0x124, 0xAD000001)
+        self.w(self.anim+0xd0, 123); self.w(self.anim+0x124, 0xAD020001)
         self.w(self.rad, 0x7f0810); self.w(self.rad+0x18,123)
-        self.uc.mem_write(self.rad+0x21, b'\x01\x00\xd7')
+        self.uc.mem_write(self.rad+0x21, b'\x01\x00\xd8')
         self.w(self.cell+0x14c,self.rad)
         self.w(self.victim,self.vtable);self.w(self.vtable+0x48,0x20000200)
         self.w(self.vtable+0x16c,0x20000300)
@@ -104,14 +105,15 @@ def test_scope_restores_nested_context_and_nonvolatile_registers(name):
     m=Machine();u=m.uc;ctx=m.base+0xf000
     m.w(ctx,777);m.w(ctx+4,888)
     obj=m.anim
-    if name.startswith('bullet'):m.w(obj+0xb0,m.unit)
+    if name.startswith('bullet'):
+        m.w(obj+0x18,123); u.mem_write(obj+0x21,b'\x01\x00\xd8')
     m.w(m.sp,m.stop);m.w(m.sp+4,0x2000a000)
     u.reg_write(UC_X86_REG_ESP,m.sp);u.reg_write(UC_X86_REG_ECX,obj)
     u.reg_write(UC_X86_REG_ESI,0x11223344);u.reg_write(UC_X86_REG_EDI,0x55667788)
     body=m.entries[name+'_body']
     def stub(engine,a,size,_):
         if a==body:
-            assert m.r(ctx)==123 and m.r(ctx+4)==0xAD000001
+            assert m.r(ctx)==123 and m.r(ctx+4)==0xAD020001
             # Simulate a nested scope that returns with the current values.
             m.ret(0x1234,4 if name=='bullet' else 0)
     u.hook_add(UC_HOOK_CODE,stub)
@@ -144,12 +146,12 @@ def test_radiation_crc_uses_site_and_preserves_callee_saved_registers():
 
 def test_fired_bullet_keeps_house_after_owner_pointer_cleared():
     m=Machine();u=m.uc;obj=m.anim;ctx=m.base+0xf000
-    m.w(obj+0x18,123);u.mem_write(obj+0x21,b'\x01\x00\xd7')
+    m.w(obj+0x18,123);u.mem_write(obj+0x21,b'\x01\x00\xd8')
     m.w(obj+0xb0,0);m.w(m.sp,m.stop);m.w(m.sp+4,0x2000a000)
     u.reg_write(UC_X86_REG_ESP,m.sp);u.reg_write(UC_X86_REG_ECX,obj)
     def body(engine,a,size,_):
         if a==m.entries['bullet_body']:
-            assert m.r(ctx)==123 and m.r(ctx+4)==0xad000001
+            assert m.r(ctx)==123 and m.r(ctx+4)==0xad020001
             m.ret(0,4)
     u.hook_add(UC_HOOK_CODE,body)
     u.emu_start(m.entries['bullet_scope'],m.stop,count=1000)
@@ -226,3 +228,45 @@ def test_bounce_damage_keeps_source_and_house():
     assert m.calls[-1][3] == m.unit
     assert m.calls[-1][6] == m.house
     assert u.reg_read(UC_X86_REG_ESP) == m.sp+28
+
+
+@pytest.mark.parametrize('fields,enabled', [
+    ({}, False), ({('FIRER','AnimationDamageRecord'):False}, False),
+    ({('OTHER','AnimationDamageRecord'):True}, False),
+    ({('FIRER','AnimationInfantryOwner'):True}, False),
+    ({('FIRER','AnimationDamageRecord'):True}, True),
+])
+def test_firing_unit_flag_controls_bullet_and_delayed_damage(fields, enabled):
+    m = Machine(); u = m.uc
+    install_unit_rules(u, m.unit, fields)
+    bullet = 0x20016000
+    u.reg_write(UC_X86_REG_ECX, bullet); u.reg_write(UC_X86_REG_ESI, m.unit)
+    u.reg_write(UC_X86_REG_ESP, m.sp)
+    u.emu_start(m.entries['bullet_construct'], 0x466507, count=500)
+    assert m.r(bullet+0xb0) == m.unit
+    assert m.r(bullet+0x18) == (123 if enabled else 0)
+    assert u.mem_read(bullet+0x23, 1)[0] == (0xd8 if enabled else 0)
+    m.w(m.anim+0x124, 0); m.w(m.anim+0xd0, 0)
+    def impact(engine, address, size, data):
+        if address == m.entries['bullet_body']:
+            engine.reg_write(UC_X86_REG_ESI, m.anim)
+            engine.reg_write(UC_X86_REG_EAX, 0)
+            engine.reg_write(UC_X86_REG_EIP, m.entries['anim_init'])
+        elif address == 0x421efa:
+            m.ret(0,4)
+    u.hook_add(UC_HOOK_CODE, impact)
+    u.reg_write(UC_X86_REG_ECX, bullet); m.w(m.sp, m.stop)
+    u.emu_start(m.entries['bullet_scope'], m.stop, count=1000)
+    assert m.r(m.anim+0x124) == (0xad020001 if enabled else 0)
+    args = [0, 0x2000a000, 1, 0]
+    m.run('anim_damage', args)
+    assert m.calls[-1] == ([m.unit, args[1], 1, m.house] if enabled else args)
+
+
+def test_old_unconditional_save_markers_do_not_award_damage():
+    m = Machine()
+    m.w(m.anim+0x124,0xad000001); m.uc.mem_write(m.rad+0x23,b'\xd7')
+    for name,args in [('anim_damage',[0,0x2000a000,1,0]),
+                      ('rad_damage',[0x2000a000,0,0x2000b000,0,0,1,0])]:
+        m.run(name,args)
+        assert m.calls[-1] == args

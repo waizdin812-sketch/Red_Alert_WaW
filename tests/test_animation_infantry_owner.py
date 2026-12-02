@@ -10,12 +10,13 @@ from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
 from unicorn.x86_const import *
 
 from patch_audit_baseline import baseline
+from animation_rules_fixture import install_unit_rules
 SOURCE = baseline()
 HOUSE = 0x20003000
 CIVILIAN = 0x20005000
 
 
-def spawn_owner(raw, source=True, make_index=18, existing=0, defeated=False):
+def spawn_owner(raw, source=True, make_index=18, existing=0, defeated=False, fields=None):
     pe = pefile.PE(data=raw)
     u = Uc(UC_ARCH_X86, UC_MODE_32)
     u.mem_map(0x400000, (pe.OPTIONAL_HEADER.SizeOfImage+4095)&~4095)
@@ -27,6 +28,7 @@ def spawn_owner(raw, source=True, make_index=18, existing=0, defeated=False):
     def get(a): return struct.unpack('<I', u.mem_read(a, 4))[0]
     put(bullet+0xB0, unit if source else 0)
     put(unit+0x21C, HOUSE)
+    install_unit_rules(u, unit, fields or {})
     put(anim+0xC8, typ); put(anim+0x180, existing)
     put(typ+0x34C, make_index)
     u.mem_write(HOUSE+0x1F5, bytes([defeated]))
@@ -74,11 +76,18 @@ def test_native_impact_lacks_owner_and_spawn_falls_back_to_civilian():
     assert spawn_owner(SOURCE.read_bytes()) == (0, [CIVILIAN])
 
 
-def test_weapon_spawn_inherits_firing_house(tmp_path):
+@pytest.mark.parametrize('fields,expected', [
+    ({}, CIVILIAN),
+    ({('FIRER','AnimationInfantryOwner'): False}, CIVILIAN),
+    ({('OTHER','AnimationInfantryOwner'): True}, CIVILIAN),
+    ({('FIRER','AnimationDamageRecord'): True}, CIVILIAN),
+    ({('FIRER','AnimationInfantryOwner'): True}, HOUSE),
+])
+def test_weapon_spawn_inherits_firing_house(tmp_path, fields, expected):
     patch = importlib.import_module('launcher_lib.core.patch.animation_infantry_owner')
     p = tmp_path/'game.exe'; shutil.copyfile(SOURCE, p)
     assert patch.apply(p)['success']
-    assert spawn_owner(p.read_bytes()) == (HOUSE, [HOUSE])
+    assert spawn_owner(p.read_bytes(), fields=fields) == (HOUSE if expected == HOUSE else 0, [expected])
 
 
 @pytest.mark.parametrize('source,make_index,existing,expected', [
@@ -90,7 +99,7 @@ def test_missing_source_non_spawner_and_explicit_owner(tmp_path, source, make_in
     from launcher_lib.core.patch import animation_infantry_owner as patch
     p=tmp_path/'game.exe';shutil.copyfile(SOURCE,p)
     assert patch.apply(p)['success']
-    assert spawn_owner(p.read_bytes(),source,make_index,existing)==expected
+    assert spawn_owner(p.read_bytes(),source,make_index,existing, fields={('FIRER','AnimationInfantryOwner'): True})==expected
 
 
 def test_lifecycle_and_conflicts(tmp_path):
@@ -121,21 +130,21 @@ def test_lifecycle_and_conflicts(tmp_path):
     assert p.read_bytes()==raw
 
 
-def test_default_launcher_combination_and_opt_out(tmp_path):
+def test_launcher_combination_and_opt_out(tmp_path):
     from launcher_lib.core.patch import animation_infantry_owner as patch
     from launcher_lib.core.patch.patch_exe import PatchExe, DEFAULT_PATCH_LIST
     class Config(dict):
         def set(self,k,v): self[k]=v
         def save_if_dirty(self): pass
     p=tmp_path/'game.exe';shutil.copyfile(SOURCE,p)
-    assert patch.NAME in DEFAULT_PATCH_LIST
-    cfg=Config(patch_list=list(DEFAULT_PATCH_LIST))
+    cfg=Config(patch_list=[*DEFAULT_PATCH_LIST, patch.NAME])
     manager=PatchExe(str(p),cfg)
     assert manager.ensure(),manager.last_error
-    assert spawn_owner(p.read_bytes())==(HOUSE,[HOUSE])
+    fields = {('FIRER','AnimationInfantryOwner'): True}
+    assert spawn_owner(p.read_bytes(), fields=fields)==(HOUSE,[HOUSE])
     cfg['patch_list'].remove(patch.NAME)
     assert manager.ensure(),manager.last_error
-    assert spawn_owner(p.read_bytes())==(0,[CIVILIAN])
+    assert spawn_owner(p.read_bytes(), fields=fields)==(0,[CIVILIAN])
 
 
 def mutation_owner(raw, has_attacker):

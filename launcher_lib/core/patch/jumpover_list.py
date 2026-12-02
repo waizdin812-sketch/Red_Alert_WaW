@@ -11,7 +11,11 @@ def is_applied(exe_path, strict=False):
     if not exe_path or not os.path.exists(exe_path): return False
     try:
         with open(exe_path, 'rb') as stream:
-            stream.seek(_MARKER_OFFSET); return stream.read(len(_MARKER)) == _MARKER
+            for offset, _, replacement in _SKIP_PATCHES:
+                stream.seek(offset)
+                if stream.read(len(replacement)) != replacement:
+                    return False
+            return True
     except OSError:
         if strict: raise
         return False

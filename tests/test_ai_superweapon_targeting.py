@@ -85,8 +85,7 @@ def test_launcher_combination_and_opt_out(tmp_path):
         def set(self,k,v): self[k]=v
         def save_if_dirty(self): pass
     p=tmp_path/'game.exe';shutil.copyfile(SOURCE,p)
-    assert patch.NAME in DEFAULT_PATCH_LIST
-    cfg=Config(patch_list=list(DEFAULT_PATCH_LIST))
+    cfg=Config(patch_list=[*DEFAULT_PATCH_LIST, patch.NAME])
     manager=PatchExe(str(p),cfg)
     assert manager.ensure(),manager.last_error
     assert patch.is_applied(p)

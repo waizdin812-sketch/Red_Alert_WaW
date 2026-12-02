@@ -27,7 +27,7 @@ def _align(value, alignment): return (value + alignment - 1) // alignment * alig
 def _va_offset(data, va):
     layout = _layout(data); rva = va - layout[4]
     for _name, vsize, vaddr, rsize, raw, _ in layout[6]:
-        if vaddr <= rva < vaddr + max(vsize, rsize): return raw + rva - vaddr
+        if vaddr <= rva < vaddr + rsize and raw + rva - vaddr < len(data): return raw + rva - vaddr
     raise ValueError(f'VA 0x{va:08X} is not backed by a PE section')
 
 def is_applied(exe_path, strict=False):
@@ -38,7 +38,10 @@ def is_applied(exe_path, strict=False):
         target = _payload.HOOK_VA + 5 + struct.unpack_from('<i', actual, 1)[0]
         for name, vsize, vaddr, rsize, raw, _ in layout[6]:
             if name == _payload.SECTION_NAME.rstrip(b'\0'):
-                return vaddr <= target - layout[4] < vaddr + max(vsize, rsize) and b'RSRNGSTAT' in data[raw:raw + rsize]
+                if target != layout[4] + vaddr:
+                    return False
+                expected = _payload.build_stub(target)
+                return vsize == len(expected) and rsize >= vsize and raw+rsize <= len(data) and data[raw:raw+vsize] == expected
         return False
     except OSError:
         if strict: raise
@@ -52,6 +55,8 @@ def apply(exe_path):
         data = bytearray(_read_executable(exe_path))
         if is_applied(exe_path): return {'success': True, 'message': '固定随机补丁已存在', 'patches_applied': 0}
         pe, count, table, alignments, image_base, image_size_offset, sections = _layout(data); section_alignment, file_alignment = alignments; hook = _va_offset(data, _payload.HOOK_VA)
+        if any(s[0] == _payload.SECTION_NAME.rstrip(b'\0') for s in sections):
+            return dict(success=False, message='固定随机补丁节损坏或入口冲突', patches_applied=0)
         if bytes(data[hook:hook + len(_payload.EXPECTED_HOOK)]) != _payload.EXPECTED_HOOK: result['message'] = '固定随机补丁 Hook 原始字节校验失败'; return result
         last = max(sections, key=lambda item: item[2]); new_rva = _align(last[2] + last[1], section_alignment); raw = _align(len(data), file_alignment); stub_va = image_base + new_rva; stub = _payload.build_stub(stub_va); raw_size = _align(len(stub), file_alignment); header = table + count * 40
         if header + 40 > min(item[4] for item in sections): result['message'] = 'PE 节表没有足够空间添加固定随机补丁节'; return result
