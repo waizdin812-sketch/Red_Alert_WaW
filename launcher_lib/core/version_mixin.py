@@ -1089,12 +1089,12 @@ class VersionMixin:
         logging.info('初始化分辨率')
         default_width, default_height = self._available_game_resolution()
         self.fixed_resolusion = list(dict.fromkeys([
-            f'{default_width}x{default_height}', '1920x1080', '自定义分辨率']))
+            f'{default_width}x{default_height}', '1920x1080', '1344x768', '自定义分辨率']))
         combo = self.ui.comboBox
         signals_blocked = combo.blockSignals(True)
         combo.clear()
         combo.addItems(self.fixed_resolusion)
-        combo.setItemText(0, self.fixed_resolusion[0] + '（最佳分辨率）')
+        combo.setItemText(0, self.fixed_resolusion[0] + '（最大分辨率）')
         data = self.read_file(self.inifile_path)
         rw, rh, rwi, rhi, data = self.get_screen_wh(data)
         self.screen_x = rw
@@ -1118,5 +1118,4 @@ class VersionMixin:
             else:
                 self.set_windowed(True)
         if not self.user_config.get('resolution_user_selected', False):
-            width, height = self._available_game_resolution()
-            self.modify_resolusion(f'{width}x{height}', from_selector=False, user_initiated=False)
+            self.modify_resolusion(f'{default_width}x{default_height}', from_selector=False, user_initiated=False)

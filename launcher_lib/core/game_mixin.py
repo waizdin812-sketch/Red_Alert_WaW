@@ -1661,15 +1661,16 @@ class GameMixin:
         screen = self.screen() or QApplication.primaryScreen()
         dpr = screen.devicePixelRatio()
         desktop = screen.geometry()
-        # Use the full desktop in physical pixels, including the taskbar area.
-        return round(desktop.width() * dpr), round(desktop.height() * dpr)
+        # Only the bottom taskbar reduces game height, even on an offset monitor.
+        bottom_inset = max(0, desktop.bottom() - screen.availableGeometry().bottom())
+        return round(desktop.width() * dpr), round((desktop.height() - bottom_inset) * dpr)
 
     def modify_resolusion(self, reso=None, from_selector=True, user_initiated=True):
         if from_selector:
             dialog = self.resolusion_setting_window
             reso = f'{dialog.ui.lineEdit.text().strip()}x{dialog.ui.lineEdit_2.text().strip()}'
         limit_w, limit_h = self._available_game_resolution()
-        reso = str(reso).removesuffix('（最佳分辨率）')
+        reso = str(reso).removesuffix('（最大分辨率）')
         match = re.fullmatch(r'([0-9]+)[xX]([0-9]+)', str(reso))
         valid = False
         if match:
@@ -1684,7 +1685,7 @@ class GameMixin:
                 combo = self.ui.comboBox
                 old = combo.blockSignals(True)
                 previous = f'{self.screen_x}x{self.screen_y}'
-                decorated = previous + '（最佳分辨率）'
+                decorated = previous + '（最大分辨率）'
                 combo.setCurrentText(decorated if combo.findText(decorated) >= 0 else previous)
                 combo.blockSignals(old)
             return False
@@ -1698,7 +1699,7 @@ class GameMixin:
         self.screen_x, self.screen_y = width, height
         combo = self.ui.comboBox
         old = combo.blockSignals(True)
-        display_res = final_res + '（最佳分辨率）'
+        display_res = final_res + '（最大分辨率）'
         if combo.findText(display_res) < 0:
             display_res = final_res
         if combo.findText(display_res) < 0:
