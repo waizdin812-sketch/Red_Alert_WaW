@@ -42,7 +42,7 @@ import subprocess
 from launcher_lib.utils.map_preview import (get_map_preview_with_positions, decode_format5,
     draw_waypoints_on_full_map, parse_map_data, render_map_thumbnail, MapPreviewWidget)
 from launcher_lib.utils.local_maps import discover_local_yrm_maps, read_local_map
-from launcher_lib.utils.map_cache import start_map_cache
+from launcher_lib.utils.map_cache import read_cached_preview, start_map_cache
 from launcher_lib.ui.map_search import MapSearchEdit
 from launcher_lib.utils.mix_resources import (
     create_qt_sound_pools,
@@ -1523,7 +1523,11 @@ class SinglePlayerWindow(QWidget):
             self._patch_on_game_exit = True
         else:
             self._prepare_page_patch()
-        start_map_cache(self.realpath, self.map_list, self._get_maprender_url())
+        # Let the selected map request the render slot before bulk cache warming
+        # starts competing for disk and renderer time.
+        QTimer.singleShot(
+            1000, lambda: start_map_cache(
+                self.realpath, self.map_list, self._get_maprender_url()))
         if hasattr(self, '_build_timer') and not self._content_ready:
             QTimer.singleShot(50, self._start_content_build)
         sounds = getattr(self, '_sound_build_timer', None)
@@ -3237,10 +3241,17 @@ class SinglePlayerWindow(QWidget):
             self._preview_cache.move_to_end(section_name)
             return self._preview_cache[section_name]
         if section_name in self._preview_pending:
-            return None
+            return self._preview_cache.get(section_name)
         failures = getattr(self, '_preview_failures', set())
         if section_name in failures:
             return None
+        # Display an existing disk image immediately. The worker below still
+        # validates its signature and refreshes stale or missing previews.
+        cached_image = read_cached_preview(self.realpath, section_name)
+        if cached_image is not None and not cached_image.isNull():
+            while len(self._preview_cache) >= self._preview_cache_maxlen:
+                self._preview_cache.popitem(last=False)
+            self._preview_cache[section_name] = QPixmap.fromImage(cached_image)
         self._preview_pending.add(section_name)
         context, lock = self._preview_data_context, self._preview_data_lock
         def load():
@@ -3290,7 +3301,7 @@ class SinglePlayerWindow(QWidget):
                     else:
                         self.map_preview_label.setText('暂无预览\n' + selected.get('name', ''))
         BackgroundAssets(self, load, finished, name='WAWSinglePlayerPreview')
-        return None
+        return self._preview_cache.get(section_name)
 
     def _color_icon_for_name(self, name):
             """Return a QIcon showing a small rectangular color swatch for the given color name.

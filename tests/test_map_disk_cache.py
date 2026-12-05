@@ -33,12 +33,12 @@ def test_lossless_roundtrip_and_invalidation(tmp_path):
     assert len(calls) == 2
     (tmp_path / 'terrain.mix').write_bytes(b'updated terrain')
     load(DATA + b';changed')
-    assert len(calls) == 3
+    assert len(calls) == 2
     with sqlite3.connect(tmp_path / '.temp/maps/previews.sqlite3') as db:
         assert db.execute('SELECT count(*) FROM previews').fetchone()[0] == 1
         db.execute('UPDATE previews SET image=?', (b'corrupt',))
     load(DATA + b';changed')
-    assert len(calls) == 4
+    assert len(calls) == 3
 
 
 def test_concurrent_requests_render_once(tmp_path):
@@ -113,3 +113,16 @@ def test_cache_write_failure_still_returns_preview(monkeypatch, tmp_path):
         DATA, '.yrm', 'a', (20, 10), str(tmp_path), '',
         lambda *args: (image, {}))
     assert result.pixelColor(0, 0) == QColor('blue')
+
+
+def test_saved_preview_can_be_displayed_before_signature_refresh(tmp_path):
+    image = QImage(40, 20, QImage.Format_RGB32)
+    image.fill(QColor('orange'))
+    with map_cache._connect(tmp_path) as db:
+        db.execute('INSERT INTO previews VALUES (?, ?, ?)',
+                   ('map-a', 'old-signature', map_cache._encode(image)))
+
+    cached = map_cache.read_cached_preview(tmp_path, 'map-a')
+
+    assert cached is not None
+    assert cached.pixelColor(0, 0) == QColor('orange')

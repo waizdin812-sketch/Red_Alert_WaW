@@ -629,6 +629,56 @@ class GameUpdateMixin:
         "3. 若仍然无法解决，请通过群文件中的导航页，阅读相关说明再尝试"
     )
 
+    @staticmethod
+    def _game_update_unzip_error_text(exc):
+        """把解压/安装阶段的异常转换为带具体原因的提示文本。
+
+        旧版对所有解压失败都只弹固定的 _UNZIP_ERROR_MSG，无法区分
+        文件损坏、权限不足、磁盘已满、加密压缩包等不同原因，也不写日志。
+        这里先按异常类型给出具体原因，再附上通用处理建议。
+        """
+        import errno
+        reason = f'异常类型: {type(exc).__name__}\n异常信息: {exc}'
+        # 多数解压错误是 raise ... from exc 重抛的，具体原因在异常链上，
+        # 例如 IOError -> BadZipFile。沿链优先取最具体的压缩包类异常。
+        specific_head = None
+        candidate = exc
+        seen = set()
+        while candidate is not None and id(candidate) not in seen:
+            seen.add(id(candidate))
+            if isinstance(candidate, zipfile.BadZipFile):
+                specific_head = '压缩包文件已损坏（下载不完整、写入中断或服务器文件异常）'
+            elif isinstance(candidate, zipfile.LargeZipFile):
+                specific_head = '压缩包超出 ZIP64 支持上限，无法打开'
+            elif isinstance(candidate, RuntimeError):
+                specific_head = '压缩包成员无法解压（可能加密，或使用了不支持的压缩方式）'
+            candidate = candidate.__cause__
+
+        if specific_head is not None:
+            head = specific_head
+        elif isinstance(exc, PermissionError):
+            head = ('文件写入/复制被拒绝（文件可能被游戏进程占用，'
+                    '或被杀毒软件/安全软件拦截）')
+        elif isinstance(exc, OSError):
+            errno_value = getattr(exc, 'errno', None)
+            if errno_value == errno.ENOSPC:
+                head = '磁盘空间不足，无法写入文件'
+            elif errno_value == errno.ENAMETOOLONG:
+                head = '文件名过长或路径无效，无法写入'
+            else:
+                head = f'文件读写失败（系统错误码 errno={errno_value}）'
+        else:
+            head = f'解压/安装过程发生未知错误（{type(exc).__name__}）'
+        return (
+            f'遇到问题，{head}。\n\n'
+            f'具体原因：\n{reason}\n\n'
+            '请尝试以下操作：\n'
+            '1. 重启启动器重新下载（会自动断点续传）\n'
+            '2. 请在杀毒软件中将游戏安装目录设为信任路径，'
+            '并确认没有游戏进程正在运行\n'
+            '3. 若仍然无法解决，请通过群文件中的导航页，阅读相关说明再尝试'
+        )
+
     def _game_update_parse_list(self, data_lines, temp_path, version):
         """解析 update_list.txt，返回 (all_names, names_to_download)"""
         names = []
@@ -733,19 +783,38 @@ class GameUpdateMixin:
         status_callback(_translate(
             "MainWindow", "<html><head/><body><p>正在解压文件...</p></body></html>"))
 
+        logging.info('开始安装游戏文件 version=%s temp_path=%s 共 %d 个文件',
+                     version, temp_path, len(all_names))
         for n in all_names:
             src_file = os.path.join(temp_path, f"{n}_{version}")
+            src_size = os.path.getsize(src_file) if os.path.isfile(src_file) else -1
+            logging.info('安装文件 %d/%d: %s（缓存大小=%d）',
+                         index + 1, len(all_names), n, src_size)
             if '.mix' in n and '_' not in n:
                 music_mix_updated |= self._game_update_is_updated_music_mix(src_file, n)
                 root_parent = os.path.dirname(n)
                 if root_parent and not os.path.exists(root_parent):
                     os.makedirs(root_parent)
-                copy_func(src_file, n)
-                copyfile_force(src_file, os.path.join(temp_path, n))
+                try:
+                    copy_func(src_file, n)
+                    copyfile_force(src_file, os.path.join(temp_path, n))
+                except PermissionError as exc:
+                    raise PermissionError(
+                        f'复制文件被拒绝: {n}（{exc}）。'
+                        '文件可能被游戏进程占用或被杀毒软件拦截，'
+                        '请关闭游戏并在杀毒软件中将游戏目录设为信任路径') from exc
+                except OSError as exc:
+                    raise OSError(f'复制文件失败: {n}（{exc}）') from exc
             elif '.zip' in n:
                 if not zipfile.is_zipfile(src_file):
-                    raise IOError(f'无效的压缩文件: {n}')
-                else:
+                    raise IOError(
+                        f'无效的压缩文件: {n}（缓存文件 {src_file} 不是有效的 ZIP，'
+                        f'实际大小={src_size}。可能是下载不完整或服务器文件损坏，'
+                        '请重启启动器重新下载）')
+                fz = None
+                member_label = n
+                new_path = src_file
+                try:
                     fz = zipfile.ZipFile(src_file, 'r')
                     for file in fz.namelist():
                         try:
@@ -753,7 +822,12 @@ class GameUpdateMixin:
                         except (UnicodeDecodeError, UnicodeEncodeError):
                             decoded_name = file
                         new_path = os.path.join(temp_path, decoded_name)
-                        file_info = fz.getinfo(file)
+                        member_label = f'压缩包 {n} 内的 {file}'
+                        try:
+                            file_info = fz.getinfo(file)
+                        except KeyError:
+                            logging.warning('%s 在压缩包索引中不存在，跳过', member_label)
+                            continue
                         if file_info.file_size > 0:
                             parent_dir = os.path.dirname(new_path)
                             if parent_dir and not os.path.exists(parent_dir):
@@ -778,7 +852,29 @@ class GameUpdateMixin:
                         else:
                             if not os.path.exists(new_path):
                                 os.makedirs(new_path)
-                    fz.close()
+                        logging.info('解压完成 %s -> %s', member_label, new_path)
+                except zipfile.BadZipFile as exc:
+                    raise IOError(
+                        f'解压时发现压缩包已损坏: {member_label}（{exc}）。'
+                        '可能是下载不完整或写入中断，请重启启动器重新下载') from exc
+                except zipfile.LargeZipFile as exc:
+                    raise IOError(
+                        f'压缩包超出 ZIP64 支持上限，无法打开: {member_label}（{exc}）') from exc
+                except RuntimeError as exc:
+                    raise IOError(
+                        f'压缩包成员无法解压: {member_label}（{exc}，'
+                        '可能加密或使用了不支持的压缩方式）') from exc
+                except PermissionError as exc:
+                    raise PermissionError(
+                        f'写入文件被拒绝: {member_label} -> {new_path}（{exc}）。'
+                        '可能被游戏进程占用或被杀毒软件拦截，'
+                        '请关闭游戏并在杀毒软件中将游戏目录设为信任路径') from exc
+                except OSError as exc:
+                    raise OSError(
+                        f'写入文件失败: {member_label} -> {new_path}（{exc}）') from exc
+                finally:
+                    if fz is not None:
+                        fz.close()
             elif '.mix' in n and '_' in n:
                 flag_label = n.split('_')[0]
                 if flag_label not in flag:
@@ -787,8 +883,16 @@ class GameUpdateMixin:
                 root_parent = os.path.dirname(n)
                 if root_parent and not os.path.exists(root_parent):
                     os.makedirs(root_parent)
-                copy_func(src_file, n)
-                copyfile_force(src_file, os.path.join(temp_path, n))
+                try:
+                    copy_func(src_file, n)
+                    copyfile_force(src_file, os.path.join(temp_path, n))
+                except PermissionError as exc:
+                    raise PermissionError(
+                        f'复制文件被拒绝: {n}（{exc}）。'
+                        '文件可能被游戏进程占用或被杀毒软件拦截，'
+                        '请关闭游戏并在杀毒软件中将游戏目录设为信任路径') from exc
+                except OSError as exc:
+                    raise OSError(f'复制文件失败: {n}（{exc}）') from exc
             index += 1
             progress_callback(
                 _INSTALL_PROGRESS_START +
@@ -801,16 +905,27 @@ class GameUpdateMixin:
         # explicitly for version switching and manifest verification.
         if flag:
             for f in flag:
-                mergeFile(temp_path, f, version)
+                try:
+                    mergeFile(temp_path, f, version)
+                except Exception as exc:
+                    raise IOError(f'MIX 分片合并失败: {f}（{exc}）') from exc
                 new_name = f'{f}.mix'
                 merged_path = os.path.join(temp_path, new_name)
                 versioned_merged_path = os.path.join(temp_path, f'{new_name}_{version}')
                 if not os.path.isfile(merged_path):
-                    raise IOError(f'MIX 分片合并失败: {new_name}')
+                    raise IOError(f'MIX 分片合并失败: {new_name}（合并后文件不存在）')
                 copyfile_force(merged_path, versioned_merged_path)
                 music_mix_updated |= self._game_update_is_updated_music_mix(
                     merged_path, new_name)
-                copy_func(merged_path, new_name)
+                try:
+                    copy_func(merged_path, new_name)
+                except PermissionError as exc:
+                    raise PermissionError(
+                        f'复制文件被拒绝: {new_name}（{exc}）。'
+                        '文件可能被游戏进程占用或被杀毒软件拦截，'
+                        '请关闭游戏并在杀毒软件中将游戏目录设为信任路径') from exc
+                except OSError as exc:
+                    raise OSError(f'复制文件失败: {new_name}（{exc}）') from exc
                 if new_name not in manifest_names:
                     manifest_names.append(new_name)
 
@@ -968,22 +1083,44 @@ class GameUpdateMixin:
         if os.path.exists(zip_path):
             r = zipfile.is_zipfile(zip_path)
             if r:
-                fz = zipfile.ZipFile(zip_path, 'r')
-                for file in fz.namelist():
-                    file_size = fz.getinfo(file).file_size
-                    new_name = file.encode('cp437').decode('gbk')
-                    new_path = os.path.join(temp_path, new_name)
-                    if file_size > 0:
-                        pathsplit = new_path.split('/')
-                        root_path = '/'.join(pathsplit[:-1])
-                        if not os.path.exists(root_path):
-                            os.makedirs(root_path)
-                        with open(new_path, 'wb') as f:
-                            f.write(fz.read(file))
-                    else:
-                        if not os.path.exists(new_path):
-                            os.makedirs(new_path)
-                fz.close()
+                try:
+                    fz = zipfile.ZipFile(zip_path, 'r')
+                except (zipfile.BadZipFile, zipfile.LargeZipFile) as exc:
+                    logging.error('启动器补丁压缩包损坏，无法打开: %s（%s）', zip_path, exc)
+                    fz = None
+                if fz is not None:
+                    try:
+                        for file in fz.namelist():
+                            try:
+                                file_size = fz.getinfo(file).file_size
+                            except KeyError:
+                                continue
+                            try:
+                                new_name = file.encode('cp437').decode('gbk')
+                            except (UnicodeDecodeError, UnicodeEncodeError):
+                                new_name = file
+                            new_path = os.path.join(temp_path, new_name)
+                            if file_size > 0:
+                                pathsplit = new_path.split('/')
+                                root_path = '/'.join(pathsplit[:-1])
+                                if not os.path.exists(root_path):
+                                    os.makedirs(root_path)
+                                try:
+                                    with open(new_path, 'wb') as f:
+                                        f.write(fz.read(file))
+                                except (zipfile.BadZipFile, RuntimeError) as exc:
+                                    logging.error('启动器补丁解压失败: %s 内 %s（%s）',
+                                                  zip_path, file, exc)
+                                    break
+                                except OSError as exc:
+                                    logging.error('启动器补丁写入失败: %s -> %s（%s）',
+                                                  zip_path, new_path, exc)
+                                    break
+                            else:
+                                if not os.path.exists(new_path):
+                                    os.makedirs(new_path)
+                    finally:
+                        fz.close()
             names = os.listdir(os.path.join(temp_dir, cversion))
             for name in names:
                 if name in ('delete.list', 'rename.list', 'move.list'):
@@ -1218,6 +1355,7 @@ class GameUpdateMixin:
                 for address in extra['release_address']:
                     urls.append(address + n)
         ui.pushButton_3.setDisabled(True)
+        stage = 'download'
         try:
             self._game_update_downloading_files(urls, temp_path, newest_version, prog_type=2,
                                                 expected_sizes=self._game_update_expected_sizes)
@@ -1226,12 +1364,14 @@ class GameUpdateMixin:
                 self._game_update_expected_sizes, temp_path, newest_version)
             ui.progressBar_2.setProperty("value", _DOWNLOAD_PROGRESS_END)
             QApplication.processEvents()
+            stage = 'unzip'
             self._game_update_install_files(
                 all_names, temp_path, newest_version,
                 progress_bar=ui.progressBar_2,
                 status_label=ui.label_8,
                 copy_func=copyfile_force,
             )
+            stage = 'post'
             QMessageBox.information(self, "下载成功", "您已完成下载，现在可正常运行游戏了")
             log_info('[game_update_mixin.py] 首次下载完成', force=True)
             ui.label_6.setText(_translate(
@@ -1262,8 +1402,18 @@ class GameUpdateMixin:
             logging.info('写入release history version成功')
             self.release_version_history = self.newest_version
         except Exception as exc:
-            logging.exception('首次下载失败')
-            QMessageBox.warning(self, "下载未完成", f"游戏文件尚未下载完整，请重试。\n{exc}")
+            if stage == 'download':
+                logging.exception('首次下载未完成')
+                QMessageBox.warning(self, "下载未完成", f"游戏文件尚未下载完整，请重试。\n{exc}")
+            elif stage == 'unzip':
+                logging.exception('首次下载解压/安装失败')
+                detail = self._game_update_unzip_error_text(exc)
+                QMessageBox.warning(self, "解压失败", detail)
+            else:
+                logging.exception('首次下载后处理失败')
+                QMessageBox.warning(
+                    self, "安装未完成",
+                    f"游戏文件已下载，但安装完成后处理出现问题。\n{exc}")
             ui.label_8.close()
             ui.progressBar_2.close()
             ui.pushButton_3.setDisabled(False)
@@ -1335,7 +1485,9 @@ class GameUpdateMixin:
                 logging.exception('正式版游戏下载未完成')
                 QMessageBox.warning(self, "下载未完成", f"游戏文件尚未下载完整，请重试。\n{exc}")
             elif stage == 'unzip':
-                QMessageBox.information(self, "解压失败", self._UNZIP_ERROR_MSG)
+                logging.exception('正式服更新解压/安装失败 version=%s', version)
+                detail = self._game_update_unzip_error_text(exc)
+                QMessageBox.information(self, "解压失败", detail)
             else:
                 QMessageBox.information(self, "清理缓存失败", "可能是未知的错误，请重新尝试")
             ui.label_5.close()
@@ -1487,10 +1639,12 @@ class GameUpdateMixin:
             return True
         except Exception as exc:
             if stage == 'download':
-                logging.exception('测试版游戏下载未完成')
+                logging.exception('%s服游戏下载未完成', label)
                 QMessageBox.warning(self, "下载未完成", f"游戏文件尚未下载完整，请重试。\n{exc}")
             elif stage == 'unzip':
-                QMessageBox.information(self, "解压失败", self._UNZIP_ERROR_MSG)
+                logging.exception('%s服更新解压/安装失败 version=%s', label, self.newest_version)
+                detail = self._game_update_unzip_error_text(exc)
+                QMessageBox.information(self, "解压失败", detail)
             else:
                 QMessageBox.information(self, "清理缓存失败", "可能是未知的错误，请重新尝试")
             ui.label_5.close()

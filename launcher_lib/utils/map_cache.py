@@ -23,21 +23,6 @@ _foreground_waiters = 0
 _worker_state = threading.local()
 _warm_lock = threading.Lock()
 _warm_threads = {}
-_file_hashes = {}
-_file_hash_lock = threading.Lock()
-
-
-def _content_digest(path):
-    stat = path.stat()
-    key = (str(path.resolve()), stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
-    with _file_hash_lock:
-        if key not in _file_hashes:
-            digest = hashlib.sha256()
-            with path.open('rb') as stream:
-                for chunk in iter(lambda: stream.read(1024 * 1024), b''):
-                    digest.update(chunk)
-            _file_hashes[key] = digest.digest()
-        return _file_hashes[key]
 
 
 @contextmanager
@@ -58,30 +43,38 @@ def _signature(root, data, preview_size):
     digest = hashlib.sha256(b'waw-preview-v1:scale=2:lossless:base-only')
     digest.update(data)
     digest.update(repr(preview_size).encode())
-    # MIX packaging changes must not invalidate portable map previews.
-    paths = list((Path(root) / '.temp' / 'renderer').rglob('*.exe'))
-    paths += list((Path(root) / '.temp' / 'renderer').rglob('*.dll'))
-    for path in sorted(paths, key=lambda p: p.relative_to(root).as_posix().lower()):
-        digest.update(path.relative_to(root).as_posix().lower().encode())
-        digest.update(_content_digest(path))
     return digest.hexdigest()
+
+
+def _decode_image(blob, section):
+    # Pillow decodes WebP even on Qt installations without the WebP plugin.
+    try:
+        with Image.open(io.BytesIO(blob)) as decoded:
+            rgba = decoded.convert('RGBA')
+            return QImage(rgba.tobytes(), rgba.width, rgba.height,
+                          rgba.width * 4, QImage.Format_RGBA8888).copy()
+    except (OSError, ValueError):
+        logging.warning('[MapCache] 缓存损坏，重新生成: %s', section)
+        return None
+
+
+def read_cached_preview(root, section):
+    """Return a saved image immediately, regardless of its old signature."""
+    try:
+        with _connect(root) as db:
+            row = db.execute('SELECT image FROM previews WHERE section=?',
+                             (section,)).fetchone()
+        return _decode_image(row[0], section) if row else None
+    except (OSError, sqlite3.Error):
+        logging.exception('[MapCache] 读取已有预览失败: %s', section)
+        return None
 
 
 def _read(root, section, signature):
     with _connect(root) as db:
         row = db.execute('SELECT image FROM previews WHERE section=? AND signature=?',
                          (section, signature)).fetchone()
-    if row:
-        # Pillow decodes WebP even on Qt installations without the WebP plugin.
-        try:
-            with Image.open(io.BytesIO(row[0])) as decoded:
-                rgba = decoded.convert('RGBA')
-                return QImage(rgba.tobytes(), rgba.width, rgba.height,
-                              rgba.width * 4, QImage.Format_RGBA8888).copy()
-        except (OSError, ValueError):
-            logging.warning('[MapCache] 缓存损坏，重新生成: %s', section)
-    return None
-
+    return _decode_image(row[0], section) if row else None
 
 def _encode(image):
     rgba = image.convertToFormat(QImage.Format_RGBA8888)
