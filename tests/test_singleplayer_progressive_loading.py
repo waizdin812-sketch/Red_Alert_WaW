@@ -175,7 +175,7 @@ def test_game_menus_lock_until_game_exit(app, monkeypatch, tmp_path, entry):
         dict(name='A', section='a', gamemode='', gamemodes=[], maxplayers=4)])
     monkeypatch.setattr(sp.QMessageBox, 'warning', lambda *args: None)
     running = entry == 'already_running'
-    root = str(tmp_path)
+    root = os.path.normcase(os.path.abspath(tmp_path))
     monkeypatch.setattr(game_launch, 'is_game_process_running', lambda **kw: running)
     window = sp.SinglePlayerWindow(resource_paths={})
     window.realpath = root
@@ -184,7 +184,7 @@ def test_game_menus_lock_until_game_exit(app, monkeypatch, tmp_path, entry):
     request = []
     window.game_start_requested.connect(request.append)
 
-    def launch(*args):
+    def launch(*args, **kwargs):
         if entry == 'spawn_error':
             raise OSError('could not start game')
         monkeypatch.setitem(game_launch._active, root, object())

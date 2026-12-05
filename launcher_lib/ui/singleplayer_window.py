@@ -1137,8 +1137,17 @@ class SinglePlayerWindow(QWidget):
             self.player_name_combo.setItemText(0, name)
         else:
             self.player_name_combo.addItem(name)
+        self._sync_local_player_slot()
+
+    def _sync_local_player_slot(self):
+        """Show the local identity in exactly one slot, including on refresh."""
+        observing = bool(getattr(self, '_observer_mode_active', False))
+        if hasattr(self, 'first_slot_stack'):
+            self.first_slot_stack.setCurrentWidget(
+                self.first_ai_slot_combo if observing else self.player_name_combo)
         if hasattr(self, 'observer_name_label'):
-            self.observer_name_label.setText(name)
+            self.observer_name_label.setText(
+                self.player_name_combo.currentText() if observing else '')
 
     def _refresh_initial_preview(self):
         """首张地图预览必须在实际控件尺寸可用后再缩放。"""
@@ -2950,6 +2959,7 @@ class SinglePlayerWindow(QWidget):
         """Move the local identity out of the combatant table when observing."""
         is_spectator = bool(checked)
         if is_spectator == self._observer_mode_active:
+            self._sync_local_player_slot()
             return
 
         controls = (
@@ -2960,14 +2970,10 @@ class SinglePlayerWindow(QWidget):
         )
         if is_spectator:
             self._human_row_snapshot = [combo.currentText() for combo in controls]
-            self.first_slot_stack.setCurrentWidget(self.first_ai_slot_combo)
             self.first_ai_slot_combo.setCurrentIndex(1)
             for combo in controls:
                 combo.setCurrentIndex(0)
-            self.observer_name_label.setText(self.player_name_combo.currentText())
         else:
-            self.first_slot_stack.setCurrentWidget(self.player_name_combo)
-            self.observer_name_label.clear()
             for combo, value in zip(controls, self._human_row_snapshot or []):
                 if combo is self.player_color_combo:
                     self._populate_color_combo(combo, value)
@@ -2977,6 +2983,7 @@ class SinglePlayerWindow(QWidget):
             self._human_row_snapshot = None
 
         self._observer_mode_active = is_spectator
+        self._sync_local_player_slot()
         capacity = self._current_map_capacity()
         self._set_ai_count(_singleplayer_ai_capacity(capacity, is_spectator))
         self._update_position_options(capacity)
