@@ -14,8 +14,13 @@ _active = {}
 DEFERRED_START = object()
 
 
-def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=None):
+def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=None,
+                   diagnostics=None):
     root = os.path.normcase(os.path.abspath(root))
+    def stage(message):
+        if diagnostics is not None:
+            diagnostics.set_stage(message)
+    stage('等待启动互斥锁并检查已有游戏进程')
     with _lock:
         previous = _active.get(root)
         if previous is not None or is_game_process_running(game_root=root):
@@ -23,18 +28,25 @@ def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=
         # Use the same cross-process lock as the patch manager. Keep it until
         # Syringe exits, so a second launcher cannot patch a running game.
         guard = patch_lock(os.path.join(root, 'gamemd.exe'))
+        stage('等待 gamemd.exe 补丁文件锁')
         guard.__enter__()
         try:
+            stage('补丁文件锁已取得，再次检查游戏进程')
             if is_game_process_running(game_root=root):
                 raise RuntimeError('当前目录的游戏已经运行。')
             if before_spawn is not None:
+                stage('执行启动前准备回调')
                 before_spawn()
             from launcher_lib.core.display_mode import prepare_game_display
+            stage('准备 ddraw.ini 显示配置')
             prepare_game_display(root)
             kwargs = dict(cwd=root, shell=True, close_fds=False)
             if env is not None:
                 kwargs['env'] = env
+            stage('调用 Popen 启动 Syringe')
             process = subprocess.Popen(command, **kwargs)
+            if diagnostics is not None:
+                diagnostics.process_submitted(process)
         except BaseException:
             if launch_failed is not None:
                 try:
@@ -78,9 +90,21 @@ def protect_start(button_name):
             if getattr(self, '_start_request_busy', False):
                 return
             root = getattr(self, 'realpath', None) or os.getcwd()
+            trace = None
+            if button_name == 'start_btn' and method.__name__ == '_on_start_game':
+                from launcher_lib.core.game_start_diagnostics import GameStartDiagnostics
+                trace = GameStartDiagnostics(root)
+                self._game_start_diagnostics = trace
             sync_menu = getattr(self, '_sync_game_menu', None)
-            busy = sync_menu() if sync_menu is not None else game_launch_active(root)
+            try:
+                busy = sync_menu() if sync_menu is not None else game_launch_active(root)
+            except Exception:
+                if trace is not None:
+                    trace.finish('检查已有游戏进程失败')
+                raise
             if busy:
+                if trace is not None:
+                    trace.finish('忽略重复启动，已有游戏正在启动或运行')
                 logging.info('[GameLaunch] ignored duplicate start root=%s', root)
                 return
             self._start_request_busy = True
@@ -98,6 +122,8 @@ def protect_start(button_name):
                 result = method(self, *args, **kwargs)
                 return result
             except Exception as exc:
+                if trace is not None:
+                    trace.finish(f'启动请求失败：{exc}')
                 logging.exception('[GameLaunch] start request failed root=%s', root)
                 from PyQt5.QtWidgets import QMessageBox
                 QMessageBox.warning(self, '启动游戏失败', str(exc))
@@ -115,6 +141,9 @@ def finish_deferred_start(owner, button_name):
         return
     owner._deferred_start_button = None
     owner._start_request_busy = False
+    trace = getattr(owner, '_game_start_diagnostics', None)
+    if trace is not None and not trace.submitted:
+        trace.finish('启动准备已结束，未提交游戏启动命令（取消或失败）')
     _, button, enabled, text = state
     if button is not None:
         button.setText(text)

@@ -12,6 +12,7 @@ from launcher_lib.core.game_launch import (
     DEFERRED_START, finish_deferred_start, game_launch_active, protect_start, launch_syringe,
 )
 from launcher_lib.core.patch.patch_worker import PagePatchPreparation
+from launcher_lib.core.game_start_diagnostics import set_start_stage
 import time
 import threading
 from types import SimpleNamespace, MethodType
@@ -2478,7 +2479,6 @@ class SinglePlayerWindow(QWidget):
                     stop:0.5 rgba(170, 0, 0, 255), stop:1 rgba(100, 0, 0, 255));
             }
         """)
-        self.start_btn.clicked.connect(lambda: self._play_sound(5))
         self.start_btn.clicked.connect(self._on_start_game)
         btn_layout.addWidget(self.start_btn)
 
@@ -4126,6 +4126,9 @@ class SinglePlayerWindow(QWidget):
         """点击开始游戏按钮"""
         import random
 
+        set_start_stage(self, '播放开始按钮音效')
+        self._play_sound(5)
+        set_start_stage(self, '检查并选择地图')
         current_row = self.map_list_widget.currentRow()
         if not self._map_random_enabled and current_row < 0:
             self._show_message_box(QMessageBox.Warning, "提示", "请先选择一张地图！")
@@ -4142,15 +4145,20 @@ class SinglePlayerWindow(QWidget):
                 return
 
         # 收集配置
+        set_start_stage(self, '收集玩家、AI 和本局设置')
         config = self._collect_config()
 
         # 生成spawn.ini并启动游戏（仅在生成成功时继续）
+        set_start_stage(self, '生成 spawn.ini 和 spawnmap.ini')
         ok = self._generate_spawn_ini(config)
         if not ok:
             return
 
         self._pending_singleplayer_config = config
         self.start_btn.setText('正在准备游戏…')
+        trace = getattr(self, '_game_start_diagnostics', None)
+        if trace is not None:
+            trace.wait_for_patch(getattr(self, '_page_patch_preparation', None))
         self._wait_for_page_patch(self._on_singleplayer_patch_completed)
         return DEFERRED_START
 
@@ -4158,6 +4166,9 @@ class SinglePlayerWindow(QWidget):
         config = getattr(self, '_pending_singleplayer_config', None)
         self._pending_singleplayer_config = None
         if not success:
+            trace = getattr(self, '_game_start_diagnostics', None)
+            if trace is not None:
+                trace.finish(f'补丁准备失败：{error}')
             from PyQt5.QtWidgets import QMessageBox
             QMessageBox.warning(self, '补丁准备失败', error)
             finish_deferred_start(self, 'start_btn')
@@ -4165,6 +4176,9 @@ class SinglePlayerWindow(QWidget):
         try:
             self._launch_singleplayer_game(config or {})
         except Exception as exc:
+            trace = getattr(self, '_game_start_diagnostics', None)
+            if trace is not None:
+                trace.finish(f'游戏启动失败：{exc}')
             logging.exception('[SinglePlayerWindow] game launch failed after patching')
             from PyQt5.QtWidgets import QMessageBox
             QMessageBox.warning(self, '启动游戏失败', str(exc))
@@ -4190,13 +4204,16 @@ class SinglePlayerWindow(QWidget):
         return True
 
     def _launch_singleplayer_game(self, config):
+        set_start_stage(self, '通知主窗口准备计分覆盖层、音乐检测和战绩线程')
         self.game_start_requested.emit(config)
         syringe_env = os.environ.copy()
         syringe_env['WAW_ENABLE_FUCK_RE'] = '0'
+        trace = getattr(self, '_game_start_diagnostics', None)
         self._syringe_process = launch_syringe(
             getattr(self, 'realpath', None) or os.getcwd(),
             'Syringe.exe "gamemd.exe" -SPAWN -LOG',
             env=syringe_env,
+            **({'diagnostics': trace} if trace is not None else {}),
         )
 
     def _ensure_gamemd_jump_patched(self):

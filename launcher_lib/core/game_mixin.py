@@ -924,7 +924,11 @@ class GameMixin:
         - 若 120 秒内未检测到游戏进程，线程也会自动退出（超时保护）
         """
         log_info(f'[game_mixin.py] GameMixin._on_singleplayer_start: 收到开始游戏请求, 地图={config.get("map_name")}', force=True)
+        from launcher_lib.core.game_start_diagnostics import set_start_stage
+        page = getattr(self, '_singleplayer_window', None)
+        set_start_stage(page, '检查并启动实时计分覆盖层（如已启用）')
         self._start_score_breakdown_overlay()
+        set_start_stage(page, '提交音乐后台检测任务')
         self.pause_music_for_game_start()
 
         # 检查 MIX 数据是否就绪（热重载后 rulesmd_value 可能已更新）
@@ -933,6 +937,7 @@ class GameMixin:
             return
 
         # 停止旧的检测线程（安全措施，正常情况旧线程已退出）
+        set_start_stage(page, '停止旧战绩检测并创建新检测线程')
         if hasattr(self, 'game_thread') and self.game_thread is not None:
             try:
                 self.game_thread.running = False

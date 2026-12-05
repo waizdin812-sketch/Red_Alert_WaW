@@ -54,6 +54,7 @@ class PatchWorker(QThread):
         super().__init__(parent)
         self.exe_path = exe_path
         self.user_config = user_config
+        self.diagnostic_thread_id = None
 
     def start(self, *args, **kwargs):
         # Keep the QThread alive if its UI owner closes while patching.
@@ -62,6 +63,8 @@ class PatchWorker(QThread):
         super().start(*args, **kwargs)
 
     def run(self):
+        import threading
+        self.diagnostic_thread_id = threading.get_ident()
         try:
             from .patch_exe import PatchExe
 
@@ -71,4 +74,6 @@ class PatchWorker(QThread):
                                 (patcher.last_error or '游戏补丁准备失败'))
         except Exception as exc:
             self.completed.emit(False, str(exc))
+        finally:
+            self.diagnostic_thread_id = None
 
