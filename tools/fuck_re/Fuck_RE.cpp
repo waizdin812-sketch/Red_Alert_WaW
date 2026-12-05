@@ -9,18 +9,23 @@
 #include "ArchiveWriter.h"
 #include "SyncEvent.h"
 namespace {
-fuckre::HistoryRing history;
+fuckre::HistoryRing& history_state() {
+    static fuckre::HistoryRing history;
+    return history;
+}
 unsigned last_dump=~0u, capture_errors=0, skipped_frames=0;
 constexpr unsigned capture_stride=4;
 char root[MAX_PATH];
 }
 bool FuckRE_HasFrame(unsigned frame) {
+    auto& history=history_state();
     return !history.frames().empty() && history.frames().back().number==frame;
 }
 void FuckRE_CaptureFrame(unsigned frame,unsigned& issues,fuckre::Bytes& out,unsigned slot=~0u);
 FUCK_RE_EXPORT void __cdecl FuckRE_RecordFrame(unsigned frame) {
     if(frame%capture_stride!=0) return;
     if(FuckRE_HasFrame(frame)) return;
+    auto& history=history_state();
     static const LONGLONG frequency=[] {
         LARGE_INTEGER value={};QueryPerformanceFrequency(&value);return value.QuadPart;
     }();
@@ -39,6 +44,7 @@ FUCK_RE_EXPORT void __cdecl FuckRE_RecordFrame(unsigned frame) {
     } catch(...) {++capture_errors;++skipped_frames;}
 }
 static void dump(unsigned frame,const char* reason,bool manual,const fuckre::Bytes* event=nullptr,unsigned slot=~0u) {
+    auto& history=history_state();
     if(!manual && last_dump==frame) return;
     // Take the trigger image before formatting history or performing file I/O.
     fuckre::Bytes trigger_raw;

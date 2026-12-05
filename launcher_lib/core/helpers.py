@@ -266,23 +266,38 @@ def error_msg2(strings):
 
 def copyfile_force(src, dst):
     import stat
+    import tempfile
     from shutil import copyfile
     # 如果源文件不存在
     if not os.path.exists(src):
         logging.error(f"copyfile_force {src} path not found ...")
         return
-    # 如果目标文件存在
-    if os.path.exists(dst):
-        # 检查并移除只读属性
-        if not os.access(dst, os.W_OK):
-            os.chmod(dst, stat.S_IWRITE)
-    # 尝试复制文件
+    dst_dir = os.path.dirname(os.path.abspath(dst))
+    temp_fd, temp_path = tempfile.mkstemp(
+        prefix=f'.{os.path.basename(dst)}.', suffix='.tmp', dir=dst_dir)
+    os.close(temp_fd)
     try:
-        copyfile(src, dst)
-    except PermissionError:
-        # 如果仍然遇到权限错误，强制移除只读并重试
-        os.chmod(dst, stat.S_IWRITE)
-        copyfile(src, dst)
+        copyfile(src, temp_path)
+        retry_delays = (0.1, 0.2, 0.4, 0.8, 1.6)
+        for attempt in range(len(retry_delays) + 1):
+            try:
+                if os.path.exists(dst) and not os.access(dst, os.W_OK):
+                    os.chmod(dst, stat.S_IWRITE)
+                os.replace(temp_path, dst)
+                logging.debug('原子替换文件成功: %s', dst)
+                return
+            except PermissionError:
+                if attempt == len(retry_delays):
+                    logging.exception('原子替换文件重试后仍被拒绝: %s', dst)
+                    raise
+                delay = retry_delays[attempt]
+                logging.warning(
+                    '替换目标文件暂时被拒绝，将在 %.1f 秒后重试 (%d/%d): %s',
+                    delay, attempt + 1, len(retry_delays), dst)
+                time.sleep(delay)
+    finally:
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
 
 
 def removefile_force(src):
