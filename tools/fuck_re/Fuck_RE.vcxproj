@@ -7,7 +7,7 @@
     <VCProjectVersion>15.0</VCProjectVersion>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
     <ThisDir>$(MSBuildThisFileDirectory)</ThisDir>
-    <YRppDir>$(ThisDir)..\..\Ares\YRpp</YRppDir>
+    <YRppDir>$(ThisDir)..\..\Ares\yrpp-spawner\YRpp</YRppDir>
     <SpawnerDir>$(ThisDir)..\..\Ares\yrpp-spawner</SpawnerDir>
   </PropertyGroup>
   <Import Project="$(SpawnerDir)\Spawner.props" />

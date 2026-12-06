@@ -400,11 +400,15 @@ extern "C" __declspec(dllexport) DWORD __cdecl FuckRE_SyncMismatch_MpDebug(Regis
 }
 #ifdef __GNUC__
 #define HOOK_SECTION __attribute__((section(".syhks00"),used))
+#define HOOK_EXPORT
 #else
 #pragma section(".syhks00",read,write)
 #define HOOK_SECTION __declspec(allocate(".syhks00"))
+#define HOOK_EXPORT __declspec(dllexport)
 #endif
-HOOK_SECTION static Hook hooks[]={
+// Syringe reads this table directly from the PE section. Exporting the table
+// keeps MSVC's /OPT:REF from discarding this otherwise unreferenced data.
+HOOK_SECTION HOOK_EXPORT Hook hooks[]={
     {0x55de7f,8,"FuckRE_FrameAdvance",0},
     {0x55ddaa,5,"FuckRE_MainLoopAfterRender",0},
     {0x64dea0,6,"FuckRE_SyncMismatch_NoMpDebug",0},
