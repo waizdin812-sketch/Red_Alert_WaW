@@ -1,1 +1,0 @@
-{"anayiexp": "kirovelitebomb", "cdkexpl": "cherdenkoexplosion", "thaexp": "smallbombexplosion", "virusguard": "explosion12"}
