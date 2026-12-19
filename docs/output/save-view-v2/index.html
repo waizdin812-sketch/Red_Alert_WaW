@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>Save snapshot</title>
+<style>body{background:#15181e;color:#ddd;font:15px sans-serif}#view{overflow:auto;height:80vh}img{transform-origin:0 0}pre{white-space:pre-wrap}</style>
+<h1>遭遇战模式</h1><p>Offline static reconstruction · mouse wheel zoom · drag scrollbars to pan. Missing sprites appear as coloured markers.</p>
+<div id="view"><img id="map" src="snapshot.png"></div><pre>{
+  &quot;terrain_rendered&quot;: 46129,
+  &quot;terrain_missing&quot;: 0,
+  &quot;sprites_rendered&quot;: 360,
+  &quot;object_markers&quot;: 407,
+  &quot;voxel_rendered&quot;: 147
+}</pre>
+<script>let z=1;document.querySelector('#view').onwheel=e=>{e.preventDefault();z=Math.max(.2,Math.min(5,z*(e.deltaY<0?1.15:1/1.15)));document.querySelector('#map').style.width=(z*4410)+'px'};</script>
