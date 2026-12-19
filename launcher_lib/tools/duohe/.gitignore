@@ -1,0 +1,27 @@
+# Downloaded compilers, Wine runtime/prefix, and package manager caches.
+/toolchain/
+/runtime/
+/runtime-cache/
+
+# Rebuildable native binaries, generated headers, and original game backups.
+/build/
+/backup/
+
+# Local Python environments and test/tool caches.
+/.venv/
+/venv/
+/env/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.py[cod]
+
+# Local environment secrets and transient diagnostic files.
+.env
+.env.*
+!.env.example
+*.log
+*.dmp
+core
+core.*

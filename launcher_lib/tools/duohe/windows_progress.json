@@ -1,0 +1,37 @@
+{
+  "status": "candidate-dll-wine-smoke-passed-not-game-validated",
+  "dll_sha256": "2318b75f286d9175181e44ff888893874c6b5d20747d14159055f867e9fb6b55",
+  "native_tests": "11 passed",
+  "compiled_x86_checks_passed": [
+    "exports and system dependencies",
+    "Syringe registration",
+    "wrong executable rejection",
+    "disabled original branches and register preservation",
+    "200 pure-kernel comparisons against gamemd machine code",
+    "4500-object enabled adapter snapshot and checksum commit"
+  ],
+  "limitations": [
+    "Adapter emulation substitutes OS/worker boundaries.",
+    "Standalone PE runtime test passed under Wine, not native Windows.",
+    "No actual game performance or multiplayer evidence."
+  ],
+  "game_deployment": "none",
+  "windows_build_tests": "6 passed in 957.09s",
+  "smoke_harness": {
+    "path": "build/duohe_worker_smoke.exe",
+    "sha256": "d524e6a4c0013a4aa9f9f38a063aaf8f98c6e634cb7deab0c79cf6dab49624fe",
+    "execution": "Passed five cycles under Wine 10.0 WoW64; native Windows and actual game not tested"
+  },
+  "wine_runtime": {
+    "version": "10.0-amd64-wow64",
+    "archive_sha256": "aeebbbf239e548f0136f1cd72a2e109dd9a572a8f703da3c09fa40d74d5c255f",
+    "first_smoke_report": "runtime-results/20261123-225353-smoke.json",
+    "first_smoke_exit": 53,
+    "completed_cycles": 5,
+    "bootstrap_pid": 101083,
+    "status": "standalone-smoke-passed",
+    "wait_report": "runtime-results/bootstrap_wait.json",
+    "latest_report": "runtime-results/20261124-013433-smoke.json",
+    "exit_code": 0
+  }
+}

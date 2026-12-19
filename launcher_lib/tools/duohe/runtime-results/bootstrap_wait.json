@@ -1,0 +1,10 @@
+{
+  "status": "finished",
+  "pid": 101083,
+  "start_ticks": "959118689",
+  "command": "C:\\windows\\system32\\wineboot.exe --init                                                                                                            ",
+  "started_at": 1795446291.8935401,
+  "bootstrap_ended_at": 1795455272.7575498,
+  "exit_code": 0,
+  "finished_at": 1795455293.9512107
+}

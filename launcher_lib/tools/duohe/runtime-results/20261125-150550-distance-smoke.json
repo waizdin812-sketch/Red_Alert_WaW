@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "command": [
+    "/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/tools/duohe/runtime/wine-10.0-amd64-wow64/bin/wine",
+    "/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/tools/duohe/build/unified_distance_smoke.exe"
+  ],
+  "prefix": "/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/tools/duohe/runtime/prefix",
+  "artifact_sha256": {
+    "duohe.dll": "62afcfd5fdc9ee74821b78081c0ca772654436c320e417bdf8ed898d62b33931",
+    "unified_distance_smoke.exe": "1b2aa6df2ed4ab1497f6e459aed124d1435e203344502fb92ad8aa199f15e7cc"
+  },
+  "log": "/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/tools/duohe/runtime-results/20261125-150550-distance-smoke.log",
+  "limitations": [
+    "Wine compatibility runtime, not a Windows installation.",
+    "Standalone worker lifecycle test, not game or speedup validation."
+  ],
+  "pid": 792977,
+  "timings_us": [
+    {
+      "vectors": 32,
+      "original": 0.8,
+      "parallel_with_copy": 32.5
+    },
+    {
+      "vectors": 128,
+      "original": 1.9,
+      "parallel_with_copy": 32.9
+    },
+    {
+      "vectors": 512,
+      "original": 10.8,
+      "parallel_with_copy": 39.9
+    },
+    {
+      "vectors": 2048,
+      "original": 41.7,
+      "parallel_with_copy": 56.9
+    },
+    {
+      "vectors": 8192,
+      "original": 175.7,
+      "parallel_with_copy": 79.8
+    },
+    {
+      "vectors": 16384,
+      "original": 328.0,
+      "parallel_with_copy": 110.9
+    }
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 0.4395960345864296,
+  "completed_cycles": 5
+}

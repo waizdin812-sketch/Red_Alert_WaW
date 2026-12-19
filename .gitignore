@@ -4,7 +4,6 @@
 __pycache__/
 _internal/
 Ares/small_Ares/bin/
-zizouqi/sucai/
 Ares/small_Ares/obj/
 Ares/small_Ares/build.log
 *.pyc
@@ -26,17 +25,14 @@ Ares/small_Ares/build.log
 /Shaders
 /src
 /tmp
-/tools/fuck_re/Release
-/tools/fuck_re/Build
+/launcher_lib/tools/fuck_re/Release
+/launcher_lib/tools/fuck_re/Build
 /Taunts
 /WinIPBroadcast
-/extracted_mix
-/fps/godot/.godot/
-tools/fa2sp/build/
-tools/fa2sp/dist/
-/tools/fa2sp/3rdParty/xcc/vcpkg_installed/
-/tools/fa2sp/MissionEditorPackLib/Release/
-/fps/.temp/
+/launcher_lib/tools/fa2sp/build/
+/launcher_lib/tools/fa2sp/dist/
+/launcher_lib/tools/fa2sp/3rdParty/xcc/vcpkg_installed/
+/launcher_lib/tools/fa2sp/MissionEditorPackLib/Release/
 *.mix
 !/.temp/MapEditor/marble.mix
 !/.temp/MapEditor/WAECache.mix
@@ -107,5 +103,3 @@ version.txt
 !/image/kbn_seedance/
 !/image/kbn_seedance/**
 
-# Local packaged launcher; excluded from Git history
-/fps/WaW-FPS.exe

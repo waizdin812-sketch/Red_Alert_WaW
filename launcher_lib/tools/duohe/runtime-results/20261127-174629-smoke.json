@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "command": [
+    "/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/tools/duohe/runtime/wine-10.0-amd64-wow64/bin/wine",
+    "/tmp/duohe-targeting-smoke-20261127-174629/unified_worker_smoke.exe"
+  ],
+  "prefix": "/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/tools/duohe/runtime/prefix",
+  "artifact_sha256": {
+    "duohe.dll": "918e89b7bc7b4cad32f86648bae4bf17584056c588ccf079bf2150ea286dbf1b",
+    "unified_worker_smoke.exe": "117bbc722a621ea6832551339887da530c42dc54bed378d5bd9d364319e035fc"
+  },
+  "log": "/mnt/gyfs_llm/cchaocchen/Inpaint-Anything/Red_Alert_WaW/tools/duohe/runtime-results/20261127-174629-smoke.log",
+  "limitations": [
+    "Wine compatibility runtime, not a Windows installation.",
+    "Standalone worker lifecycle test, not game or speedup validation."
+  ],
+  "pid": 2537709,
+  "exit_code": 0,
+  "elapsed_seconds": 2.8913737239781767,
+  "completed_cycles": 5
+}

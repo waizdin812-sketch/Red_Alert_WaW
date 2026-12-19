@@ -1,0 +1,74 @@
+{
+  "status": "candidate-only-not-integrated",
+  "scope": "Linux native computation plus contiguous snapshot copy; no game object gathering or hook overhead",
+  "limitations": [
+    "Synthetic inputs; no actual game speedup established.",
+    "First three checksum loops only; simulation and RNG remain serial.",
+    "The game may have far fewer objects or spend little time in this function."
+  ],
+  "results": [
+    {
+      "objects": 1000,
+      "snapshot_bytes": 60000,
+      "timings_us": {
+        "1": {
+          "median": 25.898,
+          "min": 12.248,
+          "max": 34.097
+        },
+        "2": {
+          "median": 30.957,
+          "min": 14.828,
+          "max": 47.096
+        },
+        "4": {
+          "median": 28.757,
+          "min": 15.369,
+          "max": 36.546
+        }
+      }
+    },
+    {
+      "objects": 10000,
+      "snapshot_bytes": 600000,
+      "timings_us": {
+        "1": {
+          "median": 208.83,
+          "min": 78.552,
+          "max": 278.483
+        },
+        "2": {
+          "median": 206.67,
+          "min": 54.395,
+          "max": 275.514
+        },
+        "4": {
+          "median": 181.243,
+          "min": 43.766,
+          "max": 248.377
+        }
+      }
+    },
+    {
+      "objects": 100000,
+      "snapshot_bytes": 6000000,
+      "timings_us": {
+        "1": {
+          "median": 1974.721,
+          "min": 755.428,
+          "max": 2480.752
+        },
+        "2": {
+          "median": 1862.192,
+          "min": 608.071,
+          "max": 2378.661
+        },
+        "4": {
+          "median": 437.108,
+          "min": 425.729,
+          "max": 2157.013
+        }
+      }
+    }
+  ]
+}
