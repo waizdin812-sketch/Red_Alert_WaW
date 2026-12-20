@@ -5,7 +5,7 @@
 
 ## 一、修复与行为调整
 
-大部分修复在启用补丁后直接生效。以下两项动画所属功能还需要在开火单位的规则段中单独开启。
+大部分修复在启用补丁后直接生效。动画生成步兵所属、动画伤害和辐射伤害归属需要在动画段或武器段单独开启。
 
 ### 跳过启动菜单
 
@@ -40,14 +40,15 @@ MultiplayPassive=yes
 
 ### 动画生成步兵的所属修复
 
-启用 `animation_infantry_owner` 补丁后，在 `rulesmd.ini` 的**开火单位段**写入下列字段。请将示例段名换为实际单位 ID。
+启用 `animation_infantry_owner` 补丁后，在 `artmd.ini` 的动画段写入下列字段。请将示例段名换为实际动画 ID。
 
 ```ini
-[YOURUNIT]
-AnimationInfantryOwner=true
+[YOURANIMATION]
+MakeInfantry=1
+InfantryFromWarhead=yes
 ```
 
-省略字段或填写 `false` 时沿用原版流程，未指定所属的动画仍由游戏选择生成步兵的阵营（通常为平民）。设为 `true` 时，武器弹头直接播放带 MakeInfantry 的动画，才会将有效开火单位的所属赋给该动画。使用同一武器的其他单位各自读取自己的字段。
+省略字段或填写 `no` 时沿用原版流程，未指定所属的动画仍由游戏选择生成步兵的阵营（通常为平民）。设为 `yes` 时，武器弹头直接播放带 MakeInfantry 的动画，才会将有效弹头来源单位的所属赋给该动画。
 
 典型用法是弹头通过 AnimList 播放动画，动画用 MakeInfantry 索引规则中的 AnimToInfantry 列表。囚徒卡车释放平民属于这一路径，与 InfDeath=9 的基因突变不同。
 
@@ -57,22 +58,27 @@ AnimationInfantryOwner=true
 
 ### 动画与辐射伤害归属修复
 
-启用 `animation_damage_record` 补丁后，在 `rulesmd.ini` 的开火单位段设置。它与生成步兵的开关相互独立，可只启用其中一项。
+启用 `animation_damage_record` 补丁后，在 art.ini 动画段或规则文件的武器段设置。它与生成步兵的开关相互独立，可只启用其中一项。
 
 ```ini
-[YOURUNIT]
-AnimationDamageRecord=true
+[CROSSEXP1]
+AnimeFromWarhead=yes
+
+[RadEruptionWeapon]
+RadFromWeapon=yes
 ```
 
-省略字段或填写 `false` 时，动画、弹跳及辐射的延迟伤害使用游戏原有来源参数，原本无所属的伤害仍无所属。设为 `true` 时，开火时记录来源，延迟命中时仍存活的来源单位可按原规则得到击杀经验。来源单位已死亡时只保留原阵营，其他单位不会代领经验。补丁不根据武器、弹头或动画段的同名字段开启功能。
+省略字段或填写 `no` 时，动画、弹跳及辐射的延迟伤害使用游戏原有来源参数，原本无所属的伤害仍无所属。动画伤害与碎片伤害读取动画段的 AnimeFromWarhead，辐射读取辐射武器段的 RadFromWeapon。启用后，开火时记录来源，延迟命中时仍存活的来源单位可按原规则得到击杀经验。来源单位已死亡时只保留原阵营，其他单位不会代领经验。
 
 修改后请重新开局。新版忽略旧版补丁保存在弹体、动画和辐射中的伤害归属标记。已经生成的步兵和游戏已明确指定的阵营保持原有归属。
 
-旧兼容补丁 `animation_repair` 单独用于复现旧行为，与以上两项补丁均互斥。启动器的 `patch_list` 需包含对应补丁名，单写单位字段不会安装补丁。
+旧兼容补丁 `animation_repair` 单独用于复现旧行为，与以上两项补丁均互斥。启动器的 `patch_list` 需包含对应补丁名，单写 INI 字段不会安装补丁。
 
 ### 电脑玩家行为修复
 
 改善电脑控制的地面车辆和步兵在受击撤退、队伍重组、自主选敌和射程判断方面的行为。不改变生产规则，无需新增字段。主要面向遭遇战，不保证战役脚本具有相同行为。
+
+对于遭遇战电脑方的地面车辆和步兵，补丁还会记录移动／攻击指令、目标、目的地与实际位移。当单位在约 900 帧内持续收到变化的移动或攻击指令，却几乎未离开原处或原地绕圈时，会短暂向附近可通行格分散；约 120 帧后恢复原目标、任务和目的地。玩家单位、空军与没有满足卡住条件的单位不参与此机制；它不改变 AI 的生产、队伍归属或武器伤害。
 
 ### 磁暴载员射击修复
 
@@ -209,9 +215,148 @@ Prerequisite=XXX
 
 成员必须是有效建筑类型 ID，逗号两侧不要加空格。组名不区分大小写；两种定义同名时 GenericPrerequisites 优先。避免与原生六组 Power、Factory、Barracks、Radar、Tech、Proc 重名。
 
-只扩展普通正向 Prerequisite，不改变 PrerequisiteOverride、负向前提或其他扩展的多列表语义。修改规则后重新开局。
+只扩展普通正向 Prerequisite，不改变 PrerequisiteOverride、负向前提或其他扩展的多列表语义。AI 的基地规划会识别此类前提；它只用来判定前提建筑是否齐备，不能绕过原有的 RequiredHouses、ForbiddenHouses、Owner、TechLevel、工厂、阵营或建造上限检查。AI 最终下达生产前仍由原生 CanBuild 路径裁定，因此不符合阵营限制的建筑不会因本功能被生产。修改规则后重新开局。
 
 这里在GenericPrerequisites中定义新的Prerequisite而不在原本的General中定义的原因，是因为代码层面修改难度极大，容易破坏原有功能。相反重新开发一个新的区间段实现相同的类似功能是容易的。
+
+### AI 长列表读取修复
+
+将 AI 基地规划读取的 `AlliedBaseDefenses=`、`SovietBaseDefenses=`、`ThirdBaseDefenses=`、`Powers=` / `PowersUnits=` 以及通过 `PrerequisiteXXX=` 定义的长列表缓冲区扩展到 1096 字节。未启用补丁时，原版约 128 字符后的内容可能被截断。该修复只扩大读取空间，不改写列表顺序和原有 AI 规则。
+
+### 建筑插件多目标
+
+启用 `powers_up_multiple` 后，一个插件建筑可列出多个允许附着的目标建筑：
+
+```ini
+[MYUPGRADE]
+PowersUpBuilding=ABC,XXX,YYY
+```
+
+插件仍只能安装在其中一栋实际目标建筑上；逗号分隔的 ID 不要加空格。原有单目标写法保持不变。该功能只改变目标 ID 比较，不改变插件赋予的武器、电力、超级武器或升级槽数量规则。
+
+### 建筑替换单位图标
+
+建筑存在且属于本地玩家时，可按单位 ID 替换侧边栏图标：
+
+```ini
+[ABC]
+CameoChangeTo.TANY=BRISICON
+AltCameoChangeTo.TANY=BRISUICO
+```
+
+`CameoChangeTo.` 对应无星图标，`AltCameoChangeTo.` 对应一星图标。值是实际可加载的 cameo 资源名；不写字段、建筑失去所属、被摧毁或出售时继续使用单位原图标。多座建筑同时给出同一规则时按当前建筑列表中最先找到的有效建筑取值。
+
+### 仅展示单位图标
+
+在单位或载具类型段设置 `OnlyShowCameo=yes`，可保留侧边栏图标和悬停名称，但点击图标不会开始生产：
+
+```ini
+[DISPLAYUNIT]
+OnlyShowCameo=yes
+```
+
+省略或设为 `no` 时不改变原版生产。此项只阻止侧边栏点击，不能替代 Owner、Prerequisite、TechLevel 或触发脚本的建造限制。
+
+### 建筑转换现有单位与生产项
+
+建筑类型段可同时控制场上已有单位和生产列表：
+
+```ini
+[ABC]
+UnitChangeTo.TANY=SHK
+UnitChangeTo.GRIZ=HTK
+ProductionChangeTo.TANY=SHK
+```
+
+拥有 `ABC` 时，同一玩家现存的 TANY 立即转换为 SHK；步兵及地面车辆均支持，生命值按新旧最大生命值比例换算。`ProductionChangeTo.TANY=SHK` 则将对 SHK 的建造查询转为原 TANY 的原生可建造性判定：TANY 的前置、阵营限制、科技等级、工厂和建造上限有任一不满足，SHK 同样不可建造。查询时 House 保持在 ECX，补丁只替换栈上的候选单位类型。该功能只处理玩家所属单位，不处理机场飞机，也不强制影响 AI。
+
+### 时空军团兵进入步兵坦克修复
+
+修复 TemporalClass 在可载员射击单位的复合变形逻辑中为空时的崩溃。时空军团兵进入英国皇家步兵坦克后开火会触发该空指针路径；普通载员射击单位的时空军团兵攻击逻辑保持原样。本补丁仅适用于 NPSE 2.0 #359。
+
+### 国家防御建筑老练等级
+
+在国家段增加以逗号分隔的 `VeteranDefenses=` 建筑 ID 列表，列表中的建筑会以老练等级出现：
+
+```ini
+[CountryName]
+VeteranDefenses=GAAAGUN,NASAM
+```
+
+省略或设为空时保持原版。只有列表中精确匹配的建筑类型会生效。本补丁仅适用于 NPSE 2.0 #359。
+
+### 坦克碉堡收起时弹出乘员
+
+坦克碉堡段设置 `Bunker=yes` 且配置了 `UndeploysInto=` 时，玩家开始收起建筑后，补丁会先调用游戏原生碉堡卸载逻辑，把内部坦克移到可用的相邻格，再继续原有收起流程。未装载单位的建筑不受影响。此 Hook 与 Ares 的 PrismForward 卖出 Hook 共用 `0x447113`，同时加载 Ares.dll 时可能被 Ares 覆盖。
+
+### 自定义升级语音（Ares）
+
+启用新版 Ares.dll 后，可在单位或建筑类型段写入 `PromotedSound=`，值为 EVA 副官语音 ID，例如：
+
+```ini
+[TANY]
+PromotedSound=EVA_UnitPromoted
+```
+
+字段未设置或语音 ID 无效时，继续播放原版 `EVA_UnitPromoted`。此功能在 Ares.dll 的升级 Hook 中处理，NP2Compiler 单独导出的 gamemd.exe 不会包含它。
+
+### 断电后继续使用雷达
+
+`Radar=yes` 的建筑可在自身规则段增加 `NoPowerRadar=yes`，使其在普通电力不足时继续提供雷达：
+
+```ini
+[YOUR_RADAR_BUILDING]
+Radar=yes
+NoPowerRadar=yes
+```
+
+省略或设为 `no` 时沿用原版断电行为。该选项只影响普通电力不足导致的雷达关闭，建筑原有的 EMP、干扰器和其他资格检查仍生效。修改后重新开局。
+
+### 防空武器地下目标修复
+
+防空弹体不会再对处于地下层的钻地单位开火，避免炮弹落在单位地面坐标附近后误伤上方的地面单位。该检查按弹体的 `AA=yes` 属性及目标实际所在层判断，不改变非防空弹体的攻击规则。本补丁仅适用于 NPSE 2.0 #359。若游戏同时加载 Ares.dll，本补丁与 Ares 在同一原生位置安装的时空军团兵载员射击修复可能冲突，因此不要同时启用。
+
+### 静止单位移动音控制
+
+启用补丁后，可在单位规则段设置 `MoveSoundWhenIdle=no`，让静止单位不再持续播放 `MoveSound`。单位真正移动时仍播放移动音；省略字段或设为 `yes` 时保持原版行为。该选项优先于 `IdleRate` 带来的静止动画播放：
+
+```ini
+[YOURUNIT]
+IdleRate=8
+MoveSound=...
+MoveSoundWhenIdle=no
+```
+
+此 Hook 与 Ares 的 `FootClass_Update_MoveSound` 使用同一地址。NP2Compiler 的独立运行测试目录没有加载 Ares.dll，因此可以生效；同时加载 Ares.dll 的部署环境可能由 Ares Hook 覆盖此设置。
+
+### 载员与坦克碉堡的射程加成
+
+启用 `container_weapon_bonus` 后，可以逐类覆盖载员和坦克碉堡的全局射程加成，也可以让单个乘员或坦克免除相应射程加成：
+
+```ini
+[FORTRESS]
+OpenTopped=yes
+OpenToppedRangeBonus=4
+OpenToppedDamageMultiplier=1.5
+
+[TANY]
+OpenToppedBonus=no
+
+[BUNKER]
+Bunker=yes
+BunkerDamageMultiplier=2.0
+BunkerROFMultiplier=1.5
+BunkerWeaponRangeBonus=3
+
+[GRIZ]
+BunkerBonus=no
+```
+
+缺少容器侧数值时读取 Rules 全局值。`OpenToppedBonus=no` 和 `BunkerBonus=no` 会关闭对应容器的射程、伤害和坦克碉堡射速加成。单位级倍率在其原有全局倍率读取点替换该数值，不改写 Rules 全局值。
+
+### AI 堵车恢复
+
+启用 `ai_traffic_jam` 后自动包含 `ai_trigger_modify`。仅电脑控制的地面步兵和车辆会被监测：连续约 900 帧几乎未移动、反复收到移动或攻击命令后，单位会确定性地向附近可通行格短暂分散，约 120 帧后恢复此前目标、任务和目的地。玩家单位、空军及普通静止单位不会触发；无需 INI 字段。
 
 ### 分离反隐和反潜
 
@@ -243,19 +388,20 @@ SensorsAnticloak=no
 
 正常浮出、开火显形、所属关系及原生可见性例外继续生效，攻击水下目标仍需配置相应武器能力。修改规则后重新开局，联机各方使用一致功能版本及规则。
 
-### 运输单位自动装载步兵
+### 运输单位自动装载乘员
 
-运输单位生产完成时，按 AutoLoadInf 列表自动装入步兵：
+运输单位生产完成时，按 AutoLoadInf 和 AutoLoadUnit 列表依次装入步兵与车辆：
 
 ```ini
 [MYTANK]
 AutoLoad=yes
 AutoLoadInf=E1,E1,SHK
+AutoLoadUnit=2TNK,2TNK
 ```
 
-AutoLoad 接受 yes、true、on 和 1，不区分大小写，其他值为关闭。AutoLoadInf 是按装入顺序排列的步兵类型 ID 列表；上例尝试装入两名 E1 和一名 SHK。
+AutoLoad 接受 yes、true、on 和 1，不区分大小写，其他值为关闭。AutoLoadInf 和 AutoLoadUnit 分别是按装入顺序排列的步兵与车辆类型 ID 列表；上例尝试装入两名 E1、一名 SHK 和两辆 2TNK。AutoLoadInf 列表先处理，之后处理 AutoLoadUnit。
 
-步兵 ID 必须存在于 InfantryTypes。空项、未知类型或超过功能容量的项目不会成为有效乘员。应验证实际生产、部署、损坏和多人场景中的装载结果。
+步兵 ID 必须存在于 InfantryTypes，车辆 ID 必须存在于 VehicleTypes。空项、未知类型或超过功能容量的项目不会成为有效乘员。应验证实际生产、部署、损坏和多人场景中的装载结果。
 
 这不是附加 INI 文件加载功能，AutoLoad 不能填写文件名。适用已支持的 NPSE 357/359 版本。
 
@@ -281,16 +427,16 @@ Seed=123456
 
 ### 步兵部署切换类型
 
-通过 MobileDeploy.TransformTo 指定部署后的步兵类型：
+通过 InfantryDeployTo 指定部署后的步兵类型：
 
 ```ini
 [E1]
 Deployer=yes
-MobileDeploy.TransformTo=SHK
+InfantryDeployTo=SHK
 
 [SHK]
 Deployer=yes
-MobileDeploy.TransformTo=E1
+InfantryDeployTo=E1
 ```
 
 目标必须存在于 InfantryTypes，并使用当前规则实际采用的类型 ID。双向配置可来回切换，多个类型也可组成更长的切换链。

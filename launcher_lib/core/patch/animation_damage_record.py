@@ -8,6 +8,7 @@ import struct
 from pathlib import Path
 
 from . import animation_damage_record_payload as payload
+from . import animation_damage_record_v2 as v2
 from . import animation_damage_record_legacy_payload as legacy_payload
 from .fix_rng import _layout, _align, _va_offset
 from .ini_auto_loading_payload import pe_checksum
@@ -15,7 +16,7 @@ from .patch_io import replace_verified, transient_error
 
 NAME = 'animation_damage_record'
 SECTION_NAME = b'.dmgattr'
-MARKER = b'WAW_DAMAGE_ATTRIBUTION_V2\0'
+MARKER = b'WAW_DAMAGE_ATTRIBUTION_V3\0'
 
 
 # Validate the relevant native interiors too, not only overwritten instructions.
@@ -52,8 +53,8 @@ def _verify(data, enabled=True, legacy=False):
     for name, vs, va, rs, raw, header in layout[6]:
         if name != SECTION_NAME:
             continue
-        code, entries = (legacy_payload if legacy else payload).build(layout[4] + va)
-        marker = b'WAW_DAMAGE_ATTRIBUTION_V1\0' if legacy else MARKER
+        code, entries = (legacy_payload if legacy == 1 else v2 if legacy else payload).build(layout[4] + va)
+        marker = b'WAW_DAMAGE_ATTRIBUTION_V%d\0' % int(legacy) if legacy else MARKER
         if vs != 0xF008 or rs < len(code)+len(marker) or raw+rs > len(data):
             return False
         if bytes(data[raw:raw+len(code)]) != code:
@@ -62,8 +63,8 @@ def _verify(data, enabled=True, legacy=False):
             return False
         for kind, (site, original) in payload.HOOKS.items():
             original = bytes.fromhex(original)
-            expected = b'\xe9' + struct.pack('<i', entries[kind]-site-5) + b'\x90'*(len(original)-5)
-            if not enabled:
+            expected = b'\xe9' + struct.pack('<i', entries.get(kind,site)-site-5) + b'\x90'*(len(original)-5)
+            if not enabled or (legacy and kind == 'debris'):
                 expected = original
             off = _va_offset(data, site)
             if bytes(data[off:off+len(expected)]) != expected:
@@ -77,7 +78,7 @@ def is_applied(path, strict=False, include_legacy=False):
     try:
         with open(path, 'rb') as stream:
             data = stream.read()
-            return _verify(data) or (include_legacy and _verify(data, legacy=True))
+            return _verify(data) or (include_legacy and any(_verify(data, legacy=v) for v in (1, 2)))
     except OSError:
         if strict:
             raise
@@ -97,7 +98,7 @@ def apply(path):
             raise ValueError('不支持的游戏镜像')
         section = next((s for s in sections if s[0] == SECTION_NAME), None)
         if section:
-            if not any(_verify(data, enabled, legacy) for enabled, legacy in ((False,False),(True,True),(False,True))):
+            if not any(_verify(data, enabled, legacy) for enabled, legacy in ((False,False),(True,1),(False,1),(True,2),(False,2))):
                 raise ValueError('伤害归属补丁节损坏或入口冲突')
             _, _, rva, rs, raw, _ = section
         else:
@@ -140,8 +141,8 @@ def apply(path):
 def remove(path):
     try:
         data = bytearray(Path(path).read_bytes())
-        legacy = not _verify(data)
-        if legacy and not _verify(data, legacy=True):
+        legacy = next((v for v in (0, 1, 2) if _verify(data, legacy=v)), None)
+        if legacy is None:
             raise ValueError('伤害归属补丁缺失或损坏，拒绝撤销')
         for site, original in payload.HOOKS.values():
             off = _va_offset(data, site)

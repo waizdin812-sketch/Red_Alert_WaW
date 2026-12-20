@@ -5,8 +5,9 @@ from launcher_lib.core.patch import ai_trigger_modify as patch
 from launcher_lib.core.patch.patch_exe import PATCHES,PatchExe
 from launcher_lib.core.patch.fix_rng import _layout,_va_offset
 
-ROOT=Path(__file__).resolve().parents[1]
-SOURCE=ROOT/'gamemd.exe'
+ROOT=Path(__file__).resolve().parents[2]
+from patch_audit_baseline import baseline
+SOURCE=baseline()
 
 @pytest.fixture
 def game(tmp_path):
@@ -54,3 +55,6 @@ def test_native_payload_provenance_and_scope():
     assert '0xa8b238!=5' in text
     assert 'P(u,0x6c4)' not in text and 'P(v,0x6c4)' not in text
     assert 'BYTE(t,0xcce)' in text
+    assert 's->jam_elapsed<900' in text
+    assert 'jam_orders<3' in text
+    assert 'jam_stats[1]++' in text

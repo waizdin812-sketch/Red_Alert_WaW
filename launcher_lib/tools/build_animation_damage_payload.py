@@ -4,12 +4,13 @@ import sys
 from keystone import Ks, KS_ARCH_X86, KS_MODE_32
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32, x86
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from launcher_lib.core.patch.animation_unit_rules import unit_flag_reader
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from launcher_lib.core.patch.animation_unit_rules import type_flag_reader
 
 BASE = 0x1000000
 CTX = BASE + 0xF000
 HOOKS = {
+    'debris': (0x7024AA, 'e8f1f9d1ff'),
     'bullet_crc': (0x5F6259, 'e8b2a1e1ff'),
     'bullet_scope': (0x4690B0, '558bec83e4f8'),
     'bullet_update_scope': (0x4666E0, '558bec83e4f8'),
@@ -40,7 +41,9 @@ def generate():
         blocks.append((cursor, code))
         cursor += len(code)
 
-    flag = unit_flag_reader(b'AnimationDamageRecord')
+    flag = type_flag_reader(b'AnimeFromWarhead', art=True)
+    rad_flag = cursor + len(flag)
+    flag += type_flag_reader(b'RadFromWeapon', art=False)
     flag_addr = cursor
     cursor += len(flag)
     add('resolve', '''push ebx; push esi; push edi; mov ebx,eax; xor eax,eax;
@@ -81,11 +84,20 @@ def generate():
             mov eax,dword ptr [ebp-4]; mov dword ptr [{CTX}],eax;
             mov eax,dword ptr [ebp-8]; mov dword ptr [{CTX+4}],eax;
             popad; popfd; mov esp,ebp; pop ebp; ''' + ('ret 4' if kind == 'bullet' else 'ret'))
-    add('anim_init', f'''mov [esi+0xd0],eax; pushfd; push eax;
+    # The dying Techno, not its killer, owns death debris.
+    add('debris', f'''call 0x421ea0; pushfd; pushad; test eax,eax; jz done;
+        mov edi,eax; mov ecx,[edi+0xc8]; call {flag_addr}; test eax,eax; jz done;
+        mov dword ptr [edi+0x124],0;
+        mov eax,[esi+0x21c]; test eax,eax; jz done;
+        mov eax,[eax+0x30]; inc eax; or eax,0xad020000; mov [edi+0x124],eax;
+        mov eax,[esi+0x10]; mov [edi+0xd0],eax;
+        done: popad; popfd; jmp 0x7024af''')
+    add('anim_init', f'''mov [esi+0xd0],eax; pushfd; pushad;
         cmp dword ptr [{CTX+4}],0; je done;
+        mov ecx,[esi+0xc8]; call {flag_addr}; test eax,eax; jz done;
         mov eax,dword ptr [{CTX}]; mov dword ptr [esi+0xd0],eax;
         mov eax,dword ptr [{CTX+4}]; mov dword ptr [esi+0x124],eax;
-        done: pop eax; popfd; jmp 0x421efa''')
+        done: popad; popfd; jmp 0x421efa''')
     add('rad_init', '''mov dword ptr [esi+0x18],0;
         mov word ptr [esi+0x21],0; mov byte ptr [esi+0x23],0;
         mov dword ptr [esi],0x7f0810; jmp 0x65b22e''')
@@ -93,7 +105,7 @@ def generate():
         mov byte ptr [esi+0x23],0; mov dword ptr [esi+0xb0],ebx; jmp 0x46639d''')
     add('bullet_construct', f'''mov dword ptr [ecx+0xb0],esi; pushfd; pushad;
         mov dword ptr [ecx+0x18],0; mov word ptr [ecx+0x21],0; mov byte ptr [ecx+0x23],0;
-        mov edi,ecx; mov ecx,esi; call {flag_addr}; test eax,eax; jz done; mov ecx,edi;
+        test esi,esi; jz done;
         mov eax,dword ptr [esi+0x10]; mov dword ptr [ecx+0x18],eax;
         mov eax,dword ptr [esi+0x21c]; test eax,eax; jz done;
         mov eax,dword ptr [eax+0x30]; inc eax; mov word ptr [ecx+0x21],ax; mov byte ptr [ecx+0x23],0xd8;
@@ -124,6 +136,9 @@ def generate():
         pre = ('call 0x65b1e0; pushfd; pushad; mov edi,eax;' if name == 'rad_create' else
                'pushfd; pushad; mov edi,ecx;')
         add(name, pre + f'''test edi,edi; jz done;
+            mov dword ptr [edi+0x18],0; mov word ptr [edi+0x21],0; mov byte ptr [edi+0x23],0;
+            cmp dword ptr [{CTX+4}],0; je done;
+            mov ecx,[esi+0x130]; call {rad_flag}; test eax,eax; jz done;
             mov eax,dword ptr [{CTX}]; mov dword ptr [edi+0x18],eax;
             mov eax,dword ptr [{CTX+4}]; mov word ptr [edi+0x21],ax; test eax,eax; setnz al;
             neg al; and al,0xd8; mov byte ptr [edi+0x23],al;

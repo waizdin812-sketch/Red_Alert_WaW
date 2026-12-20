@@ -13,14 +13,14 @@ deployment switch it back:
 ```ini
 [E1]
 Deployer=yes
-MobileDeploy.TransformTo=SHK
+InfantryDeployTo=SHK
 
 [SHK]
 Deployer=yes
-MobileDeploy.TransformTo=E1
+InfantryDeployTo=E1
 ```
 
-The target ID must be in `InfantryTypes`. Repeat the key on each source type
+The target ID must be in `InfantryTypes`. Repeat `InfantryDeployTo` on each source type
 to make a longer cycle. In some country rulesets the US infantry is `AE1`,
 not `E1`; configure the ID actually used by that side. The patch does not
 change buildability or add target types. Without TransformTo, native deploy

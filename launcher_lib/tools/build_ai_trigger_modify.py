@@ -2,14 +2,14 @@
 import base64, hashlib, json, subprocess, zlib
 from pathlib import Path
 import pefile
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[2]
 source=root/'launcher_lib/core/patch/ai_trigger_modify.c'
 out=root/'.temp/ai-trigger-build';out.mkdir(exist_ok=True)
 vswhere=Path('C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe')
 vs=Path(subprocess.check_output([str(vswhere),'-latest','-property','installationPath'],text=True).strip())
 vc=sorted((vs/'VC/Tools/MSVC').iterdir())[-1]/'bin/Hostx64/x86'
 subprocess.run([str(vc/'cl.exe'),'/nologo','/TP','/c','/O2','/GS-','/Zl','/Fo'+str(out/'ai.obj'),str(source)],check=True)
-subprocess.run([str(vc/'link.exe'),'/nologo','/dll','/noentry','/nodefaultlib','/machine:x86','/base:0x10000000','/dynamicbase:no',*[('/export:'+n) for n in ['hook','infantry_hook','stats,DATA','regroup_stats,DATA','target_stats,DATA','kite_stats,DATA']],'/out:'+str(out/'ai.dll'),str(out/'ai.obj')],check=True)
+subprocess.run([str(vc/'link.exe'),'/nologo','/dll','/noentry','/nodefaultlib','/machine:x86','/base:0x10000000','/dynamicbase:no',*[('/export:'+n) for n in ['hook','infantry_hook','stats,DATA','regroup_stats,DATA','target_stats,DATA','kite_stats,DATA','jam_stats,DATA','jam_enabled,DATA']],'/out:'+str(out/'ai.dll'),str(out/'ai.obj')],check=True)
 p=pefile.PE(str(out/'ai.dll'));assert not hasattr(p,'DIRECTORY_ENTRY_IMPORT')
 image=p.get_memory_mapped_image();image=image+bytes(p.OPTIONAL_HEADER.SizeOfImage-len(image))
 exports={s.name.decode():s.address for s in p.DIRECTORY_ENTRY_EXPORT.symbols}

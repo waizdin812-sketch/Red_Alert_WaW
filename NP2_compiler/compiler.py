@@ -1,0 +1,122 @@
+"""Build a patched NPSE executable from the release image."""
+
+import os
+from pathlib import Path
+import re
+import shutil
+import struct
+import sys
+from tempfile import TemporaryDirectory
+
+from launcher_lib.core.patch.ini_auto_loading_payload import pe_checksum
+from launcher_lib.core.patch.patch_exe import PATCHES, PatchExe
+
+
+PATCH_DETAILS = {
+    'ares_promoted_sound': ('Ares 自定义升级语音', '允许单位与建筑段通过 PromotedSound= 设置 EVA 语音。选择后会在导出目录额外生成 Ares-promoted-sound.dll，需与游戏 gamemd.exe 放在同一目录并由 Syringe 加载。'),
+    'jump': ('跳过启动菜单', '直接进入启动器指定的单机、联机或战役流程。'),
+    'fix_rng': ('固定对局随机种子', '读取 spawn.ini 中的 DeterministicRNG 和种子设置，用于复现对局。'),
+    'ini_auto_loading': ('运输单位自动装载乘员', '按单位规则里的 AutoLoad 和 AutoLoadInf / AutoLoadUnit，在载具生产时自动装入指定步兵或车辆。'),
+    'animation_damage_record': ('延迟伤害归属', '在 art.ini 的动画段启用 AnimeFromWarhead=yes，或在 rules.ini 的武器段启用 RadFromWeapon=yes，使对应动画、辐射与碎片伤害归属开火单位。默认关闭以保持原版行为。'),
+    'fix_invisible': ('隐形传感器残留修复', '修复移动、显隐或读档后留下的错误传感器覆盖。'),
+    'ai_trigger_modify': ('电脑玩家行为与防堵车修复', '改善 AI 的受击撤退、队伍重组、自主选敌和射程判断；移动或攻击命令反复变化、约 900 帧仍原地卡住的电脑地面单位会临时分散，再恢复原命令。'),
+    'ai_traffic_jam': ('AI 堵车恢复', '电脑控制的步兵和地面单位在长时间卡住且命令反复变化时，会确定性地移动到附近空地，再恢复原命令。自动包含电脑玩家行为基础补丁。'),
+    'infantry_mobile_deploy': ('步兵部署切换类型', '通过 InfantryDeployTo 配置部署后的步兵类型。'),
+    'sensor_separation': ('分离反隐与反潜', '分别处理反隐和反潜侦测，供地图和单位规则配置。'),
+    'ai_ignore_neutral': ('AI 忽略中立目标', 'AI 自主选敌时排除中立和无所属目标。'),
+    'ai_superweapon_targeting': ('AI 超武选点修复', '修正隐形、潜水和特殊伪装目标受到的异常权重。'),
+    'animation_infantry_owner': ('动画生成步兵归属', '在 art.ini 动画段设置 InfantryFromWarhead=yes，使该动画生成的中立步兵继承弹头来源所属。默认关闭。'),
+    'equivalent_prerequisites': ('自定义等效建造条件', '支持 GenericPrerequisites 和 [General] PrerequisiteXXX 自定义建筑组。电脑玩家会按拥有的建筑逐项校验所有前置组，并同时检查 RequiredHouses 与 ForbiddenHouses。'),
+    'country_hunter_seeker': ('子阵营猎手单位', '允许用 Hunter 为子阵营指定猎手车辆类型。'),
+    'infantry_Shield': ('步兵护盾', '提供可由规则配置的步兵护盾，属于实验功能。'),
+    'build_limit_bonus': ('建筑增加建造上限', '通过 BuildLimitBonus.单位ID 配置建筑为所属方提供的建造名额。'),
+    'stale_ai_candidate_guard': ('失效 AI 候选状态保护', '保护 AI 候选评估中的失效单位状态和越界查表。'),
+    'psychic_sensor_line_guard': ('心灵探测线绘制保护', '处理虚线绘制过程中异常的缓冲区读取。'),
+    'tesla_transport': ('磁暴载员射击修复', '修复载员开火后载具或乘员销毁时可能发生的崩溃。'),
+    'animation_repair': ('旧版动画修复', '用于复现旧动画逻辑，与延迟伤害归属、动画生成步兵归属互斥。'),
+    'np2_long_ini': ('AI 长列表读取修复', '扩展 AI 基地防御与力量单位列表的读取缓冲区，避免条目超过 128 字符后被截断。'),
+    'powers_up_multiple': ('建筑插件多目标', '允许 PowersUpBuilding=ABC,XXX,YYY，让同一插件可安装到任一列出的目标建筑。'),
+    'cameo_change': ('建筑替换单位图标', '建筑段可用 CameoChangeTo.单位ID 和 AltCameoChangeTo.单位ID，分别替换无星和一星图标。'),
+    'only_show_cameo': ('仅展示单位图标', '单位段设置 OnlyShowCameo=yes 时保留图标和名称，但阻止点击生产。'),
+    'building_unit_change': ('建筑转换单位与生产项', 'UnitChangeTo.源单位=目标单位 在己方建筑注册后转换场上同阵营的步兵或地面车辆；ProductionChangeTo.源单位=目标单位 用己方建筑替换对应生产项，并继续按源单位检查建造条件。'),
+    'temporal_legionnaire_ie': ('时空军团兵进入步兵坦克修复', '修复时空军团兵进入可载员射击的多功能变形单位后开火时，TemporalClass 指针为空引发的 IE。'),
+    'veteran_defenses': ('国家防御建筑老练等级', '国家段设置 VeteranDefenses=防御建筑ID列表 后，列表中的防御建筑出厂即为老练等级。'),
+    'aa_underground_target': ('防空武器地下目标修复', '防空弹体不能攻击处于地下层的钻地单位，避免误伤其正上方地面单位。与 Ares.dll 同时加载时会和 Ares 的 0x6FC339 时空军团兵修复 Hook 冲突。'),
+    'move_sound_when_idle': ('静止单位移动音控制', '单位段设置 MoveSoundWhenIdle=no 后，单位静止时不播放 MoveSound，优先于 IdleRate 的动画播放状态。'),
+    'no_power_radar': ('断电后继续使用雷达', 'Radar=yes 的建筑额外设置 NoPowerRadar=yes 后，普通电力不足时仍保持雷达可用。'),
+    'bunker_undeploy_eject': ('坦克碉堡收起时弹出乘员', 'Bunker 建筑开始收起时，先调用原生卸载逻辑，让其中的坦克移至可用相邻格。此补丁尚未完成游戏内专项验收。'),
+    'container_weapon_bonus': ('载员与坦克碉堡独立加成', '载员容器可覆盖 OpenToppedRangeBonus 与 OpenToppedDamageMultiplier；坦克碉堡可覆盖 BunkerDamageMultiplier、BunkerROFMultiplier 与 BunkerWeaponRangeBonus。乘员 OpenToppedBonus=no 或碉堡乘员 BunkerBonus=no 可关闭对应加成。'),
+}
+
+# Install shared-hook patches in the same order as the reference build.
+PATCH_ORDER = tuple(dict.fromkeys((*PATCH_DETAILS, *PATCHES)))
+VERSION_FIELDS = (
+    (0x4A8201, b'NPatch Special Edition 2.0 #359\0\0'),
+    (0x4A8231, b'NPSE 2.0 #359\0\0'),
+)
+
+
+def release_image():
+    if getattr(sys, 'frozen', False):
+        return Path(sys._MEIPASS) / 'base' / 'gamemd.exe'
+    return Path(__file__).resolve().parent / 'base' / 'gamemd.exe'
+
+
+def ares_promoted_sound_image():
+    if getattr(sys, 'frozen', False):
+        return Path(sys._MEIPASS) / 'base' / 'Ares-promoted-sound.dll'
+    return Path(__file__).resolve().parent / 'base' / 'Ares-promoted-sound.dll'
+
+
+class ExportPatcher(PatchExe):
+    def __init__(self, path, names):
+        super().__init__(path)
+        self.names = names
+
+    def patch_names(self):
+        names = list(self.names)
+        if 'ai_traffic_jam' in names and 'ai_trigger_modify' not in names:
+            names.insert(names.index('ai_traffic_jam'), 'ai_trigger_modify')
+        return names
+
+
+def export_game(source, destination, version, selected):
+    if not re.fullmatch(r'[0-9]{1,4}', version):
+        raise ValueError('请输入 1–4 位数字版本号。')
+    source, destination = Path(source).resolve(), Path(destination).resolve()
+    if destination.suffix.lower() != '.exe':
+        raise ValueError('导出文件须使用 .exe 扩展名。')
+    if destination == source or (destination.exists() and destination.samefile(source)):
+        raise ValueError('请选择与原始镜像不同的导出路径。')
+    addon = 'ares_promoted_sound' in selected
+    unknown = set(selected) - PATCHES.keys() - {'ares_promoted_sound'}
+    if unknown:
+        raise ValueError('未知补丁：' + ', '.join(sorted(unknown)))
+    names = [name for name in PATCH_ORDER if name in selected and name in PATCHES]
+    with TemporaryDirectory(prefix='.np2-', dir=destination.parent) as directory:
+        staged = Path(directory) / 'gamemd.exe'
+        shutil.copyfile(source, staged)
+        patcher = ExportPatcher(staged, names)
+        if not patcher.ensure():
+            raise ValueError(patcher.last_error)
+
+        data = bytearray(staged.read_bytes())
+        for offset, original in VERSION_FIELDS:
+            end = offset + len(original)
+            if data[offset:end] != original:
+                raise ValueError('无法确认原始 NPSE #359 版本字段。')
+            new_value = original.split(b'#')[0] + b'#' + version.encode('ascii')
+            data[offset:end] = new_value.ljust(len(original), b'\0')
+        checksum_offset = struct.unpack_from('<I', data, 0x3C)[0] + 24 + 64
+        struct.pack_into('<I', data, checksum_offset, pe_checksum(data, checksum_offset))
+        staged.write_bytes(data)
+        for name in names:
+            if not PATCHES[name].is_applied(staged, strict=True):
+                raise ValueError(f'版本号写入后，{name} 校验失败。')
+        os.replace(staged, destination)
+    if addon:
+        source_addon = ares_promoted_sound_image()
+        if not source_addon.is_file():
+            raise ValueError('缺少内置 Ares-promoted-sound.dll。')
+        shutil.copyfile(source_addon, destination.with_name('Ares-promoted-sound.dll'))
+    return destination

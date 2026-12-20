@@ -1,0 +1,497 @@
+{
+  "events": [
+    {
+      "type": "send",
+      "payload": {
+        "kind": "setup",
+        "address": "0x2623b660",
+        "id": 1051071,
+        "from": "E1",
+        "to": "SHK",
+        "position": [
+          18880,
+          7232,
+          624
+        ]
+      }
+    },
+    {
+      "type": "send",
+      "payload": {
+        "kind": "converted",
+        "round": 1,
+        "address": "0x2623b660",
+        "id": 1051071,
+        "type": "SHK",
+        "weapon": "ElectricBolt",
+        "flh": [
+          100,
+          -25,
+          135
+        ],
+        "hp": 130,
+        "sequence": 0
+      }
+    },
+    {
+      "type": "send",
+      "payload": {
+        "kind": "converted",
+        "round": 2,
+        "address": "0x2623b660",
+        "id": 1051071,
+        "type": "E1",
+        "weapon": "M60",
+        "flh": [
+          80,
+          0,
+          105
+        ],
+        "hp": 125,
+        "sequence": 0
+      }
+    },
+    {
+      "type": "send",
+      "payload": {
+        "kind": "movement",
+        "type": "E1",
+        "origin": [
+          18880,
+          7232,
+          624
+        ],
+        "position": [
+          19392,
+          7232,
+          624
+        ],
+        "sequences": [
+          3,
+          0
+        ],
+        "walk": {
+          "table": "0x1bf7bf50",
+          "index": 3,
+          "start": 8,
+          "frames": 6,
+          "facingMultiplier": 6
+        }
+      }
+    },
+    {
+      "type": "send",
+      "payload": {
+        "kind": "combat",
+        "type": "E1",
+        "damage": 5,
+        "animation": {
+          "table": "0x1bf7bf50",
+          "index": 4,
+          "start": 164,
+          "frames": 6,
+          "facingMultiplier": 6
+        },
+        "shots": [
+          {
+            "type": "E1",
+            "weapon": "M60",
+            "index": 0,
+            "sequence": 4,
+            "flh": [
+              80,
+              0,
+              105
+            ],
+            "muzzle": [
+              19070,
+              6676,
+              729
+            ]
+          },
+          {
+            "type": "E1",
+            "weapon": "M60",
+            "index": 0,
+            "sequence": 4,
+            "flh": [
+              80,
+              0,
+              105
+            ],
+            "muzzle": [
+              19070,
+              6676,
+              729
+            ]
+          },
+          {
+            "type": "E1",
+            "weapon": "M60",
+            "index": 0,
+            "sequence": 4,
+            "flh": [
+              80,
+              0,
+              105
+            ],
+            "muzzle": [
+              19070,
+              6676,
+              729
+            ]
+          },
+          {
+            "type": "E1",
+            "weapon": "M60",
+            "index": 0,
+            "sequence": 4,
+            "flh": [
+              80,
+              0,
+              105
+            ],
+            "muzzle": [
+              19070,
+              6676,
+              729
+            ]
+          },
+          {
+            "type": "E1",
+            "weapon": "M60",
+            "index": 0,
+            "sequence": 4,
+            "flh": [
+              80,
+              0,
+              105
+            ],
+            "muzzle": [
+              19070,
+              6676,
+              729
+            ]
+          },
+          {
+            "type": "E1",
+            "weapon": "M60",
+            "index": 0,
+            "sequence": 4,
+            "flh": [
+              80,
+              0,
+              105
+            ],
+            "muzzle": [
+              19070,
+              6676,
+              729
+            ]
+          }
+        ],
+        "sequences": [
+          3,
+          4,
+          0
+        ],
+        "passed": true
+      }
+    },
+    {
+      "type": "send",
+      "payload": {
+        "kind": "movement",
+        "type": "SHK",
+        "origin": [
+          19136,
+          6720,
+          624
+        ],
+        "position": [
+          19648,
+          6720,
+          624
+        ],
+        "sequences": [
+          3,
+          0,
+          9
+        ],
+        "walk": {
+          "table": "0x1f60dc40",
+          "index": 3,
+          "start": 8,
+          "frames": 6,
+          "facingMultiplier": 6
+        }
+      }
+    },
+    {
+      "type": "send",
+      "payload": {
+        "kind": "combat",
+        "type": "SHK",
+        "damage": 138,
+        "animation": {
+          "table": "0x1f60dc40",
+          "index": 4,
+          "start": 164,
+          "frames": 6,
+          "facingMultiplier": 6
+        },
+        "shots": [
+          {
+            "type": "SHK",
+            "weapon": "ElectricBolt",
+            "index": 0,
+            "sequence": 4,
+            "flh": [
+              100,
+              -25,
+              135
+            ],
+            "muzzle": [
+              19067,
+              6644,
+              759
+            ]
+          },
+          {
+            "type": "SHK",
+            "weapon": "ElectricBolt",
+            "index": 0,
+            "sequence": 4,
+            "flh": [
+              100,
+              -25,
+              135
+            ],
+            "muzzle": [
+              19067,
+              6644,
+              759
+            ]
+          },
+          {
+            "type": "SHK",
+            "weapon": "ElectricBolt",
+            "index": 0,
+            "sequence": 4,
+            "flh": [
+              100,
+              -25,
+              135
+            ],
+            "muzzle": [
+              19067,
+              6644,
+              759
+            ]
+          }
+        ],
+        "sequences": [
+          3,
+          4,
+          0
+        ],
+        "passed": true
+      }
+    },
+    {
+      "type": "send",
+      "payload": {
+        "kind": "result",
+        "passed": true,
+        "saved": true,
+        "sameObject": true,
+        "results": [
+          {
+            "type": "E1",
+            "damage": 5,
+            "animation": {
+              "table": "0x1bf7bf50",
+              "index": 4,
+              "start": 164,
+              "frames": 6,
+              "facingMultiplier": 6
+            },
+            "shots": [
+              {
+                "type": "E1",
+                "weapon": "M60",
+                "index": 0,
+                "sequence": 4,
+                "flh": [
+                  80,
+                  0,
+                  105
+                ],
+                "muzzle": [
+                  19070,
+                  6676,
+                  729
+                ]
+              },
+              {
+                "type": "E1",
+                "weapon": "M60",
+                "index": 0,
+                "sequence": 4,
+                "flh": [
+                  80,
+                  0,
+                  105
+                ],
+                "muzzle": [
+                  19070,
+                  6676,
+                  729
+                ]
+              },
+              {
+                "type": "E1",
+                "weapon": "M60",
+                "index": 0,
+                "sequence": 4,
+                "flh": [
+                  80,
+                  0,
+                  105
+                ],
+                "muzzle": [
+                  19070,
+                  6676,
+                  729
+                ]
+              },
+              {
+                "type": "E1",
+                "weapon": "M60",
+                "index": 0,
+                "sequence": 4,
+                "flh": [
+                  80,
+                  0,
+                  105
+                ],
+                "muzzle": [
+                  19070,
+                  6676,
+                  729
+                ]
+              },
+              {
+                "type": "E1",
+                "weapon": "M60",
+                "index": 0,
+                "sequence": 4,
+                "flh": [
+                  80,
+                  0,
+                  105
+                ],
+                "muzzle": [
+                  19070,
+                  6676,
+                  729
+                ]
+              },
+              {
+                "type": "E1",
+                "weapon": "M60",
+                "index": 0,
+                "sequence": 4,
+                "flh": [
+                  80,
+                  0,
+                  105
+                ],
+                "muzzle": [
+                  19070,
+                  6676,
+                  729
+                ]
+              }
+            ],
+            "sequences": [
+              3,
+              4,
+              0
+            ],
+            "passed": true
+          },
+          {
+            "type": "SHK",
+            "damage": 138,
+            "animation": {
+              "table": "0x1f60dc40",
+              "index": 4,
+              "start": 164,
+              "frames": 6,
+              "facingMultiplier": 6
+            },
+            "shots": [
+              {
+                "type": "SHK",
+                "weapon": "ElectricBolt",
+                "index": 0,
+                "sequence": 4,
+                "flh": [
+                  100,
+                  -25,
+                  135
+                ],
+                "muzzle": [
+                  19067,
+                  6644,
+                  759
+                ]
+              },
+              {
+                "type": "SHK",
+                "weapon": "ElectricBolt",
+                "index": 0,
+                "sequence": 4,
+                "flh": [
+                  100,
+                  -25,
+                  135
+                ],
+                "muzzle": [
+                  19067,
+                  6644,
+                  759
+                ]
+              },
+              {
+                "type": "SHK",
+                "weapon": "ElectricBolt",
+                "index": 0,
+                "sequence": 4,
+                "flh": [
+                  100,
+                  -25,
+                  135
+                ],
+                "muzzle": [
+                  19067,
+                  6644,
+                  759
+                ]
+              }
+            ],
+            "sequences": [
+              3,
+              4,
+              0
+            ],
+            "passed": true
+          }
+        ]
+      }
+    }
+  ],
+  "new_ie": false,
+  "post_result_seconds": 5.093000000000757
+}

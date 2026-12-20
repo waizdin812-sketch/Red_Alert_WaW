@@ -2,7 +2,7 @@
 import struct
 from pathlib import Path
 from .fix_rng import _layout, _align, _va_offset
-from .animation_unit_rules import unit_flag_reader
+from .animation_unit_rules import unit_flag_reader, type_flag_reader
 from .ini_auto_loading_payload import X86, pe_checksum
 from .patch_io import replace_verified, transient_error
 
@@ -34,8 +34,11 @@ def build_payload(base, legacy=False):
     x.branch(b'\x0f\x8c', 'done')
     x.emit(bytes.fromhex('8b8eb000000085c9'))  # Bullet.Owner (firing Techno).
     x.branch(b'\x0f\x84', 'done')
-    if not legacy:
-        x.emit(bytes.fromhex('57 8bf8 51'))  # Preserve animation and firing unit.
+    if legacy != 1:
+        if not legacy:
+            x.emit(bytes.fromhex('57 8bf8 51 8b8fc8000000'))
+        else:
+            x.emit(bytes.fromhex('57 8bf8 51'))
         x.branch(b'\xe8', 'read_flag')
         x.emit(bytes.fromhex('85c0 59 8bc7 5f'))
         x.branch(b'\x0f\x84', 'done')
@@ -45,10 +48,11 @@ def build_payload(base, legacy=False):
     x.label('done')
     x.emit(bytes.fromhex('619d'))
     x.jump(0x469C98)
-    if not legacy:
+    if legacy != 1:
         x.label('read_flag')
-        x.emit(unit_flag_reader(b'AnimationInfantryOwner'))
-    x.emit(b'WAW_ANIMATION_INFANTRY_OWNER_V' + (b'1' if legacy else b'2') + b'\0')
+        x.emit(unit_flag_reader(b'AnimationInfantryOwner') if legacy else
+               type_flag_reader(b'InfantryFromWarhead', art=True))
+    x.emit(b'WAW_ANIMATION_INFANTRY_OWNER_V' + (b'1' if legacy == 1 else b'2' if legacy else b'3') + b'\0')
     return x.finish()[0], entries
 
 
@@ -88,7 +92,7 @@ def _check_context(data):
 def is_applied(path, strict=False, include_legacy=False):
     try:
         data = Path(path).read_bytes()
-        return _verify(data) or (include_legacy and _verify(data, legacy=True))
+        return _verify(data) or (include_legacy and any(_verify(data, legacy=v) for v in (1, 2)))
     except OSError:
         if strict: raise
         return False
@@ -101,7 +105,7 @@ def apply(path):
         if _verify(data): return dict(success=True, patches_applied=0, message='动画生成步兵所属修复已安装')
         section = _section(data)
         if section:
-            if not any(_verify(data, enabled, legacy) for enabled, legacy in ((False,False),(True,True),(False,True))):
+            if not any(_verify(data, enabled, legacy) for enabled, legacy in ((False,False),(True,1),(False,1),(True,2),(False,2))):
                 raise ValueError('动画生成步兵所属补丁已损坏或入口冲突')
         else:
             for site, (_, original) in HOOKS.items():
@@ -140,8 +144,8 @@ def apply(path):
 def remove(path):
     try:
         data = bytearray(Path(path).read_bytes())
-        legacy = not _verify(data)
-        if legacy and not _verify(data, legacy=True): raise ValueError('动画生成步兵所属补丁缺失或损坏，拒绝撤销')
+        legacy = next((v for v in (0, 1, 2) if _verify(data, legacy=v)), None)
+        if legacy is None: raise ValueError('动画生成步兵所属补丁缺失或损坏，拒绝撤销')
         for site, (_, original) in HOOKS.items():
             off = _va_offset(data,site)
             data[off:off+len(original)] = original

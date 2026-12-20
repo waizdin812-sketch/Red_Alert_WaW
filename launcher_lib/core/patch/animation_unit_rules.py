@@ -25,3 +25,23 @@ def unit_flag_reader(key):
     x.label('no')
     x.emit(bytes.fromhex('31c0 c3'))
     return x.finish()[0]
+
+
+def type_flag_reader(key, *, art):
+    """ECX points to an AnimType or WeaponType. Missing keys default to no."""
+    x = X86(0)
+    x.emit(bytes.fromhex('85c9'))
+    x.branch(b'\x0f\x84', 'no')
+    x.emit(bytes.fromhex('8d5124 803a00'))
+    x.branch(b'\x0f\x84', 'no')
+    x.emit(bytes.fromhex('b980718800' if art else '8b0d48708800'))
+    x.emit(bytes.fromhex('85c9'))
+    x.branch(b'\x0f\x84', 'no')
+    x.emit(b'\x6a\x00')
+    x.branch(b'\xe8', 'read')
+    x.emit(key + b'\0')
+    x.label('read')
+    x.emit(bytes.fromhex('58 50 52 b8f0955200 ffd0 0fb6c0 c3'))
+    x.label('no')
+    x.emit(bytes.fromhex('31c0 c3'))
+    return x.finish()[0]

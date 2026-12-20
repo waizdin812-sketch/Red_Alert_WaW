@@ -28,7 +28,7 @@ def install_unit_rules(uc, unit, fields):
             assert engine.reg_read(UC_X86_REG_ECX) == unit
             value, consumed = typ, 4
         elif address == 0x5295F0:
-            assert engine.reg_read(UC_X86_REG_ECX) == ini
+            assert engine.reg_read(UC_X86_REG_ECX) == (0x887180 if string(read(sp+8)) in ('AnimeFromWarhead','InfantryFromWarhead') else ini)
             assert read(sp+12) == 0
             value = int(fields.get((string(read(sp+4)), string(read(sp+8))), False))
             consumed = 16

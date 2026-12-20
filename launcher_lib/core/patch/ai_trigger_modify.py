@@ -31,8 +31,15 @@ def _verify(data):
     if layout[4]!=0x400000 or struct.unpack_from('<I',data,layout[0]+8)[0]!=0x3BDF544E:return False
     for name,vs,va,rs,raw,_ in layout[6]:
         if name!=SECTION_NAME:continue
-        blob=_image(layout[4]+va)+MARKER
-        if vs!=len(blob) or bytes(data[raw:raw+len(blob)])!=blob:return False
+        image=bytearray(_image(layout[4]+va))
+        jam_off=payload.META['exports']['jam_enabled']
+        current_flag=struct.unpack_from('<I',data,raw+jam_off)[0]
+        if current_flag not in (0,1):return False
+        image[jam_off:jam_off+4]=b'\0'*4
+        blob=bytes(image)+MARKER
+        actual=bytearray(data[raw:raw+len(blob)])
+        if len(actual)>=jam_off+4:actual[jam_off:jam_off+4]=b'\0'*4
+        if vs!=len(blob) or bytes(actual)!=blob:return False
         return all(bytes(data[_va_offset(data,site):_va_offset(data,site)+len(original)])==_jump(site,layout[4]+va,entry,original) for site,(entry,original) in HOOKS.items())
     return False
 

@@ -6,8 +6,8 @@ NAMES=("sensor_separation","ai_ignore_neutral","ai_superweapon_targeting","anima
 
 def baseline():
     import importlib
-    root=Path(__file__).resolve().parents[1]
-    data=bytearray((root/"gamemd.exe").read_bytes())
+    root=Path(__file__).resolve().parents[2]
+    data=bytearray((root/"NP2_compiler/base/gamemd.exe").read_bytes())
     for name in NAMES:
         mod=importlib.import_module("launcher_lib.core.patch."+name)
         for site, (_, original) in mod.HOOKS.items():

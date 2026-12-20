@@ -5,7 +5,9 @@ typedef unsigned char B;
 #define I(p,o) (*(int*)((B*)(p)+(o)))
 #define P(p,o) (*(void**)((B*)(p)+(o)))
 #define BYTE(p,o) (*((B*)(p)+(o)))
-typedef struct {int id, seen, hp, hit, until, cooldown, teamid, rally, rx,ry, tactical, tactuntil, tactnext, kiteid, kiteuntil, pursuit; void *unit,*cell,*oldteam,*kitecell;} State;
+typedef struct {int id, seen, hp, hit, until, cooldown, teamid, rally, rx,ry, tactical, tactuntil, tactnext, kiteid, kiteuntil, pursuit;
+ int jam_sample,jam_elapsed,jam_orders,jam_path,jam_x,jam_y,jam_anchor_x,jam_anchor_y,jam_mission,jam_until;
+ void *unit,*cell,*oldteam,*kitecell,*jam_cell,*jam_target,*jam_destination,*jam_last_target,*jam_last_destination; } State;
 static State states[2048];
 static int previous_frame;
 extern "C" int stats[8];
@@ -16,6 +18,10 @@ extern "C" int target_stats[8];
 int target_stats[8]; /* scans, switched, enforced, invalidated, no candidate */
 extern "C" int kite_stats[8];
 int kite_stats[8]; /* checks, halted, retreats, resumed, blocked, no advantage */
+extern "C" int jam_stats[8];
+int jam_stats[8]; /* samples, triggered, restored, no route, active, order changes */
+extern "C" volatile int jam_enabled;
+volatile int jam_enabled=0;
 static int eq(char*a,char*b) {while(*a&&*a==*b){a++;b++;}return *a==*b;}
 static int absn(int a){return a<0?-a:a;}
 static int dist(void*a,void*b){return absn(I(a,0x9c)-I(b,0x9c))+absn(I(a,0xa0)-I(b,0xa0));}
@@ -31,7 +37,8 @@ static State* state(void*u,int f){
  U slot=((U)I(u,0x10))&2047; int k;
  for(k=0;k<2048;k++){State*s=states+((slot+k)&2047);
   if(s->unit==u&&s->id==I(u,0x10)){s->seen=f;return s;}
-  if(!s->unit||f-s->seen>900){s->unit=u;s->id=I(u,0x10);s->seen=f;s->hp=I(u,0x6c);s->hit=-1000;s->until=0;s->cooldown=0;s->cell=0;s->teamid=0;s->rally=0;s->oldteam=0;s->tactical=0;s->tactuntil=0;s->tactnext=0;s->kiteid=0;s->kiteuntil=0;s->kitecell=0;s->pursuit=0;return s;}
+  if(!s->unit||f-s->seen>900){s->unit=u;s->id=I(u,0x10);s->seen=f;s->hp=I(u,0x6c);s->hit=-1000;s->until=0;s->cooldown=0;s->cell=0;s->teamid=0;s->rally=0;s->oldteam=0;s->tactical=0;s->tactuntil=0;s->tactnext=0;s->kiteid=0;s->kiteuntil=0;s->kitecell=0;s->pursuit=0;
+   s->jam_sample=f;s->jam_elapsed=0;s->jam_orders=0;s->jam_path=0;s->jam_x=I(u,0x9c);s->jam_y=I(u,0xa0);s->jam_anchor_x=s->jam_x;s->jam_anchor_y=s->jam_y;s->jam_mission=I(u,0xac);s->jam_until=0;s->jam_target=P(u,0x2b4);s->jam_destination=P(u,0x5a4);s->jam_last_target=s->jam_target;s->jam_last_destination=s->jam_destination;return s;}
  }return 0;
 }
 static void mission(void*u,int m){((void(__thiscall*)(void*,int))(*(U*)(*(U*)u+0x1f0)))(u,m);}
@@ -131,6 +138,38 @@ static int regroup(void*u,void*h,State*s,int f){
  ((void(__thiscall*)(void*,void*,int,int))0x6ea870)(t,u,-1,0);
  target(u,0);mission(u,2);destination(u,best);regroup_stats[3]++;return 1;
 }
+/* If an AI ground unit has had an active move/attack order for 900 frames,
+ * repeatedly changing orders, and either barely moved or looped around its
+ * starting point, send it to a deterministic nearby cell for a short period.
+ * The deterministic offset keeps peer simulations in sync. */
+static int unjam(void*u,void*h,State*s,int f){
+ int m=I(u,0xac),x=I(u,0x9c),y=I(u,0xa0),dx,dy,moved,k,ox,oy;U seed;void*t=P(u,0x2b4),*d=P(u,0x5a4),*c;
+ if(!jam_enabled)return 0;
+ if(s->jam_until){
+  jam_stats[4]++;
+  if(f>=s->jam_until||!BYTE(u,0x90)||!P(u,0x21c)){
+   target(u,live(s->jam_target)?s->jam_target:0);mission(u,s->jam_mission);destination(u,s->jam_destination);
+   s->jam_until=0;s->jam_elapsed=0;s->jam_orders=0;s->jam_path=0;s->jam_last_target=t;s->jam_last_destination=d;
+   s->jam_sample=f;s->jam_x=x;s->jam_y=y;s->jam_anchor_x=x;s->jam_anchor_y=y;jam_stats[2]++;return 0;
+  }
+  return 1;
+ }
+ if((m!=1&&m!=2)||(!t&&!d)){s->jam_elapsed=0;s->jam_orders=0;s->jam_path=0;s->jam_sample=f;s->jam_x=x;s->jam_y=y;s->jam_anchor_x=x;s->jam_anchor_y=y;s->jam_mission=m;s->jam_last_target=t;s->jam_last_destination=d;return 0;}
+ if(f-s->jam_sample<16)return 0;
+ moved=absn(x-s->jam_x)+absn(y-s->jam_y);s->jam_path+=moved;
+ if(moved>128){s->jam_elapsed+=16;}else s->jam_elapsed+=16;
+ if(m!=s->jam_mission||t!=s->jam_last_target||d!=s->jam_last_destination){s->jam_orders++;jam_stats[5]++;}
+ s->jam_mission=m;s->jam_last_target=t;s->jam_last_destination=d;s->jam_sample=f;s->jam_x=x;s->jam_y=y;
+ jam_stats[0]++;
+ dx=absn(x-s->jam_anchor_x);dy=absn(y-s->jam_anchor_y);
+ if(s->jam_elapsed<900||s->jam_orders<3||!(dx+dy<1024||(s->jam_path>4096&&dx+dy<2048)))return 0;
+ s->jam_target=t;s->jam_destination=d;s->jam_mission=m;s->jam_cell=0;
+ seed=(U)I(u,0x10)*1664525u+(U)f*1013904223u+(U)I(h,0x30)*747796405u;
+ for(k=0;k<16;k++){seed^=seed<<13;seed^=seed>>17;seed^=seed<<5;ox=(int)(seed%11)-5;seed=seed*1664525u+1013904223u;oy=(int)(seed%11)-5;if(absn(ox)+absn(oy)<5)continue;
+  c=cellat(x+ox*256,y+oy*256,I(u,0xa4));if(!c||!pass(u,c))continue;s->jam_cell=c;break;}
+ if(!s->jam_cell){jam_stats[3]++;s->jam_elapsed=0;s->jam_orders=0;s->jam_path=0;s->jam_anchor_x=x;s->jam_anchor_y=y;return 0;}
+ target(u,0);mission(u,2);destination(u,s->jam_cell);s->jam_until=f+120;s->jam_elapsed=0;s->jam_orders=0;s->jam_path=0;s->jam_anchor_x=x;s->jam_anchor_y=y;jam_stats[1]++;return 1;
+}
 void __cdecl tick(void*u){
  int f=*(int*)0xa8ed84,i,n,healthy=0,near=0,retiring=0,maxhp,dx,dy,scale,xyz[3],cx,cy,k;void*h,*enemy,*cover=0,*cell=0;State*s;
  if(*(int*)0xa8b238!=5)return;
@@ -140,6 +179,7 @@ void __cdecl tick(void*u){
  stats[6]=f;stats[7]=0x57415743;s=state(u,f);if(!s)return;
  if(I(u,0x6c)<s->hp)s->hit=f;s->hp=I(u,0x6c);
  if((f+I(u,0x10))%4)return;stats[0]++;
+ if(unjam(u,h,s,f))return;
  if(s->until>f){
   if(s->rally&&s->until-f<360){int count=0,close=0,tc=*(int*)0x8b40f8;void**td=*(void***)0x8b40ec;
    if(tc>0&&tc<4096)for(i=0;i<tc;i++)if(td[i]==s->oldteam){void*v=P(td[i],0x54);int z;for(z=0;v&&z<128;z++,v=P(v,0x5d8))if(eligible(v,h)){count++;if(absn(I(v,0x9c)-s->rx)+absn(I(v,0xa0)-s->ry)<2048)close++;}break;}

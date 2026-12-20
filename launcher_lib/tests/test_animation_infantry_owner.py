@@ -29,6 +29,7 @@ def spawn_owner(raw, source=True, make_index=18, existing=0, defeated=False, fie
     put(bullet+0xB0, unit if source else 0)
     put(unit+0x21C, HOUSE)
     install_unit_rules(u, unit, fields or {})
+    u.mem_write(typ+0x24, b'SPAWN\0')
     put(anim+0xC8, typ); put(anim+0x180, existing)
     put(typ+0x34C, make_index)
     u.mem_write(HOUSE+0x1F5, bytes([defeated]))
@@ -78,10 +79,10 @@ def test_native_impact_lacks_owner_and_spawn_falls_back_to_civilian():
 
 @pytest.mark.parametrize('fields,expected', [
     ({}, CIVILIAN),
-    ({('FIRER','AnimationInfantryOwner'): False}, CIVILIAN),
+    ({('SPAWN','InfantryFromWarhead'): False}, CIVILIAN),
     ({('OTHER','AnimationInfantryOwner'): True}, CIVILIAN),
     ({('FIRER','AnimationDamageRecord'): True}, CIVILIAN),
-    ({('FIRER','AnimationInfantryOwner'): True}, HOUSE),
+    ({('SPAWN','InfantryFromWarhead'): True}, HOUSE),
 ])
 def test_weapon_spawn_inherits_firing_house(tmp_path, fields, expected):
     patch = importlib.import_module('launcher_lib.core.patch.animation_infantry_owner')
@@ -99,7 +100,7 @@ def test_missing_source_non_spawner_and_explicit_owner(tmp_path, source, make_in
     from launcher_lib.core.patch import animation_infantry_owner as patch
     p=tmp_path/'game.exe';shutil.copyfile(SOURCE,p)
     assert patch.apply(p)['success']
-    assert spawn_owner(p.read_bytes(),source,make_index,existing, fields={('FIRER','AnimationInfantryOwner'): True})==expected
+    assert spawn_owner(p.read_bytes(),source,make_index,existing, fields={('SPAWN','InfantryFromWarhead'): True})==expected
 
 
 def test_lifecycle_and_conflicts(tmp_path):
@@ -140,7 +141,7 @@ def test_launcher_combination_and_opt_out(tmp_path):
     cfg=Config(patch_list=[*DEFAULT_PATCH_LIST, patch.NAME])
     manager=PatchExe(str(p),cfg)
     assert manager.ensure(),manager.last_error
-    fields = {('FIRER','AnimationInfantryOwner'): True}
+    fields = {('SPAWN','InfantryFromWarhead'): True}
     assert spawn_owner(p.read_bytes(), fields=fields)==(HOUSE,[HOUSE])
     cfg['patch_list'].remove(patch.NAME)
     assert manager.ensure(),manager.last_error

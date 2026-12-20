@@ -5,7 +5,7 @@ typedef unsigned char B;
 #define I(p,o) (*(int*)((B*)(p)+(o)))
 #define BYTE(p,o) (*((B*)(p)+(o)))
 static U hash(const char*s){U h=2166136261u;while(*s){B c=(B)*s++;if(c>='a'&&c<='z')c-=32;h=(h^c)*16777619u;}return h;}
-static void __cdecl load_config(void*t,void*ini){char dest[32];dest[0]=0;((int(__thiscall*)(void*,const char*,const char*,const char*,char*,U))0x528a10)(ini,(const char*)t+0x24,"MobileDeploy.TransformTo","",dest,32);dest[31]=0;I(t,0xecc)=dest[0]?(int)hash(dest):0;}
+static void __cdecl load_config(void*t,void*ini){char dest[32];dest[0]=0;((int(__thiscall*)(void*,const char*,const char*,const char*,char*,U))0x528a10)(ini,(const char*)t+0x24,"InfantryDeployTo","",dest,32);dest[31]=0;I(t,0xecc)=dest[0]?(int)hash(dest):0;}
 static int __cdecl toggle(void*u){
  void*from=P(u,0x6c0),*to=0,*h=P(u,0x21c);int i,n=*(int*)0xa8e358,hp=I(u,0x6c),max=I(from,0xa0);U dest=(U)I(from,0xecc);
  if(!dest)return 0;

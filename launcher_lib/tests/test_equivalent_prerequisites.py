@@ -16,6 +16,9 @@ def _machine(raw):
     uc = Uc(UC_ARCH_X86, UC_MODE_32)
     uc.mem_map(0x400000, (pe.OPTIONAL_HEADER.SizeOfImage + 4095) & ~4095)
     uc.mem_write(0x400000, pe.get_memory_mapped_image())
+    for section in pe.sections:
+        if section.Name.rstrip(b"\0") == b".eqprq":
+            uc.mem_protect(0x400000 + section.VirtualAddress, 4096, 5)
     uc.mem_map(0x20000000, 0x20000)
     return uc
 
@@ -176,17 +179,28 @@ def test_checker_hook_preserves_prerequisite_and_semantics_and_old_dispatch(tmp_
     _put(uc, stack + 0x18, item)
     _put(uc, stack + 0x1C, vector)
     _put(uc, stack + 0x20, 2)
+    house, house_type = 0x2000A000, 0x2000B000
     _put(uc, stack + 0x10, 0)
+    _put(uc, house + 0x34, house_type)
+    _put(uc, house_type + 0xB8, 0)
+    _put(uc, item + 0xDA0, 0xFFFFFFFF)
+    _put(uc, item + 0xDA4, 0xFFFFFFFF)
     section = patch._section(path.read_bytes())
     _, entries = patch.build_payload(0x400000 + section[2])
-    uc.reg_write(UC_X86_REG_EAX, -7)
-    uc.reg_write(UC_X86_REG_ECX, item)
-    uc.reg_write(UC_X86_REG_EBP, vector)
-    uc.reg_write(UC_X86_REG_EDI, 2)
-    uc.reg_write(UC_X86_REG_ESP, stack)
-    uc.emu_start(entries["check"], stop, count=10000)
-    assert uc.reg_read(UC_X86_REG_EIP) == stop
-    assert uc.reg_read(UC_X86_REG_EAX) & 0xFF == 1
+    def check(engine, expected):
+        for site, (name, _) in patch.HOOKS.items():
+            if not name.startswith("ai_call_"):
+                continue
+            engine.reg_write(UC_X86_REG_ECX, house)
+            engine.reg_write(UC_X86_REG_ESP, stack + 0x18)
+            engine.emu_start(site, site + 5, count=10000)
+            assert engine.reg_read(UC_X86_REG_EIP) == site + 5
+            assert engine.reg_read(UC_X86_REG_ESP) == stack + 0x24
+            assert engine.reg_read(UC_X86_REG_EAX) & 0xFF == expected
+
+    check(uc, 1)
+    _put(uc, item + 0xDA4, 1)
+    check(uc, 0)
 
     # The native AND loop rejects the item if any custom group has no member.
     failed = _machine(path.read_bytes())
@@ -203,14 +217,11 @@ def test_checker_hook_preserves_prerequisite_and_semantics_and_old_dispatch(tmp_
     _put(failed, prereqs + 4, -8)
     for offset, value in [(0x14, stop), (0x18, item), (0x1C, vector), (0x20, 2), (0x10, 0)]:
         _put(failed, stack + offset, value)
-    failed.reg_write(UC_X86_REG_EAX, -7)
-    failed.reg_write(UC_X86_REG_ECX, item)
-    failed.reg_write(UC_X86_REG_EBP, vector)
-    failed.reg_write(UC_X86_REG_EDI, 2)
-    failed.reg_write(UC_X86_REG_ESP, stack)
-    failed.emu_start(entries["check"], stop, count=10000)
-    assert failed.reg_read(UC_X86_REG_EIP) == stop
-    assert failed.reg_read(UC_X86_REG_EAX) & 0xFF == 0
+    _put(failed, house + 0x34, house_type)
+    _put(failed, house_type + 0xB8, 0)
+    _put(failed, item + 0xDA0, 0xFFFFFFFF)
+    _put(failed, item + 0xDA4, 0xFFFFFFFF)
+    check(failed, 0)
 
     # Each of the six original negative encodings must still reach the native
     # six-way dispatch with its original table index (0..5).
@@ -275,7 +286,7 @@ def test_exact_legacy_payload_is_upgraded_and_corruption_is_rejected(tmp_path):
     struct.pack_into("<I", raw, layout[2] + index * 40 + 8, len(legacy))
     for site, (name, original) in patch.HOOKS.items():
         at = patch._va_offset(raw, site)
-        raw[at:at + len(original)] = patch._jump(site, entries[name], original)
+        raw[at:at + len(original)] = patch._hook_bytes(site, name, entries[name], original)
     path.write_bytes(raw)
     assert patch.apply(path)["success"]
     assert patch.is_applied(path)

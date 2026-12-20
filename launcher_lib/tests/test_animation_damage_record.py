@@ -11,7 +11,7 @@ from launcher_lib.core.patch import animation_damage_record as patch
 from launcher_lib.core.patch import animation_damage_record_payload as payload
 from animation_rules_fixture import install_unit_rules
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2] / 'NP2_compiler/base'
 
 
 class Machine:
@@ -231,21 +231,23 @@ def test_bounce_damage_keeps_source_and_house():
 
 
 @pytest.mark.parametrize('fields,enabled', [
-    ({}, False), ({('FIRER','AnimationDamageRecord'):False}, False),
+    ({}, False), ({('EXP','AnimeFromWarhead'):False}, False),
     ({('OTHER','AnimationDamageRecord'):True}, False),
     ({('FIRER','AnimationInfantryOwner'):True}, False),
-    ({('FIRER','AnimationDamageRecord'):True}, True),
+    ({('EXP','AnimeFromWarhead'):True}, True),
 ])
-def test_firing_unit_flag_controls_bullet_and_delayed_damage(fields, enabled):
+def test_animation_type_controls_delayed_damage(fields, enabled):
     m = Machine(); u = m.uc
     install_unit_rules(u, m.unit, fields)
+    m.w(m.anim+0xc8, 0x20017000)
+    u.mem_write(0x20017024,b'EXP\0')
     bullet = 0x20016000
     u.reg_write(UC_X86_REG_ECX, bullet); u.reg_write(UC_X86_REG_ESI, m.unit)
     u.reg_write(UC_X86_REG_ESP, m.sp)
     u.emu_start(m.entries['bullet_construct'], 0x466507, count=500)
     assert m.r(bullet+0xb0) == m.unit
-    assert m.r(bullet+0x18) == (123 if enabled else 0)
-    assert u.mem_read(bullet+0x23, 1)[0] == (0xd8 if enabled else 0)
+    assert m.r(bullet+0x18) == 123
+    assert u.mem_read(bullet+0x23, 1)[0] == 0xd8
     m.w(m.anim+0x124, 0); m.w(m.anim+0xd0, 0)
     def impact(engine, address, size, data):
         if address == m.entries['bullet_body']:

@@ -2,7 +2,7 @@
 import subprocess,base64,hashlib,zlib
 import pefile
 from pathlib import Path
-r=Path(__file__).resolve().parents[1];d=r/'.temp/infantry-deploy';d.mkdir(exist_ok=True)
+r=Path(__file__).resolve().parents[2];d=r/'.temp/infantry-deploy';d.mkdir(parents=True,exist_ok=True)
 v=Path('C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe')
 vs=Path(subprocess.check_output([str(v),'-latest','-property','installationPath'],text=True).strip())
 vc=sorted((vs/'VC/Tools/MSVC').iterdir())[-1]/'bin/Hostx64/x86'

@@ -1,0 +1,42 @@
+{
+  "base_image": {
+    "path": "../base/gamemd.exe",
+    "sha256": "e438cd602f7ad03ea1bec4be9b9ae057766d14d168a6f69e869caed30b5dbf41"
+  },
+  "test_executable": {
+    "path": "game/gamemd.exe",
+    "sha256": "c58e44cbc4ee2d845146229b336b39b317d1ea2d045cca2faae094d6c8501679",
+    "exported_version": "5901",
+    "patches": [
+      "equivalent_prerequisites",
+      "np2_long_ini",
+      "powers_up_multiple",
+      "cameo_change",
+      "only_show_cameo",
+      "building_unit_change",
+      "ai_trigger_modify",
+      "ai_traffic_jam"
+    ]
+  },
+  "rules_mix_source": "same #359 release bundle used for the test executable",
+  "files": {
+    "game/gamemd.exe": "c58e44cbc4ee2d845146229b336b39b317d1ea2d045cca2faae094d6c8501679",
+    "game/expandmd99.mix": "590b1533c3383166e33fe20531aa4b2707517a16d6cee4ed5f99e8a73981b427",
+    "game/ddraw.dll": "6a29d666b6e06d9dfe56d7489a3d88820e514316ff481cf63a9fe7bcbd59ab29",
+    "game/ddraw.ini": "a83b0c785fa85818166fec5bb42c2192680bcd05d5f4e09d8a280c8418e63262",
+    "game/Syringe.exe": "e814f772cbc8c29a626b8271f35668021e14f9f2addbf735f31a6e9ab4194d9f",
+    "game/CnCNet-Spawner-NP2.dll": "9ec45897a66eaba1b2aceb3747aea40048ac0539d2bfca8b05c32c889e7348d7",
+    "game/Saved Games/mobile-deploy-test.sav": "98d0f6a16018079b374caf683ee185bc4e49615d55c17c3f138e2a8ddf348e6f",
+    "fixture-rulesmd.ini": "0d920d758e17de523d5aff3349bef0e173656486e192a067aef086632655baee",
+    "type-switch-runtime.json": "edf30844cc9aa1e97de60af9387c1b859e2b6a666686f4b3ea4662ff3e38f3bc",
+    "type-switch-reload-runtime.json": "b378c5a98c06aa2839fc68220b24d735076a577dade447bf75b65228e08c8c3d"
+  },
+  "results": {
+    "isolated_desktop_boot": "passed",
+    "in_game_feature_scenarios": "not_run",
+    "reciprocal_type_switch_movement_weapons_damage": "passed",
+    "save_reload_type_switch": "passed",
+    "new_in_game_exception": false,
+    "desktop": "isolated WinSta0\\NP2CompilerTest"
+  }
+}

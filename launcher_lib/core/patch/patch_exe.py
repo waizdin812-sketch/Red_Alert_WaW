@@ -10,6 +10,7 @@ from .patch_io import patch_lock, transient_error
 from . import animation_repair, fix_rng, jumpover_list, ini_auto_loading, fix_invisible
 from . import animation_damage_record
 from . import ai_trigger_modify
+from . import ai_traffic_jam
 from . import infantry_mobile_deploy
 from . import infantry_shield
 from . import sensor_separation
@@ -22,6 +23,18 @@ from . import tesla_transport
 from . import build_limit_bonus
 from . import stale_ai_candidate_guard
 from . import psychic_sensor_line_guard
+from . import np2_long_ini
+from . import powers_up_multiple
+from . import cameo_change
+from . import only_show_cameo
+from . import building_unit_change
+from . import temporal_legionnaire_ie
+from . import veteran_defenses
+from . import no_power_radar
+from . import aa_underground_target
+from . import move_sound_when_idle
+from . import bunker_undeploy_eject
+from . import container_weapon_bonus
 from launcher_lib.core.user_config import _DEFAULTS
 
 
@@ -29,6 +42,18 @@ PATCHES = {
     build_limit_bonus.NAME: build_limit_bonus,
     stale_ai_candidate_guard.NAME: stale_ai_candidate_guard,
     psychic_sensor_line_guard.NAME: psychic_sensor_line_guard,
+    np2_long_ini.NAME: np2_long_ini,
+    powers_up_multiple.NAME: powers_up_multiple,
+    cameo_change.NAME: cameo_change,
+    only_show_cameo.NAME: only_show_cameo,
+    building_unit_change.NAME: building_unit_change,
+    temporal_legionnaire_ie.NAME: temporal_legionnaire_ie,
+    veteran_defenses.NAME: veteran_defenses,
+    no_power_radar.NAME: no_power_radar,
+    aa_underground_target.NAME: aa_underground_target,
+    move_sound_when_idle.NAME: move_sound_when_idle,
+    bunker_undeploy_eject.NAME: bunker_undeploy_eject,
+    container_weapon_bonus.NAME: container_weapon_bonus,
     tesla_transport.NAME: tesla_transport,
     equivalent_prerequisites.NAME: equivalent_prerequisites,
     country_hunter_seeker.NAME: country_hunter_seeker,
@@ -39,6 +64,7 @@ PATCHES = {
     infantry_shield.NAME: infantry_shield,
     infantry_mobile_deploy.NAME: infantry_mobile_deploy,
     ai_trigger_modify.NAME: ai_trigger_modify,
+    ai_traffic_jam.NAME: ai_traffic_jam,
     animation_damage_record.NAME: animation_damage_record,
     fix_invisible.NAME: fix_invisible,
     jumpover_list.NAME: jumpover_list,
@@ -69,7 +95,10 @@ class PatchExe:
             return list(DEFAULT_PATCH_LIST)
         names = (stale_ai_candidate_guard.NAME if str(name) == stale_ai_candidate_guard.LEGACY_NAME else str(name)
                  for name in configured)
-        return list(dict.fromkeys(names))
+        result = list(dict.fromkeys(names))
+        if ai_traffic_jam.NAME in result and ai_trigger_modify.NAME not in result:
+            result.insert(result.index(ai_traffic_jam.NAME), ai_trigger_modify.NAME)
+        return result
 
     def _check(self, name):
         # Read errors are not evidence that a patch is absent.
@@ -122,6 +151,35 @@ class PatchExe:
                 self.last_error = result.get('message', 'Psychic sensor line guard removal failed')
                 return False
             modified = True
+        if np2_long_ini.NAME not in names and self._check(np2_long_ini.NAME):
+            result = np2_long_ini.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'AI long-list patch removal failed')
+                return False
+            modified = True
+        if powers_up_multiple.NAME not in names and self._check(powers_up_multiple.NAME):
+            result = powers_up_multiple.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'PowersUpBuilding multiple-target patch removal failed')
+                return False
+            modified = True
+        for feature, label in (
+                (cameo_change, 'Cameo change'),
+                (only_show_cameo, 'OnlyShowCameo'),
+                (building_unit_change, 'Building unit change'),
+                (temporal_legionnaire_ie, 'Temporal Legionnaire IE'),
+                (veteran_defenses, 'Veteran defenses'),
+                (no_power_radar, 'NoPowerRadar'),
+                (move_sound_when_idle, 'MoveSoundWhenIdle'),
+                (bunker_undeploy_eject, 'Bunker undeploy ejection'),
+                (container_weapon_bonus, 'Container weapon bonuses'),
+                (aa_underground_target, 'AA underground target')):
+            if feature.NAME not in names and self._check(feature.NAME):
+                result = feature.remove(self.exe_path)
+                if not result.get('success'):
+                    self.last_error = result.get('message', label + ' removal failed')
+                    return False
+                modified = True
         if tesla_transport.NAME not in names and self._check(tesla_transport.NAME):
             result = tesla_transport.remove(self.exe_path)
             if not result.get('success'):
@@ -175,6 +233,12 @@ class PatchExe:
             result = infantry_mobile_deploy.remove(self.exe_path)
             if not result.get('success'):
                 self.last_error = result.get('message', 'Infantry weapon-mode patch removal failed')
+                return False
+            modified = True
+        if ai_traffic_jam.NAME not in names and self._check(ai_traffic_jam.NAME):
+            result = ai_traffic_jam.remove(self.exe_path)
+            if not result.get('success'):
+                self.last_error = result.get('message', 'AI traffic recovery removal failed')
                 return False
             modified = True
         if ai_trigger_modify.NAME not in names and self._check(ai_trigger_modify.NAME):

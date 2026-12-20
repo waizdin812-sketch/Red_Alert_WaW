@@ -1,0 +1,16 @@
+{
+  "events": [
+    {
+      "type": "send",
+      "payload": {
+        "kind": "result",
+        "passed": true,
+        "reloaded": true,
+        "type": "E1",
+        "id": 1051063
+      }
+    }
+  ],
+  "new_ie": false,
+  "post_result_seconds": 5.140999999999622
+}

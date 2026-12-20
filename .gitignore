@@ -55,6 +55,7 @@ click.exe
 nssm.exe
 n2n.exe
 gamemd*.exe
+!/NP2_compiler/base/gamemd.exe
 RegSetMD.exe
 StartGame*.exe
 syringe*.log
@@ -102,4 +103,17 @@ version.txt
 # Seedance character assets for publishing.
 !/image/kbn_seedance/
 !/image/kbn_seedance/**
+
+
+# NP2 compiler build outputs / large binaries (excluded from version control 2026-12-20).
+# PyInstaller generates these; keep the repo pushable (pack was 1.19 GiB -> HTTPS 408 timeouts).
+Ares-promoted-sound.dll
+/NP2_compiler/NP2Compiler.exe
+/NP2_compiler/build-codex/
+/NP2_compiler/dist-codex/
+/NP2_compiler/test/*.exe
+/NP2_compiler/test/fixture-rulesmd.ini
+/NP2_compiler/test/production-fix/build/
+/NP2_compiler/test/production-fix/dist/
+/launcher_lib/.temp/
 

@@ -1,0 +1,6 @@
+/build/
+/dist/
+!/NP2Compiler.spec
+/test/game/
+/test/candidates/
+/test/ie5902/

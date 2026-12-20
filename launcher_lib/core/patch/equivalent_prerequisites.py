@@ -15,6 +15,11 @@ HOOKS = {
     0x477389: ("parse", bytes.fromhex("e82274feff")),
     # EAX is the negative prerequisite index; this block dispatches old groups.
     0x5053C8: ("check", bytes.fromhex("83c00633f683f8057757")),
+    0x4FE7FB: ("ai_call_4fe7fb", bytes.fromhex("e8606b0000")),
+    0x5058E0: ("ai_call_5058e0", bytes.fromhex("e87bfaffff")),
+    0x507C4C: ("ai_call_507c4c", bytes.fromhex("e80fd7ffff")),
+    0x507E3C: ("ai_call_507e3c", bytes.fromhex("e81fd5ffff")),
+    0x50802C: ("ai_call_50802c", bytes.fromhex("e82fd3ffff")),
 }
 CONTEXT_SIGNATURES = {
     0x477383: bytes.fromhex("84db751e8bce"),
@@ -221,9 +226,52 @@ def build_payload(base, general_groups=True):
 
     # Hook at native negative-prerequisite dispatch. Keep the original path for
     # the six built-in groups, while custom values are checked against their INI list.
+    # AI planning reaches this hook before its ordinary final CanBuild pass.
+    # Apply the same country masks used by CanBuild so an OR prerequisite can
+    # never create a candidate barred by RequiredHouses or ForbiddenHouses.
+    entries["country"] = base + len(x.code)
+    # cdecl country_allowed(item, house).  It preserves ECX/EDX/EBX because
+    # the native prerequisite loop keeps its candidate state in these registers.
+    x.emit(bytes.fromhex("535152"))
+    x.emit(bytes.fromhex("8b5c2410 8b4c2414"))
+    x.emit(bytes.fromhex("85db"))
+    x.branch(bytes.fromhex("0f84"), "country_no")
+    x.emit(bytes.fromhex("85c9"))
+    x.branch(bytes.fromhex("0f84"), "country_no")
+    x.emit(bytes.fromhex("8b5134 85d2"))
+    x.branch(bytes.fromhex("0f84"), "country_no")
+    x.emit(bytes.fromhex("8b8ab8000000 83f91f"))
+    x.branch(bytes.fromhex("0f87"), "country_no")
+    x.emit(bytes.fromhex("ba01000000 d3e2"))
+    # RequiredHouses: -1 is unrestricted, otherwise current country must match.
+    x.emit(bytes.fromhex("8b83a00d0000 83f8ff"))
+    x.branch(bytes.fromhex("0f84"), "country_forbidden")
+    x.emit(bytes.fromhex("85d0"))
+    x.branch(bytes.fromhex("0f84"), "country_no")
+    x.label("country_forbidden")
+    # ForbiddenHouses: -1 is unrestricted, otherwise current country must not match.
+    x.emit(bytes.fromhex("8b83a40d0000 83f8ff"))
+    x.branch(bytes.fromhex("0f84"), "country_yes")
+    x.emit(bytes.fromhex("85d0"))
+    x.branch(bytes.fromhex("0f85"), "country_no")
+    x.label("country_yes")
+    x.emit(bytes.fromhex("5a595b b801000000 c20800"))
+    x.label("country_no")
+    x.emit(bytes.fromhex("5a595b 31c0 c20800"))
+
     entries["check"] = base + len(x.code)
     x.emit(bytes.fromhex("83f8f9"))  # cmp eax, -7
     x.branch(bytes.fromhex("0f8f"), "check_native")
+    # House is captured by all AI callers. The native checker overwrites its
+    # saved ECX stack slot with its loop counter before reaching this hook.
+    # Wrapper saves house above the three copied arguments. Account for
+    # the checker's 20-byte prologue, its return address, and saved EAX.
+    x.emit(bytes.fromhex("50 ff742428"))
+    x.emit(bytes.fromhex("ff742420"))  # saved prereq, house, item
+    x.call(entries["country"])
+    x.emit(bytes.fromhex("85c0"))
+    x.branch(bytes.fromhex("0f84"), "check_country_no")
+    x.emit(bytes.fromhex("58"))  # restore encoded prerequisite
     # push candidate count, vector, item, encoded prerequisite
     x.emit(bytes.fromhex("ff742420 ff742420 ff742420 50"))
     x.call(entries["member"])
@@ -232,9 +280,23 @@ def build_payload(base, general_groups=True):
     x.jump(0x505475)
     x.label("check_yes")
     x.jump(0x505459)
+    x.label("check_no")
+    x.jump(0x505475)
+    x.label("check_country_no")
+    x.emit(bytes.fromhex("58"))
+    x.jump(0x505475)
     x.label("check_native")
     x.emit(bytes.fromhex("83c00633f683f8057757"))
     x.jump(0x5053D2)
+
+    # Keep per-call state off the read-only code page. Native ret 12
+    # consumes the three copies, then our ret 12 consumes the originals.
+    for site, (name, _) in HOOKS.items():
+        if name.startswith("ai_call_"):
+            entries[name] = base + len(x.code)
+    x.emit(bytes.fromhex("51 ff742410 ff742410 ff742410"))
+    x.call(0x505360)
+    x.emit(bytes.fromhex("83c404 c20c00"))
 
     x.label("generic_section")
     x.emit(GENERIC_SECTION)
@@ -249,6 +311,11 @@ def build_payload(base, general_groups=True):
 
 def _jump(site, target, original):
     return b"\xe9" + struct.pack("<i", target-site-5) + b"\x90"*(len(original)-5)
+
+
+def _hook_bytes(site, name, target, original):
+    opcode = b"\xe8" if name.startswith("ai_call_") else b"\xe9"
+    return opcode + struct.pack("<i", target-site-5) + b"\x90"*(len(original)-5)
 
 
 def _section(data):
@@ -276,7 +343,7 @@ def _verify(data, enabled=True):
         return False
     for site, (name, original) in HOOKS.items():
         off = _va_offset(data, site)
-        expected = _jump(site, entries[name], original) if enabled else original
+        expected = _hook_bytes(site, name, entries[name], original) if enabled else original
         if bytes(data[off:off+len(original)]) != expected:
             return False
     return True
@@ -304,7 +371,7 @@ def apply(path):
             legacy, old_entries = build_payload(0x400000 + rva, general_groups=False)
             hooks_ok = all(
                 bytes(data[_va_offset(data, site):_va_offset(data, site) + len(original)])
-                in (original, _jump(site, old_entries[name], original))
+                in (original, _hook_bytes(site, name, old_entries[name], original))
                 for site, (name, original) in HOOKS.items())
             blob, _ = build_payload(0x400000 + rva)
             if size != len(legacy) or bytes(data[raw:raw + size]) != legacy or not hooks_ok or len(blob) > raw_size:
@@ -341,7 +408,7 @@ def apply(path):
         _, entries = build_payload(base+rva)
         for site, (name, original) in HOOKS.items():
             off = _va_offset(data, site)
-            data[off:off+len(original)] = _jump(site, entries[name], original)
+            data[off:off+len(original)] = _hook_bytes(site, name, entries[name], original)
         struct.pack_into("<I", data, pe+24+64, pe_checksum(data, pe+24+64))
         replace_verified(path, data, is_applied)
         return dict(success=True, patches_applied=len(HOOKS), message="已安装自定义等效建造条件")

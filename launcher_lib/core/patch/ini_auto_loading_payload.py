@@ -8,6 +8,7 @@ RULES_INI_POINTER_VA = 0x00887048
 CCINI_VTABLE_VA = 0x007E1AF4
 INI_READ_STRING_VA = 0x00528A10
 INFANTRY_TYPE_ARRAY_VA = 0x00A8E348
+UNIT_TYPE_ARRAY_VA = 0x00A83CE0
 PASSENGERS_ADD_VA = 0x004733A0
 ENTERED_OPEN_TOPPED_VA = 0x00710470
 
@@ -187,8 +188,10 @@ def build_stub(stub_va, with_metadata=False):
         x.branch(b"\x0F\x85", "enabled")
     x.branch(b"\xE9", "done")
 
-    # Read [type] AutoLoadInf.
+    # Read [type] AutoLoadInf, followed by AutoLoadUnit.  The type selector
+    # at local +20 tells the common parser which native type array to search.
     x.label("enabled")
+    x.emit(b"\xC7\x44\x24\x20\x00\x00\x00\x00")
     x.emit(b"\x8D\x7C\x24\x40\x31\xC0\xB9" +
            struct.pack("<I", PASSENGER_BUFFER_SIZE // 4) + b"\xF3\xAB")
     x.emit(b"\x68" + struct.pack("<I", PASSENGER_BUFFER_SIZE))
@@ -200,9 +203,30 @@ def build_stub(stub_va, with_metadata=False):
     x.emit(b"\x8B\x4C\x24\x20")
     x.call(INI_READ_STRING_VA)
     x.emit(b"\x85\xC0")
+    x.branch(b"\x0F\x84", "unit_start")
+    x.emit(b"\x80\x7C\x24\x40\x00")
+    x.branch(b"\x0F\x84", "unit_start")
+    x.branch(b"\xE9", "list_start")
+
+    # Read [type] AutoLoadUnit after the infantry list, or as the only list.
+    x.label("unit_start")
+    x.emit(b"\xC7\x44\x24\x20\x01\x00\x00\x00")
+    x.emit(b"\x8D\x7C\x24\x40\x31\xC0\xB9" +
+           struct.pack("<I", PASSENGER_BUFFER_SIZE // 4) + b"\xF3\xAB")
+    x.emit(b"\x68" + struct.pack("<I", PASSENGER_BUFFER_SIZE))
+    x.emit(b"\x8D\x84\x24\x44\x00\x00\x00\x50\x68")
+    x.address("empty_string")
+    x.emit(b"\x68")
+    x.address("key_autoloadunit")
+    x.emit(b"\x8B\x44\x24\x14\x83\xC0" + bytes((TYPE_ID_OFFSET,)) + b"\x50")
+    x.emit(b"\x8B\x4C\x24\x20")
+    x.call(INI_READ_STRING_VA)
+    x.emit(b"\x85\xC0")
     x.branch(b"\x0F\x84", "done")
     x.emit(b"\x80\x7C\x24\x40\x00")
     x.branch(b"\x0F\x84", "done")
+
+    x.label("list_start")
     x.emit(b"\xC7\x44\x24\x14\x00\x00\x00\x00")
     x.emit(b"\x8D\x44\x24\x40\x89\x44\x24\x10")
 
@@ -247,9 +271,16 @@ def build_stub(stub_va, with_metadata=False):
     x.emit(b"\x80\x3F\x00")
     x.branch(b"\x0F\x84", "token_advance")
 
-    # Find matching InfantryTypeClass ID.
+    # Find matching InfantryTypeClass or UnitTypeClass ID.
+    x.emit(b"\x83\x7C\x24\x20\x00")
+    x.branch(b"\x0F\x85", "use_unit_type_array")
     x.emit(b"\x8B\x1D" + struct.pack("<I", INFANTRY_TYPE_ARRAY_VA + 4))
     x.emit(b"\x8B\x2D" + struct.pack("<I", INFANTRY_TYPE_ARRAY_VA + 0x10))
+    x.branch(b"\xE9", "type_array_ready")
+    x.label("use_unit_type_array")
+    x.emit(b"\x8B\x1D" + struct.pack("<I", UNIT_TYPE_ARRAY_VA + 4))
+    x.emit(b"\x8B\x2D" + struct.pack("<I", UNIT_TYPE_ARRAY_VA + 0x10))
+    x.label("type_array_ready")
     x.emit(b"\x85\xDB")
     x.branch(b"\x0F\x84", "token_advance")
     x.emit(b"\x85\xED")
@@ -299,6 +330,8 @@ def build_stub(stub_va, with_metadata=False):
     x.label("token_advance")
     x.emit(b"\x83\x7C\x24\x10\x00")
     x.branch(b"\x0F\x85", "token_loop")
+    x.emit(b"\x83\x7C\x24\x20\x00")
+    x.branch(b"\x0F\x84", "unit_start")
     x.branch(b"\xE9", "done")
 
     # Exact ASCII case-insensitive compare.
@@ -338,6 +371,8 @@ def build_stub(stub_va, with_metadata=False):
     x.emit(b"AutoLoad\0")
     x.label("key_autoloadinf")
     x.emit(b"AutoLoadInf\0")
+    x.label("key_autoloadunit")
+    x.emit(b"AutoLoadUnit\0")
     x.label("empty_string")
     x.emit(b"\0")
     for label, value in (("str_yes", b"yes\0"), ("str_true", b"true\0"),
