@@ -11,7 +11,7 @@ NP2Compiler 以程序内置的 NPSE 2.0 #359 `gamemd.exe` 为基础，导出带�
 
 选择“AI 堵车恢复”时，编译器会自动加入它依赖的“电脑玩家行为与防堵车修复”。选择“动画修复旧逻辑”时，不能同时选择“动画生成步兵归属”或“延迟伤害归属”。
 
-`PromotedSound` 使用额外的 Ares 组件。勾选后，导出目录会出现 `Ares-promoted-sound.dll`。将它备份原有 Ares 后改名为 `Ares.dll`，放入游戏目录并由 Syringe 加载。此组件也包含 `MoveSoundWhenIdle` 的 Ares 侧处理，避免该功能被 Ares 的同位置 Hook 覆盖。防空地下目标补丁与该 Ares 组件存在同址 Hook 冲突，不能一起使用。
+`PromotedSound` 由导出的 `gamemd.exe` 原生实现，不需要 Ares DLL。单位或建筑类型段设置 `PromotedSound=EVA_Name`，值为 `eva.ini` 中的语音 ID。
 
 ## 你提出的 21 项
 
@@ -34,7 +34,7 @@ NP2Compiler 以程序内置的 NPSE 2.0 #359 `gamemd.exe` 为基础，导出带�
 | 15 | 超武费用、次数与难度限制 | 当前没有已完成补丁，未加入编译器。 |
 | 16 | 单独设置载员射击加成 | 已接入“载员与坦克碉堡独立加成”（`container_weapon_bonus`）。容器可设置 `OpenToppedRangeBonus`、`OpenToppedDamageMultiplier`；乘员可用 `OpenToppedBonus=no` 关闭加成。 |
 | 17 | 单独设置坦克碉堡加成 | 已接入“载员与坦克碉堡独立加成”（`container_weapon_bonus`）。碉堡可设置 `BunkerWeaponRangeBonus`、`BunkerDamageMultiplier`、`BunkerROFMultiplier`；坦克可用 `BunkerBonus=no` 关闭加成。 |
-| 18 | 自定义升级语音 `PromotedSound` | 已接入“Ares 自定义升级语音”（`ares_promoted_sound`），导出时附带 Ares DLL。需按上文替换并由 Syringe 加载。 |
+| 18 | 自定义升级语音 `PromotedSound` | 已接入“自定义升级语音”（`promoted_sound`），所有处理写入 `gamemd.exe`。 |
 | 19 | `MoveSoundWhenIdle` | 已接入“静止单位移动音控制”（`move_sound_when_idle`）。设置单位段 `MoveSoundWhenIdle=no` 可在静止时停止播放移动音。 |
 | 20 | `BuildLimit` Shift 连造数量 | 当前未新增专用补丁。现有 Ares 队列修正是否满足该场景，需要在游戏中复现确认。 |
 | 21 | AI 空袭单位停止边移动边攻击 | 当前没有已完成补丁，未加入编译器。 |

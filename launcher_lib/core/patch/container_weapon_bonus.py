@@ -24,8 +24,11 @@ CONTEXT = {
     0x6F72D2: bytes.fromhex('8b 15 e0 71 88 00 8b 82 5c 0f 00 00 c1 e0 08'),
     0x6FD1C7: bytes.fromhex('8b 0d e0 71 88 00 d9 81 50 0f 00 00 d8 1d 48 17 7e 00'),
     0x6FD1E0: bytes.fromhex('db 44 24 18 d8 b1 50 0f 00 00 e8 11 8d 0c 00'),
-    0x6FE425: bytes.fromhex('db 44 24 2c a1 e0 71 88 00 d8 88 4c 0f 00 00 e8'),
-    0x6FE449: bytes.fromhex('db 44 24 2c 8b 0d e0 71 88 00 d8 89 58 0f 00 00 e8'),
+    # Keep signatures outside the instructions replaced by the hooks.  The
+    # previous signatures overlapped both hook sites, so post-write
+    # verification could never succeed even when the original bytes matched.
+    0x6FE425: bytes.fromhex('a1 e0 71 88 00'),
+    0x6FE449: bytes.fromhex('8b 0d e0 71 88 00'),
 }
 
 
@@ -90,8 +93,16 @@ def _verify(data, enabled=True):
     layout, section = _section(data)
     for start, signature in CONTEXT.items():
         offset = _va_offset(data, start)
-        if bytes(data[offset:offset + len(signature)]) != signature:
-            raise ValueError('载员/碉堡射程 Hook 上下文不匹配')
+        # Context blocks can straddle a patched instruction.  Validate their
+        # remaining bytes here and validate each full hook independently below.
+        actual = bytes(data[offset:offset + len(signature)])
+        for index, value in enumerate(signature):
+            va = start + index
+            if any(site <= va < site + len(original)
+                   for site, (_, original) in HOOKS.items()):
+                continue
+            if actual[index] != value:
+                raise ValueError('载员/碉堡射程 Hook 上下文不匹配')
     if not section:
         return False
     _, size, rva, raw_size, raw, _ = section

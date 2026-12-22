@@ -26,7 +26,10 @@ static int move_sound_when_idle_is_disabled(void *foot) {
     if (((ReadBool)READ_BOOL)(ini, (const char *)type + 0x24,
                               "MoveSoundWhenIdle", 1)) return 0;
     locomotor = *(void **)((B *)foot + LOCOMOTOR_OFFSET);
-    if (!locomotor) return 0;
+    /* Uninitialized / non-locomotor foot classes can keep small enum-like
+       sentinels here.  A null-only check dereferenced values such as 0x1E
+       through the vtable and caused the documented 0xD6708B access violation. */
+    if ((unsigned int)locomotor < 0x10000) return 0;
     vtable = *(void ***)locomotor;
     if (!vtable || !vtable[IS_MOVING_NOW_SLOT / 4]) return 0;
     return !((IsMovingNow)vtable[IS_MOVING_NOW_SLOT / 4])(locomotor);

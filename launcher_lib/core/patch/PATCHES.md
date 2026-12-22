@@ -289,16 +289,16 @@ VeteranDefenses=GAAAGUN,NASAM
 
 坦克碉堡段设置 `Bunker=yes` 且配置了 `UndeploysInto=` 时，玩家开始收起建筑后，补丁会先调用游戏原生碉堡卸载逻辑，把内部坦克移到可用的相邻格，再继续原有收起流程。未装载单位的建筑不受影响。此 Hook 与 Ares 的 PrismForward 卖出 Hook 共用 `0x447113`，同时加载 Ares.dll 时可能被 Ares 覆盖。
 
-### 自定义升级语音（Ares）
+### 自定义升级语音
 
-启用新版 Ares.dll 后，可在单位或建筑类型段写入 `PromotedSound=`，值为 EVA 副官语音 ID，例如：
+单位或建筑类型段可以写入 `PromotedSound=`，值为 EVA 副官语音 ID，例如：
 
 ```ini
 [TANY]
 PromotedSound=EVA_UnitPromoted
 ```
 
-字段未设置或语音 ID 无效时，继续播放原版 `EVA_UnitPromoted`。此功能在 Ares.dll 的升级 Hook 中处理，NP2Compiler 单独导出的 gamemd.exe 不会包含它。
+字段未设置或语音 ID 无效时，继续播放原版升级语音。此功能由 NP2Compiler 写入 gamemd.exe，不使用 Ares DLL。
 
 ### 断电后继续使用雷达
 

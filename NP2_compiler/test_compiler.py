@@ -6,6 +6,8 @@ from NP2_compiler.compiler import export_game
 from NP2_compiler.compiler import release_image
 from launcher_lib.core.patch.patch_exe import PATCHES
 from launcher_lib.core.patch import infantry_mobile_deploy_payload
+from launcher_lib.core.patch.ini_auto_loading_payload import build_stub
+from launcher_lib.core.patch import promoted_sound
 
 
 @pytest.fixture
@@ -46,3 +48,33 @@ def test_conflicting_patches_preserve_existing_export(source, tmp_path):
     with pytest.raises(ValueError, match='animation_repair'):
         export_game(source, output, '5901', ['animation_repair', 'animation_damage_record'])
     assert output.read_bytes() == b'previous export'
+
+
+def test_bunker_and_container_bonus_export_together(tmp_path):
+    source = release_image()
+    output = tmp_path / 'gamemd-bunker-bonus.exe'
+    export_game(source, output, '359', {
+        'bunker_undeploy_eject', 'container_weapon_bonus',
+    })
+    assert output.is_file()
+    assert output.stat().st_size > source.stat().st_size
+
+
+def test_autoload_respects_capacity_and_uses_native_passenger_entry():
+    base = 0x500000
+    stub = build_stub(base)
+    assert b'\x8B\x88\x64\x05\x00\x00' in stub  # type.Passengers
+    assert b'\x39\x88\x14\x01\x00\x00' in stub  # current count check
+    call_targets = {
+        base + offset + 5 + int.from_bytes(stub[offset + 1:offset + 5], 'little', signed=True)
+        for offset in range(len(stub) - 4) if stub[offset] == 0xE8
+    }
+    assert 0x4DE630 in call_targets
+    assert 0x4733A0 not in call_targets
+
+
+def test_promoted_sound_installs_without_external_dll(tmp_path):
+    target = tmp_path / 'gamemd-promoted.exe'
+    export_game(release_image(), target, '359', {'promoted_sound'})
+    assert promoted_sound.is_applied(target, strict=True)
+    assert not (tmp_path / 'Ares-promoted-sound.dll').exists()

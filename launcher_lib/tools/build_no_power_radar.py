@@ -1,6 +1,8 @@
 """Compile and embed the NPSE 359 NoPowerRadar helper payload."""
 import base64
 import hashlib
+import os
+import shutil
 import subprocess
 import zlib
 from pathlib import Path
@@ -10,17 +12,27 @@ import pefile
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / '.temp' / 'no-power-radar'
 OUT.mkdir(parents=True, exist_ok=True)
-VSWHERE = Path('C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe')
-VS = Path(subprocess.check_output([str(VSWHERE), '-latest', '-property', 'installationPath'], text=True).strip())
-VC = sorted((VS / 'VC/Tools/MSVC').iterdir())[-1] / 'bin/Hostx64/x86'
 SOURCE = ROOT / 'launcher_lib' / 'core' / 'patch' / 'no_power_radar.c'
 OBJ, DLL = OUT / 'no_power_radar.obj', OUT / 'no_power_radar.dll'
 
-subprocess.run([str(VC / 'cl.exe'), '/nologo', '/TP', '/c', '/O2', '/GS-', '/Zl',
-                '/Fo' + str(OBJ), str(SOURCE)], check=True)
-subprocess.run([str(VC / 'link.exe'), '/nologo', '/dll', '/noentry', '/nodefaultlib',
-                '/machine:x86', '/base:0x10000000', '/dynamicbase:no',
-                '/export:no_power_radar_hook', '/out:' + str(DLL), str(OBJ)], check=True)
+if shutil.which('clang-cl') and shutil.which('lld-link'):
+    subprocess.run(['clang-cl', '--target=i686-pc-windows-msvc', '/nologo', '/TP',
+                    '/c', '/O2', '/GS-', '/Zl', '/Fo' + OBJ.name,
+                    os.path.relpath(SOURCE, OUT)], cwd=OUT, check=True)
+    subprocess.run(['lld-link', '/nologo', '/dll', '/noentry', '/nodefaultlib',
+                    '/machine:x86', '/base:0x10000000', '/dynamicbase:no',
+                    '/export:no_power_radar_hook', '/out:' + str(DLL), OBJ.name],
+                   cwd=OUT, check=True)
+else:
+    VSWHERE = Path('C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe')
+    VS = Path(subprocess.check_output([str(VSWHERE), '-latest', '-property',
+                                      'installationPath'], text=True).strip())
+    VC = sorted((VS / 'VC/Tools/MSVC').iterdir())[-1] / 'bin/Hostx64/x86'
+    subprocess.run([str(VC / 'cl.exe'), '/nologo', '/TP', '/c', '/O2', '/GS-', '/Zl',
+                    '/Fo' + str(OBJ), str(SOURCE)], check=True)
+    subprocess.run([str(VC / 'link.exe'), '/nologo', '/dll', '/noentry', '/nodefaultlib',
+                    '/machine:x86', '/base:0x10000000', '/dynamicbase:no',
+                    '/export:no_power_radar_hook', '/out:' + str(DLL), str(OBJ)], check=True)
 
 pe = pefile.PE(str(DLL))
 if getattr(pe, 'DIRECTORY_ENTRY_IMPORT', None):

@@ -13,7 +13,7 @@ from launcher_lib.core.patch.patch_exe import PATCHES, PatchExe
 
 
 PATCH_DETAILS = {
-    'ares_promoted_sound': ('Ares 自定义升级语音', '允许单位与建筑段通过 PromotedSound= 设置 EVA 语音。选择后会在导出目录额外生成 Ares-promoted-sound.dll，需与游戏 gamemd.exe 放在同一目录并由 Syringe 加载。'),
+    'promoted_sound': ('自定义升级语音', '单位或建筑段设置 PromotedSound=EVA_Name，由 gamemd.exe 原生播放指定 EVA 语音，不需要 Ares 或 DLL。'),
     'jump': ('跳过启动菜单', '直接进入启动器指定的单机、联机或战役流程。'),
     'fix_rng': ('固定对局随机种子', '读取 spawn.ini 中的 DeterministicRNG 和种子设置，用于复现对局。'),
     'ini_auto_loading': ('运输单位自动装载乘员', '按单位规则里的 AutoLoad 和 AutoLoadInf / AutoLoadUnit，在载具生产时自动装入指定步兵或车辆。'),
@@ -62,12 +62,6 @@ def release_image():
     return Path(__file__).resolve().parent / 'base' / 'gamemd.exe'
 
 
-def ares_promoted_sound_image():
-    if getattr(sys, 'frozen', False):
-        return Path(sys._MEIPASS) / 'base' / 'Ares-promoted-sound.dll'
-    return Path(__file__).resolve().parent / 'base' / 'Ares-promoted-sound.dll'
-
-
 class ExportPatcher(PatchExe):
     def __init__(self, path, names):
         super().__init__(path)
@@ -88,8 +82,7 @@ def export_game(source, destination, version, selected):
         raise ValueError('导出文件须使用 .exe 扩展名。')
     if destination == source or (destination.exists() and destination.samefile(source)):
         raise ValueError('请选择与原始镜像不同的导出路径。')
-    addon = 'ares_promoted_sound' in selected
-    unknown = set(selected) - PATCHES.keys() - {'ares_promoted_sound'}
+    unknown = set(selected) - PATCHES.keys()
     if unknown:
         raise ValueError('未知补丁：' + ', '.join(sorted(unknown)))
     names = [name for name in PATCH_ORDER if name in selected and name in PATCHES]
@@ -114,9 +107,4 @@ def export_game(source, destination, version, selected):
             if not PATCHES[name].is_applied(staged, strict=True):
                 raise ValueError(f'版本号写入后，{name} 校验失败。')
         os.replace(staged, destination)
-    if addon:
-        source_addon = ares_promoted_sound_image()
-        if not source_addon.is_file():
-            raise ValueError('缺少内置 Ares-promoted-sound.dll。')
-        shutil.copyfile(source_addon, destination.with_name('Ares-promoted-sound.dll'))
     return destination

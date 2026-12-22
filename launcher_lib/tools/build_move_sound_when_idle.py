@@ -3,6 +3,8 @@ import base64
 import hashlib
 import subprocess
 import zlib
+import shutil
+import os
 from pathlib import Path
 
 import pefile
@@ -11,13 +13,22 @@ root = Path(__file__).resolve().parents[2]
 out = root / '.temp' / 'move-sound-when-idle'
 out.mkdir(parents=True, exist_ok=True)
 source = root / 'launcher_lib' / 'core' / 'patch' / 'move_sound_when_idle.c'
-vs = Path(r'D:\Programs\VisualStudio\VS2022\VC\Tools\MSVC\14.42.34433\bin\Hostx64\x86')
 obj, dll = out / 'move_sound.obj', out / 'move_sound.dll'
-subprocess.run([str(vs / 'cl.exe'), '/nologo', '/TP', '/c', '/O2', '/GS-', '/Zl',
-                '/Fo' + str(obj), str(source)], check=True)
-subprocess.run([str(vs / 'link.exe'), '/nologo', '/dll', '/noentry', '/nodefaultlib',
-                '/machine:x86', '/base:0x10000000', '/dynamicbase:no',
-                '/export:move_sound_hook', '/out:' + str(dll), str(obj)], check=True)
+if shutil.which('clang-cl') and shutil.which('lld-link'):
+    subprocess.run(['clang-cl', '--target=i686-pc-windows-msvc', '/nologo', '/TP',
+                    '/c', '/O2', '/GS-', '/Zl', '/Fo' + obj.name,
+                    os.path.relpath(source, out)], cwd=out, check=True)
+    subprocess.run(['lld-link', '/nologo', '/dll', '/noentry', '/nodefaultlib',
+                    '/machine:x86', '/base:0x10000000', '/dynamicbase:no',
+                    '/export:move_sound_hook', '/out:' + str(dll), obj.name],
+                   cwd=out, check=True)
+else:
+    vs = Path(r'D:\Programs\VisualStudio\VS2022\VC\Tools\MSVC\14.42.34433\bin\Hostx64\x86')
+    subprocess.run([str(vs / 'cl.exe'), '/nologo', '/TP', '/c', '/O2', '/GS-', '/Zl',
+                    '/Fo' + str(obj), str(source)], check=True)
+    subprocess.run([str(vs / 'link.exe'), '/nologo', '/dll', '/noentry', '/nodefaultlib',
+                    '/machine:x86', '/base:0x10000000', '/dynamicbase:no',
+                    '/export:move_sound_hook', '/out:' + str(dll), str(obj)], check=True)
 pe = pefile.PE(str(dll))
 assert not getattr(pe, 'DIRECTORY_ENTRY_IMPORT', None)
 image = pe.get_memory_mapped_image()

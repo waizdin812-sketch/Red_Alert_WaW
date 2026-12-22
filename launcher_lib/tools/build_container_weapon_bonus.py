@@ -1,6 +1,8 @@
 """Compile and embed the container weapon range helper payload."""
 import base64
 import hashlib
+import os
+import shutil
 import subprocess
 import zlib
 from pathlib import Path
@@ -13,14 +15,22 @@ out.mkdir(parents=True, exist_ok=True)
 source = root / 'core' / 'patch' / 'container_weapon_bonus.c'
 vs = Path(r'D:\Programs\VisualStudio\VS2022\VC\Tools\MSVC\14.42.34433\bin\Hostx64\x86')
 obj, dll = out / 'container_weapon_bonus.obj', out / 'container_weapon_bonus.dll'
-subprocess.run([str(vs / 'cl.exe'), '/nologo', '/TP', '/c', '/O2', '/GS-', '/Zl',
-                '/Fo' + str(obj), str(source)], check=True)
-subprocess.run([str(vs / 'link.exe'), '/nologo', '/dll', '/noentry', '/nodefaultlib',
-                '/machine:x86', '/base:0x10000000', '/dynamicbase:no',
-                '/export:open_topped_range', '/export:bunker_range',
-                '/export:bunker_rof', '/export:bunker_damage',
-                '/export:open_topped_damage',
-                '/out:' + str(dll), str(obj)], check=True)
+exports = ('/export:open_topped_range', '/export:bunker_range',
+           '/export:bunker_rof', '/export:bunker_damage',
+           '/export:open_topped_damage')
+if shutil.which('clang-cl') and shutil.which('lld-link'):
+    subprocess.run(['clang-cl', '--target=i686-pc-windows-msvc', '/nologo', '/TP',
+                    '/c', '/O2', '/GS-', '/Zl', '/Fo' + obj.name,
+                    os.path.relpath(source, out)], cwd=out, check=True)
+    subprocess.run(['lld-link', '/nologo', '/dll', '/noentry', '/nodefaultlib',
+                    '/machine:x86', '/base:0x10000000', '/dynamicbase:no',
+                    *exports, '/out:' + str(dll), obj.name], cwd=out, check=True)
+else:
+    subprocess.run([str(vs / 'cl.exe'), '/nologo', '/TP', '/c', '/O2', '/GS-', '/Zl',
+                    '/Fo' + str(obj), str(source)], check=True)
+    subprocess.run([str(vs / 'link.exe'), '/nologo', '/dll', '/noentry', '/nodefaultlib',
+                    '/machine:x86', '/base:0x10000000', '/dynamicbase:no',
+                    *exports, '/out:' + str(dll), str(obj)], check=True)
 pe = pefile.PE(str(dll))
 if getattr(pe, 'DIRECTORY_ENTRY_IMPORT', None):
     raise RuntimeError('payload must not import external functions')

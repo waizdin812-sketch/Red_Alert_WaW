@@ -9,7 +9,6 @@ a = Analysis(
     [str(project / 'main.py')],
     pathex=[str(root)],
     datas=[(str(project / 'base' / 'gamemd.exe'), 'base'),
-           (str(project / 'base' / 'Ares-promoted-sound.dll'), 'base'),
            (str(icon), '.')],
 )
 pyz = PYZ(a.pure)

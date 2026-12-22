@@ -11,6 +11,7 @@ INFANTRY_TYPE_ARRAY_VA = 0x00A8E348
 UNIT_TYPE_ARRAY_VA = 0x00A83CE0
 PASSENGERS_ADD_VA = 0x004733A0
 ENTERED_OPEN_TOPPED_VA = 0x00710470
+ENTER_AS_PASSENGER_VA = 0x004DE630
 
 TYPE_ID_OFFSET = 0x24
 OWNER_OFFSET = 0x21C
@@ -304,6 +305,15 @@ def build_stub(stub_va, with_metadata=False):
     x.emit(b"\x83\x7C\x24\x14" + bytes((MAX_LOADED,)))
     x.branch(b"\x0F\x8D", "done")
 
+    # Respect the transport's native passenger capacity before constructing
+    # another object.  The old code inserted every configured item directly,
+    # so a one-seat FV given AutoLoadInf=E1,E1,SHK could exceed its passenger
+    # list capacity on every production and destabilize AI matches.
+    x.emit(b"\x8B\x44\x24\x04\x8B\x88\x64\x05\x00\x00\x85\xC9")
+    x.branch(b"\x0F\x8E", "done")
+    x.emit(b"\x8B\x04\x24\x39\x88" + struct.pack("<I", PASSENGERS_OFFSET))
+    x.branch(b"\x0F\x8D", "done")
+
     # Create, remove from map, and attach using proven native APIs.
     x.emit(b"\x8B\x6C\x24\x18\x8B\x45\x00\x8B\xCD")
     x.emit(b"\xFF\x74\x24\x08\xFF\x90" + struct.pack("<I", CREATE_OBJECT_SLOT))
@@ -314,18 +324,20 @@ def build_stub(stub_va, with_metadata=False):
     x.emit(b"\xFF\x92" + struct.pack("<I", SET_LOCATION_SLOT))
     x.emit(b"\x8B\x44\x24\x1C\x8B\x10\x8B\xC8")
     x.emit(b"\xFF\x92" + struct.pack("<I", REMOVE_SLOT))
-    # Keep the proven standalone payload order exactly: check the transport
-    # object's OpenTopped byte, notify, assign Transporter, then AddPassenger.
-    x.emit(b"\x8B\x7C\x24\x04\x80\xBF" +
+    # Establish the transporter relationship before notifying OpenTopped
+    # passengers.  Then use the native EnterAsPassenger routine, which updates
+    # the transport's passenger list and applies its gunner/turret bookkeeping.
+    x.emit(b"\x8B\x7C\x24\x04\x8B\x34\x24\x8B\x44\x24\x1C\x89\xB0" +
+           struct.pack("<I", TRANSPORTER_OFFSET))
+    x.emit(b"\x80\xBF" +
            struct.pack("<I", OPEN_TOPPED_OFFSET) + b"\x00")
     x.branch(b"\x0F\x84", "not_open_topped")
-    x.emit(b"\x8B\x34\x24\xFF\x74\x24\x1C\x8B\xCE")
+    x.emit(b"\xFF\x74\x24\x1C\x8B\xCE")
     x.call(ENTERED_OPEN_TOPPED_VA)
     x.label("not_open_topped")
     x.emit(b"\x8B\x34\x24\x8B\x44\x24\x1C")
-    x.emit(b"\x89\xB0" + struct.pack("<I", TRANSPORTER_OFFSET))
-    x.emit(b"\x50\x8D\x8E" + struct.pack("<I", PASSENGERS_OFFSET))
-    x.call(PASSENGERS_ADD_VA)
+    x.emit(b"\x50\x8B\xCE")
+    x.call(ENTER_AS_PASSENGER_VA)
     x.emit(b"\xFF\x44\x24\x14")
     x.label("token_advance")
     x.emit(b"\x83\x7C\x24\x10\x00")

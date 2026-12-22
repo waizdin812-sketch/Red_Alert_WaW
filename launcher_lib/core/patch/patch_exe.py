@@ -35,6 +35,7 @@ from . import aa_underground_target
 from . import move_sound_when_idle
 from . import bunker_undeploy_eject
 from . import container_weapon_bonus
+from . import promoted_sound
 from launcher_lib.core.user_config import _DEFAULTS
 
 
@@ -54,6 +55,7 @@ PATCHES = {
     move_sound_when_idle.NAME: move_sound_when_idle,
     bunker_undeploy_eject.NAME: bunker_undeploy_eject,
     container_weapon_bonus.NAME: container_weapon_bonus,
+    promoted_sound.NAME: promoted_sound,
     tesla_transport.NAME: tesla_transport,
     equivalent_prerequisites.NAME: equivalent_prerequisites,
     country_hunter_seeker.NAME: country_hunter_seeker,

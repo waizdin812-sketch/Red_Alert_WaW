@@ -4,7 +4,7 @@ NP2Compiler can run independently. It uses the NPSE 2.0 #359 game image stored i
 
 The compiler keeps fixes and gameplay additions in separate columns. “恢复默认勾选” restores the configured default list, while “取消勾选” clears the selection. Selecting AI traffic recovery automatically includes its AI behavior dependency. The legacy animation repair cannot be selected with either animation ownership patch. The game folder must keep the Bink video DLL required by your existing game setup.
 
-Selecting “Ares 自定义升级语音” also exports `Ares-promoted-sound.dll`. Back up the existing Ares DLL, rename the exported file to `Ares.dll`, and place it beside the game executable so Syringe loads it. Set `PromotedSound=EVA_Name` in a unit or building type section. This Ares component also includes the Ares-side `MoveSoundWhenIdle` handling. Do not select “防空武器地下目标修复” together with this add-on because both use the same game hook location.
+Selecting “自定义升级语音” embeds `PromotedSound=EVA_Name` in the exported `gamemd.exe`. It uses no Ares DLL.
 
 To build the desktop executable from source, place the NPSE #359 image at `NP2_compiler/base/gamemd.exe`, then run:
 
