@@ -35,7 +35,10 @@ from . import aa_underground_target
 from . import move_sound_when_idle
 from . import bunker_undeploy_eject
 from . import container_weapon_bonus
+from . import paralyze_deselect
 from . import promoted_sound
+from . import emp_passengers
+from .combat_rules import bounty_rules, cloak_immunity, strafe_retarget
 from launcher_lib.core.user_config import _DEFAULTS
 
 
@@ -55,7 +58,12 @@ PATCHES = {
     move_sound_when_idle.NAME: move_sound_when_idle,
     bunker_undeploy_eject.NAME: bunker_undeploy_eject,
     container_weapon_bonus.NAME: container_weapon_bonus,
+    paralyze_deselect.NAME: paralyze_deselect,
     promoted_sound.NAME: promoted_sound,
+    emp_passengers.NAME: emp_passengers,
+    bounty_rules.NAME: bounty_rules,
+    cloak_immunity.NAME: cloak_immunity,
+    strafe_retarget.NAME: strafe_retarget,
     tesla_transport.NAME: tesla_transport,
     equivalent_prerequisites.NAME: equivalent_prerequisites,
     country_hunter_seeker.NAME: country_hunter_seeker,
@@ -175,6 +183,11 @@ class PatchExe:
                 (move_sound_when_idle, 'MoveSoundWhenIdle'),
                 (bunker_undeploy_eject, 'Bunker undeploy ejection'),
                 (container_weapon_bonus, 'Container weapon bonuses'),
+                (emp_passengers, 'PassengersEMP'),
+                (paralyze_deselect, 'CanDecloak'),
+                (bounty_rules, 'Bounty'),
+                (cloak_immunity, 'ImmuneToCloak'),
+                (strafe_retarget, 'Strafe retarget'),
                 (aa_underground_target, 'AA underground target')):
             if feature.NAME not in names and self._check(feature.NAME):
                 result = feature.remove(self.exe_path)

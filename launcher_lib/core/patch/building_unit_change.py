@@ -11,12 +11,7 @@ NAME = "building_unit_change"
 SECTION_NAME = b".bldchg"
 IMAGE_BASE = 0x400000
 HOOKS = {
-    0x414068: bytes.fromhex("e893b60e00"),
-    0x442C62: bytes.fromhex("e899ca0b00"),
-    0x517CD4: bytes.fromhex("e8277afeff"),
-    0x7015E6: bytes.fromhex("e815e1dfff"),
-    0x7355EA: bytes.fromhex("e811a1dcff"),
-    0xB9E091: bytes.fromhex("e86a1696ff"),
+    0x6F6D8F: bytes.fromhex("e8ecbce0ff"),
     0x4F7870: bytes.fromhex("83ec3c8a442444"),
 }
 
@@ -27,6 +22,10 @@ def _image(base):
     for offset in payload.META["relocs"]:
         value = struct.unpack_from("<I", image, offset)[0]
         struct.pack_into("<I", image, offset, (value + delta) & 0xFFFFFFFF)
+    for offset in payload.META.get("absolute_calls", ()):
+        value = struct.unpack_from("<I", image, offset)[0]
+        struct.pack_into("<I", image, offset,
+                         (value - delta) & 0xFFFFFFFF)
     return bytes(image)
 
 

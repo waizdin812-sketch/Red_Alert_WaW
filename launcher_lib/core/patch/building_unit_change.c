@@ -6,7 +6,6 @@ typedef unsigned int U;
 #define BYTE(p,o) (*((B *)(p)+(o)))
 
 #define RULES_INI 0x887048
-#define TECHNO_ARRAY 0xA8EC78
 #define TECHNO_DATA 0xA8EC7C
 #define TECHNO_COUNT 0xA8EC88
 #define INFANTRY_TYPES 0xA8E348
@@ -17,10 +16,9 @@ typedef unsigned int U;
 #define FIND_INDEX 0x7C8D20
 #define HOUSE_REMOVE 0x4FF550
 #define HOUSE_REGISTER 0x4FF700
-#define CAN_BUILD 0x4F7870
 #define INFANTRY_TYPE_VTABLE 0x7EB610
 #define UNIT_TYPE_VTABLE 0x7F6218
-#define SITE_COUNT 6
+#define HUMAN_CONTROLLED 0x50B730
 
 typedef int (__thiscall *GetKeyCount)(void *, const char *);
 typedef const char *(__thiscall *GetKeyName)(void *, const char *, int);
@@ -65,9 +63,10 @@ static int live_type_kind(void *unit, void *type) {
 static void convert_one(void *house, void *unit, void *from, void *to, int kind) {
     int hp, old_max, new_max, new_hp;
     if (!house || !unit || !from || !to || from==to) return;
-    if (P(unit,0x21c)!=house || !BYTE(unit,0x90) || BYTE(unit,0x81) ||
-        I(unit,0x6c)<=0 || I(unit,0xac)==18 || I(unit,0xac)==19) return;
     if (live_type_kind(unit,from)!=kind) return;
+    if (P(unit,0x21c)!=house || !BYTE(unit,0x90) || !BYTE(unit,0x74) ||
+        BYTE(unit,0x81) || P(unit,0x11c) ||
+        I(unit,0x6c)<=0 || I(unit,0xac)==18 || I(unit,0xac)==19) return;
     hp=I(unit,0x6c);
     old_max=I(from,0xa0);
     new_max=I(to,0xa0);
@@ -77,11 +76,14 @@ static void convert_one(void *house, void *unit, void *from, void *to, int kind)
     if (new_hp<1) new_hp=1;
     if (new_hp>new_max) new_hp=new_max;
 
+    ((void(__thiscall *)(void *,void *,B))0x5025F0)(house,unit,0);
     ((void(__thiscall *)(void *,void *))HOUSE_REMOVE)(house,unit);
     P(unit,kind==1 ? 0x6c0 : 0x6c4)=to;
     I(unit,0x6c)=new_hp;
-    I(unit,0x6c4)=kind==1 ? -1 : I(unit,0x6c4);
-    BYTE(unit,0x6e4)=0;
+    if (kind==1) {
+        I(unit,0x6c4)=-1;
+        BYTE(unit,0x6e4)=0;
+    }
     ((void(__thiscall *)(void *,void *))HOUSE_REGISTER)(house,unit);
     ((void(__thiscall *)(void *,void *,B))0x502A80)(house,unit,0);
 }
@@ -91,13 +93,11 @@ static void apply_building_rules(void *house, void *building) {
     const char *section,*key;
     int keys,i,count,j;
     char target_id[96];
-    /* HouseClass +0x1ED is PlayerControl.  Apply the conversion to houses
-       controlled by a human player and leave computer-built units alone. */
-    if (!house || !building || !BYTE(house,0x1ed)) return;
+    if (!house || !building || (U)P(building,0)!=0x7E3EBC) return;
+    if (!((B(__thiscall *)(void *))HUMAN_CONTROLLED)(house)) return;
     if (!BYTE(building,0x90) || BYTE(building,0x81)) return;
     building_type=P(building,0x520);
     if (!building_type) return;
-    if ((U)P(building,0)!=0x7E3EBC) return;
     ini=*(void **)RULES_INI;
     if (!ini) return;
     section=(const char *)building_type+0x24;
@@ -127,30 +127,25 @@ static void apply_building_rules(void *house, void *building) {
             if (!to || to==from) continue;
             for (j=0;j<count;j++) {
                 void *unit=objects[j];
-                if (unit && P(unit,kind==1 ? 0x6c0 : 0x6c4)==from)
-                    convert_one(house,unit,from,to,kind);
+                convert_one(house,unit,from,to,kind);
             }
         }
     }
 }
 
-static int prefix_equal(const char *s, const char *prefix);
-static void *find_type(U table, const char *id);
-
 static void *production_source_for(void *house, void *candidate) {
     U candidate_vt;
     void *buildings, *building_type;
     int kind,building_count,i,key_count,j;
-    const char *candidate_id,*section,*key;
+    const char *section,*key;
+    void *ini=*(void **)RULES_INI;
     char target_id[96];
-    /* Production substitution is for human players only.  +0x1ED is
-       HouseClass::PlayerControl, unlike +0x1EC (CurrentPlayer on this PC). */
-    if (!house || !candidate || !BYTE(house,0x1ed)) return 0;
+    if (!ini || !house || !candidate) return 0;
+    if (!((B(__thiscall *)(void *))HUMAN_CONTROLLED)(house)) return 0;
     candidate_vt=(U)P(candidate,0);
     if (candidate_vt==INFANTRY_TYPE_VTABLE) kind=1;
     else if (candidate_vt==UNIT_TYPE_VTABLE) kind=2;
     else return 0;
-    candidate_id=(const char *)candidate+0x24;
     building_count=I(house,0x78);
     buildings=P(house,0x6c);
     if (building_count<0 || building_count>4096 || !buildings) return 0;
@@ -162,23 +157,25 @@ static void *production_source_for(void *house, void *candidate) {
         building_type=P(building,0x520);
         if (!building_type) continue;
         section=(const char *)building_type+0x24;
-        key_count=((GetKeyCount)GET_KEY_COUNT)(*(void **)RULES_INI,section);
+        key_count=((GetKeyCount)GET_KEY_COUNT)(ini,section);
         if (key_count<0 || key_count>1024) continue;
         for (j=0;j<key_count;j++) {
             const char *source_id;
-            void *source;
-            key=((GetKeyName)GET_KEY_NAME)(*(void **)RULES_INI,section,j);
+            void *source,*target;
+            key=((GetKeyName)GET_KEY_NAME)(ini,section,j);
             if (!key || !prefix_equal(key,"ProductionChangeTo.")) continue;
             source_id=key+19;
             source=find_type(kind==1 ? INFANTRY_TYPES : UNIT_TYPES,source_id);
             if (!source) continue;
             target_id[0]=0;
-            ((ReadString)READ_STRING)(*(void **)RULES_INI,section,key,"",
+            ((ReadString)READ_STRING)(ini,section,key,"",
                                       target_id,sizeof(target_id));
             target_id[sizeof(target_id)-1]=0;
             if (!target_id[0]) continue;
-            if (((StrIcmp)FIND_INDEX)(target_id,candidate_id)==0) return source;
-            if (((StrIcmp)FIND_INDEX)(source_id,candidate_id)==0) return (void *)-1;
+            target=find_type(kind==1 ? INFANTRY_TYPES : UNIT_TYPES,target_id);
+            if (!target || target==source) continue;
+            if (target==candidate) return source;
+            if (source==candidate) return (void *)-1;
         }
     }
     return 0;
@@ -211,14 +208,16 @@ __declspec(naked) void can_build_hook(void) {
         popad
         popfd
         sub esp, 3Ch
-        mov al, byte ptr [esp+44]
+        mov al, byte ptr [esp+44h]
         mov edx, 04F7877h
         jmp edx
     }
 }
 
-/* Replaces direct House::Register calls. Thiscall args remain house/object. */
-void __fastcall building_register_hook(void *house, void *unused, void *object) {
-    ((void(__thiscall *)(void *,void *))HOUSE_REGISTER)(house,object);
+/* Techno::Unlimbo registers a successful placement after leaving limbo.
+   The constructor's earlier House::Register still has an incomplete object. */
+void __fastcall building_register_hook(
+        void *house, void *unused, void *object, B owner_change) {
+    ((void(__thiscall *)(void *,void *,B))0x502A80)(house,object,owner_change);
     apply_building_rules(house,object);
 }

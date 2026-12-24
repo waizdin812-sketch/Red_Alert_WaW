@@ -23,7 +23,7 @@ BUG_FIX_PATCHES = frozenset({
     'psychic_sensor_line_guard', 'tesla_transport', 'animation_repair',
     'temporal_legionnaire_ie',
     'aa_underground_target',
-    'bunker_undeploy_eject',
+    'bunker_undeploy_eject', 'strafe_retarget',
 })
 
 

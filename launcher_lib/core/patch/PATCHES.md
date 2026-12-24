@@ -268,7 +268,53 @@ UnitChangeTo.GRIZ=HTK
 ProductionChangeTo.TANY=SHK
 ```
 
-拥有 `ABC` 时，同一玩家现存的 TANY 立即转换为 SHK；步兵及地面车辆均支持，生命值按新旧最大生命值比例换算。`ProductionChangeTo.TANY=SHK` 则将对 SHK 的建造查询转为原 TANY 的原生可建造性判定：TANY 的前置、阵营限制、科技等级、工厂和建造上限有任一不满足，SHK 同样不可建造。查询时 House 保持在 ECX，补丁只替换栈上的候选单位类型。该功能只处理玩家所属单位，不处理机场飞机，也不强制影响 AI。
+拥有 `ABC` 时，同一玩家现存的 TANY 立即转换为 SHK；步兵及地面车辆均支持，生命值按新旧最大生命值比例换算。`ProductionChangeTo.TANY=SHK` 则将对 SHK 的建造查询转为原 TANY 的原生可建造性判定：TANY 的前置、阵营限制、科技等级、工厂和建造上限有任一不满足，SHK 同样不可建造。只支持步兵转步兵、车辆转车辆。跳过运输中的乘员。建筑离场后停止替换生产项，已转换的场上单位不会自动变回。该功能只处理玩家所属单位，不处理机场飞机，也不强制影响 AI。
+
+### 寄生定身取消选中与 CanDecloak
+
+启用补丁后，Warhead 段可写入：
+
+```ini
+[PARA]
+Paralyzes=32767
+
+[NO_CLOAK_BREAK]
+CanDecloak=no
+```
+
+`Paralyzes=32767` 首次定住玩家单位时清除当前选择状态，单位仍可手动重新选中。`CanDecloak` 缺省为 yes；设置为 no 时跳过该次受击触发的破隐动作。
+
+### 免疫隐身升级
+
+在建筑或单位段设置 `ImmuneToCloak=yes`。除了原有的隐身场免疫，还会跳过升级超武和工具箱的隐身授予。保留已拥有的隐身能力，也不拦截其他属性升级。
+
+### 防御塔与平民赏金
+
+```ini
+[MY_TOWER]
+GetsBounty=yes
+VeteranGetsBounty=yes
+EliteGetsBounty=yes
+
+[CIVILIAN_TARGET]
+CivilianBounty=yes
+```
+
+三个等级开关写在击杀方。建筑直接击杀时按建筑所属方结算，沿用原有赏金数额和效果。仅当被击杀者所属国家为 Civilian 时检查受害者段的 `CivilianBounty`，默认 no。己方、友军及无赏金资格的攻击者仍不获赏金。没有击杀者对象的伤害无法识别防御塔。
+
+### 战机扫射中途换目标
+
+启用后不需要额外标签。战机或子机进入五连发的后四个射击阶段后换目标，会重新进行攻击位置与射程判断。仍攻击相同目标时保持连发。判断依据为实际扫射状态，适用于进入该状态的所有飞机。
+
+### EMP 停止载员射击
+
+```ini
+[MY_EMP_WH]
+EMEffect=yes
+PassengersEMP=yes
+```
+
+`PassengersEMP` 默认 no。载具实际接受 EMP 后，开放式载员的射击检查使用当前载具的 EMP 剩余时间。到期或离开该载具即解除这项限制。较短且被原版拒绝的 EMP 不覆盖已有状态，接受新一轮 EMP 时按新弹头设置处理。
 
 ### 时空军团兵进入步兵坦克修复
 
@@ -370,21 +416,22 @@ SensorsSight=6
 [ANTI_CLOAK]
 Sensors=yes
 SensorsSight=6
+SensorsAntiCloak=yes
 SensorsAntiSub=no
 
 [ANTI_SUB]
 Sensors=yes
 SensorsSight=8
-SensorsAnticloak=no
+SensorsAntiCloak=no
 ```
 
 - Sensors：探测器总开关；设为 no 时两个通道均不启用。
-- SensorsSight：共享探测半径，单位为格；反隐沿用原生距离行为，反潜有效半径为 1 至 255。
+- SensorsSight 以格为单位，两个通道共用 1 至 255 格的探测半径。
 - SensorsAntiSub：是否反潜，默认 yes；设为 no 关闭对 Underwater=yes 目标的探测。
-- SensorsAnticloak：是否反隐，默认 yes；设为 no 关闭对非水下隐形目标的探测。
+- SensorsAntiCloak 默认 yes。设为 no 关闭对非水下隐形目标的探测。
 - 两个可选开关都为 no 时不提供这两种探测能力；不需要额外的 Sonar 或 SonarSight。
 
-反潜按目标类型 Underwater=yes 区分，不按颜色或当前高度区分。死亡、离图及运输中的单位不提供反潜。反潜覆盖由同阵营有效探测单位共享，严格圆周边界不计入；邻近强制显形只使用邻近探测单位自己的开关与距离。
+兼容旧拼写 `SensorsAnticloak`，建议使用 `SensorsAntiCloak`。Underwater=yes 目标优先使用反潜。其他目标进入隐身状态后使用反隐，判断依据是当前状态，涵盖不同来源触发的同一隐身状态。死亡、离图及运输中的单位不提供探测。距离恰好等于半径时不计入。邻近强制显形只使用邻近探测单位自己的开关与距离。新版尚待实机验收。
 
 正常浮出、开火显形、所属关系及原生可见性例外继续生效，攻击水下目标仍需配置相应武器能力。修改规则后重新开局，联机各方使用一致功能版本及规则。
 

@@ -78,3 +78,29 @@ def test_promoted_sound_installs_without_external_dll(tmp_path):
     export_game(release_image(), target, '359', {'promoted_sound'})
     assert promoted_sound.is_applied(target, strict=True)
     assert not (tmp_path / 'Ares-promoted-sound.dll').exists()
+
+
+def test_paralyze_deselect_and_candecloak_export(tmp_path):
+    from launcher_lib.core.patch import paralyze_deselect
+    target = tmp_path / 'gamemd-paralyze.exe'
+    export_game(release_image(), target, '359', {'paralyze_deselect'})
+    assert paralyze_deselect.is_applied(target, strict=True)
+    blob = paralyze_deselect._build(0x10000000)[0]
+    assert b'CanDecloak\0' in blob
+    assert bytes.fromhex('8b9424f0000000') in blob
+    assert bytes.fromhex('80b9ed01000000') in blob
+    assert paralyze_deselect.remove(target)['success']
+    assert not paralyze_deselect.is_applied(target, strict=True)
+
+
+def test_passengers_emp_exports_and_removes_hooks(tmp_path):
+    from launcher_lib.core.patch import emp_passengers
+    target = tmp_path / 'gamemd-passengers-emp.exe'
+    export_game(release_image(), target, '359', {'emp_passengers'})
+    assert emp_passengers.is_applied(target, strict=True)
+    blob, entries = emp_passengers._image(0x10000000)
+    assert b'PassengersEMP\0' in blob
+    assert b'WAW_EMP_PASSENGERS_V1\0' in blob
+    assert entries['parse'] < entries['emp']
+    assert emp_passengers.remove(target)['success']
+    assert not emp_passengers.is_applied(target, strict=True)

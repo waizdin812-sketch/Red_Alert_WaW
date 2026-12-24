@@ -205,7 +205,7 @@ def test_payload_matches_source_and_real_hook_boundaries():
     import hashlib
     from launcher_lib.core.patch import sensor_separation as patch
     import capstone
-    source=Path(__file__).resolve().parents[1]/'launcher_lib/core/patch/sensor_separation.c'
+    source=Path(__file__).resolve().parents[2]/'launcher_lib/core/patch/sensor_separation.c'
     normalized=source.read_bytes().replace(bytes([13,10]),bytes([10]))
     assert hashlib.sha256(normalized).hexdigest()==patch.payload.META['source_sha256']
     md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_32)
@@ -432,7 +432,7 @@ def test_sensor_switches_default_on_and_share_radius(patched,enabled,sub,cloak):
     m=Machine(path.read_bytes())
     m.ini={'Sensors':enabled,'SensorsSight':6}
     if sub is not None:m.ini['SensorsAntiSub']=sub
-    if cloak is not None:m.ini['SensorsAnticloak']=cloak
+    if cloak is not None:m.ini['SensorsAntiCloak']=cloak
     m.uc.reg_write(UC_X86_REG_EBP,m.dt)
     m.uc.reg_write(UC_X86_REG_ESI,0x20022000)
     m.uc.reg_write(UC_X86_REG_EBX,m.dt+0x24)

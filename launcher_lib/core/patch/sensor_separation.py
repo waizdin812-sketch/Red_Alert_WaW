@@ -45,7 +45,7 @@ CONTEXT_SIGNATURES = {
 }
 
 
-def build_payload(base):
+def build_payload(base, *, previous=False):
     image = bytearray(payload.IMAGE)
     for off in payload.META['relocs']:
         value = struct.unpack_from('<I', image, off)[0]
@@ -55,6 +55,7 @@ def build_payload(base):
         struct.pack_into('<I', image, off, (value - base + payload.META['image_base']) & 0xFFFFFFFF)
     x = X86(base)
     x.emit(image)
+    detect = base + payload.META['exports']['detect']
     entries = {}
     entries['query'] = base + len(x.code)
     x.emit(bytes.fromhex('9c608b442424'))  # flags, pushad, native return address
@@ -70,7 +71,7 @@ def build_payload(base):
         x.branch(b'\xe9', 'detect')
     x.label('detect')
     x.emit(bytes.fromhex('8b4c24288b542418525150'))  # cell, house, target
-    x.call(base + payload.META['exports']['detect'])
+    x.call(detect)
     x.emit(bytes.fromhex('83c40c8944241c619dc20400'))
     entries['config'] = base + len(x.code)
     x.emit(HOOKS[0x7142F5][1] + bytes.fromhex('9c60535655'))
@@ -82,7 +83,8 @@ def build_payload(base):
     x.jump(0x7113F0)
     entries['adjacent'] = base + len(x.code)
     # EAX is detector type; ESI is the cloaked target. Preserve all registers.
-    x.emit(bytes.fromhex('9c608b168bceff928400000080b8690d000000'))
+    x.emit(bytes.fromhex('9c60'))
+    x.emit(bytes.fromhex('8b168bceff928400000080b8690d000000'))
     x.branch(bytes.fromhex('0f84'), 'adjacent_land')
     # Saved EDI is detector; saved ESI is target. Check this detector only.
     x.emit(bytes.fromhex('ff3424ff742408'))
@@ -110,7 +112,7 @@ def build_payload(base):
         x.emit(bytes.fromhex('85c0'))
         x.branch(bytes.fromhex('0f84'), name + '_empty')
         x.emit(bytes.fromhex('8b40306a0050ff742420'))
-        x.call(base + payload.META['exports']['detect'])
+        x.call(detect)
         x.emit(bytes.fromhex('83c40c8944241c619d'))
         x.emit(bytes.fromhex('c3') if name == 'object_player' else bytes.fromhex('c20400'))
         x.label(name + '_native')
@@ -134,12 +136,12 @@ def _section(data):
     return next((s for s in layout[6] if s[0] == SECTION_NAME), None)
 
 
-def _verify(data, enabled=True):
+def _verify(data, enabled=True, *, previous=False):
     _check_context(data)
     section = _section(data)
     if not section: return False
     _, vs, va, rs, raw, _ = section
-    blob, entries = build_payload(0x400000+va)
+    blob, entries = build_payload(0x400000+va, previous=previous)
     if vs != len(blob) or rs < len(blob) or bytes(data[raw:raw+len(blob)]) != blob:
         return False
     for site, (name, original) in HOOKS.items():
@@ -171,7 +173,8 @@ def apply(path):
         section = _section(data)
         if section and not _verify(data, False):
             from . import sensor_separation_legacy as legacy
-            if not (legacy._verify(data) or legacy._verify(data,False)):
+            if not (_verify(data, previous=True) or _verify(data, False, previous=True)
+                    or legacy._verify(data) or legacy._verify(data,False)):
                 raise ValueError('反潜补丁已损坏或入口冲突')
             for site,(_,original) in HOOKS.items():
                 off=_va_offset(data,site);data[off:off+len(original)]=original
