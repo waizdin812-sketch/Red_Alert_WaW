@@ -3,6 +3,11 @@ from pathlib import Path
 import re
 
 
+def apply_game_display_default(path, screen_set):
+    if not screen_set and Path(path).is_file():
+        _update_ddraw(path, {'fullscreen': 'true', 'windowed': 'true', 'border': 'false'})
+
+
 def set_windowed_mode(path, windowed):
     _update_ddraw(path, {'fullscreen': 'false', 'windowed': 'true' if windowed else 'false'})
 

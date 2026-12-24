@@ -1,5 +1,6 @@
 """Pure multiplayer spawn.ini construction helpers."""
 
+from pathlib import Path
 import random as _random
 import re
 import configparser
@@ -10,6 +11,40 @@ import hashlib
 # n2n supplies the virtual LAN. Every game listens on this UDP port;
 # OtherN.Port must match the remote game's Settings.Port.
 MULTIPLAYER_GAME_PORT = 1234
+
+
+# Spawner writes both LAN saves and LAN autosaves to SAVEGAME.NET.
+# Numbered backups also work. SaveGameName is a 60-byte native buffer.
+def multiplayer_save_name(name):
+    return isinstance(name, str) and re.fullmatch(
+        r'[a-zA-Z0-9_-][a-zA-Z0-9_ .-]{0,54}\.net', name, re.I | re.ASCII) is not None
+
+
+def check_multiplayer_save(root, name):
+    if not multiplayer_save_name(name):
+        raise ValueError('联机存档名无效，请使用 Saved Games 下的英文或数字 .NET 文件名')
+    directory = Path(root) / 'Saved Games'
+    path = directory / name
+    if not path.is_file() or path.resolve().parent != directory.resolve():
+        raise ValueError(f'缺少联机存档 Saved Games/{name}，请确认各端都有同一局同一进度的存档')
+    with path.open('rb') as stream:
+        header = stream.read(512)
+    if len(header) < 512 or header[:8] != bytes.fromhex('D0CF11E0A1B11AE1'):
+        raise ValueError(f'联机存档 {name} 文件头异常，请检查存档是否完整')
+
+
+def check_received_save(root, content):
+    if 'loadsavegame' not in content.lower():
+        return None
+    ini = configparser.ConfigParser(interpolation=None, inline_comment_prefixes=(';',))
+    ini.read_string(content)
+    if not ini.getboolean('Settings', 'LoadSaveGame', fallback=False):
+        return None
+    if ini.get('Settings', 'SavedGameDir', fallback='Saved Games') != 'Saved Games':
+        raise ValueError('联机存档目录无效')
+    name = ini.get('Settings', 'SaveGameName', fallback='')
+    check_multiplayer_save(root, name)
+    return name
 
 
 def validate_multiplayer_port(port=MULTIPLAYER_GAME_PORT, bind_ip='0.0.0.0'):
@@ -268,6 +303,11 @@ def build_spawn_ini_contents(players, ai_players, country_ids, color_ids, settin
             'SpecialHouseIsAlly=No', 'DefeatedBecomesObserver=Yes',
             f'GameMode={settings.get("game_mode", 3)}',
         ]
+        if settings.get('save_game_name'):
+            name = settings['save_game_name']
+            if not multiplayer_save_name(name):
+                raise ValueError('联机存档名无效')
+            lines.extend(['LoadSaveGame=Yes', 'SavedGameDir=Saved Games', f'SaveGameName={name}'])
         if settings.get('mode_ini_file'):
             lines.append(f'MPModeIni={settings["mode_ini_file"]}')
         # A nonzero Tunnel.Port enables the CnCNet relay protocol. The room

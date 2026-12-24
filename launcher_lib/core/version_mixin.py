@@ -1097,13 +1097,13 @@ class VersionMixin:
         self.ui.comboBox.currentIndexChanged.connect(
             self.resolusion_indexChange)
         
-        # 初始化设置全屏 or窗口化（从统一配置读取）
+        # 游戏默认无边框，保留手动设置
         self.screen_path = self.paths.screen_lst  # 保留兼容引用
         self.screen_set = 1 if self.user_config.get('screen_set', False) else 0        
-        if not self.screen_set:
-            if self.desktop_width > 1080 and self.desktop_height > 1080:
-                self.button13(True)
-            else:
-                self.set_windowed(True)
+        from launcher_lib.core.display_mode import apply_game_display_default
+        try:
+            apply_game_display_default('ddraw.ini', self.screen_set)
+        except (OSError, ValueError):
+            logging.exception('无法初始化游戏无边框模式')
         if not self.user_config.get('resolution_user_selected', False):
             self.modify_resolusion(f'{default_width}x{default_height}', from_selector=False, user_initiated=False)

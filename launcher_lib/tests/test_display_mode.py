@@ -47,3 +47,22 @@ def test_missing_keys_inserted_in_correct_section(tmp_path):
     set_windowed_mode(path, True)
     data = path.read_text()
     assert 'fullscreen=false\nwindowed=true\n[game]' in data
+
+
+def test_game_defaults_to_borderless_until_manually_selected(tmp_path):
+    from launcher_lib.core.display_mode import apply_game_display_default
+    path = tmp_path / 'ddraw.ini'
+    path.write_text('[ddraw]\nfullscreen=false\nwindowed=true\nborder=true\n[gamemd]\nmaxfps=60\n')
+    apply_game_display_default(path, False)
+    prepare_game_display(tmp_path, (1920, 1080))
+    config = configparser.ConfigParser()
+    config.read(path)
+    assert config.getboolean('ddraw', 'fullscreen')
+    assert config.getboolean('ddraw', 'windowed')
+    assert not config.getboolean('ddraw', 'border')
+    assert config['gamemd']['maxfps'] == '60'
+    for windowed in (True, False):
+        set_windowed_mode(path, windowed)
+        manual = path.read_bytes()
+        apply_game_display_default(path, True)
+        assert path.read_bytes() == manual

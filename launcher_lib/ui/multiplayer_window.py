@@ -1097,7 +1097,7 @@ class MultiPlayerWindow(QWidget):
         if room_send is not None:
             apply_control_metrics(room_send, metrics, min_width=70,
                                   style_factory=lambda _m: RA_BUTTON_STYLE)
-        for name in ('_btn_ready', '_btn_start_game', '_btn_leave_room'):
+        for name in ('_btn_ready', '_btn_load_game', '_btn_start_game', '_btn_leave_room'):
             button = getattr(self, name, None)
             if button is not None:
                 base_font = 13 if name == '_btn_ready' else (14 if name == '_btn_start_game' else 12)
@@ -1186,7 +1186,7 @@ class MultiPlayerWindow(QWidget):
                     status_label, 'room-status-metrics',
                     'QLabel { font-size: %.6fpt; }' % metrics.scaled_font(
                         launcher_config.MULTIPLAYER_ROOM_STATUS_CHECK_FONT_SIZE))
-            for name in ('_btn_room_send', '_btn_ready', '_btn_start_game', '_btn_leave_room'):
+            for name in ('_btn_room_send', '_btn_ready', '_btn_load_game', '_btn_start_game', '_btn_leave_room'):
                 button = getattr(self, name, None)
                 if button is not None:
                     self._size_lobby_action(button, metrics)
@@ -2783,6 +2783,12 @@ class MultiPlayerWindow(QWidget):
         self._btn_ready.clicked.connect(self._on_toggle_ready)
         bottom_row.addWidget(self._btn_ready)
 
+        self._btn_load_game = QPushButton("联机读档")
+        self._btn_load_game.setStyleSheet(RA_BUTTON_STYLE)
+        self._btn_load_game.setToolTip("读取各自 Saved Games 目录中的同名联机存档")
+        self._btn_load_game.clicked.connect(self._choose_multiplayer_save)
+        bottom_row.addWidget(self._btn_load_game)
+
         self._btn_start_game = QPushButton("开始游戏")
         self._btn_start_game.setStyleSheet(START_BUTTON_STYLE)
         self._btn_start_game.setEnabled(False)
@@ -3241,6 +3247,7 @@ class MultiPlayerWindow(QWidget):
         self._room_title_label.setText(f"房间: {room_name} (房主)")
         self._room_password_input.setReadOnly(True)
         self._btn_ready.setVisible(False)  # 房主不需要准备按钮
+        self._btn_load_game.setVisible(True)
         self._btn_start_game.setVisible(True)
         self._room_record_re_cb.setVisible(True)
         self._btn_start_game.setEnabled(False)
@@ -3391,6 +3398,7 @@ class MultiPlayerWindow(QWidget):
         room_name = room_info.get('room_name', '未知房间')
         self._room_title_label.setText(f"房间: {room_name}")
         self._btn_ready.setVisible(True)
+        self._btn_load_game.setVisible(False)
         self._btn_start_game.setVisible(False)  # 客户端没有开始按钮
         self._room_record_re_cb.setVisible(False)
 
@@ -3985,6 +3993,10 @@ class MultiPlayerWindow(QWidget):
         self._refresh_player_grid()
         # 写入 spawn.ini
         try:
+            from launcher_lib.core.mp_spawn_config import check_received_save
+            save_name = check_received_save(self.realpath, spawn_ini_content)
+            if save_name:
+                self._add_chat_system_msg(f"正在读取本地联机存档 {save_name}")
             out_path = os.path.join(self.realpath, 'spawn.ini')
             with open(out_path, 'w', encoding='utf-8') as f:
                 f.write(spawn_ini_content)
@@ -4027,6 +4039,7 @@ class MultiPlayerWindow(QWidget):
                 '[MP][PREPARE_FAILED][CLIENT] game_id=%s player_id=%s path=%s reason=%s',
                 game_id, self._my_player_id, self.realpath, e)
             self._prepared_client_game_id = None
+            self._set_game_ui_locked(False)
             self._room_game_status = 'waiting'
             self._btn_ready.setEnabled(True)
             self._refresh_player_grid()
@@ -4045,9 +4058,9 @@ class MultiPlayerWindow(QWidget):
     def _on_game_cancelled(self, game_id, reason):
         if game_id == getattr(self, '_launch_countdown_game_id', None):
             self._cancel_launch_countdown()
-            self._set_game_ui_locked(False)
         if game_id != getattr(self, '_prepared_client_game_id', None):
             return
+        self._set_game_ui_locked(False)
         self._prepared_client_game_id = None
         self._room_game_status = 'waiting'
         self._btn_ready.setEnabled(True)
@@ -6030,8 +6043,33 @@ class MultiPlayerWindow(QWidget):
         self._broadcast_settings()
         return True
 
+    def _choose_multiplayer_save(self):
+        from pathlib import Path
+        from launcher_lib.core.mp_spawn_config import multiplayer_save_name
+        if not self._is_host or self._room_game_status != 'waiting':
+            return
+        directory = Path(self.realpath) / 'Saved Games'
+        try:
+            files = sorted((p for p in directory.glob('*')
+                            if multiplayer_save_name(p.name) and p.is_file()),
+                           key=lambda p: p.stat().st_mtime, reverse=True)
+            labels = [time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(p.stat().st_mtime))
+                      + '  ' + p.name for p in files]
+        except OSError as exc:
+            _msg_warning(self, '联机读档', str(exc))
+            return
+        if not files:
+            _msg_warning(self, '联机读档', 'Saved Games 中没有联机存档（SAVEGAME.NET）。')
+            return
+        label, ok = QInputDialog.getItem(
+            self, '联机读档', '请使用原来的玩家昵称、地图和模式。\n'
+            '各端需保留同一局、同一进度的同名存档。确认后开始读档。',
+            labels, 0, False)
+        if ok:
+            self._on_start_game(save_name=files[labels.index(label)].name)
+
     @protect_start('_btn_start_game')
-    def _on_start_game(self, checked=False):
+    def _on_start_game(self, checked=False, save_name=None):
         """房主点击开始游戏"""
         if not self._is_host or self._room_game_status != 'waiting':
             return
@@ -6063,7 +6101,17 @@ class MultiPlayerWindow(QWidget):
             logging.info('[MP][READY][HOST_PROMPT] unready=%s', unready)
             return
 
-        if self._room_map_random_cb.isChecked() and not self._pick_room_random_map():
+        if save_name is not None:
+            from launcher_lib.core.mp_spawn_config import check_multiplayer_save
+            try:
+                check_multiplayer_save(self.realpath, save_name)
+                names = [info['name'] for info in self._room_players.values()]
+                if len(names) < 2 or len(set(names)) != len(names):
+                    raise ValueError('联机读档需要至少两名玩家，请使用原来的不同昵称')
+            except (OSError, ValueError) as exc:
+                _msg_warning(self, '联机读档', str(exc))
+                return
+        elif self._room_map_random_cb.isChecked() and not self._pick_room_random_map():
             return
 
         # 检查地图
@@ -6075,7 +6123,7 @@ class MultiPlayerWindow(QWidget):
         map_entry = self._filtered_room_maps[row]
 
         # 为每个玩家生成 spawn.ini
-        spawn_contents = self._generate_multiplayer_spawn_ini(map_entry)
+        spawn_contents = self._generate_multiplayer_spawn_ini(map_entry, save_name=save_name)
         if not spawn_contents:
             return
         # 配置生成成功后立即关闭新玩家入口，避免发送启动指令期间仍有人加入。
@@ -6801,7 +6849,7 @@ class MultiPlayerWindow(QWidget):
             _msg_warning(self, "错误", f"生成游戏配置失败: {e}")
             return None
 
-    def _generate_multiplayer_spawn_ini(self, map_entry):
+    def _generate_multiplayer_spawn_ini(self, map_entry, save_name=None):
         """Generate the authoritative per-player spawn.ini set."""
         try:
             capacity = int(map_entry.get('maxplayers', self._current_room_maxplayers))
@@ -6831,6 +6879,7 @@ class MultiPlayerWindow(QWidget):
             options = self._option_checks
             spawn_settings = {
                 'scenario': 'spawnmap.ini',
+                'save_game_name': save_name,
                 'map_name': map_entry.get('name', ''),
                 'map_section': map_entry.get('section', ''),
                 'map_maxplayers': int(map_entry.get('maxplayers', len(players) + len(active_ai))),
@@ -7366,6 +7415,7 @@ class MultiPlayerWindow(QWidget):
 
     def _set_room_controls_readonly(self, readonly):
         """设置房间内控件为只读（客户端模式）"""
+        self._btn_load_game.setEnabled(self._is_host and not readonly)
         self._room_map_random_cb.setEnabled(self._is_host and not readonly)
         self._room_record_re_cb.setEnabled(self._is_host and not readonly)
         self._room_mode_combo.setEnabled(not readonly)
