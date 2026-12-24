@@ -8,8 +8,8 @@ import struct
 import sys
 from tempfile import TemporaryDirectory
 
-from launcher_lib.core.patch.ini_auto_loading_payload import pe_checksum
-from launcher_lib.core.patch.patch_exe import PATCHES, PatchExe
+from NP2_compiler.patch.ini_auto_loading_payload import pe_checksum
+from NP2_compiler.patch.patch_exe import PATCHES, PatchExe
 
 
 PATCH_DETAILS = {

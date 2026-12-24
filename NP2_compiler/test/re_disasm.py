@@ -1,5 +1,5 @@
 from capstone import *
-from launcher_lib.core.patch.fix_rng import _va_offset
+from NP2_compiler.patch.fix_rng import _va_offset
 from pathlib import Path
 p=Path('NP2_compiler/base/gamemd.exe');d=p.read_bytes()
 for a in [0x71AED0,0x71AF00,0x71AF4D,0x71AF80,0x71B000,0x51F6E0,0x51F6E5,0x4C2BFA]:

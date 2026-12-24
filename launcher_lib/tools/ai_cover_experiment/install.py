@@ -1,11 +1,11 @@
 """Build a reversible isolated experiment; never overwrite unrelated resources."""
 import argparse, hashlib, json, struct, sys
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT))
 import pefile
-from launcher_lib.core.patch.fix_rng import _layout,_align,_va_offset
-from launcher_lib.core.patch.ini_auto_loading_payload import pe_checksum
+from NP2_compiler.patch.fix_rng import _layout,_align,_va_offset
+from NP2_compiler.patch.ini_auto_loading_payload import pe_checksum
 from launcher_lib.utils.basereader import MixReader
 
 def patch_exe(data,dll):

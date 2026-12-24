@@ -2,9 +2,9 @@
 import sys,struct,json,hashlib
 from pathlib import Path
 import pefile,psutil
-r=Path(__file__).resolve().parents[1];sys.path.insert(0,str(r))
-from launcher_lib.core.patch.fix_rng import _layout,_align,_va_offset
-from launcher_lib.core.patch.ini_auto_loading_payload import pe_checksum
+r=Path(__file__).resolve().parents[2];sys.path.insert(0,str(r))
+from NP2_compiler.patch.fix_rng import _layout,_align,_va_offset
+from NP2_compiler.patch.ini_auto_loading_payload import pe_checksum
 c=Path(json.loads((r/'.temp/animation_damage_record/runtime.json').read_text())['clone'])
 assert c!=r and c.name.startswith('waw-animation-damage-test-')
 assert not any(p.info['exe'] and Path(p.info['exe']).parent==c for p in psutil.process_iter(['exe']))

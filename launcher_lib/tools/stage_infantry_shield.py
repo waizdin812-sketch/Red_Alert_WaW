@@ -1,9 +1,9 @@
 ﻿import hashlib,json,re,shutil,sys
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from zizouqi.assets import AssetStore
-from launcher_lib.core.patch import infantry_shield
+from NP2_compiler.patch import infantry_shield
 clone=Path(json.loads((ROOT/'.temp/infantry-deploy/staged.json').read_text())['clone'])
 assert clone!=ROOT and clone.name.startswith('waw-animation-damage-test-')
 import psutil
@@ -23,7 +23,7 @@ text=store.required('rulesmd.ini').decode('latin1')
 start=text.lower().index('[animations]')+len('[animations]')
 text=text[:start]+chr(10)+'987654=WAWSHLD'+chr(10)+text[start:]
 (clone/'rulesmd.ini').write_bytes(text.encode('latin1'))
-assets=ROOT/'launcher_lib/core/patch/infantry_shield_assets'
+assets=ROOT/'NP2_compiler/patch/infantry_shield_assets'
 (clone/'artmd.ini').write_bytes(store.required('artmd.ini')+bytes([13,10])+(assets/'art.ini').read_bytes())
 shutil.copy2(assets/'WAWSHLD.shp',clone/'WAWSHLD.shp')
 (ROOT/'.temp/infantry-shield/staged.json').write_text(json.dumps({'clone':str(clone),'result':result,'sha256':hashlib.sha256((clone/'gamemd.exe').read_bytes()).hexdigest()},indent=2))

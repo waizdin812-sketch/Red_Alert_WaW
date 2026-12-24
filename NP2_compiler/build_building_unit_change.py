@@ -17,7 +17,7 @@ def build(module, entry, names):
     work = task_root / module
     work.mkdir(parents=True, exist_ok=True)
     root = Path(__file__).resolve().parents[1]
-    source = root / 'launcher_lib/core/patch' / (module + '.c')
+    source = root / 'NP2_compiler/patch' / (module + '.c')
     obj, elf_path = work / 'building.o', work / 'building.elf'
     subprocess.run([
         'clang', '-target', 'i386-linux-gnu', '-fms-extensions', '-fasm-blocks',

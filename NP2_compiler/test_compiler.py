@@ -4,10 +4,10 @@ import pytest
 
 from NP2_compiler.compiler import export_game
 from NP2_compiler.compiler import release_image
-from launcher_lib.core.patch.patch_exe import PATCHES
-from launcher_lib.core.patch import infantry_mobile_deploy_payload
-from launcher_lib.core.patch.ini_auto_loading_payload import build_stub
-from launcher_lib.core.patch import promoted_sound
+from NP2_compiler.patch.patch_exe import PATCHES
+from NP2_compiler.patch import infantry_mobile_deploy_payload
+from NP2_compiler.patch.ini_auto_loading_payload import build_stub
+from NP2_compiler.patch import promoted_sound
 
 
 @pytest.fixture
@@ -81,7 +81,7 @@ def test_promoted_sound_installs_without_external_dll(tmp_path):
 
 
 def test_paralyze_deselect_and_candecloak_export(tmp_path):
-    from launcher_lib.core.patch import paralyze_deselect
+    from NP2_compiler.patch import paralyze_deselect
     target = tmp_path / 'gamemd-paralyze.exe'
     export_game(release_image(), target, '359', {'paralyze_deselect'})
     assert paralyze_deselect.is_applied(target, strict=True)
@@ -94,7 +94,7 @@ def test_paralyze_deselect_and_candecloak_export(tmp_path):
 
 
 def test_passengers_emp_exports_and_removes_hooks(tmp_path):
-    from launcher_lib.core.patch import emp_passengers
+    from NP2_compiler.patch import emp_passengers
     target = tmp_path / 'gamemd-passengers-emp.exe'
     export_game(release_image(), target, '359', {'emp_passengers'})
     assert emp_passengers.is_applied(target, strict=True)

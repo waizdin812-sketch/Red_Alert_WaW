@@ -94,7 +94,6 @@ class GameStartDiagnostics:
         self.stage_started = self.started
         self.stage = '检查重复启动'
         self.thread_id = threading.get_ident()
-        self.preparation = None
         self.process = None
         self.submitted = False
         self.snapshot = '尚未提交 Syringe 启动命令'
@@ -116,13 +115,8 @@ class GameStartDiagnostics:
             self.stage = stage
             self.stage_started = time.monotonic()
             self.thread_id = threading.get_ident()
-            self.preparation = None
         logging.info('[GameStart] id=%s 阶段=%s 总耗时=%.3fs',
                      self.id, stage, time.monotonic() - self.started)
-
-    def wait_for_patch(self, preparation):
-        self.set_stage('等待 EXE 补丁准备及主线程完成回调')
-        self.preparation = preparation
 
     def process_submitted(self, process):
         if self._stop.is_set():
@@ -205,15 +199,7 @@ class GameStartDiagnostics:
         with self._lock:
             stage, since, thread_id = self.stage, self.stage_started, self.thread_id
         details = self.snapshot
-        preparation = self.preparation
-        if preparation is not None:
-            worker = preparation.worker
-            worker_id = getattr(worker, 'diagnostic_thread_id', None)
-            if worker_id:
-                details = '补丁线程调用位置=' + _stack(worker_id)
-            else:
-                details = '补丁结果=' + str(preparation.result) + '；等待主线程处理回调'
-        elif thread_id is not None:
+        if thread_id is not None:
             details = '调用位置=' + _stack(thread_id)
         if self.probe_started is not None:
             if self.probe_finished is None or self.probe_started > self.probe_finished:

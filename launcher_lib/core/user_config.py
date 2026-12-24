@@ -106,10 +106,6 @@ _DEFAULTS = {
     #                      'total_battle_wins': int, 'total_battle_games': int } }
     'user_profiles_cache': {},
 
-    # ---- gamemd.exe 补丁选择 ----
-    'patch_list': ['jump', 'fix_rng', 'ini_auto_loading'],  # 启动前默认写入 gamemd.exe 的补丁
-    'stretch_background_max_size': 1000000,  # StretchBackgroundLabel 最大尺寸上限
-
     # ---- WIKI 同步（编辑者侧 Gitee 令牌，用户名写死在 config）----
     'wiki_gitee_token': '',               # 编辑者 Gitee 私人令牌（作为 push 密码，普通用户留空）
 }
@@ -168,27 +164,16 @@ class UserConfig:
         log_info('[user_config.py] UserConfig.load: 开始加载用户配置')
         if os.path.exists(self._json_path):
             result = self._load_from_json()
-            self._migrate_default_patches()
             if self._data.get('kbn_catalog_version') != 1113:
                 self.set_kbn_selected('heros', 'idle_breath', 'tany')
                 self.set('kbn_unlocked', {})
                 self.set('kbn_catalog_version', 1113)
-                self.save_if_dirty()
             self.save_if_dirty()
             return result
         else:
             self._migrate_from_lst()
-            self._migrate_default_patches()
             self.save()  # 迁移后立即保存 JSON
             return False
-
-    def _migrate_default_patches(self):
-        """Normalize legacy patch IDs without changing the user's selection."""
-        names = self._data.get('patch_list')
-        names = list(names) if isinstance(names, (list, tuple)) else list(_DEFAULTS['patch_list'])
-        migrated_names = ['stale_ai_candidate_guard' if name == 'ai_sell_ie_guard' else name for name in names]
-        self.set('patch_list', migrated_names)
-        self.set('default_patch_revision', 13)
 
     def save(self):
         """保存配置到 JSON 文件"""

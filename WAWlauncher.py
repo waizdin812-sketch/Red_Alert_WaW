@@ -108,6 +108,7 @@ from launcher_lib.ui.kanbanniang_mixin import KanbanniangMixin
 from launcher_lib.ui.country_mixin import CountryMixin
 from launcher_lib.ui.style_mixin import StyleMixin
 from launcher_lib.core.version_mixin import VersionMixin
+from launcher_lib.core.map_editor import MAP_EDITOR_ENABLED
 from launcher_lib.core.game_mixin import GameMixin
 from launcher_lib.core.game_update_mixin import GameUpdateMixin
 from launcher_lib.core.music_mixin import MusicMixin
@@ -485,8 +486,9 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             ('pushButton',    'database',    'WAW数据库', self._embed_waw_database),
             ('pushButton_5',  'wiki',        'WAW WIKI', self._embed_waw_wiki),
             ('pushButton_6',  'intro',       'WAW详细介绍', self._embed_waw_intro),
-            ('pushButton_12', 'map_editor',  '地图编辑器', self._embed_map_editor),
         ]
+        if MAP_EDITOR_ENABLED:
+            _sub_map.append(('pushButton_12', 'map_editor', '地图编辑器', self._embed_map_editor))
         self._commander_sub_btns = {}
         for main_name, btn_id, text, slot in _sub_map:
             btn = QPushButton(text)
@@ -2263,6 +2265,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
 
     def _embed_map_editor(self, entry=None):
         """Create the editor only when requested; reuse the standard return bar."""
+        if not MAP_EDITOR_ENABLED:
+            return
         from launcher_lib.ui.map_editor_page import MapEditorPage
         if not isinstance(entry, dict):
             entry = None

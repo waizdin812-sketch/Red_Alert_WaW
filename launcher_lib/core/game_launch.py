@@ -1,5 +1,7 @@
 """Shared launch reservation for single-player and network rooms."""
+from contextlib import contextmanager
 from functools import wraps
+import hashlib
 import logging
 import os
 import subprocess
@@ -7,11 +9,36 @@ import threading
 import time
 
 from launcher_lib.utils.game_process import is_game_process_running
-from launcher_lib.core.patch.patch_io import patch_lock
 
 _lock = threading.Lock()
 _active = {}
-DEFERRED_START = object()
+
+
+@contextmanager
+def _launch_guard(root):
+    """Reserve this installation across Windows launchers until the game exits."""
+    if os.name != 'nt':
+        yield
+        return
+    import ctypes
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    create = kernel.CreateEventW
+    create.argtypes = (wintypes.LPVOID, wintypes.BOOL, wintypes.BOOL, wintypes.LPCWSTR)
+    create.restype = wintypes.HANDLE
+    kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+    name = 'WAWGameLaunch-' + hashlib.sha256(root.encode('utf-8')).hexdigest()
+    handle = create(None, True, False, name)
+    error = ctypes.get_last_error()
+    if not handle:
+        raise ctypes.WinError(error)
+    try:
+        if error == 183:  # ERROR_ALREADY_EXISTS
+            raise RuntimeError('当前目录的游戏正在启动或运行。')
+        yield
+    finally:
+        kernel.CloseHandle(handle)
 
 
 def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=None,
@@ -25,13 +52,10 @@ def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=
         previous = _active.get(root)
         if previous is not None or is_game_process_running(game_root=root):
             raise RuntimeError('游戏正在启动或运行，请先退出当前游戏，再开始新的一局。')
-        # Use the same cross-process lock as the patch manager. Keep it until
-        # Syringe exits, so a second launcher cannot patch a running game.
-        guard = patch_lock(os.path.join(root, 'gamemd.exe'))
-        stage('等待 gamemd.exe 补丁文件锁')
+        guard = _launch_guard(root)
         guard.__enter__()
         try:
-            stage('补丁文件锁已取得，再次检查游戏进程')
+            stage('再次检查游戏进程')
             if is_game_process_running(game_root=root):
                 raise RuntimeError('当前目录的游戏已经运行。')
             if before_spawn is not None:
@@ -111,16 +135,13 @@ def protect_start(button_name):
             button = getattr(self, button_name, None)
             enabled = button.isEnabled() if button is not None else False
             text = button.text() if button is not None else ''
-            self._deferred_start_button = (button_name, button, enabled, text)
-            result = None
             try:
                 if button is not None:
                     button.setEnabled(False)
                     button.setText('正在启动…')
                 if sync_menu is not None:
                     sync_menu()
-                result = method(self, *args, **kwargs)
-                return result
+                return method(self, *args, **kwargs)
             except Exception as exc:
                 if trace is not None:
                     trace.finish(f'启动请求失败：{exc}')
@@ -128,28 +149,16 @@ def protect_start(button_name):
                 from PyQt5.QtWidgets import QMessageBox
                 QMessageBox.warning(self, '启动游戏失败', str(exc))
             finally:
-                if result is not DEFERRED_START:
-                    finish_deferred_start(self, button_name)
+                self._start_request_busy = False
+                if trace is not None and not trace.submitted:
+                    trace.finish('启动准备已结束，未提交游戏启动命令（取消或失败）')
+                if button is not None:
+                    button.setText(text)
+                    if button_name == 'start_btn':
+                        button.setEnabled(enabled)
+                    elif hasattr(self, '_update_start_button_state'):
+                        self._update_start_button_state()
+                if sync_menu is not None:
+                    sync_menu()
         return wrapped
     return decorate
-
-
-def finish_deferred_start(owner, button_name):
-    """Release a start request after its synchronous or deferred preparation."""
-    state = getattr(owner, '_deferred_start_button', None)
-    if not state or state[0] != button_name:
-        return
-    owner._deferred_start_button = None
-    owner._start_request_busy = False
-    trace = getattr(owner, '_game_start_diagnostics', None)
-    if trace is not None and not trace.submitted:
-        trace.finish('启动准备已结束，未提交游戏启动命令（取消或失败）')
-    _, button, enabled, text = state
-    if button is not None:
-        button.setText(text)
-        if button_name == 'start_btn':
-            button.setEnabled(enabled)
-        elif hasattr(owner, '_update_start_button_state'):
-            owner._update_start_button_state()
-    if hasattr(owner, '_sync_game_menu'):
-        owner._sync_game_menu()

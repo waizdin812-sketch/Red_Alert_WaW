@@ -159,16 +159,13 @@ def test_back_cancels_pending_launcher_open(app, monkeypatch):
 
 
 @pytest.mark.parametrize('entry', [
-    'skirmish', 'save', 'challenge', 'already_running', 'patch_error', 'spawn_error',
+    'skirmish', 'save', 'challenge', 'already_running', 'spawn_error',
 ])
 def test_game_menus_lock_until_game_exit(app, monkeypatch, tmp_path, entry):
     from PyQt5.QtTest import QTest
     from launcher_lib.core import game_launch
 
     monkeypatch.setattr(sp, 'BackgroundAssets', lambda *args, **kwargs: None)
-    preparations = []
-    monkeypatch.setattr(sp.SinglePlayerWindow, '_prepare_page_patch',
-                        lambda self: preparations.append(self.realpath))
     monkeypatch.setattr(sp.SinglePlayerWindow, '_restore_saved_spawn_config', lambda self: None)
     monkeypatch.setattr(sp.SinglePlayerWindow, '_get_mix_maps', lambda self: None)
     monkeypatch.setattr(sp.SinglePlayerWindow, '_build_map_list', lambda self: [
@@ -190,7 +187,6 @@ def test_game_menus_lock_until_game_exit(app, monkeypatch, tmp_path, entry):
         monkeypatch.setitem(game_launch._active, root, object())
 
     monkeypatch.setattr(sp, 'launch_syringe', launch)
-    monkeypatch.setattr(window, '_ensure_gamemd_jump_patched', lambda: True)
     monkeypatch.setattr(window, '_generate_spawn_ini', lambda config: True)
     try:
         option = window.option_checkboxes['半透明迷雾']
@@ -199,7 +195,6 @@ def test_game_menus_lock_until_game_exit(app, monkeypatch, tmp_path, entry):
         expected = window._collect_config()
         assert expected['ai_count'] > 0
         if entry == 'already_running':
-            assert not preparations
             assert not window.isEnabled()
         elif entry == 'save':
             window._show_save_load_page()
@@ -212,14 +207,9 @@ def test_game_menus_lock_until_game_exit(app, monkeypatch, tmp_path, entry):
         elif entry == 'challenge':
             assert window.start_today_challenge(expected)
         else:
-            callbacks = []
-            monkeypatch.setattr(window, '_wait_for_page_patch', callbacks.append)
             monkeypatch.setattr(window, '_pick_random_map', lambda: True)
             window.start_btn.click()
-            assert len(callbacks) == 1
-            assert not option.isEnabled()
-            callbacks[0](entry != 'patch_error', 'test')
-            if entry in ('patch_error', 'spawn_error'):
+            if entry == 'spawn_error':
                 assert option.isEnabled() and window.start_btn.isEnabled()
                 assert not window._game_menu_timer.isActive()
                 return
@@ -235,15 +225,12 @@ def test_game_menus_lock_until_game_exit(app, monkeypatch, tmp_path, entry):
         running = True
         if entry != 'already_running':
             del game_launch._active[root]
-        prepared_before_show = len(preparations)
         window.hide()
         window.show()
         QTest.qWait(30)
         assert not option.isEnabled()
-        assert len(preparations) == prepared_before_show
         running = False
         wait_until(window.isEnabled)
-        assert len(preparations) == prepared_before_show + 1
         assert option.isEnabled() and window.start_btn.isEnabled()
         assert window.start_btn.text() == '开始游戏'
         assert not window.ai_rows[-1]['country'].isEnabled()

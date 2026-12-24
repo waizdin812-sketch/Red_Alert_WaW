@@ -79,11 +79,11 @@ def test_right_click_opens_clicked_map_after_filtering(monkeypatch):
     from PyQt5.QtCore import QPoint, Qt
     from PyQt5.QtWidgets import QListWidget, QMenu
     app = QApplication.instance() or QApplication([])
-    source = Path(__file__).resolve().parents[1] / 'launcher_lib/ui/singleplayer_window.py'
+    source = Path(__file__).resolve().parents[1] / 'ui/singleplayer_window.py'
     tree = ast.parse(source.read_text(encoding='utf-8-sig'))
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'SinglePlayerWindow')
     method = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == '_show_map_editor_menu')
-    namespace = {'QMenu': QMenu}
+    namespace = {'QMenu': QMenu, 'MAP_EDITOR_ENABLED': True}
     exec(compile(ast.Module(body=[method], type_ignores=[]), str(source), 'exec'), namespace)
     widget = QListWidget()
     widget.addItems(['First', 'Clicked'])
@@ -128,3 +128,19 @@ def test_embedded_menu_reloads_commands_and_dispatches_to_editor(tmp_path):
     page.stop()
     assert not page.menus.actions()
     page.close()
+
+
+def test_disabled_editor_ignores_direct_requests():
+    import ast
+    from launcher_lib.core.map_editor import MAP_EDITOR_ENABLED
+    from launcher_lib.ui.singleplayer_window import SinglePlayerWindow
+
+    assert not MAP_EDITOR_ENABLED
+    SinglePlayerWindow._show_map_editor_menu(object(), None)
+    source = Path(__file__).resolve().parents[2] / 'WAWlauncher.py'
+    tree = ast.parse(source.read_text(encoding='utf-8-sig'))
+    method = next(n for n in ast.walk(tree)
+                  if isinstance(n, ast.FunctionDef) and n.name == '_embed_map_editor')
+    namespace = {'MAP_EDITOR_ENABLED': MAP_EDITOR_ENABLED}
+    exec(compile(ast.Module(body=[method], type_ignores=[]), str(source), 'exec'), namespace)
+    namespace['_embed_map_editor'](object(), {'section': 'test'})

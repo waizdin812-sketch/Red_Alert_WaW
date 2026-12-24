@@ -467,10 +467,7 @@ class VersionMixin:
         # ---------- 切换前校验：检测根目录文件是否被用户修改过 ----------
         mark_stage('切换前校验')
         mismatched, missing_cache = verify_with_progress(
-            file_replaced, current_cache_dir, current_cache_version,
-            # PatchExe intentionally modifies the installed executable after
-            # each switch; its hash cannot match the clean cache copy.
-            ignored_names={'gamemd.exe'})
+            file_replaced, current_cache_dir, current_cache_version)
         if missing_cache:
             log_warning(f'[version_mixin.py] VersionMixin._switch_version: 切换前缓存缺失文件（无法校验）：{missing_cache}')
         if mismatched:
@@ -615,15 +612,6 @@ class VersionMixin:
                     '切换后校验未通过，已回退到切换前的版本。\n请重新尝试或检查文件后重试。',
                 )
                 return
-
-            _status('正在应用版本配置…')
-            mark_stage('应用EXE补丁')
-
-            # 原始版本文件校验完成后，再按 patch_list 注入当前版本的 gamemd.exe。
-            game_exe = os.path.join(os.getcwd(), self.paths.gamemd_exe)
-            from launcher_lib.core.patch import PatchExe
-            if not PatchExe(game_exe, self.user_config, parent_widget=self).ensure():
-                raise RuntimeError('目标版本 gamemd.exe 补丁应用失败')
 
             # 全部成功后再更新版本号，避免复制失败时版本号与文件不一致
             mark_stage('更新版本状态')

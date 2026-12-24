@@ -4,6 +4,9 @@ import re
 import subprocess
 
 
+# Set to True to restore both launcher entry points.
+MAP_EDITOR_ENABLED = False
+
 LOCAL_FA2SP_DIR = Path(r'D:\GAME\redalert_tools\newdibian')
 
 

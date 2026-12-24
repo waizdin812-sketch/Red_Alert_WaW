@@ -4,9 +4,9 @@ import struct
 import pytest
 
 from NP2_compiler.compiler import export_game, release_image
-from launcher_lib.core.patch import building_unit_change as buildings
-from launcher_lib.core.patch import combat_rules as rules
-from launcher_lib.core.patch import emp_passengers, paralyze_deselect
+from NP2_compiler.patch import building_unit_change as buildings
+from NP2_compiler.patch import combat_rules as rules
+from NP2_compiler.patch import emp_passengers, paralyze_deselect
 
 uc = pytest.importorskip('unicorn')
 from unicorn.x86_const import (
@@ -223,7 +223,7 @@ def test_can_build_passes_original_prerequisites(vehicle, human, hide):
 @pytest.mark.parametrize('rank', [0, 1, 2])
 @pytest.mark.parametrize('eligible', [0, 1])
 def test_tower_native_rank_gate(rank, eligible):
-    from launcher_lib.core.patch.fix_rng import _va_offset
+    from NP2_compiler.patch.fix_rng import _va_offset
 
     # Execute #359's actual rank dispatch against a building and three
     # distinct eligibility bytes. The other two ranks have the opposite flag.
@@ -261,7 +261,7 @@ def test_emp_warhead_parse(flag):
 
 @pytest.mark.parametrize('cloak,sub', [(1, 1), (0, 1), (1, 0), (0, 0)])
 def test_sensor_channels(cloak, sub):
-    from launcher_lib.core.patch import sensor_separation as sensors
+    from NP2_compiler.patch import sensor_separation as sensors
 
     m = Machine(sensors.build_payload)
     m.set(AX, 6)

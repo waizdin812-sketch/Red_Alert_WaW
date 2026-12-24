@@ -12,9 +12,8 @@ UI 风格与启动器服务器区域保持一致（深红色背景、白色微�
 from launcher_lib.utils.bundled_assets import artwork_path
 import os
 from launcher_lib.core.game_launch import (
-    DEFERRED_START, finish_deferred_start, protect_start, launch_syringe,
+    protect_start, launch_syringe,
 )
-from launcher_lib.core.patch.patch_worker import PagePatchPreparation
 import uuid
 import json
 import configparser
@@ -1804,29 +1803,9 @@ class MultiPlayerWindow(QWidget):
                 return
         action()
 
-    def _prepare_page_patch(self):
-        from launcher_lib.core import helpers
-        window = helpers.window
-        if window is None:
-            return
-        preparation = getattr(self, '_page_patch_preparation', None)
-        if preparation is None:
-            exe_path = os.path.join(self.realpath, window.paths.gamemd_exe)
-            preparation = PagePatchPreparation(exe_path, window.user_config)
-            self._page_patch_preparation = preparation
-        preparation.prepare()
-
-    def _wait_for_page_patch(self, callback):
-        preparation = getattr(self, '_page_patch_preparation', None)
-        if preparation is None:
-            QTimer.singleShot(0, lambda: callback(False, '请重新进入页面以准备游戏补丁'))
-        else:
-            preparation.when_ready(callback)
-
     def _show_room_page(self):
         self._ensure_room_page()
         self._stacked.setCurrentWidget(self._room_page)
-        self._prepare_page_patch()
         if callable(self._show_room_callback):
             self._show_room_callback()
 
@@ -4012,7 +3991,6 @@ class MultiPlayerWindow(QWidget):
             if not validate_multiplayer_port(MULTIPLAYER_GAME_PORT, '0.0.0.0'):
                 raise ValueError(f'多人 UDP 端口 {MULTIPLAYER_GAME_PORT} 已被占用，请关闭残留游戏后重试')
 
-            # 检查 gamemd.exe 是否已打跳过菜单补丁（未打则引导用户打补丁）
             if map_directives:
                 local_payload = map_directives.get('local_map_b64')
                 if local_payload:
@@ -4040,43 +4018,21 @@ class MultiPlayerWindow(QWidget):
                 expected_hash = map_directives.get('spawnmap_sha256', '')
                 if expected_hash and local_hash != expected_hash:
                     raise ValueError('本地地图版本与房主不一致')
-            self._patching_client_game_id = game_id
             self._btn_ready.setEnabled(False)
-            self._btn_ready.setText('正在准备游戏…')
-            self._wait_for_page_patch(self._on_client_game_patch_completed)
-            return
+            self._prepared_client_game_id = game_id
+            if self._room_client:
+                self._room_client.send_game_ready(game_id)
         except Exception as e:
             logging.exception(
                 '[MP][PREPARE_FAILED][CLIENT] game_id=%s player_id=%s path=%s reason=%s',
                 game_id, self._my_player_id, self.realpath, e)
+            self._prepared_client_game_id = None
             self._room_game_status = 'waiting'
             self._btn_ready.setEnabled(True)
             self._refresh_player_grid()
             if self._room_client:
                 self._room_client.send_game_prepare_failed(game_id, str(e))
             _msg_critical(self, "错误", f"启动游戏失败: {e}")
-
-    def _on_client_game_patch_completed(self, success, error):
-        game_id = getattr(self, '_patching_client_game_id', None)
-        self._patching_client_game_id = None
-        if not game_id or getattr(self, '_room_game_status', None) != 'gaming':
-            return
-        if not success:
-            reason = error or 'Game patch preparation failed'
-            logging.error(
-                '[MP][PREPARE_FAILED][CLIENT] game_id=%s player_id=%s path=%s reason=%s',
-                game_id, self._my_player_id, self.realpath, reason)
-            self._room_game_status = 'waiting'
-            self._btn_ready.setText('准备')
-            self._btn_ready.setEnabled(True)
-            self._refresh_player_grid()
-            if self._room_client:
-                self._room_client.send_game_prepare_failed(game_id, reason)
-            return
-        self._prepared_client_game_id = game_id
-        self._btn_ready.setText('准备')
-        if self._room_client:
-            self._room_client.send_game_ready(game_id)
 
     def _on_game_launching(self, game_id):
         """房主收齐准备确认后，统一启动客户端游戏。"""
@@ -4090,14 +4046,6 @@ class MultiPlayerWindow(QWidget):
         if game_id == getattr(self, '_launch_countdown_game_id', None):
             self._cancel_launch_countdown()
             self._set_game_ui_locked(False)
-        if game_id == getattr(self, '_patching_client_game_id', None):
-            self._patching_client_game_id = None
-            self._room_game_status = 'waiting'
-            self._btn_ready.setText('准备')
-            self._btn_ready.setEnabled(True)
-            self._refresh_player_grid()
-            self._add_chat_system_msg(f"游戏启动已取消：{reason}")
-            return
         if game_id != getattr(self, '_prepared_client_game_id', None):
             return
         self._prepared_client_game_id = None
@@ -4117,35 +4065,6 @@ class MultiPlayerWindow(QWidget):
         self._set_ready_button_style(False)
         self._btn_ready.setEnabled(True)
         self._refresh_player_grid()
-
-    def _ensure_gamemd_jump_patched(self):
-        """检查 gamemd.exe 是否已打跳过菜单补丁，未打则引导用户打补丁。
-
-        返回:
-            bool: True 表示可以继续启动游戏；False 表示用户取消/补丁失败
-        """
-        try:
-            from launcher_lib.core import helpers
-            from launcher_lib.core.patch.patch_exe import PatchExe
-
-            window = helpers.window
-            if window is None:
-                return True  # 拿不到主窗口引用时保守放行，避免阻塞启动
-
-            user_config = window.user_config
-            game_root = self.realpath
-            exe_path = os.path.join(game_root, window.paths.gamemd_exe)
-            self._game_patch_error = ''
-            patcher = PatchExe(exe_path, user_config, parent_widget=self)
-            success = patcher.ensure()
-            if not success:
-                self._game_patch_error = patcher.last_error or '游戏补丁准备失败'
-                logging.error('[MP][PATCH] path=%s reason=%s', exe_path, self._game_patch_error)
-            return success
-        except Exception as e:
-            self._game_patch_error = '补丁检查异常：%s' % e
-            logging.exception('[MultiPlayerWindow] 检查游戏补丁失败')
-            return False
 
     def _on_kicked(self, reason):
         """被踢出"""
@@ -6174,8 +6093,6 @@ class MultiPlayerWindow(QWidget):
         self._pending_game_players = {
             pid for pid in spawn_contents if pid != self._my_player_id
         }
-        # Count the host's page-entry patch result in the same readiness barrier.
-        self._pending_game_players.add(self._my_player_id)
         map_directives = {
             'map_section': map_entry.get('section', ''),
             'auto_repair': bool(self._option_checks.get('自动维修建筑') and self._option_checks['自动维修建筑'].isChecked()),
@@ -6228,31 +6145,17 @@ class MultiPlayerWindow(QWidget):
 
         self._add_chat_system_msg("游戏启动中...")
 
-        self._patching_host_game_id = game_id
-        self._wait_for_page_patch(self._on_host_game_patch_completed)
-        QTimer.singleShot(120000, lambda gid=game_id: self._on_game_ready_timeout(gid))
-        return DEFERRED_START
-
-    def _on_host_game_patch_completed(self, success, error):
-        game_id = getattr(self, '_patching_host_game_id', None)
-        self._patching_host_game_id = None
-        finish_deferred_start(self, '_btn_start_game')
-        if not game_id or game_id != getattr(self, '_pending_game_id', None):
-            return
-        if not success:
-            logging.error('[MP][PREPARE_FAILED][HOST_LOCAL] game_id=%s reason=%s',
-                          game_id, error)
-            self._restore_waiting_after_start_failure()
-            _msg_warning(self, '补丁准备失败', error or '游戏补丁准备失败')
-            return
-        self._pending_game_players.discard(self._my_player_id)
-        if not self._pending_game_players:
+        if self._pending_game_players:
+            QTimer.singleShot(120000, lambda gid=game_id: self._on_game_ready_timeout(gid))
+        else:
             self._launch_host_game(game_id)
 
     def _on_client_game_ready(self, player_id, game_id):
         if game_id != getattr(self, '_pending_game_id', None):
             return
-        self._pending_game_players.discard(player_id)
+        if player_id not in self._pending_game_players:
+            return
+        self._pending_game_players.remove(player_id)
         if not self._pending_game_players:
             self._launch_host_game(game_id)
 
@@ -6481,18 +6384,7 @@ class MultiPlayerWindow(QWidget):
                                 'size': os.path.getsize(path)})
             except OSError as exc:
                 records.append({'path': path, 'error': str(exc)})
-        patches = []
-        try:
-            from launcher_lib.core.patch.patch_exe import PatchExe, PATCHES
-            user_config = getattr(getattr(self, 'parent', lambda: None)(), 'user_config', None)
-            manager = PatchExe(paths[0], user_config)
-            for name in manager.patch_names():
-                feature = PATCHES.get(name)
-                patches.append({'name': name, 'applied': bool(feature and feature.is_applied(paths[0]))})
-        except Exception as exc:
-            patches = [{'error': str(exc)}]
-        logging.info('[MP][RUNTIME_FILES] game_id=%s files=%s patches=%s',
-                     game_id, records, patches)
+        logging.info('[MP][RUNTIME_FILES] game_id=%s files=%s', game_id, records)
 
     def _launch_syringe_with_diagnostics(self, game_id):
         """Launch Syringe with a real PID and durable evidence path."""

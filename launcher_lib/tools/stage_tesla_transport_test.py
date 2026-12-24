@@ -2,7 +2,7 @@ from pathlib import Path
 import sys,json,hashlib
 sys.path.insert(0,str(Path.cwd()))
 from launcher_lib.utils.basereader import MixReader
-from tools.install_infantry_shield_resources import set_keys,pack_members
+from NP2_compiler.tools.install_infantry_shield_resources import set_keys,pack_members
 root=Path.cwd();out=root/".temp/tesla-transport";out.mkdir(exist_ok=True)
 clone=Path(json.loads((root/".temp/patch-audit/staged.json").read_text())["clone"])
 for name in ("expandmd99.mix","gamemd.exe"):

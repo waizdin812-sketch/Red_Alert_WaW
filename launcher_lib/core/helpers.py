@@ -60,7 +60,7 @@ def save_manifest(temp_path, all_names, version):
     """
     manifest = {}
     for name in all_names:
-        # 版本 manifest 必须来自缓存原文件，不能读取可能已经被补丁修改的根目录。
+        # 版本 manifest 使用缓存原文件，避免安装目录的本地修改影响校验。
         cached_file = os.path.join(temp_path, f'{name}_{version}')
         if not os.path.isfile(cached_file):
             raise IOError(f'安装清单缺少文件: {cached_file}')

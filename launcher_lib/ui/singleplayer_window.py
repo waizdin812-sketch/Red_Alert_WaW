@@ -8,10 +8,10 @@
 """
 from launcher_lib.utils.bundled_assets import artwork_path
 import os
+from launcher_lib.core.map_editor import MAP_EDITOR_ENABLED
 from launcher_lib.core.game_launch import (
-    DEFERRED_START, finish_deferred_start, game_launch_active, protect_start, launch_syringe,
+    game_launch_active, protect_start, launch_syringe,
 )
-from launcher_lib.core.patch.patch_worker import PagePatchPreparation
 from launcher_lib.core.game_start_diagnostics import set_start_stage
 import time
 import threading
@@ -877,7 +877,6 @@ class SinglePlayerWindow(QWidget):
         self._game_menu_timer = QTimer(self)
         self._game_menu_timer.setInterval(500)
         self._game_menu_timer.timeout.connect(self._sync_game_menu)
-        self._patch_on_game_exit = False
         QApplication.instance().applicationStateChanged.connect(self._on_app_state_changed)
         self._preloading = preloading
         self._user_config = getattr(parent, 'user_config', None)
@@ -1472,25 +1471,6 @@ class SinglePlayerWindow(QWidget):
 
         self._debug_log('UI 已重置到默认状态')
 
-    def _prepare_page_patch(self):
-        from launcher_lib.core import helpers
-        window = helpers.window
-        if window is None:
-            return
-        preparation = getattr(self, '_page_patch_preparation', None)
-        if preparation is None:
-            exe_path = os.path.join(self.realpath, window.paths.gamemd_exe)
-            preparation = PagePatchPreparation(exe_path, window.user_config)
-            self._page_patch_preparation = preparation
-        preparation.prepare()
-
-    def _wait_for_page_patch(self, callback):
-        preparation = getattr(self, '_page_patch_preparation', None)
-        if preparation is None:
-            QTimer.singleShot(0, lambda: callback(False, '请重新进入页面以准备游戏补丁'))
-        else:
-            preparation.when_ready(callback)
-
     def _on_app_state_changed(self, state):
         if state == Qt.ApplicationActive and self.isVisible():
             self._sync_game_menu()
@@ -1510,19 +1490,12 @@ class SinglePlayerWindow(QWidget):
             self._game_menu_timer.stop()
             if hasattr(self, 'start_btn') and not preparing:
                 self.start_btn.setText('开始游戏')
-        if self._patch_on_game_exit and not (running or preparing) and self.isVisible():
-            self._patch_on_game_exit = False
-            self._prepare_page_patch()
         return preparing or running
 
     def showEvent(self, event):
         self._debug_log(f'showEvent 进入，size={self.size().width()}x{self.size().height()}，geometry={self.geometry().getRect()}')
         super().showEvent(event)
-        self._patch_on_game_exit = False
-        if self._sync_game_menu():
-            self._patch_on_game_exit = True
-        else:
-            self._prepare_page_patch()
+        self._sync_game_menu()
         # Let the selected map request the render slot before bulk cache warming
         # starts competing for disk and renderer time.
         QTimer.singleShot(
@@ -1935,8 +1908,9 @@ class SinglePlayerWindow(QWidget):
         self._populate_map_list_widget(self.mode_filter_combo.currentData())
         self.map_list_widget.currentRowChanged.connect(lambda _: self._play_sound(2))
         self.map_list_widget.currentRowChanged.connect(self._on_map_selected)
-        self.map_list_widget.setContextMenuPolicy(Qt.CustomContextMenu)
-        self.map_list_widget.customContextMenuRequested.connect(self._show_map_editor_menu)
+        if MAP_EDITOR_ENABLED:
+            self.map_list_widget.setContextMenuPolicy(Qt.CustomContextMenu)
+            self.map_list_widget.customContextMenuRequested.connect(self._show_map_editor_menu)
         left_layout.addWidget(self.map_list_widget)
         self.map_search_input = MapSearchEdit(self.map_list_widget)
         self.map_search_input.setStyleSheet(
@@ -3090,6 +3064,8 @@ class SinglePlayerWindow(QWidget):
                 pass
 
     def _show_map_editor_menu(self, position):
+        if not MAP_EDITOR_ENABLED:
+            return
         item = self.map_list_widget.itemAt(position)
         if item is None:
             return
@@ -4172,36 +4148,7 @@ class SinglePlayerWindow(QWidget):
         if not ok:
             return
 
-        self._pending_singleplayer_config = config
-        self.start_btn.setText('正在准备游戏…')
-        trace = getattr(self, '_game_start_diagnostics', None)
-        if trace is not None:
-            trace.wait_for_patch(getattr(self, '_page_patch_preparation', None))
-        self._wait_for_page_patch(self._on_singleplayer_patch_completed)
-        return DEFERRED_START
-
-    def _on_singleplayer_patch_completed(self, success, error):
-        config = getattr(self, '_pending_singleplayer_config', None)
-        self._pending_singleplayer_config = None
-        if not success:
-            trace = getattr(self, '_game_start_diagnostics', None)
-            if trace is not None:
-                trace.finish(f'补丁准备失败：{error}')
-            from PyQt5.QtWidgets import QMessageBox
-            QMessageBox.warning(self, '补丁准备失败', error)
-            finish_deferred_start(self, 'start_btn')
-            return
-        try:
-            self._launch_singleplayer_game(config or {})
-        except Exception as exc:
-            trace = getattr(self, '_game_start_diagnostics', None)
-            if trace is not None:
-                trace.finish(f'游戏启动失败：{exc}')
-            logging.exception('[SinglePlayerWindow] game launch failed after patching')
-            from PyQt5.QtWidgets import QMessageBox
-            QMessageBox.warning(self, '启动游戏失败', str(exc))
-        finally:
-            finish_deferred_start(self, 'start_btn')
+        self._launch_singleplayer_game(config)
 
     @protect_start('start_btn')
     def _on_load_save(self):
@@ -4215,8 +4162,6 @@ class SinglePlayerWindow(QWidget):
         if not self._content_ready:
             return False
         if not self._generate_spawn_ini(config):
-            return False
-        if not self._ensure_gamemd_jump_patched():
             return False
         self._launch_singleplayer_game(config)
         return True
@@ -4233,28 +4178,6 @@ class SinglePlayerWindow(QWidget):
             env=syringe_env,
             **({'diagnostics': trace} if trace is not None else {}),
         )
-
-    def _ensure_gamemd_jump_patched(self):
-        """检查 gamemd.exe 是否已打跳过菜单补丁，未打则引导用户打补丁。
-
-        返回:
-            bool: True 表示可以继续启动游戏；False 表示用户取消/补丁失败
-        """
-        try:
-            from launcher_lib.core import helpers
-            from launcher_lib.core.patch.patch_exe import PatchExe
-
-            window = helpers.window
-            if window is None:
-                return True  # 拿不到主窗口引用时保守放行，避免阻塞启动
-
-            user_config = window.user_config
-            game_root = getattr(window, 'realpath', None) or os.getcwd()
-            exe_path = os.path.join(game_root, window.paths.gamemd_exe)
-            return PatchExe(exe_path, user_config, parent_widget=self).ensure()
-        except Exception as e:
-            logging.error(f'[SinglePlayerWindow] 检查跳过菜单补丁失败: {e}')
-            return False
 
     def _pick_random_map(self):
         """根据当前随机设置，从地图列表中抽一张地图并模拟选中"""

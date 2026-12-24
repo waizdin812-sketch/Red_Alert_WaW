@@ -11,7 +11,6 @@ from launcher_lib.ui import singleplayer_window as sp
 def isolate_page_from_live_game_and_background_jobs(monkeypatch):
     monkeypatch.setattr(sp, 'game_launch_active', lambda *args: False)
     monkeypatch.setattr(sp, 'start_map_cache', lambda *args: None)
-    monkeypatch.setattr(sp.SinglePlayerWindow, '_prepare_page_patch', lambda self: None)
 
 
 @pytest.mark.parametrize('capacity,ai_count,deferred', [
@@ -55,7 +54,6 @@ def test_local_name_stays_in_one_visible_slot_after_restore_and_profile_refresh(
                f'IsSpectator={spectator}\n')
     monkeypatch.setattr(sp, 'load_spawn_cache', lambda *args: content)
     monkeypatch.setattr(sp, 'BackgroundAssets', lambda *args, **kwargs: None)
-    monkeypatch.setattr(sp.SinglePlayerWindow, '_prepare_page_patch', lambda self: None)
     monkeypatch.setattr(sp.SinglePlayerWindow, '_get_mix_maps', lambda self: None)
     monkeypatch.setattr(sp.SinglePlayerWindow, '_build_map_list', lambda self: [
         dict(name='A', section='a', gamemode='', gamemodes=[], maxplayers=8)])

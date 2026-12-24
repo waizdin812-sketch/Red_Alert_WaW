@@ -4,8 +4,8 @@ from pathlib import Path
 import pefile
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE
 from unicorn.x86_const import *
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from launcher_lib.core.patch import ini_auto_loading, ini_auto_loading_payload as payload
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+from NP2_compiler.patch import ini_auto_loading, ini_auto_loading_payload as payload
 from export_infantry_pe_evidence import EXPECTED_SHA256
 
 def main():

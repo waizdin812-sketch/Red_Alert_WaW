@@ -11,7 +11,7 @@ from unittest.mock import Mock
 
 from launcher_lib.core.mp_spawn_config import apply_map_directives, log_spawn_endpoints
 
-SOURCE = Path(__file__).resolve().parents[1] / 'launcher_lib/ui/multiplayer_window.py'
+SOURCE = Path(__file__).resolve().parents[1] / 'ui/multiplayer_window.py'
 
 
 def method(name, **globals_):
@@ -48,7 +48,6 @@ def test_map_and_client_prepare_share_installation_root(tmp_path, monkeypatch):
     window._add_chat_system_msg = Mock()
     window._set_game_ui_locked = Mock()
     window._refresh_player_grid = Mock()
-    window._ensure_gamemd_jump_patched = lambda: True
     window._room_client = Mock()
     window._btn_ready = Mock()
     critical = Mock()
@@ -128,3 +127,29 @@ def test_client_uses_the_host_re_capture_setting():
         )
         prepare_game(window, 'match', '', {'record_re': enabled})
         assert window._room_record_re_for_game is enabled
+
+
+def test_host_only_waits_for_remote_players(tmp_path):
+    (tmp_path / 'spawnmap.ini').write_bytes(b'[Map]')
+    timer = Mock()
+    start = method('_on_start_game', protect_start=lambda name: lambda f: f,
+                   QTimer=timer, log_spawn_endpoints=lambda content: [],
+                   validate_peer_routes=lambda *args: [])
+    ready = method('_on_client_game_ready')
+    for players in ({'host'}, {'host', 'guest'}):
+        window = Mock(realpath=str(tmp_path), _room_game_status='waiting',
+                      _is_host=True, _my_player_id='host', _option_checks={},
+                      battle_modes={}, _filtered_room_maps=[{'section': 'test'}],
+                      _room_players={pid: {'ready': True} for pid in players},
+                      _room_ping_results={'guest': 10})
+        window._room_map_random_cb.isChecked.return_value = False
+        window._room_map_list.currentRow.return_value = 0
+        window._generate_multiplayer_spawn_ini.return_value = dict.fromkeys(players, '[Settings]')
+        start(window)
+        game_id = window._pending_game_id
+        assert window._pending_game_players == players - {'host'}
+        if 'guest' in players:
+            window._launch_host_game.assert_not_called()
+            ready(window, 'guest', game_id)
+            ready(window, 'guest', game_id)
+        window._launch_host_game.assert_called_once_with(game_id)

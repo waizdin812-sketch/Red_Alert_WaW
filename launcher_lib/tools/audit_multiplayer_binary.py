@@ -1,4 +1,4 @@
-"""Read-only binary evidence and isolated replay of launcher EXE patches."""
+"""Read-only binary evidence and isolated replay of NP2Compiler EXE patches."""
 import hashlib
 import json
 from pathlib import Path
@@ -9,9 +9,9 @@ import tempfile
 import capstone
 import pefile
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from launcher_lib.core.patch import jumpover_list, fix_rng, ini_auto_loading
+from NP2_compiler.patch import jumpover_list, fix_rng, ini_auto_loading
 
 def inspect(path, regions):
     data = path.read_bytes()

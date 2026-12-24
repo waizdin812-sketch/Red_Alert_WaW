@@ -3,7 +3,7 @@ import struct
 
 import pytest
 
-from launcher_lib.core.patch import sensor_separation as sonar
+from NP2_compiler.patch import sensor_separation as sonar
 from NP2_compiler.compiler import export_game, release_image
 
 

@@ -20,7 +20,7 @@ def test_duplicate_launch_blocked_until_injector_exits(monkeypatch, tmp_path):
     process = Mock(pid=123)
     process.wait.side_effect = lambda: exit_process.wait(3)
     popen = Mock(return_value=process)
-    monkeypatch.setattr(launch, 'patch_lock', guard)
+    monkeypatch.setattr(launch, '_launch_guard', guard)
     monkeypatch.setattr(launch.subprocess, 'Popen', popen)
     monkeypatch.setattr(launch, 'is_game_process_running', lambda **kw: False)
     try:
@@ -54,7 +54,7 @@ def test_guard_remains_held_after_injector_detaches_until_game_exits(monkeypatch
         game_running.set()
         return process
 
-    monkeypatch.setattr(launch, 'patch_lock', guard)
+    monkeypatch.setattr(launch, '_launch_guard', guard)
     monkeypatch.setattr(launch.subprocess, 'Popen', start_process)
     monkeypatch.setattr(launch, 'is_game_process_running',
                         lambda **kw: game_running.is_set())
@@ -79,7 +79,7 @@ def test_process_creation_error_releases_guard(monkeypatch, tmp_path):
             yield
         finally:
             released.append(True)
-    monkeypatch.setattr(launch, 'patch_lock', guard)
+    monkeypatch.setattr(launch, '_launch_guard', guard)
     monkeypatch.setattr(launch, 'is_game_process_running', lambda **kw: False)
     monkeypatch.setattr(launch.subprocess, 'Popen', Mock(side_effect=OSError('busy')))
     with pytest.raises(OSError):
@@ -104,7 +104,7 @@ def test_launch_forwards_explicit_capture_environment(monkeypatch,tmp_path):
     process=Mock(pid=77)
     process.wait.return_value=0
     popen=Mock(return_value=process)
-    monkeypatch.setattr(launch,'patch_lock',guard)
+    monkeypatch.setattr(launch,'_launch_guard',guard)
     monkeypatch.setattr(launch,'is_game_process_running',lambda **kw:False)
     monkeypatch.setattr(launch.subprocess,'Popen',popen)
     launch.launch_syringe(str(tmp_path),'command',env={'WAW_RE_GATE_TOKEN':'token'})
@@ -118,7 +118,7 @@ def test_capture_gate_setup_and_failed_cleanup_run_inside_launch_guard(monkeypat
         active.append('locked')
         try: yield
         finally: active.clear()
-    monkeypatch.setattr(launch,'patch_lock',guard)
+    monkeypatch.setattr(launch,'_launch_guard',guard)
     monkeypatch.setattr(launch,'is_game_process_running',lambda **kw:False)
     def fail(*args,**kwargs):
         assert active==['locked','prepared']
@@ -153,38 +153,12 @@ def test_reentrant_click_is_ignored_and_button_restored(monkeypatch, tmp_path):
     assert button.setEnabled.call_args.args == (True,)
 
 
-def test_deferred_start_keeps_button_reserved_until_background_completion(monkeypatch, tmp_path):
-    monkeypatch.setattr(launch, 'is_game_process_running', lambda **kw: False)
-    button = Mock()
-    button.isEnabled.return_value = True
-    button.text.return_value = 'Start'
-    owner = SimpleNamespace(
-        realpath=str(tmp_path),
-        _btn_start_game=button,
-        _update_start_button_state=Mock(),
-    )
-
-    @launch.protect_start('_btn_start_game')
-    def start(_owner):
-        return launch.DEFERRED_START
-
-    assert start(owner) is launch.DEFERRED_START
-    assert owner._start_request_busy
-    button.setEnabled.assert_called_once_with(False)
-    owner._update_start_button_state.assert_not_called()
-
-    launch.finish_deferred_start(owner, '_btn_start_game')
-
-    assert not owner._start_request_busy
-    owner._update_start_button_state.assert_called_once_with()
-
-
 @pytest.mark.parametrize('page', ['multiplayer_window.py', 'singleplayer_window.py'])
 def test_production_start_handler_accepts_clicked_boolean(page, monkeypatch, tmp_path):
     import ast
     import inspect
     from pathlib import Path
-    source = Path(__file__).resolve().parents[1] / 'launcher_lib/ui' / page
+    source = Path(__file__).resolve().parents[1] / 'ui' / page
     tree = ast.parse(source.read_text(encoding='utf-8-sig'))
     node = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == '_on_start_game')
     # Exercise the production signature through its real guard without starting a game.

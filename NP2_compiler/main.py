@@ -12,7 +12,7 @@ from PyQt5.QtWidgets import (
 )
 
 from NP2_compiler.compiler import PATCH_DETAILS, PATCH_ORDER, export_game, release_image
-from launcher_lib.core.patch.patch_exe import DEFAULT_PATCH_LIST, PATCHES
+from NP2_compiler.patch.patch_exe import DEFAULT_PATCH_LIST, PATCHES
 
 
 BUG_FIX_PATCHES = frozenset({

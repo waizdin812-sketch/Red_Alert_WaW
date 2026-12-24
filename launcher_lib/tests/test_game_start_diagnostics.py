@@ -13,7 +13,7 @@ def test_heartbeat_keeps_logging_while_launch_thread_is_blocked(tmp_path, caplog
     def blocked_click():
         trace = diagnostics.GameStartDiagnostics(tmp_path, interval=.02)
         traces.append(trace)
-        trace.set_stage('等待补丁锁')
+        trace.set_stage('等待进程检测')
         ready.set()
         release.wait(3)
 
@@ -29,7 +29,7 @@ def test_heartbeat_keeps_logging_while_launch_thread_is_blocked(tmp_path, caplog
                 break
             deadline.wait(.01)
         assert len(messages) >= 2
-        assert all('阶段=等待补丁锁' in msg for msg in messages)
+        assert all('阶段=等待进程检测' in msg for msg in messages)
         assert any('blocked_click' in msg for msg in messages)
         assert thread.is_alive()
     finally:
@@ -72,22 +72,6 @@ def test_probe_only_accepts_own_game_window_and_stops_on_display(monkeypatch, tm
         assert windows == [30]
         assert trace._stop.is_set()
         assert any('游戏窗口已显示' in r.message for r in caplog.records)
-    finally:
-        trace.finish('测试结束')
-
-
-def test_patch_wait_reports_worker_stack_and_callback_wait(tmp_path, caplog):
-    caplog.set_level(logging.INFO)
-    trace = diagnostics.GameStartDiagnostics(tmp_path)
-    prep = SimpleNamespace(worker=SimpleNamespace(diagnostic_thread_id=threading.get_ident()), result=None)
-    try:
-        trace.wait_for_patch(prep)
-        trace._heartbeat()
-        assert '补丁线程调用位置=' in caplog.records[-1].message
-        prep.worker = None
-        prep.result = (True, '')
-        trace._heartbeat()
-        assert '等待主线程处理回调' in caplog.records[-1].message
     finally:
         trace.finish('测试结束')
 
