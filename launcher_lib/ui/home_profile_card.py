@@ -16,8 +16,11 @@ class HomeProfileCard(QtWidgets.QFrame):
         self._layout_slot = None
         self._overhang = 0
         self.setMouseTracking(True)
-        self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
-        self.customContextMenuRequested.connect(self._profile_context_menu)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == QtCore.Qt.LeftButton:
+            self._profile_context_menu(event.pos())
+        super().mouseReleaseEvent(event)
 
     def mouseMoveEvent(self, event):
         portrait, _ = self.card_geometry()

@@ -10,11 +10,11 @@ from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import QApplication, QListWidget, QListWidgetItem
 
 
-SOURCE = Path(__file__).resolve().parents[1] / 'launcher_lib/ui/multiplayer_window.py'
+SOURCE = Path(__file__).resolve().parents[1] / 'ui/multiplayer_window.py'
 
 
 def _refresh_method():
-    tree = ast.parse(SOURCE.read_text(encoding='utf-8'))
+    tree = ast.parse(SOURCE.read_text(encoding='utf-8-sig'))
     cls = next(node for node in tree.body
                if isinstance(node, ast.ClassDef) and node.name == 'MultiPlayerWindow')
     method = next(node for node in cls.body
@@ -63,7 +63,7 @@ def test_unchanged_lobby_roster_preserves_items_but_changed_roster_rebuilds():
 
 
 def _rooms_updated_method():
-    tree = ast.parse(SOURCE.read_text(encoding='utf-8'))
+    tree = ast.parse(SOURCE.read_text(encoding='utf-8-sig'))
     cls = next(node for node in tree.body
                if isinstance(node, ast.ClassDef) and node.name == 'MultiPlayerWindow')
     method = next(node for node in cls.body

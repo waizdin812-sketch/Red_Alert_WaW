@@ -1619,8 +1619,8 @@ class GameUpdateMixin:
                 pass
 
             # ---- post-update 逻辑（原在 VersionMixin 中）----
-            self.ui.label_78.setText(_translate(
-                "MainWindow", f"<html><head/><body><p align=\"center\">{self.newest_version}</p></body></html>"))
+            from launcher_lib.core.version_mixin import game_version_label
+            self.ui.label_78.setText(game_version_label(self.newest_version))
             self.current_version = self.newest_version
             logging.info('更新成功')
             if '_test' in self.newest_version:

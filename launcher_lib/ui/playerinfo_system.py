@@ -3660,13 +3660,13 @@ class PlayinfoSystem(QWidget):
 
         layout.addWidget(QLabel('新昵称：'))
         nick_input = QLineEdit()
-        nick_input.setPlaceholderText('输入新昵称（英文+数字+下划线+中划线，1~16位）')
+        nick_input.setPlaceholderText('输入新昵称（中文按2字符计算，最多16字符）')
         nick_input.setText(current)
         nick_input.selectAll()
         nick_input.setMaxLength(16)
         layout.addWidget(nick_input)
 
-        hint = QLabel('⚠ 昵称只能包含英文字母、数字、下划线和中划线（1~16位），修改后即时生效')
+        hint = QLabel('⚠ 昵称仅限中英文、数字、下划线和中划线，修改后即时生效')
         hint.setObjectName('hint')
         hint.setWordWrap(True)
         layout.addWidget(hint)
@@ -3687,9 +3687,11 @@ class PlayinfoSystem(QWidget):
 
         def on_confirm():
             new_nick = nick_input.text().strip()
-            if not re.match(r'^[A-Za-z0-9_-]{1,16}$', new_nick):
+            from launcher_lib.core.moderation import nickname_error
+            error = nickname_error(new_nick)
+            if error:
                 result_label.setStyleSheet('color: #ff8888; font: 10pt "Microsoft YaHei";')
-                result_label.setText('❌ 昵称格式不正确，只能包含英文字母、数字、下划线和中划线（1~16位）')
+                result_label.setText('❌ ' + error)
                 return
             if new_nick == current:
                 result_label.setStyleSheet('color: #ffcc66; font: 10pt "Microsoft YaHei";')

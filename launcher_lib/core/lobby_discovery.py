@@ -16,6 +16,8 @@ import time
 import threading
 import logging
 
+from launcher_lib.core.moderation import blocked, visible_name
+
 from PyQt5.QtCore import QThread, pyqtSignal
 
 # ============================================================
@@ -205,7 +207,7 @@ class GameLobbyDiscovery(QThread):
         """
         super().__init__(parent)
         self.port = port
-        self.my_name = my_name
+        self.my_name = visible_name(my_name) or "玩家"
         # bind_addr 保留用于兼容旧调用；接收端必须使用通配地址。
         self.bind_addr = my_ip if my_ip else bind_addr
         self.my_ip = my_ip
@@ -355,6 +357,11 @@ class GameLobbyDiscovery(QThread):
         if self._is_duplicate_packet(src_ip, hdr, command):
             return
 
+        if command in _PLAYER_NAME_COMMANDS and command not in (CMD_SIGN_OFF, CMD_SIGN_OFF_EX):
+            if len(name) > 64 or (name and not visible_name(name)):
+                return
+            if command == CMD_CHAT and len(data) > MAX_PACKET_SIZE:
+                return
         if self.debug:
             cmd_name = CMD_NAMES.get(command, f"UNKNOWN({command})")
             self.debug_packet.emit(src_ip, cmd_name, name)
@@ -424,7 +431,8 @@ class GameLobbyDiscovery(QThread):
             name = data[offset:offset + name_len].decode('utf-8', errors='strict')
         except UnicodeDecodeError:
             return
-        self.lobby_avatar_received.emit(name, data[offset + name_len:])
+        if visible_name(name):
+            self.lobby_avatar_received.emit(name, data[offset + name_len:])
 
     def _is_duplicate_packet(self, src_ip, header, command):
         """仅过滤聊天经广播和定向通道重复到达的情况。"""
@@ -464,14 +472,14 @@ class GameLobbyDiscovery(QThread):
                 text = text_data[:text_null].decode('utf-8', errors='replace')
             else:
                 text = text_data.decode('utf-8', errors='replace')
-            if sender_name and text:
+            if visible_name(sender_name) and text and not blocked(text):
                 self.lobby_chat_received.emit(sender_name, text)
         except Exception as e:
             logging.debug(f'[GameLobbyDiscovery] 解析聊天包失败: {e}')
 
     def send_lobby_chat(self, text):
         """向大厅广播聊天消息"""
-        if not self._send_sock or not text:
+        if not self._send_sock or not text or not visible_name(self.my_name) or blocked(text):
             return
         try:
             name_bytes = self.my_name.encode('utf-8', errors='replace')
@@ -569,6 +577,8 @@ class GameLobbyDiscovery(QThread):
         self.update_profile(name, self.avatar_data)
 
     def update_profile(self, name, avatar_data):
+        if not visible_name(name):
+            return
         with self._lock:
             self.my_name = str(name)
             self.avatar_data = bytes(avatar_data or b'')[:MAX_LOBBY_AVATAR_BYTES]

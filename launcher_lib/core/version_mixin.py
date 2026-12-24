@@ -40,6 +40,21 @@ _VERSION_IO_EXECUTOR = ThreadPoolExecutor(
     max_workers=1, thread_name_prefix='WAWVersionIO')
 
 
+def game_version_label(version, exe='gamemd.exe'):
+    """Read the short NPSE version field written by NP2Compiler."""
+    from html import escape
+    label = escape(str(version))
+    try:
+        with open(exe, 'rb') as stream:
+            stream.seek(0x4A8231)
+            match = re.match(rb'NPSE 2\.0 #(\d{1,4})\0', stream.read(15))
+        if match:
+            label += ' · NP2 #' + match.group(1).decode('ascii')
+    except OSError:
+        pass
+    return f'<p align="center">{label}</p>'
+
+
 class _FutureNotifier(QObject):
     finished = pyqtSignal()
     progress = pyqtSignal(str, int, int)
@@ -133,8 +148,7 @@ class VersionMixin:
 
             if is_new:  # 如果本地是最新版，则不需要改变任何东西
                 log_info(f'[version_mixin.py] VersionMixin.control_version: 当前版本 {self.current_version} 已是最新')
-                self.ui.label_78.setText(_translate(
-                    "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
+                self.ui.label_78.setText(game_version_label(self.current_version))
                 self._cache_update_window_call('modify_update_game',
                     0, self.newest_version, self.current_version)  # 0表示不提示版本落后，没有更新按钮
             else:
@@ -145,8 +159,7 @@ class VersionMixin:
             if self.release_version_history is None:
                 logging.info('内测玩家尚未首次安装')
                 self.newest_version = self.release_version
-                self.ui.label_78.setText(_translate(
-                    "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
+                self.ui.label_78.setText(game_version_label(self.current_version))
                 self._cache_update_window_call('modify_update_game',
                     0, self.newest_version, self.current_version, self.test_version_history)  # 0表示不提示版本落后，没有更新按钮
             elif self.release_version_history == self.release_version: # 说明玩家正式版本最新，只需要检查测试版了
@@ -157,8 +170,7 @@ class VersionMixin:
                 else:
                     logging.info('内测玩家内测版本为最新版')
                     self.newest_version = self.test_version
-                    self.ui.label_78.setText(_translate(
-                        "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
+                    self.ui.label_78.setText(game_version_label(self.current_version))
                     self._cache_update_window_call('modify_update_game',
                         0, self.newest_version, self.current_version, self.test_version_history)  # 0表示不提示版本落后，没有更新按钮
             else: # 说明玩家的正式版也没更新好
@@ -617,8 +629,7 @@ class VersionMixin:
             mark_stage('更新版本状态')
             self.current_version = file_tobe_used
 
-            self.ui.label_78.setText(_translate(
-                "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
+            self.ui.label_78.setText(game_version_label(self.current_version))
 
             if label == 'test':
                 if hasattr(self, 'update_game_ui') and self.update_game_ui is not None:
@@ -748,8 +759,7 @@ class VersionMixin:
                 self.switch_version()
         is_update = update_window.update_games(self.newest_version, tv)
         if is_update:
-            self.ui.label_78.setText(_translate(
-                "MainWindow", f"<html><head/><body><p align=\"center\">{self.newest_version}</p></body></html>"))
+            self.ui.label_78.setText(game_version_label(self.newest_version))
             self.current_version = self.newest_version
             log_info('[version_mixin.py] VersionMixin.update_games: 游戏更新成功', force=True)
             logging.info('更新成功')
@@ -1067,8 +1077,7 @@ class VersionMixin:
                 stream.write('1')
             self.ui.pushButton_singleplayer.setText(_translate("MainWindow", "安装游戏"))
         log_info(f'[version_mixin.py] VersionMixin._init_version_and_resolution: 当前版本 = {self.current_version}')
-        self.ui.label_78.setText(_translate(
-            "MainWindow", f"<html><head/><body><p align=\"center\">{self.current_version}</p></body></html>"))
+        self.ui.label_78.setText(game_version_label(self.current_version))
 
         # 启动器版本由代码内置值表示；.temp 中只缓存云端最新版本文件。
         self.current_launcher_version = self.paths.launcher_version

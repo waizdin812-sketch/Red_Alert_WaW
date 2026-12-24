@@ -47,7 +47,7 @@ def test_background_preview_builds_isolated_mix_readers(monkeypatch, tmp_path):
 
 def test_preview_completion_updates_only_current_selection(monkeypatch):
     # Exercise the production method without constructing the full multiplayer UI.
-    source = Path(multiplayer_window.__file__).read_text(encoding='utf-8')
+    source = Path(multiplayer_window.__file__).read_text(encoding='utf-8-sig')
     tree = ast.parse(source)
     cls = next(node for node in tree.body
                if isinstance(node, ast.ClassDef) and node.name == 'MultiPlayerWindow')

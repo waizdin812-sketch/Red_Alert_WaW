@@ -37,6 +37,8 @@ import hashlib
 import os
 import tempfile
 import uuid
+
+from launcher_lib.core.moderation import nickname_error, visible_name
 from pathlib import Path
 
 from PyQt5.QtCore import QThread, pyqtSignal, QTimer
@@ -50,7 +52,7 @@ UDP_BROADCAST_PORT = 19850  # 房间发现广播端口
 TCP_ROOM_PORT = 19851       # 房间内 TCP 通信端口
 BROADCAST_INTERVAL = 1.0    # 广播间隔（秒）
 HEARTBEAT_INTERVAL = 3.0    # 心跳间隔（秒）
-HEARTBEAT_TIMEOUT = 10.0    # 心跳超时（秒）
+HEARTBEAT_TIMEOUT = 30.0    # 心跳超时（秒）
 # A custom YRM map is carried in the preparation message as base64.  Maps are
 # commonly larger than the old 64 KiB control-message limit.
 MAX_MSG_SIZE = 16 * 1024 * 1024
@@ -83,8 +85,7 @@ def decode_message(data):
 def recv_message(sock, timeout=10.0):
     """从 TCP socket 接收一条完整消息，返回字典或 None。
 
-    timeout 仅用于等待第一个字节（消息头），一旦开始读取消息体则不再超时，
-    避免频繁切换 socket 全局 timeout 导致并发读写时序混乱。
+    timeout 仅用于等待第一个字节，读取消息头和消息体时单次等待上限为 30 秒。
     返回 None 有两种情况：
       - timed_out=True：等待超时，连接本身正常（调用方可继续等待/发心跳）
       - timed_out=False（连接断开/解析失败）：调用方应断线处理
@@ -98,7 +99,8 @@ def recv_message(sock, timeout=10.0):
             # 超时，连接正常，只是没有新消息
             return None, True
         # 读取4字节长度前缀（socket 已有数据，设短超时防止卡死）
-        sock.settimeout(30.0)
+        if sock.gettimeout() != 30.0:
+            sock.settimeout(30.0)
         header = b''
         while len(header) < 4:
             chunk = sock.recv(4 - len(header))
@@ -117,18 +119,18 @@ def recv_message(sock, timeout=10.0):
             logging.warning(f'[recv_message] 丢弃超大消息: {msg_len} bytes')
             return None, True  # 视为超时（消息丢弃，连接正常）
         # 读取消息体
-        body = b''
+        body = bytearray()
         while len(body) < msg_len:
-            chunk = sock.recv(min(4096, msg_len - len(body)))
+            chunk = sock.recv(min(65536, msg_len - len(body)))
             if not chunk:
                 return None, False  # 连接断开
             body += chunk
         return decode_message(body), False
     except (ConnectionError, OSError) as e:
-        logging.debug(f'[recv_message] 连接错误: {e}')
+        logging.warning('[recv_message] 连接错误: %s', e)
         return None, False
     except Exception as e:
-        logging.debug(f'[recv_message] 解析错误: {e}')
+        logging.warning('[recv_message] 解析错误: %s', e)
         return None, False
 
 
@@ -232,6 +234,12 @@ class RoomBroadcaster(QThread):
 # UDP 房间发现监听器（客户端使用）
 # ============================================================
 
+def _lobby_name(name):
+    if isinstance(name, str) and len(name) <= 64 and visible_name(name):
+        return name
+    return '匿名玩家'
+
+
 class RoomDiscovery(QThread):
     """监听 UDP 广播，发现可用房间"""
 
@@ -271,6 +279,18 @@ class RoomDiscovery(QThread):
 
         if msg_type != 'room_info':
             return False
+        # Keep legacy rooms discoverable even when a nickname must be hidden.
+        room_data = room_data.copy()
+        if 'host_name' in room_data:
+            room_data['host_name'] = _lobby_name(room_data['host_name'])
+        if 'players' in room_data:
+            players = room_data['players'] or []
+            if not isinstance(players, list):
+                return False
+            room_data['players'] = [
+                dict(p, name=_lobby_name(p.get('name'))) if isinstance(p, dict)
+                else _lobby_name(p) for p in players
+            ]
         try:
             host_port = int(room_data.get('host_port', TCP_ROOM_PORT))
             if not 1 <= host_port <= 65535:
@@ -378,7 +398,7 @@ class RoomServer(QThread):
         self._re_evidence_metadata = {}
         self._re_evidence_requests = {}
         self._re_evidence_uploads = {}
-        self._ai_count_callback = None  # 可设置为一个返回当前AI占位数的回调函数
+        self._ai_count = 0
         self._game_status = 'waiting'
 
     def set_game_status(self, status):
@@ -405,16 +425,15 @@ class RoomServer(QThread):
             for info in self._clients.values():
                 info['ready'] = False
 
+    def set_ai_count(self, count):
+        # The networking thread must never query Qt widgets while holding this lock.
+        with self._lock:
+            self._ai_count = int(count)
+
     def _join_rejection_reason_locked(self, player_id):
         if self._game_status == 'gaming':
             return '房间正在进行中'
-        ai_count = 0
-        if self._ai_count_callback:
-            try:
-                ai_count = self._ai_count_callback()
-            except Exception:
-                pass
-        occupied = len(self._clients) + ai_count + 1  # 客户端 + AI + 房主
+        occupied = len(self._clients) + self._ai_count + 1  # 客户端 + AI + 房主
         if occupied >= self.max_players:
             return '房间已满'
         if player_id in self._clients:
@@ -445,6 +464,7 @@ class RoomServer(QThread):
         while self._running:
             try:
                 client_sock, addr = self._server_sock.accept()
+                client_sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
                 # 为每个客户端启动一个处理线程
                 t = threading.Thread(target=self._handle_client, args=(client_sock, addr), daemon=True)
                 t.start()
@@ -580,10 +600,8 @@ class RoomServer(QThread):
                         continue
                     self.chat_received.emit(player_name, text)
                 elif msg_type == 'profile_update':
-                    name = str(msg.get('name', '')).strip()
-                    import re
-                    if (re.fullmatch(r'[\u4e00-\u9fffA-Za-z0-9_-]+', name)
-                            and sum(2 if '\u4e00' <= ch <= '\u9fff' else 1 for ch in name) <= 16):
+                    name = msg.get('name', '')
+                    if isinstance(name, str) and not nickname_error(name):
                         player_name = name
                         with self._lock:
                             if player_id in self._clients:
@@ -888,12 +906,9 @@ class RoomServer(QThread):
         if not isinstance(player_id, str) or not re.fullmatch(r'client_[0-9a-f]{32}', player_id):
             return '玩家身份无效'
         name = message.get('player_name', '')
-        if (not isinstance(name, str)
-                or not re.fullmatch(r'[\u4e00-\u9fffA-Za-z0-9_-]+', name)
-                or sum(2 if '\u4e00' <= char <= '\u9fff' else 1
-                       for char in name) > 16):
+        if not isinstance(name, str):
             return '玩家昵称无效，请先设置有效昵称'
-        return None
+        return nickname_error(name) or None
 
     def _send(self, player_id, sock, msg_dict):
         with self._lock:
@@ -982,6 +997,7 @@ class RoomClient(QThread):
         self._running = True
         try:
             self._sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            self._sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
             self._sock.settimeout(5.0)
             self._sock.connect((self.host_ip, self.host_port))
 
@@ -1011,9 +1027,7 @@ class RoomClient(QThread):
             self._connected_ok = True
 
             # 持续接收消息
-            # 不再设置 socket 全局 timeout，由 recv_message 内部用 select 控制等待
-            self._sock.settimeout(None)  # 阻塞模式，由 select 控制
-            last_heartbeat = time.time()
+            last_heartbeat = time.monotonic()
 
             while self._running:
                 msg, timed_out = recv_message(self._sock, timeout=HEARTBEAT_INTERVAL)
@@ -1022,14 +1036,14 @@ class RoomClient(QThread):
                         # 连接真正断开（recv 返回空/OSError）
                         break
                     # 超时：连接正常，只是没有新消息，发送心跳保活
-                    if time.time() - last_heartbeat > HEARTBEAT_TIMEOUT:
+                    if time.monotonic() - last_heartbeat > HEARTBEAT_TIMEOUT:
                         logging.warning('[RoomClient] 心跳超时，断开连接')
                         break
                     if not self._send({'type': 'heartbeat'}):
                         break
                     continue
 
-                last_heartbeat = time.time()
+                last_heartbeat = time.monotonic()
                 msg_type = msg.get('type')
 
                 if msg_type == 'settings_sync':
@@ -1075,20 +1089,25 @@ class RoomClient(QThread):
                 elif msg_type == 'heartbeat_ack':
                     pass
 
-        except socket.timeout:
-            self.connection_failed.emit('连接超时')
-        except ConnectionRefusedError:
-            self.connection_failed.emit('连接被拒绝（房间可能已关闭）')
         except Exception as e:
-            self.connection_failed.emit(f'连接错误: {e}')
+            if self._connected_ok:
+                logging.warning('[RoomClient] 房间连接异常: %s', e, exc_info=True)
+            elif self._running:
+                if isinstance(e, socket.timeout):
+                    self.connection_failed.emit('连接超时')
+                elif isinstance(e, ConnectionRefusedError):
+                    self.connection_failed.emit('连接被拒绝（房间可能已关闭）')
+                else:
+                    self.connection_failed.emit(f'连接错误: {e}')
         finally:
+            notify_disconnect = self._running and self._connected_ok
             self._running = False
             if self._sock:
                 try:
                     self._sock.close()
                 except Exception:
                     pass
-            if self._connected_ok:
+            if notify_disconnect:
                 self.disconnected.emit()
 
     def _dispatch_message(self, msg):
@@ -1128,9 +1147,11 @@ class RoomClient(QThread):
             sent = self._send({'type': 'ready_state', 'ready': ready})
             logging.info('[MP][READY][CLIENT_RESULT] player_id=%s ready=%s sent=%s',
                          self.player_id, ready, sent)
+            return sent
         else:
             logging.warning('[MP][READY][CLIENT_DROP] player_id=%s reason=no_socket ready=%s',
                             self.player_id, ready)
+            return False
 
     def send_chat(self, text):
         """发送聊天消息"""
@@ -1215,6 +1236,7 @@ class RoomClient(QThread):
         self._running = False
         if self._sock:
             try:
-                self._sock.close()
-            except Exception:
+                self._sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
                 pass
+            # The receiving thread owns close() in its finally block.

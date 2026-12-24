@@ -5,12 +5,15 @@ import os
 from pathlib import Path
 import re
 import threading
+import time
 import urllib.request
 
 DEFAULT_SELECTION = ['heros', 'idle_breath', 'tany']
 CHARACTERS = {'tany': '谭雅', 'ldml': '柳德米拉', 'yuripr': '尤里'}
 UNAVAILABLE_PACKAGES = frozenset({'yuripr'})
 _download_lock = threading.Lock()
+_clip_locks = {}
+_failed_downloads = {}
 
 
 def validate_catalog(data):
@@ -50,15 +53,21 @@ def file_valid(path, digest):
 
 
 def ensure_clip(root, hero, animation, info):
-    """Download missing/corrupt files atomically, serialized across workers."""
+    """Download missing/corrupt files atomically, serialized per clip."""
     base = clip_base(root, hero, animation)
     with _download_lock:
+        lock = _clip_locks.setdefault(base, threading.Lock())
+    with lock:
         base.parent.mkdir(parents=True, exist_ok=True)
         for kind in ('rgb', 'mask'):
             path = Path(str(base) + f'_{kind}.mp4')
             digest = info[f'{kind}_sha256']
             if file_valid(path, digest):
+                _failed_downloads.pop(path, None)
                 continue
+            failed_digest, retry_at = _failed_downloads.get(path, (None, 0))
+            if digest == failed_digest and time.monotonic() < retry_at:
+                raise ValueError(f'动画下载失败，稍后重试: {path.name}')
             part = Path(str(path) + '.part')
             try:
                 request = urllib.request.Request(info[f'{kind}_url'],
@@ -72,6 +81,10 @@ def ensure_clip(root, hero, animation, info):
                 if not file_valid(part, digest):
                     raise ValueError(f'动画 SHA256 校验失败: {path.name}')
                 os.replace(part, path)
+                _failed_downloads.pop(path, None)
+            except (OSError, ValueError):
+                _failed_downloads[path] = (digest, time.monotonic() + 120)
+                raise
             finally:
                 part.unlink(missing_ok=True)
     return str(base)

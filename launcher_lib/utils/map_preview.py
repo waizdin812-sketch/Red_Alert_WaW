@@ -534,11 +534,26 @@ class MapPreviewWidget(QtWidgets.QLabel):
         self._animation_clock.start()
         self._timer = QtCore.QTimer(self)
         self._timer.timeout.connect(self._animate)
-        self._timer.start(50)
+        self._scaled_key = None
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._sync_animation()
+
+    def hideEvent(self, event):
+        self._timer.stop()
+        super().hideEvent(event)
+
+    def _sync_animation(self):
+        if self.isVisible() and not self._source.isNull() and self._info and _waypoint_positions(self._info):
+            self._timer.start(50)
+        else:
+            self._timer.stop()
 
     def set_preview(self, pixmap, info=None):
         self._source = pixmap or QPixmap()
         self._info = info
+        self._sync_animation()
         self.update()
 
     def _animate(self):
@@ -556,8 +571,13 @@ class MapPreviewWidget(QtWidgets.QLabel):
             painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
             painter.setRenderHint(QPainter.Antialiasing, True)
             painter.fillRect(self.rect(), QColor(26, 26, 46, 0))
-            target = self._source.scaled(self.contentsRect().size(), Qt.KeepAspectRatio,
-                                         Qt.SmoothTransformation)
+            size = self.contentsRect().size()
+            key = (self._source.cacheKey(), size.width(), size.height())
+            if key != self._scaled_key:
+                self._scaled_target = self._source.scaled(size, Qt.KeepAspectRatio,
+                                                         Qt.SmoothTransformation)
+                self._scaled_key = key
+            target = self._scaled_target
             x = (self.width() - target.width()) // 2
             y = (self.height() - target.height()) // 2
             painter.drawPixmap(x, y, target)

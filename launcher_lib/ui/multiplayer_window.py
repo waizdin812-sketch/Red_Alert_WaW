@@ -553,6 +553,16 @@ class SoundComboBox(QComboBox):
         self._room_avatar_mode = False
         self._room_avatar_pixmap = QPixmap()
 
+    def setStyleSheet(self, style):
+        # Switching a row between player, AI and empty must retain its scaled font.
+        marker = '/* multiplayer-combo-metrics */'
+        current = self.styleSheet()
+        if marker in current and marker not in style:
+            self.setProperty('visualMetricsBaseStyle_multiplayer_combo_metrics', style)
+            style += '\n' + marker + current.split(marker, 1)[1]
+        if style != current:
+            super().setStyleSheet(style)
+
     def set_room_avatar_display(self, pixmap):
         self._room_avatar_mode = True
         self._room_avatar_pixmap = pixmap
@@ -1273,7 +1283,8 @@ class MultiPlayerWindow(QWidget):
             for key in ('slot_combo', 'country_combo', 'color_combo', 'team', 'position'):
                 widget = row.get(key)
                 if widget is not None:
-                    font = widget.font()
+                    font = (QFont(LAUNCHER_LABEL_FONT) if key == 'country_combo'
+                            else widget.font())
                     font.setPixelSize(max(1, round(
                         row_height * launcher_config.MULTIPLAYER_ROOM_COMBO_FONT_ROW_FACTOR)))
                     widget.setFont(font)
@@ -2768,7 +2779,10 @@ class MultiPlayerWindow(QWidget):
         self._btn_speaker = QPushButton()
         self._btn_speaker.setFixedSize(launcher_config.MULTIPLAYER_ROOM_MIC_BUTTON_SIZE,
                                        launcher_config.MULTIPLAYER_ROOM_MIC_BUTTON_SIZE)
-        self._btn_speaker.setToolTip("点击开启 / 关闭听筒")
+        self._btn_speaker.setToolTip("左键开关听筒，右键调整各玩家音量")
+        self._btn_speaker.setContextMenuPolicy(Qt.CustomContextMenu)
+        self._btn_speaker.customContextMenuRequested.connect(self._show_voice_volumes)
+        self._voice_volumes = {}
         self._btn_speaker.clicked.connect(self._on_toggle_speaker)
         self._update_speaker_button_icon(muted=self._voice_speaker_muted)
         if not self._audio_allow:
@@ -2866,6 +2880,8 @@ class MultiPlayerWindow(QWidget):
             return
         image = QImage.fromData(image_data)
         if image_data and (image.isNull() or image.width() > 512 or image.height() > 512):
+            return
+        if self._lobby_remote_avatars.get(str(player_name), b'') == image_data:
             return
         if image_data:
             self._lobby_remote_avatars[str(player_name)] = bytes(image_data)
@@ -3197,8 +3213,6 @@ class MultiPlayerWindow(QWidget):
             parent=self,
             evidence_root=os.path.join(self.realpath, 'doc', 're-captures', 'received'),
         )
-        # 设置AI占位数回调，让 RoomServer 实时获取当前AI数量
-        self._room_server._ai_count_callback = self._count_active_ai_slots
         self._room_server.player_joined.connect(self._on_player_joined)
         self._room_server.player_left.connect(self._on_player_left)
         self._room_server.player_config_updated.connect(self._on_player_config_updated)
@@ -3397,6 +3411,7 @@ class MultiPlayerWindow(QWidget):
         # 切换到房间页面
         room_name = room_info.get('room_name', '未知房间')
         self._room_title_label.setText(f"房间: {room_name}")
+        self._btn_ready.setEnabled(False)  # Wait for the server to register our player.
         self._btn_ready.setVisible(True)
         self._btn_load_game.setVisible(False)
         self._btn_start_game.setVisible(False)  # 客户端没有开始按钮
@@ -3405,7 +3420,10 @@ class MultiPlayerWindow(QWidget):
         # 客户端的地图/选项区域设为只读
         self._set_room_controls_readonly(True)
 
-        self._populate_room_map_list()
+        self._room_settings = {}
+        self._room_map_sync_retries = 0
+        self._room_map_sync_warning_shown = False
+        self._update_room_map_preview(-1)
         self._show_room_page()
         self._add_chat_system_msg("正在连接到房间...")
 
@@ -3502,7 +3520,7 @@ class MultiPlayerWindow(QWidget):
                     self._room_players[player_id]['cpu_score'] = max(0, int(config['cpu_score']))
                 except (TypeError, ValueError):
                     return
-                self._refresh_player_grid()
+                self._refresh_cpu_labels()
                 self._broadcast_player_list()
                 return
             config = self._sanitize_player_config(config)
@@ -3512,6 +3530,8 @@ class MultiPlayerWindow(QWidget):
             name = self._room_players[player_id]['name']
             logging.info(f'[MultiPlayerWindow] 玩家配置更新: {name} (id={player_id}) '
                          f'config={config}')
+            if self._room_players[player_id].get('config') == config:
+                return
             self._room_players[player_id]['config'] = config
             self._update_observer_slot_assignment(
                 player_id, config.get('is_spectator', False))
@@ -3545,7 +3565,7 @@ class MultiPlayerWindow(QWidget):
             logging.info(f'[MultiPlayerWindow] 玩家准备状态变更: {name} '
                          f'(id={player_id}) ready={ready}')
             self._room_players[player_id]['ready'] = ready
-            self._refresh_player_grid()
+            self._refresh_ready_status(player_id)
             self._update_start_button_state()
             logging.info('[MP][READY][HOST_UI] player_id=%s ready=%s all_ready=%s start_enabled=%s',
                          player_id, ready,
@@ -3754,6 +3774,8 @@ class MultiPlayerWindow(QWidget):
         maxplayers = getattr(self, '_current_room_maxplayers', 8)
         # 统计AI占位数（非'无'的AI槽位）
         ai_count = self._count_active_ai_slots()
+        if self._room_server:
+            self._room_server.set_ai_count(ai_count)
         # 保留当前游戏状态（不因地图/人数变更而重置）
         _cur_status = getattr(self, '_room_game_status', 'waiting')
         self._room_broadcaster.update_room_info({
@@ -3783,6 +3805,8 @@ class MultiPlayerWindow(QWidget):
 
     def _on_client_connected(self, player_id):
         """连接成功"""
+        if self.sender() is not self._room_client:
+            return
         self._my_player_id = player_id
         logging.info(f'[MultiPlayerWindow] 客户端连接成功: player_id={player_id}')
         self._add_chat_system_msg("已成功加入房间！")
@@ -3879,6 +3903,8 @@ class MultiPlayerWindow(QWidget):
 
     def _on_client_connection_failed(self, reason):
         """连接失败"""
+        if self.sender() is not self._room_client:
+            return
         logging.error(f'[MultiPlayerWindow] 客户端连接失败: {reason}')
         _msg_warning(self, "连接失败", f"无法加入房间: {reason}")
         self._cleanup_room()
@@ -3886,11 +3912,16 @@ class MultiPlayerWindow(QWidget):
 
     def _on_client_disconnected(self):
         """断开连接"""
+        if self.sender() is not self._room_client or self._room_client is None:
+            return
         if self._is_in_room:
-            logging.warning('[MultiPlayerWindow] 客户端与房主断开连接')
+            logging.warning('[MultiPlayerWindow] 房间 TCP 连接已断开')
+            if getattr(self, '_game_proc_timer', None) is not None:
+                self._room_transport_lost = True
+                return
             self._cleanup_room()
             self._return_to_lobby()
-            _msg_warning(self, "房间已关闭", "房主已退出，房间已关闭，已返回大厅。")
+            _msg_warning(self, "房间连接中断", "与房主的连接已断开，请检查网络后重新加入。")
 
     def _on_settings_received(self, settings):
         """收到房主的设置同步"""
@@ -3898,6 +3929,11 @@ class MultiPlayerWindow(QWidget):
         if settings_signature != getattr(self, '_logged_room_settings', None):
             logging.info(f'[MultiPlayerWindow] 收到房间设置同步: mode_id={settings.get("mode_id")}')
             self._logged_room_settings = settings_signature
+        if isinstance(self.sender(), RoomClient) and self.sender() is not self._room_client:
+            return
+        if self._room_settings == settings and settings:
+            return
+        self._room_map_sync_retries = 0
         self._room_settings = settings
         self._room_map_random_cb.blockSignals(True)
         self._room_map_random_cb.setChecked(bool(settings.get('random_map_enabled', False)))
@@ -3907,6 +3943,8 @@ class MultiPlayerWindow(QWidget):
 
     def _on_player_list_received(self, players):
         """收到玩家列表更新"""
+        if isinstance(self.sender(), RoomClient) and self.sender() is not self._room_client:
+            return
         snapshot = players if isinstance(players, dict) else {}
         if snapshot:
             players = snapshot.get('players', [])
@@ -3919,6 +3957,16 @@ class MultiPlayerWindow(QWidget):
             {key: value for key, value in player.items() if key != 'cpu_score'}
             for player in players
         ], sort_keys=True, ensure_ascii=False)
+        signature = (player_signature, self._current_room_maxplayers,
+                     json.dumps(self._ai_slot_configs, sort_keys=True))
+        if signature == getattr(self, '_room_roster_signature', None) and all(
+                p['player_id'] in self._room_players and
+                self._room_players[p['player_id']]['ready'] == p['ready'] for p in players):
+            for p in players:
+                self._room_players[p['player_id']]['cpu_score'] = int(p.get('cpu_score', 0) or 0)
+            self._refresh_cpu_labels()
+            return
+        self._room_roster_signature = signature
         if player_signature != getattr(self, '_logged_room_players', None):
             logging.info(f'[MultiPlayerWindow] 收到玩家列表: {len(players)} 人（玩家或准备/配置状态变化）')
             self._logged_room_players = player_signature
@@ -3932,6 +3980,7 @@ class MultiPlayerWindow(QWidget):
                 'cpu_score': int(p.get('cpu_score', 0) or 0),
             }
         if self._my_player_id in self._room_players:
+            self._btn_ready.setEnabled(self._room_game_status == 'waiting')
             self._my_ready = bool(self._room_players[self._my_player_id].get('ready', False))
             observer_box = self._option_checks.get('观察者')
             if observer_box is not None:
@@ -4012,8 +4061,15 @@ class MultiPlayerWindow(QWidget):
                     expected = map_directives.get('local_map_sha256', '')
                     if expected and hashlib.sha256(raw).hexdigest() != expected:
                         raise ValueError('自制地图传输校验失败')
+                    mode_bytes = None
+                    mode_file = map_directives.get('mode_ini_file')
+                    if mode_file and self.mix99:
+                        try:
+                            mode_bytes = self.mix99.extract_raw(mode_file)
+                        except (KeyError, AttributeError):
+                            logging.warning('本地缺少联机模式配置 %s', mode_file)
                     output = apply_map_directives(
-                        raw, bool(map_directives.get('auto_repair', False)), mode_ini_bytes=None)
+                        raw, bool(map_directives.get('auto_repair', False)), mode_ini_bytes=mode_bytes)
                     map_path = os.path.join(self.realpath, 'spawnmap.ini')
                     with open(map_path, 'wb') as stream:
                         stream.write(output)
@@ -4052,8 +4108,10 @@ class MultiPlayerWindow(QWidget):
         if game_id != getattr(self, '_prepared_client_game_id', None):
             logging.warning('[MultiPlayerWindow] 忽略未准备的启动指令: %s', game_id)
             return
-        # Backward compatibility with a host running an older launcher.
-        self._on_game_countdown(game_id, time.time() + 0.1)
+        # Do not restart an active local countdown when the host sends game_launch.
+        if game_id == getattr(self, '_launch_countdown_game_id', None):
+            return
+        self._begin_launch_countdown(game_id, 0.1, host=False)
 
     def _on_game_cancelled(self, game_id, reason):
         if game_id == getattr(self, '_launch_countdown_game_id', None):
@@ -4071,6 +4129,11 @@ class MultiPlayerWindow(QWidget):
         """房主确认本局已结束，恢复客户端房间操作。"""
         if not self._is_in_room or self._is_host:
             return
+        if getattr(self, '_game_proc_timer', None) is not None:
+            return
+        self._cancel_launch_countdown()
+        self._prepared_client_game_id = None
+        self._set_game_ui_locked(False)
         self._announce_completed_re_evidence()
         self._room_game_status = 'waiting'
         self._my_ready = False
@@ -4086,6 +4149,23 @@ class MultiPlayerWindow(QWidget):
         self._cleanup_room()
         self._return_to_lobby()
 
+    def _refresh_ready_status(self, player_id):
+        if player_id not in self._slot_assignments:
+            self._refresh_observer_statuses()
+            return
+        row = self._slot_rows[self._slot_assignments.index(player_id)]
+        ready = self._room_players[player_id]['ready']
+        self._set_status_icon(row['status'], 'ok' if ready else 'in_progress')
+        if player_id != self._my_player_id or self._is_host:
+            return
+        for key in ('country_combo', 'color_combo'):
+            combo = row[key]
+            _set_combo_readonly(combo, ready)
+            base = self._room_country_combo_style if key == 'country_combo' else self._room_combo_style
+            combo.setStyleSheet(base + (' QComboBox { color: #808080; }' if ready else ''))
+        for key in ('team', 'position'):
+            row[key].setEnabled(not ready)
+
     def _on_remote_ready_changed(self, player_id, ready):
         """其他玩家准备状态变更（客户端收到）"""
         if player_id in self._room_players:
@@ -4094,8 +4174,10 @@ class MultiPlayerWindow(QWidget):
             self._room_players[player_id]['ready'] = ready
             if player_id == self._my_player_id:
                 self._my_ready = bool(ready)
-                self._set_room_controls_readonly(not self._is_host)
-            self._refresh_player_grid()
+                self._btn_ready.setText("取消准备" if ready else "准备")
+                self._set_ready_button_style(ready)
+                self._option_checks['观察者'].setEnabled(not ready)
+            self._refresh_ready_status(player_id)
 
     def _on_ready_prompt_received(self, message):
         """房主尝试开始但仍有人未准备时，提醒当前客户端。"""
@@ -4181,7 +4263,7 @@ class MultiPlayerWindow(QWidget):
             self._room_map_list.addItem(item)
         self._room_map_list.blockSignals(False)
 
-        if self._room_map_list.count() > 0:
+        if self._is_host and self._room_map_list.count() > 0:
             # 重置 _current_room_maxplayers 为 -1，确保首次选中时必然触发刷新
             self._current_room_maxplayers = -1
             # blockSignals 避免 setCurrentRow 触发 currentRowChanged → 意外音效2
@@ -4262,6 +4344,7 @@ class MultiPlayerWindow(QWidget):
     def _update_room_map_preview(self, row):
         """更新房间内的地图预览图"""
         if row < 0 or not hasattr(self, '_filtered_room_maps') or row >= len(self._filtered_room_maps):
+            self._room_preview_source_pixmap = None
             self._room_map_preview_label.set_preview(QPixmap())
             self._room_map_preview_label.setPixmap(QPixmap())
             self._room_map_preview_label.setText("选择地图后显示预览")
@@ -4281,9 +4364,11 @@ class MultiPlayerWindow(QWidget):
             # 延迟一帧执行，确保布局已完成渲染，size() 返回真实尺寸
             QTimer.singleShot(0, self._rescale_room_preview)
         else:
-            if section_name in getattr(self, '_pending_preview_sections', set()):
-                return
             self._room_preview_source_pixmap = None
+            self._room_map_preview_label.set_preview(QPixmap())
+            if section_name in getattr(self, '_pending_preview_sections', set()):
+                self._room_map_preview_label.setText(f"正在加载预览…\n{map_name}")
+                return
             self._room_map_preview_label.setPixmap(QPixmap())
             self._room_map_preview_label.setText(f"暂无预览\n{map_name}")
             self._room_map_preview_label.setStyleSheet(ROOM_MAP_PREVIEW_STYLE)
@@ -4351,7 +4436,11 @@ class MultiPlayerWindow(QWidget):
         if 0 <= row < len(getattr(self, '_filtered_room_maps', [])):
             selected = self._filtered_room_maps[row].get('section', '')
             if selected == section_name:
-                self._update_room_map_preview(row)
+                if image is None or image.isNull():
+                    self._room_map_preview_label.set_preview(QPixmap())
+                    self._room_map_preview_label.setText(f"暂无预览\n{section_name}")
+                else:
+                    self._update_room_map_preview(row)
 
     def _get_mix_maps(self):
         if self._mix_maps is not None:
@@ -4695,6 +4784,8 @@ class MultiPlayerWindow(QWidget):
                 info['ready'] = False
                 changed = True
         if changed:
+            if self._room_server:
+                self._room_server.reset_ready_states()
             # 普通玩家和观察者共用同一份 ready 状态，统一刷新以避免
             # 错误清除房主图标或遗漏观察者的状态图标。
             self._refresh_player_grid()
@@ -4717,7 +4808,7 @@ class MultiPlayerWindow(QWidget):
     def _run_cpu_benchmark(self):
         """Schedule periodic CPU work outside the GUI thread."""
         if (not self._is_in_room or self._room_game_status != 'waiting'
-                or self._cpu_test_started):
+                or self._cpu_test_started or self._cpu_score > 0):
             return
         self._cpu_test_started = True
         session_id = self._cpu_session_id
@@ -4751,9 +4842,14 @@ class MultiPlayerWindow(QWidget):
         if self._room_client:
             self._room_client.cpu_score = self._cpu_score
             self._room_client.send_cpu_score(self._cpu_score)
-        self._refresh_player_grid()
+        self._refresh_cpu_labels()
         if self._is_host:
             self._broadcast_player_list()
+
+    def _refresh_cpu_labels(self):
+        for row, pid in zip(self._slot_rows, self._slot_assignments):
+            if pid in self._room_players:
+                row['cpu'].setText(str(self._room_players[pid].get('cpu_score', 0)))
 
     def _retry_cpu_benchmark(self, session_id):
         if self._is_in_room and session_id == self._cpu_session_id:
@@ -5873,15 +5969,20 @@ class MultiPlayerWindow(QWidget):
             self._room_players[self._my_player_id]['ready'] = self._my_ready
         if self._my_ready and not self._is_host and self._room_client:
             self._room_client.send_config_update(self._get_my_config())
-        self._set_room_controls_readonly(not self._is_host)
-        self._refresh_player_grid()
+        self._option_checks['观察者'].setEnabled(not self._my_ready)
+        if self._my_player_id in self._room_players:
+            self._refresh_ready_status(self._my_player_id)
 
         # 发送给房主
         if self._room_client:
             logging.info('[MP][READY][CLIENT_SEND] player_id=%s ready=%s connected=%s',
                          self._my_player_id, self._my_ready,
                          self._room_client.isRunning())
-            self._room_client.send_ready_state(self._my_ready)
+            if not self._room_client.send_ready_state(self._my_ready):
+                self._my_ready = not self._my_ready
+                if self._my_player_id in self._room_players:
+                    self._on_remote_ready_changed(self._my_player_id, self._my_ready)
+                self._add_chat_system_msg('准备状态发送失败，请检查房间连接。')
 
     def _open_room_random_settings(self):
         """打开房间随机设置，保留当前网络连接。"""
@@ -6230,6 +6331,7 @@ class MultiPlayerWindow(QWidget):
         self._pending_game_id = None
         self._pending_game_players = set()
         self._cancel_launch_countdown()
+        self._set_game_ui_locked(False)
         self._room_game_status = 'waiting'
         if self._room_server:
             self._room_server.set_game_status('waiting')
@@ -6251,23 +6353,23 @@ class MultiPlayerWindow(QWidget):
         if game_id != getattr(self, '_pending_game_id', None):
             return
         # Give every prepared player the same visible three-second warning.
-        # The absolute deadline compensates for small network delivery delays.
+        # Keep start_at only for older clients. Each new client uses a local clock.
         start_at = time.time() + 3.0
         if self._room_server:
             self._room_server.broadcast_to_all({
                 'type': 'game_countdown', 'game_id': game_id, 'start_at': start_at,
             })
-        self._begin_launch_countdown(game_id, start_at, host=True)
+        self._begin_launch_countdown(game_id, 3.0, host=True)
 
     def _on_game_countdown(self, game_id, start_at):
         if game_id != getattr(self, '_prepared_client_game_id', None):
             return
-        self._begin_launch_countdown(game_id, start_at, host=False)
+        self._begin_launch_countdown(game_id, 3.0, host=False)
 
-    def _begin_launch_countdown(self, game_id, start_at, host):
+    def _begin_launch_countdown(self, game_id, seconds, host):
         self._cancel_launch_countdown()
         self._launch_countdown_game_id = game_id
-        self._launch_countdown_end = float(start_at)
+        self._launch_countdown_end = time.monotonic() + seconds
         overlay = QLabel(self.window())
         overlay.setAttribute(Qt.WA_TransparentForMouseEvents)
         overlay.setAlignment(Qt.AlignCenter)
@@ -6300,7 +6402,7 @@ class MultiPlayerWindow(QWidget):
     def _tick_launch_countdown(self, game_id, host):
         if game_id != self._launch_countdown_game_id:
             return
-        remaining = self._launch_countdown_end - time.time()
+        remaining = self._launch_countdown_end - time.monotonic()
         if remaining <= 0:
             self._cancel_launch_countdown()
             if host:
@@ -6381,7 +6483,7 @@ class MultiPlayerWindow(QWidget):
                 'game_id': game_id,
             })
         self._pending_game_id = None
-        QTimer.singleShot(2000, self._start_game_process_monitor)
+        self._start_game_process_monitor()
 
     def _perform_client_game_launch(self, game_id):
         if game_id != getattr(self, '_prepared_client_game_id', None):
@@ -6393,8 +6495,9 @@ class MultiPlayerWindow(QWidget):
             self.game_start_requested.emit(config)
             self._log_multiplayer_key_report(game_id)
             self._launch_syringe_with_diagnostics(game_id)
-            QTimer.singleShot(2000, self._start_game_process_monitor)
+            self._start_game_process_monitor()
         except Exception as exc:
+            self._on_room_waiting()
             _msg_critical(self, '错误', f'启动游戏失败: {exc}')
 
     def _log_multiplayer_key_report(self, game_id):
@@ -6946,7 +7049,12 @@ class MultiPlayerWindow(QWidget):
         text = self._lobby_chat_input.text().strip()
         if not text:
             return
+        from launcher_lib.core.moderation import moderation_error
         text = text[:1000]
+        error = moderation_error(self.player_name, nickname=True) or moderation_error(text)
+        if error:
+            self._add_lobby_chat_system_msg(error)
+            return
         self._lobby_chat_input.clear()
         # 本地回显
         self._add_lobby_chat_msg(self.player_name, text)
@@ -7072,6 +7180,7 @@ class MultiPlayerWindow(QWidget):
         self._game_proc_timer.setInterval(2000)
         self._game_proc_timer.timeout.connect(self._check_game_process)
         self._game_process_seen = False
+        self._next_snapshot_at = 0
         self._game_monitor_started_at = time.monotonic()
         self._game_proc_timer.start()
         logging.info('[MultiPlayerWindow] 游戏进程监控已启动')
@@ -7095,7 +7204,9 @@ class MultiPlayerWindow(QWidget):
         from launcher_lib.utils.game_process import iter_game_processes
         alive = is_game_process_running(game_root=self.realpath)
         runtime_log = getattr(self, '_mp_runtime_log', None)
-        if runtime_log:
+        if alive and runtime_log and time.monotonic() >= getattr(self, '_next_snapshot_at', 0):
+            # Keep frequent process-exit checks cheap. Full diagnostics hash several large files.
+            self._next_snapshot_at = time.monotonic() + (10 if self._room_record_re_for_game else 60)
             try:
                 import psutil
                 root = os.path.normcase(os.path.abspath(self.realpath))
@@ -7160,6 +7271,7 @@ class MultiPlayerWindow(QWidget):
             # 进程消失，游戏结束
             if hasattr(self, '_game_proc_timer') and self._game_proc_timer is not None:
                 self._game_proc_timer.stop()
+                self._game_proc_timer.deleteLater()
                 self._game_proc_timer = None
             if state == 'failed':
                 logging.warning('[MultiPlayerWindow] 启动后未检测到当前目录的 gamemd.exe')
@@ -7257,6 +7369,11 @@ class MultiPlayerWindow(QWidget):
             except Exception:
                 logging.exception('[MP][DIAGNOSTIC] final snapshot failed')
         self._set_game_ui_locked(False)
+        if getattr(self, '_room_transport_lost', False):
+            self._cleanup_room()
+            self._return_to_lobby()
+            _msg_warning(self, '房间连接中断', '对局期间与房间断开连接，请重新加入。')
+            return
         # A match ending must not tear down the persistent room connection.
         # Keep players and settings, but release last match's starting positions.
         if not self._is_in_room:
@@ -7456,7 +7573,10 @@ class MultiPlayerWindow(QWidget):
         """Rebuild the local map index and reapply the host snapshot."""
         if not getattr(self, '_is_in_room', False) or getattr(self, '_is_host', False):
             return
+        if settings is not self._room_settings:
+            return
         try:
+            self._client_map_filters = None
             self.map_list = self._build_map_list()
         except Exception:
             logging.exception('[MultiPlayerWindow] failed to rebuild local map index')
@@ -7464,11 +7584,8 @@ class MultiPlayerWindow(QWidget):
 
     def _apply_received_settings(self, settings):
         """应用从房主收到的设置（客户端）"""
-        # 重置准备状态
-        self._my_ready = False
-        self._btn_ready.setText("准备")
-        self._set_ready_button_style(False)
-
+        # Readiness is owned by player_list / ready_broadcast. A joining peer
+        # also triggers settings_sync and must not silently unready this player.
         # 更新 UI 显示（阻塞信号避免触发回调）
         self._room_mode_combo.blockSignals(True)
         mode_id = settings.get('mode_id')
@@ -7480,18 +7597,19 @@ class MultiPlayerWindow(QWidget):
 
         self._room_player_filter.blockSignals(True)
         pf = settings.get('player_filter')
-        if pf:
+        if 'player_filter' in settings:
             idx = self._room_player_filter.findData(pf)
             if idx >= 0:
                 self._room_player_filter.setCurrentIndex(idx)
         self._room_player_filter.blockSignals(False)
 
-        # 重新填充地图列表并选中
-        # 注意：_populate_room_map_list 内部会调用 _on_room_map_selected(0)，
-        # 该函数会覆盖 _current_room_maxplayers，因此必须在其调用之后再重新赋值
-        self._populate_room_map_list()
+        # Client selection comes only from the host, never the previous room.
+        filters = (self._room_mode_combo.currentData(), self._room_player_filter.currentData(),
+                   id(self.map_list))
+        if filters != getattr(self, '_client_map_filters', None):
+            self._populate_room_map_list()
+            self._client_map_filters = filters
 
-        # 在 _populate_room_map_list 之后重新赋值，防止被内部的 _on_room_map_selected(0) 覆盖
         new_maxp = settings.get('maxplayers', 8)
         self._current_room_maxplayers = new_maxp
         self._ai_slot_configs = settings.get('ai_slots', [])
@@ -7503,6 +7621,7 @@ class MultiPlayerWindow(QWidget):
         self._authoritative_map_name = str(map_name or '')
         if not map_section:
             self._room_map_list.clearSelection()
+            self._update_room_map_preview(-1)
             self._room_map_preview_label.setText(
                 '未收到房主地图信息，请检查网络后重新连接房间')
             if not self._room_map_sync_warning_shown:
@@ -7520,6 +7639,7 @@ class MultiPlayerWindow(QWidget):
                 host_map = next((entry for entry in self.map_list
                                  if entry.get('section') == map_section), None)
                 if host_map is None:
+                    self._update_room_map_preview(-1)
                     retries = int(getattr(self, '_room_map_sync_retries', 0))
                     if retries < 3:
                         self._room_map_sync_retries = retries + 1
@@ -7527,7 +7647,7 @@ class MultiPlayerWindow(QWidget):
                             '[MultiPlayerWindow] host map missing locally; rebuilding map index '
                             'and retrying (%s/3): section=%s', retries + 1, map_section)
                         QTimer.singleShot(
-                            300, lambda snapshot=dict(settings):
+                            300, lambda snapshot=settings:
                             self._retry_received_map_sync(snapshot))
                         return
                     logging.error(
@@ -7646,6 +7766,7 @@ class MultiPlayerWindow(QWidget):
             self._btn_create_room.setEnabled(True)
             self._btn_create_room.setText('创建房间')
         self._room_players.clear()
+        self._voice_volumes = {}
         self._room_password = ''
         if hasattr(self, '_room_password_input'):
             self._room_password_input.clear()
@@ -7682,6 +7803,7 @@ class MultiPlayerWindow(QWidget):
         # 停止游戏进程监控定时器
         if hasattr(self, '_game_proc_timer') and self._game_proc_timer is not None:
             self._game_proc_timer.stop()
+            self._game_proc_timer.deleteLater()
             self._game_proc_timer = None
         self._room_game_status = 'waiting'
         self._pending_game_id = None
@@ -7689,8 +7811,13 @@ class MultiPlayerWindow(QWidget):
         self._prepared_client_game_id = None
         self._cancel_launch_countdown()
 
+        self._client_map_filters = None
+        self._room_roster_signature = None
+        self._room_transport_lost = False
+        self._set_game_ui_locked(False)
         # 重置 UI
         if self._room_page is not None:
+            self._btn_ready.setEnabled(True)
             self._btn_ready.setText("准备")
             self._set_ready_button_style(False)
             self._update_mic_button_icon(muted=self._voice_mic_muted)
@@ -7785,6 +7912,36 @@ class MultiPlayerWindow(QWidget):
         self._add_chat_system_msg(
             f"快捷键：{'已屏蔽所有队友语音' if muted else '已恢复所有队友语音'}")
 
+    def _show_voice_volumes(self, pos):
+        dialog = QDialog(self)
+        dialog.setWindowTitle('玩家语音音量（仅自己听到）')
+        layout = QGridLayout(dialog)
+        for pid, info in self._room_players.items():
+            if pid == self._my_player_id:
+                continue
+            row = layout.rowCount()
+            name = info['name']
+            label = QLabel(name)
+            label.setTextFormat(Qt.PlainText)
+            slider = QSlider(Qt.Horizontal)
+            slider.setRange(0, 200)
+            slider.setMinimumWidth(200)
+            slider.setValue(self._voice_volumes.get(pid, 100))
+            value = QLabel(f'{slider.value()}%')
+            def changed(percent, player=pid, output=value):
+                output.setText(f'{percent}%')
+                self._voice_volumes[player] = percent
+                if self._voice_manager:
+                    self._voice_manager.set_player_volume(player, percent)
+            slider.valueChanged.connect(changed)
+            layout.addWidget(label, row, 0)
+            layout.addWidget(slider, row, 1)
+            layout.addWidget(value, row, 2)
+        if not layout.count():
+            layout.addWidget(QLabel('等待其他玩家加入房间'), 0, 0)
+        dialog.exec_()
+        dialog.deleteLater()
+
     def _start_voice_chat(self):
         """启动语音通信"""
         if not self._audio_allow or not PYAUDIO_AVAILABLE:
@@ -7804,6 +7961,8 @@ class MultiPlayerWindow(QWidget):
         self._voice_manager.set_speaker_muted(self._voice_speaker_muted)
         success = self._voice_manager.start(targets=targets)
         if success:
+            for pid, percent in getattr(self, '_voice_volumes', {}).items():
+                self._voice_manager.set_player_volume(pid, percent)
             logging.info('[MultiPlayerWindow] 语音通信已启动')
         else:
             self._add_chat_system_msg("语音启动失败，请检查麦克风设备")
@@ -7987,10 +8146,11 @@ class MultiPlayerWindow(QWidget):
         log_shutdown_timing('network_monitor_stop', step_started_at)
 
         step_started_at = time.perf_counter()
-        self._cleanup_room()
+        if hasattr(self, '_room_players'):
+            self._cleanup_room()
         log_shutdown_timing('room_cleanup', step_started_at)
 
-        if self._game_lobby_discovery:
+        if getattr(self, '_game_lobby_discovery', None):
             step_started_at = time.perf_counter()
             self._game_lobby_discovery.stop()
             self._game_lobby_discovery.wait(2000)

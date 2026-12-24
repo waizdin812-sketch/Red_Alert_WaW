@@ -11,6 +11,7 @@ import datetime
 import logging
 import traceback
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import sys
 from pathlib import Path
 
@@ -28,8 +29,9 @@ from launcher_lib.core.kbn_media import (load_rgba_frames as get_rgba_frame, med
                                          animation_frame, weighted_animation_key)
 from launcher_lib.core.config import KBN_TIPS_INTERVAL_MS
 from launcher_lib.core.kbn_catalog import (DEFAULT_SELECTION, CHARACTERS, validate_catalog,
-                                         clip_base, ensure_clip, fetch_catalog)
+                                         ensure_clip, fetch_catalog)
 from launcher_lib.core.background_assets import BackgroundAssets
+from launcher_lib.core.moderation import nickname_error, visible_name
 from launcher_lib.styles.style import (
     kanbanniang_rightkey_button_style,
     kanbanniang_rightkey_frame_style,
@@ -42,6 +44,26 @@ from launcher_lib.core.logger import (
 )
 
 _translate = QtCore.QCoreApplication.translate
+
+
+_FRAME_WORKER = ThreadPoolExecutor(max_workers=1, thread_name_prefix='KbnFrame')
+
+
+class _FrameDelivery(QtCore.QObject):
+    ready = QtCore.pyqtSignal(object, int, object)
+
+    def request(self, images, index):
+        def read():
+            try:
+                image = images[index]
+            except Exception:
+                logging.exception('无法解压看板娘动画帧')
+                image = None
+            try:
+                self.ready.emit(images, index, image)
+            except RuntimeError:
+                pass  # Window closed while reading the frame.
+        _FRAME_WORKER.submit(read)
 
 
 class _KbnFrameImages:
@@ -66,6 +88,7 @@ def _decode_kbn_animation(path, avatar_loader=None, target_height=None):
     if not frames:
         raise ValueError('看板娘视频缺失或损坏: %s' % path)
     images = _KbnFrameImages(frames)
+    images.first = images[0]
     return frames[:1], images, avatar_loader() if avatar_loader else None, media_fps(path)
 
 
@@ -84,7 +107,7 @@ class _KbnPlaybackVisibility(QtCore.QObject):
 class KanbanniangMixin:
     """看板娘系统相关方法的 Mixin"""
 
-    def _request_kbn_animation(self, selection, callback=None, _allow_fallback=True, _click_trigger=False):
+    def _request_kbn_animation(self, selection, callback=None, _allow_fallback=True, _click_trigger=False, _preload=False):
         """Decode asynchronously; a newer request supersedes an older result."""
         selection = tuple(selection)
         kind, key, character = selection
@@ -95,15 +118,17 @@ class KanbanniangMixin:
         # Physical pixels plus resize headroom; never enlarge the source video.
         target_height = max(720, int(self.kbn_height * self.devicePixelRatioF() * 1.25))
         generation = getattr(self, '_kbn_load_generation', 0) + 1
-        self._kbn_load_generation = generation
-        self._kbn_frames_loading = True
+        if not _preload:
+            self._kbn_load_generation = generation
+            self._kbn_frames_loading = True
         cache = getattr(self, '_kbn_animation_cache', None)
         if cache is None:
             cache = self._kbn_animation_cache = {}
         kbn_type, animation, hero = selection
-        path = str(clip_base(self.paths.kbn_base_dir, hero, animation))
         info = (self.kbn_json or {}).get(kbn_type, {}).get(hero, {}).get(animation)
         if info is None:
+            if _preload:
+                return
             self._kbn_frames_loading = False
             if callback:
                 callback(False)
@@ -155,7 +180,7 @@ class KanbanniangMixin:
             self._kbn_fps = fps
             # Only the currently displayed pixmap is retained on the GUI thread.
             self._pixmap_cache = [None] * len(images)
-            self._pixmap_cache[0] = QtGui.QPixmap.fromImage(images[0])
+            self._pixmap_cache[0] = QtGui.QPixmap.fromImage(images.first)
             pixmap = self._pixmap_cache[0]
             self.kbn_width = int(self.kbn_height * pixmap.width() / pixmap.height())
             self.kbny = ((self.height() if self.kbn_windowset else self.available_height)
@@ -180,12 +205,37 @@ class KanbanniangMixin:
                 callback(True)
 
         if selection in cache:
-            QtCore.QTimer.singleShot(0, lambda: finished(cache[selection], None))
-        else:
-            BackgroundAssets(self, lambda: _decode_kbn_animation(
-                ensure_clip(self.paths.kbn_base_dir, hero, animation, info), avatar_loader,
-                target_height=target_height),
-                             finished, name='WAWCharacterDecode')
+            if not _preload:
+                QtCore.QTimer.singleShot(0, lambda result=cache[selection]: finished(result, None))
+            return
+        # Reuse a card selection's decode if OK is pressed while it is still running.
+        key = (selection, target_height, info.get('rgb_sha256'), info.get('mask_sha256'))
+        pending = self.__dict__.setdefault('_kbn_pending', {})
+        if not _preload and getattr(self, '_kbn_prepared', None):
+            prepared_key, result = self._kbn_prepared
+            self._kbn_prepared = None
+            if prepared_key == key:
+                finished(result, None)
+                return
+        if key in pending:
+            if not _preload:
+                pending[key] = finished
+            return
+        if _preload and pending:
+            return
+        pending[key] = None if _preload else finished
+        root = self.paths.kbn_base_dir
+
+        def decoded(result, error):
+            deliver = pending.pop(key)
+            if deliver is not None:
+                deliver(result, error)
+            elif error is None and hero == self.kbn_temp_selected[2]:
+                self._kbn_prepared = (key, result)
+
+        BackgroundAssets(self, lambda: _decode_kbn_animation(
+            ensure_clip(root, hero, animation, info), avatar_loader, target_height=target_height),
+            decoded, name='WAWCharacterDecode')
 
     @staticmethod
     def _restrict_kbn_json(data):
@@ -317,9 +367,26 @@ class KanbanniangMixin:
         # Retain one display pixmap; the QImage sequence owns the frame cache.
         pixmap = cache[self.current_kbn_index]
         if pixmap is None:
-            pixmap = QtGui.QPixmap.fromImage(self._kbn_qimage_cache[self.current_kbn_index])
-            cache[self.current_kbn_index] = pixmap
+            if getattr(self, '_kbn_frame_pending', False):
+                return
+            if not hasattr(self, '_kbn_delivery'):
+                self._kbn_delivery = _FrameDelivery(self)
+                self._kbn_delivery.ready.connect(self._accept_kbn_frame, Qt.QueuedConnection)
+            self._kbn_frame_pending = True
+            self._kbn_delivery.request(self._kbn_qimage_cache, self.current_kbn_index)
+            return
+        self._display_kbn_pixmap(pixmap)
 
+    def _accept_kbn_frame(self, images, index, image):
+        self._kbn_frame_pending = False
+        if images is not self._kbn_qimage_cache or image is None or not self.kbn_label.isVisible():
+            return
+        pixmap = QtGui.QPixmap.fromImage(image)
+        self._pixmap_cache[index] = pixmap
+        self._kbn_last_pixmap_index = index
+        self._display_kbn_pixmap(pixmap)
+
+    def _display_kbn_pixmap(self, pixmap):
         self.kbn_label.setPixmap(pixmap)
         # 仅在尺寸确实变化时才调用 setGeometry（避免无意义的布局重算）
         if not pixmap.isNull():
@@ -650,9 +717,9 @@ class KanbanniangMixin:
         self.kbn_temp_selected[2] = hero_name
         log_info(f'[kanbanniang_mixin.py] KanbanniangMixin.kanbanniang_style_select: 临时选中状态更新 - {self.kbn_temp_selected}')
 
-        # 说明：此处不再预加载视频帧。
-        # 原因：单击卡片仅表示"高亮选中"，真正应用是在 ok_function 里。
-        # 确认选择后由 ok_function 请求后台解码，旧动画继续播放至新缓存就绪。
+        # Prepare the selected package without changing the active character.
+        self._kbn_prepared = None
+        self._request_kbn_animation((kbn_type, 'idle_breath', hero_name), _preload=True)
 
     def kanbanniang_signin(self):
         # Sign-in is intentionally disabled in the local-only build.  The
@@ -1080,7 +1147,7 @@ class KanbanniangMixin:
 
         # 辅助信号类：用于子线程安全地将结果投递到主线程
         class _WorkerSignals(QObject):
-            register_done = pyqtSignal(bool, str)      # (ok, new_code)
+            register_done = pyqtSignal(bool, str, str)  # ok, new_code, approved nickname
             register_exists = pyqtSignal(str, str)     # (existing_code, qq) — 云端已有该QQ的用户码
             recover_done = pyqtSignal(bool, object, str)  # (exists, progress_or_None, code)
             find_done = pyqtSignal(bool, str, str)     # (ok, user_code, qq) — 通过QQ号找回
@@ -1287,7 +1354,7 @@ class KanbanniangMixin:
         def _check_create_inputs():
             qq_ok = qq_input.text().strip().isdigit() and len(qq_input.text().strip()) >= 5
             nick = nickname_input.text().strip()
-            nick_ok = bool(_re.match(r'^[A-Za-z0-9_-]{1,16}$', nick))
+            nick_ok = bool(nick)
             code_ok = bool(_re.match(r'^\d{6}$', verify_code_input.text().strip()))
             btn_create.setEnabled(qq_ok and nick_ok and code_ok)
             # 获取验证码按钮：QQ号合法且当前没在倒计时中才启用
@@ -1509,11 +1576,10 @@ class KanbanniangMixin:
                 return
             import re as _re2
             nickname = nickname_input.text().strip()
-            if (not _re2.fullmatch(r'[\u4e00-\u9fffA-Za-z0-9_-]+', nickname)
-                    or sum(2 if '\u4e00' <= char <= '\u9fff' else 1
-                           for char in nickname) > 16):
+            error = nickname_error(nickname)
+            if error:
                 result_label.setStyleSheet('color: #ff8888;')
-                result_label.setText('❌ 昵称格式不正确，只能包含中英文、数字、下划线和中划线，中文按2字符计算，总长度不超过16')
+                result_label.setText('❌ ' + error)
                 return
 
             # 邮箱验证码校验
@@ -1565,7 +1631,7 @@ class KanbanniangMixin:
             btn_create.setEnabled(False)
 
             # 在主线程中提前读取昵称，避免子线程直接访问 Qt widget
-            _nick = nickname_input.text().strip()
+            _nick = nickname
 
             def _do_register():
                 from launcher_lib.core.supabase_client import (
@@ -1582,16 +1648,15 @@ class KanbanniangMixin:
                     _signals.register_exists.emit(existing_code, qq)
                     return
                 ok = register_user_code(new_code, qq, display_name=_nick)
-                _signals.register_done.emit(ok, new_code)
+                _signals.register_done.emit(ok, new_code, _nick)
 
             threading.Thread(target=_do_register, daemon=True).start()
 
-        def _on_register_done(ok, new_code):
+        def _on_register_done(ok, new_code, _nickname):
             btn_create.setEnabled(True)
             if ok:
                 self.user_config.set('user_code', new_code)
                 # 保存昵称到本地
-                _nickname = nickname_input.text().strip()
                 self.user_config.set('display_name', _nickname)
                 # 写入该用户码的本地缓存（新注册，头像/战绩均为空/0）
                 self.user_config.set_user_profile_cache(new_code, {
@@ -1759,7 +1824,7 @@ class KanbanniangMixin:
             _has_cached_profile = bool(_cached_profile and _cached_profile.get('display_name', ''))
             if _has_cached_profile:
                 # 本地有缓存：直接读取，不联网
-                _dn = _cached_profile.get('display_name', '')
+                _dn = visible_name(_cached_profile.get('display_name', ''))
                 self.user_config.set('display_name', _dn)
                 self.user_config.set('avatar_jpeg', _cached_profile.get('avatar_jpeg', ''))
                 self.user_config.save_if_dirty()
@@ -1771,9 +1836,9 @@ class KanbanniangMixin:
                     try:
                         from launcher_lib.core.supabase_client import download_user_profile
                         profile = download_user_profile(code)
-                        cloud_dn = profile.get('display_name', '')
+                        cloud_dn = visible_name(profile.get('display_name', '') or '')
                         cloud_avatar = profile.get('avatar_jpeg', '')
-                        if cloud_dn:
+                        if profile.get('display_name'):
                             self.user_config.set('display_name', cloud_dn)
                         self.user_config.set('avatar_jpeg', cloud_avatar)
                         # 写入本地缓存
@@ -1789,7 +1854,7 @@ class KanbanniangMixin:
                             win = getattr(self, '_record_system_window', None)
                             if win is not None:
                                 from PyQt5.QtCore import QTimer
-                                if cloud_dn and hasattr(win, 'update_display_name'):
+                                if profile.get('display_name') and hasattr(win, 'update_display_name'):
                                     QTimer.singleShot(0, lambda: win.update_display_name(cloud_dn))
                                 if hasattr(win, '_load_avatar'):
                                     QTimer.singleShot(0, win._load_avatar)

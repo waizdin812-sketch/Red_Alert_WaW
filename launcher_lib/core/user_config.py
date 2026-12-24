@@ -139,6 +139,10 @@ class UserConfig:
 
     def get(self, key, default=None):
         """获取配置值"""
+        if key == 'display_name':
+            from launcher_lib.core.moderation import visible_name
+            name = self._data.get(key)
+            return visible_name(name) if isinstance(name, str) else ''
         if default is not None:
             return self._data.get(key, default)
         return self._data.get(key, _DEFAULTS.get(key))

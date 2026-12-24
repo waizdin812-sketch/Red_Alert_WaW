@@ -88,11 +88,16 @@ class VoicePlaybackBuffer:
 
     def __init__(self):
         self._buffers = {}
+        self._gains = {}
         self._lock = threading.Lock()
 
     def clear(self):
         with self._lock:
             self._buffers.clear()
+
+    def set_volume(self, player_id, percent):
+        with self._lock:
+            self._gains[player_id] = max(0, min(200, int(percent)))
 
     def push(self, player_id, pcm):
         if len(pcm) != FRAME_SIZE_BYTES:
@@ -110,8 +115,9 @@ class VoicePlaybackBuffer:
             for player_id, buffer in list(self._buffers.items()):
                 samples = array('h', buffer[:size])
                 del buffer[:size]
+                gain = self._gains.get(player_id, 100)
                 for index, value in enumerate(samples):
-                    mixed[index] += value
+                    mixed[index] += value if gain == 100 else round(value * gain / 100)
                 if not buffer:
                     del self._buffers[player_id]
         return array('h', (max(-32768, min(32767, value)) for value in mixed)).tobytes()
@@ -538,6 +544,10 @@ class VoiceChatManager:
     @property
     def is_speaker_muted(self):
         return self._is_speaker_muted
+
+    def set_player_volume(self, player_id, percent):
+        if self._receiver:
+            self._receiver._playback.set_volume(player_id.encode('utf-8')[:32], percent)
 
     def set_speaker_muted(self, muted):
         """设置是否播放其他玩家的语音。"""

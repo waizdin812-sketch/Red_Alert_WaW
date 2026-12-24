@@ -13,7 +13,7 @@ from PyQt5.QtGui import QIcon, QPainter, QPixmap
 from PyQt5.QtTest import QTest
 from PyQt5.QtWidgets import QApplication, QComboBox, QLabel, QStyle, QStyleOptionViewItem
 
-SOURCE = Path(__file__).resolve().parents[1] / 'launcher_lib/ui/multiplayer_window.py'
+SOURCE = Path(__file__).resolve().parents[1] / 'ui/multiplayer_window.py'
 
 
 def production_types():

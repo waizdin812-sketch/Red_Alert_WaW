@@ -1,0 +1,128 @@
+2026-12-06 00:25:27 INFO [LauncherLog] current session log=E:\Red_Alert_2\Red_Alert_WaW_Test\Red_Alert_WaW_v1.47\报错文档.txt
+2026-12-06 00:25:27 INFO [UI字体诊断] SCALE_FACTOR=1, UI_FONT_BASE_POINT_SIZE=14
+2026-12-06 00:25:27 INFO 启动器正在以管理员权限运行，您无需手动申请管理员
+2026-12-06 00:25:31 INFO [WAWlauncher_1.32.py] Window.__init__: 启动器主窗口初始化开始
+2026-12-06 00:25:31 INFO [WAWlauncher_1.32.py] Window.__init__: 路径配置加载完成
+2026-12-06 00:25:31 INFO 已从 user_config.json 加载用户配置
+2026-12-06 00:25:31 INFO 日志详细程度已设置为: simple
+2026-12-06 00:25:31 INFO [WAWlauncher_1.32.py] Window.__init__: 日志级别设置为 simple
+2026-12-06 00:25:31 INFO [WAWlauncher_1.32.py] Window.__init__: [步骤2] 开始初始化路径和映射表
+2026-12-06 00:25:31 INFO 已从 user_config.json 加载用户配置
+2026-12-06 00:25:31 INFO [WAWlauncher_1.32.py] Window.__init__: [步骤2] 路径和映射表初始化完成
+2026-12-06 00:25:31 INFO [game_mixin.py] GameMixin._init_screen_and_dpi: 开始获取屏幕信息
+2026-12-06 00:25:31 INFO [用户屏幕信息] 主屏幕=\\.\DISPLAY1, 分辨率=1920x1080, 可用区域=1920x1032, 系统缩放率=100%, 逻辑DPI=96.00, 设备像素比=1.00
+2026-12-06 00:25:31 INFO [WAWlauncher_1.32.py] Window.__init__: [步骤5] 开始创建UI组件
+2026-12-06 00:25:31 WARNING [Qt Warning] libpng warning: iCCP: known incorrect sRGB profile
+2026-12-06 00:25:32 INFO [init_mixin.py] InitMixin._init_ui_components: update_window = None，resolusion_setting_window = None（窗口启用懒加载）
+2026-12-06 00:25:32 INFO [init_mixin.py] InitMixin._init_ui_components: 内部计时 总计=0.0200s, import=0.0023s, 实例化=0.0000s, setupUi=0.0175s, 懒加载状态=0.0000s, 布局修复=0.0000s, 页面控制器=0.0000s, 子窗口状态=0.0000s, 游戏更新页=0.0000s
+2026-12-06 00:25:32 WARNING [Qt Warning] libpng warning: iCCP: known incorrect sRGB profile
+2026-12-06 00:25:32 INFO [WAWlauncher_1.32.py] Window.__init__: [步骤5] UI组件创建完成
+2026-12-06 00:25:32 INFO [边栏缩放诊断] SCALE_FACTOR=1, scale_factor=1.012500, button_height=40, font_size=18.225pt (基准: 高度50px/字体18pt)
+2026-12-06 00:25:32 INFO [version_mixin.py] VersionMixin._init_version_and_resolution: 开始初始化版本和分辨率
+2026-12-06 00:25:32 INFO 检测到不是首次运行
+2026-12-06 00:25:32 INFO 读取本地版本信息
+2026-12-06 00:25:32 INFO 初始化分辨率
+2026-12-06 00:25:32 INFO [music_mixin.py] MusicMixin._init_media_and_homepage: 开始初始化首页媒体和音乐
+2026-12-06 00:25:32 INFO 初始化主界面
+2026-12-06 00:25:32 INFO [WAWlauncher_1.32.py] Window.__init__: [步骤12] 开始构建数据字典和启动后台线程
+2026-12-06 00:25:32 INFO [init_mixin.py] InitMixin._init_data_and_threads: 开始加载单位数据和启动后台线程
+2026-12-06 00:25:32 INFO 同步更新服务器消息
+2026-12-06 00:25:32 INFO [init_mixin.py] InitMixin._init_data_and_threads: 后台线程已启动
+2026-12-06 00:25:32 INFO [WAWlauncher_1.32.py] Window.__init__: [步骤12] 数据字典和后台线程启动完成
+2026-12-06 00:25:32 INFO [WAWlauncher_1.32.py] Window.__init__: 启动器主窗口初始化完成！
+2026-12-06 00:25:32 INFO 
+============================================================
+  启动耗时统计 (到界面显示)
+============================================================
+  模块                                          耗时
+------------------------------------------------------------
+  0. 导入模块                                 0.50s
+  0a. 配置加载+无边框窗口                          0.00s
+  0b. 上下文注入                               0.00s
+  0c. Qt应用与入口准备                           4.08s
+  1. mix 数据文件读取                           0.00s
+  2. 路径和映射表初始化                            0.00s
+  3. 屏幕分辨率和DPI                            0.00s
+  4. 基础配置读取                               0.00s
+  5. UI 组件创建                              0.06s
+  6. 看板娘系统                                0.00s
+  7. 联机服务器配置                              0.10s
+  8. UI 事件绑定                              0.00s
+  9. 版本和分辨率检测                             0.01s
+  10. UI主题和音效                             0.00s
+  10.5 窗口风格主题                             0.00s
+  11. 媒体播放器和首页                            0.03s
+  12. 数据字典和后台线程                           0.00s
+     5x. 步骤5内外计时差                       0.0361s
+------------------------------------------------------------
+  各模块合计                                   4.79s
+  总初始化耗时 (imports+init)                   4.79s
+  show()同步布局和显示                         0.0000s
+  Python入口到show()完成                       4.79s
+  UAC授权后EXE启动到show()完成                    5.40s
+  其中PyInstaller引导/解包                      0.60s
+============================================================
+2026-12-06 00:25:32 INFO [threads.py] InitThread.run: 初始化线程开始运行
+2026-12-06 00:25:32 INFO [country_mixin.py] CountryMixin._ensure_today_recommendation_loaded: 开始加载，source=startup
+2026-12-06 00:25:32 INFO 随机化种子，每个用户一个独立key
+2026-12-06 00:25:32 INFO 获取今日推荐与今日挑战
+2026-12-06 00:25:32 INFO [music_mixin.py] loaded 31 recommendation tracks
+2026-12-06 00:25:32 INFO [country_mixin.py] CountryMixin.init_today_country: 开始播放 暹罗王国 音乐
+2026-12-06 00:25:32 INFO 播放音乐
+2026-12-06 00:25:32 INFO [country_mixin.py] 今日推荐加载完成，source=startup，耗时=0.017s
+2026-12-06 00:25:32 WARNING [performance] stage=launcher.manifest_fetch elapsed=667.6 ms
+2026-12-06 00:25:32 INFO 获取最新测试版本1.9.4.8_test
+2026-12-06 00:25:32 INFO 测试网络
+2026-12-06 00:25:32 INFO 检测内测成员信息False
+2026-12-06 00:25:32 INFO 初始化配置文件
+2026-12-06 00:25:32 INFO 跳过自动清理非WAW配置文件
+2026-12-06 00:25:32 INFO 初始化游戏文件
+2026-12-06 00:25:32 INFO [threads.py] InitThread.run: gamemd.exe patch status {'jump': True, 'fix_rng': True, 'ini_auto_loading': True}
+2026-12-06 00:25:33 INFO [StartupTiming] Python入口到首次主窗口paint事件完成=5.7587s
+2026-12-06 00:25:33 INFO [init_mixin.py] InitMixin._init_mix_data: 开始读取 Mix 数据文件
+2026-12-06 00:25:33 INFO 获取最新正式版本1.9.4.1
+2026-12-06 00:25:33 INFO 已加载 language.mix -> cameo.mix
+2026-12-06 00:25:33 INFO 已加载 langmd.mix -> cameomd.mix
+2026-12-06 00:25:33 INFO [init_mixin.py] InitMixin._init_mix_data: Mix 数据加载完成，英雄信息共 43 条
+2026-12-06 00:25:33 INFO 已懒加载 ra2.mix -> cache.mix
+2026-12-06 00:25:33 INFO 已从 cache.mix 加载 cameo.pal
+2026-12-06 00:25:33 INFO [Homepage] 正在使用 OpenCV 播放默认 MP4: E:\Red_Alert_2\Red_Alert_WaW_Test\Red_Alert_WaW_v1.47\image\ra2ts_l.mp4
+2026-12-06 00:25:33 INFO [Homepage] 首屏后媒体初始化=0.0260s
+2026-12-06 00:25:33 INFO [voice_chat] opuslib 未安装，将使用 zlib 压缩 PCM
+2026-12-06 00:25:33 INFO 已懒加载 ra2md.mix -> localmd.mix
+2026-12-06 00:25:33 INFO [MixResources] Image extracted: dnarrowr.pcx -> C:/Users/jiayz/AppData/Local/Temp/wawlauncher-mix-resources/dnarrowr-34652814fe773ab8.png
+2026-12-06 00:25:33 INFO [MixResources] Image extracted: cce_i.pcx -> C:/Users/jiayz/AppData/Local/Temp/wawlauncher-mix-resources/cce_i-3f29648588df2384.png
+2026-12-06 00:25:33 INFO [MixResources] Image extracted: cue_i.pcx -> C:/Users/jiayz/AppData/Local/Temp/wawlauncher-mix-resources/cue_i-4969e69afad2c18e.png
+2026-12-06 00:25:33 INFO [MixResources] Image extracted: trakgrip.pcx -> C:/Users/jiayz/AppData/Local/Temp/wawlauncher-mix-resources/trakgrip-0241a9a9a354e78e.png
+2026-12-06 00:25:33 INFO [MixResources] Image extracted: trofnew.pcx -> C:/Users/jiayz/AppData/Local/Temp/wawlauncher-mix-resources/trofnew-a63abf746697f68f.png
+2026-12-06 00:25:33 INFO [MixResources] SHP extracted: multiplayselection.shp -> C:/Users/jiayz/AppData/Local/Temp/wawlauncher-mix-resources/multiplayselection-aa3cd60fb1b7a4ab.png
+2026-12-06 00:25:33 INFO [MixResources] SHP extracted: mnscrnlcustommatchlobby.shp -> C:/Users/jiayz/AppData/Local/Temp/wawlauncher-mix-resources/mnscrnlcustommatchlobby-5ac3f1b315191526.png
+2026-12-06 00:25:33 INFO [performance] stage=multiplayer.assets_worker elapsed=394.3ms
+2026-12-06 00:25:33 INFO [kanbanniang_mixin.py] KanbanniangMixin._init_kanbanniang: 开始初始化看板娘系统
+2026-12-06 00:25:33 WARNING [MultiPlayerWindow] 未传入虚拟IP，将尝试自动检测（不推荐）
+2026-12-06 00:25:33 INFO 获取启动器正式版本信息
+2026-12-06 00:25:33 INFO [MultiPlayerWindow] 启动大厅玩家发现: UDP19852, my_name=Boss2, my_ip=None, broadcast=255.255.255.255
+2026-12-06 00:25:33 WARNING [MultiPlayerWindow] 未连接虚拟网络，跳过大厅发现服务启动
+2026-12-06 00:25:33 INFO [MultiPlayerWindow] 网络状态监控定时器已启动（每5秒检查一次）
+2026-12-06 00:25:33 INFO [performance] stage=multiplayer.widget_build elapsed=120.7ms widgets=39 maps=448
+2026-12-06 00:25:33 INFO [performance] stage=multiplayer.warmup elapsed=120.9ms widgets=39 maps=448
+2026-12-06 00:25:34 WARNING [kanbanniang_mixin.py] _download_file: 下载失败 https://gitee.com/ccworld/wawsucai/releases/download/xiaotieshi/AgAABUM7MjMD7Su32NBGPITA-x-4mtNM - HTTP Error 404: Not Found
+2026-12-06 00:25:34 WARNING 获取启动器内测版本信息失败: <HTTPError 404: 'Not Found'>
+2026-12-06 00:25:34 WARNING [kanbanniang_mixin.py] _download_file: 下载失败 https://gitee.com/ccworld/wawsucai/releases/download/xiaotieshi/AgAABUM7MjOdqYh2l7lBSoFFvzEe3SuB - HTTP Error 404: Not Found
+2026-12-06 00:25:34 INFO 获取启动器版本信息
+2026-12-06 00:25:35 INFO 获取额外信息
+2026-12-06 00:25:35 INFO 已从 info.json 更新邮件配置
+2026-12-06 00:25:35 INFO 获取公告信息
+2026-12-06 00:25:36 WARNING [Kanbanniang] Download failed tany/happy: 动画 SHA256 校验失败: happy_mask.mp4
+2026-12-06 00:25:38 WARNING [Kanbanniang] Download failed tany/salute: 动画 SHA256 校验失败: salute_rgb.mp4
+2026-12-06 00:25:41 WARNING [Kanbanniang] Download failed tany/victory_fist: 动画 SHA256 校验失败: victory_fist_rgb.mp4
+2026-12-06 00:25:57 INFO [game_mixin.py] 运行设置滚动内容首次挂载完成，耗时 0.0113s
+2026-12-06 00:25:57 INFO [ScoreOverlay] child_pid=228 frozen=True command=['E:\\Red_Alert_2\\Red_Alert_WaW_Test\\Red_Alert_WaW_v1.47\\StartGame.exe', '--waw-score-overlay', '--launcher-pid', '13160']
+2026-12-06 00:25:57 INFO [LazyPage] page=tab_7 controller_and_attach=0.0675s
+2026-12-06 00:26:01 ERROR [Assets] WAWCharacterDecode failed
+Traceback (most recent call last):
+  File "launcher_lib\core\background_assets.py", line 18, in run
+  File "launcher_lib\ui\kanbanniang_mixin.py", line 186, in <lambda>
+  File "launcher_lib\core\kbn_catalog.py", line 73, in ensure_clip
+ValueError: 动画 SHA256 校验失败: happy_mask.mp4
+2026-12-06 00:26:01 WARNING [Kanbanniang] 动画加载失败 tany/happy: 动画 SHA256 校验失败: happy_mask.mp4

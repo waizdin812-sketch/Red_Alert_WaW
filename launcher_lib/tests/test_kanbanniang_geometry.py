@@ -8,7 +8,7 @@ from PyQt5.QtCore import Qt, QPointF
 
 
 def character(width=800, height=600):
-    path = Path(__file__).resolve().parents[1] / 'launcher_lib/ui/kanbanniang_mixin.py'
+    path = Path(__file__).resolve().parents[1] / 'ui/kanbanniang_mixin.py'
     tree = ast.parse(path.read_text(encoding='utf-8-sig'))
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'KanbanniangMixin')
     namespace = {'Qt': Qt}

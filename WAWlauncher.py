@@ -109,6 +109,8 @@ from launcher_lib.ui.country_mixin import CountryMixin
 from launcher_lib.ui.style_mixin import StyleMixin
 from launcher_lib.core.version_mixin import VersionMixin
 from launcher_lib.core.map_editor import MAP_EDITOR_ENABLED
+
+HOLOGLOBE_ENABLED = False
 from launcher_lib.core.game_mixin import GameMixin
 from launcher_lib.core.game_update_mixin import GameUpdateMixin
 from launcher_lib.core.music_mixin import MusicMixin
@@ -482,11 +484,12 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
         # 功能按钮复用主界面的按钮槽位。
         _sub_map = [
             ('pushButton_4',  'personal',    '个人战绩',  self._embed_personal_center),
-            ('pushButton_3',  'hologlobe',   '全球全息投影', self._embed_hologlobe),
             ('pushButton',    'database',    'WAW数据库', self._embed_waw_database),
             ('pushButton_5',  'wiki',        'WAW WIKI', self._embed_waw_wiki),
             ('pushButton_6',  'intro',       'WAW详细介绍', self._embed_waw_intro),
         ]
+        if HOLOGLOBE_ENABLED:
+            _sub_map.insert(1, ('pushButton_3', 'hologlobe', '全球全息投影', self._embed_hologlobe))
         if MAP_EDITOR_ENABLED:
             _sub_map.append(('pushButton_12', 'map_editor', '地图编辑器', self._embed_map_editor))
         self._commander_sub_btns = {}
@@ -721,12 +724,14 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             value, ok = QInputDialog.getText(self, '修改昵称', '新昵称：', text=current)
             if ok and value.strip():
                 value = value.strip()
-                if re.match(r'^[A-Za-z0-9_\-\u4e00-\u9fff]+$', value):
-                    units = sum(2 if '\u4e00' <= ch <= '\u9fff' else 1 for ch in value)
-                    if units <= 16:
-                        self.user_config.set('display_name', value)
-                        self.user_config.save_if_dirty()
-                        self._refresh_home_profile_header()
+                from launcher_lib.core.moderation import nickname_error
+                error = nickname_error(value)
+                if error:
+                    QMessageBox.warning(self, '无法修改昵称', error)
+                    return
+                self.user_config.set('display_name', value)
+                self.user_config.save_if_dirty()
+                self._refresh_home_profile_header()
 
     def _initialize_first_show_geometry(self):
         """Run the complete resize pipeline once after the first real show."""
@@ -2225,6 +2230,8 @@ class Window(InitMixin, KanbanniangMixin, CountryMixin, StyleMixin,
             widget._set_record_navigation()
 
     def _embed_hologlobe(self):
+        if not HOLOGLOBE_ENABLED:
+            return
         from launcher_lib.ui.hologlobe import Hologlobe
 
         if not hasattr(self, '_hologlobe_page'):
@@ -2647,6 +2654,8 @@ if __name__ == '__main__':
                 shown_at - _frozen_process_start_time
             )
         window.print_timing_stats()
+        from launcher_lib.core.performance_diagnostics import monitor_ui_responsiveness
+        monitor_ui_responsiveness(app)
         sys.exit(app.exec_())
     except Exception as e:
         error_text = traceback.format_exc()

@@ -15,7 +15,7 @@ from launcher_lib.ui.metrics_widgets import (
 class SettingsPageController:
     LABEL_SPECS = {
         16: (
-            'label_84', 'label_80', 'label_82', 'label_83', 'label_12',
+            'label_84', 'label_80', 'label_82', 'label_83', 'label_12', 'label_renderer', 'label_shader',
             'label_86', 'label_87', 'label_91', 'label_13', 'label_11',
             'label_kbn_mode', 'label_15', 'label_23', 'label_25',
             'label_kbn_style',
@@ -30,10 +30,10 @@ class SettingsPageController:
         'pushButton_58', 'pushButton_kbn_style',
     )
     WIDE_BUTTONS = ('pushButton_49', 'pushButton_62', 'pushButton_58')
-    COMBOS = ('comboBox', 'comboBox_window_style')
+    COMBOS = ('comboBox_renderer', 'comboBox_shader', 'comboBox', 'comboBox_window_style')
     CHECKBOXES = ('checkBox_2', 'checkBox', 'checkBox_3')
     ROW_LABELS = (
-        'label_80', 'label_82', 'label_83', 'label_12', 'label_87',
+        'label_80', 'label_82', 'label_83', 'label_12', 'label_renderer', 'label_shader', 'label_87',
         'label_91', 'label_13', 'label_11', 'label_kbn_mode', 'label_15',
         'label_23', 'label_window_style', 'label_frameless',
         'label_kbn_style',
@@ -58,6 +58,54 @@ class SettingsPageController:
         self.ui.checkBox.setMinimumHeight(self.ui.checkBox.sizeHint().height())
         self._window_checkbox_text = self.ui.checkBox.text()
         self._install_kanbanniang_controls()
+        self._install_graphics_options()
+
+    def _install_graphics_options(self):
+        import configparser
+        from pathlib import Path
+        from launcher_lib.core.display_mode import graphics_options, set_graphics_option
+        ui = self.ui
+        path = Path(getattr(self.host, 'realpath', '') or '.') / 'ddraw.ini'
+        try:
+            renderer, shader, shaders = graphics_options(path)
+        except (configparser.Error, OSError, ValueError):
+            return
+        renderers = ['auto', 'opengl', 'direct3d9', 'gdi']
+        if renderer not in renderers:
+            renderers.append(renderer)
+
+        def save(combo, key):
+            try:
+                set_graphics_option(path, key, combo.currentData())
+                combo.setProperty('savedIndex', combo.currentIndex())
+            except (OSError, ValueError) as exc:
+                combo.setCurrentIndex(combo.property('savedIndex'))
+                QtWidgets.QMessageBox.warning(self.host, '画面设置', str(exc))
+
+        index = ui.verticalLayout_17.indexOf(ui.horizontalLayout_18)
+        for key, title, selected, choices in (
+                ('renderer', '渲染器', renderer, renderers), ('shader', '着色器', shader, [''] + shaders)):
+            row = QtWidgets.QHBoxLayout()
+            label = QtWidgets.QLabel(title, ui.frame_4)
+            label.setObjectName('label_' + key)
+            label.setStyleSheet(ui.label_12.styleSheet())
+            setattr(ui, 'label_' + key, label)
+            combo = QtWidgets.QComboBox(ui.frame_4)
+            combo.setObjectName('comboBox_' + key)
+            combo.setStyleSheet(ui.comboBox.styleSheet().replace('#comboBox', '#' + combo.objectName()))
+            setattr(ui, combo.objectName(), combo)
+            for option in choices:
+                combo.addItem(option or '关闭', option)
+            combo.setCurrentIndex(combo.findData(selected))
+            combo.setProperty('savedIndex', combo.currentIndex())
+            combo.activated.connect(lambda _, c=combo, k=key: save(c, k))
+            combo.setEnabled(path.is_file())
+            row.addWidget(label)
+            row.addStretch()
+            row.addWidget(combo)
+            index += 1
+            ui.verticalLayout_17.insertLayout(index, row)
+        ui.comboBox_shader.setToolTip('着色器需要 OpenGL。可将 .glsl 文件放入 Shaders 目录。')
 
     def _install_kanbanniang_controls(self):
         """Replace the legacy mode button and expose character style settings."""

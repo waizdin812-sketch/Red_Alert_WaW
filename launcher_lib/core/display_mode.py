@@ -3,6 +3,29 @@ from pathlib import Path
 import re
 
 
+def graphics_options(path):
+    import configparser
+    path = Path(path)
+    config = configparser.ConfigParser(strict=False, interpolation=None, inline_comment_prefixes=(';',))
+    try:
+        config.read(path, encoding='utf-8-sig')
+    except UnicodeDecodeError:
+        config.read(path, encoding='gbk')
+    renderer = config.get('ddraw', 'renderer', fallback='auto').lower()
+    current = config.get('ddraw', 'shader', fallback='')
+    choices = {str(p.relative_to(path.parent)).replace('/', '\\')
+               for p in (path.parent / 'Shaders').rglob('*.glsl') if p.is_file()}
+    if current:
+        choices.add(current)
+    return renderer, current, sorted(choices, key=str.casefold)
+
+
+def set_graphics_option(path, key, value):
+    if key not in ('renderer', 'shader') or any(c in value for c in '\r\n;'):
+        raise ValueError('画面选项无效')
+    _update_ddraw(path, {key: value})
+
+
 def apply_game_display_default(path, screen_set):
     if not screen_set and Path(path).is_file():
         _update_ddraw(path, {'fullscreen': 'true', 'windowed': 'true', 'border': 'false'})

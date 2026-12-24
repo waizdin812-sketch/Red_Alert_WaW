@@ -8,7 +8,7 @@ import pytest
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PyQt5.QtWidgets import QApplication, QComboBox, QLabel, QLineEdit
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 def method(path, name):
     tree = ast.parse((ROOT / path).read_text(encoding='utf-8-sig'))

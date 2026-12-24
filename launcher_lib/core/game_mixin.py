@@ -1055,9 +1055,8 @@ class GameMixin:
             text = self.ui.pushButton_8.text()
             if text == '连接':
                 display_name = (self.user_config.get('display_name', '') or '').strip()
-                if (not re.fullmatch(r'[\u4e00-\u9fffA-Za-z0-9_-]+', display_name)
-                        or sum(2 if '\u4e00' <= char <= '\u9fff' else 1
-                               for char in display_name) > 16):
+                from launcher_lib.core.moderation import nickname_error
+                if nickname_error(display_name):
                     dialog = QtWidgets.QDialog(self)
                     dialog.setWindowTitle('设置您的用户名和头像')
                     dialog.setModal(True)
@@ -1154,11 +1153,9 @@ class GameMixin:
                     display_name = name_edit.text().strip()
                     if not display_name:
                         return
-                    if (not re.fullmatch(r'[\u4e00-\u9fffA-Za-z0-9_-]+', display_name)
-                            or sum(2 if '\u4e00' <= char <= '\u9fff' else 1
-                                   for char in display_name) > 16):
-                        QMessageBox.warning(self, '\u6635\u79f0\u683c\u5f0f\u9519\u8bef',
-                                            '昵称只能包含中英文、数字、下划线和中划线，中文按2字符计算，总长度不超过16。')
+                    error = nickname_error(display_name)
+                    if error:
+                        QMessageBox.warning(self, '无法设置昵称', error)
                         return
                     self.user_config.set('display_name', display_name)
                     if selected_avatar['data'] is not None:
