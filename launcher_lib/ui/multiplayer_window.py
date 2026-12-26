@@ -5627,6 +5627,10 @@ class MultiPlayerWindow(QWidget):
             cur = _get_color_val(widget)
             reserved = _reserved_for_color(cur)
             allowed = [col for col in all_colors if col not in reserved]
+            if (widget.currentIndex() >= 0 and widget.count() == len(allowed)
+                    and all(widget.itemData(i, Qt.UserRole) == name
+                            for i, name in enumerate(allowed))):
+                return
             widget.blockSignals(True)
             widget.clear()
             for name in allowed:
@@ -5696,6 +5700,9 @@ class MultiPlayerWindow(QWidget):
             cur = combo.currentText()
             reserved = _reserved_for_pos(cur)
             allowed = ['随机'] + [s for s in items_all[1:] if s not in reserved]
+            if (combo.currentIndex() >= 0 and combo.count() == len(allowed)
+                    and all(combo.itemText(i) == name for i, name in enumerate(allowed))):
+                return
             combo.blockSignals(True)
             combo.clear()
             combo.addItems(allowed)

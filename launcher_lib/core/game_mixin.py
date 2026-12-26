@@ -1362,6 +1362,7 @@ class GameMixin:
         frame_player = getattr(self, '_homepage_frame_player', None)
         if frame_player is not None:
             frame_player.stop()
+            frame_player.deleteLater()
             self._homepage_frame_player = None
         if 'png' in filePath or 'jpg' in filePath or 'gif' in filePath:
             name = filePath.split('/')[-1]

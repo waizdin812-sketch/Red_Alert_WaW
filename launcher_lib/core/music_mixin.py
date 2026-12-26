@@ -80,20 +80,35 @@ class _HomepageFramePlayer(QtCore.QObject):
         self._timer.setTimerType(QtCore.Qt.PreciseTimer)
         self._timer.setInterval(max(1, round(1000 / (fps or 15))))
         self._timer.timeout.connect(self._next_frame)
+        self._playing = False
+        label.installEventFilter(self)
+
+    def eventFilter(self, watched, event):
+        if watched is self._label:
+            if event.type() == QtCore.QEvent.Hide:
+                self._timer.stop()
+            elif event.type() == QtCore.QEvent.Show and self._playing:
+                self._timer.start()
+        return False
 
     def is_opened(self):
         return self._capture.isOpened()
 
     def play(self):
-        if self.is_opened():
-            self._timer.start()
+        if self.is_opened() and not self._playing:
+            self._playing = True
+            if self._label.isVisible() and not self._label.window().isMinimized():
+                self._timer.start()
+            # Keep the first frame available even before the window is shown.
             self._next_frame()
 
     def pause(self):
+        self._playing = False
         self._timer.stop()
 
     def stop(self):
-        self._timer.stop()
+        self.pause()
+        self._label.removeEventFilter(self)
         if self._capture.isOpened():
             self._capture.release()
 
@@ -106,12 +121,34 @@ class _HomepageFramePlayer(QtCore.QObject):
             self.pause()
             logging.warning('[Homepage] OpenCV 无法继续读取默认 MP4')
             return
-        rgb = self._cv2.cvtColor(frame, self._cv2.COLOR_BGR2RGB)
-        height, width, channels = rgb.shape
-        image = QtGui.QImage(
-            rgb.data, width, height, channels * width,
-            QtGui.QImage.Format_RGB888).copy()
+        # Qt converts BGR888 to a native pixmap synchronously. Keep the
+        # OpenCV buffer alive until fromImage returns (including odd widths).
+        fmt = getattr(QtGui.QImage, 'Format_BGR888', None)
+        if fmt is None:  # Qt < 5.14
+            frame = self._cv2.cvtColor(frame, self._cv2.COLOR_BGR2RGB)
+            fmt = QtGui.QImage.Format_RGB888
+        height, width = frame.shape[:2]
+        image = QtGui.QImage(frame.data, width, height, frame.strides[0], fmt)
         self._label.setPixmap(QtGui.QPixmap.fromImage(image))
+
+
+class _MarqueeTimer(QTimer):
+    """Only move the title while its viewport is on screen."""
+
+    def __init__(self, viewport, tick):
+        super().__init__(viewport)
+        self.setInterval(40)
+        self.timeout.connect(tick)
+        viewport.installEventFilter(self)
+        if viewport.isVisible() and not viewport.window().isMinimized():
+            self.start()
+
+    def eventFilter(self, watched, event):
+        if event.type() == QtCore.QEvent.Hide:
+            self.stop()
+        elif event.type() == QtCore.QEvent.Show:
+            self.start()
+        return False
 
 
 class MusicMixin:
@@ -312,6 +349,7 @@ class MusicMixin:
         frame_player = getattr(self, '_homepage_frame_player', None)
         if frame_player is not None:
             frame_player.stop()
+            frame_player.deleteLater()
             self._homepage_frame_player = None
         if hasattr(self, 'movie') and self.movie is not None:
             self.movie.stop()
@@ -329,6 +367,7 @@ class MusicMixin:
                 logging.info('[Homepage] 正在使用 OpenCV 播放默认 MP4: %s', media_path)
                 return
             frame_player.stop()
+            frame_player.deleteLater()
             logging.warning('[Homepage] 默认 MP4 无法打开，回退 GIF: %s', media_path)
             media_path = self.paths.default_page_gif
             self._homepage_active_media_path = os.path.abspath(media_path)
@@ -821,16 +860,12 @@ class MusicMixin:
         # timer with an empty string and no visible movement.
         self._music_marquee_text = ''
         self._music_marquee_direction = -1
-        self._music_marquee_timer = QTimer(self)
-        self._music_marquee_timer.setInterval(40)
-        self._music_marquee_timer.timeout.connect(self._music_marquee_tick)
+        self._music_marquee_timer = _MarqueeTimer(
+            self._music_marquee_viewport, self._music_marquee_tick)
         self.playerlist.currentIndexChanged.connect(self._music_player_track_changed)
         # 默认随机播放，首曲仍由今日推荐选择
         self._music_playlist_mode_changed('随机播放')
         self._music_player_track_changed(self.playerlist.currentIndex())
-
-        # 走马灯定时器（每 200ms 滚动一格）
-        self._music_marquee_timer.start()
 
         self._today_music_player_ready = True
 

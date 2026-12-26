@@ -56,7 +56,7 @@ def test_reader_attaches_by_pid_with_initialized_pymem(monkeypatch):
 
 
 def test_detector_reattaches_when_game_starts_after_reader_creation():
-    source = Path(__file__).resolve().parents[1] / 'launcher_lib/core/threads.py'
+    source = Path(__file__).resolve().parents[1] / 'core/threads.py'
     tree = ast.parse(source.read_text(encoding='utf-8'))
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'GameDetectThread')
     run = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == 'run')

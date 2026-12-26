@@ -3557,14 +3557,21 @@ class SinglePlayerWindow(QWidget):
             excluded: 要从选项中排除的颜色值集合（如 {'#FF0000'}）
         """
         excluded = excluded or set()
+        allowed = [hexc for hexc in self.color_list
+                   if hexc not in excluded or hexc == current_value]
+        selected = allowed.index(current_value) + 1 if current_value in allowed else 0
         try:
             combo.blockSignals(True)
+            if (combo.count() == len(allowed) + 1
+                    and combo.itemData(0, Qt.UserRole) == '随机'
+                    and all(combo.itemData(i, Qt.UserRole) == name
+                            for i, name in enumerate(allowed, 1))):
+                combo.setCurrentIndex(selected)
+                return
             combo.clear()
             combo.addItem('随机')
             combo.setItemData(combo.count() - 1, '随机', Qt.UserRole)
-            for hexc in self.color_list:
-                if hexc in excluded and hexc != current_value:
-                    continue
+            for hexc in allowed:
                 icon = self._color_icon_for_name(hexc)
                 try:
                     combo.addItem(icon, '')
@@ -3572,16 +3579,7 @@ class SinglePlayerWindow(QWidget):
                 except Exception:
                     combo.addItem('')
                     combo.setItemData(combo.count() - 1, hexc, Qt.UserRole)
-            # 恢复之前的选择
-            if current_value is not None:
-                restored = False
-                for i in range(combo.count()):
-                    if combo.itemData(i, Qt.UserRole) == current_value:
-                        combo.setCurrentIndex(i)
-                        restored = True
-                        break
-                if not restored:
-                    combo.setCurrentIndex(0)
+            combo.setCurrentIndex(selected)
         finally:
             combo.blockSignals(False)
 
@@ -3600,16 +3598,13 @@ class SinglePlayerWindow(QWidget):
         excluded = excluded or set()
         try:
             combo.blockSignals(True)
-            combo.clear()
-            for s in items:
-                if s in excluded and s != current_value:
-                    continue
-                combo.addItem(s)
-            if current_value is not None:
-                if current_value in items and current_value not in excluded:
-                    combo.setCurrentText(current_value)
-                else:
-                    combo.setCurrentIndex(0)
+            allowed = [s for s in items if s not in excluded or s == current_value]
+            if (combo.count() != len(allowed)
+                    or any(combo.itemText(i) != name for i, name in enumerate(allowed))):
+                combo.clear()
+                combo.addItems(allowed)
+            combo.setCurrentIndex(allowed.index(current_value)
+                                  if current_value in allowed and current_value not in excluded else 0)
         finally:
             combo.blockSignals(False)
 

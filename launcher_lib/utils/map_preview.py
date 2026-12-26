@@ -535,6 +535,7 @@ class MapPreviewWidget(QtWidgets.QLabel):
         self._timer = QtCore.QTimer(self)
         self._timer.timeout.connect(self._animate)
         self._scaled_key = None
+        self._marker_region = None
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -551,6 +552,7 @@ class MapPreviewWidget(QtWidgets.QLabel):
             self._timer.stop()
 
     def set_preview(self, pixmap, info=None):
+        self._marker_region = None
         self._source = pixmap or QPixmap()
         self._info = info
         self._sync_animation()
@@ -560,7 +562,10 @@ class MapPreviewWidget(QtWidgets.QLabel):
         # Complete one continuous clockwise turn every four seconds.
         self._phase = (self._animation_clock.elapsed() % 4000) / 4000 * 2 * math.pi
         if self._source and not self._source.isNull():
-            self.update()
+            if self._marker_region is None:
+                self.update()
+            else:
+                self.update(self._marker_region)
 
     def paintEvent(self, event):
         if self._source.isNull():
@@ -574,6 +579,7 @@ class MapPreviewWidget(QtWidgets.QLabel):
             size = self.contentsRect().size()
             key = (self._source.cacheKey(), size.width(), size.height())
             if key != self._scaled_key:
+                self._marker_region = None
                 self._scaled_target = self._source.scaled(size, Qt.KeepAspectRatio,
                                                          Qt.SmoothTransformation)
                 self._scaled_key = key
@@ -583,12 +589,17 @@ class MapPreviewWidget(QtWidgets.QLabel):
             painter.drawPixmap(x, y, target)
             info = self._info or {}
             w, h = target.width(), target.height()
+            region = QtGui.QRegion() if self._marker_region is None else None
             for number, tx, ty in _waypoint_positions(info):
                 px, py = map_tile_to_preview_pixel(tx, ty, info.get('map_width', 0),
                                                    info.get('map_height', 0), w, h)
                 px += x; py += y
                 radius = max(8, min(w, h) * 0.045)
                 r = radius
+                if region is not None:
+                    # Allow for the stroke, rounded caps and antialiasing.
+                    pad = math.ceil(r) + 4
+                    region |= QtGui.QRegion(px - pad, py - pad, 2 * pad + 1, 2 * pad + 1)
                 # Keep the backing and number stationary; rotate only the two arcs.
                 painter.setPen(Qt.NoPen)
                 painter.setBrush(QBrush(QColor(0, 0, 0, 190)))
@@ -608,6 +619,8 @@ class MapPreviewWidget(QtWidgets.QLabel):
                 painter.setPen(QPen(Qt.white))
                 painter.setFont(QFont('Arial', max(8, int(radius * .9)), QFont.Bold))
                 painter.drawText(QtCore.QRectF(px-r, py-r, 2*r, 2*r), Qt.AlignCenter, str(number))
+            if region is not None:
+                self._marker_region = region
         finally:
             painter.end()
 
