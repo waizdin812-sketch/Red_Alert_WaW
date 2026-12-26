@@ -690,10 +690,14 @@ class RoomListDelegate(QStyledItemDelegate):
                                              rect.center().y() - side // 2,
                                              side, side))
             rect.setLeft(rect.left() + side + 6)
-        painter.drawText(rect, Qt.AlignVCenter | Qt.AlignLeft, text)
         version = str(index.data(Qt.UserRole + 3) or '')
+        metrics = painter.fontMetrics()
         if version:
             painter.drawText(rect, Qt.AlignVCenter | Qt.AlignRight, version)
+            rect.setRight(rect.right() - metrics.horizontalAdvance(version) - 10)
+        if rect.width() > 0:
+            painter.drawText(rect, Qt.AlignVCenter | Qt.AlignLeft,
+                             metrics.elidedText(text, Qt.ElideMiddle, rect.width()))
         painter.restore()
 
     def sizeHint(self, option, index):
@@ -2810,7 +2814,7 @@ class MultiPlayerWindow(QWidget):
         self._btn_start_game.clicked.connect(self._on_start_game)
         bottom_row.addWidget(self._btn_start_game)
 
-        self._room_record_re_cb = QCheckBox('记录RE信息（可能拖慢游戏速度）')
+        self._room_record_re_cb = QCheckBox('记录RE信息')
         self._room_record_re_cb.setObjectName('room_record_re_checkbox')
         self._room_record_re_cb.setFont(QFont('SimSun', 10))
         self._room_record_re_cb.setStyleSheet(
@@ -2818,7 +2822,7 @@ class MultiPlayerWindow(QWidget):
             'QCheckBox::indicator { width: 16px; height: 16px; }')
         self._room_record_re_cb.setChecked(False)
         self._room_record_re_cb.setToolTip(
-            '勾选后在游戏进程中启用 Fuck_RE 帧采集，常规状态每 4 帧采集一次')
+            '每 16 个逻辑帧保留一次快照，发生 RE 或按 Ctrl+L 时保存当帧和近期记录。可能影响游戏速度。')
         bottom_row.addWidget(self._room_record_re_cb)
 
         right_layout.addLayout(bottom_row)
@@ -2985,7 +2989,9 @@ class MultiPlayerWindow(QWidget):
             version = str(info.get('game_version', '') or '').strip()
             if version.lower().endswith('_test'):
                 version = version[:-5]
-            room_rows.append((host_ip, f'{room_name}  {status_text}', version,
+            mode = str(info.get('mode_name') or '').strip()
+            text = '  '.join(part for part in (room_name, mode, status_text) if part)
+            room_rows.append((host_ip, text, version,
                               is_full or is_gaming, status, foreground))
         room_list = self._room_list_widget
         unchanged = room_list.count() == len(room_rows) + 1
@@ -3028,45 +3034,17 @@ class MultiPlayerWindow(QWidget):
         if not rooms_dict:
             self._lobby_status.setText(f"正在搜索... 当前发现 0 个房间")
         else:
-            for host_ip, info in rooms_dict.items():
-                host_name = info.get('host_name', '未知')
-                room_name = info.get('room_name', '未命名')
-                cur = info.get('current_players', 1)
-                max_p = info.get('max_players', 8)
-                ai_cnt = info.get('ai_count', 0)
-                game_status = info.get('game_status', 'waiting')
-
-                # 判断是否满员
-                occupied = cur + ai_cnt
-                is_full = occupied >= max_p
-                # 游戏中的房间不可进入
-                is_gaming = (game_status == 'gaming')
-                # 不可进入 = 满员 或 游戏中
-                not_joinable = is_full or is_gaming
-
-                status_text = "进行中" if is_gaming else "空闲"
-                text = f"{room_name}  {status_text}"
+            for host_ip, text, version, not_joinable, status, foreground in room_rows:
+                host_name = rooms_dict[host_ip].get('host_name', '未知')
                 item = QListWidgetItem(text)
+                item.setToolTip(f'{text}  {version}'.rstrip())
                 item.setData(Qt.UserRole, host_ip)
                 item.setData(Qt.UserRole + 4, host_name)
                 item.setIcon(self._lobby_avatar_icon(host_name))
-                item.setData(Qt.UserRole + 3,
-                             self._display_room_version(info.get('game_version', ''))
-                             if hasattr(self, '_display_room_version') else
-                             str(info.get('game_version', '') or '').removesuffix('_test'))
+                item.setData(Qt.UserRole + 3, version)
                 item.setData(Qt.UserRole + 1, not_joinable)
-                item.setData(Qt.UserRole + 2,
-                             'gaming' if is_gaming else ('full' if is_full else 'waiting'))
-
-                if is_gaming:
-                    # 游戏中：灰色，允许选中以显示无法加入的原因
-                    item.setForeground(QColor('#666666'))
-                elif is_full:
-                    # 满员：暗色，允许选中以显示无法加入的原因
-                    item.setForeground(QColor('#888888'))
-                else:
-                    # 等待中：正常金色
-                    item.setForeground(QColor('#FFD400'))
+                item.setData(Qt.UserRole + 2, status)
+                item.setForeground(QColor(foreground))
 
                 self._room_list_widget.addItem(item)
             self._lobby_status.setText(f"发现 {len(rooms_dict)} 个房间")
@@ -3239,7 +3217,7 @@ class MultiPlayerWindow(QWidget):
             'host_name': self.player_name,
             'game_version': self._local_game_version(),
             'map_name': '未选择',
-            'mode_name': '标准',
+            'mode_name': self._room_mode_combo.currentText(),
             'current_players': 1,
             'max_players': 8,
             'host_ip': my_ip,
@@ -3252,10 +3230,6 @@ class MultiPlayerWindow(QWidget):
                                                   broadcast_addr=broadcast_addr,
                                                   my_ip=self._my_n2n_ip,
                                                   parent=self)
-        self._room_broadcaster.start()
-        logging.info(f'[MultiPlayerWindow] RoomBroadcaster 已启动，'
-                     f'广播房间: {room_name}, host_ip={my_ip}, '
-                     f'broadcast={broadcast_addr}')
 
         # 切换到房间页面
         self._room_title_label.setText(f"房间: {room_name} (房主)")
@@ -3272,6 +3246,10 @@ class MultiPlayerWindow(QWidget):
         # 填充地图列表（会触发 _on_room_map_selected，自动更新 _current_room_maxplayers）
         self._populate_room_map_list()
         self._restore_last_room_settings()
+        self._update_broadcaster_info()
+        self._room_broadcaster.start()
+        logging.info('[MultiPlayerWindow] RoomBroadcaster 已启动，房间=%s host_ip=%s broadcast=%s',
+                     room_name, my_ip, broadcast_addr)
         # 初始化玩家行（在 populate 之后，此时 _current_room_maxplayers 已正确设置）
         self._refresh_player_grid()
         self._apply_last_multiplayer_identity()
@@ -3685,6 +3663,9 @@ class MultiPlayerWindow(QWidget):
 
     def _restore_last_room_settings(self):
         """恢复上次多人对局的房间规则，不恢复玩家或 AI 槽位。"""
+        # 随机地图只对当前房间有效，包括从客户端切换到房主时。
+        with QtCore.QSignalBlocker(self._room_map_random_cb):
+            self._room_map_random_cb.setChecked(False)
         parent = self.parent()
         user_config = getattr(parent, 'user_config', None) if parent else None
         saved = user_config.get('multiplayer_last_room_settings', {}) if user_config else {}
@@ -3703,12 +3684,6 @@ class MultiPlayerWindow(QWidget):
                 self._room_player_filter.setCurrentIndex(index)
 
         self._populate_room_map_list()
-        # 恢复上次房间的随机地图开关；设置页本身只编辑筛选条件，不能
-        # 在打开/关闭时隐式改变当前地图。
-        if hasattr(self, '_room_map_random_cb') and 'random_map_enabled' in saved:
-            self._room_map_random_cb.blockSignals(True)
-            self._room_map_random_cb.setChecked(bool(saved.get('random_map_enabled')))
-            self._room_map_random_cb.blockSignals(False)
         map_section = saved.get('map_section', '')
         if map_section:
             map_row = next((i for i, entry in enumerate(self._filtered_room_maps)
@@ -3750,8 +3725,7 @@ class MultiPlayerWindow(QWidget):
         if 0 <= row < len(self._filtered_room_maps):
             map_section = self._filtered_room_maps[row].get('section', '')
         saved = {key: settings.get(key) for key in
-                 ('mode_id', 'player_filter', 'map_row', 'speed', 'funds', 'troops',
-                  'random_map_enabled')}
+                 ('mode_id', 'player_filter', 'map_row', 'speed', 'funds', 'troops')}
         saved['map_section'] = map_section
         saved['options'] = dict(settings.get('options', {}))
         saved.pop('ai_slots', None)
@@ -3783,6 +3757,7 @@ class MultiPlayerWindow(QWidget):
             'host_name': self.player_name,
             'game_version': self._local_game_version(),
             'map_name': map_name,
+            'mode_name': self._room_mode_combo.currentText(),
             'map_section': map_section,
             'current_players': len(self._room_players),
             'max_players': maxplayers,
@@ -7206,7 +7181,7 @@ class MultiPlayerWindow(QWidget):
         runtime_log = getattr(self, '_mp_runtime_log', None)
         if alive and runtime_log and time.monotonic() >= getattr(self, '_next_snapshot_at', 0):
             # Keep frequent process-exit checks cheap. Full diagnostics hash several large files.
-            self._next_snapshot_at = time.monotonic() + (10 if self._room_record_re_for_game else 60)
+            self._next_snapshot_at = time.monotonic() + 60
             try:
                 import psutil
                 root = os.path.normcase(os.path.abspath(self.realpath))

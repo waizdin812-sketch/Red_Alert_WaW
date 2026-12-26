@@ -67,7 +67,7 @@ MULTIPLAYER_ROOM_LEFT_SPLIT_MAP_RATIO = 0.65
 # 房间左右分栏的宽度比例：左侧“选择地图”列占房间宽度的比例（0 < ratio < 1）。
 # 0.25 = 地图列 25%、右侧“玩家与设置”列 75%（默认，与原 1:3 一致）；
 # 0.3 = 地图列 30%、设置列 70%。
-MULTIPLAYER_ROOM_LEFT_SPLIT_WIDTH_RATIO = 0.2
+MULTIPLAYER_ROOM_LEFT_SPLIT_WIDTH_RATIO = 0.25
 
 # 房间左列的最小宽度（逻辑像素，不随 UI 缩放）。左列宽度 = max(比例算出的宽度, 该值)，
 # 用于在窄窗口下保护左列内容（地图列表/聊天区）不至于被压到不可用；

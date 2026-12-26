@@ -284,7 +284,11 @@ def test_lobby_has_no_room_and_room_stages_allow_gui_turns(app, monkeypatch):
     assert len(observed) >= 5
     assert len(window._slot_rows) == 8
     assert window._ensure_room_page() is finished[0]
-    assert window._room_record_re_cb.text() == '记录RE信息（可能拖慢游戏速度）'
+    assert window._room_record_re_cb.text() == '记录RE信息'
+    assert window._room_left_width_ratio() == 0.25
+    window._room_map_random_cb.setChecked(True)
+    window._restore_last_room_settings()
+    assert not window._room_map_random_cb.isChecked()
     assert not window._room_record_re_cb.isChecked()
     assert not window._room_record_re_cb.isHidden()
     action_row = next(layout for layout in window._room_page.findChildren(QtWidgets.QHBoxLayout)

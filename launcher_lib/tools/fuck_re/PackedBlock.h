@@ -17,12 +17,11 @@ inline uint32_t block_hash(const Bytes& bytes) {
     return h;
 }
 
-// Store the exact transport representation while sampling. Each line can be
-// appended to a shared DEBUG.txt without introducing binary or NUL bytes.
+// Keep binary blocks in the ring. Only exported blocks need text encoding.
 struct PackedBlock {
-    uint32_t raw=0, size=0, hash=2166136261u;
+    uint32_t raw=0, size=0;
     bool lz4=false;
-    std::string text;
+    Bytes bytes;
 
     static PackedBlock pack(const Bytes& data) {
         if(data.size()>UINT32_MAX) throw std::length_error("oversize block");
@@ -36,32 +35,34 @@ struct PackedBlock {
                 reinterpret_cast<char*>(compressed.data()),int(data.size()),int(compressed.size()));
             if(n>0 && size_t(n)<data.size()) {compressed.resize(n);result.lz4=true;}
         }
-        const auto& bytes=result.lz4?compressed:data;
-        result.size=static_cast<uint32_t>(bytes.size());
-        result.hash=block_hash(bytes);
+        // Copy just the payload: compressed.capacity() can be as large as the
+        // entire uncompressed frame, even for a tiny compressed block.
+        result.bytes=result.lz4?compressed:data;
+        result.size=static_cast<uint32_t>(result.bytes.size());
+        return result;
+    }
+
+    void write(FILE* file) const {
+        std::fprintf(file," block_raw=%u size=%u lz4=%u hash=%08x\r\n",raw,size,unsigned(lz4),block_hash(bytes));
         static constexpr char alphabet[]="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-        result.text.reserve((bytes.size()+2)/3*4+(bytes.size()/3072+1)*16);
+        char line[4096];
         for(size_t at=0;at<bytes.size();) {
-            result.text+="[Fuck_RE] B64 ";
+            size_t used=0;
             const size_t end=std::min(bytes.size(),at+3072);
             while(at<end) {
                 const size_t n=end-at;
                 uint32_t v=uint32_t(bytes[at++])<<16;
                 if(n>1)v|=uint32_t(bytes[at++])<<8;
                 if(n>2)v|=bytes[at++];
-                result.text+=alphabet[v>>18];
-                result.text+=alphabet[(v>>12)&63];
-                result.text+=n>1?alphabet[(v>>6)&63]:'=';
-                result.text+=n>2?alphabet[v&63]:'=';
+                line[used++]=alphabet[v>>18];
+                line[used++]=alphabet[(v>>12)&63];
+                line[used++]=n>1?alphabet[(v>>6)&63]:'=';
+                line[used++]=n>2?alphabet[v&63]:'=';
             }
-            result.text+="\r\n";
+            std::fputs("[Fuck_RE] B64 ",file);
+            std::fwrite(line,1,used,file);
+            std::fputs("\r\n",file);
         }
-        return result;
-    }
-
-    void write(FILE* file) const {
-        std::fprintf(file," block_raw=%u size=%u lz4=%u hash=%08x\r\n",raw,size,unsigned(lz4),hash);
-        if(!text.empty())std::fwrite(text.data(),1,text.size(),file);
     }
 };
 

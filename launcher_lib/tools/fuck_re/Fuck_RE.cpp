@@ -14,7 +14,8 @@ fuckre::HistoryRing& history_state() {
     return history;
 }
 unsigned last_dump=~0u, capture_errors=0, skipped_frames=0;
-constexpr unsigned capture_stride=4;
+// Keep all clients on the same sampling phase. SYNC and Ctrl+L bypass this gate.
+constexpr unsigned capture_stride=16;
 char root[MAX_PATH];
 }
 bool FuckRE_HasFrame(unsigned frame) {

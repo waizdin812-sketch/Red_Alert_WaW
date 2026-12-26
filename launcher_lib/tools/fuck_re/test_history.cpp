@@ -1,29 +1,46 @@
 #include "HistoryRing.h"
 #include <cassert>
 #include <cstdio>
-#include <sstream>
 using namespace fuckre;
-static Bytes from_wire(const PackedBlock& b) {
-    Bytes encoded;
-    std::istringstream input(b.text);
-    for(std::string line;std::getline(input,line);) {
-        assert(line.substr(0,14)=="[Fuck_RE] B64 ");
-        line.pop_back();
-        append_base64(line.substr(14),encoded);
-    }
-    assert(encoded.size()==b.size);
-    return unpack_block(encoded,b.raw,b.lz4,b.hash);
+static Bytes unpack(const PackedBlock& b) {
+    assert(b.bytes.size()==b.size);
+    return unpack_block(b.bytes,b.raw,b.lz4,block_hash(b.bytes));
 }
 static auto decoded(const HistoryRing& ring) {
     std::vector<std::pair<uint32_t,Bytes>> result;
     for(const auto& f:ring.frames()) {
-        Bytes raw=from_wire(*f.base);
-        if(f.delta.raw)apply_delta(from_wire(f.delta),raw,f.raw_size);
+        Bytes raw=unpack(*f.base);
+        if(f.delta.raw)apply_delta(unpack(f.delta),raw,f.raw_size);
         result.emplace_back(f.number,std::move(raw));
     }
     return result;
 }
 int main() {
+    // Exercise deferred encoding across line breaks and both padding lengths.
+    Bytes sample(6146);
+    uint32_t state=1;
+    for(auto& byte:sample) {state=1664525u*state+1013904223u;byte=state>>24;}
+    for(int i=0;i<3;++i) {
+        auto b=PackedBlock::pack(sample);
+        FILE* file=std::fopen("test-history-wire.tmp","w+bx");
+        assert(file);
+        b.write(file);
+        std::rewind(file);
+        char line[4200];
+        unsigned raw,size,lz4,hash;
+        assert(std::fgets(line,sizeof(line),file));
+        assert(std::sscanf(line," block_raw=%u size=%u lz4=%u hash=%x",&raw,&size,&lz4,&hash)==4);
+        Bytes encoded;
+        while(std::fgets(line,sizeof(line),file)) {
+            assert(!std::strncmp(line,"[Fuck_RE] B64 ",14));
+            line[std::strcspn(line,"\r\n")]=0;
+            append_base64(line+14,encoded);
+        }
+        std::fclose(file);
+        std::remove("test-history-wire.tmp");
+        assert(encoded.size()==size && unpack_block(encoded,raw,lz4,hash)==sample);
+        sample.pop_back();
+    }
     HistoryRing ring(64, 1024 * 1024);
     Bytes original(4096, 0);
     for (unsigned frame = 1; frame <= 100; ++frame) {

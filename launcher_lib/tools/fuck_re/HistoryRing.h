@@ -130,15 +130,15 @@ public:
         bool new_base=frames_.empty() || frames_.back().base!=f.base;
         frames_.push_back(std::move(f));
         const auto& newest=frames_.back();
-        bytes_+=newest.delta.text.size();
+        bytes_+=newest.delta.size;
         if(new_base) {
-            bytes_+=newest.base->text.size();
+            bytes_+=newest.base->size;
             base_image_.swap(raw);
         }
         while(frames_.size()>limit_ || (bytes_>budget_ && frames_.size()>minimum_)) {
             const auto& head=frames_.front();
-            bytes_-=head.delta.text.size();
-            if(head.base!=frames_[1].base)bytes_-=head.base->text.size();
+            bytes_-=head.delta.size;
+            if(head.base!=frames_[1].base)bytes_-=head.base->size;
             frames_.pop_front();
             ++evicted_;
         }

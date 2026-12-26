@@ -135,3 +135,16 @@ def test_unchanged_room_beacons_skip_rebuild_but_visible_change_rebuilds_and_res
     assert room_list.item(room_list.currentRow()).data(Qt.UserRole) == '10.0.0.2'
     assert room_list.item(1).text().startswith('Changed')
     assert selected[-1] == 1
+    assert room_list.item(1).text() == 'Changed  空闲'
+    info = rooms['10.0.0.2']
+    info.update(mode_name='作战：困难', game_version='1.48_test')
+    update_rooms(window, rooms)
+    assert room_list.item(1).text() == 'Changed  作战：困难  空闲'
+    assert room_list.item(1).data(Qt.UserRole + 3) == '1.48'
+    info['mode_name'] = '作战：简单'
+    update_rooms(window, rooms)
+    assert room_list.item(1).text() == 'Changed  作战：简单  空闲'
+    info['game_status'] = 'gaming'
+    update_rooms(window, rooms)
+    assert room_list.item(1).text() == 'Changed  作战：简单  进行中'
+    assert room_list.currentRow() == 1
