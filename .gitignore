@@ -56,7 +56,6 @@ edge.exe
 click.exe
 nssm.exe
 n2n.exe
-gamemd*.exe
 !/NP2_compiler/base/gamemd.exe
 RegSetMD.exe
 StartGame*.exe
