@@ -10,6 +10,14 @@ from NP2_compiler.patch.animation_unit_rules import type_flag_reader
 BASE = 0x1000000
 CTX = BASE + 0xF000
 HOOKS = {
+    'explosion': (0x738743, 'e85897ceff'),
+    'alternate_explosion': (0x738879, 'e82296ceff'),
+    'voxel_init': (0x7493C3, '33db8dbeb0000000'),
+    'muzzle': (0x6FF3C2, 'e8d92ad2ff'),
+    'trailer': (0x42431D, 'e87edbffff'),
+    'voxel': (0x702397, 'e814700400'),
+    'voxel_damage': (0x74A1E1, 'e89af0d3ff'),
+    'debris_area': (0x423EAB, 'e8d0530600'),
     'debris': (0x7024AA, 'e8f1f9d1ff'),
     'bullet_crc': (0x5F6259, 'e8b2a1e1ff'),
     'bullet_scope': (0x4690B0, '558bec83e4f8'),
@@ -44,6 +52,10 @@ def generate():
     flag = type_flag_reader(b'AnimeFromWarhead', art=True)
     rad_flag = cursor + len(flag)
     flag += type_flag_reader(b'RadFromWeapon', art=False)
+    debris_flag = cursor + len(flag)
+    flag += type_flag_reader(b'DebrisFromWarhead', art=True)
+    voxel_flag = cursor + len(flag)
+    flag += type_flag_reader(b'DebrisFromWarhead', art=False)
     flag_addr = cursor
     cursor += len(flag)
     add('resolve', '''push ebx; push esi; push edi; mov ebx,eax; xor eax,eax;
@@ -84,15 +96,53 @@ def generate():
             mov eax,dword ptr [ebp-4]; mov dword ptr [{CTX}],eax;
             mov eax,dword ptr [ebp-8]; mov dword ptr [{CTX+4}],eax;
             popad; popfd; mov esp,ebp; pop ebp; ''' + ('ret 4' if kind == 'bullet' else 'ret'))
+    # AD03 is a carrier only. Do not grant a muzzle animation damage credit
+    # simply because a descendant may opt in. AD02 enables actual damage.
+    for name, offset in [('muzzle', 0), ('explosion', 0), ('alternate_explosion', 0x9c)]:
+        # The alternate explosion call holds &unit->Location in ESI.
+        resume = HOOKS[name][0] + 5
+        add(name, f'''call 0x421ea0; pushfd; pushad; test eax,eax; jz done;
+        sub esi,{offset};
+        mov edi,eax; mov ecx,[edi+0xc8]; test ecx,ecx; jz done;
+        cmp dword ptr [ecx+0x308],0; je done;
+        mov eax,[esi+0x21c]; test eax,eax; jz done;
+        mov eax,[eax+0x30]; inc eax; or eax,0xad030000; mov [edi+0x124],eax;
+        mov eax,[esi+0x10]; mov [edi+0xd0],eax;
+        done: popad; popfd; jmp {resume}''')
+    add('trailer', f'''call 0x421ea0; pushfd; pushad; test eax,eax; jz done;
+        mov edi,eax; mov ebx,[esi+0x124]; mov eax,ebx; shr eax,16;
+        and eax,0xfffe; cmp eax,0xad02; jne done;
+        mov ecx,[edi+0xc8]; call {debris_flag}; test eax,eax; jnz enabled;
+        cmp word ptr [edi+0x126],0xad02; je done;
+        mov ecx,[edi+0xc8]; test ecx,ecx; jz done;
+        cmp dword ptr [ecx+0x308],0; je done;
+        or ebx,0x10000; jmp copy;
+        enabled: and ebx,0xfffeffff;
+        copy: mov [edi+0x124],ebx; mov eax,[esi+0xd0]; mov [edi+0xd0],eax;
+        done: popad; popfd; jmp 0x424322''')
+    add('voxel_init', '''xor ebx,ebx; lea edi,[esi+0xb0]; mov [esi+0x144],ebx; jmp 0x7493cb''')
+    add('voxel', f'''call 0x7493b0; pushfd; pushad; test eax,eax; jz done;
+        mov edi,eax; mov ecx,[edi+0x104]; call {voxel_flag}; test eax,eax; jz done;
+        mov eax,[esi+0x10]; mov [edi+0xac],eax;
+        mov dword ptr [edi+0x144],0x564f5834;
+        done: popad; popfd; jmp 0x70239c''')
+    add('voxel_damage', f'''pushfd; pushad;
+        cmp dword ptr [ebx+0x144],0x564f5834; jne done;
+        mov eax,[ebx+0x10c]; test eax,eax; jz done; mov [esp+48],eax;
+        mov eax,[ebx+0xac]; call {labels['resolve']}; mov [esp+36],eax;
+        done: popad; popfd; call 0x489280; jmp 0x74a1e6''')
     # The dying Techno, not its killer, owns death debris.
     add('debris', f'''call 0x421ea0; pushfd; pushad; test eax,eax; jz done;
-        mov edi,eax; mov ecx,[edi+0xc8]; call {flag_addr}; test eax,eax; jz done;
+        mov edi,eax; mov ecx,[edi+0xc8]; call {debris_flag}; test eax,eax; jnz enabled;
+        mov ecx,[edi+0xc8]; call {flag_addr}; test eax,eax; jz done;
+        enabled:
         mov dword ptr [edi+0x124],0;
         mov eax,[esi+0x21c]; test eax,eax; jz done;
         mov eax,[eax+0x30]; inc eax; or eax,0xad020000; mov [edi+0x124],eax;
         mov eax,[esi+0x10]; mov [edi+0xd0],eax;
         done: popad; popfd; jmp 0x7024af''')
     add('anim_init', f'''mov [esi+0xd0],eax; pushfd; pushad;
+        mov dword ptr [esi+0x124],0;
         cmp dword ptr [{CTX+4}],0; je done;
         mov ecx,[esi+0xc8]; call {flag_addr}; test eax,eax; jz done;
         mov eax,dword ptr [{CTX}]; mov dword ptr [esi+0xd0],eax;
@@ -111,6 +161,7 @@ def generate():
         mov eax,dword ptr [eax+0x30]; inc eax; mov word ptr [ecx+0x21],ax; mov byte ptr [ecx+0x23],0xd8;
         done: popad; popfd; jmp 0x466507''')
     for name, obj, idoff, houseoff in [('anim_damage', 'esi', 0xd0, 0x124),
+                                     ('debris_area', 'esi', 0xd0, 0x124),
                                      ('bounce_damage', 'ebp', 0xd0, 0x124),
                                      ('rad_damage', 'edi', 0x18, 0x20)]:
         start = ''
@@ -122,9 +173,10 @@ def generate():
                 cmp byte ptr [edi+0x23],0xd8; jne done;'''
         house = (f'mov eax,dword ptr [{obj}+{houseoff}];' if name != 'rad_damage' else
                  'movzx eax,word ptr [edi+0x21]; or eax,0xAD020000;')
-        arg = 36 if name == 'anim_damage' else 48
-        housearg = 48 if name == 'anim_damage' else 60
+        arg = 36 if name in ('anim_damage','debris_area') else 48
+        housearg = 48 if arg == 36 else 60
         tail = ('call 0x489280; jmp 0x42464c' if name == 'anim_damage' else
+                'call 0x489280; jmp 0x423eb0' if name == 'debris_area' else
                 'call dword ptr [edx+0x16c]; jmp 0x423a83' if name == 'bounce_damage' else
                 'call dword ptr [eax+0x16c]; jmp 0x4da62f')
         add(name, f'''pushfd; pushad; {start} {house} call {labels['house']};
@@ -151,7 +203,7 @@ def generate():
         movzx eax,word ptr [esi+0x21]; push eax; mov ecx,edi; call 0x4a1d50;
         done: popad; popfd; jmp 0x5f625e''')
     add('anim_crc', '''call 0x4a1d50; pushfd; pushad;
-        mov eax,[esi+0x124]; mov edx,eax; shr edx,16; cmp edx,0xAD02; jne done;
+        mov eax,[esi+0x124]; mov edx,eax; shr edx,16; and edx,0xfffe; cmp edx,0xAD02; jne done;
         push eax; mov ecx,edi; call 0x4a1d50;
         done: popad; popfd; jmp 0x425448''')
     add('rad_crc', '''pushfd; pushad; mov esi,ecx; mov edi,dword ptr [esp+40];

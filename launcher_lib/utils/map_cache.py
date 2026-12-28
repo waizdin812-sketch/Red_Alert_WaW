@@ -11,6 +11,7 @@ import logging
 import os
 from pathlib import Path
 import sqlite3
+import subprocess
 import threading
 
 from PIL import Image, features
@@ -150,8 +151,16 @@ def cached_preview(map_data, map_ext, section_name, preview_size, mix_dir,
         if not getattr(_worker_state, 'warming', False):
             logging.info('[MapCache] RENDER map=%s', section_name)
         if preview_size:
-            image, info = render(map_data, map_ext, section_name, preview_size,
-                                  root, renderer_url)
+            try:
+                image, info = render(map_data, map_ext, section_name, preview_size,
+                                     root, renderer_url)
+            except (RuntimeError, subprocess.TimeoutExpired, ValueError) as exc:
+                image = build_preview_pixmap(info['preview_size'],
+                                             info['preview_pack_lines'], as_image=True)
+                if image is None or image.isNull():
+                    raise
+                logging.warning('[MapCache] %s 使用地图内置预览，渲染失败: %s',
+                                section_name, str(exc)[-500:])
         else:
             image = build_preview_pixmap(info['preview_size'],
                                          info['preview_pack_lines'], as_image=True)
@@ -186,6 +195,7 @@ def warm_previews(root, sections, renderer_url=DEFAULT_RENDERER_URL, include_loc
     local = {entry['section']: entry for entry in discover_local_yrm_maps(root)}
     names = list(dict.fromkeys(list(sections) + (list(local) if include_local else [])))
     stats = {'total': len(names), 'ready': 0, 'failed': []}
+    missing = []
     logging.info('[MapCache] 开始检查地图缓存: 共%d张地图', len(names))
     _worker_state.warming = True
     try:
@@ -205,7 +215,9 @@ def warm_previews(root, sections, renderer_url=DEFAULT_RENDERER_URL, include_loc
                         if data:
                             break
                 if not data:
-                    raise FileNotFoundError(section)
+                    missing.append(section)
+                    stats['failed'].append(section)
+                    continue
                 info = parse_map_data(data)
                 render_map_thumbnail(data, ext, section, info['preview_size'],
                                      root, renderer_url)
@@ -215,9 +227,15 @@ def warm_previews(root, sections, renderer_url=DEFAULT_RENDERER_URL, include_loc
                 logging.exception('[MapCache] 缓存失败: %s', section)
     finally:
         _worker_state.warming = False
-    if stats['failed']:
+    if missing:
+        logging.warning('[MapCache] 目录有记录但未找到地图文件，跳过 %d 张: %s',
+                        len(missing), ', '.join(missing))
+    if len(stats['failed']) > len(missing):
         logging.warning('[MapCache] 地图缓存异常: %d/%d失败，正常%d张',
                         len(stats['failed']), stats['total'], stats['ready'])
+    elif missing:
+        logging.info('[MapCache] 已缓存全部可用地图 %d 张，缺少文件 %d 张',
+                     stats['ready'], len(missing))
     else:
         logging.info('[MapCache] 地图缓存正常: %d/%d张已就绪',
                      stats['ready'], stats['total'])

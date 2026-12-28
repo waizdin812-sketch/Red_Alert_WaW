@@ -63,7 +63,8 @@ def test_bunker_and_container_bonus_export_together(tmp_path):
 def test_autoload_respects_capacity_and_uses_native_passenger_entry():
     base = 0x500000
     stub = build_stub(base)
-    assert b'\x8B\x88\x64\x05\x00\x00' in stub  # type.Passengers
+    assert b'\x8B\x88\xE0\x05\x00\x00' in stub  # type.Passengers (FV=1, BFRT=4)
+    assert b'\x8B\x88\x64\x05\x00\x00' not in stub
     assert b'\x39\x88\x14\x01\x00\x00' in stub  # current count check
     call_targets = {
         base + offset + 5 + int.from_bytes(stub[offset + 1:offset + 5], 'little', signed=True)
@@ -71,6 +72,21 @@ def test_autoload_respects_capacity_and_uses_native_passenger_entry():
     }
     assert 0x4DE630 in call_targets
     assert 0x4733A0 not in call_targets
+
+
+def test_autoload_requires_both_factory_paths(tmp_path):
+    from NP2_compiler.patch import ini_auto_loading as patch
+    target = tmp_path / 'gamemd.exe'
+    export_game(release_image(), target, '5903', {'ini_auto_loading'})
+    data = bytearray(target.read_bytes())
+    assert patch.is_applied(target, strict=True)
+    for va, original in ((patch.AI_HOOK_VA, patch.AI_EXPECTED_HOOK),
+                         (patch.HOOK_VA, patch.EXPECTED_HOOK)):
+        broken = data.copy()
+        pos = patch._off(data, va, 5)
+        broken[pos:pos+5] = original
+        target.write_bytes(broken)
+        assert not patch.is_applied(target, strict=True)
 
 
 def test_promoted_sound_installs_without_external_dll(tmp_path):

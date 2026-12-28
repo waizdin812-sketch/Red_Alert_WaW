@@ -39,9 +39,16 @@ from . import paralyze_deselect
 from . import promoted_sound
 from . import emp_passengers
 from .combat_rules import bounty_rules, cloak_immunity, strafe_retarget
+from .damage_guards import quiet_radiation, parachute_mutation
+from .field_rules import particle_faces
+from .combat_extensions import FEATURES
 
 
 PATCHES = {
+    **FEATURES,
+    quiet_radiation.NAME: quiet_radiation,
+    parachute_mutation.NAME: parachute_mutation,
+    particle_faces.NAME: particle_faces,
     build_limit_bonus.NAME: build_limit_bonus,
     stale_ai_candidate_guard.NAME: stale_ai_candidate_guard,
     psychic_sensor_line_guard.NAME: psychic_sensor_line_guard,
@@ -173,6 +180,10 @@ class PatchExe:
                 return False
             modified = True
         for feature, label in (
+                *((f, f.NAME) for f in FEATURES.values()),
+                (quiet_radiation, 'Radiation retaliation'),
+                (parachute_mutation, 'Parachute mutation'),
+                (particle_faces, 'Particle facings'),
                 (cameo_change, 'Cameo change'),
                 (only_show_cameo, 'OnlyShowCameo'),
                 (building_unit_change, 'Building unit change'),
@@ -182,6 +193,7 @@ class PatchExe:
                 (move_sound_when_idle, 'MoveSoundWhenIdle'),
                 (bunker_undeploy_eject, 'Bunker undeploy ejection'),
                 (container_weapon_bonus, 'Container weapon bonuses'),
+                (promoted_sound, 'PromotedSound'),
                 (emp_passengers, 'PassengersEMP'),
                 (paralyze_deselect, 'CanDecloak'),
                 (bounty_rules, 'Bounty'),

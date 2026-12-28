@@ -6,8 +6,9 @@ import pefile
 root=Path(__file__).resolve().parents[2]
 source=root/'NP2_compiler/patch/promoted_sound.c'; out=root/'.temp/promoted-sound'; out.mkdir(parents=True,exist_ok=True)
 obj=out/'promoted_sound.obj'; dll=out/'promoted_sound.dll'
-subprocess.run(['clang-cl','--target=i686-pc-windows-msvc','/nologo','/TP','/c','/O2','/GS-','/Zl','/Fo'+obj.name,os.path.relpath(source,out)],cwd=out,check=True)
-subprocess.run(['lld-link','/nologo','/dll','/noentry','/nodefaultlib','/machine:x86','/base:0x10000000','/dynamicbase:no','/export:promoted_sound_hook','/out:'+str(dll),obj.name],cwd=out,check=True)
+vc=Path(os.environ.get('VCToolsInstallDir','D:/Programs/VisualStudio/VS2022/VC/Tools/MSVC/14.42.34433'))/'bin/Hostx64/x86'
+subprocess.run([vc/'cl.exe','/nologo','/TP','/c','/O2','/GS-','/Zl','/Fo'+obj.name,os.path.relpath(source,out)],cwd=out,check=True)
+subprocess.run([vc/'link.exe','/nologo','/dll','/noentry','/nodefaultlib','/machine:x86','/base:0x10000000','/dynamicbase:no','/export:promoted_sound_hook','/out:'+str(dll),obj.name],cwd=out,check=True)
 p=pefile.PE(str(dll)); assert not getattr(p,'DIRECTORY_ENTRY_IMPORT',None)
 image=p.get_memory_mapped_image(); image += bytes(p.OPTIONAL_HEADER.SizeOfImage-len(image))
 meta={'image_base':p.OPTIONAL_HEADER.ImageBase,'exports':{s.name.decode():s.address for s in p.DIRECTORY_ENTRY_EXPORT.symbols},'relocs':[e.rva for b in getattr(p,'DIRECTORY_ENTRY_BASERELOC',[]) for e in b.entries if e.type==3],'source_sha256':hashlib.sha256(source.read_bytes()).hexdigest()}

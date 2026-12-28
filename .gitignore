@@ -2,6 +2,7 @@
 !/.temp/MapEditor/
 /.vscode
 __pycache__/
+.pytest_cache/
 _internal/
 Ares/small_Ares/bin/
 Ares/small_Ares/obj/
@@ -49,6 +50,7 @@ SYNC*.TXT
 art*.ini
 DEBUG.txt
 rulesmd*.ini
+/rulesmd*.ini.*.bak
 *.ddll
 edge.exe
 click.exe

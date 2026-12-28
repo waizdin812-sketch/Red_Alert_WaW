@@ -82,6 +82,7 @@ from launcher_lib.utils.map_preview import (get_map_preview_with_positions, draw
     MapPreviewWidget, parse_map_data, render_map_thumbnail)
 from launcher_lib.utils.local_maps import discover_local_yrm_maps, read_local_map
 from launcher_lib.utils.map_cache import start_map_cache
+from launcher_lib.core.mix_access import run_renderer
 from launcher_lib.ui.map_search import MapSearchEdit
 
 _MAP_PREVIEW_EXECUTOR = ThreadPoolExecutor(
@@ -4727,7 +4728,7 @@ class MultiPlayerWindow(QWidget):
                     '-m', os.path.abspath('.'),
                     '-n',
                 ]
-                subprocess.run(cmd, capture_output=True, timeout=60)
+                run_renderer(cmd)
                 if os.path.exists(tmp_out):
                     pixmap = QPixmap(tmp_out)
                     try:

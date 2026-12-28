@@ -141,18 +141,19 @@ static void *production_source_for(void *house, void *candidate) {
     void *ini=*(void **)RULES_INI;
     char target_id[96];
     if (!ini || !house || !candidate) return 0;
-    if (!((B(__thiscall *)(void *))HUMAN_CONTROLLED)(house)) return 0;
     candidate_vt=(U)P(candidate,0);
     if (candidate_vt==INFANTRY_TYPE_VTABLE) kind=1;
     else if (candidate_vt==UNIT_TYPE_VTABLE) kind=2;
     else return 0;
+    if (!((B(__thiscall *)(void *))HUMAN_CONTROLLED)(house)) return 0;
     building_count=I(house,0x78);
     buildings=P(house,0x6c);
     if (building_count<0 || building_count>4096 || !buildings) return 0;
     for (i=0;i<building_count;i++) {
         void *building=((void **)buildings)[i];
         if (!building || P(building,0x21c)!=house || !BYTE(building,0x90) ||
-            BYTE(building,0x81) || I(building,0x6c)<=0) continue;
+            !BYTE(building,0x74) || BYTE(building,0x81) || I(building,0x6c)<=0 ||
+            I(building,0xac)==19 || I(building,0xb4)==19) continue;
         if ((U)P(building,0)!=0x7E3EBC) continue;
         building_type=P(building,0x520);
         if (!building_type) continue;
@@ -187,8 +188,17 @@ __declspec(naked) void can_build_hook(void) {
     __asm {
         pushfd
         pushad
-        mov eax, dword ptr [esp+24]
         mov edx, dword ptr [esp+40]
+        /* The native sidebar also asks about buildings, aircraft and other
+           types. Leave their input registers and stack entirely untouched. */
+        test edx, edx
+        jz no_mapping
+        cmp dword ptr [edx], INFANTRY_TYPE_VTABLE
+        je eligible_type
+        cmp dword ptr [edx], UNIT_TYPE_VTABLE
+        jne no_mapping
+    eligible_type:
+        mov eax, dword ptr [esp+24]
         /* ECX is HouseClass and the first stack argument is TechnoType. */
         push edx
         push eax
@@ -209,8 +219,8 @@ __declspec(naked) void can_build_hook(void) {
         popfd
         sub esp, 3Ch
         mov al, byte ptr [esp+44h]
-        mov edx, 04F7877h
-        jmp edx
+        push 04F7877h
+        ret
     }
 }
 

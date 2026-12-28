@@ -7,7 +7,7 @@ native_arch = 'x64' if struct.calcsize('P') == 8 else 'x86'
 native_benchmark = Path(SPECPATH) / 'launcher_lib/native/bin' / f'waw_cpu_bench_{native_arch}.dll'
 re_capture_gate = Path(SPECPATH) / 'launcher_lib/native/bin/WawReCaptureGate.dll'
 if not native_benchmark.is_file():
-    raise RuntimeError('Build CPU benchmark first: conda run -n waw2 python tools/build_cpu_benchmark.py')
+    raise RuntimeError('Build CPU benchmark first: conda run -n waw2 python launcher_lib/tools/build_cpu_benchmark.py')
 if not re_capture_gate.is_file():
     raise RuntimeError('Missing EXE359 RE capture gate: launcher_lib/native/bin/WawReCaptureGate.dll')
 a = Analysis(
@@ -23,9 +23,9 @@ a = Analysis(
         (str(Path(SPECPATH) / 'launcher_lib/ui/typewriter.wav'), 'launcher_lib/ui'),
         (str(Path(SPECPATH) / 'launcher_lib/ui/hologlobe.png'), 'launcher_lib/ui'),
         (str(Path(SPECPATH) / 'src' / 'startup_credits.txt'), 'src'),
-        (str(Path(SPECPATH) / 'tools' / 're_flight_probe.js'), 'tools'),
-        (str(Path(SPECPATH) / 'tools' / 're_production_probe.js'), 'tools'),
-        (str(Path(SPECPATH) / 'tools' / 're_production_writes.js'), 'tools'),
+        (str(Path(SPECPATH) / 'launcher_lib/tools' / 're_flight_probe.js'), 'tools'),
+        (str(Path(SPECPATH) / 'launcher_lib/tools' / 're_production_probe.js'), 'tools'),
+        (str(Path(SPECPATH) / 'launcher_lib/tools' / 're_production_writes.js'), 'tools'),
     ] + collect_data_files('imageio_ffmpeg') + collect_data_files('opencc'),
     hiddenimports=['frida'],
     hookspath=[],

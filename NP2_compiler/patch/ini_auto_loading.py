@@ -6,11 +6,14 @@ from . import ini_auto_loading_payload as payload
 NAME = "ini_auto_loading"
 HOOK_VA = 0x004FB64B
 EXPECTED_HOOK = bytes.fromhex("E8 50 EB FC FF")
+AI_HOOK_VA = 0x004501AF
+AI_EXPECTED_HOOK = bytes.fromhex("E8 EC 9F 07 00")
 SECTION_NAME = b".aloini\0"
 SECTION_CHARACTERISTICS = 0xE0000020
 MARKER = b"AutoLoadUnit\0"
 EXPECTED_TIMESTAMP = 0x3BDF544E
 CODE_SIGNATURES = {
+    0x004DE630: bytes.fromhex('56 57 8B 7C 24 0C 8B F1 57 E8 32 20 23 00'),
     0x004CA1A0: bytes.fromhex('83 EC 0C 33 D2 B8 36 00 00 00 56 8B'),
     0x00528A10: bytes.fromhex('83 EC 0C 33 C0 53 55 57 8B 7C 24 28'),
     0x004733A0: bytes.fromhex('56 8B 74 24 08 57 8B F9 85 F6 74 7E'),
@@ -72,8 +75,11 @@ def is_applied(path, strict=False):
         target=HOOK_VA+5+rel-l[4]
         for name,vs,va0,rs,raw,header in l[6]:
             if name.rstrip(b'\0') == SECTION_NAME.rstrip(b'\0'):
-                expected=payload.build_stub(l[4]+va0)
+                expected, labels=payload.build_stub(l[4]+va0, with_metadata=True)
+                ai=_off(data, AI_HOOK_VA, 5)
+                ai_target=AI_HOOK_VA+5+struct.unpack_from('<i', data, ai+1)[0]
                 return (target == va0 and vs == len(expected) and rs >= vs
+                        and data[ai] == 0xE9 and ai_target == l[4]+va0+labels['ai_factory']
                         and struct.unpack_from('<I',data,header+36)[0] == SECTION_CHARACTERISTICS
                         and bytes(data[raw:raw+vs]) == expected)
         return False
@@ -94,6 +100,9 @@ def apply(path):
         if struct.unpack_from('<I', data, l[0]+8)[0] != EXPECTED_TIMESTAMP:
             result['message']='INI 自动加载补丁仅支持已验证的 NPSE 357/359 镜像'; return result
         if bytes(data[hook:hook+5]) != EXPECTED_HOOK: result['message']='INI 自动加载 Hook 校验失败'; return result
+        ai=_off(data, AI_HOOK_VA, 5)
+        if data[ai:ai+5] != AI_EXPECTED_HOOK:
+            raise ValueError('AI 工厂出厂位置已修改，无法安全安装自动装载补丁')
         _,n,table,(sa,fa),base,sizeoff,sections=l
         if base != 0x400000 or not sa or not fa or sa & (sa-1) or fa & (fa-1):
             raise ValueError('unsupported image base or alignment')
@@ -106,7 +115,8 @@ def apply(path):
             if data[offset:offset+len(expected)] != expected:
                 raise ValueError('native function signature mismatch at 0x%08X' % va)
         new_rva=(max(s[2]+max(s[1],s[3]) for s in sections)+sa-1)//sa*sa; raw=(len(data)+fa-1)//fa*fa
-        stub=payload.build_stub(base+new_rva); raw_size=(len(stub)+fa-1)//fa*fa
+        stub, labels=payload.build_stub(base+new_rva, with_metadata=True)
+        raw_size=(len(stub)+fa-1)//fa*fa
         data.extend(b'\0'*(raw-len(data))); data.extend(stub+b'\0'*(raw_size-len(stub)))
         header_end = min(struct.unpack_from('<I',data,l[0]+24+60)[0],
                          min(x[4] for x in sections if x[3]))
@@ -115,6 +125,7 @@ def apply(path):
         o=table+n*40; struct.pack_into('<8sIIIIIIHHI',data,o,SECTION_NAME,len(stub),new_rva,raw_size,raw,0,0,0,0,SECTION_CHARACTERISTICS)
         struct.pack_into('<H',data,l[0]+6,n+1); struct.pack_into('<I',data,sizeoff,(new_rva+len(stub)+sa-1)//sa*sa)
         data[hook:hook+5]=b'\xe9'+struct.pack('<i',base+new_rva-(HOOK_VA+5))
+        data[ai:ai+5]=b'\xe9'+struct.pack('<i',base+new_rva+labels['ai_factory']-(AI_HOOK_VA+5))
         checksum_offset=l[0]+24+64
         struct.pack_into('<I',data,checksum_offset,payload.pe_checksum(data,checksum_offset))
         descriptor, tmp = tempfile.mkstemp(prefix='.autoload-', suffix='.tmp',

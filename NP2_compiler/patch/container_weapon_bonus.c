@@ -2,7 +2,7 @@
 typedef unsigned char B;
 typedef unsigned int U;
 typedef int (__thiscall *ReadInt)(void *, const char *, const char *, int);
-typedef int (__thiscall *ReadBool)(void *, const char *, const char *, int);
+typedef unsigned char (__thiscall *ReadBool)(void *, const char *, const char *, int);
 typedef double (__thiscall *ReadDouble)(void *, const char *, const char *, double);
 typedef void *(__thiscall *GetType)(void *);
 extern "C" int _fltused = 0x9875;

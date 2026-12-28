@@ -189,7 +189,8 @@ def test_singleplayer_launch_disables_re_capture(monkeypatch, tmp_path):
     calls = []
     process = object()
     monkeypatch.setattr(singleplayer_window, 'launch_syringe',
-                        lambda root, command, *, env: calls.append((root, command, env)) or process)
+                        lambda root, command, *, env, singleplayer=False:
+                        calls.append((root, command, env, singleplayer)) or process)
     owner = SimpleNamespace(game_start_requested=Mock(), realpath=str(tmp_path))
     config = {'map_name': 'test.map'}
 
@@ -197,4 +198,5 @@ def test_singleplayer_launch_disables_re_capture(monkeypatch, tmp_path):
 
     owner.game_start_requested.emit.assert_called_once_with(config)
     assert calls[0][2]['WAW_ENABLE_FUCK_RE'] == '0'
+    assert calls[0][3] is True
     assert owner._syringe_process is process

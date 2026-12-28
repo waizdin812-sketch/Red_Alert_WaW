@@ -82,7 +82,7 @@ def import_bundle(source, destination, max_bytes=8*1024**3):
 
 def analyze_bundles(sources,output):
     """Launcher-callable host workflow for one or more player ZIP files."""
-    from tools.re_diagnose import analyze_to_report, render_report
+    from launcher_lib.tools.re_diagnose import analyze_to_report, render_report
     output=Path(output).resolve()
     sources=[Path(source).resolve() for source in sources]
     if not sources:raise ValueError('至少选择一份玩家诊断包')

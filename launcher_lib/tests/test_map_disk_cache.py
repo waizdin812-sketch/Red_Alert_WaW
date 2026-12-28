@@ -88,6 +88,24 @@ def test_failed_render_is_not_cached(monkeypatch, tmp_path):
         assert db.execute('SELECT count(*) FROM previews').fetchone()[0] == 0
 
 
+def test_embedded_preview_cached_after_renderer_failure(monkeypatch, tmp_path):
+    calls = []
+    def fail(*args):
+        calls.append(1)
+        raise RuntimeError('OutOfMemoryException')
+    def embedded(size, lines, as_image):
+        assert as_image
+        image = QImage(*size, QImage.Format_RGB32)
+        image.fill(QColor('blue'))
+        return image
+    monkeypatch.setattr(map_preview, 'build_preview_pixmap', embedded)
+    for _ in range(2):
+        image, _ = map_cache.cached_preview(DATA, '.map', 'large', (20, 10),
+                                             tmp_path, '', fail)
+        assert image.pixelColor(0, 0) == QColor('blue')
+    assert calls == [1]
+
+
 def test_local_map_warming_without_archives(monkeypatch, tmp_path):
     (tmp_path / 'custom.yrm').write_bytes(DATA)
     calls = []

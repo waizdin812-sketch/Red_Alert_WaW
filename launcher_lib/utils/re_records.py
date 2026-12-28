@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import tempfile
 
-from tools.re_case_bundle import import_bundle
+from launcher_lib.tools.re_case_bundle import import_bundle
 
 
 def archive_player_record(root, match_id, player_name, player_id, bundle):

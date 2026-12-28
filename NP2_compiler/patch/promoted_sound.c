@@ -9,8 +9,7 @@ typedef void *(__thiscall *GetType)(void *);
 #define RULES_INI 0x887048
 #define READ_STRING 0x528A10
 #define VOX_ARRAY 0xB1D4A0
-#define PLAY_INDEX 0x752480
-#define SITE_CONTINUE 0x702FFC
+#define DEFAULT_VOICE ((const char *)0x843138)
 
 static int ascii_equal(const char *a, const char *b) {
     unsigned char x, y;
@@ -35,42 +34,16 @@ static int find_vox(const char *name) {
     return -1;
 }
 
-static void play_promoted_sound(void *unit) {
-    void *ini, *type, **vt;
+extern "C" __declspec(dllexport) const char *__cdecl promoted_sound_hook(void *unit) {
+    void *ini=*(void **)RULES_INI;
+    if(!unit || !ini) return DEFAULT_VOICE;
+    void **vt=*(void ***)unit;
+    void *type=((GetType)vt[0x84/4])(unit);
     char name[96];
-    int index;
-    if (!unit) return;
-    vt=*(void ***)unit;
-    if (!vt || !vt[0x84/4]) return;
-    type=((GetType)vt[0x84/4])(unit);
-    ini=*(void **)RULES_INI;
-    if (!type || !ini) return;
-    name[0]=0;
-    if (!((ReadString)READ_STRING)(ini, (const char *)type+0x24,
-                                   "PromotedSound", "", name, sizeof(name))) return;
+    if(!type || !((ReadString)READ_STRING)(ini,(const char *)type+0x24,
+                   "PromotedSound","",name,sizeof(name))) return DEFAULT_VOICE;
     name[sizeof(name)-1]=0;
-    index=find_vox(name);
-    if (index < 0) return;
-    __asm {
-        mov ecx, index
-        mov edx, -1
-        push -1
-        mov eax, PLAY_INDEX
-        call eax
-    }
-}
-
-__declspec(dllexport) __declspec(naked) void __cdecl promoted_sound_hook(void) {
-    __asm {
-        pushad
-        push edi
-        call play_promoted_sound
-        add esp, 4
-        popad
-        mov eax, [edi]
-        mov ecx, edi
-        call dword ptr [eax+38h]
-        mov eax, SITE_CONTINUE
-        jmp eax
-    }
+    int index=find_vox(name);
+    if(index<0) return DEFAULT_VOICE;
+    return (*(const char ***)((B *)VOX_ARRAY+4))[index];
 }

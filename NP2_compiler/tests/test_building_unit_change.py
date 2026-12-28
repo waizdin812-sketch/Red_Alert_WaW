@@ -256,6 +256,7 @@ def test_production_change_uses_original_can_build_conditions(building_present,c
     uc.mem_write(building_type + 0x24, b"BUILDING\0")
     write(building + 0x6C, 100)
     uc.mem_write(building + 0x90, b"\x01")
+    uc.mem_write(building + 0x74, b"\x01")
     write(building, 0x7E3EBC)
 
     # Stand in for the native CanBuild body after the replayed prologue.

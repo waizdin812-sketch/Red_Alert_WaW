@@ -9,9 +9,11 @@ vswhere=Path('C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.e
 vs=Path(subprocess.check_output([str(vswhere),'-latest','-property','installationPath'],text=True).strip())
 vc=sorted((vs/'VC/Tools/MSVC').iterdir())[-1]/'bin/Hostx64/x86'
 subprocess.run([str(vc/'cl.exe'),'/nologo','/TP','/c','/O2','/GS-','/Zl','/Fo'+str(out/'ai.obj'),str(source)],check=True)
-subprocess.run([str(vc/'link.exe'),'/nologo','/dll','/noentry','/nodefaultlib','/machine:x86','/base:0x10000000','/dynamicbase:no',*[('/export:'+n) for n in ['hook','infantry_hook','stats,DATA','regroup_stats,DATA','target_stats,DATA','kite_stats,DATA','jam_stats,DATA','jam_enabled,DATA']],'/out:'+str(out/'ai.dll'),str(out/'ai.obj')],check=True)
+subprocess.run([str(vc/'link.exe'),'/nologo','/dll','/noentry','/nodefaultlib','/machine:x86','/base:0x10000000','/dynamicbase:no',*[('/export:'+n) for n in ['hook','infantry_hook','stats,DATA','regroup_stats,DATA','target_stats,DATA','kite_stats,DATA','jam_stats,DATA','combat_stats,DATA','jam_enabled,DATA']],'/out:'+str(out/'ai.dll'),str(out/'ai.obj')],check=True)
 p=pefile.PE(str(out/'ai.dll'));assert not hasattr(p,'DIRECTORY_ENTRY_IMPORT')
 image=p.get_memory_mapped_image();image=image+bytes(p.OPTIONAL_HEADER.SizeOfImage-len(image))
+# Preserve the existing 5903 section footprint for in-place upgrades.
+image=image.ljust(0x4D000,bytes(1))
 exports={s.name.decode():s.address for s in p.DIRECTORY_ENTRY_EXPORT.symbols}
 relocs=[e.rva for b in p.DIRECTORY_ENTRY_BASERELOC for e in b.entries if e.type==3]
 assert all(e.type in (0,3) for b in p.DIRECTORY_ENTRY_BASERELOC for e in b.entries)

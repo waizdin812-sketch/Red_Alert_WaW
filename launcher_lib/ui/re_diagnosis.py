@@ -4,8 +4,8 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 from PyQt5 import QtCore,QtGui,QtWidgets
-from tools.re_diagnose import analyze_to_report
-from tools.re_case_bundle import analyze_bundles
+from launcher_lib.tools.re_diagnose import analyze_to_report
+from launcher_lib.tools.re_case_bundle import analyze_bundles
 
 
 class AnalysisWorker(QtCore.QThread):

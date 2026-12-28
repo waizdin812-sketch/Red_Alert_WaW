@@ -43,6 +43,7 @@ from launcher_lib.utils.map_preview import (get_map_preview_with_positions, deco
     draw_waypoints_on_full_map, parse_map_data, render_map_thumbnail, MapPreviewWidget)
 from launcher_lib.utils.local_maps import discover_local_yrm_maps, read_local_map
 from launcher_lib.utils.map_cache import read_cached_preview, start_map_cache
+from launcher_lib.core.mix_access import run_renderer
 from launcher_lib.ui.map_search import MapSearchEdit
 from launcher_lib.utils.mix_resources import (
     create_qt_sound_pools,
@@ -294,10 +295,7 @@ class FullMapRenderThread(QThread):
                 renderer_exe, '-i', tmp_map, '-o', self.section_name,
                 '-d', tmp_dir, '-p', '-Y', '-m', os.path.abspath('.'), '-n',
             ]
-            result = subprocess.run(
-                cmd, capture_output=True, timeout=60,
-                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
-            )
+            result = run_renderer(cmd)
             if result.returncode != 0:
                 stderr = result.stderr.decode(errors='ignore').strip()
                 raise RuntimeError(stderr or f'渲染器退出码: {result.returncode}')
@@ -3518,7 +3516,7 @@ class SinglePlayerWindow(QWidget):
                     '-m', os.path.abspath('.'),  # mix 文件目录
                     '-n',  # 忽略光照
                 ]
-                result = subprocess.run(cmd, capture_output=True, timeout=60)
+                result = run_renderer(cmd)
 
                 if os.path.exists(tmp_out):
                     pixmap = QImage(tmp_out) if as_image else QPixmap(tmp_out)
@@ -4171,6 +4169,7 @@ class SinglePlayerWindow(QWidget):
             getattr(self, 'realpath', None) or os.getcwd(),
             'Syringe.exe "gamemd.exe" -SPAWN -LOG',
             env=syringe_env,
+            singleplayer=True,
             **({'diagnostics': trace} if trace is not None else {}),
         )
 

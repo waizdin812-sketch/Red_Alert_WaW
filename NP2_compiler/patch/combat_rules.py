@@ -87,27 +87,26 @@ bounty_rules = _patch('bounty_rules', b'.bounty', BOUNTY, _bounty, {
 })
 
 
-STRAFE = {'change': (0x6FCDD2, bytes.fromhex('8b8e94020000'))}
+STRAFE = {'change': (0x6FCE40, bytes.fromhex('899efc020000'))}
 
 
 def _strafe(base):
+    from .field_rules import append_function
     x = Hooks(base, STRAFE)
+    fn = append_function(x, 'strafe')
     x.label('change')
-    # SetTarget has already excluded identical targets. Only restart the
-    # attack approach for AircraftClass in strafing states 6..9.
-    x.emit(bytes.fromhex('813ea4227e00'))
-    x.branch(b'\x0f\x85', 'resume')
-    x.emit(bytes.fromhex('83beac00000001'))
-    x.branch(b'\x0f\x85', 'resume')
-    x.emit(bytes.fromhex('8b8ebc000000 83e906 83f903'))
-    x.branch(b'\x0f\x87', 'resume')
-    x.emit(bytes.fromhex('c786bc00000000000000'))
-    x.label('resume')
+    x.emit(bytes.fromhex('60 57 56'))
+    x.call(fn)
+    x.emit(bytes.fromhex('83c408 85c0 61'))
+    x.branch(b'\x0f\x84', 'native')
+    # Keep the current strafing pass, with the new target in EDI.
+    x.jump(0x6fce4b)
+    x.label('native')
     x.resume('change')
-    return x.build(b'WAW_STRAFE_RETARGET_V1\0')
+    return x.build(b'WAW_STRAFE_RETARGET_V2\0')
 
 
 strafe_retarget = _patch('strafe_retarget', b'.strafe', STRAFE, _strafe, {
-    0x6FCDCA: bytes.fromhex('3bf80f84ba010000'),
+    0x6FCE36: bytes.fromhex('83f8047e10'),
     0x417FF1: bytes.fromhex('8b86bc000000'),
 })

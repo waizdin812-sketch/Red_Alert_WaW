@@ -1,6 +1,6 @@
 """Build the native room benchmark with MSVC, matching the active Python ABI.
 
-Run from the repository root: conda run -n waw2 python tools/build_cpu_benchmark.py
+Run from the repository root: conda run -n waw2 python launcher_lib/tools/build_cpu_benchmark.py
 Players need neither this tool nor a compiler; the static-CRT DLL is shipped.
 """
 import ctypes
@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def build():

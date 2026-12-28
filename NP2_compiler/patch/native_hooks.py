@@ -44,7 +44,8 @@ class Hooks(X86):
 class HookPatch:
     """Only a verified disabled section can be re-enabled in place."""
 
-    def __init__(self, title, section, sites, context, build):
+    def __init__(self, title, section, sites, context, build, *, writable=False):
+        self.flags = 0xE0000020 if writable else 0x60000020
         self.title = title
         self.section = section
         self.sites = sites
@@ -79,7 +80,7 @@ class HookPatch:
         _, size, rva, capacity, raw, header = section
         blob, entries = self.build(layout[4] + rva)
         if (size != len(blob) or size > capacity or raw + capacity > len(data)
-                or struct.unpack_from('<I', data, header + 36)[0] != 0x60000020
+                or struct.unpack_from('<I', data, header + 36)[0] != self.flags
                 or data[raw:raw + size] != blob):
             return False
         return all(data[off:off + len(old)] == (new if enabled else old)
@@ -120,7 +121,7 @@ class HookPatch:
                 capacity = _align(len(blob), fa)
                 data.extend(bytes(raw - len(data)) + blob + bytes(capacity - len(blob)))
                 struct.pack_into('<8sIIIIIIHHI', data, header, self.section, len(blob), rva,
-                                 capacity, raw, 0, 0, 0, 0, 0x60000020)
+                                 capacity, raw, 0, 0, 0, 0, self.flags)
                 struct.pack_into('<H', data, pe + 6, count + 1)
                 struct.pack_into('<I', data, sizeoff, _align(rva + len(blob), sa))
             for off, old, new in self._hooks(data, entries):

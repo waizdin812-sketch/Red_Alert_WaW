@@ -5,6 +5,7 @@ from pathlib import Path
 from .fix_rng import _align, _layout, _va_offset
 from .ini_auto_loading_payload import X86, pe_checksum
 from .patch_io import replace_verified, transient_error
+from .field_rules import append_function
 
 NAME = "country_hunter_seeker"
 SECTION_NAME = b".chunter"
@@ -23,6 +24,7 @@ SLOT_SIZE = 36  # HouseType pointer + a 32-byte UnitType ID.
 HUNTER_BUFFER_SIZE = 64
 
 HOOKS = {
+    0xC29720: ("launch_site", bytes.fromhex("a150eba800")),
     HOUSE_LOAD_OK: ("load_ok", bytes.fromhex("b0 01 5f 5e 5b")),
     HOUSE_LOAD_FAIL: ("load_fail", bytes.fromhex("5f 5e 32 c0 5b")),
     HUNTER_CREATE: ("create", bytes.fromhex("8b 8a f8 0d 00 00")),
@@ -212,6 +214,13 @@ def build_payload(base, inherit_missing=True, current_path=True, reload_rules=Tr
     x.emit(bytes(SLOT_COUNT * SLOT_SIZE))
     x.label("build_marker")
     x.emit(b"WAW_COUNTRY_HUNTER_SEEKER_V1\0")
+    if current_path and reload_rules:
+        choose = append_function(x, 'hunter')
+        entries['launch_site'] = base + len(x.code)
+        x.emit(bytes.fromhex('60 ff762c'))  # SuperClass.Owner
+        x.call(choose)
+        x.emit(bytes.fromhex('83c404 89442418 61'))  # ECX=building or null
+        x.jump(0xC29789)
     blob, labels = x.finish()
     entries.update({name: base + labels[name] for name in ("read_country_hunter", "resolve_country_hunter", "country_table")})
     return blob, entries

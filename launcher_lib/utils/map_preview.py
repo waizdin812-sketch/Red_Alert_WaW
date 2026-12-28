@@ -10,10 +10,10 @@ import logging
 import math
 import os
 import shutil
-import subprocess
 import tempfile
 import zipfile
 from urllib.request import urlretrieve
+from launcher_lib.core.mix_access import run_renderer
 
 from PyQt5 import QtCore
 from PyQt5 import QtWidgets
@@ -70,12 +70,13 @@ def _render_map_thumbnail(map_data, map_ext, section_name, preview_size,
         cmd = build_map_thumbnail_command(exe, map_path, section_name,
                                           tmp_dir, os.path.abspath(mix_dir),
                                           preview_size)
-        result = subprocess.run(cmd, capture_output=True, timeout=60,
-                                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        result = run_renderer(cmd)
         output = os.path.join(tmp_dir, 'thumb_' + section_name + '.png')
         if result.returncode != 0 or not os.path.isfile(output):
-            raise RuntimeError(result.stderr.decode(errors='ignore').strip() or
-                               f'renderer exited with {result.returncode}')
+            diagnostic = (result.stderr or result.stdout).decode(errors='replace').strip()
+            diagnostic = next((line for line in diagnostic.splitlines() if '[Error]' in line),
+                              diagnostic)
+            raise RuntimeError(diagnostic[-1000:] or f'renderer exited with {result.returncode}')
         image = QImage(output)
         if image.isNull():
             raise ValueError('renderer produced an invalid PNG')

@@ -9,6 +9,7 @@ import threading
 import time
 
 from launcher_lib.utils.game_process import is_game_process_running
+from launcher_lib.core.dev_rules import prepare_rules, restore_rules
 
 _lock = threading.Lock()
 _active = {}
@@ -42,7 +43,7 @@ def _launch_guard(root):
 
 
 def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=None,
-                   diagnostics=None):
+                   diagnostics=None, singleplayer=False):
     root = os.path.normcase(os.path.abspath(root))
     def stage(message):
         if diagnostics is not None:
@@ -54,10 +55,20 @@ def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=
             raise RuntimeError('游戏正在启动或运行，请先退出当前游戏，再开始新的一局。')
         guard = _launch_guard(root)
         guard.__enter__()
+        override = False
+        def release():
+            try:
+                if override:
+                    restore_rules(root)
+            except Exception:
+                logging.exception('[GameLaunch] failed to restore original MIX root=%s', root)
+            finally:
+                guard.__exit__(None, None, None)
         try:
             stage('再次检查游戏进程')
             if is_game_process_running(game_root=root):
                 raise RuntimeError('当前目录的游戏已经运行。')
+            override = prepare_rules(root, singleplayer)
             if before_spawn is not None:
                 stage('执行启动前准备回调')
                 before_spawn()
@@ -77,7 +88,7 @@ def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=
                     launch_failed()
                 except Exception:
                     logging.exception('[GameLaunch] failed launch cleanup root=%s', root)
-            guard.__exit__(None, None, None)
+            release()
             raise
         _active[root] = process
     def wait_for_exit():
@@ -89,7 +100,7 @@ def launch_syringe(root, command, *, env=None, before_spawn=None, launch_failed=
                 time.sleep(0.5)
             logging.info('[GameLaunch] game process exited root=%s', root)
         finally:
-            guard.__exit__(None, None, None)
+            release()
             with _lock:
                 _active.pop(root, None)
     threading.Thread(target=wait_for_exit, name='GameLaunchWait', daemon=True).start()

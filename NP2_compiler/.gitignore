@@ -1,5 +1,6 @@
 /build/
 /dist/
+/.temp/
 !/NP2Compiler.spec
 /test/game/
 /test/candidates/

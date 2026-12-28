@@ -799,7 +799,7 @@ class RoomServer(QThread):
         return True
 
     def _validate_and_publish_re_evidence(self, player_id, state):
-        from tools.re_case_bundle import import_bundle, load_client
+        from launcher_lib.tools.re_case_bundle import import_bundle, load_client
         part_path = state['part_path']
         metadata = state['metadata']
         match_dir = part_path.parent

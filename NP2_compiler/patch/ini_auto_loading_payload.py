@@ -3,6 +3,7 @@ from __future__ import print_function
 import struct
 
 HOOK_RETURN_VA = 0x004FB650
+AI_RETURN_VA = 0x004501B4
 COMPLETED_PRODUCTION_VA = 0x004CA1A0
 RULES_INI_POINTER_VA = 0x00887048
 CCINI_VTABLE_VA = 0x007E1AF4
@@ -19,6 +20,7 @@ LOCATION_OFFSET = 0x9C
 PASSENGERS_OFFSET = 0x114
 TRANSPORTER_OFFSET = 0x11C
 OPEN_TOPPED_OFFSET = 0x5E4
+PASSENGER_CAPACITY_OFFSET = 0x5E0
 CREATE_OBJECT_SLOT = 0x8C
 SET_LOCATION_SLOT = 0x1B4
 REMOVE_SLOT = 0xD4
@@ -115,6 +117,19 @@ def build_stub(stub_va, with_metadata=False):
     x = X86(stub_va)
     x.emit(b"\x8B\xCB")
     x.call(COMPLETED_PRODUCTION_VA)
+    x.branch(b"\xE8", "load_passengers")
+    x.jump(HOOK_RETURN_VA)
+
+    # BuildingClass's AI factory keeps the delivered object in EDI and the
+    # building in ESI. Preserve the native completion result and both registers.
+    x.label("ai_factory")
+    x.call(COMPLETED_PRODUCTION_VA)
+    x.emit(b"\x56\x8B\xF7")
+    x.branch(b"\xE8", "load_passengers")
+    x.emit(b"\x5E")
+    x.jump(AI_RETURN_VA)
+
+    x.label("load_passengers")
     x.emit(b"\x9C\x60\x81\xEC" + struct.pack("<I", LOCAL_SIZE))
 
     # +00 transport, +04 type, +08 owner, +0C ini, +10 next token,
@@ -309,7 +324,8 @@ def build_stub(stub_va, with_metadata=False):
     # another object.  The old code inserted every configured item directly,
     # so a one-seat FV given AutoLoadInf=E1,E1,SHK could exceed its passenger
     # list capacity on every production and destabilize AI matches.
-    x.emit(b"\x8B\x44\x24\x04\x8B\x88\x64\x05\x00\x00\x85\xC9")
+    x.emit(b"\x8B\x44\x24\x04\x8B\x88" +
+           struct.pack("<I", PASSENGER_CAPACITY_OFFSET) + b"\x85\xC9")
     x.branch(b"\x0F\x8E", "done")
     x.emit(b"\x8B\x04\x24\x39\x88" + struct.pack("<I", PASSENGERS_OFFSET))
     x.branch(b"\x0F\x8D", "done")
@@ -378,7 +394,7 @@ def build_stub(stub_va, with_metadata=False):
 
     x.label("done")
     x.emit(b"\x81\xC4" + struct.pack("<I", LOCAL_SIZE) + b"\x61\x9D")
-    x.jump(HOOK_RETURN_VA)
+    x.emit(b"\xC3")
     x.label("key_autoload")
     x.emit(b"AutoLoad\0")
     x.label("key_autoloadinf")
