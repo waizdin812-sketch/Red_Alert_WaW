@@ -257,6 +257,7 @@ class GameUpdateMixin:
         ui.pushButton.clicked.connect(self.update_games)
         ui.pushButton_2.clicked.connect(self._game_update_inner_test_validate)
         ui.pushButton_3.clicked.connect(self.first_runing_download)
+        ui.pushButton_import_old.clicked.connect(self._import_from_old_launcher)
         ui.pushButton_4.clicked.connect(self.switch_version)
         ui.pushButton_5.clicked.connect(self._game_update_open_update_exe)
 
@@ -1297,6 +1298,30 @@ class GameUpdateMixin:
     # ------------------------------------------------------------------
     # 游戏下载 / 更新
     # ------------------------------------------------------------------
+
+    def _import_from_old_launcher(self):
+        from launcher_lib.core.legacy_import import SAVES
+        from launcher_lib.ui.legacy_import_dialog import LegacyImportDialog
+        from launcher_lib.utils.game_process import is_game_process_running
+        if (getattr(self, '_game_update_downloading', False)
+                or getattr(self, '_game_update_install_worker', None) is not None):
+            QMessageBox.information(self, '暂时无法导入', '正在下载或安装游戏，请完成后再导入。')
+            return
+        if is_game_process_running():
+            QMessageBox.information(self, '暂时无法导入', '请先退出正在运行的游戏，再导入旧数据。')
+            return
+        dialog = LegacyImportDialog(
+            os.getcwd(), self.user_config, is_inner=getattr(self, 'is_inner', False),
+            game_installed=getattr(self, 'first_run', '0') == '0', parent=self)
+        if dialog.exec_() != dialog.Accepted:
+            return
+        notes = ''.join(f'\n· {note}' for note in dialog.notes)
+        if dialog.imported == {SAVES}:
+            QMessageBox.information(self, '导入完成', '存档已导入。' + notes)
+            return
+        QMessageBox.information(
+            self, '导入完成', '旧数据已导入，启动器即将关闭，请重新打开后使用。' + notes)
+        self.close()
 
     def first_runing_download(self):
         log_info('[game_update_mixin.py] 开始首次下载', force=True)

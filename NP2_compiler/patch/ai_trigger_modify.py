@@ -14,10 +14,15 @@ HOOKS = {
     0x51BAB0: ('infantry_hook', bytes.fromhex('83ec0c55568bf1')),
     0x6FCDB0: ('unit_target_hook', bytes.fromhex('83ec0c5356')),
     0x51B1F0: ('infantry_target_hook', bytes.fromhex('53568bf157')),
+    0x6EB7B7: ('team_route_hook', bytes.fromhex('8b166a038bce')),
     0x6F0C6C: ('weight_hook', bytes.fromhex('8bf88a442413')),
 }
-# The register/stack contract is specific to the native AITrigger draw.
+# Guard both native continuations and their register/stack contracts.
 CONTEXT = {
+    0x6EB7BD: bytes.fromhex(
+        'ff92740200008b066a006a018bceff90e80100008b166a008bceff92c8030000'
+        '8b066a016a008bceff90800400008b86b40200008b4f403bc1740f85c0750b'
+        '8b16518bceff92c80300008b068bceff502c83f802'),
     0x6F0C4B: bytes.fromhex('8b5424208b4424145552508bcee8c3dad2ff3c017555dd86b8000000e894520d00'),
     0x6F0C72: bytes.fromhex('81ff88130000751e'),
 }
@@ -26,7 +31,7 @@ def _check_context(data):
     for site, signature in CONTEXT.items():
         off = _va_offset(data,site)
         if data[off:off+len(signature)] != signature:
-            raise ValueError(f'AI trigger selection signature mismatch: {site:08X}')
+            raise ValueError(f'AI dispatch signature mismatch: {site:08X}')
 
 def _image(base):
     image=bytearray(payload.IMAGE)

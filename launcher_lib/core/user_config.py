@@ -132,6 +132,7 @@ class UserConfig:
         self._paths = paths
         self._data = dict(_DEFAULTS)  # 当前配置数据（深拷贝默认值）
         self._dirty = False           # 是否有未保存的修改
+        self._sealed = False          # 导入旧配置后停止写盘，直到重启
         self._json_path = os.path.join(paths.src_dir, 'user_config.json')
 
     @property
@@ -182,6 +183,8 @@ class UserConfig:
 
     def save(self):
         """保存配置到 JSON 文件"""
+        if self._sealed:
+            return
         try:
             os.makedirs(os.path.dirname(self._json_path), exist_ok=True)
             with open(self._json_path, 'w', encoding='utf-8') as f:
@@ -197,6 +200,18 @@ class UserConfig:
         """仅在有修改时保存"""
         if self._dirty:
             self.save()
+
+    def apply_import(self, values):
+        """写入导入的配置并停止后续写盘。
+
+        启动器各处仍持有导入前的状态，关闭时会回写；锁定后导入结果保留到下次启动。
+        """
+        for key, value in values.items():
+            self.set(key, value)
+        self.save_if_dirty()
+        if self._dirty:
+            raise OSError('无法写入 user_config.json')
+        self._sealed = True
 
     def _load_from_json(self):
         """从 JSON 文件加载配置"""

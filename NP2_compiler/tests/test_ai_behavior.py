@@ -262,6 +262,63 @@ def test_orphaned_move_is_released_but_guard_is_not():
     assert not f.orders
 
 
+def test_airpower_ignores_alternating_retaliation_during_bomb_run():
+    # A Jumpjet UnitClass (Category=AirPower) was switching between two
+    # moving FVs every 24 frames while still outside its 1.5-cell range.
+    f = Field(2, 9)
+    f.range[f.me] = 384
+    f.write(f.combatant+0x3BC, 9)
+    f.airborne.add(f.me)
+    f.place(f.first, 49, 53)
+    f.place(f.second, 51, 53)
+    for frame in range(160, 224):
+        f.tick(frame)
+        if frame in (168, 192, 216):
+            assert not f.request(f.second)
+    assert f.read(f.me+0x2B4) == f.first
+    assert not f.orders
+    assert f.counter('combat_stats', 0) == 0
+    assert f.counter('order_stats', 23) == 0
+    f.write(f.first+0x6C, 0)
+    assert f.request(f.second)
+
+
+def test_airpower_clear_landing_and_scripted_orders_remain_native():
+    f = Field(2, 8)
+    f.write(f.combatant+0x3BC, 9)
+    f.airborne.add(f.me)
+    f.place(f.first, 49, 53)
+    f.place(f.second, 51, 53)
+    f.tick(160)
+    assert f.request(0)
+    assert not f.request(f.second)
+    assert f.read(f.me+0x2B4) == f.first
+    f.airborne.clear()
+    assert f.request(f.second)
+    f.airborne.add(f.me)
+    f.write(f.me+0xAC, 2)
+    f.tick(161)
+    assert f.request(f.first)
+    assert not f.orders
+
+
+def test_airpower_guard_yields_to_reachable_target_and_times_out():
+    f = Field(2, 8)
+    f.write(f.combatant+0x3BC, 9)
+    f.airborne.add(f.me)
+    f.place(f.first, 49, 53)
+    f.place(f.second, 51, 53)
+    f.tick(160)
+    assert not f.request(f.second)
+    f.place(f.second, 51, 51)
+    assert f.request(f.second)
+    f.tick(161)
+    for frame in range(162, 312):
+        f.tick(frame)
+    assert f.request(f.first)
+    assert not f.orders
+
+
 def test_competing_team_orders_cannot_oscillate_while_aiming():
     f = Field(9, 9)
     f.place(f.second, 50, 58)
@@ -480,3 +537,116 @@ def test_wounded_unit_drops_stale_intercept_before_rejoining():
     f.tick(336)
     assert f.read(f.me+0x2B4) == f.first
     assert f.counter('order_stats', 13) == 1
+
+
+def test_passive_retaliation_cannot_ping_pong_with_an_active_team_order():
+    # Austin II, seed 9301. A distant harvester and a nearby civilian
+    # shooting at the same infantryman took turns as his target.
+    f = Field(6, 6)
+    civilian = 0x2035000
+    f.write(civilian+0x30, 5)
+    f.write(civilian+0x34, civilian+0x300)
+    f.write(civilian+0x300+0x1A6, 1)
+    f.write(f.second+0x21C, civilian)
+    f.write(f.second+0x2B4, f.me)
+    f.write(f.me+0x5D4, 0x2036000)
+    f.place(f.first, 91, 50)
+    f.place(f.second, 50, 52)
+    f.tick(160)
+    for frame in range(161, 197):
+        f.tick(frame)
+        f.request(f.second if frame % 2 else f.first)
+        assert f.read(f.me+0x2B4) == f.first
+    assert f.request(0)
+    assert not f.request(f.second)
+    assert f.request(f.first)
+    f.write(f.first+0x6C, 0)
+    assert f.request(f.second)
+    assert f.read(f.me+0x2B4) == f.second
+
+
+def test_lost_detour_never_repeatedly_clears_the_restored_team_target():
+    f = Field()
+    f.place(f.first, 80, 50)
+    f.place(f.second, 60, 50)
+    f.airborne.add(f.second)
+    f.write(0x2007000+0x2A4, 0x0100)
+    f.tick(160)
+    assert f.read(f.me+0x5A4) in f.cells.values()
+    # The team has consumed the waypoint and restored its attack. The
+    # previous detour must not clear that order again every 16 frames.
+    f.write(f.me+0x5A4, 0)
+    assert f.request(f.first)
+    f.write(f.me+0xAC, 1)
+    f.write(f.me+0x5A4, f.first)
+    f.orders.clear()
+    for frame in range(161, 241):
+        f.tick(frame)
+        assert f.read(f.me+0x2B4) == f.first
+        assert f.read(f.me+0x5A4) == f.first
+    assert not f.orders
+    assert f.counter('order_stats', 13) == 1
+
+
+def test_team_keeps_live_detour_only_for_the_same_attack_order():
+    # Execute the real dispatch point. With no patch installed the native
+    # code at 6EB7B7 immediately starts the sequence that clears a waypoint.
+    from unicorn.x86_const import (UC_X86_REG_EDI, UC_X86_REG_ESI, UC_X86_REG_EBX,
+                                  UC_X86_REG_EDX, UC_X86_REG_EFLAGS)
+    f = Field()
+    team = 0x2036000
+    f.write(f.me+0x5D4, team)
+    f.write(team+0x40, f.first)
+    f.place(f.first, 80, 50)
+    f.place(f.second, 60, 50)
+    f.airborne.add(f.second)
+    f.write(0x2007000+0x2A4, 0x0100)
+    f.tick(160)
+    waypoint = f.read(f.me+0x5A4)
+    assert waypoint in f.cells.values()
+    site, native, keep = 0x6EB7B7, 0x6EB7BD, 0x6EB807
+    if site in ai.HOOKS:
+        name, original = ai.HOOKS[site]
+        f.vm.mem_write(site, ai._jump(site, f.base, name, original))
+    else:
+        f.vm.mem_write(site, bytes.fromhex('8b166a038bce'))
+
+    def stop(vm, ip, size, user):
+        if ip in (native, keep):
+            vm.emu_stop()
+    f.vm.hook_add(UC_HOOK_CODE, stop, begin=site, end=keep)
+
+    def run(expected):
+        regs = {UC_X86_REG_ESI: f.me, UC_X86_REG_EDI: team, UC_X86_REG_EBX: 0x100,
+                UC_X86_REG_ESP: f.sp, UC_X86_REG_ECX: 0x300, UC_X86_REG_EDX: 0x400,
+                UC_X86_REG_EAX: 2, UC_X86_REG_EFLAGS: 0x246}
+        for reg, value in regs.items():
+            f.vm.reg_write(reg, value)
+        f.vm.emu_start(site, 0, count=100000)
+        assert f.vm.reg_read(UC_X86_REG_EIP) == expected
+        if expected == native:
+            regs.update({UC_X86_REG_EDX: f.unit_vt, UC_X86_REG_ECX: f.me, UC_X86_REG_ESP: f.sp-4})
+            assert f.read(f.sp-4) == 3
+        for reg, value in regs.items():
+            assert f.vm.reg_read(reg) == value
+        assert f.read(f.me+0x5A4) == waypoint
+
+    run(keep)
+    f.write(team+0x40, f.second)
+    run(native)
+    f.write(team+0x40, f.first)
+    f.write(f.owner+0x1EC, 1)
+    run(native)
+    f.write(f.owner+0x1EC, 0)
+    f.write(f.first+0x6C, 0)
+    run(native)
+    f.write(f.first+0x6C, 300)
+    f.write(0xA8B238, 0)
+    run(native)
+    f.write(0xA8B238, 5)
+    f.write(0xA8ED84, 475)
+    run(native)
+    f.write(0xA8ED84, 161)
+    waypoint = 0
+    f.write(f.me+0x5A4, 0)
+    run(native)

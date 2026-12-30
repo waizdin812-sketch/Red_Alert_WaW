@@ -137,7 +137,8 @@ def test_weight_preserves_zero_priority_and_scripted_cases():
     assert d.run()==100
 
 
-@pytest.mark.parametrize('address', [0x6f0c4b,0x6f0c6c,0x6f0c72,0x6fcdb0,0x51b1f0])
+@pytest.mark.parametrize('address', [0x6f0c4b,0x6f0c6c,0x6f0c72,0x6fcdb0,0x51b1f0,
+                                    0x6eb7b7,0x6eb7d7,0x6eb807])
 def test_incompatible_dispatch_refused(tmp_path,address):
     raw=bytearray(baseline().read_bytes())
     raw[_va_offset(raw,address)]^=0x01

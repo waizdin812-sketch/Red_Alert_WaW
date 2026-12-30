@@ -15,8 +15,10 @@ typedef struct {int id, seen, hp, hit, until, cooldown, teamid, rally;
  int jam_until;
  unsigned short jam_elapsed;
  B jam_orders,jam_mission;
+ int airLockOnly;
  int owner,previousTarget,avoidUntil,changedAt,pursuitStart,approachX,approachY;
  int kiteAfter,issuedAt,flankCount,flankStartX,flankStartY,flankStart;
+ int routeAdvanced;
  int probeAt,probeX,probeY,probeEnemy,probeHp,resetUntil,stuck;
  int aid,aidUntil,aidNext,aidRole,aidReached,aidX,aidY,aidHomeX,aidHomeY;
  int returnUntil,originMission,watchAt;
@@ -547,6 +549,7 @@ static void detour(void *u,State *s,void *c,int f,int memory) {
     s->tactuntil=f+(memory?180:300); s->flankStart=f;
     s->flankStartX=s->routeX=I(u,0x9c); s->flankStartY=s->routeY=I(u,0xa0);
     s->tactnext=f+60; s->flankCount=0;
+    s->routeAdvanced=0;order_stats[30]++;
     target(u,0);mission(u,2);destination(u,c);s->issuedAt=f;
 }
 static void engage(void *u,State *s,void *v,int f,int inRange) {
@@ -588,6 +591,14 @@ static int interrupt(void *u,void *h,State *s,int f) {
     return 1;
 }
 static int followDetour(void *u,void *h,State *s,int f) {
+    // A team can consume the waypoint and reinstate its attack on the
+    // very next frame. Reissuing the detour keeps clearing that target.
+    // Respect the new live order, including when the old threat just died.
+    if ((I(u,0xac)==1 || !P(u,0x5a4)) && live(P(u,0x2b4))) {
+        yieldNative(s,f);
+        order_stats[27]++;
+        return 0;
+    }
     int memory=s->tactical==-2;
     void *v=memory?0:byid(s->avoided);
     if ((!memory && (!v || !hostile(h,v))) || f>=s->tactuntil || !s->waypoint) {
@@ -614,8 +625,16 @@ static int followDetour(void *u,void *h,State *s,int f) {
     }
     int gx,gy;goalXY(s->waypoint,gx,gy);
     int dx=gx-x,dy=gy-y;
+    // Net displacement of at least two cells in the waypoint's half-plane.
+    // Count once per route. This is progress, not proof of safe arrival.
+    if (!s->routeAdvanced) {
+        int sx=(x-s->flankStartX)/16,sy=(y-s->flankStartY)/16;
+        if (sx*sx+sy*sy>=32*32 && sx*(gx-s->flankStartX)+sy*(gy-s->flankStartY)>0) {
+            s->routeAdvanced=1;order_stats[29]++;
+        }
+    }
     int scale=absn(dx)>absn(dy)?absn(dx):absn(dy);
-    if (scale<256) {restoreNative(u,h,s,f,24);return 0;}
+    if (scale<256) {order_stats[31]++;restoreNative(u,h,s,f,24);return 0;}
     if (f>=s->issuedAt+16 && (I(u,0xac)!=2 || !P(u,0x5a4) || f>=s->issuedAt+48)) {
         void *c=s->waypoint;
         if (scale>1280) {
@@ -962,9 +981,21 @@ extern "C" void __cdecl tick(void*u){
  if(!gameModeAI())return;
  h=P(u,0x21c);if(!computer(h)||(P(u,0)!=(void*)0x7f5c70&&P(u,0)!=(void*)0x7eb058)||!BYTE(u,0x90)||BYTE(u,0x81)||I(u,0x6c)<=0)return;
  syncFrame(f);
- if(!eligible(u,h))return;
+ if(!eligible(u,h)){
+  // An AirPower Jumpjet (e.g. a Kirov) is a UnitClass, but not a
+  // ground combatant. Observe its attack lock only. Never apply ground
+  // movement, retreat or reserve orders to a flying unit.
+  int m=I(u,0xac);
+  if(P(u,0)!=(void*)0x7f5c70 || (m!=1 && m!=15) || !P(u,0x2b4))return;
+  void *type=unit_type(u);
+  if(!type || I(type,0x3bc)!=9 || BYTE(type,0xcce) || !air(u) || specialMission(u))return;
+  s=state(u,f);
+  if(s){s->airLockOnly=1;observeLock(s,u,P(u,0x2b4),f);}
+  return;
+ }
  if(specialMission(u)){combat_stats[11]++;return;}
  stats[6]=f;stats[7]=0x57415743;s=state(u,f);if(!s)return;
+ s->airLockOnly=0;
  if(I(u,0x6c)<s->hp){remember(h,u,s,f);s->hit=f;}s->hp=I(u,0x6c);
  observeLock(s,u,P(u,0x2b4),f);
  if((f+I(u,0x10))%4)return;stats[0]++;
@@ -1025,6 +1056,47 @@ extern "C" void __cdecl tick(void*u){
  if(P(u,0x5d4)){void*t=P(u,0x5d4);s->oldteam=t;s->teamid=I(t,0x10);((void(__thiscall*)(void*,void*,int,int))0x6ea870)(t,u,-1,0);}
  target(u,0);mission(u,2);destination(u,cell);
 }
+// The team attack loop normally queues Attack, clears both target and
+// destination, then reinstates its focus. Waiting until SetTarget would
+// lose the flank waypoint before we could recognize this duplicate order.
+extern "C" int __cdecl keepRoute(void *u,void *team) {
+    if (!gameModeAI() || !u || !team || !P(u,0x5a4) || P(u,0x2b4) ||
+        P(u,0x5d4)!=team || !P(team,0x40) || !alive(u)) return 0;
+    if (P(u,0)!=(void*)0x7f5c70 && P(u,0)!=(void*)0x7eb058) return 0;
+    int f=*(int*)0xa8ed84;
+    State *s=state(u,f,0);
+    if (!s || s->tactical>=0 || f>=s->tactuntil || f<s->seen ||
+        f-s->seen>4 || !s->waypoint || !s->pursuit) return 0;
+    if (I(u,0xac)!=2 && I(u,0xb4)!=2) return 0;
+    void *h=P(u,0x21c), *goal=P(team,0x40);
+    if (!computer(h) || !live(goal) || I(goal,0x10)!=s->pursuit ||
+        !hostile(h,goal) || kindOf(P(u,0x5a4))!=11) return 0;
+    order_stats[28]++;
+    return 1;
+}
+extern "C" __declspec(naked) void team_route_hook(void) { __asm {
+    pushfd
+    pushad
+    push edi
+    push esi
+    call keepRoute
+    add esp,8
+    test eax,eax
+    jz native_team_order
+    popad
+    popfd
+    push 06eb807h
+    ret
+native_team_order:
+    popad
+    popfd
+    mov edx,[esi]
+    push 3
+    mov ecx,esi
+    push 06eb7bdh
+    ret
+}}
+
 // Unit/Infantry::SetTarget can run several times between tactical scans.
 // Keep a recently verified opponent while the weapon is turning/reloading.
 // Always honor explicit clears. Return
@@ -1044,6 +1116,25 @@ extern "C" int __cdecl keepTarget(void *u,void *next,int infantry) {
     int f=*(int*)0xa8ed84;
     State *s=state(u,f,0);
     if (!s || s->seen>f || f-s->seen>4) return 0;
+    if (s->airLockOnly && ((m!=1 && m!=15) || !air(u))) return 0;
+    // Retaliation bypasses the ordinary passive-house autofire filter.
+    // Keep an active team's viable enemy instead of bouncing between it
+    // and a civilian firing at this unit. Explicit clears, friendly orders
+    // and units without an actionable team target remain native.
+    if ((m==1 || m==2 || m==15) && P(u,0x5d4) && live(next) && P(next,0x2b4)==u) {
+        void *other=P(next,0x21c);
+        if (other && P(other,0x34) && BYTE(P(other,0x34),0x1a6) &&
+            other!=h && !inAlliance(h,other)) {
+            void *held=old;
+            if (!held && f-s->guardLast<=32 && indexed && f-indexFrame<=4)
+                held=byid(s->guardTarget);
+            Shot gun;
+            if (live(held) && canattack(u,held,h,&gun)) {
+                order_stats[26]++;
+                return 1;
+            }
+        }
+    }
     // Opportunity fire and retaliation can select different targets only
     // four frames apart while a withdrawal is under way. Commit to the
     // ordered move until it expires, is interrupted or loses its waypoint.
@@ -1065,7 +1156,10 @@ extern "C" int __cdecl keepTarget(void *u,void *next,int infantry) {
         if (!s->guardTarget || !live(next) || !hostile(h,next) ||
             s->guardTarget==I(next,0x10) || f-s->guardLast>32 ||
             (f>=s->guardNext && f>=s->settleUntil && f>=s->nativeUntil) ||
-            !indexed || f-indexFrame>4) return 0;
+            (!s->airLockOnly && (!indexed || f-indexFrame>4))) return 0;
+        // AirPower never enters the ground scan. A lone airship may
+        // therefore be the first user of the index after a native clear.
+        if (s->airLockOnly) makeIndex(f);
         void *held=byid(s->guardTarget);
         if (!held || !hostile(h,held)) return 0;
         int hold=protectLock(u,h,s,held,next,f,1);
