@@ -34,6 +34,7 @@ from . import no_power_radar
 from . import aa_underground_target
 from . import move_sound_when_idle
 from . import bunker_undeploy_eject
+from . import chmcv_landing
 from . import container_weapon_bonus
 from . import paralyze_deselect
 from . import promoted_sound
@@ -63,6 +64,7 @@ PATCHES = {
     aa_underground_target.NAME: aa_underground_target,
     move_sound_when_idle.NAME: move_sound_when_idle,
     bunker_undeploy_eject.NAME: bunker_undeploy_eject,
+    chmcv_landing.NAME: chmcv_landing,
     container_weapon_bonus.NAME: container_weapon_bonus,
     paralyze_deselect.NAME: paralyze_deselect,
     promoted_sound.NAME: promoted_sound,
@@ -192,6 +194,7 @@ class PatchExe:
                 (no_power_radar, 'NoPowerRadar'),
                 (move_sound_when_idle, 'MoveSoundWhenIdle'),
                 (bunker_undeploy_eject, 'Bunker undeploy ejection'),
+                (chmcv_landing, "CHMCV landing reservation"),
                 (container_weapon_bonus, 'Container weapon bonuses'),
                 (promoted_sound, 'PromotedSound'),
                 (emp_passengers, 'PassengersEMP'),

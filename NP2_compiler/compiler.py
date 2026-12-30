@@ -62,6 +62,7 @@ PATCH_DETAILS = {
     'no_power_radar': ('断电后继续使用雷达', 'Radar=yes 的建筑额外设置 NoPowerRadar=yes 后，普通电力不足时仍保持雷达可用。'),
     'bunker_undeploy_eject': ('坦克碉堡收起时弹出乘员', 'Bunker 建筑开始收起时，先调用原生卸载逻辑，让其中的坦克移至可用相邻格。此补丁尚未完成游戏内专项验收。'),
     'container_weapon_bonus': ('载员与坦克碉堡独立加成', '载员容器可覆盖 OpenToppedRangeBonus 与 OpenToppedDamageMultiplier；坦克碉堡可覆盖 BunkerDamageMultiplier、BunkerROFMultiplier 与 BunkerWeaponRangeBonus。乘员 OpenToppedBonus=no 或碉堡乘员 BunkerBonus=no 可关闭对应加成。'),
+    'chmcv_landing': ('扩展直升机落点预留修复', 'CHMCV 部署预览完成后恢复原有的落点预留，防止网络等待时本地鼠标检查改变选格。联机各端须同时启用。'),
 }
 
 # Install shared-hook patches in the same order as the reference build.

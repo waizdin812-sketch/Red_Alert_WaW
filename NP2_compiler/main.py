@@ -16,6 +16,7 @@ from NP2_compiler.patch.patch_exe import DEFAULT_PATCH_LIST, PATCHES
 
 
 BUG_FIX_PATCHES = frozenset({
+    'chmcv_landing',
     'quiet_radiation', 'parachute_mutation', 'particle_faces',
     'rocker_owner', 'team_sensor', 'spawn_cloak', 'missile_waypoint',
     'ai_airstrike_stop', 'upgrade_limit', 'shift_limit', 'np2_long_ini',
