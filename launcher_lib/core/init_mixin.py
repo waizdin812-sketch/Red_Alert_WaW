@@ -782,9 +782,6 @@ class InitMixin:
         self.ui.pushButton_9.clicked.connect(self.button9)  # 重装网卡
         self.ui.pushButton_12.clicked.connect(self.update_game)  # 主界面检查更新
 
-        self.ui.pushButton_13.clicked.connect(self.button13)  # 全屏
-        self.ui.pushButton_2.clicked.connect(
-            self.set_windowed)  # 窗口化
         # self.ui.pushButton_49.clicked.connect(self.button49)  # 开启轮核
         self.ui.pushButton_50.clicked.connect(self.button50)  # 返回首页
         self.ui.pushButton_51.clicked.connect(self.button51)  # 更换首页

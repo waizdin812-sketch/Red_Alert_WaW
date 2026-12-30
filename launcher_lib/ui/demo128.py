@@ -612,72 +612,11 @@ class Ui_MainWindow(object):
         self.horizontalLayout_23.addWidget(self.label_80)
         spacerItem79 = QtWidgets.QSpacerItem(20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding)
         self.horizontalLayout_23.addItem(spacerItem79)
-        self.pushButton_13 = QtWidgets.QPushButton(self.frame_4)
-        self.pushButton_13.setStyleSheet("#pushButton_13{\n"
-"    font: 13pt \"微软雅黑\";\n"
-"    color: #2f3640;\n"
-"    background-color: #f5f6fa;\n"
-"    border-color: #2f3640;\n"
-"    border-radius: 15px;\n"
-"    border-style: solid;\n"
-"    border-width: 2px;\n"
-"    padding: 5px;\n"
-"}\n"
-"\n"
-"/**鼠标停留在按钮上的样式**/\n"
-"#pushButton_13::hover{    \n"
-"    color: #FFFFFF;\n"
-"    background-color: #CC0000; /**#718093;**/\n"
-"    border-color: #2f3640;\n"
-"}\n"
-"\n"
-"/**鼠标按压下去的样式**/\n"
-"#pushButton_13::pressed,QPushButton::checked{\n"
-"    color: #FFFFFF;\n"
-"    background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 #273c75, stop:1 #487eb0);\n"
-"}\n"
-"\n"
-"/**按钮失能情况下样式**/\n"
-"#pushButton_13::disabled{\n"
-"    color: #FFFFFF;\n"
-"    background-color: #dcdde1;\n"
-"    border-color: #dcdde1;\n"
-"}")
-        self.pushButton_13.setObjectName("pushButton_13")
-        self.horizontalLayout_23.addWidget(self.pushButton_13)
-        self.pushButton_2 = QtWidgets.QPushButton(self.frame_4)
-        self.pushButton_2.setStyleSheet("#pushButton_2{\n"
-"    font: 13pt \"微软雅黑\";\n"
-"    color: #2f3640;\n"
-"    background-color: #f5f6fa;\n"
-"    border-color: #2f3640;\n"
-"    border-radius: 15px;\n"
-"    border-style: solid;\n"
-"    border-width: 2px;\n"
-"    padding: 5px;\n"
-"}\n"
-"\n"
-"/**鼠标停留在按钮上的样式**/\n"
-"#pushButton_2::hover{    \n"
-"    color: #FFFFFF;\n"
-"    background-color: #CC0000; /**#718093;**/\n"
-"    border-color: #2f3640;\n"
-"}\n"
-"\n"
-"/**鼠标按压下去的样式**/\n"
-"#pushButton_2::pressed,QPushButton::checked{\n"
-"    color: #FFFFFF;\n"
-"    background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 #273c75, stop:1 #487eb0);\n"
-"}\n"
-"\n"
-"/**按钮失能情况下样式**/\n"
-"#pushButton_2::disabled{\n"
-"    color: #FFFFFF;\n"
-"    background-color: #dcdde1;\n"
-"    border-color: #dcdde1;\n"
-"}")
-        self.pushButton_2.setObjectName("pushButton_2")
-        self.horizontalLayout_23.addWidget(self.pushButton_2)
+        self.comboBox_display_mode = QtWidgets.QComboBox(self.frame_4)
+        self.comboBox_display_mode.setObjectName("comboBox_display_mode")
+        self.comboBox_display_mode.addItem("")
+        self.comboBox_display_mode.addItem("")
+        self.horizontalLayout_23.addWidget(self.comboBox_display_mode)
         self.verticalLayout_17.addLayout(self.horizontalLayout_23)
         self.horizontalLayout_24 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_24.setObjectName("horizontalLayout_24")
@@ -768,6 +707,22 @@ class Ui_MainWindow(object):
         self.comboBox.addItem("")
         self.horizontalLayout_24.addWidget(self.comboBox)
         self.verticalLayout_17.addLayout(self.horizontalLayout_24)
+        self.comboBox_display_mode.setStyleSheet(
+            self.comboBox.styleSheet().replace("#comboBox", "#comboBox_display_mode"))
+        self.horizontalLayout_window_resolution = QtWidgets.QHBoxLayout()
+        self.horizontalLayout_window_resolution.setObjectName("horizontalLayout_window_resolution")
+        self.label_window_resolution = QtWidgets.QLabel(self.frame_4)
+        self.label_window_resolution.setStyleSheet(self.label_82.styleSheet())
+        self.label_window_resolution.setObjectName("label_window_resolution")
+        self.horizontalLayout_window_resolution.addWidget(self.label_window_resolution)
+        self.horizontalLayout_window_resolution.addItem(QtWidgets.QSpacerItem(
+            20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding))
+        self.comboBox_window_resolution = QtWidgets.QComboBox(self.frame_4)
+        self.comboBox_window_resolution.setObjectName("comboBox_window_resolution")
+        self.comboBox_window_resolution.setStyleSheet(
+            self.comboBox.styleSheet().replace("#comboBox", "#comboBox_window_resolution"))
+        self.horizontalLayout_window_resolution.addWidget(self.comboBox_window_resolution)
+        self.verticalLayout_17.addLayout(self.horizontalLayout_window_resolution)
         self.horizontalLayout_25 = QtWidgets.QHBoxLayout()
         self.horizontalLayout_25.setObjectName("horizontalLayout_25")
         self.label_83 = QtWidgets.QLabel(self.frame_4)
@@ -858,7 +813,8 @@ class Ui_MainWindow(object):
 "}")
         self.pushButton_57.setObjectName("pushButton_57")
         self.horizontalLayout_18.addWidget(self.pushButton_57)
-        self.verticalLayout_17.addLayout(self.horizontalLayout_18)
+        self.verticalLayout_17.insertLayout(
+            self.verticalLayout_17.indexOf(self.horizontalLayout_25), self.horizontalLayout_18)
         self.label_86 = QtWidgets.QLabel(self.frame_4)
         self.label_86.setStyleSheet("color: rgb(255, 255, 255);\n"
 "font: 16pt \"微软雅黑\";")
@@ -1774,9 +1730,10 @@ class Ui_MainWindow(object):
         self.label_17.setText(_translate("MainWindow", "<html><head/><body><p>如自愿打赏作者<span style=\" font-weight:600; color:#ffff00;\">我爱二次元FM</span>，可扫码：</p></body></html>"))
         self.label_84.setText(_translate("MainWindow", "<html><head/><body><p><span style=\" font-size:20pt; font-weight:600;\">游戏设置</span></p></body></html>"))
         self.label_80.setText(_translate("MainWindow", "<html><head/><body><p>1.画面设置选项</p></body></html>"))
-        self.pushButton_13.setText(_translate("MainWindow", "全屏"))
-        self.pushButton_2.setText(_translate("MainWindow", "窗口化"))
-        self.label_82.setText(_translate("MainWindow", "<html><head/><body><p>2.分辨率设置</p></body></html>"))
+        self.comboBox_display_mode.setItemText(0, _translate("MainWindow", "全屏"))
+        self.comboBox_display_mode.setItemText(1, _translate("MainWindow", "窗口化"))
+        self.label_82.setText(_translate("MainWindow", "<html><head/><body><p>游戏内分辨率</p></body></html>"))
+        self.label_window_resolution.setText(_translate("MainWindow", "窗口分辨率"))
         self.comboBox.setItemText(0, _translate("MainWindow", "1600x900"))
         self.comboBox.setItemText(1, _translate("MainWindow", "1920x1080"))
         self.comboBox.setItemText(2, _translate("MainWindow", "1680x1050"))
@@ -1787,9 +1744,9 @@ class Ui_MainWindow(object):
         self.comboBox.setItemText(7, _translate("MainWindow", "1024x768"))
         self.comboBox.setItemText(8, _translate("MainWindow", "800x600"))
         self.comboBox.setItemText(9, _translate("MainWindow", "自定义分辨率"))
-        self.label_83.setText(_translate("MainWindow", "<html><head/><body><p>3.轮核设置</p></body></html>"))
+        self.label_83.setText(_translate("MainWindow", "<html><head/><body><p>2.轮核设置</p></body></html>"))
         self.checkBox_2.setText(_translate("MainWindow", "开启轮核游戏更流畅，但个别电脑不兼容"))
-        self.label_12.setText(_translate("MainWindow", "<html><head/><body><p>4.更多画面设置</p></body></html>"))
+        self.label_12.setText(_translate("MainWindow", "<html><head/><body><p>更多画面设置</p></body></html>"))
         self.pushButton_55.setText(_translate("MainWindow", "调整画面选项"))
         self.pushButton_57.setText(_translate("MainWindow", "恢复默认"))
         self.label_86.setText(_translate("MainWindow", "<html><head/><body><p><span style=\" font-size:20pt; font-weight:600;\">启动器设置</span></p></body></html>"))

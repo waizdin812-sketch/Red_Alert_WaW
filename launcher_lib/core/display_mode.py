@@ -3,14 +3,59 @@ from pathlib import Path
 import re
 
 
-def graphics_options(path):
+def _read_ddraw(path):
     import configparser
-    path = Path(path)
     config = configparser.ConfigParser(strict=False, interpolation=None, inline_comment_prefixes=(';',))
     try:
         config.read(path, encoding='utf-8-sig')
     except UnicodeDecodeError:
         config.read(path, encoding='gbk')
+    return config
+
+
+def is_windowed_mode(path):
+    """无边框全屏（windowed 与 fullscreen 同时为 true）按全屏处理。"""
+    config = _read_ddraw(path)
+    return (config.get('ddraw', 'windowed', fallback='false').lower() == 'true'
+            and config.get('ddraw', 'fullscreen', fallback='false').lower() != 'true')
+
+
+WINDOW_RESOLUTION_PRESETS = ((1920, 1080), (1600, 900), (1366, 768), (1280, 720),
+                             (1024, 768), (800, 600))
+GAME_RESOLUTION_PRESETS = ((2560, 1440), (1920, 1080), (1600, 900), (1366, 768),
+                           (1280, 720), (1024, 768), (800, 600))
+
+
+def resolution_presets(limit, presets):
+    """Preset sizes that fit within the limit; the limit itself is the default entry."""
+    width, height = limit
+    return ['%dx%d' % size for size in presets
+            if size[0] <= width and size[1] <= height and tuple(size) != (width, height)]
+
+
+def parse_window_resolution(value, desktop_size):
+    """Return (width, height), or None when the size is invalid for this desktop."""
+    match = re.fullmatch(r'([0-9]+)[xX]([0-9]+)', str(value))
+    if not match:
+        return None
+    width, height = map(int, match.groups())
+    if 640 <= width <= desktop_size[0] and 480 <= height <= desktop_size[1]:
+        return width, height
+    return None
+
+
+def _saved_window_resolution(root, desktop_size):
+    import json
+    try:
+        data = json.loads((Path(root) / 'src' / 'user_config.json').read_text(encoding='utf-8'))
+        return parse_window_resolution(data.get('window_resolution', ''), desktop_size)
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def graphics_options(path):
+    path = Path(path)
+    config = _read_ddraw(path)
     renderer = config.get('ddraw', 'renderer', fallback='auto').lower()
     current = config.get('ddraw', 'shader', fallback='')
     choices = {str(p.relative_to(path.parent)).replace('/', '\\')
@@ -71,7 +116,7 @@ def _update_ddraw(path, values):
 
 
 def prepare_game_display(root, desktop_size=None):
-    """Match the renderer dimensions to the full primary desktop."""
+    """Match the renderer to the primary desktop, or to the chosen window size."""
     import configparser
     import os
     path = Path(root) / 'ddraw.ini'
@@ -103,5 +148,9 @@ def prepare_game_display(root, desktop_size=None):
         return
     values = {'width': str(width), 'height': str(height)}
     if option('windowed', 'false').lower() == 'true' and option('fullscreen', 'false').lower() != 'true':
-        values.update(posx='0', posy='0', border='false', savesettings='0')
+        window = _saved_window_resolution(root, desktop_size) or desktop_size
+        # cnc-ddraw centers the window at -32000.
+        position = '0' if tuple(window) == tuple(desktop_size) else '-32000'
+        values.update(width=str(window[0]), height=str(window[1]),
+                      posx=position, posy=position, border='false', savesettings='0')
     _update_ddraw(path, values)

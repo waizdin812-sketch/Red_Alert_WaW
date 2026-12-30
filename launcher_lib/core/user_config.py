@@ -49,6 +49,7 @@ _DEFAULTS = {
 
     # ---- screen.lst ----
     'resolution_user_selected': False,     # Explicit game resolution preference
+    'window_resolution': '',               # 窗口化时的窗口大小 WxH，空为桌面大小
     'screen_set': False,                   # 是否已设置过全屏/窗口化（原来是文件存在性判断）
 
     # ---- dpi.lst ----

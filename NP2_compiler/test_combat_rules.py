@@ -10,7 +10,7 @@ from NP2_compiler.patch import emp_passengers, paralyze_deselect
 
 uc = pytest.importorskip('unicorn')
 from unicorn.x86_const import (
-    UC_X86_REG_EAX as AX, UC_X86_REG_ECX as CX, UC_X86_REG_EDX as DX,
+    UC_X86_REG_EAX as AX, UC_X86_REG_EBX as BX, UC_X86_REG_ECX as CX, UC_X86_REG_EDX as DX,
     UC_X86_REG_ESI as SI, UC_X86_REG_EDI as DI, UC_X86_REG_ESP as SP,
     UC_X86_REG_EBP as BP, UC_X86_REG_EIP as IP,
 )
@@ -51,13 +51,32 @@ class Machine:
 
 @pytest.mark.parametrize('phase', [4, 5, 6, 7, 8, 9, 10])
 @pytest.mark.parametrize('vt', [0x7E22A4, 0x7F5C70])
-def test_new_target(phase, vt):
+@pytest.mark.parametrize('enabled', [0, 1])
+def test_new_target(phase, vt, enabled):
+    # V2 runs later in TechnoClass::SetTarget. A strafing aircraft with
+    # an enabled projectile skips the reset. Ground vehicles always replay
+    # the original store. Neither continuation clears MissionStatus here.
     m = Machine(rules.strafe_retarget.build)
     m.write(OBJ, vt)
     m.write(OBJ + 0xAC, 1)
     m.write(OBJ + 0xBC, phase)
-    m.run('change', 0x6FCDD8)
-    assert m.read(OBJ + 0xBC) == (0 if vt == 0x7E22A4 and 6 <= phase <= 9 else phase)
+    m.write(OBJ + 0x2FC, 123)
+    m.set(BX, 0)
+    m.set(DI, HOUSE)
+    m.write(vt + 0x2E4, END)
+    m.code(END, '31c0 c20400')
+    m.write(vt + 0x3F8, END + 16)
+    m.code(END + 16, 'b800401000 c20400')  # &weapon slot at VTABLE
+    m.write(VTABLE, WH)
+    m.write(WH + 0xA0, TYPE)
+    m.code(0x5295F0, '8b442404 a300001100 b0%02x c20c00' % enabled)
+    airplane = vt == 0x7E22A4 and 6 <= phase <= 9
+    retained = airplane and enabled
+    m.run('change', 0x6FCE4B if retained else 0x6FCE46)
+    assert m.read(0x110000) == (TYPE + 0x24 if airplane else 0)
+    assert m.read(OBJ + 0x2FC) == (123 if retained else 0)
+    assert m.read(OBJ + 0xBC) == phase
+    assert m.cpu.reg_read(DI) == HOUSE
 
 
 @pytest.mark.parametrize('enabled,remaining', [(0, 10), (1, 10), (1, 0)])

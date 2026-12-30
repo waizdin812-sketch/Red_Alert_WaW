@@ -27,7 +27,7 @@ PATCH_DETAILS = {
     'ini_auto_loading': ('运输单位自动装载乘员', '按单位规则里的 AutoLoad 和 AutoLoadInf / AutoLoadUnit，在载具生产时自动装入指定步兵或车辆。'),
     'animation_damage_record': ('延迟伤害归属', '动画 AnimeFromWarhead=yes，动画碎片或体素碎片 DebrisFromWarhead=yes，rulesmd.ini 武器段 RadFromWeapon=yes。死亡碎片归属产生碎片的单位，来源阵亡后只保留阵营。默认关闭。'),
     'fix_invisible': ('隐形传感器残留修复', '修复移动、显隐或读档后留下的错误传感器覆盖。'),
-    'ai_trigger_modify': ('电脑玩家行为修复', 'AI 步兵和战车按距离拦截空地目标，结合小队火力与护甲决定交战或绕行。绕行时可停车防空，接敌时保持目标并预判后撤。工程师和主武器自爆单位保留原有行为。长期堵车请另选 AI 堵车恢复。'),
+    'ai_trigger_modify': ('电脑玩家行为修复', '电脑根据敌军兵种、基地警报和本国编组特点调整已有 AI 触发的抽选权重。步兵和战车利用射程、限制追击、拦截空地目标、避开近期受损路段，并调动预备队守家或支援盟友。限制反复切换目标，受阻后尝试恢复原任务。无需修改 INI。'),
     'ai_traffic_jam': ('AI 堵车恢复', '电脑控制的步兵和地面单位在长时间卡住且命令反复变化时，会确定性地移动到附近空地，再恢复原命令。自动包含电脑玩家行为基础补丁。'),
     'infantry_mobile_deploy': ('步兵部署切换类型', '通过 InfantryDeployTo 配置部署后的步兵类型。'),
     'sensor_separation': ('分离反隐与反潜', '探测器设置 Sensors=yes 和 SensorsSight，用 SensorsAntiCloak 与 SensorsAntiSub 分别控制反隐与反潜，默认均为 yes。水下目标优先检查反潜。'),

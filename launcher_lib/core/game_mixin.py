@@ -1666,16 +1666,23 @@ class GameMixin:
         screen = self.screen() or QApplication.primaryScreen()
         dpr = screen.devicePixelRatio()
         desktop = screen.geometry()
-        # Only the bottom taskbar reduces game height, even on an offset monitor.
-        bottom_inset = max(0, desktop.bottom() - screen.availableGeometry().bottom())
-        return round(desktop.width() * dpr), round((desktop.height() - bottom_inset) * dpr)
+        width = round(desktop.width() * dpr)
+        height = round(desktop.height() * dpr)
+        if height >= 2160:
+            # On 2160p and larger desktops leave room for the bottom taskbar only.
+            bottom_inset = max(0, desktop.bottom() - screen.availableGeometry().bottom())
+            height = round((desktop.height() - bottom_inset) * dpr)
+        return width, height
+
 
     def modify_resolusion(self, reso=None, from_selector=True, user_initiated=True):
         if from_selector:
             dialog = self.resolusion_setting_window
             reso = f'{dialog.ui.lineEdit.text().strip()}x{dialog.ui.lineEdit_2.text().strip()}'
-        limit_w, limit_h = self._available_game_resolution()
-        reso = str(reso).removesuffix('（最大分辨率）')
+        limit_w, limit_h = (self._available_game_resolution() if callable(getattr(self, '_available_game_resolution', None))
+                            else (self.screen_x, self.screen_y))
+        limit = f'{limit_w}x{limit_h}'
+        reso = str(reso).removesuffix('（最大分辨率）').removesuffix('（默认分辨率）')
         match = re.fullmatch(r'([0-9]+)[xX]([0-9]+)', str(reso))
         valid = False
         if match:
@@ -1690,7 +1697,7 @@ class GameMixin:
                 combo = self.ui.comboBox
                 old = combo.blockSignals(True)
                 previous = f'{self.screen_x}x{self.screen_y}'
-                decorated = previous + '（最大分辨率）'
+                decorated = previous + ('（默认分辨率）' if previous == limit else '')
                 combo.setCurrentText(decorated if combo.findText(decorated) >= 0 else previous)
                 combo.blockSignals(old)
             return False
@@ -1704,7 +1711,7 @@ class GameMixin:
         self.screen_x, self.screen_y = width, height
         combo = self.ui.comboBox
         old = combo.blockSignals(True)
-        display_res = final_res + '（最大分辨率）'
+        display_res = final_res + ('（默认分辨率）' if final_res == limit else '')
         if combo.findText(display_res) < 0:
             display_res = final_res
         if combo.findText(display_res) < 0:

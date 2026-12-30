@@ -12,10 +12,20 @@ from launcher_lib.ui.metrics_widgets import (
 )
 
 
+import re
+
+
+def _is_numbered_title(text):
+    """Numbered section headings like '2.轮核设置'; bare text is a subtitle."""
+    plain = re.sub(r'<[^>]+>', '', text or '').strip()
+    return re.match(r'^[0-9]+[.、．]', plain) is not None
+
+
 class SettingsPageController:
     LABEL_SPECS = {
         16: (
-            'label_84', 'label_80', 'label_82', 'label_83', 'label_12', 'label_renderer', 'label_shader',
+            'label_84', 'label_80', 'label_82', 'label_window_resolution',
+            'label_renderer', 'label_shader', 'label_83', 'label_12',
             'label_86', 'label_87', 'label_91', 'label_13', 'label_11',
             'label_kbn_mode', 'label_15', 'label_23', 'label_25',
             'label_kbn_style',
@@ -23,17 +33,24 @@ class SettingsPageController:
         ),
         10: ('label_94',),
     }
+    # Unnumbered sub-headings (e.g. 游戏内分辨率, 渲染器) render smaller and indented one level.
+    SUBTITLE_FONT_DELTA = 1
+    SUBTITLE_INDENT = 16
+    STATIC_SUBTITLES = ('label_82', 'label_window_resolution', 'label_renderer', 'label_shader',
+                        'label_12', 'label_kbn_style')
     BUTTONS = (
-        'pushButton_13', 'pushButton_2', 'pushButton_55', 'pushButton_57',
+        'pushButton_55', 'pushButton_57',
         'pushButton_52', 'pushButton_11', 'pushButton_51', 'pushButton_53',
         'pushButton_49', 'pushButton_60', 'pushButton_61', 'pushButton_62',
         'pushButton_58', 'pushButton_kbn_style',
     )
     WIDE_BUTTONS = ('pushButton_49', 'pushButton_62', 'pushButton_58')
-    COMBOS = ('comboBox_renderer', 'comboBox_shader', 'comboBox', 'comboBox_window_style')
+    COMBOS = ('comboBox_display_mode', 'comboBox', 'comboBox_window_resolution',
+              'comboBox_renderer', 'comboBox_shader', 'comboBox_window_style')
     CHECKBOXES = ('checkBox_2', 'checkBox', 'checkBox_3')
     ROW_LABELS = (
-        'label_80', 'label_82', 'label_83', 'label_12', 'label_renderer', 'label_shader', 'label_87',
+        'label_80', 'label_82', 'label_window_resolution', 'label_renderer', 'label_shader',
+        'label_83', 'label_12', 'label_87',
         'label_91', 'label_13', 'label_11', 'label_kbn_mode', 'label_15',
         'label_23', 'label_window_style', 'label_frameless',
         'label_kbn_style',
@@ -58,14 +75,105 @@ class SettingsPageController:
         self.ui.checkBox.setMinimumHeight(self.ui.checkBox.sizeHint().height())
         self._window_checkbox_text = self.ui.checkBox.text()
         self._install_kanbanniang_controls()
+        self._install_display_mode()
+        self._install_window_resolution()
         self._install_graphics_options()
+
+    def _install_display_mode(self):
+        import configparser
+        from launcher_lib.core.display_mode import is_windowed_mode
+        combo = self.ui.comboBox_display_mode
+        path = self._ddraw_path()
+
+        def sync():
+            try:
+                combo.setCurrentIndex(int(is_windowed_mode(path)))
+            except (configparser.Error, OSError, ValueError):
+                pass
+
+        def change(index):
+            if index:
+                self.host.set_windowed(False)
+            else:
+                self.host.button13()
+            sync()
+
+        sync()
+        combo.setEnabled(path.is_file())
+        # activated 在重复选择当前项时也会触发，可从无边框切到独占全屏。
+        combo.activated.connect(change)
+
+    def _install_window_resolution(self):
+        from launcher_lib.core.display_mode import WINDOW_RESOLUTION_PRESETS, resolution_presets
+        combo = self.ui.comboBox_window_resolution
+        combo.setToolTip('窗口化模式下游戏窗口的大小，下次启动游戏时生效。')
+        width, height = self._desktop_resolution()
+        combo.addItem(f'{width}x{height}（默认分辨率）', '')
+        for value in resolution_presets((width, height), WINDOW_RESOLUTION_PRESETS):
+            combo.addItem(value, value)
+        combo.addItem('自定义分辨率', 'custom')
+        self._window_resolution_dialog = None
+        self._select_window_resolution()
+        combo.activated.connect(self._window_resolution_activated)
+
+    def _ddraw_path(self):
+        from pathlib import Path
+        return Path(getattr(self.host, 'realpath', '') or '.') / 'ddraw.ini'
+
+    def _desktop_resolution(self):
+        screen = self.host.screen() or QtWidgets.QApplication.primaryScreen()
+        size, dpr = screen.geometry().size(), screen.devicePixelRatio()
+        return round(size.width() * dpr), round(size.height() * dpr)
+
+    def _select_window_resolution(self):
+        from launcher_lib.core.display_mode import parse_window_resolution
+        combo = self.ui.comboBox_window_resolution
+        desktop = self._desktop_resolution()
+        size = parse_window_resolution(
+            self.host.user_config.get('window_resolution', ''), desktop)
+        value = '' if size in (None, desktop) else '%dx%d' % size
+        if combo.findData(value) < 0:
+            combo.insertItem(combo.count() - 1, value, value)
+        combo.setCurrentIndex(combo.findData(value))
+
+    def _save_window_resolution(self, value):
+        self.host.user_config.set('window_resolution', value)
+        self.host.user_config.save_if_dirty()
+        self._select_window_resolution()
+
+    def _window_resolution_activated(self, _index):
+        value = self.ui.comboBox_window_resolution.currentData()
+        if value != 'custom':
+            self._save_window_resolution(value)
+            return
+        self._select_window_resolution()  # 取消自定义时保留原选择
+        if self._window_resolution_dialog is None:
+            from launcher_lib.ui.dialog import ResolutionSetting
+            dialog = ResolutionSetting()
+            dialog.setParent(self.host, Qt.Dialog)
+            dialog.setWindowTitle('自定义窗口分辨率')
+            dialog.ui.pushButton.clicked.connect(self._apply_custom_window_resolution)
+            self._window_resolution_dialog = dialog
+        self._window_resolution_dialog.ui.label_2.clear()
+        self._window_resolution_dialog.show()
+
+    def _apply_custom_window_resolution(self):
+        from launcher_lib.core.display_mode import parse_window_resolution
+        dialog = self._window_resolution_dialog
+        desktop = self._desktop_resolution()
+        size = parse_window_resolution(
+            f'{dialog.ui.lineEdit.text().strip()}x{dialog.ui.lineEdit_2.text().strip()}', desktop)
+        if size is None:
+            dialog.ui.label_2.setText('分辨率无效：请输入 640x480 ~ %dx%d' % desktop)
+            return
+        self._save_window_resolution('' if size == desktop else '%dx%d' % size)
+        dialog.close()
 
     def _install_graphics_options(self):
         import configparser
-        from pathlib import Path
         from launcher_lib.core.display_mode import graphics_options, set_graphics_option
         ui = self.ui
-        path = Path(getattr(self.host, 'realpath', '') or '.') / 'ddraw.ini'
+        path = self._ddraw_path()
         try:
             renderer, shader, shaders = graphics_options(path)
         except (configparser.Error, OSError, ValueError):
@@ -103,8 +211,9 @@ class SettingsPageController:
             row.addWidget(label)
             row.addStretch()
             row.addWidget(combo)
-            index += 1
+            setattr(ui, 'horizontalLayout_' + key, row)
             ui.verticalLayout_17.insertLayout(index, row)
+            index += 1
         ui.comboBox_shader.setToolTip('着色器需要 OpenGL。可将 .glsl 文件放入 Shaders 目录。')
 
     def _install_kanbanniang_controls(self):
@@ -162,7 +271,7 @@ class SettingsPageController:
         row = QtWidgets.QHBoxLayout()
         row.setContentsMargins(source_row.contentsMargins())
         row.setSpacing(source_row.spacing())
-        label = QtWidgets.QLabel('5.打开实时计分', self.ui.frame_4)
+        label = QtWidgets.QLabel('3.打开实时计分', self.ui.frame_4)
         label.setObjectName('label_score_breakdown_overlay')
         checkbox = QtWidgets.QCheckBox(self.ui.frame_4)
         checkbox.setObjectName('checkBox_score_breakdown_overlay')
@@ -189,7 +298,7 @@ class SettingsPageController:
         row = QtWidgets.QHBoxLayout()
         row.setContentsMargins(source_row.contentsMargins())
         row.setSpacing(source_row.spacing())
-        label = QtWidgets.QLabel('6.自动清理非WAW文件', self.ui.frame_4)
+        label = QtWidgets.QLabel('4.自动清理非WAW文件', self.ui.frame_4)
         label.setObjectName('label_auto_clean_non_waw')
         checkbox = QtWidgets.QCheckBox(self.ui.frame_4)
         checkbox.setObjectName('checkBox_auto_clean_non_waw')
@@ -266,7 +375,10 @@ class SettingsPageController:
                 if label is None:
                     continue
                 font = label.font()
-                font.setPointSizeF(metrics.scaled_font(base_font))
+                pt = metrics.scaled_font(base_font)
+                if name in self.STATIC_SUBTITLES or not _is_numbered_title(label.text()):
+                    pt -= metrics.scaled_size(self.SUBTITLE_FONT_DELTA)
+                font.setPointSizeF(pt)
                 label.setFont(font)
                 label.setMinimumWidth(0)
                 label.setMaximumWidth(16777215)
@@ -295,7 +407,7 @@ class SettingsPageController:
         style_button = getattr(self.host, '_kbn_style_button', None)
         if style_label is not None:
             font = style_label.font()
-            font.setPointSizeF(metrics.scaled_font(16))
+            font.setPointSizeF(metrics.scaled_font(16 - self.SUBTITLE_FONT_DELTA))
             style_label.setFont(font)
             style_label.setMinimumHeight(style_label.sizeHint().height())
         if style_button is not None:
@@ -452,10 +564,13 @@ class SettingsPageController:
             for name in names:
                 label = getattr(self.ui, name, None)
                 if label is not None:
+                    pad = label_padding
+                    if name in self.STATIC_SUBTITLES or not _is_numbered_title(label.text()):
+                        pad += metrics.scaled_size(self.SUBTITLE_INDENT)
                     append_metric_stylesheet(
                         label, 'task-a-settings-width',
                         '#%s { padding-left: %dpx; }' % (
-                            label.objectName(), label_padding))
+                            label.objectName(), pad))
         for cleanup_label in (getattr(self.ui, 'label_auto_clean_non_waw', None), getattr(self.ui, 'label_score_breakdown_overlay', None)):
           if cleanup_label is not None:
             cleanup_label.setFixedWidth(label_width)
@@ -474,7 +589,8 @@ class SettingsPageController:
             append_metric_stylesheet(
                 style_label, 'task-a-settings-width',
                 '#%s { padding-left: %dpx; }' % (
-                    style_label.objectName(), label_padding))
+                    style_label.objectName(),
+                    label_padding + metrics.scaled_size(self.SUBTITLE_INDENT)))
         if style_button is not None:
             style_button.setFixedWidth(button_width)
             style_button.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
@@ -573,6 +689,8 @@ class SettingsPageController:
         self._available_size = size
         self._apply_width_metrics(size)
         for layout_name in ('horizontalLayout_23', 'horizontalLayout_24',
+                            'horizontalLayout_window_resolution',
+                            'horizontalLayout_renderer', 'horizontalLayout_shader',
                             'horizontalLayout_25', 'horizontalLayout_18',
                             'horizontalLayout_26', 'horizontalLayout_27',
                             'horizontalLayout_19', 'horizontalLayout_20',

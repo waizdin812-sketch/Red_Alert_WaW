@@ -55,6 +55,13 @@ def test_native_payload_provenance_and_scope():
         hashlib.sha256(data).hexdigest(), hashlib.sha256(windows).hexdigest()
     }
     text=source.read_text()
+    for name,digest in patch.payload.META['sources'].items():
+        src=source.with_name(name).read_bytes()
+        src=src.replace(b'\r\n',b'\n')
+        assert digest in (hashlib.sha256(src).hexdigest(),
+                          hashlib.sha256(src.replace(b'\n',b'\r\n')).hexdigest())
+        if name.endswith('.h'):
+            text+='\n'+src.decode('utf8')
     assert 'Ukraine' not in text and 'WAWUK50T' not in text
     assert '0x7eb058' in text and 'infantry_hook' in text
     assert '0xa8b238!=5' in text

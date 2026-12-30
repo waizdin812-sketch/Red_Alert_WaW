@@ -181,9 +181,12 @@ def test_actual_graphics_widgets(app, tmp_path):
     path.write_text('[ddraw]\nrenderer=gdi\nshader=example.glsl\n')
     frame = QWidget()
     ui = SimpleNamespace(frame_4=frame, label_12=QLabel(frame), comboBox=QComboBox(frame),
-                         verticalLayout_17=QVBoxLayout(frame), horizontalLayout_18=QHBoxLayout())
+                         verticalLayout_17=QVBoxLayout(frame), horizontalLayout_25=QHBoxLayout(),
+                         horizontalLayout_18=QHBoxLayout())
+    ui.verticalLayout_17.addLayout(ui.horizontalLayout_25)
     ui.verticalLayout_17.addLayout(ui.horizontalLayout_18)
-    controller = SimpleNamespace(ui=ui, host=SimpleNamespace(realpath=tmp_path))
+    controller = SimpleNamespace(ui=ui, host=SimpleNamespace(realpath=tmp_path),
+                                 _ddraw_path=lambda: path)
     SettingsPageController._install_graphics_options(controller)
     assert ui.comboBox_renderer.currentData() == 'gdi'
     assert ui.comboBox_shader.currentData() == 'example.glsl'
