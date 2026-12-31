@@ -28,7 +28,7 @@ class SettingsPageController:
             'label_renderer', 'label_shader', 'label_83', 'label_12',
             'label_86', 'label_87', 'label_91', 'label_13', 'label_11',
             'label_kbn_mode', 'label_15', 'label_23', 'label_25',
-            'label_kbn_style',
+            'label_kbn_style', 'label_legacy_import',
             'label_window_style', 'label_frameless',
         ),
         10: ('label_94',),
@@ -42,9 +42,9 @@ class SettingsPageController:
         'pushButton_55', 'pushButton_57',
         'pushButton_52', 'pushButton_11', 'pushButton_51', 'pushButton_53',
         'pushButton_49', 'pushButton_60', 'pushButton_61', 'pushButton_62',
-        'pushButton_58', 'pushButton_kbn_style',
+        'pushButton_58', 'pushButton_kbn_style', 'pushButton_legacy_import',
     )
-    WIDE_BUTTONS = ('pushButton_49', 'pushButton_62', 'pushButton_58')
+    WIDE_BUTTONS = ('pushButton_49', 'pushButton_62', 'pushButton_58', 'pushButton_legacy_import')
     COMBOS = ('comboBox_display_mode', 'comboBox', 'comboBox_window_resolution',
               'comboBox_renderer', 'comboBox_shader', 'comboBox_window_style')
     CHECKBOXES = ('checkBox_2', 'checkBox', 'checkBox_3')
@@ -53,7 +53,7 @@ class SettingsPageController:
         'label_83', 'label_12', 'label_87',
         'label_91', 'label_13', 'label_11', 'label_kbn_mode', 'label_15',
         'label_23', 'label_window_style', 'label_frameless',
-        'label_kbn_style',
+        'label_kbn_style', 'label_legacy_import',
     )
 
     def __init__(self, host):
@@ -75,9 +75,36 @@ class SettingsPageController:
         self.ui.checkBox.setMinimumHeight(self.ui.checkBox.sizeHint().height())
         self._window_checkbox_text = self.ui.checkBox.text()
         self._install_kanbanniang_controls()
+        self._install_legacy_import()
         self._install_display_mode()
         self._install_window_resolution()
         self._install_graphics_options()
+
+    def _install_legacy_import(self):
+        ui = self.ui
+        row = QtWidgets.QHBoxLayout()
+        label = QtWidgets.QLabel('7.用户信息导入', ui.frame_4)
+        label.setObjectName('label_legacy_import')
+        label.setStyleSheet(ui.label_15.styleSheet())
+        button = QtWidgets.QPushButton('选择旧启动器', ui.frame_4)
+        button.setObjectName('pushButton_legacy_import')
+        button.setStyleSheet(ui.pushButton_58.styleSheet().replace(
+            'pushButton_58', 'pushButton_legacy_import'))
+        button.setToolTip('从旧启动器导入个人资料、设置、游戏文件和存档')
+        button.clicked.connect(self._import_from_old_launcher)
+        row.addWidget(label)
+        row.addItem(QtWidgets.QSpacerItem(
+            20, 40, QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Expanding))
+        row.addWidget(button)
+        ui.label_legacy_import = label
+        ui.pushButton_legacy_import = button
+        ui.horizontalLayout_legacy_import = row
+        ui.verticalLayout_17.insertLayout(
+            ui.verticalLayout_17.indexOf(ui.horizontalLayout_38) + 1, row)
+
+    def _import_from_old_launcher(self):
+        from launcher_lib.ui.legacy_import import import_from_old_launcher
+        import_from_old_launcher(self.host)
 
     def _install_display_mode(self):
         import configparser
@@ -695,7 +722,8 @@ class SettingsPageController:
                             'horizontalLayout_26', 'horizontalLayout_27',
                             'horizontalLayout_19', 'horizontalLayout_20',
                             'horizontalLayout_kbn_style',
-                            'horizontalLayout_38', 'horizontalLayout_window_style',
+                            'horizontalLayout_38', 'horizontalLayout_legacy_import',
+                            'horizontalLayout_window_style',
                             'horizontalLayout_frameless'):
             layout = getattr(self.ui, layout_name, None)
             if layout is not None:

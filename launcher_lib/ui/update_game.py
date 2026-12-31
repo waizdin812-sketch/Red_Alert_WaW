@@ -469,9 +469,6 @@ f"    min-height: {UPDATE_GAME_TAB_BASE_HEIGHT}px;\n"
         self._metric_buttons = (
             self.pushButton_3, self.pushButton, self.pushButton_2,
             self.pushButton_4, self.pushButton_5)
-        if hasattr(self, 'pushButton_import_old'):
-            self._metric_buttons += (self.pushButton_import_old,)
-            self._metric_labels[12] += (self.label_import_old,)
         self._layout_baselines = {}
         self.set_embedded_mode(True)
 
@@ -684,19 +681,6 @@ class EmbeddedUpdateGameUI(Ui_MainWindow):
         self.pushButton_3.setObjectName("pushButton_3")
         _hl14.addWidget(self.pushButton_3)
         _vl6.addLayout(_hl14)
-        _hl15 = QtWidgets.QHBoxLayout()
-        self.label_import_old = QtWidgets.QLabel(self.tab_3)
-        self.label_import_old.setStyleSheet('font: 12pt "微软雅黑"; color: white; background-color: transparent;')
-        self.label_import_old.setWordWrap(True)
-        self.label_import_old.setObjectName("label_import_old")
-        self.label_import_old.setText("电脑上有旧启动器？可直接导入个人资料、设置、游戏文件和存档，不必重新下载。")
-        _hl15.addWidget(self.label_import_old, 1)
-        self.pushButton_import_old = QtWidgets.QPushButton("导入旧数据", self.tab_3)
-        self.pushButton_import_old.setMinimumSize(QtCore.QSize(120, 40))
-        self.pushButton_import_old.setStyleSheet(_settings_button_style('pushButton_import_old'))
-        self.pushButton_import_old.setObjectName("pushButton_import_old")
-        _hl15.addWidget(self.pushButton_import_old)
-        _vl6.addLayout(_hl15)
         _l.addStretch(1)
         _l.addLayout(_vl6)
         _l.addStretch(1)
