@@ -650,3 +650,19 @@ def test_team_keeps_live_detour_only_for_the_same_attack_order():
     waypoint = 0
     f.write(f.me+0x5A4, 0)
     run(native)
+
+
+def test_factory_move_without_destination_remains_native_until_untethered():
+    f = Field()
+    f.write(f.me+0x418, 1)
+    f.write(f.me+0x2B4, 0)
+    f.write(f.me+0x5A4, 0)
+    f.write(f.me+0xAC, 2)
+    for frame in (160, 224, 288, 352):
+        f.tick(frame)
+    assert not f.orders
+    assert f.read(f.me+0xAC) == 2
+    f.write(f.me+0x418, 0)
+    for frame in (416, 480, 544):
+        f.tick(frame)
+    assert f.read(f.me+0xAC) == 15

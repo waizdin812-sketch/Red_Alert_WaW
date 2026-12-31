@@ -13,6 +13,8 @@ from NP2_compiler.patch.patch_exe import PATCHES, PatchExe
 
 
 PATCH_DETAILS = {
+    'observer_flags': ('观战侧栏新增国家国旗', '按国家 ID 显示 WAW 新增国家的国旗，使用内置旗帜，无需另装资源。原版国家保持原有显示。'),
+    'sidebar_rows': ('高分辨率建造栏越界修复', '每个分类最多同时显示 30 行，更多选项可滚动查看。保留游戏分辨率，防止 2560×1600 等分辨率开局崩溃。'),
     'rocker_owner': ('掀翻伤害归属', '弹头 RockerFromWarhead=yes 记录最近一次 Rocker 或 DirectRocker 来源，最多保留 150 帧。'),
     'team_sensor': ('AI 小队共用心灵探测线', '每次绘制时同一 AI 小队仅显示首条符合探测条件的线，玩家单位保持原样。'),
     'spawn_cloak': ('隐身时保留母舰与子机关系', '母舰暂时隐身时保留子机和导弹的归属，真正删除时仍解除关联。'),

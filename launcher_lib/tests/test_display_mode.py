@@ -111,10 +111,10 @@ def test_settings_page_display_controls(tmp_path):
     path.write_text('[ddraw]\nwindowed=true\nfullscreen=true\n')
     saved = {'window_resolution': '1280x720'}
     controller = SettingsPageController.__new__(SettingsPageController)
-    controller.ui = SimpleNamespace(comboBox_display_mode=QtWidgets.QComboBox(),
-                                    comboBox_window_resolution=QtWidgets.QComboBox())
-    mode, size = controller.ui.comboBox_display_mode, controller.ui.comboBox_window_resolution
-    mode.addItems(['全屏', '窗口化'])
+    full, window = QtWidgets.QRadioButton(), QtWidgets.QRadioButton()
+    size = QtWidgets.QComboBox()
+    controller.ui = SimpleNamespace(radioButton_fullscreen=full, radioButton_windowed=window,
+                                    comboBox_window_resolution=size)
     controller.host = SimpleNamespace(
         realpath=tmp_path, button13=lambda: set_windowed_mode(path, False),
         set_windowed=lambda _auto: set_windowed_mode(path, True),
@@ -123,12 +123,14 @@ def test_settings_page_display_controls(tmp_path):
     controller._install_display_mode()
     controller._install_window_resolution()
 
-    assert mode.currentText() == '全屏'
-    for index, expected in ((1, 'windowed=true'), (0, 'windowed=false')):
-        mode.setCurrentIndex(index)
-        mode.activated.emit(index)
-        assert expected in path.read_text() and 'fullscreen=false' in path.read_text()
-        assert mode.currentIndex() == index
+    assert full.isChecked() and not window.isChecked() and not size.isEnabled()
+    for button in (full, window, full, window):
+        button.click()
+        windowed = button is window
+        assert f'windowed={str(windowed).lower()}' in path.read_text()
+        assert 'fullscreen=false' in path.read_text()
+        assert full.isChecked() != window.isChecked()
+        assert button.isChecked() and size.isEnabled() == windowed
 
     assert size.currentText() == '1280x720'
     size.setCurrentIndex(0)

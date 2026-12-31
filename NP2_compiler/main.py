@@ -3,20 +3,21 @@
 import sys
 from pathlib import Path
 
-from PyQt5.QtCore import QThread, Qt, pyqtSignal
+from PyQt5.QtCore import QSettings, QThread, Qt, pyqtSignal
 from PyQt5.QtGui import QFont, QIcon
 from PyQt5.QtWidgets import (
-    QApplication, QCheckBox, QFileDialog, QFrame, QHBoxLayout, QLabel,
+    QApplication, QComboBox, QCheckBox, QFileDialog, QFrame, QHBoxLayout, QLabel,
     QLineEdit, QMainWindow, QMessageBox, QPushButton, QScrollArea, QVBoxLayout,
     QWidget,
 )
 
+from NP2_compiler.profiles import SAMPLES, inspect_image
 from NP2_compiler.compiler import PATCH_DETAILS, PATCH_ORDER, export_game, release_image
 from NP2_compiler.patch.patch_exe import DEFAULT_PATCH_LIST, PATCHES
 
 
 BUG_FIX_PATCHES = frozenset({
-    'chmcv_landing',
+    'observer_flags', 'sidebar_rows', 'chmcv_landing',
     'quiet_radiation', 'parachute_mutation', 'particle_faces',
     'rocker_owner', 'team_sensor', 'spawn_cloak', 'missile_waypoint',
     'ai_airstrike_stop', 'upgrade_limit', 'shift_limit', 'np2_long_ini',
@@ -71,6 +72,30 @@ class CompilerWindow(QMainWindow):
         source.setTextInteractionFlags(Qt.TextSelectableByMouse)
         layout.addWidget(source)
 
+        presets = QHBoxLayout()
+        presets.addWidget(QLabel('查看版本'))
+        self.profiles = QComboBox()
+        self.profiles.addItem('自定义')
+        self.profiles.setAccessibleName('查看版本')
+        self.profiles.setMinimumContentsLength(20)
+        self.profiles.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.settings = QSettings('RedAlertWaW', 'NP2Compiler')
+        self.samples = {}
+        for sample, title in zip(SAMPLES, ('基础镜像', '历史样本', '历史样本', '修复前', '高分辨率修复版', '国旗与出厂保护版')):
+            self.add_profile(sample, title)
+        for digest in self.settings.value('imports', [], type=list):
+            record = self.settings.value('sample/' + digest, [], type=list)
+            if len(record) == 4 and set((record[2] + " " + record[3]).split()) <= PATCHES.keys():
+                self.add_profile(tuple(record), '本机记录')
+        self.profiles.currentIndexChanged.connect(self.show_profile)
+        presets.addWidget(self.profiles, 1)
+        browse = QPushButton('从 EXE 识别…')
+        browse.clicked.connect(self.import_profile)
+        presets.addWidget(browse)
+        self.count = QLabel()
+        presets.addWidget(self.count)
+        layout.addLayout(presets)
+
         self.items = {}
         panels = QHBoxLayout()
         panels.setSpacing(12)
@@ -82,12 +107,12 @@ class CompilerWindow(QMainWindow):
         controls = QHBoxLayout()
         self.defaults_button = QPushButton('恢复默认勾选')
         self.clear_button = QPushButton('取消勾选')
-        self.defaults_button.clicked.connect(lambda: self.set_selection(DEFAULT_PATCH_LIST))
-        self.clear_button.clicked.connect(lambda: self.set_selection(()))
+        self.defaults_button.clicked.connect(lambda: self.reset_selection(DEFAULT_PATCH_LIST))
+        self.clear_button.clicked.connect(lambda: self.reset_selection(()))
         controls.addWidget(self.defaults_button)
         controls.addWidget(self.clear_button)
         controls.addStretch()
-        version_label = QLabel('版本号')
+        version_label = QLabel('导出版本号')
         self.version = QLineEdit('359')
         self.version.setMaxLength(4)
         self.version.setFixedWidth(90)
@@ -136,6 +161,7 @@ class CompilerWindow(QMainWindow):
             row_layout.setSpacing(3)
             checkbox = QCheckBox(label)
             checkbox.setToolTip(name)
+            checkbox.clicked.connect(self.customize)
             row_layout.addWidget(checkbox)
             description = QLabel(detail.strip())
             description.setWordWrap(True)
@@ -148,9 +174,69 @@ class CompilerWindow(QMainWindow):
         layout.addWidget(scroll)
         return panel
 
-    def set_selection(self, names):
+    def add_profile(self, sample, title, remember=False):
+        version, digest, current, legacy = sample
+        if digest not in self.samples:
+            self.samples[digest] = sample
+            total = len(current.split()) + len(legacy.split())
+            self.profiles.addItem(f'{version} · {title} · {total} 项 · {digest[:8]}', digest)
+            if remember:
+                imports = self.settings.value('imports', [], type=list)
+                self.settings.setValue('sample/' + digest, list(sample))
+                self.settings.setValue('imports', [digest] + imports[:49])
+        return self.profiles.findData(digest)
+
+    def show_profile(self, index):
+        if index <= 0:
+            return
+        version, digest, current, legacy = self.samples[self.profiles.itemData(index)]
+        self.version.setText(version)
+        self.set_selection(current.split() + legacy.split(), legacy.split())
+        note = '导出将使用当前实现。' if legacy else ''
+        self.status.setText(f'#{version}  已识别 {len(current.split())} 项当前补丁，'
+                            f'{len(legacy.split())} 项旧版补丁。{note} 未识别的改动不会随导出保留。')
+
+    def import_profile(self):
+        path, _ = QFileDialog.getOpenFileName(self, '选择 NPSE 镜像', '', '游戏程序 (*.exe)')
+        if path:
+            try:
+                self.select_image(path)
+            except Exception as exc:
+                QMessageBox.warning(self, '识别失败', str(exc))
+
+    def select_image(self, path):
+        sample = inspect_image(path)
+        index = self.add_profile(sample, '本机导入', True)
+        if index == self.profiles.currentIndex():
+            self.show_profile(index)
+        else:
+            self.profiles.setCurrentIndex(index)
+
+    def on_exported(self, path):
+        try:
+            self.select_image(path)
+        except Exception as exc:
+            self.status.setText(f'已导出 {path}，读取版本清单失败 {exc}')
+            return
+        self.status.setText(f'已导出  {path}')
+
+    def customize(self):
+        if self.profiles.currentIndex():
+            for name, item in self.items.items():
+                item.setText(PATCH_DETAILS[name][0])
+        self.profiles.setCurrentIndex(0)
+        self.count.setText(f'已选 {sum(c.isChecked() for c in self.items.values())} 项')
+        self.status.setText('自定义选择，导出时使用当前补丁实现。')
+
+    def reset_selection(self, names):
+        self.set_selection(names)
+        self.customize()
+
+    def set_selection(self, names, legacy=()):
         for name, item in self.items.items():
+            item.setText(PATCH_DETAILS[name][0] + (' 〔旧版〕' if name in legacy else ''))
             item.setChecked(name in names)
+        self.count.setText(f'已选 {len(names)} 项')
 
     def choose_output(self):
         version = self.version.text().strip()
@@ -169,7 +255,7 @@ class CompilerWindow(QMainWindow):
         self.centralWidget().setEnabled(False)
         self.status.setText(f'正在生成 #{version}，已选 {len(selected)} 项补丁…')
         self.worker = ExportWorker(self.source, output, version, selected, self)
-        self.worker.exported.connect(lambda path: self.status.setText(f'已导出  {path}'))
+        self.worker.exported.connect(self.on_exported)
         self.worker.failed.connect(self.report_error)
         self.worker.finished.connect(self.finish_export)
         self.worker.start()
@@ -213,7 +299,7 @@ def main():
         QWidget#patchContent { background: white; }
         QFrame#patchRow { border-bottom: 1px solid #e2e9f0; }
         QCheckBox { color: #17283a; font-weight: 600; spacing: 6px; }
-        QLineEdit { background: white; border: 1px solid #aab9cc; padding: 6px; }
+        QLineEdit, QComboBox { background: white; border: 1px solid #aab9cc; padding: 6px; }
         QPushButton { color: #19324a; background: white; border: 1px solid #aab9cc;
                       border-radius: 4px; padding: 7px 12px; }
         QPushButton:hover { background: #dceaf6; }

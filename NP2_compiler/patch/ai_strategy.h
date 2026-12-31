@@ -279,7 +279,7 @@ static int available(void *u,void *h,int f) {
     int m=I(u,0xac);
     if ((m!=5 && m!=11 && m!=15) || P(u,0x5a4) || P(u,0x2b4)) return 0;
     if (P(u,0x5d4) && !defending(u)) return 0;
-    if (!eligible(u,h) || specialMission(u) || air(u)) return 0;
+    if (attachedVehicle(u) || !eligible(u,h) || specialMission(u) || air(u)) return 0;
     State *s=state(u,f,0);
     return !s || (!s->tactical && !s->aid && !s->returnUntil && !s->until &&
                   !s->jam_until && !s->kiteuntil && !s->resetUntil && f>=s->aidNext);

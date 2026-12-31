@@ -56,6 +56,12 @@ static int clamp(int a,int lo,int hi){return a<lo?lo:(a>hi?hi:a);}
 static int absn(int a){return a<0?-a:a;}
 static int dist(void*a,void*b){return absn(I(a,0x9c)-I(b,0x9c))+absn(I(a,0xa0)-I(b,0xa0));}
 static void* unit_type(void*u){return ((void*(__thiscall*)(void*))(*(U*)(*(U*)u+0x84)))(u);}
+// A factory controls the vehicle through IsTether while its doors open
+// and during the initial move, which legitimately has no Destination.
+// Let the native controller finish before considering tactical orders.
+static int attachedVehicle(void *u) {
+ return P(u,0)==(void*)0x7f5c70 && BYTE(u,0x418);
+}
 static int eligible(void*u,void*h) {
  void*t;int category;
  if(!u||(P(u,0)!=(void*)0x7f5c70&&P(u,0)!=(void*)0x7eb058)||!BYTE(u,0x90)||I(u,0x6c)<=0||P(u,0x21c)!=h)return 0;
@@ -981,6 +987,7 @@ extern "C" void __cdecl tick(void*u){
  if(!gameModeAI())return;
  h=P(u,0x21c);if(!computer(h)||(P(u,0)!=(void*)0x7f5c70&&P(u,0)!=(void*)0x7eb058)||!BYTE(u,0x90)||BYTE(u,0x81)||I(u,0x6c)<=0)return;
  syncFrame(f);
+ if(attachedVehicle(u))return;
  if(!eligible(u,h)){
   // An AirPower Jumpjet (e.g. a Kirov) is a UnitClass, but not a
   // ground combatant. Observe its attack lock only. Never apply ground
@@ -1060,7 +1067,7 @@ extern "C" void __cdecl tick(void*u){
 // destination, then reinstates its focus. Waiting until SetTarget would
 // lose the flank waypoint before we could recognize this duplicate order.
 extern "C" int __cdecl keepRoute(void *u,void *team) {
-    if (!gameModeAI() || !u || !team || !P(u,0x5a4) || P(u,0x2b4) ||
+    if (!gameModeAI() || !u || attachedVehicle(u) || !team || !P(u,0x5a4) || P(u,0x2b4) ||
         P(u,0x5d4)!=team || !P(team,0x40) || !alive(u)) return 0;
     if (P(u,0)!=(void*)0x7f5c70 && P(u,0)!=(void*)0x7eb058) return 0;
     int f=*(int*)0xa8ed84;
@@ -1106,7 +1113,7 @@ extern "C" int __cdecl keepTarget(void *u,void *next,int infantry) {
     if (settingTarget || !next || !gameModeAI() ||
         P(u,0)!=(infantry?(void*)0x7eb058:(void*)0x7f5c70)) return 0;
     void *old=P(u,0x2b4);
-    if (old==next || !alive(u)) return 0;
+    if (old==next || !alive(u) || attachedVehicle(u)) return 0;
     int m=I(u,0xac);
     // Rescue (21) periodically clears and scans for hostile targets. Apply
     // only enemy lock protection here, never change the rescue mission.

@@ -44,6 +44,7 @@ class SettingsPageController:
         'pushButton_49', 'pushButton_60', 'pushButton_61', 'pushButton_62',
         'pushButton_58', 'pushButton_kbn_style', 'pushButton_legacy_import',
     )
+
     WIDE_BUTTONS = ('pushButton_49', 'pushButton_62', 'pushButton_58', 'pushButton_legacy_import')
     COMBOS = ('comboBox_display_mode', 'comboBox', 'comboBox_window_resolution',
               'comboBox_renderer', 'comboBox_shader', 'comboBox_window_style')
@@ -109,26 +110,32 @@ class SettingsPageController:
     def _install_display_mode(self):
         import configparser
         from launcher_lib.core.display_mode import is_windowed_mode
-        combo = self.ui.comboBox_display_mode
         path = self._ddraw_path()
+        full, window = self.ui.radioButton_fullscreen, self.ui.radioButton_windowed
+        group = QtWidgets.QButtonGroup(full)
+        group.setExclusive(True)
+        group.addButton(full)
+        group.addButton(window)
 
         def sync():
             try:
-                combo.setCurrentIndex(int(is_windowed_mode(path)))
+                windowed = is_windowed_mode(path)
             except (configparser.Error, OSError, ValueError):
-                pass
+                windowed = False
+            (window if windowed else full).setChecked(True)
+            self.ui.comboBox_window_resolution.setEnabled(windowed)
 
-        def change(index):
-            if index:
+        def change(button):
+            if button is window:
                 self.host.set_windowed(False)
             else:
                 self.host.button13()
             sync()
 
         sync()
-        combo.setEnabled(path.is_file())
-        # activated 在重复选择当前项时也会触发，可从无边框切到独占全屏。
-        combo.activated.connect(change)
+        for button in group.buttons():
+            button.setEnabled(path.is_file())
+        group.buttonClicked.connect(change)
 
     def _install_window_resolution(self):
         from launcher_lib.core.display_mode import WINDOW_RESOLUTION_PRESETS, resolution_presets
@@ -452,6 +459,11 @@ class SettingsPageController:
                 '#%s { font-size: %.6fpt; border-radius: %dpx; }' % (
                     combo.objectName(), metrics.scaled_font(14),
                     metrics.scaled_spacing(12)))
+
+        for button in (self.ui.radioButton_fullscreen, self.ui.radioButton_windowed):
+            font = button.font()
+            font.setPointSizeF(metrics.scaled_font(14))
+            button.setFont(font)
 
         checkbox_names = self.CHECKBOXES + ('checkBox_auto_clean_non_waw', 'checkBox_score_breakdown_overlay')
         for name in checkbox_names:
